@@ -37,7 +37,7 @@ export function soundsOf(
     if (mediaKindOf(asset.path) !== 'sound') continue
     found.push({
       path: asset.path,
-      name: asset.original_name ?? asset.label ?? nameOf(asset.path),
+      name: asset.label ?? asset.original_name ?? nameOf(asset.path),
       where: attachedLabel,
       at: asset.created_at,
     })

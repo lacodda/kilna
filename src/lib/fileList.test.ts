@@ -1,16 +1,22 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Asset, FolderFile } from '@/lib/api/types'
+import { extensionOf } from '@/lib/media'
 import {
   arrange,
+  assetName,
   categoryOf,
   DEFAULT_LOOK,
   entryOfAsset,
   entryOfFolderFile,
+  liesUnder,
   loadLook,
   neighbour,
+  OPENABLE,
   opensInSystem,
   saveLook,
   sightOf,
+  TEXTS,
   type FileEntry,
   type FilesLook,
 } from '@/lib/fileList'
@@ -24,6 +30,7 @@ const entry = (name: string, extra: Partial<FileEntry> = {}): FileEntry => ({
   key: name,
   name,
   path: `C:/media/${name}`,
+  ending: extensionOf(name),
   category: categoryOf(name),
   place: '',
   roles: [],
@@ -68,6 +75,7 @@ describe('a file', () => {
       key: 'a1',
       name: 'Final cover.png',
       path: 'C:/ws/media/a1.png',
+      ending: 'png',
       category: 'image',
       place: 'cover',
       roles: ['cover'],
@@ -79,6 +87,15 @@ describe('a file', () => {
     expect(entryOfAsset({ ...asset, kind: 'candidate' }, 'a2').roles).toEqual(['candidate'])
     // A kind invented later is filed with the rest.
     expect(entryOfAsset({ ...asset, kind: 'stem' }, undefined).place).toBe('other')
+    // Called something by the person, it is drawn by that name (v0.172) -
+    // and stays what its file is.
+    const renamed = entryOfAsset({ ...asset, label: 'The one we chose' }, 'a1')
+    expect([renamed.name, renamed.ending, renamed.category]).toEqual([
+      'The one we chose',
+      'png',
+      'image',
+    ])
+    expect(assetName({ id: 'a1', label: null, original_name: null })).toBe('a1')
     // The category is read off the name the file came under: the stored
     // name is the workspace's own.
     expect(
@@ -252,8 +269,9 @@ describe('looking at a file', () => {
   })
 
   it('asks the system to open only what the backend will: never a program', () => {
-    expect(['a.png', 'a.mp4', 'a.wav', 'a.pdf', 'a.txt', 'a.md'].every(opensInSystem)).toBe(true)
-    expect(['a.exe', 'a.zip', 'a.srt', 'a.bat', 'a'].some(opensInSystem)).toBe(false)
+    const opens = (name: string) => opensInSystem(entry(name))
+    expect(['a.png', 'a.mp4', 'a.wav', 'a.pdf', 'a.txt', 'a.md'].every(opens)).toBe(true)
+    expect(['a.exe', 'a.zip', 'a.srt', 'a.bat', 'a'].some(opens)).toBe(false)
   })
 
   it('pages through the files that are looked at, going round at either end', () => {
@@ -265,5 +283,38 @@ describe('looking at a file', () => {
     // Alone, or not among them, there is nowhere to go.
     expect(neighbour([entry('a.png'), entry('mix.wav')], 'a.png', 1)).toBeUndefined()
     expect(neighbour(files, 'gone.png', 1)).toBeUndefined()
+  })
+})
+
+/*
+ * Two lists the window keeps beside the backend's: what is read as text, and
+ * what the system may be asked to open. The backend is the one that refuses
+ * (`folder::TEXTS`, `folder::OPENABLE`); the window only decides what to offer,
+ * and an offer the backend then refuses is a broken button. Mirrored by hand
+ * since v0.122 - held together here, by reading the Rust (wish 8081 p.8).
+ */
+describe('a path under a folder', () => {
+  it('is read with either slash and either case, and the folder is its own', () => {
+    expect(liesUnder('D:\\Media\\songs\\a.wav', 'd:/media')).toBe(true)
+    expect(liesUnder('D:/Media', 'D:/Media/')).toBe(true)
+    expect(liesUnder('D:/Media-old/a.wav', 'D:/Media')).toBe(false)
+    expect(liesUnder('D:/Media/a.wav', '')).toBe(false)
+  })
+})
+
+describe('the lists the window mirrors from the backend', () => {
+  const rust = readFileSync(new URL('../../src-tauri/src/folder.rs', import.meta.url), 'utf8')
+  const listOf = (name: string): string[] => {
+    const found = new RegExp(String.raw`pub const ${name}: &\[&str\] = &\[([^\]]*)\]`).exec(rust)
+    expect(found, `folder::${name} is in folder.rs`).not.toBeNull()
+    return [...found![1]!.matchAll(/"([^"]+)"/g)].map((match) => match[1]!)
+  }
+
+  it('reads as text what the backend reads', () => {
+    expect([...TEXTS].sort()).toEqual(listOf('TEXTS').sort())
+  })
+
+  it('offers to open what the backend opens', () => {
+    expect([...OPENABLE].sort()).toEqual(listOf('OPENABLE').sort())
   })
 })

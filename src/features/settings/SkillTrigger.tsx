@@ -8,6 +8,7 @@ import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
+import { onCopyFailure } from '@/lib/copyFailure'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/copy-button'
@@ -105,9 +106,7 @@ export function SkillTrigger() {
           value={file.text}
           label={t('agents.trigger.copy')}
           copiedLabel={t('data.mcpCopied')}
-          onCopy={(ok) => {
-            if (!ok) say.failed(t('work.copyFailed'))
-          }}
+          onCopy={onCopyFailure(t)}
           title={t('agents.trigger.copy')}
         />
       </div>

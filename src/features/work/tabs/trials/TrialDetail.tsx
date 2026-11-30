@@ -133,7 +133,9 @@ export function TrialDetail({
             placeholder={t('trials.anglePlaceholder')}
             className="min-w-40 flex-1"
             value={trial.angle}
-            onCommit={(angle) => patch.mutate({ angle: angle ?? '' })}
+            // The promise, so a save that fails keeps what was typed for another
+            // try rather than putting the old words back.
+            onCommit={(angle) => patch.mutateAsync({ angle: angle ?? '' }).then(() => {})}
           />
           <SegmentedControl
             aria-label={t('trials.verdict.label')}
@@ -231,7 +233,7 @@ export function TrialDetail({
         label={t('trials.reference')}
         placeholder={t('trials.referencePlaceholder')}
         value={trial.reference}
-        onCommit={(reference) => patch.mutate({ reference: reference ?? '' })}
+        onCommit={(reference) => patch.mutateAsync({ reference: reference ?? '' }).then(() => {})}
       />
       {card.source !== null && (
         <p className="text-xs text-dim">

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronRight } from 'lucide-react'
@@ -29,7 +29,11 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Table, TableBody, TableCell, TableHead, TableHeader } from '@/components/ui/table'
 import { RowMenu, type RowAction } from '@/components/RowMenu'
 import { say } from '@/lib/toast'
+import { attachAsset } from '@/lib/api/assets'
 import { openWorkFolder } from '@/lib/api/folders'
+import { keys } from '@/lib/query/keys'
+import { useAppMutation } from '@/lib/query/useAppMutation'
+import { useDesktopDrop, type DropPoint } from '@/components/useDesktopDrop'
 import { CatalogueCell } from './CatalogueCell'
 import { ColumnFunnel } from './ColumnFunnel'
 import { ColumnHeader } from './ColumnHeader'
@@ -122,9 +126,44 @@ export function CatalogueTable({
   // and nothing on screen depends on it.
   const anchor = useRef<string | null>(null)
   // Whether the click that is ticking a box held Shift. The box reports a
-  // change and not the click behind it, so the cell around it notes the
-  // modifier first; see the tick cell below.
+  // change and not the click behind it, so it hands the press over first;
+  // see the tick cell below.
   const extending = useRef(false)
+
+  // Files dropped from a folder onto a row are attached to its work (v0.172,
+  // wish 8077 p.6) - the work under the pointer, lit while they are held over
+  // it. Until then a drop on the catalogue landed nowhere: the files went in
+  // only from an open card's Files tab.
+  const surface = useRef<HTMLDivElement>(null)
+  const [dropOn, setDropOn] = useState<string | null>(null)
+  const rowAt = (point: DropPoint): string | null =>
+    document
+      .elementFromPoint(point.x, point.y)
+      ?.closest<HTMLElement>('[data-work-id]')
+      ?.getAttribute('data-work-id') ?? null
+  const attachTo = useAppMutation({
+    mutationFn: async ({ workId, sources }: { workId: string; sources: string[] }) => {
+      for (const source of sources) await attachAsset(source, { work_id: workId })
+      return sources.length
+    },
+    failure: 'files.attachFailed',
+    refresh: [keys.covers, keys.catalogue, ['assets']],
+    onSuccess: (count, { workId }) =>
+      say.ok(
+        t('catalogue.droppedOn', {
+          count,
+          title: rows.find((row) => row.work_id === workId)?.title ?? '',
+        }),
+      ),
+  })
+  useDesktopDrop(
+    surface,
+    (sources, point) => {
+      const workId = rowAt(point)
+      if (workId !== null) attachTo.mutate({ workId, sources })
+    },
+    { onHover: (point) => setDropOn(point === null ? null : rowAt(point)) },
+  )
 
   // The widths a person dragged, per machine. The header row is measured the
   // moment the first drag begins, so the columns nobody touched keep the
@@ -267,9 +306,12 @@ export function CatalogueTable({
   const span = columns.length + 2
 
   return (
-    <Panel className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ring-in">
-      <ScrollArea label={t('nav.catalogue')} className="flex-1">
-        {/* `min-width`, never `width`, once columns have been sized by hand.
+    // The box a drop from a folder is taken on: the panel's, which takes no
+    // ref of its own.
+    <div ref={surface} className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <Panel className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ring-in">
+        <ScrollArea label={t('nav.catalogue')} className="flex-1">
+          {/* `min-width`, never `width`, once columns have been sized by hand.
             A table given an explicit width WIDER than the box it scrolls in
             takes that width as its own edge — and `sticky right-0` holds a
             cell against the edge of the TABLE, which in that case sits off
@@ -278,77 +320,77 @@ export function CatalogueTable({
             without ever declaring an edge past the viewport: the table is as
             wide as its columns need and no wider, and the held cell stops at
             the right edge of the scrolling box, where the eye is. */}
-        <Table
-          className={cn('min-w-max', widths.sized && 'table-fixed')}
-          style={widths.sized ? { minWidth: total } : undefined}
-        >
-          {/* The widths live on the columns, not the cells: one `<col>` per
+          <Table
+            className={cn('min-w-max', widths.sized && 'table-fixed')}
+            style={widths.sized ? { minWidth: total } : undefined}
+          >
+            {/* The widths live on the columns, not the cells: one `<col>` per
               drawn column, and only while something was sized by hand - until
               then the browser lays the table out from its contents as it
               always did, and nothing here is in its way. */}
-          <colgroup>
-            <col style={widths.sized ? { width: SELECT_WIDTH } : undefined} />
-            {columns.map((id) => (
-              <col
-                key={id}
-                style={colWidth(id) === undefined ? undefined : { width: colWidth(id) }}
-              />
-            ))}
-            <col style={widths.sized ? { width: MENU_WIDTH } : undefined} />
-          </colgroup>
-          {/* The headings stay while the rows move under them: a table long
+            <colgroup>
+              <col style={widths.sized ? { width: SELECT_WIDTH } : undefined} />
+              {columns.map((id) => (
+                <col
+                  key={id}
+                  style={colWidth(id) === undefined ? undefined : { width: colWidth(id) }}
+                />
+              ))}
+              <col style={widths.sized ? { width: MENU_WIDTH } : undefined} />
+            </colgroup>
+            {/* The headings stay while the rows move under them: a table long
               enough to need scrolling is one whose columns must remain named.
               On the panel's ground, which is what the rows slide under, and
               above the held cells of the body - a sticky heading is a layer
               of its own, and the rows' held tick and title (`z-1`) otherwise
               slid over its corner. dowel's `z-sticky` names a variable
               Tailwind does not make a class of, so the height is said here. */}
-          <TableHead sticky className="z-3 bg-raise">
-            <tr ref={header} className="border-b border-line caption">
-              {/* The tick column carries the same side padding as every other
+            <TableHead sticky className="z-3 bg-raise">
+              <tr ref={header} className="caption">
+                {/* The tick column carries the same side padding as every other
                   cell: with none, the box sat flush against the star in the
                   next one and the two read as one control. */}
-              <TableHeader className={cn('w-9 pr-2 pl-3', STUCK_HEADING, 'left-0')}>
-                <Checkbox
-                  checked={allChosen}
-                  // Some but not all: the box shows neither state, because it is
-                  // neither, and clicking it takes the rest.
-                  indeterminate={chosen.length > 0 && !allChosen}
-                  onCheckedChange={toggleAll}
-                  aria-label={t('catalogue.selectAll')}
-                />
-              </TableHeader>
-              {columns.map((id) => {
-                const spec = COLUMN_SPECS[id]
-                return (
-                  <ColumnHeader
-                    key={id}
-                    id={id}
-                    sortable={spec.sort}
-                    sort={sort}
-                    onReorder={onReorder}
-                    label={t(spec.label)}
-                    align={spec.align}
-                    width={spec.width}
-                    funnel={
-                      <ColumnFunnel
-                        column={id}
-                        filters={columnFilters}
-                        onChange={onColumnFilters}
-                      />
-                    }
-                    widths={widths}
-                    onMeasure={() => {
-                      if (header.current) widths.measure(measureColumns<ColumnId>(header.current))
-                    }}
-                    stuck={id === 'title' && titleStuck}
+                <TableHeader className={cn('w-9 pr-2 pl-3', STUCK_HEADING, 'left-0')}>
+                  <Checkbox
+                    checked={allChosen}
+                    // Some but not all: the box shows neither state, because it is
+                    // neither, and clicking it takes the rest.
+                    indeterminate={chosen.length > 0 && !allChosen}
+                    onCheckedChange={toggleAll}
+                    aria-label={t('catalogue.selectAll')}
                   />
-                )
-              })}
-              <TableHeader className={cn('w-10', STUCK_HEADING, 'right-0')} />
-            </tr>
-          </TableHead>
-          {/* Nothing matched, and the headings stay above the gap.
+                </TableHeader>
+                {columns.map((id) => {
+                  const spec = COLUMN_SPECS[id]
+                  return (
+                    <ColumnHeader
+                      key={id}
+                      id={id}
+                      sortable={spec.sort}
+                      sort={sort}
+                      onReorder={onReorder}
+                      label={t(spec.label)}
+                      align={spec.align}
+                      width={spec.width}
+                      funnel={
+                        <ColumnFunnel
+                          column={id}
+                          filters={columnFilters}
+                          onChange={onColumnFilters}
+                        />
+                      }
+                      widths={widths}
+                      onMeasure={() => {
+                        if (header.current) widths.measure(measureColumns<ColumnId>(header.current))
+                      }}
+                      stuck={id === 'title' && titleStuck}
+                    />
+                  )
+                })}
+                <TableHeader className={cn('w-10', STUCK_HEADING, 'right-0')} />
+              </tr>
+            </TableHead>
+            {/* Nothing matched, and the headings stay above the gap.
 
               This used to return the empty state INSTEAD of the table, so
               narrowing a filter to nothing took the whole apparatus away with
@@ -357,141 +399,143 @@ export function CatalogueTable({
               than like a screen that broke: the filter cannot be widened from
               the controls that set it, because they are gone. The table is the
               furniture; only its contents are missing. */}
-          {rows.length === 0 && (
-            <TableBody>
-              <tr>
-                <td colSpan={span} className="p-0">
-                  <EmptyState
-                    variant="filtered"
-                    title={t('empty.worksFiltered')}
-                    body={t('empty.worksFilteredBody')}
-                    action={<Button onClick={onClearFilters}>{t('empty.clearFilters')}</Button>}
-                  />
-                </td>
-              </tr>
-            </TableBody>
-          )}
+            {rows.length === 0 && (
+              <TableBody>
+                <tr>
+                  <td colSpan={span} className="p-0">
+                    <EmptyState
+                      variant="filtered"
+                      title={t('empty.worksFiltered')}
+                      body={t('empty.worksFilteredBody')}
+                      action={<Button onClick={onClearFilters}>{t('empty.clearFilters')}</Button>}
+                    />
+                  </td>
+                </tr>
+              </TableBody>
+            )}
 
-          {rows.length > 0 &&
-            blocks.map((block, blockIndex) => {
-              const key = block.key ?? GROUPLESS
-              const folded = groupBy !== 'none' && collapsed.has(key)
-              // A collection's band is a place the carried rows can land, as
-              // its chip on the shelf below is: the album is right there.
-              const landing =
-                drop !== null && groupBy === 'collection' && block.key !== null ? block.key : null
+            {rows.length > 0 &&
+              blocks.map((block, blockIndex) => {
+                const key = block.key ?? GROUPLESS
+                const folded = groupBy !== 'none' && collapsed.has(key)
+                // A collection's band is a place the carried rows can land, as
+                // its chip on the shelf below is: the album is right there.
+                const landing =
+                  drop !== null && groupBy === 'collection' && block.key !== null ? block.key : null
 
-              return (
-                <TableBody key={key}>
-                  {groupBy !== 'none' && (
-                    <tr
-                      className={cn(
-                        'border-b border-line bg-softer',
-                        landing !== null && drop?.over === landing && 'bg-accent-soft',
-                      )}
-                      {...(landing === null
-                        ? {}
-                        : { 'data-collection-drop': landing, ...drop?.target(landing) })}
-                    >
-                      {/* The whole band folds its block, not only its words: the
+                return (
+                  <TableBody key={key}>
+                    {groupBy !== 'none' && (
+                      <tr
+                        className={cn(
+                          'border-b border-line bg-softer',
+                          landing !== null && drop?.over === landing && 'bg-accent-soft',
+                        )}
+                        {...(landing === null
+                          ? {}
+                          : { 'data-collection-drop': landing, ...drop?.target(landing) })}
+                      >
+                        {/* The whole band folds its block, not only its words: the
                           heading of a block is a row, and a row is pressed
                           anywhere along it. The count stays beside the words
                           rather than in the row's end: the band is as wide as
                           the table, and a table scrolled sideways would part
                           the two by a screen. */}
-                      <td colSpan={span} className="px-1">
-                        <RowButton
-                          onClick={() => onToggleGroup(key)}
-                          aria-expanded={!folded}
-                          className="rounded-sm py-0.5"
-                          start={
-                            <ChevronRight
-                              className={cn(
-                                'size-3.5 text-faint transition-transform',
-                                !folded && 'rotate-90',
-                              )}
-                              aria-hidden
-                            />
-                          }
-                        >
-                          {/* The mockup's band: a caption and its count, on
+                        <td colSpan={span} className="px-1">
+                          <RowButton
+                            onClick={() => onToggleGroup(key)}
+                            aria-expanded={!folded}
+                            className="rounded-sm py-0.5"
+                            start={
+                              <ChevronRight
+                                className={cn(
+                                  'size-3.5 text-faint transition-transform',
+                                  !folded && 'rotate-90',
+                                )}
+                                aria-hidden
+                              />
+                            }
+                          >
+                            {/* The mockup's band: a caption and its count, on
                               the softer ground of a heading within the table. */}
-                          <span className="caption tabular-nums">
-                            {`${groupLabel(block.key)} · ${block.rows.length}`}
-                          </span>
-                        </RowButton>
-                      </td>
-                    </tr>
-                  )}
+                            <span className="caption tabular-nums">
+                              {`${groupLabel(block.key)} · ${block.rows.length}`}
+                            </span>
+                          </RowButton>
+                        </td>
+                      </tr>
+                    )}
 
-                  {!folded &&
-                    block.rows.slice(0, rooms[blockIndex] ?? 0).map((row) => (
-                      <WorkRow
-                        key={row.work_id}
-                        actions={actionsFor(row)}
-                        selected={selected.has(row.work_id)}
-                        carried={carrying.has(row.work_id)}
-                        onOpen={() => onSelect(row.work_id)}
-                        onGrab={(event) => onGrab(event, row.work_id)}
-                      >
-                        <TableCell
-                          className={cn('pr-2 pl-3', STUCK_LEFT_TICK)}
-                          // The change carries no modifier, so the click does: the
-                          // cell reads Shift on the way down, before the box hears
-                          // the click and changes.
-                          onClickCapture={(event) => {
-                            extending.current = event.shiftKey
-                          }}
-                          onClick={(event) => event.stopPropagation()}
+                    {!folded &&
+                      block.rows.slice(0, rooms[blockIndex] ?? 0).map((row) => (
+                        <WorkRow
+                          key={row.work_id}
+                          workId={row.work_id}
+                          dropping={dropOn === row.work_id}
+                          actions={actionsFor(row)}
+                          selected={selected.has(row.work_id)}
+                          carried={carrying.has(row.work_id)}
+                          onOpen={() => onSelect(row.work_id)}
+                          onGrab={(event) => onGrab(event, row.work_id)}
                         >
-                          <Checkbox
-                            checked={selected.has(row.work_id)}
-                            onCheckedChange={() => {
-                              toggleRow(row.work_id, extending.current)
-                              // Spent: a tick by keyboard has no click to set it,
-                              // and must not inherit the last one's Shift.
-                              extending.current = false
-                            }}
-                            aria-label={t('catalogue.select', { title: row.title })}
-                          />
-                        </TableCell>
+                          <TableCell
+                            className={cn('pr-2 pl-3', STUCK_LEFT_TICK)}
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <Checkbox
+                              checked={selected.has(row.work_id)}
+                              // The change carries no modifier, so the press does:
+                              // the box hands it over before it changes.
+                              onClick={(event) => {
+                                extending.current = event.shiftKey
+                              }}
+                              onCheckedChange={() => {
+                                toggleRow(row.work_id, extending.current)
+                                // Spent: a tick by keyboard has no click to set it,
+                                // and must not inherit the last one's Shift.
+                                extending.current = false
+                              }}
+                              aria-label={t('catalogue.select', { title: row.title })}
+                            />
+                          </TableCell>
 
-                        {columns.map((id) => (
-                          <CatalogueCell
-                            key={id}
-                            column={id}
-                            row={row}
-                            everyRow={everyRow}
-                            onOpen={onSelect}
-                            kindNarrowed={kindNarrowed}
-                            statusShown={statusShown}
-                            titleStuck={titleStuck}
-                          />
-                        ))}
+                          {columns.map((id) => (
+                            <CatalogueCell
+                              key={id}
+                              column={id}
+                              row={row}
+                              everyRow={everyRow}
+                              onOpen={onSelect}
+                              kindNarrowed={kindNarrowed}
+                              statusShown={statusShown}
+                              titleStuck={titleStuck}
+                            />
+                          ))}
 
-                        <TableCell className={cn('px-1 text-right', STUCK_RIGHT_MENU)}>
-                          <RowMenu
-                            label={t('catalogue.rowMenu', { title: row.title })}
-                            actions={actionsFor(row)}
-                          />
-                        </TableCell>
-                      </WorkRow>
-                    ))}
-                </TableBody>
-              )
-            })}
-          {/* Where the next step of rows is fetched from: drawn after the last
+                          <TableCell className={cn('px-1 text-right', STUCK_RIGHT_MENU)}>
+                            <RowMenu
+                              label={t('catalogue.rowMenu', { title: row.title })}
+                              actions={actionsFor(row)}
+                            />
+                          </TableCell>
+                        </WorkRow>
+                      ))}
+                  </TableBody>
+                )
+              })}
+            {/* Where the next step of rows is fetched from: drawn after the last
               row while some are still waiting (v0.163). */}
-          {windowShown < visibleCount && (
-            <TableBody>
-              <tr ref={sentinel} aria-hidden>
-                <td colSpan={span} className="h-8" />
-              </tr>
-            </TableBody>
-          )}
-        </Table>
-      </ScrollArea>
-    </Panel>
+            {windowShown < visibleCount && (
+              <TableBody>
+                <tr ref={sentinel} aria-hidden>
+                  <td colSpan={span} className="h-8" />
+                </tr>
+              </TableBody>
+            )}
+          </Table>
+        </ScrollArea>
+      </Panel>
+    </div>
   )
 }
 

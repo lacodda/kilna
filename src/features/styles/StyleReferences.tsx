@@ -15,9 +15,10 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tile, TileAction } from '@/components/ui/tile-button'
 import { Loaded } from '@/components/Loaded'
 import { pictureIn, readPicture, type PastedPicture } from '@/features/styles/pastedPicture'
-import { useWindowDrop } from '@/features/styles/useWindowDrop'
+import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 interface Props {
   brickId: string
@@ -67,7 +68,7 @@ export function StyleReferences({ brickId, zone }: Props) {
     if (pictures.length > 0) attach.mutate(pictures)
   }
 
-  const over = useWindowDrop(zone, add)
+  const over = useDesktopDrop(zone, add)
 
   // A picture pasted while the style is open is the style's: a paste has no
   // position, and the open style is where the person is working. The
@@ -112,28 +113,20 @@ export function StyleReferences({ brickId, zone }: Props) {
             assets.length === 0 ? null : (
               <ul className="flex flex-wrap gap-2">
                 {assets.map((asset) => (
-                  <li key={asset.id} className="group relative">
+                  <Tile key={asset.id} render={<li />}>
                     <img
                       src={fileSrc(asset.path)}
                       alt={asset.original_name ?? ''}
                       className="size-24 rounded-md object-cover"
                       draggable={false}
                     />
-                    {/* The ground under the cross is this corner's, not the
-                        button's: over a picture a bare glyph is lost. Shown
-                        on hover, and whenever the cross has the keyboard. */}
-                    <span className="absolute -top-1.5 -right-1.5 rounded-md border border-line bg-raise opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                      <Button
-                        variant="icon"
-                        size="icon-xs"
-                        onClick={() => detach.mutate(asset.id)}
-                        aria-label={t('styles.removeReference')}
-                        title={t('styles.removeReference')}
-                      >
-                        <X aria-hidden />
-                      </Button>
-                    </span>
-                  </li>
+                    <TileAction
+                      label={t('styles.removeReference')}
+                      onClick={() => detach.mutate(asset.id)}
+                    >
+                      <X aria-hidden />
+                    </TileAction>
+                  </Tile>
                 ))}
               </ul>
             )

@@ -374,9 +374,9 @@ export function BoardSection({ work, board }: Props) {
       <div className="flex flex-wrap items-center gap-2">
         <ChipGroup
           aria-label={t('board.filter')}
+          required
           value={[filter]}
-          onValueChange={(next) => {
-            const [picked] = next
+          onValueChange={([picked]) => {
             if (picked !== undefined) setFilter(picked as CardFilter)
           }}
         >

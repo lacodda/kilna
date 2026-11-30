@@ -1691,6 +1691,72 @@ fn choosing_a_cover_is_taken_back() {
     assert_eq!(kind(&conn, &second.id), kilna_lib::asset::CANDIDATE);
 }
 
+/// Calling a file something (FR-14) is taken back: the label it had is its
+/// label again, and a file that had none is shown by the name it came with.
+#[test]
+fn renaming_a_file_is_taken_back() {
+    let (mut conn, profile_id, media) = fixtures::workspace_with_media();
+    let song = fixtures::song(&conn, &profile_id, "Harbour lights");
+    let kept = actions::asset::attach(
+        &conn,
+        media.path(),
+        fixtures::file(media.path(), "suno-take.wav")
+            .to_str()
+            .unwrap(),
+        kilna_lib::asset::NewAsset {
+            work_id: Some(song.id.clone()),
+            label: Some("First take".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let label = |conn: &Connection| {
+        kilna_lib::asset::get(conn, &kept.id)
+            .unwrap()
+            .unwrap()
+            .label
+    };
+
+    actions::asset::rename(&conn, &kept.id, Some("The final take")).unwrap();
+    assert_eq!(label(&conn).as_deref(), Some("The final take"));
+    let offer = undo::last(&conn)
+        .unwrap()
+        .expect("the rename can be undone");
+    assert_eq!(offer.action, "undo.asset.rename");
+    assert_eq!(offer.params["title"], "First take", "named as it was shown");
+    take_back(&mut conn, &offer);
+    assert_eq!(label(&conn).as_deref(), Some("First take"));
+
+    // Cleared and taken back: the label comes back.
+    actions::asset::rename(&conn, &kept.id, None).unwrap();
+    assert_eq!(label(&conn), None);
+    let offer = undo::last(&conn).unwrap().expect("offered");
+    take_back(&mut conn, &offer);
+    assert_eq!(label(&conn).as_deref(), Some("First take"));
+
+    // A file that had no label goes back to having none.
+    let plain = actions::asset::attach(
+        &conn,
+        media.path(),
+        fixtures::file(media.path(), "mix.wav").to_str().unwrap(),
+        kilna_lib::asset::NewAsset {
+            work_id: Some(song.id.clone()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    actions::asset::rename(&conn, &plain.id, Some("Mix")).unwrap();
+    let offer = undo::last(&conn).unwrap().expect("offered");
+    take_back(&mut conn, &offer);
+    assert_eq!(
+        kilna_lib::asset::get(&conn, &plain.id)
+            .unwrap()
+            .unwrap()
+            .label,
+        None
+    );
+}
+
 /// A cover's concept travels whole, so one undo takes a whole change back.
 #[test]
 fn a_change_to_a_cover_is_taken_back() {

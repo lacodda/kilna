@@ -97,6 +97,7 @@ export function AddPhraseDialog({ open, onOpenChange, composition, phrase, trial
           help={type?.hint == null ? undefined : sayLabel(type.hint)}
         >
           <ChipGroup
+            required
             value={typeKey === '' ? [] : [typeKey]}
             onValueChange={([next]) => {
               if (next === undefined) return

@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { open } from '@tauri-apps/plugin-dialog'
-import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { Check, ImagePlus, Maximize2, Trash2 } from 'lucide-react'
 import { fileSrc } from '@/lib/api/assets'
 import {
@@ -14,7 +13,6 @@ import {
 } from '@/lib/api/scenes'
 import type { SceneFrame } from '@/lib/api/types'
 import i18n from '@/i18n'
-import { landsOn } from '@/lib/drop'
 import { CLIPS, PICTURES } from '@/lib/media'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -24,6 +22,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ReorderGrip, ReorderIndicator, useReorder } from '@/components/ui/reorderable-list'
 import { TileButton } from '@/components/ui/tile-button'
+import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 interface Props {
   workId: string
@@ -69,7 +68,6 @@ export function SceneFrames({ workId, sceneId, number, kind, frames, onOpen }: P
   const isVideo = kind === VIDEO
   const word = (key: string, values?: Record<string, unknown>) =>
     t(isVideo ? `scenes.video.${key}` : `scenes.${key}`, values ?? {})
-  const [over, setOver] = useState(false)
   const region = useRef<HTMLDivElement>(null)
 
   // What every gesture on this strip changes: its own frames.
@@ -129,41 +127,9 @@ export function SceneFrames({ workId, sceneId, number, kind, frames, onOpen }: P
   // Dropping a file on the window. The event carries paths, so the file is
   // already on disk and goes the same way as the picker's - to this strip only
   // when the pointer is over it.
-  useEffect(() => {
-    let stop: (() => void) | undefined
-    let alive = true
-    void getCurrentWebview()
-      .onDragDropEvent((event) => {
-        const payload = event.payload
-        if (payload.type === 'leave') {
-          setOver(false)
-          return
-        }
-        const here = landsOn(
-          region.current?.getBoundingClientRect(),
-          payload.position,
-          window.devicePixelRatio,
-        )
-        if (payload.type === 'over' || payload.type === 'enter') {
-          setOver(here)
-          return
-        }
-        setOver(false)
-        if (payload.type === 'drop' && here) {
-          for (const source of payload.paths) attach.mutate(source)
-        }
-      })
-      .then((unlisten) => {
-        if (alive) stop = unlisten
-        else unlisten()
-      })
-    return () => {
-      alive = false
-      stop?.()
-      setOver(false)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sceneId])
+  const over = useDesktopDrop(region, (paths) => {
+    for (const source of paths) attach.mutate(source)
+  })
 
   // Pasting a picture. The clipboard hands over bytes rather than a path, and
   // the bytes are what travels: writing the file here would mean giving the

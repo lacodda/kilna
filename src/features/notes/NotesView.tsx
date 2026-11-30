@@ -148,9 +148,10 @@ export function NotesView() {
               screens of one place, not a filter that can be let go of. */}
           <ChipGroup
             aria-label={t('notes.kind')}
+            required
             value={kind === undefined ? [] : [kind]}
-            onValueChange={(next) => {
-              if (next[0] !== undefined) setKind(next[0])
+            onValueChange={([picked]) => {
+              if (picked !== undefined) setKind(picked)
             }}
           >
             {kinds.map((one) => (

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { QueryState } from '@/components/ui/query-state'
 import { humanError } from '@/lib/errors'
-import { cn } from '@/lib/utils'
 
 /*
  * One query's ladder - loading, failed, nothing there, the content - in
@@ -34,7 +33,7 @@ interface LoadedProps<T> {
   /**
    * Hand the height down to the content, for content that lays itself out
    * against it - a month grid, a table with a sticky header. QueryState wraps
-   * whatever it shows in a bare `<div>`, which would end the chain of
+   * whatever it shows in a `<div>` of its own, which would end the chain of
    * `min-h-0 flex-1` columns there; this makes that wrapper one of them.
    */
   fill?: boolean
@@ -51,8 +50,11 @@ export function Loaded<T>({
 }: LoadedProps<T>) {
   const { t } = useTranslation()
 
-  const ladder = (
+  return (
     <QueryState
+      // Until dowel-ui 1.1 the wrapper took no classes, and a parent of ours
+      // reached it with `*:` ones.
+      className={fill ? 'flex min-h-0 min-w-0 flex-1 flex-col' : undefined}
       pending={query.isPending}
       error={query.isError ? humanError(query.error) : null}
       empty={query.data !== undefined && isEmpty?.(query.data) === true}
@@ -65,18 +67,5 @@ export function Loaded<T>({
     >
       {query.data === undefined ? null : children(query.data)}
     </QueryState>
-  )
-
-  if (!fill) return ladder
-
-  return (
-    <div
-      className={cn(
-        'flex min-h-0 min-w-0 flex-1 flex-col',
-        '*:flex *:min-h-0 *:min-w-0 *:flex-1 *:flex-col',
-      )}
-    >
-      {ladder}
-    </div>
   )
 }

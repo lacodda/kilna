@@ -33,8 +33,12 @@ const COVER: Asset = {
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
 
-/** What the window hears of files held over it and dropped on it. */
-type Dropped = (event: { payload: { type: string; paths: string[] } }) => void
+/** What the window hears of files held over it and dropped on it - by the
+ *  one listener dowel's `windowDrop` puts up for every zone. */
+type Dropped = (event: {
+  payload: { type: string; paths: string[]; position: { x: number; y: number } }
+}) => void
+const AT = { x: 0, y: 0 }
 let drop: Dropped = () => {}
 vi.mock('@tauri-apps/api/webview', () => ({
   getCurrentWebview: () => ({
@@ -57,6 +61,18 @@ beforeEach(() => {
     ...answersFor(studio()),
     list_work_assets: ({ workId }) => (workId === IDS.video ? attached : []),
     detach_asset: () => null,
+    rename_asset: ({ id, label }) => {
+      attached = attached.map((one) =>
+        one.id === id ? { ...one, label: (label as string | null) ?? null } : one,
+      )
+      return attached.find((one) => one.id === id)!
+    },
+    move_asset_to_folder: ({ id }) => {
+      attached = attached.map((one) =>
+        one.id === id ? { ...one, path: 'D:/Media/clips/lanterns/images/lanterns-cover.png' } : one,
+      )
+      return attached.find((one) => one.id === id)!
+    },
     attach_asset: ({ source }) => {
       const name = String(source).split('/').pop()!
       const asset: Asset = {
@@ -134,15 +150,114 @@ describe('a file on the card', () => {
     await settled(client)
 
     // Held over the window, the place says so.
-    act(() => drop({ payload: { type: 'over', paths: [] } }))
+    act(() => drop({ payload: { type: 'over', paths: [], position: AT } }))
     expect(screen.getAllByText(en.files.dropHere).length).toBeGreaterThan(0)
 
-    act(() => drop({ payload: { type: 'drop', paths: ['D:/in/take.mov', 'D:/in/mix.flac'] } }))
+    act(() =>
+      drop({
+        payload: { type: 'drop', paths: ['D:/in/take.mov', 'D:/in/mix.flac'], position: AT },
+      }),
+    )
     await waitFor(() => expect(backend.argsOf('attach_asset')).toHaveLength(2))
     expect(
       await screen.findByText(en.files.attachedMany_other.replace('{{count}}', '2')),
     ).toBeVisible()
     expect(await screen.findByText('take.mov')).toBeVisible()
     expect(screen.queryByText(en.files.dropZone)).toBeNull()
+  })
+
+  it('is called something else on screen, and keeps its own file (FR-14)', async () => {
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    const tile = () => screen.getByText(/lanterns-cover\.png|Lanterns, final/).closest('li')!
+    await screen.findByText('lanterns-cover.png')
+    await settled(client)
+
+    fireEvent.contextMenu(tile())
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.files.menu.rename }))
+    const asking = await screen.findByRole('dialog', {
+      name: en.files.menu.renameTitle.replace('{{name}}', 'lanterns-cover.png'),
+    })
+    const name = within(asking).getByRole('textbox', {
+      name: en.files.menu.renameLabelAttached,
+    })
+    expect(name).toHaveValue('lanterns-cover.png')
+    fireEvent.change(name, { target: { value: 'Lanterns, final' } })
+    fireEvent.click(within(asking).getByRole('button', { name: en.files.menu.renameConfirm }))
+
+    await waitFor(() =>
+      expect(backend.argsOf('rename_asset')).toEqual([{ id: COVER.id, label: 'Lanterns, final' }]),
+    )
+    expect(await screen.findByText('Lanterns, final')).toBeVisible()
+    // Typed back to the name it came with, it has no name of its own again.
+    await settled(client)
+    fireEvent.contextMenu(tile())
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.files.menu.rename }))
+    const again = await screen.findByRole('dialog', {
+      name: en.files.menu.renameTitle.replace('{{name}}', 'Lanterns, final'),
+    })
+    fireEvent.change(within(again).getByRole('textbox'), {
+      target: { value: 'lanterns-cover.png' },
+    })
+    fireEvent.click(within(again).getByRole('button', { name: en.files.menu.renameConfirm }))
+    await waitFor(() => expect(backend.argsOf('rename_asset')).toHaveLength(2))
+    expect(backend.argsOf('rename_asset')[1]).toEqual({ id: COVER.id, label: null })
+  })
+
+  it("moves into the work's folder only when the work has one to move it to", async () => {
+    const { client, unmount } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('lanterns-cover.png')
+    await settled(client)
+    // No media folder on this machine: nowhere to move it.
+    fireEvent.contextMenu(screen.getByText('lanterns-cover.png').closest('li')!)
+    await screen.findByRole('menuitem', { name: en.files.menu.rename })
+    expect(screen.queryByRole('menuitem', { name: en.files.menu.toFolder })).toBeNull()
+    unmount()
+
+    backend.answer('work_folder', () => ({
+      state: 'absent',
+      root: 'D:/Media',
+      path: 'D:/Media/clips/lanterns',
+      template: 'clips/{title}',
+      files: [],
+      truncated: false,
+      file: { state: 'noFolder' },
+    }))
+    const again = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('lanterns-cover.png')
+    await settled(again.client)
+    fireEvent.contextMenu(screen.getByText('lanterns-cover.png').closest('li')!)
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.files.menu.toFolder }))
+    await waitFor(() => expect(backend.argsOf('move_asset_to_folder')).toEqual([{ id: COVER.id }]))
+  })
+
+  it('stands in one table, its groups as rows, sorted by a heading (v0.172)', async () => {
+    localStorage.setItem('kilna.files.look', JSON.stringify({ view: 'table' }))
+    attached = [
+      COVER,
+      { ...COVER, id: 'a-big', kind: 'attachment', original_name: 'big.txt', size_bytes: 9000 },
+      { ...COVER, id: 'a-small', kind: 'attachment', original_name: 'small.txt', size_bytes: 10 },
+    ]
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('big.txt')
+    await settled(client)
+
+    // One table for every group.
+    expect(screen.getAllByRole('table')).toHaveLength(1)
+    const order = () =>
+      screen
+        .getAllByRole('row')
+        .map((row) => row.textContent ?? '')
+        .filter((text) => text.includes('.txt'))
+        .map((text) => (text.includes('big') ? 'big' : 'small'))
+    expect(order()).toEqual(['big', 'small'])
+
+    fireEvent.click(screen.getByRole('button', { name: en.files.column.size }))
+    await waitFor(() => expect(order()).toEqual(['small', 'big']))
+    fireEvent.click(screen.getByRole('button', { name: en.files.column.size }))
+    await waitFor(() => expect(order()).toEqual(['big', 'small']))
+    expect(JSON.parse(localStorage.getItem('kilna.files.look')!)).toMatchObject({
+      sort: 'size',
+      descending: true,
+    })
   })
 })

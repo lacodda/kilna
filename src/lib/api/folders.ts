@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { TextFile, WorkFolder } from '@/lib/api/types'
+import type { FolderMove, TextFile, WorkFolder } from '@/lib/api/types'
 
 // Folders on disk the workspace looks at (ADR 0057): the media folder this
 // machine keeps for the open workspace, and each work's folder under it.
@@ -34,3 +34,11 @@ export const renameFolderFile = (workId: string, relative: string, name: string)
 /** Move a file of a work's folder to the system's recycle bin. */
 export const trashFolderFile = (workId: string, relative: string) =>
   invoke<WorkFolder>('trash_folder_file', { workId, relative })
+
+/** The folders a rename left under the old title: the work's own, and those of
+ *  the works made from it, when their folders are named by it. */
+export const workFolderMoves = (workId: string, oldTitle: string) =>
+  invoke<FolderMove[]>('work_folder_moves', { workId, oldTitle })
+/** Move those folders to where the new title puts them; answers what moved. */
+export const moveWorkFolders = (workId: string, oldTitle: string) =>
+  invoke<FolderMove[]>('move_work_folders', { workId, oldTitle })

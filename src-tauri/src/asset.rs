@@ -323,6 +323,21 @@ fn subfolder_for(kind: &str) -> &'static str {
     }
 }
 
+/// The work a file belongs to, for the folder it can lie in: the work it is
+/// attached to, or the work of the release it is attached to. Nothing for a
+/// file of no work - a style's picture, a card's: they have no folder.
+fn owning_work(
+    conn: &Connection,
+    work_id: Option<&str>,
+    release_id: Option<&str>,
+) -> Result<Option<String>> {
+    match (work_id, release_id) {
+        (Some(id), _) => Ok(Some(id.to_owned())),
+        (None, Some(release)) => Ok(crate::release::get(conn, release)?.map(|found| found.work_id)),
+        _ => Ok(None),
+    }
+}
+
 /// Where a file attached to a work goes on disk (v0.164): nowhere special
 /// when the space has no media folder, the file belongs to no work, or the
 /// work's folder cannot be named - the space's `media/` then, as before.
@@ -333,11 +348,7 @@ fn placement(
     kind: &str,
     source: &Path,
 ) -> Option<Placement> {
-    let work_id = match (&new.work_id, &new.release_id) {
-        (Some(id), _) => id.clone(),
-        (None, Some(release)) => crate::release::get(conn, release).ok()??.work_id,
-        _ => return None,
-    };
+    let work_id = owning_work(conn, new.work_id.as_deref(), new.release_id.as_deref()).ok()??;
     let root = crate::folder::root(conn, profile_id).ok()??;
     let root = Path::new(&root);
     if !root.is_dir() {
@@ -346,18 +357,49 @@ fn placement(
     if crate::folder::lies_under(source, root) {
         return Some(Placement::InPlace(source.to_path_buf()));
     }
-    let work = crate::work::get(conn, &work_id).ok()??;
-    let config = crate::profile::config_for(conn, profile_id).ok()?;
-    let folder = crate::folder::ensure(conn, &config, &work).ok()?;
-    let dir = PathBuf::from(folder.path?);
     let name = source.file_name()?.to_string_lossy().into_owned();
+    into_work_folder(conn, profile_id, &work_id, kind, &name)
+        .ok()
+        .map(Placement::Into)
+}
+
+/// The place in a work's folder a file of this kind called `file_name`
+/// takes: the folder made when it is not there yet (FR-04), the subfolder
+/// for the kind below it - or, in a folder many works share, the folder
+/// itself with the file named after the work (v0.164) - and a name nothing
+/// there holds yet.
+///
+/// One answer for a file arriving and for a file kilna kept in `media/`
+/// sent to the folder afterwards, so the two never put the same take in two
+/// different places. Refused as [`crate::folder::ensure`] refuses - no media
+/// folder, a template the work cannot fill - so a person asking for the
+/// move is told why there is nowhere to move to.
+fn into_work_folder(
+    conn: &Connection,
+    profile_id: &str,
+    work_id: &str,
+    kind: &str,
+    file_name: &str,
+) -> Result<PathBuf> {
+    let work = crate::work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
+    let config = crate::profile::config_for(conn, profile_id)?;
+    let folder = crate::folder::ensure(conn, &config, &work)?;
+    let dir = PathBuf::from(
+        folder
+            .path
+            .ok_or_else(|| Error::refused("asset.noFolder"))?,
+    );
     let (dir, name) = match crate::folder::named_prefix(conn, &config, &work) {
         // A folder many works share names a work's files after it.
-        Some(prefix) => (dir, crate::folder::name_after(&prefix, &name)),
-        None => (dir.join(subfolder_for(kind)), name),
+        Some(prefix) => (dir, crate::folder::name_after(&prefix, file_name)),
+        None => (dir.join(subfolder_for(kind)), file_name.to_owned()),
     };
-    std::fs::create_dir_all(&dir).ok()?;
-    Some(Placement::Into(crate::folder::free_name(&dir, &name)))
+    std::fs::create_dir_all(&dir).map_err(|cause| {
+        Error::refused("folder.createFailed")
+            .param("path", dir.display().to_string())
+            .param("cause", cause.to_string())
+    })?;
+    Ok(crate::folder::free_name(&dir, &name))
 }
 
 /// Whether kilna keeps these bytes itself - a copy in the space's own
@@ -569,6 +611,244 @@ pub fn restore_kinds(conn: &Connection, kinds: &[(String, String)]) -> Result<()
         )?;
     }
     Ok(())
+}
+
+/// Call a file something (FR-14): what a person reads it as in every list
+/// of files, while the name it arrived under stays beside it. Trimmed;
+/// nothing, or only spaces, takes the label away, and the file is shown by
+/// the name it came with again. The bytes are not touched - a label is the
+/// workspace's word for a file, not its name on the disk.
+pub fn set_label(conn: &Connection, id: &str, label: Option<&str>) -> Result<Asset> {
+    get(conn, id)?.ok_or_else(|| Error::not_found("asset", id))?;
+    let label = label.map(str::trim).filter(|label| !label.is_empty());
+    conn.execute(
+        "UPDATE asset SET label = ?2 WHERE id = ?1",
+        params![id, label],
+    )?;
+    get(conn, id)?.ok_or_else(|| Error::not_found("asset", id))
+}
+
+/// The name a file is shown by: its label, else the name it arrived under,
+/// else the name it is stored as.
+pub fn shown_name(asset: &Asset) -> String {
+    asset
+        .label
+        .clone()
+        .or_else(|| asset.original_name.clone())
+        .unwrap_or_else(|| {
+            Path::new(&asset.path)
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        })
+}
+
+/// Where a file kilna keeps in the space's `media/` goes when it is sent to
+/// its work's folder - the opposite of "copy into the workspace" (FR-14).
+///
+/// The place a file of its kind would have taken had it arrived with the
+/// folder already there ([`into_work_folder`]), under the name it arrived
+/// with, or the name it is stored as when it came with none. Refused when
+/// the bytes are not kilna's to move - a file already in a work's folder,
+/// or named where it lay, is the person's - when the file belongs to no
+/// work, and when the work has no folder to receive it, with the reason the
+/// folder gives.
+pub fn folder_destination(conn: &Connection, profile_id: &str, asset: &Asset) -> Result<PathBuf> {
+    if !kept_by_kilna(conn, &asset.path) {
+        return Err(Error::refused("asset.notInWorkspace"));
+    }
+    if !Path::new(&asset.path).is_file() {
+        return Err(Error::refused("asset.fileMissing").param("path", asset.path.clone()));
+    }
+    let work_id = owning_work(conn, asset.work_id.as_deref(), asset.release_id.as_deref())?
+        .ok_or_else(|| Error::refused("asset.noWork"))?;
+    let name = asset
+        .original_name
+        .clone()
+        .filter(|name| !name.trim().is_empty())
+        .or_else(|| {
+            Path::new(&asset.path)
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
+        .ok_or_else(|| Error::refused("asset.noFolder"))?;
+    into_work_folder(conn, profile_id, &work_id, &asset.kind, &name)
+}
+
+/// Whether anything but the row `id` names these bytes: another row - a
+/// cloned video hangs its rows on the same files (v0.69) - or an entry of
+/// the trash that will put one back.
+fn named_elsewhere(conn: &Connection, id: &str, path: &str) -> Result<bool> {
+    let count: i64 = conn.query_row(
+        "SELECT (SELECT COUNT(*) FROM asset WHERE path = ?1 AND id <> ?2)
+              + (SELECT COUNT(*) FROM deletion, json_each(deletion.snapshot, '$.asset') AS a
+                 WHERE json_extract(a.value, '$.path') = ?1)",
+        params![path, id],
+        |row| row.get(0),
+    )?;
+    Ok(count > 0)
+}
+
+/// Send the bytes of a row to `to` and point the row there. Answers whether
+/// they were copied rather than moved: bytes another row, or the trash,
+/// still names stay where those find them, and this row takes a copy of its
+/// own - moving them would break a picture somebody else is looking at.
+///
+/// The row is written first and the bytes go last, so a move that fails
+/// takes the row's change back with the unit it is part of; a row pointing
+/// at a place the bytes never reached is the broken picture this avoids.
+pub fn relocate(conn: &Connection, asset: &Asset, to: &Path) -> Result<bool> {
+    let from = Path::new(&asset.path);
+    if !from.is_file() {
+        return Err(Error::refused("asset.fileMissing").param("path", asset.path.clone()));
+    }
+    let shared = named_elsewhere(conn, &asset.id, &asset.path)?;
+    conn.execute(
+        "UPDATE asset SET path = ?2 WHERE id = ?1",
+        params![asset.id, to.to_string_lossy()],
+    )?;
+    if shared {
+        std::fs::copy(from, to).map_err(|cause| {
+            Error::refused("asset.moveFailed")
+                .param("path", asset.path.clone())
+                .param("cause", cause.to_string())
+        })?;
+    } else {
+        crate::folder::move_file(from, to).map_err(|cause| {
+            Error::refused("asset.moveFailed")
+                .param("path", asset.path.clone())
+                .param("cause", cause)
+        })?;
+    }
+    Ok(shared)
+}
+
+/// Bring a file sent to its work's folder back to the place in `media/` it
+/// left: the undo of [`relocate`].
+///
+/// The bytes are found where the row says they are now, which is where the
+/// move put them unless the work's folder has followed a rename since. Moved,
+/// they go back; copied, the copy is taken away once the undo is committed
+/// and the row points at the bytes it shared again. Refused when the file
+/// is not where the row says, or the place it left is taken - putting the
+/// row back over somebody else's bytes would be worse than not putting it
+/// back. A row that is not there - a workspace rebuilt from the log has no
+/// files, and so no rows for them - has nothing to put back.
+pub fn put_back(conn: &Connection, id: &str, from: &Path, copied: bool) -> Result<()> {
+    let Some(found) = get(conn, id)? else {
+        return Ok(());
+    };
+    let at = PathBuf::from(&found.path);
+    if !at.is_file() {
+        return Err(Error::refused("undo.fileMoved").param("path", found.path.clone()));
+    }
+    if copied {
+        if !from.is_file() {
+            return Err(
+                Error::refused("undo.fileMoved").param("path", from.to_string_lossy().into_owned())
+            );
+        }
+        conn.execute(
+            "UPDATE asset SET path = ?2 WHERE id = ?1",
+            params![id, from.to_string_lossy()],
+        )?;
+        crate::db::unit::after_commit(conn, move |conn| {
+            // The copy this row took, unless a row has come to name it since.
+            let named: rusqlite::Result<i64> = conn.query_row(
+                "SELECT COUNT(*) FROM asset WHERE path = ?1",
+                params![at.to_string_lossy()],
+                |row| row.get(0),
+            );
+            if matches!(named, Ok(0))
+                && let Err(cause) = std::fs::remove_file(&at)
+            {
+                crate::log::warn(
+                    "asset",
+                    &format!("could not remove {}: {cause}", at.display()),
+                );
+            }
+        });
+        return Ok(());
+    }
+    if from.exists() {
+        return Err(
+            Error::refused("undo.fileMoved").param("path", from.to_string_lossy().into_owned())
+        );
+    }
+    conn.execute(
+        "UPDATE asset SET path = ?2 WHERE id = ?1",
+        params![id, from.to_string_lossy()],
+    )?;
+    crate::folder::move_file(&at, from).map_err(|cause| {
+        Error::refused("asset.moveFailed")
+            .param("path", found.path.clone())
+            .param("cause", cause)
+    })
+}
+
+/// Point every row - and every row the trash keeps - that names a file
+/// under `from` at the same file under `to`, after a work's folder moved
+/// there on disk (a rename of its title, see
+/// [`crate::folder::move_after_rename`]). Returns how many paths changed.
+///
+/// Past the log, as [`rebase`] is: a row's path is where the bytes are on
+/// this machine, and a replay rebuilds no asset row to point anywhere.
+pub fn repoint(conn: &Connection, from: &Path, to: &Path) -> Result<usize> {
+    let moved = |path: &str| -> Option<String> {
+        let rest = Path::new(path).strip_prefix(from).ok()?;
+        Some(to.join(rest).to_string_lossy().into_owned())
+    };
+
+    let mut changed = 0;
+    let rows: Vec<(String, String)> = conn
+        .prepare("SELECT id, path FROM asset")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    for (id, path) in rows {
+        if let Some(here) = moved(&path) {
+            conn.execute(
+                "UPDATE asset SET path = ?2 WHERE id = ?1",
+                params![id, here],
+            )?;
+            changed += 1;
+        }
+    }
+
+    let entries: Vec<(String, String)> = conn
+        .prepare(
+            "SELECT id, snapshot FROM deletion \
+              WHERE json_type(snapshot, '$.asset') = 'array'",
+        )?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    for (id, raw) in entries {
+        let mut snapshot: serde_json::Value = serde_json::from_str(&raw)?;
+        let mut touched = false;
+        if let Some(rows) = snapshot
+            .get_mut("asset")
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            for row in rows {
+                let Some(here) = row
+                    .get("path")
+                    .and_then(serde_json::Value::as_str)
+                    .and_then(moved)
+                else {
+                    continue;
+                };
+                row["path"] = serde_json::Value::String(here);
+                touched = true;
+                changed += 1;
+            }
+        }
+        if touched {
+            conn.execute(
+                "UPDATE deletion SET snapshot = ?2 WHERE id = ?1",
+                params![id, serde_json::to_string(&snapshot)?],
+            )?;
+        }
+    }
+    Ok(changed)
 }
 
 /// Everything attached to a release, oldest first.

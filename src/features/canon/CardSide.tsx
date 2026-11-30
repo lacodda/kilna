@@ -23,7 +23,7 @@ import { SeenDialog } from '@/features/canon/SeenDialog'
 import { MiniGraph } from '@/features/canon/MiniGraph'
 import { RelationDialog } from '@/features/canon/RelationDialog'
 import { pictureIn, readPicture, type PastedPicture } from '@/features/styles/pastedPicture'
-import { useWindowDrop } from '@/features/styles/useWindowDrop'
+import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 interface Props {
   view: CardView
@@ -74,7 +74,7 @@ export function CardSide({ view, lens, onOpen }: Props) {
     if (others > 0) say.warn(t('styles.notPictures', { count: others }))
     if (pictures.length > 0) attach.mutate(pictures)
   }
-  const over = useWindowDrop(zone, add)
+  const over = useDesktopDrop(zone, add)
 
   // A picture pasted while a card is open is the card's, as a pasted
   // reference is the open style's. Not inside a field: text pasted there is

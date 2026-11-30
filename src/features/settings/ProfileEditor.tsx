@@ -104,10 +104,10 @@ export function ProfileEditor() {
 
       <ChipGroup
         aria-label={t('editor.parts')}
-        value={[part]}
         // A group that holds one: pressing the open part again keeps it open.
-        onValueChange={(next) => {
-          const picked = next.find((id) => id !== part) ?? next[0]
+        required
+        value={[part]}
+        onValueChange={([picked]) => {
           if (picked !== undefined) setChosen(picked as ProfilePart)
         }}
       >

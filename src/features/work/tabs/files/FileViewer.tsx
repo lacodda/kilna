@@ -56,6 +56,11 @@ export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal
   const entry = entries.find((one) => one.key === current)
   const before = entry === undefined ? undefined : neighbour(entries, entry.key, -1)
   const after = entry === undefined ? undefined : neighbour(entries, entry.key, 1)
+  // The first focus is the close button's (v0.172): the dialog's own rule
+  // puts it on the first control of the body, which for a picture is
+  // "smaller" - a ring on a zoom button is the first thing seen of a file
+  // opened to be looked at, and Enter then shrinks the picture.
+  const close = useRef<HTMLButtonElement>(null)
 
   return (
     <Dialog
@@ -66,6 +71,7 @@ export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal
     >
       <DialogPopup
         size="full"
+        initialFocus={close}
         // The arrows page through the files; inside a control that uses them
         // - the speed of a clip, a text being selected - they are its own.
         onKeyDown={(event) => {
@@ -80,6 +86,7 @@ export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal
             <DialogHeader
               action={
                 <DialogClose
+                  ref={close}
                   render={<Button variant="icon" size="icon-sm" aria-label={t('dialog.close')} />}
                 >
                   <X aria-hidden />
@@ -88,7 +95,7 @@ export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal
             >
               <DialogTitle className="truncate">{entry.name}</DialogTitle>
             </DialogHeader>
-            <DialogBody className="flex min-h-0 flex-col gap-2 py-1.5">
+            <DialogBody className="flex min-h-0 flex-col gap-2">
               {/* Keyed by the file, so a picture opens at its own size and a
                   clip at its own beginning rather than at the last one's. */}
               <Sight key={entry.key} entry={entry} />
@@ -123,7 +130,7 @@ export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal
                 <FolderOpen aria-hidden />
                 {t('folder.reveal')}
               </Button>
-              {opensInSystem(entry.name) && (
+              {opensInSystem(entry) && (
                 <Button onClick={() => onOpenOutside(entry)}>
                   <ExternalLink aria-hidden />
                   {t('viewer.openOutside')}
@@ -172,7 +179,9 @@ function Facts({ entry, extra }: { entry: FileEntry; extra?: string }) {
 /**
  * A picture: fitted to the window when it opens, and enlarged from there -
  * by the buttons or the wheel - up to four times its own size, scrolled
- * inside its frame.
+ * inside its frame, and dragged about in it with the mouse (v0.172): an
+ * enlarged picture is looked over by taking hold of it, the way every viewer
+ * does, not by working two scrollbars.
  */
 function Picture({ entry }: { entry: FileEntry }) {
   const { t } = useTranslation()
@@ -180,6 +189,9 @@ function Picture({ entry }: { entry: FileEntry }) {
   const [zoom, setZoom] = useState<number | null>(null)
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
   const frame = useRef<HTMLDivElement>(null)
+  // Where a drag took hold: the pointer, and how far the frame was scrolled.
+  const held = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
+  const [dragging, setDragging] = useState(false)
 
   /** The share of its own size the picture is drawn at while fitted. */
   const fitted = () => {
@@ -202,11 +214,45 @@ function Picture({ entry }: { entry: FileEntry }) {
         ref={frame}
         className={cn(
           'flex min-h-0 flex-1 rounded-md bg-bg',
-          zoom === null ? 'items-center justify-center overflow-hidden ring-in' : 'overflow-auto',
+          zoom === null
+            ? 'items-center justify-center overflow-hidden ring-in'
+            : ['overflow-auto', dragging ? 'cursor-grabbing select-none' : 'cursor-grab'],
         )}
         onWheel={(event) => {
           if (!event.ctrlKey) return
           step(event.deltaY < 0 ? 1 : -1)
+        }}
+        // Taken hold of by the main button of a mouse or a pen; a finger
+        // scrolls the frame by itself. Held by the pointer's capture, so a
+        // drag that leaves the frame keeps going until it is let go.
+        onPointerDown={(event) => {
+          const box = frame.current
+          if (zoom === null || box === null || event.button !== 0) return
+          if (event.pointerType === 'touch') return
+          held.current = {
+            x: event.clientX,
+            y: event.clientY,
+            left: box.scrollLeft,
+            top: box.scrollTop,
+          }
+          box.setPointerCapture(event.pointerId)
+          setDragging(true)
+        }}
+        onPointerMove={(event) => {
+          const box = frame.current
+          const from = held.current
+          if (box === null || from === null) return
+          box.scrollLeft = from.left - (event.clientX - from.x)
+          box.scrollTop = from.top - (event.clientY - from.y)
+        }}
+        onPointerUp={(event) => {
+          held.current = null
+          setDragging(false)
+          frame.current?.releasePointerCapture(event.pointerId)
+        }}
+        onPointerCancel={() => {
+          held.current = null
+          setDragging(false)
         }}
       >
         <img

@@ -413,6 +413,14 @@ puts the rows back. The controls inside a row - the tick, the stage dial, the
 row menu - answer their own presses and pick nothing up. The keyboard's way to
 the same place is **To collection** in the bar.
 
+### Dropping files on a row
+
+Files dragged from a folder onto a row are attached to that work (v0.172) -
+the row under the pointer is lit while they are held over it, and a line
+says how many went to which work. They land where any file of the work
+lands: in its [folder on disk](/kilna/guides/files-and-covers/#where-the-file-goes)
+when the space has a media folder, copied into the workspace otherwise.
+
 ## The row menu
 
 The `⋯` at the end of a row opens what you can do with just that work:

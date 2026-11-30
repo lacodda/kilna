@@ -41,8 +41,13 @@ export type FileRole = 'cover' | 'candidate' | 'finished'
 export interface FileEntry {
   /** Unique among the entries drawn together. */
   key: string
+  /** What it is called on screen: for an attached file, what the person
+   *  named it, or the name it arrived under. */
   name: string
   path: string
+  /** The file's own ending, lowercase - read off the file, not off what it
+   *  is called: a file renamed "Final take" is still a `wav`. */
+  ending: string
   category: FileCategory
   /** Where it lies: what an attached file is for (`cover`, `frame`, ...,
    *  `other`), or the folder a file on disk is in, `''` for the work's own. */
@@ -57,6 +62,12 @@ export interface FileEntry {
  *  in: what it wears, what was tried for that, what a video is built from. */
 export const ATTACHED_PLACES = ['cover', 'candidate', 'frame', 'video', 'other'] as const
 
+/** What an attached file is called on screen: the person's name for it
+ *  (v0.172), or the name it arrived under. */
+export function assetName(asset: Pick<Asset, 'id' | 'label' | 'original_name'>): string {
+  return asset.label ?? asset.original_name ?? asset.id
+}
+
 /** An attached file as an entry. `coverId` is the asset that is the cover
  *  now - the newest of the covers; an older one is a file like any other. */
 export function entryOfAsset(asset: Asset, coverId: string | undefined): FileEntry {
@@ -64,11 +75,15 @@ export function entryOfAsset(asset: Asset, coverId: string | undefined): FileEnt
   const roles: FileRole[] = []
   if (asset.id === coverId) roles.push('cover')
   if (asset.kind === 'candidate') roles.push('candidate')
+  // The ending of the name it came under: the stored name is the
+  // workspace's own, and may have none.
+  const arrived = asset.original_name ?? asset.path
   return {
     key: asset.id,
-    name: asset.original_name ?? asset.label ?? asset.id,
+    name: assetName(asset),
     path: asset.path,
-    category: categoryOf(asset.original_name ?? asset.path),
+    ending: extensionOf(arrived),
+    category: categoryOf(arrived),
     place: known ? asset.kind : 'other',
     roles,
     size: asset.size_bytes,
@@ -84,6 +99,7 @@ export function entryOfFolderFile(file: FolderFile, finishedPath: string | undef
     key: file.path,
     name: cut === -1 ? file.relative : file.relative.slice(cut + 1),
     path: file.path,
+    ending: extensionOf(file.path),
     category: categoryOf(file.path),
     place: cut === -1 ? '' : file.relative.slice(0, cut),
     roles: file.path === finishedPath ? ['finished'] : [],
@@ -219,7 +235,7 @@ function sorted(entries: FileEntry[], sort: SortBy, descending: boolean): FileEn
       case 'category':
         return (
           CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
-          extensionOf(a.name).localeCompare(extensionOf(b.name)) ||
+          a.ending.localeCompare(b.ending) ||
           byName(a, b)
         )
       case 'modified': {
@@ -247,7 +263,7 @@ export type Sight = 'image' | 'video' | 'text' | 'pdf' | 'sound' | 'other'
 
 /** The endings read inside the window as text - the list the backend holds
  *  the reading to (`folder::TEXTS`). */
-const TEXTS = ['txt', 'md', 'srt', 'vtt', 'lrc', 'json', 'csv', 'log', 'yaml', 'yml']
+export const TEXTS = ['txt', 'md', 'srt', 'vtt', 'lrc', 'json', 'csv', 'log', 'yaml', 'yml']
 
 /** What the window itself can draw of the pictures and clips: a file filed
  *  as one by its ending and not among these is shown as what is known. */
@@ -266,11 +282,10 @@ const DRAWN = [
   'm4v',
 ]
 
-export function sightOf(entry: Pick<FileEntry, 'name' | 'category'>): Sight {
-  const ending = extensionOf(entry.name)
-  if (entry.category === 'audio') return 'sound'
-  if (entry.category === 'image') return DRAWN.includes(ending) ? 'image' : 'other'
-  if (entry.category === 'video') return DRAWN.includes(ending) ? 'video' : 'other'
+export function sightOf({ ending, category }: Pick<FileEntry, 'ending' | 'category'>): Sight {
+  if (category === 'audio') return 'sound'
+  if (category === 'image') return DRAWN.includes(ending) ? 'image' : 'other'
+  if (category === 'video') return DRAWN.includes(ending) ? 'video' : 'other'
   if (ending === 'pdf') return 'pdf'
   return TEXTS.includes(ending) ? 'text' : 'other'
 }
@@ -278,15 +293,15 @@ export function sightOf(entry: Pick<FileEntry, 'name' | 'category'>): Sight {
 /** The endings the system may be asked to open a file of: what the backend
  *  will open (`folder::OPENABLE`) - a picture, a clip, a sound, a plain
  *  document, never a program. */
-const OPENABLE = [
+export const OPENABLE = [
   ...['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif'],
   ...['mp4', 'webm', 'mov', 'm4v'],
   ...['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'oga', 'opus'],
   ...['pdf', 'txt', 'md'],
 ]
 
-export function opensInSystem(name: string): boolean {
-  return OPENABLE.includes(extensionOf(name))
+export function opensInSystem({ ending }: Pick<FileEntry, 'ending'>): boolean {
+  return OPENABLE.includes(ending)
 }
 
 /** The entry `step` places from `key` among those that are looked at - the
@@ -300,4 +315,15 @@ export function neighbour(
   const at = seen.findIndex((one) => one.key === key)
   if (at === -1 || seen.length < 2) return undefined
   return seen[(at + step + seen.length) % seen.length]
+}
+
+/** Whether `path` lies under the folder `root`, the folder itself included.
+ *  Read the way the systems a person keeps a media folder on read paths:
+ *  either slash, and letters in either case. Only for what to offer - the
+ *  backend decides what is done. */
+export function liesUnder(path: string, root: string): boolean {
+  const plain = (one: string) => one.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase()
+  const at = plain(path)
+  const under = plain(root)
+  return under !== '' && (at === under || at.startsWith(`${under}/`))
 }

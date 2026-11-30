@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { queries } from '@/lib/query/queries'
-import { say } from '@/lib/toast'
+import { onCopyFailure } from '@/lib/copyFailure'
 import { CopyButton } from '@/components/ui/copy-button'
 import { FieldGroup } from '@/components/ui/field'
 import { SkillTrigger } from '@/features/settings/SkillTrigger'
@@ -50,9 +50,7 @@ function McpRegistration() {
         value={command.data}
         label={t('data.mcpCopy')}
         copiedLabel={t('data.mcpCopied')}
-        onCopy={(ok) => {
-          if (!ok) say.failed(t('work.copyFailed'))
-        }}
+        onCopy={onCopyFailure(t)}
         title={t('data.mcpCopy')}
       />
     </div>

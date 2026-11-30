@@ -86,7 +86,10 @@ trust with the ones you have not looked at yet.
 Emptying the trash removes the thing itself, and the files it held — a
 purged work's covers and frames, a purged style's pictures — leave the
 workspace's `media/` folder with it, unless something still in the
-workspace uses the same file. What remains is a bare trace —
+workspace uses the same file. A purged work's folder on disk goes too when
+there is nothing in it - one you emptied by hand while the work waited here
+(v0.172); a folder with a file anywhere in it stays. What remains is a bare
+trace —
 which row it was, when it went, and whether it came back since — with none of
 its contents. kilna keeps that trace so that *deleted here* can be told apart
 from *never here*: an [import](/kilna/reference/data/#import-from-a-predecessor)

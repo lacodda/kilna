@@ -1,4 +1,5 @@
-//! Gestures on files: copied into the workspace, and let go of.
+//! Gestures on files: copied into the workspace, called something, sent to a
+//! work's folder, and let go of.
 
 use std::path::Path;
 
@@ -6,7 +7,7 @@ use rusqlite::Connection;
 
 use super::gesture;
 use crate::asset::{self, Asset, NewAsset};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::journal::Record;
 
 /// Copy a file into the workspace and attach it to a work, a release or a
@@ -91,6 +92,51 @@ pub fn choose_cover(conn: &Connection, id: &str) -> Result<Asset> {
         }
         act.json("before", &before)?;
         asset::get(act, id)?.ok_or_else(|| crate::error::Error::not_found("asset", id))
+    })
+}
+
+/// Call a file something else, or take its label away and show it by the
+/// name it arrived under again (FR-14). The bytes keep their name on disk.
+///
+/// The label it replaces travels as `before`, so an undo puts it back -
+/// `null` when the file had none, which an undo puts back as none.
+pub fn rename(conn: &Connection, id: &str, label: Option<&str>) -> Result<Asset> {
+    gesture(conn, "asset.rename", |act| {
+        let before = asset::get(act, id)?.ok_or_else(|| Error::not_found("asset", id))?;
+        let after = asset::set_label(act, id, label)?;
+        act.param("id", id);
+        act.param("label", after.label.clone());
+        act.param("before", before.label.clone());
+        act.param("title", asset::shown_name(&before));
+        if after.label == before.label {
+            act.unchanged();
+        }
+        Ok(after)
+    })
+}
+
+/// Send a file kilna keeps in the space's own `media/` to its work's
+/// folder: the opposite of copying it into the workspace (FR-14). A file
+/// attached before the space had a media folder stays in `media/` until it
+/// is sent; from then on it lies with the work's other files, is the
+/// person's like them, and taking it off the work never deletes it (v0.164,
+/// FR-04 4.3).
+///
+/// The place it left travels as `from` and the place it took as `to`, so
+/// an undo can bring it back; `copied` says the bytes were shared with
+/// another row and stayed where that one finds them (see
+/// [`asset::relocate`]).
+pub fn move_to_folder(conn: &Connection, id: &str) -> Result<Asset> {
+    gesture(conn, "asset.moveToFolder", |act| {
+        let found = asset::get(act, id)?.ok_or_else(|| Error::not_found("asset", id))?;
+        let to = asset::folder_destination(act, act.profile_id(), &found)?;
+        act.param("id", id);
+        act.param("from", found.path.clone());
+        act.param("to", to.to_string_lossy().into_owned());
+        act.param("title", asset::shown_name(&found));
+        let copied = asset::relocate(act, &found, &to)?;
+        act.param("copied", copied);
+        asset::get(act, id)?.ok_or_else(|| Error::not_found("asset", id))
     })
 }
 
@@ -243,5 +289,181 @@ mod tests {
             std::fs::read_dir(&media).unwrap().next().is_none(),
             "nothing was copied into media/"
         );
+    }
+
+    /// A file is called something and shown by it; nothing, or only spaces,
+    /// shows it by the name it came with again; calling it what it is
+    /// already called records nothing.
+    #[test]
+    fn a_file_is_renamed_and_cleared_back_to_the_name_it_came_with() {
+        let (conn, profile_id, media) = fixtures::workspace_with_media();
+        let song = fixtures::song(&conn, &profile_id, "Harbour lights");
+        let kept = attach(
+            &conn,
+            media.path(),
+            &fixtures::file(media.path(), "suno-take.wav")
+                .display()
+                .to_string(),
+            NewAsset {
+                work_id: Some(song.id.clone()),
+                ..NewAsset::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(kept.label, None);
+
+        let named = rename(&conn, &kept.id, Some("  The final take ")).unwrap();
+        assert_eq!(named.label.as_deref(), Some("The final take"));
+        assert_eq!(asset::shown_name(&named), "The final take");
+        assert_eq!(named.path, kept.path, "the bytes keep their name on disk");
+        let written = crate::operation::latest(&conn, 1).unwrap().remove(0);
+        assert_eq!(written.kind, "asset.rename");
+        assert_eq!(written.params["label"], "The final take");
+        assert_eq!(written.params["before"], serde_json::Value::Null);
+        assert_eq!(written.params["title"], "suno-take.wav");
+
+        let before = crate::operation::count(&conn).unwrap();
+        rename(&conn, &kept.id, Some("The final take")).unwrap();
+        assert_eq!(
+            crate::operation::count(&conn).unwrap(),
+            before,
+            "nothing changed, nothing recorded"
+        );
+
+        let cleared = rename(&conn, &kept.id, Some("   ")).unwrap();
+        assert_eq!(cleared.label, None);
+        assert_eq!(asset::shown_name(&cleared), "suno-take.wav");
+        rename(&conn, &kept.id, Some("Again")).unwrap();
+        assert_eq!(rename(&conn, &kept.id, None).unwrap().label, None);
+    }
+
+    /// A file kilna kept in `media/` before the space had a media folder is
+    /// sent to its work's folder by its kind: the bytes leave `media/`, a
+    /// second send is refused, an undo brings it back, and once it lies
+    /// with the work's files taking it off the work - the trash emptied
+    /// too - never deletes it (FR-14).
+    #[test]
+    fn a_kept_file_moves_to_its_works_folder_and_stays_the_persons() {
+        let (conn, profile_id, dir) = fixtures::workspace_on_disk();
+        let media = crate::state::media_dir_of(&conn).unwrap();
+        let song = fixtures::song(&conn, &profile_id, "Harbour lights");
+        let downloads = dir.path().join("downloads");
+        std::fs::create_dir_all(&downloads).unwrap();
+        let take = fixtures::file(&downloads, "take.wav");
+        let kept = attach(
+            &conn,
+            &media,
+            &take.display().to_string(),
+            NewAsset {
+                work_id: Some(song.id.clone()),
+                ..NewAsset::default()
+            },
+        )
+        .unwrap();
+        let in_media = Path::new(&kept.path).to_path_buf();
+        assert!(crate::folder::lies_under(&in_media, &media), "no root yet");
+        let refused = move_to_folder(&conn, &kept.id).unwrap_err();
+        assert_eq!(
+            refused.refusal().map(|r| r.code),
+            Some("folder.noRoot"),
+            "no folder to send it to, and why"
+        );
+
+        let root = dir.path().join("library");
+        std::fs::create_dir_all(&root).unwrap();
+        crate::folder::set_root(
+            &conn,
+            &profile_id,
+            Some(&root.to_string_lossy()),
+            "2026-11-20T00:00:00Z",
+        )
+        .unwrap();
+
+        let moved = move_to_folder(&conn, &kept.id).unwrap();
+        let landed = Path::new(&moved.path).to_path_buf();
+        assert!(crate::folder::lies_under(&landed, &root), "{}", moved.path);
+        assert!(
+            moved.path.contains("raw") && moved.path.ends_with("take.wav"),
+            "by its kind, under the name it came with: {}",
+            moved.path
+        );
+        assert!(landed.is_file() && !in_media.exists(), "moved, not copied");
+        assert!(
+            std::fs::read_dir(&media).unwrap().next().is_none(),
+            "media/ holds nothing of it"
+        );
+        let written = crate::operation::latest(&conn, 1).unwrap().remove(0);
+        assert_eq!(written.kind, "asset.moveToFolder");
+        assert_eq!(written.params["from"], kept.path.as_str());
+        assert_eq!(written.params["to"], moved.path.as_str());
+        assert_eq!(written.params["title"], "take.wav");
+
+        let again = move_to_folder(&conn, &kept.id).unwrap_err();
+        assert_eq!(
+            again.refusal().map(|r| r.code),
+            Some("asset.notInWorkspace")
+        );
+
+        // One undo away: back in media/ under the name it was kept by.
+        let offer = crate::undo::last(&conn).unwrap().expect("offered");
+        assert_eq!(offer.action, "undo.asset.moveToFolder");
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        let back = asset::get(&conn, &kept.id).unwrap().unwrap();
+        assert_eq!(back.path, kept.path);
+        assert!(in_media.is_file() && !landed.exists());
+
+        // Sent again, and taken off: the person's file stays.
+        let moved = move_to_folder(&conn, &kept.id).unwrap();
+        let landed = Path::new(&moved.path).to_path_buf();
+        detach(&conn, &kept.id).unwrap();
+        let entry = crate::trash::list(&conn, &profile_id)
+            .unwrap()
+            .into_iter()
+            .find(|entry| entry.entity_id == kept.id)
+            .expect("the file waits in the trash");
+        crate::actions::trash::purge(&conn, &entry.id).unwrap();
+        assert!(
+            landed.is_file(),
+            "a purge never deletes a file of the folder"
+        );
+    }
+
+    /// A file attached to nothing with a folder - a style's picture - has
+    /// nowhere to go.
+    #[test]
+    fn a_file_of_no_work_has_no_folder_to_go_to() {
+        let (conn, profile_id, dir) = fixtures::workspace_on_disk();
+        let media = crate::state::media_dir_of(&conn).unwrap();
+        crate::folder::set_root(
+            &conn,
+            &profile_id,
+            Some(&dir.path().to_string_lossy()),
+            "2026-11-20T00:00:00Z",
+        )
+        .unwrap();
+        let brick = crate::style_brick::create(
+            &conn,
+            &profile_id,
+            crate::style_brick::NewStyleBrick {
+                type_key: "image-style".into(),
+                name: "Cold north".into(),
+                ..crate::style_brick::NewStyleBrick::default()
+            },
+        )
+        .unwrap();
+        let reference = attach(
+            &conn,
+            &media,
+            &fixtures::file(dir.path(), "north.png")
+                .display()
+                .to_string(),
+            NewAsset {
+                style_brick_id: Some(brick.id.clone()),
+                ..NewAsset::default()
+            },
+        )
+        .unwrap();
+        let refused = move_to_folder(&conn, &reference.id).unwrap_err();
+        assert_eq!(refused.refusal().map(|r| r.code), Some("asset.noWork"));
     }
 }

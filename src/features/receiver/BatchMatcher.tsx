@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { open as chooseFiles } from '@tauri-apps/plugin-dialog'
-import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { FileAudio, FileVideo, File as FileIcon } from 'lucide-react'
 import type { MediaBatchReport, MediaMatch, MediaRole } from '@/lib/api/types'
 import { createChat, startRun } from '@/lib/api/assistant'
@@ -17,6 +16,7 @@ import { Dialog } from '@/components/AppDialog'
 import { Select } from '@/components/AppSelect'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { Button } from '@/components/ui/button'
+import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 /** What a row does when the batch is sorted: taken in as a role, left where
  *  it is, or let go into the recycle bin. */
@@ -88,24 +88,7 @@ export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) 
   })
 
   // Files dropped on the window while the matcher is open are its batch.
-  useEffect(() => {
-    let stop: (() => void) | undefined
-    let gone = false
-    void getCurrentWebview()
-      .onDragDropEvent(({ payload }) => {
-        if (payload.type === 'drop' && payload.paths.length > 0) match.mutate(payload.paths)
-      })
-      .then((unlisten) => {
-        if (gone) unlisten()
-        else stop = unlisten
-      })
-    return () => {
-      gone = true
-      stop?.()
-    }
-    // The mutation's identity changes each render; the drop needs none of it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  useDesktopDrop('window', (paths) => match.mutate(paths))
 
   const choose = async () => {
     try {

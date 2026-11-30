@@ -16,6 +16,14 @@ export const detachAsset = (id: string) => invoke<void>('detach_asset', { id })
 /** A picture pasted straight onto a work - a candidate for its cover. */
 export const pasteAsset = (bytes: Uint8Array, name: string, asset: NewAsset) =>
   invoke<Asset>('paste_asset', { bytes: Array.from(bytes), name, asset })
+/** Call an attached file something else, or `null` to go back to the name it
+ *  arrived under. Recorded, so an undo takes it back. */
+export const renameAsset = (id: string, label: string | null) =>
+  invoke<Asset>('rename_asset', { id, label })
+/** Move a file kept in the workspace's own `media/` into its work's folder on
+ *  disk - the other way from copying a folder's file into the workspace. It
+ *  stays attached, and is the person's file from then on. */
+export const moveAssetToFolder = (id: string) => invoke<Asset>('move_asset_to_folder', { id })
 /** Make a picture the work's cover: the final one, the release's preview. */
 export const chooseCover = (id: string) => invoke<Asset>('choose_cover', { id })
 /**

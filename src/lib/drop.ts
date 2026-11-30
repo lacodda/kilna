@@ -5,9 +5,11 @@ import { mediaKindOf } from '@/lib/media'
  *
  * Tauri takes a drop from the desktop before the page sees it and hands it
  * over as one event for the whole window: the paths, and where the pointer
- * was. Which part of the screen it was meant for is the page's question, so
- * the answer is geometry - the pointer against a box - and the answer is
- * here, pure, where it is tested rather than tried by hand.
+ * was. dowel's `windowDrop` is the one listener to it and gives the position
+ * in the page's own pixels; which part of the screen the drop was meant for
+ * is the page's question, so the answer is geometry - the pointer against a
+ * box - and the answer is here, pure, where it is tested rather than tried by
+ * hand.
  */
 
 /** The part of a box the question needs: `DOMRect` has these and more. */
@@ -19,23 +21,13 @@ interface Box {
 }
 
 /**
- * Whether a drop at `position` landed on `box`.
- *
- * The event reports the pointer in physical pixels and the page lays itself
- * out in CSS ones, so the position is divided by the window's scale first -
- * at 150% a drop on the right half of the screen would otherwise land on
- * nothing, or on the wrong thing. No box, no landing: an element that is not
- * on screen is not a target.
+ * Whether a drop at `point`, in the page's pixels, landed on `box`, edges
+ * included. No box, no landing: an element that is not on screen is not a
+ * target.
  */
-export function landsOn(
-  box: Box | null | undefined,
-  position: { x: number; y: number },
-  scale: number,
-): boolean {
+export function landsOn(box: Box | null | undefined, point: { x: number; y: number }): boolean {
   if (box === null || box === undefined) return false
-  const x = position.x / (scale || 1)
-  const y = position.y / (scale || 1)
-  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
+  return point.x >= box.left && point.x <= box.right && point.y >= box.top && point.y <= box.bottom
 }
 
 /**
