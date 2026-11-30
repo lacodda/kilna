@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
 
 /*
  * FieldDraft.
@@ -24,6 +24,15 @@ import { useState, type KeyboardEvent } from 'react'
  *   a typo one key from right; throwing it away teaches nothing. Leaving the
  *   field with it is different: the box goes back to what is stored, because
  *   a box showing a value that was not saved is a second truth.
+ * - **A save that is still on its way keeps the words, and one that failed
+ *   keeps them too.** `onCommit` may answer with a promise. While it is out,
+ *   a refetch of the old value does not put the old text back under the
+ *   reader. If it rejects - the network, a server that fell over - the words
+ *   stay in the box, marked as not saved, and the next Enter or leaving
+ *   tries them again; throwing away what someone typed because a request
+ *   failed is the one thing they cannot undo. A promise of `false` is the
+ *   same refusal as a plain `false`: the server said no to the value, so
+ *   the box goes back to what is stored.
  *
  * `stepDraft` is the whole of it, pure, so it is tested without a DOM; the
  * hook only wires it to an input. The donor is kilna's `lib/fieldDraft.ts`.
@@ -40,6 +49,10 @@ export interface DraftState {
   editing: boolean
   /** Whether the last attempt to commit was refused as unreadable. */
   invalid: boolean
+  /** Whether a commit answered with a promise that has not settled. */
+  saving: boolean
+  /** Whether the last commit failed, with its words still in the box. */
+  failed: boolean
 }
 
 export type DraftEvent =
@@ -49,36 +62,66 @@ export type DraftEvent =
   | { type: 'refuse' }
   | { type: 'escape' }
   | { type: 'leave' }
+  /** A commit went out and answered with a promise. */
+  | { type: 'pending' }
+  /** The promise of the latest commit kept it. */
+  | { type: 'saved' }
+  /** It answered `false`: the value was refused, and `text` is what was sent. */
+  | { type: 'refused'; text: string }
+  /** It rejected: nothing was saved, and `text` is what was sent. */
+  | { type: 'failed'; text: string }
 
 export function startDraft(stored: string): DraftState {
-  return { draft: stored, stored, editing: false, invalid: false }
+  return { draft: stored, stored, editing: false, invalid: false, saving: false, failed: false }
 }
 
 /** The next state, and the text to write when the event commits one. */
 export function stepDraft(state: DraftState, event: DraftEvent): { state: DraftState; commit: string | null } {
   switch (event.type) {
     case 'stored':
-      return {
-        // Mid-sentence, the new stored value is noted but the box is left
-        // alone; otherwise the box takes it at once.
-        state: state.editing
-          ? { ...state, stored: event.value }
-          : { draft: event.value, stored: event.value, editing: false, invalid: false },
-        commit: null,
+      // Mid-sentence, mid-save, or after a save that failed, the words are
+      // the reader's: the new stored value is noted and the box is left
+      // alone. Otherwise the box takes it at once. A failure is over when the
+      // store holds exactly what the box does - a retry from elsewhere landed.
+      if (state.editing || state.saving || state.failed) {
+        return {
+          state: { ...state, stored: event.value, failed: state.failed && event.value !== state.draft },
+          commit: null,
+        }
       }
+      return { state: startDraft(event.value), commit: null }
     case 'focus':
       return { state: { ...state, editing: true }, commit: null }
     case 'type':
-      return { state: { ...state, draft: event.text, editing: true, invalid: false }, commit: null }
+      return { state: { ...state, draft: event.text, editing: true, invalid: false, failed: false }, commit: null }
     case 'refuse':
       return { state: { ...state, invalid: true }, commit: null }
     case 'escape':
-      return { state: { ...state, draft: state.stored, editing: false, invalid: false }, commit: null }
+      return {
+        state: { ...state, draft: state.stored, editing: false, invalid: false, failed: false },
+        commit: null,
+      }
     case 'leave':
       return {
-        state: { ...state, editing: false, invalid: false },
+        state: { ...state, editing: false, invalid: false, failed: false },
         commit: state.draft !== state.stored ? state.draft : null,
       }
+    case 'pending':
+      return { state: { ...state, saving: true }, commit: null }
+    case 'saved':
+      return { state: { ...state, saving: false }, commit: null }
+    case 'refused':
+      // Back to what is stored - unless the reader has since moved on: new
+      // words of theirs are not the value the server turned down.
+      return {
+        state:
+          !state.editing && state.draft === event.text
+            ? { ...state, draft: state.stored, saving: false, failed: false }
+            : { ...state, saving: false },
+        commit: null,
+      }
+    case 'failed':
+      return { state: { ...state, saving: false, failed: state.draft === event.text }, commit: null }
   }
 }
 
@@ -94,21 +137,35 @@ export interface FieldDraftOptions {
   readable?: (text: string) => boolean
 }
 
+/** What a commit may answer: nothing, `false` to refuse, or a promise of
+ * either - which rejects when the value could not be saved at all. */
+export type CommitAnswer = boolean | void | Promise<boolean | void>
+
+const isPromise = (answer: CommitAnswer): answer is Promise<boolean | void> =>
+  typeof answer === 'object' && answer !== null && typeof answer.then === 'function'
+
 /**
- * An input's props for a stored value - `value`, `aria-invalid` and the
- * handlers, nothing else - to spread onto an Input or a Textarea.
+ * An input's props for a stored value - `value`, `aria-invalid`, `aria-busy`,
+ * `data-failed` and the handlers, nothing else - to spread onto an Input or a
+ * Textarea.
  *
  * `value` is the stored value already spelled as text. `onCommit` receives
  * the typed text when it differs, and may refuse it by returning `false` - a
  * server that said no, a number past the end of the board - and the box goes
- * back to what is stored.
+ * back to what is stored. It may answer with a promise instead: the box is
+ * `aria-busy` while it is out, goes back on a promise of `false`, and on a
+ * rejection keeps the words, says `data-failed`, and tries them again on the
+ * next Enter or leave.
  */
 export function useFieldDraft(
   value: string,
-  onCommit: (text: string) => boolean | void,
+  onCommit: (text: string) => CommitAnswer,
   { multiline = false, readable }: FieldDraftOptions = {},
 ) {
   const [state, setState] = useState(() => startDraft(value))
+  // Which commit is the latest. A slow answer to an older one must not mark
+  // a newer attempt saved, refused or failed.
+  const latest = useRef(0)
 
   // The stored value moved underneath - a refetch, a plugin, an undo. Taken in
   // during render, the way a controlled value is, so the first paint after it
@@ -123,13 +180,34 @@ export function useFieldDraft(
       setState(next.state)
       return
     }
-    const refused = (readable !== undefined && !readable(next.commit)) || onCommit(next.commit) === false
-    setState(refused ? stepDraft(next.state, { type: 'escape' }).state : next.state)
+    const text = next.commit
+    if (readable !== undefined && !readable(text)) {
+      setState(stepDraft(next.state, { type: 'escape' }).state)
+      return
+    }
+    const answer = onCommit(text)
+    if (!isPromise(answer)) {
+      setState(answer === false ? stepDraft(next.state, { type: 'escape' }).state : next.state)
+      return
+    }
+    const attempt = ++latest.current
+    setState(stepDraft(next.state, { type: 'pending' }).state)
+    // Settled into whatever the state is by then - the reader may have typed
+    // again - and only for the latest attempt.
+    const settle = (settled: DraftEvent) => {
+      if (attempt === latest.current) setState((current) => stepDraft(current, settled).state)
+    }
+    answer.then(
+      (kept) => settle(kept === false ? { type: 'refused', text } : { type: 'saved' }),
+      () => settle({ type: 'failed', text }),
+    )
   }
 
   return {
     value: state.draft,
     'aria-invalid': state.invalid || undefined,
+    'aria-busy': state.saving || undefined,
+    'data-failed': state.failed ? '' : undefined,
     onFocus: () => send({ type: 'focus' }),
     onChange: (event: { target: { value: string } }) => send({ type: 'type', text: event.target.value }),
     onBlur: () => send({ type: 'leave' }),
