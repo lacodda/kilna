@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { cn } from 'dowel-ui'
-import { useFieldDraft } from './field-draft'
+import { useFieldDraft, type CommitAnswer } from './field-draft'
 
 /*
  * InlineField.
@@ -29,6 +29,13 @@ import { useFieldDraft } from './field-draft'
  * two functions. `parse` answers `null` for an empty box (a value cleared,
  * not a value of zero) and `undefined` for text it cannot read, which the
  * field refuses rather than guesses at.
+ *
+ * **It waits for a save that takes time.** `onCommit` may answer with a
+ * promise - the product's own request. The box is `aria-busy` while it is
+ * out; a rejection keeps what was typed, draws the box in the colour of the
+ * failure, and the next Enter tries the same words again. A field that put
+ * the old value back after a failed request taught the reader to retype
+ * everything, so the recipes used Field and FieldDraft instead.
  */
 
 export interface Codec<T> {
@@ -121,8 +128,10 @@ export interface InlineFieldProps<T> extends InlineFieldBaseProps {
   value: T | null
   /** Called once, with the parsed value, when a change is kept. Return
    * `false` to refuse it - a server that said no - and the field goes back
-   * to the stored value. */
-  onCommit: (value: T | null) => boolean | void
+   * to the stored value. Return a promise to have the field wait: a promise
+   * of `false` refuses the same way, and one that rejects leaves what was
+   * typed in the box, marked as not saved, to try again. */
+  onCommit: (value: T | null) => CommitAnswer
   /** How the value is read from the text and spelled back. Required for
    * anything but text. */
   codec: Codec<T>
@@ -134,8 +143,10 @@ export function InlineField(
     value: string | null
     /** Called once, with the parsed value, when a change is kept. Return
      * `false` to refuse it - a server that said no - and the field goes back
-     * to the stored value. */
-    onCommit: (value: string | null) => boolean | void
+     * to the stored value. Return a promise to have the field wait: a promise
+     * of `false` refuses the same way, and one that rejects leaves what was
+     * typed in the box, marked as not saved, to try again. */
+    onCommit: (value: string | null) => CommitAnswer
     /** How the value is read from the text and spelled back. Left out, the
      * value is plain text. */
     codec?: Codec<string>
@@ -194,6 +205,10 @@ export function InlineField<T>({
           'hover:border-line-2 hover:bg-soft',
           'focus:border-accent focus:bg-soft',
           'aria-invalid:border-bad aria-invalid:focus:border-bad',
+          // A save that failed keeps its words, and the box keeps its border
+          // in the colour of the failure while they wait to be tried again -
+          // undressed, the text would look saved. A save still out dims it.
+          'data-failed:border-bad data-failed:focus:border-bad aria-busy:text-dim',
           'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-transparent disabled:hover:bg-transparent',
           codec.mono && 'font-mono tabular-nums',
         )}

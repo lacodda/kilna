@@ -1,6 +1,7 @@
-import { useState, type HTMLAttributes, type ImgHTMLAttributes, type ReactNode } from 'react'
+import { useState, type CSSProperties, type HTMLAttributes, type ImgHTMLAttributes, type ReactNode } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from 'dowel-ui'
+import { Tooltip, TooltipPopup, TooltipTrigger } from './tooltip'
 
 /*
  * Avatar and AvatarGroup.
@@ -27,20 +28,38 @@ import { cn } from 'dowel-ui'
  * into a hue looks charming on a design page and produces, in a real list,
  * colours that collide with the status vocabulary - a face is not `--bad` -
  * and that differ between products for the same person. The ground is the
- * neutral `--soft`, always, and identity comes from the picture or the
- * letters.
+ * neutral `--soft` unless the caller says otherwise, and identity comes from
+ * the picture or the letters.
+ *
+ * What the caller may say is a `tone`, for a thing rather than a face: a mark
+ * on a work in the hue its profile named - accent, good, warn, bad, info -
+ * with an icon for `fallback`. It is chosen, never computed from the name, so
+ * it means what the palette means everywhere else.
  */
 
 export const avatarVariants = cva(
-  'relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-soft font-medium text-dim select-none',
+  'relative inline-flex shrink-0 items-center justify-center overflow-hidden font-medium select-none',
   {
     variants: {
+      /* The soft ground of each role and its ink, the pairs Badge and Alert
+       * wear - so a tile toned `warn` reads as the warn of everything else. */
+      tone: {
+        neutral: 'bg-soft text-dim',
+        accent: 'bg-accent-soft text-accent',
+        good: 'bg-good-soft text-good',
+        warn: 'bg-warn-soft text-warn',
+        bad: 'bg-bad-soft text-bad',
+        info: 'bg-info-soft text-info',
+      },
+      /* Each size also sizes an icon given as `fallback`, and only one with no
+       * size of its own - Button's rule, for Button's reason: lucide draws at
+       * its own 24px, which is wider than the 20px tile it stands in. */
       size: {
-        xs: 'size-5 text-2xs',
-        sm: 'size-6 text-2xs',
-        md: 'size-8 text-xs',
-        lg: 'size-10 text-sm',
-        xl: 'size-14 text-lg',
+        xs: 'size-5 text-2xs [&_svg:not([class*=size-])]:size-3',
+        sm: 'size-6 text-2xs [&_svg:not([class*=size-])]:size-3.5',
+        md: 'size-8 text-xs [&_svg:not([class*=size-])]:size-4',
+        lg: 'size-10 text-sm [&_svg:not([class*=size-])]:size-5',
+        xl: 'size-14 text-lg [&_svg:not([class*=size-])]:size-7',
       },
       shape: {
         circle: 'rounded-full',
@@ -50,7 +69,7 @@ export const avatarVariants = cva(
         square: 'rounded-md',
       },
     },
-    defaultVariants: { size: 'md', shape: 'circle' },
+    defaultVariants: { tone: 'neutral', size: 'md', shape: 'circle' },
   },
 )
 
@@ -107,10 +126,14 @@ export interface AvatarProps
   imgProps?: Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt' | 'onError'>
 }
 
+/** A role of the palette, for a tile that stands for a thing. */
+export type AvatarTone = NonNullable<VariantProps<typeof avatarVariants>['tone']>
+
 export function Avatar({
   name,
   src,
   fallback,
+  tone,
   size,
   shape,
   imgProps,
@@ -125,7 +148,7 @@ export function Avatar({
 
   return (
     <span
-      className={cn(avatarVariants({ size, shape }), className)}
+      className={cn(avatarVariants({ tone, size, shape }), className)}
       // The tile as a whole is the picture of the person. The `<img>` inside
       // carries `alt=""` so the name is announced once, from here.
       role="img"
@@ -147,12 +170,27 @@ export function Avatar({
   )
 }
 
+/** One tile of a group: a person, or a thing - a mark, a label, a project. */
+export interface AvatarGroupItem {
+  /** Who or what it is: the tile's name for a reader, its tooltip, and the
+   * source of the initials. */
+  name: string
+  /** The picture. */
+  src?: string
+  /** What to draw instead of the initials - an icon, for a thing. */
+  fallback?: ReactNode
+  /** The palette's role for the tile's ground, for a thing whose hue means
+   * something. A face keeps the neutral one. */
+  tone?: AvatarTone
+}
+
 export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
   /** How many tiles to show before the rest become a count. */
   max?: number
-  /** The people. Given as data rather than as children, because the group has
-   * to know how many there are to say how many are hidden. */
-  people: Array<{ name: string; src?: string }>
+  /** The tiles - people, or things. Given as data rather than as children,
+   * because the group has to know how many there are to say how many are
+   * hidden. */
+  people: AvatarGroupItem[]
   /** The size of every tile in the row, the count included. */
   size?: AvatarProps['size']
   /** What the whole row is called, for a screen reader - "Assignees", in the
@@ -161,12 +199,58 @@ export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * A row of faces, overlapping, with a count for the rest.
+ * Each size's tile in spacing steps - its `size-*` above - and how far it
+ * tucks under the one before it, with the class that says so.
+ *
+ * The overlap is about a quarter of the tile. It was 8px at every size, which
+ * left a 20px tile half hidden: fine for initials, but an icon - a mark - was
+ * cut through its middle, and kilna drew its marks with 6px by hand.
+ */
+const TILES = {
+  xs: { steps: 5, overlap: 1.5, tuck: '-ml-1.5' },
+  sm: { steps: 6, overlap: 1.5, tuck: '-ml-1.5' },
+  md: { steps: 8, overlap: 2, tuck: '-ml-2' },
+  lg: { steps: 10, overlap: 2.5, tuck: '-ml-2.5' },
+  xl: { steps: 14, overlap: 3.5, tuck: '-ml-3.5' },
+} as const
+
+/**
+ * The notch a tile cuts out of itself where the tile before it overlaps, with
+ * a gap of 2px around that tile's edge.
+ *
+ * This used to be a ring in the page's colour - `ring-2 ring-bg` - which cut
+ * a clean edge only on the page's own ground. In a table row, a card's header,
+ * a row under the pointer or a picked one, the ring was a band of the wrong
+ * colour around every tile: kilna drew its marks by hand to pass `ring-raise`,
+ * and a row that changed colour on hover had no ring that matched at all. A
+ * notch is transparent, so whatever is under the row shows through it, on
+ * every ground, without anybody naming the ground.
+ *
+ * The centre of the tile in front is `overlap - tile / 2` from this tile's
+ * left edge, on its middle line; everything within its radius plus the gap is
+ * cut away. Spelled in spacing steps, as the sizes are, so it stays exact at
+ * any root font size. The mask colour is only its opacity: opaque keeps.
+ */
+function notch(size: keyof typeof TILES): CSSProperties {
+  const { steps, overlap } = TILES[size]
+  const centre = `calc(var(--spacing) * ${overlap - steps / 2})`
+  const edge = `calc(var(--spacing) * ${steps / 2} + 2px)`
+  const mask = `radial-gradient(circle at ${centre} 50%, transparent ${edge}, black calc(${edge} + 0.5px))`
+  return { maskImage: mask, WebkitMaskImage: mask }
+}
+
+/**
+ * A row of faces - or of things - overlapping, with a count for the rest.
  *
  * The overlap is what makes this a group rather than a list: it says "these
  * belong to one thing" in less width than the names would take. The order is
  * the caller's, and the first tile is on top - the eye reads left to right and
  * the leftmost should be the whole one.
+ *
+ * Each tile says its name on hover and focus, in a tooltip: initials are not a
+ * name, and an icon is not a word - a row of a work's marks as icons is only
+ * readable to the person who chose them. The name is also the tile's own
+ * label, which is what a reader hears; the tooltip is the sighted half of it.
  *
  * The count tile is not an avatar. It has no name behind it, so it is not
  * `role="img"` and gets no label of its own; the group's label covers the row,
@@ -182,6 +266,7 @@ export function AvatarGroup({
 }: AvatarGroupProps) {
   const shown = people.slice(0, Math.max(0, max))
   const hidden = people.length - shown.length
+  const tile = size ?? 'sm'
 
   return (
     <div
@@ -190,29 +275,35 @@ export function AvatarGroup({
       aria-label={label}
       {...props}
     >
-      {shown.map((person, index) => (
-        <Avatar
-          key={`${person.name}-${index}`}
-          name={person.name}
-          src={person.src}
-          size={size}
-          // The ring is the page's own background, so each tile cuts a clean
-          // edge out of the one behind it. `-ml` on all but the first, because
-          // the first has nothing to overlap.
-          //
-          // The stack runs the other way from the DOM: later siblings paint on
-          // top by default, which would put the last face over the first. The
-          // eye reads left to right and expects the leftmost tile whole, so
-          // the order is reversed explicitly.
-          style={{ zIndex: shown.length - index }}
-          className={cn('relative ring-2 ring-bg', index > 0 && '-ml-2')}
-        />
+      {shown.map((item, index) => (
+        <Tooltip key={`${item.name}-${index}`}>
+          <TooltipTrigger
+            render={
+              <Avatar
+                name={item.name}
+                src={item.src}
+                fallback={item.fallback}
+                tone={item.tone}
+                size={size}
+                // The stack runs the other way from the DOM: later siblings
+                // paint on top by default, which would put the last tile over
+                // the first. The eye reads left to right and expects the
+                // leftmost tile whole, so the order is reversed explicitly.
+                // Every tile but the first tucks under the one before it and
+                // cuts its notch; the first has nothing in front of it.
+                style={{ zIndex: shown.length - index, ...(index > 0 ? notch(tile) : undefined) }}
+                className={cn('relative', index > 0 && TILES[tile].tuck)}
+              />
+            }
+          />
+          <TooltipPopup>{item.name}</TooltipPopup>
+        </Tooltip>
       ))}
       {hidden > 0 && (
         <span
-          className={cn(avatarVariants({ size, shape: 'circle' }), 'relative -ml-2 ring-2 ring-bg')}
-          // Behind every face, at the end of the row.
-          style={{ zIndex: 0 }}
+          className={cn(avatarVariants({ size, shape: 'circle' }), 'relative', shown.length > 0 && TILES[tile].tuck)}
+          // Behind every tile, at the end of the row.
+          style={{ zIndex: 0, ...(shown.length > 0 ? notch(tile) : undefined) }}
         >
           +{hidden}
         </span>

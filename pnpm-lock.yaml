@@ -36,8 +36,8 @@ importers:
         specifier: ^3.5.0
         version: 3.5.0
       dowel-ui:
-        specifier: ^1.1.0
-        version: 1.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^1.2.0
+        version: 1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       i18next:
         specifier: ^27.2.7
         version: 27.2.7(typescript@6.0.3)
@@ -1198,8 +1198,8 @@ packages:
   dompurify@3.5.0:
     resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==}
 
-  dowel-ui@1.1.0:
-    resolution: {integrity: sha512-2OtVMj8bHX5alJKJ/xhkJ1hELif7tNarpgDhIkORLLnyEVHSwMBdMtKW6puwRrcHbCwShvC2gjunVHJSFmQBrA==}
+  dowel-ui@1.2.0:
+    resolution: {integrity: sha512-17kLYc1qGMuH+hUF1WItYWX7Gll5lPUewxChjF2C/hvFleVZfMghiUkccq2ZixlAcy/G1Gt3Q19X8makmig22Q==}
     hasBin: true
     peerDependencies:
       react: ^19.0.0
@@ -2889,7 +2889,7 @@ snapshots:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
-  dowel-ui@1.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  dowel-ui@1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       clsx: 2.1.1
       react: 19.3.1
