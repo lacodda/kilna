@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.172.0] - 2026-11-30
+
+### Features
+- Rename and move an attached file, one sortable table, drops on catalogue rows
+
 ## [0.171.0] - 2026-11-27
 
 ### Bug Fixes
