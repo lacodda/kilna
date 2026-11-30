@@ -91,7 +91,7 @@ export function SceneTable({ shots, layers, about, none, children }: Props) {
               `z-sticky` names a variable Tailwind makes no class of, so the
               height is said here, as the catalogue says it. */}
           <TableHead sticky className="z-3 bg-raise">
-            <tr className="border-b border-line caption">
+            <tr className="caption">
               <TableHeader className={cn(heading, 'pr-1 text-right')}>
                 {t('scenes.number')}
               </TableHeader>

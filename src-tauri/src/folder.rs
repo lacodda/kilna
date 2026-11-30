@@ -9,8 +9,11 @@
 //! writes, moves or deletes a byte in it. Two things kilna does there, and
 //! both to the folder itself, never to a file (FR-04, v0.120): it makes the
 //! folder when it is first needed - a person opens it - and it takes away a
-//! folder that holds nothing when its work goes to the trash. A folder with
-//! one file anywhere under it is never removed by anything.
+//! folder that holds nothing when its work goes to the trash, or when the
+//! trash lets go of its work and it has come to hold nothing since. A folder
+//! with one file anywhere under it is never removed by anything. And one
+//! thing it does when asked: a folder named by a work's title moves, whole,
+//! to the work's new title after a rename ([`move_after_rename`]).
 //!
 //! Where a work's folder is comes from two facts kept apart:
 //!
@@ -39,7 +42,7 @@
 use std::path::{Component, Path, PathBuf};
 
 use rusqlite::{Connection, OptionalExtension, params};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::{Error, Result};
@@ -971,6 +974,256 @@ fn place(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<WorkF
         }
     }
     Ok(found)
+}
+
+/// A work's folder a rename of a title leaves under the old name, and where
+/// it goes - one line of what the window offers to move after a rename.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+pub struct FolderMove {
+    /// The work whose folder it is: the one renamed, or one made from it
+    /// whose template reads `{origin.title}`.
+    pub work_id: String,
+    /// That work's title as it reads now.
+    pub title: String,
+    /// Where the folder is, named by the title the work had.
+    pub from: String,
+    /// Where it goes, named by the title it has now.
+    pub to: String,
+}
+
+/// One move as it will be carried out: the line shown, and the place the
+/// folder will be at by its turn - inside a folder an earlier move has
+/// already carried, that is under the earlier move's new name.
+struct Planned {
+    shown: FolderMove,
+    at: PathBuf,
+    to: PathBuf,
+}
+
+/// Where a work's folder lies under `root` as its kind's template names it,
+/// with `origin` standing for what the work is all made from - or nowhere,
+/// when the kind names no folder or the work cannot fill the template.
+fn folder_path(
+    conn: &Connection,
+    config: &ProfileConfig,
+    root: &Path,
+    work: &Work,
+    origin: &Work,
+) -> Option<PathBuf> {
+    let template = config
+        .work_kinds
+        .iter()
+        .find(|kind| kind.key == work.kind)?
+        .folder
+        .clone()?;
+    match resolve(
+        root,
+        &template,
+        &with_month(conn, work),
+        &with_month(conn, origin),
+    )
+    .ok()?
+    {
+        Resolved::At(path) => Some(path),
+        Resolved::Unfilled(_) => None,
+    }
+}
+
+/// Whether two places that are both there are one folder - the same folder
+/// under another case of its name, where the disk does not tell cases apart.
+fn one_folder(a: &Path, b: &Path) -> bool {
+    match (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
+        (Ok(a), Ok(b)) => a == b,
+        _ => false,
+    }
+}
+
+/// Where `path` will be once the planned moves have been carried out in
+/// order: each move whose folder it lies in carries it along.
+fn carried(planned: &[Planned], path: &Path) -> PathBuf {
+    let mut path = path.to_path_buf();
+    for step in planned {
+        if let Ok(rest) = path.strip_prefix(&step.at) {
+            path = step.to.join(rest);
+        }
+    }
+    path
+}
+
+/// The folders a rename of `work_id` from `old_title` leaves where they
+/// were, in the order they are to be moved.
+///
+/// The renamed work's own, and that of every work made from it which takes
+/// it for what it is all made from - a clip's `{origin.title}/clip`, a
+/// short's `{origin.title}/shorts/{n}` - each as its template names it with
+/// the old title and as it names it now. A folder moves when it is there,
+/// the name changes, and nothing stands at the new name: a folder never
+/// lands on another, and a template without `{title}` - the shipped
+/// `{kind}s/{id}` - never moves anything.
+///
+/// The outer folder first, and one that lies inside it rides along: the
+/// short's folder inside the song's goes where the song's goes and is not a
+/// move of its own. A folder that cannot move because its new name is taken
+/// keeps everything inside it where it is, rather than having the tree torn
+/// between two places.
+fn plan_after_rename(conn: &Connection, work_id: &str, old_title: &str) -> Result<Vec<Planned>> {
+    let work = crate::work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
+    let Some(root) = root(conn, &work.profile_id)? else {
+        return Ok(Vec::new());
+    };
+    let root = PathBuf::from(root);
+    if !root.is_dir() || work.title == old_title {
+        return Ok(Vec::new());
+    }
+    let config = crate::profile::config_for(conn, &work.profile_id)?;
+    let mut before = work.clone();
+    before.title = old_title.to_owned();
+
+    // The work itself: what it is made from did not change, and a work made
+    // from nothing is its own origin - with the title it had, and has.
+    let mut candidates = Vec::new();
+    let (origin_before, origin_now) = match crate::publication::origin(conn, &config, &work.id)? {
+        Some(origin) => (origin.clone(), origin),
+        None => (before.clone(), work.clone()),
+    };
+    candidates.push((
+        work.clone(),
+        folder_path(conn, &config, &root, &before, &origin_before),
+        folder_path(conn, &config, &root, &work, &origin_now),
+    ));
+    // What is made from it, when it is what that is all made from.
+    for (id, _) in crate::link::descendants(conn, &work.id)? {
+        let Some(made) = crate::work::get(conn, &id)? else {
+            continue;
+        };
+        let reads_it = crate::publication::origin(conn, &config, &id)?
+            .is_some_and(|origin| origin.id == work.id);
+        if !reads_it {
+            continue;
+        }
+        candidates.push((
+            made.clone(),
+            folder_path(conn, &config, &root, &made, &before),
+            folder_path(conn, &config, &root, &made, &work),
+        ));
+    }
+
+    let mut found: Vec<(Work, PathBuf, PathBuf)> = candidates
+        .into_iter()
+        .filter_map(|(made, from, to)| Some((made, from?, to?)))
+        .filter(|(_, from, to)| from != to && from.is_dir())
+        .collect();
+    // Outer folders first; the sort keeps the renamed work ahead of what was
+    // made from it at the same depth.
+    found.sort_by_key(|(_, from, _)| from.components().count());
+
+    let mut planned: Vec<Planned> = Vec::new();
+    let mut held: Vec<PathBuf> = Vec::new();
+    for (made, from, to) in found {
+        if held.iter().any(|stuck| from.starts_with(stuck))
+            || planned
+                .iter()
+                .any(|step| step.shown.from == from.to_string_lossy())
+        {
+            continue;
+        }
+        let at = carried(&planned, &from);
+        if at == to {
+            continue;
+        }
+        if to.exists() && !one_folder(&at, &to) {
+            held.push(from);
+            continue;
+        }
+        planned.push(Planned {
+            shown: FolderMove {
+                work_id: made.id.clone(),
+                title: made.title.clone(),
+                from: from.to_string_lossy().into_owned(),
+                to: to.to_string_lossy().into_owned(),
+            },
+            at,
+            to,
+        });
+    }
+    Ok(planned)
+}
+
+/// The folders a rename of `work_id` from `old_title` leaves under the old
+/// name, and where each would go - outer folders first, a folder inside one
+/// that moves riding along with it (see [`plan_after_rename`]). Empty when
+/// the space has no media folder, or nothing is named by the title.
+pub fn moves_after_rename(
+    conn: &Connection,
+    work_id: &str,
+    old_title: &str,
+) -> Result<Vec<FolderMove>> {
+    Ok(plan_after_rename(conn, work_id, old_title)?
+        .into_iter()
+        .map(|step| step.shown)
+        .collect())
+}
+
+/// Move the folders a rename left under the old name to the name the work
+/// has now - asked for by the person, after the rename, never by the rename
+/// itself (wish 8254). Answers with what was moved.
+///
+/// The moves are worked out again here rather than taken from the window:
+/// the disk may have changed since it asked, and a folder is moved only
+/// when it is still there and nothing has come to stand at its new name.
+/// Each folder is renamed whole, its new parent made first, and the folders
+/// it leaves behind holding nothing (`songs/`, once its only song moved
+/// out) are taken away, up to the media folder and never past it. A row
+/// that named a file in a moved folder names it where it now lies.
+///
+/// Not an operation: where a work's folder lies is a place on this machine
+/// (ADR 0057), as the media folder is.
+pub fn move_after_rename(
+    conn: &Connection,
+    work_id: &str,
+    old_title: &str,
+) -> Result<Vec<FolderMove>> {
+    let work = crate::work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
+    let Some(root) = root(conn, &work.profile_id)? else {
+        return Ok(Vec::new());
+    };
+    let root = PathBuf::from(root);
+    let mut moved = Vec::new();
+    for step in plan_after_rename(conn, work_id, old_title)? {
+        // Gone since, or something has come to stand where it was going.
+        if !step.at.is_dir() || (step.to.exists() && !one_folder(&step.at, &step.to)) {
+            continue;
+        }
+        let failed = |cause: std::io::Error| {
+            Error::refused("folder.moveFailed")
+                .param("path", step.shown.from.clone())
+                .param("cause", cause.to_string())
+        };
+        if let Some(parent) = step.to.parent() {
+            std::fs::create_dir_all(parent).map_err(failed)?;
+        }
+        std::fs::rename(&step.at, &step.to).map_err(failed)?;
+        crate::db::unit::atomically(conn, |tx| {
+            crate::asset::repoint(tx, &step.at, &step.to).map(|_| ())
+        })?;
+        leave_no_empty_parents(&step.at, &root);
+        moved.push(step.shown);
+    }
+    Ok(moved)
+}
+
+/// Take away the folders above `left` that hold nothing now that what was in
+/// them moved out, nearest first, stopping at the first that holds anything
+/// and never reaching the media folder itself. Only an empty folder is
+/// removed - the call refuses one with anything in it.
+fn leave_no_empty_parents(left: &Path, root: &Path) {
+    let mut dir = left.parent();
+    while let Some(here) = dir {
+        if !lies_under(here, root) || std::fs::remove_dir(here).is_err() {
+            break;
+        }
+        dir = here.parent();
+    }
 }
 
 /// Make a work's folder if it is not there, so that it is there to be
@@ -2089,5 +2342,180 @@ mod tests {
         );
         assert!(lies_under(&month.join("a.mp3"), dir.path()));
         assert!(!lies_under(dir.path(), dir.path()));
+    }
+
+    /// A space whose songs are kept by `{title}` and their shorts inside
+    /// them by `{origin.title}/shorts/{n}`, a song and a short made from it,
+    /// each folder holding a file.
+    fn titled_folders() -> (Connection, String, tempfile::TempDir, Work, Work) {
+        let (conn, profile_id) = crate::fixtures::workspace();
+        let dir = tempfile::tempdir().unwrap();
+        set_root(
+            &conn,
+            &profile_id,
+            Some(&dir.path().to_string_lossy()),
+            "2030-01-01T00:00:00.000Z",
+        )
+        .unwrap();
+        let mut config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        for kind in &mut config.work_kinds {
+            match kind.key.as_str() {
+                "song" => kind.folder = Some("{title}".into()),
+                "short" => kind.folder = Some("{origin.title}/shorts/{n}".into()),
+                _ => {}
+            }
+        }
+        crate::profile::update_config(&conn, &profile_id, &config).unwrap();
+        let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        let song = crate::fixtures::song(&conn, &profile_id, "Harbour lights");
+        let short = crate::actions::work::derive(&conn, &song.id, "short", None, None, None)
+            .unwrap()
+            .work;
+        for (work, name) in [(&song, "mix.wav"), (&short, "cut.mp4")] {
+            let made = ensure(&conn, &config, work).unwrap();
+            std::fs::write(Path::new(&made.path.unwrap()).join(name), b"x").unwrap();
+        }
+        assert!(
+            dir.path()
+                .join("Harbour lights")
+                .join("shorts")
+                .join("1")
+                .join("cut.mp4")
+                .is_file()
+        );
+        (conn, profile_id, dir, song, short)
+    }
+
+    fn rename(conn: &Connection, work_id: &str, title: &str) {
+        crate::actions::work::update(
+            conn,
+            work_id,
+            crate::work::WorkPatch {
+                title: Some(title.into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    }
+
+    /// A folder named by the title follows a rename when asked to: the
+    /// song's folder moves whole, and the short's inside it rides along
+    /// rather than moving on its own (wish 8254).
+    #[test]
+    fn a_folder_named_by_the_title_follows_a_rename() {
+        let (conn, _, dir, song, _) = titled_folders();
+        rename(&conn, &song.id, "Harbour nights");
+        let old = dir.path().join("Harbour lights");
+        let new = dir.path().join("Harbour nights");
+
+        let moves = moves_after_rename(&conn, &song.id, "Harbour lights").unwrap();
+        assert_eq!(
+            moves,
+            [FolderMove {
+                work_id: song.id.clone(),
+                title: "Harbour nights".into(),
+                from: old.to_string_lossy().into_owned(),
+                to: new.to_string_lossy().into_owned(),
+            }],
+            "one move: the short's folder goes inside the song's"
+        );
+        assert!(old.is_dir() && !new.exists(), "a look moves nothing");
+
+        let moved = move_after_rename(&conn, &song.id, "Harbour lights").unwrap();
+        assert_eq!(moved, moves);
+        assert!(!old.exists());
+        assert!(new.join("mix.wav").is_file());
+        assert!(new.join("shorts").join("1").join("cut.mp4").is_file());
+        assert!(
+            moves_after_rename(&conn, &song.id, "Harbour lights")
+                .unwrap()
+                .is_empty(),
+            "nothing is left under the old name"
+        );
+    }
+
+    /// A short's own folder moves when it does not lie inside the song's -
+    /// the song's kept by its id - and a file of the workspace in a moved
+    /// folder is found where it now lies.
+    #[test]
+    fn a_folder_made_from_the_renamed_work_moves_on_its_own() {
+        let (conn, profile_id, dir, song, short) = titled_folders();
+        let mut config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        for kind in &mut config.work_kinds {
+            if kind.key == "song" {
+                kind.folder = Some("{kind}s/{id}".into());
+            }
+        }
+        crate::profile::update_config(&conn, &profile_id, &config).unwrap();
+        let cut = dir
+            .path()
+            .join("Harbour lights")
+            .join("shorts")
+            .join("1")
+            .join("cut.mp4");
+        conn.execute(
+            "INSERT INTO asset (id, profile_id, work_id, kind, path, created_at)
+             VALUES ('cut', ?1, ?2, 'attachment', ?3, 't')",
+            params![profile_id, short.id, cut.to_string_lossy()],
+        )
+        .unwrap();
+        rename(&conn, &song.id, "Harbour nights");
+
+        let moved = move_after_rename(&conn, &song.id, "Harbour lights").unwrap();
+        assert_eq!(moved.len(), 1);
+        assert_eq!(moved[0].work_id, short.id);
+        let landed = dir
+            .path()
+            .join("Harbour nights")
+            .join("shorts")
+            .join("1")
+            .join("cut.mp4");
+        assert!(landed.is_file());
+        assert!(
+            !dir.path().join("Harbour lights").join("shorts").exists(),
+            "the folders it left holding nothing go"
+        );
+        assert!(
+            dir.path().join("Harbour lights").join("mix.wav").is_file(),
+            "a folder holding a file stays"
+        );
+        let path: String = conn
+            .query_row("SELECT path FROM asset WHERE id = 'cut'", [], |row| {
+                row.get(0)
+            })
+            .unwrap();
+        assert_eq!(path, landed.to_string_lossy());
+    }
+
+    /// Nothing moves onto a folder that is already there, and a template
+    /// that does not read the title moves nothing.
+    #[test]
+    fn a_taken_name_or_a_template_without_the_title_moves_nothing() {
+        let (conn, profile_id, dir, song, _) = titled_folders();
+        rename(&conn, &song.id, "Storm pipes");
+        std::fs::create_dir_all(dir.path().join("Storm pipes")).unwrap();
+        assert!(
+            moves_after_rename(&conn, &song.id, "Harbour lights")
+                .unwrap()
+                .is_empty(),
+            "the song's folder may not land on another, and the short's stays inside it"
+        );
+        assert!(
+            move_after_rename(&conn, &song.id, "Harbour lights")
+                .unwrap()
+                .is_empty()
+        );
+        assert!(dir.path().join("Harbour lights").join("mix.wav").is_file());
+
+        let mut config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        for kind in &mut config.work_kinds {
+            kind.folder = Some("{kind}s/{id}".into());
+        }
+        crate::profile::update_config(&conn, &profile_id, &config).unwrap();
+        assert!(
+            moves_after_rename(&conn, &song.id, "Harbour lights")
+                .unwrap()
+                .is_empty()
+        );
     }
 }

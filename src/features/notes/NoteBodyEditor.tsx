@@ -1,6 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getCurrentWebview } from '@tauri-apps/api/webview'
 import type { Asset } from '@/lib/api/types'
 import {
   attachPicture,
@@ -12,6 +11,7 @@ import {
 import { say } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Textarea, type TextareaProps } from '@/components/ui/textarea'
+import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 /**
  * A note's body being written, with pictures (v0.93): a picture pasted from
@@ -71,27 +71,15 @@ export function NoteBodyEditor({
   // Files dropped on the window while the body is open. The event belongs to
   // the whole window, as on the Files tab, so this listens only while the
   // editor is on screen; a file that is not a picture is left alone.
-  const arriving = useRef(arrive)
-  useLayoutEffect(() => {
-    arriving.current = arrive
+  useDesktopDrop('window', (paths) => {
+    const pictures = paths.filter(isPicturePath)
+    if (pictures.length === 0) return
+    const at = box.current?.selectionStart ?? latest.current.length
+    arrive(
+      pictures.map((path) => attachPicture(noteId, path)),
+      at,
+    )
   })
-  useEffect(() => {
-    const subscription = getCurrentWebview().onDragDropEvent(({ payload }) => {
-      if (payload.type !== 'drop') return
-      const pictures = payload.paths.filter(isPicturePath)
-      if (pictures.length === 0) return
-      const at = box.current?.selectionStart ?? latest.current.length
-      arriving.current(
-        pictures.map((path) => attachPicture(noteId, path)),
-        at,
-      )
-    })
-    return () => {
-      void subscription.then((unlisten) => {
-        unlisten()
-      })
-    }
-  }, [noteId])
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">

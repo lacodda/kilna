@@ -224,9 +224,9 @@ export function IdeaBoard({ work, board, onTaken }: Props) {
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <ChipGroup
           aria-label={t('ideas.filter')}
+          required
           value={[filter]}
-          onValueChange={(next) => {
-            const [picked] = next
+          onValueChange={([picked]) => {
             if (picked !== undefined) setFilter(picked as BoardFilter)
           }}
         >

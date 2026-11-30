@@ -128,7 +128,9 @@ export function Markdown({
     for (const [index, { host }] of codeBlocks.entries()) {
       const block = blocks[index]
       if (block === undefined) continue
-      block.classList.add('group', 'relative')
+      // A named group: an answer is itself a `group`, and a bare one here
+      // showed every copy button of the answer under the pointer at once.
+      block.classList.add('group/copy', 'relative')
       block.appendChild(host)
     }
 

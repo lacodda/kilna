@@ -1,17 +1,25 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { open } from '@tauri-apps/plugin-dialog'
-import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { Image as ImageIcon, Paperclip, Upload, X } from 'lucide-react'
-import { attachAsset, chooseCover, detachAsset } from '@/lib/api/assets'
-import type { Asset, Work } from '@/lib/api/types'
+import {
+  attachAsset,
+  chooseCover,
+  detachAsset,
+  moveAssetToFolder,
+  renameAsset,
+} from '@/lib/api/assets'
+import type { Asset, Work, WorkFolder } from '@/lib/api/types'
+import { announceEdited } from '@/lib/edited'
 import {
   arrange,
+  assetName,
   ATTACHED_PLACES,
   CATEGORIES,
   categoryOf,
   entryOfAsset,
+  liesUnder,
   loadLook,
   opensInSystem,
   saveLook,
@@ -28,7 +36,9 @@ import { PICTURES } from '@/lib/media'
 import { cn } from '@/lib/utils'
 import { hasDoors, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
+import { PromptDialog } from '@/components/AppDialog'
 import { ConfirmAction } from '@/components/ConfirmAction'
+import { useDesktopDrop } from '@/components/useDesktopDrop'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Frame } from '@/components/ui/frame'
 import { Scroll } from '@/components/Scroll'
@@ -63,13 +73,15 @@ const COVER = 'cover'
  */
 export function FilesTab({ work }: Props) {
   const { t } = useTranslation()
+  const client = useQueryClient()
   const { config } = useProfile()
   // A cover is what a work going out wears; a song, which goes out only as
   // what is made from it, has its folder here and no cover to set.
   const covered = hasDoors(config, work.kind) || vocabularyOf(config, work.kind).cover
   const [busy, setBusy] = useState(false)
-  // The file whose removal is being asked about.
+  // The file whose removal is being asked about, and the one being renamed.
   const [leaving, setLeaving] = useState<Asset | null>(null)
+  const [renaming, setRenaming] = useState<Asset | null>(null)
   // How the tab is arranged: the person's, kept on this machine, and one
   // for the attached files and the folder on disk alike.
   const [look, setLook] = useState<FilesLook>(() => loadLook())
@@ -105,7 +117,7 @@ export function FilesTab({ work }: Props) {
       if (only === undefined) return
       say.ok(
         attached.length === 1
-          ? t('files.attached', { name: only.original_name ?? '' })
+          ? t('files.attached', { name: assetName(only) })
           : t('files.attachedMany', { count: attached.length }),
       )
     },
@@ -129,6 +141,36 @@ export function FilesTab({ work }: Props) {
     onSuccess: () => say.ok(t('files.menu.coverSet')),
   })
 
+  // What the person calls a file (FR-14): a name of its own over the one it
+  // arrived under, recorded, so an undo puts the old one back. The file on
+  // disk keeps its name; a name typed back to the one it came with, or
+  // nothing, is no name of its own.
+  const relabel = useAppMutation({
+    mutationFn: ({ asset, name }: { asset: Asset; name: string }) =>
+      renameAsset(asset.id, name === '' || name === asset.original_name ? null : name),
+    failure: 'files.menu.renameFailed',
+    onSuccess: () =>
+      announceEdited({
+        client,
+        message: t('files.menu.renamed'),
+        refresh: [keys.assetsFor(work.id), keys.covers, keys.journal],
+      }),
+  })
+
+  // Out of the workspace's own copies and into the work's folder (v0.172) -
+  // the other way from copying a folder's file in. It stays attached, and is
+  // the person's file from then on: emptying the trash never takes it.
+  const moveOut = useAppMutation({
+    mutationFn: (asset: Asset) => moveAssetToFolder(asset.id),
+    failure: 'files.menu.toFolderFailed',
+    onSuccess: (moved) =>
+      announceEdited({
+        client,
+        message: t('files.menu.movedToFolder', { name: assetName(moved) }),
+        refresh: [keys.assetsFor(work.id), keys.folderFor(work.id), keys.covers],
+      }),
+  })
+
   /** Ask for files and attach them - the other way in is dropping them on
       the tab. A cover is one picture; anything else is any files at all. */
   const pick = async (kind?: string) => {
@@ -150,31 +192,12 @@ export function FilesTab({ work }: Props) {
     }
   }
 
-  // Files dropped on the window. The event has no target - it belongs to the
-  // whole window - so this listens only while the tab is open, and a drop
+  // Files dropped on the window. The drop is the window's - Tauri takes it
+  // before the page - so this listens only while the tab is open, and a drop
   // anywhere in it lands here. A person on another tab drops onto nothing,
   // which is better than a picture arriving on a work they were not looking
-  // at.
-  const [over, setOver] = useState(false)
-  useEffect(() => {
-    const subscription = getCurrentWebview().onDragDropEvent(({ payload }) => {
-      if (payload.type === 'over') {
-        setOver(true)
-        return
-      }
-      setOver(false)
-      if (payload.type !== 'drop' || payload.paths.length === 0) return
-      attach.mutate({ sources: payload.paths })
-    })
-    return () => {
-      void subscription.then((unlisten) => {
-        unlisten()
-      })
-    }
-    // `attach` is stable enough for this: the mutation is recreated on every
-    // render, and re-subscribing on each one would drop events mid-flight.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [work.id])
+  // at; the catalogue's rows take a drop for the work under the pointer.
+  const over = useDesktopDrop('window', (sources) => attach.mutate({ sources }))
 
   const all = useMemo(() => files.data ?? [], [files.data])
   // The newest cover is the cover (the backend answers the same way); the
@@ -186,6 +209,9 @@ export function FilesTab({ work }: Props) {
     [all, cover?.id],
   )
   const groups = arrange(entries, look, ATTACHED_PLACES)
+
+  const assetOf = (entry: FileEntry): Asset | null =>
+    all.find((asset) => asset.id === entry.key) ?? null
 
   const counts = useMemo(() => {
     const counted = Object.fromEntries(CATEGORIES.map((one) => [one, 0])) as Record<
@@ -220,7 +246,7 @@ export function FilesTab({ work }: Props) {
       label: sightOf(entry) === 'sound' ? t('files.menu.play') : t('files.menu.view'),
       onSelect: () => openEntry(entry),
     },
-    ...(opensInSystem(entry.name)
+    ...(opensInSystem(entry)
       ? [
           {
             key: 'outside',
@@ -230,6 +256,23 @@ export function FilesTab({ work }: Props) {
         ]
       : []),
     { key: 'reveal', label: t('folder.reveal'), onSelect: () => gestures.reveal(entry) },
+    {
+      key: 'rename',
+      label: t('files.menu.rename'),
+      onSelect: () => setRenaming(assetOf(entry)),
+    },
+    ...(movable(folder.data, entry)
+      ? [
+          {
+            key: 'toFolder',
+            label: t('files.menu.toFolder'),
+            onSelect: () => {
+              const asset = assetOf(entry)
+              if (asset !== null) moveOut.mutate(asset)
+            },
+          },
+        ]
+      : []),
     { key: 'save', label: t('files.menu.saveCopy'), onSelect: () => gestures.saveCopy(entry) },
     { key: 'path', label: t('files.menu.copyPath'), onSelect: () => gestures.copyPath(entry) },
     ...(covered && entry.category === 'image' && !entry.roles.includes('cover')
@@ -245,7 +288,7 @@ export function FilesTab({ work }: Props) {
       key: 'remove',
       label: t('files.detach'),
       danger: true,
-      onSelect: () => setLeaving(all.find((asset) => asset.id === entry.key) ?? null),
+      onSelect: () => setLeaving(assetOf(entry)),
     },
   ]
 
@@ -308,6 +351,8 @@ export function FilesTab({ work }: Props) {
               <FileEntries
                 groups={groups}
                 view={look.view}
+                sort={look}
+                onSort={(sorted) => arrangeAs({ ...look, ...sorted })}
                 headingOf={(group) =>
                   group.by === 'type'
                     ? t(`files.category.${group.key}`)
@@ -327,7 +372,7 @@ export function FilesTab({ work }: Props) {
                     // theme's raised surface, which reads over a dark still
                     // and a light one.
                     className="rounded-sm bg-raise/85 shadow-lift not-data-disabled:hover:bg-raise"
-                    onClick={() => setLeaving(all.find((asset) => asset.id === entry.key) ?? null)}
+                    onClick={() => setLeaving(assetOf(entry))}
                   >
                     <X aria-hidden />
                   </Button>
@@ -336,7 +381,7 @@ export function FilesTab({ work }: Props) {
             )
           }
         </Loaded>
-        <FolderSection work={work} look={look} />
+        <FolderSection work={work} look={look} onLook={arrangeAs} />
       </Scroll>
 
       <FileViewer
@@ -345,6 +390,26 @@ export function FilesTab({ work }: Props) {
         onChange={setViewing}
         onOpenOutside={gestures.openOutside}
         onReveal={gestures.reveal}
+      />
+
+      {/* A name for the screen: the file keeps the one it has on disk. */}
+      <PromptDialog
+        open={renaming !== null}
+        onOpenChange={(asking) => {
+          if (!asking) setRenaming(null)
+        }}
+        title={t('files.menu.renameTitle', { name: nameOf(renaming) })}
+        label={t('files.menu.renameLabelAttached')}
+        description={t('files.menu.renameBodyAttached', {
+          name: renaming?.original_name ?? '',
+        })}
+        initialValue={nameOf(renaming)}
+        confirmLabel={t('files.menu.renameConfirm')}
+        onSubmit={(name) => {
+          if (renaming !== null && name.trim() !== nameOf(renaming)) {
+            relabel.mutate({ asset: renaming, name: name.trim() })
+          }
+        }}
       />
 
       {/* Asked, because nothing brings it back: the file leaves the workspace
@@ -367,9 +432,21 @@ export function FilesTab({ work }: Props) {
   )
 }
 
-/** What a file is called on screen: the name it arrived under. */
+/** What a file is called on screen. */
 function nameOf(asset: Asset | null): string {
-  return asset === null ? '' : (asset.original_name ?? asset.label ?? asset.id)
+  return asset === null ? '' : assetName(asset)
+}
+
+/**
+ * Whether an attached file can be moved into its work's folder: the work has
+ * one to name - a media folder on this machine and a kind that names its
+ * folders - and the file is not in it already, but among the workspace's own
+ * copies. The backend says the last word; this only decides the offer.
+ */
+function movable(folder: WorkFolder | undefined, entry: FileEntry): boolean {
+  if (folder?.root === undefined) return false
+  if (folder.state !== 'found' && folder.state !== 'absent') return false
+  return !liesUnder(entry.path, folder.root)
 }
 
 /**

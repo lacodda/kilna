@@ -65,6 +65,8 @@
     "renameHint": "Enter saves, Escape cancels",
     "copied": "Copied",
     "copyFailed": "Could not copy that.",
+    "copyAgain": "Press it again - the clipboard may have been busy.",
+    "copyNoClipboard": "This window has no clipboard to copy to.",
     "choice": "{{field}}: {{value}}",
     "standsOn": "{{status}} · as {{kind}} {{day}}",
     "madeFrom": "from “{{title}}”",
@@ -798,6 +800,8 @@
     "count_other": "{{count}} works",
     "selectAll": "Select every work shown",
     "select": "Select {{title}}",
+    "droppedOn_one": "{{count}} file attached to “{{title}}”.",
+    "droppedOn_other": "{{count}} files attached to “{{title}}”.",
     "rowMenu": "What to do with {{title}}",
     "chosen_one": "{{count}} chosen",
     "chosen_other": "{{count}} chosen",
@@ -1394,6 +1398,11 @@
       "renameConfirm": "Rename",
       "renamed": "File renamed.",
       "renameFailed": "Could not rename the file.",
+      "renameLabelAttached": "What it is called here",
+      "renameBodyAttached": "On disk it keeps its own name, {{name}}. Leave this empty, or type that name, and it goes by it again.",
+      "toFolder": "Move into the work’s folder",
+      "movedToFolder": "“{{name}}” is in the work’s folder now.",
+      "toFolderFailed": "Could not move the file into the work’s folder.",
       "toBin": "Move to the recycle bin",
       "toBinTitle": "Move “{{name}}” to the recycle bin?",
       "toBinBody": "The file leaves the folder for the system’s recycle bin, and can be brought back from there. Undo in kilna does not bring it back.",
@@ -1435,6 +1444,14 @@
     "truncated": "Showing the first {{count}} files.",
     "reveal": "Show where it lies",
     "copyIn": "Copy into the workspace",
+    "moveTitle_one": "Move the folder too?",
+    "moveTitle_other": "Move the {{count}} folders too?",
+    "moveBody": "Named by the title, they stay under the old one unless they move. The files inside move with them.",
+    "moveList": "Folders to move",
+    "moveConfirm": "Move",
+    "moved_one": "Folder moved.",
+    "moved_other": "{{count}} folders moved.",
+    "moveFailed": "Could not move the folder.",
     "number": "No.",
     "finished": {
       "found": "Finished file: {{file}} - the newest that matches {{rule}}.",
@@ -2548,6 +2565,8 @@
     "canonLink.delete": "removing a relation",
     "asset.setRole": "a picture's role",
     "asset.chooseCover": "choosing a cover",
+    "asset.rename": "renaming a file",
+    "asset.moveToFolder": "moving a file into its work’s folder",
     "term.create": "adding a term",
     "term.update": "an edit to a term",
     "term.link": "naming a work for a term",
@@ -3514,7 +3533,8 @@
     },
     "undo": {
       "nothing": "There is nothing to undo.",
-      "stale": "Something else has happened since; there is nothing to undo here."
+      "stale": "Something else has happened since; there is nothing to undo here.",
+      "fileMoved": "The file is not where it was left, or its old place is taken: “{{path}}”. Nothing was moved back."
     },
     "proposal": {
       "alreadyApplied": "This proposal is already applied.",
@@ -3594,7 +3614,8 @@
       "nameTaken": "A file called “{{name}}” is already there.",
       "renameFailed": "Could not rename the file to “{{name}}”: {{cause}}",
       "copyFailed": "Could not save the copy to {{path}}: {{cause}}",
-      "trashFailed": "Could not move “{{path}}” to the recycle bin: {{cause}}"
+      "trashFailed": "Could not move “{{path}}” to the recycle bin: {{cause}}",
+      "moveFailed": "Could not move the folder “{{path}}”: {{cause}}"
     },
     "asset": {
       "inlineNeedsNote": "A picture in a text belongs to a note.",
@@ -3609,7 +3630,11 @@
       "unknownRole": "A picture of a card is a portrait, a reference, an outfit, a mood, a still or a mark, not «{{role}}».",
       "coverOnlyOnWorks": "Only a picture of a work can be its cover.",
       "notAPicture": "Only a cover or a candidate for one can be chosen as the cover.",
-      "saveFailed": "Could not save “{{path}}”: {{cause}}"
+      "saveFailed": "Could not save “{{path}}”: {{cause}}",
+      "notInWorkspace": "This file is not one the workspace keeps a copy of: it already lies where it is yours.",
+      "noWork": "This file belongs to no work, so there is no work’s folder to move it to.",
+      "noFolder": "The work’s folder could not be named, so the file stays where it is.",
+      "moveFailed": "Could not move “{{path}}”: {{cause}}"
     },
     "clone": {
       "needsTitle": "A clone is given a title."

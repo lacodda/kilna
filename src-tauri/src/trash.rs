@@ -542,13 +542,21 @@ pub fn discard_minted(
     // A work's folder, found while the work still is. One that holds
     // nothing goes with the work (FR-04): it was made by opening it, and an
     // undo of the work's making should not leave it behind. One that holds a
-    // file is never touched - not here, not by a purge, not by anything.
+    // file is never touched while it does - but the entry remembers where it
+    // is, so that once the person has emptied it by hand a purge takes the
+    // empty shell away (see `forget_folders`). Found by the work's template
+    // it could not be: by then the work is no more than a snapshot.
     let folder = (entity == Entity::Work)
         .then(|| crate::folder::standing(conn, id))
         .flatten();
     let entry = atomically(conn, |tx| discard_in(tx, entity, id, &minted))?;
-    if let Some(folder) = folder {
-        crate::folder::remove_if_empty(&folder);
+    if let Some(folder) = folder
+        && !crate::folder::remove_if_empty(&folder)
+    {
+        conn.execute(
+            "UPDATE deletion SET folder = ?2 WHERE id = ?1",
+            params![entry, folder.to_string_lossy()],
+        )?;
     }
     Ok(entry)
 }
@@ -1018,13 +1026,15 @@ pub fn purge(conn: &Connection, deletion_id: &str) -> Result<()> {
             .optional()?
             .ok_or_else(|| Error::not_found("deletion", deletion_id))?;
 
-        // The files of everything this purge forgets, read while the entries
-        // that name them are still there.
+        // The files of everything this purge forgets, and the folders, read
+        // while the entries that name them are still there.
         let mut files = snapshot_files(tx, "deletion.id = ?1", deletion_id)?;
+        let mut folders = entry_folders(tx, "deletion.id = ?1", deletion_id)?;
         tx.execute("DELETE FROM deletion WHERE id = ?1", params![deletion_id])?;
 
         if Entity::parse(&entity)? == Entity::Work {
             files.extend(snapshot_files(tx, CHILDREN_OF_WORK, &entity_id)?);
+            folders.extend(entry_folders(tx, CHILDREN_OF_WORK, &entity_id)?);
             tx.execute(
                 &format!("DELETE FROM deletion WHERE {CHILDREN_OF_WORK}"),
                 params![entity_id],
@@ -1034,6 +1044,7 @@ pub fn purge(conn: &Connection, deletion_id: &str) -> Result<()> {
         // could only ever be restored onto it.
         if Entity::parse(&entity)? == Entity::Note {
             files.extend(snapshot_files(tx, CHILDREN_OF_NOTE, &entity_id)?);
+            folders.extend(entry_folders(tx, CHILDREN_OF_NOTE, &entity_id)?);
             tx.execute(
                 &format!("DELETE FROM deletion WHERE {CHILDREN_OF_NOTE}"),
                 params![entity_id],
@@ -1041,6 +1052,7 @@ pub fn purge(conn: &Connection, deletion_id: &str) -> Result<()> {
         }
 
         forget_files(tx, files);
+        forget_folders(tx, folders);
         Ok(())
     })
 }
@@ -1071,13 +1083,46 @@ const CHILDREN_OF_WORK: &str =
 pub fn empty(conn: &Connection, profile_id: &str) -> Result<usize> {
     atomically(conn, |tx| {
         let files = snapshot_files(tx, "deletion.profile_id = ?1", profile_id)?;
+        let folders = entry_folders(tx, "deletion.profile_id = ?1", profile_id)?;
         let gone = tx.execute(
             "DELETE FROM deletion WHERE profile_id = ?1",
             params![profile_id],
         )?;
         forget_files(tx, files);
+        forget_folders(tx, folders);
         Ok(gone)
     })
+}
+
+/// The folders some entries remember: a work's folder that held a file when
+/// the work was discarded, and so stayed (see [`discard_minted`]).
+fn entry_folders(conn: &Connection, condition: &str, value: &str) -> Result<Vec<String>> {
+    // `condition` comes from this file, never from input.
+    let mut statement = conn.prepare(&format!(
+        "SELECT folder FROM deletion WHERE ({condition}) AND folder IS NOT NULL"
+    ))?;
+    let folders = statement
+        .query_map(params![value], |row| row.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(folders)
+}
+
+/// Take away the folders a purge let go of that hold nothing now - emptied
+/// by hand while their works waited in the trash - once the purge is
+/// committed (FR-04).
+///
+/// Only [`crate::folder::remove_if_empty`]: a folder with one file anywhere
+/// under it stays exactly as it stands, as it did when its work was
+/// discarded. After the commit, for the reason [`forget_files`] gives.
+fn forget_folders(conn: &Connection, folders: Vec<String>) {
+    if folders.is_empty() {
+        return;
+    }
+    crate::db::unit::after_commit(conn, move |_| {
+        for folder in &folders {
+            crate::folder::remove_if_empty(std::path::Path::new(folder));
+        }
+    });
 }
 
 /// The files the asset rows in some entries' snapshots point at.
@@ -2188,6 +2233,78 @@ mod tests {
         assert!(
             std::path::Path::new(&reference.path).exists(),
             "the work still shows this picture"
+        );
+    }
+
+    /// A work's folder that held a file when the work went to the trash
+    /// stays, and its entry remembers where; emptied by hand while the work
+    /// waits, the folder goes when the entry is deleted for good - by a
+    /// purge, or by emptying the trash - and one still holding a file does
+    /// not (FR-04).
+    #[test]
+    fn a_folder_emptied_while_its_work_waits_goes_when_the_trash_lets_go() {
+        let (conn, profile_id) = fixtures::workspace();
+        let dir = tempfile::tempdir().unwrap();
+        crate::folder::set_root(
+            &conn,
+            &profile_id,
+            Some(&dir.path().to_string_lossy()),
+            "2030-01-01T00:00:00.000Z",
+        )
+        .unwrap();
+        let mut config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        for kind in &mut config.work_kinds {
+            kind.folder = Some("{kind}s/{id}".into());
+        }
+        crate::profile::update_config(&conn, &profile_id, &config).unwrap();
+        let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+
+        let mut held = Vec::new();
+        for title in ["Purged", "Emptied with the trash", "Still holds a take"] {
+            let made = work::create(&conn, &profile_id, song(title)).unwrap();
+            let folder = std::path::PathBuf::from(
+                crate::folder::ensure(&conn, &config, &made)
+                    .unwrap()
+                    .path
+                    .unwrap(),
+            );
+            std::fs::create_dir_all(folder.join("raw")).unwrap();
+            std::fs::write(folder.join("raw").join("take.wav"), b"RIFF").unwrap();
+            let entry = discard(&conn, Entity::Work, &made.id).unwrap();
+            assert!(folder.is_dir(), "a folder holding a file stays");
+            let remembered: Option<String> = conn
+                .query_row(
+                    "SELECT folder FROM deletion WHERE id = ?1",
+                    params![entry],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert_eq!(
+                remembered,
+                Some(folder.to_string_lossy().into_owned()),
+                "and the entry remembers where it is"
+            );
+            held.push((entry, folder));
+        }
+        // Emptied by hand, the first two; the empty `raw/` stays behind, as
+        // it does when a person drags the files out.
+        for (_, folder) in &held[..2] {
+            std::fs::remove_file(folder.join("raw").join("take.wav")).unwrap();
+        }
+
+        purge(&conn, &held[0].0).unwrap();
+        assert!(!held[0].1.exists(), "an emptied folder goes at the purge");
+        assert!(held[1].1.is_dir(), "the purge takes only its own entry's");
+
+        empty(&conn, &profile_id).unwrap();
+        assert!(!held[1].1.exists(), "emptying the trash takes it too");
+        assert!(
+            held[2].1.join("raw").join("take.wav").is_file(),
+            "a folder holding a file is never removed"
+        );
+        assert!(
+            dir.path().join("songs").is_dir(),
+            "nor anything above a work's folder"
         );
     }
 }

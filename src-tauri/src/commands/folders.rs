@@ -7,7 +7,7 @@ use tauri::{AppHandle, Manager, State};
 
 use super::active;
 use crate::error::{Error, Result};
-use crate::folder::{self, WorkFolder};
+use crate::folder::{self, FolderMove, WorkFolder};
 use crate::state::AppState;
 
 /// The media folder of the active workspace on this machine, if one is set.
@@ -199,6 +199,36 @@ pub fn trash_folder_file(
             .param("cause", cause.to_string())
     })?;
     folder::of_work(&conn, &config, &work)
+}
+
+/// The folders a rename of a work's title leaves under the old name: its
+/// own, and those of the works made from it, when the kind's template reads
+/// the title. What the window offers to move after a rename, before it
+/// moves anything.
+#[tauri::command(async)]
+pub fn work_folder_moves(
+    state: State<'_, AppState>,
+    work_id: String,
+    old_title: String,
+) -> Result<Vec<FolderMove>> {
+    folder::moves_after_rename(&state.conn(), &work_id, &old_title)
+}
+
+/// Move the folders a rename of a work's title left under the old name to
+/// the name it has now, and answer with what was moved.
+///
+/// Written past the actions and the log, as the media folder is: where a
+/// work's folder lies is a place on this machine, never part of the
+/// workspace a replay rebuilds or a sync carries (ADR 0057). The rows that
+/// named a file in a moved folder are pointed at it where it now lies -
+/// paths of this machine too, which no replay rebuilds.
+#[tauri::command(async)]
+pub fn move_work_folders(
+    state: State<'_, AppState>,
+    work_id: String,
+    old_title: String,
+) -> Result<Vec<FolderMove>> {
+    folder::move_after_rename(&state.conn(), &work_id, &old_title)
 }
 
 fn work_and_config(

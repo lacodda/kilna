@@ -4,8 +4,9 @@ import { Link } from 'react-router'
 import { save } from '@tauri-apps/plugin-dialog'
 import { ArrowLeft, Pencil, Star } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import type { MetaField, ProfileConfig, Work } from '@/lib/api/types'
+import type { FolderMove, MetaField, ProfileConfig, Work } from '@/lib/api/types'
 import { exportParcel, parcelFileName, workMarkdown, writeTextFile } from '@/lib/api/data'
+import { moveWorkFolders, workFolderMoves } from '@/lib/api/folders'
 import { updateWork } from '@/lib/api/works'
 import { useBlindJudging } from '@/lib/blindJudging'
 import { useCardView } from '@/features/work/cardView'
@@ -28,8 +29,10 @@ import {
   vocabularyOf,
 } from '@/lib/useProfile'
 import { useStar } from '@/lib/useStar'
+import { onCopyFailure } from '@/lib/copyFailure'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
+import { Dialog } from '@/components/AppDialog'
 import { Copyable } from '@/components/ui/copyable'
 import { CopyButton } from '@/components/ui/copy-button'
 import { Input } from '@/components/ui/input'
@@ -244,16 +247,42 @@ function Title({ work }: { work: Work }) {
   const star = useStar(work.id)
   const starred = work.bookmarked_at !== null
 
+  // The folders the rename left under the old title, while the offer to
+  // move them stands - with the title they are named by.
+  const [moving, setMoving] = useState<{ before: string; moves: FolderMove[] } | null>(null)
+
   const rename = useAppMutation({
-    mutationFn: (next: string) => updateWork(work.id, { title: next }),
+    // The title it had goes along, so the folders it named can be found.
+    mutationFn: ({ next }: { next: string; before: string }) =>
+      updateWork(work.id, { title: next }),
     failure: 'toast.workSaveFailed',
-    onSuccess: (updated) => {
+    onSuccess: (updated, { before }) => {
       client.setQueryData(keys.work(work.id), updated)
       announceEdited({
         client,
         message: t('toast.workRenamed'),
         refresh: [keys.works, keys.catalogue, keys.journal],
       })
+      // A folder named by the title (a kind's template that reads {title},
+      // or a made work's that reads {origin.title}) would stay under the old
+      // one: offered to move with it (v0.172). Asked rather than done - the
+      // folder is the person's, on their disk, and kilna's undo does not
+      // reach it. A look that fails offers nothing: the rename stands.
+      void workFolderMoves(work.id, before)
+        .then((moves) => {
+          if (moves.length > 0) setMoving({ before, moves })
+        })
+        .catch(() => undefined)
+    },
+  })
+
+  const move = useAppMutation({
+    mutationFn: (before: string) => moveWorkFolders(work.id, before),
+    failure: 'folder.moveFailed',
+    refresh: [keys.folders],
+    onSuccess: (moved) => {
+      setMoving(null)
+      say.ok(t('folder.moved', { count: moved.length }))
     },
   })
 
@@ -263,17 +292,14 @@ function Title({ work }: { work: Work }) {
     // An empty box or an unchanged name is a cancel, not an error: nothing was
     // asked for, so nothing is said about it.
     if (next === '' || next === work.title) return
-    rename.mutate(next)
+    rename.mutate({ next, before: work.title })
   }
 
   // The tick only after the clipboard confirms — the rule from v0.28: telling
   // someone a copy succeeded when it did not is worse than saying nothing.
   // Both copies below draw and announce their own tick; only a refusal is
-  // raised here, as a toast. The copy says that the clipboard said no, not
-  // why, so the toast carries the fact alone.
-  const refused = (ok: boolean) => {
-    if (!ok) say.failed(t('work.copyFailed'))
-  }
+  // raised here, as a toast, with what to do about it.
+  const refused = onCopyFailure(t)
 
   // `group`: the title's copy button shows while the name's row is pointed at.
   return (
@@ -344,6 +370,37 @@ function Title({ work }: { work: Work }) {
           <WorkVibe work={work} />
         </>
       )}
+
+      {/* The folders the old title named, and where the new one puts them. */}
+      <Dialog
+        open={moving !== null}
+        onOpenChange={(open) => {
+          if (!open) setMoving(null)
+        }}
+        title={t('folder.moveTitle', { count: moving?.moves.length ?? 0 })}
+        description={t('folder.moveBody')}
+        footer={
+          <Button
+            variant="primary"
+            disabled={move.isPending}
+            onClick={() => {
+              if (moving !== null) move.mutate(moving.before)
+            }}
+          >
+            {t('folder.moveConfirm')}
+          </Button>
+        }
+      >
+        <ul aria-label={t('folder.moveList')} className="flex flex-col gap-2 text-sm">
+          {(moving?.moves ?? []).map((one) => (
+            <li key={one.work_id} className="flex min-w-0 flex-col gap-0.5">
+              <span className="font-semibold">{one.title}</span>
+              <span className="selectable font-mono text-xs break-all text-dim">{one.from}</span>
+              <span className="selectable font-mono text-xs break-all">→ {one.to}</span>
+            </li>
+          ))}
+        </ul>
+      </Dialog>
     </span>
   )
 }

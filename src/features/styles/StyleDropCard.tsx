@@ -5,7 +5,7 @@ import { ImagePlus } from 'lucide-react'
 import { PICTURES } from '@/lib/media'
 import { cn } from '@/lib/utils'
 import { TileButton } from '@/components/ui/tile-button'
-import { useWindowDrop } from '@/features/styles/useWindowDrop'
+import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 interface Props {
   /** Make a style of these files. */
@@ -26,7 +26,7 @@ interface Props {
 export function StyleDropCard({ onPaths, busy }: Props) {
   const { t } = useTranslation()
   const zone = useRef<HTMLLIElement>(null)
-  const over = useWindowDrop(zone, onPaths)
+  const over = useDesktopDrop(zone, onPaths)
 
   const pick = async () => {
     const picked = await openFile({

@@ -396,6 +396,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0063_score_judged_text.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 64,
+        name: "deletion_folder",
+        sql: include_str!("../../migrations/0064_deletion_folder.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

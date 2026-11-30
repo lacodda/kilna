@@ -10,6 +10,8 @@ import type { Cover, CoverPrompts as Prompts, CoverView } from '@/lib/api/types'
 import { formatStamp } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { say } from '@/lib/toast'
+import { sayCopyFailed } from '@/lib/copyFailure'
+import type { CopyFailure } from '@/components/ui/copy-button'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/copy-button'
 import { Panel } from '@/components/ui/panel'
@@ -126,9 +128,9 @@ function useCopied(view: CoverView, change: (patch: (cover: Cover) => Cover) => 
         at: new Date().toISOString(),
       },
     }))
-  const copied = (ok: boolean) => {
-    if (!ok) say.failed(t('work.copyFailed'))
-    else record(prompts)
+  const copied = (ok: boolean, failure?: CopyFailure) => {
+    if (ok) record(prompts)
+    else sayCopyFailed(t, failure)
   }
   const whole = [
     prompts.picture,

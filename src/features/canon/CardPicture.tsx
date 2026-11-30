@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { fileSrc } from '@/lib/api/assets'
 import type { Asset } from '@/lib/api/types'
 import { RowMenu } from '@/components/RowMenu'
+import { Tile, TileAction } from '@/components/ui/tile-button'
 import { cn } from '@/lib/utils'
 
 /** The roles a picture of a card can have; the backend holds the same six. */
@@ -32,9 +33,10 @@ export function CardPicture({
   const { t } = useTranslation()
   const role = t(`canon.role.${picture.kind}`, { defaultValue: picture.kind })
   return (
-    <figure
+    <Tile
+      render={<figure />}
       className={cn(
-        'group relative shrink-0 overflow-hidden ring-in bg-soft',
+        'shrink-0 overflow-hidden ring-in bg-soft',
         small ? 'size-12 rounded-md' : 'aspect-square rounded-lg',
         chosen && 'ring-2 ring-accent',
       )}
@@ -51,22 +53,27 @@ export function CardPicture({
           {role}
         </figcaption>
       )}
-      <div className="absolute top-0.5 right-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-        <RowMenu
-          label={t('canon.pictureActions')}
-          actions={[
-            ...(onChoose !== undefined && !chosen
-              ? [{ key: 'choose', label: t('canon.kitUse'), onSelect: onChoose }]
-              : []),
-            ...PICTURE_ROLES.filter((one) => one !== picture.kind).map((one) => ({
-              key: one,
-              label: t('canon.makeRole', { role: t(`canon.role.${one}`) }),
-              onSelect: () => onRole(one),
-            })),
-            { key: 'remove', label: t('canon.removePicture'), danger: true, onSelect: onRemove },
-          ]}
-        />
-      </div>
-    </figure>
+      <RowMenu
+        label={t('canon.pictureActions')}
+        trigger={
+          <TileAction
+            label={t('canon.pictureActions')}
+            // A fact's picture is 48px: the corner closer in.
+            className={small ? 'top-0.5 end-0.5 size-5' : undefined}
+          />
+        }
+        actions={[
+          ...(onChoose !== undefined && !chosen
+            ? [{ key: 'choose', label: t('canon.kitUse'), onSelect: onChoose }]
+            : []),
+          ...PICTURE_ROLES.filter((one) => one !== picture.kind).map((one) => ({
+            key: one,
+            label: t('canon.makeRole', { role: t(`canon.role.${one}`) }),
+            onSelect: () => onRole(one),
+          })),
+          { key: 'remove', label: t('canon.removePicture'), danger: true, onSelect: onRemove },
+        ]}
+      />
+    </Tile>
   )
 }

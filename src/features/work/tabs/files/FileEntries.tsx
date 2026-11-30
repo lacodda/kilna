@@ -1,9 +1,16 @@
 import { cloneElement, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleCheck, File, Film, Image as ImageIcon, Music, Play } from 'lucide-react'
-import type { FileCategory, FileEntry, FileGroup, FileRole, FileView } from '@/lib/fileList'
+import type {
+  FileCategory,
+  FileEntry,
+  FileGroup,
+  FileRole,
+  FileView,
+  FilesLook,
+  SortBy,
+} from '@/lib/fileList'
 import { formatBytes, formatMoment } from '@/lib/format'
-import { extensionOf } from '@/lib/media'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,7 +20,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSortHeader,
 } from '@/components/ui/table'
+import type { Sort } from '@/components/ui/table-sort'
 import { TileButton } from '@/components/ui/tile-button'
 import { MediaPreview } from '@/components/MediaPreview'
 import { RowContextMenu, type RowAction } from '@/components/RowMenu'
@@ -21,6 +30,11 @@ import { RowContextMenu, type RowAction } from '@/components/RowMenu'
 interface Props {
   groups: FileGroup[]
   view: FileView
+  /** How the files are sorted, for the table's headings to show and change
+   *  - the one sort the toolbar has too. */
+  sort?: Pick<FilesLook, 'sort' | 'descending'>
+  /** A heading pressed: sort by its column, or the other way round. */
+  onSort?: (sort: Pick<FilesLook, 'sort' | 'descending'>) => void
   /** What a group is called. */
   headingOf: (group: FileGroup) => string
   /** A heading that is a path - a folder's name - is set in the mono face. */
@@ -56,6 +70,8 @@ const CATEGORY_ICON: Record<FileCategory, typeof File> = {
 export function FileEntries({
   groups,
   view,
+  sort,
+  onSort,
   headingOf,
   pathHeadings = false,
   onOpen,
@@ -64,6 +80,22 @@ export function FileEntries({
   menu,
   playing,
 }: Props) {
+  const one = { onOpen, openLabel, actions, menu, playing }
+  // The table is one, with the groups as rows of it (v0.172): a table of its
+  // own per group could not be sorted by its headings, and its columns lined
+  // up from one group to the next only by being given fixed widths.
+  if (view === 'table') {
+    return (
+      <EntryTable
+        groups={groups}
+        headingOf={headingOf}
+        pathHeadings={pathHeadings}
+        sort={sort}
+        onSort={onSort}
+        {...one}
+      />
+    )
+  }
   return (
     <div className="flex flex-col gap-3">
       {groups.map((group) => (
@@ -76,27 +108,10 @@ export function FileEntries({
           >
             {headingOf(group)} · {group.entries.length}
           </h3>
-          {view === 'table' ? (
-            <EntryTable
-              entries={group.entries}
-              onOpen={onOpen}
-              openLabel={openLabel}
-              actions={actions}
-              menu={menu}
-              playing={playing}
-            />
-          ) : view === 'list' ? (
+          {view === 'list' ? (
             <ul className="flex flex-col">
               {group.entries.map((entry) => (
-                <EntryRow
-                  key={entry.key}
-                  entry={entry}
-                  onOpen={onOpen}
-                  openLabel={openLabel}
-                  actions={actions}
-                  menu={menu}
-                  playing={playing}
-                />
+                <EntryRow key={entry.key} entry={entry} {...one} />
               ))}
             </ul>
           ) : (
@@ -109,16 +124,7 @@ export function FileEntries({
               )}
             >
               {group.entries.map((entry) => (
-                <EntryTile
-                  key={entry.key}
-                  entry={entry}
-                  large={view === 'large'}
-                  onOpen={onOpen}
-                  openLabel={openLabel}
-                  actions={actions}
-                  menu={menu}
-                  playing={playing}
-                />
+                <EntryTile key={entry.key} entry={entry} large={view === 'large'} {...one} />
               ))}
             </ul>
           )}
@@ -207,7 +213,7 @@ function EntryTile({
           // A sound has nothing to look at: the way to hear it, and its kind.
           <span className="flex flex-col items-center gap-1.5 font-mono text-xs tracking-caption text-faint uppercase">
             <Play aria-hidden className="size-8 rounded-full bg-accent p-2 text-on-accent" />
-            {extensionOf(entry.name)}
+            {entry.ending}
           </span>
         ) : (
           <MediaPreview
@@ -292,21 +298,67 @@ function EntryRow({ entry, onOpen, openLabel, actions, menu, playing }: One) {
   )
 }
 
-/** The files as a table: name, type, role, size, when it last changed. */
+/** The table's columns a heading sorts by, and the sort each one is. */
+const SORTED_BY: Record<string, SortBy> = {
+  name: 'name',
+  type: 'category',
+  size: 'size',
+  modified: 'modified',
+}
+
+/**
+ * The files as one table: name, type, role, size, when it last changed - the
+ * groups as rows across it, each heading the files under it. A heading
+ * sorts every group by its column; pressed again, the other way round.
+ */
 function EntryTable({
-  entries,
+  groups,
+  headingOf,
+  pathHeadings,
+  sort,
+  onSort,
   onOpen,
   openLabel,
   actions,
   menu,
   playing,
-}: Pick<Props, 'onOpen' | 'openLabel' | 'actions' | 'menu' | 'playing'> & {
-  entries: FileEntry[]
-}) {
+}: Pick<
+  Props,
+  | 'groups'
+  | 'headingOf'
+  | 'pathHeadings'
+  | 'sort'
+  | 'onSort'
+  | 'onOpen'
+  | 'openLabel'
+  | 'actions'
+  | 'menu'
+  | 'playing'
+>) {
   const { t } = useTranslation()
+  const columns = actions === undefined ? 5 : 6
+  const shown: Sort | undefined =
+    sort === undefined
+      ? undefined
+      : {
+          column:
+            Object.keys(SORTED_BY).find((column) => SORTED_BY[column] === sort.sort) ?? 'name',
+          direction: sort.descending ? 'desc' : 'asc',
+        }
+  const sortBy = (column: string) => {
+    const by = SORTED_BY[column]
+    if (by === undefined || onSort === undefined) return
+    onSort({ sort: by, descending: sort?.sort === by ? !sort.descending : false })
+  }
+  const heading = (column: string, label: string, numeric = false) =>
+    onSort === undefined ? (
+      <TableHeader numeric={numeric}>{label}</TableHeader>
+    ) : (
+      <TableSortHeader column={column} sort={shown} onSortChange={sortBy} numeric={numeric}>
+        {label}
+      </TableSortHeader>
+    )
   return (
-    // Fixed widths: each group is a table of its own, and columns sized by
-    // what each happens to hold would not line up from one group to the next.
     <Table className="table-fixed">
       <colgroup>
         <col />
@@ -318,11 +370,11 @@ function EntryTable({
       </colgroup>
       <TableHead>
         <TableRow>
-          <TableHeader>{t('files.column.name')}</TableHeader>
-          <TableHeader>{t('files.column.type')}</TableHeader>
+          {heading('name', t('files.column.name'))}
+          {heading('type', t('files.column.type'))}
           <TableHeader>{t('files.column.role')}</TableHeader>
-          <TableHeader numeric>{t('files.column.size')}</TableHeader>
-          <TableHeader>{t('files.column.modified')}</TableHeader>
+          {heading('size', t('files.column.size'), true)}
+          {heading('modified', t('files.column.modified'))}
           {actions !== undefined && (
             <TableHeader>
               <span className="sr-only">{t('files.column.actions')}</span>
@@ -330,56 +382,73 @@ function EntryTable({
           )}
         </TableRow>
       </TableHead>
-      <TableBody>
-        {entries.map((entry) => {
-          const Icon = CATEGORY_ICON[entry.category]
-          const ending = extensionOf(entry.name)
-          return (
-            <Held
-              key={entry.key}
-              entry={entry}
-              menu={menu}
-              render={<TableRow className="group" selected={playing === entry.path} />}
+      {groups.map((group) => (
+        <TableBody key={group.key}>
+          {/* The group's heading, as a row the width of the table: a
+              heading of the rows under it, for a reader as for the eye. */}
+          <TableRow>
+            <th
+              scope="rowgroup"
+              colSpan={columns}
+              className={cn(
+                'caption px-3 pt-3 pb-1 text-left',
+                pathHeadings && group.by === 'place' && 'font-mono normal-case',
+              )}
             >
-              <TableCell className="min-w-0">
-                <span className="flex min-w-0 items-center gap-2">
-                  <Icon aria-hidden className="size-3.5 shrink-0 text-faint" />
-                  <Button
-                    variant="link"
-                    className="min-w-0 justify-start truncate text-sm text-text"
-                    title={openLabel(entry)}
-                    onClick={() => onOpen(entry)}
-                  >
-                    <span className="truncate">{entry.name}</span>
-                  </Button>
-                </span>
-              </TableCell>
-              <TableCell className="whitespace-nowrap text-dim">
-                {t(`files.category.${entry.category}`)}
-                {ending !== '' && (
-                  <span className="ml-1.5 font-mono text-xs text-faint uppercase">{ending}</span>
-                )}
-              </TableCell>
-              <TableCell className="whitespace-nowrap">
-                <Roles roles={entry.roles} />
-              </TableCell>
-              <TableCell numeric className="whitespace-nowrap text-dim">
-                {formatBytes(entry.size)}
-              </TableCell>
-              <TableCell className="whitespace-nowrap text-dim">
-                {entry.modified === undefined ? '' : formatMoment(entry.modified)}
-              </TableCell>
-              {actions !== undefined && (
-                <TableCell className="whitespace-nowrap">
-                  <span className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
-                    {actions(entry)}
+              {headingOf(group)} · {group.entries.length}
+            </th>
+          </TableRow>
+          {group.entries.map((entry) => {
+            const Icon = CATEGORY_ICON[entry.category]
+            return (
+              <Held
+                key={entry.key}
+                entry={entry}
+                menu={menu}
+                render={<TableRow className="group" selected={playing === entry.path} />}
+              >
+                <TableCell className="min-w-0">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Icon aria-hidden className="size-3.5 shrink-0 text-faint" />
+                    <Button
+                      variant="link"
+                      className="min-w-0 justify-start truncate text-sm text-text"
+                      title={openLabel(entry)}
+                      onClick={() => onOpen(entry)}
+                    >
+                      <span className="truncate">{entry.name}</span>
+                    </Button>
                   </span>
                 </TableCell>
-              )}
-            </Held>
-          )
-        })}
-      </TableBody>
+                <TableCell className="whitespace-nowrap text-dim">
+                  {t(`files.category.${entry.category}`)}
+                  {entry.ending !== '' && (
+                    <span className="ml-1.5 font-mono text-xs text-faint uppercase">
+                      {entry.ending}
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  <Roles roles={entry.roles} />
+                </TableCell>
+                <TableCell numeric className="whitespace-nowrap text-dim">
+                  {formatBytes(entry.size)}
+                </TableCell>
+                <TableCell className="whitespace-nowrap text-dim">
+                  {entry.modified === undefined ? '' : formatMoment(entry.modified)}
+                </TableCell>
+                {actions !== undefined && (
+                  <TableCell className="whitespace-nowrap">
+                    <span className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
+                      {actions(entry)}
+                    </span>
+                  </TableCell>
+                )}
+              </Held>
+            )
+          })}
+        </TableBody>
+      ))}
     </Table>
   )
 }

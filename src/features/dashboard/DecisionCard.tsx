@@ -11,6 +11,7 @@ import { StageDial } from '@/components/StageDial'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Panel } from '@/components/ui/panel'
+import { Tile, TileAction } from '@/components/ui/tile-button'
 import { when } from '@/features/dashboard/when'
 
 interface Props {
@@ -53,7 +54,7 @@ export function DecisionCard({ decision, onSelect, onDismiss, dismissing = false
   })()
 
   return (
-    <Panel className="group relative flex min-w-0 flex-col overflow-hidden ring-in">
+    <Tile render={<Panel />} className="overflow-hidden ring-in">
       <span
         aria-hidden
         className="block h-10 shrink-0"
@@ -97,20 +98,15 @@ export function DecisionCard({ decision, onSelect, onDismiss, dismissing = false
           one - a release leaves this list when it is ready or moved, and
           there is nothing to put away. */}
       {onDismiss !== undefined && (
-        <div className="absolute top-1.5 right-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-          <Button
-            variant="icon"
-            size="icon-xs"
-            className="bg-raise/80"
-            aria-label={t('findings.dismiss')}
-            title={t('findings.dismissHint')}
-            disabled={dismissing}
-            onClick={onDismiss}
-          >
-            <X aria-hidden />
-          </Button>
-        </div>
+        <TileAction
+          label={t('findings.dismiss')}
+          title={t('findings.dismissHint')}
+          disabled={dismissing}
+          onClick={onDismiss}
+        >
+          <X aria-hidden />
+        </TileAction>
       )}
-    </Panel>
+    </Tile>
   )
 }

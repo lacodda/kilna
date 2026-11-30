@@ -31,18 +31,31 @@ export interface RowAction {
  * that opens the menu is still inside that row, and the row opens the work
  * when clicked. Without this, opening the menu would also open the work.
  */
-export function RowMenu({ actions, label }: { actions: RowAction[]; label: string }) {
+export function RowMenu({
+  actions,
+  label,
+  trigger,
+}: {
+  actions: RowAction[]
+  label: string
+  /** The button that opens it, when it is not the three dots of a row - the
+   *  corner of a picture, `<TileAction label={label} />`. It is named by the
+   *  caller, since the caller draws it. */
+  trigger?: React.ReactElement<Record<string, unknown>>
+}) {
   return (
     <Menu>
       <MenuTrigger
         render={
-          <Button
-            variant="icon"
-            size="icon-sm"
-            aria-label={label}
-            title={label}
-            onClick={(event) => event.stopPropagation()}
-          />
+          trigger ?? (
+            <Button
+              variant="icon"
+              size="icon-sm"
+              aria-label={label}
+              title={label}
+              onClick={(event) => event.stopPropagation()}
+            />
+          )
         }
       >
         <MoreHorizontal aria-hidden />

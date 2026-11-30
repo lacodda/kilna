@@ -194,7 +194,11 @@ function Drawer({
           of a swipe and captures it: the bar of a scrolling list could not
           be dragged, and a selection begun in an answer moved the panel
           instead. A panel of text to read, select and scroll is closed by
-          its cross, by Escape and by a click beside it. */}
+          its cross, by Escape and by a click beside it. Since dowel-ui 1.1
+          ScrollArea's bars opt out by themselves, but the selection still
+          needs this: dowel's DrawerPopup puts no `Drawer.Content` around
+          what it holds, which is what Base UI reads to leave a mouse
+          selection alone. */}
       <DrawerPopup size="xl" className="bg-bg p-4" data-base-ui-swipe-ignore="">
         <ChatSurface
           list="side"

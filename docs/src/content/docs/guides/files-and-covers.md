@@ -16,6 +16,11 @@ once: a picture, a sound, a clip, a text, subtitles, a PDF, an archive (only
 pictures until v0.121). A tab with nothing attached draws the place to drop
 the first ones. The one thing that has to be a picture is a cover.
 
+Files dropped on a work's row in the [catalogue](/kilna/guides/the-catalogue/)
+are attached to that work (v0.172): the row under the pointer is lit while
+they are held over it. A drop anywhere else on the window lands nowhere, so a
+file never arrives on a work you were not looking at.
+
 ## Looking through the files
 
 The bar under the buttons arranges the tab - the attached files and the
@@ -31,7 +36,9 @@ folder on disk together - and is remembered on this machine:
 - **Sort by** name, date changed, size or type, and the arrow beside it
   turns the order round.
 - **Large icons, tiles, list, table** - the table has the type, the role, the
-  size and when the file last changed beside each name.
+  size and when the file last changed beside each name. It is one table, the
+  groups as rows across it (v0.172), and a heading sorts every group by its
+  column - pressed again, the other way round; the bar's sort follows it.
 
 A file says what it is to the work with a tag: **Cover**, **Candidate**, or
 **Finished file**.
@@ -43,7 +50,8 @@ to another program):
 
 - **a picture** - fitted to the window, with its size in pixels; **+** and
   **−**, or `Ctrl` and the wheel, enlarge it up to four times its own size,
-  **Fit** and **100%** go back;
+  and an enlarged picture is dragged about with the mouse (v0.172); **Fit**
+  and **100%** go back;
 - **a clip** - played with its sound and its own controls, the whole screen
   among them, at the speed you pick;
 - **a text** - a lyric, subtitles, notes, a table (`txt`, `md`, `srt`, `vtt`,
@@ -56,8 +64,9 @@ to another program):
 A sound is not looked at: it plays in the [player on the card](#the-player),
 and the file that is playing is marked among the rest.
 
-The arrows at the foot - and `←` `→` on the keyboard - go to the file before
-and after, in the order the tab shows them. **Show where it lies** opens the
+The viewer opens with the keyboard on its close button, so `Enter` or
+`Escape` leaves it. The arrows at the foot - and `←` `→` on the keyboard - go
+to the file before and after, in the order the tab shows them. **Show where it lies** opens the
 file manager on it, and **Open in its program** hands it to the program your
 system opens it with - offered for a picture, a clip, a sound and a plain
 document, never for a program.
@@ -68,6 +77,20 @@ A right click on a file opens its menu. For any file: **Look at it**, **Open
 in its program**, **Show where it lies**, **Save a copy…** and **Copy the
 path**; a picture can be made the cover. An attached file is removed from
 here - it goes to kilna's trash.
+
+An attached file has two more (v0.172):
+
+- **Rename…** - what it is called on the card, in the catalogue's player and
+  everywhere else kilna names it. The file keeps its own name on disk; an
+  empty name, or the one it arrived under, makes it go by that again. A
+  rename is recorded, so **Undo** takes it back.
+- **Move into the work's folder** - for a file the workspace keeps a copy of
+  (attached before the space had a media folder, or in a space that has one
+  now): the copy moves into the work's folder, to the place a file attached
+  today would land, and stays attached. From then on it is yours - emptying
+  the trash never deletes it. The other way from **Copy into the
+  workspace**, and offered only when the work has a folder to move it to.
+  **Undo** moves it back.
 
 A file of the folder on disk has four more: **Rename…** - a name, in the
 folder it lies in, never onto a file that is already there; when it is the
@@ -288,8 +311,27 @@ file goes with it, and comes back the next time it is opened if the work is
 restored. A folder with one file anywhere under it is never removed: not by
 deleting the work, not by emptying the trash, not by an undo.
 
+A folder emptied by hand while its work waits in the trash goes when the
+trash is emptied, or the work is deleted for good (v0.172); until then it
+stood empty for good.
+
 The list is read again whenever you come back to the window, so a render
 finished in another program is there when you return.
+
+### Renaming a work whose folder is named by its title
+
+A template that reads `{title}` - or `{origin.title}`, for the works made
+from it - names the folder after the work. Renaming the work on its card asks
+since v0.172 whether to move the folders the old title named: the work's own,
+and those of the works made from it that are named by it, each listed with
+where it is and where the new title puts it. **Move** moves them with their
+files; a folder nested in another moves with it. Leaving them leaves them
+where they are, under the old name - the work then finds no folder until one
+is made again. The move is your disk's, not the workspace's: an undo of the
+rename does not move the folders back. The shipped profiles name folders by
+the id, which a rename never moves.
+
+See [ADR 0091](https://github.com/lacodda/kilna/blob/main/docs/adr/0091-a-works-folder-moves-only-when-asked-and-the-trash-remembers-it.md).
 
 ### Moving the folders to a new layout
 

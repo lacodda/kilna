@@ -43,7 +43,16 @@ import { useFileGestures } from '@/features/work/tabs/files/useFileGestures'
  * lies, played in the card's player, or copied into the workspace - which is
  * the one way a file of the folder becomes the work's own.
  */
-export function FolderSection({ work, look }: { work: Work; look: FilesLook }) {
+export function FolderSection({
+  work,
+  look,
+  onLook,
+}: {
+  work: Work
+  look: FilesLook
+  /** A table heading pressed: the one look of the tab, sorted another way. */
+  onLook: (look: FilesLook) => void
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const folder = useQuery(queries.folder(work.id))
@@ -114,6 +123,7 @@ export function FolderSection({ work, look }: { work: Work; look: FilesLook }) {
           folder={folder.data}
           work={work}
           look={look}
+          onLook={onLook}
           onSettings={(section) => void navigate(`/settings/${section}`)}
         />
       )}
@@ -126,11 +136,13 @@ function FolderBody({
   folder,
   work,
   look,
+  onLook,
   onSettings,
 }: {
   folder: WorkFolder
   work: Work
   look: FilesLook
+  onLook: (look: FilesLook) => void
   onSettings: (section: string) => void
 }) {
   const { t } = useTranslation()
@@ -177,6 +189,7 @@ function FolderBody({
           work={work}
           finished={folder.file}
           look={look}
+          onLook={onLook}
         />
       )
   }
@@ -296,12 +309,14 @@ function FolderFiles({
   work,
   finished,
   look,
+  onLook,
 }: {
   files: FolderFile[]
   truncated: boolean
   work: Work
   finished: FinishedFile
   look: FilesLook
+  onLook: (look: FilesLook) => void
 }) {
   const { t } = useTranslation()
   const { config } = useProfile()
@@ -380,7 +395,7 @@ function FolderFiles({
         label: sightOf(entry) === 'sound' ? t('files.menu.play') : t('files.menu.view'),
         onSelect: () => open(entry),
       },
-      ...optional(opensInSystem(entry.name), {
+      ...optional(opensInSystem(entry), {
         key: 'outside',
         label: t('viewer.openOutside'),
         onSelect: () => gestures.openOutside(entry),
@@ -417,6 +432,8 @@ function FolderFiles({
         <FileEntries
           groups={groups}
           view={look.view}
+          sort={look}
+          onSort={(sorted) => onLook({ ...look, ...sorted })}
           pathHeadings
           headingOf={(group) =>
             group.by === 'type'

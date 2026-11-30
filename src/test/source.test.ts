@@ -201,20 +201,17 @@ describe('every component', () => {
     // enough for its own case and both kept: a field's ring is drawn inside
     // its box, and a region that scrolls pads its content by the ring's
     // width, so a button or a row against its edge keeps its ring too.
-    const fields = rules(entryStylesheet()).filter(({ selectors }) =>
-      selectors.some((one) =>
-        /input.*textarea.*:focus-visible|textarea\)?:focus-visible/.test(one),
-      ),
+    // Since dowel-ui 1.1 the first is the field's own - kilna's stylesheet
+    // said it for every field until v0.172 - and a dialog's body pads itself.
+    expect(read('src/components/ui/input.tsx'), "a field's ring inside its box").toMatch(
+      /focus-visible:-outline-offset-2/,
     )
-    expect(
-      fields.some(({ body }) => /outline-offset:\s*-2px/.test(body)),
-      "a field's ring inside its box",
-    ).toBe(true)
 
     const scroll = read('src/components/Scroll.tsx')
     expect(scroll).toMatch(/const SAFE = 'p-0\.5'/)
     expect(scroll).toMatch(/className=\{cn\(!bound && SAFE, contentClassName\)\}/)
-    expect(read('src/components/AppDialog.tsx')).toMatch(/DIALOG_STACK = '[^']*\bpy-1\.5\b[^']*'/)
+    const body = read('src/components/ui/dialog.tsx')
+    expect(body.slice(body.indexOf('export function DialogBody'))).toMatch(/'py-1\.5'/)
   })
 
   it('rings what a clipped region holds inside its box, where the region has no room', () => {

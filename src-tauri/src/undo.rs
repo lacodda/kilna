@@ -192,6 +192,8 @@ pub fn reversible(kind: &str) -> bool {
             | "canonLink.delete"
             | "asset.setRole"
             | "asset.chooseCover"
+            | "asset.rename"
+            | "asset.moveToFolder"
             | "term.create"
             | "term.update"
             | "term.link"
@@ -595,6 +597,34 @@ pub(crate) fn reverse(
         "asset.chooseCover" => {
             let before: Vec<(String, String)> = from_params(params, "before")?;
             apply(conn, |tx| crate::asset::restore_kinds(tx, &before))?;
+        }
+        // A file is called what it was called before, or shown by the name
+        // it arrived under again when it had no label. The bytes were never
+        // touched. A workspace rebuilt from the log has no asset rows (see
+        // `replay.rs`), so there is nothing there to call anything.
+        "asset.rename" => {
+            let id = required(params, "id")?;
+            let before: Option<String> = from_params(params, "before")?;
+            apply(conn, |tx| {
+                if crate::asset::get(tx, &id)?.is_none() {
+                    return Ok(());
+                }
+                crate::asset::set_label(tx, &id, before.as_deref()).map(|_| ())
+            })?;
+        }
+        // A file sent to its work's folder goes back to the place in
+        // `media/` it left - refused rather than forced when that place is
+        // taken or the file is no longer where the row says.
+        "asset.moveToFolder" => {
+            let id = required(params, "id")?;
+            let from = required(params, "from")?;
+            let copied = params
+                .get("copied")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            apply(conn, |tx| {
+                crate::asset::put_back(tx, &id, std::path::Path::new(&from), copied)
+            })?;
         }
         "canonLink.delete" => {
             let before: crate::canon::CanonLink = from_params(params, "before")?;

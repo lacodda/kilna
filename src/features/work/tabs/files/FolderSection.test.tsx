@@ -122,6 +122,10 @@ describe("a work's folder on disk", () => {
     const viewer = await screen.findByRole('dialog', { name: 'still.png' })
     expect(within(viewer).getByRole('img', { name: 'still.png' })).toBeVisible()
     expect(backend.argsOf('open_media')).toEqual([])
+    // The first focus is the way out, not the first zoom button (v0.172).
+    await waitFor(() =>
+      expect(within(viewer).getByRole('button', { name: en.dialog.close })).toHaveFocus(),
+    )
 
     // The next file the tab shows that is looked at - the sounds are heard,
     // not looked at - is the clip, and after it the text, read by the backend.

@@ -93,7 +93,7 @@ export function ReleaseAssets({ release }: Props) {
         {(data) => (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(144px,1fr))] gap-2">
             {data.map((asset) => {
-              const name = asset.original_name ?? asset.label ?? asset.id
+              const name = asset.label ?? asset.original_name ?? asset.id
               return (
                 <li
                   key={asset.id}

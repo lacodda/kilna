@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle } from 'lucide-react'
 import type { Framing, Scene } from '@/lib/api/types'
 import { queries } from '@/lib/query/queries'
-import { say } from '@/lib/toast'
+import { onCopyFailure } from '@/lib/copyFailure'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/copy-button'
 import { FramingPicker } from '@/features/cover/FramingPicker'
@@ -71,9 +71,7 @@ export function SceneFraming({ scene, onFraming }: Props) {
                 copiedLabel={t('cover.copied')}
                 title={t('scenes.framing.copy')}
                 className="ml-auto"
-                onCopy={(ok) => {
-                  if (!ok) say.failed(t('work.copyFailed'))
-                }}
+                onCopy={onCopyFailure(t)}
               />
             </header>
             <pre className="selectable rounded-md border border-line bg-soft px-2.5 py-2 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-dim">

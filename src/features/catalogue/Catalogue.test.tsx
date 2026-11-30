@@ -20,6 +20,21 @@ import en from '@/i18n/locales/en.json'
  * reach the backend with exactly what was ticked.
  */
 
+/** What the window hears of files held over it and dropped on it - by the
+ *  one listener dowel's `windowDrop` puts up for every zone. */
+type Dropped = (event: {
+  payload: { type: string; paths?: string[]; position: { x: number; y: number } }
+}) => void
+let drop: Dropped = () => {}
+vi.mock('@tauri-apps/api/webview', () => ({
+  getCurrentWebview: () => ({
+    onDragDropEvent: (heard: Dropped) => {
+      drop = heard
+      return Promise.resolve(() => {})
+    },
+  }),
+}))
+
 let backend: Backend
 
 beforeEach(() => {
@@ -324,5 +339,34 @@ describe('the catalogue', () => {
     expect(mark).toHaveTextContent('2')
     // A song nothing is held against wears no mark.
     expect(within(rowOf('Paper Lanterns')).queryByRole('img', { name: /Said/ })).toBeNull()
+  })
+
+  it('attaches files dropped on a row to that work (v0.172)', async () => {
+    backend.answer('attach_asset', ({ source }) => ({ id: String(source) }))
+    const { client, rowOf } = await open()
+    // The window has no layout here: every box is at the origin, and the
+    // point names the row it falls on.
+    const row = rowOf('Paper Lanterns')
+    document.elementFromPoint = vi.fn(() => row)
+
+    act(() => drop({ payload: { type: 'over', position: { x: 0, y: 0 } } }))
+    expect(row).toHaveAttribute('data-work-id', IDS.song)
+    expect(row.className).toContain('outline-dashed')
+
+    act(() =>
+      drop({
+        payload: {
+          type: 'drop',
+          paths: ['D:/in/demo.wav', 'D:/in/sketch.png'],
+          position: { x: 0, y: 0 },
+        },
+      }),
+    )
+    await settled(client)
+    expect(backend.argsOf('attach_asset')).toEqual([
+      { source: 'D:/in/demo.wav', asset: { work_id: IDS.song } },
+      { source: 'D:/in/sketch.png', asset: { work_id: IDS.song } },
+    ])
+    expect(row.className).not.toContain('outline-dashed')
   })
 })

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { open, save } from '@tauri-apps/plugin-dialog'
-import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { Download, ImagePlus, Star, Trash2 } from 'lucide-react'
 import type { Asset, CoverView, Work } from '@/lib/api/types'
 import {
@@ -15,7 +14,7 @@ import {
   savePicture,
 } from '@/lib/api/assets'
 import { composeWithMark } from '@/lib/compose'
-import { landsOn, picturesAmong } from '@/lib/drop'
+import { picturesAmong } from '@/lib/drop'
 import { PICTURES } from '@/lib/media'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -24,6 +23,7 @@ import { say } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Panel, SectionLabel } from '@/components/ui/panel'
+import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 /** The kinds a picture of the Cover tab has: the final one, and the rest. */
 const COVER = 'cover'
@@ -54,7 +54,6 @@ interface Props {
 export function CoverResult({ work, view, strip = false }: Props) {
   const { t } = useTranslation()
   const region = useRef<HTMLDivElement>(null)
-  const [over, setOver] = useState(false)
   const assets = useQuery(queries.assets(work.id))
   const REFRESHED = [keys.assetsFor(work.id), keys.covers, keys.cardCounts(work.id)] as const
 
@@ -98,42 +97,11 @@ export function CoverResult({ work, view, strip = false }: Props) {
   }
 
   // A file dropped from a folder: the panel's, when the pointer is over it.
-  useEffect(() => {
-    let stop: (() => void) | undefined
-    let alive = true
-    void getCurrentWebview()
-      .onDragDropEvent((event) => {
-        const payload = event.payload
-        if (payload.type === 'leave') {
-          setOver(false)
-          return
-        }
-        const here = landsOn(
-          region.current?.getBoundingClientRect(),
-          payload.position,
-          window.devicePixelRatio,
-        )
-        if (payload.type === 'over' || payload.type === 'enter') {
-          setOver(here)
-          return
-        }
-        setOver(false)
-        if (payload.type === 'drop' && here) {
-          const { pictures: dropped, others } = picturesAmong(payload.paths)
-          for (const source of dropped) attach.mutate(source)
-          if (others > 0) say.warn(t('cover.result.notPictures', { count: others }))
-        }
-      })
-      .then((unlisten) => {
-        if (alive) stop = unlisten
-        else unlisten()
-      })
-    return () => {
-      alive = false
-      stop?.()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [work.id])
+  const over = useDesktopDrop(region, (paths) => {
+    const { pictures: dropped, others } = picturesAmong(paths)
+    for (const source of dropped) attach.mutate(source)
+    if (others > 0) say.warn(t('cover.result.notPictures', { count: others }))
+  })
 
   // A picture pasted from the generator's page. The tab is open, so a
   // picture on the clipboard pasted anywhere in it is a candidate - unless
@@ -264,7 +232,7 @@ function Picture({
           className="min-w-0 flex-1 truncate text-2xs text-faint"
           title={asset.original_name ?? ''}
         >
-          {asset.original_name ?? asset.label ?? ''}
+          {asset.label ?? asset.original_name ?? ''}
         </span>
         {onChoose !== undefined && (
           <Button

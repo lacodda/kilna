@@ -132,7 +132,7 @@ fn the_scan_finds_every_registered_command() {
 /// the same name does not count. Listed rather than inferred because "writes"
 /// is not visible in a name: `score::catalogue` reads, `work::pin_tier_at`
 /// writes.
-const WRITERS: [&str; 74] = [
+const WRITERS: [&str; 76] = [
     "::create(",
     // A work's folder on disk, made when it is first needed (FR-04).
     "::ensure(",
@@ -202,6 +202,9 @@ const WRITERS: [&str; 74] = [
     "::select(",
     "::clear_selection(",
     "::set_role(",
+    // A file's label, and the place its bytes lie (FR-14).
+    "::set_label(",
+    "::relocate(",
     "::frame_from_text(",
     "::time_board_at(",
     "::renumber(",

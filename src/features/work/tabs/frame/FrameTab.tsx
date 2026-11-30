@@ -16,6 +16,7 @@ import { updateWork } from '@/lib/api/works'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { onCopyFailure } from '@/lib/copyFailure'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CopyButton } from '@/components/ui/copy-button'
@@ -391,9 +392,7 @@ function FramePanel({ view, onFix }: { view: FrameView; onFix: (fix: ContractFix
                 title={t('frame.copy', { part: name })}
                 disabled={empty}
                 className="ml-auto"
-                onCopy={(ok) => {
-                  if (!ok) say.failed(t('work.copyFailed'))
-                }}
+                onCopy={onCopyFailure(t)}
               />
             </header>
             {empty ? (

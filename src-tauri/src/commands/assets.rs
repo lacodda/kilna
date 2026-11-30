@@ -59,6 +59,25 @@ pub fn choose_cover(state: State<'_, AppState>, id: String) -> Result<Asset> {
     actions::asset::choose_cover(&state.conn(), &id)
 }
 
+/// Call a file something, or - with nothing - show it by the name it
+/// arrived under again (FR-14).
+#[tauri::command]
+pub fn rename_asset(
+    state: State<'_, AppState>,
+    id: String,
+    label: Option<String>,
+) -> Result<Asset> {
+    actions::asset::rename(&state.conn(), &id, label.as_deref())
+}
+
+/// Send a file kilna keeps in the workspace's own `media/` to its work's
+/// folder - the opposite of copying it in. Off the main thread: the bytes
+/// move on disk, and across drives that is a copy.
+#[tauri::command(async)]
+pub fn move_asset_to_folder(state: State<'_, AppState>, id: String) -> Result<Asset> {
+    actions::asset::move_to_folder(&state.conn(), &id)
+}
+
 /// The bytes of a file of the workspace, for the window to draw on: a cover
 /// exported with the channel's mark laid over it is composed in the window,
 /// and a picture fetched from the asset protocol would taint the canvas.

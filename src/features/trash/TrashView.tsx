@@ -60,13 +60,6 @@ function entityLabel(entity: DeletedEntity, t: (key: string) => string): string 
   return t(ENTITY_KEYS[entity])
 }
 
-/*
- * A danger button in a ghost's outline: the mockup's `.ghost.bad`. The set's
- * danger button has no border, and beside a bordered "Restore" it read as a
- * link rather than as the other of two choices.
- */
-const DANGER_GHOST = 'border border-line'
-
 function Row({
   entry,
   cover,
@@ -148,13 +141,7 @@ function Row({
           >
             {t('trash.restore')}
           </Button>
-          <Button
-            variant="danger"
-            size="xs"
-            className={DANGER_GHOST}
-            disabled={busy}
-            onClick={onPurge}
-          >
+          <Button variant="danger-ghost" size="xs" disabled={busy} onClick={onPurge}>
             {t('trash.purge')}
           </Button>
         </div>
@@ -236,9 +223,9 @@ export function TrashView() {
         <>
           <p className="text-sm text-faint">{t('trash.hint')}</p>
           <Button
-            variant="danger"
+            variant="danger-ghost"
             size="sm"
-            className={cn('ml-auto', DANGER_GHOST)}
+            className="ml-auto"
             disabled={busy || count === 0}
             disabledReason={
               entries.data !== undefined && count === 0 ? t('empty.trashTitle') : undefined
@@ -269,7 +256,7 @@ export function TrashView() {
               {/* Sticky inside the pane's scroll: two hundred rows down, the
                   columns still say what they are. */}
               <TableHead sticky className="bg-raise">
-                <tr className="border-b border-line">
+                <tr>
                   <TableHeader className="caption font-semibold">{t('trash.what')}</TableHeader>
                   <TableHeader className="caption font-semibold">{t('trash.kind')}</TableHeader>
                   <TableHeader className="caption font-semibold">{t('trash.when')}</TableHeader>
