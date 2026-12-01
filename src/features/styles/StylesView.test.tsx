@@ -344,12 +344,10 @@ describe('the starter set in the dictionary (v0.87)', () => {
     await settled(client)
     await screen.findByText('Dusk over water')
 
-    await act(async () =>
-      fireEvent.click(screen.getByRole('button', { name: /Frame composition/ })),
-    )
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /^Layers/ })))
     await settled(client)
     expect(
-      await screen.findByText(en.styles.retiredTitle.replace('{{type}}', 'Frame composition')),
+      await screen.findByText(en.styles.retiredTitle.replace('{{type}}', 'Layers')),
     ).toBeVisible()
     // No dashed card under it, and "New style" makes one in a living type.
     expect(screen.queryByText(en.styles.dropHint)).toBeNull()
