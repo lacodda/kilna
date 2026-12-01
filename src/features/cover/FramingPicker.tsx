@@ -101,7 +101,6 @@ export function TitlePlacePick({
             key={place}
             value={place}
             aria-label={t(`cover.place.${place}`)}
-            title={t(`cover.place.${place}`)}
             className="h-4.5 w-6.5 px-0"
           >
             <span
@@ -151,29 +150,34 @@ export function TitleDepthPick({
   onChange: (framing: Framing) => void
 }) {
   const { t } = useTranslation()
+  const nobody = subject === 'none'
   return (
-    <SegmentedControl
-      aria-label={t('cover.depth.title')}
-      value={framing.depth}
-      disabled={disabled}
-      onValueChange={(depth) => onChange({ ...framing, depth: depth as CoverDepth })}
-      className="w-fit"
-    >
-      {DEPTHS.map((depth) => {
-        const shut = depth === 'back' && subject === 'none'
-        return (
+    <div className="flex flex-col gap-1">
+      <SegmentedControl
+        aria-label={t('cover.depth.title')}
+        value={framing.depth}
+        disabled={disabled}
+        onValueChange={(depth) => onChange({ ...framing, depth: depth as CoverDepth })}
+        className="w-fit"
+      >
+        {DEPTHS.map((depth) => (
           <Segment
             key={depth}
             value={depth}
-            disabled={shut}
-            title={shut ? t('cover.depth.backNeedsSubject') : t(`cover.depth.${depth}Hint`)}
+            disabled={depth === 'back' && nobody}
             className="px-2 text-xs"
           >
             {t(`cover.depth.${depth}`)}
           </Segment>
-        )
-      })}
-    </SegmentedControl>
+        ))}
+      </SegmentedControl>
+      {/* What the chosen stop does - or why the last one is shut. */}
+      <span className="text-xs text-faint">
+        {nobody && framing.depth !== 'front'
+          ? t('cover.depth.backNeedsSubject')
+          : t(`cover.depth.${framing.depth}Hint`)}
+      </span>
+    </div>
   )
 }
 
