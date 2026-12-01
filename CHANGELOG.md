@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.173.0] - 2026-12-01
+
+### Bug Fixes
+- Pass only props a segment takes, and read a frame's layer bricks as ids
+
+### Features
+- Title place, depth and colour, a ground of its own, saved frames
+
+### Testing
+- Read a retired type on Layers, which stays retired
+
 ## [0.172.0] - 2026-11-30
 
 ### Features
