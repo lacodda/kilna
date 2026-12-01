@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Ban, Star } from 'lucide-react'
+import { Ban, BookmarkPlus, Star } from 'lucide-react'
+import { createStyleBrick, updateStyleBrick } from '@/lib/api/styles'
+import { refresh } from '@/lib/query/refresh'
+import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useStarredLayouts } from '@/lib/starredLayouts'
+import { styleTypesOf, useProfile } from '@/lib/useProfile'
+import { say as toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type {
   CoverColumn,
   CoverCrop,
+  CoverDepth,
   CoverLayoutOption,
   CoverPlace,
   CoverRow,
@@ -24,21 +30,26 @@ const COLUMNS: readonly CoverColumn[] = ['left', 'centre', 'right']
 const ROWS: readonly CoverRow[] = ['top', 'middle', 'bottom']
 const SIZES: readonly CoverSize[] = ['small', 'emblem', 'large', 'full', 'over', 'macro']
 const CROPS: readonly CoverCrop[] = ['full', 'waist', 'bust', 'head', 'detail']
-const PLACES: readonly CoverPlace[] = [
-  'left',
-  'right',
+/** The title's three by three grid, row by row (v0.173). */
+const GRID: readonly CoverPlace[] = [
+  'topLeft',
   'top',
+  'topRight',
+  'left',
+  'centre',
+  'right',
+  'bottomLeft',
   'bottom',
-  'behind',
-  'overlap',
-  'vertical',
-  'corner',
-  'poster',
+  'bottomRight',
 ]
+/** The places that take the frame as a whole. */
+const WHOLE: readonly CoverPlace[] = ['vertical', 'diagonal', 'chaotic', 'poster']
+const DEPTHS: readonly CoverDepth[] = ['front', 'middle', 'back']
 
 interface Props {
   framing: Framing | null
-  /** The eight layouts, each with its starting frame drawn small. */
+  /** The eight layouts, each with its starting frame drawn small, and the
+   *  frames the owner saved after them (v0.173). */
   layouts: CoverLayoutOption[]
   /** Whether the picture carries words, and so a place for its title. */
   lettering: boolean
@@ -58,6 +69,10 @@ const SEARCHED_FROM = 9
 /**
  * Where the title goes in a built frame: for the constructor's lettering
  * section, which says everything about the words in one place (v0.135).
+ *
+ * A three by three grid of the frame - a corner holds a small label, an
+ * edge a block, the middle a line across - and beside it the four ways a
+ * title takes the frame as a whole (v0.173).
  */
 export function TitlePlacePick({
   framing,
@@ -69,19 +84,95 @@ export function TitlePlacePick({
   onChange: (framing: Framing) => void
 }) {
   const { t } = useTranslation()
+  const set = (place: string) => onChange({ ...framing, place: place as CoverPlace })
+  return (
+    <div className="flex flex-wrap items-start gap-2">
+      {/* `h-auto`: a segmented control stands on the control row's height,
+          and a grid of segments ran over the row below. */}
+      <SegmentedControl
+        aria-label={t('cover.framing.placeGrid')}
+        value={GRID.includes(framing.place) ? framing.place : ''}
+        disabled={disabled}
+        onValueChange={set}
+        className="grid h-auto w-fit grid-cols-3 gap-0.5"
+      >
+        {GRID.map((place) => (
+          <Segment
+            key={place}
+            value={place}
+            aria-label={t(`cover.place.${place}`)}
+            title={t(`cover.place.${place}`)}
+            className="h-4.5 w-6.5 px-0"
+          >
+            <span
+              aria-hidden
+              className={
+                place === 'centre' || place === 'top' || place === 'bottom'
+                  ? 'h-1 w-3 rounded-full bg-current'
+                  : place === 'left' || place === 'right'
+                    ? 'h-3 w-1 rounded-full bg-current'
+                    : 'size-1.5 rounded-full bg-current'
+              }
+            />
+          </Segment>
+        ))}
+      </SegmentedControl>
+      <SegmentedControl
+        aria-label={t('cover.framing.placeWhole')}
+        value={WHOLE.includes(framing.place) ? framing.place : ''}
+        disabled={disabled}
+        onValueChange={set}
+        className="h-auto flex-wrap"
+      >
+        {WHOLE.map((place) => (
+          <Segment key={place} value={place} className="px-2 py-0.5 text-xs">
+            {t(`cover.place.${place}`)}
+          </Segment>
+        ))}
+      </SegmentedControl>
+    </div>
+  )
+}
+
+/**
+ * Where the title stands against the subject (v0.173): in front of it,
+ * beside it, or behind it - behind only where there is a subject to stand
+ * behind, so on a picture of nobody that stop is shut.
+ */
+export function TitleDepthPick({
+  framing,
+  subject,
+  disabled,
+  onChange,
+}: {
+  framing: Framing
+  subject: CoverSubject
+  disabled?: boolean
+  onChange: (framing: Framing) => void
+}) {
+  const { t } = useTranslation()
   return (
     <SegmentedControl
-      aria-label={t('cover.framing.place')}
-      value={framing.place}
+      aria-label={t('cover.depth.title')}
+      value={framing.depth}
       disabled={disabled}
-      onValueChange={(place) => onChange({ ...framing, place: place as CoverPlace })}
-      className="h-auto flex-wrap"
+      onValueChange={(depth) => onChange({ ...framing, depth: depth as CoverDepth })}
+      className="w-fit"
     >
-      {PLACES.map((place) => (
-        <Segment key={place} value={place} className="px-2 py-0.5 text-xs">
-          {t(`cover.place.${place}`)}
-        </Segment>
-      ))}
+      {DEPTHS.map((depth) => {
+        const shut = depth === 'back' && subject === 'none'
+        return (
+          <Segment
+            key={depth}
+            value={depth}
+            disabled={shut}
+            title={shut ? t('cover.depth.backNeedsSubject') : t(`cover.depth.${depth}Hint`)}
+            className="px-2 text-xs"
+          >
+            {t(`cover.depth.${depth}`)}
+          </Segment>
+        )
+      })}
     </SegmentedControl>
   )
 }
@@ -113,19 +204,31 @@ export function FramingPicker({
   const [starred, setStarred] = useStarredLayouts()
   const [text, setText] = useState('')
   const needle = text.trim().toLowerCase()
+  const nameOf = (option: CoverLayoutOption) =>
+    option.preset?.name ?? t(`cover.layout.${option.framing.layout}`)
+  const isStarred = (option: CoverLayoutOption) =>
+    option.preset !== null ? option.preset.favorite : starred.includes(option.framing.layout)
+  // The saved frame the picture is, if it is one: then that tile is the
+  // pressed one, not its layout's.
+  const saved = layouts.find(
+    (option) => option.preset !== null && framing !== null && same(option.framing, framing),
+  )
+  const isOn = (option: CoverLayoutOption) =>
+    option.preset !== null
+      ? option === saved
+      : saved === undefined && framing?.layout === option.framing.layout
   // The starred first, then the rest in their order; a search narrows both.
   const listed = layouts
-    .filter(
-      (option) =>
-        needle === '' || t(`cover.layout.${option.framing.layout}`).toLowerCase().includes(needle),
-    )
-    .sort(
-      (a, b) =>
-        Number(starred.includes(b.framing.layout)) - Number(starred.includes(a.framing.layout)),
-    )
+    .filter((option) => needle === '' || nameOf(option).toLowerCase().includes(needle))
+    .sort((a, b) => Number(isStarred(b)) - Number(isStarred(a)))
   const set = (patch: Partial<Framing>) => {
     if (framing !== null) onChange({ ...framing, ...patch })
   }
+  const star = useAppMutation({
+    mutationFn: ({ id, favorite }: { id: string; favorite: boolean }) =>
+      updateStyleBrick(id, { favorite }),
+    refresh: refresh.style,
+  })
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -154,11 +257,12 @@ export function FramingPicker({
           </li>
         )}
         {listed.map((option) => {
-          const on = framing?.layout === option.framing.layout
-          const name = t(`cover.layout.${option.framing.layout}`)
-          const star = starred.includes(option.framing.layout)
+          const on = isOn(option)
+          const name = nameOf(option)
+          const starredNow = isStarred(option)
+          const preset = option.preset
           return (
-            <li key={option.framing.layout} className="relative flex">
+            <li key={preset?.id ?? option.framing.layout} className="relative flex">
               <TileButton
                 selected={on}
                 aria-pressed={on}
@@ -174,13 +278,17 @@ export function FramingPicker({
               <Button
                 variant="icon"
                 size="icon-xs"
-                aria-pressed={star}
+                aria-pressed={starredNow}
                 aria-label={t('cover.framing.star', { name })}
                 title={t('cover.framing.star', { name })}
-                onClick={() => setStarred(option.framing.layout, !star)}
+                onClick={() =>
+                  preset === null
+                    ? setStarred(option.framing.layout, !starredNow)
+                    : star.mutate({ id: preset.id, favorite: !starredNow })
+                }
                 className="absolute top-0.5 right-0.5"
               >
-                <Star aria-hidden className={star ? 'fill-current text-warn' : undefined} />
+                <Star aria-hidden className={starredNow ? 'fill-current text-warn' : undefined} />
               </Button>
             </li>
           )
@@ -261,6 +369,83 @@ export function FramingPicker({
           )}
         </div>
       )}
+      {framing !== null && saved === undefined && <SavePreset framing={framing} />}
     </div>
+  )
+}
+
+/** Whether two frames are the same frame, setting for setting. */
+function same(a: Framing, b: Framing): boolean {
+  return (
+    a.layout === b.layout &&
+    a.column === b.column &&
+    a.row === b.row &&
+    a.size === b.size &&
+    a.crop === b.crop &&
+    a.place === b.place &&
+    a.depth === b.depth
+  )
+}
+
+/**
+ * "Save this frame as a preset" (v0.173): the frame as it stands, kept as a
+ * brick of the type the profile keeps frames in, under a name - offered
+ * after the eight layouts from then on, in every constructor. A craft with
+ * no such type offers nothing to save into.
+ */
+function SavePreset({ framing }: { framing: Framing }) {
+  const { t } = useTranslation()
+  const { config } = useProfile()
+  const [name, setName] = useState<string | null>(null)
+  const type = styleTypesOf(config).find(
+    (one) => one.form === 'framing' && (one.retired === undefined || one.retired === null),
+  )
+  const save = useAppMutation({
+    mutationFn: (title: string) =>
+      createStyleBrick({ type_key: type?.key ?? '', name: title, framing }),
+    refresh: refresh.style,
+    onSuccess: () => {
+      setName(null)
+      toast.ok(t('cover.framing.presetSaved'))
+    },
+  })
+  if (type === undefined) return null
+  if (name === null)
+    return (
+      <Button variant="link" className="w-fit text-xs" onClick={() => setName('')}>
+        <BookmarkPlus aria-hidden />
+        {t('cover.framing.savePreset')}
+      </Button>
+    )
+  return (
+    <form
+      className="flex items-center gap-1.5"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (name.trim() !== '') save.mutate(name.trim())
+      }}
+    >
+      <Input
+        autoFocus
+        value={name}
+        placeholder={t('cover.framing.presetName')}
+        aria-label={t('cover.framing.presetName')}
+        onChange={(event) => setName(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setName(null)
+        }}
+      />
+      <Button
+        type="submit"
+        size="sm"
+        variant="primary"
+        disabled={name.trim() === '' || save.isPending}
+      >
+        {t('cover.framing.presetSave')}
+      </Button>
+      <Button type="button" size="sm" variant="ghost" onClick={() => setName(null)}>
+        {t('dialog.cancel')}
+      </Button>
+    </form>
   )
 }

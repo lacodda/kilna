@@ -20,19 +20,22 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use kilna_lib::cover::framing::{Corner, Framing, Layout, Place, Shape, Subject};
+use kilna_lib::cover::framing::{Corner, Depth, Framing, Layout, Place, Shape, Subject};
 use kilna_lib::cover::prompt::{self, HeroText, Ingredients, MarkText, Target};
-use kilna_lib::cover::{Accent, Cover, Ground, Hero, Lettering, MarkChoice, MarkPlace, Staging};
+use kilna_lib::cover::{
+    Background, Bricks, Cover, Ground, Hero, Lettering, MarkChoice, MarkPlace, Staging, Swatch,
+    TitleColour,
+};
 
 fn golden_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/golden/prompts")
 }
 
-fn pink() -> Option<Accent> {
-    Some(Accent {
+fn pink() -> Option<Swatch> {
+    Some(Swatch {
         name: "hot pink".into(),
         color: "#FF2E63".into(),
-        ..Accent::default()
+        ..Swatch::default()
     })
 }
 
@@ -100,10 +103,7 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
         (
             Cover {
                 scene: "an old tape recorder on a kitchen table, its reels turning".into(),
-                framing: Some(Framing {
-                    place: Place::Behind,
-                    ..Layout::Masthead.defaults()
-                }),
+                framing: Some(Layout::Masthead.defaults()),
                 accent: pink(),
                 ..Cover::default()
             },
@@ -127,7 +127,8 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
                     ..Staging::default()
                 },
                 framing: Some(Framing {
-                    place: Place::Overlap,
+                    place: Place::Centre,
+                    depth: Depth::Front,
                     ..Layout::Poster.defaults()
                 }),
                 ..Cover::default()
@@ -388,6 +389,53 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
         ),
     );
 
+    // 13. The title on a slant in front of a thing, lettered in a colour of
+    //     its own, on a flat ground of a colour no brick holds (v0.173).
+    let teal = Swatch {
+        name: "deep teal".into(),
+        color: "#0F4C5C".into(),
+        ..Swatch::default()
+    };
+    all.insert(
+        "13-cover-diagonal-own-colours",
+        (
+            Cover {
+                scene: "a paper boat on a puddle".into(),
+                framing: Some(Framing {
+                    place: Place::Diagonal,
+                    depth: Depth::Front,
+                    ..Layout::Centre.defaults()
+                }),
+                bricks: Bricks {
+                    background: Some(Background::Colour(teal.clone())),
+                    ..Bricks::default()
+                },
+                staging: Staging {
+                    ground: Ground::Flat,
+                    ..Staging::default()
+                },
+                lettering: Lettering {
+                    colour: TitleColour::Colour(Swatch {
+                        name: "gold".into(),
+                        color: "#D4AF37".into(),
+                        ..Swatch::default()
+                    }),
+                    ..Lettering::default()
+                },
+                ..Cover::default()
+            },
+            Target::Cover,
+            "16:9",
+            Ingredients {
+                subject: Subject::Object,
+                background: Some(Background::flat(&teal)),
+                background_name: Some(teal.name.clone()),
+                background_colour: Some(teal.color.clone()),
+                ..channel()
+            },
+        ),
+    );
+
     all
 }
 
@@ -442,7 +490,7 @@ fn every_prompt_reads_as_it_was_agreed_to() {
     let dir = golden_dir();
     let bless = std::env::var_os("KILNA_BLESS").is_some();
     let pictures = pictures();
-    assert_eq!(pictures.len(), 12);
+    assert_eq!(pictures.len(), 13);
 
     if bless {
         let _ = std::fs::remove_dir_all(&dir);

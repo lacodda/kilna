@@ -2691,7 +2691,8 @@
       "titleOnMark": "The title and the channel’s mark are both in the lower left corner. Move one of them.",
       "tooManyMovements": "“{{name}}” is left out of the loop: a loop takes five movements at most.",
       "contractUnmet": "“{{name}}” ({{place}}) is left out of the prompt: it needs {{need}}.",
-      "contractConflict": "“{{name}}” ({{place}}) is left out of the prompt: it cannot stand {{tag}}."
+      "contractConflict": "“{{name}}” ({{place}}) is left out of the prompt: it cannot stand {{tag}}.",
+      "behindDepthWithoutSubject": "The title is set behind the subject, and the picture is of nobody: it stands beside the scene instead."
     },
     "idea": {
       "title": "Idea",
@@ -2738,7 +2739,35 @@
       "noSubject": "No subject",
       "search": "Find a layout",
       "none": "No frame",
-      "star": "Star “{{name}}”: offered first"
+      "star": "Star “{{name}}”: offered first",
+      "placeGrid": "Where in the frame the title goes",
+      "placeWhole": "A title across the whole frame",
+      "savePreset": "Save this frame as a preset",
+      "presetName": "Name of the preset",
+      "presetSave": "Save",
+      "presetSaved": "The frame is saved: it is offered beside the layouts"
+    },
+    "depth": {
+      "title": "Depth of the title",
+      "front": "In front",
+      "middle": "Beside",
+      "back": "Behind",
+      "frontHint": "in front of the subject, over it where they meet",
+      "middleHint": "beside the subject, on a part of the frame of its own",
+      "backHint": "behind the subject, which hides part of the letters",
+      "backNeedsSubject": "A picture of nobody has nothing to stand behind"
+    },
+    "titleColour": {
+      "title": "Colour of the title",
+      "contrast": "Auto-contrast",
+      "harmonious": "Harmonious",
+      "colour": "Own colour",
+      "contrastHint": "off-white on a dark ground, black on a light one",
+      "contrastNoGround": "no ground is chosen: the generator picks",
+      "harmoniousHint": "colours taken from the picture’s own palette",
+      "hex": "The title’s colour",
+      "fromChannel": "The title in a colour of the channel’s palette",
+      "fromDictionary": "The title in an accent of the dictionary"
     },
     "layout": {
       "emblemRight": "Emblem right",
@@ -2776,15 +2805,19 @@
       "detail": "Detail"
     },
     "place": {
-      "left": "Left",
-      "right": "Right",
+      "topLeft": "Upper left corner",
       "top": "Top",
+      "topRight": "Upper right corner",
+      "left": "Left",
+      "centre": "Middle",
+      "right": "Right",
+      "bottomLeft": "Lower left corner",
       "bottom": "Bottom",
-      "behind": "Behind the head",
-      "overlap": "Over the hero",
+      "bottomRight": "Lower right corner",
       "vertical": "Vertical",
-      "corner": "In the corner",
-      "poster": "Poster"
+      "diagonal": "Diagonal",
+      "chaotic": "Scattered",
+      "poster": "Poster band"
     },
     "style": {
       "title": "Style of the picture"
@@ -2824,7 +2857,10 @@
       "palette": "Palette and mood",
       "flat": "Flat ground",
       "paletteHint": "its colours set the picture; the scene keeps the place it describes",
-      "flatHint": "the whole ground, as the background says it - flat, with no scenery"
+      "flatHint": "the whole ground, as the background says it - flat, with no scenery",
+      "own": "Own grounds",
+      "hex": "The ground’s colour",
+      "fromChannel": "Grounds from the channel’s palette"
     },
     "accent": {
       "title": "Accent",
@@ -2930,7 +2966,13 @@
       "export": "Export the cover",
       "exportWithMark": "Export with the mark",
       "exported": "Cover saved",
-      "markHasNoFile": "the mark has no file to lay over - it is exported without one"
+      "markHasNoFile": "the mark has no file to lay over - it is exported without one",
+      "viewer": "A picture at full size",
+      "candidate": "Candidate",
+      "closeViewer": "Close",
+      "previous": "Previous picture",
+      "next": "Next picture",
+      "open": "Open “{{name}}” at full size"
     },
     "subject": {
       "title": "The picture is of",
@@ -2947,7 +2989,8 @@
         "flat": "Background as the whole ground"
       },
       "movingCamera": "Let the camera move",
-      "remove": "Take the brick out"
+      "remove": "Take the brick out",
+      "depth": "Title: {{depth}}"
     },
     "unfold": "Open the section",
     "fold": "Fold the section",
@@ -3785,7 +3828,8 @@
       "retiredType": "No new “{{type}}” styles are made: the constructor does their work now.",
       "unknownFamily": "A “{{type}}” style is not filed under “{{family}}”.",
       "badColour": "A colour is written as #RRGGBB, not “{{value}}”.",
-      "notFromTheSet": "“{{name}}” is not from the starter set, so there is nothing to restore it to."
+      "notFromTheSet": "“{{name}}” is not from the starter set, so there is nothing to restore it to.",
+      "framingOfOtherForm": "A frame is kept only by a type of frames, not by “{{type}}”."
     },
     "cut": {
       "outOfItself": "A work cannot be cut out of itself.",
@@ -3877,7 +3921,8 @@
       "unknownMark": "There is no variant “{{id}}” of the channel's mark.",
       "markNotAVariant": "That fact is not a variant of the channel's mark.",
       "tooManyMovements": "A loop is built of at most {{most}} movements.",
-      "notAMovement": "“{{name}}” is not a movement: a loop takes styles of the Motion branch."
+      "notAMovement": "“{{name}}” is not a movement: a loop takes styles of the Motion branch.",
+      "colourNotHex": "A colour is written #RRGGBB, not “{{value}}”."
     },
     "idea": {
       "noCover": "“{{title}}” has no cover to have ideas for.",
@@ -5008,6 +5053,7 @@
     "putProposed": "Put on the board",
     "all": "All ideas",
     "shortlist": "The shortlist",
+    "shortlistFilter": "What the shortlist lists",
     "proposed": "Ideas for the cover · {{count}}",
     "putDone": "On the board: {{count}}",
     "putMark": "On the board",

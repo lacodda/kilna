@@ -15,7 +15,8 @@
 //! Built into the code rather than kept as bricks (the owner's decision of
 //! 2026-09-27: "the composition is built in and not edited"). Eight layouts,
 //! a position on a three by three grid, six steps of size, five ways to frame
-//! the hero and nine places for the title. Each of them says its sentence of
+//! the hero, thirteen places for the title and three depths it stands at
+//! against the subject (v0.173). Each of them says its sentence of
 //! the prompt AND draws its part of the scheme from the same numbers - the
 //! zone a title is kept to is one rectangle that both the blocks of the scheme
 //! and the "keep the left 40%" of the prompt are written from - so the scheme
@@ -24,9 +25,14 @@
 
 use serde::{Deserialize, Serialize};
 
-/// The built frame of a picture: a layout and the five settings it starts
+/// The built frame of a picture: a layout and the six settings it starts
 /// from, each of which can then be moved on its own.
+///
+/// Read through [`Stored`]: a frame written before v0.173 named "behind",
+/// "overlap" and "corner" as places of the title, which are a place and a
+/// depth now, and had no depth at all.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
+#[serde(try_from = "Stored")]
 pub struct Framing {
     pub layout: Layout,
     /// Which third of the frame the hero stands in, left to right.
@@ -39,6 +45,41 @@ pub struct Framing {
     /// Where the title goes. Read only where a picture carries words: a
     /// frame under a track and a scene of a clip carry none.
     pub place: Place,
+    /// Whether the title stands in front of the subject, beside it, or
+    /// behind it (v0.173). Read with the place, and only where there is a
+    /// subject to stand behind: see [`Framing::depth_for`].
+    pub depth: Depth,
+}
+
+/// A frame as it is stored, in any shape it was ever written in.
+#[derive(Deserialize)]
+struct Stored {
+    layout: Layout,
+    column: Column,
+    row: Row,
+    size: Size,
+    crop: Crop,
+    place: String,
+    #[serde(default)]
+    depth: Option<Depth>,
+}
+
+impl TryFrom<Stored> for Framing {
+    type Error = String;
+
+    fn try_from(stored: Stored) -> Result<Self, Self::Error> {
+        let (place, implied) = Place::read(&stored.place)
+            .ok_or_else(|| format!("unknown place `{}`", stored.place))?;
+        Ok(Framing {
+            layout: stored.layout,
+            column: stored.column,
+            row: stored.row,
+            size: stored.size,
+            crop: stored.crop,
+            place,
+            depth: stored.depth.unwrap_or(implied),
+        })
+    }
 }
 
 /// What a picture is of, which is what a frame places.
@@ -106,13 +147,14 @@ impl Layout {
 
     /// The frame a layout starts from.
     pub fn defaults(self) -> Framing {
-        let (column, row, size, crop, place) = match self {
+        let (column, row, size, crop, place, depth) = match self {
             Layout::EmblemRight => (
                 Column::Right,
                 Row::Middle,
                 Size::Emblem,
                 Crop::Bust,
                 Place::Left,
+                Depth::Middle,
             ),
             Layout::EmblemLeft => (
                 Column::Left,
@@ -120,6 +162,7 @@ impl Layout {
                 Size::Emblem,
                 Crop::Bust,
                 Place::Right,
+                Depth::Middle,
             ),
             Layout::Centre => (
                 Column::Centre,
@@ -127,27 +170,33 @@ impl Layout {
                 Size::Full,
                 Crop::Waist,
                 Place::Top,
+                Depth::Middle,
             ),
+            // The head over the top line, as a poster has it.
             Layout::Poster => (
                 Column::Centre,
                 Row::Bottom,
                 Size::Over,
                 Crop::Bust,
                 Place::Poster,
+                Depth::Back,
             ),
+            // A masthead: the title across the top, behind the head.
             Layout::Masthead => (
                 Column::Centre,
                 Row::Bottom,
                 Size::Full,
                 Crop::Bust,
-                Place::Behind,
+                Place::Top,
+                Depth::Back,
             ),
             Layout::CloseUp => (
                 Column::Centre,
                 Row::Middle,
                 Size::Macro,
                 Crop::Head,
-                Place::Corner,
+                Place::BottomLeft,
+                Depth::Middle,
             ),
             Layout::Figure => (
                 Column::Centre,
@@ -155,6 +204,7 @@ impl Layout {
                 Size::Small,
                 Crop::Full,
                 Place::Top,
+                Depth::Middle,
             ),
             Layout::Split => (
                 Column::Left,
@@ -162,6 +212,7 @@ impl Layout {
                 Size::Full,
                 Crop::Waist,
                 Place::Vertical,
+                Depth::Middle,
             ),
         };
         Framing {
@@ -171,6 +222,7 @@ impl Layout {
             size,
             crop,
             place,
+            depth,
         }
     }
 
@@ -425,55 +477,137 @@ impl Crop {
     }
 }
 
-/// The nine places a title can go.
+/// The thirteen places a title can go (v0.173): the nine cells of a three
+/// by three grid - a corner holds a small label, an edge a block, the middle
+/// a line across - and four ways a title takes the frame as a whole.
+///
+/// Where a title stands against the subject - in front of it, beside it,
+/// behind it - is its [`Depth`], set apart: until v0.173 "behind the head"
+/// and "across the chest" were places, and a title could not be at the
+/// bottom behind the hero or at the top in front of it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(rename = "CoverPlace")]
 pub enum Place {
-    Left,
-    Right,
+    /// Small, in the upper left corner.
+    TopLeft,
     Top,
+    /// Small, in the upper right corner.
+    TopRight,
+    Left,
+    /// A line across the middle of the frame.
+    Centre,
+    Right,
+    /// Small, in the lower left corner.
+    BottomLeft,
     Bottom,
-    /// Huge, behind the hero's head.
-    Behind,
-    /// Across the hero's chest, in front of the figure.
-    Overlap,
+    /// Small, in the lower right corner.
+    BottomRight,
     /// A vertical title in the side the hero leaves open.
     Vertical,
-    /// Small, in the lower left corner.
-    Corner,
+    /// Rising across the frame from the lower left corner to the upper right.
+    Diagonal,
+    /// The letters scattered over the whole frame.
+    Chaotic,
     /// Huge across the top and a second line at the bottom.
     Poster,
 }
 
 impl Place {
-    pub const ALL: [Place; 9] = [
-        Place::Left,
-        Place::Right,
+    pub const ALL: [Place; 13] = [
+        Place::TopLeft,
         Place::Top,
+        Place::TopRight,
+        Place::Left,
+        Place::Centre,
+        Place::Right,
+        Place::BottomLeft,
         Place::Bottom,
-        Place::Behind,
-        Place::Overlap,
+        Place::BottomRight,
         Place::Vertical,
-        Place::Corner,
+        Place::Diagonal,
+        Place::Chaotic,
         Place::Poster,
     ];
 
-    /// The parts of the frame the title is kept to, as shares of its width
-    /// and height. A vertical title takes the side the hero leaves.
-    pub fn zones(self, hero: Column) -> Vec<Rect> {
+    /// A place as it was ever written, and the depth the old word meant:
+    /// "behind" was the top band behind the head, "overlap" the middle in
+    /// front of the figure, "corner" the lower left label, and a poster's
+    /// top line was always under the head. The words of today mean the
+    /// middle depth when nothing says otherwise.
+    pub fn read(word: &str) -> Option<(Place, Depth)> {
+        let word = word.trim();
+        let legacy = match word {
+            "behind" => Some((Place::Top, Depth::Back)),
+            "overlap" => Some((Place::Centre, Depth::Front)),
+            "corner" => Some((Place::BottomLeft, Depth::Middle)),
+            "poster" => Some((Place::Poster, Depth::Back)),
+            _ => None,
+        };
+        legacy.or_else(|| {
+            serde_json::from_value::<Place>(serde_json::Value::String(word.to_owned()))
+                .ok()
+                .map(|place| (place, Depth::Middle))
+        })
+    }
+
+    /// The corner a small title sits in, when it sits in one.
+    pub fn corner(self) -> Option<Corner> {
         match self {
+            Place::TopLeft => Some(Corner::TopLeft),
+            Place::TopRight => Some(Corner::TopRight),
+            Place::BottomLeft => Some(Corner::BottomLeft),
+            Place::BottomRight => Some(Corner::BottomRight),
+            _ => None,
+        }
+    }
+
+    /// Whether a title here at `depth` is set huge: a band behind the
+    /// subject, which hides part of it - what is left must still read.
+    fn huge(self, depth: Depth) -> bool {
+        depth == Depth::Back && matches!(self, Place::Top | Place::Bottom | Place::Centre)
+    }
+
+    /// The parts of the frame the title is kept to, as shares of its width
+    /// and height. A vertical title takes the side the hero leaves; a
+    /// diagonal one, four cells stepping up across the frame; scattered
+    /// letters, the whole of it; a huge band behind the subject, two fifths
+    /// of the height.
+    pub fn zones(self, hero: Column, depth: Depth) -> Vec<Rect> {
+        if self.huge(depth) {
+            let y = match self {
+                Place::Top => 0.0,
+                Place::Bottom => 0.6,
+                _ => 0.3,
+            };
+            return vec![Rect::new(0.0, y, 1.0, 0.4)];
+        }
+        match self {
+            Place::TopLeft => vec![Rect::new(0.0, 0.0, CORNER_W, CORNER_H)],
+            Place::TopRight => vec![Rect::new(1.0 - CORNER_W, 0.0, CORNER_W, CORNER_H)],
+            Place::BottomLeft => vec![Rect::new(0.0, 1.0 - CORNER_H, CORNER_W, CORNER_H)],
+            Place::BottomRight => vec![Rect::new(
+                1.0 - CORNER_W,
+                1.0 - CORNER_H,
+                CORNER_W,
+                CORNER_H,
+            )],
             Place::Left => vec![Rect::new(0.0, 0.0, 0.4, 1.0)],
             Place::Right => vec![Rect::new(0.6, 0.0, 0.4, 1.0)],
             Place::Top => vec![Rect::new(0.0, 0.0, 1.0, 0.25)],
             Place::Bottom => vec![Rect::new(0.0, 0.75, 1.0, 0.25)],
-            Place::Behind => vec![Rect::new(0.0, 0.0, 1.0, 0.4)],
-            Place::Overlap => vec![Rect::new(0.0, 0.5, 1.0, 0.3)],
+            Place::Centre => vec![Rect::new(0.0, 0.35, 1.0, 0.3)],
             Place::Vertical => match vertical_side(hero) {
                 Side::Right => vec![Rect::new(0.6, 0.0, 0.4, 1.0)],
                 Side::Left => vec![Rect::new(0.0, 0.0, 0.4, 1.0)],
             },
-            Place::Corner => vec![Rect::new(0.0, 0.78, 0.35, 0.22)],
+            Place::Diagonal => (0..DIAGONAL_STEPS)
+                .map(|step| {
+                    let (cx, cy) = diagonal_centre(step);
+                    Rect::new(cx - 0.125, cy - 0.2, 0.25, 0.4)
+                })
+                .collect(),
+            Place::Chaotic => vec![Rect::new(0.0, 0.0, 1.0, 1.0)],
             Place::Poster => vec![
                 Rect::new(0.0, 0.0, 1.0, 0.25),
                 Rect::new(0.0, 0.8, 1.0, 0.2),
@@ -483,8 +617,21 @@ impl Place {
 
     /// The blocks the scheme draws for the title, as shares of the frame.
     /// Each lies inside a zone of [`zones`](Self::zones) - the test says so.
-    fn blocks(self, hero: Column) -> Vec<Rect> {
+    fn blocks(self, hero: Column, depth: Depth) -> Vec<Rect> {
+        if self.huge(depth) {
+            let zone = self.zones(hero, depth)[0];
+            return vec![Rect::new(0.03, zone.y + 0.08, 0.94, 0.28)];
+        }
         match self {
+            Place::TopLeft | Place::TopRight | Place::BottomLeft | Place::BottomRight => {
+                let zone = self.zones(hero, depth)[0];
+                let y = if zone.y > 0.0 {
+                    zone.y + 0.08
+                } else {
+                    zone.y + 0.06
+                };
+                vec![Rect::new(zone.x + 0.05, y, 0.26, 0.08)]
+            }
             Place::Left => vec![
                 Rect::new(0.05, 0.16, 0.34, 0.13),
                 Rect::new(0.05, 0.32, 0.28, 0.13),
@@ -503,8 +650,10 @@ impl Place {
                 Rect::new(0.1, 0.77, 0.8, 0.13),
                 Rect::new(0.3, 0.92, 0.4, 0.025),
             ],
-            Place::Behind => vec![Rect::new(0.03, 0.1, 0.94, 0.28)],
-            Place::Overlap => vec![Rect::new(0.08, 0.56, 0.84, 0.2)],
+            Place::Centre => vec![
+                Rect::new(0.08, 0.4, 0.84, 0.15),
+                Rect::new(0.3, 0.58, 0.4, 0.025),
+            ],
             Place::Vertical => {
                 let left = match vertical_side(hero) {
                     Side::Right => 0.64,
@@ -514,7 +663,16 @@ impl Place {
                     .map(|bar| Rect::new(left + f64::from(bar) * 0.1, 0.08, 0.07, 0.84))
                     .collect()
             }
-            Place::Corner => vec![Rect::new(0.05, 0.84, 0.26, 0.08)],
+            Place::Diagonal => (0..DIAGONAL_STEPS)
+                .map(|step| {
+                    let (cx, cy) = diagonal_centre(step);
+                    Rect::new(cx - 0.1, cy - 0.06, 0.2, 0.12)
+                })
+                .collect(),
+            Place::Chaotic => SCATTERED
+                .iter()
+                .map(|(x, y, w, h)| Rect::new(*x, *y, *w, *h))
+                .collect(),
             Place::Poster => vec![
                 Rect::new(0.06, 0.03, 0.88, 0.2),
                 Rect::new(0.18, 0.85, 0.64, 0.09),
@@ -522,27 +680,41 @@ impl Place {
         }
     }
 
-    /// Whether the title is drawn behind the hero - the head overlaps it.
-    fn behind_hero(self) -> bool {
-        matches!(self, Place::Behind | Place::Poster)
-    }
-
     /// The sentence that keeps the title's part of the frame for it, written
-    /// from the zone's own numbers.
-    fn space(self, hero: Column, subject: Subject) -> String {
-        let zones = self.zones(hero);
+    /// from the zone's own numbers. A title beside the subject keeps its part
+    /// free of it; one in front of it or behind it shares it.
+    fn space(self, hero: Column, subject: Subject, depth: Depth) -> String {
+        let zones = self.zones(hero, depth);
         let first = zones[0];
         let n = subject.noun();
-        let some = subject != Subject::None;
+        let beside = subject != Subject::None && depth == Depth::Middle;
+        if self.huge(depth) {
+            let band = match self {
+                Place::Top => format!("across the top {}%", percent(first.h)),
+                Place::Bottom => format!("across the bottom {}%", percent(first.h)),
+                _ => format!(
+                    "across the middle of the frame, between {}% and {}% of its height,",
+                    percent(first.y),
+                    percent(first.y + first.h)
+                ),
+            };
+            let band = band.trim_end_matches(',');
+            let of = if self == Place::Centre {
+                ""
+            } else {
+                " of the frame"
+            };
+            return format!("Keep a wide calm band {band}{of} for a giant title.");
+        }
         match self {
             Place::Left | Place::Right => format!(
                 "Keep the {} {}% of the frame {}: the title goes there.",
                 if self == Place::Left { "left" } else { "right" },
                 percent(first.w),
-                if some {
+                if beside {
                     format!("free of {n} and what surrounds it")
                 } else {
-                    "calm and empty".to_owned()
+                    "calm".to_owned()
                 }
             ),
             Place::Top => format!(
@@ -553,78 +725,179 @@ impl Place {
                 "Keep the bottom {}% of the frame calm: the title goes there.",
                 percent(first.h)
             ),
-            Place::Behind => format!(
-                "Keep a wide calm band across the top {}% of the frame{} for a giant title.",
-                percent(first.h),
-                match subject {
-                    Subject::Person => ", behind the hero's head,",
-                    Subject::Object => ", behind the main subject,",
-                    Subject::None => "",
-                }
-            ),
-            Place::Overlap => format!(
-                "The title crosses {} between {}% and {}% of the frame height, so keep that band simple.",
-                if some { n } else { "the picture" },
+            Place::Centre => format!(
+                "Keep a band across the middle of the frame, between {}% and {}% of its height, simple: the title goes there.",
                 percent(first.y),
                 percent(first.y + first.h)
             ),
+            Place::TopLeft | Place::TopRight | Place::BottomLeft | Place::BottomRight => {
+                let corner = self.corner().map(Corner::phrase).unwrap_or_default();
+                let edge = if first.y > 0.0 { "bottom" } else { "top" };
+                format!(
+                    "Keep the {corner} corner, {}% of the width and the {edge} {}% of the height, free for a small title.",
+                    percent(first.w),
+                    percent(first.h)
+                )
+            }
             Place::Vertical => format!(
                 "Keep the {} {}% of the frame free for a vertical title running top to bottom.",
                 vertical_side(hero).word(),
                 percent(first.w)
             ),
-            Place::Corner => format!(
-                "Keep the lower left corner, {}% of the width and the bottom {}% of the height, free for a small title.",
-                percent(first.w),
-                percent(first.h)
-            ),
+            Place::Diagonal => "Keep a band rising diagonally from the lower left corner to the upper right corner simple: the title runs along it.".to_owned(),
+            Place::Chaotic => "Keep the picture simple enough everywhere for the title's letters, scattered across the whole frame, to be read.".to_owned(),
             Place::Poster => format!(
-                "Leave the top {}% and the bottom {}% of the frame to the lettering{}.",
+                "Leave the top {}% and the bottom {}% of the frame to the lettering.",
                 percent(zones[0].h),
-                percent(zones[1].h),
-                match subject {
-                    Subject::Person => "; the head may overlap the top lettering",
-                    Subject::Object => "; the main subject may overlap the top lettering",
-                    Subject::None => "",
-                }
+                percent(zones[1].h)
             ),
         }
     }
 
-    /// How the title is set there - the end of the lettering's sentence.
-    pub fn setting(self, hero: Column, subject: Subject) -> String {
-        match self {
+    /// How the title is set there - the end of the lettering's sentence -
+    /// with what it is to the subject at `depth`.
+    pub fn setting(self, hero: Column, subject: Subject, depth: Depth) -> String {
+        let place = match self {
             Place::Left => {
                 "set as a tall left-aligned block in the left part of the frame".to_owned()
             }
             Place::Right => {
                 "set as a tall right-aligned block in the right part of the frame".to_owned()
             }
+            Place::Top | Place::Bottom | Place::Centre if self.huge(depth) => format!(
+                "set huge across the full width of the {} of the frame",
+                match self {
+                    Place::Top => "top",
+                    Place::Bottom => "bottom",
+                    _ => "middle",
+                }
+            ),
             Place::Top => "set as a wide line across the top of the frame".to_owned(),
             Place::Bottom => "set as a wide line across the bottom of the frame".to_owned(),
-            Place::Behind => match subject {
-                Subject::Person => "set huge across the full width behind the hero's head; the head overlaps and hides part of the letters",
-                Subject::Object => "set huge across the full width behind the main subject, which overlaps and hides part of the letters",
-                Subject::None => "set huge across the full width in the upper part of the frame",
-            }
-            .to_owned(),
-            Place::Overlap => match subject {
-                Subject::Person => "set huge across the hero's chest, in front of the figure, slightly overlapping it",
-                Subject::Object => "set huge across the main subject, in front of it, slightly overlapping it",
-                Subject::None => "set huge across the middle of the frame, in front of the scene",
-            }
-            .to_owned(),
+            Place::Centre => "set as a wide line across the middle of the frame".to_owned(),
+            Place::TopLeft | Place::TopRight | Place::BottomLeft | Place::BottomRight => format!(
+                "set small in the {} corner, like a label",
+                self.corner().map(Corner::phrase).unwrap_or_default()
+            ),
             Place::Vertical => format!(
                 "set as a huge vertical title running top to bottom along the {} side",
                 vertical_side(hero).word()
             ),
-            Place::Corner => "set small in the lower left corner, like a label".to_owned(),
-            Place::Poster => match subject {
-                Subject::Person => "set huge across the top, partly hidden behind the hero's head, with a second smaller line at the bottom",
-                Subject::Object => "set huge across the top, partly hidden behind the main subject, with a second smaller line at the bottom",
-                Subject::None => "set huge across the top, with a second smaller line at the bottom",
+            Place::Diagonal => {
+                "set on a slant, rising across the frame from the lower left to the upper right"
+                    .to_owned()
             }
-            .to_owned(),
+            Place::Chaotic => {
+                "its letters scattered across the whole frame at different sizes and angles, as if thrown, still read in order".to_owned()
+            }
+            // A poster's top line is the one a subject stands in front of.
+            Place::Poster if depth == Depth::Back && subject != Subject::None => format!(
+                "set huge across the top, {}, with a second smaller line at the bottom",
+                if subject == Subject::Person {
+                    "partly hidden behind the hero's head"
+                } else {
+                    "partly hidden behind the main subject"
+                }
+            ),
+            Place::Poster => {
+                "set huge across the top, with a second smaller line at the bottom".to_owned()
+            }
+        };
+        let against = match (depth, subject) {
+            (Depth::Middle, _) | (Depth::Back, Subject::None) => None,
+            (Depth::Back, _) if self == Place::Poster => None,
+            (Depth::Back, Subject::Person) if self == Place::Top => {
+                Some("behind the hero's head; the head overlaps and hides part of the letters")
+            }
+            (Depth::Back, Subject::Person) => {
+                Some("behind the hero, who overlaps and hides part of the letters")
+            }
+            (Depth::Back, Subject::Object) => {
+                Some("behind the main subject, which overlaps and hides part of the letters")
+            }
+            (Depth::Front, Subject::Person) => {
+                Some("in front of the hero, slightly overlapping the figure")
+            }
+            (Depth::Front, Subject::Object) => {
+                Some("in front of the main subject, slightly overlapping it")
+            }
+            (Depth::Front, Subject::None) => Some("in front of the scene"),
+        };
+        match against {
+            Some(against) => format!("{place}, {against}"),
+            None => place,
+        }
+    }
+}
+
+/// A small title's corner, as shares of the frame.
+const CORNER_W: f64 = 0.35;
+const CORNER_H: f64 = 0.22;
+
+/// How many cells a diagonal title steps through.
+const DIAGONAL_STEPS: u8 = 4;
+
+/// The middle of a diagonal title's cell `step`, from the lower left.
+fn diagonal_centre(step: u8) -> (f64, f64) {
+    let step = f64::from(step);
+    (0.125 + 0.25 * step, 0.8 - 0.2 * step)
+}
+
+/// Where the scheme draws scattered letters: over the whole frame, a few in
+/// each quarter.
+const SCATTERED: [(f64, f64, f64, f64); 7] = [
+    (0.06, 0.08, 0.14, 0.1),
+    (0.62, 0.12, 0.12, 0.12),
+    (0.32, 0.3, 0.1, 0.14),
+    (0.78, 0.42, 0.14, 0.1),
+    (0.1, 0.56, 0.12, 0.12),
+    (0.48, 0.66, 0.14, 0.1),
+    (0.74, 0.8, 0.1, 0.12),
+];
+
+/// Where a title stands against the subject (v0.173).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(rename = "CoverDepth")]
+pub enum Depth {
+    /// In front of the subject, over it where they meet.
+    Front,
+    /// Beside it: the title keeps a part of the frame of its own.
+    #[default]
+    Middle,
+    /// Behind it: the subject stands in front and hides part of the letters.
+    /// Only where there is a subject - a picture of nobody has nothing to
+    /// stand behind.
+    Back,
+}
+
+impl Depth {
+    pub const ALL: [Depth; 3] = [Depth::Front, Depth::Middle, Depth::Back];
+
+    /// The word a contract reads it by: `depth:back`.
+    pub fn tag(self) -> &'static str {
+        match self {
+            Depth::Front => "depth:front",
+            Depth::Middle => "depth:middle",
+            Depth::Back => "depth:back",
+        }
+    }
+
+    /// The sentence that says it in the frame's paragraph, where the
+    /// subject and the title meet. Nothing for a title beside it.
+    fn sentence(self, subject: Subject) -> Option<String> {
+        let n = subject.noun();
+        match (self, subject) {
+            (Depth::Middle, _) | (Depth::Back, Subject::None) => None,
+            (Depth::Back, _) => Some(format!(
+                "Where they meet, {n} stands in front of the title and hides part of the letters."
+            )),
+            (Depth::Front, Subject::None) => {
+                Some("The title stands in front of the scene.".to_owned())
+            }
+            (Depth::Front, _) => Some(format!(
+                "Where they meet, the title stands in front of {n}."
+            )),
         }
     }
 }
@@ -981,13 +1254,26 @@ impl Framing {
             });
         }
         if said.room_for_title {
-            out.push(self.place.space(self.column, subject));
+            let depth = self.depth_for(subject);
+            out.push(self.place.space(self.column, subject, depth));
+            out.extend(depth.sentence(subject));
         }
         out.into_iter()
             .map(|sentence| sentence.trim().to_owned())
             .filter(|sentence| !sentence.is_empty())
             .collect::<Vec<_>>()
             .join(" ")
+    }
+
+    /// Where the title stands against `subject`: as the frame says, except
+    /// behind a subject there is none of - a picture of nobody keeps the
+    /// title beside the scene, and the cover says why (v0.173).
+    pub fn depth_for(&self, subject: Subject) -> Depth {
+        if subject == Subject::None && self.depth == Depth::Back {
+            Depth::Middle
+        } else {
+            self.depth
+        }
     }
 
     /// The hero's box, in the scheme's units.
@@ -1040,9 +1326,10 @@ impl Framing {
             });
         }
 
+        let depth = self.depth_for(drawing.subject);
         let zones: Vec<Rect> = if drawing.lettering {
             self.place
-                .zones(self.column)
+                .zones(self.column, depth)
                 .into_iter()
                 .map(|zone| zone.scaled(width, height))
                 .collect()
@@ -1051,21 +1338,23 @@ impl Framing {
         };
         let blocks: Vec<Rect> = if drawing.lettering {
             self.place
-                .blocks(self.column)
+                .blocks(self.column, depth)
                 .into_iter()
                 .map(|block| block.scaled(width, height))
                 .collect()
         } else {
             Vec::new()
         };
-        // A title behind the hero is painted first, so the head covers it;
-        // of a poster's two lines only the top one is behind.
-        let (behind, front): (Vec<Rect>, Vec<Rect>) = if self.place.behind_hero() {
+        // A title behind the subject is painted first, so the subject covers
+        // it; of a poster's two lines only the top one is behind.
+        let (behind, front): (Vec<Rect>, Vec<Rect>) = if depth != Depth::Back {
+            (Vec::new(), blocks)
+        } else if self.place == Place::Poster {
             let mut blocks = blocks.into_iter();
             let first = blocks.next();
             (first.into_iter().collect(), blocks.collect())
         } else {
-            (Vec::new(), blocks)
+            (blocks, Vec::new())
         };
         shapes.extend(behind.into_iter().map(|rect| SchemeShape::Rect {
             rect,
@@ -1263,6 +1552,90 @@ mod tests {
         for layout in Layout::ALL {
             assert_eq!(layout.defaults().layout, layout);
         }
+    }
+
+    /// A frame written before v0.173 named "behind", "overlap" and "corner"
+    /// as places and had no depth: each reads as the place and the depth it
+    /// meant, and is written back in today's words.
+    #[test]
+    fn a_frame_of_before_depth_reads_as_the_place_and_depth_it_meant() {
+        let read = |place: &str| -> Framing {
+            serde_json::from_str(&format!(
+                r#"{{"layout":"masthead","column":"centre","row":"bottom","size":"full","crop":"bust","place":"{place}"}}"#
+            ))
+            .unwrap()
+        };
+        for (word, place, depth) in [
+            ("behind", Place::Top, Depth::Back),
+            ("overlap", Place::Centre, Depth::Front),
+            ("corner", Place::BottomLeft, Depth::Middle),
+            ("poster", Place::Poster, Depth::Back),
+            ("left", Place::Left, Depth::Middle),
+            ("vertical", Place::Vertical, Depth::Middle),
+        ] {
+            let framing = read(word);
+            assert_eq!((framing.place, framing.depth), (place, depth), "{word}");
+        }
+        let written = serde_json::to_value(read("behind")).unwrap();
+        assert_eq!(written["place"], "top");
+        assert_eq!(written["depth"], "back");
+        // A depth written beside a word of today is the frame's own.
+        let own: Framing = serde_json::from_str(
+            r#"{"layout":"poster","column":"centre","row":"bottom","size":"over","crop":"bust","place":"poster","depth":"front"}"#,
+        )
+        .unwrap();
+        assert_eq!(own.depth, Depth::Front);
+        assert!(
+            serde_json::from_str::<Framing>(
+                r#"{"layout":"poster","column":"centre","row":"bottom","size":"over","crop":"bust","place":"nowhere"}"#
+            )
+            .is_err()
+        );
+    }
+
+    /// Every place's blocks lie in its zones, a corner title sits in its
+    /// corner, and a diagonal one rises left to right.
+    #[test]
+    fn every_place_draws_inside_what_it_keeps() {
+        for place in Place::ALL {
+            for column in Column::ALL {
+                for depth in Depth::ALL {
+                    let zones = place.zones(column, depth);
+                    for block in place.blocks(column, depth) {
+                        assert!(
+                            zones.iter().any(|zone| zone.holds(&block)),
+                            "{place:?} {column:?} {depth:?}: {block:?} outside {zones:?}"
+                        );
+                    }
+                }
+            }
+            if let Some(corner) = place.corner() {
+                let zone = place.zones(Column::Centre, Depth::Middle)[0];
+                assert_eq!(
+                    zone.x > 0.5 - zone.w,
+                    matches!(corner, Corner::TopRight | Corner::BottomRight),
+                    "{place:?}"
+                );
+                assert_eq!(
+                    zone.y > 0.0,
+                    matches!(corner, Corner::BottomLeft | Corner::BottomRight),
+                    "{place:?}"
+                );
+            }
+        }
+        let rising = Place::Diagonal.blocks(Column::Centre, Depth::Middle);
+        assert!(
+            rising
+                .windows(2)
+                .all(|pair| pair[1].x > pair[0].x && pair[1].y < pair[0].y)
+        );
+        assert!(Place::Chaotic.blocks(Column::Centre, Depth::Middle).len() >= 5);
+        // Behind the subject a band is set huge, as a masthead's title is.
+        assert_eq!(
+            Place::Top.zones(Column::Centre, Depth::Back)[0].h,
+            0.4,
+            "a giant title's band"
+        );
     }
 
     #[test]

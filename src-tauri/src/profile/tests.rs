@@ -1437,6 +1437,63 @@ fn seed_takes_a_retired_note_kind_out_of_an_existing_profile() {
     assert!(!kinds.contains(&"idea".to_string()));
 }
 
+/// Frame composition was retired when the constructor began to place the
+/// hero, and came back in v0.173 as the type a saved frame is kept in: a
+/// stored copy still retired in the shipped words comes back with the
+/// shipped hint and form; one the owner retired in words of their own stays
+/// retired.
+#[test]
+fn seed_brings_back_a_type_retired_in_the_shipped_words() {
+    let conn = db::open_in_memory().unwrap();
+    seed(&conn, DEFAULT_KIND).unwrap();
+    let id: String = conn
+        .query_row("SELECT id FROM profile WHERE key = 'music'", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    let stored = |retired: &str| {
+        let mut config = config_for(&conn, &id).unwrap();
+        let style = config
+            .style_types
+            .iter_mut()
+            .find(|style| style.key == "composition")
+            .unwrap();
+        style.form = config::StyleForm::Picture;
+        style.retired = Some(Label::One(retired.to_owned()));
+        style.hint = Some(Label::One(
+            "Describe the arrangement: where things stand in the frame, the balance, the empty space, the grid it follows.".to_owned(),
+        ));
+        conn.execute(
+            "UPDATE profile SET config = ?2 WHERE id = ?1",
+            params![id, serde_json::to_string(&config).unwrap()],
+        )
+        .unwrap();
+        seed(&conn, DEFAULT_KIND).unwrap();
+        config_for(&conn, &id)
+            .unwrap()
+            .style_type("composition")
+            .cloned()
+            .unwrap()
+    };
+
+    let back = stored("The cover constructor places the hero and the lettering.");
+    assert_eq!(back.retired, None);
+    assert_eq!(back.form, config::StyleForm::Framing);
+    assert!(
+        back.hint
+            .as_ref()
+            .is_some_and(|hint| hint.as_str().starts_with("A frame saved")),
+        "{:?}",
+        back.hint
+    );
+
+    let kept = stored("Not used on this channel.");
+    assert_eq!(
+        kept.retired.as_ref().map(Label::as_str),
+        Some("Not used on this channel.")
+    );
+}
+
 // Caught on the owner's own workspace during the live run of v0.72: every
 // real workspace predates the stage dial, so without this the craft's stops
 // never arrive and the dial silently falls back to the line's generic ones.

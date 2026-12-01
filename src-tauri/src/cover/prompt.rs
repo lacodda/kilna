@@ -145,7 +145,7 @@ pub fn build(cover: &Cover, target: Target, shape: Shape, parts: &Ingredients) -
     // room for them: a title that goes apart is the second prompt's, and the
     // first says nothing of it unless the cover asks for the room.
     let words = lettering && (!parts.title.trim().is_empty() || parts.dressing.is_some());
-    let accent = cover.accent.as_ref().map(super::Accent::said);
+    let accent = cover.accent.as_ref().map(super::Swatch::said);
     match &cover.framing {
         Some(framing) => picture.push(framing.paragraph(&Said {
             subject: parts.subject,
@@ -298,13 +298,13 @@ fn slot_values(cover: &Cover, parts: &Ingredients) -> SlotValues {
     if let Some(accent) = &cover.accent {
         values.insert("accent".into(), vec![accent.said()]);
     }
-    if let Some(ground) = parts.background_colour.as_deref() {
-        let ink = if super::framing::is_dark(ground) {
-            "off-white"
-        } else {
-            "black"
-        };
-        values.insert("ink".into(), vec![ink.to_owned()]);
+    // The title's colour, which a lettering says through its `{ink}`.
+    if let Some(ink) = cover
+        .lettering
+        .colour
+        .said(parts.background_colour.as_deref())
+    {
+        values.insert("ink".into(), vec![ink]);
     }
     if !parts.title.trim().is_empty() {
         values.insert("title".into(), vec![parts.title.trim().to_owned()]);
@@ -329,10 +329,35 @@ fn lettering_paragraph(
         };
         let setting = cover
             .framing
-            .map(|framing| format!(", {}", framing.place.setting(framing.column, parts.subject)))
+            .map(|framing| {
+                format!(
+                    ", {}",
+                    framing.place.setting(
+                        framing.column,
+                        parts.subject,
+                        framing.depth_for(parts.subject)
+                    )
+                )
+            })
             .unwrap_or_default();
+        // The colour is said once: by the lettering, where it has a place
+        // for it, else here.
+        let inked = parts
+            .typography
+            .as_deref()
+            .is_some_and(|text| style_set::slots(text).iter().any(|slot| slot == "ink"));
+        let colour = if inked {
+            String::new()
+        } else {
+            cover
+                .lettering
+                .colour
+                .said(parts.background_colour.as_deref())
+                .map(|colour| format!(", in {colour}"))
+                .unwrap_or_default()
+        };
         words.push(format!(
-            "TITLE: the words \"{title}\", spelled exactly{script}{setting}."
+            "TITLE: the words \"{title}\", spelled exactly{script}{colour}{setting}."
         ));
     }
     if let Some(typography) = parts.typography.as_deref() {
@@ -453,7 +478,7 @@ fn is_cyrillic(c: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::super::framing::{Corner, Layout, Place};
-    use super::super::{Accent, Bricks, Hero, Lettering, MarkChoice, MarkWay};
+    use super::super::{Bricks, Hero, Lettering, MarkChoice, MarkWay, Swatch};
     use super::*;
 
     fn wide() -> Shape {
@@ -660,10 +685,10 @@ mod tests {
     #[test]
     fn slots_are_filled_from_the_cover_before_the_channel() {
         let cover = Cover {
-            accent: Some(Accent {
+            accent: Some(Swatch {
                 name: "hot pink".into(),
                 color: "#FF2E63".into(),
-                ..Accent::default()
+                ..Swatch::default()
             }),
             lettering: Lettering {
                 captions: [("brand".to_owned(), vec!["OWN".to_owned()])].into(),
@@ -899,6 +924,141 @@ mod tests {
         let flat = build(&cover, Target::Cover, wide(), &with_ground).picture;
         assert!(flat.contains("BACKGROUND: perfectly flat solid ink black, no scenery."));
         assert!(!flat.contains("PALETTE"));
+    }
+
+    /// The title's colour is said once (v0.173): through the lettering's
+    /// `{ink}` where it has one, else in the title's sentence - against the
+    /// ground for contrast, from the picture for harmony, or as chosen.
+    #[test]
+    fn the_titles_colour_is_said_once() {
+        use super::super::TitleColour;
+        let inked = Ingredients {
+            typography: Some("TYPOGRAPHY: brush letters[, in {ink}].".into()),
+            background_colour: Some("#0E0D10".into()),
+            ..parts()
+        };
+        let plain = Ingredients {
+            typography: Some("TYPOGRAPHY: thin grotesque capitals.".into()),
+            background_colour: Some("#EFEBE3".into()),
+            ..parts()
+        };
+        let mut cover = built();
+
+        // Contrast, as before v0.173: off-white on a dark ground.
+        let picture = build(&cover, Target::Cover, wide(), &inked).picture;
+        assert!(
+            picture.contains("brush letters, in off-white."),
+            "{picture}"
+        );
+        assert!(picture.contains("spelled exactly, set as"), "{picture}");
+        let picture = build(&cover, Target::Cover, wide(), &plain).picture;
+        assert!(
+            picture.contains("spelled exactly, in black, set as"),
+            "{picture}"
+        );
+        // No ground, no contrast to say.
+        let picture = build(&cover, Target::Cover, wide(), &parts()).picture;
+        assert!(picture.contains("spelled exactly, set as"), "{picture}");
+
+        cover.lettering.colour = TitleColour::Harmonious;
+        let picture = build(&cover, Target::Cover, wide(), &plain).picture;
+        assert!(
+            picture.contains("in colours taken from the picture's own palette, set as"),
+            "{picture}"
+        );
+
+        cover.lettering.colour = TitleColour::Colour(Swatch {
+            name: "gold".into(),
+            color: "#D4AF37".into(),
+            ..Swatch::default()
+        });
+        let picture = build(&cover, Target::Cover, wide(), &inked).picture;
+        assert!(
+            picture.contains("brush letters, in gold (#D4AF37)."),
+            "{picture}"
+        );
+        assert_eq!(picture.matches("#D4AF37").count(), 1, "{picture}");
+
+        // Apart, the second prompt says it.
+        cover.lettering.apart = true;
+        let edit = build(&cover, Target::Cover, wide(), &plain)
+            .typography
+            .unwrap();
+        assert!(edit.contains("in gold (#D4AF37), set as"), "{edit}");
+    }
+
+    /// A title stands against the subject at its depth: in front, beside,
+    /// or behind - and behind nobody it stands beside the scene.
+    #[test]
+    fn the_title_stands_at_its_depth() {
+        use super::super::framing::Depth;
+        let person = Ingredients {
+            subject: Subject::Person,
+            ..parts()
+        };
+        let mut cover = built();
+        cover.framing = Some(Framing {
+            place: Place::Bottom,
+            depth: Depth::Back,
+            ..Layout::Centre.defaults()
+        });
+        let picture = build(&cover, Target::Cover, wide(), &person).picture;
+        assert!(
+            picture.contains("set huge across the full width of the bottom of the frame, behind the hero, who overlaps"),
+            "{picture}"
+        );
+        assert!(picture.contains("Where they meet, the hero stands in front of the title"));
+
+        cover.framing = cover.framing.map(|framing| Framing {
+            depth: Depth::Front,
+            ..framing
+        });
+        let picture = build(&cover, Target::Cover, wide(), &person).picture;
+        assert!(
+            picture.contains("in front of the hero, slightly overlapping"),
+            "{picture}"
+        );
+
+        let nobody = Ingredients {
+            subject: Subject::None,
+            ..parts()
+        };
+        cover.framing = cover.framing.map(|framing| Framing {
+            depth: Depth::Back,
+            ..framing
+        });
+        let picture = build(&cover, Target::Cover, wide(), &nobody).picture;
+        assert!(!picture.contains("behind"), "{picture}");
+    }
+
+    /// A ground of the cover's own colour is said as a brick's would be: the
+    /// palette by default, the whole flat ground when taken so.
+    #[test]
+    fn a_ground_of_its_own_colour_is_said_like_a_bricks() {
+        let own = Swatch {
+            name: "deep teal".into(),
+            color: "#0F4C5C".into(),
+            ..Swatch::default()
+        };
+        let with_ground = Ingredients {
+            background: Some(super::super::Background::flat(&own)),
+            background_name: Some(own.name.clone()),
+            background_colour: Some(own.color.clone()),
+            ..parts()
+        };
+        let mut cover = built();
+        cover.bricks.background = Some(super::super::Background::Colour(own.clone()));
+        let palette = build(&cover, Target::Cover, wide(), &with_ground).picture;
+        assert!(
+            palette.contains("PALETTE: deep teal (#0F4C5C) sets the picture's main colours"),
+            "{palette}"
+        );
+        cover.staging.ground = Ground::Flat;
+        let flat = build(&cover, Target::Cover, wide(), &with_ground).picture;
+        assert!(
+            flat.contains("BACKGROUND: perfectly flat solid deep teal (#0F4C5C), no scenery."),
+            "{flat}"
+        );
     }
 
     /// A frame's own words are words about what it shows, and are said with

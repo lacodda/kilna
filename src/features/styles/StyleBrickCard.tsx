@@ -230,6 +230,28 @@ export function BrickFace({
     )
   }
 
+  if (form === 'framing') {
+    // A saved frame (v0.173) is shown by what it sets: its layout, where
+    // the title goes and at what depth. The constructor draws its scheme.
+    const framing = brick.framing ?? null
+    return framing === null ? (
+      <Empty className={className} />
+    ) : (
+      <span
+        className={cn(
+          'flex h-18.5 flex-col items-center justify-center gap-0.5 overflow-hidden bg-soft px-3 text-center',
+          className,
+        )}
+      >
+        <span className="text-sm font-semibold text-text">
+          {t(`cover.layout.${framing.layout}`)}
+        </span>
+        <span className="text-xs text-dim">
+          {t(`cover.place.${framing.place}`)} · {t(`cover.depth.${framing.depth}`)}
+        </span>
+      </span>
+    )
+  }
   const slots = Math.min(brick.reference_count, SHOWN)
   if (slots === 0 && form === 'motion') {
     // A movement with no preview yet is shown by what it says moves.

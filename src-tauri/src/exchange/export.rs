@@ -792,14 +792,17 @@ fn push_cover(conn: &Connection, page: &mut String, work: &work::Work) -> Result
         built.push(format!("- hero: {name}"));
     }
     for (place, id) in [
-        ("style", &cover.bricks.style),
-        ("typography", &cover.bricks.typography),
-        ("dressing", &cover.bricks.dressing),
-        ("background", &cover.bricks.background),
+        ("style", cover.bricks.style.as_deref()),
+        ("typography", cover.bricks.typography.as_deref()),
+        ("dressing", cover.bricks.dressing.as_deref()),
+        ("background", cover.bricks.background_brick()),
     ] {
         if let Some(id) = id {
             built.push(format!("- {place}: {}", brick_name(conn, id)?));
         }
+    }
+    if let Some(ground) = cover.bricks.background_colour() {
+        built.push(format!("- background: {}", ground.said()));
     }
     if let Some(accent) = &cover.accent {
         built.push(format!("- accent: {}", accent.said()));

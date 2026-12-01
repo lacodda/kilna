@@ -688,10 +688,10 @@ pub fn render_ideas(
             );
         }
         for id in [
-            &idea.concept.bricks.style,
-            &idea.concept.bricks.typography,
-            &idea.concept.bricks.dressing,
-            &idea.concept.bricks.background,
+            idea.concept.bricks.style.as_deref(),
+            idea.concept.bricks.typography.as_deref(),
+            idea.concept.bricks.dressing.as_deref(),
+            idea.concept.bricks.background_brick(),
         ]
         .into_iter()
         .flatten()
@@ -699,6 +699,9 @@ pub fn render_ideas(
             if let Ok(Some(brick)) = crate::style_brick::get(conn, id) {
                 parts.push(brick.name);
             }
+        }
+        if let Some(ground) = idea.concept.bricks.background_colour() {
+            parts.push(ground.said());
         }
         if let Some(accent) = &idea.concept.accent {
             parts.push(accent.said());

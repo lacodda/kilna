@@ -102,6 +102,12 @@ pub enum StyleForm {
     /// sound. Shown by its references - an animated preview - and its words
     /// while it has none.
     Motion,
+    /// A frame of the cover constructor - a layout and where the subject
+    /// stands, how big, how much shows, where the title goes and at what
+    /// depth - saved to be picked again beside the eight layouts (v0.173).
+    /// Never a part of a prompt by its words: picked, the frame is copied
+    /// into the picture, and its sentences are the frame's.
+    Framing,
 }
 
 /// The branch of the dictionary a picture's types stand in.

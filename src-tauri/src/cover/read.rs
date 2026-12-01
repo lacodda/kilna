@@ -13,7 +13,7 @@ use std::collections::BTreeSet;
 use rusqlite::Connection;
 use serde::Serialize;
 
-use super::framing::{self, Colours, Corner, Drawing, Layout, Place, Scheme, Shape, Subject};
+use super::framing::{self, Colours, Drawing, Layout, Scheme, Shape, Subject};
 use super::prompt::{self, HeroText, Ingredients, MarkText, Prompts, Target};
 use super::{Cover, MarkWay};
 use crate::asset::Asset;
@@ -99,12 +99,24 @@ pub struct CoverFormat {
     pub held: bool,
 }
 
-/// A layout, with its starting frame drawn small.
+/// A layout, with its starting frame drawn small - one of the eight, or a
+/// frame the owner saved (v0.173).
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 #[ts(rename = "CoverLayoutOption")]
 pub struct LayoutOption {
     pub framing: framing::Framing,
     pub scheme: Scheme,
+    /// The brick a saved frame is kept in; absent for the eight layouts.
+    pub preset: Option<Preset>,
+}
+
+/// A frame the owner saved, as a brick of the form `framing` (v0.173).
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+#[ts(rename = "CoverPreset")]
+pub struct Preset {
+    pub id: String,
+    pub name: String,
+    pub favorite: bool,
 }
 
 /// The chosen hero.
@@ -155,9 +167,12 @@ pub enum Problem {
     /// A lettering is chosen and the cover has no title: there is nothing to
     /// letter, and the lettering is left out.
     TypographyWithoutTitle,
-    /// The title and the channel's mark are both sent to the lower left
-    /// corner.
+    /// The title and the channel's mark are both sent to the same corner.
     TitleOnMark,
+    /// The title is to stand behind the subject, and the picture is of
+    /// nobody (v0.173): it stands beside the scene instead. `fix` puts it
+    /// there.
+    BehindDepthWithoutSubject { place: String, fix: ContractFix },
     /// A loop has five movements already: this one is left out (v0.134).
     TooManyMovements { name: String },
     /// A chosen brick needs what the picture is not (v0.134): left out of
@@ -192,6 +207,8 @@ pub enum ContractFix {
     Subject { subject: Subject },
     /// Take the background as a palette, or as the whole ground.
     Ground { ground: super::Ground },
+    /// Stand the title at this depth against the subject (v0.173).
+    Depth { depth: framing::Depth },
     /// Let the camera move.
     MovingCamera,
     /// Take a brick out of its place - this one, or the one in its way:
@@ -220,6 +237,12 @@ impl ContractFix {
         {
             return Self::Subject { subject };
         }
+        if let Some(depth) = framing::Depth::ALL
+            .into_iter()
+            .find(|depth| depth.tag() == need)
+        {
+            return Self::Depth { depth };
+        }
         match need {
             "scenery:yes" => Self::Ground {
                 ground: super::Ground::Palette,
@@ -243,6 +266,12 @@ impl ContractFix {
             ("scenery:flat", None) => Self::Ground {
                 ground: super::Ground::Palette,
             },
+            ("depth:middle", None) => Self::Depth {
+                depth: framing::Depth::Front,
+            },
+            ("depth:front" | "depth:back", None) => Self::Depth {
+                depth: framing::Depth::Middle,
+            },
             (_, Some((place, id))) => Self::Remove {
                 place: place.to_owned(),
                 id: id.to_owned(),
@@ -257,10 +286,12 @@ impl ContractFix {
 
 /// The tags of a picture a contract is read against (v0.134): who it is of,
 /// how much of them shows, whether the ground is flat, whether a title is
-/// lettered.
+/// lettered - and, in a built frame, where the title stands against the
+/// subject (v0.173).
 pub fn picture_tags(cover: &Cover, target: Target, title: &str) -> BTreeSet<String> {
     let mut tags = BTreeSet::new();
-    tags.insert(super::contract::subject_tag(cover.subject_of()).to_owned());
+    let subject = cover.subject_of();
+    tags.insert(super::contract::subject_tag(subject).to_owned());
     if let Some(framing) = cover.framing {
         tags.insert(super::contract::crop_tag(framing.crop, framing.size));
     }
@@ -270,6 +301,9 @@ pub fn picture_tags(cover: &Cover, target: Target, title: &str) -> BTreeSet<Stri
     tags.insert(if flat { "scenery:flat" } else { "scenery:yes" }.to_owned());
     if target.lettering() && !title.trim().is_empty() {
         tags.insert("title:present".to_owned());
+        if let Some(framing) = cover.framing {
+            tags.insert(framing.depth_for(subject).tag().to_owned());
+        }
     }
     tags
 }
@@ -597,8 +631,12 @@ fn resolve(
     let background = if target == Target::Scene {
         None
     } else {
-        brick(cover.bricks.background.as_deref(), "background")?
+        brick(cover.bricks.background_brick(), "background")?
     };
+    // A ground of the cover's own colour, which no brick holds (v0.173).
+    let own_ground = (target != Target::Scene)
+        .then(|| cover.bricks.background_colour())
+        .flatten();
     let mut layers: Vec<(&str, StyleBrick)> = Vec::new();
     for (place, id) in cover.bricks.layers() {
         if let Some(found) = brick(Some(id), place)? {
@@ -752,12 +790,24 @@ fn resolve(
     }
     if lettering
         && !title.trim().is_empty()
-        && cover
-            .framing
-            .is_some_and(|framing| framing.place == Place::Corner)
-        && cover.mark.in_corner() == Some(Corner::BottomLeft)
+        && let Some(corner) = cover.framing.and_then(|framing| framing.place.corner())
+        && cover.mark.in_corner() == Some(corner)
     {
         problems.push(Problem::TitleOnMark);
+    }
+    if lettering
+        && !title.trim().is_empty()
+        && cover.subject_of() == Subject::None
+        && cover
+            .framing
+            .is_some_and(|framing| framing.depth == framing::Depth::Back)
+    {
+        problems.push(Problem::BehindDepthWithoutSubject {
+            place: "depth".to_owned(),
+            fix: ContractFix::Depth {
+                depth: framing::Depth::Middle,
+            },
+        });
     }
 
     let parts = Ingredients {
@@ -768,11 +818,20 @@ fn resolve(
         dressing: dressing
             .as_ref()
             .and_then(|brick| brick.description.clone()),
-        background_colour: background
-            .as_ref()
-            .and_then(|brick| brick.colours.first().cloned()),
-        background_name: background.as_ref().map(|brick| brick.name.clone()),
-        background: background.and_then(|brick| brick.description),
+        background_colour: match own_ground {
+            Some(colour) => Some(colour.color.trim().to_owned()),
+            None => background
+                .as_ref()
+                .and_then(|brick| brick.colours.first().cloned()),
+        },
+        background_name: match own_ground {
+            Some(colour) => Some(colour.name.trim().to_owned()).filter(|name| !name.is_empty()),
+            None => background.as_ref().map(|brick| brick.name.clone()),
+        },
+        background: match own_ground {
+            Some(colour) => Some(super::Background::flat(colour)),
+            None => background.and_then(|brick| brick.description),
+        },
         subject: cover.subject_of(),
         scene_words: None,
         hero: hero_text,
@@ -912,31 +971,87 @@ pub(super) fn shape_for(formats: &[CoverFormat], asked: Option<&str>) -> Shape {
         .unwrap_or(Shape::SQUARE)
 }
 
-/// The eight layouts, drawn small in the cover's colours.
-fn layouts(
+/// What the layouts are drawn for.
+struct Drawn<'a> {
     shape: Shape,
     lettering: bool,
-    colours: &Colours,
+    colours: &'a Colours,
     subject: Subject,
     disc: bool,
-) -> Vec<LayoutOption> {
-    Layout::ALL
+}
+
+/// The eight layouts, and after them the frames the owner saved (v0.173),
+/// each drawn small in the cover's colours.
+fn layouts(
+    conn: &Connection,
+    profile_id: &str,
+    config: &ProfileConfig,
+    drawn: &Drawn<'_>,
+) -> Result<Vec<LayoutOption>> {
+    let draw = |framing: framing::Framing| {
+        framing.scheme(Drawing {
+            shape: drawn.shape,
+            lettering: drawn.lettering,
+            colours: drawn.colours,
+            subject: drawn.subject,
+            disc: drawn.disc,
+            mark: None,
+        })
+    };
+    let mut out: Vec<LayoutOption> = Layout::ALL
         .into_iter()
         .map(|layout| {
             let framing = layout.defaults();
             LayoutOption {
-                scheme: framing.scheme(Drawing {
-                    shape,
-                    lettering,
-                    colours,
-                    subject,
-                    disc,
-                    mark: None,
-                }),
+                scheme: draw(framing),
                 framing,
+                preset: None,
             }
         })
-        .collect()
+        .collect();
+    out.extend(
+        presets(conn, profile_id, config)?
+            .into_iter()
+            .map(|(brick, framing)| LayoutOption {
+                scheme: draw(framing),
+                framing,
+                preset: Some(Preset {
+                    id: brick.id,
+                    name: brick.name,
+                    favorite: brick.favorite,
+                }),
+            }),
+    );
+    Ok(out)
+}
+
+/// The frames the owner saved: the offered bricks of a type made of frames
+/// that hold one, by name.
+fn presets(
+    conn: &Connection,
+    profile_id: &str,
+    config: &ProfileConfig,
+) -> Result<Vec<(StyleBrick, framing::Framing)>> {
+    let framed: Vec<&str> = config
+        .style_types
+        .iter()
+        .filter(|kind| kind.form == crate::profile::config::StyleForm::Framing)
+        .map(|kind| kind.key.as_str())
+        .collect();
+    if framed.is_empty() {
+        return Ok(Vec::new());
+    }
+    Ok(crate::style_brick::list(
+        conn,
+        profile_id,
+        &crate::style_brick::StyleBrickFilter::default(),
+    )?
+    .into_iter()
+    .filter(|brick| {
+        framed.contains(&brick.type_key.as_str()) && crate::style_brick::offered(config, brick)
+    })
+    .filter_map(|brick| brick.framing.map(|framing| (brick, framing)))
+    .collect())
 }
 
 /// The Cover tab of a work, written for `format` - one of its doors' shapes.
@@ -998,7 +1113,18 @@ pub fn view(conn: &Connection, work_id: &str, format: Option<&str>) -> Result<Co
             .map(|corner| framing::mark_box(shape, corner)),
         built: cover.is_built(),
         format: shape.name(),
-        layouts: layouts(Shape::SQUARE, true, &colours, subject, disc),
+        layouts: layouts(
+            conn,
+            &work.profile_id,
+            &config,
+            &Drawn {
+                shape: Shape::SQUARE,
+                lettering: true,
+                colours: &colours,
+                subject,
+                disc,
+            },
+        )?,
         details: channel.details_for(cover, Target::Cover),
         marks: channel.marks.clone(),
         palette: channel.palette.clone(),
@@ -1110,7 +1236,18 @@ pub fn frame_view(conn: &Connection, work_id: &str) -> Result<FrameView> {
         from_cover: true,
         format: shape.name(),
         scheme,
-        layouts: layouts(shape, false, &colours, subject, disc),
+        layouts: layouts(
+            conn,
+            &work.profile_id,
+            &config,
+            &Drawn {
+                shape,
+                lettering: false,
+                colours: &colours,
+                subject,
+                disc,
+            },
+        )?,
         details: channel.details_for(&cover, Target::Frame),
         problems: resolved.problems,
     })
@@ -1213,7 +1350,18 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
     } else {
         Subject::Object
     };
-    let layouts = layouts(shape, false, &colours, subject, disc);
+    let layouts = layouts(
+        conn,
+        &work.profile_id,
+        &config,
+        &Drawn {
+            shape,
+            lettering: false,
+            colours: &colours,
+            subject,
+            disc,
+        },
+    )?;
     let Some(framing) = scene.framing else {
         return Ok(SceneFrameView {
             still: None,
@@ -1337,7 +1485,7 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
 #[cfg(test)]
 mod tests {
     use super::super::framing::Layout;
-    use super::super::{Accent, Bricks, Hero, MarkChoice, MarkPlace};
+    use super::super::{Background, Bricks, Hero, MarkChoice, MarkPlace, Swatch};
     use super::*;
     use crate::fixtures;
     use crate::work::WorkPatch;
@@ -1471,13 +1619,13 @@ mod tests {
                 style: brick("neo-traditional"),
                 typography: brick("dry-brush"),
                 dressing: brick("minimal"),
-                background: brick("bg-ink"),
+                background: brick("bg-ink").map(Background::Brick),
                 ..Bricks::default()
             },
-            accent: Some(Accent {
+            accent: Some(Swatch {
                 name: "hot pink".into(),
                 color: "#FF2E63".into(),
-                ..Accent::default()
+                ..Swatch::default()
             }),
             mark: MarkChoice {
                 variant: Some(stage.mark.clone()),
@@ -1553,7 +1701,7 @@ mod tests {
             "PALETTE: Ink black (#0E0D10) sets the picture's main colours and mood",
             "DETAIL: a small black cat hides somewhere.",
             "CHANNEL MARK: a cat head with a tear in its eye, hidden somewhere in the picture, small.",
-            "TITLE: the words \"Northern Light\", spelled exactly, set huge across the full width behind the hero's head",
+            "TITLE: the words \"Northern Light\", spelled exactly, set huge across the full width of the top of the frame, behind the hero's head",
             "dry-brush hand lettering with rough bristle texture, fast strokes and ink splatter, in off-white.",
             "Accent colour: hot pink (#FF2E63), used for highlights",
         ] {
@@ -1674,21 +1822,28 @@ mod tests {
 
         cover.lettering.title = None;
         cover.framing = Some(framing::Framing {
-            place: Place::Corner,
+            place: framing::Place::BottomLeft,
             ..Layout::Masthead.defaults()
         });
         cover.mark = MarkChoice {
             variant: Some(stage.mark.clone()),
             place: MarkPlace::Corner,
-            corner: Corner::BottomLeft,
+            corner: framing::Corner::BottomLeft,
             ..MarkChoice::default()
         };
         write(&stage, cover.clone());
         assert!(view_of(&stage).problems.contains(&Problem::TitleOnMark));
 
-        cover.mark.corner = Corner::BottomRight;
-        write(&stage, cover);
+        // Any corner the two share (v0.173), and only that one.
+        cover.mark.corner = framing::Corner::BottomRight;
+        write(&stage, cover.clone());
         assert!(!view_of(&stage).problems.contains(&Problem::TitleOnMark));
+        cover.framing = cover.framing.map(|framing| framing::Framing {
+            place: framing::Place::BottomRight,
+            ..framing
+        });
+        write(&stage, cover);
+        assert!(view_of(&stage).problems.contains(&Problem::TitleOnMark));
     }
 
     #[test]
@@ -1721,13 +1876,152 @@ mod tests {
         );
     }
 
+    /// A title behind the subject of a picture of nobody stands beside the
+    /// scene, and the cover says so with the one change that agrees with it
+    /// (v0.173); the depth is a tag a contract reads.
+    #[test]
+    fn a_title_behind_nobody_is_said_and_its_depth_is_a_tag() {
+        let stage = stage();
+        let mut cover = cover_of(&stage);
+        cover.hero = None;
+        cover.staging.subject = Some(Subject::None);
+        cover.framing = Some(Layout::Masthead.defaults());
+        write(&stage, cover.clone());
+        let seen = view(&stage.conn, &stage.clip.id, None).unwrap();
+        assert!(
+            seen.problems.contains(&Problem::BehindDepthWithoutSubject {
+                place: "depth".into(),
+                fix: ContractFix::Depth {
+                    depth: framing::Depth::Middle
+                },
+            }),
+            "{:?}",
+            seen.problems
+        );
+        assert!(!seen.prompts.picture.contains("hides part"));
+        let tags = picture_tags(&cover, Target::Cover, "A title");
+        assert!(tags.contains("depth:middle"), "{tags:?}");
+
+        cover.staging.subject = Some(Subject::Object);
+        write(&stage, cover.clone());
+        assert!(
+            !view(&stage.conn, &stage.clip.id, None)
+                .unwrap()
+                .problems
+                .iter()
+                .any(|problem| matches!(problem, Problem::BehindDepthWithoutSubject { .. }))
+        );
+        assert!(picture_tags(&cover, Target::Cover, "A title").contains("depth:back"));
+        // No title, no depth.
+        assert!(
+            !picture_tags(&cover, Target::Cover, "")
+                .iter()
+                .any(|tag| tag.starts_with("depth:"))
+        );
+    }
+
+    /// A ground typed as a colour reaches the prompt with no brick (v0.173),
+    /// and the scheme is painted on it.
+    #[test]
+    fn a_ground_of_its_own_colour_needs_no_brick() {
+        let stage = stage();
+        let mut cover = cover_of(&stage);
+        cover.bricks.background = Some(Background::Colour(Swatch {
+            name: String::new(),
+            color: "#0F4C5C".into(),
+            ..Swatch::default()
+        }));
+        cover.staging.ground = super::super::Ground::Flat;
+        write(&stage, cover.clone());
+        let seen = view(&stage.conn, &stage.clip.id, None).unwrap();
+        assert!(
+            seen.prompts
+                .picture
+                .contains("BACKGROUND: perfectly flat solid #0F4C5C, no scenery."),
+            "{}",
+            seen.prompts.picture
+        );
+        assert_eq!(seen.scheme.unwrap().colours.background, "#0F4C5C");
+
+        cover.bricks.background = Some(Background::Colour(Swatch {
+            color: "teal".into(),
+            ..Swatch::default()
+        }));
+        let refused = crate::work::update(
+            &stage.conn,
+            &stage.clip.id,
+            WorkPatch {
+                cover: Some(cover),
+                ..WorkPatch::default()
+            },
+        );
+        assert!(
+            matches!(refused, Err(crate::error::Error::Refused(ref r)) if r.code == "cover.colourNotHex"),
+            "{refused:?}"
+        );
+    }
+
+    /// A frame saved as a brick of the form `framing` is offered after the
+    /// eight layouts, drawn from its own settings (v0.173).
+    #[test]
+    fn a_saved_frame_is_offered_beside_the_layouts() {
+        let stage = stage();
+        let profile_id = stage.profile_id.clone();
+        let framing = framing::Framing {
+            place: framing::Place::Diagonal,
+            depth: framing::Depth::Front,
+            ..Layout::Figure.defaults()
+        };
+        let kept = crate::style_brick::create(
+            &stage.conn,
+            &profile_id,
+            crate::style_brick::NewStyleBrick {
+                type_key: "composition".into(),
+                name: "Slanted title, small figure".into(),
+                framing: Some(framing),
+                ..crate::style_brick::NewStyleBrick::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(kept.status, crate::style_brick::READY, "born ready");
+        let seen = view(&stage.conn, &stage.clip.id, None).unwrap();
+        assert_eq!(seen.layouts.len(), 9);
+        let saved = seen.layouts.last().unwrap();
+        assert_eq!(saved.framing, framing);
+        assert_eq!(
+            saved.preset.as_ref().map(|preset| preset.name.as_str()),
+            Some("Slanted title, small figure")
+        );
+        assert!(
+            seen.layouts[..8]
+                .iter()
+                .all(|option| option.preset.is_none())
+        );
+
+        // A frame is held only by a type made of frames.
+        let refused = crate::style_brick::create(
+            &stage.conn,
+            &profile_id,
+            crate::style_brick::NewStyleBrick {
+                type_key: "lighting".into(),
+                name: "A frame in the wrong place".into(),
+                framing: Some(framing),
+                ..crate::style_brick::NewStyleBrick::default()
+            },
+        );
+        assert!(
+            matches!(refused, Err(crate::error::Error::Refused(ref r)) if r.code == "style.framingOfOtherForm"),
+            "{refused:?}"
+        );
+    }
+
     /// A cover that names what is not there is refused at the door: a brick
     /// of another form in a place, a hero that is no card.
     #[test]
     fn a_cover_naming_what_is_not_there_is_refused() {
         let stage = stage();
         let mut wrong = cover_of(&stage);
-        wrong.bricks.typography = wrong.bricks.background.clone();
+        wrong.bricks.typography = wrong.bricks.background_brick().map(str::to_owned);
         let refused = crate::work::update(
             &stage.conn,
             &stage.clip.id,

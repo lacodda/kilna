@@ -79,6 +79,7 @@ impl SetBrick {
             needs: &self.contract.needs,
             provides: &self.contract.provides,
             conflicts: &self.contract.conflicts,
+            framing: None,
         }
     }
 
@@ -1162,6 +1163,9 @@ mod tests {
                         }));
                         assert!(explained, "{at} is not explained in English and Russian");
                     }
+                    // A frame is the owner's, saved from the constructor: no
+                    // set ships one.
+                    StyleForm::Framing => panic!("{at} ships a frame"),
                 }
                 // Read by a person, so in the window's languages - and the
                 // English one is English.
@@ -1393,8 +1397,8 @@ mod tests {
             &conn,
             &profile_id,
             style_brick::NewStyleBrick {
-                type_key: "composition".into(),
-                name: "Centre".into(),
+                type_key: "layering".into(),
+                name: "Over".into(),
                 ..Default::default()
             },
         )

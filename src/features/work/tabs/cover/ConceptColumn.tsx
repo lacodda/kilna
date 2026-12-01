@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Pane } from '@/components/ui/frame'
 import { BrickPick } from '@/features/cover/BrickPick'
 import { DetailSwitches } from '@/features/cover/DetailSwitches'
-import { FramingPicker, TitlePlacePick } from '@/features/cover/FramingPicker'
+import { FramingPicker, TitleDepthPick, TitlePlacePick } from '@/features/cover/FramingPicker'
 import { Switch } from '@/components/ui/switch'
 import { HeroPick } from '@/features/cover/HeroPick'
 import { DraftText, Section } from '@/features/cover/Section'
@@ -20,11 +20,14 @@ import { AccentPick } from '@/features/work/tabs/cover/AccentPick'
 import { BackgroundPick } from '@/features/work/tabs/cover/BackgroundPick'
 import { CaptionSlots } from '@/features/work/tabs/cover/CaptionSlots'
 import { MarkPick } from '@/features/work/tabs/cover/MarkPick'
+import { TitleColourPick } from '@/features/work/tabs/cover/TitleColourPick'
 import { TitleField } from '@/features/work/tabs/cover/TitleField'
 import { Shortlist } from '@/features/work/tabs/cover/Shortlist'
 import { CoverProblems } from '@/features/work/tabs/cover/CoverNotes'
 
 interface Props {
+  /** The publication the cover is of. */
+  workId: string
   cover: Cover
   view: CoverView | undefined
   /** The board of ideas, for the shortlist across the idea's block. */
@@ -41,7 +44,7 @@ interface Props {
  * channel's details. Every choice is saved as it is made - the cover is the
  * record, and the prompt beside it is written from it.
  */
-export function ConceptColumn({ cover, view, board, change, onAllIdeas }: Props) {
+export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }: Props) {
   const { t } = useTranslation()
   const { config } = useProfile()
   const house = view?.house_styles ?? []
@@ -62,11 +65,26 @@ export function ConceptColumn({ cover, view, board, change, onAllIdeas }: Props)
   const problemsOf = (place: string) =>
     (view?.problems ?? []).filter((problem) => 'place' in problem && problem.place === place)
   const fix = (one: ContractFix) => change((c) => fixCover(c, one))
+  const subject = cover.hero !== null ? 'person' : (cover.staging.subject ?? 'object')
+  const background = cover.bricks.background
+  // The ground's colour, which the title's contrast is read against.
+  const groundColour =
+    background === null
+      ? null
+      : typeof background === 'string'
+        ? ((bricks.data ?? []).find((one) => one.id === background)?.colours[0] ?? null)
+        : background.color
+  const groundName =
+    background === null
+      ? null
+      : typeof background === 'string'
+        ? nameOf(background)
+        : background.name.trim() || background.color
 
   return (
     <Pane label={t('cover.concept')} bodyClassName="flex flex-col px-3 pb-1">
       {/* Held at the top while the column scrolls (v0.135). */}
-      {board !== undefined && <Shortlist board={board} cover={cover} />}
+      {board !== undefined && <Shortlist workId={workId} board={board} cover={cover} />}
       <Section
         id="cover.idea"
         title={t('cover.idea.title')}
@@ -142,7 +160,7 @@ export function ConceptColumn({ cover, view, board, change, onAllIdeas }: Props)
           framing={cover.framing}
           layouts={view?.layouts ?? []}
           lettering={false}
-          subject={cover.hero !== null ? 'person' : (cover.staging.subject ?? 'object')}
+          subject={subject}
           onSubject={(subject) => change((c) => fixCover(c, { kind: 'subject', subject }))}
           onClear={() => change((c) => ({ ...c, framing: null }))}
           onChange={(framing) => change((c) => ({ ...c, framing }))}
@@ -204,8 +222,8 @@ export function ConceptColumn({ cover, view, board, change, onAllIdeas }: Props)
           onChange={(title) => change((c) => ({ ...c, lettering: { ...c.lettering, title } }))}
         />
         {/* Everything about the words in one place (v0.135): where the
-            title goes, whether it is lettered by a second prompt, and in
-            what. */}
+            title goes and at what depth (v0.173), whether it is lettered by
+            a second prompt, in what colour and in what letters. */}
         {cover.framing !== null ? (
           <>
             <span className="caption">{t('cover.framing.place')}</span>
@@ -213,10 +231,24 @@ export function ConceptColumn({ cover, view, board, change, onAllIdeas }: Props)
               framing={cover.framing}
               onChange={(framing) => change((c) => ({ ...c, framing }))}
             />
+            <span className="caption">{t('cover.depth.title')}</span>
+            <TitleDepthPick
+              framing={cover.framing}
+              subject={subject}
+              onChange={(framing) => change((c) => ({ ...c, framing }))}
+            />
+            <CoverProblems problems={problemsOf('depth')} onFix={fix} />
           </>
         ) : (
           <span className="text-xs text-faint">{t('cover.lettering.placeNeedsFrame')}</span>
         )}
+        <span className="caption">{t('cover.titleColour.title')}</span>
+        <TitleColourPick
+          colour={cover.lettering.colour}
+          palette={view?.palette ?? []}
+          ground={groundColour}
+          onChange={(colour) => change((c) => ({ ...c, lettering: { ...c.lettering, colour } }))}
+        />
         <Switch
           checked={cover.lettering.apart}
           onCheckedChange={(apart) =>
@@ -274,11 +306,12 @@ export function ConceptColumn({ cover, view, board, change, onAllIdeas }: Props)
       <Section
         id="cover.ground"
         title={t('cover.ground.title')}
-        summary={said(nameOf(cover.bricks.background), cover.accent?.name)}
+        summary={said(groundName, cover.accent?.name)}
       >
         <BackgroundPick
-          brickId={cover.bricks.background}
-          onChange={(background) => change((c) => ({ ...c, bricks: { ...c.bricks, background } }))}
+          background={cover.bricks.background}
+          palette={view?.palette ?? []}
+          onChange={(next) => change((c) => ({ ...c, bricks: { ...c.bricks, background: next } }))}
         />
         {cover.bricks.background !== null && (
           <GroundPick

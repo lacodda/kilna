@@ -121,6 +121,7 @@ impl PackBrick {
             needs: &self.needs,
             provides: &self.provides,
             conflicts: &self.conflicts,
+            framing: None,
         }
     }
 

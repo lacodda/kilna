@@ -24,9 +24,11 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::framing::{Colours, Column, Crop, Drawing, Framing, Layout, Place, Row, Scheme, Size};
+use super::framing::{
+    Colours, Column, Crop, Depth, Drawing, Framing, Layout, Place, Row, Scheme, Size,
+};
 use super::read::{Channel, MarkOption};
-use super::{Accent, Cover, Hero, Lettering, MarkChoice};
+use super::{Background, Cover, Hero, Lettering, MarkChoice, Swatch};
 use crate::asset::Asset;
 use crate::error::{Error, Result};
 use crate::minted::Minted;
@@ -446,13 +448,27 @@ impl Lookup {
             }
             None => None,
         };
-        let background = brick(concept.bricks.background.as_deref())?.map(|found| Named {
-            id: found.id,
-            name: found.name,
-            label: found.label,
-            colour: found.colours.first().cloned(),
-            picture: None,
-        });
+        let background = match concept.bricks.background_colour() {
+            // A ground of the idea's own colour is named by its words.
+            Some(colour) => Some(Named {
+                id: String::new(),
+                name: if colour.name.trim().is_empty() {
+                    colour.color.clone()
+                } else {
+                    colour.name.clone()
+                },
+                label: None,
+                colour: Some(colour.color.clone()),
+                picture: None,
+            }),
+            None => brick(concept.bricks.background_brick())?.map(|found| Named {
+                id: found.id,
+                name: found.name,
+                label: found.label,
+                colour: found.colours.first().cloned(),
+                picture: None,
+            }),
+        };
         let colours = Colours::on(
             background
                 .as_ref()
@@ -891,10 +907,23 @@ pub fn read(
                             None => leave("crop", &raw),
                         }
                     }
+                    // A word of before v0.173 - "behind", "overlap" - is
+                    // still a place, with the depth it meant.
                     if let Some(raw) = text(object, "place") {
-                        match word::<Place>(&raw) {
-                            Some(value) => framing.place = value,
+                        match Place::read(&raw) {
+                            Some((place, depth)) => {
+                                framing.place = place;
+                                if depth != Depth::Middle {
+                                    framing.depth = depth;
+                                }
+                            }
                             None => leave("place", &raw),
+                        }
+                    }
+                    if let Some(raw) = text(object, "depth") {
+                        match word::<Depth>(&raw) {
+                            Some(value) => framing.depth = value,
+                            None => leave("depth", &raw),
                         }
                     }
                     concept.framing = Some(framing);
@@ -920,11 +949,16 @@ pub fn read(
                 StyleForm::Picture => &mut concept.bricks.style,
                 StyleForm::Lettering => &mut concept.bricks.typography,
                 StyleForm::Dressing => &mut concept.bricks.dressing,
-                StyleForm::Colour => &mut concept.bricks.background,
+                StyleForm::Colour => {
+                    concept.bricks.background = Some(Background::Brick(brick.id.clone()));
+                    continue;
+                }
                 // An accent is a value the cover keeps, not a brick it is
                 // built from: it is read below. A phrase is never a part of
                 // a picture: it is written into a text.
-                StyleForm::Accent | StyleForm::Phrase | StyleForm::Motion => continue,
+                StyleForm::Accent | StyleForm::Phrase | StyleForm::Motion | StyleForm::Framing => {
+                    continue;
+                }
             };
             *place = Some(brick.id.clone());
         }
@@ -995,7 +1029,7 @@ pub fn read(
 
 /// An accent named by its colour, by a colour of the channel's palette, or
 /// by an accent of the dictionary - its id or its name, a gradient whole.
-fn accent_of(raw: &str, name: Option<&str>, names: &Names) -> Option<Accent> {
+fn accent_of(raw: &str, name: Option<&str>, names: &Names) -> Option<Swatch> {
     let raw = raw.trim();
     if crate::canon::fact::is_hex_colour(raw) {
         let name = name
@@ -1008,7 +1042,7 @@ fn accent_of(raw: &str, name: Option<&str>, names: &Names) -> Option<Accent> {
                     .map(|colour| colour.name.clone())
             })
             .unwrap_or_default();
-        return Some(Accent {
+        return Some(Swatch {
             name,
             color: raw.to_uppercase(),
             stops: Vec::new(),
@@ -1018,7 +1052,7 @@ fn accent_of(raw: &str, name: Option<&str>, names: &Names) -> Option<Accent> {
         .palette
         .iter()
         .find(|colour| same(&colour.name, raw))
-        .map(|colour| Accent {
+        .map(|colour| Swatch {
             name: colour.name.clone(),
             color: colour.color.clone(),
             stops: Vec::new(),
@@ -1026,7 +1060,7 @@ fn accent_of(raw: &str, name: Option<&str>, names: &Names) -> Option<Accent> {
         .or_else(|| {
             names
                 .brick(raw, StyleForm::Accent)
-                .and_then(Accent::of_brick)
+                .and_then(Swatch::of_brick)
         })
 }
 
@@ -1218,11 +1252,11 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
         ));
     }
 
-    out.push_str("\nLayouts (`layout`) - each starts its own frame, which the five settings below can move:\n");
+    out.push_str("\nLayouts (`layout`) - each starts its own frame, which the six settings below can move:\n");
     for layout in Layout::ALL {
         let framing = layout.defaults();
         out.push_str(&format!(
-            "- `{}`: {} (starts at column {}, row {}, size {}, crop {}, title {})\n",
+            "- `{}`: {} (starts at column {}, row {}, size {}, crop {}, title {}, depth {})\n",
             spelt(&layout),
             layout_meaning(layout),
             spelt(&framing.column),
@@ -1230,15 +1264,17 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
             spelt(&framing.size),
             spelt(&framing.crop),
             spelt(&framing.place),
+            spelt(&framing.depth),
         ));
     }
     out.push_str(&format!(
-        "Settings, each optional: `column` {}; `row` {}; `size` {}; `crop` {}; `place` (where the title goes) {}.\n",
+        "Settings, each optional: `column` {}; `row` {}; `size` {}; `crop` {}; `place` (where the title goes) {}; `depth` (the title in front of the subject, beside it, or behind it - behind only where there is a subject) {}.\n",
         all(&Column::ALL),
         all(&Row::ALL),
         all(&Size::ALL),
         all(&Crop::ALL),
         all(&Place::ALL),
+        all(&Depth::ALL),
     ));
 
     let house = &channel.house_styles;
@@ -1470,10 +1506,10 @@ mod tests {
                 references: false,
             }),
             framing: Some(Layout::EmblemRight.defaults()),
-            accent: Some(Accent {
+            accent: Some(Swatch {
                 name: "teal".into(),
                 color: "#1E9E95".into(),
-                ..Accent::default()
+                ..Swatch::default()
             }),
             mark: MarkChoice {
                 variant: Some("variant".into()),
@@ -1666,7 +1702,7 @@ mod tests {
             Some(style.id.as_str())
         );
         assert_eq!(
-            first.concept.bricks.background.as_deref(),
+            first.concept.bricks.background_brick(),
             Some(ground.id.as_str())
         );
         assert_eq!(first.concept.bricks.typography, None);

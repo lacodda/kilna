@@ -27,6 +27,10 @@ export function fixCover(cover: Cover, fix: ContractFix): Cover {
       }
     case 'ground':
       return { ...cover, staging: { ...cover.staging, ground: fix.ground } }
+    case 'depth':
+      return cover.framing === null
+        ? cover
+        : { ...cover, framing: { ...cover.framing, depth: fix.depth } }
     case 'movingCamera':
       return cover
     case 'remove':
@@ -47,6 +51,10 @@ export function fixFrame(frame: WorkFrame, cover: Cover, fix: ContractFix): Part
         : { subject: fix.subject, hero: null }
     case 'ground':
       return { ground: fix.ground }
+    case 'depth': {
+      const framing = frame.framing ?? cover.framing
+      return framing === null ? {} : { framing: { ...framing, depth: fix.depth } }
+    }
     case 'movingCamera':
       return { still_camera: false }
     case 'remove':

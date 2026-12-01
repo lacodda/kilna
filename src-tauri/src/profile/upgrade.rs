@@ -210,6 +210,10 @@ pub(super) const UPGRADE: &[Step] = &[
         carry: reword_untouched_tiers,
     },
     Step {
+        name: "style types the line retired and has since brought back",
+        carry: retirements_lifted,
+    },
+    Step {
         name: "style types, with their hint, glyph, form, families and retirement",
         carry: style_types,
     },
@@ -1316,6 +1320,48 @@ pub(super) fn style_types(config: &mut ProfileConfig, shipped: &ProfileConfig) -
             style.canon_kind = shipped_style.canon_kind.clone();
             changed = true;
         }
+    }
+    changed
+}
+
+/// The retirements the line shipped and has taken back, by type: the words
+/// the type was retired with and the hint it was shipped with then, in
+/// English. Frame composition was retired when the constructor began to
+/// place the hero (v0.88) and came back in v0.173 as the type a saved frame
+/// is kept in.
+const RETIREMENTS_LIFTED: [(&str, &str, &str); 1] = [(
+    "composition",
+    "The cover constructor places the hero and the lettering.",
+    "Describe the arrangement: where things stand in the frame, the balance, the empty space, the grid it follows.",
+)];
+
+/// A stored type still retired in the words the line retired it with, where
+/// the shipped type is no longer retired, comes back - and with it the
+/// shipped hint, where the stored one still reads as it shipped. A
+/// retirement the owner wrote is theirs, and stays. Before
+/// [`style_types`], which then gives the type its shipped form.
+pub(super) fn retirements_lifted(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
+    let mut changed = false;
+    for style in &mut config.style_types {
+        let Some(shipped_style) = shipped.style_types.iter().find(|s| s.key == style.key) else {
+            continue;
+        };
+        let Some((_, retired, hint)) = RETIREMENTS_LIFTED
+            .iter()
+            .find(|(key, _, _)| *key == style.key)
+        else {
+            continue;
+        };
+        if shipped_style.retired.is_some()
+            || style.retired.as_ref().map(config::Label::as_str) != Some(*retired)
+        {
+            continue;
+        }
+        style.retired = None;
+        if style.hint.as_ref().map(config::Label::as_str) == Some(*hint) {
+            style.hint = shipped_style.hint.clone();
+        }
+        changed = true;
     }
     changed
 }

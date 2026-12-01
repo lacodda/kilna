@@ -83,6 +83,12 @@ pub struct StyleBrick {
     /// The trial of an experiment it was cut from, while the trial is there
     /// (ADR 0061).
     pub trial_id: Option<String>,
+    /// The frame it holds, for a brick of the form `framing` (v0.173): a
+    /// frame of the cover constructor saved to be picked again beside the
+    /// eight layouts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional = nullable)]
+    pub framing: Option<crate::cover::Framing>,
 }
 
 /// Where a brick came from.
@@ -124,6 +130,9 @@ pub struct Content<'a> {
     pub provides: &'a [String],
     #[serde(skip_serializing_if = "<[String]>::is_empty")]
     pub conflicts: &'a [String],
+    /// The frame a preset holds (v0.173), left out while there is none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub framing: Option<&'a crate::cover::Framing>,
 }
 
 impl Content<'_> {
@@ -154,6 +163,7 @@ impl StyleBrick {
             needs: &self.contract.needs,
             provides: &self.contract.provides,
             conflicts: &self.contract.conflicts,
+            framing: self.framing.as_ref(),
         }
     }
 }
@@ -226,7 +236,7 @@ const SELECT: &str = "SELECT b.id, b.profile_id, b.type_key, b.name, b.descripti
      b.status, b.created_at, b.updated_at, \
      (SELECT count(*) FROM asset a WHERE a.style_brick_id = b.id), \
      b.label, b.family, b.when_to_use, b.colours, b.sample, b.set_key, b.set_digest, \
-     b.explanation, b.trial_id, b.source, b.favorite, b.contract \
+     b.explanation, b.trial_id, b.source, b.favorite, b.contract, b.framing \
      FROM style_brick b";
 
 /// What to make a brick out of.
@@ -272,6 +282,10 @@ pub struct NewStyleBrick {
     #[serde(default)]
     #[ts(optional)]
     pub contract: Option<Contract>,
+    /// The frame a brick of the form `framing` holds (v0.173).
+    #[serde(default)]
+    #[ts(optional)]
+    pub framing: Option<crate::cover::Framing>,
 }
 
 /// What may be changed about one.
@@ -413,17 +427,26 @@ pub fn create_minted(
     check_new_type(&config, &new.type_key)?;
     check_family(&config, &new.type_key, new.family.as_deref())?;
     let colours = checked_colours(new.colours.as_deref().unwrap_or_default())?;
+    // A frame is held only by a brick whose type is made of frames.
+    if new.framing.is_some()
+        && config.style_type(&new.type_key).map(|kind| kind.form)
+            != Some(crate::profile::config::StyleForm::Framing)
+    {
+        return Err(Error::refused("style.framingOfOtherForm").param("type", new.type_key.clone()));
+    }
     if let Some(trial) = new.trial_id.as_deref() {
         crate::lab::harvest::check_phrase(conn, profile_id, &config, trial, &new.type_key)?;
     }
 
     // Born ready when it arrives with its description already written — an
-    // imported brick, or one the assistant described in the same breath. Born
-    // a draft when it is only references and a name.
-    let status = if new
-        .description
-        .as_deref()
-        .is_some_and(|text| !text.trim().is_empty())
+    // imported brick, or one the assistant described in the same breath — or
+    // with the frame it is made of. Born a draft when it is only references
+    // and a name.
+    let status = if new.framing.is_some()
+        || new
+            .description
+            .as_deref()
+            .is_some_and(|text| !text.trim().is_empty())
     {
         READY
     } else {
@@ -438,8 +461,8 @@ pub fn create_minted(
     conn.execute(
         "INSERT INTO style_brick (id, profile_id, type_key, name, description, hint, status, created_at, updated_at,
                                   family, when_to_use, colours, sample, explanation, trial_id,
-                                  label, set_key, set_digest, source, contract)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)",
+                                  label, set_key, set_digest, source, contract, framing)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)",
         params![
             minted.id(),
             profile_id,
@@ -459,7 +482,8 @@ pub fn create_minted(
             new.set_key,
             new.set_digest,
             new.source,
-            new.contract.as_ref().map(Contract::stored).transpose()?.flatten()
+            new.contract.as_ref().map(Contract::stored).transpose()?.flatten(),
+            new.framing.as_ref().map(serde_json::to_string).transpose()?
         ],
     )
     .map_err(|error| taken(error, &new.type_key, name))?;
@@ -812,6 +836,9 @@ fn read(row: &rusqlite::Row<'_>) -> rusqlite::Result<StyleBrick> {
             .get::<_, Option<String>>(21)?
             .and_then(|text| serde_json::from_str(&text).ok())
             .unwrap_or_default(),
+        framing: row
+            .get::<_, Option<String>>(22)?
+            .and_then(|text| serde_json::from_str(&text).ok()),
     };
     brick.origin = match (&brick.set_key, &brick.set_digest) {
         (Some(_), Some(digest)) if *digest == brick.content().digest() => Origin::Set,
