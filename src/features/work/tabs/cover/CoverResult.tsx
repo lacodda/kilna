@@ -23,7 +23,9 @@ import { say } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Panel, SectionLabel } from '@/components/ui/panel'
+import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from '@/components/ui/preview-card'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
+import { PictureViewer } from '@/features/work/tabs/cover/PictureViewer'
 
 /** The kinds a picture of the Cover tab has: the final one, and the rest. */
 const COVER = 'cover'
@@ -64,6 +66,8 @@ export function CoverResult({ work, view, strip = false }: Props) {
   // its kind, from before a cover was chosen rather than attached.
   const final = [...pictures].reverse().find((asset) => asset.kind === COVER)
   const candidates = pictures.filter((asset) => asset !== final).reverse()
+  // The one looked at full size (v0.173), by id.
+  const [viewing, setViewing] = useState<string | null>(null)
 
   const attach = useAppMutation({
     mutationFn: (source: string) => attachAsset(source, { work_id: work.id, kind: CANDIDATE }),
@@ -163,6 +167,8 @@ export function CoverResult({ work, view, strip = false }: Props) {
           <Picture
             asset={final}
             final
+            strip={strip}
+            onOpen={() => setViewing(final.id)}
             onRemove={() => remove.mutate(final.id)}
             busy={remove.isPending || choose.isPending}
           />
@@ -172,6 +178,8 @@ export function CoverResult({ work, view, strip = false }: Props) {
             key={asset.id}
             asset={asset}
             final={false}
+            strip={strip}
+            onOpen={() => setViewing(asset.id)}
             onChoose={() => choose.mutate(asset.id)}
             onRemove={() => remove.mutate(asset.id)}
             busy={remove.isPending || choose.isPending}
@@ -189,6 +197,14 @@ export function CoverResult({ work, view, strip = false }: Props) {
       {!strip && final !== undefined && (
         <ExportButton work={work} view={view} final={final} mark={laidOver} />
       )}
+      <PictureViewer
+        pictures={final === undefined ? candidates : [final, ...candidates]}
+        current={viewing}
+        finalId={final?.id ?? null}
+        onChange={setViewing}
+        onChoose={(id) => choose.mutate(id)}
+        busy={choose.isPending}
+      />
     </Panel>
   )
 }
@@ -196,37 +212,68 @@ export function CoverResult({ work, view, strip = false }: Props) {
 function Picture({
   asset,
   final,
+  strip,
   busy,
+  onOpen,
   onChoose,
   onRemove,
 }: {
   asset: Asset
   final: boolean
+  /** In the dock's strip the thumbnail is small: hovering it shows it large
+   *  (v0.173). */
+  strip: boolean
   busy: boolean
+  /** Look at it full size. */
+  onOpen: () => void
   onChoose?: () => void
   onRemove: () => void
 }) {
   const { t } = useTranslation()
+  const name = asset.original_name ?? ''
+  // A button, so the picture opens full size from the keyboard as well.
+  const thumbnail = (
+    <Button
+      variant="icon"
+      size={null}
+      onClick={onOpen}
+      aria-label={t('cover.result.open', { name: asset.label ?? name })}
+      className={cn(
+        'relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-md bg-soft p-0',
+        final && 'ring-2 ring-accent',
+      )}
+    >
+      <img
+        src={fileSrc(asset.path)}
+        alt={name}
+        className="size-full object-cover"
+        draggable={false}
+      />
+      {final && (
+        <span className="absolute bottom-1 left-1 rounded-sm bg-accent px-1 text-2xs font-semibold text-on-accent">
+          {t('cover.result.final')}
+        </span>
+      )}
+    </Button>
+  )
   return (
     <figure className="flex min-w-0 flex-col gap-1">
-      <span
-        className={cn(
-          'relative block aspect-square overflow-hidden rounded-md bg-soft',
-          final && 'ring-2 ring-accent',
-        )}
-      >
-        <img
-          src={fileSrc(asset.path)}
-          alt={asset.original_name ?? ''}
-          className="size-full object-cover"
-          draggable={false}
-        />
-        {final && (
-          <span className="absolute bottom-1 left-1 rounded-sm bg-accent px-1 text-2xs font-semibold text-on-accent">
-            {t('cover.result.final')}
-          </span>
-        )}
-      </span>
+      {strip ? (
+        <PreviewCard>
+          <PreviewCardTrigger delay={250} render={thumbnail} />
+          {/* A shortcut only: the same picture opens full size on a press. */}
+          <PreviewCardPopup size="lg" side="top" className="p-1.5">
+            <img
+              src={fileSrc(asset.path)}
+              alt=""
+              draggable={false}
+              className="max-h-[60vh] w-full rounded-md object-contain"
+            />
+          </PreviewCardPopup>
+        </PreviewCard>
+      ) : (
+        thumbnail
+      )}
       <figcaption className="flex items-center gap-1">
         <span
           className="min-w-0 flex-1 truncate text-2xs text-faint"

@@ -1,0 +1,18 @@
+FRAME: a wide 16:9 cover.
+
+FRAMING: place the main subject in the centre of the frame, anchored to the bottom edge. The main subject fills 100% of the frame height, from the bottom edge almost to the top. Show most of the main subject. One compact group: the main subject and what surrounds it overlap and frame each other; nothing floats separately. Keep a band rising diagonally from the lower left corner to the upper right corner simple: the title runs along it. Where they meet, the title stands in front of the main subject.
+
+STYLE: neo-traditional tattoo art rendered as a detailed digital painting, bold ink outlines.
+
+SCENE: a paper boat on a puddle.
+
+BACKGROUND: perfectly flat solid deep teal (#0F4C5C), no scenery.
+
+DETAIL: a small black cat hides somewhere in the picture.
+
+DETAIL: one object in the scene is cracked.
+
+TITLE: the words "Northern Light", spelled exactly, set on a slant, rising across the frame from the lower left to the upper right, in front of the main subject, slightly overlapping it. TYPOGRAPHY: huge dry-brush hand lettering, in gold (#D4AF37). Under the title add a small line "NIGHT SHIFT". No other text.
+
+--- NEGATIVE ---
+No watermark, no signature, no frame or border. No readable text except the title and the captions asked for. no skulls. no weapons.

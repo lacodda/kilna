@@ -694,7 +694,7 @@ pub(super) fn tools() -> Vec<Value> {
              required; `angle` (what sets it apart) and `headline` (what its card is called); \
              `avoid`, what this scene must keep out beyond the channel's bans, in English - \
              it goes with the scene into the negative; `hero`, a card id from the heroes; `layout` and optionally `column`, `row`, \
-             `size`, `crop`, `place` to move its frame; `style`, `typography`, `dressing`, \
+             `size`, `crop`, `place`, `depth` to move its frame; `style`, `typography`, `dressing`, \
              `background`, brick ids; `accent`, a colour #RRGGBB or a name of the palette; \
              `mark`, a variant id whose meaning fits the song; `captions`, lines by slot of \
              the dressing. Read `cover` first for the ids: a name that is not in the \
@@ -722,7 +722,8 @@ pub(super) fn tools() -> Vec<Value> {
                         "row": text_arg("top, middle or bottom"),
                         "size": text_arg("small, emblem, large, full, over or macro"),
                         "crop": text_arg("full, waist, bust, head or detail"),
-                        "place": text_arg("Where the title goes: left, right, top, bottom, behind, overlap, vertical, corner or poster"),
+                        "place": text_arg("Where the title goes: topLeft, top, topRight, left, centre, right, bottomLeft, bottom, bottomRight, vertical, diagonal, chaotic or poster"),
+                        "depth": text_arg("Where the title stands against the subject: front, middle (beside it) or back (behind it - only where there is a subject)"),
                         "style": text_arg("An image style brick id"),
                         "typography": text_arg("A lettering brick id"),
                         "dressing": text_arg("A dressing brick id"),

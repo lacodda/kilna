@@ -620,6 +620,7 @@ mod tests {
             origin: Origin::Own,
             set_digest: None,
             trial_id: None,
+            framing: None,
         }
     }
 

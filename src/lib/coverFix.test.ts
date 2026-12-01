@@ -16,6 +16,7 @@ const cover = {
     size: 'full',
     crop: 'bust',
     place: 'top',
+    depth: 'back',
   },
   staging: { subject: null, disc: false, ground: 'palette' },
   bricks: { style: 's-noir', typography: null, dressing: null, background: null, pose: 'p-arms' },
@@ -28,6 +29,13 @@ const frame = {
 } as unknown as WorkFrame
 
 describe('fixing a cover', () => {
+  it('stands the title at the depth the problem asks for', () => {
+    expect(fixCover(cover, { kind: 'depth', depth: 'middle' }).framing?.depth).toBe('middle')
+    expect(fixFrame(frame, cover, { kind: 'depth', depth: 'front' })).toEqual({
+      framing: { ...cover.framing, depth: 'front' },
+    })
+  })
+
   it('shows more of the subject, or takes a brick out', () => {
     expect(fixCover(cover, { kind: 'crop', crop: 'waist' }).framing?.crop).toBe('waist')
     expect(

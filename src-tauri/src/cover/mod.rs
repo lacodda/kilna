@@ -38,7 +38,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::profile::config::StyleForm;
-pub use framing::{Corner, Framing, Scheme, Shape, Subject};
+pub use framing::{Corner, Depth, Framing, Place, Scheme, Shape, Subject};
 
 /// A publication's cover, as the constructor holds it.
 ///
@@ -71,7 +71,7 @@ pub struct Cover {
     pub framing: Option<Framing>,
     pub bricks: Bricks,
     /// The colour the composition and the lettering lean on.
-    pub accent: Option<Accent>,
+    pub accent: Option<Swatch>,
     pub lettering: Lettering,
     pub mark: MarkChoice,
     /// The channel's signature details this cover turned on or off, by the
@@ -120,8 +120,9 @@ pub struct Bricks {
     pub typography: Option<String>,
     /// The small captions around the title: a brick of a dressing type.
     pub dressing: Option<String>,
-    /// The ground: a brick of a colour type.
-    pub background: Option<String>,
+    /// The ground: a brick of a colour type, or a colour no brick holds
+    /// (v0.173).
+    pub background: Option<Background>,
     /// The layers of a picture above its style (v0.134, FR-07 7.2), each a
     /// brick of the type of its own name: how the frame is composed, where
     /// it is, what the hero wears, how they stand, the angle, what is over
@@ -200,28 +201,70 @@ impl Bricks {
         .filter_map(|(id, place)| id.map(|id| (place, id)))
     }
 
+    /// The ground's brick, when the ground is one.
+    pub fn background_brick(&self) -> Option<&str> {
+        match &self.background {
+            Some(Background::Brick(id)) => Some(id),
+            _ => None,
+        }
+    }
+
+    /// The ground's own colour, when it is not a brick.
+    pub fn background_colour(&self) -> Option<&Swatch> {
+        match &self.background {
+            Some(Background::Colour(colour)) => Some(colour),
+            _ => None,
+        }
+    }
+
     /// Each brick with the form its place asks for.
     pub fn chosen(&self) -> impl Iterator<Item = (&str, StyleForm)> {
         [
             (self.style.as_deref(), StyleForm::Picture),
             (self.typography.as_deref(), StyleForm::Lettering),
             (self.dressing.as_deref(), StyleForm::Dressing),
-            (self.background.as_deref(), StyleForm::Colour),
+            (self.background_brick(), StyleForm::Colour),
         ]
         .into_iter()
         .filter_map(|(id, form)| id.map(|id| (id, form)))
     }
 
     fn any(&self) -> bool {
-        self.chosen().next().is_some() || self.layers().next().is_some()
+        self.chosen().next().is_some()
+            || self.background.is_some()
+            || self.layers().next().is_some()
     }
 }
 
-/// An accent colour and the words a generator is given for it.
+/// The ground a picture is drawn on (v0.173): a brick of the dictionary, by
+/// id - what every ground was until then, and still read from a plain
+/// string - or a colour of the cover's own, typed or taken from the
+/// channel's palette, which no brick holds.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(untagged)]
+#[ts(rename = "CoverBackground")]
+pub enum Background {
+    Brick(String),
+    Colour(Swatch),
+}
+
+impl Background {
+    /// The description a flat ground of a colour is given: the words a
+    /// background brick of the starter set is written in.
+    pub fn flat(colour: &Swatch) -> String {
+        format!(
+            "BACKGROUND: perfectly flat solid {}, no scenery.",
+            colour.said()
+        )
+    }
+}
+
+/// A colour as a cover keeps it, and the words a generator is given for
+/// it: the accent, the title's own colour, a ground no brick holds.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(default)]
-#[ts(rename = "CoverAccent")]
-pub struct Accent {
+#[ts(rename = "CoverSwatch")]
+pub struct Swatch {
     /// "hot pink". May be empty: the colour alone is then said.
     pub name: String,
     /// `#RRGGBB`; the first stop of a gradient, which is what a swatch or a
@@ -232,8 +275,8 @@ pub struct Accent {
     pub stops: Vec<String>,
 }
 
-impl Accent {
-    /// An accent of the dictionary, as a cover keeps it: its name and its
+impl Swatch {
+    /// A colour of the dictionary, as a cover keeps it: its name and its
     /// colours, copied, the way a colour of the channel's palette is.
     pub fn of_brick(brick: &crate::style_brick::StyleBrick) -> Option<Self> {
         let color = brick.colours.first()?.clone();
@@ -284,6 +327,45 @@ pub struct Lettering {
     /// The cover's own captions for the dressing's slots, by slot name. A
     /// slot not named here is filled from the channel's card.
     pub captions: BTreeMap<String, Vec<String>>,
+    /// What colour the title is lettered in (v0.173).
+    pub colour: TitleColour,
+}
+
+/// What colour a title is lettered in (v0.173). Said once: through a
+/// lettering's `{ink}` where it has one, else in the title's sentence.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+#[ts(rename = "CoverTitleColour")]
+pub enum TitleColour {
+    /// The colour that reads on the ground - off-white on a dark one, black
+    /// on a light one - and nothing while the ground's colour is not known.
+    /// What a title was lettered in before v0.173.
+    #[default]
+    Contrast,
+    /// Colours taken from the picture's own palette.
+    Harmonious,
+    /// A colour of its own: a swatch of the channel's palette or of the
+    /// dictionary's accents, or one typed.
+    Colour(Swatch),
+}
+
+impl TitleColour {
+    /// The words for it, against a ground of `ground` when that is known.
+    pub fn said(&self, ground: Option<&str>) -> Option<String> {
+        match self {
+            TitleColour::Contrast => ground.map(|ground| {
+                if framing::is_dark(ground) {
+                    "off-white".to_owned()
+                } else {
+                    "black".to_owned()
+                }
+            }),
+            TitleColour::Harmonious => {
+                Some("colours taken from the picture's own palette".to_owned())
+            }
+            TitleColour::Colour(colour) => Some(colour.said()),
+        }
+    }
 }
 
 /// How a picture is staged.
@@ -517,6 +599,20 @@ pub fn check(conn: &Connection, profile_id: &str, cover: &Cover) -> Result<()> {
     {
         return Err(Error::refused("cover.accentNotHex").param("value", accent.color.clone()));
     }
+    for colour in [
+        cover.bricks.background_colour(),
+        match &cover.lettering.colour {
+            TitleColour::Colour(colour) => Some(colour),
+            _ => None,
+        },
+    ]
+    .into_iter()
+    .flatten()
+    {
+        if !crate::canon::fact::is_hex_colour(colour.color.trim()) {
+            return Err(Error::refused("cover.colourNotHex").param("value", colour.color.clone()));
+        }
+    }
     if let Some(variant) = cover.mark.variant.as_deref() {
         let fact = crate::canon::fact::get(conn, variant)?
             .filter(|fact| fact.profile_id == profile_id)
@@ -571,7 +667,7 @@ mod tests {
             },
             Cover {
                 bricks: Bricks {
-                    background: Some("b".into()),
+                    background: Some(Background::Brick("b".into())),
                     ..Bricks::default()
                 },
                 ..Cover::default()

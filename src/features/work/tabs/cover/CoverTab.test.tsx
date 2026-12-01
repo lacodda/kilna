@@ -47,8 +47,10 @@ function builtView(over: Partial<CoverView> = {}): CoverView {
           size: 'emblem',
           crop: 'bust',
           place: 'left',
+          depth: 'middle',
         },
         scheme: SCHEME,
+        preset: null,
       },
     ],
     title: 'Paper Lanterns',
@@ -272,6 +274,248 @@ describe('the result', () => {
     fireEvent.click(within(result).getByRole('button', { name: en.cover.result.choose }))
 
     await waitFor(() => expect(backend.argsOf('choose_cover')).toEqual([{ id: 'second' }]))
+  })
+
+  // v0.173: the dock's strip is thumbnails; a press looks at one full size,
+  // the arrows walk the strip, and a candidate is made the cover from there.
+  it('opens a picture full size and walks the strip from it', async () => {
+    const picture = (id: string, kind: string, created_at: string): Asset => ({
+      trial_id: null,
+      id,
+      profile_id: IDS.profile,
+      work_id: IDS.audio,
+      release_id: null,
+      kind,
+      path: `C:/media/${id}.png`,
+      label: null,
+      original_name: `${id}.png`,
+      style_brick_id: null,
+      note_id: null,
+      canon_fact_id: null,
+      size_bytes: 0,
+      created_at,
+    })
+    backend.answer('list_work_assets', () => [
+      picture('first', 'cover', '2026-09-01T10:00:00Z'),
+      picture('second', 'candidate', '2026-09-02T10:00:00Z'),
+    ])
+    await openCover(IDS.audio)
+
+    const result = await screen.findByRole('region', { name: en.cover.result.title })
+    fireEvent.click(
+      await within(result).findByRole('button', {
+        name: en.cover.result.open.replace('{{name}}', 'first.png'),
+      }),
+    )
+    const viewer = await screen.findByRole('dialog', { name: en.cover.result.viewer })
+    expect(within(viewer).getByText('1 / 2')).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(await within(viewer).findByText('2 / 2')).toBeInTheDocument()
+    fireEvent.click(within(viewer).getByRole('button', { name: en.cover.result.choose }))
+
+    await waitFor(() => expect(backend.argsOf('choose_cover')).toEqual([{ id: 'second' }]))
+  })
+})
+
+// v0.173: where the title goes and at what depth, its colour, a ground of
+// the cover's own colour, a frame saved as a preset, the neighbours' covers
+// on the shortlist and the result looked at full size.
+describe('the title and the ground', () => {
+  const FRAMED = {
+    layout: 'centre',
+    column: 'centre',
+    row: 'bottom',
+    size: 'full',
+    crop: 'waist',
+    place: 'top',
+    depth: 'middle',
+  } as const
+
+  const framed = (fields: Partial<Cover> = {}) => {
+    workspace.works.find((one) => one.id === IDS.audio)!.cover = coverOf({
+      scene: 'a pier at night',
+      framing: { ...FRAMED },
+      ...fields,
+    })
+  }
+
+  it('sends the corner a title goes to and the depth it stands at', async () => {
+    framed()
+    backend.answer('cover_view', () => builtView())
+    await openCover(IDS.audio)
+
+    fireEvent.click(screen.getByRole('radio', { name: en.cover.place.bottomRight }))
+    await waitFor(() => expect(sent()).toHaveLength(1))
+    expect(sent()[0]?.framing).toEqual({ ...FRAMED, place: 'bottomRight' })
+
+    fireEvent.click(screen.getByRole('radio', { name: en.cover.place.diagonal }))
+    await waitFor(() => expect(sent()).toHaveLength(2))
+    expect(sent()[1]?.framing?.place).toBe('diagonal')
+
+    fireEvent.click(screen.getByRole('radio', { name: en.cover.depth.back }))
+    await waitFor(() => expect(sent()).toHaveLength(3))
+    expect(sent()[2]?.framing?.depth).toBe('back')
+  })
+
+  it('shuts the depth behind the subject on a picture of nobody', async () => {
+    framed({ staging: { subject: 'none', disc: false, ground: 'palette' } })
+    backend.answer('cover_view', () => builtView())
+    await openCover(IDS.audio)
+
+    expect(screen.getByRole('radio', { name: en.cover.depth.back })).toHaveAttribute(
+      'data-disabled',
+    )
+  })
+
+  it('letters the title in a colour of the channel when its own colour is asked for', async () => {
+    framed()
+    backend.answer('cover_view', () =>
+      builtView({ palette: [{ id: 'fact-gold', name: 'Gold', color: '#D4AF37' }] }),
+    )
+    await openCover(IDS.audio)
+
+    fireEvent.click(screen.getByRole('radio', { name: en.cover.titleColour.colour }))
+    await waitFor(() => expect(sent()).toHaveLength(1))
+    expect(sent()[0]?.lettering.colour).toEqual({
+      kind: 'colour',
+      name: 'Gold',
+      color: '#D4AF37',
+      stops: [],
+    })
+
+    fireEvent.click(screen.getByRole('radio', { name: en.cover.titleColour.harmonious }))
+    await waitFor(() => expect(sent()).toHaveLength(2))
+    expect(sent()[1]?.lettering.colour).toEqual({ kind: 'harmonious' })
+  })
+
+  it('keeps a colour of the channel as a ground of the cover, with no brick', async () => {
+    framed()
+    backend.answer('cover_view', () =>
+      builtView({ palette: [{ id: 'fact-teal', name: 'Deep teal', color: '#0F4C5C' }] }),
+    )
+    await openCover(IDS.audio)
+
+    fireEvent.click(
+      within(screen.getByRole('list', { name: en.cover.ground.fromChannel })).getByRole('button', {
+        name: 'Deep teal · #0F4C5C',
+      }),
+    )
+    await waitFor(() => expect(sent()).toHaveLength(1))
+    expect(sent()[0]?.bricks.background).toEqual({
+      name: 'Deep teal',
+      color: '#0F4C5C',
+      stops: [],
+    })
+  })
+
+  it('saves the frame as it stands as a preset of the dictionary', async () => {
+    framed()
+    backend.answer('cover_view', () => builtView())
+    backend.answer('create_style_brick', ({ brick }) => ({
+      id: 'brick-preset',
+      ...(brick as object),
+    }))
+    await openCover(IDS.audio)
+
+    fireEvent.click(screen.getByRole('button', { name: en.cover.framing.savePreset }))
+    fireEvent.change(screen.getByRole('textbox', { name: en.cover.framing.presetName }), {
+      target: { value: 'Small figure, title on top' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: en.cover.framing.presetSave }))
+
+    await waitFor(() => expect(backend.argsOf('create_style_brick')).toHaveLength(1))
+    expect(backend.argsOf('create_style_brick')[0]).toEqual({
+      brick: { type_key: 'composition', name: 'Small figure, title on top', framing: FRAMED },
+    })
+  })
+
+  it('offers a saved frame after the layouts and presses it when the frame is it', async () => {
+    framed()
+    backend.answer('cover_view', () =>
+      builtView({
+        layouts: [
+          ...builtView().layouts,
+          {
+            framing: { ...FRAMED },
+            scheme: SCHEME,
+            preset: { id: 'brick-preset', name: 'Pier at night', favorite: false },
+          },
+        ],
+      }),
+    )
+    await openCover(IDS.audio)
+
+    expect(screen.getByRole('button', { name: 'Pier at night' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.queryByRole('button', { name: en.cover.framing.savePreset })).toBeNull()
+  })
+
+  it('takes a neighbour’s cover from the shortlist', async () => {
+    backend.answer('cover_board', () => ({
+      format: '16:9',
+      ideas: [
+        {
+          idea: {
+            id: 'idea-star',
+            profile_id: IDS.profile,
+            work_id: IDS.audio,
+            source: 'ai',
+            from_work_id: null,
+            angle: '',
+            headline: 'Lanterns at dawn',
+            concept: coverOf({ idea: 'Lanterns', scene: 'lanterns at dawn' }),
+            verdict: 'star',
+            created_at: '2026-09-20T10:00:00Z',
+            updated_at: '2026-09-20T10:00:00Z',
+          },
+          look: {
+            scheme: null,
+            layout: null,
+            style: null,
+            background: null,
+            mark: null,
+            hero: null,
+          },
+          from_title: null,
+        },
+      ],
+      siblings: [
+        {
+          work_id: 'work-clip',
+          title: 'Paper Lanterns - clip',
+          kind: 'video',
+          concept: coverOf({ idea: 'The clip’s cover', scene: 'a lantern over a river' }),
+          look: {
+            scheme: null,
+            layout: null,
+            style: null,
+            background: null,
+            mark: null,
+            hero: null,
+          },
+          picture: null,
+        },
+      ],
+    }))
+    backend.answer('take_sibling_cover', () => workspace.works.find((one) => one.id === IDS.audio))
+    await openCover(IDS.audio)
+
+    fireEvent.click(
+      await screen.findByRole('radio', { name: new RegExp(en.ideas.filters.sibling) }),
+    )
+    fireEvent.click(
+      within(screen.getByRole('list', { name: en.ideas.filters.sibling })).getByRole('button', {
+        name: /Paper Lanterns - clip/,
+      }),
+    )
+    await waitFor(() =>
+      expect(backend.argsOf('take_sibling_cover')).toEqual([
+        { workId: IDS.audio, siblingId: 'work-clip' },
+      ]),
+    )
   })
 })
 

@@ -86,7 +86,7 @@ pub struct Frame {
         skip_serializing_if = "Option::is_none"
     )]
     #[ts(optional)]
-    pub accent: Option<Option<crate::cover::Accent>>,
+    pub accent: Option<Option<crate::cover::Swatch>>,
     /// What its background is to it: a palette or the whole flat ground.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]

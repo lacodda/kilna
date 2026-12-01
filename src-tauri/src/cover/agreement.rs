@@ -3,8 +3,8 @@
 //! The scheme beside a cover's prompt is only worth looking at if what it
 //! shows is what the prompt asks for. Both are written from the same
 //! settings, and this test holds them to each other the hard way: for every
-//! layout, place of the title, size, way of framing the hero, position and
-//! shape - with an accent and without - it reads the numbers and the words
+//! layout, place and depth of the title, size, way of framing the hero,
+//! position and shape - with an accent and without - it reads the numbers and the words
 //! back out of the PROMPT TEXT and checks them against the SHAPES of the
 //! scheme. A title block drawn outside the part of the frame the prompt keeps
 //! for it, a hero drawn in another third than the prompt names, a size the
@@ -12,11 +12,11 @@
 //! asks for - each fails here.
 
 use super::framing::{
-    Column, Corner, Crop, Framing, Layout, Paint, Place, Rect, Row, Scheme, SchemeShape, Shape,
-    Size, Subject,
+    Column, Corner, Crop, Depth, Framing, Layout, Paint, Place, Rect, Row, Scheme, SchemeShape,
+    Shape, Size, Subject,
 };
 use super::prompt::{self, Ingredients, MarkText, Target};
-use super::{Accent, Cover, MarkChoice, MarkPlace, MarkWay};
+use super::{Cover, MarkChoice, MarkPlace, MarkWay, Swatch};
 
 const SHAPES: [&str; 3] = ["16:9", "9:16", "1:1"];
 
@@ -142,6 +142,15 @@ fn figure_bounds(scheme: &Scheme) -> Rect {
     }
 }
 
+fn shape_paint(shape: &SchemeShape) -> Paint {
+    match shape {
+        SchemeShape::Rect { paint, .. }
+        | SchemeShape::Circle { paint, .. }
+        | SchemeShape::Ellipse { paint, .. }
+        | SchemeShape::Path { paint, .. } => *paint,
+    }
+}
+
 fn has_disc(scheme: &Scheme) -> bool {
     scheme.shapes.iter().any(|shape| {
         matches!(
@@ -156,10 +165,28 @@ fn has_disc(scheme: &Scheme) -> bool {
 
 /// The part of the frame the prompt keeps for the title, read back from its
 /// words as shares of the width and the height - one rectangle, or two for
-/// a poster's top and bottom lines.
-fn zones_said(prompt: &str, place: Place) -> Vec<Rect> {
+/// a poster's top and bottom lines. A diagonal title keeps a band no
+/// rectangle holds, and is checked by its line instead: `None`.
+fn zones_said(prompt: &str, place: Place) -> Option<Vec<Rect>> {
     let rect = |x: f64, y: f64, w: f64, h: f64| Rect { x, y, w, h };
-    match place {
+    let corner = |phrase: &str| {
+        let at = prompt
+            .find(&format!("Keep the {phrase} corner"))
+            .unwrap_or_else(|| panic!("the {phrase} corner in: {prompt}"));
+        let both = percents(&prompt[at..]);
+        let x = if phrase.ends_with("right") {
+            1.0 - both[0]
+        } else {
+            0.0
+        };
+        let y = if phrase.starts_with("lower") {
+            1.0 - both[1]
+        } else {
+            0.0
+        };
+        vec![rect(x, y, both[0], both[1])]
+    };
+    Some(match place {
         Place::Left => {
             let share = percent_after(prompt, "Keep the left ");
             vec![rect(0.0, 0.0, share, 1.0)]
@@ -169,22 +196,32 @@ fn zones_said(prompt: &str, place: Place) -> Vec<Rect> {
             vec![rect(1.0 - share, 0.0, share, 1.0)]
         }
         Place::Top => {
-            let share = percent_after(prompt, "Keep the top ");
+            let share = if prompt.contains("band across the top ") {
+                percent_after(prompt, "band across the top ")
+            } else {
+                percent_after(prompt, "Keep the top ")
+            };
             vec![rect(0.0, 0.0, 1.0, share)]
         }
         Place::Bottom => {
-            let share = percent_after(prompt, "Keep the bottom ");
+            let share = if prompt.contains("band across the bottom ") {
+                percent_after(prompt, "band across the bottom ")
+            } else {
+                percent_after(prompt, "Keep the bottom ")
+            };
             vec![rect(0.0, 1.0 - share, 1.0, share)]
         }
-        Place::Behind => {
-            let share = percent_after(prompt, "across the top ");
-            vec![rect(0.0, 0.0, 1.0, share)]
-        }
-        Place::Overlap => {
-            let at = prompt.find("The title crosses the hero").unwrap();
+        Place::Centre => {
+            let at = prompt
+                .find("across the middle of the frame, between")
+                .unwrap();
             let both = percents(&prompt[at..]);
             vec![rect(0.0, both[0], 1.0, both[1] - both[0])]
         }
+        Place::TopLeft => corner("upper left"),
+        Place::TopRight => corner("upper right"),
+        Place::BottomLeft => corner("lower left"),
+        Place::BottomRight => corner("lower right"),
         Place::Vertical => {
             if prompt.contains("Keep the right ") {
                 let share = percent_after(prompt, "Keep the right ");
@@ -194,10 +231,16 @@ fn zones_said(prompt: &str, place: Place) -> Vec<Rect> {
                 vec![rect(0.0, 0.0, share, 1.0)]
             }
         }
-        Place::Corner => {
-            let at = prompt.find("Keep the lower left corner").unwrap();
-            let both = percents(&prompt[at..]);
-            vec![rect(0.0, 1.0 - both[1], both[0], both[1])]
+        Place::Diagonal => {
+            assert!(
+                prompt.contains("from the lower left corner to the upper right corner"),
+                "{prompt}"
+            );
+            return None;
+        }
+        Place::Chaotic => {
+            assert!(prompt.contains("across the whole frame"), "{prompt}");
+            vec![rect(0.0, 0.0, 1.0, 1.0)]
         }
         Place::Poster => {
             let at = prompt.find("Leave the top ").unwrap();
@@ -207,17 +250,17 @@ fn zones_said(prompt: &str, place: Place) -> Vec<Rect> {
                 rect(0.0, 1.0 - both[1], 1.0, both[1]),
             ]
         }
-    }
+    })
 }
 
 fn cover_with(framing: Framing, accent: bool) -> Cover {
     Cover {
         scene: "a lighthouse keeper polishes the lamp".into(),
         framing: Some(framing),
-        accent: accent.then(|| Accent {
+        accent: accent.then(|| Swatch {
             name: "hot pink".into(),
             color: "#FF2E63".into(),
-            ..Accent::default()
+            ..Swatch::default()
         }),
         // The accent as a disc: the scheme draws one when, and only when,
         // the prompt asks for it.
@@ -240,17 +283,22 @@ fn parts() -> Ingredients {
     }
 }
 
-/// Every combination of the six settings, in every shape, with an accent
-/// and without: the prompt's words and the scheme's shapes agree.
+/// Every combination of the seven settings, in every shape, with an accent
+/// and without: the prompt's words and the scheme's shapes agree. The depth
+/// turns with the size and the crop rather than multiplying them: each place
+/// meets each depth in every layout and shape, many times over.
 #[test]
 fn the_scheme_and_the_prompt_agree_in_every_combination() {
     let mut checked = 0;
+    let mut met = std::collections::BTreeSet::new();
     for raw in SHAPES {
         let shape = Shape::parse(raw).unwrap();
         for layout in Layout::ALL {
             for place in Place::ALL {
-                for size in Size::ALL {
-                    for crop in Crop::ALL {
+                for (s, size) in Size::ALL.into_iter().enumerate() {
+                    for (c, crop) in Crop::ALL.into_iter().enumerate() {
+                        let depth = Depth::ALL[(s + c) % Depth::ALL.len()];
+                        met.insert((format!("{place:?}"), format!("{depth:?}")));
                         for column in Column::ALL {
                             for row in Row::ALL {
                                 for accent in [false, true] {
@@ -261,6 +309,7 @@ fn the_scheme_and_the_prompt_agree_in_every_combination() {
                                         size,
                                         crop,
                                         place,
+                                        depth,
                                     };
                                     agree(shape, framing, accent);
                                     checked += 1;
@@ -272,7 +321,8 @@ fn the_scheme_and_the_prompt_agree_in_every_combination() {
             }
         }
     }
-    assert_eq!(checked, 3 * 8 * 9 * 6 * 5 * 3 * 3 * 2);
+    assert_eq!(checked, 3 * 8 * 13 * 6 * 5 * 3 * 3 * 2);
+    assert_eq!(met.len(), 13 * 3, "every place meets every depth");
 }
 
 fn agree(shape: Shape, framing: Framing, accent: bool) {
@@ -366,24 +416,82 @@ fn agree(shape: Shape, framing: Framing, accent: bool) {
     };
     assert!(picture.contains(crop_words), "{at}: the crop is said");
 
-    // Where the title goes: every block inside the part the prompt keeps.
-    let zones: Vec<Rect> = zones_said(&picture, framing.place)
-        .into_iter()
-        .map(|zone| Rect {
-            x: zone.x * width,
-            y: zone.y * height,
-            w: zone.w * width,
-            h: zone.h * height,
-        })
-        .collect();
+    // Where the title goes: every block inside the part the prompt keeps -
+    // or, for a diagonal title, on the line it names, rising left to right.
     let blocks = title_blocks(&scheme);
     assert!(!blocks.is_empty(), "{at}: a title is drawn");
-    for block in &blocks {
-        assert!(
-            zones.iter().any(|zone| zone.holds(block)),
-            "{at}: the title block {block:?} is outside {zones:?}"
-        );
+    match zones_said(&picture, framing.place) {
+        Some(zones) => {
+            let zones: Vec<Rect> = zones
+                .into_iter()
+                .map(|zone| Rect {
+                    x: zone.x * width,
+                    y: zone.y * height,
+                    w: zone.w * width,
+                    h: zone.h * height,
+                })
+                .collect();
+            for block in &blocks {
+                assert!(
+                    zones.iter().any(|zone| zone.holds(block)),
+                    "{at}: the title block {block:?} is outside {zones:?}"
+                );
+            }
+        }
+        None => {
+            let centres: Vec<(f64, f64)> = blocks
+                .iter()
+                .map(|block| {
+                    (
+                        (block.x + block.w / 2.0) / width,
+                        (block.y + block.h / 2.0) / height,
+                    )
+                })
+                .collect();
+            for (x, y) in &centres {
+                assert!(
+                    (x + y - 1.0).abs() <= 0.1,
+                    "{at}: a block at {x},{y} is off the diagonal"
+                );
+            }
+            assert!(
+                centres
+                    .windows(2)
+                    .all(|pair| pair[1].0 > pair[0].0 && pair[1].1 < pair[0].1),
+                "{at}: the diagonal does not rise left to right: {centres:?}"
+            );
+        }
     }
+
+    // What the title is to the subject: a title behind it is painted before
+    // it - so the subject covers it - and the prompt says the subject hides
+    // the letters; any other is painted after it.
+    let first_figure = scheme
+        .shapes
+        .iter()
+        .position(|shape| shape_paint(shape) == Paint::Figure)
+        .expect("the hero is drawn");
+    let first_title = scheme
+        .shapes
+        .iter()
+        .position(|shape| shape_paint(shape) == Paint::Ink)
+        .expect("a title is drawn");
+    let behind = picture.contains("hides part of the letters");
+    assert_eq!(
+        first_title < first_figure,
+        behind,
+        "{at}: the title painted behind the hero is the one the prompt hides"
+    );
+    assert_eq!(
+        behind,
+        framing.depth == Depth::Back,
+        "{at}: the depth is said"
+    );
+    assert_eq!(
+        picture.contains("the title stands in front of the hero"),
+        framing.depth == Depth::Front,
+        "{at}: a title in front is said"
+    );
 
     // The accent's disc: drawn when, and only when, the prompt asks for it.
     assert_eq!(
@@ -519,8 +627,8 @@ fn a_picture_with_no_hero_never_speaks_of_one() {
     for subject in [Subject::Object, Subject::None] {
         for layout in Layout::ALL {
             for place in Place::ALL {
-                for size in Size::ALL {
-                    for crop in Crop::ALL {
+                for (s, size) in Size::ALL.into_iter().enumerate() {
+                    for (c, crop) in Crop::ALL.into_iter().enumerate() {
                         for column in Column::ALL {
                             for (disc, apart) in [(false, false), (true, true)] {
                                 let framing = Framing {
@@ -528,6 +636,7 @@ fn a_picture_with_no_hero_never_speaks_of_one() {
                                     size,
                                     crop,
                                     column,
+                                    depth: Depth::ALL[(s + c) % Depth::ALL.len()],
                                     ..layout.defaults()
                                 };
                                 let mut cover = cover_with(framing, true);
@@ -562,7 +671,7 @@ fn a_picture_with_no_hero_never_speaks_of_one() {
             }
         }
     }
-    assert_eq!(checked, 2 * 8 * 9 * 6 * 5 * 3 * 2 * 3);
+    assert_eq!(checked, 2 * 8 * 13 * 6 * 5 * 3 * 2 * 3);
 }
 
 /// The other half: a person is still spoken of as one, so the check above
@@ -570,14 +679,32 @@ fn a_picture_with_no_hero_never_speaks_of_one() {
 #[test]
 fn a_person_is_still_spoken_of_as_one() {
     let shape = Shape::parse("16:9").unwrap();
-    let framing = Framing {
-        place: Place::Behind,
-        ..Layout::Masthead.defaults()
-    };
+    let framing = Layout::Masthead.defaults();
+    assert_eq!((framing.place, framing.depth), (Place::Top, Depth::Back));
     let picture =
         prompt::build(&cover_with(framing, false), Target::Cover, shape, &parts()).picture;
     assert!(picture.contains("place the hero"), "{picture}");
     assert!(picture.contains("behind the hero's head"), "{picture}");
+}
+
+/// Behind a subject there is none of, a title stands beside the scene: the
+/// prompt says nothing of hiding letters, and the depth reads as the middle
+/// one for nobody and as itself for a thing.
+#[test]
+fn a_title_behind_nobody_stands_beside_the_scene() {
+    let shape = Shape::parse("16:9").unwrap();
+    let mut cover = cover_with(Layout::Masthead.defaults(), false);
+    cover.staging.subject = Some(Subject::None);
+    let parts = Ingredients {
+        subject: Subject::None,
+        ..parts()
+    };
+    let picture = prompt::build(&cover, Target::Cover, shape, &parts).picture;
+    assert!(!picture.contains("hides part"), "{picture}");
+    assert!(!picture.contains("behind"), "{picture}");
+    let framing = cover.framing.unwrap();
+    assert_eq!(framing.depth_for(Subject::None), Depth::Middle);
+    assert_eq!(framing.depth_for(Subject::Object), Depth::Back);
 }
 
 /// The accent is a colour unless a disc is asked for, and the frame says

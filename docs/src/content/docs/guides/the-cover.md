@@ -126,8 +126,16 @@ showed). Unset, the picture is of a thing.
 centre at full height, a hype poster, a title behind the head, a close-up, a
 figure in the void, a split. Picking one sets the rest to its own: where the
 hero stands on a three by three grid, how big (from small to past the edge of
-the frame), how much of them shows (full figure to a detail) and where the
-title goes (nine places). Each can then be moved on its own.
+the frame), how much of them shows (full figure to a detail), where the
+title goes and at what depth. Each can then be moved on its own.
+
+**Saved frames** (v0.173). **Save this frame as a preset** keeps the frame as
+it stands - layout and every setting - under a name, as a brick of the
+dictionary's **Frame composition** type. From then on it is offered after
+the eight layouts in every constructor, drawn from its own settings, starred
+on its brick and searched by its name; picking it copies the frame into the
+picture, as picking a layout does. It is renamed, starred and deleted on the
+[Styles](/kilna/guides/styles/) screen like any brick.
 
 A frame is geometry: where, how big, how much shows, how the frame is
 composed. It says nothing of what is in the picture - that is the scene's -
@@ -149,11 +157,43 @@ the picture, and the scene keeps the place it describes - or, switched to
 studio backdrop with no scenery. Palette is where it starts: a scene on a
 street was otherwise told, two lines later, to have no scenery.
 
+The background picker (v0.173) offers the channel's palette first, then the
+dictionary's grounds in groups by their set, each swatch the colour itself.
+A colour of the palette, or one typed as `#RRGGBB`, is kept on the cover as
+a ground of its own - no brick is made for it; as a flat ground it is said
+*perfectly flat solid deep teal (#0F4C5C), no scenery*.
+
 **Title.** The words lettered on the cover are the song's, not the
 publication's - "the song - clip" is a name for the catalogue. Write other
 words, or tick *no title* for a cover of captions alone. A lettering letters
 a title: on a cover with none it is left out of the prompt, and the tab says
 so.
+
+**Where the title goes** (v0.173): a cell of a three by three grid - a corner
+holds a small label, an edge a block, the middle a line across - or a title
+across the whole frame: **Vertical** along the side the hero leaves,
+**Diagonal** rising from the lower left corner to the upper right,
+**Scattered** letters over the whole frame, or a **Poster band** across the
+top with a second line at the bottom. A title in the same corner as the
+channel's mark is warned about.
+
+**Depth** is apart from the place: **In front** of the subject, over it
+where they meet; **Beside** it, on a part of the frame of its own; or
+**Behind** it, the subject hiding part of the letters - then a band at the
+top, the bottom or the middle is set huge, two fifths of the height, so what
+is left still reads. Behind needs a subject: on a picture of nobody the stop
+is shut, and a cover that has it anyway is told the title stands beside the
+scene, with one press to make it so. A frame written before v0.173 reads as
+it meant: *behind the head* is the top band behind the subject, *over the
+hero* the middle in front of it.
+
+**Colour of the title** (v0.173): **Auto-contrast** - off-white on a dark
+ground, black on a light one, nothing while no ground is chosen - is where it
+starts, as before; **Harmonious** takes colours from the picture's own
+palette; **Own colour** is a swatch of the channel's palette or of the
+dictionary's accents, or a colour typed. The colour is said once: through a
+lettering's `{ink}` where its words have a place for it, else in the title's
+own sentence.
 
 **Captions.** A dressing names slots - `{brand}`, `{micro}`, `{num}` - and
 each is filled with the cover's own lines first and the channel's card
@@ -218,14 +258,21 @@ holds a picker per layer the craft makes - look, environment, angle, pose,
 lighting, optics, grading - each list filed under its sets, starred styles
 first, opening on the one chosen, with what the contract says beside it.
 The **Lettering** section says everything about the words in one place: the
-title, where it goes, whether a second prompt letters it and whether its
-room is kept, and the typeface.
+title, where it goes and at what depth, whether a second prompt letters it
+and whether its room is kept, its colour, and the typeface.
+
+**From neighbours** (v0.173). Over the shortlist a switch lists, instead of
+the starred ideas, what the publications made from the same song offer:
+their covers not yet copied here and the ideas already copied from them -
+one press builds this cover from one, as on the board.
 
 A dock under the column stands however far it is scrolled: **Copy all**,
 the second prompt, when the prompt was copied and whether it changed since,
 **Check the cover prompt** - Studio's action that reads the built prompt for
 contradictions and answers in the chat - and what came back, as a strip of
-pictures to drop, paste or pick into.
+pictures to drop, paste or pick into. Hovering a picture of the strip shows
+it large; pressing it opens it at full size (v0.173), where the arrows walk
+the strip, **Esc** closes it and **Make it the cover** chooses it.
 
 ## Layers and contracts
 
@@ -288,10 +335,11 @@ Three blocks, each copied on its own or all at once:
   back into the first prompt.
 
 The tab warns when the title and the channel's mark are both sent to the
-lower left corner.
+same corner.
 
-How a prompt reads is held to the letter: ten pictures - with a hero, a
-thing, nobody, a disc, a title apart, a frame, a scene - are kept whole in
+How a prompt reads is held to the letter: thirteen pictures - with a hero, a
+thing, nobody, a disc, a title apart, a frame, a scene, a slanted title in
+its own colour on a ground of its own - are kept whole in
 the repository and compared on every change, so a reworded sentence shows as
 a difference to read before it ships.
 

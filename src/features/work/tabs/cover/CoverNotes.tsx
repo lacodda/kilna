@@ -56,6 +56,8 @@ function fixLabel(t: TFunction, fix: ContractFix): string {
       return t('cover.fix.subject', { subject: t(`cover.subject.${fix.subject}`) })
     case 'ground':
       return t(`cover.fix.ground.${fix.ground}`)
+    case 'depth':
+      return t('cover.fix.depth', { depth: t(`cover.depth.${fix.depth}`) })
     case 'movingCamera':
       return t('cover.fix.movingCamera')
     case 'remove':

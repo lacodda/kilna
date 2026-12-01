@@ -1,6 +1,6 @@
 FRAME: a square 1:1 cover.
 
-FRAMING: no single subject. A close view of the scene, cropped by the frame edges. The focal point sits in the centre of the frame, anchored to the bottom edge. A dense full-bleed composition that runs to the frame edges. The title crosses the picture between 50% and 80% of the frame height, so keep that band simple.
+FRAMING: no single subject. A close view of the scene, cropped by the frame edges. The focal point sits in the centre of the frame, anchored to the bottom edge. A dense full-bleed composition that runs to the frame edges. Keep a band across the middle of the frame, between 35% and 65% of its height, simple: the title goes there. The title stands in front of the scene.
 
 STYLE: neo-traditional tattoo art rendered as a detailed digital painting, bold ink outlines.
 
@@ -12,7 +12,7 @@ DETAIL: a small black cat hides somewhere in the picture.
 
 DETAIL: one object in the scene is cracked.
 
-TITLE: the words "Northern Light", spelled exactly, set huge across the middle of the frame, in front of the scene. TYPOGRAPHY: huge dry-brush hand lettering, in off-white. Under the title add a small line "NIGHT SHIFT". No other text.
+TITLE: the words "Northern Light", spelled exactly, set as a wide line across the middle of the frame, in front of the scene. TYPOGRAPHY: huge dry-brush hand lettering, in off-white. Under the title add a small line "NIGHT SHIFT". No other text.
 
 --- NEGATIVE ---
 No watermark, no signature, no frame or border. No readable text except the title and the captions asked for. no skulls. no weapons.

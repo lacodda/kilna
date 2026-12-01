@@ -1541,19 +1541,16 @@
         }
       },
       {
+        "form": "framing",
         "hint": {
-          "en": "Describe the arrangement: where things stand in the frame, the balance, the empty space, the grid it follows.",
-          "ru": "Опиши расположение: где что стоит в кадре, баланс, пустое место, сетка, которой это следует."
+          "en": "A frame saved from the cover constructor: where the subject stands, how big, how much of it shows, where the title goes and at what depth. Picked beside the eight layouts.",
+          "ru": "Кадр, сохранённый из конструктора обложки: где стоит субъект, какой он величины, сколько его видно, где надпись и на какой глубине. Выбирается рядом с восемью раскладками."
         },
         "icon": "grid",
         "key": "composition",
         "label": {
           "en": "Frame composition",
           "ru": "Компоновка кадра"
-        },
-        "retired": {
-          "en": "The cover constructor places the hero and the lettering.",
-          "ru": "Где стоит герой и где надпись, задаёт конструктор обложки."
         }
       },
       {

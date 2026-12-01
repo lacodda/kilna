@@ -1,19 +1,21 @@
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
-import type { CoverAccent, CoverPaletteColour, StyleBrick } from '@/lib/api/types'
-import { queries } from '@/lib/query/queries'
-import { HEX, byOffer, colourFill, isOffered, styleName } from '@/lib/styleBrick'
-import { styleTypesOf, useProfile } from '@/lib/useProfile'
-import { TileButton } from '@/components/ui/tile-button'
+import type { CoverPaletteColour, CoverSwatch } from '@/lib/api/types'
+import { HEX, colourFill, styleName } from '@/lib/styleBrick'
 import { DraftText } from '@/features/cover/Section'
+import {
+  Swatch,
+  Swatches,
+  isOn,
+  swatchOf,
+  useDictionaryColours,
+} from '@/features/work/tabs/cover/Swatches'
 
 interface Props {
-  accent: CoverAccent | null
+  accent: CoverSwatch | null
   /** The channel's palette, from its card. */
   palette: CoverPaletteColour[]
   disabled?: boolean
-  onChange: (accent: CoverAccent | null) => void
+  onChange: (accent: CoverSwatch | null) => void
 }
 
 /**
@@ -29,22 +31,7 @@ interface Props {
  */
 export function AccentPick({ accent, palette, disabled, onChange }: Props) {
   const { t } = useTranslation()
-  const { config } = useProfile()
-  const all = useQuery(queries.styleBricksMatching(null, ''))
-  const accentTypes = new Set(
-    styleTypesOf(config)
-      .filter((type) => type.form === 'accent')
-      .map((type) => type.key),
-  )
-  const dictionary = (all.data ?? [])
-    .filter(
-      (brick) =>
-        accentTypes.has(brick.type_key) &&
-        isOffered(styleTypesOf(config), brick) &&
-        brick.colours[0] !== undefined,
-    )
-    // The starred first (v0.132).
-    .sort(byOffer(new Set()))
+  const dictionary = useDictionaryColours('accent')
   const stops = accent?.stops ?? []
 
   return (
@@ -82,7 +69,7 @@ export function AccentPick({ accent, palette, disabled, onChange }: Props) {
                 fill={colourFill(brick.colours)}
                 on={on}
                 disabled={disabled}
-                onClick={() => onChange(on ? null : accentOf(brick))}
+                onClick={() => onChange(on ? null : swatchOf(brick))}
               />
             )
           })}
@@ -124,63 +111,5 @@ export function AccentPick({ accent, palette, disabled, onChange }: Props) {
         />
       </div>
     </div>
-  )
-}
-
-/** An accent of the dictionary as the cover keeps it, the way the backend
- * copies one an idea names (`Accent::of_brick`). */
-function accentOf(brick: StyleBrick): CoverAccent {
-  return {
-    name: brick.name,
-    color: brick.colours[0] ?? '',
-    stops: brick.colours.length > 1 ? [...brick.colours] : [],
-  }
-}
-
-/** Whether the cover's accent is these colours: a flat one by its colour, a
- * gradient by every stop in order. */
-function isOn(accent: CoverAccent | null, colours: readonly string[]): boolean {
-  if (accent === null) return false
-  const mine = accent.stops.length > 1 ? accent.stops : [accent.color]
-  return (
-    mine.length === colours.length &&
-    mine.every((colour, at) => colour.toUpperCase() === colours[at]?.toUpperCase())
-  )
-}
-
-function Swatches({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-xs text-faint">{label}</span>
-      <ul aria-label={label} className="flex flex-wrap gap-1.5">
-        {children}
-      </ul>
-    </div>
-  )
-}
-
-interface SwatchProps {
-  name: string
-  fill: string | undefined
-  on: boolean
-  disabled: boolean | undefined
-  onClick: () => void
-}
-
-function Swatch({ name, fill, on, disabled, onClick }: SwatchProps) {
-  return (
-    <li>
-      <TileButton
-        selected={on}
-        aria-pressed={on}
-        aria-label={name}
-        title={name}
-        disabled={disabled}
-        onClick={onClick}
-        className="size-6 rounded-full"
-        // The colour is the subject here, not the styling: it is the accent's own.
-        style={{ background: fill }}
-      />
-    </li>
   )
 }

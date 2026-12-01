@@ -82,6 +82,7 @@ export function CoverTab({ work }: Props) {
     <div className="flex min-h-0 min-w-0 flex-1 gap-2.5">
       <div className="flex min-h-0 w-98 shrink-0 flex-col">
         <ConceptColumn
+          workId={work.id}
           cover={work.cover}
           view={cover.data}
           board={board.data}

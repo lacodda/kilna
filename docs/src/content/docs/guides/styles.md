@@ -215,10 +215,15 @@ keeps its own.
 
 ## Types the craft no longer builds from
 
-*Layers* and *Frame composition* are retired in Studio: where the hero
-stands, how big, what sits over what and where the title goes is set by the
-cover constructor now. Styles you made of them still read, with their word;
-new ones are not made, and the type's chip says why.
+*Layers* is retired in Studio: what sits over what is set by the cover
+constructor now. Styles you made of it still read, with their word; new ones
+are not made, and the type's chip says why.
+
+*Frame composition* came back in v0.173 as the type a saved frame is kept in:
+**Save this frame as a preset** in the cover constructor makes one, and its
+card shows the layout, where the title goes and at what depth. A frame is
+not written by hand here - it is saved from a cover, and picked again beside
+the eight layouts.
 
 A hero with a card in the canon needs no *Character* style either: the card's
 description is built from its facts. The type stays for heroes without one.
