@@ -177,7 +177,11 @@ export function FrameTab({ work }: Props) {
                               label={place.label}
                               form="picture"
                               typeKey={place.key === 'style' ? undefined : place.key}
-                              brickId={frame.bricks?.[place.key as keyof CoverBricks] ?? null}
+                              brickId={
+                                frame.bricks?.[
+                                  place.key as Exclude<keyof CoverBricks, 'background'>
+                                ] ?? null
+                              }
                               houseStyles={[]}
                               onChange={(id) =>
                                 change({
