@@ -496,6 +496,7 @@ mod tests {
             updated_at: String::new(),
             bricks: None,
             motion_bricks: Vec::new(),
+            staging: Default::default(),
         };
         let frame = SceneFrame {
             id: "f".into(),
@@ -535,6 +536,7 @@ mod tests {
             updated_at: String::new(),
             bricks: None,
             motion_bricks: Vec::new(),
+            staging: Default::default(),
         };
         let frame = SceneFrame {
             id: "f".into(),

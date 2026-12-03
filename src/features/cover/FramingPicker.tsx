@@ -21,6 +21,7 @@ import type {
   Framing,
 } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
+import { cropCaptionKey, cropKey, layoutKey, whereKey } from '@/lib/subjectWords'
 import { TileButton } from '@/components/ui/tile-button'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { SchemeView } from '@/features/cover/SchemeView'
@@ -185,9 +186,10 @@ export function TitleDepthPick({
 type Shot = 'none' | CoverCrop
 
 /**
- * The built frame (v0.88): eight layouts drawn small, then where the hero
- * stands on a three by three grid, how big, how much of them shows and -
- * on a picture with words - where the title goes.
+ * The built frame (v0.88): eight layouts drawn small, then where the subject
+ * stands on a three by three grid, how big, how much of it shows and - on a
+ * picture with words - where the title goes. Its words follow the subject:
+ * "the hero" only of a person (v0.174).
  *
  * Picking a layout sets the other five to its own; each can then be moved
  * on its own, and the layout still says how the objects are composed. The
@@ -208,8 +210,12 @@ export function FramingPicker({
   const [starred, setStarred] = useStarredLayouts()
   const [text, setText] = useState('')
   const needle = text.trim().toLowerCase()
+  // The words follow what the picture is of (v0.174): a thing has no head
+  // to put the title behind.
   const nameOf = (option: CoverLayoutOption) =>
-    option.preset?.name ?? t(`cover.layout.${option.framing.layout}`)
+    option.preset?.name ?? t(layoutKey(option.framing.layout, subject))
+  const where = t(whereKey(subject))
+  const cropCaption = t(cropCaptionKey(subject))
   const isStarred = (option: CoverLayoutOption) =>
     option.preset !== null ? option.preset.favorite : starred.includes(option.framing.layout)
   // The saved frame the picture is, if it is one: then that tile is the
@@ -301,12 +307,12 @@ export function FramingPicker({
 
       {framing !== null && (
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
-          <span className="caption">{t('cover.framing.where')}</span>
+          <span className="caption">{where}</span>
           {/* `h-auto`: a segmented control stands on the control row's
               height, and a grid or a wrapped row of segments ran over the
               row below. */}
           <SegmentedControl
-            aria-label={t('cover.framing.where')}
+            aria-label={where}
             value={`${framing.column}:${framing.row}`}
             disabled={disabled}
             onValueChange={(next) => {
@@ -344,9 +350,9 @@ export function FramingPicker({
             steps={SIZES.map((size) => ({ value: size, label: t(`cover.size.${size}`) }))}
           />
 
-          <span className="caption">{t('cover.framing.crop')}</span>
+          <span className="caption">{cropCaption}</span>
           <DiscreteScalePicker<Shot>
-            label={t('cover.framing.crop')}
+            label={cropCaption}
             value={subject === 'none' && onSubject !== undefined ? 'none' : framing.crop}
             disabled={disabled}
             onChange={(shot) => {
@@ -361,7 +367,7 @@ export function FramingPicker({
               ...(onSubject === undefined
                 ? []
                 : [{ value: 'none' as const, label: t('cover.framing.noSubject') }]),
-              ...CROPS.map((crop) => ({ value: crop, label: t(`cover.crop.${crop}`) })),
+              ...CROPS.map((crop) => ({ value: crop, label: t(cropKey(crop, subject)) })),
             ]}
           />
 

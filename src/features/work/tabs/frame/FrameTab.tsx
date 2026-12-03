@@ -6,7 +6,12 @@ import { say as sayLabel, styleTypesOf, useProfile } from '@/lib/useProfile'
 import { say } from '@/lib/toast'
 import { Switch } from '@/components/ui/switch'
 import type { CoverBricks } from '@/lib/api/types'
-import { fixFrame } from '@/lib/coverFix'
+import { fixFrame, frameFraming } from '@/lib/coverFix'
+import { cropKey, layoutKey } from '@/lib/subjectWords'
+import { styleName } from '@/lib/styleBrick'
+import { GroundPick } from '@/features/cover/Staging'
+import { AccentPick } from '@/features/work/tabs/cover/AccentPick'
+import { BackgroundPick } from '@/features/work/tabs/cover/BackgroundPick'
 import { CoverProblems } from '@/features/work/tabs/cover/CoverNotes'
 import type { ContractFix } from '@/lib/api/types'
 import { useTranslation } from 'react-i18next'
@@ -92,6 +97,37 @@ export function FrameTab({ work }: Props) {
       : [{ key: type.key, label: sayLabel(type.label) }]
   })
   const built = view.data?.from_cover ?? frame.built ?? frame.still.trim() === ''
+  // Names for the folded sections' one-line summaries (v0.174).
+  const bricks = useQuery(queries.styleBricksMatching(null, ''))
+  const nameOf = (id: string | null | undefined) => {
+    if (id == null) return undefined
+    const brick = (bricks.data ?? []).find((one) => one.id === id)
+    return brick === undefined ? undefined : styleName(brick)
+  }
+  const said = (...parts: (string | null | undefined)[]) =>
+    parts.filter((part): part is string => part != null && part.trim() !== '').join(' · ')
+
+  const framing = frameFraming(frame, work.cover)
+  const subject =
+    frame.subject ??
+    (work.cover.hero !== null ? 'person' : (work.cover.staging.subject ?? 'object'))
+  // The accent and the ground the still is drawn with: each the frame's own
+  // once it is changed here, the cover's until then (v0.174, FR-07).
+  const ownBricks = frame.bricks ?? null
+  const drawnBricks = ownBricks ?? work.cover.bricks
+  const accent = frame.accent === undefined ? work.cover.accent : frame.accent
+  const background = drawnBricks.background
+  const ground = frame.ground ?? work.cover.staging.ground
+  const backgroundOwn =
+    ownBricks !== null &&
+    JSON.stringify(ownBricks.background) !== JSON.stringify(work.cover.bricks.background)
+  const groundOwn = frame.accent !== undefined || frame.ground !== undefined || backgroundOwn
+  const groundName =
+    background === null
+      ? null
+      : typeof background === 'string'
+        ? nameOf(background)
+        : background.name.trim() || background.color
 
   return (
     <Frame>
@@ -100,7 +136,11 @@ export function FrameTab({ work }: Props) {
         <div className="flex min-h-0 min-w-0 flex-1 gap-2.5">
           <div className="flex min-h-0 w-98 shrink-0 flex-col">
             <Pane label={t('card.tab.frame')} bodyClassName="flex flex-col px-3 pb-1">
-              <Section id="frame.source" title={t('frame.source.title')}>
+              <Section
+                id="frame.source"
+                title={t('frame.source.title')}
+                summary={built ? t('frame.source.cover') : t('frame.source.own')}
+              >
                 <SegmentedControl
                   aria-label={t('frame.source.title')}
                   value={built ? 'cover' : 'own'}
@@ -116,12 +156,26 @@ export function FrameTab({ work }: Props) {
 
               {built ? (
                 <>
+                  {/* Three states (v0.174, ADR 0093): the cover's layout, one
+                      of its own, or none at all where the cover has one. */}
                   <Section
                     id="frame.framing"
                     title={t('frame.framing.title')}
                     hint={
-                      frame.framing === null ? t('frame.framing.asCover') : t('frame.framing.own')
+                      frame.framing === null
+                        ? t('frame.framing.asCover')
+                        : frame.framing === 'none'
+                          ? t('frame.framing.none')
+                          : t('frame.framing.own')
                     }
+                    summary={said(
+                      framing === null
+                        ? t('cover.framing.none')
+                        : t(layoutKey(framing.layout, subject)),
+                      framing === null || subject === 'none'
+                        ? null
+                        : t(cropKey(framing.crop, subject)),
+                    )}
                     actions={
                       frame.framing !== null && (
                         <Button
@@ -135,20 +189,21 @@ export function FrameTab({ work }: Props) {
                     }
                   >
                     <FramingPicker
-                      framing={frame.framing ?? work.cover.framing}
+                      framing={framing}
                       layouts={view.data?.layouts ?? []}
                       lettering={false}
-                      subject={
-                        frame.subject ??
-                        (work.cover.hero !== null
-                          ? 'person'
-                          : (work.cover.staging.subject ?? 'object'))
-                      }
+                      subject={subject}
                       onSubject={(subject) =>
                         change(fixFrame(frame, work.cover, { kind: 'subject', subject }))
                       }
+                      onClear={() =>
+                        change({ framing: work.cover.framing === null ? null : 'none' })
+                      }
                       onChange={(framing) => change({ framing })}
                     />
+                    {frame.framing === 'none' && (
+                      <span className="text-xs text-faint">{t('frame.framing.noneHint')}</span>
+                    )}
                   </Section>
                   {/* The frame's own bricks over the cover's (v0.136): off,
                       it is drawn in the cover's; on, it starts from a copy
@@ -156,19 +211,23 @@ export function FrameTab({ work }: Props) {
                   <Section
                     id="frame.bricks"
                     title={t('frame.bricks.title')}
-                    hint={
-                      frame.bricks == null ? t('frame.framing.asCover') : t('frame.framing.own')
-                    }
+                    hint={ownBricks === null ? t('frame.framing.asCover') : t('frame.framing.own')}
+                    summary={said(
+                      nameOf(drawnBricks.style),
+                      ...layerTypes.map((place) =>
+                        nameOf(drawnBricks[place.key as Exclude<keyof CoverBricks, 'background'>]),
+                      ),
+                    )}
                   >
                     <Switch
-                      checked={frame.bricks != null}
+                      checked={ownBricks !== null}
                       onCheckedChange={(own) =>
                         change({ bricks: own ? { ...work.cover.bricks } : undefined })
                       }
                     >
                       {t('frame.bricks.own')}
                     </Switch>
-                    {frame.bricks != null &&
+                    {ownBricks !== null &&
                       [{ key: 'style', label: t('cover.style.title') }, ...layerTypes].map(
                         (place) => (
                           <div key={place.key} className="flex flex-col gap-1">
@@ -178,23 +237,82 @@ export function FrameTab({ work }: Props) {
                               form="picture"
                               typeKey={place.key === 'style' ? undefined : place.key}
                               brickId={
-                                frame.bricks?.[
-                                  place.key as Exclude<keyof CoverBricks, 'background'>
-                                ] ?? null
+                                ownBricks[place.key as Exclude<keyof CoverBricks, 'background'>] ??
+                                null
                               }
                               houseStyles={[]}
                               onChange={(id) =>
-                                change({
-                                  bricks: {
-                                    ...(frame.bricks ?? work.cover.bricks),
-                                    [place.key]: id,
-                                  },
-                                })
+                                change({ bricks: { ...ownBricks, [place.key]: id } })
                               }
                             />
                           </div>
                         ),
                       )}
+                  </Section>
+                  {/* Its own accent and ground (v0.174): the data and the
+                      backend had them since v0.134; the window offers them. A
+                      ground of its own makes the bricks its own: they are
+                      kept as one set. */}
+                  <Section
+                    id="frame.ground"
+                    title={t('frame.ground.title')}
+                    hint={t('frame.ground.hint')}
+                    summary={said(
+                      groundName,
+                      accent === null
+                        ? t('frame.ground.accentNone')
+                        : accent.name.trim() || accent.color,
+                    )}
+                    actions={
+                      groundOwn && (
+                        <Button
+                          variant="link"
+                          className="text-xs"
+                          onClick={() =>
+                            change({
+                              accent: undefined,
+                              ground: undefined,
+                              ...(ownBricks === null
+                                ? {}
+                                : {
+                                    bricks: {
+                                      ...ownBricks,
+                                      background: work.cover.bricks.background,
+                                    },
+                                  }),
+                            })
+                          }
+                        >
+                          {t('frame.framing.backToCover')}
+                        </Button>
+                      )
+                    }
+                  >
+                    <span className="caption">
+                      {backgroundOwn || frame.ground !== undefined
+                        ? t('frame.ground.groundOwn')
+                        : t('frame.ground.groundAsCover')}
+                    </span>
+                    <BackgroundPick
+                      background={background}
+                      palette={view.data?.palette ?? []}
+                      onChange={(next) => change({ bricks: { ...drawnBricks, background: next } })}
+                    />
+                    {background !== null && (
+                      <GroundPick ground={ground} onChange={(ground) => change({ ground })} />
+                    )}
+                    <span className="caption">
+                      {frame.accent === undefined
+                        ? t('frame.ground.accentAsCover')
+                        : frame.accent === null
+                          ? t('frame.ground.accentNone')
+                          : t('frame.ground.accentOwn')}
+                    </span>
+                    <AccentPick
+                      accent={accent}
+                      palette={view.data?.palette ?? []}
+                      onChange={(accent) => change({ accent })}
+                    />
                   </Section>
                   <Section
                     id="frame.ownWords"
@@ -214,6 +332,9 @@ export function FrameTab({ work }: Props) {
                     id="frame.details"
                     title={t('cover.details.title')}
                     hint={t('frame.detailsHint')}
+                    summary={t('cover.details.on', {
+                      count: (view.data?.details ?? []).filter((detail) => detail.on).length,
+                    })}
                   >
                     <DetailSwitches
                       details={view.data?.details ?? []}
@@ -224,7 +345,12 @@ export function FrameTab({ work }: Props) {
                   </Section>
                 </>
               ) : (
-                <Section title={t('frame.still')} hint={t('frame.stillHint')}>
+                <Section
+                  id="frame.still"
+                  title={t('frame.still')}
+                  hint={t('frame.stillHint')}
+                  summary={frame.still}
+                >
                   <DraftText
                     label={t('frame.still')}
                     value={frame.still}
@@ -239,7 +365,11 @@ export function FrameTab({ work }: Props) {
                 id="frame.loop"
                 title={t('frame.loop')}
                 hint={t('frame.loopHint')}
-                summary={frame.motion}
+                summary={said(
+                  ...(frame.motion_bricks ?? []).map(nameOf),
+                  frame.motion,
+                  t('frame.seconds', { seconds: frame.seconds }),
+                )}
               >
                 <DraftText
                   label={t('frame.motion')}

@@ -22,6 +22,7 @@ const scene = (position: number, over: Partial<Scene> = {}): Scene => ({
   description: 'a room at dusk',
   blocks: { still: 'a room', motion: 'slow push in' },
   framing: null,
+  staging: { subject: null, disc: null, ground: null },
   created_at: '',
   updated_at: '',
   ...over,

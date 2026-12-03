@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight, Star, X } from 'lucide-react'
 import type { Asset } from '@/lib/api/types'
 import { fileSrc } from '@/lib/api/assets'
+import { mediaKindOf } from '@/lib/media'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogPopup } from '@/components/ui/dialog'
 
@@ -11,11 +12,13 @@ interface Props {
   pictures: readonly Asset[]
   /** The one open, by id; null when the viewer is shut. */
   current: string | null
-  /** The cover among them, which cannot be made the cover again. */
-  finalId: string | null
+  /** The cover among them, which cannot be made the cover again; absent
+   *  where nothing is chosen among them, as in a frame's results. */
+  finalId?: string | null
   onChange: (id: string | null) => void
-  onChoose: (id: string) => void
-  busy: boolean
+  /** Make one the cover; absent, nothing is chosen here. */
+  onChoose?: (id: string) => void
+  busy?: boolean
 }
 
 /**
@@ -23,8 +26,19 @@ interface Props {
  * constructor's dock is one row of thumbnails, and a cover is judged by
  * looking at it, not at a square of it. The arrows walk the strip, Escape
  * shuts the viewer, and a candidate is made the cover from here.
+ *
+ * A frame's results open here too (v0.174), and a loop among them plays at
+ * full size, with its controls, over and over - a clip was judged from a
+ * thumbnail a few centimetres wide.
  */
-export function PictureViewer({ pictures, current, finalId, onChange, onChoose, busy }: Props) {
+export function PictureViewer({
+  pictures,
+  current,
+  finalId,
+  onChange,
+  onChoose,
+  busy = false,
+}: Props) {
   const { t } = useTranslation()
   const at = pictures.findIndex((picture) => picture.id === current)
   const picture = at < 0 ? undefined : pictures[at]
@@ -64,16 +78,18 @@ export function PictureViewer({ pictures, current, finalId, onChange, onChoose, 
         initialFocus={close}
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">
-            {picture.id === finalId ? t('cover.result.final') : t('cover.result.candidate')}
-          </span>
+          {finalId !== undefined && (
+            <span className="text-sm font-medium">
+              {picture.id === finalId ? t('cover.result.final') : t('cover.result.candidate')}
+            </span>
+          )}
           <span className="min-w-0 flex-1 truncate text-xs text-dim" title={name}>
             {name}
           </span>
           <span className="font-mono text-xs text-faint">
             {at + 1} / {pictures.length}
           </span>
-          {picture.id !== finalId && (
+          {onChoose !== undefined && picture.id !== finalId && (
             <Button size="sm" variant="soft" disabled={busy} onClick={() => onChoose(picture.id)}>
               <Star aria-hidden />
               {t('cover.result.choose')}
@@ -101,12 +117,27 @@ export function PictureViewer({ pictures, current, finalId, onChange, onChoose, 
           >
             <ChevronLeft className="size-6" aria-hidden />
           </Button>
-          <img
-            src={fileSrc(picture.path)}
-            alt={name}
-            draggable={false}
-            className="min-h-0 min-w-0 max-h-full flex-1 object-contain"
-          />
+          {mediaKindOf(picture.path) === 'clip' ? (
+            // `key`: the next clip starts from its beginning, not from where
+            // the last one was.
+            <video
+              key={picture.id}
+              src={fileSrc(picture.path)}
+              aria-label={name}
+              controls
+              autoPlay
+              loop
+              playsInline
+              className="min-h-0 min-w-0 max-h-full flex-1 object-contain"
+            />
+          ) : (
+            <img
+              src={fileSrc(picture.path)}
+              alt={name}
+              draggable={false}
+              className="min-h-0 min-w-0 max-h-full flex-1 object-contain"
+            />
+          )}
           <Button
             variant="icon"
             size="icon-md"

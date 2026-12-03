@@ -2413,6 +2413,53 @@ fn an_untouched_method_follows_and_a_rewritten_one_stays() {
     );
 }
 
+/// The cover's ideas as v0.173 asked for them - one hero, three to six
+/// symbolic objects - follow the method of ADR 0084 in a stored profile
+/// that kept the shipped words (v0.174, wish 8043).
+#[test]
+fn the_cover_ideas_of_one_hero_and_objects_follow_adr_0084() {
+    let conn = db::open_in_memory().unwrap();
+    seed(&conn, DEFAULT_KIND).unwrap();
+    let (id, raw): (String, String) = conn
+        .query_row(
+            "SELECT id, config FROM profile WHERE key = 'music'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    let before = METHODS_BEFORE
+        .iter()
+        .rfind(|(key, _)| *key == "cover-ideas")
+        .unwrap()
+        .1;
+    assert!(before.contains("three to six symbolic objects"));
+    let mut config: ProfileConfig = serde_json::from_str(&raw).unwrap();
+    for prompt in &mut config.prompts {
+        if prompt.key == "cover-ideas" {
+            prompt.method = Some(before.to_owned());
+        }
+    }
+    conn.execute(
+        "UPDATE profile SET config = ?2 WHERE id = ?1",
+        params![id, serde_json::to_string(&config).unwrap()],
+    )
+    .unwrap();
+    conn.execute("DELETE FROM shipped_entry", []).unwrap();
+
+    seed(&conn, DEFAULT_KIND).unwrap();
+
+    let method = config_for(&conn, &id)
+        .unwrap()
+        .prompts
+        .into_iter()
+        .find(|prompt| prompt.key == "cover-ideas")
+        .and_then(|prompt| prompt.method().map(str::to_owned))
+        .unwrap();
+    assert!(!method.contains("symbolic objects"), "{method}");
+    assert!(method.contains("say it in `subject`"), "{method}");
+    assert!(method.contains("The frame is geometry"), "{method}");
+}
+
 /// A workspace stored at v0.100.1: the audio track's titles for later
 /// arrive after its title, the title's limit as it shipped wrong follows,
 /// a limit the owner typed stays; the channel's pools arrive after its

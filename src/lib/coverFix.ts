@@ -1,4 +1,4 @@
-import type { ContractFix, Cover, CoverBricks, Frame as WorkFrame } from '@/lib/api/types'
+import type { ContractFix, Cover, CoverBricks, Framing, Frame as WorkFrame } from '@/lib/api/types'
 
 /*
  * The one change that lets a brick its contract left out into the picture
@@ -38,11 +38,20 @@ export function fixCover(cover: Cover, fix: ContractFix): Cover {
   }
 }
 
+/**
+ * The layout a frame is drawn in: its own, none at all - `'none'`, where the
+ * cover has one (v0.174, ADR 0093) - or, said nothing, the cover's.
+ */
+export function frameFraming(frame: WorkFrame, cover: Cover): Framing | null {
+  if (frame.framing === 'none') return null
+  return frame.framing ?? cover.framing
+}
+
 /** What changes on a frame to make `fix`, over the cover it is built from. */
 export function fixFrame(frame: WorkFrame, cover: Cover, fix: ContractFix): Partial<WorkFrame> {
   switch (fix.kind) {
     case 'crop': {
-      const framing = frame.framing ?? cover.framing
+      const framing = frameFraming(frame, cover)
       return framing === null ? {} : { framing: { ...framing, crop: fix.crop } }
     }
     case 'subject':
@@ -52,7 +61,7 @@ export function fixFrame(frame: WorkFrame, cover: Cover, fix: ContractFix): Part
     case 'ground':
       return { ground: fix.ground }
     case 'depth': {
-      const framing = frame.framing ?? cover.framing
+      const framing = frameFraming(frame, cover)
       return framing === null ? {} : { framing: { ...framing, depth: fix.depth } }
     }
     case 'movingCamera':

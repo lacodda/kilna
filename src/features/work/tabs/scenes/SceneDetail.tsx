@@ -167,7 +167,7 @@ export function SceneDetail({
               style and the scene's characters. Only for a kind that marks
               which block is the picture. */}
           {vocabulary.scene_blocks.some((block) => block.picture === true) && (
-            <SceneFraming scene={scene} onFraming={(framing) => onPatch({ framing })} />
+            <SceneFraming scene={scene} onPatch={onPatch} />
           )}
 
           {unlisted.length > 0 && (

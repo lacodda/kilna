@@ -16,6 +16,7 @@ const scene = (position: number, startsAt: number | null, endsAt: number | null)
   description: '',
   blocks: {},
   framing: null,
+  staging: { subject: null, disc: null, ground: null },
   created_at: '',
   updated_at: '',
 })

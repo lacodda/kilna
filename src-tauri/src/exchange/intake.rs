@@ -710,6 +710,8 @@ mod tests {
                 blocks: None,
                 bricks: None,
                 motion_bricks: None,
+                framing: None,
+                staging: None,
             },
         )
         .unwrap();
@@ -763,6 +765,78 @@ mod tests {
             parcel::of_work(&into, &video.id).unwrap(),
             parcel::of_work(&from, &video.id).unwrap()
         );
+    }
+
+    /// A scene's bricks are ids of the space they were picked in, and the
+    /// dictionary stays there (v0.174, wish 8124): landing finds the brick
+    /// of the same type and name, leaves out and counts what has nothing
+    /// like it, and the scene's frame and staging come along.
+    #[test]
+    fn a_parcel_finds_its_scenes_bricks_in_the_space_it_lands_in() {
+        let (from, from_profile, from_dir) = fixtures::workspace_on_disk();
+        let (into, into_profile, _into_dir) = fixtures::workspace_on_disk();
+        let brick = |conn: &Connection, profile_id: &str, type_key: &str, name: &str| {
+            crate::style_brick::create(
+                conn,
+                profile_id,
+                crate::style_brick::NewStyleBrick {
+                    type_key: type_key.into(),
+                    name: name.into(),
+                    description: Some(format!("{name}, for a test")),
+                    ..Default::default()
+                },
+            )
+            .unwrap()
+            .id
+        };
+        let neon = brick(&from, &from_profile, "lighting", "Neon rain");
+        let fisheye = brick(&from, &from_profile, "optics", "Fisheye");
+        let drift = brick(&from, &from_profile, "motion-camera", "Slow drift");
+        let neon_here = brick(&into, &into_profile, "lighting", "neon rain ");
+        let drift_here = brick(&into, &into_profile, "motion-camera", "Slow drift");
+
+        let video = fixtures::video(&from, &from_profile, "Harbour lights, the clip");
+        let staging = scene::SceneStaging {
+            subject: Some(crate::cover::Subject::Object),
+            disc: Some(false),
+            ground: None,
+        };
+        let framing = crate::cover::framing::Layout::CloseUp.defaults();
+        scene::create(
+            &from,
+            &from_profile,
+            scene::NewScene {
+                work_id: video.id.clone(),
+                description: Some("the quay, empty".into()),
+                bricks: Some(crate::cover::Bricks {
+                    lighting: Some(neon),
+                    optics: Some(fisheye),
+                    ..Default::default()
+                }),
+                motion_bricks: Some(vec![drift]),
+                framing: Some(framing.clone()),
+                staging: Some(staging),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+
+        let zip = from_dir
+            .path()
+            .join(parcel::file_name(&from, &video.id).unwrap());
+        parcel::write_zip(&from, &video.id, &zip).unwrap();
+        let brought = bring_in(&into, &into_profile, &paths(&zip));
+        assert_eq!(brought.refused, Vec::new());
+        assert_eq!(brought.works[0].bricks_left, 1, "the fisheye has no like");
+
+        let landed = scene::for_work(&into, &video.id).unwrap();
+        let landed = &landed[0];
+        let bricks = landed.bricks.clone().unwrap();
+        assert_eq!(bricks.lighting, Some(neon_here), "found by type and name");
+        assert_eq!(bricks.optics, None, "nothing like it here");
+        assert_eq!(landed.motion_bricks, vec![drift_here]);
+        assert_eq!(landed.framing, Some(framing));
+        assert_eq!(landed.staging, staging);
     }
 
     #[test]

@@ -81,10 +81,23 @@ see, and everything a cover is built from, each with the id to name it by:
 the layouts and their settings, the bricks with when to reach for each (the
 channel's house styles marked), the palette, the variants of the mark with
 what each means, the heroes of the canon, and what the channel never shows in
-a picture. Its method asks for one moment of the song through one hero,
-drawable objects from the song's own images, ideas that differ by angle
-rather than colour, the mark's status chosen by the song's meaning, the house
-styles more often, and never anything the channel bans.
+a picture. Its method asks for one moment of the song, and first for what
+the picture is of - a person, a thing or nobody, not always a hero (since
+v0.174, after [ADR 0084](https://github.com/lacodda/kilna/blob/main/docs/adr/0084-a-frame-places-a-subject-not-a-hero.md)).
+It also asks for a scene that says what is in the picture and never where:
+the frame says where. Ideas should differ by angle rather than colour. The
+layers above the style come only when the idea needs them. The mark's status
+is chosen by the song's meaning, the house styles come more often, and
+nothing the channel bans is ever proposed. A workspace that kept the method
+as v0.173 shipped it gets the new wording; a method you rewrote stays yours.
+
+An idea can name everything the constructor holds:
+
+- `subject`, `disc` and `ground`;
+- each layer under `layers` (`layers.lighting`, `layers.optics`...), since
+  an idea's own `angle` is the words that set it apart;
+- a ground typed as a colour (`#RRGGBB` or a palette name);
+- the title's colour: contrast, harmonious or a colour.
 
 It answers with a block of concepts. Every name in it is looked up by id or
 by name; one that is not in the workspace is left out of its idea and said,
@@ -385,6 +398,31 @@ a picture with nothing written on it. The still's text is your own words
 about what it shows, and is said with the scene. **Own scene** keeps the still as you write it, whole - the way every
 frame written before v0.88 stays.
 
+Since v0.174 the frame's layout has three states:
+
+- **as the cover's**;
+- **its own**;
+- **No frame**: no built frame where the cover has one, so the still is
+  staged by its scene and its bricks alone.
+
+**As the cover** goes back from either of the last two. The labels follow
+what the picture is of: *Where the thing is* and *Of the thing* for a thing,
+and a title *behind the subject* rather than *behind the head*.
+
+**Accent and background** gives the frame its own accent, or none. It also
+gives the frame its own ground, from the channel's palette or the
+dictionary, taken as a palette or flat. Each stays the cover's until you
+change it here. A ground of its own makes the frame's bricks its own,
+because the bricks are kept as one set. **As the cover** gives all three
+back. Every section of the tab folds to a one-line summary of what is chosen
+in it.
+
+What came back for the frame can be picked from disk, dropped from a folder
+onto the strip, or pasted with Ctrl+V anywhere in the tab. Hovering a result
+shows it large, and a loop plays there. A press opens it full size, and a
+loop plays with its controls, over and over. See
+[ADR 0093](https://github.com/lacodda/kilna/blob/main/docs/adr/0093-a-frame-says-none-a-scene-stages-itself-a-parcel-names-its-bricks.md).
+
 ## Movements in the loop
 
 A frame's loop is built from **movements** of the dictionary's Motion branch
@@ -396,7 +434,8 @@ curtain stirs.` A frame can also hold its own subject, hero, bricks, accent
 and ground over the cover's; whatever it leaves empty is the cover's.
 
 Since v0.136 the Frame tab picks them: **Add a movement** lists the ready
-movements of the Motion branch, starred first, up to five; one that moves
+movements of the Motion branch, starred first, up to five. The arrows on a
+chosen movement move it a place earlier or later in the loop (v0.174). One that moves
 the camera says so while the camera holds still, and the frame says why it
 is left out with the one change that lets it in. The frame's layout uses the
 same list, scales and **No subject** as the cover; **Own bricks** gives the
@@ -416,3 +455,17 @@ copied as written.
 Since v0.134 a scene has its own bricks over the clip's style - its light,
 its pose - and its own movements, written as the shot's loop, as long as
 the shot.
+
+Since v0.174 the drawer sets all of it; before, only an agent could:
+
+- **The shot is of**: *as its cast says* (a person when the scene names a
+  character, a thing otherwise), *a person*, *a thing* or *nobody*. A shot of
+  a thing or of nobody draws none of the characters it names, and none of
+  their bans.
+- **A flat disc of the accent** of its own, where the clip's cover has an
+  accent.
+- **Own bricks**: style, layers and a ground, taken as a palette or flat. A
+  place left empty is the clip's.
+- **Movements of the shot**, in their order.
+
+The built still and the built loop are shown with a copy button each.

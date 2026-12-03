@@ -50,6 +50,16 @@ describe('the movements of a loop', () => {
     expect(onChange).toHaveBeenCalledWith(['m-push'])
   })
 
+  it('moves a movement a place earlier or later', async () => {
+    const onChange = vi.fn()
+    mounted(['m-push', 'm-rack'], onChange)
+    expect(await screen.findByRole('button', { name: /Slow push-in.*earlier/i })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: /Slow push-in.*later/i }))
+    expect(onChange).toHaveBeenLastCalledWith(['m-rack', 'm-push'])
+    fireEvent.click(screen.getByRole('button', { name: /Rack focus.*earlier/i }))
+    expect(onChange).toHaveBeenLastCalledWith(['m-rack', 'm-push'])
+  })
+
   it('takes no more than five', () => {
     mounted(['a', 'b', 'c', 'd', 'e'], () => {})
     expect(screen.getByRole('button', { name: /Five movements/ })).toBeDisabled()

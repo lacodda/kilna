@@ -1835,7 +1835,7 @@ pub(super) const TEMPLATES_BEFORE_THE_RESEARCH: [(&str, &str); 4] = [
 /// never touched by the owner, and follows the shipped wording; one they
 /// rewrote stays theirs. Without it a method once stored never changes again:
 /// [`prompt_details`] only fills a method that is missing.
-pub(super) const METHODS_BEFORE: [(&str, &str); 3] = [
+pub(super) const METHODS_BEFORE: [(&str, &str); 4] = [
     (
         "release-meta",
         include_str!("methods_before/release-meta-0.86.md"),
@@ -1847,6 +1847,12 @@ pub(super) const METHODS_BEFORE: [(&str, &str); 3] = [
     (
         "release-meta",
         include_str!("methods_before/release-meta-0.100.2.md"),
+    ),
+    // Until v0.174 the cover's ideas were each of one hero with three to
+    // six symbolic objects - the picture ADR 0084 took out of the frame.
+    (
+        "cover-ideas",
+        include_str!("methods_before/cover-ideas-0.173.md"),
     ),
 ];
 

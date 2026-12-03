@@ -567,6 +567,11 @@ pub struct PackagedScene {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub motion_bricks: Option<Vec<String>>,
+    /// What the shot is of, and what its accent and ground are to it
+    /// (v0.174): said by `subject`, `disc` and `ground`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub staging: Option<crate::scene::SceneStaging>,
 }
 
 /// A version inside a package: the text travels with it.
@@ -1597,6 +1602,12 @@ pub fn scenes_from(raw: &[Value], kind: &WorkKind) -> crate::error::Result<Vec<P
                     .param("why", "motion_bricks is a list of ids"));
             }
         };
+        // How the shot is staged (v0.174): each word the code's, or refused.
+        let staging = scene_staging(item).map_err(|why| {
+            Error::refused("proposal.sceneBadStaging")
+                .param("index", index + 1)
+                .param("why", why)
+        })?;
 
         scenes.push(PackagedScene {
             position,
@@ -1609,9 +1620,34 @@ pub fn scenes_from(raw: &[Value], kind: &WorkKind) -> crate::error::Result<Vec<P
             blocks,
             cover_bricks,
             motion_bricks,
+            staging,
         });
     }
     Ok(scenes)
+}
+
+/// A scene's `subject`, `disc` and `ground`, as its own staging - or none
+/// when it says none of them.
+fn scene_staging(
+    item: &Map<String, Value>,
+) -> std::result::Result<Option<crate::scene::SceneStaging>, String> {
+    fn word<T: serde::de::DeserializeOwned>(
+        item: &Map<String, Value>,
+        key: &str,
+    ) -> std::result::Result<Option<T>, String> {
+        match item.get(key) {
+            None | Some(Value::Null) => Ok(None),
+            Some(value) => serde_json::from_value(value.clone())
+                .map(Some)
+                .map_err(|_| format!("{key} is not one of its words: {value}")),
+        }
+    }
+    let staging = crate::scene::SceneStaging {
+        subject: word(item, "subject")?,
+        disc: word(item, "disc")?,
+        ground: word(item, "ground")?,
+    };
+    Ok((!staging.is_empty()).then_some(staging))
 }
 
 /// The contents of the last fenced json block in a body.

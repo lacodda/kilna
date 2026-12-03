@@ -1307,7 +1307,20 @@
       "clear": "Copy the blocks as written",
       "noPictureBlock": "The profile marks no block of a scene as the picture, so there is nothing to build the still around.",
       "still": "Still, built",
-      "copy": "Copy the built still"
+      "copy": "Copy the built still",
+      "loop": "Loop, built",
+      "copyLoop": "Copy the built loop"
+    },
+    "staging": {
+      "subject": "The shot is of",
+      "subjectHint": "decides the frame’s words; a shot of a thing or of nobody draws none of the characters it names",
+      "byCast": "As its cast says: {{subject}}",
+      "asCover": "As the clip’s cover",
+      "bricks": "Own bricks",
+      "bricksHint": "over the clip’s style; a place left empty is the clip’s",
+      "clipsBricks": "Back to the clip’s",
+      "clipsBricksShort": "the clip’s",
+      "movements": "Movements of the shot"
     }
   },
   "files": {
@@ -2676,7 +2689,7 @@
     "formatHint": "the shape comes from where it goes out",
     "formatNotHeld": "the work does not go out there yet",
     "noScheme": "Pick a layout on the left, and the frame is drawn here as the prompt asks for it.",
-    "schemeLabel": "The built frame: where the hero stands, where the title goes",
+    "schemeLabel": "The built frame: where the subject stands, where the title goes",
     "toCanon": "Channel",
     "problems": "What needs a look",
     "problem": {
@@ -2732,9 +2745,13 @@
       "hint": "built in: the scheme and the prompt agree",
       "layouts": "Layouts",
       "where": "Where the hero is",
+      "whereThing": "Where the thing is",
+      "whereNobody": "Where the eye lands",
       "at": "{{column}}, {{row}}",
       "size": "Size",
       "crop": "Of the hero",
+      "cropThing": "Of the thing",
+      "cropNobody": "How close",
       "place": "Title",
       "noSubject": "No subject",
       "search": "Find a layout",
@@ -2779,6 +2796,9 @@
       "figure": "Figure in the void",
       "split": "Split"
     },
+    "layoutThing": {
+      "masthead": "Title behind the subject"
+    },
     "column": {
       "left": "left third",
       "centre": "centre",
@@ -2803,6 +2823,13 @@
       "bust": "Bust",
       "head": "Head",
       "detail": "Detail"
+    },
+    "cropThing": {
+      "full": "Whole",
+      "waist": "Most of it",
+      "bust": "Upper part",
+      "head": "One part, large",
+      "detail": "A key detail"
     },
     "place": {
       "topLeft": "Upper left corner",
@@ -3041,7 +3068,9 @@
       "title": "Frame",
       "asCover": "as the cover's",
       "own": "its own",
-      "backToCover": "As the cover"
+      "backToCover": "As the cover",
+      "none": "no built frame: the still is its scene alone",
+      "noneHint": "The cover has a built frame; this still has none, and is staged by its scene and its bricks."
     },
     "ownWords": "Your own words for the still",
     "ownWordsHint": "added after what is built",
@@ -3052,6 +3081,8 @@
     "addMovement": "Add a movement",
     "findMovement": "Find a movement",
     "removeMovement": "Take out “{{name}}”",
+    "movementEarlier": "Move “{{name}}” earlier",
+    "movementLater": "Move “{{name}}” later",
     "movementsFull": "Five movements: the most a loop takes",
     "movesCamera": "moves the camera - left out while it holds still",
     "dock": "The frame’s prompt and what came back",
@@ -3059,13 +3090,27 @@
       "title": "Own bricks",
       "own": "The frame has its own style and layers"
     },
+    "ground": {
+      "title": "Accent and background",
+      "accentAsCover": "The cover's accent",
+      "accentOwn": "Its own accent",
+      "accentNone": "No accent",
+      "groundAsCover": "The cover's background",
+      "groundOwn": "Its own background",
+      "hint": "Each is the cover's until it is changed here."
+    },
     "result": {
       "title": "Result of the frame",
       "pick": "Add a picture or a loop",
       "files": "Pictures and clips",
       "added": "Added to the frame’s results.",
-      "none": "A still or an mp4 loop the generator made goes here.",
-      "remove": "Take it out"
+      "none": "A still or an mp4 loop the generator made goes here: pick it, drop it, or paste a picture with Ctrl+V.",
+      "remove": "Take it out",
+      "pasted": "Pasted into the frame’s results.",
+      "drop": "Drop a still or a loop here, or paste a picture with Ctrl+V",
+      "open": "Open “{{name}}” large",
+      "notMedia_one": "{{count}} file is not a picture or a clip and was left out",
+      "notMedia_other": "{{count}} files are not pictures or clips and were left out"
     }
   },
   "shell": {
@@ -3602,6 +3647,7 @@
       "unknownNoteKind": "“{{kind}}” is no kind of note here: a phrase or a note, as the workspace names them.",
       "noteGone": "The note “{{title}}” this would change is no longer there.",
       "sceneBadBricks": "Scene {{index}} names its bricks in a shape kilna cannot read: {{why}}.",
+      "sceneBadStaging": "Scene {{index}} says what it is of in a way kilna cannot read: {{why}}.",
       "monthEmpty": "A month proposed names at least one work.",
       "notAMonth": "This proposal is not a month's."
     },
@@ -5875,6 +5921,7 @@
     "brought": "Brought in: {{count}}.",
     "passedOver": "Already here: {{here}}, deleted here: {{deleted}}.",
     "missingFiles": "Files that did not arrive: {{count}}.",
+    "bricksLeft": "Bricks its scenes named that this space has nothing like, left out: {{count}}.",
     "refused": "Could not be brought in: {{count}}. The list says why.",
     "failed": "Could not bring the works in."
   },

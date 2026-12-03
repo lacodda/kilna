@@ -4,7 +4,7 @@ import type { CoverGround } from "./CoverGround";
 import type { CoverHero } from "./CoverHero";
 import type { CoverSubject } from "./CoverSubject";
 import type { CoverSwatch } from "./CoverSwatch";
-import type { Framing } from "./Framing";
+import type { FrameLayout } from "./FrameLayout";
 
 /**
  * A work's frame: the still, the loop, and what to keep out of both.
@@ -54,10 +54,16 @@ negative: string,
 built: boolean | null, 
 /**
  * The frame's own layout, when it is built from the cover and a
- * different one suits a picture with no words on it. Absent, the
- * cover's.
+ * different one suits a picture with no words on it: absent, the
+ * cover's; `Some(None)` - written `"none"` - no built frame at all where
+ * the cover has one (v0.174), the still staged by its scene alone.
+ *
+ * Not `null` for none, as the hero and the accent are: every frame
+ * since v0.88 was written with `"framing": null` for the cover's, in
+ * the work's row, the log an undo replays, chat proposals and parcels,
+ * and that `null` keeps meaning the cover's (ADR 0093).
  */
-framing: Framing | null, 
+framing: FrameLayout | null, 
 /**
  * What the frame does differently from the cover it is built from
  * (v0.134, FR-07 7.2): each absent part is the cover's.
