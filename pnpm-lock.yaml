@@ -36,8 +36,8 @@ importers:
         specifier: ^3.5.0
         version: 3.5.0
       dowel-ui:
-        specifier: ^1.2.0
-        version: 1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^1.3.0
+        version: 1.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       i18next:
         specifier: ^27.2.7
         version: 27.2.7(typescript@6.0.3)
@@ -1198,8 +1198,8 @@ packages:
   dompurify@3.5.0:
     resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==}
 
-  dowel-ui@1.2.0:
-    resolution: {integrity: sha512-17kLYc1qGMuH+hUF1WItYWX7Gll5lPUewxChjF2C/hvFleVZfMghiUkccq2ZixlAcy/G1Gt3Q19X8makmig22Q==}
+  dowel-ui@1.3.0:
+    resolution: {integrity: sha512-6hkX7T5yan1AKUS4lQV7DaOiyyqkdBgtKW7VsipGYMzi5MwXJ1yEIukF6j9Gco9rwovye+M67+gkj8BVq5JrFQ==}
     hasBin: true
     peerDependencies:
       react: ^19.0.0
@@ -1762,6 +1762,9 @@ packages:
 
   tailwind-merge@3.7.1:
     resolution: {integrity: sha512-v7y4BV4FUlO8exj/4M5UXKeoowDiuugVUg3tkMNIyOUCOHy5xp8+5aWQeXCtZ2491sUV1YPsVeM9EveZ6/xuZQ==}
+
+  tailwind-merge@3.7.3:
+    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -2889,12 +2892,12 @@ snapshots:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
-  dowel-ui@1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  dowel-ui@1.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       clsx: 2.1.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      tailwind-merge: 3.7.1
+      tailwind-merge: 3.7.3
 
   electron-to-chromium@1.5.493: {}
 
@@ -3439,6 +3442,8 @@ snapshots:
   strip-json-comments@5.0.3: {}
 
   tailwind-merge@3.7.1: {}
+
+  tailwind-merge@3.7.3: {}
 
   tailwindcss@4.3.5: {}
 

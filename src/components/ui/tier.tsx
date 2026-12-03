@@ -85,7 +85,7 @@ const tierFill: Record<NonNullable<Tier['status']>, string> = {
   warn: 'bg-warn',
   bad: 'bg-bad',
   info: 'bg-info',
-  neutral: 'bg-line-2',
+  neutral: 'bg-edge',
 }
 
 /** The same bands at a quarter strength, for the stretch already passed.
@@ -99,7 +99,7 @@ const tierPassedFill: Record<NonNullable<Tier['status']>, string> = {
   warn: 'bg-warn/40',
   bad: 'bg-bad/40',
   info: 'bg-info/40',
-  neutral: 'bg-line-2/40',
+  neutral: 'bg-edge/40',
 }
 
 export const tierBadgeVariants = cva(
@@ -215,7 +215,7 @@ export function TierRuler({
         aria-valuemax={max}
         aria-valuenow={at}
         aria-valuetext={valueText}
-        className="relative h-1.5 w-full overflow-hidden rounded-full bg-soft"
+        className="relative h-1.5 w-full overflow-hidden rounded-full bg-soft forced-edge"
       >
         {ordered.map((tier, index) => {
           const next = ordered[index + 1]
@@ -232,8 +232,8 @@ export function TierRuler({
               key={tier.key}
               style={{ left: `${placeOf(tier.min)}%`, width: `${width}%` }}
               className={cn(
-                'absolute top-0 h-full',
-                standing ? tierFill[status] : reached ? tierPassedFill[status] : 'bg-line-2',
+                'absolute top-0 h-full forced-datum',
+                standing ? tierFill[status] : reached ? tierPassedFill[status] : 'bg-edge',
                 // A hairline of the page's own ground, so two adjacent bands of
                 // the same colour still read as two.
                 index > 0 && 'border-l border-bg',
@@ -248,7 +248,7 @@ export function TierRuler({
         <span
           aria-hidden
           style={{ left: `${placeOf(at)}%` }}
-          className="absolute top-1/2 h-2.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-bg ring-2 ring-text"
+          className="absolute top-1/2 h-2.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-bg ring-2 ring-text forced-fill"
         />
       </div>
 
@@ -423,7 +423,7 @@ export function AxisBar({
 
         const shared = cn(
           'relative h-5 flex-1 rounded-sm transition-colors',
-          filled ? 'bg-accent' : 'bg-soft',
+          filled ? 'bg-accent forced-selected' : 'bg-edge forced-edge',
           crosses && 'ring-2 ring-inset ring-good',
         )
 
@@ -445,7 +445,7 @@ export function AxisBar({
             onClick={() => onChange?.(value === mark ? undefined : mark)}
             onPointerEnter={preview}
             title={crosses ? threshold.label : undefined}
-            className={cn(shared, 'cursor-pointer', filled ? 'hover:bg-accent-2' : 'hover:bg-line-2')}
+            className={cn(shared, 'cursor-pointer', filled ? 'hover:bg-accent-2' : 'hover:bg-faint')}
           />
         ) : (
           <span key={mark} aria-hidden onPointerEnter={preview} className={shared} />

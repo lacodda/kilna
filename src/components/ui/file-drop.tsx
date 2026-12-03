@@ -278,6 +278,9 @@ export function FileDrop({
       // second interactive element would give a screen reader two.
       className={cn(
         'rounded-lg border border-dashed border-line bg-raise p-6 text-center transition-colors',
+        // The control is the hidden input; its focus is drawn on the zone, or
+        // it is drawn nowhere.
+        'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
         over && !disabled && 'border-accent bg-accent-soft',
         disabled && 'pointer-events-none opacity-50',
         className,
