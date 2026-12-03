@@ -814,7 +814,7 @@ mod tests {
                     ..Default::default()
                 }),
                 motion_bricks: Some(vec![drift]),
-                framing: Some(framing.clone()),
+                framing: Some(framing),
                 staging: Some(staging),
                 ..Default::default()
             },
