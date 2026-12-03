@@ -86,7 +86,7 @@ export function Radio({ value, children, disabled, className }: RadioProps) {
       value={value}
       disabled={disabled}
       className={cn(
-        'flex size-4 shrink-0 items-center justify-center rounded-full border border-line-2 bg-transparent',
+        'flex size-4 shrink-0 items-center justify-center rounded-full border border-edge bg-transparent',
         'transition-colors',
         'hover:border-accent',
         'data-[checked]:border-accent',
@@ -95,7 +95,7 @@ export function Radio({ value, children, disabled, className }: RadioProps) {
         children === undefined && className,
       )}
     >
-      <Base.Indicator className="size-2 rounded-full bg-accent" render={<span />} />
+      <Base.Indicator className="size-2 rounded-full bg-accent forced-fill" render={<span />} />
     </Base.Root>
   )
 

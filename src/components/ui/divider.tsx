@@ -35,7 +35,7 @@ import { cn, type HeadingLevel } from 'dowel-ui'
  * dependency was not making.
  */
 
-export const dividerVariants = cva('shrink-0 bg-line', {
+export const dividerVariants = cva('shrink-0 bg-line forced-fill', {
   variants: {
     orientation: {
       horizontal: 'h-px w-full',
@@ -108,11 +108,11 @@ export function Divider({
         )}
         {...props}
       >
-        <span aria-hidden className="h-px flex-1 bg-line" />
+        <span aria-hidden className="h-px flex-1 bg-line forced-fill" />
         <span className="caption shrink-0">
           {label}
         </span>
-        <span aria-hidden className="h-px flex-1 bg-line" />
+        <span aria-hidden className="h-px flex-1 bg-line forced-fill" />
       </div>
     )
   }
