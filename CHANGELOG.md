@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.174.0] - 2026-12-03
+
+### Bug Fixes
+- Drop a clone of a Copy framing in the remap test
+
+### Features
+- Stage frames and scenes to the end
+
+### Testing
+- Write the frontend copies of the shipped profiles again
+
 ## [0.173.0] - 2026-12-01
 
 ### Bug Fixes
