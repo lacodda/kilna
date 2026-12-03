@@ -59,9 +59,17 @@ pub struct Frame {
     /// reads a frame's words, does not find "cover" in every frame.
     pub built: Option<bool>,
     /// The frame's own layout, when it is built from the cover and a
-    /// different one suits a picture with no words on it. Absent, the
-    /// cover's.
-    pub framing: Option<crate::cover::Framing>,
+    /// different one suits a picture with no words on it: absent, the
+    /// cover's; `Some(None)` - written `"none"` - no built frame at all where
+    /// the cover has one (v0.174), the still staged by its scene alone.
+    ///
+    /// Not `null` for none, as the hero and the accent are: every frame
+    /// since v0.88 was written with `"framing": null` for the cover's, in
+    /// the work's row, the log an undo replays, chat proposals and parcels,
+    /// and that `null` keeps meaning the cover's (ADR 0093).
+    #[serde(with = "own_framing")]
+    #[ts(as = "Option<own_framing::Written>")]
+    pub framing: Option<Option<crate::cover::Framing>>,
     /// What the frame does differently from the cover it is built from
     /// (v0.134, FR-07 7.2): each absent part is the cover's.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -98,6 +106,63 @@ pub struct Frame {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub motion_bricks: Vec<String>,
+}
+
+/// A frame's own layout as it is stored: `null` for the cover's, `"none"`
+/// for no built frame, a layout for its own (ADR 0093).
+mod own_framing {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    use crate::cover::Framing;
+
+    /// The word that says "no built frame".
+    const NONE: &str = "none";
+
+    /// How the window reads a frame's own layout: a layout, or the word.
+    /// The shape alone - a value is written by [`serialize`].
+    #[allow(dead_code)]
+    #[derive(Serialize, ts_rs::TS)]
+    #[serde(untagged)]
+    #[ts(rename = "FrameLayout")]
+    pub enum Written {
+        None(NoLayout),
+        Own(Framing),
+    }
+
+    /// The word "none", as a type of its own for the window.
+    #[allow(dead_code)]
+    #[derive(Serialize, ts_rs::TS)]
+    #[serde(rename_all = "camelCase")]
+    #[ts(rename = "FrameNoLayout")]
+    pub enum NoLayout {
+        None,
+    }
+
+    pub fn serialize<S: Serializer>(
+        value: &Option<Option<Framing>>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        match value {
+            None => serializer.serialize_none(),
+            Some(None) => serializer.serialize_str(NONE),
+            Some(Some(framing)) => framing.serialize(serializer),
+        }
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Option<Framing>>, D::Error> {
+        match serde_json::Value::deserialize(deserializer)? {
+            serde_json::Value::Null => Ok(None),
+            serde_json::Value::String(word) if word == NONE => Ok(Some(None)),
+            serde_json::Value::String(word) => Err(serde::de::Error::custom(format!(
+                "a frame's layout is a layout, `{NONE}` or null, not `{word}`"
+            ))),
+            value => Framing::deserialize(value)
+                .map(|framing| Some(Some(framing)))
+                .map_err(serde::de::Error::custom),
+        }
+    }
 }
 
 impl Default for Frame {
@@ -172,7 +237,7 @@ impl Frame {
     pub fn over(&self, cover: &crate::cover::Cover) -> crate::cover::Cover {
         let mut own = cover.clone();
         if let Some(framing) = self.framing {
-            own.framing = Some(framing);
+            own.framing = framing;
         }
         if let Some(subject) = self.subject {
             own.staging.subject = Some(subject);
@@ -342,6 +407,45 @@ mod tests {
             ..Frame::default()
         };
         assert!(!own.from_cover());
+    }
+
+    /// `null` - what every frame since v0.88 was written with - is the
+    /// cover's layout, `"none"` is no built frame, and a layout is the
+    /// frame's own; each is written back as it was read (ADR 0093).
+    #[test]
+    fn a_frames_layout_is_the_covers_its_own_or_none() {
+        use crate::cover::framing::Layout;
+
+        let stored: Frame = serde_json::from_str(r#"{"framing": null}"#).unwrap();
+        assert_eq!(stored.framing, None, "null stays the cover's");
+        let absent: Frame = serde_json::from_str("{}").unwrap();
+        assert_eq!(absent.framing, None);
+        let none: Frame = serde_json::from_str(r#"{"framing": "none"}"#).unwrap();
+        assert_eq!(none.framing, Some(None));
+        let own = Frame {
+            framing: Some(Some(Layout::Figure.defaults())),
+            ..Frame::default()
+        };
+        for frame in [Frame::default(), none.clone(), own.clone()] {
+            let written = serde_json::to_string(&frame).unwrap();
+            assert_eq!(serde_json::from_str::<Frame>(&written).unwrap(), frame);
+        }
+        assert!(serde_json::from_str::<Frame>(r#"{"framing": "nothing"}"#).is_err());
+
+        let cover = crate::cover::Cover {
+            framing: Some(Layout::Poster.defaults()),
+            ..crate::cover::Cover::default()
+        };
+        assert_eq!(
+            Frame::default().over(&cover).framing,
+            cover.framing,
+            "the cover's"
+        );
+        assert_eq!(none.over(&cover).framing, None, "no frame where it has one");
+        assert_eq!(
+            own.over(&cover).framing.map(|framing| framing.layout),
+            Some(Layout::Figure)
+        );
     }
 
     #[test]

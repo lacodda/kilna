@@ -114,6 +114,8 @@ pub fn clone_work_minted(
                 blocks: Some(original.blocks.clone()),
                 bricks: original.bricks.clone(),
                 motion_bricks: Some(original.motion_bricks.clone()),
+                framing: original.framing,
+                staging: Some(original.staging),
             },
         )?;
 

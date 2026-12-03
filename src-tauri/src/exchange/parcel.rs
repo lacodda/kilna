@@ -81,6 +81,23 @@ pub struct Parcel {
     pub assets: Vec<PackedAsset>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub frames: Vec<PackedFrame>,
+    /// What the bricks its scenes are built of are (v0.174): the dictionary
+    /// stays behind, so a brick the space it lands in does not hold under
+    /// the same id is found there by what it is, or left out and counted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bricks: Vec<PackedBrick>,
+}
+
+/// A brick a parcel's scene names, as it is known beyond its id.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PackedBrick {
+    pub id: String,
+    pub type_key: String,
+    pub name: String,
+    /// The key of the set it was given from: the same brick of another
+    /// space, wherever that space has it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_key: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -209,12 +226,17 @@ pub struct PackedScene {
     pub description: String,
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub blocks: Map<String, Value>,
-    /// Its own bricks and movements (v0.134), by id: the bricks travel in
-    /// the parcel's dictionary, so the ids still name them on arrival.
+    /// Its own bricks and movements (v0.134), by id: what each is goes in
+    /// the parcel's `bricks`, and the ids are found again on arrival.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bricks: Option<crate::cover::Bricks>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub motion_bricks: Vec<String>,
+    /// Its built frame and how it is staged (v0.174).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub framing: Option<crate::cover::Framing>,
+    #[serde(default, skip_serializing_if = "crate::scene::SceneStaging::is_empty")]
+    pub staging: crate::scene::SceneStaging,
     pub created_at: String,
 }
 
@@ -306,6 +328,7 @@ impl Parcel {
             scenes: Vec::new(),
             assets: Vec::new(),
             frames: Vec::new(),
+            bricks: Vec::new(),
         }
     }
 
@@ -419,9 +442,35 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Parcel> {
             blocks: one.blocks,
             bricks: one.bricks,
             motion_bricks: one.motion_bricks,
+            framing: one.framing,
+            staging: one.staging,
             created_at: one.created_at,
         })
         .collect();
+
+    // What each brick the scenes name is, once, in the order first named.
+    let mut named = BTreeSet::new();
+    let mut bricks = Vec::new();
+    for one in &scenes {
+        let ids = one
+            .bricks
+            .iter()
+            .flat_map(crate::cover::Bricks::ids)
+            .chain(one.motion_bricks.iter().map(String::as_str));
+        for id in ids {
+            if !named.insert(id.to_owned()) {
+                continue;
+            }
+            if let Some(brick) = crate::style_brick::get(conn, id)? {
+                bricks.push(PackedBrick {
+                    id: brick.id,
+                    type_key: brick.type_key,
+                    name: brick.name,
+                    set_key: brick.set_key,
+                });
+            }
+        }
+    }
 
     let frames: Vec<PackedFrame> = scene_frame::for_work(conn, work_id)?
         .into_iter()
@@ -505,6 +554,7 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Parcel> {
         scenes,
         assets,
         frames,
+        bricks,
     })
 }
 
@@ -618,6 +668,79 @@ pub struct LandedWork {
     /// Files it names that did not arrive: a page carries none, and a file
     /// missing from the workspace it was packed in is missing from the zip.
     pub missing: usize,
+    /// Bricks its scenes named that this space has nothing like (v0.174):
+    /// neither the id, nor a brick of the same set, nor one of the same type
+    /// and name. Left out of the scenes that named them.
+    pub bricks_left: usize,
+}
+
+/// The bricks a parcel's scenes name, found in the space it lands in
+/// (v0.174, wish 8124): the dictionary does not travel, and a brick's id is
+/// the space's - an owner's own brick exists nowhere else, and a brick of a
+/// set has an id of its profile's.
+struct BrickFinder {
+    /// The space's bricks: id, type, name, set key.
+    here: Vec<(String, String, String, Option<String>)>,
+    /// What the parcel says each id it names is.
+    packed: BTreeMap<String, PackedBrick>,
+    /// The ids already answered, and with what.
+    answered: BTreeMap<String, Option<String>>,
+    /// The ids found nothing for.
+    left: BTreeSet<String>,
+}
+
+impl BrickFinder {
+    fn new(conn: &Connection, profile_id: &str, packed: &[PackedBrick]) -> Result<Self> {
+        let mut statement = conn
+            .prepare("SELECT id, type_key, name, set_key FROM style_brick WHERE profile_id = ?1")?;
+        let here = statement
+            .query_map(params![profile_id], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(Self {
+            here,
+            packed: packed
+                .iter()
+                .map(|brick| (brick.id.clone(), brick.clone()))
+                .collect(),
+            answered: BTreeMap::new(),
+            left: BTreeSet::new(),
+        })
+    }
+
+    /// The id `id` has here: the same id, else the brick of the same set and
+    /// type, else the one of the same type and name - or none.
+    fn here(&mut self, id: &str) -> Option<String> {
+        if let Some(answer) = self.answered.get(id) {
+            return answer.clone();
+        }
+        let packed = self.packed.get(id);
+        let answer = self
+            .here
+            .iter()
+            .find(|(here, ..)| here == id)
+            .or_else(|| {
+                let packed = packed?;
+                let set_key = packed.set_key.as_deref()?;
+                self.here.iter().find(|(_, type_key, _, key)| {
+                    *type_key == packed.type_key && key.as_deref() == Some(set_key)
+                })
+            })
+            .or_else(|| {
+                let packed = packed?;
+                self.here.iter().find(|(_, type_key, name, _)| {
+                    *type_key == packed.type_key
+                        && name.trim().to_lowercase() == packed.name.trim().to_lowercase()
+                })
+            })
+            .map(|(here, ..)| here.clone());
+        if answer.is_none() {
+            self.left.insert(id.to_owned());
+        }
+        self.answered.insert(id.to_owned(), answer.clone());
+        answer
+    }
 }
 
 /// Put a parcel's rows into the space, under the ids and moments it carries.
@@ -669,6 +792,7 @@ pub fn land(
         scenes: 0,
         files: 0,
         missing: 0,
+        bricks_left: 0,
     };
 
     // Versions, each role counting up, a parent before its children.
@@ -796,8 +920,19 @@ pub fn land(
         landed.notes += 1;
     }
 
+    // The scenes' bricks, each by the id it has here (v0.174).
+    let mut found = BrickFinder::new(conn, profile_id, &parcel.bricks)?;
     let mut staged = BTreeSet::new();
     for one in &parcel.scenes {
+        let bricks = one
+            .bricks
+            .as_ref()
+            .map(|bricks| bricks.map_ids(|id| found.here(id)));
+        let motion_bricks: Vec<String> = one
+            .motion_bricks
+            .iter()
+            .filter_map(|id| found.here(id))
+            .collect();
         scene::create_minted(
             conn,
             profile_id,
@@ -811,14 +946,17 @@ pub fn land(
                 layer: one.layer.clone(),
                 description: Some(one.description.clone()),
                 blocks: Some(one.blocks.clone()),
-                bricks: one.bricks.clone(),
-                motion_bricks: Some(one.motion_bricks.clone()),
+                bricks,
+                motion_bricks: Some(motion_bricks),
+                framing: one.framing,
+                staging: Some(one.staging),
             },
             Minted::of(one.id.clone(), one.created_at.clone()),
         )?;
         staged.insert(one.id.as_str());
         landed.scenes += 1;
     }
+    landed.bricks_left = found.left.len();
 
     // The files, each under the name it was stored as - which is its id, so
     // a note's body goes on showing the picture it names.

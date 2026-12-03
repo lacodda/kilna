@@ -10,8 +10,10 @@ export type IdeaDropped = {
  */
 idea: number, 
 /**
- * `style`, `typography`, `dressing`, `background`, `hero`, `mark`,
- * `accent`, `layout`, `column`, `row`, `size`, `crop`, `place`, or
- * `idea` for one that said nothing and was left out whole.
+ * `style`, `typography`, `dressing`, `background`, a layer by its name
+ * (`composition` ... `grading`), `hero`, `subject`, `disc`, `ground`,
+ * `mark`, `accent`, `title_colour`, `layout`, `column`, `row`, `size`,
+ * `crop`, `place`, `depth`, or `idea` for one that said nothing and was
+ * left out whole.
  */
 part: string, value: string, };

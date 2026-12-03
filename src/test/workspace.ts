@@ -441,6 +441,7 @@ export function studio(): Studio {
       description: 'The lantern is lit on the riverbank.',
       blocks: { still: 'close-up of hands lighting a paper lantern at dusk' },
       framing: null,
+      staging: { subject: null, disc: null, ground: null },
       created_at: EARLIER,
       updated_at: NOW,
     },
@@ -457,6 +458,7 @@ export function studio(): Studio {
       description: 'The lantern drifts under the bridge.',
       blocks: {},
       framing: null,
+      staging: { subject: null, disc: null, ground: null },
       created_at: EARLIER,
       updated_at: NOW,
     },
@@ -923,6 +925,7 @@ function frameViewOf(studio: Studio, workId: string): FrameView {
     scheme: null,
     layouts: [],
     details: [],
+    palette: [],
     problems: [],
   }
 }

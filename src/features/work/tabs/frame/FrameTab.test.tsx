@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import type { Frame, WorkPatch } from '@/lib/api/types'
+import type { Frame, FrameView, Framing, WorkPatch } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
-import { answersFor, IDS, NOW, studio, type Studio } from '@/test/workspace'
+import { answersFor, coverOf, IDS, NOW, studio, type Studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -202,5 +202,86 @@ describe('where the still comes from', () => {
 
     expect(screen.getByRole('img', { name: en.cover.schemeLabel })).toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: en.frame.still })).toBeNull()
+  })
+})
+
+describe('a frame built from a framed cover (v0.174)', () => {
+  const FRAMED: Framing = {
+    layout: 'masthead',
+    column: 'centre',
+    row: 'middle',
+    size: 'large',
+    crop: 'bust',
+    place: 'top',
+    depth: 'back',
+  }
+  const BUILT: FrameView = {
+    prompts: { still: 'FRAME: built.', loop: 'LOOP (6 s): still.', negative: '' },
+    from_cover: true,
+    format: '16:9',
+    scheme: null,
+    layouts: [],
+    details: [],
+    problems: [],
+    palette: [{ id: 'pc-gold', name: 'Lantern gold', color: '#F2C14E' }],
+  }
+
+  async function openBuilt(frame: Partial<Frame> = {}) {
+    const work = workspace.works.find((one) => one.id === IDS.audio)!
+    work.cover = coverOf({
+      framing: FRAMED,
+      staging: { subject: 'object', disc: false, ground: 'palette' },
+      accent: { name: 'river teal', color: '#2A9D8F', stops: [] },
+    })
+    Object.assign(work.frame, { built: true, ...frame })
+    backend.answer('frame_view', () => BUILT)
+    const { client } = renderApp(`/works/${IDS.audio}/frame`)
+    await screen.findByRole('textbox', { name: en.frame.ownWords })
+    await settled(client)
+    return { client, stored: { ...work.frame } }
+  }
+
+  it("can have no built frame at all, and go back to the cover's", async () => {
+    const { client, stored } = await openBuilt()
+    const framing = screen.getByRole('region', { name: en.frame.framing.title })
+    fireEvent.click(within(framing).getByRole('button', { name: en.cover.framing.none }))
+    await waitFor(() => expect(sent()).toEqual([{ ...stored, framing: 'none' }]))
+    await settled(client)
+
+    expect(within(framing).getByText(en.frame.framing.noneHint)).toBeInTheDocument()
+    expect(within(framing).getByRole('button', { name: en.cover.framing.none })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    fireEvent.click(within(framing).getByRole('button', { name: en.frame.framing.backToCover }))
+    await waitFor(() => expect(sent()).toHaveLength(2))
+    expect(sent()[1]!.framing).toBeNull()
+  })
+
+  it("says the frame of a thing in a thing's words", async () => {
+    await openBuilt()
+    const framing = screen.getByRole('region', { name: en.frame.framing.title })
+    expect(within(framing).getByText(en.cover.framing.whereThing)).toBeInTheDocument()
+    expect(within(framing).getByText(en.cover.framing.cropThing)).toBeInTheDocument()
+    expect(within(framing).queryByText(en.cover.framing.where)).toBeNull()
+  })
+
+  it("takes an accent of its own from the channel's palette, and gives it back", async () => {
+    const { client, stored } = await openBuilt()
+    const ground = screen.getByRole('region', { name: en.frame.ground.title })
+    expect(within(ground).getByText(en.frame.ground.accentAsCover)).toBeInTheDocument()
+    fireEvent.click(
+      within(ground)
+        .getAllByRole('button', { name: /Lantern gold/ })
+        .at(-1)!,
+    )
+    await waitFor(() => expect(sent()).toHaveLength(1))
+    expect(sent()[0]).toMatchObject({ ...stored, accent: { color: '#F2C14E' } })
+    await settled(client)
+
+    fireEvent.click(within(ground).getByRole('button', { name: en.frame.framing.backToCover }))
+    await waitFor(() => expect(sent()).toHaveLength(2))
+    // Absent on the wire, which is the cover's: `undefined` is not written.
+    expect(JSON.parse(JSON.stringify(sent()[1]))).not.toHaveProperty('accent')
   })
 })

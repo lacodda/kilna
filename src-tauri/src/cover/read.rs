@@ -295,9 +295,7 @@ pub fn picture_tags(cover: &Cover, target: Target, title: &str) -> BTreeSet<Stri
     if let Some(framing) = cover.framing {
         tags.insert(super::contract::crop_tag(framing.crop, framing.size));
     }
-    let flat = cover.bricks.background.is_some()
-        && target != Target::Scene
-        && cover.staging.ground == super::Ground::Flat;
+    let flat = cover.bricks.background.is_some() && cover.staging.ground == super::Ground::Flat;
     tags.insert(if flat { "scenery:flat" } else { "scenery:yes" }.to_owned());
     if target.lettering() && !title.trim().is_empty() {
         tags.insert("title:present".to_owned());
@@ -628,15 +626,11 @@ fn resolve(
     } else {
         None
     };
-    let background = if target == Target::Scene {
-        None
-    } else {
-        brick(cover.bricks.background_brick(), "background")?
-    };
+    // A scene's picture is given only its own ground (v0.174): the clip's
+    // never reaches it, and a scene with none keeps its own surroundings.
+    let background = brick(cover.bricks.background_brick(), "background")?;
     // A ground of the cover's own colour, which no brick holds (v0.173).
-    let own_ground = (target != Target::Scene)
-        .then(|| cover.bricks.background_colour())
-        .flatten();
+    let own_ground = cover.bricks.background_colour();
     let mut layers: Vec<(&str, StyleBrick)> = Vec::new();
     for (place, id) in cover.bricks.layers() {
         if let Some(found) = brick(Some(id), place)? {
@@ -1155,6 +1149,9 @@ pub struct FrameView {
     /// has them.
     pub details: Vec<DetailState>,
     pub problems: Vec<Problem>,
+    /// The channel's palette, for the frame's own accent and ground
+    /// (v0.174).
+    pub palette: Vec<PaletteColour>,
 }
 
 /// A work's frame: the still built from its cover without the words, or
@@ -1186,6 +1183,7 @@ pub fn frame_view(conn: &Connection, work_id: &str) -> Result<FrameView> {
             layouts: Vec::new(),
             details: Vec::new(),
             problems,
+            palette: Vec::new(),
         });
     }
 
@@ -1250,6 +1248,7 @@ pub fn frame_view(conn: &Connection, work_id: &str) -> Result<FrameView> {
         )?,
         details: channel.details_for(&cover, Target::Frame),
         problems: resolved.problems,
+        palette: channel.palette.clone(),
     })
 }
 
@@ -1313,6 +1312,17 @@ pub struct SceneFrameView {
     #[serde(rename = "loop")]
     pub loop_: Option<String>,
     pub problems: Vec<Problem>,
+    /// What the shot is of: its own subject, or what its cast makes it.
+    pub subject: Subject,
+    /// What its cast makes it without a subject of its own (v0.174): a
+    /// person when it names a character, a thing otherwise.
+    pub cast_subject: Subject,
+    /// Whether the clip's cover puts its accent on a disc, and has an
+    /// accent to put there.
+    pub cover_disc: bool,
+    pub cover_accent: bool,
+    /// The channel's palette, for a ground of the scene's own colour.
+    pub palette: Vec<PaletteColour>,
 }
 
 /// A scene's frame: the clip's cover without the words, its style and
@@ -1338,18 +1348,43 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
         .iter()
         .find(|block| block.picture)
         .map(|block| block.key.clone());
-    let colours = Colours::on(None, work.cover.accent.as_ref().map(|a| a.color.as_str()));
-    // A scene's subject is a person when it names a character, and a thing
-    // otherwise; the disc is the clip's cover's, with its accent.
-    let disc = work.cover.staging.disc && work.cover.accent.is_some();
+    // A scene's subject is its own, or a person when it names a character
+    // and a thing otherwise; the disc is its own or the clip's cover's, and
+    // drawn only with the cover's accent (v0.174).
+    let staging = scene.staging;
+    let disc = staging.disc.unwrap_or(work.cover.staging.disc) && work.cover.accent.is_some();
     let cast = crate::scene_note::for_scene(conn, &scene.id)?
         .iter()
         .any(|link| config.card_kind(&link.note_kind).is_some());
-    let subject = if cast {
+    let cast_subject = if cast {
         Subject::Person
     } else {
         Subject::Object
     };
+    let subject = staging.subject.unwrap_or(cast_subject);
+    let ground = staging.ground.unwrap_or_default();
+    let own_ground = scene
+        .bricks
+        .as_ref()
+        .and_then(|bricks| {
+            bricks
+                .background_colour()
+                .map(|colour| colour.color.clone())
+        })
+        .or_else(|| {
+            let id = scene.bricks.as_ref()?.background_brick()?;
+            crate::style_brick::get(conn, id)
+                .ok()
+                .flatten()?
+                .colours
+                .first()
+                .cloned()
+        });
+    let colours = Colours::on(
+        own_ground.as_deref(),
+        work.cover.accent.as_ref().map(|a| a.color.as_str()),
+    );
+    let channel = Channel::read(conn, &work.profile_id, &config)?;
     let layouts = layouts(
         conn,
         &work.profile_id,
@@ -1372,10 +1407,14 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
             block,
             loop_: None,
             problems: Vec::new(),
+            subject,
+            cast_subject,
+            cover_disc: work.cover.staging.disc,
+            cover_accent: work.cover.accent.is_some(),
+            palette: channel.palette,
         });
     };
 
-    let channel = Channel::read(conn, &work.profile_id, &config)?;
     let scene_text = block
         .as_deref()
         .and_then(|key| scene.blocks.get(key))
@@ -1398,11 +1437,11 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
             }),
         accent: work.cover.accent.clone(),
         staging: super::Staging {
-            disc: work.cover.staging.disc,
-            // Who the scene is of, as its cast says: what its frame places
-            // and what a brick's contract is read against.
+            disc: staging.disc.unwrap_or(work.cover.staging.disc),
+            // Who the scene is of: what its frame places and what a brick's
+            // contract is read against.
             subject: Some(subject),
-            ..super::Staging::default()
+            ground,
         },
         details: work.cover.details.clone(),
         ..Cover::default()
@@ -1415,9 +1454,11 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
         Target::Scene,
         String::new(),
     )?;
+    // Its characters are drawn as its heroes only in a picture of a person:
+    // a scene of a thing or of nobody is still about them, and shows none.
     let mut heroes: Vec<String> = Vec::new();
     for link in crate::scene_note::for_scene(conn, &scene.id)? {
-        if config.card_kind(&link.note_kind).is_none() {
+        if subject != Subject::Person || config.card_kind(&link.note_kind).is_none() {
             continue;
         }
         if let Some(note) = crate::note::get(conn, &link.note_id)? {
@@ -1479,6 +1520,11 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
         layouts,
         block,
         problems: resolved.problems,
+        subject,
+        cast_subject,
+        cover_disc: work.cover.staging.disc,
+        cover_accent: work.cover.accent.is_some(),
+        palette: channel.palette,
     })
 }
 
@@ -2473,6 +2519,83 @@ mod tests {
             "a scene keeps its own surroundings"
         );
         assert!(built.negative.unwrap().contains("no tattoos on her."));
+    }
+
+    /// A scene says what it is of (v0.174, FR-07 7.2): one that names a
+    /// character and is of a thing draws no hero, its disc is its own, and
+    /// a ground of its own bricks is taken flat when it says so. Saying
+    /// nothing, it is as it was: a person by its cast, the cover's disc.
+    #[test]
+    fn a_scene_stages_its_own_subject_disc_and_ground() {
+        let stage = stage();
+        write(&stage, cover_of(&stage));
+        let scene = crate::scene::create(
+            &stage.conn,
+            &stage.profile_id,
+            crate::scene::NewScene {
+                work_id: stage.clip.id.clone(),
+                blocks: json!({ "still": "a brass spyglass on a windowsill" })
+                    .as_object()
+                    .cloned(),
+                framing: Some(Layout::CloseUp.defaults()),
+                bricks: Some(Bricks {
+                    background: Some(Background::Brick(set_brick(
+                        &stage.conn,
+                        &stage.profile_id,
+                        "bg-ink",
+                    ))),
+                    ..Bricks::default()
+                }),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        crate::scene_note::attach(&stage.conn, &scene.id, &stage.hero).unwrap();
+
+        let by_cast = scene_view(&stage.conn, &scene.id).unwrap();
+        assert_eq!(by_cast.cast_subject, Subject::Person);
+        assert_eq!(by_cast.subject, Subject::Person);
+        let still = by_cast.still.unwrap();
+        assert!(still.contains("HERO: a small woman"), "{still}");
+        assert!(!still.contains("flat circle"), "the cover has no disc");
+
+        crate::scene::update(
+            &stage.conn,
+            &scene.id,
+            crate::scene::ScenePatch {
+                staging: Some(crate::scene::SceneStaging {
+                    subject: Some(Subject::Object),
+                    disc: Some(true),
+                    ground: Some(super::super::Ground::Flat),
+                }),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let own = scene_view(&stage.conn, &scene.id).unwrap();
+        assert_eq!(own.subject, Subject::Object);
+        assert_eq!(
+            own.cast_subject,
+            Subject::Person,
+            "still what its cast says"
+        );
+        let still = own.still.unwrap();
+        assert!(!still.contains("HERO:"), "a picture of a thing: {still}");
+        assert!(!still.contains("the hero"), "{still}");
+        assert!(
+            still.contains(
+                "A large flat circle in hot pink (#FF2E63) sits behind the main subject."
+            ),
+            "its own disc: {still}"
+        );
+        assert!(
+            still.contains("BACKGROUND: "),
+            "its own ground, flat, is said as written: {still}"
+        );
+        assert!(
+            !own.negative.unwrap().contains("no tattoos on her."),
+            "a hero not drawn brings no bans of hers"
+        );
     }
 
     /// A short cut from the clip letters the song's title, not "the song -

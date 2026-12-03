@@ -54,8 +54,34 @@ pub struct Scene {
     /// five, read by their contracts against the scene's picture.
     #[ts(optional, as = "Option<Vec<String>>")]
     pub motion_bricks: Vec<String>,
+    /// What the shot is of, and what its accent and ground are to it
+    /// (v0.174, FR-07 7.2): each part the scene's own, or as before.
+    pub staging: SceneStaging,
     pub created_at: String,
     pub updated_at: String,
+}
+
+/// How a scene's picture is staged (v0.174, FR-07 7.2). Each part absent is
+/// what a scene was before it had one: the subject is a person when the
+/// scene names a character and a thing otherwise, the disc is the clip's
+/// cover's, and a ground of the scene's own bricks is taken as a palette.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(default)]
+pub struct SceneStaging {
+    /// What the shot is of. A scene of a thing or of nobody draws none of
+    /// the characters it names, which stay what the scene is about.
+    pub subject: Option<crate::cover::Subject>,
+    /// The accent is a flat disc behind the subject.
+    pub disc: Option<bool>,
+    /// What the scene's own ground is to the picture.
+    pub ground: Option<crate::cover::Ground>,
+}
+
+impl SceneStaging {
+    /// Whether the scene says nothing of its own.
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, ts_rs::TS)]
@@ -83,6 +109,12 @@ pub struct NewScene {
     pub bricks: Option<crate::cover::Bricks>,
     #[serde(default)]
     pub motion_bricks: Option<Vec<String>>,
+    /// Its built frame, for a scene that arrives with one - a copy, a
+    /// clone, a parcel (v0.174): until then each of them lost it.
+    #[serde(default)]
+    pub framing: Option<crate::cover::Framing>,
+    #[serde(default)]
+    pub staging: Option<SceneStaging>,
 }
 
 /// What an edit may change. `blocks` replaces the whole set: the screen
@@ -143,11 +175,14 @@ pub struct ScenePatch {
     pub bricks: Option<Option<crate::cover::Bricks>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub motion_bricks: Option<Vec<String>>,
+    /// Replaces the whole staging, as `blocks` does the set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub staging: Option<SceneStaging>,
 }
 
 const SELECT_SCENE: &str = "SELECT id, profile_id, work_id, position, section, starts_at, ends_at, \
-     shot_type, description, blocks, created_at, updated_at, framing, layer, bricks, motion_bricks \
-     FROM scene";
+     shot_type, description, blocks, created_at, updated_at, framing, layer, bricks, motion_bricks, \
+     staging FROM scene";
 
 pub fn create(conn: &Connection, profile_id: &str, new: NewScene) -> Result<Scene> {
     create_minted(conn, profile_id, new, Minted::fresh())
@@ -190,8 +225,9 @@ pub fn create_minted(
     let id = minted.id().to_owned();
     conn.execute(
         "INSERT INTO scene (id, profile_id, work_id, position, section, starts_at, ends_at, \
-         shot_type, description, blocks, created_at, updated_at, layer, bricks, motion_bricks)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11, ?12, ?13, ?14)",
+         shot_type, description, blocks, created_at, updated_at, layer, bricks, motion_bricks, \
+         staging, framing)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11, ?12, ?13, ?14, ?15, ?16)",
         params![
             id,
             profile_id,
@@ -207,6 +243,11 @@ pub fn create_minted(
             layer,
             new.bricks.as_ref().map(serde_json::to_string).transpose()?,
             movements_column(new.motion_bricks.as_deref().unwrap_or_default())?,
+            staging_column(&new.staging.unwrap_or_default())?,
+            new.framing
+                .as_ref()
+                .map(serde_json::to_string)
+                .transpose()?,
         ],
     )?;
 
@@ -352,6 +393,14 @@ pub fn update_at(conn: &Connection, id: &str, patch: ScenePatch, at: &str) -> Re
             &mut values,
             "motion_bricks",
             Box::new(movements_column(&movements)?),
+        );
+    }
+    if let Some(staging) = patch.staging {
+        set(
+            &mut assignments,
+            &mut values,
+            "staging",
+            Box::new(staging_column(&staging)?),
         );
     }
 
@@ -511,6 +560,17 @@ struct RawScene {
     layer: Option<String>,
     bricks: Option<String>,
     motion_bricks: Option<String>,
+    staging: Option<String>,
+}
+
+/// A scene's staging as the column holds it: nothing for one that says
+/// nothing of its own.
+fn staging_column(staging: &SceneStaging) -> Result<Option<String>> {
+    Ok(if staging.is_empty() {
+        None
+    } else {
+        Some(serde_json::to_string(staging)?)
+    })
 }
 
 /// A scene's movements as the column holds them: nothing for none.
@@ -540,6 +600,7 @@ fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<RawScene> {
         layer: row.get(13)?,
         bricks: row.get(14)?,
         motion_bricks: row.get(15)?,
+        staging: row.get(16)?,
     })
 }
 
@@ -559,6 +620,12 @@ impl RawScene {
                 .transpose()?,
             motion_bricks: self
                 .motion_bricks
+                .as_deref()
+                .map(serde_json::from_str)
+                .transpose()?
+                .unwrap_or_default(),
+            staging: self
+                .staging
                 .as_deref()
                 .map(serde_json::from_str)
                 .transpose()?

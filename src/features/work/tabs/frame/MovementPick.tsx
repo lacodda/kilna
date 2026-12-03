@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Plus, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
 import type { StyleBrick } from '@/lib/api/types'
 import { queries } from '@/lib/query/queries'
 import { byOffer, isOffered, styleName } from '@/lib/styleBrick'
@@ -25,8 +25,8 @@ interface Props {
 
 /**
  * The movements of a loop from the dictionary's Motion branch (v0.136, FR-07
- * 7.3): up to five, in the order the loop says them, each taken out with its
- * cross. The list offers the ready movements of sets that are on, the
+ * 7.3): up to five, in the order the loop says them, each moved a place
+ * earlier or later with its arrows (v0.174) and taken out with its cross. The list offers the ready movements of sets that are on, the
  * starred first, by type; one that moves the camera says so while the
  * camera holds still - its contract keeps it out of the loop, and the frame
  * says why with the one change that lets it in.
@@ -53,11 +53,18 @@ export function MovementPick({ chosen, stillCamera, onChange }: Props) {
     .sort(byOffer(new Set()))
   const full = chosen.length >= MOST_MOVEMENTS
   const movesCamera = (brick: StyleBrick) => brick.contract?.provides?.includes('camera:moving')
+  /** The chosen with the one at `from` moved to `to`. */
+  const moved = (from: number, to: number) => {
+    const next = [...chosen]
+    const [one] = next.splice(from, 1)
+    next.splice(to, 0, one!)
+    return next
+  }
 
   return (
     <div className="flex flex-col gap-1.5">
       <ul aria-label={t('frame.movements')} className="flex flex-wrap gap-1.5">
-        {chosen.map((id) => {
+        {chosen.map((id, index) => {
           const brick = byId.get(id)
           const name = brick === undefined ? t('cover.brick.gone') : styleName(brick)
           return (
@@ -67,7 +74,31 @@ export function MovementPick({ chosen, stillCamera, onChange }: Props) {
                   brick !== undefined && stillCamera && movesCamera(brick) ? 'dashed' : undefined
                 }
               >
+                {chosen.length > 1 && (
+                  <Button
+                    variant="icon"
+                    size="icon-xs"
+                    disabled={index === 0}
+                    aria-label={t('frame.movementEarlier', { name })}
+                    title={t('frame.movementEarlier', { name })}
+                    onClick={() => onChange(moved(index, index - 1))}
+                  >
+                    <ChevronLeft aria-hidden />
+                  </Button>
+                )}
                 {name}
+                {chosen.length > 1 && (
+                  <Button
+                    variant="icon"
+                    size="icon-xs"
+                    disabled={index === chosen.length - 1}
+                    aria-label={t('frame.movementLater', { name })}
+                    title={t('frame.movementLater', { name })}
+                    onClick={() => onChange(moved(index, index + 1))}
+                  >
+                    <ChevronRight aria-hidden />
+                  </Button>
+                )}
                 <Button
                   variant="icon"
                   size="icon-xs"

@@ -12,4 +12,10 @@ files: number,
  * Files it names that did not arrive: a page carries none, and a file
  * missing from the workspace it was packed in is missing from the zip.
  */
-missing: number, };
+missing: number, 
+/**
+ * Bricks its scenes named that this space has nothing like (v0.174):
+ * neither the id, nor a brick of the same set, nor one of the same type
+ * and name. Left out of the scenes that named them.
+ */
+bricksLeft: number, };

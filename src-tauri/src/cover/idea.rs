@@ -25,10 +25,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::framing::{
-    Colours, Column, Crop, Depth, Drawing, Framing, Layout, Place, Row, Scheme, Size,
+    Colours, Column, Crop, Depth, Drawing, Framing, Layout, Place, Row, Scheme, Size, Subject,
 };
 use super::read::{Channel, MarkOption};
-use super::{Background, Cover, Hero, Lettering, MarkChoice, Swatch};
+use super::{Background, Cover, Ground, Hero, Lettering, MarkChoice, Swatch, TitleColour};
 use crate::asset::Asset;
 use crate::error::{Error, Result};
 use crate::minted::Minted;
@@ -681,9 +681,11 @@ pub struct Packaged {
 pub struct Dropped {
     /// The idea's number in the answer, from 1.
     pub idea: usize,
-    /// `style`, `typography`, `dressing`, `background`, `hero`, `mark`,
-    /// `accent`, `layout`, `column`, `row`, `size`, `crop`, `place`, or
-    /// `idea` for one that said nothing and was left out whole.
+    /// `style`, `typography`, `dressing`, `background`, a layer by its name
+    /// (`composition` ... `grading`), `hero`, `subject`, `disc`, `ground`,
+    /// `mark`, `accent`, `title_colour`, `layout`, `column`, `row`, `size`,
+    /// `crop`, `place`, `depth`, or `idea` for one that said nothing and was
+    /// left out whole.
     pub part: String,
     pub value: String,
 }
@@ -743,15 +745,37 @@ impl Names {
 
     /// A brick of `form` named by its id, its name or a word of its label.
     fn brick(&self, named: &str, form: StyleForm) -> Option<&StyleBrick> {
-        let named = named.trim();
-        let of_form = || {
+        Self::named(
             self.bricks
                 .iter()
-                .filter(move |(_, f)| *f == form)
-                .map(|(brick, _)| brick)
-        };
-        of_form().find(|brick| brick.id == named).or_else(|| {
-            of_form().find(|brick| {
+                .filter(|(_, f)| *f == form)
+                .map(|(brick, _)| brick),
+            named,
+        )
+    }
+
+    /// A brick of the layer `place` - of the type of that name (v0.174) -
+    /// named by its id, its name or a word of its label. A saved frame is
+    /// a frame, not a layer's words.
+    fn layer(&self, named: &str, place: &str) -> Option<&StyleBrick> {
+        Self::named(
+            self.bricks
+                .iter()
+                .filter(|(brick, form)| brick.type_key == place && *form != StyleForm::Framing)
+                .map(|(brick, _)| brick),
+            named,
+        )
+    }
+
+    /// The one of `bricks` named by its id, else by its name or a word of
+    /// its label.
+    fn named<'a>(
+        bricks: impl Iterator<Item = &'a StyleBrick> + Clone,
+        named: &str,
+    ) -> Option<&'a StyleBrick> {
+        let named = named.trim();
+        bricks.clone().find(|brick| brick.id == named).or_else(|| {
+            bricks.clone().find(|brick| {
                 same(&brick.name, named)
                     || brick.label.as_ref().is_some_and(|label| match label {
                         Label::One(word) => same(word, named),
@@ -932,6 +956,65 @@ pub fn read(
             }
         }
 
+        // What the picture is of, and what its accent and ground are to it
+        // (v0.174). A picture with a hero is of a person whatever is said.
+        if let Some(raw) = text(object, "subject") {
+            match word::<Subject>(&raw) {
+                Some(subject) if concept.hero.is_some() && subject != Subject::Person => {
+                    leave("subject", &raw);
+                }
+                Some(subject) => concept.staging.subject = Some(subject),
+                None => leave("subject", &raw),
+            }
+        }
+        match object.get("disc") {
+            Some(Value::Bool(disc)) => concept.staging.disc = *disc,
+            Some(Value::String(raw)) => match raw.trim() {
+                "true" => concept.staging.disc = true,
+                "false" => concept.staging.disc = false,
+                _ => leave("disc", raw),
+            },
+            None | Some(Value::Null) => {}
+            Some(other) => leave("disc", &other.to_string()),
+        }
+        if let Some(raw) = text(object, "ground") {
+            match word::<Ground>(&raw) {
+                Some(ground) => concept.staging.ground = ground,
+                None => leave("ground", &raw),
+            }
+        }
+
+        // The layers above the style (v0.174), each a brick of the type of
+        // its own name - under `layers`, since an idea's own `angle` is what
+        // sets it apart.
+        let layers = object
+            .get("layers")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        for place in super::LAYERS {
+            let Some(named) = text(&layers, place) else {
+                continue;
+            };
+            let Some(brick) = names.layer(&named, place) else {
+                leave(place, &named);
+                continue;
+            };
+            let id = Some(brick.id.clone());
+            match place {
+                "composition" => concept.bricks.composition = id,
+                "environment" => concept.bricks.environment = id,
+                "look" => concept.bricks.look = id,
+                "pose" => concept.bricks.pose = id,
+                "angle" => concept.bricks.angle = id,
+                "layering" => concept.bricks.layering = id,
+                "lighting" => concept.bricks.lighting = id,
+                "optics" => concept.bricks.optics = id,
+                "grading" => concept.bricks.grading = id,
+                _ => {}
+            }
+        }
+
         for (key, form) in [
             ("style", StyleForm::Picture),
             ("typography", StyleForm::Lettering),
@@ -942,7 +1025,14 @@ pub fn read(
                 continue;
             };
             let Some(brick) = names.brick(&named, form) else {
-                leave(key, &named);
+                // A ground no brick holds: a colour, or one of the palette
+                // (v0.174).
+                match (form, colour_of(&named, &names)) {
+                    (StyleForm::Colour, Some(colour)) => {
+                        concept.bricks.background = Some(Background::Colour(colour));
+                    }
+                    _ => leave(key, &named),
+                }
                 continue;
             };
             let place = match form {
@@ -985,6 +1075,19 @@ pub fn read(
             _ => {}
         }
 
+        // The title's colour (v0.174): read on the ground, from the
+        // picture's palette, or one of its own.
+        if let Some(raw) = text(object, "title_colour").or_else(|| text(object, "title_color")) {
+            match raw.to_lowercase().as_str() {
+                "contrast" => concept.lettering.colour = TitleColour::Contrast,
+                "harmonious" => concept.lettering.colour = TitleColour::Harmonious,
+                _ => match accent_of(&raw, None, &names) {
+                    Some(colour) => concept.lettering.colour = TitleColour::Colour(colour),
+                    None => leave("title_colour", &raw),
+                },
+            }
+        }
+
         if let Some(named) = text(object, "mark") {
             match names.mark(&named) {
                 Some(mark) => concept.mark.variant = Some(mark.id.clone()),
@@ -1025,6 +1128,19 @@ pub fn read(
         return Err(Error::refused("idea.noIdeas"));
     }
     Ok(out)
+}
+
+/// A colour no brick holds (v0.174): `#RRGGBB`, or a colour of the
+/// channel's palette by its name.
+fn colour_of(raw: &str, names: &Names) -> Option<Swatch> {
+    let raw = raw.trim();
+    let known = crate::canon::fact::is_hex_colour(raw)
+        || names.palette.iter().any(|colour| same(&colour.name, raw));
+    if known {
+        accent_of(raw, None, names)
+    } else {
+        None
+    }
 }
 
 /// An accent named by its colour, by a colour of the channel's palette, or
@@ -1276,6 +1392,46 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
         all(&Place::ALL),
         all(&Depth::ALL),
     ));
+    out.push_str(
+        "What the picture is of (`subject`): `person` - the hero, a card in `hero` or one the scene describes; `object` - a thing, the main subject, never a head or eyes; `none` - nobody, the scene itself. A picture with a `hero` is of a person.\n\
+         The accent on a flat disc behind the subject (`disc`: true) - off unless asked for; otherwise the accent is a colour for highlights and edges.\n\
+         What the ground is to the picture (`ground`): `palette` - its colours and mood, the scene keeps the place it describes (the default); `flat` - the whole ground, a backdrop with no scenery.\n\
+         The title's colour (`title_colour`): `contrast` - what reads on the ground (the default); `harmonious` - colours of the picture's own palette; or a colour #RRGGBB, a name of the palette or an accent id.\n",
+    );
+
+    // The layers above the style (v0.174): each a brick of the type of its
+    // own name, said after the style in this order.
+    for place in super::LAYERS {
+        let mut bricks: Vec<&StyleBrick> = names
+            .bricks
+            .iter()
+            .filter(|(brick, form)| brick.type_key == place && *form != StyleForm::Framing)
+            .map(|(brick, _)| brick)
+            .collect();
+        if bricks.is_empty() {
+            continue;
+        }
+        bricks.sort_by_key(|brick| !channel.house_styles.contains(&brick.id));
+        let label = config
+            .style_type(place)
+            .map(|kind| kind.label.as_str().to_owned())
+            .unwrap_or_else(|| place.to_owned());
+        out.push_str(&format!(
+            "\n{label} (`layers.{place}`) - a layer above the style:\n"
+        ));
+        for brick in bricks {
+            let mut line = format!("- `{}` {}", brick.id, brick.name);
+            if let Some(when) = brick
+                .when_to_use
+                .as_deref()
+                .filter(|when| !when.trim().is_empty())
+            {
+                line.push_str(&format!(" - when: {}", one_line(when)));
+            }
+            out.push_str(&line);
+            out.push('\n');
+        }
+    }
 
     let house = &channel.house_styles;
     for (key, form, heading) in [
@@ -1294,7 +1450,11 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
             StyleForm::Dressing,
             "Dressing of small captions around the title (`dressing`) - its {slots} are filled from `captions`",
         ),
-        ("background", StyleForm::Colour, "Grounds (`background`)"),
+        (
+            "background",
+            StyleForm::Colour,
+            "Grounds (`background`) - an id here, or a colour #RRGGBB or a name of the channel's palette below",
+        ),
         (
             "accent",
             StyleForm::Accent,
@@ -1344,7 +1504,7 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
 
     if !channel.palette.is_empty() {
         out.push_str(
-            "\nThe channel's palette, for the `accent` (a colour #RRGGBB, or a name below):\n",
+            "\nThe channel's palette, for the `accent`, a `background` or a `title_colour` (a colour #RRGGBB, or a name below):\n",
         );
         for colour in &channel.palette {
             out.push_str(&format!("- {} {}\n", colour.name, colour.color));
@@ -1468,7 +1628,7 @@ pub fn instruction(request: &IdeaRequest) -> String {
     format!(
         "\n\nEnd your answer with one fenced ```json block holding exactly {total} idea{plural}:\n\n\
 ```json\n\
-{{\"ideas\": [\n  {{\n    \"source\": \"ai\",\n    \"angle\": \"what sets this one apart, a few words\",\n    \"headline\": \"what the card is called\",\n    \"idea\": \"what the cover says, one or two sentences in the language of the work\",\n    \"scene\": \"what the picture shows, in English, for the generator: the hero, what they do, the objects around\",\n    \"avoid\": \"what this scene must keep out beyond the channel's bans, in English, or leave it out\",\n    \"hero\":\"a card id from the heroes, or leave it out\",\n    \"layout\": \"one of the layouts\",\n    \"size\": \"optional, moves the layout's frame; so do column, row, crop and place\",\n    \"style\": \"a style id\",\n    \"typography\": \"a lettering id\",\n    \"dressing\": \"a dressing id\",\n    \"background\": \"a ground id\",\n    \"accent\": \"an accent id, or #RRGGBB\",\n    \"mark\": \"a variant id of the mark\",\n    \"captions\": {{\"slot\": [\"a line\"]}}\n  }}\n]}}\n```\n\n\
+{{\"ideas\": [\n  {{\n    \"source\": \"ai\",\n    \"angle\": \"what sets this one apart, a few words\",\n    \"headline\": \"what the card is called\",\n    \"idea\": \"what the cover says, one or two sentences in the language of the work\",\n    \"scene\": \"what the picture shows, in English, for the generator: the hero, what they do, the objects around\",\n    \"avoid\": \"what this scene must keep out beyond the channel's bans, in English, or leave it out\",\n    \"hero\":\"a card id from the heroes, or leave it out\",\n    \"layout\": \"one of the layouts\",\n    \"size\": \"optional, moves the layout's frame; so do column, row, crop and place\",\n    \"subject\": \"person, object or none - leave it out with a hero\",\n    \"style\": \"a style id\",\n    \"layers\": {{\"lighting\": \"a brick id of a layer, by its name - so do composition, environment, look, pose, angle, layering, optics and grading\"}},\n    \"typography\": \"a lettering id\",\n    \"title_colour\": \"contrast, harmonious, or #RRGGBB\",\n    \"dressing\": \"a dressing id\",\n    \"background\": \"a ground id, or #RRGGBB\",\n    \"ground\": \"palette or flat\",\n    \"accent\": \"an accent id, or #RRGGBB\",\n    \"disc\": false,\n    \"mark\": \"a variant id of the mark\",\n    \"captions\": {{\"slot\": [\"a line\"]}}\n  }}\n]}}\n```\n\n\
 - Use the ids from the lists exactly; a name that is not in a list is left out of the idea.\n\
 - `idea` and `scene` are required; every other key may be left out.{refined}",
         plural = if total == 1 { "" } else { "s" },
@@ -1735,6 +1895,79 @@ mod tests {
                 (3, "layout"),
             ]
         );
+    }
+
+    /// An idea names its layers, what it is of, its disc and ground, a
+    /// ground of a colour no brick holds and the title's colour (v0.174) -
+    /// and what it gets wrong is said, not guessed.
+    #[test]
+    fn an_idea_names_its_layers_its_subject_and_its_own_colours() {
+        let (conn, profile_id) = studio();
+        let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        let lighting = set_brick(&conn, &profile_id, "lighting");
+        let optics = set_brick(&conn, &profile_id, "optics");
+
+        let raw = serde_json::json!({ "ideas": [
+            {
+                "idea": "one",
+                "angle": "from below",
+                "subject": "none",
+                "disc": true,
+                "ground": "flat",
+                "background": "#1a2b3c",
+                "title_colour": "harmonious",
+                "layers": { "lighting": lighting.id, "optics": optics.name.to_uppercase() },
+            },
+            {
+                "idea": "two",
+                "subject": "a crowd",
+                "ground": "glossy",
+                "title_colour": "#ff0000",
+                "layers": { "lighting": optics.id, "grading": "No such grade" },
+            },
+        ]});
+        let read = read(&conn, &profile_id, &config, &raw, None).unwrap();
+
+        let first = &read.ideas[0];
+        assert_eq!(
+            first.angle, "from below",
+            "an idea's angle is its own words"
+        );
+        let concept = &first.concept;
+        assert_eq!(concept.staging.subject, Some(Subject::None));
+        assert!(concept.staging.disc);
+        assert_eq!(concept.staging.ground, Ground::Flat);
+        assert_eq!(
+            concept.bricks.background_colour().map(|c| c.color.as_str()),
+            Some("#1A2B3C")
+        );
+        assert_eq!(concept.lettering.colour, TitleColour::Harmonious);
+        assert_eq!(
+            concept.bricks.lighting.as_deref(),
+            Some(lighting.id.as_str())
+        );
+        assert_eq!(concept.bricks.optics.as_deref(), Some(optics.id.as_str()));
+
+        let second = &read.ideas[1].concept;
+        assert_eq!(second.staging.subject, None);
+        assert_eq!(second.staging.ground, Ground::Palette);
+        assert!(matches!(&second.lettering.colour, TitleColour::Colour(c) if c.color == "#FF0000"));
+        assert_eq!(second.bricks.lighting, None, "a brick of another layer");
+        let dropped: Vec<&str> = read
+            .dropped
+            .iter()
+            .filter(|dropped| dropped.idea == 2)
+            .map(|dropped| dropped.part.as_str())
+            .collect();
+        for part in ["subject", "ground", "lighting", "grading"] {
+            assert!(dropped.contains(&part), "{part} in {dropped:?}");
+        }
+
+        let work = fixtures::video(&conn, &profile_id, "Tide");
+        let sheet = choices_sheet(&conn, &work).unwrap();
+        assert!(sheet.contains("(`layers.lighting`)"), "{sheet}");
+        assert!(sheet.contains(&format!("`{}` {}", lighting.id, lighting.name)));
+        assert!(sheet.contains("(`subject`)") && sheet.contains("(`ground`)"));
     }
 
     /// An accent of the dictionary is named by its name or its id and lands

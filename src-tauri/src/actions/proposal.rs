@@ -1474,6 +1474,8 @@ fn add_scene(
             blocks: Some(packaged.blocks),
             bricks: packaged.cover_bricks,
             motion_bricks: packaged.motion_bricks,
+            framing: None,
+            staging: packaged.staging,
         },
     )?;
     Ok(created.id)
@@ -1506,6 +1508,7 @@ fn rewrite_scene(
             framing: None,
             bricks: packaged.cover_bricks.map(Some),
             motion_bricks: packaged.motion_bricks,
+            staging: packaged.staging,
         },
     )?;
     Ok(id.to_owned())
@@ -1548,6 +1551,7 @@ fn revise_scene(conn: &Connection, id: &str, packaged: PackagedScene) -> Result<
             framing: None,
             bricks: packaged.cover_bricks.map(Some),
             motion_bricks: packaged.motion_bricks,
+            staging: packaged.staging,
         },
     )?;
     Ok(id.to_owned())
@@ -1716,6 +1720,7 @@ mod tests {
             blocks,
             cover_bricks: None,
             motion_bricks: None,
+            staging: None,
         }
     }
 
@@ -3037,6 +3042,7 @@ mod tests {
             blocks,
             cover_bricks: None,
             motion_bricks: None,
+            staging: None,
         };
         let mut added = packaged("a fourth");
         added.position = Some(4);

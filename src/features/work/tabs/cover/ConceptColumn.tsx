@@ -24,6 +24,7 @@ import { TitleColourPick } from '@/features/work/tabs/cover/TitleColourPick'
 import { TitleField } from '@/features/work/tabs/cover/TitleField'
 import { Shortlist } from '@/features/work/tabs/cover/Shortlist'
 import { CoverProblems } from '@/features/work/tabs/cover/CoverNotes'
+import { cropKey, layoutKey } from '@/lib/subjectWords'
 
 interface Props {
   /** The publication the cover is of. */
@@ -152,8 +153,10 @@ export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }
         title={t('cover.framing.title')}
         hint={t('cover.framing.hint')}
         summary={said(
-          cover.framing === null ? null : t(`cover.layout.${cover.framing.layout}`),
-          cover.framing === null ? null : t(`cover.crop.${cover.framing.crop}`),
+          cover.framing === null ? null : t(layoutKey(cover.framing.layout, subject)),
+          cover.framing === null || subject === 'none'
+            ? null
+            : t(cropKey(cover.framing.crop, subject)),
         )}
       >
         <FramingPicker

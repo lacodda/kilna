@@ -38,6 +38,7 @@ const done: IntakeBrought = {
       scenes: 0,
       files: 0,
       missing: 0,
+      bricksLeft: 0,
     },
   ],
   here: 0,

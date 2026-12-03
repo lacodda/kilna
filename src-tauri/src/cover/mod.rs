@@ -201,6 +201,59 @@ impl Bricks {
         .filter_map(|(id, place)| id.map(|id| (place, id)))
     }
 
+    /// Every brick the set names, by id: the ground's only when it is a
+    /// brick.
+    pub fn ids(&self) -> impl Iterator<Item = &str> {
+        [
+            self.style.as_deref(),
+            self.typography.as_deref(),
+            self.dressing.as_deref(),
+            self.background_brick(),
+        ]
+        .into_iter()
+        .flatten()
+        .chain(self.layers().map(|(_, id)| id))
+    }
+
+    /// The set with each brick id passed through `to`, which empties a place
+    /// by answering `None` (v0.174: a parcel's bricks found again in the
+    /// space it lands in). A ground of a colour of its own is no id, and
+    /// stays as it is.
+    pub fn map_ids(&self, mut to: impl FnMut(&str) -> Option<String>) -> Bricks {
+        let mut one = |id: &Option<String>| id.as_deref().and_then(&mut to);
+        let style = one(&self.style);
+        let typography = one(&self.typography);
+        let dressing = one(&self.dressing);
+        let composition = one(&self.composition);
+        let look = one(&self.look);
+        let environment = one(&self.environment);
+        let angle = one(&self.angle);
+        let pose = one(&self.pose);
+        let layering = one(&self.layering);
+        let lighting = one(&self.lighting);
+        let optics = one(&self.optics);
+        let grading = one(&self.grading);
+        let background = match &self.background {
+            Some(Background::Brick(id)) => to(id).map(Background::Brick),
+            other => other.clone(),
+        };
+        Bricks {
+            style,
+            typography,
+            dressing,
+            background,
+            composition,
+            look,
+            environment,
+            angle,
+            pose,
+            layering,
+            lighting,
+            optics,
+            grading,
+        }
+    }
+
     /// The ground's brick, when the ground is one.
     pub fn background_brick(&self) -> Option<&str> {
         match &self.background {

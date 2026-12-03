@@ -260,6 +260,15 @@ them. Your [media folder](/kilna/guides/files-and-covers/#the-works-folder-on-di
 of renders and takes is not carried either - it only ever had its path
 recorded.
 
+A scene's bricks are ids of the space they were picked in, and the
+dictionary stays behind. Since v0.174 a parcel lists each brick its scenes
+name: its id, type, name and the set it came from. The space it lands in
+finds each brick by the same id, then by the same set brick, then by a brick
+of the same type and name. A brick it has nothing like is left out of the
+scene, and the toast after **Bring in** counts it. A scene's built frame and
+its staging (what its shot is of, its disc, its ground) travel with it. See
+[ADR 0093](https://github.com/lacodda/kilna/blob/main/docs/adr/0093-a-frame-says-none-a-scene-stages-itself-a-parcel-names-its-bricks.md).
+
 ## Bringing works in
 
 **New → From files or a text…**, **Settings → Data → Bring works in…** and

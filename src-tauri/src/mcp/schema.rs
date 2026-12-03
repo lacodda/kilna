@@ -30,6 +30,24 @@ fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> 
     })
 }
 
+/// The layers above a picture's style, by name, each a brick id of the type
+/// of that name (v0.174). An object of its own: an idea's `angle` is what
+/// sets it apart, and the angle layer is a brick.
+fn layers_arg() -> Value {
+    let mut properties = serde_json::Map::new();
+    for place in crate::cover::LAYERS {
+        properties.insert(
+            place.to_owned(),
+            text_arg(&format!("A brick id of the `{place}` type")),
+        );
+    }
+    json!({
+        "type": "object",
+        "description": "The layers above the style, by name: each a brick id of the type of its own name",
+        "properties": properties,
+    })
+}
+
 fn work_arg() -> Value {
     json!({ "type": "string", "description": "A work: its id, or its exact title" })
 }
@@ -50,6 +68,9 @@ fn scenes_arg(description: &str) -> Value {
             "blocks": { "type": "object", "description": "Prompt blocks by the kind's `scene_blocks` key, each the text a generator is given", "additionalProperties": { "type": "string" } },
             "cover_bricks": { "type": "object", "description": "The scene's own bricks over the clip's cover, by id from `styles`: style, background, composition, look, environment, angle, pose, layering, lighting, optics, grading - each a brick of the type of its own name" },
             "motion_bricks": { "type": "array", "items": { "type": "string" }, "description": "The movements of the shot, up to five brick ids of the Motion branch (`styles` with `branch`: motion); the ones the scene's picture cannot take by their contracts are left out of its loop" },
+            "subject": text_arg("What the shot is of: person, object or none; left out, a person when the scene names a character and a thing otherwise"),
+            "disc": { "type": "boolean", "description": "The clip's accent on a flat disc behind the subject; left out, as the clip's cover has it" },
+            "ground": text_arg("What the scene's own background is to it: palette or flat; left out, palette"),
         } },
     })
 }
@@ -693,11 +714,18 @@ pub(super) fn tools() -> Vec<Value> {
              language of the work) and `scene` (what the picture shows, in English) are \
              required; `angle` (what sets it apart) and `headline` (what its card is called); \
              `avoid`, what this scene must keep out beyond the channel's bans, in English - \
-             it goes with the scene into the negative; `hero`, a card id from the heroes; `layout` and optionally `column`, `row`, \
-             `size`, `crop`, `place`, `depth` to move its frame; `style`, `typography`, `dressing`, \
-             `background`, brick ids; `accent`, a colour #RRGGBB or a name of the palette; \
-             `mark`, a variant id whose meaning fits the song; `captions`, lines by slot of \
-             the dressing. Read `cover` first for the ids: a name that is not in the \
+             it goes with the scene into the negative; `hero`, a card id from the heroes; \
+             `subject` (person, object or none - what the picture is of when no hero is \
+             named), `disc` (the accent on a flat disc behind the subject) and `ground` \
+             (palette or flat: what the background is to the picture); `layout` and \
+             optionally `column`, `row`, `size`, `crop`, `place`, `depth` to move its frame; \
+             `style`, `typography`, `dressing`, brick ids, and `layers`, the layers above the \
+             style by name - composition, environment, look, pose, angle, layering, lighting, \
+             optics, grading - each a brick id of the type of its own name; `background`, \
+             a ground brick id or a colour #RRGGBB or a name of the palette; `accent`, a \
+             colour #RRGGBB or a name of the palette; `title_colour`, contrast, harmonious or \
+             a colour; `mark`, a variant id whose meaning fits the song; `captions`, lines by \
+             slot of the dressing. Read `cover` first for the ids: a name that is not in the \
              workspace is left out of its idea and said in the answer, the rest lands. \
              Vary the ideas by angle - the hero close or small, from below, in a vast space - \
              reach for the house styles, never propose what the channel bans, and do not \
@@ -726,9 +754,14 @@ pub(super) fn tools() -> Vec<Value> {
                         "depth": text_arg("Where the title stands against the subject: front, middle (beside it) or back (behind it - only where there is a subject)"),
                         "style": text_arg("An image style brick id"),
                         "typography": text_arg("A lettering brick id"),
+                        "subject": text_arg("What the picture is of when no hero is named: person, object or none"),
+                        "disc": { "type": "boolean", "description": "The accent on a flat disc behind the subject; off unless asked for" },
+                        "ground": text_arg("What the background is to the picture: palette (its colours and mood) or flat (the whole ground, no scenery)"),
+                        "layers": layers_arg(),
                         "dressing": text_arg("A dressing brick id"),
-                        "background": text_arg("A ground brick id"),
+                        "background": text_arg("A ground brick id, or a colour #RRGGBB or a name of the channel's palette"),
                         "accent": text_arg("A colour #RRGGBB, or a name of the channel's palette"),
+                        "title_colour": text_arg("The title's colour: contrast (reads on the ground), harmonious (the picture's palette), or a colour #RRGGBB or a name of the palette"),
                         "mark": text_arg("A variant id of the channel's mark"),
                         "captions": { "type": "object", "description": "Lines by slot of the dressing", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
                     }, "required": ["idea", "scene"] },

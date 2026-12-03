@@ -34,6 +34,7 @@ export default tseslint.config(
       'src/features/styles/StylesView.test.tsx',
       'src/features/work/tabs/cover/CoverTab.test.tsx',
       'src/features/work/tabs/frame/FrameTab.test.tsx',
+      'src/features/work/tabs/scenes/SceneFraming.test.tsx',
     ],
     rules: { 'dowel/no-raw-color': 'off' },
   },
