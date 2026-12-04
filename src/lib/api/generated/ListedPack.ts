@@ -6,4 +6,8 @@ import type { PackStanding } from "./PackStanding";
 /**
  * A pack as the catalogue shows it: where it comes from and where it stands.
  */
-export type ListedPack = { source: PackSource, entry: PackEntry, standing: PackStanding, };
+export type ListedPack = { source: PackSource, entry: PackEntry, standing: PackStanding, 
+/**
+ * Its sets are in the space and switched off (v0.175).
+ */
+off: boolean, };

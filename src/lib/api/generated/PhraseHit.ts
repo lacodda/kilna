@@ -24,4 +24,9 @@ house: boolean,
 /**
  * How many times this text says it.
  */
-count: number, };
+count: number, 
+/**
+ * The set it is filed under, switched off since it was written in
+ * (v0.175): the text still says it, and the pickers no longer offer it.
+ */
+set_off?: Label, };

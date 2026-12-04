@@ -99,9 +99,11 @@ where its style came from:
 
 - **from the set** - nobody has touched it. A newer kilna may improve its
   wording at the next start.
-- **changed from the set** - you edited it. It keeps your words; **Restore as
-  in the set** in the open style puts the set's back, and `Ctrl+Z` takes that
-  back too.
+- **changed from the set** - you edited it. It keeps your words; **Compare**
+  in the open style reads them beside the set's, field by field and word by
+  word, and says when the set has had newer words since you changed it;
+  **Restore as in the set** puts the set's back, and `Ctrl+Z` takes that back
+  too.
 - **your own** - one you made.
 
 A style of the set you delete stays deleted. Narrow the dictionary by where a
@@ -122,14 +124,33 @@ style** one of them.
 A pack's style is a shipped entry like the starter set's: the same pack
 never installs twice, one you never touched takes a pack's newer words, one
 you reworded keeps yours, and one you deleted stays out of a pack installed
-whole - installing that very style brings it back. Each install is written
-as styles made by hand are, so the history says it and an undo takes it
-back.
+whole. **Bring it back** on that very style takes it out of the Trash - the
+same style with its pictures, not a second one beside the deleted - and an
+untouched one takes the pack's newer words on the way. Each install is
+written as styles made by hand are, so the history says it and an undo takes
+it back.
+
+A style you reworded says which pack it came from - **changed from the pack
+"Film photography"** - and, like a style of the set, can be read beside the
+pack's words with **Compare**, in the open style or in the opened pack, and
+given them back with **Restore as in the pack** (**Take the pack's words** in
+the catalogue). The pack is read from the registries this machine reads; one
+no registry has any more says so.
+
+A pack whose sets you switched off says **Switched off** in the catalogue:
+its styles are in the dictionary and no picker offers them. Opened, it has
+**Switch its sets on**.
 
 **Where packs come from.** kilna ships a snapshot of a registry beside the
 application, read without a network. **Settings → General → Style packs**
 adds folders and sites - any static site, GitHub Pages among them - that
-serve a registry, and can stop the sites being read at all. A registry is an
+serve a registry. Every file read from a site is kept on this machine, and a
+site that cannot be reached - no network, no answer in time, a server that
+is down - is read from that copy instead, said beside the source with the
+moment it is from; the catalogue says it is reading while it does. Being
+offline is found, not switched: since v0.175 there is no switch for it. A
+source that cannot be read at all, and has no copy, is said with why.
+Removing a site forgets its copy. A registry is an
 `index.json` listing its packs (`id`, `version`, the SHA-256 `digest` of the
 pack's file, `title` and `description` in every language, `half`,
 `category`, `brick_count`, `updated_at`, `manifest_url`, an optional
@@ -159,6 +180,9 @@ sound too: *Hand-drawn*, *Street*, *Scripts of the East* for lettering,
 on. The sets stand in a panel beside the dictionary, type by type, each with
 how many styles it holds. Pressing one narrows the dictionary to it; **No
 set** is listed only where you have styles of your own filed under none.
+The panel folds: whole, down to a strip that opens it again, and type by
+type under each heading, which then says how many of its sets are off. The
+folds are remembered on this machine.
 
 Each set has a **switch**. Switched off, none of its styles is offered - not
 by the cover constructor, the composer of a style prompt, the picker of a
@@ -166,6 +190,12 @@ background or an accent, nor to the assistant choosing styles - while every
 style in it keeps its own status, so switching the set on again brings back
 exactly what was there. The switch is part of the profile, written as one
 change the history says and undo takes back.
+
+A style already chosen when its set is switched off stays chosen - the
+choice is yours until you make another - and is said where it is used: the
+cover, the frame and a scene's frame say that it is of a set switched off,
+and still put it in the prompt; a phrase of it in a style text is marked in
+the strip of known phrases.
 
 A card has two controls of its own over its top. The **star** marks a
 favorite: favorites come first in every picker, right after the channel's
@@ -182,7 +212,9 @@ reference.
 **Phrases that say nothing of what they mean.** In the sound, **Explain N
 phrases** at the top asks the profile's action about phrases for the meaning
 of every phrase that has none, and an open phrase has **Write what it means**
-for itself. The answer is kept like any package of phrases; an item that is a
+for itself. Any number may be asked for at once: they are explained forty to
+a task, as many tasks at once as the assistant has free slots, and the rest
+wait in its queue - each batch answered in a chat of its own. The answer is kept like any package of phrases; an item that is a
 style already in the dictionary says so and, kept, writes what it means,
 when to take it and its set onto that style - only where it says nothing,
 never over your words. **From your texts** can now tick every phrase at once.
@@ -198,7 +230,9 @@ parallax slide, a rack focus). A movement is said in words - what moves, how
 much, how often, and what stays still, because a frame that moves everywhere
 is noise - and shown by its pictures once it has an animated preview, by its
 words until then. The pack *Camera moves* from the snapshot installs into
-Studio's Camera type. Over MCP every style says its `branch` - `picture`,
+Studio's Camera type. Every craft whose dictionary frames a picture has the
+four types - Studio and the music channel today; a craft without a
+dictionary gains them with its first frame. Over MCP every style says its `branch` - `picture`,
 `motion` or the composition that writes a text out of it - and `styles` can
 be narrowed to one.
 
@@ -209,6 +243,8 @@ A hero is written once, in the canon. Where the dictionary has the
 their portraits, their layers - each opening its card; nothing is copied into
 the dictionary. In the cover constructor the hero picker offers the public
 cards first and **Show every layer** adds the inner ones, each with its layer.
+The dictionary's search finds heroes too, by their name or any of their other
+names.
 A hero picked by hand is shown on purpose: the cover takes its description,
 its pictures and its bans whatever the card's layer, while each of its facts
 keeps its own.
@@ -246,6 +282,22 @@ picked type or status is written at once. `Escape` or the cross closes it.
 A name the dictionary cannot take - none at all, or one another style of the
 type already has - is said under it, and the style keeps its last name until
 it has a new one; the rest of what you type goes on saving meanwhile.
+
+## What a style needs and gives
+
+Since v0.175 a style's **contract** is set in the open style itself - until
+then only a pack, the starter set or the assistant could set one. Three
+boxes of tags: what it **needs** of the picture (`subject:person`,
+`crop:min:bust`), what it **gives** (`color:mono`, `camera:moving`) and what
+it **cannot sit beside**. A tag is `namespace:value` in lower-case letters,
+digits and dashes, typed and committed with `Enter`; a crop is one of
+`detail`, `head`, `bust`, `waist`, `full`, as `crop:X`, `crop:min:X` or
+`crop:max:X`. A tag written otherwise is said under its box, and the
+contract keeps its last words until it is one. The picture itself speaks
+`subject`, `crop`, `scenery`, `title`, `camera`, `color` and `depth`; a tag
+of any other namespace - `time:night` - is met only by what another style
+gives, so a rule of your own is data, not code. How the cover reads a
+contract is in [the cover](/kilna/guides/the-cover/#layers-and-contracts).
 
 ## The type is the point
 

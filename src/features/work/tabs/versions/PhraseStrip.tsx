@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BookPlus, Sparkles } from 'lucide-react'
+import { AlertTriangle, BookPlus, Sparkles } from 'lucide-react'
 import type { Composition, TextCheck } from '@/lib/api/types'
 import { say as sayLabel, styleTypesOf, useProfile } from '@/lib/useProfile'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
 import { AddPhraseDialog } from '@/features/styles/AddPhraseDialog'
@@ -18,6 +19,9 @@ interface Props {
  * phrases it knows - each with what it means, a hover away - and the tags it
  * does not, each one press from the dictionary: kept by hand, or explained
  * by the assistant. "Explain all" sends every unknown tag at once.
+ *
+ * A known phrase of a set switched off since it was written in is marked
+ * (v0.175): the text still says it, and no picker offers it any more.
  */
 export function PhraseStrip({ check, composition }: Props) {
   const { t } = useTranslation()
@@ -38,18 +42,28 @@ export function PhraseStrip({ check, composition }: Props) {
           <span className="mr-1 font-medium">
             {t('phrases.known', { count: check.phrases.length })}
           </span>
-          {check.phrases.map((hit) => (
-            <span
-              key={hit.brick_id}
-              title={[typeLabel(hit.type_key), sayLabel(hit.explanation), hit.when ?? '']
-                .filter((part) => part !== '')
-                .join(' · ')}
-              className="phrase-known rounded-sm px-1.5 py-px font-mono"
-            >
-              {hit.phrase}
-              {hit.count > 1 && <span className="ml-1 tabular-nums">×{hit.count}</span>}
-            </span>
-          ))}
+          {check.phrases.map((hit) => {
+            const off =
+              hit.set_off === undefined ? '' : t('phrases.setOff', { set: sayLabel(hit.set_off) })
+            return (
+              <span
+                key={hit.brick_id}
+                title={[off, typeLabel(hit.type_key), sayLabel(hit.explanation), hit.when ?? '']
+                  .filter((part) => part !== '')
+                  .join(' · ')}
+                className={cn(
+                  'phrase-known inline-flex items-center gap-1 rounded-sm px-1.5 py-px font-mono',
+                  off !== '' && 'text-warn',
+                )}
+              >
+                {off !== '' && (
+                  <AlertTriangle aria-label={off} role="img" className="size-3 shrink-0" />
+                )}
+                {hit.phrase}
+                {hit.count > 1 && <span className="ml-1 tabular-nums">×{hit.count}</span>}
+              </span>
+            )
+          })}
         </div>
       )}
       {check.unknown.length > 0 && (

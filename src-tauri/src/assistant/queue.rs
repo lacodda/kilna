@@ -24,10 +24,23 @@
 use std::collections::VecDeque;
 use std::sync::{Mutex, MutexGuard};
 
+/// What a waiting task is about.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Subject {
+    /// An action on a work.
+    Work(String),
+    /// Phrases of a composition to be explained (v0.175): one batch of a
+    /// list longer than one task takes, waiting its turn like any other.
+    Phrases {
+        composition: String,
+        phrases: Vec<super::task::PhraseAsked>,
+    },
+}
+
 /// A task that has not started yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pending {
-    pub work_id: String,
+    pub subject: Subject,
     pub action: String,
     /// The person's day when the batch was asked for, for `{week}`: a task
     /// that waits past midnight still reads the week it was asked in.
@@ -46,7 +59,21 @@ impl Pending {
     /// same button say "working" whether the task is third in line or already
     /// talking to the CLI.
     pub fn key(&self) -> String {
-        super::task::key(&self.action, &self.work_id)
+        match &self.subject {
+            Subject::Work(work_id) => super::task::key(&self.action, work_id),
+            Subject::Phrases {
+                composition,
+                phrases,
+            } => super::task::phrases_key(&self.action, composition, phrases),
+        }
+    }
+
+    /// The work it is about, when it is about one.
+    pub fn work_id(&self) -> Option<&str> {
+        match &self.subject {
+            Subject::Work(work_id) => Some(work_id),
+            Subject::Phrases { .. } => None,
+        }
     }
 }
 
@@ -168,7 +195,7 @@ mod tests {
 
     fn task(action: &str, work: &str) -> Pending {
         Pending {
-            work_id: work.into(),
+            subject: Subject::Work(work.into()),
             action: action.into(),
             today: None,
             background: false,
@@ -195,18 +222,52 @@ mod tests {
         );
         // With no room to spare, only what a person asked for starts.
         assert_eq!(
-            queue.pop_within(false).map(|t| t.work_id).as_deref(),
-            Some("b")
+            queue.pop_within(false).map(|t| t.key()).as_deref(),
+            Some("critique:b")
         );
         assert_eq!(
-            queue.pop_within(false).map(|t| t.work_id).as_deref(),
-            Some("d")
+            queue.pop_within(false).map(|t| t.key()).as_deref(),
+            Some("critique:d")
         );
         assert_eq!(queue.pop_within(false), None);
         assert_eq!(queue.len(), 2, "the rest wait, they are not dropped");
         assert_eq!(
-            queue.pop_within(true).map(|t| t.work_id).as_deref(),
-            Some("a")
+            queue.pop_within(true).map(|t| t.key()).as_deref(),
+            Some("score:a")
+        );
+    }
+
+    /// Phrases past what one task explains wait in the same line, each batch
+    /// under the key its run will have (v0.175).
+    #[test]
+    fn a_batch_of_phrases_waits_under_its_own_key() {
+        use super::super::task::{PHRASES_AT_ONCE, PhraseAsked, phrases_key};
+        let phrases: Vec<PhraseAsked> = (0..PHRASES_AT_ONCE + 5)
+            .map(|n| PhraseAsked {
+                phrase: format!("phrase {n}"),
+                count: 1,
+            })
+            .collect();
+        let queue = Queue::new();
+        for batch in phrases.chunks(PHRASES_AT_ONCE) {
+            assert!(queue.push(Pending {
+                subject: Subject::Phrases {
+                    composition: "suno".into(),
+                    phrases: batch.to_vec(),
+                },
+                action: "explain-phrases".into(),
+                today: None,
+                background: false,
+            }));
+        }
+        assert_eq!(queue.len(), 2, "two batches, two keys");
+        let second = phrases_key("explain-phrases", "suno", &phrases[PHRASES_AT_ONCE..]);
+        assert!(queue.holds(&second));
+        let first = queue.pop().unwrap();
+        assert_eq!(first.work_id(), None);
+        assert_eq!(
+            first.key(),
+            phrases_key("explain-phrases", "suno", &phrases[..PHRASES_AT_ONCE])
         );
     }
 

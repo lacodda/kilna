@@ -282,11 +282,15 @@ fn explanation_of(entry: &SetBrick) -> Result<Option<String>> {
         .transpose()?)
 }
 
-/// The entry of the shipped set a brick came from, if it still ships.
+/// The entry of the shipped set a brick came from, if it still ships. A
+/// pack's brick has a key of its own pack, never of the set (v0.175).
 pub fn entry_of(conn: &Connection, brick: &StyleBrick) -> Result<Option<SetBrick>> {
     let Some(set_key) = &brick.set_key else {
         return Ok(None);
     };
+    if brick.source.is_some() {
+        return Ok(None);
+    }
     let key: Option<String> = conn
         .query_row(
             "SELECT key FROM profile WHERE id = ?1",
@@ -307,26 +311,103 @@ pub fn entry_of(conn: &Connection, brick: &StyleBrick) -> Result<Option<SetBrick
 /// set speaks for, and the fingerprint, so it reads untouched again. Status
 /// and the steer stay: they are about the brick, not what it says.
 pub fn restoring(conn: &Connection, brick: &StyleBrick) -> Result<StyleBrickPatch> {
-    let entry = entry_of(conn, brick)?
-        .ok_or_else(|| Error::refused("style.notFromTheSet").param("name", brick.name.clone()))?;
-    Ok(restoring_from(&entry))
+    shipped(conn, brick)?
+        .map(|entry| entry.restoring())
+        .ok_or_else(|| Error::refused("style.notFromTheSet").param("name", brick.name.clone()))
 }
 
 /// [`restoring`], from the entry itself.
 pub fn restoring_from(entry: &SetBrick) -> StyleBrickPatch {
-    StyleBrickPatch {
-        type_key: Some(entry.type_key.clone()),
-        name: Some(entry.name().to_owned()),
-        description: Some(Some(entry.description.clone())),
-        label: Some(Some(entry.label.clone())),
-        family: Some(entry.family.clone()),
-        when_to_use: Some(entry.when.clone()),
-        colours: Some(entry.colours.clone()),
-        sample: Some(entry.sample.clone()),
-        explanation: Some(entry.explanation.clone()),
-        contract: Some(entry.contract.clone()),
-        set_digest: Some(Some(entry.content().digest())),
-        ..StyleBrickPatch::default()
+    Shipped::of_set(entry, None).restoring()
+}
+
+/// What the starter set ships for a brick it gave, as it ships now; nothing
+/// for the owner's own and for a pack's (see `packs::shipped`).
+pub fn shipped(conn: &Connection, brick: &StyleBrick) -> Result<Option<Shipped>> {
+    Ok(entry_of(conn, brick)?.map(|entry| Shipped::of_set(&entry, brick.set_digest.as_deref())))
+}
+
+/// Who shipped the words a brick was given (v0.175).
+#[derive(Debug, Clone, PartialEq, Serialize, ts_rs::TS)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+#[ts(rename = "ShippedFrom")]
+pub enum ShippedFrom {
+    /// The starter set of the space's profile.
+    Set,
+    /// A pack of a registry, by its id and its title.
+    Pack { id: String, title: Label },
+}
+
+/// What kilna ships for a brick it gave, as it ships now (v0.175): the words
+/// of the set's entry or of the pack's brick, every field a brick is
+/// fingerprinted by. Read beside the owner's own words when they changed
+/// them, and put back with one edit ([`Shipped::restoring`]) - one shape for
+/// the set and for every pack, so "as it ships" is one rule.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+#[ts(rename = "ShippedStyle")]
+pub struct Shipped {
+    pub from: ShippedFrom,
+    pub type_key: String,
+    pub name: String,
+    pub label: Label,
+    pub family: Option<String>,
+    pub description: String,
+    pub when_to_use: Option<String>,
+    pub explanation: Option<Label>,
+    pub colours: Vec<String>,
+    pub sample: Option<String>,
+    pub contract: crate::style_brick::Contract,
+    /// Its words are newer than the ones the brick was given: a brick
+    /// nobody touched takes them on its next install, one its owner changed
+    /// keeps theirs and is offered these.
+    pub newer: bool,
+    /// The fingerprint of these words, written into a brick put back to
+    /// them so it reads untouched again.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub digest: String,
+}
+
+impl Shipped {
+    /// An entry of the starter set; `given` is the fingerprint of the words
+    /// the brick was last given, if there is a brick.
+    pub fn of_set(entry: &SetBrick, given: Option<&str>) -> Self {
+        let digest = entry.content().digest();
+        Self {
+            from: ShippedFrom::Set,
+            type_key: entry.type_key.clone(),
+            name: entry.name().to_owned(),
+            label: entry.label.clone(),
+            family: entry.family.clone(),
+            description: entry.description.clone(),
+            when_to_use: entry.when.clone(),
+            explanation: entry.explanation.clone(),
+            colours: entry.colours.clone(),
+            sample: entry.sample.clone(),
+            contract: entry.contract.clone(),
+            newer: given.is_some_and(|given| given != digest),
+            digest,
+        }
+    }
+
+    /// The edit that puts a brick back to these words, with their
+    /// fingerprint, so it reads untouched again. Status, the steer and the
+    /// star stay: they are about the brick, not what it says.
+    pub fn restoring(&self) -> StyleBrickPatch {
+        StyleBrickPatch {
+            type_key: Some(self.type_key.clone()),
+            name: Some(self.name.clone()),
+            description: Some(Some(self.description.clone())),
+            label: Some(Some(self.label.clone())),
+            family: Some(self.family.clone()),
+            when_to_use: Some(self.when_to_use.clone()),
+            colours: Some(self.colours.clone()),
+            sample: Some(self.sample.clone()),
+            explanation: Some(self.explanation.clone()),
+            contract: Some(self.contract.clone()),
+            set_digest: Some(Some(self.digest.clone())),
+            ..StyleBrickPatch::default()
+        }
     }
 }
 
@@ -1023,11 +1104,12 @@ mod tests {
                         .split_once(':')
                         .unwrap_or_else(|| panic!("{at} has a tag with no namespace: {tag}"));
                     assert!(
-                        [
-                            "subject", "crop", "scenery", "title", "camera", "color", "depth"
-                        ]
-                        .contains(&space),
+                        crate::cover::contract::NAMESPACES.contains(&space),
                         "{at} speaks a namespace the resolver does not: {tag}"
+                    );
+                    assert!(
+                        crate::cover::contract::check_tag(tag).is_ok(),
+                        "{at} has a tag a person could not write: {tag}"
                     );
                     if space == "crop" {
                         let crop = rest

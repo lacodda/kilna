@@ -8,10 +8,18 @@
 //! decided by the profile, the pack and the brick, so installing twice makes
 //! no second brick; one nobody touched takes the pack's newer wording; one its
 //! owner changed keeps their words; one they deleted stays deleted unless they
-//! install that very brick again. Every brick is written by the gestures a
-//! person's own are - `style.create`, `style.update` - so the history says it
-//! and an undo takes it back.
+//! install that very brick again - and then it comes back out of the trash,
+//! the one brick under its one id (v0.175). Every brick is written by the
+//! gestures a person's own are - `style.create`, `style.update`,
+//! `trash.restore` - so the history says it and an undo takes it back.
+//!
+//! A site is read through a [`Registry`] (v0.175): every file read from it is
+//! kept in the application's database, and a site that cannot be reached is
+//! read from that copy, said with the moment it was kept. Being offline is
+//! found, not switched.
 
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use rusqlite::{Connection, OptionalExtension, params};
@@ -19,8 +27,9 @@ use serde::{Deserialize, Serialize};
 use sha2::Digest;
 
 use crate::error::{Error, Result};
-use crate::profile::config::Label;
-use crate::style_brick::{self, Content, NewStyleBrick, StyleBrickPatch};
+use crate::profile::config::{Label, ProfileConfig};
+use crate::style_brick::{self, Content, NewStyleBrick, StyleBrick};
+use crate::style_set::{Shipped, ShippedFrom};
 
 /// The registry's own folder in the snapshot shipped with the application.
 pub const BUILTIN_DIR: &str = "style-registry";
@@ -137,6 +146,30 @@ impl PackBrick {
     pub fn digest(&self) -> String {
         self.content().digest()
     }
+
+    /// The brick as kilna ships it (v0.175), from `entry`'s pack; `given`
+    /// is the fingerprint of the words the space's brick was last given.
+    pub fn shipped(&self, entry: &PackEntry, given: Option<&str>) -> Shipped {
+        let digest = self.digest();
+        Shipped {
+            from: ShippedFrom::Pack {
+                id: entry.id.clone(),
+                title: entry.title.clone(),
+            },
+            type_key: self.type_key.clone(),
+            name: self.label.as_str().to_owned(),
+            label: self.label.clone(),
+            family: Some(self.family.clone()),
+            description: self.description.clone(),
+            when_to_use: self.when.clone(),
+            explanation: self.explanation.clone(),
+            colours: self.colours.clone(),
+            sample: self.sample.clone(),
+            contract: self.contract(),
+            newer: given.is_some_and(|given| given != digest),
+            digest,
+        }
+    }
 }
 
 /// Where a registry is read from.
@@ -161,49 +194,227 @@ impl Source {
             Source::Url(url) => format!("url:{url}"),
         }
     }
+}
 
-    fn is_remote(&self) -> bool {
-        matches!(self, Source::Url(_))
+/// Where the files read from a site are kept, so a site that cannot be
+/// reached is still read as it last was (v0.175): the application's
+/// database, or nowhere.
+pub trait Cache {
+    /// The file and the moment it was kept.
+    fn get(&self, source: &str, path: &str) -> Option<(Vec<u8>, String)>;
+    fn put(&self, source: &str, path: &str, body: &[u8], at: &str);
+}
+
+/// The application's database keeps them, in `registry_cache`.
+impl Cache for Connection {
+    fn get(&self, source: &str, path: &str) -> Option<(Vec<u8>, String)> {
+        self.query_row(
+            "SELECT body, fetched_at FROM registry_cache WHERE source = ?1 AND path = ?2",
+            params![source, path],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()
+        .unwrap_or_else(|cause| {
+            crate::log::warn(
+                "packs",
+                &format!("the kept copy could not be read: {cause}"),
+            );
+            None
+        })
+    }
+
+    fn put(&self, source: &str, path: &str, body: &[u8], at: &str) {
+        let kept = self.execute(
+            "INSERT INTO registry_cache (source, path, body, fetched_at) VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT (source, path) DO UPDATE SET body = ?3, fetched_at = ?4",
+            params![source, path, body, at],
+        );
+        if let Err(cause) = kept {
+            crate::log::warn(
+                "packs",
+                &format!("a copy of {path} could not be kept: {cause}"),
+            );
+        }
     }
 }
 
-/// Read a file of a registry by its path relative to the index.
-fn read(source: &Source, builtin: &Path, relative: &str) -> Result<Vec<u8>> {
-    let unreadable = |cause: String| {
-        Error::refused("packs.unreadable")
-            .param("source", source.id())
-            .param("cause", cause)
+/// Keeps nothing: a site is read only while it can be reached.
+pub struct NoCache;
+
+impl Cache for NoCache {
+    fn get(&self, _: &str, _: &str) -> Option<(Vec<u8>, String)> {
+        None
+    }
+
+    fn put(&self, _: &str, _: &str, _: &[u8], _: &str) {}
+}
+
+/// How a source was read this time (v0.175).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[serde(tag = "state", rename_all = "snake_case")]
+#[ts(rename = "SourceState")]
+pub enum SourceState {
+    /// Read where it is.
+    Fresh,
+    /// A site that could not be reached, read from its copy kept `at`.
+    Cached { at: String },
+    /// Not read, and nothing of it kept: `cause` says why.
+    Failed { cause: String },
+}
+
+/// A source and how it was read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct SourceRead {
+    pub source: Source,
+    pub state: SourceState,
+}
+
+/// What became of asking a site for a file.
+enum Fetched {
+    Bytes(Vec<u8>),
+    /// The site answered, and not with the file: it is there, the file is not.
+    Answered(String),
+    /// Nothing answered: no network, no such host, no answer in time.
+    Unreachable(String),
+}
+
+/// How long a site has to answer before it is taken for unreachable.
+const CONNECT: std::time::Duration = std::time::Duration::from_secs(6);
+/// How long a file may take to arrive whole.
+const WHOLE: std::time::Duration = std::time::Duration::from_secs(20);
+
+fn fetch(target: &str) -> Fetched {
+    let response = ureq::get(target)
+        .config()
+        .timeout_connect(Some(CONNECT))
+        .timeout_global(Some(WHOLE))
+        .build()
+        .call();
+    let response = match response {
+        Ok(response) => response,
+        // A server that is down behind its front answers 5xx: as good as
+        // unreachable, and its copy is read instead.
+        Err(ureq::Error::StatusCode(code)) if code >= 500 => {
+            return Fetched::Unreachable(format!("HTTP {code}"));
+        }
+        Err(ureq::Error::StatusCode(code)) => return Fetched::Answered(format!("HTTP {code}")),
+        Err(cause) => return Fetched::Unreachable(cause.to_string()),
     };
-    match source {
-        Source::Builtin => {
-            std::fs::read(builtin.join(relative)).map_err(|e| unreadable(e.to_string()))
+    let mut bytes = Vec::new();
+    match std::io::Read::read_to_end(&mut response.into_body().into_reader(), &mut bytes) {
+        Ok(_) => Fetched::Bytes(bytes),
+        Err(cause) => Fetched::Unreachable(cause.to_string()),
+    }
+}
+
+/// The registries as one reading sees them (v0.175): the snapshot's folder,
+/// where a site's files are kept, and what each source turned out to be. A
+/// site found unreachable is not asked again in the same reading - every
+/// file after its index comes from its copy.
+pub struct Registry<'a> {
+    builtin: &'a Path,
+    cache: &'a dyn Cache,
+    unreachable: RefCell<BTreeSet<String>>,
+    states: RefCell<BTreeMap<String, SourceState>>,
+}
+
+impl<'a> Registry<'a> {
+    pub fn new(builtin: &'a Path, cache: &'a dyn Cache) -> Self {
+        Self {
+            builtin,
+            cache,
+            unreachable: RefCell::default(),
+            states: RefCell::default(),
         }
-        Source::Folder(folder) => {
-            std::fs::read(Path::new(folder).join(relative)).map_err(|e| unreadable(e.to_string()))
-        }
-        Source::Url(url) => {
-            let base = url
-                .strip_suffix("index.json")
-                .unwrap_or(url)
-                .trim_end_matches('/');
-            let target = format!("{base}/{relative}");
-            let response = ureq::get(&target)
-                .config()
-                .timeout_global(Some(std::time::Duration::from_secs(20)))
-                .build()
-                .call()
-                .map_err(|e| unreadable(e.to_string()))?;
-            let mut bytes = Vec::new();
-            std::io::Read::read_to_end(&mut response.into_body().into_reader(), &mut bytes)
-                .map_err(|e| unreadable(e.to_string()))?;
+    }
+
+    /// A file of a registry, by its path relative to the index.
+    pub fn file(&self, source: &Source, relative: &str) -> Result<Vec<u8>> {
+        let unreadable = |cause: String| {
+            Error::refused("packs.unreadable")
+                .param("source", source.id())
+                .param("cause", cause)
+        };
+        let local = |folder: &Path| -> Result<Vec<u8>> {
+            let bytes =
+                std::fs::read(folder.join(relative)).map_err(|e| unreadable(e.to_string()))?;
+            self.note(source, SourceState::Fresh);
             Ok(bytes)
+        };
+        match source {
+            Source::Builtin => local(self.builtin),
+            Source::Folder(folder) => local(Path::new(folder)),
+            Source::Url(url) => {
+                let id = source.id();
+                let base = url
+                    .strip_suffix("index.json")
+                    .unwrap_or(url)
+                    .trim_end_matches('/');
+                let mut cause = String::new();
+                if !self.unreachable.borrow().contains(&id) {
+                    match fetch(&format!("{base}/{relative}")) {
+                        Fetched::Bytes(bytes) => {
+                            self.cache.put(&id, relative, &bytes, &crate::time::now());
+                            self.note(source, SourceState::Fresh);
+                            return Ok(bytes);
+                        }
+                        Fetched::Answered(said) => return Err(unreadable(said)),
+                        Fetched::Unreachable(said) => {
+                            self.unreachable.borrow_mut().insert(id.clone());
+                            cause = said;
+                        }
+                    }
+                }
+                match self.cache.get(&id, relative) {
+                    Some((bytes, at)) => {
+                        self.note(source, SourceState::Cached { at });
+                        Ok(bytes)
+                    }
+                    None if cause.is_empty() => Err(unreadable("not kept offline".into())),
+                    None => Err(unreadable(cause)),
+                }
+            }
         }
+    }
+
+    /// The first word on a source is the one that stands: its index was
+    /// read fresh, or from the copy kept on the day it was last reached.
+    fn note(&self, source: &Source, state: SourceState) {
+        self.states.borrow_mut().entry(source.id()).or_insert(state);
+    }
+
+    /// A site could not be reached in this reading.
+    pub fn offline(&self) -> bool {
+        !self.unreachable.borrow().is_empty()
+    }
+
+    /// How each of `sources` was read, with `failed` the ones that could not
+    /// be read at all, by source id and cause.
+    pub fn reads(&self, sources: &[Source], failed: &BTreeMap<String, String>) -> Vec<SourceRead> {
+        let states = self.states.borrow();
+        sources
+            .iter()
+            .map(|source| {
+                let id = source.id();
+                let state = match (failed.get(&id), states.get(&id)) {
+                    (Some(cause), _) => SourceState::Failed {
+                        cause: cause.clone(),
+                    },
+                    (None, Some(state)) => state.clone(),
+                    (None, None) => SourceState::Fresh,
+                };
+                SourceRead {
+                    source: source.clone(),
+                    state,
+                }
+            })
+            .collect()
     }
 }
 
 /// The index of a registry.
-pub fn index(source: &Source, builtin: &Path) -> Result<PackIndex> {
-    let bytes = read(source, builtin, "index.json")?;
+pub fn index(registry: &Registry<'_>, source: &Source) -> Result<PackIndex> {
+    let bytes = registry.file(source, "index.json")?;
     let index: PackIndex = serde_json::from_slice(&bytes).map_err(|e| {
         Error::refused("packs.notAnIndex")
             .param("source", source.id())
@@ -218,8 +429,12 @@ pub fn index(source: &Source, builtin: &Path) -> Result<PackIndex> {
 }
 
 /// A pack's manifest, checked against the digest its index gives.
-pub fn manifest(source: &Source, builtin: &Path, entry: &PackEntry) -> Result<PackManifest> {
-    let bytes = read(source, builtin, &entry.manifest_url)?;
+pub fn manifest(
+    registry: &Registry<'_>,
+    source: &Source,
+    entry: &PackEntry,
+) -> Result<PackManifest> {
+    let bytes = registry.file(source, &entry.manifest_url)?;
     let found = hex(&sha2::Sha256::digest(&bytes));
     if !entry.digest.eq_ignore_ascii_case(&found) {
         return Err(Error::refused("packs.digestMismatch").param("pack", entry.id.clone()));
@@ -233,6 +448,43 @@ pub fn manifest(source: &Source, builtin: &Path, entry: &PackEntry) -> Result<Pa
 
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// One pack of a source, read: its entry in the index and its manifest.
+pub fn read_pack(
+    registry: &Registry<'_>,
+    source: &Source,
+    pack: &str,
+) -> Result<(PackEntry, PackManifest)> {
+    let entry = index(registry, source)?
+        .packs
+        .into_iter()
+        .find(|entry| entry.id == pack)
+        .ok_or_else(|| Error::not_found("pack", pack))?;
+    let manifest = manifest(registry, source, &entry)?;
+    Ok((entry, manifest))
+}
+
+/// The previews of the bricks an install may add, read before the space is
+/// written - a site is not asked while the space waits on it.
+pub fn previews(
+    registry: &Registry<'_>,
+    source: &Source,
+    manifest: &PackManifest,
+    only: Option<&[String]>,
+) -> BTreeMap<String, Vec<u8>> {
+    manifest
+        .bricks
+        .iter()
+        .filter(|brick| only.is_none_or(|keys| keys.contains(&brick.key)))
+        .filter_map(|brick| brick.preview_webp.as_deref())
+        .filter_map(|relative| {
+            registry
+                .file(source, relative)
+                .ok()
+                .map(|bytes| (relative.to_owned(), bytes))
+        })
+        .collect()
 }
 
 /// The id a pack's brick has in a space: the same profile, pack and brick are
@@ -285,10 +537,31 @@ fn deleted(conn: &Connection, id: &str) -> Result<bool> {
         .unwrap_or(false))
 }
 
+/// The trash entry a deleted brick waits in, the newest if there are more.
+fn deletion_of(conn: &Connection, id: &str) -> Result<Option<String>> {
+    Ok(conn
+        .query_row(
+            "SELECT id FROM deletion WHERE entity = ?1 AND entity_id = ?2
+             ORDER BY deleted_at DESC LIMIT 1",
+            params![crate::trash::Entity::Style.as_str(), id],
+            |row| row.get(0),
+        )
+        .optional()?)
+}
+
 /// Where one brick stands in the open space.
 pub fn standing(conn: &Connection, pack: &str, brick: &PackBrick) -> Result<BrickStanding> {
     let profile =
         crate::profile::active(conn)?.ok_or_else(|| Error::refused("profile.noneActive"))?;
+    standing_in(conn, &profile, pack, brick)
+}
+
+fn standing_in(
+    conn: &Connection,
+    profile: &crate::profile::Profile,
+    pack: &str,
+    brick: &PackBrick,
+) -> Result<BrickStanding> {
     if profile.config.style_type(&brick.type_key).is_none() {
         return Ok(BrickStanding::Unfit);
     }
@@ -335,6 +608,26 @@ pub fn pack_standing(standings: &[BrickStanding]) -> PackStanding {
     }
 }
 
+/// Whether the space has the pack's sets and every one of them is switched
+/// off (v0.175): its bricks are in, and no picker offers them. A pack never
+/// installed registered no set, and is not off - only absent.
+pub fn switched_off(config: &ProfileConfig, manifest: &PackManifest) -> bool {
+    let mut found = false;
+    for brick in &manifest.bricks {
+        let Some(family) = config
+            .style_type(&brick.type_key)
+            .and_then(|style| style.families.iter().find(|f| f.key == brick.family))
+        else {
+            continue;
+        };
+        if !family.off {
+            return false;
+        }
+        found = true;
+    }
+    found
+}
+
 /// What an install did.
 #[derive(Debug, Clone, Default, Serialize, ts_rs::TS)]
 pub struct Installed {
@@ -349,11 +642,18 @@ pub struct Installed {
     #[serde(default)]
     #[ts(optional, as = "Option<u32>")]
     pub previews: u32,
+    /// Deleted bricks installed again by hand, brought back out of the
+    /// trash with their pictures (v0.175).
+    #[serde(default)]
+    #[ts(optional, as = "Option<u32>")]
+    pub restored: u32,
 }
 
 /// Install bricks of a pack into the open space: all of them, or only the
 /// keys named. A pack installed whole leaves out what its owner deleted; a
-/// brick named by hand comes back even so - the person asked for it.
+/// brick named by hand comes back even so - the person asked for it - out of
+/// the trash while it is there, so the trash never holds a second brick of
+/// the same id.
 pub fn install(
     conn: &Connection,
     manifest: &PackManifest,
@@ -379,12 +679,35 @@ pub fn install(
     let source = format!("pack:{}", entry.id);
 
     for brick in chosen {
+        let id = brick_id(&profile.key, &entry.id, &brick.key);
         match standing(conn, &entry.id, brick)? {
             BrickStanding::Unfit => done.unfit += 1,
             BrickStanding::Installed | BrickStanding::Changed => done.kept += 1,
             BrickStanding::Deleted if only.is_none() => done.kept += 1,
-            BrickStanding::Absent | BrickStanding::Deleted => {
-                let id = brick_id(&profile.key, &entry.id, &brick.key);
+            found @ (BrickStanding::Absent | BrickStanding::Deleted) => {
+                // Asked for by hand while it waits in the trash: that very
+                // brick comes back, with its pictures - a new one under its
+                // id would leave the trash an entry nothing can restore.
+                let waiting = if found == BrickStanding::Deleted {
+                    deletion_of(conn, &id)?
+                } else {
+                    None
+                };
+                if let Some(deletion) = waiting {
+                    crate::actions::trash::restore(conn, &deletion)?;
+                    done.restored += 1;
+                    // Back with the words it had: the owner's stay theirs,
+                    // and untouched ones take what the pack says now.
+                    if standing(conn, &entry.id, brick)? == BrickStanding::Update {
+                        crate::actions::style::update(
+                            conn,
+                            &id,
+                            brick.shipped(entry, None).restoring(),
+                        )?;
+                        done.renewed += 1;
+                    }
+                    continue;
+                }
                 crate::actions::style::create_given(
                     conn,
                     &id,
@@ -420,24 +743,7 @@ pub fn install(
                 }
             }
             BrickStanding::Update => {
-                let id = brick_id(&profile.key, &entry.id, &brick.key);
-                crate::actions::style::update(
-                    conn,
-                    &id,
-                    StyleBrickPatch {
-                        name: Some(brick.label.as_str().to_owned()),
-                        label: Some(Some(brick.label.clone())),
-                        description: Some(Some(brick.description.clone())),
-                        family: Some(Some(brick.family.clone())),
-                        when_to_use: Some(brick.when.clone()),
-                        colours: Some(brick.colours.clone()),
-                        sample: Some(brick.sample.clone()),
-                        explanation: Some(brick.explanation.clone()),
-                        contract: Some(brick.contract()),
-                        set_digest: Some(Some(brick.digest())),
-                        ..StyleBrickPatch::default()
-                    },
-                )?;
+                crate::actions::style::update(conn, &id, brick.shipped(entry, None).restoring())?;
                 done.renewed += 1;
             }
         }
@@ -480,16 +786,8 @@ fn register_families(
 }
 
 /// The registries the application reads, in order: the snapshot first, then
-/// the person's folders and sites. Offline, a site is not asked.
-pub fn sources(app: &Connection) -> Result<(Vec<Source>, bool)> {
-    let offline: bool = app
-        .query_row(
-            "SELECT offline FROM style_registry WHERE id = 1",
-            [],
-            |row| row.get::<_, i64>(0),
-        )
-        .optional()?
-        .is_some_and(|value| value == 1);
+/// the person's folders and sites.
+pub fn sources(app: &Connection) -> Result<Vec<Source>> {
     let mut statement =
         app.prepare("SELECT kind, location FROM style_source ORDER BY created_at, rowid")?;
     let mut sources = vec![Source::Builtin];
@@ -502,7 +800,7 @@ pub fn sources(app: &Connection) -> Result<(Vec<Source>, bool)> {
             _ => Source::Url(location),
         });
     }
-    Ok((sources, offline))
+    Ok(sources)
 }
 
 /// Add a folder or a site to read packs from.
@@ -522,22 +820,18 @@ pub fn add_source(app: &Connection, source: &Source) -> Result<()> {
     Ok(())
 }
 
+/// Stop reading a folder or a site, and forget what was kept of it.
 pub fn remove_source(app: &Connection, source: &Source) -> Result<()> {
     if let Source::Folder(location) | Source::Url(location) = source {
         app.execute(
             "DELETE FROM style_source WHERE location = ?1",
             params![location],
         )?;
+        app.execute(
+            "DELETE FROM registry_cache WHERE source = ?1",
+            params![source.id()],
+        )?;
     }
-    Ok(())
-}
-
-pub fn set_offline(app: &Connection, offline: bool) -> Result<()> {
-    app.execute(
-        "INSERT INTO style_registry (id, offline) VALUES (1, ?1)
-         ON CONFLICT (id) DO UPDATE SET offline = ?1",
-        params![i64::from(offline)],
-    )?;
     Ok(())
 }
 
@@ -547,6 +841,18 @@ pub struct ListedPack {
     pub source: Source,
     pub entry: PackEntry,
     pub standing: PackStanding,
+    /// Its sets are in the space and switched off (v0.175).
+    pub off: bool,
+}
+
+/// One brick of a pack opened, and the space's own when it has one.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct OpenedBrick {
+    pub brick: PackBrick,
+    pub standing: BrickStanding,
+    /// The brick as the space has it (v0.175): read beside the pack's words
+    /// when its owner changed them.
+    pub mine: Option<StyleBrick>,
 }
 
 /// A pack opened: its bricks and where each stands.
@@ -554,91 +860,158 @@ pub struct ListedPack {
 pub struct OpenedPack {
     pub source: Source,
     pub entry: PackEntry,
-    pub bricks: Vec<(PackBrick, BrickStanding)>,
+    pub bricks: Vec<OpenedBrick>,
+    /// Its sets are in the space and switched off (v0.175).
+    pub off: bool,
 }
 
-/// Every pack the sources offer, with where it stands in the open space; a
-/// source that cannot be read is said, and the rest are still listed.
-pub fn catalogue(
-    conn: &Connection,
-    sources: &[Source],
-    offline: bool,
-    builtin: &Path,
-) -> (Vec<ListedPack>, Vec<String>) {
+/// Every pack the sources offer, read before the space is: a source that
+/// cannot be read is said (by its id), and the rest are still read.
+pub struct Read {
+    pub packs: Vec<(Source, PackEntry, Option<PackManifest>)>,
+    pub failed: BTreeMap<String, String>,
+}
+
+pub fn read_all(registry: &Registry<'_>, sources: &[Source]) -> Read {
     let mut packs = Vec::new();
-    let mut failed = Vec::new();
+    let mut failed = BTreeMap::new();
     for source in sources {
-        if offline && source.is_remote() {
-            continue;
-        }
-        let index = match index(source, builtin) {
+        let index = match index(registry, source) {
             Ok(index) => index,
             Err(err) => {
-                failed.push(err.to_string());
+                failed.insert(source.id(), err.to_string());
                 continue;
             }
         };
         for entry in index.packs {
-            let standing = manifest(source, builtin, &entry)
-                .and_then(|manifest| {
-                    let standings = manifest
-                        .bricks
-                        .iter()
-                        .map(|brick| standing(conn, &entry.id, brick))
-                        .collect::<Result<Vec<_>>>()?;
-                    Ok(pack_standing(&standings))
-                })
-                .unwrap_or(PackStanding::Absent);
-            packs.push(ListedPack {
-                source: source.clone(),
-                entry,
-                standing,
-            });
+            let manifest = manifest(registry, source, &entry).ok();
+            packs.push((source.clone(), entry, manifest));
         }
     }
-    (packs, failed)
+    Read { packs, failed }
 }
 
-/// One pack from a source, opened.
-pub fn open(conn: &Connection, source: &Source, builtin: &Path, pack: &str) -> Result<OpenedPack> {
-    let entry = index(source, builtin)?
-        .packs
-        .into_iter()
-        .find(|entry| entry.id == pack)
-        .ok_or_else(|| Error::not_found("pack", pack))?;
-    let manifest = manifest(source, builtin, &entry)?;
+/// The packs read, each with where it stands in the open space.
+pub fn catalogue(conn: &Connection, read: Read) -> Result<Vec<ListedPack>> {
+    let profile =
+        crate::profile::active(conn)?.ok_or_else(|| Error::refused("profile.noneActive"))?;
+    let mut listed = Vec::with_capacity(read.packs.len());
+    for (source, entry, manifest) in read.packs {
+        let (standing, off) = match &manifest {
+            Some(manifest) => {
+                let standings = manifest
+                    .bricks
+                    .iter()
+                    .map(|brick| standing_in(conn, &profile, &entry.id, brick))
+                    .collect::<Result<Vec<_>>>()?;
+                (
+                    pack_standing(&standings),
+                    switched_off(&profile.config, manifest),
+                )
+            }
+            None => (PackStanding::Absent, false),
+        };
+        listed.push(ListedPack {
+            source,
+            entry,
+            standing,
+            off,
+        });
+    }
+    Ok(listed)
+}
+
+/// A pack read, opened in the space: each brick with where it stands and the
+/// space's own brick of it.
+pub fn opened(
+    conn: &Connection,
+    source: Source,
+    entry: PackEntry,
+    manifest: PackManifest,
+) -> Result<OpenedPack> {
+    let profile =
+        crate::profile::active(conn)?.ok_or_else(|| Error::refused("profile.noneActive"))?;
+    let off = switched_off(&profile.config, &manifest);
     let bricks = manifest
         .bricks
         .into_iter()
         .map(|brick| {
-            let standing = standing(conn, &entry.id, &brick)?;
-            Ok((brick, standing))
+            let standing = standing_in(conn, &profile, &entry.id, &brick)?;
+            let mine = style_brick::get(conn, &brick_id(&profile.key, &entry.id, &brick.key))?;
+            Ok(OpenedBrick {
+                brick,
+                standing,
+                mine,
+            })
         })
         .collect::<Result<Vec<_>>>()?;
     Ok(OpenedPack {
-        source: source.clone(),
+        source,
         entry,
         bricks,
+        off,
     })
+}
+
+/// One pack from a source, read and opened.
+pub fn open(
+    conn: &Connection,
+    registry: &Registry<'_>,
+    source: &Source,
+    pack: &str,
+) -> Result<OpenedPack> {
+    let (entry, manifest) = read_pack(registry, source, pack)?;
+    opened(conn, source.clone(), entry, manifest)
 }
 
 /// Install from a source by the pack's id.
 pub fn install_from(
     conn: &Connection,
+    registry: &Registry<'_>,
     source: &Source,
-    builtin: &Path,
     pack: &str,
     only: Option<&[String]>,
 ) -> Result<Installed> {
-    let entry = index(source, builtin)?
-        .packs
-        .into_iter()
-        .find(|entry| entry.id == pack)
-        .ok_or_else(|| Error::not_found("pack", pack))?;
-    let manifest = manifest(source, builtin, &entry)?;
+    let (entry, manifest) = read_pack(registry, source, pack)?;
+    let previews = previews(registry, source, &manifest, only);
     install(conn, &manifest, &entry, only, &|relative| {
-        read(source, builtin, relative).ok()
+        previews.get(relative).cloned()
     })
+}
+
+/// What the pack that gave `brick` ships for it now (v0.175): the first
+/// source whose index lists the pack, its manifest, the brick by its key.
+/// Nothing when no source the application reads has the pack, or the pack
+/// no longer has the brick.
+pub fn shipped(
+    registry: &Registry<'_>,
+    sources: &[Source],
+    brick: &StyleBrick,
+) -> Result<Option<Shipped>> {
+    let (Some(pack), Some(key)) = (
+        brick
+            .source
+            .as_deref()
+            .and_then(|source| source.strip_prefix("pack:")),
+        brick.set_key.as_deref(),
+    ) else {
+        return Ok(None);
+    };
+    for source in sources {
+        let Ok(index) = index(registry, source) else {
+            continue;
+        };
+        let Some(entry) = index.packs.into_iter().find(|entry| entry.id == pack) else {
+            continue;
+        };
+        let manifest = manifest(registry, source, &entry)?;
+        return Ok(manifest
+            .bricks
+            .iter()
+            .find(|one| one.key == key)
+            .map(|one| one.shipped(&entry, brick.set_digest.as_deref())));
+    }
+    Ok(None)
 }
 
 /// The snapshot's folder in the source tree, for tests and the development run.
@@ -651,7 +1024,10 @@ pub fn snapshot_in_tree() -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::style_brick::StyleBrickPatch;
     use crate::{db, profile};
+
+    static SNAPSHOT: std::sync::LazyLock<PathBuf> = std::sync::LazyLock::new(snapshot_in_tree);
 
     fn studio() -> Connection {
         let conn = db::open_in_memory().unwrap();
@@ -659,12 +1035,13 @@ mod tests {
         conn
     }
 
-    fn snapshot() -> PathBuf {
-        snapshot_in_tree()
+    /// The snapshot, with nothing kept of any site.
+    fn registry() -> Registry<'static> {
+        Registry::new(&SNAPSHOT, &NoCache)
     }
 
     fn entry(id: &str) -> PackEntry {
-        index(&Source::Builtin, &snapshot())
+        index(&registry(), &Source::Builtin)
             .unwrap()
             .packs
             .into_iter()
@@ -672,16 +1049,43 @@ mod tests {
             .unwrap()
     }
 
+    fn manifest_of(id: &str) -> PackManifest {
+        manifest(&registry(), &Source::Builtin, &entry(id)).unwrap()
+    }
+
+    fn install_builtin(conn: &Connection, pack: &str, only: Option<&[String]>) -> Installed {
+        install_from(conn, &registry(), &Source::Builtin, pack, only).unwrap()
+    }
+
+    /// A folder registry holding `manifest` as its one pack, listed as
+    /// `listed` says with the manifest's digest.
+    fn folder_registry(folder: &Path, listed: &PackEntry, manifest: &PackManifest) {
+        let text = serde_json::to_vec_pretty(manifest).unwrap();
+        std::fs::create_dir_all(folder.join("packs")).unwrap();
+        std::fs::write(folder.join(&listed.manifest_url), &text).unwrap();
+        let mut listed = listed.clone();
+        listed.digest = hex(&sha2::Sha256::digest(&text));
+        let index = PackIndex {
+            format_version: FORMAT,
+            packs: vec![listed],
+        };
+        std::fs::write(
+            folder.join("index.json"),
+            serde_json::to_vec(&index).unwrap(),
+        )
+        .unwrap();
+    }
+
     #[test]
     fn the_shipped_snapshot_reads_whole_and_every_manifest_is_its_own() {
-        let index = index(&Source::Builtin, &snapshot()).unwrap();
+        let index = index(&registry(), &Source::Builtin).unwrap();
         assert!(index.packs.len() >= 4);
         let halves: Vec<&str> = index.packs.iter().map(|p| p.half.as_str()).collect();
         for half in ["picture", "motion", "sound"] {
             assert!(halves.contains(&half), "{half}");
         }
         for entry in &index.packs {
-            let manifest = manifest(&Source::Builtin, &snapshot(), entry).unwrap();
+            let manifest = manifest(&registry(), &Source::Builtin, entry).unwrap();
             assert_eq!(
                 manifest.bricks.len() as u32,
                 entry.brick_count,
@@ -708,7 +1112,7 @@ mod tests {
     /// production tags, never a person's name.
     #[test]
     fn no_description_in_the_snapshot_names_an_artist() {
-        let index = index(&Source::Builtin, &snapshot()).unwrap();
+        let index = index(&registry(), &Source::Builtin).unwrap();
         let mut names: Vec<String> = Vec::new();
         for entry in &index.packs {
             if entry.category != "artist-spirit" {
@@ -731,7 +1135,7 @@ mod tests {
         }
         assert!(names.len() >= 16, "{names:?}");
         for entry in &index.packs {
-            for brick in manifest(&Source::Builtin, &snapshot(), entry)
+            for brick in manifest(&registry(), &Source::Builtin, entry)
                 .unwrap()
                 .bricks
             {
@@ -755,8 +1159,8 @@ mod tests {
     #[test]
     fn every_pack_of_the_snapshot_installs_into_studio() {
         let conn = studio();
-        for entry in index(&Source::Builtin, &snapshot()).unwrap().packs {
-            let done = install_from(&conn, &Source::Builtin, &snapshot(), &entry.id, None)
+        for entry in index(&registry(), &Source::Builtin).unwrap().packs {
+            let done = install_from(&conn, &registry(), &Source::Builtin, &entry.id, None)
                 .unwrap_or_else(|e| panic!("{}: {e:?}", entry.id));
             assert_eq!(
                 (done.added, done.unfit),
@@ -764,10 +1168,7 @@ mod tests {
                 "{}",
                 entry.id
             );
-            for brick in manifest(&Source::Builtin, &snapshot(), &entry)
-                .unwrap()
-                .bricks
-            {
+            for brick in manifest_of(&entry.id).bricks {
                 for tag in brick
                     .needs
                     .iter()
@@ -776,10 +1177,8 @@ mod tests {
                 {
                     let space = tag.split(':').next().unwrap_or_default();
                     assert!(
-                        [
-                            "subject", "crop", "scenery", "title", "camera", "color", "depth"
-                        ]
-                        .contains(&space),
+                        crate::cover::contract::NAMESPACES.contains(&space)
+                            && crate::cover::contract::check_tag(tag).is_ok(),
                         "{}: {} speaks {tag}",
                         entry.id,
                         brick.key
@@ -793,7 +1192,7 @@ mod tests {
     fn a_pack_installs_whole_under_its_family_once() {
         let conn = studio();
         let film = entry("film-photo");
-        let done = install_from(&conn, &Source::Builtin, &snapshot(), "film-photo", None).unwrap();
+        let done = install_builtin(&conn, "film-photo", None);
         assert_eq!(done.added, film.brick_count);
         let config = profile::active(&conn).unwrap().unwrap().config;
         assert!(
@@ -805,14 +1204,14 @@ mod tests {
                 .any(|f| f.key == "film-photo"),
             "the family is registered"
         );
-        let opened = open(&conn, &Source::Builtin, &snapshot(), "film-photo").unwrap();
+        let opened = open(&conn, &registry(), &Source::Builtin, "film-photo").unwrap();
         assert!(
             opened
                 .bricks
                 .iter()
-                .all(|(_, s)| *s == BrickStanding::Installed)
+                .all(|one| one.standing == BrickStanding::Installed && one.mine.is_some())
         );
-        let again = install_from(&conn, &Source::Builtin, &snapshot(), "film-photo", None).unwrap();
+        let again = install_builtin(&conn, "film-photo", None);
         assert_eq!(
             (again.added, again.kept),
             (0, film.brick_count),
@@ -832,33 +1231,28 @@ mod tests {
         );
     }
 
+    fn entry_keys() -> Vec<String> {
+        manifest_of("film-photo")
+            .bricks
+            .into_iter()
+            .map(|b| b.key)
+            .collect()
+    }
+
     #[test]
     fn a_newer_pack_renews_what_nobody_touched_and_keeps_the_owner_s_words() {
         let conn = studio();
         let folder = tempfile::tempdir().unwrap();
+        let film = entry("film-photo");
         let copy = |description: &str| {
-            let film = entry("film-photo");
-            let mut manifest = manifest(&Source::Builtin, &snapshot(), &film).unwrap();
+            let mut manifest = manifest_of("film-photo");
             manifest.bricks[0].description = description.into();
             manifest.bricks[1].description = format!("{description} too");
-            let text = serde_json::to_vec_pretty(&manifest).unwrap();
-            std::fs::create_dir_all(folder.path().join("packs")).unwrap();
-            std::fs::write(folder.path().join("packs/film-photo.json"), &text).unwrap();
-            let mut listed = film.clone();
-            listed.digest = hex(&sha2::Sha256::digest(&text));
-            let index = PackIndex {
-                format_version: FORMAT,
-                packs: vec![listed],
-            };
-            std::fs::write(
-                folder.path().join("index.json"),
-                serde_json::to_vec(&index).unwrap(),
-            )
-            .unwrap();
+            folder_registry(folder.path(), &film, &manifest);
         };
         let source = Source::Folder(folder.path().display().to_string());
         copy("first words");
-        install_from(&conn, &source, &snapshot(), "film-photo", None).unwrap();
+        install_from(&conn, &registry(), &source, "film-photo", None).unwrap();
 
         // The owner rewords the second brick; the pack then rewords both.
         let key = profile::active(&conn).unwrap().unwrap().key;
@@ -873,7 +1267,7 @@ mod tests {
         )
         .unwrap();
         copy("newer words");
-        let done = install_from(&conn, &source, &snapshot(), "film-photo", None).unwrap();
+        let done = install_from(&conn, &registry(), &source, "film-photo", None).unwrap();
         assert_eq!(done.renewed, 1, "{done:?}");
         let first = brick_id(&key, "film-photo", &entry_keys()[0]);
         assert_eq!(
@@ -884,23 +1278,32 @@ mod tests {
                 .as_deref(),
             Some("newer words")
         );
-        assert_eq!(
-            style_brick::get(&conn, &second)
-                .unwrap()
-                .unwrap()
-                .description
-                .as_deref(),
-            Some("my own words")
-        );
-    }
+        let mine = style_brick::get(&conn, &second).unwrap().unwrap();
+        assert_eq!(mine.description.as_deref(), Some("my own words"));
 
-    fn entry_keys() -> Vec<String> {
-        manifest(&Source::Builtin, &snapshot(), &entry("film-photo"))
-            .unwrap()
-            .bricks
-            .into_iter()
-            .map(|b| b.key)
-            .collect()
+        // The pack's newer words, read beside the owner's, and put back.
+        let sources = [source.clone()];
+        let shipped = shipped(&registry(), &sources, &mine).unwrap().unwrap();
+        assert_eq!(shipped.description, "newer words too");
+        assert!(shipped.newer, "newer than the words the brick was given");
+        assert!(
+            matches!(&shipped.from, ShippedFrom::Pack { id, .. } if id == "film-photo"),
+            "{:?}",
+            shipped.from
+        );
+        let back = crate::actions::style::restore(&conn, &second, &shipped).unwrap();
+        assert_eq!(back.description.as_deref(), Some("newer words too"));
+        assert_eq!(
+            back.origin,
+            style_brick::Origin::Set,
+            "as the pack has it: untouched again"
+        );
+        let opened = open(&conn, &registry(), &source, "film-photo").unwrap();
+        assert_eq!(opened.bricks[1].standing, BrickStanding::Installed);
+        assert!(
+            crate::style_set::restoring(&conn, &back).is_err(),
+            "a pack's brick is never put back to the starter set's entry"
+        );
     }
 
     #[test]
@@ -908,32 +1311,19 @@ mod tests {
         let (conn, _, _dir) = crate::fixtures::workspace_on_disk();
         let folder = tempfile::tempdir().unwrap();
         let film = entry("film-photo");
-        let mut manifest = manifest(&Source::Builtin, &snapshot(), &film).unwrap();
+        let mut manifest = manifest_of("film-photo");
         manifest.bricks[0].preview_webp = Some("previews/first.webp".into());
         manifest.bricks[1].preview_webp = Some("previews/missing.webp".into());
-        let text = serde_json::to_vec_pretty(&manifest).unwrap();
-        std::fs::create_dir_all(folder.path().join("packs")).unwrap();
+        folder_registry(folder.path(), &film, &manifest);
         std::fs::create_dir_all(folder.path().join("previews")).unwrap();
-        std::fs::write(folder.path().join("packs/film-photo.json"), &text).unwrap();
         std::fs::write(
             folder.path().join("previews/first.webp"),
             b"RIFF0000WEBPVP8 ",
         )
         .unwrap();
-        let mut listed = film.clone();
-        listed.digest = hex(&sha2::Sha256::digest(&text));
-        let index = PackIndex {
-            format_version: FORMAT,
-            packs: vec![listed],
-        };
-        std::fs::write(
-            folder.path().join("index.json"),
-            serde_json::to_vec(&index).unwrap(),
-        )
-        .unwrap();
 
         let source = Source::Folder(folder.path().display().to_string());
-        let done = install_from(&conn, &source, &snapshot(), "film-photo", None).unwrap();
+        let done = install_from(&conn, &registry(), &source, "film-photo", None).unwrap();
         assert_eq!((done.added, done.previews), (5, 1), "{done:?}");
         let key = profile::active(&conn).unwrap().unwrap().key;
         let first = brick_id(&key, "film-photo", &manifest.bricks[0].key);
@@ -953,69 +1343,166 @@ mod tests {
     }
 
     #[test]
-    fn a_deleted_brick_stays_out_of_the_pack_and_comes_back_by_hand() {
+    fn a_deleted_brick_stays_out_of_the_pack_and_comes_back_out_of_the_trash() {
         let conn = studio();
-        install_from(&conn, &Source::Builtin, &snapshot(), "film-photo", None).unwrap();
+        install_builtin(&conn, "film-photo", None);
         let key = profile::active(&conn).unwrap().unwrap().key;
         let first = entry_keys()[0].clone();
         let id = brick_id(&key, "film-photo", &first);
         crate::actions::trash::discard(&conn, crate::trash::Entity::Style, &id).unwrap();
 
-        let whole = install_from(&conn, &Source::Builtin, &snapshot(), "film-photo", None).unwrap();
-        assert_eq!(whole.added, 0, "{whole:?}");
+        let whole = install_builtin(&conn, "film-photo", None);
+        assert_eq!((whole.added, whole.restored), (0, 0), "{whole:?}");
         assert!(style_brick::get(&conn, &id).unwrap().is_none());
 
-        let one = install_from(
-            &conn,
-            &Source::Builtin,
-            &snapshot(),
-            "film-photo",
-            Some(&[first]),
-        )
-        .unwrap();
-        assert_eq!(one.added, 1);
+        let one = install_builtin(&conn, "film-photo", Some(&[first]));
+        assert_eq!((one.added, one.restored), (0, 1), "{one:?}");
         assert!(style_brick::get(&conn, &id).unwrap().is_some());
+        let profile_id = profile::active(&conn).unwrap().unwrap().id;
+        assert!(
+            crate::trash::list(&conn, &profile_id)
+                .unwrap()
+                .iter()
+                .all(|deletion| deletion.entity_id != id),
+            "the trash holds no second brick of the same id"
+        );
+        let logged: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM operation WHERE kind = 'trash.restore'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(logged, 1, "the history says it came back");
     }
 
     #[test]
     fn a_pack_fits_where_its_type_is_and_is_unfit_elsewhere() {
         // Studio has the camera's own type of movement since v0.133.
         let conn = studio();
-        let done =
-            install_from(&conn, &Source::Builtin, &snapshot(), "camera-moves", None).unwrap();
+        let done = install_builtin(&conn, "camera-moves", None);
         assert_eq!((done.added, done.unfit), (5, 0));
 
         let novel = db::open_in_memory().unwrap();
         profile::seed(&novel, "novel").unwrap();
-        let opened = open(&novel, &Source::Builtin, &snapshot(), "camera-moves").unwrap();
-        let standings: Vec<_> = opened.bricks.iter().map(|(_, s)| *s).collect();
+        let opened = open(&novel, &registry(), &Source::Builtin, "camera-moves").unwrap();
+        let standings: Vec<_> = opened.bricks.iter().map(|one| one.standing).collect();
         assert_eq!(pack_standing(&standings), PackStanding::Unfit);
-        let done =
-            install_from(&novel, &Source::Builtin, &snapshot(), "camera-moves", None).unwrap();
+        let done = install_builtin(&novel, "camera-moves", None);
         assert_eq!((done.added, done.unfit), (0, 5));
     }
 
     #[test]
-    fn a_registry_is_a_folder_or_a_site_and_offline_reads_only_folders() {
+    fn a_pack_whose_sets_are_switched_off_says_so() {
+        let conn = studio();
+        let listed = |conn: &Connection| {
+            let read = read_all(&registry(), &[Source::Builtin]);
+            catalogue(conn, read)
+                .unwrap()
+                .into_iter()
+                .find(|pack| pack.entry.id == "film-photo")
+                .unwrap()
+        };
+        assert!(
+            !listed(&conn).off,
+            "a pack never installed is absent, not off"
+        );
+        install_builtin(&conn, "film-photo", None);
+        assert!(!listed(&conn).off);
+
+        let profile = profile::active(&conn).unwrap().unwrap();
+        let mut config = profile.config.clone();
+        for style in &mut config.style_types {
+            for family in &mut style.families {
+                family.off |= family.key == "film-photo";
+            }
+        }
+        crate::actions::profile::update_config(&conn, &profile.id, &config).unwrap();
+        let pack = listed(&conn);
+        assert!(pack.off);
+        assert_eq!(pack.standing, PackStanding::Installed, "its bricks are in");
+        assert!(
+            open(&conn, &registry(), &Source::Builtin, "film-photo")
+                .unwrap()
+                .off
+        );
+    }
+
+    #[test]
+    fn a_registry_is_a_folder_or_a_site_and_a_source_that_cannot_be_read_is_said() {
         let app = db::open_app_in_memory().unwrap();
-        add_source(&app, &Source::Folder("C:/packs".into())).unwrap();
+        add_source(&app, &Source::Folder("C:/no-such-packs".into())).unwrap();
         add_source(&app, &Source::Url("https://example.org/registry/".into())).unwrap();
-        let (sources, offline) = sources(&app).unwrap();
+        let sources = sources(&app).unwrap();
         assert_eq!(sources.len(), 3);
         assert_eq!(sources[0], Source::Builtin);
-        assert!(!offline);
-        set_offline(&app, true).unwrap();
-        assert!(super::sources(&app).unwrap().1);
-        let conn = studio();
-        let (listed, failed) =
-            catalogue(&conn, &super::sources(&app).unwrap().0, true, &snapshot());
-        assert!(
-            listed
-                .iter()
-                .all(|p| p.source != Source::Url("https://example.org/registry/".into()))
+
+        let folders = [Source::Builtin, sources[1].clone()];
+        let reading = registry();
+        let read = read_all(&reading, &folders);
+        assert_eq!(
+            read.failed.len(),
+            1,
+            "the missing folder is said: {:?}",
+            read.failed
         );
-        assert_eq!(failed.len(), 1, "the missing folder is said: {failed:?}");
-        remove_source(&app, &Source::Folder("C:/packs".into())).unwrap();
-        assert_eq!(super::sources(&app).unwrap().0.len(), 2);
+        let reads = reading.reads(&folders, &read.failed);
+        assert_eq!(reads[0].state, SourceState::Fresh);
+        assert!(matches!(reads[1].state, SourceState::Failed { .. }));
+        assert!(!reading.offline(), "a folder is never offline");
+
+        remove_source(&app, &Source::Folder("C:/no-such-packs".into())).unwrap();
+        assert_eq!(super::sources(&app).unwrap().len(), 2);
+    }
+
+    /// A site nobody answers for is read as it was last kept, and says when
+    /// that was; one never kept is said to fail - and either way the reading
+    /// knows it is offline without being told (v0.175).
+    #[test]
+    fn a_site_that_cannot_be_reached_is_read_from_its_copy() {
+        let app = db::open_app_in_memory().unwrap();
+        // Nothing listens on the discard port: the connection is refused.
+        let site = Source::Url("http://127.0.0.1:9/registry/".into());
+        let film = entry("film-photo");
+        let manifest = serde_json::to_vec(&manifest_of("film-photo")).unwrap();
+        let mut listed = film.clone();
+        listed.digest = hex(&sha2::Sha256::digest(&manifest));
+        let index = serde_json::to_vec(&PackIndex {
+            format_version: FORMAT,
+            packs: vec![listed],
+        })
+        .unwrap();
+        app.put(&site.id(), "index.json", &index, "2026-12-01T10:00:00Z");
+        app.put(
+            &site.id(),
+            &film.manifest_url,
+            &manifest,
+            "2026-12-01T10:00:00Z",
+        );
+
+        let reading = Registry::new(&SNAPSHOT, &app);
+        let read = read_all(&reading, std::slice::from_ref(&site));
+        assert!(read.failed.is_empty(), "{:?}", read.failed);
+        assert_eq!(read.packs.len(), 1);
+        assert!(read.packs[0].2.is_some(), "the manifest is the kept one");
+        assert!(reading.offline());
+        assert_eq!(
+            reading.reads(std::slice::from_ref(&site), &read.failed)[0].state,
+            SourceState::Cached {
+                at: "2026-12-01T10:00:00Z".into()
+            }
+        );
+
+        let never = Source::Url("http://127.0.0.1:9/elsewhere/".into());
+        let reading = Registry::new(&SNAPSHOT, &app);
+        let read = read_all(&reading, std::slice::from_ref(&never));
+        assert_eq!(read.failed.len(), 1, "nothing kept of it");
+        assert!(reading.offline());
+
+        remove_source(&app, &site).unwrap();
+        assert!(
+            app.get(&site.id(), "index.json").is_none(),
+            "a source let go takes its copy with it"
+        );
     }
 }

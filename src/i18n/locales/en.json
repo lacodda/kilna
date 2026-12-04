@@ -957,8 +957,8 @@
     "batchStarted_other": "{{count}} works sent to the assistant.",
     "batchQueued": "{{started}} started, {{queued}} waiting for a free slot.",
     "batchNothing": "Nothing to send — those are already running.",
-    "queueWaiting_one": "{{count}} work waiting for the assistant.",
-    "queueWaiting_other": "{{count}} works waiting for the assistant.",
+    "queueWaiting_one": "{{count}} task waiting for the assistant.",
+    "queueWaiting_other": "{{count}} tasks waiting for the assistant.",
     "queueDrop": "Drop the queue",
     "queueDropped_one": "{{count}} waiting task dropped.",
     "queueDropped_other": "{{count}} waiting tasks dropped.",
@@ -1729,7 +1729,48 @@
     "heroesOfCanon": "Heroes of the canon",
     "keptFromChat": "Styles kept in the dictionary.",
     "keepItem": "Keep “{{name}}”",
-    "rewrite": "rewrite"
+    "rewrite": "rewrite",
+    "setsShow": "Show the sets",
+    "setsHide": "Hide the sets",
+    "setsFold": "Fold the sets of {{type}}",
+    "setsUnfold": "Unfold the sets of {{type}}",
+    "setsOff_one": "{{count}} off",
+    "setsOff_other": "{{count}} off",
+    "compare": "Compare",
+    "restorePack": "Restore as in the pack",
+    "newerInSet": "the set has newer words since",
+    "newerInPack": "the pack has newer words since",
+    "originPack": {
+      "set": "from the pack “{{pack}}”",
+      "changed": "changed from the pack “{{pack}}”"
+    },
+    "diff": {
+      "title": "Your words beside what ships for this style",
+      "same": "Your words are the ones it ships.",
+      "field": {
+        "name": "Name",
+        "description": "Words for the generator",
+        "when": "When to take it",
+        "explanation": "What it means",
+        "colours": "Colours",
+        "needs": "Needs",
+        "provides": "Gives",
+        "conflicts": "Cannot sit beside"
+      }
+    },
+    "contract": {
+      "title": "Contract",
+      "help": "What the style needs of the picture, what it gives it, and what it cannot sit beside: tags such as subject:person or crop:min:waist. The picture itself speaks {{namespaces}}; a tag of any other namespace is met only by what another style gives.",
+      "needs": "Needs",
+      "provides": "Gives",
+      "conflicts": "Cannot sit beside",
+      "placeholder": "namespace:value, then Enter",
+      "remove": "Remove {{tag}}",
+      "problem": {
+        "shape": "“{{tag}}” is not a tag: write namespace:value in lower-case letters, digits and dashes. The contract keeps its last words until it is one.",
+        "crop": "“{{tag}}” is no crop: a crop is detail, head, bust, waist or full, as crop:X, crop:min:X or crop:max:X."
+      }
+    }
   },
   "editor": {
     "parts": "Parts of the profile",
@@ -2705,7 +2746,8 @@
       "tooManyMovements": "“{{name}}” is left out of the loop: a loop takes five movements at most.",
       "contractUnmet": "“{{name}}” ({{place}}) is left out of the prompt: it needs {{need}}.",
       "contractConflict": "“{{name}}” ({{place}}) is left out of the prompt: it cannot stand {{tag}}.",
-      "behindDepthWithoutSubject": "The title is set behind the subject, and the picture is of nobody: it stands beside the scene instead."
+      "behindDepthWithoutSubject": "The title is set behind the subject, and the picture is of nobody: it stands beside the scene instead.",
+      "brickSetOff": "“{{name}}” ({{place}}) is of the set “{{set}}”, switched off since it was chosen: it stays in the prompt, and no picker offers it."
     },
     "idea": {
       "title": "Idea",
@@ -3030,7 +3072,15 @@
     "unstage": "Back to the card",
     "redraw": "To redraw",
     "redrawDone": "Redrawn: take the mark off",
-    "redrawSet": "Mark the cover to redraw"
+    "redrawSet": "Mark the cover to redraw",
+    "placeName": {
+      "style": "style",
+      "typography": "lettering",
+      "dressing": "dressing",
+      "background": "ground",
+      "motion": "movement",
+      "depth": "depth"
+    }
   },
   "frame": {
     "still": "Still",
@@ -3379,7 +3429,7 @@
     "installed": "Styles installed: {{added}} added, {{renewed}} renewed, {{kept}} left as they were.",
     "installFailed": "Could not install the pack",
     "unfitNote": "This space’s profile has no type for these styles.",
-    "offlineNote": "Offline: only the snapshot and folders are read.",
+    "offlineNote": "A site could not be reached: its packs are read as they were last kept.",
     "none": "No pack answers the filter.",
     "sources": "Style packs",
     "sourcesHint": "Where packs are read from: the snapshot that ships with kilna, and the folders and sites you add.",
@@ -3390,8 +3440,21 @@
     "addUrlHint": "The address of a registry’s index.json, or of the folder that holds it.",
     "url": "Address",
     "add": "Add",
-    "offline": "Offline: read no sites",
-    "sourceFailed": "Could not change the sources"
+    "sourceFailed": "Could not change the sources",
+    "reading": "Reading the registries…",
+    "read": {
+      "cached": "read from the copy kept {{at}}",
+      "failed": "could not be read: {{cause}}"
+    },
+    "off": "Switched off",
+    "offNote": "The sets of this pack are switched off: its styles are in the dictionary, and no picker offers them.",
+    "switchOn": "Switch its sets on",
+    "compare": "Compare",
+    "takeTheirs": "Take the pack’s words",
+    "tookTheirs": "The style has the pack’s words again.",
+    "bringBack": "Bring it back",
+    "restored_one": "{{count}} brought back out of the trash.",
+    "restored_other": "{{count}} brought back out of the trash."
   },
   "agents": {
     "trigger": {
@@ -3874,8 +3937,10 @@
       "retiredType": "No new “{{type}}” styles are made: the constructor does their work now.",
       "unknownFamily": "A “{{type}}” style is not filed under “{{family}}”.",
       "badColour": "A colour is written as #RRGGBB, not “{{value}}”.",
-      "notFromTheSet": "“{{name}}” is not from the starter set, so there is nothing to restore it to.",
-      "framingOfOtherForm": "A frame is kept only by a type of frames, not by “{{type}}”."
+      "notFromTheSet": "“{{name}}” is not from the starter set or a pack, so there is nothing to restore it to.",
+      "framingOfOtherForm": "A frame is kept only by a type of frames, not by “{{type}}”.",
+      "badContractTag": "“{{tag}}” is not a tag a contract can hold: namespace:value, in lower-case letters, digits and dashes, and a crop one of detail, head, bust, waist, full.",
+      "packGone": "No registry this machine reads has the pack “{{pack}}” any more, so “{{name}}” has nothing to be restored to."
     },
     "cut": {
       "outOfItself": "A work cannot be cut out of itself.",
@@ -5371,7 +5436,10 @@
     "writtenIn": "{{works}} works, {{versions}} versions",
     "pickAll": "Pick every phrase",
     "picked": "{{count}} of {{total}} picked",
-    "fills": "fills the style already in the dictionary"
+    "fills": "fills the style already in the dictionary",
+    "batches_one": "{{count}} batch started.",
+    "batches_other": "{{count}} batches started, each answered in a chat of its own.",
+    "setOff": "its set “{{set}}” is switched off"
   },
   "compose": {
     "open": "From the dictionary",

@@ -7,6 +7,8 @@ import type {
   NewStyleBrick,
   ComposedTask,
   PhraseAsked,
+  PhraseTasks,
+  ShippedStyle,
   StartedTask,
   StyleBrick,
   StyleBrickFilter,
@@ -24,8 +26,11 @@ export const createStyleBrick = (brick: NewStyleBrick) =>
   invoke<StyleBrick>('create_style_brick', { brick })
 export const updateStyleBrick = (id: string, patch: StyleBrickPatch) =>
   invoke<StyleBrick>('update_style_brick', { id, patch })
-/** Put a brick back the way the starter set has it; one edit, taken back by undo. */
+/** Put a brick back the way its set or its pack has it; one edit, taken back by undo. */
 export const restoreStyleBrick = (id: string) => invoke<StyleBrick>('restore_style_brick', { id })
+/** What the set or the pack that gave a brick ships for it now; null for the owner's own. */
+export const styleBrickShipped = (id: string) =>
+  invoke<ShippedStyle | null>('style_brick_shipped', { id })
 /** The captions the channel's card gives a dressing, by slot. */
 export const styleSlotValues = () => invoke<Partial<Record<string, string[]>>>('style_slot_values')
 // Returns the trash entry, which is what the undo on the toast restores.
@@ -50,7 +55,7 @@ export const phrasesFromTexts = (composition: string) =>
   invoke<FoundPhrase[]>('phrases_from_texts', { composition })
 /** Explain phrases the dictionary lacks: the answer is bricks to keep. */
 export const startPhrasesTask = (composition: string, phrases: PhraseAsked[], action: string) =>
-  invoke<StartedTask>('start_phrases_task', { composition, phrases, action })
+  invoke<PhraseTasks>('start_phrases_task', { composition, phrases, action })
 /** What explaining phrases would send, without sending it. */
 export const previewPhrasesTask = (composition: string, phrases: PhraseAsked[], action: string) =>
   invoke<ComposedTask>('preview_phrases_task', { composition, phrases, action })

@@ -508,8 +508,20 @@ pub fn preview_phrases_task(
         .map(|(composed, _)| composed)
 }
 
+/// What explaining phrases started: a task per batch the slots had room
+/// for, and how many batches wait for one (v0.175).
+#[derive(serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PhraseTasks {
+    pub started: Vec<StartedTask>,
+    pub queued: usize,
+}
+
 /// Explain phrases the dictionary does not know: an action about phrases,
-/// answered with bricks to keep (v0.94).
+/// answered with bricks to keep (v0.94). A list longer than one task takes
+/// is explained in batches of [`assistant::task::PHRASES_AT_ONCE`] (v0.175):
+/// as many start as there are slots, and the rest wait in the line a bulk
+/// action of works waits in.
 #[tauri::command]
 pub fn start_phrases_task(
     app: AppHandle,
@@ -517,15 +529,46 @@ pub fn start_phrases_task(
     composition: String,
     phrases: Vec<assistant::task::PhraseAsked>,
     action: String,
-) -> Result<StartedTask> {
+) -> Result<PhraseTasks> {
     let state = state.inner();
-    let key = assistant::task::phrases_key(&action, &composition, &phrases);
-    if state.runs().task_running(&key) {
+    let phrases: Vec<assistant::task::PhraseAsked> = phrases
+        .into_iter()
+        .filter(|asked| !asked.phrase.trim().is_empty())
+        .collect();
+    if phrases.is_empty() {
+        // Refused in the words of the action, as a single task is.
+        assistant::task::compose_for_phrases(&state.conn(), &composition, &phrases, &action)?;
+    }
+    let mut started = Vec::new();
+    let mut queued = 0;
+    for batch in phrases.chunks(assistant::task::PHRASES_AT_ONCE) {
+        let key = assistant::task::phrases_key(&action, &composition, batch);
+        if state.runs().task_running(&key) || state.queue().holds(&key) {
+            continue;
+        }
+        if state.runs().has_slot() {
+            let prepared =
+                assistant::task::prepare_for_phrases(&state.conn(), &composition, batch, &action)?;
+            started.push(launch(&app, state, prepared, None)?);
+        } else if state.queue().push(assistant::queue::Pending {
+            subject: assistant::queue::Subject::Phrases {
+                composition: composition.clone(),
+                phrases: batch.to_vec(),
+            },
+            action: action.clone(),
+            today: None,
+            background: false,
+        }) {
+            queued += 1;
+        }
+    }
+    if started.is_empty() && queued == 0 {
         return Err(Error::AlreadyRunning);
     }
-    let prepared =
-        assistant::task::prepare_for_phrases(&state.conn(), &composition, &phrases, &action)?;
-    launch(&app, state, prepared, None)
+    if queued > 0 {
+        let _ = app.emit(TASK_QUEUE_EVENT, queue_state(state));
+    }
+    Ok(PhraseTasks { started, queued })
 }
 
 /// What an action on a card of the canon would send, without sending it.
@@ -939,24 +982,40 @@ fn drain_queue(app: &AppHandle) {
 
         // A task that cannot start takes nothing with it; only a failure keeps
         // this loop going, and only to reach the next task that might work.
-        let outcome = spawn_task(
-            app,
-            state,
-            &next.work_id,
-            &next.action,
-            assistant::task::About {
-                today: next.today.as_deref(),
-                ..assistant::task::About::default()
-            },
-            next.background,
-        );
+        let outcome = match &next.subject {
+            assistant::queue::Subject::Work(work_id) => spawn_task(
+                app,
+                state,
+                work_id,
+                &next.action,
+                assistant::task::About {
+                    today: next.today.as_deref(),
+                    ..assistant::task::About::default()
+                },
+                next.background,
+            ),
+            // A batch of phrases (v0.175): prepared, then launched, the
+            // space let go between the two.
+            assistant::queue::Subject::Phrases {
+                composition,
+                phrases,
+            } => {
+                let prepared = assistant::task::prepare_for_phrases(
+                    &state.conn(),
+                    composition,
+                    phrases,
+                    &next.action,
+                );
+                prepared.and_then(|prepared| launch(app, state, prepared, None))
+            }
+        };
         let _ = app.emit(TASK_QUEUE_EVENT, queue_state(state));
 
         match outcome {
             Ok(_) => return,
             Err(cause) => crate::log::warn(
                 "assistant",
-                &format!("a queued task on {} could not start: {cause}", next.work_id),
+                &format!("a queued task {} could not start: {cause}", next.key()),
             ),
         }
     }
@@ -1091,7 +1150,7 @@ fn score_alone(
     }
     state.auto_score().saw(work_id, &body);
     let joined = state.queue().push(assistant::queue::Pending {
-        work_id: work_id.to_owned(),
+        subject: assistant::queue::Subject::Work(work_id.to_owned()),
         action: ACTION.to_owned(),
         today: None,
         background: true,
@@ -1205,7 +1264,7 @@ pub fn score_unscored(app: AppHandle, state: State<'_, AppState>) -> Result<Caug
         }
         inner.auto_score().saw(work_id, body);
         if inner.queue().push(assistant::queue::Pending {
-            work_id: work_id.clone(),
+            subject: assistant::queue::Subject::Work(work_id.clone()),
             action: ACTION.to_owned(),
             today: None,
             background: false,
@@ -1374,7 +1433,7 @@ pub fn start_tasks(
                 }),
             }
         } else if inner.queue().push(assistant::queue::Pending {
-            work_id: work_id.clone(),
+            subject: assistant::queue::Subject::Work(work_id.clone()),
             action: action.clone(),
             today: today.clone(),
             background: false,

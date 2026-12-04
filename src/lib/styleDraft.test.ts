@@ -50,12 +50,45 @@ describe('formOf', () => {
       colours: [],
       explanation: '',
       explanationStored: null,
+      contract: { needs: [], provides: [], conflicts: [] },
     })
   })
 
   it('names a set brick by its word in the window language', () => {
     const shipped = formOf({ ...BRICK, name: 'Paper', label: { en: 'Paper', ru: 'Бумага' } })
     expect(shipped.name).toBe('Paper')
+  })
+})
+
+describe('the contract of v0.175', () => {
+  const contract = (change: Partial<StyleForm['contract']>) => ({
+    ...stored.contract,
+    ...change,
+  })
+
+  it('writes the three lists tidied, as one change', () => {
+    expect(patchOf(typed({ contract: contract({ needs: [' Subject:Person '] }) }), stored)).toEqual(
+      {
+        contract: { needs: ['subject:person'], provides: [], conflicts: [] },
+      },
+    )
+  })
+
+  it('holds the contract back while a tag is not one it can hold', () => {
+    expect(patchOf(typed({ contract: contract({ conflicts: ['night'] }) }), stored)).toBeNull()
+    expect(
+      patchOf(
+        typed({ contract: contract({ conflicts: ['night'] }), description: 'Low sun' }),
+        stored,
+      ),
+    ).toEqual({ description: 'Low sun' })
+  })
+
+  it('reads two spellings of one contract as no change', () => {
+    const base = { ...stored, contract: contract({ provides: ['camera:static'] }) }
+    expect(
+      patchOf({ ...base, contract: contract({ provides: ['Camera:Static', ''] }) }, base),
+    ).toBeNull()
   })
 })
 

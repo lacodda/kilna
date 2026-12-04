@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import type { ListedPack, OpenedPack, PackEntry } from '@/lib/api/types'
+import type { ListedPack, OpenedPack, PackCatalogue, PackEntry, StyleBrick } from '@/lib/api/types'
 import { Providers } from '@/app/Providers'
 import { PacksDialog } from '@/features/styles/PacksDialog'
 import { createQueryClient } from '@/lib/query/client'
+import { ProfileContext } from '@/lib/useProfile'
 import { mockBackend } from '@/test/backend'
+import { studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
 /*
  * The catalogue of style packs (v0.131, FR-06): narrowed by half, a pack
- * opened into its bricks, installed whole or one style at a time.
+ * opened into its bricks, installed whole or one style at a time. Since
+ * v0.175 a site that cannot be reached is read from its kept copy and says
+ * so, a pack whose sets are switched off says that too, and a style its
+ * owner changed is read beside the pack's words.
  */
 
 function entry(id: string, half: string, title: string): PackEntry {
@@ -29,54 +34,90 @@ function entry(id: string, half: string, title: string): PackEntry {
 
 const film = entry('film-photo', 'picture', 'Film photography')
 const lofi = entry('lofi-textures', 'sound', 'Lo-fi textures')
-const listed: ListedPack[] = [
-  { source: { kind: 'builtin' }, entry: film, standing: 'absent' },
-  { source: { kind: 'builtin' }, entry: lofi, standing: 'installed' },
-]
-const opened: OpenedPack = {
-  source: { kind: 'builtin' },
-  entry: film,
-  bricks: [
-    [
+
+const mine = {
+  id: 'b-grain',
+  name: 'Hard grain',
+  label: { en: 'Hard grain', ru: 'Зерно' },
+  type_key: 'image-style',
+  family: 'film-photo',
+  description: 'hard grain, my own way',
+  when_to_use: null,
+  explanation: null,
+  colours: [],
+  origin: 'changed',
+  source: 'pack:film-photo',
+} as unknown as StyleBrick
+
+function opened(off = false): OpenedPack {
+  return {
+    source: { kind: 'builtin' },
+    entry: film,
+    off,
+    bricks: [
       {
-        key: 'warm',
-        type: 'image-style',
-        label: { en: 'Warm stock', ru: 'Тёплая' },
-        family: 'film-photo',
-        description: 'warm film',
+        brick: {
+          key: 'warm',
+          type: 'image-style',
+          label: { en: 'Warm stock', ru: 'Тёплая' },
+          family: 'film-photo',
+          description: 'warm film',
+        },
+        standing: 'absent',
+        mine: null,
       },
-      'absent',
-    ],
-    [
       {
-        key: 'grain',
-        type: 'image-style',
-        label: { en: 'Hard grain', ru: 'Зерно' },
-        family: 'film-photo',
-        description: 'hard grain',
+        brick: {
+          key: 'grain',
+          type: 'image-style',
+          label: { en: 'Hard grain', ru: 'Зерно' },
+          family: 'film-photo',
+          description: 'hard grain',
+        },
+        standing: 'changed',
+        mine,
       },
-      'changed',
     ],
-  ],
+  }
 }
 
-function mounted() {
+function catalogue(change: Partial<PackCatalogue> = {}): PackCatalogue {
+  const listed: ListedPack[] = [
+    { source: { kind: 'builtin' }, entry: film, standing: 'absent', off: false },
+    { source: { kind: 'builtin' }, entry: lofi, standing: 'installed', off: false },
+  ]
+  return {
+    packs: listed,
+    failed: [],
+    sources: [{ kind: 'builtin' }],
+    reads: [{ source: { kind: 'builtin' }, state: { state: 'fresh' } }],
+    offline: false,
+    ...change,
+  }
+}
+
+function mounted({ shown = catalogue(), off = false } = {}) {
+  const workspace = studio()
   const backend = mockBackend({
-    style_packs: () => ({
-      packs: listed,
-      failed: [],
-      sources: [{ kind: 'builtin' }],
-      offline: false,
-    }),
-    style_pack: () => opened,
+    style_packs: () => shown,
+    style_pack: () => opened(off),
     install_style_pack: () => ({ added: 1, renewed: 0, kept: 1, unfit: 0, previews: 0 }),
+    restore_style_brick: () => ({ ...mine, origin: 'set', description: 'hard grain' }),
+    update_profile_config: ({ config }) => ({ ...workspace.profile, config }),
   })
   render(
     <Providers client={createQueryClient()}>
-      <PacksDialog open onOpenChange={() => {}} />
+      <ProfileContext.Provider value={workspace.profile}>
+        <PacksDialog open onOpenChange={() => {}} />
+      </ProfileContext.Provider>
     </Providers>,
   )
   return backend
+}
+
+async function openFilm() {
+  const filmRow = (await screen.findByRole('heading', { name: /Film photography/ })).closest('li')!
+  fireEvent.click(within(filmRow).getByRole('button', { name: en.packs.open }))
 }
 
 describe('the catalogue of style packs', () => {
@@ -93,10 +134,7 @@ describe('the catalogue of style packs', () => {
 
   it('opens a pack and installs it whole or one style at a time', async () => {
     const backend = mounted()
-    const filmRow = (await screen.findByRole('heading', { name: /Film photography/ })).closest(
-      'li',
-    )!
-    fireEvent.click(within(filmRow).getByRole('button', { name: en.packs.open }))
+    await openFilm()
 
     const warm = (await screen.findByText('Warm stock')).closest('li')!
     fireEvent.click(within(warm).getByRole('button', { name: en.packs.installOne }))
@@ -108,11 +146,48 @@ describe('the catalogue of style packs', () => {
       }),
     )
     // The owner's own words are not installed over.
-    const grain = screen.getByText('Hard grain').closest('li')!
+    const grain = screen.getByText('hard grain').closest('li')!
     expect(within(grain).getByRole('button', { name: en.packs.installOne })).toBeDisabled()
 
     fireEvent.click(screen.getByRole('button', { name: en.packs.installPack }))
     await waitFor(() => expect(backend.argsOf('install_style_pack')).toHaveLength(2))
     expect(backend.argsOf('install_style_pack')[1]).toMatchObject({ only: null })
+  })
+
+  it('says a site was read from its kept copy, found offline rather than switched', async () => {
+    const site = { kind: 'url', location: 'https://packs.example.org/' } as const
+    mounted({
+      shown: catalogue({
+        sources: [{ kind: 'builtin' }, site],
+        reads: [
+          { source: { kind: 'builtin' }, state: { state: 'fresh' } },
+          { source: site, state: { state: 'cached', at: '2026-12-01T10:00:00Z' } },
+        ],
+        offline: true,
+      }),
+    })
+    expect(await screen.findByText(en.packs.offlineNote)).toBeVisible()
+    expect(screen.getByText(/packs\.example\.org/)).toBeVisible()
+    expect(screen.queryByRole('switch')).toBeNull()
+  })
+
+  it('reads a changed style beside the pack and gives it the pack words back', async () => {
+    const backend = mounted()
+    await openFilm()
+    const grain = (await screen.findByText('hard grain')).closest('li')!
+    fireEvent.click(within(grain).getByRole('button', { name: en.packs.compare }))
+    expect(within(grain).getByLabelText(en.styles.diff.title)).toHaveTextContent(
+      en.styles.diff.field.description,
+    )
+    fireEvent.click(within(grain).getByRole('button', { name: en.packs.takeTheirs }))
+    await waitFor(() => expect(backend.argsOf('restore_style_brick')).toEqual([{ id: 'b-grain' }]))
+  })
+
+  it('says a pack is switched off and switches its sets on again', async () => {
+    const backend = mounted({ off: true })
+    await openFilm()
+    expect(await screen.findByText(en.packs.offNote)).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: en.packs.switchOn }))
+    await waitFor(() => expect(backend.argsOf('update_profile_config')).toHaveLength(1))
   })
 })

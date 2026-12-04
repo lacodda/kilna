@@ -199,6 +199,31 @@ impl Contract {
         self.needs.is_empty() && self.provides.is_empty() && self.conflicts.is_empty()
     }
 
+    /// The contract as a person's edit writes it (v0.175): each tag trimmed
+    /// and in lower case, the blank ones and the repeats dropped, and every
+    /// one checked by [`crate::cover::contract::check_tag`]. Checked where a
+    /// gesture writes it, not where a replay does: what was written once is
+    /// read back as it was.
+    pub fn checked(self) -> Result<Contract> {
+        fn list(tags: Vec<String>) -> Result<Vec<String>> {
+            let mut out: Vec<String> = Vec::with_capacity(tags.len());
+            for tag in tags {
+                let tag = tag.trim().to_lowercase();
+                if tag.is_empty() || out.contains(&tag) {
+                    continue;
+                }
+                crate::cover::contract::check_tag(&tag)?;
+                out.push(tag);
+            }
+            Ok(out)
+        }
+        Ok(Contract {
+            needs: list(self.needs)?,
+            provides: list(self.provides)?,
+            conflicts: list(self.conflicts)?,
+        })
+    }
+
     /// As the column holds it: nothing for a brick that goes anywhere.
     fn stored(&self) -> Result<Option<String>> {
         Ok(if self.is_empty() {
@@ -213,15 +238,22 @@ impl Contract {
 /// (v0.132, FR-05 5.3): a ready brick whose family is not switched off. A
 /// brick filed under no family - the owner's own - is always on.
 pub fn offered(config: &crate::profile::config::ProfileConfig, brick: &StyleBrick) -> bool {
-    brick.status == READY
-        && brick.family.as_deref().is_none_or(|family| {
-            config.style_type(&brick.type_key).is_none_or(|style| {
-                !style
-                    .families
-                    .iter()
-                    .any(|one| one.key == family && one.off)
-            })
-        })
+    brick.status == READY && switched_off(config, brick).is_none()
+}
+
+/// The set a brick is filed under, when that set is switched off whole
+/// (v0.132): the pickers stop offering it, and a brick of it already chosen
+/// is said where it is used (v0.175). A brick filed under none never is.
+pub fn switched_off<'c>(
+    config: &'c crate::profile::config::ProfileConfig,
+    brick: &StyleBrick,
+) -> Option<&'c crate::profile::config::StyleFamily> {
+    let family = brick.family.as_deref()?;
+    config
+        .style_type(&brick.type_key)?
+        .families
+        .iter()
+        .find(|one| one.key == family && one.off)
 }
 
 /// A brick is a draft until it carries a description, ready once it does, and
@@ -861,6 +893,107 @@ mod tests {
             name: name.to_owned(),
             ..NewStyleBrick::default()
         }
+    }
+
+    /// A contract is checked as a person types it (v0.175): case and
+    /// spaces are forgiven, repeats dropped, and a tag that is not
+    /// `namespace:word` - or a crop there is none of - refused whole.
+    #[test]
+    fn a_contract_is_tidied_and_a_tag_that_is_not_one_refused() {
+        let tidy = Contract {
+            needs: vec![
+                " Subject:Person ".into(),
+                "subject:person".into(),
+                "".into(),
+            ],
+            provides: vec!["crop:min:waist".into()],
+            conflicts: vec!["time:night".into()],
+        }
+        .checked()
+        .unwrap();
+        assert_eq!(tidy.needs, ["subject:person"]);
+        assert_eq!(tidy.provides, ["crop:min:waist"]);
+        assert_eq!(
+            tidy.conflicts,
+            ["time:night"],
+            "a namespace of the owner's own"
+        );
+
+        for bad in ["person", "crop:elbow", "subject:a person"] {
+            let refused = Contract {
+                needs: vec![bad.into()],
+                ..Contract::default()
+            }
+            .checked()
+            .unwrap_err();
+            assert_eq!(
+                refused.refusal().unwrap().code,
+                "style.badContractTag",
+                "{bad}"
+            );
+        }
+
+        let (conn, _) = fixtures::workspace();
+        let made = crate::actions::style::create(&conn, brick("image-style", "Grain")).unwrap();
+        let before: i64 = conn
+            .query_row("SELECT count(*) FROM operation", [], |r| r.get(0))
+            .unwrap();
+        let refused = crate::actions::style::update(
+            &conn,
+            &made.id,
+            StyleBrickPatch {
+                contract: Some(Contract {
+                    conflicts: vec!["night".into()],
+                    ..Contract::default()
+                }),
+                ..StyleBrickPatch::default()
+            },
+        );
+        assert!(refused.is_err());
+        let after: i64 = conn
+            .query_row("SELECT count(*) FROM operation", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(before, after, "nothing is written or logged");
+    }
+
+    /// A brick of a set switched off is not offered, and says which set it
+    /// is (v0.175) - a brick filed under none never is off.
+    #[test]
+    fn a_brick_of_a_set_switched_off_is_not_offered_and_names_its_set() {
+        let (conn, profile_id) = fixtures::workspace();
+        let mut config = profile::config_for(&conn, &profile_id).unwrap();
+        let filed = create(
+            &conn,
+            &profile_id,
+            NewStyleBrick {
+                description: Some("Fine-line shading.".into()),
+                family: Some("tattoo".into()),
+                ..brick("image-style", "Fine line")
+            },
+        )
+        .unwrap();
+        let loose = create(
+            &conn,
+            &profile_id,
+            NewStyleBrick {
+                description: Some("Loose wash.".into()),
+                ..brick("image-style", "Wash")
+            },
+        )
+        .unwrap();
+        assert!(offered(&config, &filed) && switched_off(&config, &filed).is_none());
+
+        for style in &mut config.style_types {
+            for family in &mut style.families {
+                family.off |= style.key == "image-style" && family.key == "tattoo";
+            }
+        }
+        assert!(!offered(&config, &filed));
+        assert_eq!(
+            switched_off(&config, &filed).map(|family| family.key.as_str()),
+            Some("tattoo")
+        );
+        assert!(offered(&config, &loose) && switched_off(&config, &loose).is_none());
     }
 
     #[test]

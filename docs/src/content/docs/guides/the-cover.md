@@ -312,7 +312,9 @@ picture of a person, take the ground as a palette, or take the brick that
 stands in its way out. A monochrome style (`color:mono`) with an accent is
 selective colour: the accent is the one colour in the picture.
 
-New rules are data: tags in a set or a pack, never code.
+New rules are data: tags in a set, a pack or a style of your own - set in
+the open style since v0.175 - never code. A problem names its place by the
+type's word, *Lighting* rather than `lighting`.
 
 ## The frame and the prompt agree
 

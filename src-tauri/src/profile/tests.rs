@@ -3647,3 +3647,41 @@ fn a_copy_gains_the_reference_track_and_the_songs_anchors() {
             .any(|f| f.key == "emotional_arc")
     );
 }
+
+/// Every craft whose dictionary frames a picture can also set it moving
+/// (v0.175): the four lanes of a loop - the air, the subject, the world, the
+/// camera - come with the framing, so no craft that builds a frame is left
+/// with a still that cannot become a loop. A craft without a dictionary has
+/// no frame to move yet, and gains the lanes with its first framing type.
+#[test]
+fn a_craft_that_frames_a_picture_can_move_it() {
+    let mut framing = 0;
+    for shipped in builtin().unwrap() {
+        let forms: Vec<(&str, config::StyleForm)> = shipped
+            .config
+            .style_types
+            .iter()
+            .map(|style| (style.key.as_str(), style.form))
+            .collect();
+        if !forms
+            .iter()
+            .any(|(_, form)| *form == config::StyleForm::Framing)
+        {
+            continue;
+        }
+        framing += 1;
+        for lane in [
+            "motion-atmosphere",
+            "motion-subject",
+            "motion-world",
+            "motion-camera",
+        ] {
+            assert!(
+                forms.contains(&(lane, config::StyleForm::Motion)),
+                "{} frames a picture and has no {lane}",
+                shipped.key
+            );
+        }
+    }
+    assert!(framing >= 2, "Studio and the music channel frame pictures");
+}

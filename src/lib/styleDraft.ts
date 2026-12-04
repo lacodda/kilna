@@ -1,5 +1,6 @@
 import i18n from '@/i18n'
 import type { Label, StyleBrick, StyleBrickPatch, StyleBrickStatus } from '@/lib/api/types'
+import { firstProblem, normalTags } from '@/lib/contractTags'
 import { HEX, styleName } from '@/lib/styleBrick'
 
 /*
@@ -25,8 +26,23 @@ import { HEX, styleName } from '@/lib/styleBrick'
  * - **A write the backend would refuse is not sent.** A style needs a name and
  *   may not share one with another of its type; the name and the type are
  *   held back while it breaks either rule, so the description typed beside
- *   them still lands. The colours are held back until each is `#RRGGBB`.
+ *   them still lands. The colours are held back until each is `#RRGGBB`,
+ *   and the contract until each of its tags is one a contract can hold.
  */
+
+/** What a style needs, gives and cannot sit beside (FR-07), as its editor
+ *  holds it: each list as typed. */
+export interface ContractForm {
+  needs: string[]
+  provides: string[]
+  conflicts: string[]
+}
+
+export const CONTRACT_LISTS = [
+  'needs',
+  'provides',
+  'conflicts',
+] as const satisfies readonly (keyof ContractForm)[]
 
 /** A style as its editor holds it: every field as the box spells it. */
 export interface StyleForm {
@@ -54,6 +70,9 @@ export interface StyleForm {
    *  language is merged into. Not a field of its own - it follows what is
    *  stored and is never typed. */
   explanationStored: Label | null
+  /** What it needs, gives and cannot sit beside (v0.175): set by hand
+   *  here, where until now only a pack or the assistant could. */
+  contract: ContractForm
 }
 
 type Field = Exclude<keyof StyleForm, 'explanationStored'>
@@ -69,6 +88,7 @@ const FIELDS: readonly Field[] = [
   'sample',
   'colours',
   'explanation',
+  'contract',
 ]
 
 /** The language the window shows, as a label's key. */
@@ -123,6 +143,11 @@ export function formOf(brick: StyleBrick): StyleForm {
     colours: [...brick.colours],
     explanation: explanationIn(brick.explanation ?? null),
     explanationStored: brick.explanation ?? null,
+    contract: {
+      needs: [...(brick.contract?.needs ?? [])],
+      provides: [...(brick.contract?.provides ?? [])],
+      conflicts: [...(brick.contract?.conflicts ?? [])],
+    },
     // `status` is a plain `string` on the backend (ADR 0003); the editor only
     // ever writes one of the three this form knows, so a stored brick is
     // always one of them in practice.
@@ -155,9 +180,16 @@ function meaning(form: StyleForm, field: Field): string | null {
       return stored(form[field])
     case 'colours':
       return colourList(form.colours).join(' ') || null
+    case 'contract':
+      return JSON.stringify(CONTRACT_LISTS.map((list) => normalTags(form.contract[list])))
     default:
       return form[field]
   }
+}
+
+/** Whether any tag of the contract is one the backend would refuse. */
+function contractHeld(contract: ContractForm): boolean {
+  return CONTRACT_LISTS.some((list) => firstProblem(contract[list]) !== null)
 }
 
 /** Why a name cannot be written, if it cannot. */
@@ -198,6 +230,8 @@ export function patchOf(
     // Half a colour is typed, not meant: the list waits until each is one.
     if (field === 'colours' && colourList(form.colours).some((colour) => !HEX.test(colour)))
       continue
+    // A tag typed wrong is said under its box; the rest waits for it.
+    if (field === 'contract' && contractHeld(form.contract)) continue
     any = true
     switch (field) {
       case 'type_key':
@@ -229,6 +263,13 @@ export function patchOf(
         break
       case 'explanation':
         patch.explanation = withExplanation(base.explanationStored, form.explanation)
+        break
+      case 'contract':
+        patch.contract = {
+          needs: normalTags(form.contract.needs),
+          provides: normalTags(form.contract.provides),
+          conflicts: normalTags(form.contract.conflicts),
+        }
         break
     }
   }

@@ -451,6 +451,12 @@ pub const APP_MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../app-migrations/0005_style_registry.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 6,
+        name: "registry_cache",
+        sql: include_str!("../../app-migrations/0006_registry_cache.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The newest schema this build understands.
@@ -581,14 +587,15 @@ mod tests {
             .unwrap()
             .collect::<rusqlite::Result<_>>()
             .unwrap();
-        // The registries of style packs are the machine's too (v0.131).
+        // The registries of style packs are the machine's too (v0.131), and
+        // so is what was kept of their sites (v0.175).
         assert_eq!(
             tables,
             [
                 "assistant_settings",
+                "registry_cache",
                 "space",
                 "space_type",
-                "style_registry",
                 "style_source"
             ]
         );

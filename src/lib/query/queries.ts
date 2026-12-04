@@ -82,6 +82,7 @@ import {
   previewStyleTask,
   styleBrickCounts,
   styleBrickReferences,
+  styleBrickShipped,
   styleSlotValues,
   houseStyles,
   composeText,
@@ -401,6 +402,9 @@ export const queries = {
   styleReferences: (id: string) =>
     queryOptions({ queryKey: keys.styleReferences(id), queryFn: () => styleBrickReferences(id) }),
   styleSlots: () => queryOptions({ queryKey: keys.styleSlots, queryFn: styleSlotValues }),
+  /** What the set or the pack that gave a style ships for it now (v0.175). */
+  styleShipped: (id: string) =>
+    queryOptions({ queryKey: keys.styleShipped(id), queryFn: () => styleBrickShipped(id) }),
   houseStyles: () => queryOptions({ queryKey: keys.houseStyles, queryFn: houseStyles }),
   composedText: (composition: string, bricks: readonly string[], workId: string | null) =>
     queryOptions({

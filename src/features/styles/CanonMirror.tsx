@@ -14,13 +14,24 @@ import { CardAvatar } from '@/features/canon/CardAvatar'
  * `canon_kind`, with their portraits and layers, each opening its card. The
  * canon is the one place a hero is written - nothing is copied into the
  * dictionary, so there is nothing here to fall out of step.
+ *
+ * The dictionary's search finds heroes too (v0.175): by name or by any of
+ * their other names, as a style is found by its name and its words.
  */
-export function CanonMirror({ type }: { type: StyleType }) {
+export function CanonMirror({ type, query = '' }: { type: StyleType; query?: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const kind = type.canon_kind ?? null
   const cards = useQuery({ ...queries.cardsMatching({ kind }), enabled: kind !== null })
-  const heroes = (cards.data ?? []).filter((card) => card.kind === kind)
+  const sought = query.trim().toLocaleLowerCase()
+  const heroes = (cards.data ?? []).filter(
+    (card) =>
+      card.kind === kind &&
+      (sought === '' ||
+        [card.title ?? '', ...card.aliases].some((name) =>
+          name.toLocaleLowerCase().includes(sought),
+        )),
+  )
   if (kind === null || heroes.length === 0) return null
 
   return (
