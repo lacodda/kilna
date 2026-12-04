@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.175.0] - 2026-12-04
+
+### Bug Fixes
+- Name the shipped style as the window does and drop an unused export
+- Break deletion-time ties and give the test catalogue its reads
+- Refuse a bad contract tag with its code written at the call
+
+### Features
+- Edit contracts, compare with packs, read sites offline
+
 ## [0.174.0] - 2026-12-03
 
 ### Bug Fixes
