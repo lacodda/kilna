@@ -1079,7 +1079,13 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     // No work is planned on a day before it can go out (v0.138).
     work_plans: () => [],
     // The snapshot of style packs, read and offering nothing (v0.131).
-    style_packs: () => ({ packs: [], failed: [], sources: [{ kind: 'builtin' }], offline: false }),
+    style_packs: () => ({
+      packs: [],
+      failed: [],
+      sources: [{ kind: 'builtin' }],
+      reads: [{ source: { kind: 'builtin' }, state: { state: 'fresh' } }],
+      offline: false,
+    }),
     get_workspace: () => ({
       schema_version: 30,
       profile: studio.profile,
