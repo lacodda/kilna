@@ -542,7 +542,7 @@ fn deletion_of(conn: &Connection, id: &str) -> Result<Option<String>> {
     Ok(conn
         .query_row(
             "SELECT id FROM deletion WHERE entity = ?1 AND entity_id = ?2
-             ORDER BY deleted_at DESC LIMIT 1",
+             ORDER BY deleted_at DESC, rowid DESC LIMIT 1",
             params![crate::trash::Entity::Style.as_str(), id],
             |row| row.get(0),
         )
