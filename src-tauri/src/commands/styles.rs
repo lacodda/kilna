@@ -8,7 +8,8 @@ use crate::asset;
 use crate::error::{Error, Result};
 use crate::state::AppState;
 use crate::style_brick;
-use crate::style_set::Shipped;
+// Named as the window names it, so a signature reads as the generated type.
+use crate::style_set::Shipped as ShippedStyle;
 use crate::trash::Entity;
 
 /// The workspace's style dictionary, in the profile's order of types.
@@ -78,7 +79,7 @@ pub fn style_brick_shipped(
     app: AppHandle,
     state: State<'_, AppState>,
     id: String,
-) -> Result<Option<Shipped>> {
+) -> Result<Option<ShippedStyle>> {
     let brick =
         style_brick::get(&state.conn(), &id)?.ok_or_else(|| Error::not_found("style", &id))?;
     shipped_of(&app, state.inner(), &brick)
@@ -116,7 +117,7 @@ fn shipped_of(
     app: &AppHandle,
     state: &AppState,
     brick: &style_brick::StyleBrick,
-) -> Result<Option<Shipped>> {
+) -> Result<Option<ShippedStyle>> {
     if brick.source.is_none() {
         return crate::style_set::shipped(&state.conn(), brick);
     }
