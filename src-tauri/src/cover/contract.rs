@@ -26,6 +26,49 @@ use crate::style_brick::Contract;
 /// `crop:min:bust` holds for a bust, a waist and a full figure.
 pub const CROPS: [&str; 5] = ["detail", "head", "bust", "waist", "full"];
 
+/// The namespaces the picture itself speaks: who it is of, how much of them
+/// shows, its ground, its title, its camera, its colour and the title's
+/// depth. A need in one of them is read against what the picture is; a tag
+/// of any other namespace is met only by what another brick brings.
+pub const NAMESPACES: [&str; 7] = [
+    "subject", "crop", "scenery", "title", "camera", "color", "depth",
+];
+
+/// Whether `tag` is one a contract can hold (v0.175): `namespace:value`, each
+/// a lower-case word of letters, digits and dashes - and in `crop`, one of
+/// [`CROPS`], said as `crop:X`, `crop:min:X` or `crop:max:X`. Refused
+/// otherwise, naming the tag: one written wrong would never meet anything,
+/// and nothing would say so.
+pub fn check_tag(tag: &str) -> crate::error::Result<()> {
+    let refused = || crate::error::Error::refused("style.badContractTag").param("tag", tag);
+    let word = |text: &str| {
+        text.chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphanumeric())
+            && text
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+    };
+    let Some((space, value)) = tag.split_once(':') else {
+        return Err(refused());
+    };
+    if !word(space) {
+        return Err(refused());
+    }
+    if space == "crop" {
+        let crop = value
+            .strip_prefix("min:")
+            .or_else(|| value.strip_prefix("max:"))
+            .unwrap_or(value);
+        return if CROPS.contains(&crop) {
+            Ok(())
+        } else {
+            Err(refused())
+        };
+    }
+    if word(value) { Ok(()) } else { Err(refused()) }
+}
+
 /// The tag of a crop - and of a size that fills the frame with a face or the
 /// key object, which shows as little as a detail does.
 pub fn crop_tag(crop: Crop, size: Size) -> String {
@@ -168,6 +211,39 @@ mod tests {
             needs: words(needs),
             provides: words(provides),
             conflicts: words(conflicts),
+        }
+    }
+
+    #[test]
+    fn a_tag_is_a_namespace_and_a_word_and_a_crop_is_one_there_is() {
+        for good in [
+            "subject:person",
+            "crop:bust",
+            "crop:min:waist",
+            "crop:max:head",
+            "time:night",
+            "color:mono",
+            "camera:hand-held",
+        ] {
+            assert!(check_tag(good).is_ok(), "{good}");
+        }
+        for bad in [
+            "",
+            "person",
+            "subject:",
+            ":person",
+            "Subject:Person",
+            "subject:a person",
+            "crop:min:knee",
+            "crop:elbow",
+            "color:mono:dark",
+        ] {
+            let refused = check_tag(bad).unwrap_err();
+            assert_eq!(
+                refused.refusal().map(|r| r.code),
+                Some("style.badContractTag"),
+                "{bad}"
+            );
         }
     }
 

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle } from 'lucide-react'
 import type { CoverBricks, CoverSubject, Scene, ScenePatch, SceneStaging } from '@/lib/api/types'
+import { problemWords } from '@/lib/coverPlace'
 import { LAYERS } from '@/lib/layers'
 import { queries } from '@/lib/query/queries'
 import { onCopyFailure } from '@/lib/copyFailure'
@@ -139,7 +140,7 @@ export function SceneFraming({ scene, onPatch }: Props) {
             {data.problems.map((problem, index) => (
               <p key={index} className="flex items-start gap-1.5 text-xs text-warn">
                 <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                {t(`cover.problem.${problem.kind}`, problem)}
+                {problemWords(problem, styleTypesOf(config), t)}
               </p>
             ))}
             <Prompt

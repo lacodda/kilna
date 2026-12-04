@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use kilna_lib::assistant::queue::{Pending, Queue};
+use kilna_lib::assistant::queue::{Pending, Queue, Subject};
 use kilna_lib::assistant::run::Runs;
 use kilna_lib::assistant::settings::DEFAULT_PARALLEL_RUNS as PARALLEL_LIMIT;
 use kilna_lib::assistant::{self, task};
@@ -87,7 +87,7 @@ fn a_batch_larger_than_the_limit_starts_some_and_queues_the_rest() {
             started += 1;
         } else {
             queue.push(Pending {
-                work_id: work_id.clone(),
+                subject: Subject::Work(work_id.clone()),
                 action: action.clone(),
                 today: None,
                 background: false,

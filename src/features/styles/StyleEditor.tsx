@@ -4,9 +4,10 @@ import { halfOfType, halvesOf } from '@/lib/phrases'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Eye, RotateCcw, Sparkles, Trash2, X } from 'lucide-react'
+import { Eye, GitCompare, RotateCcw, Sparkles, Trash2, X } from 'lucide-react'
 import { deleteStyleBrick, restoreStyleBrick, startStyleTask } from '@/lib/api/styles'
 import type { StyleBrick, StyleBrickStatus, StyleType } from '@/lib/api/types'
+import { wordsOfBrick, wordsOfShipped } from '@/lib/brickWords'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -34,7 +35,9 @@ import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
 import { Pane } from '@/components/ui/frame'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
+import { BrickDiff } from '@/features/styles/BrickDiff'
 import { ColoursField } from '@/features/styles/ColoursField'
+import { ContractField } from '@/features/styles/ContractField'
 import { StyleReferences } from '@/features/styles/StyleReferences'
 import { useStyleDraft } from '@/features/styles/useStyleDraft'
 import { ORIGIN_TONE } from '@/features/styles/StyleBrickCard'
@@ -146,7 +149,10 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
     onSuccess: (started) => assistant.open(started.chatId),
   })
 
-  // Back as the set has it: one edit, which undo takes back like any other.
+  // The style's own words beside what ships for it, open or not.
+  const [comparing, setComparing] = useState(false)
+  // Back as the set or the pack has it (v0.175: a pack's too): one edit,
+  // which undo takes back like any other.
   const restore = useAppMutation({
     mutationFn: async () => {
       await flush()
@@ -154,7 +160,23 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
     },
     failure: 'styles.restoreFailed',
     refresh: refresh.style,
+    onSuccess: () => setComparing(false),
   })
+  // What ships for a changed style now, read beside its own words (v0.175):
+  // the set's entry, or the pack's brick from the registries.
+  const shipped = useQuery({
+    ...queries.styleShipped(brick.id),
+    enabled: brick.origin === 'changed',
+  })
+  const pack = brick.source?.startsWith('pack:') === true
+  const packName = pack
+    ? sayLabel(
+        types
+          .find((one) => one.key === brick.type_key)
+          ?.families?.find((one) => one.key === brick.family)?.label ??
+          brick.source?.slice('pack:'.length),
+      )
+    : ''
 
   const type = types.find((one) => one.key === form.type_key)
   const form_ = type?.form ?? 'picture'
@@ -259,7 +281,25 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
             ORIGIN_TONE[brick.origin],
           )}
         >
-          {t(`styles.origin.${brick.origin}`)}
+          {pack && brick.origin !== 'own'
+            ? t(`styles.originPack.${brick.origin}`, { pack: packName })
+            : t(`styles.origin.${brick.origin}`)}
+          {brick.origin === 'changed' && shipped.data?.newer === true && (
+            <span className="text-accent">
+              {pack ? t('styles.newerInPack') : t('styles.newerInSet')}
+            </span>
+          )}
+          {brick.origin === 'changed' && shipped.data != null && (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={comparing}
+              onClick={() => setComparing(!comparing)}
+            >
+              <GitCompare aria-hidden />
+              {t('styles.compare')}
+            </Button>
+          )}
           {brick.origin === 'changed' && (
             <Button
               variant="ghost"
@@ -268,10 +308,18 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
               disabled={restore.isPending}
             >
               <RotateCcw aria-hidden />
-              {t('styles.restore')}
+              {pack ? t('styles.restorePack') : t('styles.restore')}
             </Button>
           )}
         </p>
+        {comparing && shipped.data != null && (
+          <div className="rounded-md bg-soft p-2">
+            <BrickDiff
+              mine={wordsOfBrick(brick, sayLabel)}
+              theirs={wordsOfShipped(shipped.data, sayLabel)}
+            />
+          </div>
+        )}
 
         {/* The pictures first: a style is recognised by what it looks like,
             and they are what the description is read from. A colour is
@@ -471,6 +519,12 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
             onChange={(event) => edit({ when_to_use: event.target.value })}
           />
         </Field>
+
+        {/* What it needs, gives and cannot sit beside in a picture (v0.175):
+            a phrase is no picture, and has none. */}
+        {form_ !== 'phrase' && (
+          <ContractField value={form.contract} onChange={(contract) => edit({ contract }, true)} />
+        )}
 
         <Field label={t('styles.hint')} help={t('styles.hintHint')}>
           <Input value={form.hint} onChange={(event) => edit({ hint: event.target.value })} />

@@ -44,8 +44,6 @@ const typeOf = (chip: string | undefined) =>
 
 const ORIGINS = ['set', 'changed', 'own'] as const satisfies readonly StyleOrigin[]
 
-/** The most phrases one task explains - the backend's `PHRASES_AT_ONCE`. */
-const PHRASES_AT_ONCE = 40
 const STATUSES = ['draft', 'ready', 'dropped'] as const
 
 /** The narrowing the window does itself: the list is small, and read whole. */
@@ -208,16 +206,14 @@ export function StylesView() {
 
   const retired = current?.retired ?? null
   // The phrases of the half that say nothing of what they mean: asked for
-  // at once, at most as many as one task explains.
-  const unexplained = (everything.data ?? [])
-    .filter(
-      (brick) =>
-        inHalf.has(brick.type_key) &&
-        types.find((one) => one.key === brick.type_key)?.form === 'phrase' &&
-        brick.description !== null &&
-        brick.explanation === null,
-    )
-    .slice(0, PHRASES_AT_ONCE)
+  // at once, every one - the backend explains them in batches (v0.175).
+  const unexplained = (everything.data ?? []).filter(
+    (brick) =>
+      inHalf.has(brick.type_key) &&
+      types.find((one) => one.key === brick.type_key)?.form === 'phrase' &&
+      brick.description !== null &&
+      brick.explanation === null,
+  )
 
   const selected =
     styleId === undefined
@@ -251,7 +247,7 @@ export function StylesView() {
                   dictionary, so nobody goes looking for the mark here. */}
             <p className="text-xs text-faint">{t('styles.brandNote')}</p>
             {current !== undefined && <TypeNote type={current} />}
-            {current?.canon_kind != null && <CanonMirror type={current} />}
+            {current?.canon_kind != null && <CanonMirror type={current} query={query} />}
             {rows.length === 0 &&
               retired === null &&
               (filtered ? (

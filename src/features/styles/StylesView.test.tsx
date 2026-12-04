@@ -301,6 +301,20 @@ function fromTheSet(change: Partial<StyleBrick> = {}): StyleBrick {
 describe('the starter set in the dictionary (v0.87)', () => {
   it('says where a style came from, and puts a changed one back as the set has it', async () => {
     workspace.bricks.push(fromTheSet({ origin: 'changed', description: 'My own words.' }))
+    backend.answer('style_brick_shipped', () => ({
+      from: { kind: 'set' },
+      type_key: 'image-style',
+      name: 'Woodcut',
+      label: { en: 'Woodcut', ru: 'Ксилография' },
+      family: 'classic',
+      description: 'STYLE: woodcut relief print.',
+      when_to_use: 'Raw, earthy songs.',
+      explanation: null,
+      colours: ['#121114', '#E8DCC4'],
+      sample: null,
+      contract: {},
+      newer: false,
+    }))
     backend.answer('restore_style_brick', ({ id }) => {
       const brick = workspace.bricks.find((one) => one.id === id)!
       Object.assign(brick, { origin: 'set', description: 'STYLE: woodcut relief print.' })
@@ -310,6 +324,15 @@ describe('the starter set in the dictionary (v0.87)', () => {
     await settled(client)
 
     expect(await screen.findAllByText(en.styles.origin.changed)).not.toHaveLength(0)
+    // Its own words read beside the set's, field by field (v0.175).
+    await act(async () =>
+      fireEvent.click(await screen.findByRole('button', { name: en.styles.compare })),
+    )
+    expect(
+      within(screen.getByLabelText(en.styles.diff.title)).getByText(
+        en.styles.diff.field.description,
+      ),
+    ).toBeVisible()
     await act(async () => fireEvent.click(screen.getByRole('button', { name: en.styles.restore })))
     await settled(client)
     expect(backend.argsOf('restore_style_brick')).toEqual([{ id: 'b-set' }])

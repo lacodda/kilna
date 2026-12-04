@@ -11,4 +11,3 @@ export const installStylePack = (source: PackSource, pack: string, only: string[
 export const addStyleSource = (source: PackSource) => invoke<null>('add_style_source', { source })
 export const removeStyleSource = (source: PackSource) =>
   invoke<null>('remove_style_source', { source })
-export const setPacksOffline = (offline: boolean) => invoke<null>('set_packs_offline', { offline })

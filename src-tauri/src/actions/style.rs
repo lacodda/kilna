@@ -11,6 +11,7 @@ use crate::error::{Error, Result};
 use crate::style_brick::{self, NewStyleBrick, StyleBrick, StyleBrickPatch};
 
 pub fn create(conn: &Connection, new: NewStyleBrick) -> Result<StyleBrick> {
+    let new = checked(new)?;
     gesture(conn, "style.create", |act| {
         act.json("brick", &new)?;
         let minted = act.mint();
@@ -22,6 +23,7 @@ pub fn create(conn: &Connection, new: NewStyleBrick) -> Result<StyleBrick> {
 /// profile's, its pack's and its own key (v0.131). Logged as `style.create`
 /// with that id, so a replay and an undo treat it as any brick made by hand.
 pub fn create_given(conn: &Connection, id: &str, new: NewStyleBrick) -> Result<StyleBrick> {
+    let new = checked(new)?;
     gesture(conn, "style.create", |act| {
         act.json("brick", &new)?;
         let minted = act.mint_as(id);
@@ -29,7 +31,22 @@ pub fn create_given(conn: &Connection, id: &str, new: NewStyleBrick) -> Result<S
     })
 }
 
-pub fn update(conn: &Connection, id: &str, patch: StyleBrickPatch) -> Result<StyleBrick> {
+/// A new brick with its contract as a gesture writes one (v0.175).
+fn checked(mut new: NewStyleBrick) -> Result<NewStyleBrick> {
+    new.contract = new
+        .contract
+        .map(style_brick::Contract::checked)
+        .transpose()?;
+    Ok(new)
+}
+
+pub fn update(conn: &Connection, id: &str, mut patch: StyleBrickPatch) -> Result<StyleBrick> {
+    // The contract a person typed, each tag checked before anything is
+    // written or logged (v0.175).
+    patch.contract = patch
+        .contract
+        .map(style_brick::Contract::checked)
+        .transpose()?;
     gesture(conn, "style.update", |act| {
         let before = style_brick::get(act, id)?;
         let patch = match &before {
@@ -44,12 +61,18 @@ pub fn update(conn: &Connection, id: &str, patch: StyleBrickPatch) -> Result<Sty
     })
 }
 
-/// "Restore as in the set": the set's words back on a brick the owner changed,
-/// as one `style.update` carrying every field the set speaks for.
-pub fn restore(conn: &Connection, id: &str) -> Result<StyleBrick> {
-    let brick = style_brick::get(conn, id)?.ok_or_else(|| Error::not_found("style", id))?;
-    let patch = crate::style_set::restoring(conn, &brick)?;
-    update(conn, id, patch)
+/// "Restore as it ships": the words of the set or the pack that gave the
+/// brick back on it (v0.175: a pack's too), as one `style.update` carrying
+/// every field they speak for - undo takes it back like any edit.
+pub fn restore(
+    conn: &Connection,
+    id: &str,
+    shipped: &crate::style_set::Shipped,
+) -> Result<StyleBrick> {
+    if style_brick::get(conn, id)?.is_none() {
+        return Err(Error::not_found("style", id));
+    }
+    update(conn, id, shipped.restoring())
 }
 
 /// A brick's description, written as the edit a person would make: the same

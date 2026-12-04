@@ -1,13 +1,14 @@
 //! The style dictionary: bricks and the pictures they were described from.
 
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use super::active;
 use crate::actions;
 use crate::asset;
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::state::AppState;
 use crate::style_brick;
+use crate::style_set::Shipped;
 use crate::trash::Entity;
 
 /// The workspace's style dictionary, in the profile's order of types.
@@ -69,14 +70,61 @@ pub fn delete_style_brick(state: State<'_, AppState>, id: String) -> Result<Stri
     actions::trash::discard(&state.conn(), Entity::Style, &id)
 }
 
-/// Put a brick back the way the starter set has it: every field the set
-/// speaks for, written as the one edit a person makes, so undo takes it back.
-#[tauri::command]
+/// What the set or the pack that gave a brick ships for it now (v0.175):
+/// read beside the owner's own words when they changed them. Nothing for
+/// the owner's own brick, or for a pack no registry this machine reads has.
+#[tauri::command(async)]
+pub fn style_brick_shipped(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<Option<Shipped>> {
+    let brick =
+        style_brick::get(&state.conn(), &id)?.ok_or_else(|| Error::not_found("style", &id))?;
+    shipped_of(&app, state.inner(), &brick)
+}
+
+/// Put a brick back the way its set or its pack has it (v0.175: a pack's
+/// too): every field they speak for, written as the one edit a person makes,
+/// so undo takes it back.
+#[tauri::command(async)]
 pub fn restore_style_brick(
+    app: AppHandle,
     state: State<'_, AppState>,
     id: String,
 ) -> Result<style_brick::StyleBrick> {
-    actions::style::restore(&state.conn(), &id)
+    let brick =
+        style_brick::get(&state.conn(), &id)?.ok_or_else(|| Error::not_found("style", &id))?;
+    let shipped = shipped_of(&app, state.inner(), &brick)?.ok_or_else(|| {
+        match brick
+            .source
+            .as_deref()
+            .and_then(|source| source.strip_prefix("pack:"))
+        {
+            Some(pack) => Error::refused("style.packGone")
+                .param("name", brick.name.clone())
+                .param("pack", pack),
+            None => Error::refused("style.notFromTheSet").param("name", brick.name.clone()),
+        }
+    })?;
+    actions::style::restore(&state.conn(), &id, &shipped)
+}
+
+/// What ships for `brick`: its pack's words, read from the registries
+/// without holding the space, or its set's.
+fn shipped_of(
+    app: &AppHandle,
+    state: &AppState,
+    brick: &style_brick::StyleBrick,
+) -> Result<Option<Shipped>> {
+    if brick.source.is_none() {
+        return crate::style_set::shipped(&state.conn(), brick);
+    }
+    let sources = crate::packs::sources(&state.app())?;
+    let builtin = super::packs::builtin(app);
+    let cache = super::packs::AppCache(state);
+    let registry = crate::packs::Registry::new(&builtin, &cache);
+    crate::packs::shipped(&registry, &sources, brick)
 }
 
 /// The captions the channel's card gives a dressing, by slot - so the editor

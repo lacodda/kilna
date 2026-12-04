@@ -1,9 +1,12 @@
+import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
 import { AlertTriangle, FolderOpen } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import type { ContractFix, CoverProblem, CoverReference } from '@/lib/api/types'
 import { fileSrc } from '@/lib/api/assets'
+import { problemWords } from '@/lib/coverPlace'
+import { ProfileContext } from '@/lib/useProfile'
 import { say } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Panel, SectionLabel } from '@/components/ui/panel'
@@ -14,7 +17,7 @@ import { Panel, SectionLabel } from '@/components/ui/panel'
  * in it, a mark with no file to lay over, a brick the picture cannot take
  * by its contract (v0.134). A brick left out by its contract is still
  * chosen; `onFix` makes the one change that lets it in, beside the words
- * saying why.
+ * saying why. A place is named by its type's label (v0.175).
  */
 export function CoverProblems({
   problems,
@@ -24,18 +27,14 @@ export function CoverProblems({
   onFix?: (fix: ContractFix) => void
 }) {
   const { t } = useTranslation()
+  const types = useContext(ProfileContext)?.config.style_types ?? []
   if (problems.length === 0) return null
   return (
     <ul aria-label={t('cover.problems')} className="flex flex-col gap-1">
       {problems.map((problem, index) => (
         <li key={index} className="flex items-start gap-1.5 text-xs text-warn">
           <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-          <span className="min-w-0 flex-1">
-            {t(`cover.problem.${problem.kind}`, {
-              ...problem,
-              by: 'by' in problem ? (problem.by ?? '') : '',
-            })}
-          </span>
+          <span className="min-w-0 flex-1">{problemWords(problem, types, t)}</span>
           {onFix !== undefined && 'fix' in problem && (
             <Button size="xs" variant="soft" onClick={() => onFix(problem.fix)}>
               {fixLabel(t, problem.fix)}

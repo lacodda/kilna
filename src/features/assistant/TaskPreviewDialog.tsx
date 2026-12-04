@@ -191,8 +191,17 @@ export function TaskPreviewDialog({
           return startReleaseTask(target.id, action.key)
         case 'cover':
           return startCoverTask(target.workId, action.key, target.request)
-        case 'phrases':
-          return startPhrasesTask(target.composition, target.phrases, action.key)
+        case 'phrases': {
+          // Explained in batches (v0.175): the first one started is the
+          // chat to open, and what waits for a slot is said.
+          const tasks = await startPhrasesTask(target.composition, target.phrases, action.key)
+          if (tasks.queued > 0) {
+            say.info(
+              t('assistant.batchQueued', { started: tasks.started.length, queued: tasks.queued }),
+            )
+          }
+          return tasks.started.at(0) ?? null
+        }
         case 'lab':
           return startLabTask(target.workId, action.key, target.request)
         case 'board':
@@ -201,6 +210,10 @@ export function TaskPreviewDialog({
     },
     refresh: [keys.activeTasks, keys.allChats],
     onSuccess: (started) => {
+      if (started === null) {
+        onOpenChange(false)
+        return
+      }
       say.info(t('assistant.taskStarted', { title: started.title }))
       onStarted(started)
     },

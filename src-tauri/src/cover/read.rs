@@ -175,6 +175,15 @@ pub enum Problem {
     BehindDepthWithoutSubject { place: String, fix: ContractFix },
     /// A loop has five movements already: this one is left out (v0.134).
     TooManyMovements { name: String },
+    /// A chosen brick is of a set switched off since it was chosen
+    /// (v0.175): the pickers no longer offer it, and the prompt still says
+    /// it - the choice is the owner's until they make another.
+    BrickSetOff {
+        place: String,
+        id: String,
+        name: String,
+        set: Label,
+    },
     /// A chosen brick needs what the picture is not (v0.134): left out of
     /// the prompt, kept in the cover. `fix` is the one change that lets it in.
     ContractUnmet {
@@ -282,6 +291,16 @@ impl ContractFix {
             },
         }
     }
+}
+
+/// What to say of a chosen brick whose set is switched off (v0.175).
+fn set_off(config: &ProfileConfig, place: &str, brick: &StyleBrick) -> Option<Problem> {
+    crate::style_brick::switched_off(config, brick).map(|family| Problem::BrickSetOff {
+        place: place.to_owned(),
+        id: brick.id.clone(),
+        name: brick.name.clone(),
+        set: family.label.clone(),
+    })
 }
 
 /// The tags of a picture a contract is read against (v0.134): who it is of,
@@ -604,10 +623,11 @@ fn resolve(
             return Ok(None);
         };
         let found = crate::style_brick::get(conn, id)?;
-        if found.is_none() {
-            problems.push(Problem::BrickGone {
+        match &found {
+            None => problems.push(Problem::BrickGone {
                 place: place.to_owned(),
-            });
+            }),
+            Some(chosen) => problems.extend(set_off(config, place, chosen)),
         }
         Ok(found)
     };
@@ -1174,7 +1194,7 @@ pub fn frame_view(conn: &Connection, work_id: &str) -> Result<FrameView> {
     if !frame.from_cover() {
         let mut problems = Vec::new();
         let mut tags = picture_tags(&cover, Target::Frame, "");
-        let movements = movements_of(conn, frame, &mut tags, &mut problems)?;
+        let movements = movements_of(conn, &config, frame, &mut tags, &mut problems)?;
         return Ok(FrameView {
             prompts: frame.prompts_with(&movements),
             from_cover: false,
@@ -1219,7 +1239,7 @@ pub fn frame_view(conn: &Connection, work_id: &str) -> Result<FrameView> {
         })
     });
     let mut tags = resolved.tags.clone();
-    let movements = movements_of(conn, frame, &mut tags, &mut resolved.problems)?;
+    let movements = movements_of(conn, &config, frame, &mut tags, &mut resolved.problems)?;
     let written = frame.prompts_with(&movements);
     Ok(FrameView {
         prompts: crate::work::frame::FramePrompts {
@@ -1259,6 +1279,7 @@ pub fn frame_view(conn: &Connection, work_id: &str) -> Result<FrameView> {
 /// out.
 fn movements_of(
     conn: &Connection,
+    config: &ProfileConfig,
     frame: &crate::work::frame::Frame,
     tags: &mut BTreeSet<String>,
     problems: &mut Vec<Problem>,
@@ -1269,7 +1290,10 @@ fn movements_of(
     let mut found = Vec::new();
     for id in &frame.motion_bricks {
         match crate::style_brick::get(conn, id)? {
-            Some(brick) => found.push(brick),
+            Some(brick) => {
+                problems.extend(set_off(config, "motion", &brick));
+                found.push(brick);
+            }
             None => problems.push(Problem::BrickGone {
                 place: "motion".to_owned(),
             }),
@@ -1502,7 +1526,7 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
         ..crate::work::frame::Frame::default()
     };
     let mut tags = resolved.tags.clone();
-    let movements = movements_of(conn, &shot, &mut tags, &mut resolved.problems)?;
+    let movements = movements_of(conn, &config, &shot, &mut tags, &mut resolved.problems)?;
     let loop_ = (!movements.is_empty()).then(|| shot.prompts_with(&movements).loop_);
     Ok(SceneFrameView {
         loop_,
@@ -1692,6 +1716,47 @@ mod tests {
             },
         )
         .unwrap();
+    }
+
+    /// A chosen brick whose set was switched off since stays in the prompt
+    /// - the choice is the owner's - and is said, with its set (v0.175).
+    #[test]
+    fn a_chosen_brick_of_a_set_switched_off_is_kept_and_said() {
+        let stage = stage();
+        write(&stage, cover_of(&stage));
+        let style = crate::style_brick::get(
+            &stage.conn,
+            &set_brick(&stage.conn, &stage.profile_id, "neo-traditional"),
+        )
+        .unwrap()
+        .unwrap();
+        let family = style
+            .family
+            .clone()
+            .expect("a set brick is filed under a set");
+        let mut config = crate::profile::config_for(&stage.conn, &stage.profile_id).unwrap();
+        for one in &mut config.style_types {
+            for set in &mut one.families {
+                set.off |= one.key == style.type_key && set.key == family;
+            }
+        }
+        crate::actions::profile::update_config(&stage.conn, &stage.profile_id, &config).unwrap();
+
+        let view = view(&stage.conn, &stage.clip.id, None).unwrap();
+        assert!(
+            view.problems.iter().any(|problem| matches!(
+                problem,
+                Problem::BrickSetOff { place, id, .. } if place == "style" && *id == style.id
+            )),
+            "{:?}",
+            view.problems
+        );
+        assert!(
+            view.prompts
+                .picture
+                .contains("STYLE: neo-traditional tattoo art"),
+            "still in the prompt"
+        );
     }
 
     /// A hero of the inner layer, picked by hand, is drawn whole: its words,

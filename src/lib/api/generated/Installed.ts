@@ -16,4 +16,9 @@ unfit: number,
 /**
  * Previews kept as the first picture of a brick just added (v0.132).
  */
-previews?: number, };
+previews?: number, 
+/**
+ * Deleted bricks installed again by hand, brought back out of the
+ * trash with their pictures (v0.175).
+ */
+restored?: number, };

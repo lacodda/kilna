@@ -52,6 +52,11 @@ pub struct PhraseHit {
     pub house: bool,
     /// How many times this text says it.
     pub count: usize,
+    /// The set it is filed under, switched off since it was written in
+    /// (v0.175): the text still says it, and the pickers no longer offer it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub set_off: Option<Label>,
 }
 
 /// A tag a text says that the dictionary does not know.
@@ -77,6 +82,9 @@ pub struct Reading {
 pub struct Dictionary {
     bricks: Vec<StyleBrick>,
     house: BTreeSet<String>,
+    /// The bricks filed under a set that is switched off, by id, with the
+    /// set's name (v0.175).
+    set_off: BTreeMap<String, Label>,
     /// Normalised phrase → index into `bricks`.
     by_key: BTreeMap<String, usize>,
     /// The phrases as word sequences, longest first: the order a phrase is
@@ -103,7 +111,17 @@ impl Dictionary {
                         .is_some_and(|text| !key_of(text).is_empty())
                 })
                 .collect();
-        Ok(Self::from_bricks(bricks, house(conn, profile_id)?))
+        let config = crate::profile::config_for(conn, profile_id)?;
+        let set_off = bricks
+            .iter()
+            .filter_map(|brick| {
+                style_brick::switched_off(&config, brick)
+                    .map(|family| (brick.id.clone(), family.label.clone()))
+            })
+            .collect();
+        let mut dictionary = Self::from_bricks(bricks, house(conn, profile_id)?);
+        dictionary.set_off = set_off;
+        Ok(dictionary)
     }
 
     pub fn from_bricks(bricks: Vec<StyleBrick>, house: BTreeSet<String>) -> Self {
@@ -123,6 +141,7 @@ impl Dictionary {
         Self {
             bricks,
             house,
+            set_off: BTreeMap::new(),
             by_key,
             by_length,
         }
@@ -279,6 +298,7 @@ fn hit(
         when: brick.when_to_use.clone(),
         house: dictionary.house.contains(&brick.id),
         count: 1,
+        set_off: dictionary.set_off.get(&brick.id).cloned(),
     });
     reading.phrases.len() - 1
 }
