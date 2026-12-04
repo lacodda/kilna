@@ -8,7 +8,7 @@ import { say } from '@/lib/useProfile'
  * and the window's own word for the places no one type fills: the style,
  * the movement, the depth. A place nobody has a word for is said as it is.
  */
-export function placeName(place: string, types: readonly StyleType[], t: TFunction): string {
+function placeName(place: string, types: readonly StyleType[], t: TFunction): string {
   const type = types.find((one) => one.key === place)
   if (type !== undefined) return say(type.label)
   return t(`cover.placeName.${place}`, { defaultValue: place })
