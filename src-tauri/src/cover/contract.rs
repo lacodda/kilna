@@ -40,7 +40,15 @@ pub const NAMESPACES: [&str; 7] = [
 /// otherwise, naming the tag: one written wrong would never meet anything,
 /// and nothing would say so.
 pub fn check_tag(tag: &str) -> crate::error::Result<()> {
-    let refused = || crate::error::Error::refused("style.badContractTag").param("tag", tag);
+    if well_formed(tag) {
+        Ok(())
+    } else {
+        Err(crate::error::Error::refused("style.badContractTag").param("tag", tag))
+    }
+}
+
+/// The shape [`check_tag`] holds a tag to.
+fn well_formed(tag: &str) -> bool {
     let word = |text: &str| {
         text.chars()
             .next()
@@ -50,23 +58,19 @@ pub fn check_tag(tag: &str) -> crate::error::Result<()> {
                 .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
     };
     let Some((space, value)) = tag.split_once(':') else {
-        return Err(refused());
+        return false;
     };
     if !word(space) {
-        return Err(refused());
+        return false;
     }
     if space == "crop" {
         let crop = value
             .strip_prefix("min:")
             .or_else(|| value.strip_prefix("max:"))
             .unwrap_or(value);
-        return if CROPS.contains(&crop) {
-            Ok(())
-        } else {
-            Err(refused())
-        };
+        return CROPS.contains(&crop);
     }
-    if word(value) { Ok(()) } else { Err(refused()) }
+    word(value)
 }
 
 /// The tag of a crop - and of a size that fills the frame with a face or the
