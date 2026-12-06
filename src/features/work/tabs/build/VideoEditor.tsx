@@ -146,6 +146,10 @@ export function VideoEditor({
         <div className="flex flex-wrap items-end gap-3">
           {seconds('lead_in', t('build.leadIn'))}
           {seconds('tail', t('build.tail'))}
+        </div>
+        {/* A row of its own: a segment is shorter than a number box, and
+            beside them its caption stood lower than theirs. */}
+        <div className="flex flex-wrap items-end gap-3">
           <Framing aspect={plan.aspect} fit={plan.fit} onChange={onChange} />
         </div>
       </section>
@@ -270,7 +274,7 @@ function VideoBar({ plan, onChange }: { plan: Plan; onChange: (patch: Timeline) 
   return (
     <div className="relative h-12 w-full">
       <div
-        className="flex h-full w-full overflow-hidden rounded-md bg-soft"
+        className="flex h-12 w-full overflow-hidden rounded-md bg-soft"
         role="img"
         aria-label={t('build.v1Bar', {
           lead: formatSeconds(plan.leadIn),

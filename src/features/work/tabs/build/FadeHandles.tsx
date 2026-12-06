@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 /** Which end of a track a fade stands at. */
 export type FadeEnd = 'in' | 'out'
@@ -178,7 +179,7 @@ function Handle({
       aria-valuetext={said}
       title={`${label}: ${said}`}
       data-fade={end}
-      className="group pointer-events-auto absolute top-0 flex -translate-x-1/2 cursor-ew-resize touch-none flex-col items-center gap-0.5 outline-none select-none"
+      className="group pointer-events-auto absolute top-0 flex w-4 -translate-x-1/2 cursor-ew-resize touch-none justify-center outline-none select-none"
       style={{ left }}
       onKeyDown={onKeyDown}
       onPointerDown={onPointerDown}
@@ -187,7 +188,14 @@ function Handle({
       onDoubleClick={onDoubleClick}
     >
       <span className="size-3 rounded-sm border border-bg bg-accent shadow-sm group-focus-visible:ring-2 group-focus-visible:ring-accent" />
-      <span className="rounded-sm bg-bg/80 px-1 font-mono text-xs leading-tight text-dim">
+      {/* The length reads towards the middle of the track, from the knob's
+          centre: a fade at the very start or end stays inside the track. */}
+      <span
+        className={cn(
+          'absolute top-3.5 rounded-sm bg-bg/80 px-1 font-mono text-xs leading-tight whitespace-nowrap text-dim',
+          end === 'in' ? 'left-1/2' : 'right-1/2',
+        )}
+      >
         {said}
       </span>
     </div>
