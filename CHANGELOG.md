@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.176.0] - 2026-12-06
+
+### Bug Fixes
+- Keep the framing on its own row and fade lengths in the track
+
+### Features
+- Render a simple video from files on disk, tall or square
+
 ## [0.175.0] - 2026-12-04
 
 ### Bug Fixes
