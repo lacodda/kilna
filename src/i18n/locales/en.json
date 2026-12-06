@@ -193,7 +193,8 @@
     "screens": "Screens",
     "appearance": "Theme and language",
     "canon": "Canon",
-    "register": "Register"
+    "register": "Register",
+    "tools": "Tools"
   },
   "themeName": {
     "system": "System theme",
@@ -5962,7 +5963,8 @@
       "styles": "The style dictionary: the phrases a prompt for a picture or a sound is built from.",
       "journal": "Everything done in this space, by you and by agents, newest first - and what can be undone.",
       "trash": "What was deleted, kept until you empty it.",
-      "settings": "The application’s settings above, the open space’s below: its profile, its skills, its plugins and its data."
+      "settings": "The application’s settings above, the open space’s below: its profile, its skills, its plugins and its data.",
+      "tools": "Tools for files from disk: a simple video from a picture and a track, rendered into a work or into any file."
     }
   },
   "intake": {
@@ -6043,7 +6045,15 @@
     "waveform": "The track plays from {{from}} to {{to}}; drag an edge to trim it",
     "decoding": "Reading the track…",
     "noWaveform": "No waveform here: this window cannot decode sound",
-    "cannotDecode": "The track cannot be read here; the render can still read it"
+    "cannotDecode": "The track cannot be read here; the render can still read it",
+    "aspect": "Frame",
+    "fit": "Fit",
+    "fits": {
+      "black": "Whole, over black",
+      "blur": "Whole, over its blur",
+      "crop": "Cropped to fill"
+    },
+    "fadeValue": "{{seconds}} s"
   },
   "quota": {
     "summary": "Rules checked: {{rules}} · works: {{works}} · breaches: {{count}}",
@@ -6445,5 +6455,30 @@
   },
   "colour": {
     "pick": "Pick {{what}}"
+  },
+  "tools": {
+    "title": "Tools",
+    "simpleVideo": {
+      "name": "Simple video",
+      "hint": "A picture or a loop over a track, from files on disk",
+      "intro": "Drop a picture or a loop and a track here, or choose them. Set the two tracks as on a work’s Build tab, then render the video into a work or into any file.",
+      "noPicture": "No picture yet: choose one or drop it here",
+      "noTrack": "No track yet: choose one or drop it here",
+      "choosePicture": "Choose a picture…",
+      "chooseTrack": "Choose a track…",
+      "pictures": "A picture or a loop",
+      "tracks": "A track",
+      "video": "Video",
+      "into": "Where it goes",
+      "intoFile": "Into a file",
+      "intoWork": "Into a work",
+      "chooseWork": "Choose a work…",
+      "chooseFile": "Choose a file…",
+      "needsInto": "Choose where the video goes",
+      "rendered": "The video is rendered",
+      "openWork": "Open the work",
+      "showFile": "Show in folder",
+      "notTaken": "A simple video cannot use these: {{names}}"
+    }
   }
 }

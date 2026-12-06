@@ -1379,6 +1379,13 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     // A work's simple video is built from nothing until a test gives it a
     // picture and a track (v0.149).
     build_sources: () => ({ picture: null, looped: false, track: null, track_name: null }),
+    // The endings a simple video's files can have, as the backend lists them
+    // (v0.176).
+    build_endings: () => ({
+      stills: ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif'],
+      loops: ['mp4', 'mov', 'webm', 'mkv'],
+      tracks: ['wav', 'flac', 'mp3', 'm4a', 'aac', 'ogg', 'opus', 'aiff'],
+    }),
     plugins_folder: () => 'C:/workspace/plugins',
     assistant_settings: () => ({
       parallel_runs: 3,

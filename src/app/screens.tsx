@@ -13,6 +13,7 @@ import {
   Settings,
   Shapes,
   Trash2,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react'
 import type { ProfileConfig } from '@/lib/api/types'
@@ -30,6 +31,7 @@ import { RegisterView } from '@/features/register/RegisterView'
 import { SettingsView } from '@/features/settings/SettingsView'
 import { Styleguide } from '@/features/styleguide/Styleguide'
 import { StylesView } from '@/features/styles/StylesView'
+import { ToolsView } from '@/features/tools/ToolsView'
 import { TrashView } from '@/features/trash/TrashView'
 import { WorksScreen } from '@/features/work/WorksScreen'
 
@@ -121,6 +123,16 @@ export const SCREENS: readonly ScreenSpec[] = [
     jump: 'k',
     headed: true,
     render: (open) => <CalendarView onSelect={open} />,
+  },
+  {
+    // What works on files from disk rather than on the space's works
+    // (v0.176): a simple video from a picture and a track, into a work or a
+    // file. The open tool is in the address, as a section of Settings is.
+    key: 'tools',
+    path: '/tools/:tool?',
+    nav: 'nav.tools',
+    rail: { group: 'work', icon: Wrench },
+    render: () => <ToolsView />,
   },
   {
     // The albums, books and seasons, first of the library as the mockup has

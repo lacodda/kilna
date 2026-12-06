@@ -211,6 +211,18 @@ pub struct Invocation<'a> {
     /// The plugin's settings as they stand: what was set in the window, and
     /// the defaults of its manifest for the rest (v0.108).
     pub settings: Map<String, Value>,
+    /// The language the window speaks, as its two-letter code - `en`, `ru`
+    /// (v0.176): what the plugin says back, its progress and its failures,
+    /// it says in this. Left out when the window named none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+}
+
+/// A language as a plugin is told it: the base of the tag the window gave,
+/// lower-case - `ru` for `ru-RU` - or none for a tag that is no language.
+pub fn language_of(tag: Option<&str>) -> Option<String> {
+    let base = tag?.trim().split(['-', '_']).next()?.to_ascii_lowercase();
+    (base.len() >= 2 && base.chars().all(|c| c.is_ascii_alphabetic())).then_some(base)
 }
 
 /// What a plugin may send back.
@@ -1020,6 +1032,7 @@ mod tests {
                 target: Target::Release,
                 subject: json!({ "id": "r1" }),
                 settings: Map::new(),
+                language: None,
             };
             let cancel = std::sync::atomic::AtomicBool::new(false);
             let run = || {
@@ -1107,12 +1120,39 @@ mod tests {
             target: Target::Cuts,
             subject: json!({ "id": "w1" }),
             settings: json!({ "channel": "Sea" }).as_object().unwrap().clone(),
+            language: None,
         };
 
         let sent = serde_json::to_value(&invocation).unwrap();
 
         assert_eq!(sent["settings"]["channel"], json!("Sea"));
         assert_eq!(sent["target"], json!("cuts"));
+        assert!(
+            sent.get("language").is_none(),
+            "no language named, none sent"
+        );
+    }
+
+    /// The window's language travels as its base, so a plugin need know no
+    /// regions: `ru-RU` is `ru`, and what is no language is none.
+    #[test]
+    fn an_invocation_names_the_windows_language_by_its_base() {
+        assert_eq!(language_of(Some("ru-RU")).as_deref(), Some("ru"));
+        assert_eq!(language_of(Some(" EN ")).as_deref(), Some("en"));
+        assert_eq!(language_of(Some("pt_BR")).as_deref(), Some("pt"));
+        assert_eq!(language_of(Some("")), None);
+        assert_eq!(language_of(Some("1")), None);
+        assert_eq!(language_of(None), None);
+
+        let invocation = Invocation {
+            command: "render",
+            target: Target::Work,
+            subject: json!({ "id": "w1" }),
+            settings: Map::new(),
+            language: language_of(Some("ru-RU")),
+        };
+        let sent = serde_json::to_value(&invocation).unwrap();
+        assert_eq!(sent["language"], json!("ru"));
     }
 
     /// One plugin that never answers must not hold the list: it is listed, with

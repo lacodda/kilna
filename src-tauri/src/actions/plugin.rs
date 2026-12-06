@@ -8,6 +8,7 @@
 use std::path::Path;
 
 use rusqlite::Connection;
+use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 use crate::error::{Error, Result};
@@ -145,6 +146,95 @@ pub fn subject(conn: &Connection, target: Target, id: &str) -> Result<Value> {
             Ok(value)
         }
     }
+}
+
+/// Files from disk a command is run on instead of a row (v0.176, FR-15):
+/// what the Tools screen hands the simple-video renderer - a picture and a
+/// track that belong to no work, the timeline set for them, and where the
+/// video goes.
+#[derive(Debug, Clone, Default, Deserialize, ts_rs::TS)]
+pub struct FileSubject {
+    /// The picture, whole: a still or a loop.
+    #[serde(default)]
+    pub picture: Option<String>,
+    /// The sound, whole.
+    #[serde(default)]
+    pub track: Option<String>,
+    /// What the plugin reads as the subject's fields: the timeline the
+    /// screen set, under `simple_video`. Kept nowhere.
+    #[serde(default)]
+    #[ts(type = "Record<string, unknown>")]
+    pub meta: Map<String, Value>,
+    /// Where what the command makes goes; none for one that makes nothing,
+    /// a measure.
+    #[serde(default)]
+    pub into: Option<Destination>,
+}
+
+/// Where a run on files puts what it makes.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, ts_rs::TS)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum Destination {
+    /// Into a work: its folder, as a render on the work itself would, and
+    /// its finished file once made.
+    Work { id: String },
+    /// A file the person chose, whole.
+    File { path: String },
+}
+
+/// The subject a run on files is handed: the shape a work travels in, so a
+/// plugin reads it as it reads any work - `cover` the picture, `file` the
+/// track, `meta` the timeline - with nothing borrowed from a work but where
+/// the video goes. Into a work, its id, title, kind and folder; into a file,
+/// the file as `save_as`, and its folder and name as `folder` and `title`
+/// for a plugin that knows no `save_as`.
+pub fn files_subject(conn: &Connection, files: &FileSubject) -> Result<Value> {
+    let stem = |path: &str| {
+        Path::new(path)
+            .file_stem()
+            .map(|stem| stem.to_string_lossy().into_owned())
+    };
+    let mut subject = json!({
+        "title": files.track.as_deref().and_then(stem).unwrap_or_default(),
+        "folder": Value::Null,
+        "cover": files.picture,
+        "file": files.track.as_ref().map(|path| json!({ "path": path })),
+        "files": [],
+        "donors": [],
+        "meta": files.meta,
+    });
+    let Some(object) = subject.as_object_mut() else {
+        return Ok(subject);
+    };
+    match &files.into {
+        Some(Destination::Work { id }) => {
+            let found = work::get(conn, id)?.ok_or_else(|| Error::not_found("work", id))?;
+            let config = crate::profile::config_for(conn, &found.profile_id)?;
+            let place = crate::folder::locate(conn, &config, &found)?;
+            object.insert("id".into(), Value::String(found.id.clone()));
+            object.insert("title".into(), Value::String(found.title.clone()));
+            object.insert("kind".into(), Value::String(found.kind.clone()));
+            object.insert("folder".into(), folder_of(&place));
+        }
+        Some(Destination::File { path }) => {
+            let file = Path::new(path);
+            object.insert("save_as".into(), Value::String(path.clone()));
+            object.insert(
+                "title".into(),
+                Value::String(stem(path).unwrap_or_default()),
+            );
+            object.insert(
+                "folder".into(),
+                file.parent()
+                    .filter(|folder| !folder.as_os_str().is_empty())
+                    .map_or(Value::Null, |folder| {
+                        Value::String(folder.to_string_lossy().into_owned())
+                    }),
+            );
+        }
+        None => {}
+    }
+    Ok(subject)
 }
 
 /// A work as the chain names it.
@@ -551,6 +641,71 @@ mod tests {
         assert_eq!(files.len(), 1);
         assert_eq!(files[0]["name"], "mix.wav");
         assert!(files[0]["path"].as_str().unwrap().ends_with(".wav"));
+    }
+
+    /// Files from disk travel in a work's shape: the picture as the cover,
+    /// the track as the finished file, the screen's timeline as the fields -
+    /// and where the video goes, a work's folder or a file named whole, with
+    /// nothing else of a work handed over.
+    #[test]
+    fn files_from_disk_are_handed_in_a_works_shape_with_where_they_go() {
+        let (conn, _profile_id, root, _song, clip, _short) = a_family();
+        let timeline = json!({ "simple_video": { "aspect": "9:16", "fit": "blur" } });
+        let files = |into: Option<Destination>| FileSubject {
+            picture: Some("D:/stills/sea.png".into()),
+            track: Some("D:/mixes/Tide final.wav".into()),
+            meta: timeline.as_object().unwrap().clone(),
+            into,
+        };
+
+        let measured = files_subject(&conn, &files(None)).unwrap();
+        assert_eq!(measured["cover"], json!("D:/stills/sea.png"));
+        assert_eq!(measured["file"]["path"], json!("D:/mixes/Tide final.wav"));
+        assert_eq!(measured["meta"]["simple_video"]["fit"], json!("blur"));
+        assert_eq!(measured["title"], json!("Tide final"));
+        assert_eq!(measured["folder"], Value::Null);
+        assert!(measured.get("save_as").is_none());
+        assert_eq!(measured["donors"], json!([]), "no work's donors borrowed");
+
+        let into_work = files_subject(
+            &conn,
+            &files(Some(Destination::Work {
+                id: clip.id.clone(),
+            })),
+        )
+        .unwrap();
+        assert_eq!(into_work["id"], json!(clip.id));
+        assert_eq!(into_work["title"], json!(clip.title));
+        assert_eq!(
+            into_work["folder"],
+            json!(root.path().join("videos").join(&clip.id).to_string_lossy()),
+            "the work's own folder, as a render on the work would use"
+        );
+        assert_eq!(
+            into_work["meta"]["simple_video"]["aspect"],
+            json!("9:16"),
+            "the screen's timeline, not the work's"
+        );
+        assert!(
+            files_subject(
+                &conn,
+                &files(Some(Destination::Work {
+                    id: "no-such-work".into()
+                }))
+            )
+            .is_err()
+        );
+
+        let into_file = files_subject(
+            &conn,
+            &files(Some(Destination::File {
+                path: "E:/out/Tide cut.mp4".into(),
+            })),
+        )
+        .unwrap();
+        assert_eq!(into_file["save_as"], json!("E:/out/Tide cut.mp4"));
+        assert_eq!(into_file["title"], json!("Tide cut"));
+        assert_eq!(into_file["folder"], json!("E:/out"));
     }
 
     /// Marks reach the Score tab as a proposal under the plugin's name, held to

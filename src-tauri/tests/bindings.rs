@@ -316,6 +316,8 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::plugin::manifest::Target,
         kilna_lib::commands::plugins::PluginReply,
         kilna_lib::build::BuildSources,
+        kilna_lib::build::Endings,
+        kilna_lib::actions::plugin::FileSubject,
         kilna_lib::commands::plugins::PluginProgress,
         kilna_lib::plugin::PluginCandidate,
         kilna_lib::plugin::settings::PluginMonthQuota,

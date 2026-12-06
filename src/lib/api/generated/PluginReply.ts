@@ -11,6 +11,12 @@ export type PluginReply = {
  */
 message: string | null, 
 /**
+ * The fields it returned (v0.176): merged into the row it ran on, and
+ * handed back either way - a run on files has no row to keep them in,
+ * and the window reads a measure from here.
+ */
+meta: Record<string, unknown>, 
+/**
  * The files it says it made.
  */
 files: Array<string>, 

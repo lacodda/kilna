@@ -14,6 +14,8 @@ export const SCREENS: [path: string, shows: string][] = [
   ['/dashboard', 'Harbour Lights'],
   ['/catalogue', 'Harbour Lights'],
   ['/calendar', 'Paper Lanterns (clip)'],
+  // Without the renderer installed the tool says where it is turned on.
+  ['/tools', en.build.noRenderer],
   ['/collections', 'Riverside'],
   [`/collections/${IDS.collection}`, en.collections.works],
   // The first shelf is the phrases (ADR 0064); the studio keeps none.

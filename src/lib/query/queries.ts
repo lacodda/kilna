@@ -63,7 +63,7 @@ import {
   wordsFromTexts,
   workRepeats,
 } from '@/lib/api/register'
-import { buildSources, listPlugins, pluginsFolder } from '@/lib/api/plugins'
+import { buildEndings, buildSources, listPlugins, pluginsFolder } from '@/lib/api/plugins'
 import {
   calendar,
   previewLanding,
@@ -497,6 +497,9 @@ export const queries = {
   plugins: () => queryOptions({ queryKey: keys.plugins, queryFn: listPlugins }),
   buildSources: (workId: string) =>
     queryOptions({ queryKey: keys.buildSources(workId), queryFn: () => buildSources(workId) }),
+  // The build's own lists: they change with the build, never while it runs.
+  buildEndings: () =>
+    queryOptions({ queryKey: keys.buildEndings, queryFn: buildEndings, staleTime: Infinity }),
   pluginsFolder: () => queryOptions({ queryKey: keys.pluginsFolder, queryFn: pluginsFolder }),
   workspacePath: () => queryOptions({ queryKey: keys.workspacePath, queryFn: workspacePath }),
   // Read from the disk each time it is asked: a file chosen a moment ago may

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   clips,
   defaultsOf,
+  frameOf,
   peaksOf,
   pictureAt,
+  placeIn,
   planOf,
   soundAt,
   storedOf,
@@ -63,5 +65,28 @@ describe('the timeline of a simple video', () => {
     expect(peaksOf([left, right], 2).map((p) => Math.round(p * 100))).toEqual([50, 95])
     expect(clips(0.9, 0)).toBe(false)
     expect(clips(0.9, 3)).toBe(true)
+  })
+
+  // v0.176: the frame's shape and how the picture takes it, as the plugin
+  // reads them - wide over black where nothing is set.
+  it('keeps the frame and the fit the plugin knows, and frames by them', () => {
+    const kept = timelineOf({ simple_video: { aspect: '9:16', fit: 'blur', lead_in: 1 } })
+    expect(kept).toEqual({ aspect: '9:16', fit: 'blur', lead_in: 1 })
+    expect(storedOf(kept)).toEqual({ lead_in: 1, aspect: '9:16', fit: 'blur' })
+    expect(timelineOf({ simple_video: { aspect: '4:3', fit: 'stretch' } })).toEqual({})
+    const plan = planOf({}, 10, defaults)
+    expect([plan.aspect, plan.fit]).toEqual(['16:9', 'black'])
+    expect(frameOf('16:9', 1080)).toEqual({ width: 1920, height: 1080 })
+    expect(frameOf('9:16', 1080)).toEqual({ width: 1080, height: 1920 })
+    expect(frameOf('1:1', 1080)).toEqual({ width: 1080, height: 1080 })
+  })
+
+  it('fits a wide picture whole into a tall frame, or covers the frame with it', () => {
+    const frame = { width: 1080, height: 1920 }
+    const wide = { w: 1920, h: 1080 }
+    expect(placeIn(wide, frame, false)).toEqual({ x: 0, y: 656.25, w: 1080, h: 607.5 })
+    const covered = placeIn(wide, frame, true)
+    expect([covered.h, covered.y]).toEqual([1920, 0])
+    expect(covered.x).toBeCloseTo((1080 - (1920 * 1920) / 1080) / 2)
   })
 })
