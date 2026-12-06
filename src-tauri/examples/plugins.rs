@@ -83,6 +83,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             target: Target::Work,
             subject: subject.clone(),
             settings: manifest.values(&plugin::settings::kept(&conn, &usable.executable)?.settings),
+            language: Some("en".into()),
         },
         plugin::Run {
             limit: command.allowance(),

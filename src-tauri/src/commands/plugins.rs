@@ -6,12 +6,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{Map, Value};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::actions;
+use crate::actions::plugin::{Destination, FileSubject};
 use crate::error::{Error, Result};
-use crate::plugin::{self, Progress, manifest::Plugin, manifest::Target};
+use crate::plugin::{self, Outcome, Progress, manifest::Plugin, manifest::Target};
 use crate::state::AppState;
 
 /// The event a running plugin's progress reaches the window by.
@@ -137,6 +138,11 @@ pub struct PluginProgress {
 pub struct PluginReply {
     /// The plugin's own words, when it said any.
     pub message: Option<String>,
+    /// The fields it returned (v0.176): merged into the row it ran on, and
+    /// handed back either way - a run on files has no row to keep them in,
+    /// and the window reads a measure from here.
+    #[ts(type = "Record<string, unknown>")]
+    pub meta: Map<String, Value>,
     /// The files it says it made.
     pub files: Vec<String>,
     /// The one of them that is now the work's finished file - found by the
@@ -150,44 +156,39 @@ pub struct PluginReply {
     pub quota: Option<plugin::PluginQuota>,
 }
 
-/// Run a plugin command against a release or a work, and keep whatever it
-/// returns in that row's fields.
-///
-/// The workspace is let go while the plugin runs: it is someone else's
-/// executable, and the window must not wait on it for every other read. The
-/// run takes as long as its command's allowance says, reports its progress as
-/// [`PROGRESS_EVENT`] under the `run` id the window gave, and stops at once
-/// when [`cancel_plugin`] names that id.
-#[tauri::command(async)]
-pub fn run_plugin(
-    app: AppHandle,
-    state: State<'_, AppState>,
+/// A plugin found, on and able to run one of its commands, with what every
+/// run of it is handed besides its subject.
+struct Ready {
     executable: String,
-    command: String,
-    target: Target,
-    id: String,
-    run: String,
-) -> Result<PluginReply> {
-    let found = plugin::find(&plugin_directory(&state), &executable)
-        .ok_or_else(|| Error::not_found("plugin", executable.clone()))?;
+    path: std::path::PathBuf,
+    /// What was set for it, the defaults of the rest, and its secrets.
+    settings: Map<String, Value>,
+    /// The command's allowance.
+    limit: std::time::Duration,
+    /// The plugin and its version, as what it heard is credited.
+    heard_by: String,
+}
+
+/// The plugin named, ready to run `command` - or why it cannot be.
+fn ready(state: &AppState, executable: &str, command: &str) -> Result<Ready> {
+    let found = plugin::find(&plugin_directory(state), executable)
+        .ok_or_else(|| Error::not_found("plugin", executable.to_owned()))?;
     if !found.usable {
         return Err(Error::refused("plugin.unusable")
-            .param("plugin", executable.as_str())
+            .param("plugin", executable)
             .param("reason", found.reason.map(Value::from).unwrap_or_default()));
     }
-    let kept = plugin::settings::kept(&state.conn(), &executable)?;
+    let kept = plugin::settings::kept(&state.conn(), executable)?;
     if !kept.enabled {
-        return Err(Error::refused("plugin.turnedOff").param("plugin", executable.as_str()));
+        return Err(Error::refused("plugin.turnedOff").param("plugin", executable));
     }
     let mut settings = found
         .manifest
         .as_ref()
-        .map_or_else(serde_json::Map::new, |manifest| {
-            manifest.values(&kept.settings)
-        });
+        .map_or_else(Map::new, |manifest| manifest.values(&kept.settings));
     // The secrets kept on this machine join the settings the plugin is
     // handed, and only there (v0.155).
-    settings.extend(plugin::settings::secrets(state.app_dir(), &executable));
+    settings.extend(plugin::settings::secrets(state.app_dir(), executable));
     let limit = found
         .manifest
         .as_ref()
@@ -197,44 +198,92 @@ pub fn run_plugin(
         Some(manifest) => format!("{} {}", found.executable, manifest.version),
         None => found.executable.clone(),
     };
+    Ok(Ready {
+        executable: found.executable,
+        path: std::path::PathBuf::from(found.path),
+        settings,
+        limit,
+        heard_by,
+    })
+}
 
-    let subject = actions::plugin::subject(&state.conn(), target, &id)?;
+/// Run one invocation, followed: counted among what keeps the application
+/// busy, its progress said as [`PROGRESS_EVENT`] under the `run` id the
+/// window gave, and stopped at once when [`cancel_plugin`] names that id.
+fn followed(
+    app: &AppHandle,
+    run: &str,
+    ready: &Ready,
+    invocation: &plugin::Invocation<'_>,
+) -> Result<Outcome> {
     let cancel = Arc::new(AtomicBool::new(false));
     if let Ok(mut running) = RUNNING.lock() {
-        running.insert(run.clone(), cancel.clone());
+        running.insert(run.to_owned(), cancel.clone());
     }
-    super::activity::announce(&app);
+    super::activity::announce(app);
     let mut on_progress = |progress: Progress| {
         let _ = app.emit(
             PROGRESS_EVENT,
             PluginProgress {
-                run: run.clone(),
+                run: run.to_owned(),
                 progress,
             },
         );
     };
     let outcome = plugin::invoke(
-        std::path::Path::new(&found.path),
-        &plugin::Invocation {
-            command: &command,
-            target,
-            subject,
-            settings,
-        },
+        &ready.path,
+        invocation,
         plugin::Run {
-            limit,
+            limit: ready.limit,
             cancel: &cancel,
             on_progress: &mut on_progress,
         },
     );
     if let Ok(mut running) = RUNNING.lock() {
-        running.remove(&run);
+        running.remove(run);
     }
-    super::activity::announce(&app);
-    let outcome = outcome?;
+    super::activity::announce(app);
+    outcome
+}
+
+/// Run a plugin command against a release or a work, and keep whatever it
+/// returns in that row's fields.
+///
+/// The workspace is let go while the plugin runs: it is someone else's
+/// executable, and the window must not wait on it for every other read. The
+/// run takes as long as its command's allowance says, reports its progress as
+/// [`PROGRESS_EVENT`] under the `run` id the window gave, and stops at once
+/// when [`cancel_plugin`] names that id. `language` is the window's, which
+/// the plugin is told to speak (v0.176).
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn run_plugin(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    executable: String,
+    command: String,
+    target: Target,
+    id: String,
+    run: String,
+    language: Option<String>,
+) -> Result<PluginReply> {
+    let ready = ready(&state, &executable, &command)?;
+    let subject = actions::plugin::subject(&state.conn(), target, &id)?;
+    let outcome = followed(
+        &app,
+        &run,
+        &ready,
+        &plugin::Invocation {
+            command: &command,
+            target,
+            subject,
+            settings: ready.settings.clone(),
+            language: plugin::language_of(language.as_deref()),
+        },
+    )?;
 
     actions::plugin::keep(&state.conn(), target, &id, &outcome.meta)?;
-    count_quota(&state, &executable, outcome.quota.as_ref());
+    count_quota(&state, &ready.executable, outcome.quota.as_ref());
     // A picture generator's files are the cover's to choose from (v0.158):
     // every picture it made, its candidates' too, set beside the cover.
     let candidates = outcome.candidates;
@@ -254,7 +303,7 @@ pub fn run_plugin(
         None
     };
     if target == Target::Cuts {
-        actions::plugin::keep_heard(&state.conn(), &id, &heard_by, &outcome.suggestions)?;
+        actions::plugin::keep_heard(&state.conn(), &id, &ready.heard_by, &outcome.suggestions)?;
     }
     // Only where a judge is offered: a score from a command that is not one has
     // no tab waiting for it, and no one who asked.
@@ -269,10 +318,64 @@ pub fn run_plugin(
     };
     Ok(PluginReply {
         message: outcome.message,
+        meta: outcome.meta,
         files: outcome.files,
         finished,
         proposed_score,
         candidates,
+        quota: outcome.quota,
+    })
+}
+
+/// Run a plugin command on files from disk rather than on a row (v0.176,
+/// FR-15): the Tools screen's render of a picture and a track, into a work
+/// or a file of the person's choosing, and its measure of the track.
+///
+/// The plugin is handed the files in a work's shape
+/// ([`actions::plugin::files_subject`]) under the command's target, `work`.
+/// What it returns as fields is kept nowhere - no row was its subject - and
+/// comes back in the reply; a video made into a work becomes that work's
+/// finished file as a render on the work would. Followed and stopped as
+/// [`run_plugin`] is.
+#[tauri::command(async)]
+#[allow(clippy::needless_pass_by_value)]
+pub fn run_plugin_on_files(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    executable: String,
+    command: String,
+    files: FileSubject,
+    run: String,
+    language: Option<String>,
+) -> Result<PluginReply> {
+    let ready = ready(&state, &executable, &command)?;
+    let subject = actions::plugin::files_subject(&state.conn(), &files)?;
+    let outcome = followed(
+        &app,
+        &run,
+        &ready,
+        &plugin::Invocation {
+            command: &command,
+            target: Target::Work,
+            subject,
+            settings: ready.settings.clone(),
+            language: plugin::language_of(language.as_deref()),
+        },
+    )?;
+    count_quota(&state, &ready.executable, outcome.quota.as_ref());
+    let finished = match &files.into {
+        Some(Destination::Work { id }) => {
+            actions::plugin::keep_files(&state.conn(), id, &outcome.files)?
+        }
+        Some(Destination::File { .. }) | None => None,
+    };
+    Ok(PluginReply {
+        message: outcome.message,
+        meta: outcome.meta,
+        files: outcome.files,
+        finished,
+        proposed_score: None,
+        candidates: outcome.candidates,
         quota: outcome.quota,
     })
 }
@@ -359,30 +462,15 @@ pub fn run_plugin_batch(
     ids: Vec<String>,
     parallelism: u8,
     batch: String,
+    language: Option<String>,
 ) -> Result<PluginBatchReport> {
-    let found = plugin::find(&plugin_directory(&state), &executable)
-        .ok_or_else(|| Error::not_found("plugin", executable.clone()))?;
-    if !found.usable {
-        return Err(Error::refused("plugin.unusable")
-            .param("plugin", executable.as_str())
-            .param("reason", found.reason.map(Value::from).unwrap_or_default()));
-    }
-    let kept = plugin::settings::kept(&state.conn(), &executable)?;
-    if !kept.enabled {
-        return Err(Error::refused("plugin.turnedOff").param("plugin", executable.as_str()));
-    }
-    let mut settings = found
-        .manifest
-        .as_ref()
-        .map_or_else(serde_json::Map::new, |manifest| {
-            manifest.values(&kept.settings)
-        });
-    settings.extend(plugin::settings::secrets(state.app_dir(), &executable));
-    let limit = found
-        .manifest
-        .as_ref()
-        .and_then(|manifest| manifest.commands.iter().find(|one| one.key == command))
-        .map_or(plugin::PLUGIN_TIMEOUT, plugin::manifest::Command::allowance);
+    let Ready {
+        path,
+        settings,
+        limit,
+        ..
+    } = ready(&state, &executable, &command)?;
+    let language = plugin::language_of(language.as_deref());
 
     // Every subject read first, on this thread: the runs touch no database.
     let mut jobs = std::collections::VecDeque::new();
@@ -401,15 +489,14 @@ pub fn run_plugin_batch(
     }
     super::activity::announce(&app);
 
-    let path = std::path::PathBuf::from(&found.path);
     let mut items = Vec::new();
     let (mut done, mut failed) = (0u32, 0u32);
     let (sender, results) = std::sync::mpsc::channel();
     std::thread::scope(|scope| {
         for _ in 0..usize::from(parallelism.clamp(1, 4)) {
             let sender = sender.clone();
-            let (queue, cancel, path, settings, command) =
-                (&queue, &cancel, &path, &settings, &command);
+            let (queue, cancel, path, settings, command, language) =
+                (&queue, &cancel, &path, &settings, &command, &language);
             scope.spawn(move || {
                 loop {
                     if cancel.load(Ordering::SeqCst) {
@@ -426,6 +513,7 @@ pub fn run_plugin_batch(
                             target: Target::Work,
                             subject,
                             settings: settings.clone(),
+                            language: language.clone(),
                         },
                         plugin::Run {
                             limit,
@@ -495,6 +583,13 @@ pub fn build_sources(
     work_id: String,
 ) -> Result<crate::build::BuildSources> {
     crate::build::sources(&state.conn(), &work_id)
+}
+
+/// The endings a simple video's picture and track can have (v0.176): what
+/// the Tools screen offers to pick, and takes when dropped.
+#[tauri::command]
+pub fn build_endings() -> crate::build::Endings {
+    crate::build::endings()
 }
 
 /// Stop a run the window started. A run already over is nothing to stop.

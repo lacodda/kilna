@@ -306,6 +306,7 @@ export const keys = {
 
   plugins: ['plugins'] as const,
   buildSources: (workId: string) => ['plugins', 'build', workId] as const,
+  buildEndings: ['buildEndings'] as const,
   pluginsFolder: ['pluginsFolder'] as const,
 
   // Facts about this machine's install, asked once per screen that shows them.

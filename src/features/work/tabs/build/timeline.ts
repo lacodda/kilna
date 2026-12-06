@@ -11,6 +11,15 @@ import type { JsonValue, Meta } from '@/lib/api/types'
 /** The key the timeline is kept under in a work's fields. */
 export const TIMELINE_KEY = 'simple_video'
 
+/** The frame's shape (v0.176): wide, tall or square - the plugin's `aspect`. */
+export const ASPECTS = ['16:9', '9:16', '1:1'] as const
+export type Aspect = (typeof ASPECTS)[number]
+
+/** How the picture takes a frame of another shape (v0.176): fitted whole
+ *  over black, fitted whole over its own blur, or cropped to fill it. */
+export const FITS = ['black', 'blur', 'crop'] as const
+export type Fit = (typeof FITS)[number]
+
 /** A timeline as kept: every value optional, a missing one the settings'. */
 export type Timeline = {
   trim_start?: number
@@ -22,7 +31,12 @@ export type Timeline = {
   video_fade_out?: number
   lead_in?: number
   tail?: number
+  aspect?: Aspect
+  fit?: Fit
 }
+
+/** The timeline's values that are seconds or decibels. */
+export type NumberKey = (typeof KEYS)[number]
 
 /** The fades the renderer uses when the timeline names none. */
 export type Defaults = { fade_in: number; fade_out: number }
@@ -42,7 +56,11 @@ const KEYS = [
   'tail',
 ] as const
 
-/** The timeline a work's fields keep: each value a number, the rest left out. */
+const isAspect = (value: unknown): value is Aspect => ASPECTS.includes(value as Aspect)
+const isFit = (value: unknown): value is Fit => FITS.includes(value as Fit)
+
+/** The timeline a work's fields keep: each number a number, the shape and
+ *  the fit one the plugin frames by, the rest left out. */
 export function timelineOf(meta: Meta): Timeline {
   const kept = meta[TIMELINE_KEY]
   if (kept === null || typeof kept !== 'object' || Array.isArray(kept)) return {}
@@ -51,6 +69,8 @@ export function timelineOf(meta: Meta): Timeline {
     const value = kept[key]
     if (typeof value === 'number' && Number.isFinite(value)) out[key] = value
   }
+  if (isAspect(kept.aspect)) out.aspect = kept.aspect
+  if (isFit(kept.fit)) out.fit = kept.fit
   return out
 }
 
@@ -61,6 +81,8 @@ export function storedOf(timeline: Timeline): JsonValue {
     const value = timeline[key]
     if (value !== undefined) out[key] = Math.round(value * 1000) / 1000
   }
+  if (timeline.aspect !== undefined) out.aspect = timeline.aspect
+  if (timeline.fit !== undefined) out.fit = timeline.fit
   return out
 }
 
@@ -87,6 +109,8 @@ export type Plan = {
   tail: number
   /** The whole video: the picture before the sound, the sound, after it. */
   total: number
+  aspect: Aspect
+  fit: Fit
 }
 
 /** The plan a render of a track `length` seconds long follows. */
@@ -112,7 +136,39 @@ export function planOf(timeline: Timeline, length: number, defaults: Defaults): 
     leadIn,
     tail,
     total: leadIn + sound + tail,
+    aspect: timeline.aspect ?? '16:9',
+    fit: timeline.fit ?? 'black',
   }
+}
+
+/** A frame of `aspect` whose short side is `short`, width by height - as
+ *  the plugin makes it at its preset's short side. */
+export function frameOf(aspect: Aspect, short: number): { width: number; height: number } {
+  const long = Math.round((short * 16) / 9)
+  if (aspect === '9:16') return { width: short, height: long }
+  if (aspect === '1:1') return { width: short, height: short }
+  return { width: long, height: short }
+}
+
+/** The share of the frame's short side the blur behind a fitted picture
+ *  spreads over - the plugin's own, so the preview blurs as the render. */
+export const BLUR_SHARE = 27
+
+/** Where a picture of `natural` size is drawn in a frame of `frame` size. */
+export type Placement = { x: number; y: number; w: number; h: number }
+
+/** A picture placed in a frame: fitted whole, centred, or covering it whole,
+ *  centred, what stands outside to be cut. */
+export function placeIn(
+  natural: { w: number; h: number },
+  frame: { width: number; height: number },
+  cover: boolean,
+): Placement {
+  const scales = [frame.width / natural.w, frame.height / natural.h]
+  const scale = cover ? Math.max(...scales) : Math.min(...scales)
+  const w = natural.w * scale
+  const h = natural.h * scale
+  return { x: (frame.width - w) / 2, y: (frame.height - h) / 2, w, h }
 }
 
 /** How bright the picture is at second `t` of the video, from 0 to 1. */

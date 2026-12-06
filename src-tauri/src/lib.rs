@@ -658,6 +658,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::plugins::set_plugin_enabled,
             commands::plugins::set_plugin_setting,
             commands::plugins::run_plugin,
+            commands::plugins::run_plugin_on_files,
             commands::plugins::cancel_plugin,
             commands::plugins::keep_plugin_candidate,
             commands::plugins::run_plugin_batch,
@@ -681,6 +682,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::assistant::active_task_times,
             commands::works::works_media,
             commands::plugins::build_sources,
+            commands::plugins::build_endings,
         ])
         .build({
             let mut context = tauri::generate_context!();

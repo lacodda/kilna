@@ -1,6 +1,6 @@
 ---
 title: Writing a plugin
-description: The plugin protocol — --manifest, run with JSON on stdin, what a work is handed, the outcome shape, settings kilna draws, a judge's score, words by language, progress on stderr, and how returned metadata and files are kept.
+description: The plugin protocol — --manifest, run with JSON on stdin, what a work is handed, files from disk handed as a work, the outcome shape, settings kilna draws, a judge's score, words by language, the window's language, progress on stderr, and how returned metadata and files are kept.
 ---
 
 Integrations in kilna are ordinary executables, not a plugin API kilna's
@@ -96,6 +96,12 @@ word by language beside it: `labels` for a `label`, `descriptions` for a
 The window takes its own language's, and falls back to the plain field: a
 plugin that says nothing about Russian still has a button in a Russian window.
 
+What a plugin says while it runs - its progress, its `message`, its `error` -
+is its own to word. Since v0.176 every invocation names the window's language
+as `language`, the base of its tag (`"en"`, `"ru"`), so a plugin can answer in
+it; one that does not know the language, or finds no `language` at all - an
+older kilna - speaks its own default.
+
 ## Settings
 
 A manifest may declare what can be set for it. kilna draws the form in
@@ -155,7 +161,8 @@ When the user triggers a command, kilna runs the plugin again with a single
   "command": "count",
   "target": "work",
   "subject": { "id": "…", "title": "…", "kind": "song", "meta": {}, "bodies": { "lyrics": "…", "style": "…" } },
-  "settings": { "channel": "Harbour Radio", "crf": 20 }
+  "settings": { "channel": "Harbour Radio", "crf": 20 },
+  "language": "en"
 }
 ```
 
@@ -186,6 +193,26 @@ A cutter has what it needs in one call: the stretches and the file each comes
 out of, where to put what it makes, what the frame looks like with its layers
 already drawn, the words to light, and the cover to end on.
 
+### Files from disk
+
+A `work` command may also be run on files that belong to no work (v0.176):
+the [Tools screen](/kilna/guides/rendering-a-video/#from-files-on-disk-the-tools-screen)
+runs the simple-video plugin's `render` and `analyze_audio` this way. The
+subject is shaped as a work's, so a plugin reads it as it reads any work:
+
+| Field | What it holds |
+| --- | --- |
+| `cover` | The picture chosen, whole. |
+| `file` | The track chosen, as `{ "path": "…" }`. |
+| `meta` | What the screen set - the simple video's timeline under `simple_video`. |
+| `title` | The track's name without its ending. |
+| `files`, `donors` | Empty. |
+| `id`, `kind`, `folder` | The work the result goes into, when it goes into one: its folder, as a run on the work itself would have. |
+| `save_as` | The file the result goes into, whole, when it goes into a file rather than a work - with `folder` and `title` its folder and its name, for a plugin that does not know `save_as`. |
+
+Nothing a run on files returns under `meta` is kept: there is no row to keep
+it in. It is handed back to the window, which reads a measure from it.
+
 The plugin does its work and prints one JSON **outcome** to stdout before
 exiting:
 
@@ -197,7 +224,8 @@ exiting:
 ```
 
 - `meta` — fields to merge into the subject's `meta`. Optional; omit or leave
-  empty if the plugin has nothing to add.
+  empty if the plugin has nothing to add. Since v0.176 the window is handed
+  them back as well, and a run on files keeps them nowhere else.
 - `message` — a line shown to the user. Optional.
 - `files` — the files the command made, whole paths. Optional. The first one
   inside the work's folder becomes its finished file when the kind's rule

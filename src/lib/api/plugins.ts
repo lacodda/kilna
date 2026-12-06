@@ -1,7 +1,10 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
+import i18n from '@/i18n'
 import type {
   BuildSources,
+  Endings,
+  FileSubject,
   JsonValue,
   Plugin,
   PluginBatchProgress,
@@ -32,17 +35,47 @@ export const setPluginSetting = (executable: string, key: string, value: JsonVal
   invoke<void>('set_plugin_setting', { executable, key, value })
 
 /** Run a command. `run` names this run, so its progress can be told from
- *  another's and it can be stopped (v0.101). */
+ *  another's and it can be stopped (v0.101). The plugin is told the window's
+ *  language, and speaks it back (v0.176). */
 export const runPlugin = (
   executable: string,
   command: string,
   target: PluginTarget,
   id: string,
   run: string,
-) => invoke<PluginReply>('run_plugin', { executable, command, target, id, run })
+) =>
+  invoke<PluginReply>('run_plugin', {
+    executable,
+    command,
+    target,
+    id,
+    run,
+    language: i18n.language,
+  })
+
+/** Run a command on files from disk rather than on a work (v0.176): the
+ *  Tools screen's render of a picture over a track, into a work or a file,
+ *  and its measure of the track. What it returns as fields comes back in the
+ *  reply and is kept nowhere. */
+export const runPluginOnFiles = (
+  executable: string,
+  command: string,
+  files: FileSubject,
+  run: string,
+) =>
+  invoke<PluginReply>('run_plugin_on_files', {
+    executable,
+    command,
+    files,
+    run,
+    language: i18n.language,
+  })
 
 /** What a work's simple video is built from: its picture and its track (v0.149). */
 export const buildSources = (workId: string) => invoke<BuildSources>('build_sources', { workId })
+
+/** The endings a simple video's picture and track can have (v0.176). */
+export const buildEndings = () => invoke<Endings>('build_endings')
 
 /** Stop a run before it finishes. */
 export const cancelPlugin = (run: string) => invoke<void>('cancel_plugin', { run })
@@ -65,7 +98,15 @@ export const runPluginBatch = (
   ids: readonly string[],
   parallelism: number,
   batch: string,
-) => invoke<PluginBatchReport>('run_plugin_batch', { executable, command, ids, parallelism, batch })
+) =>
+  invoke<PluginBatchReport>('run_plugin_batch', {
+    executable,
+    command,
+    ids,
+    parallelism,
+    batch,
+    language: i18n.language,
+  })
 
 /** Hear how far every batch is (v0.155). */
 export const onPluginBatch = (

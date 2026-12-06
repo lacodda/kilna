@@ -28,6 +28,29 @@ fn is_track(path: &str) -> bool {
     TRACKS.contains(&extension(path).as_str())
 }
 
+/// The endings a simple video's files can have (v0.176): what the Tools
+/// screen offers to pick and takes when dropped, by the same lists the Build
+/// tab finds a work's files by and the renderer renders.
+#[derive(Debug, Clone, PartialEq, Serialize, ts_rs::TS)]
+pub struct Endings {
+    /// A picture that stands still.
+    pub stills: Vec<String>,
+    /// A loop that plays over and over.
+    pub loops: Vec<String>,
+    /// A track.
+    pub tracks: Vec<String>,
+}
+
+/// The endings, lower-case and without the dot.
+pub fn endings() -> Endings {
+    let owned = |list: &[&str]| list.iter().map(|ending| (*ending).to_owned()).collect();
+    Endings {
+        stills: owned(&STILLS),
+        loops: owned(&LOOPS),
+        tracks: owned(&TRACKS),
+    }
+}
+
 /// The picture and the track of a work's simple video.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, ts_rs::TS)]
 pub struct BuildSources {
@@ -97,6 +120,28 @@ pub fn sources(conn: &Connection, work_id: &str) -> Result<BuildSources> {
 mod tests {
     use super::*;
     use crate::fixtures;
+
+    /// The endings the Tools screen offers are the ones the Build tab finds
+    /// files by: a file it takes is one the Build tab would.
+    #[test]
+    fn the_endings_offered_are_the_ones_files_are_found_by() {
+        let offered = endings();
+        assert!(
+            offered
+                .stills
+                .iter()
+                .all(|ending| STILLS.contains(&ending.as_str()))
+        );
+        assert_eq!(offered.stills.len(), STILLS.len());
+        assert_eq!(offered.loops.len(), LOOPS.len());
+        assert!(
+            offered
+                .tracks
+                .iter()
+                .all(|ending| is_track(&format!("a.{ending}")))
+        );
+        assert!(offered.tracks.contains(&"wav".to_owned()));
+    }
 
     #[test]
     fn a_track_attached_to_the_work_and_its_cover_are_what_it_is_built_from() {

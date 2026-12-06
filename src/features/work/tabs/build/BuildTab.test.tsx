@@ -38,6 +38,7 @@ beforeEach(() => {
     },
     run_plugin: () => ({
       message: 'Rendered Song.mp4: 3:21',
+      meta: {},
       files: ['C:/media/Song.mp4'],
       finished: null,
       proposed_score: null,
@@ -81,5 +82,47 @@ describe('the Build tab', () => {
         id: IDS.video,
       }),
     )
+  })
+
+  // v0.176: a fade is set on the track itself, by a handle that is also a
+  // slider - not by a number typed in a box.
+  it('sets a fade by its handle on the track, and gives it back by a double click', async () => {
+    const work = workspace.works.find((one) => one.id === IDS.video)!
+    work.meta = { ...work.meta, simple_video: { trim_end: 100 } }
+    const { client } = renderApp(`/works/${IDS.video}/build`)
+    await settled(client)
+    const fromBlack = await screen.findByRole('slider', { name: en.build.videoFadeIn })
+    fireEvent.keyDown(fromBlack, { key: 'ArrowRight' })
+    fireEvent.keyDown(fromBlack, { key: 'ArrowRight', shiftKey: true })
+    await waitFor(
+      () =>
+        expect(written.at(-1)?.meta?.simple_video).toEqual({ trim_end: 100, video_fade_in: 1.1 }),
+      { timeout: 3000 },
+    )
+    fireEvent.doubleClick(screen.getByRole('slider', { name: en.build.videoFadeIn }))
+    await waitFor(() => expect(written.at(-1)?.meta?.simple_video).toEqual({ trim_end: 100 }), {
+      timeout: 3000,
+    })
+  })
+
+  it('takes the gain the measure says brings the track to the loudness set', async () => {
+    backend.answer('run_plugin', () => ({
+      message: null,
+      meta: { audio_loudness: { gain_to_target: -3.5 } },
+      files: [],
+      finished: null,
+      proposed_score: null,
+      candidates: [],
+      quota: null,
+    }))
+    const { client } = renderApp(`/works/${IDS.video}/build`)
+    await settled(client)
+    await act(async () => {
+      fireEvent.click(await screen.findByRole('button', { name: en.build.optimal }))
+    })
+    expect(backend.argsOf('run_plugin')[0]).toMatchObject({ command: 'analyze_audio' })
+    await waitFor(() => expect(written.at(-1)?.meta?.simple_video).toEqual({ gain_db: -3.5 }), {
+      timeout: 3000,
+    })
   })
 })
