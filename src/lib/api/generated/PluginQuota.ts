@@ -5,6 +5,12 @@
  */
 export type PluginQuota = { used: number, left: number | null, 
 /**
+ * What the service allows in a month, when the plugin knows - from the
+ * service, or from a setting of its own for the plan the person is on
+ * (v0.178): what the month's count is held against, `12 / 60`.
+ */
+limit: number | null, 
+/**
  * What is counted: credits, generations, minutes.
  */
 unit: string, };

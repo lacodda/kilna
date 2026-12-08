@@ -124,7 +124,7 @@ import {
   skillTriggers,
 } from '@/lib/api/workspace'
 import { currentSpace, listSpaceTypes, listSpaces } from '@/lib/api/spaces'
-import { activity } from '@/lib/api/shell'
+import { activity, batches } from '@/lib/api/shell'
 import { keys } from '@/lib/query/keys'
 
 /**
@@ -456,6 +456,7 @@ export const queries = {
   receiverSettings: () =>
     queryOptions({ queryKey: keys.receiverSettings, queryFn: receiverSettings }),
   activity: () => queryOptions({ queryKey: keys.activity, queryFn: activity }),
+  batches: () => queryOptions({ queryKey: keys.batches, queryFn: batches }),
   spend: () => queryOptions({ queryKey: keys.spend, queryFn: () => assistantSpend() }),
   waitingChats: () => queryOptions({ queryKey: keys.waitingChats, queryFn: waitingChats }),
   starred: (workId?: string) =>

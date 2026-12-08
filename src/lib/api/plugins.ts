@@ -7,7 +7,6 @@ import type {
   FileSubject,
   JsonValue,
   Plugin,
-  PluginBatchProgress,
   PluginBatchReport,
   PluginCandidate,
   PluginMonthQuota,
@@ -91,7 +90,8 @@ export const keepPluginCandidate = (workId: string, candidate: PluginCandidate) 
   invoke<string | null>('keep_plugin_candidate', { workId, candidate })
 
 /** One batch command over many works at once (v0.155): up to `parallelism`
- *  runs at a time, its progress under `batch`, stopped by `cancelPlugin`. */
+ *  runs at a time, followed as the batch `batch` (v0.178, `batches`),
+ *  stopped by `cancelPlugin`. */
 export const runPluginBatch = (
   executable: string,
   command: string,
@@ -107,12 +107,6 @@ export const runPluginBatch = (
     batch,
     language: i18n.language,
   })
-
-/** Hear how far every batch is (v0.155). */
-export const onPluginBatch = (
-  handler: (progress: PluginBatchProgress) => void,
-): Promise<UnlistenFn> =>
-  listen<PluginBatchProgress>('plugin-batch', (event) => handler(event.payload))
 
 /** What each plugin's service was spent this month, by executable (v0.158). */
 export const pluginQuotas = () => invoke<Record<string, PluginMonthQuota>>('plugin_quotas')

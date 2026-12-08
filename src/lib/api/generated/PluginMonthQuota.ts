@@ -15,4 +15,10 @@ used: number,
 /**
  * What the service said is left, at the last run that said.
  */
-left: number | null, unit: string, };
+left: number | null, 
+/**
+ * What the service allows in a month, at the last run that said
+ * (v0.178). Kept from one month into the next: it is the plan's, not
+ * the month's.
+ */
+limit: number | null, unit: string, };

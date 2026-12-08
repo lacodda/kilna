@@ -1367,6 +1367,8 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     active_task_times: () => ({}),
     // How busy the application is, the tray's words, what runs cost (v0.107).
     activity: () => ({ running: 0, queued: 0 }),
+    // No batch goes until a test starts one (v0.178).
+    batches: () => [],
     set_tray_words: () => null,
     assistant_spend: () => ({ today: 0, week: 0, budget: null }),
     check_spend: () => ({ spend: { today: 0, week: 0, budget: null }, crossed: false }),

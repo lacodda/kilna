@@ -342,7 +342,6 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::commands::matcher::MediaBatchReport,
         kilna_lib::commands::matcher::MediaBatchFailure,
         kilna_lib::assistant::apply::MediaAnswer,
-        kilna_lib::commands::plugins::PluginBatchProgress,
         kilna_lib::commands::plugins::PluginBatchItem,
         kilna_lib::commands::plugins::PluginBatchReport,
         kilna_lib::plugin::PluginQuota,
@@ -368,6 +367,9 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::month::MonthCheck,
         kilna_lib::month::BankTaken,
         kilna_lib::month::TermSaid,
+        // batches going, and the pictures a batch of screenshots is (v0.178)
+        kilna_lib::batch::Batch,
+        kilna_lib::commands::assistant::PastedShot,
         // error.rs - carried inside `Skipped` and every refusal reason
         kilna_lib::error::Reason,
     };

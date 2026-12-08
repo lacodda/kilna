@@ -9,6 +9,7 @@ import type {
   PendingCommentProposal,
 } from '@/lib/api/types'
 import { commentAction } from '@/lib/actions'
+import { batchedKeys } from '@/lib/batches'
 import { standingOf, type Standing } from '@/lib/comments'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -26,6 +27,7 @@ import { RowButton } from '@/components/ui/list-row'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Frame, ListDetail, Pane } from '@/components/ui/frame'
+import { BatchProgress } from '@/components/BatchProgress'
 import { Loaded } from '@/components/Loaded'
 import { CommentDetail } from '@/features/comments/CommentDetail'
 import { NewCommentDialog } from '@/features/comments/NewCommentDialog'
@@ -103,8 +105,21 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
       pending.proposal.kind === 'comment' &&
       (workId === undefined || pending.proposal.work_id === workId),
   )
+  // Pictures pasted together are read as one batch, and said as one with
+  // how far it is (v0.178); a picture pasted alone is its own line.
+  const batches = useQuery({ ...queries.batches(), staleTime: 0 })
+  const readingBatches = (batches.data ?? []).filter(
+    (batch) =>
+      reader !== undefined &&
+      batch.of.kind === 'action' &&
+      batch.of.action === reader.key &&
+      batch.items.some((item) => isScreenshotTask(item.key, reader.key)),
+  )
+  const batched = batchedKeys(readingBatches)
   const reading =
-    reader === undefined ? [] : [...running].filter((key) => isScreenshotTask(key, reader.key))
+    reader === undefined
+      ? []
+      : [...running].filter((key) => isScreenshotTask(key, reader.key) && !batched.has(key))
   const draftsOf = (commentId: string) =>
     (proposals.data ?? []).filter(
       (pending) => pending.proposal.kind === 'reply' && pending.proposal.comment_id === commentId,
@@ -188,6 +203,17 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
         open={selected !== undefined}
         list={
           <Pane label={t('nav.comments')} bodyClassName="flex flex-col gap-1.5 p-1.5">
+            {readingBatches.map((batch) => (
+              <BatchProgress
+                key={batch.id}
+                batch={batch}
+                name={t('comments.readingBatch', {
+                  count: batch.items.length,
+                  channel: channelOfTask(batch.items[0]?.key ?? '') ?? '',
+                })}
+                className="flex flex-col gap-1.5 rounded-lg bg-soft px-2.5 py-2"
+              />
+            ))}
             {reading.map((key) => (
               <p
                 key={key}

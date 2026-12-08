@@ -2349,7 +2349,6 @@
     "batchParallel": "Одновременно",
     "batchStop": "Остановить",
     "batchProgress": "Ход пакета",
-    "batchDone": "Готово {{done}} из {{total}}, с ошибкой {{failed}}",
     "batchFinished": "Готово: удалось {{ok}}, с ошибкой {{failed}}.",
     "batchStopped": "Остановлено: удалось {{ok}}, с ошибкой {{failed}}, остальные не запускались.",
     "batchFailed": "Пакет не удалось запустить.",
@@ -2369,7 +2368,13 @@
     "settingsFolded_one": "Его настройки · {{count}}",
     "settingsFolded_few": "Его настройки · {{count}}",
     "settingsFolded_many": "Его настройки · {{count}}",
-    "settingsFolded_other": "Его настройки · {{count}}"
+    "settingsFolded_other": "Его настройки · {{count}}",
+    "batchWorks": "Работы пакета",
+    "candidateFits": "Укладывается в длину работы",
+    "candidateStrays": "Отходит от длины работы",
+    "monthQuotaOf": "В этом месяце: {{used}} / {{limit}} {{unit}}",
+    "monthQuotaOfName": "{{name}}: {{said}}",
+    "quotaTitle": "Сервисы плагинов за месяц"
   },
   "error": {
     "database": "База рабочего пространства отклонила действие. Ничего не изменилось.",
@@ -2384,7 +2389,8 @@
     "busy": "Идёт столько прогонов, сколько можно разом. Дождитесь окончания одного, остановите один или разрешите больше в настройках.",
     "frozen": "По этой версии уже есть оценка, поэтому она остаётся как была. Начните следующую редакцию.",
     "internal": "Внутри kilna что-то пошло не так. Подробности — в журнале приложения.",
-    "refused": "Это действие отклонено."
+    "refused": "Это действие отклонено.",
+    "runFailed": "Прогон закончился ошибкой"
   },
   "save": {
     "saving": "Сохраняю…",
@@ -3904,7 +3910,11 @@
     "keepMany_one": "Сохранить {{count}} комментарий",
     "keepMany_few": "Сохранить {{count}} комментария",
     "keepMany_many": "Сохранить {{count}} комментариев",
-    "keepMany_other": "Сохранить {{count}} комментария"
+    "keepMany_other": "Сохранить {{count}} комментария",
+    "readingBatch_one": "Читаю {{count}} скриншот из {{channel}}",
+    "readingBatch_few": "Читаю {{count}} скриншота из {{channel}}",
+    "readingBatch_many": "Читаю {{count}} скриншотов из {{channel}}",
+    "readingBatch_other": "Читаю {{count}} скриншота из {{channel}}"
   },
   "refusal": {
     "profile": {
@@ -4822,7 +4832,21 @@
     "andMore_one": "и ещё {{count}}",
     "andMore_few": "и ещё {{count}}",
     "andMore_many": "и ещё {{count}}",
-    "andMore_other": "и ещё {{count}}"
+    "andMore_other": "и ещё {{count}}",
+    "of": "{{ended}} из {{total}}",
+    "failed_one": "{{count}} с ошибкой",
+    "failed_few": "{{count}} с ошибкой",
+    "failed_many": "{{count}} с ошибкой",
+    "failed_other": "{{count}} с ошибкой",
+    "about": "≈{{time}} до конца",
+    "progressOf": "{{label}}: ход пакета",
+    "state": {
+      "waiting": "Ждёт",
+      "running": "Идёт",
+      "done": "Готово",
+      "failed": "Ошибка",
+      "stopped": "Остановлено"
+    }
   },
   "canon": {
     "noCanon": "В этом ремесле канона нет",

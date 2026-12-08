@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { ScanText } from 'lucide-react'
-import { startScreenshotTask } from '@/lib/api/comments'
+import { startScreenshotTasks } from '@/lib/api/comments'
 import { commentAction } from '@/lib/actions'
 import { recallChannel, rememberChannel } from '@/lib/comments'
 import { today } from '@/lib/month'
@@ -72,24 +72,30 @@ export function ScreenshotDialog({ files, onClose, channels, channel, workId }: 
   const read = useAppMutation({
     mutationFn: async () => {
       if (files.length === 0 || reader === undefined) throw new Error('nothing to read')
-      // One reading per picture, all from the one channel and work.
-      for (const one of files) {
-        const bytes = new Uint8Array(await one.arrayBuffer())
-        await startScreenshotTask({
-          bytes,
+      // One reading per picture, all from the one channel and work, asked
+      // for together: the backend starts what the slots allow and lines up
+      // the rest, and follows them as one batch (v0.178).
+      const shots = await Promise.all(
+        files.map(async (one) => ({
+          bytes: new Uint8Array(await one.arrayBuffer()),
           name: one.name || `comment.${one.type.split('/')[1] ?? 'png'}`,
-          channel: where.trim(),
-          workId: work,
-          action: reader.key,
-          today: today(),
-        })
-      }
+        })),
+      )
+      return startScreenshotTasks({
+        shots,
+        channel: where.trim(),
+        workId: work,
+        action: reader.key,
+        today: today(),
+      })
     },
     failure: 'comments.readFailed',
-    refresh: [keys.activeTasks, keys.allChats],
-    onSuccess: () => {
+    refresh: [keys.activeTasks, keys.taskQueue, keys.allChats],
+    onSuccess: (batch) => {
       rememberChannel(where)
-      say.info(t('comments.readingMany', { count: files.length }))
+      const going = batch.started + batch.queued
+      if (going > 0) say.info(t('comments.readingMany', { count: going }))
+      say.skipped(batch.skipped)
       onClose()
     },
   })

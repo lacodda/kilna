@@ -270,3 +270,24 @@ export function formatDuration(ms: number | null, language = current()): string 
   if (minutes < 60) return `${unit(minutes, 'minute')} ${unit(seconds % 60, 'second', true)}`
   return `${unit(Math.floor(minutes / 60), 'hour')} ${unit(minutes % 60, 'minute', true)}`
 }
+
+/**
+ * A length of time as an estimate says it (v0.178): rounded to what can be
+ * known of it - five seconds under a minute, whole minutes under an hour,
+ * five minutes past it. `formatDuration` says a measured time to the second;
+ * an estimate that precise would claim a knowledge nobody has.
+ */
+export function formatAbout(ms: number, language = current()): string | null {
+  if (!Number.isFinite(ms) || ms < 0) return null
+  const unit = (value: number, name: string) =>
+    numbers(language, { style: 'unit', unit: name, unitDisplay: 'narrow' }).format(value)
+  const seconds = ms / 1000
+  if (seconds < 55) return unit(Math.max(5, Math.round(seconds / 5) * 5), 'second')
+  const minutes = Math.max(1, Math.round(seconds / 60))
+  if (minutes < 60) return unit(minutes, 'minute')
+  const rounded = Math.round(minutes / 5) * 5
+  const rest = rounded % 60
+  return rest === 0
+    ? unit(rounded / 60, 'hour')
+    : `${unit(Math.floor(rounded / 60), 'hour')} ${unit(rest, 'minute')}`
+}

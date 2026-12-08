@@ -285,6 +285,11 @@ pub struct PluginQuota {
     pub used: f64,
     #[serde(default)]
     pub left: Option<f64>,
+    /// What the service allows in a month, when the plugin knows - from the
+    /// service, or from a setting of its own for the plan the person is on
+    /// (v0.178): what the month's count is held against, `12 / 60`.
+    #[serde(default)]
+    pub limit: Option<f64>,
     /// What is counted: credits, generations, minutes.
     pub unit: String,
 }

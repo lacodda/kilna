@@ -4,7 +4,7 @@ import { NavLink } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Square } from 'lucide-react'
 import { cancelPlugin, onPluginProgress, runPlugin, type PluginTarget } from '@/lib/api/plugins'
-import type { PluginCandidate, PluginReply } from '@/lib/api/types'
+import type { PluginReply } from '@/lib/api/types'
 import { nameOf } from '@/lib/media'
 import { inLanguage } from '@/lib/pluginWords'
 import { keys } from '@/lib/query/keys'
@@ -51,7 +51,7 @@ function movedBy(target: PluginTarget, id: string) {
       return [...refresh.version(id), ...refresh.finishedFile(id)]
     // A picture generator sets its pictures beside the cover (v0.158).
     case 'cover':
-      return [...refresh.taken(id), keys.pluginQuotas]
+      return refresh.taken(id)
   }
 }
 
@@ -63,8 +63,9 @@ export function PluginBar({ target, id, before }: Props) {
 
   const plugins = useQuery(queries.plugins())
   const [running, setRunning] = useState<Running | null>(null)
-  // The results a run offered to choose from (v0.155).
-  const [offered, setOffered] = useState<PluginCandidate[]>([])
+  // The results a run offered to choose from (v0.155), with the length they
+  // are held against (v0.178).
+  const [offered, setOffered] = useState<Pick<PluginReply, 'candidates' | 'length'> | null>(null)
 
   // What a plugin writes about itself while it runs (v0.101): a share and a
   // line, on the run this bar started. Another bar's run is not this one's.
@@ -117,8 +118,9 @@ export function PluginBar({ target, id, before }: Props) {
       }
     },
     // A plugin may rewrite what it was handed, make a work's finished file or
-    // propose its score.
-    refresh: movedBy(target, id),
+    // propose its score - and any run may spend of its service, which the
+    // month's counters say (v0.178).
+    refresh: [...movedBy(target, id), keys.pluginQuotas],
     onError: (cause) => {
       if (stopped.current) say.info(t('plugins.stopped'))
       else say.failed(cause)
@@ -148,7 +150,7 @@ export function PluginBar({ target, id, before }: Props) {
               }),
         )
       }
-      if (reply.candidates.length > 0 && target === 'work') setOffered(reply.candidates)
+      if (reply.candidates.length > 0 && target === 'work') setOffered(reply)
     },
   })
 
@@ -190,8 +192,13 @@ export function PluginBar({ target, id, before }: Props) {
       className="flex min-w-0 flex-wrap items-center gap-1.5"
     >
       <span className="caption">{t('plugins.title')}</span>
-      {offered.length > 0 && (
-        <PluginCandidates workId={id} candidates={offered} onClose={() => setOffered([])} />
+      {offered !== null && (
+        <PluginCandidates
+          workId={id}
+          candidates={offered.candidates}
+          length={offered.length}
+          onClose={() => setOffered(null)}
+        />
       )}
 
       {running !== null ? (

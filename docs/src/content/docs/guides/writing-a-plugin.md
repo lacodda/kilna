@@ -258,13 +258,24 @@ exiting:
   (how long it plays) and `note` (how it strays from what was asked); all but
   `label` optional. Nothing of them is kept until the person picks one in the
   window; the one picked is kept as a run's answer is - its `meta` merged, its
-  first file inside the work's folder the finished one.
+  first file inside the work's folder the finished one. Since v0.178 each
+  take is heard before it is picked: the window plays a candidate's sound
+  files where the plugin left them, one take at a time, and holds `seconds`
+  against the work's own `duration` field with the same ±45 s corridor the
+  matcher uses - inside it a green mark, outside a warning. Leave the files
+  where they are until the person chooses; kilna copies the one picked.
 - `quota` — what the run spent of its service's allowance (v0.155). Optional.
-  `used` and `unit` (`{ "used": 10, "left": 490, "unit": "credits" }`), `left`
-  when the service says. The window says it, and since v0.158 kilna sums
-  `used` over the month on this machine and keeps the last `left`: **Settings
-  → Plugins** shows *This month: 15 credits spent, 485 left* under the plugin.
-  A new month, or another unit, starts the count again.
+  `used` and `unit` (`{ "used": 10, "left": 490, "limit": 500, "unit":
+  "credits" }`), `left` when the service says, `limit` (v0.178) when the
+  plugin knows what the plan allows in a month - from the service, or from a
+  setting of its own. The window says it, and since v0.158 kilna sums `used`
+  over the month on this machine and keeps the last `left`: **Settings →
+  Plugins** shows *This month: 15 credits spent, 485 left* under the plugin.
+  A new month, or another unit, starts the count again. A `limit` is the
+  plan's, not the month's: it is kept into the next month, and the count is
+  said against it - *This month: 12 / 60 downloads*, with a bar - on the
+  dashboard and on every collection too, beside the works a batch would
+  spend it on.
 - `error` — set this instead of the above to report failure without needing a
   non-zero exit code; kilna surfaces it as the command's error.
 
@@ -283,6 +294,12 @@ what was done. **Stop** stops the runs going on and starts no more; the report
 at the end says work by work how it went, in the plugin's own words or its
 error.
 
+While it runs (v0.178), the batch's dialog gives every work its line:
+waiting, running with the last `progress` line the plugin wrote about it, done,
+or failed with why. The dashboard's **Running now** says the same batch as one
+line - *Render the videos · 2 of 5 · ≈1m left* - reckoning the time left from
+how long the works that ended took.
+
 The catalogue's **Media** chips - *Ready for a video*, *No audio*, *No cover*,
 *Ready to go out* - pick the works a batch is for: what holds a track and a
 cover and no video yet is what a render makes, and what holds its video is
@@ -292,8 +309,8 @@ has not gone out. A file is what it holds, not what it is named: since
 v0.177 an `.mp4`, `.mov`, `.mkv` or `.webm` with sound and no picture track
 counts as a track, read from the container's own list of tracks.
 
-A batch's run gets no progress bar of its own - kilna shows how many works are
-done - so a plugin need not change anything to be run in one.
+A plugin need not change anything to be run in a batch: the progress lines it
+writes for a single run are what the batch shows beside its work.
 
 ## Generating pictures
 

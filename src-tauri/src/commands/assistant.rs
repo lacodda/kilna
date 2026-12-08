@@ -539,27 +539,67 @@ pub fn start_phrases_task(
         // Refused in the words of the action, as a single task is.
         assistant::task::compose_for_phrases(&state.conn(), &composition, &phrases, &action)?;
     }
+    let chunks: Vec<&[assistant::task::PhraseAsked]> = phrases
+        .chunks(assistant::task::PHRASES_AT_ONCE)
+        .filter(|batch| {
+            let key = assistant::task::phrases_key(&action, &composition, batch);
+            !state.runs().task_running(&key) && !state.queue().holds(&key)
+        })
+        .collect();
+    // Followed as one (v0.178), each task named by its first phrase.
+    let followed = uuid::Uuid::new_v4().to_string();
+    if chunks.len() > 1 {
+        state.batches().open(
+            &followed,
+            crate::batch::BatchOf::Action {
+                action: action.clone(),
+            },
+            chunks
+                .iter()
+                .map(|batch| crate::batch::Asked {
+                    key: assistant::task::phrases_key(&action, &composition, batch),
+                    work_id: None,
+                    title: batch
+                        .first()
+                        .map(|one| one.phrase.clone())
+                        .unwrap_or_default(),
+                })
+                .collect(),
+        );
+    }
     let mut started = Vec::new();
     let mut queued = 0;
-    for batch in phrases.chunks(assistant::task::PHRASES_AT_ONCE) {
-        let key = assistant::task::phrases_key(&action, &composition, batch);
-        if state.runs().task_running(&key) || state.queue().holds(&key) {
-            continue;
-        }
-        if state.runs().has_slot() {
-            let prepared =
-                assistant::task::prepare_for_phrases(&state.conn(), &composition, batch, &action)?;
-            started.push(launch(&app, state, prepared, None)?);
-        } else if state.queue().push(assistant::queue::Pending {
-            subject: assistant::queue::Subject::Phrases {
-                composition: composition.clone(),
-                phrases: batch.to_vec(),
-            },
-            action: action.clone(),
-            today: None,
-            background: false,
-        }) {
-            queued += 1;
+    for (at, batch) in chunks.iter().enumerate() {
+        let went = if state.runs().has_slot() {
+            assistant::task::prepare_for_phrases(&state.conn(), &composition, batch, &action)
+                .and_then(|prepared| launch(&app, state, prepared, None))
+                .map(|one| started.push(one))
+        } else {
+            let pushed = state.queue().push(assistant::queue::Pending {
+                subject: assistant::queue::Subject::Phrases {
+                    composition: composition.clone(),
+                    phrases: batch.to_vec(),
+                },
+                action: action.clone(),
+                today: None,
+                background: false,
+            });
+            if pushed {
+                queued += 1;
+            } else {
+                let key = assistant::task::phrases_key(&action, &composition, batch);
+                state.batches().forget(&followed, &key);
+            }
+            Ok(())
+        };
+        // What could not start ends the gesture, as it did before batches
+        // were followed: what never started leaves the batch with it.
+        if let Err(cause) = went {
+            for rest in &chunks[at..] {
+                let key = assistant::task::phrases_key(&action, &composition, rest);
+                state.batches().forget(&followed, &key);
+            }
+            return Err(cause);
         }
     }
     if started.is_empty() && queued == 0 {
@@ -788,25 +828,39 @@ pub fn start_comment_task(
 /// one was kept, is its text, and the picture is not what anyone needs.
 const SCREENSHOT_LIFETIME: std::time::Duration = std::time::Duration::from_secs(24 * 60 * 60);
 
-/// Read a pasted screenshot of a comment in the background.
+/// One picture of a batch pasted together, as the window read it.
+#[derive(serde::Deserialize, ts_rs::TS)]
+pub struct PastedShot {
+    pub bytes: Vec<u8>,
+    /// Its name as it came: the extension it is kept under.
+    pub name: String,
+}
+
+/// Read pasted screenshots of comments in the background, one reading per
+/// picture.
 ///
-/// The picture goes to a temporary folder outside the workspace — it is a
-/// way in, not something to keep (migration 0027) — and is read by the
+/// The pictures go to a temporary folder outside the workspace - they are a
+/// way in, not something to keep (migration 0027) - and each is read by the
 /// profile's action into a proposal the comments screen offers to keep. The
-/// channel and the work are where it was pasted.
+/// channel and the work are where they were pasted.
+///
+/// As many start as there are free slots, and the rest wait in the line a
+/// bulk action of works waits in (v0.178): until then the window sent one
+/// picture at a time, and the fourth of a batch with three slots came back
+/// as "the machine is busy". More than one picture is a batch, followed as
+/// one ([`crate::batch`]), which "Running now" counts.
 #[tauri::command]
-#[allow(clippy::too_many_arguments)]
-pub fn start_screenshot_task(
+#[allow(clippy::too_many_arguments, clippy::needless_pass_by_value)]
+pub fn start_screenshot_tasks(
     app: AppHandle,
     state: State<'_, AppState>,
-    bytes: Vec<u8>,
-    name: String,
+    shots: Vec<PastedShot>,
     channel: String,
     work_id: Option<String>,
     action: String,
     today: String,
-) -> Result<StartedTask> {
-    if bytes.is_empty() {
+) -> Result<StartedBatch> {
+    if shots.is_empty() || shots.iter().any(|shot| shot.bytes.is_empty()) {
         return Err(Error::refused("comment.clipboardEmpty"));
     }
     let state = state.inner();
@@ -817,26 +871,111 @@ pub fn start_screenshot_task(
     let folder = std::env::temp_dir().join("kilna-comment-screenshots");
     std::fs::create_dir_all(&folder).map_err(not_kept)?;
     sweep_screenshots(&folder);
-    let extension = std::path::Path::new(&name)
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .filter(|ext| ext.chars().all(|c| c.is_ascii_alphanumeric()) && ext.len() <= 5)
-        .unwrap_or("png")
-        .to_ascii_lowercase();
-    let path = folder.join(format!("{}.{extension}", uuid::Uuid::new_v4()));
-    std::fs::write(&path, &bytes).map_err(not_kept)?;
+    let mut kept: Vec<(std::path::PathBuf, String)> = Vec::new();
+    for shot in &shots {
+        let extension = std::path::Path::new(&shot.name)
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .filter(|ext| ext.chars().all(|c| c.is_ascii_alphanumeric()) && ext.len() <= 5)
+            .unwrap_or("png")
+            .to_ascii_lowercase();
+        let path = folder.join(format!("{}.{extension}", uuid::Uuid::new_v4()));
+        if let Err(cause) = std::fs::write(&path, &shot.bytes) {
+            for (written, _) in &kept {
+                let _ = std::fs::remove_file(written);
+            }
+            return Err(not_kept(cause));
+        }
+        kept.push((path, shot.name.clone()));
+    }
+    let screenshot = |path| assistant::task::Screenshot {
+        path,
+        channel: &channel,
+        work_id: work_id.as_deref(),
+        today: &today,
+    };
 
-    let prepared = assistant::task::prepare_for_screenshot(
+    // Refused as a whole before anything starts: an action that cannot read
+    // a screenshot, or no channel, is a mistake about every picture.
+    let first = assistant::task::compose_for_screenshot(
         &state.conn(),
         &action,
-        &assistant::task::Screenshot {
-            path: &path,
-            channel: &channel,
-            work_id: work_id.as_deref(),
-            today: &today,
-        },
-    )?;
-    launch(&app, state, prepared, None)
+        &screenshot(kept[0].0.as_path()),
+    );
+    if let Err(cause) = first {
+        for (written, _) in &kept {
+            let _ = std::fs::remove_file(written);
+        }
+        return Err(cause);
+    }
+
+    let batch = uuid::Uuid::new_v4().to_string();
+    if kept.len() > 1 {
+        state.batches().open(
+            &batch,
+            crate::batch::BatchOf::Action {
+                action: action.clone(),
+            },
+            kept.iter()
+                .map(|(path, name)| crate::batch::Asked {
+                    key: assistant::task::screenshot_key_of(&action, &channel, path),
+                    work_id: None,
+                    title: name.clone(),
+                })
+                .collect(),
+        );
+    }
+
+    let (mut started, mut queued) = (0usize, 0usize);
+    let mut skipped: Vec<actions::Skipped> = Vec::new();
+    for (path, name) in &kept {
+        let key = assistant::task::screenshot_key_of(&action, &channel, path);
+        let went = if state.runs().has_slot() {
+            let prepared = assistant::task::prepare_for_screenshot(
+                &state.conn(),
+                &action,
+                &screenshot(path.as_path()),
+            );
+            let launched = prepared.and_then(|prepared| launch(&app, state, prepared, None));
+            if launched.is_ok() {
+                started += 1;
+            }
+            launched.map(drop)
+        } else if state.queue().push(assistant::queue::Pending {
+            subject: assistant::queue::Subject::Screenshot {
+                path: path.clone(),
+                channel: channel.clone(),
+                work_id: work_id.clone(),
+            },
+            action: action.clone(),
+            today: Some(today.clone()),
+            background: false,
+        }) {
+            queued += 1;
+            Ok(())
+        } else {
+            Err(Error::AlreadyRunning)
+        };
+        // A picture that could not start takes nothing with it: the others
+        // are other comments.
+        if let Err(cause) = went {
+            state.batches().forget(&batch, &key);
+            let _ = std::fs::remove_file(path);
+            skipped.push(actions::Skipped {
+                id: key,
+                title: Some(name.clone()),
+                reason: cause.reason(),
+            });
+        }
+    }
+    if queued > 0 {
+        let _ = app.emit(TASK_QUEUE_EVENT, queue_state(state));
+    }
+    Ok(StartedBatch {
+        started,
+        queued,
+        skipped,
+    })
 }
 
 /// Remove screenshots older than their lifetime. Best effort: a file that
@@ -883,18 +1022,23 @@ fn launch(
         Some(prepared.key.clone()),
         &prepared.attachments,
     )?;
+    // A task of a batch is going now; one of no batch changes nothing (v0.178).
+    state.batches().task_started(&prepared.key);
 
     let sink: Arc<dyn Sink> = Arc::new(WindowSink(app.clone()));
     let started = run.clone();
     let handle = app.clone();
     let alongside = state.alongside();
     let chat_id = prepared.chat_id.clone();
+    let batches = Arc::clone(state.batches());
+    let key = prepared.key.clone();
 
     std::thread::spawn(move || {
-        {
+        let ended = {
             let open = move || alongside.open();
-            assistant_run::pump(&runs, &sink, &started, &stream, open);
-        }
+            assistant_run::pump(&runs, &sink, &started, &stream, open)
+        };
+        batches.task_ended(&key, batch_end(ended));
         if let Some(work_id) = scored_alone {
             let state = handle.state::<AppState>();
             let gone = assistant::auto_score::forget_if_nothing_said(&state.conn(), &chat_id);
@@ -918,6 +1062,22 @@ fn launch(
         task_key: prepared.key,
         title: prepared.title,
     })
+}
+
+/// How a run's ending counts in the batch its task belongs to: stopped by
+/// hand is not a failure; why one failed is in its chat, where the batch's
+/// line points.
+fn batch_end(ended: assistant_run::RunState) -> crate::batch::End {
+    use crate::batch::End;
+    match ended {
+        assistant_run::RunState::Done => End::Done(None),
+        assistant_run::RunState::Cancelled => End::Stopped,
+        assistant_run::RunState::Failed
+        | assistant_run::RunState::Broken
+        | assistant_run::RunState::Running => {
+            End::Failed(crate::error::Reason::of("error.runFailed"))
+        }
+    }
 }
 
 /// Start one task and put a thread on it.
@@ -1008,15 +1168,39 @@ fn drain_queue(app: &AppHandle) {
                 );
                 prepared.and_then(|prepared| launch(app, state, prepared, None))
             }
+            // A picture of a screenshot batch (v0.178), read as one pasted
+            // alone is.
+            assistant::queue::Subject::Screenshot {
+                path,
+                channel,
+                work_id,
+            } => {
+                let prepared = assistant::task::prepare_for_screenshot(
+                    &state.conn(),
+                    &next.action,
+                    &assistant::task::Screenshot {
+                        path,
+                        channel,
+                        work_id: work_id.as_deref(),
+                        today: next.today.as_deref().unwrap_or_default(),
+                    },
+                );
+                prepared.and_then(|prepared| launch(app, state, prepared, None))
+            }
         };
         let _ = app.emit(TASK_QUEUE_EVENT, queue_state(state));
 
         match outcome {
             Ok(_) => return,
-            Err(cause) => crate::log::warn(
-                "assistant",
-                &format!("a queued task {} could not start: {cause}", next.key()),
-            ),
+            Err(cause) => {
+                crate::log::warn(
+                    "assistant",
+                    &format!("a queued task {} could not start: {cause}", next.key()),
+                );
+                state
+                    .batches()
+                    .task_ended(&next.key(), crate::batch::End::Failed(cause.reason()));
+            }
         }
     }
 }
@@ -1256,12 +1440,42 @@ pub fn score_unscored(app: AppHandle, state: State<'_, AppState>) -> Result<Caug
         crate::work::list(&conn, &profile_id, &crate::work::WorkFilter::default())?.len()
     };
 
+    // The texts it asks for, followed as one batch before the first starts
+    // (v0.178): a catch-up of forty is what "Running now" counts down.
+    let asked: Vec<&(String, String)> = ready
+        .iter()
+        .filter(|(work_id, _)| {
+            let key = assistant::task::key(ACTION, work_id);
+            !inner.runs().task_running(&key) && !inner.queue().holds(&key)
+        })
+        .collect();
+    if asked.len() > 1 {
+        let titles = {
+            let conn = inner.conn();
+            asked
+                .iter()
+                .map(|(work_id, _)| crate::journal::work_title(&conn, work_id).unwrap_or_default())
+                .collect::<Vec<_>>()
+        };
+        inner.batches().open(
+            &uuid::Uuid::new_v4().to_string(),
+            crate::batch::BatchOf::Action {
+                action: ACTION.to_owned(),
+            },
+            asked
+                .iter()
+                .zip(titles)
+                .map(|((work_id, _), title)| crate::batch::Asked {
+                    key: assistant::task::key(ACTION, work_id),
+                    work_id: Some(work_id.clone()),
+                    title,
+                })
+                .collect(),
+        );
+    }
+
     let mut queued = 0usize;
-    for (work_id, body) in &ready {
-        let key = assistant::task::key(ACTION, work_id);
-        if inner.runs().task_running(&key) {
-            continue;
-        }
+    for (work_id, body) in asked {
         inner.auto_score().saw(work_id, body);
         if inner.queue().push(assistant::queue::Pending {
             subject: assistant::queue::Subject::Work(work_id.clone()),
@@ -1396,13 +1610,14 @@ pub fn start_tasks(
     let mut skipped: Vec<actions::Skipped> = Vec::new();
     let title_of = |work_id: &str| crate::journal::work_title(&inner.conn(), work_id);
 
+    // What this batch asks for: every work not already asked for, whether it
+    // is running or waiting, once. In a batch, "that one was already going"
+    // is not an error, it is the reason the number is smaller.
+    let mut asked: Vec<&String> = Vec::new();
     for work_id in &work_ids {
         let key = assistant::task::key(&action, work_id);
-
-        // Already asked for, whether it is running or waiting. In a batch,
-        // "that one was already going" is not an error, it is the reason the
-        // number is smaller.
-        if inner.runs().task_running(&key) || inner.queue().holds(&key) {
+        if inner.runs().task_running(&key) || inner.queue().holds(&key) || asked.contains(&work_id)
+        {
             skipped.push(actions::Skipped {
                 id: work_id.clone(),
                 title: title_of(work_id),
@@ -1410,7 +1625,31 @@ pub fn start_tasks(
             });
             continue;
         }
+        asked.push(work_id);
+    }
 
+    // Followed as one before its first run starts (v0.178): a batch of one
+    // is a task, and "Running now" says it as one.
+    let batch = uuid::Uuid::new_v4().to_string();
+    if asked.len() > 1 {
+        inner.batches().open(
+            &batch,
+            crate::batch::BatchOf::Action {
+                action: action.clone(),
+            },
+            asked
+                .iter()
+                .map(|work_id| crate::batch::Asked {
+                    key: assistant::task::key(&action, work_id),
+                    work_id: Some((*work_id).clone()),
+                    title: title_of(work_id).unwrap_or_default(),
+                })
+                .collect(),
+        );
+    }
+
+    for work_id in asked {
+        let key = assistant::task::key(&action, work_id);
         if inner.runs().has_slot() {
             match spawn_task(
                 &app,
@@ -1426,11 +1665,14 @@ pub fn start_tasks(
                 Ok(_) => started += 1,
                 // One work failing must not take the batch with it: the others
                 // are unrelated, and a half-run batch is more useful than none.
-                Err(cause) => skipped.push(actions::Skipped {
-                    id: work_id.clone(),
-                    title: title_of(work_id),
-                    reason: cause.reason(),
-                }),
+                Err(cause) => {
+                    inner.batches().forget(&batch, &key);
+                    skipped.push(actions::Skipped {
+                        id: work_id.clone(),
+                        title: title_of(work_id),
+                        reason: cause.reason(),
+                    });
+                }
             }
         } else if inner.queue().push(assistant::queue::Pending {
             subject: assistant::queue::Subject::Work(work_id.clone()),
@@ -1440,6 +1682,7 @@ pub fn start_tasks(
         }) {
             queued += 1;
         } else {
+            inner.batches().forget(&batch, &key);
             skipped.push(actions::Skipped {
                 id: work_id.clone(),
                 title: title_of(work_id),
@@ -1485,8 +1728,12 @@ pub fn task_queue(state: State<'_, AppState>) -> TaskQueue {
 #[tauri::command]
 pub fn clear_task_queue(app: AppHandle, state: State<'_, AppState>) -> usize {
     let dropped = state.queue().clear();
+    // Dropped from the line is stopped in the batch it belonged to (v0.178).
+    for key in &dropped {
+        state.batches().task_ended(key, crate::batch::End::Stopped);
+    }
     let _ = app.emit(TASK_QUEUE_EVENT, queue_state(state.inner()));
-    dropped
+    dropped.len()
 }
 
 /// Fill a profile prompt template with a work's details. `today` is the

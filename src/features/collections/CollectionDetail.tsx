@@ -29,6 +29,7 @@ import { ReorderGrip, ReorderIndicator, useReorder } from '@/components/ui/reord
 import { DatePicker } from '@/components/DatePicker'
 import { Pane } from '@/components/ui/frame'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
+import { PluginQuotas, useHasQuotas } from '@/components/PluginQuotas'
 import { RowMenu } from '@/components/RowMenu'
 import { Select } from '@/components/AppSelect'
 import { StageDial } from '@/components/StageDial'
@@ -62,6 +63,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const client = useQueryClient()
+  const quotas = useHasQuotas()
   const { config } = useProfile()
   const covers = useCovers()
   const { add, arrange } = useCollectionGestures()
@@ -150,7 +152,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
 
   const showInCatalogue = () => {
     // The catalogue reads its filter from the session as it opens: the line
-    // it shows is then `collection:"вЂ¦"`, and the person can widen it from
+    // it shows is then `collection:"…"`, and the person can widen it from
     // there like any other.
     saveFilter({ collection: collection.id })
     void navigate('/catalogue')
@@ -334,6 +336,16 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
             </>
           )}
         </section>
+
+        {/* What the plugins' services were spent this month (v0.178), beside
+            the works a batch command would spend them on: whether the next
+            batch fits the month is decided here, not in Settings. */}
+        {quotas && (
+          <section className="flex flex-col gap-2 rounded-lg border border-line p-3">
+            <h2 className="caption">{t('plugins.quotaTitle')}</h2>
+            <PluginQuotas />
+          </section>
+        )}
       </div>
 
       <InlineField
@@ -424,7 +436,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
                     <span className="w-24 shrink-0 text-right font-mono text-xs text-dim tabular-nums">
                       {row?.total === null || row?.total === undefined
                         ? t('collections.unjudgedOne')
-                        : `${row.tier === null ? '' : `${labelOf(vocabulary.tiers, row.tier)} В· `}${formatTotal(row.total)}`}
+                        : `${row.tier === null ? '' : `${labelOf(vocabulary.tiers, row.tier)} · `}${formatTotal(row.total)}`}
                     </span>
                     <Button
                       variant="icon"

@@ -2167,7 +2167,6 @@
     "batchParallel": "At a time",
     "batchStop": "Stop",
     "batchProgress": "How far the batch is",
-    "batchDone": "{{done}} of {{total}} done, {{failed}} failed",
     "batchFinished": "Done: {{ok}} worked, {{failed}} failed.",
     "batchStopped": "Stopped: {{ok}} worked, {{failed}} failed, the rest not run.",
     "batchFailed": "The batch could not run.",
@@ -2181,7 +2180,13 @@
     "copyPath": "Copy the plugin’s path",
     "pathCopied": "The path is on the clipboard.",
     "settingsFolded_one": "Its settings · {{count}}",
-    "settingsFolded_other": "Its settings · {{count}}"
+    "settingsFolded_other": "Its settings · {{count}}",
+    "batchWorks": "Works of the batch",
+    "candidateFits": "Fits the work's length",
+    "candidateStrays": "Strays from the work's length",
+    "monthQuotaOf": "This month: {{used}} / {{limit}} {{unit}}",
+    "monthQuotaOfName": "{{name}}: {{said}}",
+    "quotaTitle": "Plugin services this month"
   },
   "error": {
     "database": "The workspace database refused that. Nothing was changed.",
@@ -2196,7 +2201,8 @@
     "busy": "As many runs as may go at once are going. Wait for one to finish, stop one, or allow more in Settings.",
     "frozen": "That version was scored, so it stays as it was. Start the next revision instead.",
     "internal": "Something inside kilna went wrong. The detail is in the log.",
-    "refused": "That was refused."
+    "refused": "That was refused.",
+    "runFailed": "The run ended with an error"
   },
   "save": {
     "saving": "Saving…",
@@ -3623,7 +3629,9 @@
     "readingMany_other": "Reading {{count}} comments…",
     "several": "Several comments: each paragraph is one",
     "keepMany_one": "Keep {{count}} comment",
-    "keepMany_other": "Keep {{count}} comments"
+    "keepMany_other": "Keep {{count}} comments",
+    "readingBatch_one": "Reading {{count}} screenshot from {{channel}}",
+    "readingBatch_other": "Reading {{count}} screenshots from {{channel}}"
   },
   "refusal": {
     "profile": {
@@ -4537,7 +4545,19 @@
     "skippedRow": "{{title}} — {{reason}}",
     "untitled": "Untitled",
     "andMore_one": "and {{count}} more",
-    "andMore_other": "and {{count}} more"
+    "andMore_other": "and {{count}} more",
+    "of": "{{ended}} of {{total}}",
+    "failed_one": "{{count}} failed",
+    "failed_other": "{{count}} failed",
+    "about": "≈{{time}} left",
+    "progressOf": "{{label}}: how far the batch is",
+    "state": {
+      "waiting": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "stopped": "Stopped"
+    }
   },
   "canon": {
     "noCanon": "This craft keeps no canon",

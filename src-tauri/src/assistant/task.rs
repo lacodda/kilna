@@ -925,6 +925,18 @@ pub fn screenshot_key(action: &str, channel: &str, shot: &str) -> String {
     format!("{action}:channel:{escaped}:{shot}")
 }
 
+/// The key of reading the screenshot at `path`: [`screenshot_key`] with the
+/// channel as it is read - trimmed - and the picture's name for the shot.
+/// What a waiting picture is queued under and what its run carries, from
+/// one place, so the two cannot drift apart (v0.178).
+pub fn screenshot_key_of(action: &str, channel: &str, path: &Path) -> String {
+    let shot = path.file_stem().map_or_else(
+        || path.display().to_string(),
+        |stem| stem.to_string_lossy().into_owned(),
+    );
+    screenshot_key(action, channel.trim(), &shot)
+}
+
 /// The channel a screenshot task's key names, when it names one.
 pub fn channel_of_key(key: &str) -> Option<String> {
     let parts: Vec<&str> = key.splitn(4, ':').collect();
@@ -1233,15 +1245,11 @@ pub fn compose_for_screenshot(
     prompt.push_str(&format!("\n\nThe screenshot:\n{}\n", shot.path.display()));
     let prompt = super::waiting::instruct(&prompt);
 
-    let stem = shot.path.file_stem().map_or_else(
-        || uuid::Uuid::new_v4().to_string(),
-        |stem| stem.to_string_lossy().into_owned(),
-    );
     Ok((
         Composed {
             prompt,
             method: template.method().map(str::to_owned),
-            key: screenshot_key(action, channel, &stem),
+            key: screenshot_key_of(action, channel, shot.path),
             title: format!("{} · {channel}", template.label.as_str()),
             attachments: vec![shot.path.to_path_buf()],
         },

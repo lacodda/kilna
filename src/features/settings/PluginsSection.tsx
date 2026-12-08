@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatNumber } from '@/lib/format'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
 import { sayReason } from '@/lib/errors'
@@ -23,6 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { StatusDot } from '@/components/ui/status-dot'
 import { Switch } from '@/components/ui/switch'
 import { Select } from '@/components/AppSelect'
+import { sayQuota } from '@/components/PluginQuotas'
 
 /** The page that says how a plugin is written. */
 const GUIDE = 'https://lacodda.github.io/kilna/guides/writing-a-plugin/'
@@ -170,20 +170,7 @@ function PluginBlock({ plugin, folded }: { plugin: Plugin; folded: boolean }) {
       {description !== null && description !== '' && (
         <p className="text-sm text-dim">{description}</p>
       )}
-      {spent !== undefined && (
-        <p className="text-sm text-dim">
-          {spent.left === null
-            ? t('plugins.monthQuota', {
-                used: formatNumber(spent.used, 0),
-                unit: spent.unit,
-              })
-            : t('plugins.monthQuotaLeft', {
-                used: formatNumber(spent.used, 0),
-                left: formatNumber(spent.left, 0),
-                unit: spent.unit,
-              })}
-        </p>
-      )}
+      {spent !== undefined && <p className="text-sm text-dim">{sayQuota(spent, t)}</p>}
       {/* Why it cannot run, said from the key the backend names (v0.112):
           until then the sentence came built, and in English. */}
       {plugin.reason !== null && (

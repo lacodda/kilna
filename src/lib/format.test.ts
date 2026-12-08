@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatAbout,
   formatCost,
   formatDay,
   formatDayOfMonth,
@@ -132,5 +133,31 @@ describe('a duration', () => {
     expect(formatDuration(null)).toBeNull()
     expect(formatDuration(Number.NaN)).toBeNull()
     expect(formatDuration(-5)).toBeNull()
+  })
+})
+
+describe('an estimate (v0.178)', () => {
+  it('rounds to five seconds under a minute, and never says none', () => {
+    expect(formatAbout(52_000, 'en')).toBe('50s')
+    expect(formatAbout(1_000, 'en')).toBe('5s')
+  })
+
+  it('says whole minutes under an hour', () => {
+    expect(formatAbout(65_000, 'en')).toBe('1m')
+    expect(formatAbout(29 * 60_000 + 40_000, 'en')).toBe('30m')
+  })
+
+  it('says hours to five minutes past the hour', () => {
+    expect(formatAbout(62 * 60_000, 'en')).toBe('1h')
+    expect(formatAbout(92 * 60_000, 'en')).toBe('1h 30m')
+  })
+
+  it('is said in the window’s language', () => {
+    expect(formatAbout(65_000, 'ru')).toBe('1 мин')
+  })
+
+  it('has nothing to say about a time that is not one', () => {
+    expect(formatAbout(Number.NaN)).toBeNull()
+    expect(formatAbout(-5)).toBeNull()
   })
 })
