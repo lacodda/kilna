@@ -316,8 +316,8 @@ fn contains_word(hay: &str, needle: &str) -> bool {
 }
 
 /// Match a batch of files against works. The first file of a kind matched
-/// to a work is taken as what it finishes - its track, its cover, its video
-/// - and the next ones of that kind as ones to choose from. `dropped_on` is
+/// to a work is taken as what it finishes (its track, its cover, its video),
+/// and the next ones of that kind as ones to choose from. `dropped_on` is
 /// the work whose row the batch was dropped on: what nothing else places,
 /// or a name answers it among others, is that work's.
 pub fn match_files(paths: &[String], works: &[Work], dropped_on: Option<&str>) -> Vec<MediaMatch> {
