@@ -2,6 +2,7 @@ import { Children, useId, useState, type ReactNode } from 'react'
 import { cn, type HeadingLevel } from 'dowel-ui'
 import { Button } from './button'
 import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from './popover'
+import { ScrollArea } from './scroll-area'
 
 /*
  * The bell in the title bar, lit by what asks to be looked at.
@@ -129,9 +130,19 @@ export function NotificationBell({
             </Button>
           ) : null}
         </header>
-        <div className="max-h-80 overflow-y-auto overscroll-contain px-3">
+        {/* The list scrolls under the line's overlay bar, so a twelfth
+          * notice does not take the width of a bar from the eleven above it.
+          * Drawn as a plain box: the popover is named by its title, and a
+          * name on the list as well would say it twice. */}
+        <ScrollArea
+          render={<div />}
+          orientation="vertical"
+          className="max-h-80"
+          viewportClassName="overscroll-contain"
+          contentClassName="px-3"
+        >
           {empty ? <p className="py-3 text-sm text-dim">{emptyLabel}</p> : children}
-        </div>
+        </ScrollArea>
         {seeAllLabel ? (
           <footer className="border-t border-line p-2">
             <Button
