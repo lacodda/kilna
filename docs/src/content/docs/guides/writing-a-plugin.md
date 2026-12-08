@@ -288,7 +288,9 @@ The catalogue's **Media** chips - *Ready for a video*, *No audio*, *No cover*,
 cover and no video yet is what a render makes, and what holds its video is
 ready to go out. They read what is attached to
 each work, its chosen cover and the files of its folder, and count only what
-has not gone out.
+has not gone out. A file is what it holds, not what it is named: since
+v0.177 an `.mp4`, `.mov`, `.mkv` or `.webm` with sound and no picture track
+counts as a track, read from the container's own list of tracks.
 
 A batch's run gets no progress bar of its own - kilna shows how many works are
 done - so a plugin need not change anything to be run in one.

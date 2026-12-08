@@ -5,7 +5,16 @@ import type { TakenMedia } from "./TakenMedia";
 /**
  * What arrived for a receiver.
  */
-export type ReceiverFound = { work_id: string, title: string, role: MediaRole, 
+export type ReceiverFound = { 
+/**
+ * The wait it arrived in.
+ */
+arming: number, work_id: string, title: string, 
+/**
+ * What the work waited for; a file taken after another of the same
+ * wait is taken as [`MediaRole::further`].
+ */
+role: MediaRole, 
 /**
  * Where it arrived, whole.
  */

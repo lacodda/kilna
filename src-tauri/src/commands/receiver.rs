@@ -2,7 +2,7 @@
 //! work, put it down, say what waits, take what arrived, and how it works on
 //! this machine.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
@@ -44,8 +44,9 @@ pub fn disarm_receiver() {
 }
 
 /// Arm the receiver for a work's track or cover: the folder is looked at
-/// every second for a file of that kind that arrives from now on, until one
-/// does, the receiver is put down or another armed, or its time runs out.
+/// every second for files of that kind that arrive from now on, each said as
+/// it comes, until the receiver is put down or another armed, or its time
+/// runs out.
 #[tauri::command]
 pub fn arm_receiver(
     app: AppHandle,
@@ -70,6 +71,7 @@ pub fn arm_receiver(
     let lasts = Duration::from_secs(u64::from(settings.minutes) * 60);
     let until = time::OffsetDateTime::now_utc() + lasts;
     let waiting = ArmedReceiver {
+        arming: receiver::next_arming(),
         work_id: work.id.clone(),
         title: work.title.clone(),
         role,
@@ -77,6 +79,7 @@ pub fn arm_receiver(
         until: until
             .format(&time::format_description::well_known::Rfc3339)
             .unwrap_or_default(),
+        minutes: settings.minutes,
     };
     let number = receiver::arm(waiting.clone());
     let watched = waiting.clone();
@@ -84,8 +87,10 @@ pub fn arm_receiver(
     Ok(waiting)
 }
 
-/// Look at the folder until a file arrives, the receiver is put down, or its
-/// time runs out.
+/// Look at the folder until the receiver is put down or its time runs out,
+/// saying every file that arrives. With the setting that takes without
+/// asking, the first is moved in as what the work waits for and the ones
+/// after it as takes or covers to choose from.
 fn watch(
     app: &AppHandle,
     number: u64,
@@ -96,6 +101,8 @@ fn watch(
     auto: bool,
 ) {
     let mut sizes = HashMap::new();
+    let mut said = HashSet::new();
+    let mut taken_before = false;
     loop {
         std::thread::sleep(LOOK_EVERY);
         if !receiver::still(number) {
@@ -107,50 +114,55 @@ fn watch(
                     receiver::ENDED_EVENT,
                     ReceiverEnded {
                         work_id: waiting.work_id.clone(),
+                        title: waiting.title.clone(),
                         reason: "expired".into(),
+                        found: u32::try_from(said.len()).unwrap_or(u32::MAX),
                     },
                 );
             }
             return;
         }
-        let Some(path) = receiver::arrived(folder, since, waiting.role, &mut sizes) else {
-            continue;
-        };
-        if !receiver::disarm_if(number) {
-            return;
+        for path in receiver::arrived(folder, since, waiting.role, &mut sizes, &said) {
+            said.insert(path.clone());
+            // Moved in without asking only when the person said so; when
+            // that fails, the window asks as it would have.
+            let role = if taken_before {
+                waiting.role.further()
+            } else {
+                waiting.role
+            };
+            let taken = auto
+                .then(|| {
+                    let state = app.state::<AppState>();
+                    let media_dir = state.media_dir().ok()?;
+                    media::take(
+                        &state.conn(),
+                        &media_dir,
+                        &waiting.work_id,
+                        &path,
+                        role,
+                        true,
+                    )
+                    .ok()
+                })
+                .flatten();
+            taken_before |= taken.is_some();
+            let _ = app.emit(
+                receiver::FOUND_EVENT,
+                ReceiverFound {
+                    arming: number,
+                    work_id: waiting.work_id.clone(),
+                    title: waiting.title.clone(),
+                    role: waiting.role,
+                    name: path
+                        .file_name()
+                        .map(|name| name.to_string_lossy().into_owned())
+                        .unwrap_or_default(),
+                    path: path.to_string_lossy().into_owned(),
+                    taken,
+                },
+            );
         }
-        // TakenMedia without asking only when the person said so; when that
-        // fails, the window asks as it would have.
-        let taken = auto
-            .then(|| {
-                let state = app.state::<AppState>();
-                let media_dir = state.media_dir().ok()?;
-                media::take(
-                    &state.conn(),
-                    &media_dir,
-                    &waiting.work_id,
-                    &path,
-                    waiting.role,
-                    true,
-                )
-                .ok()
-            })
-            .flatten();
-        let _ = app.emit(
-            receiver::FOUND_EVENT,
-            ReceiverFound {
-                work_id: waiting.work_id.clone(),
-                title: waiting.title.clone(),
-                role: waiting.role,
-                name: path
-                    .file_name()
-                    .map(|name| name.to_string_lossy().into_owned())
-                    .unwrap_or_default(),
-                path: path.to_string_lossy().into_owned(),
-                taken,
-            },
-        );
-        return;
     }
 }
 

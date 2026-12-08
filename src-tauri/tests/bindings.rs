@@ -341,6 +341,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::commands::matcher::MediaPick,
         kilna_lib::commands::matcher::MediaBatchReport,
         kilna_lib::commands::matcher::MediaBatchFailure,
+        kilna_lib::assistant::apply::MediaAnswer,
         kilna_lib::commands::plugins::PluginBatchProgress,
         kilna_lib::commands::plugins::PluginBatchItem,
         kilna_lib::commands::plugins::PluginBatchReport,

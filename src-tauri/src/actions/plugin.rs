@@ -314,7 +314,7 @@ pub fn keep(
 /// (v0.158): copied into the space as a cover candidate. A file that is no
 /// picture is left out.
 pub fn keep_picture(conn: &Connection, media: &Path, work_id: &str, file: &str) -> Result<bool> {
-    if !crate::actions::media::MediaRole::CandidateCover.fits(file) {
+    if !crate::actions::media::MediaRole::CandidateCover.fits(std::path::Path::new(file)) {
         return Ok(false);
     }
     super::asset::attach(

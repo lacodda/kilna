@@ -36,6 +36,7 @@ pub mod link;
 pub mod log;
 pub mod matcher;
 pub mod mcp;
+pub mod media_kind;
 pub mod minted;
 pub mod month;
 pub mod note;
@@ -670,6 +671,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::receiver::disarm_receiver,
             commands::receiver::take_received,
             commands::matcher::match_media,
+            commands::matcher::matcher_answers,
             commands::matcher::media_preview,
             commands::matcher::take_media_batch,
             commands::studio::studio_pack,

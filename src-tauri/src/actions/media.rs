@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 use crate::asset::{self, NewAsset};
 use crate::error::{Error, Result};
 use crate::folder::{self, FolderState};
+use crate::media_kind::{self, MediaKind, extension};
 
 /// What a file is taken into a work as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
@@ -37,25 +38,45 @@ pub enum MediaRole {
     Asset,
 }
 
-const AUDIO: [&str; 7] = ["mp3", "wav", "flac", "m4a", "ogg", "aac", "opus"];
-const PICTURES: [&str; 5] = ["png", "jpg", "jpeg", "webp", "avif"];
-const VIDEOS: [&str; 5] = ["mp4", "mov", "webm", "mkv", "avi"];
-
 impl MediaRole {
-    /// The extensions a file of this role may have; none for any.
-    pub fn extensions(self) -> &'static [&'static str] {
+    /// What a file of this role is; none for any.
+    pub fn kind(self) -> Option<MediaKind> {
         match self {
-            Self::CandidateAudio | Self::FinalAudio => &AUDIO,
-            Self::CandidateCover | Self::FinalCover => &PICTURES,
-            Self::Video => &VIDEOS,
-            Self::Asset => &[],
+            Self::CandidateAudio | Self::FinalAudio => Some(MediaKind::Audio),
+            Self::CandidateCover | Self::FinalCover => Some(MediaKind::Image),
+            Self::Video => Some(MediaKind::Video),
+            Self::Asset => None,
         }
     }
 
-    /// Whether a file of this name may be taken as this role.
-    pub fn fits(self, name: &str) -> bool {
-        let allowed = self.extensions();
-        allowed.is_empty() || allowed.contains(&extension(name).as_str())
+    /// Whether the file at `path` may be taken as this role: read from the
+    /// file where its name cannot say - an `.mp4` of sound alone is a track
+    /// (v0.177).
+    pub fn fits(self, path: &Path) -> bool {
+        self.kind()
+            .is_none_or(|kind| media_kind::of_file(path) == kind)
+    }
+
+    /// Whether a file of this name could turn out to be of this role once it
+    /// is read: a track may come in a video's box. What a download still
+    /// being written is looked at by, before it can be read.
+    pub fn may_fit(self, name: &str) -> bool {
+        match (self.kind(), media_kind::by_name(name)) {
+            (None, _) => true,
+            (Some(MediaKind::Audio), MediaKind::Video) => true,
+            (Some(kind), named) => kind == named,
+        }
+    }
+
+    /// The role a further file of the same wait is taken as: the second take
+    /// of a track is a take to choose from, the second picture a cover to
+    /// choose from (v0.177).
+    pub fn further(self) -> Self {
+        match self {
+            Self::FinalAudio => Self::CandidateAudio,
+            Self::FinalCover => Self::CandidateCover,
+            other => other,
+        }
     }
 
     fn word(self) -> &'static str {
@@ -81,15 +102,6 @@ pub struct TakenMedia {
     pub finished: bool,
     /// The picture kept as its cover or a cover to choose from.
     pub asset_id: Option<String>,
-}
-
-/// The extension of a name, lower case.
-fn extension(name: &str) -> String {
-    Path::new(name)
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .unwrap_or_default()
-        .to_lowercase()
 }
 
 /// A work's title as a file name: what no system refuses, and short.
@@ -176,7 +188,7 @@ pub fn take(
     if !source.is_file() {
         return Err(Error::refused("media.notAFile").param("path", source.display().to_string()));
     }
-    if !role.fits(&name) {
+    if !role.fits(source) {
         return Err(Error::refused("media.wrongKind")
             .param("name", name.as_str())
             .param("role", role.word()));

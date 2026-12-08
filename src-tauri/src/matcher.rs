@@ -4,6 +4,12 @@
 //! first words of its cover's prompt that an image generator names its
 //! file after, by the title written into a track's tags.
 //!
+//! A track is also held against the length its work is meant to run
+//! (v0.177, wish 8231 p.2): a length that fits one work alone of those a
+//! name answers settles which, a track nothing else places is that work's
+//! when its length fits no other, and a match whose length is far off is
+//! said to be.
+//!
 //! Nothing here moves a file: what is matched is shown in a table the
 //! person reads and corrects, and only what they confirm is taken in, by
 //! the action every file goes in through (`actions::media::take`). A
@@ -18,7 +24,12 @@ use serde::Serialize;
 
 use crate::actions::media::MediaRole;
 use crate::error::Result;
+use crate::media_kind::{self, MediaKind};
 use crate::work::Work;
+
+/// How far a track's length may be from its work's and still fit, in
+/// seconds: a generator keeps near the length it is asked for, not to it.
+pub const LENGTH_CORRIDOR: f64 = 45.0;
 
 /// How a file was matched to its work.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
@@ -32,6 +43,10 @@ pub enum MatchedBy {
     Title,
     /// The name begins as the work's cover prompt does.
     CoverPrompt,
+    /// The track's length fits this work's and no other's.
+    Length,
+    /// Nothing else placed it, and it was dropped on this work's row.
+    Dropped,
 }
 
 /// One file of a batch, as it was matched.
@@ -54,11 +69,13 @@ pub struct MediaMatch {
     /// A second download of the same file - `take (1).mp3` - likely to be
     /// let go.
     pub duplicate: bool,
+    /// How long a track plays, in seconds, when its file says.
+    pub seconds: Option<f64>,
+    /// How long the work it was matched to is meant to run, when it says.
+    pub target: Option<f64>,
+    /// The track runs further from its work's length than the corridor.
+    pub off_length: bool,
 }
-
-const AUDIO: [&str; 7] = ["mp3", "wav", "flac", "m4a", "ogg", "aac", "opus"];
-const PICTURES: [&str; 5] = ["png", "jpg", "jpeg", "webp", "avif"];
-const VIDEOS: [&str; 5] = ["mp4", "mov", "webm", "mkv", "avi"];
 
 /// Words of a text as they are compared: lower case, letters and digits,
 /// `ё` read as `е`, every run of anything else one space.
@@ -102,30 +119,28 @@ fn stem_of(name: &str) -> (String, bool) {
     (stem, false)
 }
 
-fn kind_of(name: &str) -> &'static str {
-    let ext = Path::new(name)
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .unwrap_or_default()
-        .to_lowercase();
-    if AUDIO.contains(&ext.as_str()) {
-        "audio"
-    } else if PICTURES.contains(&ext.as_str()) {
-        "image"
-    } else if VIDEOS.contains(&ext.as_str()) {
-        "video"
-    } else {
-        "other"
-    }
+/// What a track says of itself: the title written into its tags and how
+/// long it plays, read in one go.
+#[derive(Debug, Clone, Default, PartialEq)]
+struct TrackFacts {
+    title: Option<String>,
+    seconds: Option<f64>,
 }
 
-/// The title written into a track's tags, when it has one.
-fn tag_title(path: &Path) -> Option<String> {
-    use lofty::file::TaggedFileExt;
+fn track_facts(path: &Path) -> TrackFacts {
+    use lofty::file::{AudioFile, TaggedFileExt};
     use lofty::tag::Accessor;
-    let tagged = lofty::read_from_path(path).ok()?;
-    let tag = tagged.primary_tag().or_else(|| tagged.first_tag())?;
-    tag.title().map(|title| title.into_owned())
+    let Ok(tagged) = lofty::read_from_path(path) else {
+        return TrackFacts::default();
+    };
+    let seconds = tagged.properties().duration().as_secs_f64();
+    TrackFacts {
+        title: tagged
+            .primary_tag()
+            .or_else(|| tagged.first_tag())
+            .and_then(|tag| tag.title().map(|title| title.into_owned())),
+        seconds: (seconds.is_finite() && seconds > 0.0).then_some(seconds),
+    }
 }
 
 /// A work as the matcher reads it.
@@ -133,6 +148,30 @@ struct Known<'a> {
     work: &'a Work,
     title: String,
     prompt: String,
+    /// How long it is meant to run, in seconds.
+    target: Option<f64>,
+}
+
+impl Known<'_> {
+    /// Whether a track of `seconds` fits this work's length; unknown either
+    /// way is no answer.
+    fn fits(&self, seconds: Option<f64>) -> Option<bool> {
+        Some((self.target? - seconds?).abs() <= LENGTH_CORRIDOR)
+    }
+}
+
+/// Of the works a name answers equally, the one alone whose length the track
+/// fits; none when no length or more than one fits.
+fn by_length(works: &[Known<'_>], answering: &[usize], seconds: Option<f64>) -> Option<usize> {
+    let fitting: Vec<usize> = answering
+        .iter()
+        .copied()
+        .filter(|index| works[*index].fits(seconds) == Some(true))
+        .collect();
+    match fitting[..] {
+        [only] => Some(only),
+        _ => None,
+    }
 }
 
 /// The first words of a prompt an image generator names its file after.
@@ -146,8 +185,14 @@ fn prompt_start(text: &str) -> String {
         .join(" ")
 }
 
-/// Match one file against the works.
-fn one(path: &Path, works: &[Known<'_>]) -> (Option<(usize, MatchedBy, f64)>, Vec<usize>) {
+/// What one file matched: the work, how and how sure; or the works it could
+/// equally be.
+type Found = (Option<(usize, MatchedBy, f64)>, Vec<usize>);
+
+/// Match one file against the works. A track is narrowed by its length where
+/// a name answers more than one work, and placed by its length alone where
+/// nothing else places it.
+fn one(path: &Path, kind: MediaKind, track: &TrackFacts, works: &[Known<'_>]) -> Found {
     let name = path
         .file_name()
         .and_then(|name| name.to_str())
@@ -155,6 +200,13 @@ fn one(path: &Path, works: &[Known<'_>]) -> (Option<(usize, MatchedBy, f64)>, Ve
     let lower = name.to_lowercase();
     let (stem, _) = stem_of(name);
     let words = normalized(&stem);
+    // Several works answer: the length may settle it.
+    let settle = |answering: Vec<usize>, by: MatchedBy, sure: f64| -> Found {
+        match by_length(works, &answering, track.seconds) {
+            Some(only) => (Some((only, by, sure)), Vec::new()),
+            None => (None, answering),
+        }
+    };
 
     // The id: as sure as a match gets.
     let by_id: Vec<usize> = works
@@ -173,8 +225,8 @@ fn one(path: &Path, works: &[Known<'_>]) -> (Option<(usize, MatchedBy, f64)>, Ve
         return (Some((only, MatchedBy::Id, 1.0)), Vec::new());
     }
 
-    if kind_of(name) == "audio"
-        && let Some(title) = tag_title(path).map(|title| normalized(&title))
+    if kind == MediaKind::Audio
+        && let Some(title) = track.title.as_deref().map(normalized)
         && !title.is_empty()
     {
         let tagged: Vec<usize> = works
@@ -186,7 +238,7 @@ fn one(path: &Path, works: &[Known<'_>]) -> (Option<(usize, MatchedBy, f64)>, Ve
         match tagged[..] {
             [only] => return (Some((only, MatchedBy::Tag, 0.95)), Vec::new()),
             [] => {}
-            _ => return (None, tagged),
+            _ => return settle(tagged, MatchedBy::Tag, 0.9),
         }
     }
 
@@ -200,7 +252,7 @@ fn one(path: &Path, works: &[Known<'_>]) -> (Option<(usize, MatchedBy, f64)>, Ve
     match exact[..] {
         [only] => return (Some((only, MatchedBy::Title, 0.9)), Vec::new()),
         [] => {}
-        _ => return (None, exact),
+        _ => return settle(exact, MatchedBy::Title, 0.85),
     }
     let longest = works
         .iter()
@@ -218,12 +270,12 @@ fn one(path: &Path, works: &[Known<'_>]) -> (Option<(usize, MatchedBy, f64)>, Ve
             .collect();
         match inside[..] {
             [only] => return (Some((only, MatchedBy::Title, 0.8)), Vec::new()),
-            _ => return (None, inside),
+            _ => return settle(inside, MatchedBy::Title, 0.75),
         }
     }
 
     // The cover prompt: a picture named after the words it was drawn from.
-    if kind_of(name) == "image" {
+    if kind == MediaKind::Image {
         let prompted: Vec<usize> = works
             .iter()
             .enumerate()
@@ -238,6 +290,14 @@ fn one(path: &Path, works: &[Known<'_>]) -> (Option<(usize, MatchedBy, f64)>, Ve
             [only] => return (Some((only, MatchedBy::CoverPrompt, 0.7)), Vec::new()),
             [] => {}
             _ => return (None, prompted),
+        }
+    }
+
+    // The length alone: a track that fits one work's length and no other's.
+    if kind == MediaKind::Audio {
+        let every: Vec<usize> = (0..works.len()).collect();
+        if let Some(only) = by_length(works, &every, track.seconds) {
+            return (Some((only, MatchedBy::Length, 0.5)), Vec::new());
         }
     }
     (None, Vec::new())
@@ -257,8 +317,27 @@ fn contains_word(hay: &str, needle: &str) -> bool {
 
 /// Match a batch of files against works. The first file of a kind matched
 /// to a work is taken as what it finishes - its track, its cover, its video
-/// - and the next ones of that kind as ones to choose from.
-pub fn match_files(paths: &[String], works: &[Work]) -> Vec<MediaMatch> {
+/// - and the next ones of that kind as ones to choose from. `dropped_on` is
+/// the work whose row the batch was dropped on: what nothing else places,
+/// or a name answers it among others, is that work's.
+pub fn match_files(paths: &[String], works: &[Work], dropped_on: Option<&str>) -> Vec<MediaMatch> {
+    match_read(paths, works, dropped_on, |path, kind| {
+        if kind == MediaKind::Audio {
+            track_facts(path)
+        } else {
+            TrackFacts::default()
+        }
+    })
+}
+
+/// [`match_files`], with what a track says of itself read by `read`: a test
+/// hands in lengths without writing tracks.
+fn match_read(
+    paths: &[String],
+    works: &[Work],
+    dropped_on: Option<&str>,
+    read: impl Fn(&Path, MediaKind) -> TrackFacts,
+) -> Vec<MediaMatch> {
     let known: Vec<Known<'_>> = works
         .iter()
         .map(|work| Known {
@@ -270,9 +349,11 @@ pub fn match_files(paths: &[String], works: &[Work]) -> Vec<MediaMatch> {
                     .as_ref()
                     .map_or(work.cover.scene.as_str(), |sent| sent.picture.as_str()),
             ),
+            target: crate::scene::duration_of(work),
         })
         .collect();
-    let mut taken: HashMap<(String, &'static str), usize> = HashMap::new();
+    let hint = dropped_on.and_then(|id| known.iter().position(|one| one.work.id == id));
+    let mut taken: HashMap<(String, MediaKind), usize> = HashMap::new();
     let mut out = Vec::new();
     for path in paths {
         let file = Path::new(path);
@@ -280,10 +361,25 @@ pub fn match_files(paths: &[String], works: &[Work]) -> Vec<MediaMatch> {
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_else(|| path.clone());
-        let kind = kind_of(&name);
+        let kind = media_kind::of_file(file);
+        let track = read(file, kind);
         let (_, duplicate) = stem_of(&name);
-        let (found, ambiguous) = one(file, &known);
-        let work = found.map(|(index, _, _)| known[index].work);
+        let (mut found, mut ambiguous) = one(file, kind, &track, &known);
+        // The row it was dropped on answers what nothing else did, and
+        // chooses among the works a name answers when it is one of them.
+        if found.is_none()
+            && let Some(hint) = hint
+            && (ambiguous.is_empty() || ambiguous.contains(&hint))
+        {
+            found = Some((hint, MatchedBy::Dropped, 0.6));
+            ambiguous.clear();
+        }
+        let index = found.map(|(index, _, _)| index);
+        let work = index.map(|index| known[index].work);
+        let target = index.and_then(|index| known[index].target);
+        let off_length = index
+            .and_then(|index| known[index].fits(track.seconds))
+            .is_some_and(|fits| !fits);
         // A second download takes no place: `take (1).mp3` sorted before
         // `take.mp3` must not make the original a take to choose from.
         let first = !duplicate
@@ -293,27 +389,31 @@ pub fn match_files(paths: &[String], works: &[Work]) -> Vec<MediaMatch> {
                 *count == 1
             });
         let role = match kind {
-            "audio" if first => MediaRole::FinalAudio,
-            "audio" => MediaRole::CandidateAudio,
-            "image" if first => MediaRole::FinalCover,
-            "image" => MediaRole::CandidateCover,
-            "video" => MediaRole::Video,
-            _ => MediaRole::Asset,
+            MediaKind::Audio if first => MediaRole::FinalAudio,
+            MediaKind::Audio => MediaRole::CandidateAudio,
+            MediaKind::Image if first => MediaRole::FinalCover,
+            MediaKind::Image => MediaRole::CandidateCover,
+            MediaKind::Video => MediaRole::Video,
+            MediaKind::Other => MediaRole::Asset,
         };
         out.push(MediaMatch {
             path: path.clone(),
             name,
-            kind: kind.to_owned(),
+            kind: kind.word().to_owned(),
             work_id: work.map(|work| work.id.clone()),
             work_title: work.map(|work| work.title.clone()),
             by: found.map(|(_, by, _)| by),
-            confidence: found.map(|(_, _, sure)| sure),
+            // A length far from the work's makes a match by name less sure.
+            confidence: found.map(|(_, _, sure)| if off_length { sure * 0.6 } else { sure }),
             ambiguous: ambiguous
                 .into_iter()
                 .map(|index| known[index].work.id.clone())
                 .collect(),
             role,
             duplicate,
+            seconds: track.seconds,
+            target,
+            off_length,
         });
     }
     out

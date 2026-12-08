@@ -9,7 +9,7 @@ import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { composedRole, coverText, roleText } from '@/lib/roleText'
 import { say } from '@/lib/toast'
-import { say as sayLabel, useProfile } from '@/lib/useProfile'
+import { say as sayLabel, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
 import { useArmReceiver } from '@/features/receiver/useArmReceiver'
 import { Button } from '@/components/ui/button'
@@ -156,42 +156,39 @@ function Row({ id, day, columns }: { id: string; day: string | null; columns: Me
       </TableCell>
       {/* The text a generator is given, a press away (v0.153): the
           prompt its sound is written out of, and its cover's. The same press
-          arms the receiver (v0.156): the file the generator saves next in
-          Downloads is this work's track, or its cover. */}
+          arms the receiver (v0.156): the files the generator saves next in
+          Downloads are this work's track, or its cover. A row with nothing
+          written yet arms it all the same (v0.177, wish 8226 p.1): a track
+          made from a prompt typed in the generator is still this work's. */}
       <TableCell className="whitespace-nowrap">
-        {composedRole(config, data.kind) !== null && (
-          <Button
-            size="icon-xs"
-            variant="icon"
-            aria-label={t('collections.copySound', { title: data.title })}
-            title={t('collections.copySound', { title: data.title })}
-            onClick={() => {
-              const role = composedRole(config, data.kind)
-              if (role === null) return
-              void roleText(id, role).then(async (text) => {
-                if (text === null) {
-                  say.warn(t('collections.nothingToCopy'))
-                  return
-                }
-                await copy(text, t('collections.copied'))
-                arm.mutate({ workId: id, role: 'final_audio' })
-              })
-            }}
-          >
-            <Copy aria-hidden />
-          </Button>
-        )}
-        {coverText(data) !== null && (
+        <Button
+          size="icon-xs"
+          variant="icon"
+          aria-label={t('collections.copySound', { title: data.title })}
+          title={t('collections.copySound', { title: data.title })}
+          onClick={async () => {
+            const role = composedRole(config, data.kind)
+            const text = role === null ? null : await roleText(id, role)
+            if (text === null) say.info(t('collections.nothingToCopy'))
+            else await copy(text, t('collections.copied'))
+            arm.mutate({ workId: id, role: 'final_audio' })
+          }}
+        >
+          <Copy aria-hidden />
+        </Button>
+        {/* Where a cover is wanted, or one is already written for. */}
+        {(vocabularyOf(config, data.kind).cover || coverText(data) !== null) && (
           <Button
             size="icon-xs"
             variant="icon"
             aria-label={t('collections.copyCover', { title: data.title })}
             title={t('collections.copyCover', { title: data.title })}
-            onClick={() =>
-              void copy(coverText(data) ?? '', t('collections.copied')).then(() =>
-                arm.mutate({ workId: id, role: 'final_cover' }),
-              )
-            }
+            onClick={async () => {
+              const text = coverText(data)
+              if (text === null) say.info(t('collections.nothingToCopy'))
+              else await copy(text, t('collections.copied'))
+              arm.mutate({ workId: id, role: 'final_cover' })
+            }}
           >
             <Image aria-hidden />
           </Button>

@@ -149,6 +149,27 @@ fn a_file_of_the_wrong_kind_is_refused_and_left_where_it_was() {
     assert!(source.exists());
 }
 
+/// Wish 8223 p.4: a track saved in a video's box is taken as a track, and a
+/// video is not, whatever both are named.
+#[test]
+fn an_mp4_of_sound_alone_is_taken_as_a_track_and_a_video_is_not() {
+    let at = place();
+    let song = fixtures::song(&at.conn, &at.profile_id, "Dawn");
+    let sound = at.downloads.path().join("suno-7f3a.mp4");
+    std::fs::write(&sound, fixtures::sound_mp4()).unwrap();
+    let clip = at.downloads.path().join("clip.mp4");
+    std::fs::write(&clip, fixtures::mp4_with(&[b"vide", b"soun"])).unwrap();
+
+    let refused = at.take(&song.id, &clip, MediaRole::FinalAudio).unwrap_err();
+    assert_eq!(
+        refused.refusal().map(|one| one.code),
+        Some("media.wrongKind")
+    );
+    let taken = at.take(&song.id, &sound, MediaRole::FinalAudio).unwrap();
+    assert_eq!(taken.relative, "Dawn.mp4");
+    assert!(clip.exists());
+}
+
 #[test]
 fn without_a_media_folder_nothing_is_moved() {
     let (conn, profile_id, media) = fixtures::workspace_with_media();

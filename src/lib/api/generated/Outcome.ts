@@ -5,7 +5,12 @@ import type { Reason } from "./Reason";
  * What applying made. Returned to the caller and stamped on the message as
  * `meta.applied`, so the chat shows the mark and the work it points at.
  */
-export type Outcome = { message_id: string, at: string, work_id?: string | null, 
+export type Outcome = { message_id: string, at: string, 
+/**
+ * Answered in the batch matcher rather than applied as it stood: its
+ * files were placed there, row by row, as the person chose (v0.177).
+ */
+sorted?: boolean, work_id?: string | null, 
 /**
  * True when the package created the work rather than adding to one.
  */

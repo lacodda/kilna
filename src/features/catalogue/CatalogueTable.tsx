@@ -75,6 +75,9 @@ interface Props {
   /** While rows are carried, a collection's band takes them too - the
    *  handlers it wears and the one the pointer is over. */
   drop: { over: string | null; target: (key: string) => DropHandlers } | null
+  /** Files dropped from a folder that are a batch to sort rather than one
+   *  file for one row (v0.177): with the work whose row they landed on. */
+  onSortFiles?: (paths: string[], workId: string | null) => void
 }
 
 interface DropHandlers {
@@ -115,6 +118,7 @@ export function CatalogueTable({
   onGrab,
   carrying,
   drop,
+  onSortFiles,
 }: Props) {
   const { t } = useTranslation()
   const profile = useProfile()
@@ -134,6 +138,12 @@ export function CatalogueTable({
   // wish 8077 p.6) - the work under the pointer, lit while they are held over
   // it. Until then a drop on the catalogue landed nowhere: the files went in
   // only from an open card's Files tab.
+  //
+  // Since v0.177 (FR-21, wish 8231 p.1) only one file goes straight onto a
+  // row. Several at once are a heap from Downloads - takes and covers of
+  // different works - and open the matcher, as one file dropped beside the
+  // rows does; the row they landed on is the work for what nothing else
+  // places. A drop on a dialog over the table is the dialog's.
   const surface = useRef<HTMLDivElement>(null)
   const [dropOn, setDropOn] = useState<string | null>(null)
   const rowAt = (point: DropPoint): string | null =>
@@ -159,8 +169,11 @@ export function CatalogueTable({
   useDesktopDrop(
     surface,
     (sources, point) => {
+      if (!surface.current?.contains(document.elementFromPoint(point.x, point.y) ?? null)) return
       const workId = rowAt(point)
-      if (workId !== null) attachTo.mutate({ workId, sources })
+      if (workId !== null && (sources.length === 1 || onSortFiles === undefined))
+        attachTo.mutate({ workId, sources })
+      else onSortFiles?.(sources, workId)
     },
     { onHover: (point) => setDropOn(point === null ? null : rowAt(point)) },
   )

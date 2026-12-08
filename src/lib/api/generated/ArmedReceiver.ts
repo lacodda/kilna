@@ -4,7 +4,16 @@ import type { MediaRole } from "./MediaRole";
 /**
  * A receiver waiting now.
  */
-export type ArmedReceiver = { work_id: string, title: string, role: MediaRole, 
+export type ArmedReceiver = { 
+/**
+ * The number it was armed under: what the files it finds are told
+ * with, so a file of an earlier wait is not counted in this one.
+ */
+arming: number, work_id: string, title: string, 
+/**
+ * What the work waits for: the first file taken is taken as this.
+ */
+role: MediaRole, 
 /**
  * The folder looked at.
  */
@@ -12,4 +21,8 @@ folder: string,
 /**
  * When it stops waiting, as a moment.
  */
-until: string, };
+until: string, 
+/**
+ * How long it waits in all, in minutes: the bar counts down from it.
+ */
+minutes: number, };

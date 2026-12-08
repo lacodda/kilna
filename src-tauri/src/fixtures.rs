@@ -211,6 +211,48 @@ pub fn file(dir: &Path, name: &str) -> PathBuf {
     path
 }
 
+/// An ISO media box: its size, its type and its body.
+fn iso_box(kind: &[u8; 4], body: &[u8]) -> Vec<u8> {
+    let mut out = u32::try_from(body.len() + 8)
+        .expect("a test box is small")
+        .to_be_bytes()
+        .to_vec();
+    out.extend_from_slice(kind);
+    out.extend_from_slice(body);
+    out
+}
+
+/// The bytes of an `.mp4` whose tracks have these handlers - `vide` a
+/// picture, `soun` sound - its movie box after the media, as a recorder
+/// writes it. Nothing plays; only its index is real.
+pub fn mp4_with(handlers: &[&[u8; 4]]) -> Vec<u8> {
+    let track = |handler: &[u8; 4]| {
+        let mut hdlr = vec![0u8; 8];
+        hdlr.extend_from_slice(handler);
+        hdlr.extend_from_slice(&[0u8; 13]);
+        let mdia = iso_box(
+            b"mdia",
+            &[iso_box(b"mdhd", &[0u8; 24]), iso_box(b"hdlr", &hdlr)].concat(),
+        );
+        iso_box(b"trak", &[iso_box(b"tkhd", &[0u8; 84]), mdia].concat())
+    };
+    let movie: Vec<u8> = std::iter::once(iso_box(b"mvhd", &[0u8; 100]))
+        .chain(handlers.iter().map(|handler| track(handler)))
+        .flatten()
+        .collect();
+    [
+        iso_box(b"ftyp", b"isom\0\0\x02\0isomiso2mp41"),
+        iso_box(b"mdat", &[0xAB; 4000]),
+        iso_box(b"moov", &movie),
+    ]
+    .concat()
+}
+
+/// An `.mp4` of sound alone: a track in a video's box.
+pub fn sound_mp4() -> Vec<u8> {
+    mp4_with(&[b"soun"])
+}
+
 /// A card of the canon: a note of `kind`, which the shipped profile names
 /// with sections, called `title`.
 pub fn card(conn: &Connection, profile_id: &str, kind: &str, title: &str) -> crate::note::Note {

@@ -1,17 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { open as chooseFiles } from '@tauri-apps/plugin-dialog'
 import { FileAudio, FileVideo, File as FileIcon } from 'lucide-react'
-import type { MediaBatchReport, MediaMatch, MediaRole } from '@/lib/api/types'
+import type { MediaAnswer, MediaBatchReport, MediaMatch, MediaRole } from '@/lib/api/types'
 import { createChat, startRun } from '@/lib/api/assistant'
-import { matchMedia, mediaPreview, takeMediaBatch } from '@/lib/api/matcher'
+import { matcherAnswers, matchMedia, mediaPreview, takeMediaBatch } from '@/lib/api/matcher'
 import { formatNumber } from '@/lib/format'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { useRunEvent } from '@/lib/runEvents'
+import { formatSeconds } from '@/lib/timecode'
 import { say } from '@/lib/toast'
+import { cn } from '@/lib/utils'
 import { Dialog } from '@/components/AppDialog'
 import { Select } from '@/components/AppSelect'
 import { ConfirmAction } from '@/components/ConfirmAction'
@@ -22,10 +25,19 @@ import { useDesktopDrop } from '@/components/useDesktopDrop'
  *  it is, or let go into the recycle bin. */
 type Fate = MediaRole | 'skip' | 'trash'
 
-interface Row {
+/** What an assistant said about a row's file, when it was asked. */
+interface Answered {
+  messageId: string
+  workTitle: string
+  reason: string | null
+  confidence: number | null
+}
+
+export interface Row {
   match: MediaMatch
   workId: string
   fate: Fate
+  answer?: Answered
 }
 
 const ROLES: MediaRole[] = [
@@ -37,11 +49,41 @@ const ROLES: MediaRole[] = [
   'asset',
 ]
 
+/** How often the table looks for the assistant's answer while it works. */
+const ANSWER_EVERY_MS = 3000
+
+/**
+ * The rows with the assistant's answers read in (v0.177, wish 8231 p.3): a
+ * file it placed takes its work and role, with why and how sure - unless the
+ * person has chosen a work for it meanwhile, which stands.
+ */
+export function withAnswers(rows: readonly Row[], answers: readonly MediaAnswer[]): Row[] {
+  return rows.map((row) => {
+    const answer = answers.find((one) => one.path === row.match.path)
+    if (answer === undefined || row.answer?.messageId === answer.message_id) return row
+    if (row.workId !== '' && row.answer === undefined) return row
+    return {
+      ...row,
+      workId: answer.work_id,
+      fate: answer.role,
+      answer: {
+        messageId: answer.message_id,
+        workTitle: answer.work_title,
+        reason: answer.reason,
+        confidence: answer.confidence,
+      },
+    }
+  })
+}
+
 interface Props {
   /** The collection whose works the files are matched against; every work
    *  of the space when none. */
   collectionId: string | null
   collectionTitle?: string
+  /** The files it opens with, dropped on the catalogue, and the work whose
+   *  row they landed on (v0.177). */
+  dropped?: { paths: string[]; workId: string | null }
   onClose: () => void
 }
 
@@ -51,27 +93,29 @@ interface Props {
  * in a name, its title, the first words of its cover's prompt, a track's
  * tags - and shown in a table to read and correct. Nothing moves until
  * **Sort into folders**; a duplicate is left where it is unless the person
- * lets it go into the recycle bin. Pictures named by a moment alone go to
- * the assistant on a press, which answers with a proposal of its own.
+ * lets it go into the recycle bin. A track is held against the length its
+ * work is meant to run (v0.177). Pictures named by a moment alone go to the
+ * assistant on a press, and its answer comes back into the table, row by row.
+ *
+ * Opened by **Sort files…**, or by files dropped on the catalogue (v0.177):
+ * several at once, or one beside the rows - the ones nothing else places go
+ * to the work whose row they landed on.
  */
-export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) {
+export function BatchMatcher({ collectionId, collectionTitle, dropped, onClose }: Props) {
   const { t, i18n } = useTranslation()
   const catalogue = useQuery(queries.catalogue())
   const [rows, setRows] = useState<Row[] | null>(null)
   const [report, setReport] = useState<MediaBatchReport | null>(null)
   const [confirming, setConfirming] = useState(false)
-
-  const works = useMemo(
-    () =>
-      (catalogue.data ?? [])
-        .filter((row) => collectionId === null || row.collection_id === collectionId)
-        .map((row) => ({ value: row.work_id, label: row.title }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    [catalogue.data, collectionId],
+  // The pictures the assistant was asked about, in which chat, and whether
+  // its run is over: the table looks for the answer until it is.
+  const [asked, setAsked] = useState<{ chatId: string; paths: string[]; over: boolean } | null>(
+    null,
   )
 
   const match = useAppMutation({
-    mutationFn: (paths: string[]) => matchMedia(paths, collectionId),
+    mutationFn: ({ paths, droppedOn }: { paths: string[]; droppedOn: string | null }) =>
+      matchMedia(paths, collectionId, droppedOn),
     failure: 'matcher.matchFailed',
     onSuccess: (found) => {
       setRows((before) => [
@@ -87,18 +131,61 @@ export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) 
     },
   })
 
+  // The files it was opened with, matched once.
+  const { mutate: matchNow } = match
+  const opened = useRef(false)
+  useEffect(() => {
+    if (opened.current || dropped === undefined || dropped.paths.length === 0) return
+    opened.current = true
+    matchNow({ paths: dropped.paths, droppedOn: dropped.workId })
+  }, [dropped, matchNow])
+
   // Files dropped on the window while the matcher is open are its batch.
-  useDesktopDrop('window', (paths) => match.mutate(paths))
+  useDesktopDrop('window', (paths) => match.mutate({ paths, droppedOn: null }))
 
   const choose = async () => {
     try {
       const chosen = await chooseFiles({ multiple: true, title: t('matcher.chooseTitle') })
-      if (Array.isArray(chosen) && chosen.length > 0) match.mutate(chosen)
-      else if (typeof chosen === 'string') match.mutate([chosen])
+      if (Array.isArray(chosen) && chosen.length > 0)
+        match.mutate({ paths: chosen, droppedOn: null })
+      else if (typeof chosen === 'string') match.mutate({ paths: [chosen], droppedOn: null })
     } catch (cause) {
       say.failed(cause)
     }
   }
+
+  // The assistant's answer, looked for while its run works and once more
+  // when it ends: wherever its proposal landed, it names these files.
+  const answers = useQuery({
+    queryKey: keys.matcherAnswers(asked?.paths ?? []),
+    queryFn: () => matcherAnswers(asked?.paths ?? []),
+    enabled: asked !== null,
+    refetchInterval: asked !== null && !asked.over ? ANSWER_EVERY_MS : false,
+  })
+  const { refetch: lookAgain } = answers
+  useRunEvent((emission) => {
+    if (asked === null || asked.over || emission.chat_id !== asked.chatId) return
+    if (emission.event.kind !== 'finished' && emission.event.kind !== 'failed') return
+    setAsked({ ...asked, over: true })
+    void lookAgain()
+  })
+  // The rows as shown: what was matched, with the answer read in.
+  const shown = useMemo(
+    () => (rows === null ? null : withAnswers(rows, answers.data ?? [])),
+    [rows, answers.data],
+  )
+
+  const works = useMemo(() => {
+    const listed = (catalogue.data ?? [])
+      .filter((row) => collectionId === null || row.collection_id === collectionId)
+      .map((row) => ({ value: row.work_id, label: row.title }))
+    // A work an answer named that the list leaves out is still shown by name.
+    for (const row of shown ?? []) {
+      if (row.answer !== undefined && !listed.some((one) => one.value === row.workId))
+        listed.push({ value: row.workId, label: row.answer.workTitle })
+    }
+    return listed.sort((a, b) => a.label.localeCompare(b.label))
+  }, [catalogue.data, collectionId, shown])
 
   const sort = useAppMutation({
     mutationFn: (all: Row[]) =>
@@ -111,9 +198,15 @@ export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) 
             role: row.fate as MediaRole,
           })),
         all.filter((row) => row.fate === 'trash').map((row) => row.match.path),
+        // The answers read in are answered here, whatever was kept of them.
+        [
+          ...new Set(
+            all.flatMap((row) => (row.answer === undefined ? [] : [row.answer.messageId])),
+          ),
+        ],
       ),
     failure: 'matcher.sortFailed',
-    refresh: [...refresh.works, keys.covers, keys.folders],
+    refresh: [...refresh.works, keys.covers, keys.folders, keys.allChats],
     onSuccess: (done) => {
       setConfirming(false)
       setReport(done)
@@ -121,7 +214,7 @@ export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) 
   })
 
   // The pictures nothing could place: what the assistant is asked about.
-  const blind = (rows ?? []).filter((row) => row.match.kind === 'image' && row.workId === '')
+  const blind = (shown ?? []).filter((row) => row.match.kind === 'image' && row.workId === '')
   const ask = useAppMutation({
     mutationFn: async () => {
       const chat = await createChat({ title: t('matcher.chatTitle') })
@@ -140,18 +233,41 @@ export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) 
     },
     failure: 'matcher.askFailed',
     refresh: [keys.allChats],
-    onSuccess: () => say.ok(t('matcher.asked', { count: blind.length })),
+    onSuccess: (chat) => {
+      setAsked({ chatId: chat.id, paths: blind.map((row) => row.match.path), over: false })
+      say.ok(t('matcher.asked', { count: blind.length }))
+    },
   })
+  const waitingForAnswer = asked !== null && !asked.over
 
+  // How a row was placed: by what, how sure, and whether it is a second
+  // download.
+  const describe = (row: Row): string =>
+    [
+      row.answer !== undefined
+        ? t('matcher.by.assistant')
+        : row.match.by === null
+          ? row.match.ambiguous.length > 0
+            ? t('matcher.ambiguous', { count: row.match.ambiguous.length })
+            : t('matcher.unmatched')
+          : t(`matcher.by.${row.match.by}`),
+      (row.answer?.confidence ?? row.match.confidence) === null
+        ? null
+        : `${formatNumber((row.answer?.confidence ?? row.match.confidence ?? 0) * 100, 0)}%`,
+      row.match.duplicate ? t('matcher.duplicate') : null,
+    ]
+      .filter((part) => part !== null)
+      .join(' · ')
+
+  // A change is made to the row as shown, answer and all, so an answer the
+  // person corrects stays corrected.
   const set = (path: string, change: Partial<Row>) =>
-    setRows((before) =>
-      (before ?? []).map((row) => (row.match.path === path ? { ...row, ...change } : row)),
-    )
+    setRows((shown ?? []).map((row) => (row.match.path === path ? { ...row, ...change } : row)))
 
-  const placed = (rows ?? []).filter(
+  const placed = (shown ?? []).filter(
     (row) => row.fate !== 'skip' && row.fate !== 'trash' && row.workId !== '',
   ).length
-  const letGo = (rows ?? []).filter((row) => row.fate === 'trash').length
+  const letGo = (shown ?? []).filter((row) => row.fate === 'trash').length
 
   return (
     <Dialog
@@ -167,17 +283,21 @@ export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) 
       size="xl"
       dismiss={report !== null ? 'close' : 'cancel'}
       footer={
-        report === null && rows !== null && rows.length > 0 ? (
+        report === null && shown !== null && shown.length > 0 ? (
           <>
-            {blind.length > 0 && (
-              <Button disabled={ask.isPending} onClick={() => ask.mutate()}>
-                {t('matcher.ask', { count: blind.length })}
-              </Button>
+            {waitingForAnswer ? (
+              <Button disabled>{t('matcher.asking')}</Button>
+            ) : (
+              blind.length > 0 && (
+                <Button disabled={ask.isPending} onClick={() => ask.mutate()}>
+                  {t('matcher.ask', { count: blind.length })}
+                </Button>
+              )
             )}
             <Button
               variant="primary"
               disabled={placed + letGo === 0 || sort.isPending}
-              onClick={() => (letGo > 0 ? setConfirming(true) : sort.mutate(rows))}
+              onClick={() => (letGo > 0 ? setConfirming(true) : sort.mutate(shown))}
             >
               {t('matcher.sort', { count: placed })}
             </Button>
@@ -200,7 +320,7 @@ export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) 
             </ul>
           )}
         </div>
-      ) : rows === null || rows.length === 0 ? (
+      ) : shown === null || shown.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-md border border-dashed border-line px-6 py-10 text-center">
           <p className="text-sm text-dim">{t('matcher.empty')}</p>
           <Button disabled={match.isPending} onClick={() => void choose()}>
@@ -219,7 +339,7 @@ export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) 
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
+              {shown.map((row) => (
                 <tr key={row.match.path} className="border-t border-line align-middle">
                   <td className="py-1.5 pr-2">
                     <Preview match={row.match} />
@@ -230,20 +350,12 @@ export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) 
                         {row.match.name}
                       </span>
                       <span className="text-xs text-dim">
-                        {[
-                          row.match.by === null
-                            ? row.match.ambiguous.length > 0
-                              ? t('matcher.ambiguous', { count: row.match.ambiguous.length })
-                              : t('matcher.unmatched')
-                            : t(`matcher.by.${row.match.by}`),
-                          row.match.confidence === null
-                            ? null
-                            : `${formatNumber(row.match.confidence * 100, 0)}%`,
-                          row.match.duplicate ? t('matcher.duplicate') : null,
-                        ]
-                          .filter((part) => part !== null)
-                          .join(' · ')}
+                        {describe(row)}
+                        <Length match={row.match} />
                       </span>
+                      {row.answer?.reason != null && row.answer.reason.trim() !== '' && (
+                        <span className="text-xs text-dim">{row.answer.reason}</span>
+                      )}
                     </div>
                   </td>
                   <td className="py-1.5 pr-2">
@@ -288,10 +400,26 @@ export function BatchMatcher({ collectionId, collectionTitle, onClose }: Props) 
         actionLabel={t('matcher.trashAction', { count: letGo })}
         pending={sort.isPending}
         onConfirm={() => {
-          if (rows !== null) sort.mutate(rows)
+          if (shown !== null) sort.mutate(shown)
         }}
       />
     </Dialog>
+  )
+}
+
+/** How long a track plays, beside how long its work is meant to run - in
+ *  the warning colour when it is far from it (v0.177). */
+function Length({ match }: { match: MediaMatch }) {
+  const { t } = useTranslation()
+  if (match.seconds === null) return null
+  const length = formatSeconds(Math.round(match.seconds))
+  return (
+    <span className={cn(match.off_length && 'text-warn')}>
+      {' · '}
+      {match.target === null
+        ? length
+        : t('matcher.lengthOf', { length, target: formatSeconds(Math.round(match.target)) })}
+    </span>
   )
 }
 

@@ -527,24 +527,36 @@ of its own - `suno-7f3a.mp3`, `202604112318.png`. Since v0.156 kilna can
 wait for that file and put it where it belongs, with no renaming by hand.
 
 - **Arm the receiver.** In a month's table, the copy buttons of a row copy
-  the prompt or the cover *and* arm it: the next track, or picture, that
-  lands in Downloads is that work's. On a work's card, the **⋯** menu has
-  **Wait for its track in Downloads** and **Wait for its cover in Downloads**.
-- **A bar above every screen** says what waits for which work and until
-  when, with **Cancel**. One work waits at a time; arming another puts the
-  first one down. It stops by itself when its time runs out.
-- **When the file arrives** - only a file that arrived after the press, of
-  the kind waited for, once the browser has finished writing it - the bar
-  asks, and **Move it in** moves it into the work's folder: a track named
-  after the work, a cover as `cover` and kept as the work's cover. A track
-  becomes the [finished file](#the-finished-file) where the kind's rule
-  takes such a file; a clip's track lies beside its video and does not
-  replace it.
+  the prompt or the cover *and* arm it: the next tracks, or pictures, that
+  land in Downloads are that work's. A row with nothing written yet arms it
+  all the same, for a prompt typed in the generator itself. On a work's
+  card, the **⋯** menu has **Wait for its track in Downloads** and **Wait
+  for its cover in Downloads**.
+- **A bar above every screen** says what waits for which work, counts down
+  what is left of the wait - `12:40 left of 15 min` - and puts it down on
+  **Cancel**. One work waits at a time; arming another puts the first one
+  down. It stops by itself when its time runs out.
+- **Every file that arrives** - only a file that arrived after the press, of
+  the kind waited for, once the browser has finished writing it - gets a
+  line of its own, and **Move it in** moves it into the work's folder. A
+  music generator saves two takes of one prompt: the first moved in is the
+  work's track, named after the work, and the ones after it are takes to
+  choose from, under `candidates/`. A cover goes the same way: the first is
+  kept as `cover` and as the work's cover, the next ones beside it to choose
+  from. A track becomes the [finished file](#the-finished-file) where the
+  kind's rule takes such a file; a clip's track lies beside its video and
+  does not replace it.
+- **Not this one** leaves a file in Downloads and the wait goes on. Once
+  something is moved in, **Cancel** reads **Done**.
+- **A track in a video's box** - an `.mp4` of sound alone - is a track: kilna
+  reads which tracks a container holds rather than trusting its name.
 
 **Settings → General → Waiting for a file** sets the folder (Downloads unless
-another is chosen), how long a receiver waits, and **Move in without asking**,
-which takes what arrives at once. These belong to this machine, not to the
-space.
+another is chosen), how long a receiver waits - 5, 15, 30 or 60 minutes, or
+any number of minutes up to four hours typed beside them - and **Move in
+without asking**, which takes what arrives at once, the first file as what
+was waited for and the rest as ones to choose from. These belong to this
+machine, not to the space.
 
 An assistant working beside kilna - with a music or an image generator of its
 own - hands its files over the same way through the
@@ -560,6 +572,11 @@ toolbar, and under a collection for its works alone - sorts them into their
 works in one go.
 
 Drop the files on the window, or choose them (a folder brings its files).
+Since v0.177 the catalogue opens it by itself: one file dropped on a row is
+attached to that work, as before, but **several files dropped at once** - or
+one dropped beside the rows - open the sorting window with them. The row
+they landed on is the work for whatever nothing else places.
+
 kilna matches each without guessing:
 
 - **by the work's id** in its name - the whole id, or its first eight
@@ -568,7 +585,12 @@ kilna matches each without guessing:
 - **by the title** - the work's title as the name, or the longest title
   inside it;
 - **by the cover's prompt** - a picture named after the first words of what
-  it was drawn from, the way image generators name their files.
+  it was drawn from, the way image generators name their files;
+- **by the length** - a track that runs within 45 seconds of the length one
+  work is meant to run (its **Duration**) and no other's. A length also
+  settles which of two works a name answers, and a match by name whose
+  length is further off than that is shown in the warning colour and as less
+  sure. The table shows a track's length beside its work's: `3:20 of 3:05`.
 
 A table shows every file with what it matched and how sure, and lets you
 choose its work and what it becomes: the track, a take to choose from, the
@@ -580,9 +602,13 @@ what finishes it, the next ones as ones to choose from; a second download -
 
 A picture named by a moment alone - `202604112318.png` - matches nothing.
 **Ask the assistant about the pictures** sends those to the assistant, which
-looks at each and answers in a chat of its own (*Pictures of a batch*) with
-a proposal: each picture with its work, a sentence on why, and how sure. Tick
-the ones you agree with and apply it; the rest stay where they were.
+looks at each and answers with a proposal: each picture with its work, a
+sentence on why, and how sure. Since v0.177 the answer comes back into the
+table - each picture's row takes the work and role the assistant gave it,
+with its reason under the name - and you change what you disagree with
+before **Sort into folders**, as with any other row. A row you placed by
+hand while the assistant looked keeps your choice. Once sorted, the proposal
+in the chat is marked *Sorted in the matcher* and offers nothing more.
 
 ## The player
 

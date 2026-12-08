@@ -283,6 +283,9 @@ export const keys = {
   pluginQuotas: ['plugins', 'quotas'] as const,
   /** How the receiver works on this machine. */
   receiverSettings: ['receiver', 'settings'] as const,
+  /** An assistant's answers about the files of a batch being sorted
+   *  (v0.177), under the receiver's corner. */
+  matcherAnswers: (paths: readonly string[]) => ['receiver', 'answers', ...paths] as const,
   // How busy the application is, and what the runs have cost (v0.107): under
   // 'runs', since a run starting or ending is what moves both.
   activity: ['runs', 'activity'] as const,
