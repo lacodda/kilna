@@ -5,9 +5,8 @@ import { nextTheme, useTheme, type Theme } from '@/lib/theme'
 import { nextLanguage, useLanguage } from '@/lib/language'
 import { useProfile } from '@/lib/useProfile'
 import { onRail, railAt, SOON, type ScreenSpec } from '@/app/screens'
-import { NavGroup, NavRail, NavSpacer, type NavRailItem } from '@/components/ui/nav-rail'
+import { NavColumn, NavGroup, NavRail, NavSpacer, type NavRailItem } from '@/components/ui/nav-rail'
 import { SpaceSwitcher } from '@/shell/SpaceSwitcher'
-import { cn } from '@/lib/utils'
 
 const THEME_ICONS: Record<Theme, LucideIcon> = {
   system: Monitor,
@@ -15,13 +14,12 @@ const THEME_ICONS: Record<Theme, LucideIcon> = {
   dark: Moon,
 }
 
-// Each run of entries is a NavRail of its own, stacked in one column: the
-// primitive draws destinations, and the caption and the foot between them are
-// the rail a product assembles around it (dowel's stand builds its rail the
-// same way). A run gives its height, border and padding up to the column, and
-// its overflow too - clipped at a run's edge, the focus ring of the first
-// entry in it would be cut in half.
-const RUN = 'h-auto overflow-visible border-r-0 p-0'
+// Each run of entries is a NavRail of its own, stacked in dowel's NavColumn:
+// the primitive draws destinations, and the caption and the foot between them
+// are the rail a product assembles around it. The column carries the border,
+// the padding and the one scroll, under the line's overlay bar, and the runs
+// inside it drop their own frames - which kilna used to strip from each run by
+// hand, with its own scrolling column around them.
 
 /** A screen as an entry of the rail. */
 function entryOf(screen: ScreenSpec, label: string): NavRailItem {
@@ -80,19 +78,14 @@ export function Sidebar({ compact }: Props) {
   })
 
   const active = railAt(pathname)
-  const run = { activeId: active, collapsed: compact, className: RUN, render: asLink }
+  const run = { activeId: active, collapsed: compact, render: asLink }
 
   return (
-    // `h-full` so the rail runs the height of the window: the footer sits at
-    // the bottom because the column reaches it, not because the content does.
-    // `overflow-x-hidden`: while the width animates, the words of the full
-    // menu are wider than the track for a moment and must not draw a bar.
-    <div
-      className={cn(
-        'flex h-full flex-col gap-0.5 overflow-x-hidden overflow-y-auto border-r border-line pt-2.5 pb-3',
-        compact ? 'px-2' : 'px-2.5',
-      )}
-    >
+    // The column runs the height of the window, so the footer sits at the
+    // bottom because the column reaches it, not because the content does. It
+    // scrolls on one axis only: while the width animates, the words of the
+    // full menu are wider than the track for a moment and must not draw a bar.
+    <NavColumn label={t('nav.rail')} collapsed={compact}>
       <NavRail label={t('nav.screens')} items={group('work')} {...run} />
 
       {/* Folded, the caption becomes a rule: the grouping still reads, and a
@@ -109,7 +102,6 @@ export function Sidebar({ compact }: Props) {
         <NavRail
           label={t('nav.appearance')}
           collapsed={compact}
-          className={RUN}
           items={[
             { id: 'theme', label: t(`themeName.${theme}`), icon: <ThemeIcon /> },
             { id: 'language', label: t(`languageName.${language}`), icon: <Languages /> },
@@ -125,6 +117,6 @@ export function Sidebar({ compact }: Props) {
           <SpaceSwitcher compact={compact} />
         </div>
       </NavSpacer>
-    </div>
+    </NavColumn>
   )
 }

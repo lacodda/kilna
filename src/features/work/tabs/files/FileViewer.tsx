@@ -95,7 +95,7 @@ export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal
             >
               <DialogTitle className="truncate">{entry.name}</DialogTitle>
             </DialogHeader>
-            <DialogBody className="flex min-h-0 flex-col gap-2">
+            <DialogBody scroll="held" className="gap-2">
               {/* Keyed by the file, so a picture opens at its own size and a
                   clip at its own beginning rather than at the last one's. */}
               <Sight key={entry.key} entry={entry} />
