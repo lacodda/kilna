@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.177.0] - 2026-12-08
+
+### Bug Fixes
+- Take serde_json 1.0.157 past RUSTSEC-2026-0649 and 0650
+- Keep a doc sentence from reading as a list item
+
+### Features
+- Take every file of a wait and sort a heap by length and answer
+
 ## [0.176.0] - 2026-12-06
 
 ### Bug Fixes
