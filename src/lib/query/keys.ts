@@ -289,6 +289,9 @@ export const keys = {
   // How busy the application is, and what the runs have cost (v0.107): under
   // 'runs', since a run starting or ending is what moves both.
   activity: ['runs', 'activity'] as const,
+  /** The batches going (v0.178), under the runs' prefix: a run ending
+   *  moves them. */
+  batches: ['runs', 'batches'] as const,
   spend: ['runs', 'spend'] as const,
   waitingChats: ['chats', 'waiting'] as const,
   // Under the chats' prefix: a chat deleted takes its starred answers with it.

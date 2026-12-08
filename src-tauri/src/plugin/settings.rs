@@ -114,6 +114,11 @@ pub struct PluginMonthQuota {
     pub used: f64,
     /// What the service said is left, at the last run that said.
     pub left: Option<f64>,
+    /// What the service allows in a month, at the last run that said
+    /// (v0.178). Kept from one month into the next: it is the plan's, not
+    /// the month's.
+    #[serde(default)]
+    pub limit: Option<f64>,
     pub unit: String,
 }
 
@@ -121,8 +126,10 @@ fn quota_file(app_dir: &std::path::Path) -> std::path::PathBuf {
     app_dir.join("plugin-quota.json")
 }
 
-/// Every plugin's spending this month, by executable; a month gone by is
-/// not this month's.
+/// Every plugin's spending this month, by executable. A month gone by is
+/// not this month's: a plugin that said what its service allows starts the
+/// new month from nothing against that allowance (v0.178), one that never
+/// said is not counted until it spends.
 pub fn quotas(
     app_dir: &std::path::Path,
     month: &str,
@@ -133,10 +140,22 @@ pub fn quotas(
         .unwrap_or_default();
     kept.into_iter()
         .filter_map(|(executable, spent)| {
-            serde_json::from_value::<PluginMonthQuota>(spent)
-                .ok()
-                .filter(|spent| spent.month == month)
-                .map(|spent| (executable, spent))
+            let spent = serde_json::from_value::<PluginMonthQuota>(spent).ok()?;
+            if spent.month == month {
+                return Some((executable, spent));
+            }
+            spent.limit.map(|limit| {
+                (
+                    executable,
+                    PluginMonthQuota {
+                        month: month.to_owned(),
+                        used: 0.0,
+                        left: None,
+                        limit: Some(limit),
+                        unit: spent.unit,
+                    },
+                )
+            })
         })
         .collect()
 }
@@ -153,14 +172,20 @@ pub fn count_quota(
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default();
-    let before: Option<PluginMonthQuota> = kept
+    let kept_before: Option<PluginMonthQuota> = kept
         .get(executable)
         .and_then(|value| serde_json::from_value(value.clone()).ok())
-        .filter(|one: &PluginMonthQuota| one.month == month && one.unit == spent.unit);
+        .filter(|one: &PluginMonthQuota| one.unit == spent.unit);
+    // What the service allows outlives the month it was said in.
+    let limit = spent
+        .limit
+        .or_else(|| kept_before.as_ref().and_then(|one| one.limit));
+    let before = kept_before.filter(|one| one.month == month);
     let now = PluginMonthQuota {
         month: month.to_owned(),
         used: before.as_ref().map_or(0.0, |one| one.used) + spent.used,
         left: spent.left.or(before.and_then(|one| one.left)),
+        limit,
         unit: spent.unit.clone(),
     };
     kept.insert(executable.to_owned(), serde_json::to_value(&now)?);
@@ -412,6 +437,7 @@ mod tests {
         let spent = |used: f64, left: Option<f64>| crate::plugin::PluginQuota {
             used,
             left,
+            limit: None,
             unit: "credits".into(),
         };
         count_quota(
@@ -448,5 +474,58 @@ mod tests {
         )
         .unwrap();
         assert!((next.used - 2.0).abs() < f64::EPSILON);
+    }
+
+    /// What a service allows in a month is the plan's: said once, it holds
+    /// the month's count, `12 / 60`, and the next month starts from nothing
+    /// against it before anything is spent (v0.178).
+    #[test]
+    fn a_monthly_allowance_outlives_its_month() {
+        let app = tempfile::tempdir().unwrap();
+        let spent = |used: f64, limit: Option<f64>| crate::plugin::PluginQuota {
+            used,
+            left: None,
+            limit,
+            unit: "downloads".into(),
+        };
+        count_quota(
+            app.path(),
+            "kilna-plugin-suno",
+            "2026-11",
+            &spent(10.0, Some(60.0)),
+        )
+        .unwrap();
+        let now = count_quota(
+            app.path(),
+            "kilna-plugin-suno",
+            "2026-11",
+            &spent(2.0, None),
+        )
+        .unwrap();
+        assert_eq!(now.limit, Some(60.0), "said once, it stands");
+        assert!((now.used - 12.0).abs() < f64::EPSILON);
+
+        let december = quotas(app.path(), "2026-12");
+        let fresh = &december["kilna-plugin-suno"];
+        assert!(
+            fresh.used.abs() < f64::EPSILON,
+            "a new month starts at nothing"
+        );
+        assert_eq!(fresh.limit, Some(60.0));
+        assert_eq!(fresh.month, "2026-12");
+
+        let next = count_quota(
+            app.path(),
+            "kilna-plugin-suno",
+            "2026-12",
+            &spent(1.0, None),
+        )
+        .unwrap();
+        assert_eq!(
+            next.limit,
+            Some(60.0),
+            "carried into the month it is spent in"
+        );
+        assert!((next.used - 1.0).abs() < f64::EPSILON);
     }
 }

@@ -6,6 +6,7 @@ import type {
   NewComment,
   PendingCommentProposal,
   ComposedTask,
+  StartedBatch,
   StartedTask,
 } from '@/lib/api/types'
 
@@ -29,19 +30,19 @@ export const startCommentTask = (id: string, action: string, language?: string) 
 /** What drafting a reply would send, without sending it. */
 export const previewCommentTask = (id: string, action: string) =>
   invoke<ComposedTask>('preview_comment_task', { id, action })
-/** Read a pasted screenshot of a comment in the background. `today` is the
- *  person's own date, for turning "3 weeks ago" into a day. */
-export const startScreenshotTask = (args: {
-  bytes: Uint8Array
-  name: string
+/** Read pasted screenshots of comments in the background, a reading per
+ *  picture: as many start as there are free slots and the rest wait their
+ *  turn, followed as one batch (v0.178). `today` is the person's own date,
+ *  for turning "3 weeks ago" into a day. */
+export const startScreenshotTasks = (args: {
+  shots: readonly { bytes: Uint8Array; name: string }[]
   channel: string
   workId: string | null
   action: string
   today: string
 }) =>
-  invoke<StartedTask>('start_screenshot_task', {
-    bytes: Array.from(args.bytes),
-    name: args.name,
+  invoke<StartedBatch>('start_screenshot_tasks', {
+    shots: args.shots.map((shot) => ({ bytes: Array.from(shot.bytes), name: shot.name })),
     channel: args.channel,
     workId: args.workId,
     action: args.action,

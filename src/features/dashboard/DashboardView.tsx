@@ -30,6 +30,7 @@ import { DecisionCard } from '@/features/dashboard/DecisionCard'
 import { FindingsWidget } from '@/features/dashboard/FindingsWidget'
 import { NotesWidget } from '@/features/dashboard/NotesWidget'
 import { Overdue } from '@/features/dashboard/Overdue'
+import { QuotaWidget } from '@/features/dashboard/QuotaWidget'
 import { RunningWidget } from '@/features/dashboard/RunningWidget'
 import { SinceWidget } from '@/features/dashboard/SinceWidget'
 import { SlotCard } from '@/features/dashboard/SlotCard'
@@ -47,8 +48,9 @@ interface Props {
  * The lead column is the day's business: decisions as cards with the one move
  * that settles each, the week's slots, the work nothing has judged, and the
  * nearest slots. The side column is the state of things: the catalogue in
- * figures, the assistant's running tasks, what the workspace noticed, the
- * person's own lines, and what happened since they last looked.
+ * figures, the assistant's running tasks and batches, what the plugins'
+ * services were spent this month, what the workspace noticed, the person's
+ * own lines, and what happened since they last looked.
  *
  * It asks no questions of its own about the work — the catalogue's rows and
  * the calendar's slots are the same two queries the other screens make, read
@@ -267,6 +269,7 @@ function Summary({
       >
         <WorksWidget works={works} />
         <RunningWidget works={works} onSelect={onSelect} />
+        <QuotaWidget />
         <FindingsWidget
           findings={beside}
           putAway={dismissed}

@@ -498,7 +498,8 @@ impl Source for Stream {
     }
 }
 
-/// Read a started run to its end, emitting as it goes.
+/// Read a started run to its end, emitting as it goes, and answer how it
+/// ended - what a batch it belongs to counts (v0.178).
 ///
 /// Meant to be called on a thread of its own. `open` hands back a connection
 /// per write rather than holding one for the length of the run: a run can take
@@ -509,7 +510,8 @@ pub fn pump<S, F>(
     run: &Run,
     source: &Arc<Mutex<S>>,
     open: F,
-) where
+) -> RunState
+where
     S: Source,
     F: Fn() -> Option<Connection>,
 {
@@ -700,6 +702,7 @@ pub fn pump<S, F>(
             event,
         });
     }
+    state
 }
 
 /// The method of an action of the active profile, when it has one.

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
-import type { Activity, Run, RunEmission, TaskQueue } from '@/lib/api/types'
+import type { Activity, Batch, Run, RunEmission, TaskQueue } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
 import { withEvent } from '@/lib/runs'
 import { movesTaskList } from '@/lib/tasks'
@@ -40,8 +40,9 @@ function settle(client: QueryClient, emission: RunEmission) {
  * The one ear on the assistant's runs.
  *
  * The backend says what a run is doing on `assistant:run`, what the queue
- * holds on `assistant:queue`, and how busy the whole application is on
- * `app:activity`. Until v0.77 seven components listened for
+ * holds on `assistant:queue`, how busy the whole application is on
+ * `app:activity`, and the batches going on `app:batches` (v0.178). Until
+ * v0.77 seven components listened for
  * themselves, each refreshing its own corner of the cache - the same event
  * handled seven ways, and a screen that forgot to listen showed a stale list.
  * Now the cache is kept here, once, for every screen; a component that must
@@ -65,6 +66,10 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
     const busy = listen<Activity>('app:activity', ({ payload }) => {
       client.setQueryData(keys.activity, payload)
     })
+    // Every batch going, whole, whenever one begins, moves or ends (v0.178).
+    const batches = listen<Batch[]>('app:batches', ({ payload }) => {
+      client.setQueryData(keys.batches, payload)
+    })
     // A text scored by itself had its score kept (FR-01): nobody pressed
     // anything, so nothing else tells the screens to read the scores again.
     const scored = listen<string>('assistant:scored-alone', () => {
@@ -76,6 +81,7 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
       void runs.then((unlisten) => unlisten())
       void queue.then((unlisten) => unlisten())
       void busy.then((unlisten) => unlisten())
+      void batches.then((unlisten) => unlisten())
       void scored.then((unlisten) => unlisten())
     }
   }, [client])

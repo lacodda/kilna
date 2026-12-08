@@ -3,6 +3,7 @@ pub mod activity;
 pub mod analytics;
 pub mod asset;
 pub mod assistant;
+pub mod batch;
 pub mod board;
 pub mod build;
 pub mod canon;
@@ -312,6 +313,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::workspace::log_path,
             commands::workspace::log_window_error,
             commands::activity::activity,
+            commands::activity::batches,
             tray::set_tray_words,
             commands::works::list_works,
             commands::works::get_work,
@@ -623,7 +625,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::assistant::preview_release_task,
             commands::assistant::start_release_task,
             commands::assistant::release_proposals,
-            commands::assistant::start_screenshot_task,
+            commands::assistant::start_screenshot_tasks,
             commands::assistant::waiting_chats,
             commands::assistant::clear_waiting,
             commands::assistant::active_tasks,

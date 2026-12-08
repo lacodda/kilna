@@ -31,6 +31,34 @@ use crate::work::Work;
 /// seconds: a generator keeps near the length it is asked for, not to it.
 pub const LENGTH_CORRIDOR: f64 = 45.0;
 
+/// How long a work is meant to run, and how far a take may stray from it
+/// and still fit: what a take is held against wherever one is offered - a
+/// heap of files sorted here, the takes a plugin offers to choose from
+/// (v0.178). Read once, here, so the window never parses a length or keeps
+/// the corridor a second time.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, ts_rs::TS)]
+pub struct TargetLength {
+    /// Seconds the work is meant to run.
+    pub seconds: f64,
+    /// Seconds a take may stray either way and still fit.
+    pub corridor: f64,
+}
+
+impl TargetLength {
+    /// The length a work's fields say it is meant to run, when they say.
+    pub fn of(work: &Work) -> Option<Self> {
+        crate::scene::duration_of(work).map(|seconds| Self {
+            seconds,
+            corridor: LENGTH_CORRIDOR,
+        })
+    }
+
+    /// Whether a take of `seconds` fits.
+    pub fn fits(self, seconds: f64) -> bool {
+        (self.seconds - seconds).abs() <= self.corridor
+    }
+}
+
 /// How a file was matched to its work.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
@@ -148,15 +176,15 @@ struct Known<'a> {
     work: &'a Work,
     title: String,
     prompt: String,
-    /// How long it is meant to run, in seconds.
-    target: Option<f64>,
+    /// How long it is meant to run.
+    length: Option<TargetLength>,
 }
 
 impl Known<'_> {
     /// Whether a track of `seconds` fits this work's length; unknown either
     /// way is no answer.
     fn fits(&self, seconds: Option<f64>) -> Option<bool> {
-        Some((self.target? - seconds?).abs() <= LENGTH_CORRIDOR)
+        Some(self.length?.fits(seconds?))
     }
 }
 
@@ -349,7 +377,7 @@ fn match_read(
                     .as_ref()
                     .map_or(work.cover.scene.as_str(), |sent| sent.picture.as_str()),
             ),
-            target: crate::scene::duration_of(work),
+            length: TargetLength::of(work),
         })
         .collect();
     let hint = dropped_on.and_then(|id| known.iter().position(|one| one.work.id == id));
@@ -376,7 +404,7 @@ fn match_read(
         }
         let index = found.map(|(index, _, _)| index);
         let work = index.map(|index| known[index].work);
-        let target = index.and_then(|index| known[index].target);
+        let target = index.and_then(|index| known[index].length.map(|length| length.seconds));
         let off_length = index
             .and_then(|index| known[index].fits(track.seconds))
             .is_some_and(|fits| !fits);

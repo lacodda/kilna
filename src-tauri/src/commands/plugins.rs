@@ -7,7 +7,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 
 use serde::Serialize;
 use serde_json::{Map, Value};
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::actions;
 use crate::actions::plugin::{Destination, FileSubject};
@@ -17,9 +17,6 @@ use crate::state::AppState;
 
 /// The event a running plugin's progress reaches the window by.
 pub const PROGRESS_EVENT: &str = "plugin-progress";
-
-/// The event a batch's progress is reported under (v0.155).
-pub const BATCH_EVENT: &str = "plugin-batch";
 
 /// The runs going on now, by the id the window gave each, with the flag that
 /// stops one. Memory only: a run does not outlive the application - a window
@@ -152,8 +149,41 @@ pub struct PluginReply {
     pub proposed_score: Option<String>,
     /// Results to choose one from (v0.155): kept only when one is picked.
     pub candidates: Vec<plugin::PluginCandidate>,
+    /// How long the work the takes were made for is meant to run, and the
+    /// corridor a take fits within (v0.178): when it offered takes and the
+    /// work's fields say a length.
+    pub length: Option<crate::matcher::TargetLength>,
     /// What the run spent of its service's allowance (v0.155).
     pub quota: Option<plugin::PluginQuota>,
+}
+
+/// Let the window play the takes a run offers where they lie (v0.178): those
+/// files, and only those - a generator's takes sit in its own folder until
+/// one is kept.
+fn let_play(app: &AppHandle, candidates: &[plugin::PluginCandidate]) {
+    for file in candidates.iter().flat_map(|one| one.files.iter()) {
+        if let Err(cause) = app.asset_protocol_scope().allow_file(file) {
+            crate::log::warn(
+                "plugin",
+                &format!("the window may not play the take {file}: {cause}"),
+            );
+        }
+    }
+}
+
+/// The length the takes of a run on `work_id` are held against, when there
+/// are takes and the work says one.
+fn length_for(
+    state: &AppState,
+    work_id: &str,
+    candidates: &[plugin::PluginCandidate],
+) -> Result<Option<crate::matcher::TargetLength>> {
+    if candidates.is_empty() {
+        return Ok(None);
+    }
+    Ok(crate::work::get(&state.conn(), work_id)?
+        .as_ref()
+        .and_then(crate::matcher::TargetLength::of))
 }
 
 /// A plugin found, on and able to run one of its commands, with what every
@@ -287,6 +317,12 @@ pub fn run_plugin(
     // A picture generator's files are the cover's to choose from (v0.158):
     // every picture it made, its candidates' too, set beside the cover.
     let candidates = outcome.candidates;
+    let length = if target == Target::Work {
+        let_play(&app, &candidates);
+        length_for(&state, &id, &candidates)?
+    } else {
+        None
+    };
     let finished = if target == Target::Cover {
         let media = state.media_dir()?;
         let files = outcome
@@ -323,6 +359,7 @@ pub fn run_plugin(
         finished,
         proposed_score,
         candidates,
+        length,
         quota: outcome.quota,
     })
 }
@@ -363,11 +400,13 @@ pub fn run_plugin_on_files(
         },
     )?;
     count_quota(&state, &ready.executable, outcome.quota.as_ref());
-    let finished = match &files.into {
-        Some(Destination::Work { id }) => {
-            actions::plugin::keep_files(&state.conn(), id, &outcome.files)?
-        }
-        Some(Destination::File { .. }) | None => None,
+    let_play(&app, &outcome.candidates);
+    let (finished, length) = match &files.into {
+        Some(Destination::Work { id }) => (
+            actions::plugin::keep_files(&state.conn(), id, &outcome.files)?,
+            length_for(&state, id, &outcome.candidates)?,
+        ),
+        Some(Destination::File { .. }) | None => (None, None),
     };
     Ok(PluginReply {
         message: outcome.message,
@@ -376,6 +415,7 @@ pub fn run_plugin_on_files(
         finished,
         proposed_score: None,
         candidates: outcome.candidates,
+        length,
         quota: outcome.quota,
     })
 }
@@ -415,18 +455,6 @@ pub fn keep_plugin_candidate(
     actions::plugin::keep_files(&conn, &work_id, &candidate.files)
 }
 
-/// How far a batch is, as the window hears it (v0.155).
-#[derive(Debug, Clone, Serialize, ts_rs::TS)]
-pub struct PluginBatchProgress {
-    /// The batch, as the window named it.
-    pub batch: String,
-    pub done: u32,
-    pub total: u32,
-    pub failed: u32,
-    /// The work just finished.
-    pub title: Option<String>,
-}
-
 /// One work of a batch, as it ended.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 pub struct PluginBatchItem {
@@ -449,8 +477,10 @@ pub struct PluginBatchReport {
 /// Run one plugin command over many works at once (v0.155, FR-21 21.3): a
 /// render by a preset for every track of a month. Up to `parallelism` runs
 /// at a time, one to four; what each returns is kept as a single run's is,
-/// work by work, as it comes back; the batch reports its progress as
-/// [`BATCH_EVENT`] under the `batch` id the window gave, and [`cancel_plugin`]
+/// work by work, as it comes back. The batch is followed under the `batch` id
+/// the window gave ([`crate::batch`], v0.178): each work waiting, running
+/// with the last line its plugin wrote about itself, or ended - so the
+/// dialog draws a line per work and "Running now" counts it. [`cancel_plugin`]
 /// with that id stops what is running and what has not started.
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments, clippy::needless_pass_by_value)]
@@ -473,15 +503,34 @@ pub fn run_plugin_batch(
     let language = plugin::language_of(language.as_deref());
 
     // Every subject read first, on this thread: the runs touch no database.
+    // A work asked for twice is run once.
     let mut jobs = std::collections::VecDeque::new();
+    let mut asked = Vec::new();
     for id in &ids {
+        if asked.iter().any(|one: &crate::batch::Asked| one.key == *id) {
+            continue;
+        }
         let title = crate::work::get(&state.conn(), id)?
             .map(|work| work.title)
             .unwrap_or_default();
         let subject = actions::plugin::subject(&state.conn(), Target::Work, id)?;
+        asked.push(crate::batch::Asked {
+            key: id.clone(),
+            work_id: Some(id.clone()),
+            title: title.clone(),
+        });
         jobs.push_back((id.clone(), title, subject));
     }
-    let total = u32::try_from(jobs.len()).unwrap_or(u32::MAX);
+    let total = jobs.len();
+    let followed = Arc::clone(state.batches());
+    followed.open(
+        &batch,
+        crate::batch::BatchOf::Plugin {
+            executable: executable.clone(),
+            command: command.clone(),
+        },
+        asked,
+    );
     let queue = Mutex::new(jobs);
     let cancel = Arc::new(AtomicBool::new(false));
     if let Ok(mut running) = RUNNING.lock() {
@@ -490,13 +539,13 @@ pub fn run_plugin_batch(
     super::activity::announce(&app);
 
     let mut items = Vec::new();
-    let (mut done, mut failed) = (0u32, 0u32);
     let (sender, results) = std::sync::mpsc::channel();
     std::thread::scope(|scope| {
         for _ in 0..usize::from(parallelism.clamp(1, 4)) {
             let sender = sender.clone();
-            let (queue, cancel, path, settings, command, language) =
-                (&queue, &cancel, &path, &settings, &command, &language);
+            let (queue, cancel, path, settings, command, language, followed, batch) = (
+                &queue, &cancel, &path, &settings, &command, &language, &followed, &batch,
+            );
             scope.spawn(move || {
                 loop {
                     if cancel.load(Ordering::SeqCst) {
@@ -505,6 +554,12 @@ pub fn run_plugin_batch(
                     let next = queue.lock().ok().and_then(|mut left| left.pop_front());
                     let Some((id, title, subject)) = next else {
                         break;
+                    };
+                    followed.started(batch, &id);
+                    // What the plugin writes about itself is the work's line
+                    // in the batch: until v0.178 a batch dropped it.
+                    let mut on_progress = |progress: Progress| {
+                        followed.said(batch, &id, progress.message, progress.progress);
                     };
                     let outcome = plugin::invoke(
                         path,
@@ -518,7 +573,7 @@ pub fn run_plugin_batch(
                         plugin::Run {
                             limit,
                             cancel,
-                            on_progress: &mut |_| {},
+                            on_progress: &mut on_progress,
                         },
                     );
                     if sender.send((id, title, outcome)).is_err() {
@@ -529,7 +584,6 @@ pub fn run_plugin_batch(
         }
         drop(sender);
         for (id, title, outcome) in results {
-            done += 1;
             let kept = outcome.and_then(|outcome| {
                 count_quota(&state, &executable, outcome.quota.as_ref());
                 actions::plugin::keep(&state.conn(), Target::Work, &id, &outcome.meta)?;
@@ -537,37 +591,46 @@ pub fn run_plugin_batch(
                 Ok(outcome)
             });
             match kept {
-                Ok(outcome) => items.push(PluginBatchItem {
-                    id,
-                    title: title.clone(),
-                    ok: true,
-                    message: outcome.message,
-                    files: outcome.files,
-                }),
-                Err(cause) => {
-                    failed += 1;
+                Ok(outcome) => {
+                    followed.ended(
+                        &batch,
+                        &id,
+                        crate::batch::End::Done(outcome.message.clone()),
+                    );
                     items.push(PluginBatchItem {
                         id,
-                        title: title.clone(),
+                        title,
+                        ok: true,
+                        message: outcome.message,
+                        files: outcome.files,
+                    });
+                }
+                // Stopped by hand: a plugin killed on the press reads as a
+                // failure, and is not one.
+                Err(_) if cancel.load(Ordering::SeqCst) => {
+                    followed.ended(&batch, &id, crate::batch::End::Stopped);
+                }
+                Err(cause) => {
+                    followed.ended(&batch, &id, crate::batch::End::Failed(cause.reason()));
+                    items.push(PluginBatchItem {
+                        id,
+                        title,
                         ok: false,
                         message: Some(cause.to_string()),
                         files: Vec::new(),
                     });
                 }
             }
-            let _ = app.emit(
-                BATCH_EVENT,
-                PluginBatchProgress {
-                    batch: batch.clone(),
-                    done,
-                    total,
-                    failed,
-                    title: Some(title),
-                },
-            );
         }
     });
-    let cancelled = cancel.load(Ordering::SeqCst) && done < total;
+    let cancelled = cancel.load(Ordering::SeqCst) && items.len() < total;
+    // What never started is stopped: the batch is over either way.
+    for (id, _, _) in queue
+        .into_inner()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    {
+        followed.ended(&batch, &id, crate::batch::End::Stopped);
+    }
     if let Ok(mut running) = RUNNING.lock() {
         running.remove(&batch);
     }

@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown } from 'lucide-react'
-import type { Plugin, PluginBatchReport } from '@/lib/api/types'
-import { cancelPlugin, onPluginBatch, runPluginBatch } from '@/lib/api/plugins'
+import { Check, ChevronDown, Clock, LoaderCircle, Minus, X } from 'lucide-react'
+import type { BatchItem, ItemState, Plugin, PluginBatchReport } from '@/lib/api/types'
+import { cancelPlugin, runPluginBatch } from '@/lib/api/plugins'
+import { sayReason } from '@/lib/errors'
 import { inLanguage } from '@/lib/pluginWords'
+import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { cn } from '@/lib/utils'
+import { BatchProgress } from '@/components/BatchProgress'
 import { Dialog } from '@/components/AppDialog'
 import { ActionBarButton } from '@/components/ui/action-bar'
 import { Button } from '@/components/ui/button'
@@ -34,53 +38,33 @@ interface Chosen {
  * The command is chosen, then how many run at a time - one to four - and the
  * batch shows how far it is, stops on a press, and says work by work how it
  * ended.
+ *
+ * While it runs, every work has its line (v0.178): waiting, running with
+ * what the plugin last wrote about it, done or failed - read off the batch
+ * the backend follows, which "Running now" counts as well. Until then the
+ * dialog had a count, and the plugin's own lines were dropped.
  */
 export function BulkPlugins({ workIds, inBar = true }: Props) {
   const { t, i18n } = useTranslation()
   const plugins = useQuery(queries.plugins())
   const [chosen, setChosen] = useState<Chosen | null>(null)
   const [parallel, setParallel] = useState('2')
-  const [progress, setProgress] = useState<{ done: number; total: number; failed: number } | null>(
-    null,
-  )
   const [report, setReport] = useState<PluginBatchReport | null>(null)
-  const batch = useRef('')
-
-  useEffect(() => {
-    let stop: (() => void) | undefined
-    let gone = false
-    void onPluginBatch((event) => {
-      if (event.batch === batch.current)
-        setProgress({ done: event.done, total: event.total, failed: event.failed })
-    }).then((unlisten) => {
-      if (gone) unlisten()
-      else stop = unlisten
-    })
-    return () => {
-      gone = true
-      stop?.()
-    }
-  }, [])
+  // The batch going, by the id this dialog gave it.
+  const [batchId, setBatchId] = useState<string | null>(null)
+  const batches = useQuery({ ...queries.batches(), staleTime: 0, enabled: batchId !== null })
+  const live = batches.data?.find((one) => one.id === batchId)
 
   const run = useAppMutation({
     mutationFn: (one: Chosen) => {
-      batch.current = `batch-${String(Date.now())}`
-      setProgress({ done: 0, total: workIds.length, failed: 0 })
-      return runPluginBatch(
-        one.plugin.executable,
-        one.command,
-        workIds,
-        Number(parallel),
-        batch.current,
-      )
+      const id = crypto.randomUUID()
+      setBatchId(id)
+      return runPluginBatch(one.plugin.executable, one.command, workIds, Number(parallel), id)
     },
     failure: 'plugins.batchFailed',
-    refresh: refresh.works,
-    onSuccess: (done) => {
-      setProgress(null)
-      setReport(done)
-    },
-    onError: () => setProgress(null),
+    // What the runs spent of their service is counted as they come back.
+    refresh: [...refresh.works, keys.pluginQuotas],
+    onSuccess: (done) => setReport(done),
   })
 
   const commands = (plugins.data ?? []).flatMap((plugin) =>
@@ -138,7 +122,13 @@ export function BulkPlugins({ workIds, inBar = true }: Props) {
           footer={
             report === null ? (
               run.isPending ? (
-                <Button variant="danger" onClick={() => void cancelPlugin(batch.current)}>
+                <Button
+                  variant="danger"
+                  disabled={batchId === null}
+                  onClick={() => {
+                    if (batchId !== null) void cancelPlugin(batchId)
+                  }}
+                >
                   {t('plugins.batchStop')}
                 </Button>
               ) : (
@@ -165,22 +155,22 @@ export function BulkPlugins({ workIds, inBar = true }: Props) {
                   ))}
                 </SegmentedControl>
               </div>
-              {progress !== null && (
-                <div className="flex flex-col gap-1">
-                  <Progress
-                    value={progress.done}
-                    max={Math.max(progress.total, 1)}
-                    label={t('plugins.batchProgress')}
-                  />
-                  <span className="text-xs text-dim">
-                    {t('plugins.batchDone', {
-                      done: progress.done,
-                      total: progress.total,
-                      failed: progress.failed,
-                    })}
-                  </span>
-                </div>
-              )}
+              {run.isPending &&
+                (live === undefined ? (
+                  <Progress size="sm" label={t('plugins.batchProgress')} />
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    <BatchProgress batch={live} name={chosen.label} />
+                    <ul
+                      aria-label={t('plugins.batchWorks')}
+                      className="flex max-h-72 flex-col gap-1 overflow-y-auto"
+                    >
+                      {live.items.map((item) => (
+                        <ItemLine key={item.key} item={item} />
+                      ))}
+                    </ul>
+                  </div>
+                ))}
             </div>
           ) : (
             <div className="flex flex-col gap-2">
@@ -204,5 +194,44 @@ export function BulkPlugins({ workIds, inBar = true }: Props) {
         </Dialog>
       )}
     </>
+  )
+}
+
+/** How an item stands, drawn: a mark with the word for a screen reader. */
+const MARKS: Record<ItemState, { icon: typeof Check; className: string }> = {
+  waiting: { icon: Clock, className: 'text-faint' },
+  running: { icon: LoaderCircle, className: 'animate-spin text-warn' },
+  done: { icon: Check, className: 'text-good' },
+  failed: { icon: X, className: 'text-bad' },
+  stopped: { icon: Minus, className: 'text-faint' },
+}
+
+/** One work of a batch going: where it stands, and what its run last said
+ *  about it - or why it failed. */
+function ItemLine({ item }: { item: BatchItem }) {
+  const { t } = useTranslation()
+  const mark = MARKS[item.state]
+  const Icon = mark.icon
+  const state = t(`batch.state.${item.state}`)
+  const said = item.why !== null ? sayReason(item.why) : (item.line ?? state)
+  return (
+    <li className="flex min-w-0 items-center gap-2 text-xs">
+      <Icon role="img" aria-label={state} className={cn('size-3.5 shrink-0', mark.className)} />
+      <span className="max-w-[45%] shrink-0 truncate font-semibold">{item.title}</span>
+      {item.state === 'running' && item.share !== null && (
+        <Progress
+          size="sm"
+          className="w-16 shrink-0"
+          value={item.share * 100}
+          label={t('plugins.progress', { label: item.title })}
+        />
+      )}
+      <span
+        className={cn('min-w-0 flex-1 truncate', item.why !== null ? 'text-bad' : 'text-dim')}
+        title={said}
+      >
+        {said}
+      </span>
+    </li>
   )
 }

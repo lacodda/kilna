@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import type { ScoredWork } from '@/lib/api/types'
+import type { Batch, ScoredWork } from '@/lib/api/types'
+import { batchedKeys } from '@/lib/batches'
 import { subjectOf } from '@/lib/dashboard'
 import { queries } from '@/lib/query/queries'
 import { labelOf, useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
+import { BatchProgress, useBatchLabel } from '@/components/BatchProgress'
 import { Loaded } from '@/components/Loaded'
 import { Widget } from '@/features/dashboard/Widget'
 
@@ -16,7 +18,7 @@ interface Props {
 }
 
 /**
- * What the assistant is doing right now.
+ * What the assistant is doing right now, and the batches going (v0.178).
  *
  * How much is waiting its turn is the queue banner's to say, above every
  * screen and this one too, with the button that drops it: said here as well
@@ -28,33 +30,52 @@ interface Props {
  * claim work that has not started. Kept current by the run events' bridge, as
  * the queue banner is.
  *
- * The bars do not fill. A run is a conversation with a model, and how much of
- * it is left is known to nobody - dowel's Progress says exactly that when it
- * is given no value, and a number here would be invented.
+ * A task's bar does not fill. A run is a conversation with a model, and how
+ * much of it is left is known to nobody - dowel's Progress says exactly that
+ * when it is given no value, and a number here would be invented.
+ *
+ * A batch's does (v0.178): many tasks asked for in one gesture - a profile
+ * action over the works ticked, a catch-up of scores, a heap of screenshots,
+ * a plugin's batch command - are one line, "2 of 5 · ≈1 min", the backend
+ * keeping which tasks are its own. Its tasks are not said a second time one
+ * by one under it.
  */
 export function RunningWidget({ works, onSelect }: Props) {
   const { t } = useTranslation()
   const queue = useQuery({ ...queries.taskQueue(), staleTime: 0 })
+  const batches = useQuery({ ...queries.batches(), staleTime: 0 })
 
   return (
     <Widget title={t('dashboard.running')} scroll={t('dashboard.running')}>
       <Loaded query={queue} plain skeleton={<Skeleton className="h-4 w-full" />}>
-        {({ running }) => (
-          <>
-            {running.length === 0 ? (
-              <p className="text-sm text-faint">{t('dashboard.idle')}</p>
-            ) : (
-              <ul className="flex flex-col gap-2.5">
-                {running.map((key) => (
-                  <Task key={key} taskKey={key} works={works} onSelect={onSelect} />
-                ))}
-              </ul>
-            )}
-          </>
-        )}
+        {({ running }) => {
+          const going = batches.data ?? []
+          const batched = batchedKeys(going)
+          const alone = running.filter((key) => !batched.has(key))
+          return going.length === 0 && alone.length === 0 ? (
+            <p className="text-sm text-faint">{t('dashboard.idle')}</p>
+          ) : (
+            <ul className="flex flex-col gap-2.5">
+              {going.map((batch) => (
+                <li key={batch.id} className="min-w-0">
+                  <BatchLine batch={batch} />
+                </li>
+              ))}
+              {alone.map((key) => (
+                <Task key={key} taskKey={key} works={works} onSelect={onSelect} />
+              ))}
+            </ul>
+          )
+        }}
       </Loaded>
     </Widget>
   )
+}
+
+/** One batch going: its action or command, how far, about how long. */
+function BatchLine({ batch }: { batch: Batch }) {
+  const name = useBatchLabel(batch)
+  return <BatchProgress batch={batch} name={name} />
 }
 
 /** One task in flight: the action, the work it is about, a bar that moves. */

@@ -35,6 +35,14 @@ pub enum Subject {
         composition: String,
         phrases: Vec<super::task::PhraseAsked>,
     },
+    /// A screenshot of a comment to be read (v0.178): one picture of a
+    /// batch pasted together, kept in the temporary folder until its turn.
+    /// Until then a picture past the free slots was refused as "busy".
+    Screenshot {
+        path: std::path::PathBuf,
+        channel: String,
+        work_id: Option<String>,
+    },
 }
 
 /// A task that has not started yet.
@@ -65,14 +73,19 @@ impl Pending {
                 composition,
                 phrases,
             } => super::task::phrases_key(&self.action, composition, phrases),
+            Subject::Screenshot { path, channel, .. } => {
+                super::task::screenshot_key_of(&self.action, channel, path)
+            }
         }
     }
 
-    /// The work it is about, when it is about one.
+    /// The work it is about, when it is about one. A screenshot pasted on a
+    /// work is about that work's comments, not the work: its task's key is
+    /// the channel's.
     pub fn work_id(&self) -> Option<&str> {
         match &self.subject {
             Subject::Work(work_id) => Some(work_id),
-            Subject::Phrases { .. } => None,
+            Subject::Phrases { .. } | Subject::Screenshot { .. } => None,
         }
     }
 }
@@ -171,18 +184,17 @@ impl Queue {
         self.len() == 0
     }
 
-    /// Drop everything waiting and say how many there were.
+    /// Drop everything waiting and say what it was, by key: a batch those
+    /// tasks belonged to counts them as stopped (v0.178).
     ///
     /// Used when a person cancels a batch: the runs already going are stopped
     /// by the registry, and this is the rest of that same gesture.
-    pub fn clear(&self) -> usize {
-        let held = {
+    pub fn clear(&self) -> Vec<String> {
+        let held: Vec<String> = {
             let mut waiting = self.waiting();
-            let held = waiting.len();
-            waiting.clear();
-            held
+            waiting.drain(..).map(|task| task.key()).collect()
         };
-        if held > 0 {
+        if !held.is_empty() {
             self.watcher.changed();
         }
         held
@@ -271,6 +283,29 @@ mod tests {
         );
     }
 
+    /// A screenshot waits under the key its run will have: the channel's,
+    /// with the picture's name, as a card's reading builds it (v0.178).
+    #[test]
+    fn a_screenshot_waits_under_the_key_its_run_will_have() {
+        let queue = Queue::new();
+        let shot = Pending {
+            subject: Subject::Screenshot {
+                path: std::path::PathBuf::from("shots").join("3f2a.png"),
+                channel: " live: main ".into(),
+                work_id: Some("w1".into()),
+            },
+            action: "read-comment".into(),
+            today: Some("2026-12-08".into()),
+            background: false,
+        };
+        let key = super::super::task::screenshot_key("read-comment", "live: main", "3f2a");
+        assert_eq!(shot.key(), key);
+        assert!(queue.push(shot.clone()));
+        assert!(!queue.push(shot), "the same picture is one reading");
+        assert!(queue.holds(&key));
+        assert_eq!(queue.pop().unwrap().work_id(), None);
+    }
+
     #[test]
     fn tasks_come_out_in_the_order_they_went_in() {
         let queue = Queue::new();
@@ -354,7 +389,7 @@ mod tests {
         queue.push(task("critique", "w1"));
         queue.push(task("critique", "w2"));
 
-        assert_eq!(queue.clear(), 2);
+        assert_eq!(queue.clear(), ["critique:w1", "critique:w2"]);
         assert!(queue.is_empty());
         assert_eq!(queue.pop(), None);
     }
@@ -363,7 +398,7 @@ mod tests {
     fn clearing_an_empty_queue_is_nothing_happening() {
         let queue = Queue::new();
 
-        assert_eq!(queue.clear(), 0);
+        assert!(queue.clear().is_empty());
     }
 
     /// The queue must refuse what the registry is already running, and the
@@ -422,11 +457,11 @@ mod tests {
         queue.push(task("score", "w2"));
         assert!(queue.pop().is_some());
         assert_eq!(heard(), 3);
-        assert_eq!(queue.clear(), 1);
+        assert_eq!(queue.clear().len(), 1);
         assert_eq!(heard(), 4);
 
         assert!(queue.pop().is_none());
-        assert_eq!(queue.clear(), 0);
+        assert!(queue.clear().is_empty());
         assert_eq!(heard(), 4, "nothing taken, nothing said");
     }
 }

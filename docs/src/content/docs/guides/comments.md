@@ -42,7 +42,11 @@ The picture itself is not kept. It is a way in, not a record: once the words
 are in, nobody needs it, and a folder of screenshots only grows.
 
 Several screenshots copied at once are one batch (v0.162): one channel for all
-of them, and each is read on its own.
+of them, and each is read on its own. Since v0.178 the batch goes as one: as
+many readings start as the assistant has free slots, the rest wait their turn
+instead of failing, and the list shows a single line for the batch - *2 of 5*,
+about how long the rest will take, and a bar - in place of a spinner per
+picture. **Running now** on the dashboard says it the same way.
 
 **+ Comment** types one in by hand, for when there is no screenshot. With
 **Several comments** on, each paragraph of what you paste - comments copied

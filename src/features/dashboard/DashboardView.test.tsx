@@ -100,6 +100,67 @@ describe('the dashboard', () => {
     expect(within(running).queryByText(waiting)).toBeNull()
     expect(screen.getAllByText(waiting)).toHaveLength(1)
   })
+
+  it('says a batch as one line, how far it is, and not its tasks one by one (v0.178)', async () => {
+    backend.answer('task_queue', () => ({
+      running: [`score:${IDS.draft}`],
+      waiting: [`score:${IDS.video}`],
+    }))
+    const item = (key: string, state: 'done' | 'running' | 'waiting') => ({
+      key,
+      work_id: null,
+      title: key,
+      state,
+      line: null,
+      share: null,
+      why: null,
+    })
+    backend.answer('batches', () => [
+      {
+        id: 'b1',
+        of: { kind: 'action', action: 'score' },
+        started_at: NOW,
+        items: [
+          item(`score:${IDS.song}`, 'done'),
+          item(`score:${IDS.draft}`, 'running'),
+          item(`score:${IDS.video}`, 'waiting'),
+        ],
+      },
+    ])
+    const { client } = renderApp('/dashboard')
+    await settled(client)
+
+    const running = await vi.waitFor(() => widget(en.dashboard.running))
+    expect(await within(running).findByText(/^1 of 3/)).toBeTruthy()
+    expect(within(running).getAllByRole('progressbar')).toHaveLength(1)
+    expect(within(running).queryByText(/Harbour Lights/)).toBeNull()
+  })
+
+  it('counts each plugin service against its month, beside what runs (v0.178)', async () => {
+    backend.answer('plugin_quotas', () => ({
+      'kilna-plugin-songs': {
+        month: '2026-09',
+        used: 12,
+        left: null,
+        limit: 60,
+        unit: 'downloads',
+      },
+    }))
+    const { client } = renderApp('/dashboard')
+    await settled(client)
+
+    const quotas = await vi.waitFor(() => widget(en.plugins.quotaTitle))
+    expect(within(quotas).getByText('songs')).toBeTruthy()
+    expect(within(quotas).getByText('This month: 12 / 60 downloads')).toBeTruthy()
+    expect(within(quotas).getByRole('progressbar')).toBeTruthy()
+  })
+
+  it('draws no counter while no plugin has said what it spends', async () => {
+    const { client } = renderApp('/dashboard')
+    await settled(client)
+    await vi.waitFor(() => widget(en.dashboard.running))
+    expect(screen.queryByRole('heading', { name: en.plugins.quotaTitle })).toBeNull()
+  })
 })
 
 describe('a month short of the rhythm', () => {

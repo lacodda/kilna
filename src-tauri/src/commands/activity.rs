@@ -6,13 +6,22 @@
 //! going, it closes. Everything after that - the tray's badge, the taskbar's,
 //! the notice when the last task ends - follows the
 //! [`crate::activity::EVENT`] this module sends whenever the count moves.
+//!
+//! The batches going (v0.178, [`crate::batch`]) are said the same way, whole,
+//! on [`BATCHES_EVENT`]: what a batch's dialog draws line by line and what
+//! the dashboard's "Running now" counts.
 
 use std::sync::Arc;
 
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::activity::{self, Activity};
+use crate::batch::Batch;
 use crate::state::AppState;
+
+/// The event every batch going is said on, whenever one begins, moves or
+/// ends.
+pub const BATCHES_EVENT: &str = "app:batches";
 
 /// The count now: runs and plugin commands going, tasks waiting.
 pub fn current(state: &AppState) -> Activity {
@@ -38,9 +47,21 @@ pub fn watch(app: &AppHandle) {
     let hook: activity::Hook = Arc::new(move || announce(&told));
     state.runs().watch(Arc::clone(&hook));
     state.queue().watch(hook);
+    let told = app.clone();
+    state.batches().watch(Arc::new(move || {
+        let state = told.state::<AppState>();
+        let _ = told.emit(BATCHES_EVENT, state.batches().list());
+    }));
 }
 
 #[tauri::command]
 pub fn activity(state: State<'_, AppState>) -> Activity {
     current(state.inner())
+}
+
+/// Every batch going now, oldest first: asked on mount, kept current by
+/// [`BATCHES_EVENT`].
+#[tauri::command]
+pub fn batches(state: State<'_, AppState>) -> Vec<Batch> {
+    state.batches().list()
 }

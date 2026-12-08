@@ -63,6 +63,7 @@ function mount(target: PluginTarget, plugins: Plugin[] = [JUDGE]) {
       finished: null,
       proposed_score: null,
       candidates: [],
+      length: null,
       quota: null,
     }),
   })
@@ -112,12 +113,17 @@ describe('the plugin bar', () => {
         { label: 'Take 1', files: ['C:/t1.mp3'], meta: {}, seconds: 181, note: '+4 s' },
         { label: 'Take 2', files: ['C:/t2.mp3'], meta: {}, seconds: 176, note: null },
       ],
-      quota: { used: 10, left: 490, unit: 'credits' },
+      // The work's length as the backend read it (v0.178).
+      length: { seconds: 177, corridor: 45 },
+      quota: { used: 10, left: 490, limit: null, unit: 'credits' },
     }))
     backend.answer('keep_plugin_candidate', () => 'C:/t2.mp3')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Make takes' }))
     const dialog = await screen.findByRole('dialog', { name: '2 results to choose from' })
+    // Each take is heard before it is kept, and held against the work's length.
+    expect(within(dialog).getByRole('button', { name: 'Play “t1.mp3”' })).toBeInTheDocument()
+    expect(within(dialog).getByText('176 s · -1 s from 2:57 · 1 file')).toBeInTheDocument()
     const keep = within(dialog).getAllByRole('button', { name: 'Keep this one' })
     fireEvent.click(keep[1]!)
     await waitFor(() => expect(backend.argsOf('keep_plugin_candidate')).toHaveLength(1))
