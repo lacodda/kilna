@@ -3,4 +3,4 @@
 /**
  * How a file was matched to its work.
  */
-export type MatchedBy = "id" | "tag" | "title" | "cover_prompt";
+export type MatchedBy = "id" | "tag" | "title" | "cover_prompt" | "length" | "dropped";

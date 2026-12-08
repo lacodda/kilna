@@ -65,6 +65,7 @@ import { CarriedLabel } from '@/components/CarriedLabel'
 import { CollectionShelf, NEW_COLLECTION } from './CollectionShelf'
 import { CatalogueTable } from './CatalogueTable'
 import { CatalogueToolbar } from './CatalogueToolbar'
+import { BatchMatcher } from '@/features/receiver/BatchMatcher'
 import { useShownRows } from './useShownRows'
 
 interface Props {
@@ -91,6 +92,9 @@ export function Catalogue({ onSelect }: Props) {
   const client = useQueryClient()
   // The kind the new-work dialog opens on, or null while it is closed.
   const [adding, setAdding] = useState<string | null>(null)
+  // A batch of files being sorted into works, while the matcher is open:
+  // what it opened with and the row it was dropped on (v0.177).
+  const [sorting, setSorting] = useState<{ paths: string[]; workId: string | null } | null>(null)
   // Held for the session rather than for the moment: leaving for a card and
   // coming back is the commonest thing anyone does here, and a filter that
   // does not survive it makes the catalogue hostile to its own use.
@@ -449,6 +453,7 @@ export function Catalogue({ onSelect }: Props) {
           narrowed={isNarrowed(filter, columnFilters)}
           chosen={chosen.length}
           onClearFilters={clearFilters}
+          onSortFiles={() => setSorting({ paths: [], workId: null })}
         />
       }
       foot={
@@ -529,6 +534,7 @@ export function Catalogue({ onSelect }: Props) {
               onGrab={grab}
               carrying={carrying}
               drop={carry.dragging === null ? null : { over, target: dropTarget }}
+              onSortFiles={(paths, workId) => setSorting({ paths, workId })}
             />
           )
         }
@@ -553,6 +559,16 @@ export function Catalogue({ onSelect }: Props) {
         workIds={makingFor ?? []}
         onMade={clearSelection}
       />
+
+      {/* A heap of files from Downloads sorted into the works (v0.157):
+          opened from the toolbar, or by files dropped on the table (v0.177). */}
+      {sorting !== null && (
+        <BatchMatcher
+          collectionId={null}
+          dropped={sorting.paths.length === 0 ? undefined : sorting}
+          onClose={() => setSorting(null)}
+        />
+      )}
 
       {/* The empty catalogue's way out: the same dialog the title bar's New
           opens, on the first kind, with the kind a field inside it. */}

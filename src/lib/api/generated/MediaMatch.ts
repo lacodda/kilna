@@ -30,4 +30,16 @@ role: MediaRole,
  * A second download of the same file - `take (1).mp3` - likely to be
  * let go.
  */
-duplicate: boolean, };
+duplicate: boolean, 
+/**
+ * How long a track plays, in seconds, when its file says.
+ */
+seconds: number | null, 
+/**
+ * How long the work it was matched to is meant to run, when it says.
+ */
+target: number | null, 
+/**
+ * The track runs further from its work's length than the corridor.
+ */
+off_length: boolean, };

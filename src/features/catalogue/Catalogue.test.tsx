@@ -341,7 +341,7 @@ describe('the catalogue', () => {
     expect(within(rowOf('Paper Lanterns')).queryByRole('img', { name: /Said/ })).toBeNull()
   })
 
-  it('attaches files dropped on a row to that work (v0.172)', async () => {
+  it('attaches a file dropped on a row to that work (v0.172)', async () => {
     backend.answer('attach_asset', ({ source }) => ({ id: String(source) }))
     const { client, rowOf } = await open()
     // The window has no layout here: every box is at the origin, and the
@@ -355,18 +355,43 @@ describe('the catalogue', () => {
 
     act(() =>
       drop({
-        payload: {
-          type: 'drop',
-          paths: ['D:/in/demo.wav', 'D:/in/sketch.png'],
-          position: { x: 0, y: 0 },
-        },
+        payload: { type: 'drop', paths: ['D:/in/demo.wav'], position: { x: 0, y: 0 } },
       }),
     )
     await settled(client)
     expect(backend.argsOf('attach_asset')).toEqual([
       { source: 'D:/in/demo.wav', asset: { work_id: IDS.song } },
-      { source: 'D:/in/sketch.png', asset: { work_id: IDS.song } },
     ])
     expect(row.className).not.toContain('outline-dashed')
+  })
+
+  // FR-21, wish 8231 p.1: several files at once are a heap to sort, not one
+  // work's files - the matcher opens with them, aimed at the row they
+  // landed on.
+  it('opens the matcher for several files dropped at once (v0.177)', async () => {
+    backend.answer('match_media', () => [])
+    const { client, rowOf } = await open()
+    const row = rowOf('Paper Lanterns')
+    document.elementFromPoint = vi.fn(() => row)
+
+    act(() =>
+      drop({
+        payload: {
+          type: 'drop',
+          paths: ['D:/in/suno-7f3a.mp3', 'D:/in/202604112318.png'],
+          position: { x: 0, y: 0 },
+        },
+      }),
+    )
+    await settled(client)
+    expect(await screen.findByRole('dialog', { name: 'Sort files into works' })).toBeInTheDocument()
+    expect(backend.argsOf('match_media')).toEqual([
+      {
+        paths: ['D:/in/suno-7f3a.mp3', 'D:/in/202604112318.png'],
+        collectionId: null,
+        droppedOn: IDS.song,
+      },
+    ])
+    expect(backend.argsOf('attach_asset')).toEqual([])
   })
 })

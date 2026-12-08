@@ -79,6 +79,10 @@ pub struct Overrides {
 pub struct Outcome {
     pub message_id: String,
     pub at: String,
+    /// Answered in the batch matcher rather than applied as it stood: its
+    /// files were placed there, row by row, as the person chose (v0.177).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sorted: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub work_id: Option<String>,
     /// True when the package created the work rather than adding to one.
@@ -222,6 +226,30 @@ pub fn apply(conn: &Connection, message_id: &str, overrides: Overrides) -> Resul
         assistant::set_meta(conn, message_id, &meta)?;
         Ok(outcome)
     })
+}
+
+/// Mark a proposal of files answered in the batch matcher (v0.177, wish 8231
+/// p.3): its files were read into the matcher's table and placed there, as
+/// the person chose row by row, so the chat no longer offers to move them a
+/// second time. One already answered is left as it is.
+pub fn sorted_in_matcher(conn: &Connection, message_id: &str) -> Result<()> {
+    let message = assistant::message(conn, message_id)?
+        .ok_or_else(|| Error::not_found("message", message_id))?;
+    if message.meta.contains_key("applied") || message.meta.contains_key(DISMISSED) {
+        return Ok(());
+    }
+    if !matches!(stored_proposal(&message.meta)?, Proposal::Media { .. }) {
+        return Err(Error::refused("proposal.notMedia"));
+    }
+    let outcome = Outcome {
+        message_id: message_id.to_owned(),
+        at: crate::time::now(),
+        sorted: true,
+        ..Outcome::default()
+    };
+    let mut meta = message.meta;
+    meta.insert("applied".into(), serde_json::to_value(&outcome)?);
+    assistant::set_meta(conn, message_id, &meta)
 }
 
 /// Keep every proposal in a chat nobody has answered yet, oldest first.
@@ -610,7 +638,7 @@ pub fn check(
                     note(Err(
                         Error::refused("media.notAFile").param("path", item.path.clone())
                     ));
-                } else if !item.role.fits(&name) {
+                } else if !item.role.fits(path) {
                     note(Err(Error::refused("media.wrongKind")
                         .param("name", name)
                         .param("role", serde_json::to_value(item.role)?)));
@@ -2790,6 +2818,62 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec![newer.as_str()],
             "an applied proposal has been answered and stops waiting"
+        );
+    }
+
+    /// Wish 8231 p.3: the files of a media proposal are read back into the
+    /// batch matcher, and once the matcher has sorted them the proposal is
+    /// answered - marked as sorted there, not moved a second time.
+    #[test]
+    fn a_proposal_of_files_is_read_into_the_matcher_and_answered_there() {
+        let (conn, profile_id, work_id) = workspace();
+        let chat = chat_on(&conn, &profile_id, None);
+        let message = propose(
+            &conn,
+            &chat,
+            "files",
+            Proposal::Media {
+                items: vec![crate::assistant::proposal::MediaItem {
+                    work_id: work_id.clone(),
+                    work_title: "Harbour lights".into(),
+                    path: "C:/dl/202604112318.png".into(),
+                    role: crate::actions::media::MediaRole::FinalCover,
+                    rename: true,
+                    reason: Some("Lanterns over a river.".into()),
+                    confidence: Some(0.8),
+                }],
+            },
+        );
+        let version = propose(
+            &conn,
+            &chat,
+            "a version",
+            Proposal::Version {
+                role: "lyrics".into(),
+                label: None,
+                from: None,
+            },
+        );
+
+        let read = crate::assistant::apply::pending_media(&conn, &profile_id).unwrap();
+        assert_eq!(read.len(), 1, "only the proposal of files is read in");
+        assert_eq!(read[0].message_id, message);
+        assert_eq!(read[0].path, "C:/dl/202604112318.png");
+        assert_eq!(read[0].confidence, Some(0.8));
+
+        sorted_in_matcher(&conn, &message).unwrap();
+        let stored = assistant::message(&conn, &message).unwrap().unwrap();
+        assert_eq!(stored.meta["applied"]["sorted"], true);
+        assert!(
+            crate::assistant::apply::pending_media(&conn, &profile_id)
+                .unwrap()
+                .is_empty()
+        );
+        sorted_in_matcher(&conn, &message).expect("twice is not a failure");
+        let refused = sorted_in_matcher(&conn, &version).unwrap_err();
+        assert_eq!(
+            refused.refusal().map(|one| one.code),
+            Some("proposal.notMedia")
         );
     }
 

@@ -39,7 +39,7 @@ pub(super) fn propose_media(call: &Call) -> Result<String> {
         if !file.is_absolute() || !file.is_file() {
             return Err(Error::refused("media.notAFile").param("path", path));
         }
-        if !role.fits(&name) {
+        if !role.fits(file) {
             return Err(Error::refused("media.wrongKind")
                 .param("name", name)
                 .param("role", said));

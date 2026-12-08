@@ -1,18 +1,26 @@
 //! The armed receiver (v0.156, FR-21 21.2 p.1): a press on «Copy … and wait»
-//! starts looking at the Downloads folder for the one file a generator is
-//! about to save for one work - its track or its cover - and stops at the
-//! first that arrives, at a press on Cancel, or when its time runs out.
+//! starts looking at the Downloads folder for the files a generator is about
+//! to save for one work - its track or its cover - and goes on looking until
+//! a press on Cancel, another work armed, or its time runs out.
+//!
+//! Every file that arrives is said, not only the first (v0.177, wish 8226
+//! p.2): a music generator saves two takes of one prompt. The first taken is
+//! what the work waited for - its track, its cover - and the ones after it
+//! are takes and covers to choose from. A file turned down is let be and the
+//! wait goes on.
 //!
 //! Only files that arrive after the press are looked at, only of the kind
-//! the work waits for, and only once they have stopped growing: a browser
-//! writes a download in pieces and renames it at the end. One work waits at
-//! a time; arming another puts the first one down.
+//! the work waits for - read from the file when its name cannot say, so a
+//! track saved as an `.mp4` of sound alone counts -, and only once they have
+//! stopped growing: a browser writes a download in pieces and renames it at
+//! the end. One work waits at a time; arming another puts the first one
+//! down.
 //!
 //! How it works on this machine - which folder, how long, and whether what
 //! arrives is taken without asking - is kept in a file beside the
 //! application: a Downloads folder belongs to a machine, not to a space.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
@@ -89,20 +97,30 @@ pub fn set_settings(app_dir: &Path, wanted: ReceiverSettings) -> Result<Receiver
 /// A receiver waiting now.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 pub struct ArmedReceiver {
+    /// The number it was armed under: what the files it finds are told
+    /// with, so a file of an earlier wait is not counted in this one.
+    pub arming: u64,
     pub work_id: String,
     pub title: String,
+    /// What the work waits for: the first file taken is taken as this.
     pub role: MediaRole,
     /// The folder looked at.
     pub folder: String,
     /// When it stops waiting, as a moment.
     pub until: String,
+    /// How long it waits in all, in minutes: the bar counts down from it.
+    pub minutes: u32,
 }
 
 /// What arrived for a receiver.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 pub struct ReceiverFound {
+    /// The wait it arrived in.
+    pub arming: u64,
     pub work_id: String,
     pub title: String,
+    /// What the work waited for; a file taken after another of the same
+    /// wait is taken as [`MediaRole::further`].
     pub role: MediaRole,
     /// Where it arrived, whole.
     pub path: String,
@@ -111,12 +129,15 @@ pub struct ReceiverFound {
     pub taken: Option<TakenMedia>,
 }
 
-/// Why a receiver stopped waiting with nothing.
+/// Why a receiver stopped waiting by itself.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 pub struct ReceiverEnded {
     pub work_id: String,
+    pub title: String,
     /// `expired`: its time ran out.
     pub reason: String,
+    /// How many files arrived while it waited.
+    pub found: u32,
 }
 
 /// How much earlier than the press a file's stamp may read and still be
@@ -141,10 +162,15 @@ pub fn armed() -> Option<ArmedReceiver> {
         .and_then(|armed| armed.as_ref().map(|(_, one)| one.clone()))
 }
 
-/// Arm a receiver, putting down the one before. The number it returns is
-/// what its watch asks after.
+/// The number the next receiver is armed under.
+pub fn next_arming() -> u64 {
+    NEXT.fetch_add(1, Ordering::SeqCst)
+}
+
+/// Arm a receiver, putting down the one before. Its watch asks after the
+/// number it carries.
 pub fn arm(waiting: ArmedReceiver) -> u64 {
-    let number = NEXT.fetch_add(1, Ordering::SeqCst);
+    let number = waiting.arming;
     if let Ok(mut armed) = ARMED.lock() {
         *armed = Some((number, waiting));
     }
@@ -179,23 +205,27 @@ pub fn still(number: u64) -> bool {
         .is_some_and(|armed| armed.as_ref().is_some_and(|(armed, _)| *armed == number))
 }
 
-/// The first file in `folder` that arrived at `since` or after, fits `role`,
-/// and has stopped growing: the same length, more than nothing, at this
-/// look as at the one before - `sizes` remembers the looks.
+/// The files in `folder` that arrived at `since` or after, fit `role`, have
+/// stopped growing - the same length, more than nothing, at this look as at
+/// the one before; `sizes` remembers the looks - and are not among `said`,
+/// the ones told already: oldest first.
 pub fn arrived(
     folder: &Path,
     since: SystemTime,
     role: MediaRole,
     sizes: &mut HashMap<PathBuf, u64>,
-) -> Option<PathBuf> {
-    let entries = std::fs::read_dir(folder).ok()?;
+    said: &HashSet<PathBuf>,
+) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return Vec::new();
+    };
     let mut fresh: Vec<(SystemTime, PathBuf)> = Vec::new();
     for entry in entries.flatten() {
         let path = entry.path();
         let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
             continue;
         };
-        if !role.fits(name) {
+        if said.contains(&path) || !role.may_fit(name) {
             continue;
         }
         let Ok(meta) = entry.metadata() else {
@@ -220,12 +250,14 @@ pub fn arrived(
         }
         let length = meta.len();
         let before = sizes.insert(path.clone(), length);
-        if length > 0 && before == Some(length) {
+        // Read only once it is whole: a video's box is told from a track's
+        // by what it holds.
+        if length > 0 && before == Some(length) && role.fits(&path) {
             fresh.push((moment, path));
         }
     }
     fresh.sort();
-    fresh.into_iter().next().map(|(_, path)| path)
+    fresh.into_iter().map(|(_, path)| path).collect()
 }
 
 #[cfg(test)]
@@ -284,41 +316,114 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(1100));
         let since = SystemTime::now();
         let mut sizes = HashMap::new();
+        let none = HashSet::new();
 
         std::fs::write(folder.path().join("cover.png"), b"png").unwrap();
         std::fs::write(folder.path().join("take.mp3.crdownload"), b"part").unwrap();
         std::fs::write(folder.path().join("take.mp3"), b"").unwrap();
-        assert_eq!(
-            arrived(folder.path(), since, MediaRole::FinalAudio, &mut sizes),
-            None
+        assert!(
+            arrived(
+                folder.path(),
+                since,
+                MediaRole::FinalAudio,
+                &mut sizes,
+                &none
+            )
+            .is_empty()
         );
 
         std::fs::write(folder.path().join("take.mp3"), b"ID3 one").unwrap();
-        assert_eq!(
-            arrived(folder.path(), since, MediaRole::FinalAudio, &mut sizes),
-            None
+        assert!(
+            arrived(
+                folder.path(),
+                since,
+                MediaRole::FinalAudio,
+                &mut sizes,
+                &none
+            )
+            .is_empty()
         );
         assert_eq!(
-            arrived(folder.path(), since, MediaRole::FinalAudio, &mut sizes),
-            Some(folder.path().join("take.mp3"))
+            arrived(
+                folder.path(),
+                since,
+                MediaRole::FinalAudio,
+                &mut sizes,
+                &none
+            ),
+            vec![folder.path().join("take.mp3")]
+        );
+    }
+
+    /// Wish 8226 p.2: a generator saves two takes of one prompt, and both are
+    /// said - the second in a later look, once the first was told - while a
+    /// video saved meanwhile is not a track.
+    #[test]
+    fn every_file_of_a_wait_is_said_once() {
+        let folder = tempfile::tempdir().unwrap();
+        let since = SystemTime::now() - std::time::Duration::from_secs(1);
+        let mut sizes = HashMap::new();
+        let mut said = HashSet::new();
+        std::fs::write(folder.path().join("take-a.mp3"), b"ID3 a").unwrap();
+        std::fs::write(folder.path().join("clip.mp4"), b"not a track").unwrap();
+
+        arrived(
+            folder.path(),
+            since,
+            MediaRole::FinalAudio,
+            &mut sizes,
+            &said,
+        );
+        let first = arrived(
+            folder.path(),
+            since,
+            MediaRole::FinalAudio,
+            &mut sizes,
+            &said,
+        );
+        assert_eq!(first, vec![folder.path().join("take-a.mp3")]);
+        said.extend(first);
+
+        std::fs::write(folder.path().join("take-b.mp3"), b"ID3 b").unwrap();
+        arrived(
+            folder.path(),
+            since,
+            MediaRole::FinalAudio,
+            &mut sizes,
+            &said,
+        );
+        assert_eq!(
+            arrived(
+                folder.path(),
+                since,
+                MediaRole::FinalAudio,
+                &mut sizes,
+                &said
+            ),
+            vec![folder.path().join("take-b.mp3")],
+            "the first is not said twice, the video never"
         );
     }
 
     #[test]
     fn a_receiver_armed_later_puts_the_first_down() {
         let first = arm(ArmedReceiver {
+            arming: next_arming(),
             work_id: "w1".into(),
             title: "Dawn".into(),
             role: MediaRole::FinalAudio,
             folder: "C:/Downloads".into(),
             until: "2030-01-01T00:15:00Z".into(),
+            minutes: 15,
         });
         let second = arm(ArmedReceiver {
+            arming: next_arming(),
             work_id: "w2".into(),
             title: "Dusk".into(),
             role: MediaRole::FinalCover,
             folder: "C:/Downloads".into(),
             until: "2030-01-01T00:15:00Z".into(),
+            minutes: 15,
         });
         assert!(!still(first));
         assert!(still(second));

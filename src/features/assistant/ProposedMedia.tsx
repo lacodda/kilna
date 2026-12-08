@@ -52,7 +52,13 @@ export function ProposedMedia({ messageId, proposal, applied, dismissed }: Props
         apply.mutate(chosen.length === all.length ? undefined : { items: chosen })
       }}
       applying={apply.isPending || chosen.length === 0}
-      appliedLabel={t('receiver.proposalAppliedMark')}
+      appliedLabel={
+        // Answered in the batch matcher it was read into (v0.177): placed
+        // there row by row, not moved as it stood.
+        applied?.sorted === true
+          ? t('receiver.proposalSortedMark')
+          : t('receiver.proposalAppliedMark')
+      }
     >
       <ul className="flex flex-col gap-1.5 text-xs">
         {proposal.items.map((item, index) => {

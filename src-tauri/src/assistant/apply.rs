@@ -112,6 +112,68 @@ pub fn pending(conn: &Connection, profile_id: &str) -> Result<Vec<Pending>> {
     Ok(out)
 }
 
+/// One file of a media proposal nobody has answered, for the batch matcher
+/// whose files it places (v0.177, wish 8231 p.3): the assistant asked about
+/// a batch's pictures answers in its chat, and the answer is read back into
+/// the matcher's table, row by row, where the person decides.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct MediaAnswer {
+    pub message_id: String,
+    /// Which file of the proposal it is, from 0: `media:{index}`.
+    pub index: u32,
+    pub path: String,
+    pub work_id: String,
+    pub work_title: String,
+    pub role: crate::actions::media::MediaRole,
+    pub reason: Option<String>,
+    pub confidence: Option<f64>,
+}
+
+/// Every file of the media proposals of a profile nobody has answered,
+/// oldest first.
+pub fn pending_media(conn: &Connection, profile_id: &str) -> Result<Vec<MediaAnswer>> {
+    let mut statement = conn.prepare(
+        "SELECT m.id, m.meta
+           FROM chat_message m
+           JOIN chat c ON c.id = m.chat_id
+          WHERE c.profile_id = ?1 AND m.role = ?2
+            AND json_extract(m.meta, '$.proposal.kind') = 'media'
+          ORDER BY m.created_at, m.rowid",
+    )?;
+    let rows = statement
+        .query_map(params![profile_id, ASSISTANT], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut out = Vec::new();
+    for (message_id, raw) in rows {
+        let meta: Map<String, Value> = serde_json::from_str(&raw).unwrap_or_default();
+        if meta.contains_key("applied") || meta.contains_key(DISMISSED) {
+            continue;
+        }
+        let Some(Ok(Proposal::Media { items })) = meta
+            .get("proposal")
+            .cloned()
+            .map(crate::assistant::proposal::read_stored)
+        else {
+            continue;
+        };
+        for (index, item) in items.into_iter().enumerate() {
+            out.push(MediaAnswer {
+                message_id: message_id.clone(),
+                index: u32::try_from(index).unwrap_or(u32::MAX),
+                path: item.path,
+                work_id: item.work_id,
+                work_title: item.work_title,
+                role: item.role,
+                reason: item.reason,
+                confidence: item.confidence,
+            });
+        }
+    }
+    Ok(out)
+}
+
 /// A comment or a reply waiting to be kept, with what it says: the comments
 /// screen shows each where it belongs — a reply under its comment, a
 /// comment read off a screenshot at the top of the inbox.

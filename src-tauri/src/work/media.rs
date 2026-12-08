@@ -5,6 +5,11 @@
 //! Asked apart from the catalogue and only while one of those filters is
 //! on: a work's files are looked for in its folder on disk, and the
 //! catalogue is read far more often than it is narrowed by media.
+//!
+//! A file is what it holds, not what it is named (v0.177, wish 8223 p.4): an
+//! `.mp4` of sound alone is a track, read from its container, so a work
+//! whose track came in a video's box no longer counts as holding a video and
+//! lacking its audio.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
@@ -13,6 +18,7 @@ use rusqlite::{Connection, params};
 use serde::Serialize;
 
 use crate::error::Result;
+use crate::media_kind::{self, MediaKind};
 
 /// A work's media as the catalogue reads it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, ts_rs::TS)]
@@ -27,18 +33,6 @@ pub struct WorkMedia {
     pub video: bool,
 }
 
-const AUDIO: [&str; 7] = ["mp3", "wav", "flac", "m4a", "ogg", "aac", "opus"];
-const VIDEOS: [&str; 5] = ["mp4", "mov", "webm", "mkv", "avi"];
-
-/// The extension of a path or a name, lower case.
-fn extension(name: &str) -> String {
-    Path::new(name)
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .unwrap_or_default()
-        .to_lowercase()
-}
-
 /// Every work of a profile, by id, with what it holds: what is attached to
 /// it, its chosen cover, and the files of its folder on disk.
 pub fn of_profile(conn: &Connection, profile_id: &str) -> Result<BTreeMap<String, WorkMedia>> {
@@ -47,17 +41,19 @@ pub fn of_profile(conn: &Connection, profile_id: &str) -> Result<BTreeMap<String
         .into_iter()
         .map(|(work_id, _)| work_id)
         .collect();
-    let mut held: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut held: BTreeMap<String, Vec<MediaKind>> = BTreeMap::new();
     let mut statement = conn.prepare(
-        "SELECT work_id, coalesce(original_name, path) FROM asset
+        "SELECT work_id, path FROM asset
           WHERE profile_id = ?1 AND work_id IS NOT NULL",
     )?;
     let attached = statement.query_map(params![profile_id], |row| {
         Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
     })?;
     for one in attached {
-        let (work_id, name) = one?;
-        held.entry(work_id).or_default().push(extension(&name));
+        let (work_id, path) = one?;
+        held.entry(work_id)
+            .or_default()
+            .push(media_kind::of_file(Path::new(&path)));
     }
 
     let mut media = BTreeMap::new();
@@ -67,17 +63,22 @@ pub fn of_profile(conn: &Connection, profile_id: &str) -> Result<BTreeMap<String
         // track's file is its video, and its audio is a file beside it that
         // nothing points at.
         let folder = crate::folder::of_work(conn, &config, &work)?;
-        kinds.extend(folder.files.iter().map(|file| extension(&file.relative)));
+        kinds.extend(
+            folder
+                .files
+                .iter()
+                .map(|file| media_kind::of_file(Path::new(&file.path))),
+        );
         if let Some(path) = folder.file.path {
-            kinds.push(extension(&path));
+            kinds.push(media_kind::of_file(Path::new(&path)));
         }
         media.insert(
             work.id.clone(),
             WorkMedia {
                 cover: covered.contains(&work.id),
                 wants_cover: config.vocabulary(&work.kind).cover,
-                audio: kinds.iter().any(|ext| AUDIO.contains(&ext.as_str())),
-                video: kinds.iter().any(|ext| VIDEOS.contains(&ext.as_str())),
+                audio: kinds.contains(&MediaKind::Audio),
+                video: kinds.contains(&MediaKind::Video),
             },
         );
     }
@@ -87,14 +88,6 @@ pub fn of_profile(conn: &Connection, profile_id: &str) -> Result<BTreeMap<String
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_name_is_read_by_its_extension_whatever_its_case() {
-        assert_eq!(extension("C:/media/Dawn.MP3"), "mp3");
-        assert_eq!(extension("cover"), "");
-        assert!(AUDIO.contains(&extension("take.flac").as_str()));
-        assert!(VIDEOS.contains(&extension("clip.webm").as_str()));
-    }
 
     /// A track attached to a work makes it hold audio; a work with nothing
     /// attached and no folder holds nothing (v0.155).
@@ -142,6 +135,30 @@ mod tests {
         let folder = crate::folder::ensure(&conn, &config, &work).unwrap();
         let path = std::path::PathBuf::from(folder.path.unwrap());
         std::fs::write(path.join("harbour.MP3"), b"ID3").unwrap();
+
+        let held = of_profile(&conn, &profile_id).unwrap();
+        assert!(held[&work.id].audio);
+        assert!(!held[&work.id].video);
+    }
+
+    /// Wish 8223 p.4: an `.mp4` that holds sound and no picture is the
+    /// work's audio, not a video - read from the file, not its name.
+    #[test]
+    fn an_mp4_of_sound_alone_is_audio_not_video() {
+        let (conn, profile_id) = crate::fixtures::workspace();
+        let root = tempfile::tempdir().unwrap();
+        crate::folder::set_root(
+            &conn,
+            &profile_id,
+            Some(&root.path().to_string_lossy()),
+            "2030-01-01T00:00:00.000Z",
+        )
+        .unwrap();
+        let work = crate::fixtures::song(&conn, &profile_id, "Harbour lights");
+        let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        let folder = crate::folder::ensure(&conn, &config, &work).unwrap();
+        let path = std::path::PathBuf::from(folder.path.unwrap());
+        std::fs::write(path.join("harbour.mp4"), crate::fixtures::sound_mp4()).unwrap();
 
         let held = of_profile(&conn, &profile_id).unwrap();
         assert!(held[&work.id].audio);

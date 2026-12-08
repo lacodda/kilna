@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Star } from 'lucide-react'
 import {
@@ -19,7 +18,6 @@ import { ColumnPicker } from './ColumnPicker'
 import { GroupMenu } from './GroupMenu'
 import { QueryBox } from './QueryBox'
 import { ViewsMenu } from './ViewsMenu'
-import { BatchMatcher } from '@/features/receiver/BatchMatcher'
 
 interface Props {
   filter: CatalogueFilter
@@ -52,6 +50,9 @@ interface Props {
   narrowed: boolean
   chosen: number
   onClearFilters: () => void
+  /** Open the matcher for a heap of files (v0.157); the catalogue holds it,
+   *  since files dropped on its rows open it too. */
+  onSortFiles: () => void
 }
 
 /**
@@ -69,8 +70,6 @@ export function CatalogueToolbar(props: Props) {
   const { t } = useTranslation()
   const profile = useProfile()
   const { filter } = props
-  // The batch of files being sorted into works, while its dialog is open.
-  const [sorting, setSorting] = useState(false)
 
   return (
     <>
@@ -118,10 +117,9 @@ export function CatalogueToolbar(props: Props) {
           {t('catalogue.starred')}
         </Button>
         {/* A heap of files from Downloads sorted into the works (v0.157). */}
-        <Button size="sm" variant="ghost" onClick={() => setSorting(true)}>
+        <Button size="sm" variant="ghost" onClick={props.onSortFiles}>
           {t('matcher.open')}
         </Button>
-        {sorting && <BatchMatcher collectionId={null} onClose={() => setSorting(false)} />}
       </div>
 
       <div className="flex w-full flex-wrap items-center gap-1.5">

@@ -28,11 +28,13 @@ fn handed(path: &str) -> bool {
 
 /// Match a batch of files against a collection's works, or every work of
 /// the space. Files only - a folder in the batch is opened one level down.
+/// `dropped_on` is the work whose row the batch was dropped on.
 #[tauri::command(async)]
 pub fn match_media(
     state: State<'_, AppState>,
     paths: Vec<String>,
     collection_id: Option<String>,
+    dropped_on: Option<String>,
 ) -> Result<Vec<MediaMatch>> {
     let mut files = Vec::new();
     for path in paths {
@@ -55,7 +57,25 @@ pub fn match_media(
     }
     let conn = state.conn();
     let works = matcher::candidates(&conn, &active(&conn)?, collection_id.as_deref())?;
-    Ok(matcher::match_files(&files, &works))
+    Ok(matcher::match_files(&files, &works, dropped_on.as_deref()))
+}
+
+/// The answers an assistant gave about files of the batch (v0.177, wish 8231
+/// p.3): every file of a media proposal nobody has answered that names one
+/// of `paths`, for the matcher's table to read back in.
+#[tauri::command(async)]
+pub fn matcher_answers(
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+) -> Result<Vec<crate::assistant::apply::MediaAnswer>> {
+    let conn = state.conn();
+    let asked: HashSet<PathBuf> = paths.iter().map(PathBuf::from).collect();
+    Ok(
+        crate::assistant::apply::pending_media(&conn, &active(&conn)?)?
+            .into_iter()
+            .filter(|answer| asked.contains(&PathBuf::from(&answer.path)))
+            .collect(),
+    )
 }
 
 /// A picture of the batch, for its row in the table.
@@ -93,12 +113,15 @@ pub struct MediaBatchFailure {
 
 /// Take the confirmed files into their works, each under a name of its
 /// work's and as its role, and put the ones let go into the recycle bin.
-/// One file that fails is said and the rest go on.
+/// One file that fails is said and the rest go on. `answers` are the
+/// assistant's proposals read into the table: answered here, they stop
+/// waiting in their chat.
 #[tauri::command(async)]
 pub fn take_media_batch(
     state: State<'_, AppState>,
     picks: Vec<MediaPick>,
     trash: Vec<String>,
+    answers: Vec<String>,
 ) -> Result<MediaBatchReport> {
     let media_dir = state.media_dir()?;
     let mut report = MediaBatchReport::default();
@@ -122,6 +145,9 @@ pub fn take_media_batch(
                 reason: cause.to_string(),
             }),
         }
+    }
+    for message_id in answers {
+        crate::actions::proposal::sorted_in_matcher(&state.conn(), &message_id)?;
     }
     for path in trash {
         if !handed(&path) {
