@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { typedWords } from '@/lib/typedWords'
 import {
   Combobox,
   ComboboxInput,
@@ -49,7 +50,7 @@ export function ChannelField({ value, onChange, known, autoFocus }: Props) {
       // What is typed is the answer; a word picked from the list becomes
       // what is typed.
       inputValue={value}
-      onInputValueChange={onChange}
+      onInputValueChange={typedWords(onChange)}
       onValueChange={(next) => {
         if (typeof next === 'string') onChange(next)
       }}
