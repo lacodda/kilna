@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import type { Guard, ProfileConfig, RepeatFinding, RepeatLevel, RepeatMark } from '@/lib/api/types'
-import { formatDay } from '@/lib/format'
-import { today } from '@/lib/month'
+import { formatDay, formatYearMonth } from '@/lib/format'
+import { isMonthOnly, today } from '@/lib/month'
 import { queries } from '@/lib/query/queries'
 
 /*
@@ -55,6 +55,21 @@ export function statusOf(level: RepeatLevel): 'bad' | 'warn' {
 }
 
 /**
+ * Where the other song stands: out on a day, booked for one, or - with no day
+ * of its own yet - meant for the month of its collection (v0.179), which is
+ * then all that is known of when.
+ */
+export function standsAt(
+  finding: Pick<RepeatFinding, 'day' | 'booked'>,
+  language: string = current(),
+): { when: 'out' | 'booked' | 'meant'; day: string } {
+  if (isMonthOnly(finding.day)) {
+    return { when: 'meant', day: formatYearMonth(finding.day, language) }
+  }
+  return { when: finding.booked ? 'booked' : 'out', day: formatDay(finding.day, language) }
+}
+
+/**
  * One finding in a sentence: the word, the other song, and the day it went
  * out or is booked for - "пульсар — in “Tide”, out Sep 20". A spent term of
  * the register says so first, since it is spent whenever it was said and the
@@ -65,7 +80,7 @@ export function repeatHint(
     Partial<Pick<RepeatFinding, 'also'>>,
   language: string = current(),
 ): string {
-  const when = finding.booked ? 'booked' : 'out'
+  const { when, day } = standsAt(finding, language)
   // A work of culture both drew on is said as one (ADR 0066): "«Old Joy»
   // already worked in “Letters”, out Sep 20".
   const key =
@@ -78,7 +93,7 @@ export function repeatHint(
     lng: language,
     word: finding.word,
     title: finding.neighbour_title,
-    day: formatDay(finding.day, language),
+    day,
   })
   const also = finding.also ?? 0
   return also > 0 ? i18n.t('repeats.also', { lng: language, hint, count: also }) : hint

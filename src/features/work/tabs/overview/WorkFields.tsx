@@ -1,9 +1,12 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Meta, MetaField } from '@/lib/api/types'
+import { namesBankItem } from '@/lib/bank'
 import { editedField, metaRecord, metaSchema } from '@/lib/metaSchema'
-import { say as sayLabel } from '@/lib/useProfile'
+import { monthCodec } from '@/lib/month'
+import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
+import { BankField } from '@/components/BankField'
 import { useSchemaWords } from '@/components/useSchemaWords'
 import { Button } from '@/components/ui/button'
 import { InlineField, numberCodec } from '@/components/ui/inline-field'
@@ -16,6 +19,9 @@ interface Props {
   meta: Meta
   /** One field changed: its key, and its value - empty for none. */
   onChange: (key: string, value: Meta[string]) => void
+  /** The work they are of: a field a bank is bound to offers it the bank's
+   *  items. Absent for a collection's fields, which name none. */
+  workId?: string
   /** The caption beside the value rather than over it: a line of the sheet. */
   inline?: boolean
   /** Give the work the field's next code - offered while a numbered field
@@ -37,6 +43,8 @@ interface Props {
  * overview: a dialog for one BPM is a click and a context lost). It writes
  * only a change, once, rather than on every keystroke as a schema's box does.
  *
+ * A collection's fields are drawn by the same boxes (v0.179).
+ *
  * Drawn `contents`, so the fields stand in the grid of the widget around them,
  * beside the status and the kind. An empty word shows a dash: the widget is
  * the invitation, and one field of twelve with nothing in it is a fact.
@@ -45,11 +53,13 @@ export function WorkFields({
   fields,
   meta,
   onChange,
+  workId,
   inline = false,
   onNumber,
   numbering = false,
 }: Props) {
   const { i18n } = useTranslation()
+  const { config } = useProfile()
   const words = useSchemaWords()
   // The labels are said in the window's language.
   const language = i18n.resolvedLanguage
@@ -61,13 +71,14 @@ export function WorkFields({
 
   const custom = Object.fromEntries(
     fields
-      .filter((field) => field.type === 'text' || field.type === 'number')
+      .filter((field) => ['text', 'number', 'month'].includes(field.type))
       .map((field) => [
         field.key,
         (props: SchemaCustomProps) => (
           <InlineMeta
             {...props}
             meta={field}
+            bankOf={workId !== undefined && namesBankItem(config, field) ? workId : undefined}
             inline={inline}
             onNumber={onNumber === undefined ? undefined : () => onNumber(field.key)}
             numbering={numbering}
@@ -91,17 +102,21 @@ export function WorkFields({
   )
 }
 
-/** A word or a number of the work's, as an InlineField. */
+/** A word, a number or a month of the work's, as an InlineField; a word that
+ *  names an item of the bank, with the bank under it. */
 function InlineMeta({
   field,
   value,
   onValueChange,
   meta,
+  bankOf,
   inline,
   onNumber,
   numbering,
 }: SchemaCustomProps & {
   meta: MetaField
+  /** The work to offer the bank's items to, when the field names one. */
+  bankOf?: string
   inline: boolean
   onNumber?: () => void
   numbering: boolean
@@ -141,6 +156,30 @@ function InlineMeta({
   }
 
   const text = textOf(stored)
+  if (meta.type === 'month') {
+    return (
+      <InlineField
+        label={field.label}
+        placeholder={t('fields.monthPlaceholder')}
+        codec={monthCodec}
+        value={text}
+        onCommit={(next) => onValueChange(next ?? undefined)}
+        className={cn(beside)}
+      />
+    )
+  }
+  if (bankOf !== undefined) {
+    return (
+      <BankField
+        workId={bankOf}
+        field={meta.key}
+        label={field.label}
+        value={text}
+        onCommit={(next) => onValueChange(next ?? undefined)}
+        className={cn(beside)}
+      />
+    )
+  }
   const box = (
     <InlineField
       label={field.label}

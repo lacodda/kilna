@@ -23,6 +23,14 @@ describe('a field as it is read', () => {
     expect(fieldText(field('variant'), 'instrumental')).toBe('Инструментал')
   })
 
+  it('reads a month by its name, and anything else it holds as it is', async () => {
+    const month: MetaField = { key: 'month', label: 'Month', type: 'month' }
+    expect(fieldText(month, '2026-11')).toBe('November 2026')
+    expect(fieldText(month, 'soon')).toBe('soon')
+    await i18n.changeLanguage('ru')
+    expect(fieldText(month, '2026-11')).toBe('ноябрь 2026 г.')
+  })
+
   it('shows a key the field no longer offers as it is, rather than nothing', () => {
     expect(fieldText(field('variant'), 'acoustic')).toBe('acoustic')
   })

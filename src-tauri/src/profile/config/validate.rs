@@ -6,6 +6,37 @@ use crate::error::Reason;
 
 use super::*;
 
+/// What is wrong with the answers a field offers: a choice with none, two
+/// under one key, a start that is none of them, answers on a field that is
+/// not a choice. Said alike of a work's field and of a collection's.
+fn validate_options(problems: &mut Vec<Reason>, place: &Reason, field: &MetaField) {
+    if field.field_type != MetaFieldType::Choice {
+        if !field.options.is_empty() {
+            problems.push(Reason::of("problem.metaOptionsNotChoice").param("place", place.clone()));
+        }
+        return;
+    }
+    if field.options.is_empty() {
+        problems.push(Reason::of("problem.choiceEmpty").param("place", place.clone()));
+    }
+    unique(
+        problems,
+        Reason::of("place.options").param("in", place.clone()),
+        field.options.iter().map(|option| option.key.clone()),
+    );
+    if let Some(default) = &field.default
+        && !default
+            .as_str()
+            .is_some_and(|key| field.options.iter().any(|option| option.key == key))
+    {
+        problems.push(
+            Reason::of("problem.metaDefaultNotOption")
+                .param("place", place.clone())
+                .param("default", default.to_string()),
+        );
+    }
+}
+
 impl ProfileConfig {
     /// Everything wrong with the document, in the words a person can act on.
     ///
@@ -88,29 +119,22 @@ impl ProfileConfig {
                     );
                 }
             }
-            if field.field_type == MetaFieldType::Choice {
-                if field.options.is_empty() {
-                    problems.push(Reason::of("problem.choiceEmpty").param("place", place.clone()));
-                }
-                unique(
-                    &mut problems,
-                    Reason::of("place.options").param("in", place.clone()),
-                    field.options.iter().map(|option| option.key.clone()),
-                );
-                if let Some(default) = &field.default
-                    && !default
-                        .as_str()
-                        .is_some_and(|key| field.options.iter().any(|option| option.key == key))
-                {
+            validate_options(&mut problems, &place, field);
+            // The part of the register that reads a field reads words, and
+            // only in a title, a picture or a sound: a sung text is a
+            // version, and a field marked as one would be read by nothing.
+            if let Some(scope) = field.register {
+                if !field.field_type.is_words() {
                     problems.push(
-                        Reason::of("problem.metaDefaultNotOption")
+                        Reason::of("problem.metaRegisterNotText").param("place", place.clone()),
+                    );
+                } else if !crate::register::scope::PLACES.contains(&scope) {
+                    problems.push(
+                        Reason::of("problem.metaRegisterUnread")
                             .param("place", place.clone())
-                            .param("default", default.to_string()),
+                            .param("scope", scope.as_str()),
                     );
                 }
-            } else if !field.options.is_empty() {
-                problems
-                    .push(Reason::of("problem.metaOptionsNotChoice").param("place", place.clone()));
             }
             if let Some(first) = &field.numbered_from {
                 if field.field_type != MetaFieldType::Text {
@@ -132,6 +156,32 @@ impl ProfileConfig {
                         Reason::of("problem.metaNumberedWithDefault").param("place", place.clone()),
                     );
                 }
+            }
+        }
+
+        // A collection's fields (v0.179): keys of their own, a choice with
+        // answers, and one month - of two, one would be quietly ignored.
+        for (index, kind) in self.collection_kinds.iter().enumerate() {
+            let place = collection_kind_at(index, &kind.key);
+            unique(
+                &mut problems,
+                Reason::of("place.collectionFields").param("in", place.clone()),
+                kind.fields.iter().map(|field| field.key.clone()),
+            );
+            for (at, field) in kind.fields.iter().enumerate() {
+                validate_options(
+                    &mut problems,
+                    &collection_field_at(&place, at, &field.key),
+                    field,
+                );
+            }
+            let months = kind
+                .fields
+                .iter()
+                .filter(|field| field.field_type == MetaFieldType::Month)
+                .count();
+            if months > 1 {
+                problems.push(Reason::of("problem.collectionMonths").param("place", place.clone()));
             }
         }
 
@@ -169,12 +219,7 @@ impl ProfileConfig {
                             .param("place", place.clone())
                             .param("field", field),
                     ),
-                    Some(found)
-                        if !matches!(
-                            found.field_type,
-                            MetaFieldType::Text | MetaFieldType::Multiline | MetaFieldType::List
-                        ) =>
-                    {
+                    Some(found) if !found.field_type.is_words() => {
                         problems.push(
                             Reason::of("problem.labAnchorsNotText")
                                 .param("place", place.clone())

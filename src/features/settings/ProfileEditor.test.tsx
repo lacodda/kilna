@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, within } from '@testing-library/react'
 import type { ProfileConfig } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
+import { say as sayLabel } from '@/lib/useProfile'
 import { openProfilePart } from '@/test/profile'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, NOW, studio, type Studio } from '@/test/workspace'
@@ -187,5 +188,67 @@ describe('the whole profile in the editor', () => {
 
     const config = await saved(client)
     expect(config.work_meta_fields.at(-1)).toMatchObject({ key: 'guests', type: 'list' })
+  })
+
+  it('marks a field as read by the register, and lets go of the mark with its words', async () => {
+    const config = workspace.profile.config
+    config.work_meta_fields = [{ key: 'cover_idea', label: 'Cover idea', type: 'text' }]
+    const { client } = await open(en.editor.part.fields)
+
+    const choose = async (box: string, answer: string) => {
+      fireEvent.click(screen.getByRole('combobox', { name: box }))
+      const option = await screen.findByRole('option', { name: answer })
+      fireEvent.pointerDown(option, { pointerType: 'mouse' })
+      fireEvent.click(option)
+    }
+    const readAs = en.editor.fieldRegisterOf.replace('{{key}}', 'cover_idea')
+    await choose(readAs, en.editor.fieldRegisterAs.visual_motif)
+    expect((await saved(client)).work_meta_fields).toEqual([
+      { key: 'cover_idea', label: 'Cover idea', type: 'text', register: 'visual_motif' },
+    ])
+
+    // A number says nothing the register could read.
+    await choose(en.editor.metaTypeOf.replace('{{key}}', 'cover_idea'), en.editor.metaType.number)
+    expect(screen.queryByRole('combobox', { name: readAs })).toBeNull()
+    expect((await saved(client)).work_meta_fields).toEqual([
+      { key: 'cover_idea', label: 'Cover idea', type: 'number' },
+    ])
+  })
+
+  it('gives a kind of collection a field of its own, and says what is wrong under it', async () => {
+    const kind = workspace.profile.config.collection_kinds[0]!
+    wrong = (config) =>
+      (config.collection_kinds[0]!.fields ?? []).length > 0
+        ? [
+            {
+              key: 'problem.choiceEmpty',
+              params: {
+                place: {
+                  key: 'place.collectionField',
+                  params: {
+                    n: 1,
+                    key: 'month',
+                    in: { key: 'place.collectionKind', params: { n: 1, key: kind.key } },
+                  },
+                },
+              },
+            },
+          ]
+        : []
+    await open(en.editor.part.craft)
+    const list = en.editor.collectionFieldsOf.replace('{{kind}}', sayLabel(kind.label))
+    const box = keyBox(list)
+    fireEvent.change(box, { target: { value: 'month' } })
+    fireEvent.submit(box.closest('form')!)
+
+    const row = (await screen.findByRole('alert')).closest('li')!
+    expect(within(row).getByRole('alert')).toHaveTextContent(/nothing to choose from/)
+    // The same types a work's field has, less the arc of a song's sections.
+    fireEvent.click(
+      within(row).getByRole('combobox', { name: en.editor.metaTypeOf.replace('{{key}}', 'month') }),
+    )
+    const types = (await screen.findAllByRole('option')).map((option) => option.textContent)
+    expect(types).toContain(en.editor.metaType.month)
+    expect(types).not.toContain(en.editor.metaType.arc)
   })
 })

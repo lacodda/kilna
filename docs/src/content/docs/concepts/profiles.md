@@ -90,7 +90,8 @@ Profiles ship with the application and are edited in **Settings → Profile** �
 the whole document, laid out in parts:
 
 - **The craft** — the kinds of work and the order they are offered in, the
-  kinds of collection, the flags and the stops of the stage dial, the order of
+  kinds of collection and the fields each keeps, the flags and the stops of
+  the stage dial, the order of
   the style dictionary's types, the pace, the cover ideas and the guard of
   repeats.
 - **One part per kind of work** — its statuses and what each means to the
@@ -99,7 +100,9 @@ the whole document, laid out in parts:
   kinds of release and how each weighs the axes, what a release needs before
   it goes out, and the words of its storyboard.
 - **Fields** — what a work carries beside its text: each field's type, the
-  kinds that have it, the answers of a choice.
+  kinds that have it, the answers of a choice, and what the
+  [register](/kilna/guides/the-register/#titles-pictures-and-sound) reads it
+  as.
 - **Actions** — the assistant's actions: the message, the method, what the
   answer becomes and what the action is about.
 

@@ -3685,3 +3685,51 @@ fn a_craft_that_frames_a_picture_can_move_it() {
     }
     assert!(framing >= 2, "Studio and the music channel frame pictures");
 }
+
+/// A space made before v0.179 gains the fields its month packs keep, beside
+/// the collection kinds its owner has; a kind they renamed keeps its word,
+/// and a kind they removed does not come back for its fields.
+#[test]
+fn an_older_channel_gains_the_fields_of_a_months_pack() {
+    let shipped = builtin()
+        .unwrap()
+        .into_iter()
+        .find(|profile| profile.key == "track-channel")
+        .unwrap()
+        .config;
+    let mut config = shipped.clone();
+    for kind in &mut config.collection_kinds {
+        kind.fields.clear();
+    }
+    let pack = config
+        .collection_kinds
+        .iter_mut()
+        .find(|kind| kind.key == "month_pack")
+        .unwrap();
+    pack.label = Label::One("A month of ours".into());
+
+    upgrade(&mut config, &shipped);
+
+    let pack = config
+        .collection_kinds
+        .iter()
+        .find(|kind| kind.key == "month_pack")
+        .unwrap();
+    assert_eq!(pack.label, Label::One("A month of ours".into()));
+    let keys: Vec<&str> = pack.fields.iter().map(|field| field.key.as_str()).collect();
+    assert_eq!(keys, ["month", "cross_checked", "arc"]);
+    assert_eq!(config.month_key("month_pack"), "month");
+    assert!(config.validate().is_empty(), "{:?}", config.validate());
+
+    let mut without = shipped.clone();
+    without
+        .collection_kinds
+        .retain(|kind| kind.key != "month_pack");
+    upgrade(&mut without, &shipped);
+    assert!(
+        without
+            .collection_kinds
+            .iter()
+            .all(|kind| kind.key != "month_pack")
+    );
+}

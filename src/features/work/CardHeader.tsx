@@ -16,6 +16,7 @@ import { formatDay, formatTotal } from '@/lib/format'
 import { useCovers } from '@/lib/useCovers'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
+import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { announceEdited } from '@/lib/edited'
 import { wordOf } from '@/lib/overview'
@@ -43,6 +44,7 @@ import { StagePicker } from '@/components/StagePicker'
 import { VibePicker } from '@/components/VibePicker'
 import { CollectionPicker } from '@/features/collections/CollectionPicker'
 import { KindPicker, StatusPicker } from '@/features/work/StandingPickers'
+import { QuotaMark } from '@/features/work/QuotaMark'
 import { WorkPlayer } from '@/features/work/player'
 import { TabBar } from '@/features/work/TabBar'
 import type { Tab, TabCount } from '@/features/work/tabs'
@@ -191,6 +193,8 @@ function Standing({ work }: { work: Work }) {
           its own, a publication its song's - a clip repeats what its song
           says. The findings themselves are on the overview. */}
       <WorkRepeatMark workId={work.id} look="badge" />
+      {/* And the space's rules it breaks, the same way (v0.179). */}
+      <QuotaMark work={work} />
 
       {donor !== undefined && (
         <Link
@@ -261,7 +265,7 @@ function Title({ work }: { work: Work }) {
       announceEdited({
         client,
         message: t('toast.workRenamed'),
-        refresh: [keys.works, keys.catalogue, keys.journal],
+        refresh: [...refresh.words, keys.journal],
       })
       // A folder named by the title (a kind's template that reads {title},
       // or a made work's that reads {origin.title}) would stay under the old

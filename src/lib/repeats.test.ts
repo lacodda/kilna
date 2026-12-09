@@ -56,6 +56,14 @@ describe('repeatHint', () => {
     expect(repeatHint(finding(), 'en')).toBe('пульсар — in “Tide”, out Sep 20')
   })
 
+  it('says the month a song with no day is meant for', () => {
+    const undated = finding({ why: 'register', booked: true, day: '2026-11' })
+    expect(repeatHint(undated, 'en')).toBe('spent: пульсар — in “Tide”, meant for November 2026')
+    expect(repeatHint(undated, 'ru')).toBe(
+      'истрачено: пульсар — в песне «Tide», намечена на ноябрь 2026 г.',
+    )
+  })
+
   it('says booked for a song that holds a day and has not gone out', () => {
     expect(repeatHint(finding({ booked: true, day: '2026-10-10' }), 'en')).toBe(
       'пульсар — in “Tide”, booked Oct 10',

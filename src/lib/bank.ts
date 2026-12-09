@@ -1,5 +1,5 @@
 import type { JsonValue } from '@/lib/api/generated/serde_json/JsonValue'
-import type { BankState, BankUse } from '@/lib/api/types'
+import type { BankOffer, BankState, BankUse, MetaField, ProfileConfig } from '@/lib/api/types'
 
 /*
  * An item of a bank as the window reads it (v0.151, FR-20 20.2): where it
@@ -35,6 +35,39 @@ export function plusMonths(day: string, months: number): string {
   const last = new Date(Date.UTC(nextYear, nextMonth, 0)).getUTCDate()
   const pad = (n: number, width: number) => String(n).padStart(width, '0')
   return `${pad(nextYear, 4)}-${pad(nextMonth, 2)}-${pad(Math.min(date, last), 2)}`
+}
+
+/**
+ * Whether a work's field names an item of a bank: a section of some card that
+ * keeps a bank says so (`binds`), and the field is one line of words.
+ */
+export function namesBankItem(
+  config: Pick<ProfileConfig, 'note_kinds'>,
+  field: Pick<MetaField, 'key' | 'type'>,
+): boolean {
+  return (
+    field.type === 'text' &&
+    (config.note_kinds ?? []).some((kind) =>
+      (kind.sections ?? []).some(
+        (section) => section.shape === 'bank' && section.binds === field.key,
+      ),
+    )
+  )
+}
+
+/** The offers what is typed could mean - by the item's name, its group or an
+ *  attribute - in the order the backend gave them, the free ones first. An
+ *  item two banks keep is offered once. */
+export function offersFor(offers: readonly BankOffer[], typed: string): BankOffer[] {
+  const wanted = typed.trim().toLowerCase()
+  const seen = new Set<string>()
+  return offers.filter((offer) => {
+    if (seen.has(offer.name)) return false
+    const said = [offer.name, offer.group ?? '', ...offer.attributes]
+    if (!said.some((one) => one.toLowerCase().includes(wanted))) return false
+    seen.add(offer.name)
+    return true
+  })
 }
 
 /** The works that used an item, earliest first. */

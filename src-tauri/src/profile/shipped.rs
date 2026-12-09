@@ -88,6 +88,17 @@ const COLLECTIONS: &[Collection] = &[
         nested: &[],
         whole: false,
     },
+    // The fields a kind of collection keeps (v0.179): a month's pack in a
+    // space that has the kind gains its month, its arc and its check.
+    Collection {
+        path: &[
+            Step::Field("collection_kinds"),
+            Step::Each,
+            Step::Field("fields"),
+        ],
+        nested: &[],
+        whole: false,
+    },
     // The kinds of relation (v0.147): a kind shipped since - a place's
     // variant - arrives on a copy that has the others.
     Collection {

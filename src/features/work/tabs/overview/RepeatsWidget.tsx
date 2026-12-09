@@ -3,12 +3,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { keepRepeat, unkeepRepeat } from '@/lib/api/register'
 import type { RepeatFinding, Work } from '@/lib/api/types'
-import { formatDay } from '@/lib/format'
+
 import { today } from '@/lib/month'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
-import { orderFindings, statusOf } from '@/lib/repeats'
+import { orderFindings, standsAt, statusOf } from '@/lib/repeats'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -98,7 +98,7 @@ function FindingRow({
   onUnkeep: () => void
 }) {
   const { t } = useTranslation()
-  const day = formatDay(finding.day)
+  const { when, day } = standsAt(finding)
 
   return (
     <li
@@ -129,9 +129,7 @@ function FindingRow({
           >
             {finding.neighbour_title}
           </Link>
-          <span className="shrink-0 font-mono text-faint">
-            {finding.booked ? t('repeats.booked', { day }) : t('repeats.out', { day })}
-          </span>
+          <span className="shrink-0 font-mono text-faint">{t(`repeats.${when}`, { day })}</span>
           {finding.also > 0 && (
             <span className="shrink-0 text-faint">
               {t('repeats.alsoIn', { count: finding.also })}

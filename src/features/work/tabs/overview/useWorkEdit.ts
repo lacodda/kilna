@@ -4,6 +4,7 @@ import type { Meta, Work, WorkPatch } from '@/lib/api/types'
 import { updateWork } from '@/lib/api/works'
 import { announceEdited } from '@/lib/edited'
 import { keys } from '@/lib/query/keys'
+import { refresh } from '@/lib/query/refresh'
 import { say } from '@/lib/toast'
 
 /**
@@ -58,7 +59,7 @@ export function useWorkEdit(work: Work) {
       announceEdited({
         client,
         message: t('toast.workEdited'),
-        refresh: [keys.works, keys.catalogue, keys.journal],
+        refresh: [...refresh.words, keys.journal],
       })
     },
   })

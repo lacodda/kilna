@@ -194,11 +194,19 @@ passport's **Quotas** section, each a rule a machine can measure:
 
 **Check** beside the section measures the whole space; **Check the month's
 quotas** in the calendar's menu measures the month on screen, and **Check
-quotas** under a collection its works. Each breach names the rule, the work
+quotas** under a collection its works. A month holds the works with a day in
+it and, since v0.179, the ones with no day yet whose collection is that
+month's. Each breach names the rule, the work
 - or the works together - what was measured and what the rule wants. A
 prompt written beside a work is told the rules that are on, so a model keeps
 to the numbers the check measures, and the assistant reads the same check
 through MCP (`quotas`). No number is written in kilna: they are the space's.
+
+A work that breaks a rule of its own says so on its card (v0.179): **2 quotas
+broken** stands in the header beside its status, and a press opens the report.
+A work that holds every rule says nothing. What an assistant or an agent
+proposes for a work is read the same way before you apply it - see
+[Applying](/kilna/guides/the-assistant/#read-before-it-is-applied).
 
 A **Bank** is a pool of themes taken in turn - the traditions a channel
 draws its tracks from. An item has its name, its group, what it is made of,
@@ -210,6 +218,16 @@ section names a work field (`binds` - the music channel's `tradition`)
 marks its item by itself when a release of a work naming it goes out, and
 one undo takes back the mark and the use. A prompt is handed only the items
 free today.
+
+Such a field offers the bank where it is written (v0.179), on the work's
+**Overview** and in a collection's **Table**. Click it and the items drop
+down: the free ones first, with their group and what they are made of, then
+the rest, each with why it is not free - *resting until* a month, *locked*, or
+*named by* another work that is not out yet. Free is read on the day the work
+goes out, or today for a work with no day, so a theme that rests until April
+is free for a track booked in May. Choosing writes the field and nothing else;
+the item is marked used when the work goes out. You can pick one that is not
+free, or type words no bank has.
 
 ### Places in detail
 

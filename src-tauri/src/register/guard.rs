@@ -38,6 +38,7 @@ use time::{Date, macros::format_description};
 use super::TermScope;
 use super::matching::{Matcher, Stems};
 use crate::error::Result;
+use crate::period::YearMonth;
 use crate::words::{self, pack};
 
 /// How loud a finding is.
@@ -77,7 +78,10 @@ pub struct RepeatFinding {
     /// The other song that makes it loudest - of those, the latest.
     pub neighbour_id: String,
     pub neighbour_title: String,
-    /// The day it went out, or is booked for, `YYYY-MM-DD`.
+    /// The day it went out, or is booked for, `YYYY-MM-DD` - or, of a song
+    /// with no day yet, the month of the collection it stands in, `YYYY-MM`:
+    /// such a song is a neighbour only where a term's month is over full
+    /// (v0.179).
     pub day: String,
     /// Booked rather than out.
     pub booked: bool,
@@ -139,9 +143,18 @@ struct Song {
     out: Option<Date>,
     /// The first day something made from it is booked for, not out yet.
     booked: Option<Date>,
+    /// The month of the collection it is in, when that says one (v0.179).
+    stands: Option<YearMonth>,
 }
 
 impl Song {
+    /// The month it counts in for a term's limit: its day's - and, with no
+    /// day yet, its collection's. None for a song that is in no month until
+    /// somebody asks about one.
+    fn month(&self) -> Option<YearMonth> {
+        self.day().map(|(day, _)| month_of(day)).or(self.stands)
+    }
+
     /// The day it said its words to the audience, or will.
     fn day(&self) -> Option<(Date, bool)> {
         match (self.out, self.booked) {
@@ -150,6 +163,10 @@ impl Song {
             (None, None) => None,
         }
     }
+}
+
+fn month_of(day: Date) -> YearMonth {
+    (day.year(), day.month())
 }
 
 fn day_of(raw: &str) -> Option<Date> {
@@ -209,6 +226,7 @@ fn songs(conn: &Connection, profile_id: &str, scoped: bool) -> Result<Vec<Song>>
                 texts: BTreeMap::new(),
                 out: None,
                 booked: None,
+                stands: None,
             }),
         }
     }
@@ -225,6 +243,7 @@ fn songs(conn: &Connection, profile_id: &str, scoped: bool) -> Result<Vec<Song>>
                     texts: work.texts,
                     out: None,
                     booked: None,
+                    stands: None,
                 }),
             }
         }
@@ -274,9 +293,12 @@ fn songs(conn: &Connection, profile_id: &str, scoped: bool) -> Result<Vec<Song>>
             }
         }
     }
+    let months = crate::collection::months(conn, &config, profile_id)?;
+    for song in &mut by_work {
+        song.stands = months.get(&song.id).copied();
+    }
     // A planned slot books its work's day too (v0.138, FR-11): a song is
     // held against what is planned around it before anything is made of it.
-    let config = crate::profile::config_for(conn, profile_id)?;
     for plan in crate::work_plan::open(conn, profile_id, config.plan_window())? {
         let Some(day) = day_of(&plan.scheduled_at) else {
             continue;
@@ -349,6 +371,7 @@ fn researched(
                 texts: BTreeMap::new(),
                 out: None,
                 booked: None,
+                stands: None,
             });
         }
     }
@@ -394,15 +417,18 @@ struct Shared {
     /// A term that must stand this many days from the next work carrying it
     /// (v0.151): red when the neighbour is that near the day asked about.
     cooldown: Option<u32>,
-    /// A term carried by more works of the song's month than it allows
-    /// (v0.151): red for the neighbours of that month.
-    over_month: bool,
+    /// The neighbour's month, when the song standing in it too would make
+    /// more works carry the term than the term allows a month (v0.151): red
+    /// when that is the month asked about.
+    crowds: Option<YearMonth>,
 }
 
 /// A song that has not gone out, and everything it shares.
 struct Sharing {
     id: String,
     title: String,
+    /// The month it stands in, if any: its day's or its collection's.
+    month: Option<YearMonth>,
     shared: Vec<Shared>,
 }
 
@@ -426,22 +452,32 @@ impl Reading {
     pub fn on(&self, today: Date) -> Vec<Repeats> {
         self.songs
             .iter()
-            .map(|song| self.song_on(song, today))
+            .map(|song| self.song_on(song, today, None))
             .collect()
     }
 
     /// One song's findings on `today`: one a stem, the loudest neighbour
-    /// speaking for it.
-    fn song_on(&self, song: &Sharing, today: Date) -> Repeats {
+    /// speaking for it. The limits of a month are read in `month` - or, when
+    /// nobody names one, in the month the song stands in; a song that stands
+    /// in none is read as if it went out on `today`, as its window and its
+    /// cooldowns are (v0.179).
+    fn song_on(&self, song: &Sharing, today: Date, month: Option<YearMonth>) -> Repeats {
+        let month = month.or(song.month).unwrap_or_else(|| month_of(today));
         let near =
             |day: Date| (day - today).whole_days().unsigned_abs() <= u64::from(self.window_days);
         let mut by_stem: BTreeMap<&str, (RepeatFinding, BTreeSet<&str>)> = BTreeMap::new();
         for entry in &song.shared {
+            let over_month = entry.crowds == Some(month);
+            // A neighbour with no day was never heard near anything: it says
+            // a month is over full, and otherwise nothing.
+            if !over_month && day_of(&entry.finding.day).is_none() {
+                continue;
+            }
             let mut found = entry.finding.clone();
             if entry.rare_on.is_some_and(near) {
                 found.level = RepeatLevel::Red;
             }
-            if entry.over_month
+            if over_month
                 || entry.cooldown.is_some_and(|days| {
                     day_of(&found.day).is_some_and(|day| {
                         (day - today).whole_days().unsigned_abs() <= u64::from(days)
@@ -492,14 +528,20 @@ impl Reading {
 
     /// What the guard says on `today` about the song a work is, or is made
     /// from: its own, or the nearest up the chain with anything to say.
-    fn of_work(&self, conn: &Connection, work_id: &str, today: Date) -> Result<Option<Repeats>> {
+    fn of_work(
+        &self,
+        conn: &Connection,
+        work_id: &str,
+        today: Date,
+        month: Option<YearMonth>,
+    ) -> Result<Option<Repeats>> {
         let named = |id: &str| self.songs.iter().find(|song| song.id == id);
         if let Some(own) = named(work_id) {
-            return Ok(Some(self.song_on(own, today)));
+            return Ok(Some(self.song_on(own, today, month)));
         }
         for id in crate::link::ancestors(conn, work_id)? {
             if let Some(theirs) = named(&id) {
-                return Ok(Some(self.song_on(theirs, today)));
+                return Ok(Some(self.song_on(theirs, today, month)));
             }
         }
         Ok(None)
@@ -516,7 +558,9 @@ impl Reading {
         let Some(slot_day) = day_of(slot) else {
             return Ok(Vec::new());
         };
-        let Some(repeats) = self.of_work(conn, work_id, slot_day)? else {
+        // The month is the slot's, wherever the song stands now: what is
+        // asked is what the day it is carried to would make of it.
+        let Some(repeats) = self.of_work(conn, work_id, slot_day, Some(month_of(slot_day)))? else {
             return Ok(Vec::new());
         };
         Ok(repeats
@@ -524,7 +568,8 @@ impl Reading {
             .into_iter()
             .filter(|finding| !finding.kept && finding.neighbour_id != work_id)
             .filter(|finding| {
-                day_of(&finding.day).is_some_and(|day| {
+                // A neighbour with no day is only ever here for the month.
+                day_of(&finding.day).is_none_or(|day| {
                     (day - slot_day).whole_days().unsigned_abs() <= u64::from(self.window_days)
                 })
             })
@@ -634,47 +679,46 @@ pub fn read(conn: &Connection, profile_id: &str) -> Result<Reading> {
     let kept = kept_pairs(conn, profile_id, &mut stems)?;
     let drawn = drawn_on(conn, profile_id)?;
 
+    // How many works of each month carry each term, for the terms a month
+    // may hold only so many of (v0.151): a work with no day counts in the
+    // month of its collection (v0.179).
+    let mut carriers: HashMap<(usize, YearMonth), usize> = HashMap::new();
+    for (song, carried) in songs.iter().zip(&taken) {
+        let Some(month) = song.month() else {
+            continue;
+        };
+        for term in carried.keys() {
+            *carriers.entry((*term, month)).or_default() += 1;
+        }
+    }
+
     let mut out = Vec::new();
     for (index, song) in songs.iter().enumerate() {
         if song.out.is_some() {
             continue;
         }
-        // The terms carried by more works of this song's month than they
-        // allow (v0.151): the month of the day it is booked or planned for,
-        // the song itself counted.
-        let month = |day: Date| (day.year(), day.month());
-        let crowded: BTreeSet<usize> = match song.day() {
-            Some((own, _)) => taken[index]
-                .keys()
-                .filter(|term| {
-                    spent[**term].max_per_month.is_some_and(|most| {
-                        let carriers = 1 + songs
-                            .iter()
-                            .enumerate()
-                            .filter(|(other, neighbour)| {
-                                *other != index
-                                    && taken[*other].contains_key(*term)
-                                    && neighbour
-                                        .day()
-                                        .is_some_and(|(day, _)| month(day) == month(own))
-                            })
-                            .count();
-                        carriers > most as usize
-                    })
-                })
-                .copied()
-                .collect(),
-            None => BTreeSet::new(),
+        let own_month = song.month();
+        // Whether the song in `month` would make more works of it carry the
+        // term than the term allows, the song itself counted once.
+        let crowds = |term: usize, month: YearMonth| -> bool {
+            spent[term].max_per_month.is_some_and(|most| {
+                let there = carriers.get(&(term, month)).copied().unwrap_or(0);
+                let others = there - usize::from(own_month == Some(month));
+                others + 1 > most as usize
+            })
         };
-        let own_month = song.day().map(|(own, _)| month(own));
         let mut shared: Vec<Shared> = Vec::new();
         for (other, neighbour) in songs.iter().enumerate() {
             if other == index {
                 continue;
             }
-            let Some((day, booked)) = neighbour.day() else {
+            let Some(stands) = neighbour.month() else {
                 continue;
             };
+            let day = neighbour.day().map(|(day, _)| day);
+            let booked = neighbour.out.is_none();
+            let when =
+                day.map_or_else(|| format!("{:04}-{:02}", stands.0, u8::from(stands.1)), iso);
             let finding =
                 |word: &str, why: RepeatWhy, level: RepeatLevel, stem: &str| RepeatFinding {
                     word: word.to_owned(),
@@ -682,7 +726,7 @@ pub fn read(conn: &Connection, profile_id: &str) -> Result<Reading> {
                     why,
                     neighbour_id: neighbour.id.clone(),
                     neighbour_title: neighbour.title.clone(),
-                    day: iso(day),
+                    day: when.clone(),
                     booked,
                     also: 0,
                     kept: kept.contains(&(song.id.clone(), stem.to_owned())),
@@ -691,6 +735,10 @@ pub fn read(conn: &Connection, profile_id: &str) -> Result<Reading> {
             let mut said: BTreeSet<String> = BTreeSet::new();
             for (term, (word, place)) in &taken[index] {
                 if !taken[other].contains_key(term) {
+                    continue;
+                }
+                let crowded = Some(stands).filter(|month| crowds(*term, *month));
+                if day.is_none() && crowded.is_none() {
                     continue;
                 }
                 let stem = stems.of(word);
@@ -707,8 +755,13 @@ pub fn read(conn: &Connection, profile_id: &str) -> Result<Reading> {
                     finding: found,
                     rare_on: None,
                     cooldown: spent[*term].cooldown_days,
-                    over_month: crowded.contains(term) && own_month == Some(month(day)),
+                    crowds: crowded,
                 });
+            }
+            // What is left to share is a word and a source the audience has
+            // heard or will on a day: a song with none says neither yet.
+            if day.is_none() {
+                continue;
             }
             for (stem, word) in &words_of[index] {
                 if said.contains(stem)
@@ -720,9 +773,9 @@ pub fn read(conn: &Connection, profile_id: &str) -> Result<Reading> {
                 shared.push(Shared {
                     key: stem.clone(),
                     finding: finding(word, RepeatWhy::Rare, RepeatLevel::Orange, stem),
-                    rare_on: Some(day),
+                    rare_on: day,
                     cooldown: None,
-                    over_month: false,
+                    crowds: None,
                 });
             }
             // The works of culture both drew on: "Old Joy already worked in
@@ -739,7 +792,7 @@ pub fn read(conn: &Connection, profile_id: &str) -> Result<Reading> {
                         finding: found,
                         rare_on: None,
                         cooldown: None,
-                        over_month: false,
+                        crowds: None,
                     });
                 }
             }
@@ -748,6 +801,7 @@ pub fn read(conn: &Connection, profile_id: &str) -> Result<Reading> {
             out.push(Sharing {
                 id: song.id.clone(),
                 title: song.title.clone(),
+                month: own_month,
                 shared,
             });
         }
@@ -851,7 +905,7 @@ pub fn of_work(conn: &Connection, work_id: &str, today: &str) -> Result<Option<R
     let Some(day) = day_of(today) else {
         return Err(crate::error::Error::refused("release.badDay").param("value", today));
     };
-    read(conn, &work.profile_id)?.of_work(conn, work_id, day)
+    read(conn, &work.profile_id)?.of_work(conn, work_id, day, None)
 }
 
 /// The findings that would be red were `work_id` to go out on `slot`: a rare

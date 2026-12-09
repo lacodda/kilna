@@ -172,6 +172,15 @@ export function formatMonth(year: number, month: number, language = current()): 
   return dates(language, { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1))
 }
 
+/** A month as it is written down, `YYYY-MM`, said the same way; anything
+ *  else as it came. */
+export function formatYearMonth(value: string, language = current()): string {
+  const [, year, month] = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value) ?? []
+  return year === undefined || month === undefined
+    ? value
+    : formatMonth(Number(year), Number(month), language)
+}
+
 /**
  * When something happened, as a feed says it: the time for today, the day
  * for anything before.

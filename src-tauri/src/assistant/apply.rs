@@ -300,6 +300,7 @@ pub fn render_package(
         trials,
         boards,
         vibe,
+        bank,
         ..
     } = proposal
     else {
@@ -384,6 +385,16 @@ pub fn render_package(
                 words.join(" · ")
             ));
         }
+    }
+    if !bank.is_empty() {
+        out.push_str(&format!(
+            "- **{}:** {}\n\n",
+            speech.say("proposalBody.bank"),
+            bank.iter()
+                .map(|item| item.name.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
     }
     if !unknown_fields.is_empty() {
         out.push_str(&format!(

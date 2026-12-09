@@ -364,9 +364,10 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::canon::bank::BankState,
         kilna_lib::assistant::proposal::MonthItem,
         kilna_lib::assistant::proposal::MonthTerm,
-        kilna_lib::month::MonthCheck,
-        kilna_lib::month::BankTaken,
-        kilna_lib::month::TermSaid,
+        kilna_lib::checklist::ProposalCheck,
+        kilna_lib::canon::pool::BankOffer,
+        kilna_lib::checklist::BankTaken,
+        kilna_lib::checklist::TermSaid,
         // batches going, and the pictures a batch of screenshots is (v0.178)
         kilna_lib::batch::Batch,
         kilna_lib::commands::assistant::PastedShot,

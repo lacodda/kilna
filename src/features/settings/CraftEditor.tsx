@@ -1,5 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import type { Mark, MarkColour, ProfileConfig, Stage, StyleType, WorkKind } from '@/lib/api/types'
+import type {
+  CollectionKind,
+  Mark,
+  MarkColour,
+  ProfileConfig,
+  Stage,
+  StyleType,
+  WorkKind,
+} from '@/lib/api/types'
 import { Select } from '@/components/AppSelect'
 import { StageDial } from '@/components/StageDial'
 import { CoverIdeasEditor } from '@/features/settings/CoverIdeasEditor'
@@ -7,6 +15,7 @@ import { GuardEditor } from '@/features/settings/GuardEditor'
 import { KeyedList } from '@/features/settings/KeyedList'
 import { useColourOptions, WordsEditor } from '@/features/settings/KindWords'
 import { LabelInput } from '@/features/settings/LabelInput'
+import { CollectionFieldsEditor } from '@/features/settings/MetaFieldsEditor'
 import { RhythmEditor } from '@/features/settings/RhythmEditor'
 import type { ProblemsAt } from '@/features/settings/useProfileProblems'
 import { stagesOf } from '@/lib/stages'
@@ -51,12 +60,33 @@ export function CraftEditor({
         make={newWorkKind}
         addLabel={t('editor.addWorkKind')}
       />
-      <WordsEditor
+      {/* Each with the fields a collection of it keeps (v0.179): a month's
+          pack says which month it is. */}
+      <KeyedList<CollectionKind>
+        boxed
         label={t('editor.collectionKinds')}
         entries={config.collection_kinds}
         onChange={(collection_kinds) => patch({ collection_kinds })}
         make={(key) => ({ key, label: key })}
-      />
+        below={(kind, set) => (
+          <div className="pl-6">
+            <CollectionFieldsEditor
+              kind={kind}
+              onChange={(fields) => set({ fields: fields.length === 0 ? undefined : fields })}
+              problems={(key) => problemsAt(['collectionKind', kind.key], ['collectionField', key])}
+            />
+          </div>
+        )}
+      >
+        {(kind, set) => (
+          <LabelInput
+            className="flex-1"
+            label={kind.label}
+            onChange={(label) => set({ label: label ?? '' })}
+            aria-label={kind.key}
+          />
+        )}
+      </KeyedList>
 
       <KeyedList<Mark>
         label={t('editor.marks')}

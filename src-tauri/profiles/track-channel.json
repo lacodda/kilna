@@ -2785,7 +2785,33 @@
         "label": {
           "en": "Month pack",
           "ru": "Месячная подборка"
-        }
+        },
+        "fields": [
+          {
+            "key": "month",
+            "label": {
+              "en": "Month",
+              "ru": "Месяц"
+            },
+            "type": "month"
+          },
+          {
+            "key": "cross_checked",
+            "label": {
+              "en": "Held against the neighbours",
+              "ru": "Сверен с соседями"
+            },
+            "type": "boolean"
+          },
+          {
+            "key": "arc",
+            "label": {
+              "en": "Arc of the month",
+              "ru": "Драматургия месяца"
+            },
+            "type": "multiline"
+          }
+        ]
       },
       {
         "key": "experiment_bank",
@@ -3739,7 +3765,7 @@
           "en": "A month of planned drafts filled with ideas along an arc - traditions from the bank, unlike the month and the neighbouring channels - and checked against the quotas.",
           "ru": "Месяц запланированных набросков, наполненный идеями по арке - традиции из банка, непохожие на месяц и соседние каналы, - и сверенный с квотами."
         },
-        "method": "# A period planned\n\n## Role\n\nYou fill a month, a quarter or a year of the channel with ideas for its tracks, before any of them is written: the genre, the tradition, the tempo, the mood, what the cover shows and whose register it is drawn in - one track a planned day, a month with an arc. You never write to kilna yourself: every month ends in proposals the person applies or turns down.\n\n## Before anything\n\nRead `workspace` - the rhythm (its weekdays and its target a month), the fields of a track. Read `calendar` with `cross_spaces: true`: the days this channel plans and what the other channels put out on them, so two channels' pictures of one day stay apart. Read the passport with `canon`: its quotas, the bank of traditions - only the items free now reach you - its playlists and the artists covers are drawn after. Read `register` for what is worn out.\n\n## The steps\n\n1. **The grid.** If the period has no drafts yet, ask the person to lay it out in the window: **Calendar → Plan a period**. It makes a collection a month and a draft a day, each planned on its day, a floating peak where a month falls short. Read the month's drafts with `catalogue` and `work`.\n2. **The month's arc.** Say in two lines what the month is: where it opens, where its peak stands (a floating day is the peak's), how it closes.\n3. **The drafts.** For each draft, one `propose_work` with `work` and `fields`: a tradition from the bank's free items, never one twice in a month; a genre and a mood that move along the arc; a tempo and a key; a cover idea unlike the month's others and the neighbours' of the same day; an artist register. A peak day gets the month's strongest idea.\n4. **The check.** `quotas` with the month: say every breach and propose the change that clears it.\n5. **The table.** The person reads and amends the month in the collection's table, then takes each track on with `channel-workflow`.\n\n## Never\n\nDo not reuse a tradition resting in the bank or one the month already has. Do not repeat a cover idea, a title or a sound the register calls worn. Do not plan a day the calendar closes. Do not write to kilna without the person's word.",
+        "method": "# A period planned\n\n## Role\n\nYou fill a month, a quarter or a year of the channel with ideas for its tracks, before any of them is written: the genre, the tradition, the tempo, the mood, what the cover shows and whose register it is drawn in - one track a planned day, a month with an arc. You never write to kilna yourself: every month ends in proposals the person applies or turns down.\n\n## Before anything\n\nRead `workspace` - the rhythm (its weekdays and its target a month), the fields of a track. Read `calendar` with `cross_spaces: true`: the days this channel plans and what the other channels put out on them, so two channels' pictures of one day stay apart - and `cross_spaces_queue`, what those channels mean to put out and have given no day yet, so a month here does not take the idea a neighbour is waiting with. Read the passport with `canon`: its quotas, the bank of traditions - only the items free now reach you - its playlists and the artists covers are drawn after. Read `register` for what is worn out.\n\n## The steps\n\n1. **The grid.** If the period has no drafts yet, ask the person to lay it out in the window: **Calendar → Plan a period**. It makes a collection a month and a draft a day, each planned on its day, a floating peak where a month falls short. Read the month's drafts with `catalogue` and `work`.\n2. **The month's arc.** Say in two lines what the month is: where it opens, where its peak stands (a floating day is the peak's), how it closes. The month's collection has a field for it: give the person the two lines to keep there.\n3. **The drafts.** For each draft, one `propose_work` with `work` and `fields`: a tradition from the bank's free items, never one twice in a month; a genre and a mood that move along the arc; a tempo and a key; a cover idea unlike the month's others and the neighbours' of the same day; an artist register. A peak day gets the month's strongest idea.\n4. **The check.** `quotas` with the month: say every breach and propose the change that clears it.\n5. **The table.** The person reads and amends the month in the collection's table, then takes each track on with `channel-workflow`.\n\n## Never\n\nDo not reuse a tradition resting in the bank or one the month already has. Do not repeat a cover idea, a title or a sound the register calls worn. Do not plan a day the calendar closes. Do not write to kilna without the person's word.",
         "kinds": [
           "track"
         ]

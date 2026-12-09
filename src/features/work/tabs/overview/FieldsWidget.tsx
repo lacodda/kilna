@@ -72,6 +72,7 @@ export function FieldsWidget({ work }: { work: Work }) {
         <WorkFields
           fields={short}
           meta={work.meta}
+          workId={work.id}
           onChange={setField}
           inline={line}
           onNumber={(key) => number.mutate(key)}

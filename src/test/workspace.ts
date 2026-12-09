@@ -1260,6 +1260,14 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     words_from_texts: () => ({ words: [] }),
     repeat_marks: () => [],
     work_repeats: () => null,
+    // No rule to break, and a bank with nothing in it (v0.179).
+    check_quotas: () => ({ rules: 0, works: 0, findings: [] }),
+    check_proposal: () => ({
+      quotas: { rules: 0, works: 0, findings: [] },
+      bank: [],
+      register: [],
+    }),
+    bank_offers: () => [],
 
     list_cards: () =>
       studio.notes.filter((note) => isCard(studio, note.kind)).map((note) => cardOf(studio, note)),

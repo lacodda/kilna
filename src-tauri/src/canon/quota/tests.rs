@@ -575,3 +575,54 @@ fn a_release_going_out_marks_the_bank_item_its_work_names() {
         "one undo takes back the mark with the use"
     );
 }
+
+/// A month reads the works that stand in it with no day yet (v0.179): the
+/// tracks of its collection. A day, the work's own or of what is made from
+/// it, says the month itself.
+#[test]
+fn a_month_reads_the_works_of_its_collection_that_have_no_day() {
+    let (conn, profile_id) = fixtures::workspace();
+    let pack = collection::create(
+        &conn,
+        &profile_id,
+        NewCollection {
+            kind: "album".into(),
+            title: "November".into(),
+            description: None,
+            meta: json!({ "month": "2026-11" }).as_object().cloned(),
+            target_size: None,
+            due_on: None,
+        },
+    )
+    .unwrap();
+    let inside =
+        |kind: &str, title: &str| work_in(&conn, &profile_id, kind, title, Some(&pack.id), &[]);
+    inside("song", "No day yet");
+    let december = inside("audio", "Moved to December");
+    fixtures::release(&conn, &december.id, "youtube", Some("2026-12-05"));
+    let sung = inside("song", "Its audio is out in October");
+    let audio = crate::actions::work::derive(&conn, &sung.id, "audio", None, None, None).unwrap();
+    crate::release::mark_released(
+        &conn,
+        audio.release_id.as_deref().unwrap(),
+        None,
+        Some("2026-10-05".into()),
+    )
+    .unwrap();
+    fixtures::song(&conn, &profile_id, "In no collection");
+
+    let read = |month: &str| {
+        check(
+            &conn,
+            &QuotaSubject {
+                month: Some(month.into()),
+                ..QuotaSubject::default()
+            },
+        )
+        .unwrap()
+        .works
+    };
+    assert_eq!(read("2026-11"), 1, "the one with no day");
+    assert_eq!(read("2026-12"), 1);
+    assert_eq!(read("2026-10"), 1, "the audio alone");
+}

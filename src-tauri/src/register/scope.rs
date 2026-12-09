@@ -291,4 +291,92 @@ mod tests {
             .unwrap();
         assert_eq!(far.level, Some(RepeatLevel::Orange), "{far:?}");
     }
+
+    fn pack(conn: &Connection, profile_id: &str, month: &str, works: &[&String]) {
+        let made = crate::collection::create(
+            conn,
+            profile_id,
+            crate::collection::NewCollection {
+                kind: "month_pack".into(),
+                title: month.into(),
+                description: None,
+                meta: json!({ "month": month }).as_object().cloned(),
+                target_size: None,
+                due_on: None,
+            },
+        )
+        .unwrap();
+        let ids: Vec<String> = works.iter().map(|id| (*id).clone()).collect();
+        crate::collection::set_contents(conn, &made.id, &ids).unwrap();
+    }
+
+    fn level(conn: &Connection, work_id: &str, day: &str) -> Option<RepeatLevel> {
+        guard::of_work(conn, work_id, day)
+            .unwrap()
+            .and_then(|read| read.level)
+    }
+
+    /// A song with no day is over the month too (v0.179): it stands in the
+    /// month of its collection, and in no collection it is read as if it
+    /// went out on the day asked about.
+    #[test]
+    fn a_song_with_no_day_counts_in_its_collections_month() {
+        // Two out in November, two allowed, and a third with no day.
+        let (conn, profile_id) = channel();
+        track(&conn, &profile_id, "Night drive", "", Some("2026-11-02"));
+        track(&conn, &profile_id, "Night bus", "", Some("2026-11-20"));
+        let fresh = track(&conn, &profile_id, "Night swim", "", None);
+        term(&conn, &profile_id, "night", TermScope::Title, Some(2), None);
+        assert_eq!(level(&conn, &fresh, "2026-11-10"), Some(RepeatLevel::Red));
+        assert_eq!(
+            level(&conn, &fresh, "2026-12-10"),
+            Some(RepeatLevel::Orange),
+            "December has room for it"
+        );
+        pack(&conn, &profile_id, "2026-11", &[&fresh]);
+        assert_eq!(
+            level(&conn, &fresh, "2026-12-10"),
+            Some(RepeatLevel::Red),
+            "it is November's, whatever day it is asked on"
+        );
+        pack(&conn, &profile_id, "2027-01", &[&fresh]);
+        assert_eq!(
+            level(&conn, &fresh, "2026-11-10"),
+            Some(RepeatLevel::Orange)
+        );
+
+        // Carried to a day, it is read in that day's month.
+        let red = guard::at_slot(&conn, &fresh, "2026-11-25").unwrap();
+        assert_eq!(red.len(), 1, "{red:?}");
+        assert!(
+            guard::at_slot(&conn, &fresh, "2026-12-25")
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    /// Tracks of one pack that have no day crowd each other (v0.179): the
+    /// finding names the neighbour and the month it stands in, and says
+    /// nothing while the month has room.
+    #[test]
+    fn a_pack_with_no_days_yet_is_already_over_its_month() {
+        let (conn, profile_id) = channel();
+        let one = track(&conn, &profile_id, "Night drive", "", None);
+        let two = track(&conn, &profile_id, "Night bus", "", None);
+        pack(&conn, &profile_id, "2026-11", &[&one, &two]);
+        term(&conn, &profile_id, "night", TermScope::Title, Some(1), None);
+
+        let read = guard::of_work(&conn, &one, "2026-10-01").unwrap().unwrap();
+        assert_eq!(read.level, Some(RepeatLevel::Red), "{read:?}");
+        assert_eq!(read.findings[0].neighbour_id, two);
+        assert_eq!(read.findings[0].day, "2026-11");
+        assert!(read.findings[0].booked);
+
+        let three = track(&conn, &profile_id, "Night swim", "", None);
+        assert_eq!(
+            level(&conn, &three, "2026-10-01"),
+            None,
+            "in no month, and October is empty"
+        );
+    }
 }

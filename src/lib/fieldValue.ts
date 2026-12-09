@@ -1,6 +1,7 @@
 import { arcPointsOf } from '@/features/work/tabs/overview/ArcEditor'
 import i18n from '@/i18n'
 import type { Meta, MetaField } from '@/lib/api/types'
+import { formatYearMonth } from '@/lib/format'
 import { listEntries } from '@/lib/metaSchema'
 import { say } from '@/lib/useProfile'
 
@@ -29,6 +30,8 @@ export function fieldText(field: MetaField, value: Meta[string] | undefined): st
     const entries = listEntries(value)
     return entries.length === 0 ? null : entries.join(', ')
   }
+  // A month by its name: `2026-11` is how it is kept (v0.179).
+  if (field.type === 'month') return formatYearMonth(String(value))
   // An arc, section by section: "Verse: longing 3 · Chorus: anger 8" (v0.146).
   if (field.type === 'arc') {
     const points = arcPointsOf(value)

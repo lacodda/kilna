@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import type { Applied, MonthCheck, MonthProposal, QuotaReport } from '@/lib/api/types'
+import type { Applied, MonthProposal, ProposalCheck, QuotaReport } from '@/lib/api/types'
 import { Providers } from '@/app/Providers'
 import { createQueryClient } from '@/lib/query/client'
 import { ProposedMonth } from '@/features/assistant/ProposedMonth'
@@ -43,7 +43,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date(NOW))
   backend = mockBackend({
     ...answersFor(studio()),
-    check_month_proposal: () =>
+    check_proposal: () =>
       ({
         quotas: REPORT,
         bank: [
@@ -56,7 +56,7 @@ beforeEach(() => {
           },
         ],
         register: [{ work_id: IDS.draft, title: 'Harbour at dusk', word: 'dusk', scope: 'title' }],
-      }) satisfies MonthCheck,
+      }) satisfies ProposalCheck,
     apply_proposal: ({ messageId }) =>
       ({ message_id: messageId as string, at: NOW, versions: [] }) as unknown as Applied,
   })
@@ -88,7 +88,7 @@ describe('a month proposed in one pass', () => {
     const apply = await screen.findByRole('button', { name: 'Apply all 2' })
     const card = apply.closest('section')!
     expect(within(card).getByText('A month: 2 works in one pass')).toBeInTheDocument()
-    await waitFor(() => expect(backend.argsOf('check_month_proposal')).toHaveLength(1))
+    await waitFor(() => expect(backend.argsOf('check_proposal')).toHaveLength(1))
     expect(await within(card).findByText('Suno prompt length')).toBeInTheDocument()
     expect(within(card).getByText('12, wants >= 400')).toBeInTheDocument()
     expect(within(card).getByText('Gnawa')).toBeInTheDocument()

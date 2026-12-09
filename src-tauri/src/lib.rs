@@ -8,6 +8,7 @@ pub mod board;
 pub mod build;
 pub mod canon;
 pub mod card;
+pub mod checklist;
 pub mod clock;
 pub mod clone;
 pub mod collection;
@@ -39,7 +40,6 @@ pub mod matcher;
 pub mod mcp;
 pub mod media_kind;
 pub mod minted;
-pub mod month;
 pub mod note;
 pub mod operation;
 pub mod ordinal;
@@ -356,7 +356,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::canon::canon_links,
             commands::canon::update_fact,
             commands::canon::check_quotas,
-            commands::canon::check_month_proposal,
+            commands::canon::check_proposal,
+            commands::canon::bank_offers,
             commands::canon::use_bank_item,
             commands::canon::retire_fact,
             commands::canon::reorder_facts,

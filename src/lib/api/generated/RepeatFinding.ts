@@ -22,7 +22,10 @@ level: RepeatLevel, why: RepeatWhy,
  */
 neighbour_id: string, neighbour_title: string, 
 /**
- * The day it went out, or is booked for, `YYYY-MM-DD`.
+ * The day it went out, or is booked for, `YYYY-MM-DD` - or, of a song
+ * with no day yet, the month of the collection it stands in, `YYYY-MM`:
+ * such a song is a neighbour only where a term's month is over full
+ * (v0.179).
  */
 day: string, 
 /**

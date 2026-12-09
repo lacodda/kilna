@@ -4,6 +4,6 @@ import type { QuotaReport } from "./QuotaReport";
 import type { TermSaid } from "./TermSaid";
 
 /**
- * What a month's proposal is read against before it is applied.
+ * What a proposal is read against before it is applied.
  */
-export type MonthCheck = { quotas: QuotaReport, bank: Array<BankTaken>, register: Array<TermSaid>, };
+export type ProposalCheck = { quotas: QuotaReport, bank: Array<BankTaken>, register: Array<TermSaid>, };

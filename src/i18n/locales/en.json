@@ -1094,6 +1094,7 @@
     "noteOnShelf": "on the shelf “{{shelf}}”",
     "packageCards_one": "{{count}} card for “{{board}}”",
     "packageCards_other": "{{count}} cards for “{{board}}”",
+    "packageBank": "from the bank: {{items}}",
     "scoreTitleFrom": "Proposed score, from {{client}}",
     "sightTitle": "This run may also read",
     "sightHint": "You opened a work’s files to its runs in Settings, under Assistant.",
@@ -1874,6 +1875,7 @@
       "multiline": "Paragraphs",
       "number": "A number",
       "date": "A date",
+      "month": "A month",
       "boolean": "Yes or no",
       "choice": "One of several",
       "list": "A list",
@@ -1887,6 +1889,7 @@
     "workKindsHint": "In the order they are offered. A new kind starts with a draft and a text, and gets the rest in its own part. Existing works keep the kind they have, even one taken out here.",
     "addWorkKind": "Add a kind of work",
     "collectionKinds": "Kinds of collection",
+    "collectionFieldsOf": "What it keeps: {{kind}}",
     "marks": "Flags",
     "marksHint": "What a work can be flagged with by hand, beside its status.",
     "stages": "Stops of the stage dial",
@@ -2066,6 +2069,15 @@
     },
     "producesCardNote": "The card’s summary",
     "fieldProtected": "Kept by every action",
+    "fieldRegister": "Read by the register as",
+    "fieldRegisterOf": "What the register reads {{key}} as",
+    "fieldRegisterNone": "Not read",
+    "fieldRegisterAs": {
+      "title": "a title",
+      "visual_motif": "what a picture shows",
+      "sound_combo": "what a sound is made of"
+    },
+    "fieldRegisterHint": "Spent words of that part are looked for here.",
     "rhythmWeekdays": "On days of the week",
     "rhythmWeekdaysHint": "Days of the week releases go out on. When any are picked, the layout keeps to them rather than to the days apart above.",
     "weekday": {
@@ -2098,6 +2110,7 @@
     "giveCode": "Next code",
     "giveCodeHint": "Give this work the next code of “{{field}}”",
     "choose": "Choose…",
+    "monthPlaceholder": "YYYY-MM",
     "clearDate": "Clear",
     "showSecret": "Show",
     "hideSecret": "Hide",
@@ -3722,7 +3735,7 @@
       "sceneBadBricks": "Scene {{index}} names its bricks in a shape kilna cannot read: {{why}}.",
       "sceneBadStaging": "Scene {{index}} says what it is of in a way kilna cannot read: {{why}}.",
       "monthEmpty": "A month proposed names at least one work.",
-      "notAMonth": "This proposal is not a month's.",
+      "nothingToCheck": "Only a month and a package for a work are read against the quotas.",
       "notMedia": "This proposal moves no files: only a proposal of files is answered in the matcher."
     },
     "file": {
@@ -4281,6 +4294,7 @@
   },
   "proposalBody": {
     "fields": "Fields",
+    "bank": "From the bank",
     "notProfileFields": "Not fields of this profile, left out: {{fields}}.",
     "score": "Score",
     "notes": "Notes",
@@ -4379,6 +4393,9 @@
     "metaNumberedNotText": "{{place}} is numbered, which only a `text` field can be",
     "metaNumberedNoDigits": "{{place}} is numbered from `{{first}}`, which does not end in digits to count on",
     "metaNumberedWithDefault": "{{place}} both starts at a default and is numbered; keep one",
+    "metaRegisterNotText": "{{place}} is read by the register, which reads only words: a `text`, `multiline` or `list` field",
+    "metaRegisterUnread": "{{place}} is read by the register as `{{scope}}`, and a field is read only as `title`, `visual_motif` or `sound_combo`",
+    "collectionMonths": "{{place}} has more than one field of type `month`; a collection stands in one month",
     "labHarvest": "{{place}} keeps its trials in `{{role}}`, which no other kind of work has",
     "labAnchorsUnknown": "{{place}} reads its anchors from `{{field}}`, which is not a field of the profile",
     "labAnchorsNotCarried": "{{place}} reads its anchors from `{{field}}`, which it does not carry",
@@ -4495,6 +4512,9 @@
     "noteKind": "note kind {{n}} (`{{key}}`)",
     "styleType": "style type {{n}} (`{{key}}`)",
     "metaField": "meta field {{n}} (`{{key}}`)",
+    "collectionKind": "collection kind {{n}} (`{{key}}`)",
+    "collectionField": "{{in}}, field {{n}} (`{{key}}`)",
+    "collectionFields": "{{in}}: field",
     "board": "board {{n}} (`{{key}}`)",
     "composition": "composition {{n}} (`{{key}}`)",
     "action": "action {{n}} (`{{key}}`)",
@@ -5272,13 +5292,16 @@
     "hint": {
       "out": "{{word}} — in “{{title}}”, out {{day}}",
       "booked": "{{word}} — in “{{title}}”, booked {{day}}",
+      "meant": "{{word}} — in “{{title}}”, meant for {{day}}",
       "spent": {
         "out": "spent: {{word}} — in “{{title}}”, out {{day}}",
-        "booked": "spent: {{word}} — in “{{title}}”, booked {{day}}"
+        "booked": "spent: {{word}} — in “{{title}}”, booked {{day}}",
+        "meant": "spent: {{word}} — in “{{title}}”, meant for {{day}}"
       },
       "source": {
         "out": "«{{word}}» already worked in “{{title}}”, out {{day}}",
-        "booked": "«{{word}}» already worked in “{{title}}”, booked {{day}}"
+        "booked": "«{{word}}» already worked in “{{title}}”, booked {{day}}",
+        "meant": "«{{word}}» already worked in “{{title}}”, meant for {{day}}"
       }
     },
     "count_one": "{{count}} repeat",
@@ -5295,6 +5318,7 @@
     },
     "out": "out {{day}}",
     "booked": "booked {{day}}",
+    "meant": "meant for {{day}}",
     "keep": "I know, keep it",
     "keepHint": "The word stays marked here and stops counting toward the song’s mark.",
     "unkeep": "Count it again",
@@ -5383,6 +5407,7 @@
     "strongestWord": "Strongest",
     "description": "Description",
     "descriptionNone": "What holds it together, in a line",
+    "fields": "About the collection",
     "works": "Works, in order",
     "emptyTitle": "Nothing in it yet",
     "emptyBody": "Tick works in the catalogue and choose “To collection”, or carry rows onto it at the foot of the catalogue. One at a time: “Add a work” below.",
@@ -6094,7 +6119,10 @@
     "checkCollection": "Check quotas",
     "titleSpace": "Quotas: the whole space",
     "titleMonth": "Quotas: {{month}}",
-    "titleCollection": "Quotas: {{title}}"
+    "titleCollection": "Quotas: {{title}}",
+    "openOfWork": "Read which rules it breaks",
+    "broken_one": "{{count}} quota broken",
+    "broken_other": "{{count}} quotas broken"
   },
   "period": {
     "menu": "Plan a period…",
@@ -6126,9 +6154,6 @@
     "ofTarget_other": "{{count}} of {{target}}"
   },
   "month": {
-    "checklist": "Checklist",
-    "checking": "Reading the quotas…",
-    "allHold": "Every rule holds: {{rules}} checked.",
     "appliedMark": "Applied",
     "proposed_one": "A month: {{count}} work in one pass",
     "proposed_other": "A month: {{count}} works in one pass",
@@ -6136,15 +6161,24 @@
     "applyAll_other": "Apply all {{count}}",
     "applied_one": "{{count}} work written.",
     "applied_other": "{{count}} works written.",
-    "breaches_one": "{{count}} breach - read before applying:",
-    "breaches_other": "{{count}} breaches - read before applying:",
     "chatTitle": "The month: {{title}}",
     "writeWithAssistant": "Write with the assistant",
-    "taskFailed": "The month could not be handed to the assistant.",
+    "taskFailed": "The month could not be handed to the assistant."
+  },
+  "proposalCheck": {
+    "title": "Checklist",
+    "checking": "Reading the quotas…",
+    "allHold": "Every rule holds: {{rules}} checked.",
+    "breaches_one": "{{count}} breach - read before applying:",
+    "breaches_other": "{{count}} breaches - read before applying:",
     "bankTaken": "The bank: taken while not free",
-    "registerSaid": "The register: spent words said",
+    "registerSaid": "The register: spent words said"
+  },
+  "bank": {
     "restingUntil": "resting until {{month}}",
-    "locked": "locked"
+    "locked": "locked",
+    "claimedBy": "named by “{{title}}”, which is not out yet",
+    "offers": "The bank’s items for {{field}}"
   },
   "receiver": {
     "waiting": "Waiting for {{what}} for “{{title}}” in Downloads.",

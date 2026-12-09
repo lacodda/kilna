@@ -771,7 +771,13 @@ pub(crate) fn reverse(
         }
         "collection.update" => {
             let id = required(params, "id")?;
-            let patch: crate::collection::CollectionPatch = from_params(params, "before")?;
+            let mut patch: crate::collection::CollectionPatch = from_params(params, "before")?;
+            // Its fields merge by key since v0.179, as a work's do; an entry
+            // from before replaced them whole, and is spelled out as that.
+            if let Some(fields) = patch.meta.as_mut() {
+                let sent = params.get("patch").and_then(|patch| patch.get("meta"));
+                crate::work::spell_out_removals(fields, sent);
+            }
             apply(conn, |tx| {
                 crate::collection::update_at(tx, &id, patch, &at).map(|_| ())
             })?;

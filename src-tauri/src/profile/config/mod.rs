@@ -6,6 +6,7 @@ use crate::error::Reason;
 
 mod axis;
 mod board;
+mod collection_kind;
 mod label;
 mod lookup;
 mod mark;
@@ -25,6 +26,7 @@ mod work_kind;
 
 pub use axis::*;
 pub use board::*;
+pub use collection_kind::*;
 pub use label::*;
 pub use mark::*;
 pub use meta_field::*;
@@ -70,8 +72,9 @@ pub struct ProfileConfig {
     /// Kinds a work can take — song, chapter, episode, video — each with the
     /// vocabulary it is judged and shipped by.
     pub work_kinds: Vec<WorkKind>,
-    /// Kinds a collection can take: album, book, season.
-    pub collection_kinds: Vec<Kind>,
+    /// Kinds a collection can take: album, book, season - each with the
+    /// fields a collection of it keeps.
+    pub collection_kinds: Vec<CollectionKind>,
     /// Craft-specific fields stored in `work.meta`.
     pub work_meta_fields: Vec<MetaField>,
     /// Flags a work can be given by hand, beside the derived status. Defaulted
@@ -257,7 +260,7 @@ pub struct RawProfileConfig {
     pub format: u32,
     pub work_kinds: Vec<WorkKind>,
     #[serde(default)]
-    pub collection_kinds: Vec<Kind>,
+    pub collection_kinds: Vec<CollectionKind>,
     #[serde(default)]
     pub work_meta_fields: Vec<MetaField>,
     #[serde(default)]
@@ -382,6 +385,19 @@ fn style_type_at(index: usize, key: &str) -> Reason {
 
 fn meta_field_at(index: usize, key: &str) -> Reason {
     Reason::of("place.metaField")
+        .param("n", index + 1)
+        .param("key", key)
+}
+
+fn collection_kind_at(index: usize, key: &str) -> Reason {
+    Reason::of("place.collectionKind")
+        .param("n", index + 1)
+        .param("key", key)
+}
+
+fn collection_field_at(within: &Reason, index: usize, key: &str) -> Reason {
+    Reason::of("place.collectionField")
+        .param("in", within.clone())
         .param("n", index + 1)
         .param("key", key)
 }

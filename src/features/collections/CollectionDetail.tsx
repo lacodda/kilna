@@ -39,6 +39,7 @@ import { QuotaReportDialog } from '@/features/canon/QuotaReportDialog'
 import { BatchMatcher } from '@/features/receiver/BatchMatcher'
 import { StudioPack } from '@/features/releases/StudioPack'
 import { BulkPlugins } from '@/features/catalogue/BulkPlugins'
+import { CollectionFields } from './CollectionFields'
 import { GoalLine } from './GoalLine'
 import { useCollectionGestures } from './useCollectionGestures'
 
@@ -356,6 +357,11 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
           const next = text === null || text.trim() === '' ? null : text.trim()
           if (next !== collection.description) edit.mutate({ description: next })
         }}
+      />
+
+      <CollectionFields
+        collection={collection}
+        onChange={(key, value) => edit.mutate({ meta: { [key]: value } })}
       />
 
       <section className="flex flex-col gap-1.5">

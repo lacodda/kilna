@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { byDate, daysInMonth, monthGrid, monthOf, shiftMonth, today } from './month'
+import {
+  byDate,
+  daysInMonth,
+  isMonthOnly,
+  monthGrid,
+  monthOf,
+  readMonth,
+  shiftMonth,
+  today,
+} from './month'
 
 describe('shiftMonth', () => {
   it('walks forward and back', () => {
@@ -118,5 +127,26 @@ describe('byDate', () => {
     const grouped = byDate(items, (item) => item.on)
     expect(grouped.size).toBe(1)
     expect([...grouped.values()].flat().map((item) => item.id)).toEqual(['b'])
+  })
+})
+
+describe('readMonth', () => {
+  it('writes down a month however it was typed', () => {
+    for (const typed of ['2026-11', ' 2026/11 ', '11.2026']) {
+      expect(readMonth(typed)).toBe('2026-11')
+    }
+    expect(readMonth('3.2027')).toBe('2027-03')
+  })
+
+  it('tells nothing typed from what is no month', () => {
+    expect(readMonth('  ')).toBeNull()
+    for (const typed of ['2026', '2026-13', '2026-00', 'November', '2026-11-05']) {
+      expect(readMonth(typed)).toBeUndefined()
+    }
+  })
+
+  it('knows a month from a day of it', () => {
+    expect(isMonthOnly('2026-11')).toBe(true)
+    expect(isMonthOnly('2026-11-05')).toBe(false)
   })
 })

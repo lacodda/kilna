@@ -426,7 +426,8 @@ pub struct QuotaSubject {
     pub work_id: Option<String>,
     #[serde(default)]
     pub collection_id: Option<String>,
-    /// `YYYY-MM`: the works going out or planned that month.
+    /// `YYYY-MM`: the works going out or planned that month, and the ones
+    /// with no day yet in a collection of that month.
     #[serde(default)]
     pub month: Option<String>,
 }
@@ -512,6 +513,70 @@ pub fn check(conn: &Connection, subject: &QuotaSubject) -> Result<QuotaReport> {
 /// checklist a month's proposals are shown with before "Apply all".
 pub type Proposed = BTreeMap<String, Map<String, Value>>;
 
+/// The fields of a release a proposal plans, added to what it would write
+/// (v0.179) by the names a rule reads them under: `youtube.title`, and
+/// `playlists` alone where no text and no field of the work is called so.
+pub fn propose_release(
+    config: &ProfileConfig,
+    kind: &str,
+    door: &str,
+    fields: &Map<String, Value>,
+    proposed: &mut Map<String, Value>,
+) {
+    let vocabulary = config.vocabulary(kind);
+    let Some(place) = vocabulary.release_kinds.iter().find(|one| one.key == door) else {
+        return;
+    };
+    for one in &place.fields {
+        let Some(value) = fields.get(&one.key) else {
+            continue;
+        };
+        let value = match of_release(Some(value), one.field_type) {
+            Said::Text(text) => Value::String(text),
+            Said::List(values) => serde_json::json!(values),
+        };
+        let of_the_work = OF_ANY_WORK.contains(&one.key.as_str())
+            || vocabulary.version_roles.iter().any(|r| r.key == one.key)
+            || config.fields_of(kind).iter().any(|f| f.key == one.key);
+        if !of_the_work {
+            proposed
+                .entry(one.key.clone())
+                .or_insert_with(|| value.clone());
+        }
+        proposed.insert(format!("{door}.{}", one.key), value);
+    }
+}
+
+/// The rules of each work measured on one that may not be made yet (v0.179):
+/// a package read before it is applied, `proposed` over what `work` says.
+pub fn check_work(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+    proposed: Map<String, Value>,
+) -> Result<QuotaReport> {
+    let proposed = Proposed::from([(work.id.clone(), proposed)]);
+    let mut reader = Reader {
+        conn,
+        config,
+        proposed: &proposed,
+        cache: BTreeMap::new(),
+    };
+    let mut asked = 0u32;
+    let mut findings = Vec::new();
+    for rule in rules(conn, &work.profile_id, config)? {
+        if rule.active && rule.scope == Scope::Item {
+            asked += 1;
+            findings.extend(reader.one(&rule, work)?);
+        }
+    }
+    Ok(QuotaReport {
+        rules: asked,
+        works: 1,
+        findings,
+    })
+}
+
 /// [`check`] as `subject` would stand with `proposed` written.
 pub fn check_with(
     conn: &Connection,
@@ -538,7 +603,7 @@ pub fn check_with(
         if month.len() != 7 || month.as_bytes().get(4) != Some(&b'-') {
             return Err(Error::refused("canon.quotaBadMonth").param("month", month));
         }
-        (month_works(conn, &profile_id, month)?, true)
+        (month_works(conn, &config, &profile_id, month)?, true)
     } else {
         (all_works(conn, &profile_id)?, false)
     };
@@ -607,20 +672,57 @@ fn works_where(
 }
 
 /// The works going out in `month` - a release dated in it, out or booked -
-/// and the works planned on one of its days.
-fn month_works(conn: &Connection, profile_id: &str, month: &str) -> Result<Vec<Work>> {
+/// the works planned on one of its days, and the works with no day yet whose
+/// collection is that month's (v0.179): a pack is checked while it is being
+/// put together, not once every track of it has a day. A day given to a work
+/// or to what is made from it says the month itself.
+fn month_works(
+    conn: &Connection,
+    config: &ProfileConfig,
+    profile_id: &str,
+    month: &str,
+) -> Result<Vec<Work>> {
     let mut statement = conn.prepare(
-        "SELECT w.id FROM work w
-          WHERE w.profile_id = ?1
-            AND (EXISTS (SELECT 1 FROM release r WHERE r.work_id = w.id
+        "SELECT w.id,
+                EXISTS (SELECT 1 FROM release r WHERE r.work_id = w.id
                           AND substr(coalesce(r.scheduled_at, r.released_at), 1, 7) = ?2)
-              OR EXISTS (SELECT 1 FROM work_plan p WHERE p.work_id = w.id
-                          AND substr(p.scheduled_at, 1, 7) = ?2))
+                OR EXISTS (SELECT 1 FROM work_plan p WHERE p.work_id = w.id
+                          AND substr(p.scheduled_at, 1, 7) = ?2),
+                EXISTS (SELECT 1 FROM release r WHERE r.work_id = w.id
+                          AND coalesce(r.scheduled_at, r.released_at) IS NOT NULL)
+                OR EXISTS (SELECT 1 FROM work_plan p WHERE p.work_id = w.id)
+           FROM work w
+          WHERE w.profile_id = ?1
           ORDER BY w.position, w.created_at, w.rowid",
     )?;
-    let ids = statement
-        .query_map(params![profile_id, month], |row| row.get::<_, String>(0))?
+    let works = statement
+        .query_map(params![profile_id, month], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, bool>(1)?,
+                row.get::<_, bool>(2)?,
+            ))
+        })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+    let up = crate::link::ancestors_by_work(conn, profile_id)?;
+    let dated: std::collections::HashSet<&str> = works
+        .iter()
+        .filter(|(_, _, dated)| *dated)
+        .flat_map(|(id, _, _)| std::iter::once(id).chain(up.get(id).into_iter().flatten()))
+        .map(String::as_str)
+        .collect();
+    let stands = crate::collection::months(conn, config, profile_id)?;
+    let wanted = crate::period::month_of(month).ok();
+    let ids = works
+        .iter()
+        .filter(|(id, there, _)| {
+            *there
+                || (wanted.is_some()
+                    && !dated.contains(id.as_str())
+                    && stands.get(id).copied() == wanted)
+        })
+        .map(|(id, _, _)| id.clone())
+        .collect();
     load(conn, ids)
 }
 
@@ -855,6 +957,10 @@ impl Reader<'_> {
         })
     }
 }
+
+/// The fields every work has, whatever its kind, by the names a rule gives
+/// them.
+const OF_ANY_WORK: [&str; 5] = ["title", "kind", "status", "stage", "tags"];
 
 #[allow(clippy::cast_precision_loss)]
 fn count(n: usize) -> f64 {

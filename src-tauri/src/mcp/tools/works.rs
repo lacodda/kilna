@@ -715,7 +715,35 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         });
     }
 
+    // The items of the space's banks the work takes, by name (v0.179): a
+    // name no bank knows is said and left out, as a month's is.
+    let names: Vec<String> = args
+        .get("bank")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|name| !name.trim().is_empty())
+        .map(str::to_owned)
+        .collect();
+    let mut bank = Vec::new();
+    let mut bank_left_out = Vec::new();
+    if !names.is_empty() {
+        let known = crate::canon::pool::by_name(conn, config, &profile.id)?;
+        let (ids, unknown) = crate::canon::pool::find(&known, names);
+        bank_left_out = unknown;
+        for id in ids {
+            if let Some(fact) = crate::canon::fact::get(conn, &id)? {
+                bank.push(proposal::PackagedItem {
+                    fact_id: id,
+                    name: fact.body.trim().to_owned(),
+                });
+            }
+        }
+    }
+
     if found.is_some()
+        && bank.is_empty()
         && fields.is_empty()
         && vibe.is_none()
         && versions.is_empty()
@@ -742,9 +770,16 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         releases,
         trials,
         boards,
+        bank,
     };
     let body = apply::render_package(&proposal, config, &kind, Speech::ENGLISH);
     let mut summary = package_summary(&proposal);
+    if !bank_left_out.is_empty() {
+        summary.push_str(&format!(
+            ", left out of the bank's items (no bank of the space has them): {}",
+            bank_left_out.join(", ")
+        ));
+    }
     if !trials_left_out.is_empty() {
         summary.push_str(&format!(
             ", left out of trials (not in the workspace): {}",
@@ -790,6 +825,7 @@ fn package_summary(proposal: &Proposal) -> String {
         releases,
         trials,
         boards,
+        bank,
         ..
     } = proposal
     else {
@@ -860,6 +896,15 @@ fn package_summary(proposal: &Proposal) -> String {
             releases
                 .iter()
                 .map(|r| r.kind.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
+    if !bank.is_empty() {
+        parts.push(format!(
+            "takes {} from the bank",
+            bank.iter()
+                .map(|item| format!("“{}”", item.name))
                 .collect::<Vec<_>>()
                 .join(", ")
         ));

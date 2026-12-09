@@ -9,7 +9,6 @@ use crate::assistant::proposal::{self, PackagedVersion, Proposal};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, arg, find_work, pretty, required};
 use crate::mcp::deliver::deliver;
-use crate::note::NoteFilter;
 use crate::work;
 use crate::{profile, release};
 
@@ -94,35 +93,46 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
             .map(|space| space.neighbours.clone())
             .unwrap_or_default();
         let mut found = Vec::new();
+        let mut queued = Vec::new();
         for (name, database) in neighbours
             .iter()
             .filter(|(name, _)| wanted.is_empty() || wanted.contains(name))
         {
-            found.extend(neighbour_days(name, database, &days)?);
+            let read = neighbour(name, database, &days)?;
+            found.extend(read.dated);
+            queued.extend(read.queued);
         }
         answer["cross_spaces"] = Value::Array(found);
+        answer["cross_spaces_queue"] = Value::Array(queued);
     }
     pretty(&answer)
 }
 
-/// What a neighbouring space puts out or plans on `days`, in the compact
-/// fields `calendar`'s `cross_spaces` gives (v0.151, FR-20 20.2): the space,
-/// the day, the title, the cover's idea, the genre and the mood - nothing of
-/// its texts, its canon or its people. Read from its database opened for
-/// reading only; a space that cannot be read says nothing.
-fn neighbour_days(
-    name: &str,
-    database: &std::path::Path,
-    days: &BTreeSet<String>,
-) -> Result<Vec<Value>> {
-    if days.is_empty() {
-        return Ok(Vec::new());
-    }
+/// The most works of one neighbour's queue `calendar` names, strongest first:
+/// enough to keep two channels apart, and not a catalogue.
+const QUEUE_NAMED: usize = 50;
+
+/// What a neighbouring space says of itself to `calendar`.
+#[derive(Default)]
+struct Neighbour {
+    /// What it puts out or plans on the days asked about.
+    dated: Vec<Value>,
+    /// What it means to put out and has given no day.
+    queued: Vec<Value>,
+}
+
+/// What a neighbouring space puts out or plans on `days`, and what waits in
+/// its queue with no day yet (v0.179), in the compact fields `calendar`'s
+/// `cross_spaces` gives (v0.151, FR-20 20.2): the space, the day, the title,
+/// the cover's idea, the genre and the mood - nothing of its texts, its canon
+/// or its people. Read from its database opened for reading only; a space
+/// that cannot be read says nothing.
+fn neighbour(name: &str, database: &std::path::Path, days: &BTreeSet<String>) -> Result<Neighbour> {
     let Ok(conn) = crate::db::open_read_only(database) else {
-        return Ok(Vec::new());
+        return Ok(Neighbour::default());
     };
     let Some(profile) = profile::active(&conn)? else {
-        return Ok(Vec::new());
+        return Ok(Neighbour::default());
     };
     let mut dated: Vec<(String, String)> = Vec::new();
     for entry in release::calendar(&conn, &profile.id)? {
@@ -137,14 +147,7 @@ fn neighbour_days(
     for plan in crate::work_plan::open(&conn, &profile.id, config.plan_window())? {
         dated.push((plan.scheduled_at.clone(), plan.work_id.clone()));
     }
-    let mut out = Vec::new();
-    for (day, work_id) in dated {
-        if !days.contains(&day) {
-            continue;
-        }
-        let Some(work) = work::get(&conn, &work_id)? else {
-            continue;
-        };
+    let said = |work: &work::Work| {
         let text = |key: &str| {
             work.meta
                 .get(key)
@@ -153,16 +156,46 @@ fn neighbour_days(
         };
         let cover_idea = text("cover_idea")
             .or_else(|| (!work.cover.idea.trim().is_empty()).then(|| work.cover.idea.clone()));
-        out.push(json!({
+        json!({
             "space_name": name,
-            "date": day,
             "title": work.title,
             "cover_idea": cover_idea,
             "genre": text("genre"),
             "mood": text("mood"),
-        }));
+        })
+    };
+    // A work in the queue that holds a planned slot has its day already.
+    let placed: BTreeSet<&String> = dated.iter().map(|(_, work_id)| work_id).collect();
+    let months = crate::collection::months(&conn, &config, &profile.id)?;
+    let mut queued = Vec::new();
+    for entry in release::queue(&conn, &profile.id)? {
+        let work_id = &entry.release.work_id;
+        if placed.contains(work_id) || queued.len() == QUEUE_NAMED {
+            continue;
+        }
+        let Some(work) = work::get(&conn, work_id)? else {
+            continue;
+        };
+        let mut line = said(&work);
+        // The month of the collection it waits in, when that says one.
+        line["month"] = months.get(work_id).map_or(Value::Null, |(year, month)| {
+            json!(format!("{year:04}-{:02}", u8::from(*month)))
+        });
+        queued.push(line);
     }
-    Ok(out)
+    let mut out = Vec::new();
+    for (day, work_id) in &dated {
+        if !days.contains(day) {
+            continue;
+        }
+        let Some(work) = work::get(&conn, work_id)? else {
+            continue;
+        };
+        let mut line = said(&work);
+        line["date"] = json!(day);
+        out.push(line);
+    }
+    Ok(Neighbour { dated: out, queued })
 }
 
 /// `quotas`: the space's rules checked over a work, a collection, a month or
@@ -222,28 +255,7 @@ pub(super) fn propose_batch_prompts(call: &Call) -> Result<String> {
     if let Some(month) = &month {
         crate::period::month_of(month)?;
     }
-    // The bank's items by name, case aside, across the space's banks.
-    let mut items_by_name: Vec<(String, String)> = Vec::new();
-    for kind in config.note_kinds.iter().filter(|kind| kind.is_card()) {
-        for section in kind
-            .sections
-            .iter()
-            .filter(|section| section.shape == crate::profile::config::SectionShape::Bank)
-        {
-            for card in crate::note::list(
-                conn,
-                &profile.id,
-                &NoteFilter {
-                    kind: Some(kind.key.clone()),
-                    ..NoteFilter::default()
-                },
-            )? {
-                for fact in crate::canon::fact::in_section(conn, &card.id, &section.key)? {
-                    items_by_name.push((fact.body.trim().to_lowercase(), fact.id));
-                }
-            }
-        }
-    }
+    let bank_items = crate::canon::pool::by_name(conn, config, &profile.id)?;
     let mut items = Vec::new();
     let mut left_out: Vec<String> = Vec::new();
     let mut body = String::new();
@@ -284,22 +296,20 @@ pub(super) fn propose_batch_prompts(call: &Call) -> Result<String> {
                 from: None,
             });
         }
-        let mut bank = Vec::new();
-        for name in raw
-            .get("bank")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
-            let name = name.as_str().unwrap_or_default().trim();
-            match items_by_name
-                .iter()
-                .find(|(known, _)| *known == name.to_lowercase())
-            {
-                Some((_, id)) => bank.push(id.clone()),
-                None => left_out.push(format!("{} (bank: {name})", found.title)),
-            }
-        }
+        let (bank, unknown) = crate::canon::pool::find(
+            &bank_items,
+            raw.get("bank")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_owned),
+        );
+        left_out.extend(
+            unknown
+                .into_iter()
+                .map(|name| format!("{} (bank: {name})", found.title)),
+        );
         let title = arg(&raw, "title").map(str::to_owned);
         body.push_str(&format!(
             "### {}\n",

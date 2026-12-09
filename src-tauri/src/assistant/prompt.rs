@@ -1445,6 +1445,24 @@ pub fn collection_sheet(
     {
         out.push_str(&format!("\n{description}"));
     }
+    // What the collection says in the fields of its kind (v0.179): the month
+    // it is, how the month moves - what a track of it is written into.
+    for field in config
+        .collection_kinds
+        .iter()
+        .find(|kind| kind.key == found.kind)
+        .into_iter()
+        .flat_map(|kind| &kind.fields)
+    {
+        let text = found
+            .meta
+            .get(&field.key)
+            .map(|value| value_text(field, value))
+            .unwrap_or_default();
+        if !text.is_empty() {
+            out.push_str(&format!("\n{}: {text}", field.label));
+        }
+    }
     out.push('\n');
     for (index, id) in found.work_ids.iter().enumerate() {
         let title = work::get(conn, id)?.map_or_else(|| id.clone(), |member| member.title);

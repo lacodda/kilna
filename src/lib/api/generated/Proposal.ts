@@ -11,6 +11,7 @@ import type { Package } from "./Package";
 import type { PackagedBoard } from "./PackagedBoard";
 import type { PackagedCard } from "./PackagedCard";
 import type { PackagedIdea } from "./PackagedIdea";
+import type { PackagedItem } from "./PackagedItem";
 import type { PackagedNote } from "./PackagedNote";
 import type { PackagedRelease } from "./PackagedRelease";
 import type { PackagedScene } from "./PackagedScene";
@@ -106,7 +107,13 @@ trials?: Array<PackagedTrial>,
  * a new song arrives with its research (v0.100, ADR 0066). Only on
  * boards the kind lays out.
  */
-boards?: Array<PackagedBoard>, } | { "kind": "scenes", scenes: Array<PackagedScene>, 
+boards?: Array<PackagedBoard>, 
+/**
+ * The items of the space's banks the work takes, each marked used
+ * by it on the day it stands on when the package is applied
+ * (v0.179) - as a month's items are.
+ */
+bank?: Array<PackagedItem>, } | { "kind": "scenes", scenes: Array<PackagedScene>, 
 /**
  * What the proposal does to the board that is there.
  */

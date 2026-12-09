@@ -101,6 +101,71 @@ fn the_calendar_reads_the_neighbours_on_the_same_days() {
     assert_eq!(named["cross_spaces"], json!([]));
 }
 
+/// A neighbour's queue is read beside its days (v0.179): what it means to
+/// put out and has given no day, with the month of its collection when that
+/// says one - and even while this space has no day of its own. A work that
+/// holds a planned slot has its day and is not in the queue.
+#[test]
+fn the_calendar_reads_a_neighbours_queue() {
+    let (conn, _) = workspace();
+    let (other, other_profile, dir) = fixtures::workspace_on_disk();
+    let waits = fixtures::video(&other, &other_profile, "Lighthouse in fog").id;
+    fixtures::release(&other, &waits, "youtube", None);
+    let pack = crate::collection::create(
+        &other,
+        &other_profile,
+        crate::collection::NewCollection {
+            kind: "album".into(),
+            title: "November".into(),
+            description: None,
+            meta: json!({ "month": "2026-11" }).as_object().cloned(),
+            target_size: None,
+            due_on: None,
+        },
+    )
+    .unwrap();
+    crate::collection::set_contents(&other, &pack.id, std::slice::from_ref(&waits)).unwrap();
+    let planned = fixtures::video(&other, &other_profile, "Planned").id;
+    fixtures::release(&other, &planned, "youtube", None);
+    crate::work_plan::create_minted(
+        &other,
+        crate::work_plan::NewWorkPlan {
+            work_id: planned,
+            scheduled_at: "2026-11-12".into(),
+            note: None,
+        },
+        crate::minted::Minted::fresh(),
+    )
+    .unwrap();
+
+    let session = Session {
+        client: Some("Claude Code".into()),
+        space: Some(SpaceInfo {
+            name: "Here".into(),
+            kind: "music".into(),
+            read_only_held_by: None,
+            others: vec!["There".into()],
+            neighbours: vec![("There".into(), dir.path().join("kilna.db"))],
+        }),
+    };
+    let read = run_tool(
+        &conn,
+        &session,
+        "calendar",
+        &args(json!({ "cross_spaces": ["There"] })),
+    )
+    .unwrap();
+    let read: Value = serde_json::from_str(&read).unwrap();
+    assert_eq!(read["cross_spaces"], json!([]));
+    assert_eq!(
+        read["cross_spaces_queue"],
+        json!([{
+            "space_name": "There", "title": "Lighthouse in fog", "month": "2026-11",
+            "cover_idea": null, "genre": null, "mood": null,
+        }])
+    );
+}
+
 #[test]
 fn an_agent_checks_the_quotas() {
     let (conn, _) = workspace();
@@ -211,12 +276,9 @@ fn a_month_is_proposed_checked_and_applied_in_one() {
         .remove(0);
     // The checklist: the first prompt is too short, as it would stand; a
     // locked tradition is taken; a spent title word is said.
-    let crate::assistant::proposal::Proposal::Month { items, .. } =
-        crate::actions::proposal::stored_proposal(&proposed.meta).unwrap()
-    else {
-        panic!("not a month")
-    };
-    let checked = crate::month::check(&conn, None, None, &items).unwrap();
+    let month = crate::actions::proposal::stored_proposal(&proposed.meta).unwrap();
+    let held = assistant::get(&conn, &chat.id).unwrap().unwrap();
+    let checked = crate::checklist::check(&conn, &held, &month).unwrap();
     assert_eq!(checked.bank.len(), 1, "{:?}", checked.bank);
     assert_eq!(checked.bank[0].item, "Gnawa");
     assert_eq!(checked.register.len(), 1, "{:?}", checked.register);

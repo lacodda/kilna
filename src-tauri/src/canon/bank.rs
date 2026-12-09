@@ -8,6 +8,8 @@
 //! those months: the pool is there so the channel does not reach for the same
 //! few every time.
 
+use std::collections::BTreeSet;
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -140,9 +142,31 @@ pub fn checked(data: &Map<String, Value>) -> Result<Map<String, Value>> {
     Ok(out)
 }
 
+/// The day an item is asked about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum When {
+    /// Any day from this one on: a work with no day yet. A use still ahead
+    /// counts, since the work may land beside it.
+    From(time::Date),
+    /// This very day, the one a work stands on: a use counts while it is
+    /// nearer than the item's rest, before the day or after it.
+    On(time::Date),
+}
+
 /// Where an item stands on `today`, and - resting - the month it is free
 /// again (`YYYY-MM`).
 pub fn state(data: &Map<String, Value>, today: time::Date) -> (BankState, Option<String>) {
+    state_for(data, &BTreeSet::new(), When::From(today))
+}
+
+/// Where an item stands for a work that goes out at `when` (v0.179), and -
+/// resting - the month it is free again. The uses by `line`, the work itself
+/// and what is on its line, are its own and do not stand in its way.
+pub fn state_for(
+    data: &Map<String, Value>,
+    line: &BTreeSet<String>,
+    when: When,
+) -> (BankState, Option<String>) {
     if data.get("locked").and_then(Value::as_bool) == Some(true) {
         return (BankState::Locked, None);
     }
@@ -150,17 +174,56 @@ pub fn state(data: &Map<String, Value>, today: time::Date) -> (BankState, Option
         .get("cooldown_months")
         .and_then(Value::as_u64)
         .unwrap_or(0);
-    let last = data
-        .get("last_used_at")
-        .and_then(Value::as_str)
-        .and_then(|day| time::Date::parse(day, DAY).ok());
-    match last.and_then(|last| plus_months(last, months)) {
-        Some(free) if months > 0 && free > today => (
+    if months == 0 {
+        return (BankState::Available, None);
+    }
+    let text = |one: &Value, key: &str| one.get(key).and_then(Value::as_str).map(str::to_owned);
+    let (own, others): (Vec<_>, Vec<_>) = data
+        .get("used_in")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .partition(|one| text(one, "work_id").is_some_and(|id| line.contains(&id)));
+    let mut days: Vec<String> = others
+        .into_iter()
+        .filter_map(|one| text(one, "date"))
+        .collect();
+    // The last use may be a day written by hand, with no work beside it; the
+    // day of the work's own use is not one.
+    if let Some(last) = data.get("last_used_at").and_then(Value::as_str)
+        && !own
+            .iter()
+            .any(|one| text(one, "date").as_deref() == Some(last))
+    {
+        days.push(last.to_owned());
+    }
+    let resting = days
+        .iter()
+        .filter_map(|used| day(used))
+        .filter(|used| {
+            let free = plus_months(*used, months);
+            match when {
+                When::From(today) => free.is_some_and(|free| free > today),
+                When::On(on) => {
+                    free.is_some_and(|free| free > on)
+                        && plus_months(on, months).is_none_or(|next| *used < next)
+                }
+            }
+        })
+        .max()
+        .and_then(|used| plus_months(used, months));
+    match resting {
+        Some(free) => (
             BankState::Cooldown,
             Some(format!("{:04}-{:02}", free.year(), u8::from(free.month()))),
         ),
-        _ => (BankState::Available, None),
+        None => (BankState::Available, None),
     }
+}
+
+/// A day as it is written down, `YYYY-MM-DD`; none for anything else.
+pub fn day(text: &str) -> Option<time::Date> {
+    time::Date::parse(text, DAY).ok()
 }
 
 /// The item's data with `work` marked as using it on `date`: its use added -
@@ -319,6 +382,38 @@ mod tests {
         assert_eq!(
             line("Mande", &item),
             "- Mande (West Africa): kora, griot voice"
+        );
+    }
+
+    /// An item is read on the day a work goes out (v0.179): a use nearer than
+    /// its rest stands in the way on either side of that day, one further off
+    /// does not, and the work's own use never does.
+    #[test]
+    fn an_item_is_read_on_the_day_a_work_goes_out() {
+        let item = data(json!({
+            "cooldown_months": 6,
+            "used_in": [
+                { "work_id": "other", "title": "Other", "date": "2027-03-10" },
+                { "work_id": "mine", "title": "Mine", "date": "2027-06-01" },
+            ],
+            "last_used_at": "2027-06-01",
+        }));
+        let mine = BTreeSet::from(["mine".to_owned()]);
+        let on = |text: &str| state_for(&item, &mine, When::On(day(text)));
+        let resting = (BankState::Cooldown, Some("2027-09".to_owned()));
+        assert_eq!(on("2027-01-15"), resting);
+        assert_eq!(on("2027-08-15"), resting);
+        assert_eq!(on("2026-09-01"), (BankState::Available, None));
+        assert_eq!(on("2027-09-10"), (BankState::Available, None));
+        // A work with no day may land beside a use still ahead.
+        assert_eq!(
+            state_for(&item, &mine, When::From(day("2026-01-01"))).0,
+            BankState::Cooldown
+        );
+        assert_eq!(
+            state_for(&item, &BTreeSet::new(), When::On(day("2027-09-10"))),
+            (BankState::Cooldown, Some("2027-12".into())),
+            "for another work, the second use counts"
         );
     }
 }

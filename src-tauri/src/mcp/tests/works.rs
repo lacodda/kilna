@@ -710,3 +710,61 @@ fn a_card_is_read_short_and_its_versions_a_page_at_a_time() {
     assert_eq!(page["has_more_versions"], true);
     assert_eq!(page["versions"]["lyrics"].as_array().unwrap().len(), 2);
 }
+
+/// A package says which items of the bank the work takes (v0.179): known
+/// names are marked used when it is applied, on the day the package books,
+/// an unknown one is named and left out, and one undo takes back the lot.
+#[test]
+fn a_package_records_the_bank_items_its_work_takes() {
+    let conn = crate::db::open_in_memory().unwrap();
+    profile::seed(&conn, "track-channel").unwrap();
+    let profile_id = profile::active(&conn).unwrap().unwrap().id;
+    let channel = fixtures::card(&conn, &profile_id, "channel", "The channel");
+    let mande = fixtures::fact(&conn, &channel.id, "bank", "Mande");
+    let track = fixtures::work(&conn, &profile_id, "track", "Kora at dawn");
+
+    let said = run_tool(
+        &conn,
+        &claude(),
+        "propose_work",
+        &args(json!({
+            "work": track.id,
+            "bank": ["mande", "Atlantis"],
+            "releases": [{ "kind": "youtube", "scheduled_at": "2027-02-03" }],
+        })),
+    )
+    .unwrap();
+    assert!(said.contains("takes “Mande” from the bank"), "{said}");
+    assert!(said.contains("Atlantis"), "{said}");
+
+    let chat = assistant::summaries(&conn, &profile_id, Some(&track.id))
+        .unwrap()
+        .remove(0);
+    let proposed = assistant::transcript(&conn, &chat.id)
+        .unwrap()
+        .unwrap()
+        .messages
+        .remove(0);
+    assert!(proposed.body.contains("Mande"), "{}", proposed.body);
+    crate::actions::proposal::apply(&conn, &proposed.id, Default::default()).unwrap();
+    let used = crate::canon::fact::get(&conn, &mande.id).unwrap().unwrap();
+    assert_eq!(used.data["used_in"][0]["work_id"], json!(track.id));
+    assert_eq!(used.data["last_used_at"], "2027-02-03");
+
+    let offer = crate::undo::last(&conn).unwrap().unwrap();
+    crate::undo::undo(&conn, &offer.operation_id).unwrap();
+    let back = crate::canon::fact::get(&conn, &mande.id).unwrap().unwrap();
+    assert!(!back.data.contains_key("used_in"), "{:?}", back.data);
+
+    // An item alone is a package; a name no bank has is not.
+    let alone = |name: &str| {
+        run_tool(
+            &conn,
+            &claude(),
+            "propose_work",
+            &args(json!({ "work": track.id, "bank": [name] })),
+        )
+    };
+    assert!(alone("Mande").is_ok());
+    assert!(alone("Atlantis").is_err());
+}

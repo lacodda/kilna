@@ -22,6 +22,7 @@ pub mod bank;
 mod behaviour;
 pub mod fact;
 pub mod link;
+pub mod pool;
 pub mod proposal;
 pub mod quota;
 pub mod view;

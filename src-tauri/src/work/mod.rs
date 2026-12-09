@@ -813,6 +813,49 @@ pub fn merge_fields(meta: &mut Map<String, Value>, fields: Map<String, Value>) {
     }
 }
 
+/// A work nobody has made yet, as a proposal would start it (v0.179): its
+/// kind and its title, everything else as a new work has it, and no id - so
+/// nothing stored is read for it. What a check reads a package against before
+/// there is a work to read.
+pub fn unmade(
+    config: &crate::profile::config::ProfileConfig,
+    profile_id: &str,
+    kind: &str,
+    title: &str,
+) -> Work {
+    Work {
+        id: String::new(),
+        profile_id: profile_id.to_owned(),
+        collection_id: None,
+        kind: kind.to_owned(),
+        title: title.trim().to_owned(),
+        status: config
+            .vocabulary(kind)
+            .statuses
+            .first()
+            .map(|status| status.key.clone())
+            .unwrap_or_default(),
+        status_pinned_at: None,
+        meta: Map::new(),
+        tags: Vec::new(),
+        marks: Vec::new(),
+        current_version_id: None,
+        position: 0,
+        tier_pinned: None,
+        tier_pinned_at: None,
+        tier_pin_reason: None,
+        bookmarked_at: None,
+        stage: 0,
+        cover: crate::cover::Cover::default(),
+        frame: frame::Frame::default(),
+        ordinal: None,
+        file: None,
+        vibe: None,
+        created_at: String::new(),
+        updated_at: String::new(),
+    }
+}
+
 /// A `meta` patch from a log written before v0.82, spelled out as the merge
 /// it meant.
 ///

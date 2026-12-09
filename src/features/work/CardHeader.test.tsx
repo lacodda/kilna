@@ -250,4 +250,39 @@ describe('the vibe a card shows (v0.169)', () => {
     expect(mark.closest('header')).not.toBeNull()
     expect(backend.argsOf('shown_vibe')).toContainEqual({ id: IDS.video })
   })
+
+  it('says how many rules of the space the work breaks, and opens what they are', async () => {
+    const broken = (label: string, severity: 'warn' | 'error') => ({
+      rule_id: label,
+      label,
+      field: 'title',
+      metric: 'char_len',
+      severity,
+      scope: 'item',
+      work_id: IDS.song,
+      title: 'Paper Lanterns',
+      measured: 14,
+      value: null,
+      expected: '<= 10',
+    })
+    backend.answer('check_quotas', () => ({
+      rules: 3,
+      works: 1,
+      findings: [broken('Short titles', 'warn'), broken('One word', 'error')],
+    }))
+    const header = await openCard(IDS.song)
+    expect(backend.argsOf('check_quotas')[0]).toEqual({ subject: { work_id: IDS.song } })
+
+    fireEvent.click(within(header).getByRole('button', { name: '2 quotas broken' }))
+    const report = await screen.findByRole('dialog')
+    expect(await within(report).findByText('Short titles')).toBeInTheDocument()
+    expect(within(report).getByText('One word')).toBeInTheDocument()
+  })
+
+  it('says nothing of the quotas while every rule holds', async () => {
+    backend.answer('check_quotas', () => ({ rules: 3, works: 1, findings: [] }))
+    const header = await openCard(IDS.song)
+    expect(backend.argsOf('check_quotas')).not.toHaveLength(0)
+    expect(within(header).queryByText(/quota/)).toBeNull()
+  })
 })

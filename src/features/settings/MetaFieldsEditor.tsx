@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { Kind, MetaField, WorkKind } from '@/lib/api/types'
+import type { CollectionKind, Kind, MetaField, TermScope, WorkKind } from '@/lib/api/types'
 import { say as sayLabel } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
 import { Chip, ChipGroup } from '@/components/ui/chip'
@@ -14,11 +14,36 @@ const TYPES: FieldType[] = [
   'multiline',
   'number',
   'date',
+  'month',
   'boolean',
   'choice',
   'list',
   'arc',
 ]
+
+/** What a field can be read by the register as: a title, what a picture
+ *  shows, what a sound is made of. The sung words are a version's, and "all"
+ *  is a term's reach rather than a field's. */
+const READ_AS: TermScope[] = ['title', 'visual_motif', 'sound_combo']
+
+/** Whether a field holds words - the only thing the register reads, and the
+ *  only thing an action could reword. */
+const holdsWords = (type: FieldType) => type === 'text' || type === 'multiline' || type === 'list'
+
+/**
+ * What a field becomes under another type: what only one type means goes with
+ * the type - a choice's answers, a text's numbering, a start of the old
+ * shape, and the register's reading of words.
+ */
+function retyped(field: MetaField, type: FieldType): Partial<MetaField> {
+  return {
+    type,
+    options: type === 'choice' ? (field.options ?? []) : undefined,
+    numbered_from: type === 'text' ? field.numbered_from : undefined,
+    default: type === field.type ? field.default : undefined,
+    register: holdsWords(type) ? field.register : undefined,
+  }
+}
 
 /**
  * The fields a work carries beside its text (v0.112): each a key, a word and
@@ -40,7 +65,6 @@ export function MetaFieldsEditor({
   problems?: (key: string) => readonly string[]
 }) {
   const { t } = useTranslation()
-  const types = TYPES.map((type) => ({ value: type, label: t(`editor.metaType.${type}`) }))
 
   return (
     <KeyedList
@@ -78,7 +102,7 @@ export function MetaFieldsEditor({
               {t('editor.fieldOwn')}
             </Switch>
             {/* The author's key (v0.146): every action keeps it as it is. */}
-            {(field.type === 'list' || field.type === 'text' || field.type === 'multiline') && (
+            {holdsWords(field.type) && (
               <Switch
                 checked={field.protected ?? false}
                 onCheckedChange={(on) => set({ protected: on || undefined })}
@@ -87,61 +111,125 @@ export function MetaFieldsEditor({
               </Switch>
             )}
           </div>
-          {field.type === 'choice' && (
-            <KeyedList<Kind>
-              label={t('editor.fieldOptions')}
-              help={t('editor.fieldOptionsHint')}
-              entries={field.options ?? []}
-              onChange={(options) => {
-                // A start that names an answer taken out would refuse the
-                // whole profile: it goes with its answer.
-                const kept =
-                  typeof field.default === 'string' &&
-                  !options.some((option) => option.key === field.default)
-                    ? { default: undefined }
-                    : {}
-                set({ options, ...kept })
-              }}
-              make={(key) => ({ key, label: key })}
-            >
-              {(option, setOption) => (
-                <LabelInput
-                  className="flex-1"
-                  label={option.label}
-                  onChange={(label) => setOption({ label: label ?? '' })}
-                  aria-label={t('editor.wordOf', { key: option.key })}
-                />
-              )}
-            </KeyedList>
+          {/* The part of the register that reads the field (v0.179): until
+              then the marker was written in the profile's document alone, and
+              a channel's cover idea repeated itself unread. */}
+          {holdsWords(field.type) && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="caption">{t('editor.fieldRegister')}</span>
+              <Select
+                className="w-52"
+                aria-label={t('editor.fieldRegisterOf', { key: field.key })}
+                placeholder={t('editor.fieldRegisterNone')}
+                value={field.register ?? ''}
+                onChange={(scope) =>
+                  set({ register: scope === '' ? undefined : (scope as TermScope) })
+                }
+                options={READ_AS.map((scope) => ({
+                  value: scope,
+                  label: t(`editor.fieldRegisterAs.${scope}`),
+                }))}
+              />
+              <span className="text-xs text-faint">{t('editor.fieldRegisterHint')}</span>
+            </div>
           )}
+          <Answers field={field} set={set} />
         </div>
       )}
     >
+      {(field, set) => <WordAndType field={field} set={set} types={TYPES} />}
+    </KeyedList>
+  )
+}
+
+/**
+ * The fields a collection of a kind keeps (v0.179, FR-20 20.1): the same
+ * rows, less what only a work means by a field - the kinds that have it, what
+ * flows into a work made from another, the author's key, the register - and
+ * less the arc, which follows the sections of a song.
+ */
+export function CollectionFieldsEditor({
+  kind,
+  onChange,
+  problems,
+}: {
+  kind: CollectionKind
+  onChange: (fields: MetaField[]) => void
+  problems?: (key: string) => readonly string[]
+}) {
+  const { t } = useTranslation()
+  return (
+    <KeyedList
+      label={t('editor.collectionFieldsOf', { kind: sayLabel(kind.label) })}
+      entries={kind.fields ?? []}
+      onChange={onChange}
+      make={(key): MetaField => ({ key, label: key, type: 'text' })}
+      addLabel={t('editor.addField')}
+      problems={problems}
+      below={(field, set) => <Answers field={field} set={set} />}
+    >
       {(field, set) => (
-        <>
-          <LabelInput
-            className="flex-1"
-            label={field.label}
-            onChange={(label) => set({ label: label ?? '' })}
-            aria-label={t('editor.wordOf', { key: field.key })}
-          />
-          <Select
-            className="w-44"
-            aria-label={t('editor.metaTypeOf', { key: field.key })}
-            value={field.type}
-            onChange={(type) =>
-              set({
-                type: type as FieldType,
-                // What only one type means goes with the type: a choice's
-                // answers, a text's numbering, and a start of the old shape.
-                options: type === 'choice' ? (field.options ?? []) : undefined,
-                numbered_from: type === 'text' ? field.numbered_from : undefined,
-                default: type === field.type ? field.default : undefined,
-              })
-            }
-            options={types}
-          />
-        </>
+        <WordAndType field={field} set={set} types={TYPES.filter((type) => type !== 'arc')} />
+      )}
+    </KeyedList>
+  )
+}
+
+interface RowProps {
+  field: MetaField
+  set: (changes: Partial<MetaField>) => void
+}
+
+/** A field's word, and what it holds. */
+function WordAndType({ field, set, types }: RowProps & { types: readonly FieldType[] }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <LabelInput
+        className="flex-1"
+        label={field.label}
+        onChange={(label) => set({ label: label ?? '' })}
+        aria-label={t('editor.wordOf', { key: field.key })}
+      />
+      <Select
+        className="w-44"
+        aria-label={t('editor.metaTypeOf', { key: field.key })}
+        value={field.type}
+        onChange={(type) => set(retyped(field, type as FieldType))}
+        options={types.map((type) => ({ value: type, label: t(`editor.metaType.${type}`) }))}
+      />
+    </>
+  )
+}
+
+/** The answers of a choice; nothing for a field of another type. */
+function Answers({ field, set }: RowProps) {
+  const { t } = useTranslation()
+  if (field.type !== 'choice') return null
+  return (
+    <KeyedList<Kind>
+      label={t('editor.fieldOptions')}
+      help={t('editor.fieldOptionsHint')}
+      entries={field.options ?? []}
+      onChange={(options) => {
+        // A start that names an answer taken out would refuse the whole
+        // profile: it goes with its answer.
+        const kept =
+          typeof field.default === 'string' &&
+          !options.some((option) => option.key === field.default)
+            ? { default: undefined }
+            : {}
+        set({ options, ...kept })
+      }}
+      make={(key) => ({ key, label: key })}
+    >
+      {(option, setOption) => (
+        <LabelInput
+          className="flex-1"
+          label={option.label}
+          onChange={(label) => setOption({ label: label ?? '' })}
+          aria-label={t('editor.wordOf', { key: option.key })}
+        />
       )}
     </KeyedList>
   )

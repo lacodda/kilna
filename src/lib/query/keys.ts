@@ -200,7 +200,14 @@ export const keys = {
   /** The space's rules checked over a subject (v0.151): under the canon, so
    *  a rule written anew is checked anew. */
   quotas: (subject: { work_id?: string; collection_id?: string; month?: string }) =>
-    ['canon', 'quotas', subject] as const,
+    ['canon', 'measured', 'quotas', subject] as const,
+  /** What the canon says of the works as they stand (v0.179): the quotas, the
+   *  bank's offers, a proposal's checklist. Under the canon, and refreshed by
+   *  a write to a work, a release or a collection as well (`refresh`). */
+  measured: ['canon', 'measured'] as const,
+  bankOffers: (workId: string, field: string) =>
+    ['canon', 'measured', 'bank', workId, field] as const,
+  proposalCheck: (messageId: string) => ['canon', 'measured', 'proposal', messageId] as const,
   /** A card read through a task's eyes, as the prompt receives it. */
   cardAsSeen: (id: string, lens: string) => ['canon', 'seen', id, lens] as const,
   canonTimeline: (id: string | null) => ['canon', 'timeline', id] as const,

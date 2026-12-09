@@ -16,6 +16,16 @@ import { keys } from '@/lib/query/keys'
 export const refresh = {
   /** A work's fields, stage, star, tags or tier: the lists that show works. */
   work: [keys.works, keys.catalogue, keys.pictures] as readonly QueryKey[],
+  /** A work's own words - its title and its fields: the lists that show
+   *  them, the register, which reads the title and the fields marked for it,
+   *  and what is measured of them, the quotas and the bank. */
+  words: [
+    keys.works,
+    keys.catalogue,
+    keys.pictures,
+    keys.register,
+    keys.measured,
+  ] as readonly QueryKey[],
   /** A work's finished file or its number (ADR 0070): the work, its folder,
    *  and every shot list - a short cut from it hands its file to a cutter. */
   finishedFile: (workId: string): readonly QueryKey[] => [
@@ -43,6 +53,7 @@ export const refresh = {
     keys.workspace,
     keys.calendar,
     keys.register,
+    keys.measured,
   ] as readonly QueryKey[],
   /** A version of one work: its list, the work that points at its current
    *  one, and the calendar - a release's readiness asks for a draft, and the
@@ -53,6 +64,7 @@ export const refresh = {
     keys.works,
     keys.calendar,
     keys.register,
+    keys.measured,
     // A phrase says how many works say it now.
     keys.linesAll,
   ],
@@ -75,16 +87,25 @@ export const refresh = {
     keys.catalogue,
     keys.works,
     keys.pictures,
-    // The guard of repeats reads the days songs go out (ADR 0054).
+    // The guard of repeats reads the days songs go out (ADR 0054), and a
+    // bank's item rests from them.
     keys.register,
+    keys.measured,
   ] as readonly QueryKey[],
   /** Closed days: the month that draws them, and what a day says under a
    *  carried release. The calendar's prefix holds both. */
   timeOff: [keys.timeOff, keys.slotPreviews] as readonly QueryKey[],
   /** A collection, or what it holds: the collections, and every list that
    *  says which collection a work is in - the catalogue's rows, a card's
-   *  header. */
-  collection: [keys.collections, keys.catalogue, keys.works] as readonly QueryKey[],
+   *  header. The guard and the quotas of a month too (v0.179): a work with
+   *  no day stands in the month of its collection. */
+  collection: [
+    keys.collections,
+    keys.catalogue,
+    keys.works,
+    keys.register,
+    keys.measured,
+  ] as readonly QueryKey[],
   /** A period laid out (v0.152): the collections it made, the drafts in
    *  every list, their slots on the calendar, the guard that reads them. */
   period: [
@@ -93,6 +114,7 @@ export const refresh = {
     keys.works,
     keys.calendar,
     keys.register,
+    keys.measured,
   ] as readonly QueryKey[],
   /** A note, a phrase or a shelf: every list of them - the phrases and the
    *  shelves are under the notes - and the tags they carry. */

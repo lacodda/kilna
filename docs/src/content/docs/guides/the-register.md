@@ -75,11 +75,16 @@ it is looked for**:
   song's *instruments*);
 - **Everywhere**.
 
+Which fields are read is set in **Settings → Profile → Fields** (v0.179): a
+field of words - one line, paragraphs or a list - has **Read by the register
+as**: *a title*, *what a picture shows* or *what a sound is made of*.
+
 A title, a picture and a sound are read of a work made from nothing - the
 song or the track; what is made from it carries them on and is not counted
 again. Two limits make such a repeat loud in the
 [guard](/kilna/guides/the-guard-of-repeats/): **at most a month** - more
-works of the song's month carrying it than that turn it red - and **days
+works of the song's month carrying it than that turn it red, the ones with no
+day yet counted in the month of their collection - and **days
 apart** - a work carrying it nearer than that turns it red. A text checked as
 it is written is checked for the lyric's terms alone.
 

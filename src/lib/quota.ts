@@ -143,6 +143,14 @@ export function expectedOf(draft: QuotaDraft): string {
   }
 }
 
+/** Whether some card of the craft keeps quotas: without one there is no rule
+ *  to measure a work by. */
+export function keepsQuotas(config: Pick<ProfileConfig, 'note_kinds'>): boolean {
+  return (config.note_kinds ?? []).some((kind) =>
+    (kind.sections ?? []).some((section) => section.shape === 'quotas'),
+  )
+}
+
 /**
  * The fields a rule can name in this profile, for the box that takes one:
  * every work's own, each kind's roles and overview fields, and its doors'

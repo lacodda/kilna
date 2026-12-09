@@ -5,12 +5,15 @@ import type { Collection, MetaField, ScoredWork, Work, WorkPlan } from '@/lib/ap
 import { getWork, updateWork } from '@/lib/api/works'
 import { formatWeekday } from '@/lib/format'
 import { queries } from '@/lib/query/queries'
+import { namesBankItem } from '@/lib/bank'
+import { monthCodec } from '@/lib/month'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { composedRole, coverText, roleText } from '@/lib/roleText'
 import { say } from '@/lib/toast'
 import { say as sayLabel, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
+import { BankField } from '@/components/BankField'
 import { useArmReceiver } from '@/features/receiver/useArmReceiver'
 import { Button } from '@/components/ui/button'
 import { InlineField, numberCodec } from '@/components/ui/inline-field'
@@ -25,8 +28,8 @@ import {
 } from '@/components/ui/table'
 
 /** The kinds of field a cell of the table can hold: one line, a number, a
- *  choice. A longer text is written on the card. */
-const CELLS: readonly MetaField['type'][] = ['text', 'number', 'choice']
+ *  choice, a month. A longer text is written on the card. */
+const CELLS: readonly MetaField['type'][] = ['text', 'number', 'choice', 'month']
 
 interface Props {
   collection: Collection
@@ -134,7 +137,7 @@ function Row({ id, day, columns }: { id: string; day: string | null; columns: Me
   const patch = useAppMutation({
     mutationFn: (change: Parameters<typeof updateWork>[1]) => updateWork(id, change),
     failure: 'toast.workSaveFailed',
-    refresh: refresh.work,
+    refresh: refresh.words,
   })
   const data = work.data
   if (data === undefined || data === null) return null
@@ -218,9 +221,25 @@ function Cell({
   field: MetaField
   onChange: (value: string | number | null) => void
 }) {
+  const { t } = useTranslation()
+  const { config } = useProfile()
   const label = `${sayLabel(field.label)} · ${work.title}`
   if ((field.kinds ?? []).length > 0 && !(field.kinds ?? []).includes(work.kind)) return null
   const stored = work.meta[field.key]
+  // The bank's items, where they are written (v0.179): the table is where a
+  // month's traditions are handed out.
+  if (namesBankItem(config, field)) {
+    return (
+      <BankField
+        workId={work.id}
+        field={field.key}
+        label={label}
+        labelHidden
+        value={typeof stored === 'string' ? stored : null}
+        onCommit={onChange}
+      />
+    )
+  }
   switch (field.type) {
     case 'choice':
       return (
@@ -243,6 +262,17 @@ function Cell({
           placeholder="—"
           value={typeof stored === 'number' ? stored : null}
           codec={numberCodec}
+          onCommit={(value) => onChange(value)}
+        />
+      )
+    case 'month':
+      return (
+        <InlineField
+          label={label}
+          labelHidden
+          placeholder={t('fields.monthPlaceholder')}
+          value={typeof stored === 'string' ? stored : null}
+          codec={monthCodec}
           onCommit={(value) => onChange(value)}
         />
       )

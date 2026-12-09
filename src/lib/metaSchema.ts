@@ -15,6 +15,8 @@ import type { Label, Meta, MetaField } from '@/lib/api/types'
  * - `multiline` is a string drawn as a paragraph (`x-control: multiline`).
  * - `date` is a string in the `date` format, which a DatePicker draws, with a
  *   way to clear it - none of the fields is required.
+ * - `month` is a string, `YYYY-MM`, in a box that takes nothing but a month
+ *   (v0.179), drawn by kilna as `text` is.
  * - `boolean` is a boolean, a Switch beside its name.
  * - `choice` is a union of `const`s, each titled by its label in the
  *   language the window speaks. A key the field no longer offers stays as an
@@ -33,6 +35,7 @@ export function metaSchema(
     const title = say(field.label)
     switch (field.type) {
       case 'text':
+      case 'month':
         properties[field.key] = { type: 'string', title }
         break
       case 'multiline':

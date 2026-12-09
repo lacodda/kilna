@@ -8,6 +8,8 @@
  * kind of bug that only shows up on someone else's machine.
  */
 
+import type { Codec } from '@/components/ui/inline-field'
+
 /** A month, identified the way it is addressed: year and 1-based month. */
 export interface Month {
   year: number
@@ -23,6 +25,33 @@ export interface Day {
 
 function iso(year: number, month: number, day: number): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+/** A month written down, `YYYY-MM`. */
+const WRITTEN = /^\d{4}-(0[1-9]|1[0-2])$/
+
+/** Whether a day is only known to its month: `2026-11`, where a day would be
+ *  `2026-11-05`. */
+export const isMonthOnly = (value: string) => WRITTEN.test(value)
+
+/**
+ * A month as a person types it, written down: `2026-11`, `2026/11`, `11.2026`.
+ * `null` for nothing typed, `undefined` for what is not a month.
+ */
+export function readMonth(text: string): string | null | undefined {
+  const typed = text.trim()
+  if (typed === '') return null
+  const [, year, month] = /^(\d{4})[-./](\d{1,2})$/.exec(typed) ?? []
+  const [, lastMonth, lastYear] = /^(\d{1,2})[-./](\d{4})$/.exec(typed) ?? []
+  const read = `${year ?? lastYear ?? ''}-${(month ?? lastMonth ?? '').padStart(2, '0')}`
+  return isMonthOnly(read) ? read : undefined
+}
+
+/** A month in a box: shown as it is kept, and refused when it is not one. */
+export const monthCodec: Codec<string> = {
+  parse: readMonth,
+  format: (value) => value,
+  mono: true,
 }
 
 /** The month a date falls in. */
