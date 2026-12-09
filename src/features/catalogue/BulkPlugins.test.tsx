@@ -123,7 +123,7 @@ describe('a batch of a plugin', () => {
     await waitFor(() => expect(backend.argsOf('batches').length).toBeGreaterThan(0))
 
     // The backend follows the batch under the id the dialog gave it.
-    const id = backend.argsOf('run_plugin_batch')[0].batch as string
+    const id = backend.argsOf('run_plugin_batch')[0]!.batch as string
     const going: Batch = {
       id,
       of: { kind: 'plugin', executable: 'kilna-plugin-render', command: 'render_headless' },
