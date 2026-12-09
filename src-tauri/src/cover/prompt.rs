@@ -594,11 +594,7 @@ mod tests {
                 "a typographic quote reached the generator: {text}"
             );
         }
-        assert!(
-            prompts
-                .picture
-                .contains("TITLE: the words \"Старый маяк\"")
-        );
+        assert!(prompts.picture.contains("TITLE: the words \"Старый маяк\""));
         assert!(prompts.picture.contains("reads \"Открыто\""));
         assert!(prompts.picture.contains("the \"gothic\" ones"));
         assert!(prompts.negative.contains("no \"text\" on the walls"));

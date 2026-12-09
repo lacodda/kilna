@@ -132,7 +132,7 @@ file?: string | null,
 /**
  * What a work's files are called when its folder is shared with other
  * works - a month's folder of a channel, `Music/{month}/DC - {month}` -
- * read with the same placeholders as `folder`: `Dawn Chorus –
+ * read with the same placeholders as `folder`: `Demo Channel –
  * {title}`. A file is the work's when it is called so, or so with more
  * after it in brackets; a file attached to it is named so; the Files
  * tab and the finished file look at nothing else (v0.164). Absent: the
