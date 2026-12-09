@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.178.0] - 2026-12-09
+
+### Bug Fixes
+- Take serde 1.0.230 past the yanked 1.0.229
+
+### Features
+- Follow batches item by item, play takes and count quotas against the month
+
+### Refactoring
+- Assemble the rail in dowel's NavColumn
+
+### Testing
+- Assert the batch call exists before reading its id
+
 ## [0.177.0] - 2026-12-08
 
 ### Bug Fixes
