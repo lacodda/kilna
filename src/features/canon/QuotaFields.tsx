@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { QuotaMetric, QuotaScope } from '@/lib/api/types'
 import { METRICS, OPS, SCOPES, quotaFields, type QuotaDraft, type QuotaOp } from '@/lib/quota'
+import { typedWords } from '@/lib/typedWords'
 import { useProfile } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
 import {
@@ -186,7 +187,7 @@ function FieldName({ value, onChange }: { value: string; onChange: (value: strin
       items={offered}
       filter={null}
       inputValue={value}
-      onInputValueChange={onChange}
+      onInputValueChange={typedWords(onChange)}
       onValueChange={(next) => {
         if (typeof next === 'string') onChange(next)
       }}

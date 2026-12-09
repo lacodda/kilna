@@ -5,6 +5,7 @@ import { Plus, X } from 'lucide-react'
 import type { Strictness, Sung, TermKind } from '@/lib/api/types'
 import { queries } from '@/lib/query/queries'
 import { STRICTNESS, TERM_KINDS } from '@/lib/register'
+import { typedWords } from '@/lib/typedWords'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -197,7 +198,7 @@ export function TopicField({
       // What is typed is the topic, bound as the text it is (v0.166); a
       // topic picked from the list becomes what is typed.
       inputValue={value}
-      onInputValueChange={onChange}
+      onInputValueChange={typedWords(onChange)}
       onValueChange={(next) => {
         if (typeof next === 'string') onChange(next)
       }}
