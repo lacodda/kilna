@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.179.0] - 2026-12-09
+
+### Bug Fixes
+- Keep a typed word when the suggestion list closes
+
+### Features
+- Plan a month with its quotas and bank in the window
+
+### Testing
+- Use made-up names in fixtures and examples
+
 ## [0.178.0] - 2026-12-09
 
 ### Bug Fixes
