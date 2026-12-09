@@ -866,7 +866,7 @@ pub fn lies_under(path: &Path, root: &Path) -> bool {
 }
 
 /// What a work's files are called in a folder it shares with others - the
-/// kind's `files_named` read for this work, as `Celestia Nomad – Two Hands`
+/// kind's `files_named` read for this work, as `Demo Channel – Low Tide`
 /// (v0.164). Nothing when the kind's works have folders of their own.
 pub fn named_prefix(conn: &Connection, config: &ProfileConfig, work: &Work) -> Option<String> {
     let template = config
@@ -2288,7 +2288,7 @@ mod tests {
         }
         crate::profile::update_config(&conn, &profile_id, &config).unwrap();
         let config = crate::profile::config_for(&conn, &profile_id).unwrap();
-        let song = crate::fixtures::song(&conn, &profile_id, "Two Hands");
+        let song = crate::fixtures::song(&conn, &profile_id, "Low Tide");
         assert_eq!(
             of_work(&conn, &config, &song).unwrap().state,
             FolderState::Unfilled,
@@ -2311,9 +2311,9 @@ mod tests {
             .join("DM - 2026-10");
         std::fs::create_dir_all(&month).unwrap();
         for name in [
-            "Demo – Two Hands (Basque x Broken Beat).mp3",
-            "Demo – Two Hands (2).png",
-            "Demo – Two Handsome.mp3",
+            "Demo – Low Tide (Galician x Broken Beat).mp3",
+            "Demo – Low Tide (2).png",
+            "Demo – Low Tides.mp3",
             "Demo – Storm Pipes.mp3",
         ] {
             std::fs::write(month.join(name), b"x").unwrap();
@@ -2328,17 +2328,17 @@ mod tests {
         assert_eq!(
             names,
             [
-                "Demo – Two Hands (2).png",
-                "Demo – Two Hands (Basque x Broken Beat).mp3"
+                "Demo – Low Tide (2).png",
+                "Demo – Low Tide (Galician x Broken Beat).mp3"
             ]
         );
         assert_eq!(
             named_prefix(&conn, &config, &song).as_deref(),
-            Some("Demo – Two Hands")
+            Some("Demo – Low Tide")
         );
         assert_eq!(
-            name_after("Demo – Two Hands", "suno-take.mp3"),
-            "Demo – Two Hands.mp3"
+            name_after("Demo – Low Tide", "suno-take.mp3"),
+            "Demo – Low Tide.mp3"
         );
         assert!(lies_under(&month.join("a.mp3"), dir.path()));
         assert!(!lies_under(dir.path(), dir.path()));

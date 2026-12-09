@@ -582,7 +582,7 @@ mod tests {
             ..built()
         };
         let quoted = Ingredients {
-            title: "Хроники королей".into(),
+            title: "Старый маяк".into(),
             typography: Some("letters like the “gothic” ones on a tomb".into()),
             bans: vec!["no «text» on the walls".into()],
             ..parts()
@@ -594,11 +594,7 @@ mod tests {
                 "a typographic quote reached the generator: {text}"
             );
         }
-        assert!(
-            prompts
-                .picture
-                .contains("TITLE: the words \"Хроники королей\"")
-        );
+        assert!(prompts.picture.contains("TITLE: the words \"Старый маяк\""));
         assert!(prompts.picture.contains("reads \"Открыто\""));
         assert!(prompts.picture.contains("the \"gothic\" ones"));
         assert!(prompts.negative.contains("no \"text\" on the walls"));
@@ -615,7 +611,7 @@ mod tests {
         let edit = build(&apart, Target::Cover, wide(), &quoted)
             .typography
             .expect("a second prompt");
-        assert!(edit.contains("\"Хроники королей\"") && edit.ends_with("in \"stencil\""));
+        assert!(edit.contains("\"Старый маяк\"") && edit.ends_with("in \"stencil\""));
 
         let by_hand = Cover {
             picture: "a sign reads «Открыто»".into(),

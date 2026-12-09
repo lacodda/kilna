@@ -168,11 +168,11 @@ its files in - found by that name and looked at, never attached or owned (see
   step, writes a character no folder may hold, or a placeholder that is none
   of the above.
 
-A folder several works share - a channel's month, `Music/{month}/CN - {month}`
+A folder several works share - a channel's month, `Music/{month}/DC - {month}`
 - names each work's files after it with `files_named` (v0.164), one step read
-with the same placeholders: `Celestia Nomad – {title}`. A file is the work's
-when it is called so, or so with more after it in brackets - `Celestia Nomad
-– Two Hands (Basque x Broken Beat).mp3`; a file attached to the work takes
+with the same placeholders: `Demo Channel – {title}`. A file is the work's
+when it is called so, or so with more after it in brackets - `Demo Channel –
+First Light (Folk x Broken Beat).mp3`; a file attached to the work takes
 that name; the Files tab and the finished file look at nothing else.
 
 A title or field is made safe for a folder's name: the characters

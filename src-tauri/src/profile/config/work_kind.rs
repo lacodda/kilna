@@ -121,8 +121,8 @@ pub struct WorkKind {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file: Option<String>,
     /// What a work's files are called when its folder is shared with other
-    /// works - a month's folder of a channel, `Music/{month}/CN - {month}` -
-    /// read with the same placeholders as `folder`: `Celestia Nomad –
+    /// works - a month's folder of a channel, `Music/{month}/DC - {month}` -
+    /// read with the same placeholders as `folder`: `Demo Channel –
     /// {title}`. A file is the work's when it is called so, or so with more
     /// after it in brackets; a file attached to it is named so; the Files
     /// tab and the finished file look at nothing else (v0.164). Absent: the

@@ -56,7 +56,7 @@ const BANK: &str = "# Bank of traditions
 
 ## Taken: plan 2027
 
-- **2027-01:** Basque · Atlantis
+- **2027-01:** Galician · Atlantis
 
 ## Reference
 
@@ -64,7 +64,7 @@ const BANK: &str = "# Bank of traditions
 
 | Region | Instruments | Devices | Character |
 |--------|-------------|---------|-----------|
-| **Basque** | txalaparta, alboka | duels | playful |
+| **Galician** | gaita, pandeireta | duels | playful |
 | Breton | bombarde, biniou | drones | stormy |
 ";
 
@@ -76,22 +76,22 @@ Arc: the month warms up.
 
 | Date | Title | Tradition × Genre | BPM·key·mood | Sound | Cover | Artist | Playlists |
 |------|-------|-------------------|--------------|-------|-------|--------|-----------|
-| 01-05 Tue | Two Hands 🎙 | Basque (txalaparta) × Broken Beat 🇪🇺 | 126 · dorian · playful | planks duel | A beach at dusk | Painter One | Night Roads |
+| 01-05 Tue | Low Tide 🎙 | Galician (gaita) × Broken Beat 🇪🇺 | 126 · dorian · playful | pipes duel | A beach at dusk | Painter One | Night Roads |
 | 01-07 Thu 📌 | Storm Pipes *(was: Storm Drums - a cliché)* | Breton × Techno | 130 · minor · stormy | bombarde | A lighthouse *(was: a pier)* | Painter Two | Coastlines |
 ";
 
-const PACK: &str = "# 2027-01-05 (Demo Channel – Two Hands (Basque x Broken Beat))
+const PACK: &str = "# 2027-01-05 (Demo Channel – Low Tide (Galician x Broken Beat))
 
 ### Title
 
 ```
-Demo Channel – Two Hands (Basque x Broken Beat)
+Demo Channel – Low Tide (Galician x Broken Beat)
 ```
 
 ### Description
 
 ```
-Two planks, one beat. #Demo
+Two pipes, one beat. #Demo
 ```
 
 ### Duration
@@ -103,13 +103,13 @@ Two planks, one beat. #Demo
 ### Suno prompt
 
 ```
-txalaparta duel, broken beat, warm sub
+gaita duel, broken beat, warm sub
 ```
 
 ### Cover prompt
 
 ```
-two hands striking wooden planks on a beach at dusk
+two pipers facing each other on a beach at dusk
 ```
 
 ### Playlists
@@ -147,17 +147,17 @@ fn a_channels_folder_is_read_by_its_shapes() {
         "«cyber-city» as a default scene"
     );
     assert_eq!(channel.traditions.len(), 2);
-    assert_eq!(channel.traditions[0].name, "Basque");
+    assert_eq!(channel.traditions[0].name, "Galician");
     assert_eq!(channel.traditions[0].group, "Europe");
     assert_eq!(
         channel.traditions[0].attributes,
-        vec!["txalaparta", "alboka", "duels"]
+        vec!["gaita", "pandeireta", "duels"]
     );
     assert_eq!(
         channel.taken,
         vec![(
             "2027-01".to_owned(),
-            vec!["Basque".to_owned(), "Atlantis".to_owned()]
+            vec!["Galician".to_owned(), "Atlantis".to_owned()]
         )]
     );
     assert_eq!(channel.plan.len(), 1);
@@ -165,7 +165,7 @@ fn a_channels_folder_is_read_by_its_shapes() {
     assert_eq!(month.title.as_deref(), Some("Cold start"));
     assert_eq!(month.arc.as_deref(), Some("the month warms up."));
     assert_eq!(month.tracks[0].date, "2027-01-05");
-    assert_eq!(month.tracks[0].title, "Two Hands");
+    assert_eq!(month.tracks[0].title, "Low Tide");
     assert!(month.tracks[0].vocal);
     assert!(month.tracks[1].peak);
     // An editor's note in italics is the plan's history, not its words.
@@ -207,17 +207,17 @@ fn a_channel_is_planned_and_applied_once() {
         && f.body == "Coastlines"
         && f.slot.as_deref() == Some("Regions")));
     assert!(planned.facts.iter().any(|f| f.section == "voice"));
-    let two_hands = &planned.months[0].tracks[0];
-    assert_eq!(two_hands.fields["tradition"], json!("Basque (txalaparta)"));
-    assert_eq!(two_hands.fields["genre"], json!("Broken Beat"));
-    assert_eq!(two_hands.fields["bpm"], json!(126.0));
-    assert_eq!(two_hands.fields["duration"], json!("3:05"));
+    let low_tide = &planned.months[0].tracks[0];
+    assert_eq!(low_tide.fields["tradition"], json!("Galician (gaita)"));
+    assert_eq!(low_tide.fields["genre"], json!("Broken Beat"));
+    assert_eq!(low_tide.fields["bpm"], json!(126.0));
+    assert_eq!(low_tide.fields["duration"], json!("3:05"));
     assert_eq!(
-        two_hands.suno.as_deref(),
-        Some("txalaparta duel, broken beat, warm sub")
+        low_tide.suno.as_deref(),
+        Some("gaita duel, broken beat, warm sub")
     );
     assert_eq!(
-        two_hands.release["playlists"],
+        low_tide.release["playlists"],
         json!("Night Roads, Coastlines")
     );
     assert!(planned.conflicts.is_empty(), "{:?}", planned.conflicts);
@@ -249,7 +249,7 @@ fn a_channel_is_planned_and_applied_once() {
     let basque = crate::canon::fact::in_section(&conn, &root.id, "bank")
         .unwrap()
         .into_iter()
-        .find(|f| f.body == "Basque")
+        .find(|f| f.body == "Galician")
         .unwrap();
     assert_eq!(basque.data["cooldown_months"], json!(3));
     assert_eq!(basque.data["last_used_at"], json!("2027-01-15"));
@@ -276,8 +276,8 @@ fn a_tracks_files_are_found_by_its_title() {
     let month = media.path().join("2027-01").join("DEMO - 2027-01");
     std::fs::create_dir_all(&month).unwrap();
     for name in [
-        "Demo Channel – Two Hands (Basque x Broken Beat).mp3",
-        "Demo Channel – Two Hands (Basque x Broken Beat).jpeg",
+        "Demo Channel – Low Tide (Galician x Broken Beat).mp3",
+        "Demo Channel – Low Tide (Galician x Broken Beat).jpeg",
         "Demo Channel – Someone Else (Nowhere).mp3",
     ] {
         std::fs::write(month.join(name), b"x").unwrap();

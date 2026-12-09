@@ -1479,9 +1479,9 @@ mod tests {
 
     #[test]
     fn a_cyrillic_title_stays_readable() {
-        let name = slug("Тёплые соты", "abcdef12-0000");
+        let name = slug("Старый маяк", "abcdef12-0000");
 
-        assert!(name.starts_with("Тёплые соты-"), "got {name}");
+        assert!(name.starts_with("Старый маяк-"), "got {name}");
     }
 
     #[test]

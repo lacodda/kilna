@@ -165,8 +165,8 @@ Total: 3 tracks | 19.09.2025 - 21.09.2025
 
 Files: `C:\\YouTube\\Demo\\_All\\` -> `Images\\`, `mp3\\`, numbered to match this list.
 
-1. [x] Sitar Skies (Indian Chillwave) (19.09.2025)
-2. [ ] Ignition (Big Room EDM) (22.09.2025) - no mp4, no image
+1. [x] First Light (Slow Chillwave) (19.09.2025)
+2. [ ] Second Wind (Big Room) (22.09.2025) - no mp4, no image
 3. [x] Waltz (for Two) (Vienna x Lo-Fi) (21.09.2025)
 4. [x] No Formula (23.09.2025)
 not a track
@@ -187,7 +187,7 @@ not a track
                 read[0].formula.as_deref(),
                 read[0].date.as_str()
             ),
-            (1, "Sitar Skies", Some("Indian Chillwave"), "2025-09-19")
+            (1, "First Light", Some("Slow Chillwave"), "2025-09-19")
         );
         assert_eq!(
             read[1].date, "2025-09-22",
@@ -205,8 +205,8 @@ not a track
     fn a_tracks_files_are_found_by_their_number() {
         let dir = tempfile::tempdir().unwrap();
         for (sub, name) in [
-            ("Images", "001 - Sitar Skies (Indian Chillwave).png"),
-            ("mp3", "001 - Sitar Skies (Indian Chillwave).mp3"),
+            ("Images", "001 - First Light (Slow Chillwave).png"),
+            ("mp3", "001 - First Light (Slow Chillwave).mp3"),
             ("mp3", "003 - Waltz (for Two) (Vienna x Lo-Fi).mp3"),
             ("mp3", "notes.txt"),
         ] {
