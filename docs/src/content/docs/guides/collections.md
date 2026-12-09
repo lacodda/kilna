@@ -49,13 +49,25 @@ At the top, the name - click it to rename - and the kind. Under it:
 - **By the scores** - the average, of how many scored works, and the weakest
   and the strongest work by name, a click from their cards.
 - **Description** - a line on what holds it together.
+- **About the collection** (v0.179) - the fields its kind keeps, when it
+  keeps any. The music channel's *Month pack* has the **month** it is, whether
+  it was **held against the neighbours**, and the **arc of the month** - how it
+  opens, where it peaks, how it closes. A work of the pack with no day of its
+  own yet stands in that month: the
+  [guard](/kilna/guides/the-guard-of-repeats/#titles-pictures-and-sound) and
+  the [quotas](/kilna/guides/the-canon/#quotas-and-banks) count it there. The
+  fields are yours to add under **Settings → Profile → The craft → Kinds of
+  collection**.
 - **Works, in order** - the running order. Drag a row by its grip to move
   it, or focus a row and press **Alt + ↑** / **Alt + ↓**. The **×** at the end
   of a row takes the work out; the work itself stays in the catalogue.
   **Table** (v0.152) shows the same works as a table to fill in: a row a
   work with the day it is planned on, its title and every one-line field its
   kind has - a genre, a tradition, a tempo, a mood, what its cover shows -
-  each written in place and kept when you leave the cell, an undo a cell.
+  each written in place and kept when you leave the cell, an undo a cell. A
+  field that names an item of the bank offers the
+  [bank's items](/kilna/guides/the-canon/#quotas-and-banks) in the cell
+  (v0.179).
   A month's drafts from [Plan a period](/kilna/guides/planning-a-release/#planning-a-period)
   are filled in here. Each row copies the prompt its sound is written from
   and its cover's prompt in one press (v0.153), and **Copy the month** puts

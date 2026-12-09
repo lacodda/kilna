@@ -57,6 +57,7 @@ profile editor. A fresh workspace gets the whole kind.
 **What kilna ships later reaches your copy entry by entry** (since
 v0.125). The lists kilna goes on shipping - the actions (`prompts`), a kind's
 `statuses`, the `stages`, the `marks`, the `work_meta_fields`, the
+`fields` of a kind of collection (v0.179), the
 `note_kinds` and their `sections`, and the words of the `vibe` - are carried
 by one rule at every start:
 
@@ -110,6 +111,29 @@ and label, and, for a kind whose works are made in scenes, the two lists of
 out that way. A door belongs to the work that goes through it: the clip cut to
 a song is a `video` with doors of its own, its audio release an `audio` work,
 its shorts `short` works. `collection_kinds` stay on the profile.
+
+**A kind of collection may keep fields of its own** (v0.179), in `fields`:
+the same entries as [`work_meta_fields`](#work_meta_fields), stored in the
+collection's `meta` and edited on its page. The music channel's month pack has
+three:
+
+```jsonc
+{
+  "key": "month_pack",
+  "label": "Month pack",
+  "fields": [
+    { "key": "month", "label": "Month", "type": "month" },
+    { "key": "cross_checked", "label": "Held against the neighbours", "type": "boolean" },
+    { "key": "arc", "label": "Arc of the month", "type": "multiline" }
+  ]
+}
+```
+
+The field of type `month` is the month the collection stands for, whatever its
+key: **Plan a period** fills it, and a work of the collection with no day of
+its own counts in that month. A kind has one at most; a kind with none is read
+by the key `month`. What only a work means by a field - `kinds`, `own`,
+`numbered_from`, `protected`, `register` - says nothing here.
 
 **A kind may have no door at all.** Since v0.86 Studio's `song` lists no
 `release_kinds`: a song is the thing - its text, its style, its score - and it
@@ -537,17 +561,19 @@ any given work:
 | --- | --- | --- |
 | `key` | string | Key inside `work.meta`. |
 | `label` | string | Display name for the field's input. |
-| `type` | `"text"` \| `"multiline"` \| `"number"` \| `"date"` \| `"boolean"` \| `"choice"` \| `"list"` \| `"arc"` | Validated in application code — SQLite doesn't type-check inside the JSON. `arc` (v0.146) is a list of `{section, emotion, intensity}`, intensity 1 to 10: an emotional arc, drawn as rows and a curve. |
+| `type` | `"text"` \| `"multiline"` \| `"number"` \| `"date"` \| `"month"` \| `"boolean"` \| `"choice"` \| `"list"` \| `"arc"` | Validated in application code — SQLite doesn't type-check inside the JSON. `month` (v0.179) is `YYYY-MM`. `arc` (v0.146) is a list of `{section, emotion, intensity}`, intensity 1 to 10: an emotional arc, drawn as rows and a curve. |
 | `kinds` | string[], optional | The work kinds that have the field. Absent or empty is every kind. |
 | `options` | kind entries, for `choice` | The answers a choice offers, `{ "key", "label" }`, stored by key. Required for a choice and refused on any other type. |
 | `default` | value, optional | What a new work of a kind that has the field starts with: an option's key for a choice. |
 | `own` | boolean, optional | A fact of the work's own media, never taken from the work it is made from: Studio's `duration` - a short is not as long as the clip it is cut from. Absent is `false`. |
-| `register` | string, optional | The part of the [register](/kilna/guides/the-register/#titles-pictures-and-sound) that reads the field (v0.151): `title`, `visual_motif` or `sound_combo`. The music channel marks `cover_idea` and `angle` as pictures and `sound_design` as sound; Studio marks `instruments` as sound. Absent: the register does not read it. |
+| `register` | string, optional | The part of the [register](/kilna/guides/the-register/#titles-pictures-and-sound) that reads the field (v0.151): `title`, `visual_motif` or `sound_combo`. The music channel marks `cover_idea` and `angle` as pictures and `sound_design` as sound; Studio marks `instruments` as sound. Only on `text`, `multiline` and `list`; any other scope is refused. Since v0.179 it is set in the profile's fields editor. Absent: the register does not read it. |
 | `protected` | boolean, optional | The author's key (v0.146): what the field holds goes with every action on the work, which keeps it as it is unless the author asks. Studio's `anchors` is protected, for songs and experiments. |
 | `numbered_from` | string, optional | The first code of a field works are numbered by, as an example of them all - see [Numbered fields](#numbered-fields). Only on `text`, and not beside a `default`. |
 
 On a work's **Overview** each type is edited in its own way: a `text` or a
-`number` in place, as a word you click into; a `multiline` as a paragraph; a
+`number` in place, as a word you click into, and a `month` the same way,
+taking `2026-11` or `11.2026` and nothing that is no month; a `multiline` as a
+paragraph; a
 `date` with a calendar that can also clear it; a `boolean` as a switch beside
 its name; and a `choice` as a list of its answers, with *Not set* first to
 take the answer back. None of them is required.
@@ -723,7 +749,7 @@ A section:
 | `advanced` | boolean, optional | A section an automation reads rather than a person - the templates a release's text is written from. The passport folds such sections under one group. Studio marks its channel's `template`, `moves`, `assemblies`, `pinned_forms`, `captions` and `details`. Added in v0.141. |
 | `off` | boolean, optional | Turned off in the profile editor: the section is not offered when one is added to a card. One that holds facts still shows them. Added in v0.141. |
 | `slots` | list, optional | For a section of named values: the names it offers when an entry is written (v0.147) - a place's angles `wide`, `medium`, `detail`. Offered, not required. |
-| `binds` | string, optional | For a bank: the work field whose value names one of its items - the music channel's `tradition`. When a release of a work goes out, the items its field names are marked used by it on that day, in the same undo as the mark. Absent: items are marked by hand. Added in v0.151. |
+| `binds` | string, optional | For a bank: the work field whose value names one of its items - the music channel's `tradition`. When a release of a work goes out, the items its field names are marked used by it on that day, in the same undo as the mark. Since v0.179 the field offers the bank's items where it is written. Absent: items are marked by hand. Added in v0.151. |
 | `draw` | number, optional | How many of the section's entries a prompt is handed, drawn at random each time one is written: a pool a text is built from reaches every text as a different handful, because a model handed the whole pool reaches for the same few every time. The prompt heads the section *Moves (8 of 144, drawn at random for this text)*; the card always shows every entry and says how many a prompt reads. Only a section of statements (`facts`, `slots`, `bans`) is drawn from, and `0` is refused. Studio's channel draws 8 of its `moves`, 3 of its `assemblies` and 4 of its `pinned_forms`. Absent hands over every entry. Added in v0.100.2. |
 
 The shapes:

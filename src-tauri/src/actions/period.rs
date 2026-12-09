@@ -96,7 +96,7 @@ pub fn apply(conn: &Connection, layout: PeriodLayout) -> Result<PeriodMade> {
                             made.collections += 1;
                             let mut meta = serde_json::Map::new();
                             meta.insert(
-                                "month".into(),
+                                config.month_key(kind).to_owned(),
                                 serde_json::Value::String(month.month.clone()),
                             );
                             super::collection::create(

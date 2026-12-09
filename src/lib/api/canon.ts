@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import type {
   Asset,
+  BankOffer,
   CanonLink,
   CanonLinkPatch,
   CanonProposal,
@@ -18,7 +19,7 @@ import type {
   NewFact,
   NewNote,
   Note,
-  MonthCheck,
+  ProposalCheck,
   QuotaReport,
   QuotaSubject,
   StartedTask,
@@ -60,8 +61,14 @@ export const deleteFact = (id: string) => invoke<string>('delete_fact', { id })
 // them, and an item of a bank marked used (v0.151, FR-20 20.2).
 export const checkQuotas = (subject: QuotaSubject) =>
   invoke<QuotaReport>('check_quotas', { subject })
-export const checkMonthProposal = (messageId: string) =>
-  invoke<MonthCheck>('check_month_proposal', { messageId })
+/** A month's drafts or a work's package read as it would stand: the quotas,
+ *  the bank's items it takes while they are not free, the spent words. */
+export const checkProposal = (messageId: string) =>
+  invoke<ProposalCheck>('check_proposal', { messageId })
+/** The bank's items for a field a bank is bound to (v0.179), the free ones
+ *  first, each read on the day the work goes out. */
+export const bankOffers = (workId: string, field: string) =>
+  invoke<BankOffer[]>('bank_offers', { workId, field })
 export const markBankItemUsed = (factId: string, workId: string, date: string) =>
   invoke<Fact>('use_bank_item', { factId, workId, date })
 export const relateCards = (link: NewCanonLink) => invoke<CanonLink>('relate_cards', { link })

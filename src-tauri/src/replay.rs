@@ -535,7 +535,13 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
 
         "collection.update" => {
             let id = required(params, "id")?;
-            let patch = from_params(params, "patch")?;
+            let mut patch: collection::CollectionPatch = from_params(params, "patch")?;
+            // Merged by key since v0.179; an entry from before replaced the
+            // fields whole, and replays as it did live - see `work.update`.
+            if let Some(fields) = patch.meta.as_mut() {
+                let held = params.get("before").and_then(|before| before.get("meta"));
+                work::spell_out_removals(fields, held);
+            }
             let at = required(params, "at")?;
             collection::update_at(conn, &id, patch, &at)?;
         }

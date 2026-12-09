@@ -6,6 +6,7 @@
  */
 export type QuotaSubject = { work_id?: string, collection_id?: string, 
 /**
- * `YYYY-MM`: the works going out or planned that month.
+ * `YYYY-MM`: the works going out or planned that month, and the ones
+ * with no day yet in a collection of that month.
  */
 month?: string, };

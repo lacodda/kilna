@@ -1984,3 +1984,80 @@ fn a_rhythm_of_weekdays_is_held_to_its_days_target_and_zone() {
         assert!(keys.contains(&key.to_owned()), "{key}: {keys:?}");
     }
 }
+
+/// The part of the register that reads a field reads words, in a title, a
+/// picture or a sound (v0.179): marked on a number, or as a sung text, the
+/// field would say it is read and be read by nothing.
+#[test]
+fn a_field_the_register_reads_holds_words_and_names_a_place() {
+    use crate::register::TermScope;
+    let codes = |field: MetaField| {
+        let mut config = config();
+        config.work_meta_fields = vec![field];
+        config
+            .problems()
+            .into_iter()
+            .map(|problem| problem.key)
+            .collect::<Vec<_>>()
+    };
+    let marked = |field_type: MetaFieldType, scope: TermScope| MetaField {
+        field_type,
+        register: Some(scope),
+        ..MetaField::new("motif", "Motif", field_type)
+    };
+    for words in [
+        MetaFieldType::Text,
+        MetaFieldType::Multiline,
+        MetaFieldType::List,
+    ] {
+        assert!(codes(marked(words, TermScope::VisualMotif)).is_empty());
+    }
+    assert_eq!(
+        codes(marked(MetaFieldType::Number, TermScope::Title)),
+        ["problem.metaRegisterNotText"]
+    );
+    for unread in [TermScope::Lyrics, TermScope::All] {
+        assert_eq!(
+            codes(marked(MetaFieldType::Text, unread)),
+            ["problem.metaRegisterUnread"]
+        );
+    }
+}
+
+/// A kind of collection keeps fields of its own (v0.179), checked as a
+/// work's are; a document with none says nothing of them, and its month is
+/// kept under the key a period laid out has always written.
+#[test]
+fn a_kind_of_collection_keeps_fields_and_says_which_is_its_month() {
+    let mut config = config();
+    config.collection_kinds = serde_json::from_value(serde_json::json!([
+        { "key": "album", "label": "Album" },
+        { "key": "pack", "label": "Pack", "fields": [
+            { "key": "when", "label": "When", "type": "month" },
+            { "key": "arc", "label": "Arc", "type": "multiline" },
+        ] },
+    ]))
+    .unwrap();
+    assert!(config.validate().is_empty(), "{:?}", config.validate());
+    assert_eq!(config.month_key("pack"), "when");
+    assert_eq!(config.month_key("album"), "month");
+    assert_eq!(
+        serde_json::to_value(&config.collection_kinds[0]).unwrap(),
+        serde_json::json!({ "key": "album", "label": "Album" })
+    );
+
+    let fields = &mut config.collection_kinds[1].fields;
+    fields[1].field_type = MetaFieldType::Month;
+    fields.push(MetaField {
+        field_type: MetaFieldType::Choice,
+        ..MetaField::new("arc", "Twice", MetaFieldType::Choice)
+    });
+    let problems = config.problems();
+    for code in ["problem.collectionMonths", "problem.choiceEmpty"] {
+        assert!(
+            problems.iter().any(|one| one.key == code),
+            "{code}: {problems:?}"
+        );
+    }
+    assert_eq!(problems.len(), 3, "and a key used twice: {problems:?}");
+}

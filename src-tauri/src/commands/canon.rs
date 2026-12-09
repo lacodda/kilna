@@ -94,27 +94,32 @@ pub fn check_quotas(state: State<'_, AppState>, subject: QuotaSubject) -> Result
     crate::canon::quota::check(&state.conn(), &subject)
 }
 
-/// A month's proposal read against the space's quotas as the month would
-/// stand with it applied (v0.153, FR-20 20.4): the checklist shown before
-/// "Apply all".
+/// A proposal read against the space's quotas, its banks and its register as
+/// things would stand with it applied (v0.153, FR-20 20.4): the checklist
+/// shown before "Apply all" - of a month, and since v0.179 of one work.
 #[tauri::command]
-pub fn check_month_proposal(
+pub fn check_proposal(
     state: State<'_, AppState>,
     message_id: String,
-) -> Result<crate::month::MonthCheck> {
+) -> Result<crate::checklist::ProposalCheck> {
     let conn = state.conn();
     let message = crate::assistant::message(&conn, &message_id)?
         .ok_or_else(|| crate::error::Error::not_found("message", &message_id))?;
-    let crate::assistant::proposal::Proposal::Month {
-        collection_id,
-        month,
-        items,
-        ..
-    } = actions::proposal::stored_proposal(&message.meta)?
-    else {
-        return Err(crate::error::Error::refused("proposal.notAMonth"));
-    };
-    crate::month::check(&conn, collection_id, month, &items)
+    let chat = crate::assistant::get(&conn, &message.chat_id)?
+        .ok_or_else(|| crate::error::Error::not_found("chat", &message.chat_id))?;
+    let proposal = actions::proposal::stored_proposal(&message.meta)?;
+    crate::checklist::check(&conn, &chat, &proposal)
+}
+
+/// The items of the banks bound to an overview field, as a work is offered
+/// them on the day it goes out: the free first (v0.179, FR-20 20.2).
+#[tauri::command]
+pub fn bank_offers(
+    state: State<'_, AppState>,
+    work_id: String,
+    field: String,
+) -> Result<Vec<crate::canon::pool::BankOffer>> {
+    crate::canon::pool::offered(&state.conn(), &work_id, &field)
 }
 
 /// An item of a bank marked used by a work on a day (v0.151).

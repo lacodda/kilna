@@ -73,6 +73,9 @@ pub struct CollectionPatch {
         skip_serializing_if = "Option::is_none"
     )]
     pub description: Option<Option<String>>,
+    /// The fields to write, merged by key into the ones the collection has,
+    /// as a work's are (v0.179): a value sets the field, `null` empties it,
+    /// and a field not named stays as it is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub meta: Option<Map<String, Value>>,
     #[serde(
@@ -249,6 +252,35 @@ pub fn list(conn: &Connection, profile_id: &str) -> Result<Vec<Collection>> {
         .collect()
 }
 
+/// The month each work stands in by the collection it is in, for the works
+/// whose collection says one (v0.179).
+///
+/// A track of November's pack is November's before it has a day: the guard
+/// of repeats and the quotas count it there. A work with a day of its own
+/// stands in the month of that day, whatever its collection says - which is
+/// the caller's to know, since the day is read off the releases.
+pub fn months(
+    conn: &Connection,
+    config: &crate::profile::config::ProfileConfig,
+    profile_id: &str,
+) -> Result<std::collections::HashMap<String, crate::period::YearMonth>> {
+    let mut out = std::collections::HashMap::new();
+    for collection in list(conn, profile_id)? {
+        // A month nobody could read - written by hand in the document or by
+        // an import - says nothing, rather than refusing the whole reading.
+        let Some(month) = collection
+            .meta
+            .get(config.month_key(&collection.kind))
+            .and_then(Value::as_str)
+            .and_then(|said| crate::period::month_of(said).ok())
+        else {
+            continue;
+        };
+        out.extend(collection.work_ids.into_iter().map(|id| (id, month)));
+    }
+    Ok(out)
+}
+
 pub fn update(conn: &Connection, id: &str, patch: CollectionPatch) -> Result<Collection> {
     update_at(conn, id, patch, &now())
 }
@@ -290,7 +322,9 @@ pub fn update_at(
             Box::new(description),
         );
     }
-    if let Some(meta) = patch.meta {
+    if let Some(fields) = patch.meta {
+        let mut meta = get(conn, id)?.ok_or_else(|| unknown(id))?.meta;
+        crate::work::merge_fields(&mut meta, fields);
         set(
             &mut assignments,
             &mut values,
@@ -698,5 +732,38 @@ mod tests {
         .unwrap();
         assert_eq!(cleared.target_size, None);
         assert_eq!(cleared.due_on.as_deref(), Some("2027-03-01"));
+    }
+
+    /// A collection's fields merge by key, as a work's do (v0.179): one box
+    /// written leaves its neighbours, `null` empties one, and the undo takes
+    /// back only what was sent.
+    #[test]
+    fn a_collections_fields_merge_by_key_and_undo_by_key() {
+        let (conn, profile_id) = fixtures::workspace();
+        let made = album(&conn, &profile_id, "November");
+        let write = |fields: serde_json::Value| {
+            crate::actions::collection::update(
+                &conn,
+                &made.id,
+                CollectionPatch {
+                    meta: fields.as_object().cloned(),
+                    ..CollectionPatch::default()
+                },
+            )
+            .unwrap()
+            .meta
+        };
+        write(serde_json::json!({ "month": "2026-11" }));
+        let both = write(serde_json::json!({ "arc": "from fog to first snow" }));
+        assert_eq!(both["month"], "2026-11");
+        assert_eq!(both["arc"], "from fog to first snow");
+
+        let offer = crate::undo::last(&conn).unwrap().unwrap();
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        let back = get(&conn, &made.id).unwrap().unwrap().meta;
+        assert!(!back.contains_key("arc"), "{back:?}");
+        assert_eq!(back["month"], "2026-11");
+
+        assert!(write(serde_json::json!({ "month": null })).is_empty());
     }
 }

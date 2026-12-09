@@ -92,8 +92,9 @@ type Keyed = readonly { key: string }[] | undefined
 
 /**
  * Whether the editor has a row a problem is said under: an axis, a tier, a
- * version role or a kind of release of a kind of work; a field; an action; a
- * type of the style dictionary - and the entry is there. Everything else is
+ * version role or a kind of release of a kind of work; a field, a work's or a
+ * collection's; an action; a type of the style dictionary - and the entry is
+ * there. Everything else is
  * said at the head of its part: a problem of the profile as a whole, of a
  * list (a key twice), or of something the editor draws no row for.
  */
@@ -107,6 +108,7 @@ export function hasRow(
       version_roles?: Keyed
       release_kinds?: Keyed
     }[]
+    collection_kinds?: readonly { key: string; fields?: Keyed }[]
     work_meta_fields: Keyed
     prompts: Keyed
     style_types?: Keyed
@@ -123,6 +125,10 @@ export function hasRow(
       return holds(config.prompts, first.key)
     case 'styleType':
       return holds(config.style_types, first.key)
+    case 'collectionKind': {
+      const kind = (config.collection_kinds ?? []).find((entry) => entry.key === first.key)
+      return second?.what === 'collectionField' && holds(kind?.fields, second.key)
+    }
     case 'workKind': {
       const kind = config.work_kinds.find((entry) => entry.key === first.key)
       if (kind === undefined || second === undefined) return false

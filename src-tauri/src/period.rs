@@ -18,6 +18,9 @@ use time::{Date, Month};
 
 use crate::error::{Error, Result};
 
+/// A month of a year.
+pub type YearMonth = (i32, Month);
+
 /// The most months laid out at once: a year.
 pub const LONGEST: u32 = 12;
 
@@ -139,7 +142,7 @@ fn taken_days(
 }
 
 /// `YYYY-MM` read.
-pub fn month_of(text: &str) -> Result<(i32, Month)> {
+pub fn month_of(text: &str) -> Result<YearMonth> {
     let bad = || Error::refused("period.badMonth").param("month", text);
     let (year, month) = text.trim().split_once('-').ok_or_else(bad)?;
     let year: i32 = year.parse().map_err(|_| bad())?;

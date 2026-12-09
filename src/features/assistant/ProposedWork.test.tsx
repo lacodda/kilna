@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import type { Applied, Message, PackagedTrial } from '@/lib/api/types'
+import { keys } from '@/lib/query/keys'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
@@ -92,5 +93,56 @@ describe('a proposed package with trials', () => {
 
     expect(backend.argsOf('apply_proposal')).toEqual([{ messageId: MESSAGE, overrides: null }])
     expect(backend.unanswered).toEqual([])
+  })
+
+  it('is read against the rules before the button is pressed, and not after', async () => {
+    const { client } = renderApp(`/works/${IDS.lab}/assistant`)
+    await settled(client)
+    const apply = await screen.findByRole('button', { name: en.assistant.applyPackage })
+    const card = apply.closest('section')!
+    expect(backend.argsOf('check_proposal')[0]).toEqual({ messageId: MESSAGE })
+    // No rule was asked and nothing found: the card says nothing of it.
+    expect(within(card).queryByRole('region', { name: en.proposalCheck.title })).toBeNull()
+
+    backend.answer('check_proposal', () => ({
+      quotas: {
+        rules: 2,
+        works: 1,
+        findings: [
+          {
+            rule_id: 'f-rule',
+            label: 'Brief length',
+            field: 'brief',
+            metric: 'char_len',
+            severity: 'error',
+            scope: 'item',
+            work_id: '',
+            title: 'Breaks under guitars',
+            measured: 32,
+            value: null,
+            expected: '>= 200',
+          },
+        ],
+      },
+      bank: [
+        {
+          work_id: '',
+          title: 'Breaks under guitars',
+          item: 'Mande',
+          state: 'cooldown',
+          until: '2027-04',
+        },
+      ],
+      register: [{ work_id: '', title: 'Breaks under guitars', word: 'dusk', scope: 'title' }],
+    }))
+    await act(() => client.invalidateQueries({ queryKey: keys.measured }))
+    const list = await within(card).findByRole('region', { name: en.proposalCheck.title })
+    expect(within(list).getByText('Brief length')).toBeInTheDocument()
+    expect(within(list).getByText('32, wants >= 200')).toBeInTheDocument()
+    expect(within(list).getByText('resting until 2027-04')).toBeInTheDocument()
+    expect(within(list).getByText('dusk')).toBeInTheDocument()
+    // One work: whose breach it is goes without saying.
+    expect(within(list).queryByText('Breaks under guitars')).toBeNull()
+    expect(apply).toBeEnabled()
   })
 })

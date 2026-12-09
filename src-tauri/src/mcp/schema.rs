@@ -258,7 +258,10 @@ pub(super) fn tools() -> Vec<Value> {
              every other space, or a list of their names - adds `cross_spaces`: on the days this \
              space puts something out or plans it, what the neighbours put out or plan, in compact \
              fields only (space, date, title, cover idea, genre, mood) - to keep two channels' \
-             pictures of one day apart without mixing their records.",
+             pictures of one day apart without mixing their records. With it comes \
+             `cross_spaces_queue`: what each neighbour means to put out and has given no day, \
+             strongest first and no more than fifty a space, in the same fields with `month` - \
+             the month of the collection it waits in, when that says one - in place of the date.",
             json!({
                 "from": text_arg("Only what is on or after this day, YYYY-MM-DD"),
                 "cross_spaces": {
@@ -323,7 +326,8 @@ pub(super) fn tools() -> Vec<Value> {
              section, each a machine predicate - a field, a metric, a comparison, the works it \
              reads, warn or error. Give `work` for one work, `collection` (an id or its exact \
              title) for a collection's works together, `month` (YYYY-MM) for the works going \
-             out or planned that month, or nothing for the whole space. Returns how many rules \
+             out or planned that month and the ones with no day yet in a collection of it, or \
+             nothing for the whole space. Returns how many rules \
              were asked and works measured, and each breach: the rule, the work (none for the \
              works together), what was measured, the value counted or the words found, and \
              what the rule wants. Check a month's drafts before proposing them.",
@@ -540,7 +544,9 @@ pub(super) fn tools() -> Vec<Value> {
              goes out as — its title, its description, its tags, the comment pinned under it — \
              by the field keys the kind of release names (see `workspace`). `boards` puts cards \
              on the boards of its conception, as `propose_cards` does - a new song with its \
-             research. Unknown fields and axes are named and left out; an unknown role or kind \
+             research. `bank` names the items of the passport's bank the work takes: each is \
+             marked used by it when the package is applied, on the day the work goes out. \
+             Unknown fields, axes and items are named and left out; an unknown role or kind \
              refuses the whole package. Nothing is written until the person applies it.",
             json!({
                 "work": text_arg("An existing work to package changes for: its id, or its exact title. Omit to propose a new work"),
@@ -602,6 +608,11 @@ pub(super) fn tools() -> Vec<Value> {
                         "board": text_arg("The board, by its key: `research`, `scenarios`"),
                         "cards": { "type": "array", "items": { "type": "object" } },
                     }, "required": ["board", "cards"] },
+                },
+                "bank": {
+                    "type": "array",
+                    "description": "Items of the passport's bank the work takes, by name",
+                    "items": { "type": "string" },
                 },
                 "releases": {
                     "type": "array",

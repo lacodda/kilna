@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import type { BulkOutcome } from '@/lib/api/types'
+import type { BulkOutcome, CollectionPatch } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
-import { answersFor, IDS, NOW, studio } from '@/test/workspace'
+import { answersFor, IDS, NOW, studio, type Studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -15,11 +15,12 @@ import en from '@/i18n/locales/en.json'
 
 const added: BulkOutcome = { changed: 1, skipped: [] }
 let backend: Backend
+let workspace: Studio
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
-  const workspace = studio()
+  workspace = studio()
   // Two works in the album, so it has an order to change.
   const harbour = workspace.works.find((work) => work.id === IDS.draft)!
   harbour.collection_id = IDS.collection
@@ -91,6 +92,97 @@ describe('the collections screen', () => {
 
     expect(backend.argsOf('set_collection_contents')).toEqual([
       { id: IDS.collection, workIds: [IDS.draft] },
+    ])
+  })
+})
+
+describe('what a collection of its kind keeps', () => {
+  it('writes each field alone, a month only as a month', async () => {
+    const album = workspace.collections[0]!
+    workspace.profile.config.collection_kinds.find((kind) => kind.key === album.kind)!.fields = [
+      { key: 'month', label: 'Month', type: 'month' },
+      { key: 'cross_checked', label: 'Held against the neighbours', type: 'boolean' },
+      { key: 'arc', label: 'Arc of the month', type: 'multiline' },
+    ]
+    album.meta = { month: '2026-10' }
+    backend.answer('update_collection', ({ patch }) => {
+      album.meta = { ...album.meta, ...(patch as CollectionPatch).meta }
+      return album
+    })
+    const { client } = renderApp(`/collections/${IDS.collection}`)
+    const fields = await screen.findByRole('region', { name: en.collections.fields })
+    await settled(client)
+
+    const month = within(fields).getByRole('textbox', { name: 'Month' })
+    expect(month).toHaveValue('2026-10')
+    fireEvent.focus(month)
+    fireEvent.change(month, { target: { value: 'soon' } })
+    fireEvent.blur(month)
+    expect(month).toHaveValue('2026-10')
+    fireEvent.focus(month)
+    fireEvent.change(month, { target: { value: '11.2026' } })
+    fireEvent.blur(month)
+    await settled(client)
+
+    fireEvent.click(within(fields).getByRole('switch', { name: 'Held against the neighbours' }))
+    await settled(client)
+    const arc = within(fields).getByRole('textbox', { name: 'Arc of the month' })
+    fireEvent.focus(arc)
+    fireEvent.change(arc, { target: { value: 'From fog to first snow' } })
+    fireEvent.blur(arc)
+    await settled(client)
+
+    expect(backend.argsOf('update_collection')).toEqual([
+      { id: IDS.collection, patch: { meta: { month: '2026-11' } } },
+      { id: IDS.collection, patch: { meta: { cross_checked: true } } },
+      { id: IDS.collection, patch: { meta: { arc: 'From fog to first snow' } } },
+    ])
+  })
+
+  it('draws no fields for a kind that keeps none', async () => {
+    const { client } = renderApp(`/collections/${IDS.collection}`)
+    await screen.findByRole('listitem', { name: 'Harbour Lights' })
+    await settled(client)
+    expect(screen.queryByRole('region', { name: en.collections.fields })).toBeNull()
+  })
+
+  it("offers the bank's items in the cell of the field they are bound to", async () => {
+    const config = workspace.profile.config
+    config.work_meta_fields.push({ key: 'tradition', label: 'Tradition', type: 'text' })
+    config
+      .note_kinds!.find((kind) => kind.key === 'channel')!
+      .sections!.push({
+        key: 'traditions',
+        label: 'Traditions',
+        shape: 'bank',
+        binds: 'tradition',
+      })
+    backend.answer('bank_offers', () => [
+      {
+        fact_id: 'f-joik',
+        name: 'Joik',
+        group: null,
+        attributes: [],
+        state: 'available',
+        until: null,
+        claimed_by: null,
+      },
+    ])
+    backend.answer('update_work', ({ id }) => studio().works.find((work) => work.id === id))
+    const { client } = renderApp(`/collections/${IDS.collection}`)
+    await screen.findByRole('listitem', { name: 'Harbour Lights' })
+    await settled(client)
+    fireEvent.click(screen.getByRole('radio', { name: en.collections.viewTable }))
+    await settled(client)
+
+    const cell = await screen.findByRole('combobox', { name: 'Tradition · Paper Lanterns' })
+    expect(backend.argsOf('bank_offers')).toHaveLength(0)
+    fireEvent.focus(cell)
+    fireEvent.click(await screen.findByRole('option', { name: 'Joik' }))
+    await settled(client)
+    expect(backend.argsOf('bank_offers')[0]).toEqual({ workId: IDS.song, field: 'tradition' })
+    expect(backend.argsOf('update_work')).toEqual([
+      { id: IDS.song, patch: { meta: { tradition: 'Joik' } } },
     ])
   })
 })

@@ -536,6 +536,19 @@ not have *and* a release the work does not ship, not one per click. If a part
 still fails while it is being written, nothing of it stays: no half-made work,
 no line in the history, and the proposal keeps waiting for you.
 
+### Read before it is applied
+
+In a space that keeps
+[quotas or a bank](/kilna/guides/the-canon/#quotas-and-banks), a package for a
+work carries a **checklist** above its button (v0.179), as a month's drafts do:
+the work is read as it would stand with the package on it, and nothing is
+written by reading. The checklist names the rules it would break with the
+numbers, the bank's items it takes while they rest or are locked on the day
+the work goes out, and the register's spent words it says. A package is
+measured by the rules of each work alone; the ones about a month's works
+together are read in [the month's own pass](/kilna/guides/planning-a-release/#a-month-in-one-pass).
+The button stays in use: a breach is yours to allow.
+
 ## Closing the window while it works
 
 Closing the window while a run is going, a task is waiting in the queue or a

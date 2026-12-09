@@ -843,6 +843,7 @@ fn keep(
             trials,
             boards,
             vibe,
+            bank,
             ..
         } => {
             let (work_id, kind, fresh) = match &chat.work_id {
@@ -944,6 +945,12 @@ fn keep(
             for packaged in releases {
                 outcome.releases.push(release(conn, &work_id, packaged)?);
             }
+            // After the releases: the day an item is used on is the day the
+            // package books, when it books one.
+            let taken: Vec<String> = bank.into_iter().map(|item| item.fact_id).collect();
+            outcome
+                .facts
+                .extend(super::canon::take_bank_items(conn, &work_id, &taken)?);
             if !trials.is_empty() {
                 outcome
                     .trials
@@ -1277,13 +1284,11 @@ fn keep(
                     )?;
                     outcome.versions.push(created.id);
                 }
-                let day = crate::work_plan::of_work(conn, &item.work_id)?
-                    .map(|plan| plan.scheduled_at)
-                    .unwrap_or_else(|| crate::time::now().get(..10).unwrap_or_default().to_owned());
-                for fact_id in item.bank {
-                    let used = super::canon::use_bank_item(conn, &fact_id, &item.work_id, &day)?;
-                    outcome.facts.push(used.id);
-                }
+                outcome.facts.extend(super::canon::take_bank_items(
+                    conn,
+                    &item.work_id,
+                    &item.bank,
+                )?);
             }
         }
         Proposal::Cards {
@@ -1699,6 +1704,7 @@ mod tests {
             releases: Vec::new(),
             trials: Vec::new(),
             boards: Vec::new(),
+            bank: Vec::new(),
         }
     }
 
@@ -1913,6 +1919,7 @@ mod tests {
                 releases: Vec::new(),
                 trials: Vec::new(),
                 boards: Vec::new(),
+                bank: Vec::new(),
             },
         );
 
@@ -2552,6 +2559,7 @@ mod tests {
                 releases: Vec::new(),
                 trials: Vec::new(),
                 boards: Vec::new(),
+                bank: Vec::new(),
             },
         );
 
@@ -2602,6 +2610,7 @@ mod tests {
                 }],
                 trials: Vec::new(),
                 boards: Vec::new(),
+                bank: Vec::new(),
             },
         );
 
@@ -2661,6 +2670,7 @@ mod tests {
                 releases: Vec::new(),
                 trials: Vec::new(),
                 boards: Vec::new(),
+                bank: Vec::new(),
             },
         );
         let works_before = work::list(&conn, &profile_id, &Default::default())
@@ -2740,6 +2750,7 @@ mod tests {
                 releases: Vec::new(),
                 trials: Vec::new(),
                 boards: Vec::new(),
+                bank: Vec::new(),
             },
         );
 
@@ -3101,6 +3112,7 @@ mod tests {
             releases: Vec::new(),
             trials: Vec::new(),
             boards: Vec::new(),
+            bank: Vec::new(),
         };
 
         let body = render_package(&proposal, &config, "song", crate::speech::Speech::ENGLISH);

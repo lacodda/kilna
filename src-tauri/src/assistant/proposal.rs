@@ -227,6 +227,12 @@ pub enum Proposal {
         /// boards the kind lays out.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         boards: Vec<PackagedBoard>,
+        /// The items of the space's banks the work takes, each marked used
+        /// by it on the day it stands on when the package is applied
+        /// (v0.179) - as a month's items are.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(optional, as = "Option<Vec<PackagedItem>>")]
+        bank: Vec<PackagedItem>,
     },
     /// A storyboard for the chat's work: scenes added after the last, the
     /// whole board replaced, or numbered scenes revised in place. Made by
@@ -572,6 +578,14 @@ pub struct PackagedScene {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub staging: Option<crate::scene::SceneStaging>,
+}
+
+/// An item of a bank inside a package.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+pub struct PackagedItem {
+    pub fact_id: String,
+    /// What the item is called, for a person to read. Shown, never read back.
+    pub name: String,
 }
 
 /// A version inside a package: the text travels with it.
@@ -2094,6 +2108,7 @@ mod tests {
             releases: Vec::new(),
             trials: Vec::new(),
             boards: Vec::new(),
+            bank: Vec::new(),
         };
         let stored = serde_json::to_value(&proposal).unwrap();
         assert_eq!(stored["kind"], "work");

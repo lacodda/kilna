@@ -104,9 +104,23 @@ pub enum MetaFieldType {
     /// 10.1): a list of `{section, emotion, intensity}`, intensity from 1 to
     /// 10 - drawn as a table and a curve, read by the assistant in order.
     Arc,
+    /// A month, `YYYY-MM` (v0.179). On a kind of collection it is more than a
+    /// value: the month its works stand in until each has a day of its own,
+    /// which the guard of repeats and the quotas count them in
+    /// ([`ProfileConfig::month_key`]).
+    Month,
 }
 
 impl MetaFieldType {
+    /// Whether the field holds words a reader can look through: a line, a
+    /// paragraph, a list of them.
+    pub fn is_words(self) -> bool {
+        matches!(
+            self,
+            MetaFieldType::Text | MetaFieldType::Multiline | MetaFieldType::List
+        )
+    }
+
     /// The entries of a list field's stored value: the strings of a list,
     /// or the lines of a text - what the field held while it was one. Each
     /// trimmed, the empty ones left out.

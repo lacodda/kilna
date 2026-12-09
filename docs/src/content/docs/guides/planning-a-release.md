@@ -455,12 +455,13 @@ for each month - of the kind you pick, *Music channel* gives *Month pack*,
 meant to hold the rhythm's target; one of that title already there is used -
 and a draft of the kind you pick for each day, at the first stage with
 nothing written, [planned](#planned-slots) on its day. A draft has no folder
-on disk until something of it is kept there. Open a month's collection and
-switch it to **Table** to fill the drafts in one sitting; the music channel's
-skill `channel-plan-period` walks the assistant through the same - the
-month's arc, a tradition from the bank's free items for each draft, the
-neighbouring channels' pictures of the same day kept apart, and the quotas
-checked.
+on disk until something of it is kept there. The collection says which month
+it is (v0.179), and the month's arc is written beside it. Open a month's
+collection and switch it to **Table** to fill the drafts in one sitting; the
+music channel's skill `channel-plan-period` walks the assistant through the
+same - the month's arc, a tradition from the bank's free items for each draft,
+the neighbouring channels' pictures of the same day kept apart, what those
+channels still have in their queues, and the quotas checked.
 
 ### A month in one pass
 

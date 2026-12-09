@@ -22,8 +22,10 @@ import {
   waitingChats,
 } from '@/lib/api/assistant'
 import {
+  bankOffers,
   canonLinks,
   canonTimeline,
+  checkProposal,
   checkQuotas,
   cardAsSeen,
   listCards,
@@ -358,6 +360,20 @@ export const queries = {
       queryFn: () => checkQuotas(subject),
       // Asked when a report opens: a release marked since, or a field
       // written, is measured anew rather than read from before.
+      staleTime: 0,
+    }),
+  bankOffers: (workId: string, field: string) =>
+    queryOptions({
+      queryKey: keys.bankOffers(workId, field),
+      queryFn: () => bankOffers(workId, field),
+      // An item is free until somebody takes it, in this window or through
+      // an agent: each time the list opens it is read anew.
+      staleTime: 0,
+    }),
+  proposalCheck: (messageId: string) =>
+    queryOptions({
+      queryKey: keys.proposalCheck(messageId),
+      queryFn: () => checkProposal(messageId),
       staleTime: 0,
     }),
   cardAsSeen: (id: string, lens: Lens) =>

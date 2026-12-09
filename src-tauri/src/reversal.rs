@@ -42,7 +42,9 @@ impl Patch for crate::comment::CommentPatch {}
 impl Patch for crate::style_brick::StyleBrickPatch {}
 impl Patch for crate::focus::FocusNotePatch {}
 impl Patch for crate::release::ReleasePatch {}
-impl Patch for crate::collection::CollectionPatch {}
+impl Patch for crate::collection::CollectionPatch {
+    const MERGED_BY_KEY: &'static [&'static str] = &["meta"];
+}
 impl Patch for crate::scene::ScenePatch {}
 impl Patch for crate::cut::CutPatch {}
 impl Patch for crate::canon::FactPatch {}

@@ -193,45 +193,29 @@ pub fn use_bound_items(conn: &Connection, work_id: &str, date: &str) -> Result<V
         return Ok(Vec::new());
     };
     let mut marked = Vec::new();
-    for kind in config.note_kinds.iter().filter(|kind| kind.is_card()) {
-        for section in &kind.sections {
-            let (SectionShape::Bank, Some(field)) = (section.shape, section.binds.as_deref())
-            else {
-                continue;
-            };
-            let named: Vec<String> = canon::quota::values_of(conn, &config, &work, field)?
-                .into_iter()
-                .map(|value| value.to_lowercase())
-                .collect();
-            if named.is_empty() {
-                continue;
-            }
-            let mut statement = conn.prepare(
-                "SELECT f.id FROM canon_fact f JOIN note n ON n.id = f.note_id
-                  WHERE f.profile_id = ?1 AND n.kind = ?2 AND f.section = ?3
-                  ORDER BY f.position, f.rowid",
-            )?;
-            let ids = statement
-                .query_map(
-                    rusqlite::params![profile_id, kind.key, section.key],
-                    |row| row.get::<_, String>(0),
-                )?
-                .collect::<rusqlite::Result<Vec<_>>>()?;
-            for id in ids {
-                let Some(item) = canon::fact::get(conn, &id)? else {
-                    continue;
-                };
-                if item.status == FactStatus::Retired
-                    || !named.contains(&item.body.trim().to_lowercase())
-                    || canon::bank::uses(&item.data, work_id)
-                {
-                    continue;
-                }
-                marked.push(use_bank_item(conn, &id, work_id, date)?);
-            }
+    let taken = canon::pool::bound(conn, &config, &profile_id, |field| {
+        canon::quota::values_of(conn, &config, &work, field)
+    })?;
+    for item in taken {
+        if !canon::bank::uses(&item.data, work_id) {
+            marked.push(use_bank_item(conn, &item.id, work_id, date)?);
         }
     }
     Ok(marked)
+}
+
+/// The items a proposal takes by name, marked used by the work on the day it
+/// stands on - today, while it has none (v0.153).
+pub fn take_bank_items(conn: &Connection, work_id: &str, items: &[String]) -> Result<Vec<String>> {
+    if items.is_empty() {
+        return Ok(Vec::new());
+    }
+    let day = canon::pool::day_of(conn, work_id)?
+        .unwrap_or_else(|| crate::time::now().chars().take(10).collect());
+    items
+        .iter()
+        .map(|id| Ok(use_bank_item(conn, id, work_id, &day)?.id))
+        .collect()
 }
 
 /// Retire a fact, saying why. Kept, not deleted: the reason is what stops the

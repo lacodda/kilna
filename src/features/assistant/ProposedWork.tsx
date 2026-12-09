@@ -2,9 +2,11 @@ import { useTranslation } from 'react-i18next'
 import type { Applied, WorkProposal } from '@/lib/api/types'
 import { fieldText } from '@/lib/fieldValue'
 import { keys } from '@/lib/query/keys'
+import { refresh } from '@/lib/query/refresh'
 import { useApplyProposal } from '@/lib/useApplyProposal'
 import { say, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { ProposalCard } from '@/features/assistant/ProposalCard'
+import { ProposalChecklist } from '@/features/assistant/ProposalChecklist'
 
 interface Props {
   /** The work the chat is on; absent when the package proposes a new one. */
@@ -40,15 +42,24 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
     messageId,
     message: t(fresh ? 'assistant.workCreated' : 'assistant.packageApplied'),
     refresh: fresh
-      ? [keys.works, keys.catalogue, keys.notes, keys.scores, keys.scenes, keys.allChats]
+      ? [
+          ...refresh.release,
+          keys.workspace,
+          keys.notes,
+          keys.scores,
+          keys.scenes,
+          keys.allChats,
+          keys.canon,
+        ]
       : [
-          keys.works,
+          // A package may plan releases and take the bank's items (v0.179).
+          ...refresh.release,
           keys.work(workId),
           keys.versions(workId),
           keys.scores,
           keys.notes,
           keys.scenes,
-          keys.catalogue,
+          keys.canon,
         ],
   })
 
@@ -89,6 +100,11 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
   // An experiment comes with its board: how many trials it lands with.
   const trials = proposal.trials ?? []
   if (trials.length > 0) parts.push(t('assistant.packageTrials', { count: trials.length }))
+  // The bank's items it marks used (v0.179).
+  const items = proposal.bank ?? []
+  if (items.length > 0) {
+    parts.push(t('assistant.packageBank', { items: items.map((one) => one.name).join(', ') }))
+  }
   // A song may come with its research (v0.100): how many cards, board by board.
   for (const packaged of proposal.boards ?? []) {
     const board = profile.config.boards?.find((one) => one.key === packaged.board)
@@ -132,6 +148,9 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
         </p>
       )}
       {parts.length > 0 && <p>{parts.join(' · ')}</p>}
+      {/* Read against the space's rules before the button is pressed
+          (v0.179), as a month's drafts are. */}
+      {applied === null && !dismissed && <ProposalChecklist messageId={messageId} single />}
     </ProposalCard>
   )
 }

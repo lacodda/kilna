@@ -21,6 +21,9 @@ use serde_json::{Map, Value, json};
 use crate::error::{Error, Result};
 use read::{Channel, Section};
 
+/// The kind of collection a month's tracks are gathered in.
+const MONTH_PACK: &str = "month_pack";
+
 /// A fact for the passport: its section, its words, and a slot's name.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct PassportFact {
@@ -594,22 +597,32 @@ pub fn apply_with(conn: &Connection, plan: &Plan, media: Option<&Path>) -> Resul
         }
         let today = crate::time::now().chars().take(10).collect::<String>();
         let collections = crate::collection::list(tx, &profile_id)?;
+        let config = crate::profile::config_for(tx, &profile_id)?;
+        // A pack whose kind keeps the arc of its month is told it there
+        // (v0.179); one without the field is told it in its description.
+        let keeps_arc = config
+            .collection_kinds
+            .iter()
+            .filter(|kind| kind.key == MONTH_PACK)
+            .flat_map(|kind| &kind.fields)
+            .any(|field| field.key == "arc");
         for month in &plan.months {
             let gathered = match collections.iter().find(|one| one.title == month.title) {
                 Some(found) => found.id.clone(),
                 None => {
                     done.collections += 1;
+                    let mut meta = serde_json::Map::new();
+                    meta.insert(config.month_key(MONTH_PACK).to_owned(), json!(month.month));
+                    if let Some(arc) = month.arc.as_ref().filter(|_| keeps_arc) {
+                        meta.insert("arc".into(), json!(arc));
+                    }
                     actions::collection::create(
                         tx,
                         crate::collection::NewCollection {
-                            kind: "month_pack".into(),
+                            kind: MONTH_PACK.into(),
                             title: month.title.clone(),
-                            description: month.arc.clone(),
-                            meta: Some(
-                                [("month".to_owned(), json!(month.month))]
-                                    .into_iter()
-                                    .collect(),
-                            ),
+                            description: month.arc.clone().filter(|_| !keeps_arc),
+                            meta: Some(meta),
                             target_size: None,
                             due_on: None,
                         },

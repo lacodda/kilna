@@ -91,7 +91,14 @@ caught where it is scoped - a track with no words at all is held against the
 others by its title, its cover and its sound - and the finding says where:
 *in titles*, *in pictures*, *in the sound*. A term's own limits make it red:
 more works of the song's month than **at most a month** allows, or a
-neighbour nearer than its **days apart**. See
+neighbour nearer than its **days apart**.
+
+A song with no day yet counts too (v0.179). Its month is the one of the
+[collection](/kilna/guides/collections/#an-open-collection) it waits in, so a
+month planned as a list of ideas is told it has one *Night drive* too many
+before any of them is booked: *night — in “Night bus”, meant for November
+2026*. A song with no day in no month's collection is read as if it went out
+on the day you ask, and is not counted against the others. See
 [The register](/kilna/guides/the-register/#titles-pictures-and-sound).
 
 ## Your numbers
