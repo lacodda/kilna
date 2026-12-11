@@ -186,7 +186,7 @@ plugin would otherwise have to ask for back:
 | `origin` | What it is all made from - the song, for a short - as `id`, `title`, `kind`. |
 | `cover` | The picture it goes out under, a whole path, or `null`. |
 | `short` | For a `cuts` command on a work cut from another (v0.168): what it looks like and what its words are. `variant` - the key of the variant it wears; `look` - the space's [short style](/kilna/guides/the-short-style/) as that variant wears it, block by block, without its pictures; `layers` - the still layers the window drew, as PNG files in `dir`: `ground`, `header`, `blots` (each `file` with its corner `x`, `y` and how it drifts: `ax`, `ay`, `px`, `py`, `phase`, `kick`), `stamp` (`file`, `ghost`, `x`, `y`) and `sign` (`open`, `blink`); `karaoke` - `lines`, each a list of `{word, at, end}` in seconds of the recording the words were timed on, `audio` - that recording, and `offset` when the timings say it - or `null` when the short has no words. |
-| `files` | The files attached to it, oldest first (v0.148): each `kind`, its whole `path` and the `name` it arrived under - a track kept on its Files tab rather than in a folder. |
+| `files` | The files attached to it, oldest first (v0.148): each `kind`, its whole `path` and the `name` it arrived under - a track kept on its Files tab rather than in a folder. Before them, since v0.180, the files that only lie in its folder, of `kind` `folder`, the newest last and without what is in `candidates`: take the last one that suits. |
 | `axes` | For a `score` command only: the axes to judge along, as the work's kind names them - each with `key`, `label`, `weight`, `scale` and `kind`. |
 
 A cutter has what it needs in one call: the stretches and the file each comes
@@ -227,7 +227,8 @@ exiting:
   empty if the plugin has nothing to add. Since v0.176 the window is handed
   them back as well, and a run on files keeps them nowhere else.
 - `message` — a line shown to the user. Optional.
-- `files` — the files the command made, whole paths. Optional. The first one
+- `files` — the files the command made, whole paths. Optional. In a folder many
+  works share, kilna renames them after the work (v0.180). The first one
   inside the work's folder becomes its finished file when the kind's rule
   would not find it by itself; a file the rule finds anyway - a new `v2.mp4`
   beside `v1.mp4` - changes nothing, so the next render made outside kilna is

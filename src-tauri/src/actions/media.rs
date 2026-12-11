@@ -125,13 +125,36 @@ fn name_of(title: &str) -> String {
 /// The name a file is given inside the work's folder, before a free one is
 /// looked for: the work's own for what it is finished as and its cover,
 /// a numbered take for one to choose from, its own name otherwise.
-fn named(role: MediaRole, title: &str, original: &str, rename: bool) -> String {
+///
+/// In a folder many works share (`prefix`, the kind's `files_named`) every
+/// name starts with the work's: a file called anything else would lie there
+/// as nobody's (v0.180).
+fn named(
+    role: MediaRole,
+    title: &str,
+    prefix: Option<&str>,
+    original: &str,
+    rename: bool,
+) -> String {
     let ext = extension(original);
     let dotted = if ext.is_empty() {
         String::new()
     } else {
         format!(".{ext}")
     };
+    if let Some(prefix) = prefix {
+        let candidates = folder::CANDIDATES;
+        if !rename || role == MediaRole::Asset {
+            return folder::name_beside(prefix, original);
+        }
+        return match role {
+            MediaRole::FinalAudio | MediaRole::Video | MediaRole::FinalCover | MediaRole::Asset => {
+                folder::name_after(prefix, original)
+            }
+            MediaRole::CandidateAudio => format!("{candidates}/{prefix} (take){dotted}"),
+            MediaRole::CandidateCover => format!("{candidates}/{prefix} (cover){dotted}"),
+        };
+    }
     if !rename {
         return original.to_owned();
     }
@@ -201,19 +224,30 @@ pub fn take(
         _ => return Err(Error::refused("media.noFolder").param("title", work.title.as_str())),
     };
 
-    // A file already in the work's folder stays where it is.
+    let prefix = folder::named_prefix(conn, &config, &work);
+
+    // A file already in the work's folder stays where it is - in a shared
+    // one, when it is called after the work.
     let inside = source
         .canonicalize()
         .ok()
         .zip(at.canonicalize().ok())
-        .and_then(|(file, folder)| file.strip_prefix(folder).ok().map(Path::to_path_buf));
+        .and_then(|(file, folder)| file.strip_prefix(folder).ok().map(Path::to_path_buf))
+        .filter(|_| {
+            prefix
+                .as_deref()
+                .is_none_or(|prefix| folder::is_named_after(&name, prefix))
+        });
     let (path, relative) = match inside {
         Some(relative) => (
             source.to_path_buf(),
             relative.to_string_lossy().replace('\\', "/"),
         ),
         None => {
-            let (path, relative) = free(&at, &named(role, &work.title, &name, rename));
+            let (path, relative) = free(
+                &at,
+                &named(role, &work.title, prefix.as_deref(), &name, rename),
+            );
             folder::move_file(source, &path).map_err(|cause| {
                 Error::refused("media.moveFailed")
                     .param("name", name.as_str())

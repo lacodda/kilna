@@ -78,6 +78,13 @@ video out on two tracks:
   (-14 LUFS unless set otherwise); the gain says **clips** in red when the
   track's peaks would go over full scale.
 
+The track is the work's finished file when that is a sound, else the newest
+one attached to it, else the newest lying in its folder (v0.180) - what is in
+`candidates` is still to be chosen from, and is not taken - else the finished
+track of what it is made from. A track this window cannot decode has no
+waveform and no preview, and the timeline is laid on the length its own file
+says (v0.180); the render reads the track either way.
+
 ### Fades on the tracks
 
 Since v0.176 a fade is set on the track itself, not typed as a number. The

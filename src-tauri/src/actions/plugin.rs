@@ -99,20 +99,29 @@ pub fn subject(conn: &Connection, target: Target, id: &str) -> Result<Value> {
                     crate::asset::cover_of(conn, id)?
                         .map_or(Value::Null, |asset| Value::String(asset.path)),
                 );
-                // The files attached to the work, oldest first (v0.148): a
+                // What lies in its folder attached to nothing (v0.180), then
+                // the files attached to the work, oldest first (v0.148): a
                 // track kept on its Files tab rather than in a folder is
-                // still the track a renderer needs.
-                let files: Vec<Value> = crate::asset::for_work(conn, id)?
+                // still the track a renderer needs. The last of a kind is
+                // the one meant, so an attached one is taken over one that
+                // only lies there.
+                let lying = crate::folder::lying_in(conn, &config, &found)?
                     .into_iter()
-                    .map(|asset| {
-                        json!({
-                            "kind": asset.kind,
-                            "path": asset.path,
-                            "name": asset.original_name.or(asset.label),
-                        })
+                    .map(|file| {
+                        let name = file.relative.rsplit('/').next().map(str::to_owned);
+                        json!({ "kind": "folder", "path": file.path, "name": name })
+                    });
+                let attached = crate::asset::for_work(conn, id)?.into_iter().map(|asset| {
+                    json!({
+                        "kind": asset.kind,
+                        "path": asset.path,
+                        "name": asset.original_name.or(asset.label),
                     })
-                    .collect();
-                object.insert("files".into(), Value::Array(files));
+                });
+                object.insert(
+                    "files".into(),
+                    Value::Array(lying.chain(attached).collect()),
+                );
                 // What a short looks like and what its words are (v0.168): the
                 // look it wears, the layers the window drew for it, and the
                 // song's lines with their times.
@@ -297,19 +306,6 @@ pub fn keep(
     Ok(())
 }
 
-/// Make the file a plugin says it made the work's finished file, when the
-/// kind's rule would not find it by itself (ADR 0070).
-///
-/// The first file named that lies inside the work's folder is the one: a
-/// cutter that also wrote a log beside it names the video first. When the rule
-/// already finds that file - the ordinary case, a new `v2.mp4` beside `v1` -
-/// nothing is written, so the next render made outside kilna is found too.
-/// When the person had chosen a file by hand, or the rule finds another, the
-/// new file becomes the choice, as the ordinary edit it is: undo takes it
-/// back. A file outside the folder is the plugin's business and changes
-/// nothing. Returns the file made that is now the work's finished file,
-/// found by the rule or chosen for it - what the window says once a cut is
-/// done.
 /// A picture a generator made, set beside the work's cover to choose from
 /// (v0.158): copied into the space as a cover candidate. A file that is no
 /// picture is left out.
@@ -330,6 +326,57 @@ pub fn keep_picture(conn: &Connection, media: &Path, work_id: &str, file: &str) 
     Ok(true)
 }
 
+/// The files a plugin made, called after the work where they lie in a folder
+/// many works share (v0.180): a render named by its title alone would lie
+/// there as nobody's - not found by the rule, not shown on the work, and
+/// written over by the next work of that title. A file that will not be
+/// renamed keeps its name, and is still the one the plugin made.
+pub fn own_names(conn: &Connection, id: &str, files: Vec<String>) -> Result<Vec<String>> {
+    if files.is_empty() {
+        return Ok(files);
+    }
+    let found = work::get(conn, id)?.ok_or_else(|| Error::not_found("work", id))?;
+    let config: ProfileConfig = crate::profile::config_for(conn, &found.profile_id)?;
+    let Some(prefix) = crate::folder::named_prefix(conn, &config, &found) else {
+        return Ok(files);
+    };
+    let Some(folder) = crate::folder::locate(conn, &config, &found)?.path else {
+        return Ok(files);
+    };
+    Ok(files
+        .into_iter()
+        .map(|file| {
+            let path = Path::new(&file);
+            let name = path.file_name().unwrap_or_default().to_string_lossy();
+            let (Some(dir), Some(_)) = (path.parent(), inside_folder(Path::new(&folder), path))
+            else {
+                return file;
+            };
+            if crate::folder::is_named_after(&name, &prefix) {
+                return file;
+            }
+            let to = crate::folder::free_name(dir, &crate::folder::name_after(&prefix, &name));
+            match crate::folder::move_file(path, &to) {
+                Ok(()) => to.to_string_lossy().into_owned(),
+                Err(_) => file,
+            }
+        })
+        .collect())
+}
+
+/// Make the file a plugin says it made the work's finished file, when the
+/// kind's rule would not find it by itself (ADR 0070).
+///
+/// The first file named that lies inside the work's folder is the one: a
+/// cutter that also wrote a log beside it names the video first. When the rule
+/// already finds that file - the ordinary case, a new `v2.mp4` beside `v1` -
+/// nothing is written, so the next render made outside kilna is found too.
+/// When the person had chosen a file by hand, or the rule finds another, the
+/// new file becomes the choice, as the ordinary edit it is: undo takes it
+/// back. A file outside the folder is the plugin's business and changes
+/// nothing. Returns the file made that is now the work's finished file,
+/// found by the rule or chosen for it - what the window says once a cut is
+/// done.
 pub fn keep_files(conn: &Connection, id: &str, files: &[String]) -> Result<Option<String>> {
     if files.is_empty() {
         return Ok(None);
@@ -641,6 +688,60 @@ mod tests {
         assert_eq!(files.len(), 1);
         assert_eq!(files[0]["name"], "mix.wav");
         assert!(files[0]["path"].as_str().unwrap().ends_with(".wav"));
+    }
+
+    /// A work of a channel keeps its track in the month's folder, beside the
+    /// other works' (v0.180): the render is handed that track, and what it
+    /// makes is called after the work, where the rule finds it.
+    #[test]
+    fn a_work_in_a_shared_folder_is_handed_its_track_and_keeps_what_is_made() {
+        let (conn, profile_id, root, song, _clip, _short) = a_family();
+        let mut config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        for kind in &mut config.work_kinds {
+            if kind.key == "song" {
+                kind.folder = Some("Month".into());
+                kind.files_named = Some("Demo – {title}".into());
+                kind.file = Some("*.mp4".into());
+            }
+        }
+        crate::profile::update_config(&conn, &profile_id, &config).unwrap();
+        let folder = root.path().join("Month");
+        std::fs::create_dir_all(folder.join("candidates")).unwrap();
+        let prefix = format!("Demo – {}", song.title);
+        for name in [
+            format!("{prefix}.mp3"),
+            format!("candidates/{prefix} (take).mp3"),
+            "Demo – Another.mp3".to_owned(),
+        ] {
+            std::fs::write(folder.join(name), b"x").unwrap();
+        }
+
+        let handed = subject(&conn, Target::Work, &song.id).unwrap();
+        let names: Vec<_> = handed["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|file| file["name"].as_str().unwrap().to_owned())
+            .collect();
+        assert_eq!(names, [format!("{prefix}.mp3")], "its own, and chosen");
+        let built = crate::build::sources(&conn, &song.id).unwrap();
+        assert_eq!(built.track_name, Some(format!("{prefix}.mp3")));
+
+        let made = folder.join(format!("{}.mp4", song.title));
+        std::fs::write(&made, b"x").unwrap();
+        let files = own_names(&conn, &song.id, vec![made.to_string_lossy().into_owned()]).unwrap();
+        let named = folder.join(format!("{prefix}.mp4"));
+        assert_eq!(files, [named.to_string_lossy().into_owned()]);
+        assert!(named.is_file() && !made.exists());
+        assert_eq!(
+            keep_files(&conn, &song.id, &files).unwrap().as_deref(),
+            files.first().map(String::as_str)
+        );
+        assert_eq!(
+            work::get(&conn, &song.id).unwrap().unwrap().file,
+            None,
+            "found by the rule, nothing chosen by hand"
+        );
     }
 
     /// Files from disk travel in a work's shape: the picture as the cover,

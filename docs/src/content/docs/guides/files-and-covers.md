@@ -398,7 +398,9 @@ plan and a report first (`import-channel/<time>/import_plan.md`, with the
 conflicts it found), `--apply` to write, a copy of the space kept first.
 
 Every one of these commands writes to the space `--space` names; with more
-than one space on the machine, `--apply` without it is refused (v0.164).
+than one space on the machine, `--apply` without it is refused (v0.164). A plan
+made without it reads the space last opened, and every report names its space in
+the first line (v0.180).
 
 `kilna --convert-notes <rules.json>` (v0.147) turns notes brought in from a
 vault into what kilna keeps them as. Which notes and headings go where is a

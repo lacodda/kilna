@@ -59,8 +59,8 @@ pub struct BuildSources {
     /// The cover is a loop that plays over and over, not a still.
     pub looped: bool,
     /// The track, whole: the work's finished file when it is one, else the
-    /// newest track attached to it, else the finished track of the first
-    /// work it is made from.
+    /// newest track attached to it, else the newest lying in its folder
+    /// (v0.180), else the finished track of the first work it is made from.
     pub track: Option<String>,
     /// What the track is called: the name it arrived under, else its file's.
     pub track_name: Option<String>,
@@ -90,6 +90,13 @@ pub fn sources(conn: &Connection, work_id: &str) -> Result<BuildSources> {
     {
         out.track_name = asset.original_name.clone().or(asset.label.clone());
         out.track = Some(asset.path);
+    }
+    if out.track.is_none() {
+        out.track = crate::folder::lying_in(conn, &config, &work)?
+            .into_iter()
+            .rev()
+            .find(|file| is_track(&file.path))
+            .map(|file| file.path);
     }
     if out.track.is_none() {
         for link in crate::link::sources(conn, work_id)? {
