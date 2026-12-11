@@ -10,8 +10,9 @@
 //! function's name - and says so when the marker is not where exactly one of it
 //! should be.
 //!
-//! Test modules are left out of the reading: a `#[cfg(test)]` block builds
-//! records and intents of its own, which are fixtures, not what the app does.
+//! Test modules are left out of the reading, written in place or in files of
+//! their own: they build records and intents, which are fixtures, not what the
+//! app does.
 
 #![allow(dead_code)]
 
@@ -41,12 +42,34 @@ pub fn backend() -> Vec<Source> {
     walk(&root.join("src-tauri/src"), &mut files);
     files.sort();
 
-    let sources: Vec<Source> = files
+    let read: Vec<(PathBuf, String)> = files
         .into_iter()
         .map(|path| {
             let raw = std::fs::read_to_string(&path)
                 .unwrap_or_else(|err| panic!("{} is readable: {err}", path.display()))
                 .replace("\r\n", "\n");
+            (path, raw)
+        })
+        .collect();
+    let of_tests: Vec<PathBuf> = read
+        .iter()
+        .flat_map(|(path, raw)| {
+            let within = children_dir(path);
+            test_files(raw)
+                .into_iter()
+                .map(move |name| within.join(name))
+        })
+        .collect();
+
+    let sources: Vec<Source> = read
+        .into_iter()
+        .filter(|(path, _)| {
+            // `x.rs`, or anything in `x/`.
+            !of_tests
+                .iter()
+                .any(|module| path.with_extension("") == *module || path.starts_with(module))
+        })
+        .map(|(path, raw)| {
             let text = without_test_modules(&raw);
             let code = code_only(&text);
             Source {
@@ -83,6 +106,43 @@ fn walk(dir: &Path, found: &mut Vec<PathBuf>) {
     }
 }
 
+/// Where a file's child modules lie: beside a `mod.rs`, `lib.rs` or `main.rs`,
+/// in a folder of its own name for any other.
+fn children_dir(path: &Path) -> PathBuf {
+    let stem = path.file_stem().unwrap_or_default();
+    if stem == "mod" || stem == "lib" || stem == "main" {
+        path.parent().expect("a file is in a folder").to_path_buf()
+    } else {
+        path.with_extension("")
+    }
+}
+
+/// A module item after `#[cfg(test)]`: its name, and whether it is written in
+/// a file of its own rather than in braces.
+fn module_after(item: &str) -> Option<(&str, bool)> {
+    let item = item.trim_start();
+    let item = match item.strip_prefix("pub") {
+        Some(rest) if rest.starts_with('(') => &rest[rest.find(')')? + 1..],
+        Some(rest) => rest,
+        None => item,
+    };
+    let rest = item.trim_start().strip_prefix("mod ")?;
+    let end = rest.find([';', '{'])?;
+    Some((rest[..end].trim(), rest[end..].starts_with(';')))
+}
+
+/// The modules a file declares for tests alone and keeps in files of their
+/// own: `#[cfg(test)] mod tests;`.
+pub fn test_files(source: &str) -> Vec<String> {
+    let code = code_only(source);
+    code.split("#[cfg(test)]")
+        .skip(1)
+        .filter_map(module_after)
+        .filter(|(_, in_a_file)| *in_a_file)
+        .map(|(name, _)| name.to_owned())
+        .collect()
+}
+
 /// The source with every `#[cfg(test)] mod … { … }` blanked to spaces.
 ///
 /// Lengths and line breaks are kept, so an offset still means the same place.
@@ -95,9 +155,10 @@ pub fn without_test_modules(source: &str) -> String {
     while let Some(found) = code[from..].find("#[cfg(test)]") {
         let at = from + found;
         let rest = &code[at + "#[cfg(test)]".len()..];
-        let item = rest.trim_start();
         from = at + "#[cfg(test)]".len();
-        if !item.starts_with("mod ") {
+        // One in a file of its own has no braces here: the next ones are the
+        // app's.
+        if !matches!(module_after(rest), Some((_, false))) {
             continue;
         }
         let Some(open) = code[at..].find('{').map(|offset| at + offset) else {

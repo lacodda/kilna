@@ -167,7 +167,7 @@ export function TaskPreviewDialog({
                         ]),
                         queryFn: () => previewBoardTask(target.workId, action.key, target.request),
                       }
-                    : queries.commentTaskPreview(target.id, action.key)
+                    : queries.commentTaskPreview(target.id, action.key, i18n.language)
   const preview = useQuery({ ...read, enabled: isOpen, staleTime: 0, retry: false })
 
   const start = useAppMutation({

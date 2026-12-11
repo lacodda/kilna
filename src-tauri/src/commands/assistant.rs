@@ -796,8 +796,10 @@ pub fn preview_comment_task(
     state: State<'_, AppState>,
     id: String,
     action: String,
+    language: Option<String>,
 ) -> Result<assistant::task::Composed> {
-    assistant::task::compose_for_comment(&state.conn(), &id, &action).map(|(composed, _)| composed)
+    assistant::task::compose_for_comment(&state.conn(), &id, &action, language.as_deref())
+        .map(|(composed, _)| composed)
 }
 
 /// Draft a reply to a comment in the background, in the voice of its channel.

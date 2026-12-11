@@ -988,20 +988,6 @@ fn comment_action<'a>(
     Ok(template)
 }
 
-/// Compose `action` against a comment: a reply, in the voice of its channel.
-///
-/// The voice is the replies already posted on the same channel, given as
-/// examples — the channel is only a word, so there is no setting to keep a
-/// voice in, and what was said there describes how the channel speaks better
-/// than a setting would. The action's method says the rest (ADR 0021).
-pub fn compose_for_comment(
-    conn: &Connection,
-    comment_id: &str,
-    action: &str,
-) -> Result<(Composed, String)> {
-    compose_for_comment_in(conn, comment_id, action, None)
-}
-
 /// The name of a window's language for a prompt: `ru` is Russian. English
 /// when the window said none.
 pub fn language_name(code: Option<&str>) -> String {
@@ -1020,9 +1006,14 @@ pub fn language_name(code: Option<&str>) -> String {
     .to_owned()
 }
 
-/// [`compose_for_comment`], the translations in the window's `language`
-/// (v0.162, FR-22 22.3).
-pub fn compose_for_comment_in(
+/// Compose `action` against a comment: a reply, in the voice of its channel.
+///
+/// The voice is the replies already posted on the same channel, given as
+/// examples — the channel is only a word, so there is no setting to keep a
+/// voice in, and what was said there describes how the channel speaks better
+/// than a setting would. The action's method says the rest (ADR 0021). The
+/// translations are in the window's `language` (v0.162, FR-22 22.3).
+pub fn compose_for_comment(
     conn: &Connection,
     comment_id: &str,
     action: &str,
@@ -1194,7 +1185,7 @@ pub fn prepare_for_comment(
     action: &str,
     language: Option<&str>,
 ) -> Result<Prepared> {
-    let (composed, profile_id) = compose_for_comment_in(conn, comment_id, action, language)?;
+    let (composed, profile_id) = compose_for_comment(conn, comment_id, action, language)?;
     let work_id = crate::comment::get(conn, comment_id)?.and_then(|comment| comment.work_id);
     prepared(conn, &profile_id, composed, work_id, action)
 }
@@ -2282,7 +2273,7 @@ mod tests {
         .unwrap();
 
         let (composed, _) =
-            compose_for_comment_in(&conn, &comment.id, "reply-to-comment", Some("ru")).unwrap();
+            compose_for_comment(&conn, &comment.id, "reply-to-comment", Some("ru")).unwrap();
 
         assert!(
             composed
@@ -2365,7 +2356,8 @@ mod tests {
         )
         .unwrap();
 
-        let (composed, _) = compose_for_comment(&conn, &comment.id, "reply-to-comment").unwrap();
+        let (composed, _) =
+            compose_for_comment(&conn, &comment.id, "reply-to-comment", None).unwrap();
 
         assert!(composed.prompt.contains("> what is the bridge about?"));
         assert!(composed.prompt.contains("from anna"));
@@ -2499,10 +2491,10 @@ mod tests {
         .id;
 
         assert!(
-            compose_for_comment(&conn, &comment.id, "read-comment").is_err(),
+            compose_for_comment(&conn, &comment.id, "read-comment", None).is_err(),
             "the reader reads screenshots, it does not draft replies"
         );
-        assert!(compose_for_comment(&conn, &comment.id, "critique").is_err());
+        assert!(compose_for_comment(&conn, &comment.id, "critique", None).is_err());
         assert!(
             compose(&conn, &work_id, "reply-to-comment", About::default()).is_err(),
             "an action about a comment is not a button on a work"
@@ -3546,7 +3538,8 @@ mod version_tests {
         )
         .unwrap();
 
-        let (composed, _) = compose_for_comment(&conn, &comment.id, "reply-to-comment").unwrap();
+        let (composed, _) =
+            compose_for_comment(&conn, &comment.id, "reply-to-comment", None).unwrap();
 
         assert!(
             composed.prompt.contains("A ceramicist."),

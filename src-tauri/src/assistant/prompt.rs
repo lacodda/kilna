@@ -961,6 +961,9 @@ pub fn canon_through(
         .collect();
     let text = current.map(|v| v.body.as_str()).unwrap_or_default();
 
+    // The banks on these cards are read on the day this work goes out.
+    let reading = crate::canon::view::Reading::of_work(conn, &work.id)?;
+
     let mut index = String::from("Every card, by name:\n");
     let mut full = Vec::new();
     for card in &cards {
@@ -983,7 +986,7 @@ pub fn canon_through(
             || named
             || root
         {
-            let seen = crate::canon::view::render(conn, &card.id, lens)?;
+            let seen = crate::canon::view::render_for(conn, &card.id, lens, &reading)?;
             if !seen.is_empty() {
                 full.push(seen);
             }

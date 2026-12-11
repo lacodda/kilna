@@ -28,8 +28,8 @@ export const pendingCommentProposals = () =>
 export const startCommentTask = (id: string, action: string, language?: string) =>
   invoke<StartedTask>('start_comment_task', { id, action, language: language ?? null })
 /** What drafting a reply would send, without sending it. */
-export const previewCommentTask = (id: string, action: string) =>
-  invoke<ComposedTask>('preview_comment_task', { id, action })
+export const previewCommentTask = (id: string, action: string, language: string) =>
+  invoke<ComposedTask>('preview_comment_task', { id, action, language })
 /** Read pasted screenshots of comments in the background, a reading per
  *  picture: as many start as there are free slots and the rest wait their
  *  turn, followed as one batch (v0.178). `today` is the person's own date,
