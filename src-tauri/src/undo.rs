@@ -584,11 +584,15 @@ pub(crate) fn reverse(
             })?;
         }
         // A picture's role goes back to the one it had; the file is not
-        // touched either way.
+        // touched either way. Nothing to give back where the log was played
+        // into a workspace without its files (see `asset.rename` below).
         "asset.setRole" => {
             let id = required(params, "id")?;
             let before = required(params, "before")?;
             apply(conn, |tx| {
+                if crate::asset::get(tx, &id)?.is_none() {
+                    return Ok(());
+                }
                 crate::asset::set_role(tx, &id, &before).map(|_| ())
             })?;
         }
