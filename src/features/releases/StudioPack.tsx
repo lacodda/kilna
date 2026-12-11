@@ -5,11 +5,12 @@ import { revealItemInDir } from '@tauri-apps/plugin-opener'
 import { Check, Copy } from 'lucide-react'
 import type { StudioItem } from '@/lib/api/types'
 import { openWorkFolder } from '@/lib/api/folders'
-import { isVideoLink, studioLink, studioPack } from '@/lib/api/studio'
+import { studioLink, studioPack } from '@/lib/api/studio'
 import { formatTypedDate, formatWeekday } from '@/lib/format'
 import { keys } from '@/lib/query/keys'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { linkFits } from '@/lib/releaseLink'
 import { say } from '@/lib/toast'
 import { say as sayLabel } from '@/lib/useProfile'
 import { Dialog } from '@/components/AppDialog'
@@ -22,24 +23,22 @@ interface Props {
   onClose: () => void
 }
 
-/** The door the pack puts out on. */
-const DOOR = 'youtube'
-
 /**
- * A batch put out on YouTube by hand (v0.159, FR-22 22.1 p.1): no API - its
- * quota is gone - and no robot driving the browser - that is how a channel
- * gets banned. One release a step: its video and cover shown in the folder
- * to drag into YouTube Studio, every field a press from the clipboard and
- * ticked once copied, the day and time in the channel's zone - said when
- * summer time makes its offset another than today's - and the link the
- * platform gave back, which marks the release out on its day or keeps it
- * booked before, and goes on to the next.
+ * A batch put out by hand (v0.159, FR-22 22.1 p.1): no API - its quota is
+ * gone - and no robot driving the browser - that is how a channel gets
+ * banned. One release a step, each on the place its own release names: its
+ * file and cover shown in the folder to drag into the platform, every field
+ * a press from the clipboard and ticked once copied, the day and time in the
+ * channel's zone - said when summer time makes its offset another than
+ * today's - and the link the platform gave back, which marks the release out
+ * once its moment has come or keeps it booked before, and goes on to the
+ * next. A booked one is marked out by itself when the moment comes.
  */
 export function StudioPack({ workIds, onClose }: Props) {
   const { t } = useTranslation()
   const pack = useQuery({
     queryKey: ['studio', 'pack', ...workIds],
-    queryFn: () => studioPack(workIds, DOOR),
+    queryFn: () => studioPack(workIds),
   })
   const [step, setStep] = useState(0)
   const [kept, setKept] = useState(0)
@@ -57,7 +56,11 @@ export function StudioPack({ workIds, onClose }: Props) {
       title={
         item === undefined
           ? t('studio.title')
-          : t('studio.titleStep', { step: step + 1, of: items.length })
+          : t('studio.titleStep', {
+              door: sayLabel(item.door),
+              step: step + 1,
+              of: items.length,
+            })
       }
       size="lg"
       dismiss={item === undefined && pack.data !== undefined ? 'close' : 'cancel'}
@@ -96,6 +99,8 @@ function Step({ item, onNext }: { item: StudioItem; onNext: (linked: boolean) =>
   const { t, i18n } = useTranslation()
   const [copied, setCopied] = useState<string[]>([])
   const [link, setLink] = useState(item.release.url ?? '')
+  const fits = linkFits(link, item.links)
+  const door = sayLabel(item.door)
 
   const copy = (key: string, text: string) => {
     navigator.clipboard.writeText(text).then(
@@ -119,8 +124,8 @@ function Step({ item, onNext }: { item: StudioItem; onNext: (linked: boolean) =>
 
   const summer = item.offset !== null && item.offset_now !== null && item.offset !== item.offset_now
   const rows: { key: string; label: string; value: string }[] = [
-    // The day as YouTube Studio's own field takes it typed: in the
-    // language the window is in, not ISO.
+    // The day as a platform's own field takes it typed: in the language
+    // the window is in, not ISO.
     ...(item.date === null
       ? []
       : [
@@ -161,9 +166,9 @@ function Step({ item, onNext }: { item: StudioItem; onNext: (linked: boolean) =>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {item.video !== null && (
-          <Button size="sm" onClick={() => reveal(item.video!)}>
-            {t('studio.showVideo')}
+        {item.file !== null && item.takes !== null && (
+          <Button size="sm" onClick={() => reveal(item.file!)}>
+            {t(`studio.show.${item.takes}`)}
           </Button>
         )}
         {item.cover !== null && (
@@ -209,27 +214,27 @@ function Step({ item, onNext }: { item: StudioItem; onNext: (linked: boolean) =>
       </ul>
 
       <div className="flex flex-col gap-1.5 border-t border-line pt-3">
-        <span className="text-sm text-dim">{t('studio.linkLabel')}</span>
+        <span className="text-sm text-dim">{t('studio.linkLabel', { door })}</span>
         <div className="flex gap-1.5">
           <Input
-            aria-label={t('studio.linkLabel')}
-            placeholder="https://youtu.be/…"
+            aria-label={t('studio.linkLabel', { door })}
+            placeholder={`https://${item.links[0] ?? ''}…`}
             value={link}
             onChange={(event) => setLink(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && isVideoLink(link)) keep.mutate()
+              if (event.key === 'Enter' && fits) keep.mutate()
             }}
           />
           <Button
             variant="primary"
-            disabled={!isVideoLink(link) || keep.isPending}
+            disabled={!fits || keep.isPending}
             onClick={() => keep.mutate()}
           >
             {t('studio.keepAndNext')}
           </Button>
         </div>
-        {link.trim() !== '' && !isVideoLink(link) && (
-          <span className="text-xs text-bad">{t('studio.notALink')}</span>
+        {link.trim() !== '' && !fits && (
+          <span className="text-xs text-bad">{t('studio.notALink', { door })}</span>
         )}
         <div>
           <Button size="sm" variant="ghost" onClick={() => onNext(false)}>

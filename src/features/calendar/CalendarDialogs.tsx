@@ -10,6 +10,7 @@ import { ReleaseEditor } from '@/features/calendar/ReleaseEditor'
 import { ShiftDialog, type ShiftStart } from '@/features/calendar/ShiftDialog'
 import { TimeOffDialog, type TimeOffStart } from '@/features/calendar/TimeOffDialog'
 import type { CalendarActions } from '@/features/calendar/useCalendarActions'
+import { StudioPack } from '@/features/releases/StudioPack'
 
 /**
  * Which of the calendar's dialogs is open, and on what. One at a time, which
@@ -23,6 +24,7 @@ export type CalendarDialog =
   | { kind: 'fields' }
   | { kind: 'timeOff'; start: TimeOffStart }
   | { kind: 'shift'; start: ShiftStart }
+  | { kind: 'putOut'; workIds: readonly string[] }
   | null
 
 interface Props {
@@ -139,6 +141,13 @@ export function CalendarDialogs({
         onPreview={(from, days) => actions.previewShift.mutate({ from, days })}
         previewing={actions.previewShift.isPending}
       />
+
+      {/* The coming days put out by hand. The batch is the one it was opened
+          on: each link kept changes the calendar behind it, and a batch read
+          afresh would lose the steps already walked. */}
+      {dialog?.kind === 'putOut' && (
+        <StudioPack workIds={dialog.workIds} onClose={() => close('putOut')(false)} />
+      )}
 
       {/* Always asked, unlike the single release's button: this replaces the
           wording of a whole month at once, and that is a great deal to walk

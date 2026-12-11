@@ -2710,7 +2710,8 @@
               "audius.co"
             ],
             "requires": [],
-            "requires_cover": true
+            "requires_cover": true,
+            "takes": "audio"
           }
         ],
         "statuses": [
@@ -3815,6 +3816,7 @@
     ],
     "work_meta_fields": [
       {
+        "compared": true,
         "key": "genre",
         "kinds": [
           "track"
@@ -3826,6 +3828,7 @@
         "type": "text"
       },
       {
+        "compared": true,
         "key": "tradition",
         "kinds": [
           "track"
@@ -3859,6 +3862,7 @@
         "type": "text"
       },
       {
+        "compared": true,
         "key": "mood",
         "kinds": [
           "track"

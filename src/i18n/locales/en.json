@@ -1993,6 +1993,14 @@
     "coverFormats": "Cover shape",
     "coverFormatsHint": "The shape of the picture a release of each kind goes out with, width to height: 16:9, 9:16, 1:1. Leave empty for no picture of its own.",
     "coverFormatInvalid": "Two whole numbers above zero with a colon between them, like 16:9.",
+    "doorFiles": "The file handed over",
+    "doorFilesHint": "What each place is given when a release is put out by hand: the work’s finished file, or the video or the track found in its folder.",
+    "doorFileOf": "The file handed to {{door}}",
+    "doorFile": {
+      "finished": "The finished file",
+      "video": "The video",
+      "audio": "The track"
+    },
     "frameLine": "Works of this kind play under a frame for their whole length: a still picture and the loop of what moves in it.",
     "coverLine": "Works of this kind go out under a cover built in the constructor: a picture, a negative and a title, written from what is chosen.",
     "coverIdeas": "Ideas for the cover on “Make…”",
@@ -2071,6 +2079,7 @@
     "fieldProtected": "Kept by every action",
     "fieldRegister": "Read by the register as",
     "fieldRegisterOf": "What the register reads {{key}} as",
+    "fieldCompared": "Releases are compared by it",
     "fieldRegisterNone": "Not read",
     "fieldRegisterAs": {
       "title": "a title",
@@ -2279,6 +2288,7 @@
     "tierUnpinned": "The score has its say again",
     "tierPinFailed": "hold the tier",
     "stageSet": "Stage set",
+    "dueFailed": "Could not mark out what went out by itself.",
     "sweepFailed": "Could not check this week's releases.",
     "cardSaveFailed": "Could not save the card.",
     "factSaveFailed": "Could not save the fact.",
@@ -2339,6 +2349,9 @@
     "someFailed_other": "{{count}} stopped without an answer",
     "tomorrowMany_one": "{{count}} release goes out tomorrow and is not ready",
     "tomorrowMany_other": "{{count}} releases go out tomorrow and are not ready",
+    "wentOut": "“{{title}}” went out",
+    "wentOutMany_one": "{{count}} release went out",
+    "wentOutMany_other": "{{count}} releases went out",
     "trayRunning_one": "kilna: {{count}} task going",
     "trayRunning_other": "kilna: {{count}} tasks going",
     "trayQueued_one": "{{count}} waiting",
@@ -4276,7 +4289,7 @@
       "noDownloads": "This system names no Downloads folder; choose the folder in Settings."
     },
     "studio": {
-      "notAVideoLink": "“{{url}}” is not a link to a video on YouTube."
+      "notALink": "“{{url}}” is not a link to something on “{{door}}”."
     },
     "analytics": {
       "empty": "The file holds no table.",
@@ -6172,6 +6185,7 @@
     "breaches_one": "{{count}} breach - read before applying:",
     "breaches_other": "{{count}} breaches - read before applying:",
     "bankTaken": "The bank: taken while not free",
+    "bankAlso": "“{{title}}” of this proposal takes it too",
     "registerSaid": "The register: spent words said"
   },
   "bank": {
@@ -6291,18 +6305,24 @@
     "trashAction_other": "Sort, and let {{count}} go"
   },
   "studio": {
-    "open": "YouTube Studio…",
-    "title": "Putting out in YouTube Studio",
-    "titleStep": "YouTube Studio · {{step}} of {{of}}",
-    "nothing": "Nothing here is ready to put out on YouTube: a release still to go out, with its video made.",
+    "open": "Put out by hand…",
+    "coming": "Put out the coming days…",
+    "comingNone": "Nothing planned for the coming two weeks is waiting to be put out.",
+    "title": "Putting out by hand",
+    "titleStep": "{{door}} · {{step}} of {{of}}",
+    "nothing": "Nothing here is ready to put out: a release still to go out, with its file made.",
     "skip": {
-      "noRelease": "nothing goes out on YouTube",
+      "noRelease": "no release is planned for it",
       "released": "already out",
-      "noVideo": "its video is not made yet"
+      "noVideo": "its video is not made yet",
+      "noAudio": "its track is not made yet"
     },
     "noDate": "no day set",
     "summer": "Summer time: that day the offset is {{then}}, not {{now}} as today.",
-    "showVideo": "Show the video",
+    "show": {
+      "video": "Show the video",
+      "audio": "Show the track"
+    },
     "showCover": "Show the cover",
     "openFolder": "Open the folder",
     "date": "Date",
@@ -6311,12 +6331,12 @@
     "copy": "Copy",
     "copied": "Copied",
     "copyField": "Copy {{label}}",
-    "linkLabel": "The link YouTube gave",
+    "linkLabel": "The link {{door}} gave",
     "keepAndNext": "Keep the link and go on →",
-    "notALink": "This is not a link to a video on YouTube.",
+    "notALink": "This is not a link to something on {{door}}.",
     "skipStep": "Skip this one",
     "released": "Marked out, with its link.",
-    "booked": "Its link is kept; it goes out on its day.",
+    "booked": "Its link is kept; it is marked out when its moment comes.",
     "linkFailed": "The link could not be kept.",
     "done_one": "Done: {{count}} link kept.",
     "done_other": "Done: {{count}} links kept."
@@ -6340,6 +6360,17 @@
     "likes": "{{n}} likes",
     "subscribers": "+{{n}} subscribers",
     "readAt": "read {{day}}",
+    "grown": "{{delta}} views since {{day}}",
+    "earlier_one": "{{count}} earlier reading",
+    "earlier_other": "{{count}} earlier readings",
+    "worked": "What worked",
+    "workedThemes": "Themes",
+    "workedTimes": "×{{times}}",
+    "workedHint": "How many times the usual of the same place its releases were watched",
+    "workedWorks_one": "{{count}} work",
+    "workedWorks_other": "{{count}} works",
+    "workedNothing": "Nothing stands out yet. A place is compared once three of its releases have numbers, a genre or a theme once two works share it.",
+    "workedPlan": "Plan the next month",
     "views_one": "{{n}} view",
     "views_other": "{{n}} views",
     "keep_one": "Keep the numbers of {{count}} release",

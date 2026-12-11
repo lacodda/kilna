@@ -26,3 +26,13 @@ pub fn keep_analytics(state: State<'_, AppState>, path: String) -> Result<u32> {
     let read = analytics::read(&conn, &active(&conn)?, &text)?;
     actions::analytics::keep(&conn, &read)
 }
+
+/// What worked: the genres and themes whose releases were watched more than
+/// the space's usual, by the numbers last read.
+#[tauri::command(async)]
+pub fn what_worked(state: State<'_, AppState>) -> Result<analytics::WhatWorked> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    let config = crate::profile::config_for(&conn, &profile_id)?;
+    analytics::what_worked(&conn, &config, &profile_id)
+}

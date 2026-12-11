@@ -251,8 +251,20 @@ pub fn read(conn: &Connection, profile_id: &str, csv: &str) -> Result<AnalyticsI
     Ok(AnalyticsImport { rows: out, columns })
 }
 
+/// How long every reading is kept whole, in days; an older month keeps its
+/// last one.
+const KEPT_WHOLE_DAYS: i64 = 60;
+
 /// A release's `meta` with these numbers kept as its analytics, said when
 /// they were read and from where.
+///
+/// A later reading does not replace the one before it: the earlier ones stay
+/// under `history`, oldest first, so a release shows how it grew (v0.180,
+/// ADR 0100). A second reading of one day corrects the first. The readings of
+/// the last two months stay whole, and an older month keeps its last one: the
+/// numbers travel in the release's own fields - through the trash, the undo
+/// and the export - and a row that grew with every export would make each of
+/// those heavier for a curve nobody reads by the day.
 pub fn with_numbers(
     meta: &Map<String, Value>,
     metrics: &BTreeMap<String, f64>,
@@ -265,9 +277,57 @@ pub fn with_numbers(
         .collect();
     numbers.insert("read_at".into(), json!(at));
     numbers.insert("from".into(), json!("youtube_studio"));
+    let history = earlier(meta.get("analytics"), at);
+    if !history.is_empty() {
+        numbers.insert("history".into(), Value::Array(history));
+    }
     out.insert("analytics".into(), Value::Object(numbers));
     out
 }
+
+/// The readings before the one made `at`: what was kept, with the reading
+/// that was the latest until now at the end.
+fn earlier(kept: Option<&Value>, at: &str) -> Vec<Value> {
+    let Some(Value::Object(latest)) = kept else {
+        return Vec::new();
+    };
+    let mut latest = latest.clone();
+    let mut points = match latest.remove("history") {
+        Some(Value::Array(points)) => points,
+        _ => Vec::new(),
+    };
+    latest.remove("from");
+    let day_of = |point: &Value| -> Option<String> {
+        point.get("read_at")?.as_str()?.get(..10).map(str::to_owned)
+    };
+    let latest = Value::Object(latest);
+    let today = at.get(..10).unwrap_or(at);
+    if day_of(&latest).is_some_and(|day| day != today) {
+        points.push(latest);
+    }
+    let whole_from = crate::layout::shift_date(today, -KEPT_WHOLE_DAYS).unwrap_or_default();
+    let days: Vec<Option<String>> = points.iter().map(day_of).collect();
+    points
+        .into_iter()
+        .enumerate()
+        .filter(|(index, _)| {
+            let Some(day) = &days[*index] else {
+                return false;
+            };
+            // The last of its month, or recent enough to stay.
+            let month = day.get(..7);
+            let last = days
+                .get(index + 1)
+                .and_then(Option::as_deref)
+                .is_none_or(|next| next.get(..7) != month);
+            day.as_str() >= whole_from.as_str() || last
+        })
+        .map(|(_, point)| point)
+        .collect()
+}
+
+mod worked;
+pub use worked::{WhatWorked, WorkedGroup, WorkedValue, what_worked};
 
 #[cfg(test)]
 mod tests;

@@ -62,8 +62,10 @@ export type Decoded =
   | { state: 'loading' }
   /** No Web Audio here: the timeline still works, without a waveform or a
    *  preview of the sound. */
-  | { state: 'unsupported' }
-  | { state: 'failed'; reason: string }
+  | { state: 'unsupported'; length: number | null }
+  /** The window cannot decode it. Its length is then the file's own word
+   *  (v0.180), so the timeline is still laid on the whole track. */
+  | { state: 'failed'; reason: string; length: number | null }
   | { state: 'ready'; buffer: AudioBuffer; peaks: number[]; peak: number; length: number }
 
 /** How many bars a waveform is drawn with. */
@@ -71,7 +73,10 @@ const BARS = 600
 
 /** The track at `path`, decoded once per path. */
 export function useDecoded(path: string | null | undefined): Decoded {
-  const [decoded, setDecoded] = useState<{ path: string | null; value: Decoded }>({
+  const [decoded, setDecoded] = useState<{
+    path: string | null
+    value: Decoded | { state: 'failed'; reason: string }
+  }>({
     path: null,
     value: { state: 'none' },
   })
@@ -113,8 +118,15 @@ export function useDecoded(path: string | null | undefined): Decoded {
       gone = true
     }
   }, [wanted, supported])
+  const failed = decoded.path === wanted && decoded.value.state === 'failed'
+  const said = useQuery({
+    ...queries.trackLength(wanted ?? ''),
+    enabled: wanted !== null && (!supported || failed),
+  })
+  const length = said.data ?? null
   if (wanted === null) return { state: 'none' }
-  if (!supported) return { state: 'unsupported' }
+  if (!supported) return { state: 'unsupported', length }
   // Until the track at this path is decoded, it is being read.
-  return decoded.path === wanted ? decoded.value : { state: 'loading' }
+  if (decoded.path !== wanted) return { state: 'loading' }
+  return decoded.value.state === 'failed' ? { ...decoded.value, length } : decoded.value
 }

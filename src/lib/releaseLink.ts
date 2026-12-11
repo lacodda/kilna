@@ -65,6 +65,33 @@ export function readLink(url: string, doors: readonly ReleaseKind[]): LinkReadin
 }
 
 /**
+ * Whether a link is one to something at the place `patterns` describe - the
+ * rule the backend holds it to (`is_link_at`), said before the press. Any
+ * address fits a place that names none, and a link copied without its scheme
+ * is a link all the same. The place's own door, with nothing after it, is
+ * not what went out through it.
+ */
+export function linkFits(url: string, patterns: readonly string[]): boolean {
+  const text = url.trim()
+  if (text === '' || /\s/.test(text)) return false
+  let parsed: URL
+  try {
+    parsed = new URL(text.includes('://') ? text : `https://${text}`)
+  } catch {
+    return false
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
+  if (!/^[a-z\d][a-z\d.-]*\.[a-z\d-]*[a-z\d]$/.test(host)) return false
+  if (patterns.length === 0) return true
+  const after = `${parsed.pathname}${parsed.search}${parsed.hash}`
+  return patterns.some((pattern) => {
+    const weight = matches(pattern, host, parsed.pathname)
+    return weight !== null && after.slice(weight[1]).replace(/[/?#&]/g, '') !== ''
+  })
+}
+
+/**
  * How well one pattern holds a link: the length of its host and of its
  * path, or null when it does not hold it. A host holds itself and its
  * subdomains - `youtube.com` holds `m.youtube.com` - and never a host that

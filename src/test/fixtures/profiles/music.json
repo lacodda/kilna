@@ -4877,7 +4877,8 @@
               "soundcloud.com"
             ],
             "requires": [],
-            "requires_cover": true
+            "requires_cover": true,
+            "takes": "audio"
           }
         ],
         "statuses": [
@@ -5540,6 +5541,7 @@
         "type": "text"
       },
       {
+        "compared": true,
         "key": "direction",
         "kinds": [
           "song",
@@ -5552,6 +5554,7 @@
         "type": "text"
       },
       {
+        "compared": true,
         "key": "mood",
         "kinds": [
           "song"

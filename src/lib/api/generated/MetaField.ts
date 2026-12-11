@@ -58,4 +58,12 @@ protected?: boolean,
  * track's sound design with what its sound is made of (`sound_combo`).
  * Absent: the register does not read it.
  */
-register?: TermScope, };
+register?: TermScope, 
+/**
+ * Whether releases are compared by what the field says (v0.180): a
+ * genre, a tradition, a mood - the dashboard names the values whose
+ * releases were watched more than the space's usual. Absent is no; a
+ * `false` is kept as written, so a comparison the owner took off a
+ * shipped field stays off.
+ */
+compared?: boolean, };

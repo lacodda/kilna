@@ -305,6 +305,7 @@ fn a_door_learns_what_it_needs_and_keeps_what_the_owner_took_off() {
         for door in &mut kind.release_kinds {
             door.requires_cover = None;
             door.links.clear();
+            door.takes = None;
             for field in &mut door.fields {
                 field.required = None;
             }
@@ -338,6 +339,17 @@ fn a_door_learns_what_it_needs_and_keeps_what_the_owner_took_off() {
         "the description the owner made optional stays optional"
     );
     assert!(youtube.links.iter().any(|link| link == "youtu.be"));
+    assert_eq!(
+        config
+            .vocabulary("audio")
+            .release_kinds
+            .iter()
+            .find(|d| d.key == "streaming")
+            .unwrap()
+            .takes,
+        Some(config::DoorFile::Audio),
+        "a streaming service takes the track"
+    );
     let premiere = video
         .release_kinds
         .iter()

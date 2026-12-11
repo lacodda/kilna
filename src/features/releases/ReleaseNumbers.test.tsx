@@ -35,6 +35,25 @@ describe('a release’s numbers', () => {
     expect(screen.getByText(/read /)).toBeInTheDocument()
   })
 
+  it('says how it grew since the reading before, and keeps every earlier one', () => {
+    mount({
+      analytics: {
+        views: 1500,
+        read_at: '2026-11-19T10:00:00.000Z',
+        history: [
+          { views: 400, read_at: '2026-10-30T10:00:00.000Z' },
+          { views: 1200, ctr: 5, read_at: '2026-11-12T10:00:00.000Z' },
+        ],
+      },
+    })
+    expect(screen.getByText(/1,500 views · \+300 views since /)).toBeInTheDocument()
+    expect(screen.getByText('2 earlier readings')).toBeInTheDocument()
+    const earlier = screen.getAllByRole('listitem').map((row) => row.textContent)
+    expect(earlier).toHaveLength(2)
+    expect(earlier[0]).toMatch(/1,200 views · CTR 5\.0%$/)
+    expect(earlier[1]).toMatch(/400 views$/)
+  })
+
   it('says nothing for a release never read', () => {
     const { container } = mount({ title: 'Dawn' })
     expect(container.textContent).toBe('')

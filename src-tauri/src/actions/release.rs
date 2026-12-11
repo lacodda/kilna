@@ -667,6 +667,33 @@ fn mark_batch(conn: &Connection, ids: &[String]) -> Result<(BulkOutcome, Vec<(St
     })
 }
 
+/// Mark out what went out by itself: the releases booked on their platforms,
+/// their links kept, whose moment has come (v0.180, ADR 0099).
+///
+/// Each is marked as a person marks one - a line of its own in the history,
+/// its bank items used on its day - and all in one unit, so one undo takes
+/// the sweep back whole. Put back by hand or by that undo, a release is not
+/// marked by a sweep again: see [`crate::studio::due`].
+pub fn mark_due(conn: &Connection, now: &str, today: &str) -> Result<Vec<Release>> {
+    let profile_id = super::active_profile_id(conn)?;
+    let due = crate::studio::due(conn, &profile_id, now, today)?;
+    if due.is_empty() {
+        return Ok(due);
+    }
+    atomically(conn, |tx| {
+        due.iter()
+            .map(|one| {
+                let day = one
+                    .scheduled_at
+                    .as_deref()
+                    .and_then(|at| at.get(..10))
+                    .map(str::to_owned);
+                mark_released(tx, &one.id, None, day, None)
+            })
+            .collect()
+    })
+}
+
 /// Undoing the mark: it did not go out after all.
 ///
 /// The work's status follows on its own — it is derived from the facts. The

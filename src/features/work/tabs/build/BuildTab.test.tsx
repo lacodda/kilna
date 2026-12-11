@@ -105,6 +105,17 @@ describe('the Build tab', () => {
     })
   })
 
+  // v0.180: a track the window cannot decode still has its length - the
+  // file's own - so the timeline is laid on the whole of it.
+  it('lays the timeline on the length the file says when it cannot be decoded', async () => {
+    backend.answer('track_length', () => 187.4)
+    const { client } = renderApp(`/works/${IDS.video}/build`)
+    await settled(client)
+    const end = await screen.findByRole('textbox', { name: en.build.trimEnd })
+    await waitFor(() => expect(end).toHaveAttribute('placeholder', '3:07.4'))
+    expect(backend.argsOf('track_length')[0]).toEqual({ path: 'C:/media/mix.wav' })
+  })
+
   it('takes the gain the measure says brings the track to the loudness set', async () => {
     backend.answer('run_plugin', () => ({
       message: null,

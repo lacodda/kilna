@@ -7,6 +7,7 @@ import { TrayIcon } from '@tauri-apps/api/tray'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { setTrayWords } from '@/lib/api/shell'
 import { badgeDisc, badgedIcon, trayLine } from '@/lib/badge'
+import { useDueSweep } from '@/lib/dueSweep'
 import { today } from '@/lib/month'
 import { hearNoticeClicks, watchPresence } from '@/lib/outward'
 import { queries } from '@/lib/query/queries'
@@ -35,6 +36,7 @@ export function Outside() {
   useTrayWords()
   useBadges()
   useDaySweep()
+  useGoingOut()
   useNoticeClicks()
   return null
 }
@@ -131,6 +133,37 @@ function useDaySweep() {
     // nothing new - every warning is written once.
   }, [sweepWeek, t])
 }
+
+/**
+ * What is booked on its platform, marked out as its moment passes: looked
+ * for at start - the moment may have come while kilna was closed - and every
+ * minute after.
+ */
+function useGoingOut() {
+  const { t } = useTranslation()
+  const markDue = useDueSweep()
+
+  useEffect(() => {
+    // Said once, not once a minute: a space that cannot be written to
+    // answers the same every time.
+    let failed = false
+    const sweep = () => {
+      markDue().then(
+        () => {
+          failed = false
+        },
+        (cause: unknown) => {
+          if (!failed) say.failedTo(t('toast.dueFailed'), cause)
+          failed = true
+        },
+      )
+    }
+    sweep()
+    const tick = setInterval(sweep, DAY_CHECK_MS)
+    return () => clearInterval(tick)
+  }, [markDue, t])
+}
+
 /**
  * A click on a notification opens what it was about; and where the window is
  * - in front, behind another program, behind the tray - is kept from the

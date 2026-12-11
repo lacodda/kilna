@@ -1269,6 +1269,20 @@ fn a_door_knows_its_links_by_a_host_and_a_path() {
     );
 }
 
+/// What a place is handed: its own word, else what the kind's rule for the
+/// finished file names, else nothing at all.
+#[test]
+fn a_door_takes_its_own_file_or_the_finished_one() {
+    let mut door = ReleaseKind::new("shelf", "Shelf", &[]);
+    assert_eq!(door.file_for(None), None);
+    assert_eq!(door.file_for(Some("video/*.mp4")), Some(DoorFile::Video));
+    assert_eq!(door.file_for(Some("*.wav")), Some(DoorFile::Audio));
+    assert_eq!(door.file_for(Some("*.pdf")), None);
+    door.takes = Some(DoorFile::Audio);
+    assert_eq!(door.file_for(Some("*.mp4")), Some(DoorFile::Audio));
+    assert_eq!(door.file_for(None), Some(DoorFile::Audio));
+}
+
 /// Every shipped door that says what a release of it carries says what
 /// it cannot go without (v0.97): a door of fields none of which is needed
 /// would be ready with every box empty.

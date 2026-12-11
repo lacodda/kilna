@@ -91,7 +91,7 @@ export function VideoEditor({
 }: Props) {
   const { t } = useTranslation()
   const decoded = useDecoded(sources.track)
-  const length = decoded.state === 'ready' ? decoded.length : (line.trim_end ?? 0)
+  const length = ('length' in decoded ? decoded.length : null) ?? line.trim_end ?? 0
   const plan = planOf(line, length, defaults)
   const clipping = decoded.state === 'ready' && clips(decoded.peak, plan.gainDb)
 

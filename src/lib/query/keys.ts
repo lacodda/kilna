@@ -205,6 +205,9 @@ export const keys = {
    *  bank's offers, a proposal's checklist. Under the canon, and refreshed by
    *  a write to a work, a release or a collection as well (`refresh`). */
   measured: ['canon', 'measured'] as const,
+  /** Under `measured`: what worked is read off the works' fields and their
+   *  releases' numbers, as the quotas are. */
+  whatWorked: ['canon', 'measured', 'worked'] as const,
   bankOffers: (workId: string, field: string) =>
     ['canon', 'measured', 'bank', workId, field] as const,
   proposalCheck: (messageId: string) => ['canon', 'measured', 'proposal', messageId] as const,
@@ -319,6 +322,7 @@ export const keys = {
 
   plugins: ['plugins'] as const,
   buildSources: (workId: string) => ['plugins', 'build', workId] as const,
+  trackLength: (path: string) => ['plugins', 'trackLength', path] as const,
   buildEndings: ['buildEndings'] as const,
   pluginsFolder: ['pluginsFolder'] as const,
 

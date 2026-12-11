@@ -1,15 +1,17 @@
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import type { ReleaseKind, WorkKind } from '@/lib/api/types'
+import type { DoorFile, ReleaseKind, WorkKind } from '@/lib/api/types'
 import { say as sayLabel } from '@/lib/useProfile'
+import { Select } from '@/components/AppSelect'
 import { FieldGroup } from '@/components/ui/field'
 import { CheckedInput } from '@/features/settings/CheckedInput'
 
 /**
  * What a kind says about the works made from others and the pictures they go
  * out with (v0.86, ADR 0047): the title a work of it takes when it is made
- * from another, the shape of each door's cover, and - read only - whether its
- * works go out under a cover and play under a frame.
+ * from another, the shape of each door's cover, the file each door is handed
+ * (v0.180), and - read only - whether its works go out under a cover and play
+ * under a frame.
  *
  * The cover and the frame are not words to rename but facts of the kind's
  * shape, like a key: the tabs a work of it has hang on them, and the place
@@ -29,6 +31,10 @@ export function PublicationEditor({
   // one already, which must stay reachable to be changed or cleared.
   const pictured = kind.cover === true || kind.frame === true
   const shaped = doors.filter((door) => pictured || (door.cover_format ?? null) !== null)
+
+  // A door is handed a file where its works are finished as one, or where the
+  // profile says which it takes.
+  const handed = doors.filter((door) => kind.file != null || door.takes != null)
 
   const setDoor = (key: string, changes: Partial<ReleaseKind>) =>
     onChange({
@@ -73,6 +79,34 @@ export function PublicationEditor({
                   onCommit={(text) =>
                     setDoor(door.key, { cover_format: text === '' ? null : text })
                   }
+                />
+              </li>
+            ))}
+          </ul>
+        </FieldGroup>
+      )}
+
+      {handed.length > 0 && (
+        <FieldGroup label={t('editor.doorFiles')} help={t('editor.doorFilesHint')}>
+          <ul className="flex flex-col gap-1.5">
+            {handed.map((door) => (
+              <li key={door.key} className="flex items-center gap-2 text-xs text-dim">
+                <code aria-hidden className="font-mono">
+                  {door.key}
+                </code>
+                <span className="min-w-0 flex-1 truncate">{sayLabel(door.label)}</span>
+                <Select
+                  className="w-44"
+                  aria-label={t('editor.doorFileOf', { door: sayLabel(door.label) })}
+                  placeholder={t('editor.doorFile.finished')}
+                  value={door.takes ?? ''}
+                  onChange={(file) =>
+                    setDoor(door.key, { takes: file === '' ? undefined : (file as DoorFile) })
+                  }
+                  options={[
+                    { value: 'video', label: t('editor.doorFile.video') },
+                    { value: 'audio', label: t('editor.doorFile.audio') },
+                  ]}
                 />
               </li>
             ))}

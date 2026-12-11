@@ -30,6 +30,10 @@ const READ_AS: TermScope[] = ['title', 'visual_motif', 'sound_combo']
  *  only thing an action could reword. */
 const holdsWords = (type: FieldType) => type === 'text' || type === 'multiline' || type === 'list'
 
+/** The types whose values fall into groups releases can be compared by: a
+ *  line, a choice, a list - never a paragraph, a number or a day. */
+const COMPARABLE: ReadonlySet<FieldType> = new Set(['text', 'choice', 'list'])
+
 /**
  * What a field becomes under another type: what only one type means goes with
  * the type - a choice's answers, a text's numbering, a start of the old
@@ -42,6 +46,7 @@ function retyped(field: MetaField, type: FieldType): Partial<MetaField> {
     numbered_from: type === 'text' ? field.numbered_from : undefined,
     default: type === field.type ? field.default : undefined,
     register: holdsWords(type) ? field.register : undefined,
+    compared: COMPARABLE.has(type) ? field.compared : undefined,
   }
 }
 
@@ -108,6 +113,17 @@ export function MetaFieldsEditor({
                 onCheckedChange={(on) => set({ protected: on || undefined })}
               >
                 {t('editor.fieldProtected')}
+              </Switch>
+            )}
+            {/* A genre, a mood: the dashboard names the values that did
+                better than usual (v0.180). Taken off, it is written `false`,
+                so the next start does not bring the shipped word back. */}
+            {COMPARABLE.has(field.type) && (
+              <Switch
+                checked={field.compared ?? false}
+                onCheckedChange={(compared) => set({ compared })}
+              >
+                {t('editor.fieldCompared')}
               </Switch>
             )}
           </div>

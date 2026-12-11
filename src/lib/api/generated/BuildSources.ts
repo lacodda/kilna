@@ -14,8 +14,8 @@ picture: string | null,
 looped: boolean, 
 /**
  * The track, whole: the work's finished file when it is one, else the
- * newest track attached to it, else the finished track of the first
- * work it is made from.
+ * newest track attached to it, else the newest lying in its folder
+ * (v0.180), else the finished track of the first work it is made from.
  */
 track: string | null, 
 /**
