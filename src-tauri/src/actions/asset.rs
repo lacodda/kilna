@@ -337,6 +337,33 @@ mod tests {
         assert_eq!(rename(&conn, &kept.id, None).unwrap().label, None);
     }
 
+    /// A log played where the files never came - rows of files are not
+    /// replayed - takes a role back by doing nothing (v0.180).
+    #[test]
+    fn the_role_of_a_file_that_is_not_here_is_taken_back_quietly() {
+        let (conn, profile_id, media) = fixtures::workspace_with_media();
+        let card = fixtures::card(&conn, &profile_id, "character", "Mara");
+        let kept = attach(
+            &conn,
+            media.path(),
+            &fixtures::file(media.path(), "mara.png")
+                .display()
+                .to_string(),
+            NewAsset {
+                note_id: Some(card.id.clone()),
+                kind: Some("reference".into()),
+                ..NewAsset::default()
+            },
+        )
+        .unwrap();
+        crate::actions::canon::set_picture_role(&conn, &kept.id, "portrait").unwrap();
+        conn.execute("DELETE FROM asset WHERE id = ?1", [&kept.id])
+            .unwrap();
+
+        let offer = crate::undo::last(&conn).unwrap().unwrap();
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+    }
+
     /// A file kilna kept in `media/` before the space had a media folder is
     /// sent to its work's folder by its kind: the bytes leave `media/`, a
     /// second send is refused, an undo brings it back, and once it lies
