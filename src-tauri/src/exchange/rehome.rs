@@ -681,23 +681,27 @@ pub fn apply(
 
 /// Write a plan, and what applying it did when it was applied, into `dir`:
 /// `migration_plan.json` whole, and `migration_plan.md` to read.
-pub fn report(dir: &Path, plan: &Plan, applied: Option<&Applied>) -> Result<()> {
+pub fn report(dir: &Path, space: &str, plan: &Plan, applied: Option<&Applied>) -> Result<()> {
     std::fs::create_dir_all(dir)?;
-    let whole = serde_json::json!({ "plan": plan, "applied": applied });
+    let whole = serde_json::json!({ "space": space, "plan": plan, "applied": applied });
     std::fs::write(
         dir.join("migration_plan.json"),
         serde_json::to_string_pretty(&whole)?,
     )?;
-    std::fs::write(dir.join("migration_plan.md"), page(plan, applied))?;
+    std::fs::write(dir.join("migration_plan.md"), page(space, plan, applied))?;
     Ok(())
 }
 
 /// The plan as a page.
-fn page(plan: &Plan, applied: Option<&Applied>) -> String {
+fn page(space: &str, plan: &Plan, applied: Option<&Applied>) -> String {
     use std::fmt::Write as _;
     let cell = |text: &str| text.replace('|', "\\|");
     let mut page = String::new();
-    let _ = writeln!(page, "# Moving the folders of `{}`\n", plan.root);
+    let _ = writeln!(
+        page,
+        "# Moving the folders of {space}, under `{}`\n",
+        plan.root
+    );
     match applied {
         None => {
             let _ = writeln!(
@@ -860,7 +864,7 @@ pub fn run(
     } else {
         None
     };
-    report(&dir, &planned, applied.as_ref())?;
+    report(&dir, &found.name, &planned, applied.as_ref())?;
     Ok(dir)
 }
 
@@ -1169,7 +1173,7 @@ mod tests {
         assert_eq!(planned.left.len(), 1);
         assert!(planned.left[0].reason.contains("2 works"));
         let dir = root.join("report");
-        report(&dir, &planned, None).unwrap();
+        report(&dir, "Demo", &planned, None).unwrap();
         let page = read(&dir.join("migration_plan.md")).unwrap();
         assert!(page.contains("Left where it is"));
         assert!(page.contains("nothing was moved"));

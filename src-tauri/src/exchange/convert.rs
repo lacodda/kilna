@@ -1122,21 +1122,21 @@ pub fn run(
     } else {
         None
     };
-    report(&dir, &planned, applied.as_ref())?;
+    report(&dir, &found.name, &planned, applied.as_ref())?;
     Ok(dir)
 }
 
 /// The plan as `convert_plan.json` and a page, `convert_plan.md`.
-fn report(dir: &Path, plan: &Plan, applied: Option<&Applied>) -> Result<()> {
+fn report(dir: &Path, space: &str, plan: &Plan, applied: Option<&Applied>) -> Result<()> {
     use std::fmt::Write as _;
     std::fs::create_dir_all(dir)?;
-    let whole = json!({ "plan": plan, "applied": applied });
+    let whole = json!({ "space": space, "plan": plan, "applied": applied });
     std::fs::write(
         dir.join("convert_plan.json"),
         serde_json::to_string_pretty(&whole)?,
     )?;
     let mut page = String::new();
-    let _ = writeln!(page, "# Converting notes\n");
+    let _ = writeln!(page, "# Converting the notes of {space}\n");
     match applied {
         None => {
             let _ = writeln!(

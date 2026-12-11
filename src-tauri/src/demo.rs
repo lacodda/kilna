@@ -876,15 +876,13 @@ pub fn stand(app_dir: &std::path::Path) -> Result<Vec<(String, DemoReport)>> {
     Ok(made)
 }
 
-/// Seed the demo into one space of an application folder: the one named, or
-/// the one kilna last opened - when it holds no works yet.
+/// Seed the demo into one space of an application folder while it holds no
+/// works yet: the one named, or the only one there is. With several, a guess
+/// is refused as every migration refuses it (v0.180).
 pub fn seed_space(app_dir: &std::path::Path, name: Option<&str>) -> Result<(String, DemoReport)> {
     use crate::space::registry;
     let app = crate::db::open_app(&app_dir.join(crate::db::APP_DATABASE_FILE))?;
-    let found = match name {
-        Some(name) => registry::by_name(&app, app_dir, name)?,
-        None => registry::newest(&app, app_dir)?.ok_or_else(|| Error::refused("space.none"))?,
-    };
+    let found = crate::exchange::target_space(&app, app_dir, name, true)?;
     let folder = registry::folder(&app, app_dir, &found.id)?;
     let (conn, held_by) = crate::state::open_space(&folder, crate::state::Role::Companion)?;
     if held_by.is_some() {

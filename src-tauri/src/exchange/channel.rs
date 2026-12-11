@@ -44,6 +44,9 @@ pub struct Track {
     pub suno: Option<String>,
     pub cover: Option<String>,
     pub release: Map<String, Value>,
+    /// What its planned slot is told when no pack books it yet: the
+    /// playlists the plan names for it (v0.180).
+    pub note: Option<String>,
     /// The files of its month's media folder named after it: its track,
     /// its picture.
     pub files: Vec<String>,
@@ -173,23 +176,46 @@ fn passport(readme: &[Section], plan: &mut Plan) {
     }
 }
 
+/// The words a plan's columns are known by, in either language.
+const TRADITION: &[&str] = &["традиц", "tradition"];
+const GENRE: &[&str] = &["жанр", "genre"];
+const TEMPO: &[&str] = &["bpm"];
+const SOUND: &[&str] = &["звук", "sound"];
+const COVER: &[&str] = &["обложк", "cover"];
+const ARTIST: &[&str] = &["худ", "artist"];
+const PLAYLISTS: &[&str] = &["плейлист", "playlist"];
+const COLUMNS: [&[&str]; 7] = [TRADITION, GENRE, TEMPO, SOUND, COVER, ARTIST, PLAYLISTS];
+
+/// Whether a column's heading says one of `words`.
+fn headed(header: &str, words: &[&str]) -> bool {
+    let header = header.to_lowercase();
+    words.iter().any(|word| header.contains(word))
+}
+
 /// A plan row's cell by the words of its column.
 fn cell<'a>(cells: &'a [(String, String)], words: &[&str]) -> Option<&'a str> {
     cells
         .iter()
-        .find(|(header, _)| {
-            let header = header.to_lowercase();
-            words.iter().any(|word| header.contains(word))
-        })
+        .find(|(header, _)| headed(header, words))
         .map(|(_, value)| value.as_str())
         .filter(|value| !value.is_empty())
 }
 
+/// What a planned row says of its track.
+#[derive(Default)]
+struct Told {
+    fields: Map<String, Value>,
+    release: Map<String, Value>,
+    note: Option<String>,
+    /// What it says that no field took.
+    unplaced: Vec<String>,
+}
+
 /// A planned track's fields, read off its row.
-fn fields_of(track: &read::PlannedTrack) -> (Map<String, Value>, Map<String, Value>) {
-    let mut fields = Map::new();
-    let mut release = Map::new();
-    if let Some(formula) = cell(&track.cells, &["традиц", "tradition"]) {
+fn fields_of(track: &read::PlannedTrack) -> Told {
+    let mut told = Told::default();
+    let fields = &mut told.fields;
+    if let Some(formula) = cell(&track.cells, TRADITION) {
         match formula
             .split_once('×')
             .or_else(|| formula.split_once(" x "))
@@ -203,25 +229,39 @@ fn fields_of(track: &read::PlannedTrack) -> (Map<String, Value>, Map<String, Val
             }
         }
     }
-    if let Some(sound) = cell(&track.cells, &["bpm"]) {
+    // A genre in a column of its own (v0.180), beside a tradition's or alone.
+    if let Some((_, genre)) = track.cells.iter().find(|(header, value)| {
+        headed(header, GENRE) && !headed(header, TRADITION) && !value.is_empty()
+    }) {
+        fields.insert("genre".into(), json!(genre));
+    }
+    if let Some(sound) = cell(&track.cells, TEMPO) {
         let parts: Vec<&str> = sound.split('·').map(str::trim).collect();
-        if let Some(bpm) = parts.first().and_then(|bpm| bpm.parse::<f64>().ok()) {
-            fields.insert("bpm".into(), json!(bpm));
+        match parts.first().map(|bpm| (bpm, bpm.parse::<f64>())) {
+            Some((_, Ok(bpm))) => {
+                fields.insert("bpm".into(), json!(bpm));
+            }
+            Some((said, Err(_))) if !matches!(*said, "" | "-" | "–" | "—") => {
+                told.unplaced
+                    .push(format!("a tempo that is not a number: {said}"));
+            }
+            _ => {}
         }
         if let Some(key) = parts.get(1).filter(|key| !key.is_empty()) {
             fields.insert("key".into(), json!(key));
         }
-        if let Some(mood) = parts.get(2).filter(|mood| !mood.is_empty()) {
+        let mood = parts.get(2..).unwrap_or_default().join(" · ");
+        if !mood.is_empty() {
             fields.insert("mood".into(), json!(mood));
         }
     }
-    if let Some(sound) = cell(&track.cells, &["звук", "sound"]) {
+    if let Some(sound) = cell(&track.cells, SOUND) {
         fields.insert("sound_design".into(), json!(sound));
     }
-    if let Some(cover) = cell(&track.cells, &["обложк", "cover"]) {
+    if let Some(cover) = cell(&track.cells, COVER) {
         fields.insert("cover_idea".into(), json!(cover));
     }
-    if let Some(artist) = cell(&track.cells, &["худ", "artist"]) {
+    if let Some(artist) = cell(&track.cells, ARTIST) {
         fields.insert("artist_register".into(), json!(artist));
     }
     let mut flags = Vec::new();
@@ -231,13 +271,26 @@ fn fields_of(track: &read::PlannedTrack) -> (Map<String, Value>, Map<String, Val
     if track.vocal {
         flags.push(json!("vocalise"));
     }
+    if track.sung {
+        flags.push(json!("vocal"));
+    }
     if !flags.is_empty() {
         fields.insert("slot_flags".into(), Value::Array(flags));
     }
-    if let Some(playlists) = cell(&track.cells, &["плейлист", "playlist"]) {
-        release.insert("playlists".into(), json!(playlists));
+    if let Some((header, playlists)) = track
+        .cells
+        .iter()
+        .find(|(header, value)| headed(header, PLAYLISTS) && !value.is_empty())
+    {
+        told.release.insert("playlists".into(), json!(playlists));
+        // Said in the plan's own words: no field of a planned slot is for it.
+        told.note = Some(format!("{header}: {playlists}"));
     }
-    (fields, release)
+    for mark in &track.unread {
+        told.unplaced
+            .push(format!("a mark with no meaning here: {mark}"));
+    }
+    told
 }
 
 /// A pack's title out of its heading: `<channel> – <title> (<formula>)`.
@@ -324,9 +377,10 @@ pub fn plan(conn: &Connection, profile_id: &str, channel: &Channel) -> Result<Pl
     let existing = |title: &str| {
         works
             .iter()
-            .find(|work| work.title.trim().to_lowercase() == title.trim().to_lowercase())
+            .find(|work| read::bare(&work.title) == read::bare(title))
             .map(|work| work.work_id.clone())
     };
+    let mut unread: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
     for month in &channel.plan {
         let mut planned = Month {
             month: month.month.clone(),
@@ -335,17 +389,36 @@ pub fn plan(conn: &Connection, profile_id: &str, channel: &Channel) -> Result<Pl
             tracks: Vec::new(),
         };
         for track in &month.tracks {
-            let (fields, release) = fields_of(track);
+            let told = fields_of(track);
+            for one in &told.unplaced {
+                out.conflicts
+                    .push(format!("{} {}: {one}", track.date, track.title));
+            }
+            unread.extend(
+                track
+                    .cells
+                    .iter()
+                    .filter(|(header, value)| {
+                        !value.is_empty() && !COLUMNS.iter().any(|words| headed(header, words))
+                    })
+                    .map(|(header, _)| header.as_str()),
+            );
             planned.tracks.push(Track {
                 date: track.date.clone(),
                 title: track.title.clone(),
                 existing: existing(&track.title),
-                fields,
-                release,
+                fields: told.fields,
+                release: told.release,
+                note: told.note,
                 ..Track::default()
             });
         }
         out.months.push(planned);
+    }
+    for header in unread {
+        out.conflicts.push(format!(
+            "the plan's column \"{header}\" is not read: no field of a track is for it"
+        ));
     }
     // The packs fill the plan's tracks of the same title: the prompt, the
     // cover, what the release goes out under.
@@ -355,7 +428,7 @@ pub fn plan(conn: &Connection, profile_id: &str, channel: &Channel) -> Result<Pl
             .months
             .iter_mut()
             .flat_map(|month| month.tracks.iter_mut())
-            .find(|track| track.title.to_lowercase() == title.to_lowercase());
+            .find(|track| read::bare(&track.title) == read::bare(&title));
         let Some(track) = found else {
             out.conflicts.push(format!(
                 "{} {title}: a pack track no plan row names",
@@ -392,6 +465,47 @@ pub fn plan(conn: &Connection, profile_id: &str, channel: &Channel) -> Result<Pl
     Ok(out)
 }
 
+/// Give a track brought in before what its row says and it does not hold
+/// (v0.180): a field left empty, the note of its slot. What it holds stays.
+/// Says whether there was anything to give.
+fn fill(conn: &Connection, work_id: &str, track: &Track) -> Result<bool> {
+    use crate::actions;
+    let Some(work) = crate::work::get(conn, work_id)? else {
+        return Ok(false);
+    };
+    let missing: Map<String, Value> = track
+        .fields
+        .iter()
+        .filter(|(key, _)| work.meta.get(key.as_str()).is_none_or(Value::is_null))
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    let mut filled = !missing.is_empty();
+    if filled {
+        actions::work::update(
+            conn,
+            work_id,
+            crate::work::WorkPatch {
+                meta: Some(missing),
+                ..crate::work::WorkPatch::default()
+            },
+        )?;
+    }
+    if let (Some(note), Some(slot)) = (&track.note, crate::work_plan::of_work(conn, work_id)?)
+        && slot.note.is_none()
+    {
+        actions::work_plan::update(
+            conn,
+            &slot.id,
+            crate::work_plan::WorkPlanPatch {
+                note: Some(Some(note.clone())),
+                ..crate::work_plan::WorkPlanPatch::default()
+            },
+        )?;
+        filled = true;
+    }
+    Ok(filled)
+}
+
 /// The files of a channel's media named after its tracks: under
 /// `<root>/<YYYY-MM>/<channel> - <YYYY-MM>/`, each file called as its pack
 /// is - `<channel> – <title> (<formula>).<ext>`.
@@ -413,11 +527,11 @@ pub fn media(plan: &mut Plan, root: &Path, channel: &str) {
             let Some(stem) = file.file_stem().and_then(|stem| stem.to_str()) else {
                 continue;
             };
-            let title = pack_title(stem).to_lowercase();
+            let title = read::bare(&pack_title(stem));
             match month
                 .tracks
                 .iter_mut()
-                .find(|track| track.title.to_lowercase() == title)
+                .find(|track| read::bare(&track.title) == title)
             {
                 Some(track) => track.files.push(file.display().to_string()),
                 None => plan.conflicts.push(format!(
@@ -460,6 +574,8 @@ pub struct Applied {
     pub traditions: usize,
     pub collections: usize,
     pub works: usize,
+    /// Tracks brought in before and given now what they lacked (v0.180).
+    pub filled: usize,
     pub releases: usize,
     pub files: usize,
     /// Releases marked out on their day: a packed track whose day has passed.
@@ -636,6 +752,7 @@ pub fn apply_with(conn: &Connection, plan: &Plan, media: Option<&Path>) -> Resul
                     if track.release.contains_key("title") && track.date < today {
                         done.released += mark_gone_out(tx, existing, &today)?;
                     }
+                    done.filled += usize::from(fill(tx, existing, track)?);
                     continue;
                 }
                 let work = actions::work::create(
@@ -716,7 +833,7 @@ pub fn apply_with(conn: &Connection, plan: &Plan, media: Option<&Path>) -> Resul
                         crate::work_plan::NewWorkPlan {
                             work_id: work.id.clone(),
                             scheduled_at: track.date.clone(),
-                            note: None,
+                            note: track.note.clone(),
                         },
                     )?;
                 }
@@ -987,17 +1104,17 @@ pub fn run(
     } else {
         None
     };
-    report(&out, &planned, applied.as_ref())?;
+    report(&out, &found.name, &planned, applied.as_ref())?;
     Ok(out)
 }
 
 /// The plan as `import_plan.json` and a page, `import_plan.md`.
-fn report(dir: &Path, plan: &Plan, applied: Option<&Applied>) -> Result<()> {
+fn report(dir: &Path, space: &str, plan: &Plan, applied: Option<&Applied>) -> Result<()> {
     use std::fmt::Write as _;
     std::fs::create_dir_all(dir)?;
     std::fs::write(
         dir.join("import_plan.json"),
-        serde_json::to_string_pretty(&json!({ "plan": plan, "applied": applied }))?,
+        serde_json::to_string_pretty(&json!({ "space": space, "plan": plan, "applied": applied }))?,
     )?;
     let tracks: usize = plan.months.iter().map(|month| month.tracks.len()).sum();
     let packed = plan
@@ -1006,7 +1123,7 @@ fn report(dir: &Path, plan: &Plan, applied: Option<&Applied>) -> Result<()> {
         .flat_map(|month| &month.tracks)
         .filter(|track| track.suno.is_some())
         .count();
-    let mut page = String::from("# A channel brought in\n\n");
+    let mut page = format!("# A channel brought into {space}\n\n");
     let _ = writeln!(
         page,
         "- passport facts: {}\n- rules to write as quotas: {}\n- register terms: {}\n- bank items: {} (rest {} months)\n- months: {}\n- tracks: {tracks} ({packed} with a pack)\n- conflicts: {}\n",
@@ -1059,12 +1176,13 @@ fn report(dir: &Path, plan: &Plan, applied: Option<&Applied>) -> Result<()> {
         Some(done) => {
             let _ = writeln!(
                 page,
-                "## Applied\n\nfacts {}, terms {}, bank items {}, collections {}, works {}, releases {} ({} marked out on their day), archive works {}, files {}",
+                "## Applied\n\nfacts {}, terms {}, bank items {}, collections {}, works {} ({} here before given what they lacked), releases {} ({} marked out on their day), archive works {}, files {}",
                 done.facts,
                 done.terms,
                 done.traditions,
                 done.collections,
                 done.works,
+                done.filled,
                 done.releases,
                 done.released,
                 done.archived,

@@ -370,21 +370,28 @@ pub fn run(
     } else {
         None
     };
-    report(&dir, folders.len(), &planned, applied.as_ref())?;
+    report(&dir, &found.name, folders.len(), &planned, applied.as_ref())?;
     Ok(dir)
 }
 
 /// The plan as `import_plan.json` and a page, `import_plan.md`.
-fn report(dir: &Path, folders: usize, plan: &Plan, applied: Option<&Applied>) -> Result<()> {
+fn report(
+    dir: &Path,
+    space: &str,
+    folders: usize,
+    plan: &Plan,
+    applied: Option<&Applied>,
+) -> Result<()> {
     use std::fmt::Write as _;
     std::fs::create_dir_all(dir)?;
-    let whole = serde_json::json!({ "folders": folders, "plan": plan, "applied": applied });
+    let whole =
+        serde_json::json!({ "space": space, "folders": folders, "plan": plan, "applied": applied });
     std::fs::write(
         dir.join("import_plan.json"),
         serde_json::to_string_pretty(&whole)?,
     )?;
     let mut page = String::new();
-    let _ = writeln!(page, "# Bringing in the folders of songs\n");
+    let _ = writeln!(page, "# The folders of songs brought into {space}\n");
     match applied {
         None => {
             let _ = writeln!(

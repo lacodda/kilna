@@ -153,7 +153,8 @@ other than the copy's own) makes a stand: one space of every shipped craft,
 each filled with its demo; run again, it wipes the stand and makes it anew.
 It refuses a folder that holds spaces and was not made a stand by it - a
 file `demo-stand` marks one. `kilna --seed-demo` fills one space with its
-demo - the last opened, or `--space <name>` - while it holds no works; in the
+demo while it holds no works - `--space <name>` says which, and has to when there
+is more than one (v0.180); in the
 window, **Settings → Spaces** offers **Fill with a demo** on the open space.
 The demo speaks the window's language: Russian when the window is in Russian,
 English otherwise.
