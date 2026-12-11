@@ -174,7 +174,7 @@ describe('a star', () => {
 
     const opened = document.getElementById('answer-m-answer')
     expect(opened).not.toBeNull()
-    expect(opened!.querySelector('.ring-2')).not.toBeNull()
+    expect(opened!.querySelector('.outline-accent')).not.toBeNull()
     expect(screen.queryByRole('button', { name: new RegExp(ANSWER.body) })).toBeNull()
   })
 })
