@@ -4,7 +4,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { CalendarClock } from 'lucide-react'
 import type { ScheduledRelease, ScoredWork, ShownVibe, WorkPlan } from '@/lib/api/types'
 import { feels } from '@/lib/catalogue'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { formatDay, formatNumber } from '@/lib/format'
 import { addDays, today } from '@/lib/month'
 import { stageAt, standsAt } from '@/lib/stages'
@@ -191,7 +191,7 @@ export function QueuePane({
     <span
       aria-hidden
       className="size-6.5 rounded-sm"
-      style={{ background: coverImageFor(workId, covers.get(workId)) }}
+      style={coverStyle(workId, covers.get(workId))}
     />
   )
   const score = (total: number | null) => (
@@ -217,7 +217,11 @@ export function QueuePane({
       <Pane
         label={t('calendar.queue')}
         bodyClassName="p-1.5"
-        className={cn('transition-colors', carrying && 'border-accent', over && 'bg-accent-soft')}
+        className={cn(
+          'transition-colors',
+          carrying && 'border-accent',
+          over && 'bg-accent-soft forced-selected',
+        )}
         head={
           <div className="flex w-full flex-col gap-2">
             {/* The two lists across the pane's width, and under them what

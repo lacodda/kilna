@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { emptyTrash, purgeDeletion, restoreDeletion } from '@/lib/api/trash'
 import type { DeletedEntity, Deletion } from '@/lib/api/types'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { clearDraftsFor } from '@/lib/drafts'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -94,11 +94,7 @@ function Row({
               entry.work_id === null && 'bg-soft',
               !entry.restorable && 'opacity-50',
             )}
-            style={
-              entry.work_id === null
-                ? undefined
-                : { background: coverImageFor(entry.work_id, cover) }
-            }
+            style={entry.work_id === null ? undefined : coverStyle(entry.work_id, cover)}
           />
           {/* The whole of it on hover, since a narrow window cuts it short. */}
           <span

@@ -36,7 +36,9 @@ export function CollectionShelf({ collections, count, over, target }: Props) {
   const place = (key: string) =>
     cn(
       'flex max-w-56 items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors',
-      over === key ? 'border-accent bg-accent-soft text-accent' : 'border-line text-dim',
+      over === key
+        ? 'border-accent bg-accent-soft text-accent forced-selected'
+        : 'border-line text-dim',
     )
 
   return (

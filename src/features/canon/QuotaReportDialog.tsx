@@ -53,7 +53,7 @@ export function QuotaReportDialog({ open, onOpenChange, subject, title }: Props)
                       <span
                         aria-hidden
                         className={cn(
-                          'size-2 rounded-full',
+                          'size-2 rounded-full forced-datum',
                           found[0]?.severity === 'error' ? 'bg-bad' : 'bg-warn',
                         )}
                       />

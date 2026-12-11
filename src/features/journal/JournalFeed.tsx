@@ -142,7 +142,7 @@ function Line({ entry }: { entry: JournalEntry }) {
               marks the warnings nobody has marked seen - the ones the
               filter above counts. */}
           {needsALook(entry) && (
-            <span className="absolute top-4 left-1 size-1.5 rounded-full bg-accent">
+            <span className="absolute top-4 left-1 size-1.5 rounded-full bg-accent forced-datum">
               <span className="sr-only">{t('journal.unreadOnly')}</span>
             </span>
           )}

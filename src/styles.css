@@ -124,6 +124,34 @@ textarea,
 }
 
 /*
+ * Windows' contrast themes (v0.180). The system paints every fill its own
+ * ground there, so a control drawn as chosen by its tint alone looks like its
+ * neighbour. Whatever says it is pressed, or the chosen one of a set, is drawn
+ * with the system's selection - one rule for every screen of kilna's, so a new
+ * toggle does not have to remember it. What says it to nobody but the eye - a
+ * day a drag is over, the row being edited - names `forced-selected` itself,
+ * and a dot or a swatch whose colour is what it says names `forced-datum`.
+ */
+[aria-pressed='true'],
+[role='option'][aria-selected='true'],
+[role='radio'][aria-checked='true'] {
+  @apply forced-selected;
+}
+
+/*
+ * The calendar's grid (dowel's) says today, a day a line is carried over and
+ * a line itself by their grounds too: the first two are filled, and a line has
+ * an edge to be seen by.
+ */
+[role='gridcell'][data-drop-target],
+[role='gridcell'][aria-current='date'] > div > span[aria-hidden] {
+  @apply forced-selected;
+}
+[data-chip] {
+  @apply forced-edge;
+}
+
+/*
  * The ring of anything inside a region that cuts its outside off and leaves
  * no room is drawn inside it (v0.167, FR-19 19.1) - as every field of dowel's
  * draws its own since dowel-ui 1.1: a panel clipped to its rounded

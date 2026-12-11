@@ -51,7 +51,7 @@ export function ColoursField({
         {fill !== undefined && boxes.length > 1 && (
           <span
             aria-hidden
-            className="block h-6 rounded-md ring-1 ring-line-2"
+            className="block h-6 rounded-md ring-1 ring-line-2 forced-datum"
             style={{ background: fill }}
           />
         )}

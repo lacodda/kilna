@@ -96,7 +96,7 @@ export function ExchangeItem({
           data-answer
           className={cn(
             'flex max-w-[78%] scroll-mt-2 flex-col gap-1.5 self-start rounded-lg border border-line bg-soft px-3 py-2',
-            focused && 'ring-2 ring-accent',
+            focused && 'outline-2 outline-accent',
           )}
         >
           {/* Who said it, when it was not the assistant in this panel: an
@@ -222,7 +222,7 @@ function ToolLine({
       <span
         aria-hidden
         className={cn(
-          'size-1.5 shrink-0 rounded-full',
+          'size-1.5 shrink-0 rounded-full forced-datum',
           live ? 'animate-pulse bg-warn' : tone === 'warn' ? 'bg-warn' : 'bg-line-2',
         )}
       />

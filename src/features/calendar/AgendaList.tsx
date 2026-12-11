@@ -108,7 +108,7 @@ export function AgendaList({
             className={cn(
               'group flex flex-col gap-1 rounded-md border border-line px-2 py-1.5 transition-colors',
               claiming && 'cursor-pointer hover:bg-soft',
-              over === run.date && 'bg-accent-soft',
+              over === run.date && 'bg-accent-soft forced-selected',
             )}
           />
         }
@@ -117,7 +117,7 @@ export function AgendaList({
           <span
             className={cn(
               'rounded-xs px-1 text-xs font-semibold tabular-nums',
-              isToday ? 'bg-accent text-on-accent' : 'text-dim',
+              isToday ? 'bg-accent text-on-accent forced-selected' : 'text-dim',
             )}
           >
             {formatWeekday(run.date)}

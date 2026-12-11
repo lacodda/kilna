@@ -1,5 +1,5 @@
 import type { Slot } from '@/lib/dashboard'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { formatDay } from '@/lib/format'
 import { useCovers } from '@/lib/useCovers'
 import { allOf, labelOf, useProfile } from '@/lib/useProfile'
@@ -34,7 +34,7 @@ export function SlotCard({
       <span
         aria-hidden
         className="block h-16.5"
-        style={{ background: coverImageFor(release.work_id, covers.get(release.work_id)) }}
+        style={coverStyle(release.work_id, covers.get(release.work_id))}
       />
       <span className="block px-3 pt-2 pb-2.5">
         {/* The title and the guard's mark of its song (ADR 0054) on one line:

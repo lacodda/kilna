@@ -79,7 +79,7 @@ export function AccentPick({ accent, palette, disabled, onChange }: Props) {
         <p className="flex items-center gap-2 font-mono text-xs text-faint">
           <span
             aria-hidden
-            className="inline-block h-3 w-10 rounded-sm ring-1 ring-line-2"
+            className="inline-block h-3 w-10 rounded-sm ring-1 ring-line-2 forced-datum"
             style={{ background: colourFill(stops) }}
           />
           {t('cover.accent.gradient', { stops: stops.join(' → ') })}

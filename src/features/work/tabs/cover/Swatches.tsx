@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { CoverSwatch, StyleBrick, StyleForm } from '@/lib/api/types'
 import { queries } from '@/lib/query/queries'
+import { cn } from '@/lib/utils'
 import { byOffer, isOffered } from '@/lib/styleBrick'
 import { styleTypesOf, useProfile } from '@/lib/useProfile'
 import { TileButton } from '@/components/ui/tile-button'
@@ -82,10 +83,18 @@ export function Swatch({ name, fill, on, disabled, square = false, onClick }: Sw
         title={name}
         disabled={disabled}
         onClick={onClick}
-        className={square ? 'size-6' : 'size-6 rounded-full'}
-        // The colour is the subject here, not the styling: it is the cover's own.
-        style={{ background: fill }}
-      />
+        // In a contrast theme the chosen one is filled with the selection, so
+        // the colour stands inside it rather than under it.
+        className={cn(square ? 'size-6' : 'size-6 rounded-full', 'forced-colors:p-1')}
+      >
+        {/* The colour is the subject here, not the styling: it is the cover's
+            own. */}
+        <span
+          aria-hidden
+          className="absolute inset-0 forced-datum forced-colors:static forced-colors:size-full"
+          style={{ background: fill }}
+        />
+      </TileButton>
     </li>
   )
 }

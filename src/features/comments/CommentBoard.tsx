@@ -357,7 +357,7 @@ function CommentRow({
         <span
           aria-hidden
           title={t(`comments.standing.${standing}`)}
-          className={cn('size-1.5 rounded-full', STANDING_DOT[standing])}
+          className={cn('size-1.5 rounded-full forced-datum', STANDING_DOT[standing])}
         />
       }
       description={comment.body}

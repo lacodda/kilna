@@ -93,7 +93,7 @@ export function TabBar({ workId, tabs, counts = {} }: Props) {
                   cn(
                     'flex shrink-0 items-center gap-1.5 rounded-t-sm border-b-2 border-transparent px-2.5 py-1.75 text-sm whitespace-nowrap text-dim no-underline transition-colors hover:text-text',
                     'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
-                    isActive && 'border-accent font-semibold text-text',
+                    isActive && 'border-accent font-semibold text-text forced-selected',
                   )
                 }
               >

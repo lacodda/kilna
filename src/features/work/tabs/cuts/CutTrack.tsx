@@ -232,7 +232,7 @@ function Edge({
     >
       <span
         className={cn(
-          'absolute inset-y-0 w-0.5 bg-accent',
+          'absolute inset-y-0 w-0.5 bg-accent forced-fill',
           side === 'start' ? 'left-1' : 'right-1',
         )}
       />

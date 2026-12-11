@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { Work } from '@/lib/api/types'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { useCovers } from '@/lib/useCovers'
 import { cn } from '@/lib/utils'
 import { Invite, InviteLink, useLook, Widget } from '@/features/work/tabs/overview/Widget'
@@ -25,7 +25,7 @@ export function CoverWidget({ work }: { work: Work }) {
         'shrink-0 rounded-md',
         presentation === 'card' ? (size === 'l' ? 'h-48 w-full' : 'h-24 w-full') : 'h-10 w-16',
       )}
-      style={{ background: coverImageFor(work.id, cover) }}
+      style={coverStyle(work.id, cover)}
     />
   )
 

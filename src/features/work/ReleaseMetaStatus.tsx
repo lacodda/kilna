@@ -63,7 +63,10 @@ export function ReleaseMetaStatus({ work }: { work: Work }) {
   if (running !== undefined) {
     return (
       <Bar>
-        <span aria-hidden className="size-2 shrink-0 animate-pulse rounded-full bg-info" />
+        <span
+          aria-hidden
+          className="size-2 shrink-0 animate-pulse rounded-full bg-info forced-datum"
+        />
         <span>{t('releases.metaStatus.writing', { kind: kindOf(running) })}</span>
       </Bar>
     )

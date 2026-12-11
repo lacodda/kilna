@@ -442,7 +442,9 @@ export function CatalogueTable({
                       <tr
                         className={cn(
                           'border-b border-line bg-softer',
-                          landing !== null && drop?.over === landing && 'bg-accent-soft',
+                          landing !== null &&
+                            drop?.over === landing &&
+                            'bg-accent-soft forced-selected',
                         )}
                         {...(landing === null
                           ? {}

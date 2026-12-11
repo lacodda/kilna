@@ -198,7 +198,7 @@ export function TrialDetail({
     >
       {run !== undefined && (
         <p className="flex items-center gap-2 text-xs text-dim" role="status">
-          <span aria-hidden className="size-2 animate-pulse rounded-full bg-accent" />
+          <span aria-hidden className="size-2 animate-pulse rounded-full bg-accent forced-datum" />
           {run.key.includes(':fix:') ? t('trials.fixing') : t('trials.varying')}
           <Button size="xs" variant="ghost" onClick={() => onStop(run.key)}>
             {t('trials.stop')}

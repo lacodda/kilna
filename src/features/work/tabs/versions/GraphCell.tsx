@@ -68,7 +68,7 @@ export function GraphCell({ row, columns, current, title }: Props) {
       <span
         aria-hidden
         className={cn(
-          'absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full',
+          'absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full forced-datum',
           current ? 'bg-accent' : 'bg-faint',
         )}
         style={{ left: x(row.column) }}

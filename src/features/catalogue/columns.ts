@@ -128,7 +128,7 @@ const HELD =
   'sticky z-1 bg-raise ' +
   'before:pointer-events-none before:absolute before:inset-0 before:-z-1 ' +
   'group-hover:before:bg-soft group-data-[popup-open]:before:bg-soft ' +
-  'group-aria-selected:before:bg-accent-soft'
+  'group-aria-selected:before:bg-accent-soft group-aria-selected:forced-selected'
 
 export const STUCK_LEFT_TICK = `${HELD} left-0`
 export const STUCK_LEFT_TITLE = HELD

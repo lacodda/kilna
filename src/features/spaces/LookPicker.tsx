@@ -28,7 +28,11 @@ export function LookPicker({ colour, mark, onChange }: Props) {
               className={cn(entry === colour && 'ring-2 ring-accent')}
               onClick={() => onChange({ colour: entry })}
             >
-              <span aria-hidden className="size-4 rounded-sm" style={{ backgroundColor: entry }} />
+              <span
+                aria-hidden
+                className="size-4 rounded-sm forced-datum"
+                style={{ backgroundColor: entry }}
+              />
             </Button>
           ))}
         </div>
