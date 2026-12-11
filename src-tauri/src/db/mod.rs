@@ -63,7 +63,25 @@ pub fn open(path: &Path) -> Result<Connection> {
         std::fs::create_dir_all(parent)?;
     }
 
-    let mut conn = Connection::open(path)?;
+    ready(Connection::open(path)?)
+}
+
+/// [`open`], for a workspace that has to be there already: one that is gone
+/// is refused rather than made anew and empty in its place.
+pub fn open_existing(path: &Path) -> Result<Connection> {
+    ready(open_raw(path)?)
+}
+
+/// A database that is there, as it is: nothing configured, nothing migrated.
+pub fn open_raw(path: &Path) -> Result<Connection> {
+    Ok(Connection::open_with_flags(
+        path,
+        rusqlite::OpenFlags::default() & !rusqlite::OpenFlags::SQLITE_OPEN_CREATE,
+    )?)
+}
+
+/// A connection configured, migrated and knowing its device.
+fn ready(mut conn: Connection) -> Result<Connection> {
     configure(&conn)?;
     migrations::apply(&mut conn)?;
     // After the migrations, before anything else: the triggers of 0011 name
