@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.180.0] - 2026-12-11
+
+### Bug Fixes
+- Move the first workspace once when two starts race
+- Keep a channel plan's words and report what is left out
+- Take the track in the folder and name shared files by work
+- Take back the role of a file that is already gone
+- Read a work's folder again when the window regains focus
+
+### Features
+- Say what is chosen in Windows' contrast themes
+- Put a batch out on any place and read what worked
+- Read a package against its month and the bank on its day
+
+### Testing
+- Rehearse a reply to a comment from press to draft
+- Look for the outline of an opened answer
+
 ## [0.179.0] - 2026-12-09
 
 ### Bug Fixes
