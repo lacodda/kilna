@@ -2,6 +2,7 @@ import { planPeriod, workPlans } from '@/lib/api/workPlans'
 import { stylePacks } from '@/lib/api/packs'
 import { queryOptions } from '@tanstack/react-query'
 import i18n from '@/i18n'
+import { whatWorked } from '@/lib/api/analytics'
 import { listReleaseAssets, listWorkAssets, listCovers } from '@/lib/api/assets'
 import { mediaDirectory, mediaRoot, workFolder } from '@/lib/api/folders'
 import {
@@ -65,7 +66,13 @@ import {
   wordsFromTexts,
   workRepeats,
 } from '@/lib/api/register'
-import { buildEndings, buildSources, listPlugins, pluginsFolder } from '@/lib/api/plugins'
+import {
+  buildEndings,
+  buildSources,
+  listPlugins,
+  pluginsFolder,
+  trackLength,
+} from '@/lib/api/plugins'
 import {
   calendar,
   previewLanding,
@@ -370,6 +377,7 @@ export const queries = {
       // an agent: each time the list opens it is read anew.
       staleTime: 0,
     }),
+  whatWorked: () => queryOptions({ queryKey: keys.whatWorked, queryFn: whatWorked }),
   proposalCheck: (messageId: string) =>
     queryOptions({
       queryKey: keys.proposalCheck(messageId),
@@ -505,15 +513,17 @@ export const queries = {
       queryFn: () => previewCardTask(id, action),
     }),
   /** What drafting a reply would send, before it is sent. */
-  commentTaskPreview: (id: string, action: string) =>
+  commentTaskPreview: (id: string, action: string, language: string) =>
     queryOptions({
-      queryKey: keys.taskPreview(['comment', id, action]),
-      queryFn: () => previewCommentTask(id, action),
+      queryKey: keys.taskPreview(['comment', id, action, language]),
+      queryFn: () => previewCommentTask(id, action, language),
     }),
 
   plugins: () => queryOptions({ queryKey: keys.plugins, queryFn: listPlugins }),
   buildSources: (workId: string) =>
     queryOptions({ queryKey: keys.buildSources(workId), queryFn: () => buildSources(workId) }),
+  trackLength: (path: string) =>
+    queryOptions({ queryKey: keys.trackLength(path), queryFn: () => trackLength(path) }),
   // The build's own lists: they change with the build, never while it runs.
   buildEndings: () =>
     queryOptions({ queryKey: keys.buildEndings, queryFn: buildEndings, staleTime: Infinity }),

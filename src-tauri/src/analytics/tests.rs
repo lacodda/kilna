@@ -143,3 +143,142 @@ xxxxxxxxxxx,Dawn,1200,40
         .unwrap();
     assert_eq!(row.views, Some(1200.0));
 }
+
+/// A release of `kind` watched `views` times, its work made from `song`.
+fn watched(conn: &Connection, profile_id: &str, song: &str, door: (&str, &str), views: f64) {
+    let (kind, release_kind) = door;
+    let title = format!("{song} {kind} {release_kind}");
+    let work = fixtures::work(conn, profile_id, kind, &title);
+    let source = conn
+        .query_row("SELECT id FROM work WHERE title = ?1", [song], |row| {
+            row.get::<_, String>(0)
+        })
+        .unwrap();
+    crate::link::create(
+        conn,
+        profile_id,
+        crate::link::NewLink {
+            work_id: work.id.clone(),
+            source_id: source,
+            role: None,
+            source_version_id: None,
+        },
+    )
+    .unwrap();
+    let made = fixtures::release(conn, &work.id, release_kind, None);
+    let numbers = BTreeMap::from([("views".to_owned(), views)]);
+    crate::actions::release::update(
+        conn,
+        &made.id,
+        crate::release::ReleasePatch {
+            meta: Some(with_numbers(
+                &made.meta,
+                &numbers,
+                "2026-11-19T10:00:00.000Z",
+            )),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_later_reading_keeps_the_ones_before_it() {
+    let read = |meta: &Map<String, Value>, views: f64, at: &str| {
+        with_numbers(meta, &BTreeMap::from([("views".to_owned(), views)]), at)
+    };
+    let points = |meta: &Map<String, Value>| -> Vec<(String, f64)> {
+        meta["analytics"]
+            .get("history")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .map(|point| {
+                (
+                    point["read_at"].as_str().unwrap()[..10].to_owned(),
+                    point["views"].as_f64().unwrap(),
+                )
+            })
+            .collect()
+    };
+    let first = read(&Map::new(), 10.0, "2026-05-01T10:00:00.000Z");
+    assert!(points(&first).is_empty());
+    // The same day again corrects the reading rather than adding one.
+    let first = read(&first, 12.0, "2026-05-01T18:00:00.000Z");
+    assert!(points(&first).is_empty());
+    let second = read(&first, 40.0, "2026-05-20T10:00:00.000Z");
+    assert_eq!(points(&second), [("2026-05-01".to_owned(), 12.0)]);
+    let third = read(&second, 60.0, "2026-06-02T10:00:00.000Z");
+    assert_eq!(third["analytics"]["views"], json!(60.0));
+    assert_eq!(points(&third).len(), 2, "two months back, all of it");
+    // Half a year on, May keeps its last reading and June its one.
+    let later = read(&third, 90.0, "2026-12-01T10:00:00.000Z");
+    assert_eq!(
+        points(&later),
+        [
+            ("2026-05-20".to_owned(), 40.0),
+            ("2026-06-02".to_owned(), 60.0)
+        ]
+    );
+    // What a point is keeps no copy of what it belongs to.
+    assert!(later["analytics"]["history"][0].get("history").is_none());
+}
+
+/// A short watched ten times as often as a clip says nothing of either: each
+/// release is held against the middle one of its own door, and a value is
+/// named when works with it did better than that.
+#[test]
+fn what_worked_is_measured_against_the_usual_of_each_door() {
+    let (conn, profile_id) = fixtures::workspace();
+    for (title, direction) in [
+        ("Dawn", "Synthwave, Dream pop"),
+        ("Noon", "synthwave"),
+        ("Dusk", "Folk"),
+        ("Midnight", "Folk"),
+        ("Rain", "Waltz"),
+    ] {
+        let song = fixtures::song(&conn, &profile_id, title);
+        conn.execute(
+            "UPDATE work SET meta = json_object('direction', ?1) WHERE id = ?2",
+            rusqlite::params![direction, song.id],
+        )
+        .unwrap();
+    }
+    let clip = ("video", "youtube");
+    let short = ("short", "short");
+    for (song, clip_views, short_views) in [
+        ("Dawn", 200.0, 3000.0),
+        ("Noon", 300.0, 2000.0),
+        ("Dusk", 50.0, 500.0),
+        ("Midnight", 100.0, 1000.0),
+        ("Rain", 90.0, 900.0),
+    ] {
+        watched(&conn, &profile_id, song, clip, clip_views);
+        watched(&conn, &profile_id, song, short, short_views);
+    }
+
+    let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+    let found = what_worked(&conn, &config, &profile_id).unwrap();
+    assert_eq!(found.releases, 10);
+    assert_eq!(found.read_at.as_deref(), Some("2026-11-19T10:00:00.000Z"));
+    assert_eq!(found.groups.len(), 1, "{:?}", found.groups);
+    let values = &found.groups[0].values;
+    // Folk did worse than usual, dream pop and waltz rest on one song each.
+    assert_eq!(values.len(), 1, "{values:?}");
+    assert_eq!(
+        values[0].name,
+        crate::profile::config::Label::from("Synthwave")
+    );
+    assert_eq!(values[0].works, 2);
+    assert!((values[0].times - 2.5).abs() < 1e-9, "{}", values[0].times);
+}
+
+#[test]
+fn too_few_numbers_say_nothing() {
+    let (conn, profile_id) = fixtures::workspace();
+    let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+    assert_eq!(
+        what_worked(&conn, &config, &profile_id).unwrap(),
+        WhatWorked::default()
+    );
+}

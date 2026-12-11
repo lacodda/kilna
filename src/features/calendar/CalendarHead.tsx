@@ -56,6 +56,8 @@ interface Props {
   onCheckQuotas: () => void
   /** A month, a quarter or a year laid out ahead (v0.152). */
   onPlanPeriod: () => void
+  /** Put out by hand what the coming days hold (v0.180). */
+  onPutOut: () => void
   width: CalendarLayout
   onWidthChange: (width: CalendarLayout) => void
   /** Where a carried release goes back to the queue while the queue is hidden:
@@ -103,6 +105,7 @@ export function CalendarHead({
   onImportPlan,
   onCheckQuotas,
   onPlanPeriod,
+  onPutOut,
   width,
   onWidthChange,
   drop,
@@ -206,6 +209,8 @@ export function CalendarHead({
                 <MoreHorizontal aria-hidden />
               </MenuTrigger>
               <MenuPopup align="end">
+                <MenuItem onClick={onPutOut}>{t('studio.coming')}</MenuItem>
+                <MenuSeparator />
                 <MenuItem onClick={onTimeOff}>{t('timeOff.menu')}</MenuItem>
                 <MenuItem onClick={onShift}>{t('shift.menu')}</MenuItem>
                 <MenuItem onClick={onCheckQuotas}>{t('quota.checkMonth')}</MenuItem>

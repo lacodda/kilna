@@ -294,7 +294,7 @@ pub(super) const UPGRADE: &[Step] = &[
         carry: card_leftovers,
     },
     Step {
-        name: "the part of the register a shipped field is read in",
+        name: "the part of the register a shipped field is read in, and whether releases are compared by it",
         carry: register_fields,
     },
     // Last: every word the steps above brought in is already there to be
@@ -460,6 +460,12 @@ pub(super) fn going_out_needs(config: &mut ProfileConfig, shipped: &ProfileConfi
             }
             if door.links.is_empty() && !shipped.links.is_empty() {
                 door.links = shipped.links.clone();
+                changed = true;
+            }
+            // What the place is handed (v0.180): a streaming door takes the
+            // track, not the video the work is finished as.
+            if door.takes.is_none() && shipped.takes.is_some() {
+                door.takes = shipped.takes;
                 changed = true;
             }
             for field in &mut door.fields {
@@ -905,7 +911,8 @@ pub(super) const FIELD_TYPES_BEFORE: [(&str, config::MetaFieldType); 1] =
 /// The part of the register a field is read in (v0.151, FR-20 20.2): a
 /// shipped field that says it - a track's cover idea, a song's instruments -
 /// says it in the stored copy too, where that copy says nothing. A field the
-/// owner marked otherwise stays as they marked it.
+/// owner marked otherwise stays as they marked it. Whether releases are
+/// compared by it (v0.180) arrives the same way.
 pub(super) fn register_fields(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
     let mut changed = false;
     for field in &mut config.work_meta_fields {
@@ -914,6 +921,10 @@ pub(super) fn register_fields(config: &mut ProfileConfig, shipped: &ProfileConfi
         };
         if field.register.is_none() && now.register.is_some() {
             field.register = now.register;
+            changed = true;
+        }
+        if field.compared.is_none() && now.compared.is_some() {
+            field.compared = now.compared;
             changed = true;
         }
     }

@@ -687,7 +687,8 @@
               "music.amazon.com",
               "bandcamp.com",
               "soundcloud.com"
-            ]
+            ],
+            "takes": "audio"
           }
         ],
         "statuses": [
@@ -3909,6 +3910,7 @@
           "ru": "Направление"
         },
         "type": "text",
+        "compared": true,
         "kinds": [
           "song",
           "experiment"
@@ -3921,6 +3923,7 @@
           "ru": "Настроение"
         },
         "type": "text",
+        "compared": true,
         "kinds": [
           "song"
         ]

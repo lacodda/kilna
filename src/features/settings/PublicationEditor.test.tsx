@@ -114,6 +114,24 @@ describe("a door's cover shape", () => {
   })
 })
 
+describe('the file a door is handed', () => {
+  it('is named for a door that does not take the finished one, and taken back', async () => {
+    const { client } = await openProfile()
+    const streaming = screen.getByRole('combobox', {
+      name: en.editor.doorFileOf.replace('{{door}}', 'Streaming'),
+    })
+    fireEvent.click(streaming)
+    // Pressed the way a pointer does: Base UI picks on the press.
+    const video = await screen.findByRole('option', { name: en.editor.doorFile.video })
+    fireEvent.pointerDown(video, { pointerType: 'mouse' })
+    fireEvent.click(video)
+
+    const audio = await saveAudio(client)
+    expect(door(audio, 'streaming').takes).toBe('video')
+    expect(door(audio, 'youtube').takes ?? null).toBeNull()
+  })
+})
+
 describe('a kind with a frame', () => {
   it('says so, and offers nothing to change it', async () => {
     await openProfile()

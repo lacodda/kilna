@@ -6,7 +6,7 @@ import type { Release } from "./Release";
  */
 export type StudioDone = { release: Release, 
 /**
- * It went out: its day has come. Otherwise it waits on the platform,
- * booked, its link kept.
+ * It went out: its moment has come. Otherwise it waits on the platform,
+ * booked, its link kept, and is marked out when its moment comes.
  */
 released: boolean, };

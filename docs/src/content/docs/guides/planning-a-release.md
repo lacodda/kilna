@@ -474,36 +474,62 @@ takes from the bank. The proposal waits in the agent's chat with a
 read over the month as it would stand, before anything is written - a prompt
 too short, a playlist used too often, a title saying a forbidden word - each
 named with the work and the numbers - and the bank's items it takes while
-they rest or are locked, and the register's spent words its titles, prompts
-and covers say. **Apply all** writes the whole month, marks the bank, keeps
+they rest or are locked, or that two of its works take at once (v0.180), and
+the register's spent words its titles, prompts and covers say. **Apply all** writes the whole month, marks the bank, keeps
 the terms the agent proposed for the register, and one undo takes it back. In a month's
 [table](/kilna/guides/collections/#an-open-collection) each row then copies
 its prompt and its cover, and **Copy the month** copies them all.
 
-## Putting out in YouTube Studio by hand
+## Putting out by hand
 
-The YouTube API's quota is often nothing, and a robot filling YouTube Studio's
-form is how a channel gets banned - so since v0.159 kilna's way of putting a
-batch out on YouTube is a walk through it by hand. **YouTube Studio…** under
-a collection, or in the catalogue's bar of ticked works, takes the releases
-that are still to go out on YouTube and have their video made, in the order
-they go out; the rest are named at the end with why (nothing goes out on
-YouTube, already out, no video yet).
+A platform's API quota is often nothing, and a robot filling its upload form
+is how a channel gets banned - so since v0.159 kilna's way of putting a batch
+out is a walk through it by hand. It starts from three places:
+
+- the calendar's menu, **Put out the coming days…**: what is planned for the
+  next two weeks, today with them, and has no link yet (v0.180);
+- **Put out by hand…** under a collection;
+- the same button in the catalogue's bar of ticked works.
+
+Each release goes out at its own place: one batch may hold a clip for
+YouTube and a track for a streaming service, and every step is headed by the
+place it is for (v0.180 - before, the walk was YouTube's alone). What the
+place is handed - the video or the track - is set under its kind in **Settings ->
+Profile**, *The file handed over*, and what its links look like is in
+[the profile](/kilna/reference/profile-document/#what-a-release-goes-out-as).
+The steps come in the order the releases go out; the works left out are named
+at the end with why: no release is planned, it is already out, its video or
+its track is not made yet.
 
 Each release is one step:
 
-- **Show the video** and **Show the cover** open the folder with the file
-  picked, to drag into the browser; **Open the folder** opens the work's.
+- **Show the video** (or **Show the track**) and **Show the cover** open the
+  folder with the file picked, to drag into the browser; **Open the folder**
+  opens the work's.
 - Every field - the date and the time, the title, the description, the tags,
   the playlists - has **Copy** beside it, which turns to **Copied** once the
   clipboard took it, so a skipped field shows.
 - The day and time are in the channel's zone, with its offset. When summer
   time makes that day's offset another than today's, it is said in so many
-  words: YouTube Studio asks in your machine's zone.
-- Paste the link YouTube gave and **Keep the link and go on →**: a link that
-  is not a video's is refused before the press. A release whose day has come
-  is marked out with it; one booked for later keeps the link and goes out on
-  its day. **Skip this one** goes on without a link.
+  words: an upload form asks in your machine's zone.
+- Paste the link the platform gave and **Keep the link and go on →**. A link
+  to another place is refused before the press; a place whose profile names
+  no address takes any. A release whose moment has come is marked out with
+  it; one booked for later keeps the link. **Skip this one** goes on without
+  a link.
+
+### What goes out by itself
+
+A release booked on its platform goes out there without you, and since v0.180
+it is marked out here the same way. When a planned release holds a link of
+its place and its moment is past - its day and time in its zone, or its day
+when no time is set - kilna marks it released on the day it was booked for,
+with the same line in the history and the same use of the bank a mark by hand
+makes, and says so. It looks at start and every minute while it is open.
+
+Undo takes the mark back, and a release taken back is not marked by itself
+again: if it did not go out, kilna does not argue. A release with no link, or
+with a link to somewhere else, is left for you to mark.
 
 ## How a release did
 
@@ -518,8 +544,28 @@ undo takes them back.
 
 The numbers then stand under the release on the work's card, with the day
 they were read, and the catalogue has a **Views** column (off until chosen in
-**Columns**) to sort by. Read the export again next month and the numbers are
-replaced by the newer ones.
+**Columns**) to sort by. Read the export again next month and the new numbers
+join the old ones (v0.180): the card says how the views grew since the
+reading before, and **earlier readings** opens the rest. A second reading of
+one day corrects the first. The readings of the last two months are all kept;
+an older month keeps its last.
+
+### What worked
+
+Once there are numbers, the dashboard has **What worked**: the genres and the
+themes whose releases were watched more than usual, best first, with how many
+works that rests on - and **Plan the next month** beside them.
+
+*Usual* is the middle release of the same place: a short is watched ten times
+as often as a clip, and that says nothing of either. So `×2.5` means two and a
+half times the middle one, whatever the place. A place is compared once three
+of its releases have numbers, and a value is named once two works share it; a
+song counts once, however many clips and shorts it has.
+
+What is compared is the profile's: the fields marked **Releases are compared
+by it** in **Settings → Profile → Fields** - a channel's genre, tradition and
+mood as shipped - and the meanings the
+[register](/kilna/guides/the-register/) ties to works.
 
 ## Time off
 

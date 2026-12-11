@@ -35,6 +35,7 @@ import { RunningWidget } from '@/features/dashboard/RunningWidget'
 import { SinceWidget } from '@/features/dashboard/SinceWidget'
 import { SlotCard } from '@/features/dashboard/SlotCard'
 import { WeekRow } from '@/features/dashboard/WeekRow'
+import { WorkedWidget } from '@/features/dashboard/WorkedWidget'
 import { WorksWidget } from '@/features/dashboard/WorksWidget'
 
 interface Props {
@@ -270,6 +271,7 @@ function Summary({
         <WorksWidget works={works} />
         <RunningWidget works={works} onSelect={onSelect} />
         <QuotaWidget />
+        <WorkedWidget />
         <FindingsWidget
           findings={beside}
           putAway={dismissed}

@@ -57,6 +57,14 @@ pub struct MetaField {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub register: Option<crate::register::TermScope>,
+    /// Whether releases are compared by what the field says (v0.180): a
+    /// genre, a tradition, a mood - the dashboard names the values whose
+    /// releases were watched more than the space's usual. Absent is no; a
+    /// `false` is kept as written, so a comparison the owner took off a
+    /// shipped field stays off.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub compared: Option<bool>,
 }
 
 impl MetaField {
@@ -72,7 +80,13 @@ impl MetaField {
             numbered_from: None,
             protected: false,
             register: None,
+            compared: None,
         }
+    }
+
+    /// Whether releases are compared by the field.
+    pub fn is_compared(&self) -> bool {
+        self.compared == Some(true)
     }
 
     /// Whether a work of `kind` has this field.

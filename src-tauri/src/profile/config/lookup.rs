@@ -89,6 +89,17 @@ impl ProfileConfig {
             .unwrap_or_else(|| serde_json::Value::String(kind.to_owned()))
     }
 
+    /// What a refusal calls a place a kind of work goes out at: its label, or
+    /// its key when the profile does not know it.
+    pub fn door_named(&self, kind: &str, door: &str) -> serde_json::Value {
+        self.vocabulary(kind)
+            .release_kinds
+            .iter()
+            .find(|known| known.key == door)
+            .and_then(|known| serde_json::to_value(&known.label).ok())
+            .unwrap_or_else(|| serde_json::Value::String(door.to_owned()))
+    }
+
     /// Keys, listed for a refusal: `song, video, short`.
     pub(super) fn keys<'a>(keys: impl Iterator<Item = &'a str>) -> String {
         keys.collect::<Vec<_>>().join(", ")
@@ -389,6 +400,29 @@ impl ProfileConfig {
                 .flat_map(|kind| kind.release_kinds.iter()),
             |k| &k.key,
         )
+    }
+
+    /// What a link to something put out through `door` looks like: the door's
+    /// own patterns, and those of every door of the profile at the same host
+    /// (v0.180). A platform has one address and several doors - an upload, a
+    /// premiere, a short - and hands back whichever form of link it likes: a
+    /// short is given as `youtu.be/…` as readily as `youtube.com/shorts/…`,
+    /// so a link refused for being a sibling's would be a right one refused.
+    /// Empty for a door that names no address.
+    pub fn place_links(&self, door: &ReleaseKind) -> Vec<String> {
+        let hosts = door.hosts();
+        let mut out = door.links.clone();
+        for other in self.work_kinds.iter().flat_map(|kind| &kind.release_kinds) {
+            if other.hosts().is_disjoint(&hosts) {
+                continue;
+            }
+            for link in &other.links {
+                if !out.contains(link) {
+                    out.push(link.clone());
+                }
+            }
+        }
+        out
     }
 }
 

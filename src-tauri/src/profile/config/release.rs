@@ -74,6 +74,65 @@ pub struct ReleaseKind {
     /// tie says nothing rather than guess. Absent is a place no link names.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<String>,
+    /// What this place is handed to publish (v0.180): the video a work is
+    /// finished as, or the sound - a streaming service takes the track of an
+    /// audio release whose finished file is the video it goes out as on a
+    /// video platform. Absent is what the kind's `file` rule names, and a
+    /// kind with no such rule hands over no file: a post is its text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub takes: Option<DoorFile>,
+}
+
+/// The file a place is handed, for a door that says it itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "lowercase")]
+pub enum DoorFile {
+    Video,
+    Audio,
+}
+
+/// A link taken apart the way a door's pattern reads it: the host without
+/// `www.`, lower case, and everything after it. None for what is no web
+/// address. A link copied without its scheme is one all the same.
+fn link_parts(url: &str) -> Option<(String, &str)> {
+    let url = url.trim();
+    let rest = match url.split_once("://") {
+        Some((scheme, rest)) => ["http", "https"]
+            .iter()
+            .any(|known| scheme.eq_ignore_ascii_case(known))
+            .then_some(rest)?,
+        None => url,
+    };
+    let at = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let (host, path) = rest.split_at(at);
+    let host = host.split(':').next().unwrap_or_default().to_lowercase();
+    let host = host.strip_prefix("www.").unwrap_or(&host).to_owned();
+    (is_link_pattern(&host) && !path.contains(char::is_whitespace)).then_some((host, path))
+}
+
+/// Whether `url` is an address on the web at all, its scheme written or not.
+pub fn is_web_link(url: &str) -> bool {
+    link_parts(url).is_some()
+}
+
+/// Whether `url` is a link to something at the place `pattern` describes:
+/// the host itself or a subdomain of it, the path beginning as the pattern's
+/// does, and more after it - `youtu.be/` alone is the place's door, not what
+/// went out through it.
+pub fn link_fits(url: &str, pattern: &str) -> bool {
+    let Some((host, path)) = link_parts(url) else {
+        return false;
+    };
+    let (wanted, start) = match pattern.find('/') {
+        Some(at) => pattern.split_at(at),
+        None => (pattern, ""),
+    };
+    let wanted = wanted.to_lowercase();
+    let at_host = host == wanted || host.ends_with(&format!(".{wanted}"));
+    at_host
+        && path
+            .strip_prefix(start)
+            .is_some_and(|rest| !rest.trim_matches(['/', '?', '#', '&']).is_empty())
 }
 
 /// Whether `pattern` is a link pattern a door can name: a host with a dot
@@ -344,12 +403,32 @@ impl ReleaseKind {
             cover_format: None,
             requires_cover: None,
             links: Vec::new(),
+            takes: None,
         }
     }
 
     /// Whether a release of this kind cannot go out without a cover.
     pub fn needs_cover(&self) -> bool {
         self.requires_cover == Some(true)
+    }
+
+    /// What the place is handed (see [`Self::takes`]), for a work whose kind
+    /// finds its finished file by `rule`. None is a place handed no media.
+    pub fn file_for(&self, rule: Option<&str>) -> Option<DoorFile> {
+        self.takes
+            .or_else(|| match crate::media_kind::by_name(rule?) {
+                crate::media_kind::MediaKind::Audio => Some(DoorFile::Audio),
+                crate::media_kind::MediaKind::Video => Some(DoorFile::Video),
+                _ => None,
+            })
+    }
+
+    /// The host of each address the place is known by, once each.
+    pub(super) fn hosts(&self) -> std::collections::BTreeSet<String> {
+        self.links
+            .iter()
+            .map(|link| link.split('/').next().unwrap_or_default().to_lowercase())
+            .collect()
     }
 
     /// The same kind, drawn with a named glyph.

@@ -5,7 +5,7 @@
  */
 export type StudioSkip = { work_id: string, title: string, 
 /**
- * `noRelease` (nothing goes out on the door), `released` (it is out),
- * `noVideo` (its video is not made yet).
+ * `noRelease` (nothing of it goes out), `released` (it is out),
+ * `noVideo` or `noAudio` (what its place is handed is not made yet).
  */
 reason: string, };

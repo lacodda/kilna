@@ -1,13 +1,20 @@
-//! The YouTube Studio pack (v0.159, FR-22 22.1 p.1): putting out a batch of
-//! ready releases by hand, with no API - the platform's quota is gone and a
-//! browser driven by a robot is how a channel gets banned. Each release of
-//! the batch comes as one step: its video and cover to drag into the
-//! browser, every field a press from the clipboard, the day and the time in
-//! the channel's zone - said when summer time makes the offset another than
-//! today's - and a place for the link the platform gave back.
+//! Putting out a batch of ready releases by hand, with no API (v0.159,
+//! FR-22 22.1 p.1) - the platform's quota is gone and a browser driven by a
+//! robot is how a channel gets banned. Each release of the batch comes as one
+//! step: its file and cover to drag into the browser, every field a press
+//! from the clipboard, the day and the time in the channel's zone - said when
+//! summer time makes the offset another than today's - and a place for the
+//! link the platform gave back.
+//!
+//! Where a release goes is its own door's business, read from the profile
+//! (ADR 0001, v0.180): the door says what it is handed - the video or the
+//! track - and what its addresses look like, and one batch may hold releases
+//! of several doors. Nothing here knows the name of a platform.
 //!
 //! This module reads; the steps write through the release's own actions:
-//! the link kept, or the release marked out on its day.
+//! the link kept, or the release marked out. A release booked on the platform
+//! with its link kept goes out there by itself, so here it is marked out by
+//! itself too, once its moment has come ([`due`], ADR 0099).
 
 use std::path::Path;
 
@@ -15,15 +22,22 @@ use rusqlite::Connection;
 use serde::Serialize;
 
 use crate::error::Result;
+use crate::media_kind::{self, MediaKind};
+use crate::profile::config::{DoorFile, Label, ProfileConfig, Rhythm, link_fits};
 use crate::release::{self, Release};
-
-const VIDEOS: [&str; 5] = ["mp4", "mov", "webm", "mkv", "avi"];
+use crate::work::Work;
 
 /// One release of a pack, as its step shows it.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 pub struct StudioItem {
     pub release: Release,
     pub work_title: String,
+    /// The place it goes out at, as the profile calls it.
+    pub door: Label,
+    /// What a link to something put out there looks like, as the profile's
+    /// patterns say it; empty when the place names no address, and any link
+    /// is taken.
+    pub links: Vec<String>,
     /// The day it goes out, `YYYY-MM-DD`.
     pub date: Option<String>,
     /// The time it goes out, `HH:MM`: the release's own, else the rhythm's.
@@ -35,8 +49,11 @@ pub struct StudioItem {
     /// The zone's offset today at that time: another than `offset` when
     /// summer time lies between.
     pub offset_now: Option<String>,
-    /// The video to drag into the platform, whole.
-    pub video: Option<String>,
+    /// What the place is handed: the video, or the track. None for a place
+    /// handed no media - a post is its text.
+    pub takes: Option<DoorFile>,
+    /// The file to drag into the platform, whole.
+    pub file: Option<String>,
     /// The chosen cover, whole.
     pub cover: Option<String>,
     /// The work's folder, whole.
@@ -50,8 +67,8 @@ pub struct StudioItem {
 pub struct StudioSkip {
     pub work_id: String,
     pub title: String,
-    /// `noRelease` (nothing goes out on the door), `released` (it is out),
-    /// `noVideo` (its video is not made yet).
+    /// `noRelease` (nothing of it goes out), `released` (it is out),
+    /// `noVideo` or `noAudio` (what its place is handed is not made yet).
     pub reason: String,
 }
 
@@ -62,34 +79,187 @@ pub struct StudioPack {
     pub skipped: Vec<StudioSkip>,
 }
 
+/// The day `YYYY-MM-DD` and the clock `HH:MM` of `zone`, as a moment.
+fn moment(zone: &str, date: &str, clock: &str) -> Option<jiff::ZonedDateTime> {
+    let zone = jiff::tz::TimeZone::get(zone).ok()?;
+    let day: jiff::civil::Date = date.parse().ok()?;
+    let (hour, minute) = clock.split_once(':')?;
+    day.at(hour.parse().ok()?, minute.parse().ok()?, 0, 0)
+        .to_zoned_datetime(zone)
+        .ok()
+}
+
 /// The offset of `zone` on `date` at `clock`, `-03:00`.
 pub fn offset_at(zone: &str, date: &str, clock: &str) -> Option<String> {
-    let zone = jiff::tz::TimeZone::get(zone).ok()?;
-    let (year, rest) = date.split_once('-')?;
-    let (month, day) = rest.split_once('-')?;
-    let (hour, minute) = clock.split_once(':')?;
-    let at = jiff::civil::date(year.parse().ok()?, month.parse().ok()?, day.parse().ok()?).at(
-        hour.parse().ok()?,
-        minute.parse().ok()?,
-        0,
-        0,
-    );
-    let seconds = at.to_zoned_datetime(zone).ok()?.offset().seconds();
+    let seconds = moment(zone, date, clock)?.offset().seconds();
     let sign = if seconds < 0 { '-' } else { '+' };
     let minutes = seconds.unsigned_abs() / 60;
     Some(format!("{sign}{:02}:{:02}", minutes / 60, minutes % 60))
 }
 
-fn is_video(path: &str) -> bool {
-    Path::new(path)
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| VIDEOS.contains(&ext.to_lowercase().as_str()))
+/// When a release goes out: its day, and the time and the zone of it - its
+/// own, else the rhythm's.
+struct Slot {
+    date: Option<String>,
+    time: Option<String>,
+    time_zone: Option<String>,
 }
 
-/// The pack of these works' releases on `door`: one step for each that is
-/// still to go out and has its video, in the order they go out.
-pub fn pack(conn: &Connection, work_ids: &[String], door: &str, today: &str) -> Result<StudioPack> {
+impl Slot {
+    fn of(release: &Release, rhythm: Option<&Rhythm>) -> Self {
+        Self {
+            date: release
+                .scheduled_at
+                .as_deref()
+                .and_then(|at| at.get(..10))
+                .map(str::to_owned),
+            time: release
+                .scheduled_time
+                .clone()
+                .or_else(|| rhythm.and_then(|one| one.default_time.clone())),
+            time_zone: release
+                .time_zone
+                .clone()
+                .or_else(|| rhythm.and_then(|one| one.timezone.clone())),
+        }
+    }
+
+    /// Whether the moment is past at `now`. A slot with a clock but no zone,
+    /// or with no clock at all, comes with its day as the person's own
+    /// calendar shows it - `today`: the backend knows only UTC.
+    fn has_come(&self, now: &str, today: &str) -> bool {
+        let Some(date) = self.date.as_deref() else {
+            return false;
+        };
+        let at = self
+            .time_zone
+            .as_deref()
+            .zip(self.time.as_deref())
+            .and_then(|(zone, clock)| moment(zone, date, clock));
+        match (at, now.parse::<jiff::Timestamp>()) {
+            (Some(at), Ok(now)) => at.timestamp() <= now,
+            _ => date <= today,
+        }
+    }
+}
+
+/// Whether a release's moment is past, or it has none to wait for.
+pub fn is_out_by(release: &Release, rhythm: Option<&Rhythm>, now: &str, today: &str) -> bool {
+    let slot = Slot::of(release, rhythm);
+    slot.date.is_none() || slot.has_come(now, today)
+}
+
+/// What a link has to look like to be one of something put out by `release`:
+/// the patterns of its door, as [`ProfileConfig::place_links`] gathers them.
+pub fn links_of(config: &ProfileConfig, release: &Release) -> Vec<String> {
+    config
+        .all_release_kinds()
+        .iter()
+        .find(|door| door.key == release.kind)
+        .map(|door| config.place_links(door))
+        .unwrap_or_default()
+}
+
+/// Whether `url` is a link to something at a place known by `links`: any
+/// address at all, for a place that names none.
+pub fn is_link_at(url: &str, links: &[String]) -> bool {
+    if links.is_empty() {
+        return crate::profile::config::is_web_link(url);
+    }
+    links.iter().any(|pattern| link_fits(url, pattern))
+}
+
+/// The planned releases that went out by themselves (ADR 0099): booked on the
+/// platform - the link it gave back is kept on the release and is a link of
+/// its place - and their moment has come.
+///
+/// A release that was marked out once and put back is left alone: the person
+/// said it did not go out, and a sweep marking it again a minute later would
+/// be arguing with them.
+pub fn due(conn: &Connection, profile_id: &str, now: &str, today: &str) -> Result<Vec<Release>> {
+    let config = crate::profile::config_for(conn, profile_id)?;
+    let mut statement = conn.prepare(
+        "SELECT r.id FROM release r JOIN work w ON w.id = r.work_id
+          WHERE w.profile_id = ?1 AND r.status = ?2
+            AND r.scheduled_at IS NOT NULL AND trim(coalesce(r.url, '')) <> ''
+          ORDER BY r.scheduled_at, r.rowid",
+    )?;
+    let ids = statement
+        .query_map(rusqlite::params![profile_id, release::PLANNED], |row| {
+            row.get::<_, String>(0)
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut out = Vec::new();
+    for id in ids {
+        let Some(found) = release::get(conn, &id)? else {
+            continue;
+        };
+        let at_its_place = found
+            .url
+            .as_deref()
+            .is_some_and(|url| is_link_at(url, &links_of(&config, &found)));
+        if at_its_place
+            && Slot::of(&found, config.rhythm.as_ref()).has_come(now, today)
+            && !was_marked(conn, &found.id)?
+        {
+            out.push(found);
+        }
+    }
+    Ok(out)
+}
+
+/// Whether the log holds a mark of this release: alone, or among others.
+fn was_marked(conn: &Connection, release_id: &str) -> Result<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM operation
+          WHERE kind IN ('release.markReleased', 'release.markReleasedBatch')
+            AND instr(params, ?1) > 0)",
+        [release_id],
+        |row| row.get(0),
+    )?)
+}
+
+/// The file a place is handed for a work: its finished file when that is what
+/// the place takes, else one attached to it, else one in its folder - the
+/// track of an audio release stands beside the video it was made into.
+fn file_of(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+    place: &crate::folder::WorkFolder,
+    takes: DoorFile,
+) -> Result<Option<String>> {
+    let wanted = match takes {
+        DoorFile::Video => MediaKind::Video,
+        DoorFile::Audio => MediaKind::Audio,
+    };
+    let is = |path: &String| media_kind::of_file(Path::new(path)) == wanted;
+    if let Some(finished) = place.file.path.clone().filter(is) {
+        return Ok(Some(finished));
+    }
+    if let Some(attached) = crate::asset::for_work(conn, &work.id)?
+        .into_iter()
+        .map(|asset| asset.path)
+        .find(is)
+    {
+        return Ok(Some(attached));
+    }
+    // A video lying in the folder that the kind's rule does not take is a
+    // take or a draft, and not guessed at; a track is looked for, as the
+    // rule speaks of the video.
+    if takes == DoorFile::Video {
+        return Ok(None);
+    }
+    Ok(crate::folder::of_work(conn, config, work)?
+        .files
+        .into_iter()
+        .map(|file| file.path)
+        .find(is))
+}
+
+/// The pack of these works' releases: one step for each that is still to go
+/// out and has what its place is handed, in the order they go out.
+pub fn pack(conn: &Connection, work_ids: &[String], today: &str) -> Result<StudioPack> {
     let mut items = Vec::new();
     let mut skipped = Vec::new();
     for work_id in work_ids {
@@ -101,7 +271,7 @@ pub fn pack(conn: &Connection, work_ids: &[String], door: &str, today: &str) -> 
             title: work.title.clone(),
             reason: reason.to_owned(),
         };
-        let Some(found) = release::of_work(conn, &work.id)?.filter(|one| one.kind == door) else {
+        let Some(found) = release::of_work(conn, &work.id)? else {
             skipped.push(skip("noRelease"));
             continue;
         };
@@ -110,35 +280,26 @@ pub fn pack(conn: &Connection, work_ids: &[String], door: &str, today: &str) -> 
             continue;
         }
         let config = crate::profile::config_for(conn, &work.profile_id)?;
+        let kind = config.vocabulary(&work.kind);
+        let door = kind.release_kinds.iter().find(|one| one.key == found.kind);
         let place = crate::folder::locate(conn, &config, &work)?;
-        let attached = crate::asset::for_work(conn, &work.id)?
-            .into_iter()
-            .map(|asset| asset.path)
-            .find(|path| is_video(path));
-        let Some(video) = place
-            .file
-            .path
-            .clone()
-            .filter(|path| is_video(path))
-            .or(attached)
-        else {
-            skipped.push(skip("noVideo"));
-            continue;
+        let takes = door.and_then(|door| door.file_for(kind.file.as_deref()));
+        let file = match takes {
+            Some(takes) => file_of(conn, &config, &work, &place, takes)?,
+            None => None,
         };
-        let rhythm = config.rhythm.as_ref();
-        let time = found
-            .scheduled_time
-            .clone()
-            .or_else(|| rhythm.and_then(|one| one.default_time.clone()));
-        let time_zone = found
-            .time_zone
-            .clone()
-            .or_else(|| rhythm.and_then(|one| one.timezone.clone()));
-        let date = found
-            .scheduled_at
-            .as_deref()
-            .and_then(|at| at.get(..10))
-            .map(str::to_owned);
+        if let (Some(takes), None) = (takes, &file) {
+            skipped.push(skip(match takes {
+                DoorFile::Video => "noVideo",
+                DoorFile::Audio => "noAudio",
+            }));
+            continue;
+        }
+        let Slot {
+            date,
+            time,
+            time_zone,
+        } = Slot::of(&found, config.rhythm.as_ref());
         let at = |day: &str| {
             time_zone
                 .as_deref()
@@ -146,12 +307,18 @@ pub fn pack(conn: &Connection, work_ids: &[String], door: &str, today: &str) -> 
                 .and_then(|(zone, clock)| offset_at(zone, day, clock))
         };
         items.push(StudioItem {
+            door: door.map_or_else(
+                || Label::from(found.kind.as_str()),
+                |door| door.label.clone(),
+            ),
+            links: links_of(&config, &found),
             offset: date.as_deref().and_then(at),
             offset_now: at(today),
             date,
             time,
             time_zone,
-            video: Some(video),
+            takes,
+            file,
             cover: crate::asset::cover_of(conn, &work.id)?.map(|asset| asset.path),
             folder: place.path.clone(),
             fields: crate::release_meta::fields(conn, &found.id)?,
@@ -168,75 +335,5 @@ pub fn pack(conn: &Connection, work_ids: &[String], door: &str, today: &str) -> 
     Ok(StudioPack { items, skipped })
 }
 
-/// Whether a link is one the platform gave back for a video: a watch page,
-/// a short, or the short link.
-pub fn is_video_link(link: &str) -> bool {
-    let link = link.trim();
-    let rest = link
-        .strip_prefix("https://")
-        .or_else(|| link.strip_prefix("http://"))
-        .unwrap_or(link);
-    let rest = rest.strip_prefix("www.").unwrap_or(rest);
-    let rest = rest.strip_prefix("m.").unwrap_or(rest);
-    let id = if let Some(after) = rest.strip_prefix("youtu.be/") {
-        after
-    } else if let Some(after) = rest.strip_prefix("youtube.com/watch?v=") {
-        after
-    } else if let Some(after) = rest.strip_prefix("youtube.com/shorts/") {
-        after
-    } else {
-        return false;
-    };
-    let id: String = id
-        .chars()
-        .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
-        .collect();
-    id.len() == 11
-}
-
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_zones_offset_follows_summer_time() {
-        // New York: -05:00 in January, -04:00 in July.
-        assert_eq!(
-            offset_at("America/New_York", "2027-01-15", "18:00").as_deref(),
-            Some("-05:00")
-        );
-        assert_eq!(
-            offset_at("America/New_York", "2027-07-15", "18:00").as_deref(),
-            Some("-04:00")
-        );
-        assert_eq!(offset_at("Nowhere/At_All", "2027-07-15", "18:00"), None);
-    }
-
-    #[test]
-    fn only_a_link_to_a_video_is_taken() {
-        assert!(is_video_link("https://youtu.be/dQw4w9WgXcQ"));
-        assert!(is_video_link(
-            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3"
-        ));
-        assert!(is_video_link("youtube.com/shorts/dQw4w9WgXcQ"));
-        assert!(!is_video_link("https://youtube.com/@channel"));
-        assert!(!is_video_link("https://youtu.be/short"));
-        assert!(!is_video_link("https://example.com/watch?v=dQw4w9WgXcQ"));
-    }
-
-    #[test]
-    fn a_work_with_nothing_to_put_out_is_said_and_skipped() {
-        let (conn, profile_id) = crate::fixtures::workspace();
-        let song = crate::fixtures::song(&conn, &profile_id, "Dawn");
-        let pack = pack(
-            &conn,
-            std::slice::from_ref(&song.id),
-            "youtube",
-            "2026-11-19",
-        )
-        .unwrap();
-        assert!(pack.items.is_empty());
-        assert_eq!(pack.skipped.len(), 1);
-        assert_eq!(pack.skipped[0].reason, "noRelease");
-    }
-}
+mod tests;

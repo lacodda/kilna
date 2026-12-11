@@ -72,6 +72,9 @@ export const runPluginOnFiles = (
 
 /** What a work's simple video is built from: its picture and its track (v0.149). */
 export const buildSources = (workId: string) => invoke<BuildSources>('build_sources', { workId })
+/** How long a track plays, in seconds, as its own file says it; `null` when
+ *  the file does not. */
+export const trackLength = (path: string) => invoke<number | null>('track_length', { path })
 
 /** The endings a simple video's picture and track can have (v0.176). */
 export const buildEndings = () => invoke<Endings>('build_endings')

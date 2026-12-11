@@ -679,8 +679,10 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::matcher::take_media_batch,
             commands::studio::studio_pack,
             commands::studio::studio_link,
+            commands::studio::mark_due_releases,
             commands::analytics::read_analytics,
             commands::analytics::keep_analytics,
+            commands::analytics::what_worked,
             commands::diagnostics::diagnostics,
             commands::diagnostics::diagnostics_text,
             commands::diagnostics::check_update,
@@ -688,6 +690,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::works::works_media,
             commands::plugins::build_sources,
             commands::plugins::build_endings,
+            commands::plugins::track_length,
         ])
         .build({
             let mut context = tauri::generate_context!();

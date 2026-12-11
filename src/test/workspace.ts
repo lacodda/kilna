@@ -1103,6 +1103,8 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     check_profile_config: () => [],
     take_launch_target: () => null,
     warn_unready_releases: () => ({ standing: 0, tomorrow: [] }),
+    mark_due_releases: () => [],
+    what_worked: () => ({ releases: 0, read_at: null, groups: [] }),
     last_undoable: () => null,
 
     catalogue: () => studio.works.map((row) => scored(studio, row)),
@@ -1388,6 +1390,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     receiver_settings: () => ({ folder: null, auto: false, minutes: 15 }),
     // A work's simple video is built from nothing until a test gives it a
     // picture and a track (v0.149).
+    track_length: () => null,
     build_sources: () => ({ picture: null, looped: false, track: null, track_name: null }),
     // The endings a simple video's files can have, as the backend lists them
     // (v0.176).

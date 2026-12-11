@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ReleaseKind } from '@/lib/api/types'
 import { studio } from '@/test/workspace'
-import { readLink } from './releaseLink'
+import { linkFits, readLink } from './releaseLink'
 
 const doorsOf = (kind: string): ReleaseKind[] =>
   studio().profile.config.work_kinds.find((entry) => entry.key === kind)?.release_kinds ?? []
@@ -56,5 +56,28 @@ describe('readLink, when it went', () => {
     expect(readLink('https://youtu.be/abc', []).day).toBeNull()
     expect(readLink('https://example.com/2026/02/31/no', []).day).toBeNull()
     expect(readLink('https://example.com/item/20261014', []).day).toBeNull()
+  })
+})
+
+describe('a link held against the place it was put out at', () => {
+  const links = ['video.example/watch', 'vid.example']
+
+  it('takes any form the platform gives, with its scheme or without', () => {
+    expect(linkFits('https://www.video.example/watch?v=a1', links)).toBe(true)
+    expect(linkFits('https://m.video.example/watch/a1', links)).toBe(true)
+    expect(linkFits('vid.example/a1?t=3', links)).toBe(true)
+  })
+
+  it('refuses the door alone, another page and another place', () => {
+    expect(linkFits('https://vid.example/', links)).toBe(false)
+    expect(linkFits('https://video.example/@channel', links)).toBe(false)
+    expect(linkFits('https://notvid.example/a1', links)).toBe(false)
+    expect(linkFits('ftp://vid.example/a1', links)).toBe(false)
+    expect(linkFits('', links)).toBe(false)
+  })
+
+  it('takes any address where the place names none', () => {
+    expect(linkFits('https://anywhere.example/post', [])).toBe(true)
+    expect(linkFits('not a link', [])).toBe(false)
   })
 })

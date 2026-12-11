@@ -41,6 +41,7 @@ import {
   stepAnchor,
   type CalendarView as View,
 } from '@/lib/calendarPeriod'
+import { comingOut } from '@/lib/comingOut'
 import { ghostsOf, shiftGhostsOf, type Ghost } from '@/lib/layout'
 import { addDays, today } from '@/lib/month'
 import { planShown } from '@/lib/unplanned'
@@ -305,6 +306,16 @@ export function CalendarView({ onSelect }: Props) {
     return queued.data?.find((entry) => entry.id === id)?.work_title ?? null
   })()
 
+  /** What goes out in the coming days, put out by hand (v0.180). */
+  const putOut = () => {
+    const workIds = comingOut(slots.data ?? [], today())
+    if (workIds.length === 0) {
+      say.info(t('studio.comingNone'))
+      return
+    }
+    setDialog({ kind: 'putOut', workIds })
+  }
+
   const onTimeOff = (date: string, span: TimeOff | null) =>
     setDialog({
       kind: 'timeOff',
@@ -398,6 +409,7 @@ export function CalendarView({ onSelect }: Props) {
             onImportPlan={() => void importPlan()}
             onCheckQuotas={() => setCheckingMonth(true)}
             onPlanPeriod={() => setPlanningPeriod(true)}
+            onPutOut={putOut}
             pinning={actions.pinPeriod.isPending}
             width={width}
             onWidthChange={(next) => {

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import i18n from '@/i18n'
-import type { ScheduledRelease } from '@/lib/api/types'
+import type { ScheduledRelease, WentOut } from '@/lib/api/types'
+import { wentOutNotice } from '@/lib/dueSweep'
 import { tomorrowNotice } from '@/lib/weekSweep'
 import { mockBackend } from '@/test/backend'
 import { renderApp } from '@/test/render'
@@ -72,5 +73,35 @@ describe('the day before a slot (v0.107)', () => {
         said: { open: 'Open kilna', quit: 'Quit kilna' },
       }),
     )
+  })
+})
+
+describe('what went out by itself (v0.180)', () => {
+  it('names the one that did and opens it', () => {
+    const go = vi.fn()
+    const notice = wentOutNotice([{ work_id: 'w-1', title: 'Paper Lanterns' }], t, go)
+    expect(notice.title).toBe('“Paper Lanterns” went out')
+    notice.open?.run()
+    expect(go).toHaveBeenCalledWith('/works/w-1')
+  })
+
+  it('is looked for at start, said, and shown afresh', async () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+    const asked: ((out: WentOut[]) => void)[] = []
+    const backend = mockBackend({
+      ...answersFor(studio()),
+      mark_due_releases: () => new Promise((resolve) => asked.push(resolve)),
+    })
+    renderApp('/calendar')
+    await waitFor(() => expect(asked).toHaveLength(1))
+    await waitFor(() => expect(backend.argsOf('calendar').length).toBeGreaterThan(0))
+    const before = backend.argsOf('calendar').length
+
+    asked[0]!([
+      { work_id: 'w-1', title: 'Paper Lanterns' },
+      { work_id: 'w-2', title: 'Harbour Lights' },
+    ])
+    expect(await screen.findByText('2 releases went out')).toBeInTheDocument()
+    await waitFor(() => expect(backend.argsOf('calendar').length).toBeGreaterThan(before))
   })
 })

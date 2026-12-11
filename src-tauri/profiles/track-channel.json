@@ -215,7 +215,8 @@
             "requires_cover": true,
             "links": [
               "audius.co"
-            ]
+            ],
+            "takes": "audio"
           }
         ],
         "statuses": [
@@ -2829,6 +2830,7 @@
           "ru": "Жанр"
         },
         "type": "text",
+        "compared": true,
         "kinds": [
           "track"
         ]
@@ -2840,6 +2842,7 @@
           "ru": "Традиция"
         },
         "type": "text",
+        "compared": true,
         "kinds": [
           "track"
         ]
@@ -2873,6 +2876,7 @@
           "ru": "Настроение"
         },
         "type": "text",
+        "compared": true,
         "kinds": [
           "track"
         ]
