@@ -27,22 +27,49 @@ use crate::db::{self, DATABASE_FILE};
 use crate::error::Result;
 use crate::state::MEDIA_DIR;
 
+/// Held by the one start that moves the workspace, for as long as it does.
+const LOCK_FILE: &str = "kilna.moving.lock";
+
 /// What the directory of the run's assistant was called beside the database.
 const ASSISTANT_DIR: &str = "assistant";
 
 /// The ids of the spaces the move made, the first one first; empty when there
 /// was nothing to move.
+///
+/// The window and `kilna --mcp` both come here as they start, and an
+/// assistant may start the second within the same second as the first. So the
+/// move is made under a lock the others wait on (v0.180), and whoever waited
+/// looks again: the workspace is in its spaces by then.
 pub fn adopt(app_dir: &Path, app: &Connection) -> Result<Vec<String>> {
     let legacy = app_dir.join(DATABASE_FILE);
     if !legacy.is_file() {
         return Ok(Vec::new());
     }
+    let path = app_dir.join(LOCK_FILE);
+    let lock = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(&path)?;
+    lock.lock()?;
+    if !legacy.is_file() {
+        return Ok(Vec::new());
+    }
+    let moved = move_workspace(app_dir, app, &legacy)?;
+    drop(lock);
+    // Of no use from here on: there is nothing left for a lock to guard.
+    let _ = std::fs::remove_file(path);
+    Ok(moved)
+}
+
+/// The move itself, by the one who holds the lock.
+fn move_workspace(app_dir: &Path, app: &Connection, legacy: &Path) -> Result<Vec<String>> {
     crate::log::info("space", "moving the workspace into spaces");
 
-    copy_settings(&legacy, app)?;
-    keep_a_copy(app_dir, &legacy)?;
+    copy_settings(legacy, app)?;
+    keep_a_copy(app_dir, legacy)?;
 
-    let conn = db::open(&legacy)?;
+    let conn = db::open_existing(legacy)?;
     let mut keepers = profiles_with_content(&conn)?;
     if keepers.is_empty() {
         // Nothing in it at all: the profile that was open is the first space,
@@ -56,6 +83,15 @@ pub fn adopt(app_dir: &Path, app: &Connection) -> Result<Vec<String>> {
         }
     }
     let Some(first) = keepers.first().cloned() else {
+        drop(conn);
+        // A database with no profile at all, where spaces already are, is
+        // what two starts at once left behind before the lock: set aside, so
+        // no later start trips over it.
+        if !registry::list(app, app_dir, None)?.is_empty() {
+            let stamp = crate::time::now().replace([':', '.'], "-");
+            std::fs::rename(legacy, app_dir.join(format!("kilna.empty.{stamp}.db")))?;
+            return Ok(Vec::new());
+        }
         return Err(crate::error::Error::Internal(
             "the workspace before spaces holds no profile to move".into(),
         ));
@@ -151,7 +187,7 @@ fn copy_settings(legacy: &Path, app: &Connection) -> Result<()> {
     if has_own {
         return Ok(());
     }
-    let raw = Connection::open(legacy)?;
+    let raw = db::open_raw(legacy)?;
     let has_table: bool = raw
         .query_row(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'assistant_settings'",
@@ -221,7 +257,7 @@ fn keep_a_copy(app_dir: &Path, legacy: &Path) -> Result<()> {
     }
     let stamp = crate::time::now().replace([':', '.'], "-");
     let copy = app_dir.join(format!("kilna.before-spaces.{stamp}.db"));
-    let source = Connection::open(legacy)?;
+    let source = db::open_raw(legacy)?;
     source.execute("VACUUM INTO ?1", params![copy.to_string_lossy()])?;
     Ok(())
 }
@@ -392,6 +428,61 @@ mod tests {
 
         assert!(adopt(dir.path(), &app).unwrap().is_empty());
         assert!(registry::list(&app, dir.path(), None).unwrap().is_empty());
+    }
+
+    /// The window and the assistant's server started together (v0.180): one
+    /// moves the workspace, the other finds it moved, and nothing empty is
+    /// left where it was.
+    #[test]
+    fn two_starts_at_once_move_the_workspace_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let conn = before_spaces(dir.path());
+        let song = fixtures::song(&conn, "p-music", "Harbour lights");
+        drop(conn);
+        let apps: Vec<Connection> = (0..2)
+            .map(|_| db::open_app(&dir.path().join(db::APP_DATABASE_FILE)).unwrap())
+            .collect();
+        let together = std::sync::Barrier::new(2);
+
+        let made: Vec<Vec<String>> = std::thread::scope(|scope| {
+            let starts: Vec<_> = apps
+                .into_iter()
+                .map(|app| {
+                    let (dir, together) = (dir.path(), &together);
+                    scope.spawn(move || {
+                        together.wait();
+                        adopt(dir, &app).unwrap()
+                    })
+                })
+                .collect();
+            starts.into_iter().map(|one| one.join().unwrap()).collect()
+        });
+
+        assert_eq!(made.iter().flatten().count(), 1, "{made:?}");
+        assert!(!dir.path().join(DATABASE_FILE).exists());
+        assert!(!dir.path().join(LOCK_FILE).exists());
+        let app = db::open_app(&dir.path().join(db::APP_DATABASE_FILE)).unwrap();
+        let spaces = registry::list(&app, dir.path(), None).unwrap();
+        assert_eq!(spaces.len(), 1);
+        let moved = db::open(&Path::new(&spaces[0].path).join(DATABASE_FILE)).unwrap();
+        assert!(crate::work::get(&moved, &song.id).unwrap().is_some());
+    }
+
+    /// The empty database an older build left when two of its starts met is
+    /// set aside rather than tripped over on every start.
+    #[test]
+    fn an_empty_workspace_beside_spaces_is_set_aside() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = db::open_app_in_memory().unwrap();
+        let conn = before_spaces(dir.path());
+        fixtures::song(&conn, "p-music", "Harbour lights");
+        drop(conn);
+        adopt(dir.path(), &app).unwrap();
+        drop(db::open(&dir.path().join(DATABASE_FILE)).unwrap());
+
+        assert!(adopt(dir.path(), &app).unwrap().is_empty());
+        assert!(!dir.path().join(DATABASE_FILE).exists());
+        assert_eq!(registry::list(&app, dir.path(), None).unwrap().len(), 1);
     }
 
     #[test]
