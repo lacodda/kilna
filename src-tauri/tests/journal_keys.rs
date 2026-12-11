@@ -376,3 +376,23 @@ fn every_kind_undo_offers_to_take_back_has_a_sentence() {
         "en.json has undo sentences for kinds undo does not offer: {stale:?}"
     );
 }
+
+/// The scanner leaves out what is only for tests, wherever it is written, and
+/// nothing that stands after it.
+#[test]
+fn a_test_module_is_left_out_in_braces_and_in_a_file() {
+    let source = "#[cfg(test)]\nmod tests;\npub(crate) fn kept() { a() }\n\
+                  #[cfg(test)]\npub(crate) mod inside { fn gone() {} }\n\
+                  #[cfg(test)]\nuse x::y;\nfn also_kept() {}\n";
+    assert_eq!(common::test_files(source), ["tests"]);
+    let left = common::without_test_modules(source);
+    assert!(left.contains("fn kept() { a() }"), "{left}");
+    assert!(left.contains("fn also_kept() {}"), "{left}");
+    assert!(!left.contains("gone"), "{left}");
+
+    let read = backend();
+    for file in &read {
+        assert!(!file.path.ends_with("/tests.rs"), "{}", file.path);
+        assert!(!file.path.contains("/tests/"), "{}", file.path);
+    }
+}

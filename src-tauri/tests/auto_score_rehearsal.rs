@@ -12,56 +12,21 @@
 //! One test, because where the CLI is taken from is the process's: two
 //! would race for it.
 
+#[path = "common/cli.rs"]
+mod rehearsal;
+
 use std::path::Path;
-use std::sync::Arc;
 
 use kilna_lib::assistant::auto_score::{self, Not};
-use kilna_lib::assistant::run::{self, Emission, Runs, Sink};
+use kilna_lib::assistant::run;
 use kilna_lib::assistant::settings::AssistantSettings;
 use kilna_lib::assistant::{self, cli, task};
 use kilna_lib::score::{self, NewScore};
 use kilna_lib::work::version::{self, NewVersion};
 use kilna_lib::work::{self, NewWork, WorkPatch};
 use kilna_lib::{actions, db, profile};
+use rehearsal::{run_to_its_end, said, stand_in};
 use rusqlite::Connection;
-
-/// Nobody is listening: the window is not part of this.
-struct Quiet;
-
-impl Sink for Quiet {
-    fn emit(&self, _: &Emission) {}
-}
-
-/// Put a stand-in for the CLI in `dir`: it reads the prompt to its end, then
-/// prints `answer` - lines of `stream-json` - or, given none, fails.
-fn stand_in(dir: &Path, answer: Option<&str>) {
-    if let Some(answer) = answer {
-        std::fs::write(dir.join("answer.jsonl"), answer).unwrap();
-    }
-    #[cfg(windows)]
-    {
-        let said = match answer {
-            Some(_) => "type \"%~dp0answer.jsonl\"\r\nexit /b 0\r\n",
-            None => "exit /b 1\r\n",
-        };
-        std::fs::write(
-            dir.join("claude.cmd"),
-            format!("@echo off\r\nfindstr \"^\" >nul\r\n{said}"),
-        )
-        .unwrap();
-    }
-    #[cfg(not(windows))]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let said = match answer {
-            Some(_) => "cat \"$(dirname \"$0\")/answer.jsonl\"\n",
-            None => "exit 1\n",
-        };
-        let path = dir.join("claude");
-        std::fs::write(&path, format!("#!/bin/sh\ncat >/dev/null\n{said}")).unwrap();
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
-    }
-}
 
 /// A song with a written text, far enough along to be scored by itself.
 fn written(conn: &Connection, profile_id: &str, title: &str) -> work::Work {
@@ -101,25 +66,9 @@ fn written(conn: &Connection, profile_id: &str, title: &str) -> work::Work {
 /// Score a work the way the window does when nobody asked: the task a click
 /// starts, read to its end. Answers the chat it opened.
 fn scored_alone(conn: &Connection, path: &Path, work_id: &str) -> String {
-    let runs = Arc::new(Runs::new());
     let prepared =
         task::prepare(conn, work_id, auto_score::ACTION, task::About::default()).unwrap();
-    let (started, stream) = run::start_as(
-        conn,
-        &AssistantSettings::default(),
-        &runs,
-        &prepared.chat_id,
-        &prepared.prompt,
-        None,
-        Some(prepared.key),
-        &prepared.attachments,
-    )
-    .unwrap();
-    let sink: Arc<dyn Sink> = Arc::new(Quiet);
-    let path = path.to_path_buf();
-    run::pump(&runs, &sink, &started, &stream, move || {
-        Connection::open(&path).ok()
-    });
+    run_to_its_end(conn, path, &prepared);
     prepared.chat_id
 }
 
@@ -143,16 +92,8 @@ fn a_text_is_scored_by_itself_from_the_process_to_the_catalogue() {
 
     // --- a CLI that answers ------------------------------------------------
     let answering = tempfile::tempdir().unwrap();
-    let said = format!("It holds up.\n\n```json\n{{\"axes\": {{\"{axis}\": 4}}}}\n```");
-    let lines = [
-        serde_json::json!({"type": "system", "subtype": "init", "session_id": "rehearsal"}),
-        serde_json::json!({
-            "type": "result", "result": said, "total_cost_usd": 0.01, "duration_ms": 5
-        }),
-    ]
-    .map(|line| line.to_string())
-    .join("\n");
-    stand_in(answering.path(), Some(&format!("{lines}\n")));
+    let opinion = format!("It holds up.\n\n```json\n{{\"axes\": {{\"{axis}\": 4}}}}\n```");
+    stand_in(answering.path(), Some(&said(&opinion)));
     cli::stand_in(Some(answering.path()));
 
     let song = written(&conn, &profile_id, "Tide");

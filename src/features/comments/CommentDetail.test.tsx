@@ -41,6 +41,8 @@ describe("a comment's reply", () => {
     expect(backend.argsOf('preview_comment_task')[0]).toMatchObject({
       id: IDS.comment,
       action: 'reply-to-comment',
+      // What is previewed is what is sent, the language included (v0.180).
+      language: 'en',
     })
     // A reply's task takes no reference files: that box is a work's.
     expect(within(dialog).queryByRole('textbox')).toBeNull()
