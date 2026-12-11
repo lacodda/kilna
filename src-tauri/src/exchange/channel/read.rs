@@ -40,7 +40,13 @@ pub struct PlannedTrack {
     pub date: String,
     pub title: String,
     pub peak: bool,
+    /// A wordless voice, 🎙.
     pub vocal: bool,
+    /// A song sung in words, 🎤.
+    pub sung: bool,
+    /// Marks on the day and the title this reading has no meaning for, said
+    /// in the report rather than lost (v0.180).
+    pub unread: Vec<char>,
     /// The row's cells by the column's heading, as written.
     pub cells: Vec<(String, String)>,
 }
@@ -353,12 +359,17 @@ fn plan(text: &str) -> Vec<PlannedMonth> {
         let date = format!("{}-{day}", &current.month[..4]);
         let title_raw = row.get(1).cloned().unwrap_or_default();
         let marks = format!("{first} {title_raw}");
-        let title = strip_marks(&without_notes(&title_raw));
+        let title = unquoted(&strip_marks(&without_notes(&title_raw)));
         current.tracks.push(PlannedTrack {
             date,
             title,
             peak: marks.contains('📌'),
             vocal: marks.contains('🎙'),
+            sung: marks.contains('🎤'),
+            unread: marks
+                .chars()
+                .filter(|c| is_mark(*c) && !is_known_mark(*c))
+                .collect(),
             cells: columns
                 .iter()
                 .cloned()
@@ -384,14 +395,79 @@ fn without_notes(text: &str) -> String {
     out
 }
 
-/// Words without the plan's marks: flags, pins, microphones, ticks.
+/// Whether a character is a pictogram a plan marks its rows with. Signs of
+/// the words themselves are not: a key's flat and sharp, an arrow between two
+/// keys, quotes inside a title (v0.180).
+fn is_mark(c: char) -> bool {
+    matches!(
+        c,
+        '\u{1F000}'..='\u{1FAFF}'
+            | '\u{231A}'..='\u{231B}'
+            | '\u{23E9}'..='\u{23FA}'
+            | '\u{2600}'..='\u{265F}'
+            | '\u{2670}'..='\u{2793}'
+            | '\u{2795}'..='\u{2797}'
+            | '\u{2B00}'..='\u{2BFF}'
+            | '\u{FE00}'..='\u{FE0F}'
+            | '\u{200D}'
+            | '\u{20E3}'
+            | '\u{E0020}'..='\u{E007F}'
+    )
+}
+
+/// The marks this reading knows: the peak's pin, the two microphones, ticks,
+/// the letters of a country's flag, and what only shapes another sign.
+fn is_known_mark(c: char) -> bool {
+    matches!(
+        c,
+        '📌' | '🎙'
+            | '🎤'
+            | '✅'
+            | '✔'
+            | '☑'
+            | '\u{1F1E6}'..='\u{1F1FF}'
+            | '\u{1F3FB}'..='\u{1F3FF}'
+            | '\u{FE00}'..='\u{FE0F}'
+            | '\u{200D}'
+            | '\u{20E3}'
+            | '\u{E0020}'..='\u{E007F}'
+    )
+}
+
+/// Words without the plan's marks - flags, pins, microphones, ticks - and
+/// without markdown's emphasis; everything else stays as it is written.
 fn strip_marks(text: &str) -> String {
     text.chars()
+        .filter(|c| !is_mark(*c) && !matches!(c, '*' | '`'))
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// A title without the quotes it stands in whole; one with quotes inside it
+/// keeps them.
+fn unquoted(title: &str) -> String {
+    [('«', '»'), ('"', '"'), ('“', '”')]
+        .into_iter()
+        .find_map(|(open, close)| title.strip_prefix(open)?.strip_suffix(close))
+        .filter(|inside| !inside.contains(['«', '»', '"', '“', '”']))
+        .unwrap_or(title)
+        .trim()
+        .to_owned()
+}
+
+/// A title as it is compared: letters, digits and plain signs, without its
+/// case - a title written with quotes is the one written without them.
+pub fn bare(title: &str) -> String {
+    title
+        .chars()
         .filter(|c| c.is_alphanumeric() || c.is_whitespace() || ",.;:·×/()'’&!?-–—+#%".contains(*c))
         .collect::<String>()
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+        .to_lowercase()
 }
 
 /// A month pack: one `# YYYY-MM-DD (...)` a track, its `### ` blocks.

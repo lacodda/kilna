@@ -286,3 +286,72 @@ fn a_tracks_files_are_found_by_its_title() {
     assert_eq!(planned.months[0].tracks[0].files.len(), 2);
     assert_eq!(planned.conflicts.len(), 1, "{:?}", planned.conflicts);
 }
+
+/// A row is kept as it is written (v0.180): a genre in a column of its own, a
+/// key's flat and the arrow between two, a song sung in words, the playlists
+/// of a row no pack fills - and what no field takes is said, not dropped.
+#[test]
+fn a_planned_row_loses_nothing_it_says() {
+    let dir = folder();
+    std::fs::write(
+        dir.path().join("План.md"),
+        "# DEMO — Plan
+
+## 2027-02 — «Thaw»
+
+| Date | Title | Genre | BPM·key·mood | Playlists | Remark |
+|------|-------|-------|--------------|-----------|--------|
+| 02-02 Tue 🎤 | «Ice» on the *Pier* | Dub Techno | 124 · E♭ minor→major · calm · cold | Night Roads | ask for a remix |
+| 02-04 Thu 🧊 | Slow Water | House | fast · A♭ major | – | |
+",
+    )
+    .unwrap();
+    let (conn, profile_id) = channel_space();
+    let channel = read::read(dir.path()).unwrap();
+    let mut planned = plan(&conn, &profile_id, &channel).unwrap();
+    planned
+        .conflicts
+        .retain(|one| !one.contains("a pack track"));
+    let [ice, water] = &planned.months[0].tracks[..] else {
+        panic!("two rows: {:?}", planned.months[0].tracks);
+    };
+    assert_eq!(ice.title, "«Ice» on the Pier");
+    assert_eq!(ice.fields["genre"], json!("Dub Techno"));
+    assert_eq!(ice.fields["key"], json!("E♭ minor→major"));
+    assert_eq!(ice.fields["mood"], json!("calm · cold"));
+    assert_eq!(ice.fields["slot_flags"], json!(["vocal"]));
+    assert_eq!(ice.note.as_deref(), Some("Playlists: Night Roads"));
+    assert_eq!(water.fields["key"], json!("A♭ major"));
+    assert_eq!(
+        planned.conflicts,
+        [
+            "2027-02-04 Slow Water: a tempo that is not a number: fast",
+            "2027-02-04 Slow Water: a mark with no meaning here: 🧊",
+            "the plan's column \"Remark\" is not read: no field of a track is for it",
+        ]
+    );
+
+    apply(&conn, &planned).unwrap();
+    let works = crate::score::catalogue(&conn, &profile_id).unwrap();
+    let id = &works
+        .iter()
+        .find(|work| work.title == ice.title)
+        .unwrap()
+        .work_id;
+    let slot = crate::work_plan::of_work(&conn, id).unwrap().unwrap();
+    assert_eq!(slot.note.as_deref(), Some("Playlists: Night Roads"));
+
+    // Brought in by a version that lost the genre: given it now, and what
+    // was set by hand since stays.
+    conn.execute(
+        "UPDATE work SET meta = json_set(json_remove(meta, '$.genre'), '$.mood', 'mine') WHERE id = ?1",
+        [id],
+    )
+    .unwrap();
+    let again = plan(&conn, &profile_id, &channel).unwrap();
+    let done = apply(&conn, &again).unwrap();
+    assert_eq!((done.works, done.filled), (0, 1));
+    let work = crate::work::get(&conn, id).unwrap().unwrap();
+    assert_eq!(work.meta["genre"], json!("Dub Techno"));
+    assert_eq!(work.meta["mood"], json!("mine"));
+}

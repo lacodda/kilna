@@ -118,7 +118,7 @@ fn main() {
     // `kilna --demo-all` makes a demo stand in the application folder (or the
     // one `--workspace` names): a space of every shipped craft with its demo,
     // wiped and made again on the next call. `kilna --seed-demo` fills one
-    // space - the last opened, or `--space <name>` - while it holds no works.
+    // space while it holds no works - `--space <name>`, or the only one.
     if args.iter().any(|arg| arg == "--demo-all") {
         std::process::exit(match demo_all(&args) {
             Ok(made) => {
