@@ -1,3 +1,4 @@
+import { focusManager } from '@tanstack/react-query'
 import { listen } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { onAction, sendNotification } from '@tauri-apps/plugin-notification'
@@ -48,6 +49,11 @@ export async function watchPresence(): Promise<() => void> {
   presence.watched = true
   const focus = await window.onFocusChanged(({ payload }) => {
     presence.focused = payload
+    // What is looked at again when the window comes back - a work's folder,
+    // written into by other programs - hears it here too (v0.180): the page's
+    // own focus event does not always come when another program took the
+    // screen.
+    focusManager.setFocused(payload)
   })
   const background = await listen<boolean>('app:background', ({ payload }) => {
     presence.hidden = payload
