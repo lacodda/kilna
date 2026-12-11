@@ -36,7 +36,7 @@ export function QueueDrop({ active, over, target, className }: Props) {
       className={cn(
         'flex h-control-sm w-full items-center justify-center gap-1.5 rounded-md border border-dashed px-3 text-xs transition-colors',
         over
-          ? 'border-accent bg-accent-soft text-accent'
+          ? 'border-accent bg-accent-soft text-accent forced-selected'
           : active
             ? 'border-accent text-dim'
             : 'border-line-2 text-faint',

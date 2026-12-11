@@ -8,7 +8,7 @@ import { deleteCollection, updateCollection } from '@/lib/api/collections'
 import type { Collection, CollectionPatch, ScoredWork } from '@/lib/api/types'
 import { saveFilter } from '@/lib/catalogue'
 import { moveTo, progressOf, standingOf } from '@/lib/collections'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { formatTotal } from '@/lib/format'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
@@ -424,7 +424,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
                     <span
                       aria-hidden
                       className="size-5 shrink-0 rounded-sm"
-                      style={{ background: coverImageFor(workId, covers.get(workId)) }}
+                      style={coverStyle(workId, covers.get(workId))}
                     />
                     <Button
                       variant="link"

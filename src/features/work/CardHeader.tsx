@@ -10,7 +10,7 @@ import { moveWorkFolders, workFolderMoves } from '@/lib/api/folders'
 import { updateWork } from '@/lib/api/works'
 import { useBlindJudging } from '@/lib/blindJudging'
 import { useCardView } from '@/features/work/cardView'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { fieldText } from '@/lib/fieldValue'
 import { formatDay, formatTotal } from '@/lib/format'
 import { useCovers } from '@/lib/useCovers'
@@ -83,7 +83,7 @@ export function CardHeader({ work, tabs, counts, onDelete }: Props) {
       {/* The cover: what tells one card from another at a glance, before a
           word is read. The way back sits on it because that is the one place
           on the card that carries nothing else. */}
-      <div className="relative h-14" style={{ background: coverImageFor(work.id, cover) }}>
+      <div className="relative h-14" style={coverStyle(work.id, cover)}>
         <Link
           to="/catalogue"
           className="absolute top-2.25 left-3 inline-flex items-center gap-1.5 rounded-md bg-black/35 px-2.5 py-0.75 text-sm text-white/90 no-underline backdrop-blur-sm transition-colors hover:bg-black/50 hover:text-white/100"

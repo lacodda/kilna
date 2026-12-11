@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 /**
  * A work's cover, until it has a real one.
  *
@@ -66,4 +68,13 @@ export function coverImageFor(id: string, src: string | undefined): string {
   if (src === undefined) return gradient
   const quoted = src.replaceAll('\\', '\\\\').replaceAll('"', '\\"')
   return `url("${quoted}") center / cover no-repeat, ${gradient}`
+}
+
+/**
+ * A cover as the ground of an element. Out of the forcing of a contrast theme
+ * (v0.180): the system takes a gradient away, and a work with no picture of
+ * its own would be an empty box where the others have theirs.
+ */
+export function coverStyle(id: string, src: string | undefined): CSSProperties {
+  return { background: coverImageFor(id, src), forcedColorAdjust: 'none' }
 }

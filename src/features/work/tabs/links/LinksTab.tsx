@@ -5,7 +5,7 @@ import { Link as RouterLink, useNavigate } from 'react-router'
 import { ChevronRight, X } from 'lucide-react'
 import { createLink, deleteLink } from '@/lib/api/links'
 import type { Derived, Link, Work } from '@/lib/api/types'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { formatDay } from '@/lib/format'
 import { today } from '@/lib/month'
 import { queries } from '@/lib/query/queries'
@@ -171,11 +171,7 @@ function Nothing({ children }: { children: ReactNode }) {
 function Thumb({ workId }: { workId: string }) {
   const cover = useCovers().get(workId)
   return (
-    <span
-      aria-hidden
-      className="size-5.5 shrink-0 rounded-sm"
-      style={{ background: coverImageFor(workId, cover) }}
-    />
+    <span aria-hidden className="size-5.5 shrink-0 rounded-sm" style={coverStyle(workId, cover)} />
   )
 }
 

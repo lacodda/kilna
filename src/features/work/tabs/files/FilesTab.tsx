@@ -470,7 +470,7 @@ function DropZone({
     <div
       className={cn(
         'flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-8 text-center transition-colors',
-        over ? 'border-accent bg-soft' : 'border-line-2',
+        over ? 'border-accent bg-soft forced-selected' : 'border-line-2',
       )}
     >
       <Upload aria-hidden className="size-6 text-faint" />

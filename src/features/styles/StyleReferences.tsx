@@ -105,7 +105,7 @@ export function StyleReferences({ brickId, zone }: Props) {
         data-dropping={over ? '' : undefined}
         className={cn(
           'flex flex-col gap-2 rounded-lg border border-dashed p-2 transition-colors',
-          over ? 'border-accent bg-accent-soft' : 'border-line',
+          over ? 'border-accent bg-accent-soft forced-selected' : 'border-line',
         )}
       >
         <Loaded query={references} plain skeleton={<Skeleton className="size-24" />}>

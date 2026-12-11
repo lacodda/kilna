@@ -171,7 +171,7 @@ export function SceneFrames({ workId, sceneId, number, kind, frames, onOpen }: P
       data-scene-strip={kind}
       className={cn(
         'flex flex-col gap-2 rounded-md border border-dashed p-2 transition-colors',
-        over ? 'border-accent bg-accent-soft' : 'border-line',
+        over ? 'border-accent bg-accent-soft forced-selected' : 'border-line',
       )}
     >
       <div className="flex items-center gap-2">

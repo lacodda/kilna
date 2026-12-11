@@ -240,7 +240,7 @@ function Picture({
       aria-label={t('cover.result.open', { name: asset.label ?? name })}
       className={cn(
         'relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-md bg-soft p-0',
-        final && 'ring-2 ring-accent',
+        final && 'outline-2 outline-accent',
       )}
     >
       <img

@@ -147,7 +147,7 @@ function NoteList({ notes, onSelect }: { notes: readonly FocusNote[] } & Props) 
               dragging === note.id && 'opacity-40',
               // Where the line will land, tinted rather than outlined: a row
               // with a hairline under it has no border of its own to light up.
-              over === note.id && dragging !== note.id && 'bg-accent-soft',
+              over === note.id && dragging !== note.id && 'bg-accent-soft forced-selected',
             )}
           >
             {/* The handle, and only the handle, is draggable — the same rule the

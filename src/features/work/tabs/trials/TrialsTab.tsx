@@ -248,7 +248,7 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
 
       {writing && (
         <p className="flex shrink-0 items-center gap-2 text-xs text-dim" role="status">
-          <span aria-hidden className="size-2 animate-pulse rounded-full bg-accent" />
+          <span aria-hidden className="size-2 animate-pulse rounded-full bg-accent forced-datum" />
           {t('trials.writing', { count: lab.runs.length })}
           {lab.runs
             .filter((run) => run.around === null)

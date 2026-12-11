@@ -239,7 +239,10 @@ export function IdeaBoard({ work, board, onTaken }: Props) {
         </ChipGroup>
         {ideas.writing && (
           <span className="ml-auto flex items-center gap-2 text-xs text-dim" role="status">
-            <span aria-hidden className="size-2 animate-pulse rounded-full bg-accent" />
+            <span
+              aria-hidden
+              className="size-2 animate-pulse rounded-full bg-accent forced-datum"
+            />
             {t('ideas.writing', { count: ideas.coming })}
             {ideas.since !== null && (
               <span className="font-mono tabular-nums">{clockOf(ideas.since)}</span>

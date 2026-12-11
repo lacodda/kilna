@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Lock } from 'lucide-react'
 import type { ScheduledRelease } from '@/lib/api/types'
 import type { Ghost } from '@/lib/layout'
-import { accentFor, coverImageFor } from '@/lib/cover'
+import { accentFor, coverStyle } from '@/lib/cover'
 import { useCovers } from '@/lib/useCovers'
 import { KindGlyph } from '@/lib/releaseIcon'
 import { daysBetween, missing, sayNeed } from '@/lib/readiness'
@@ -122,7 +122,7 @@ export function ReleaseLine({ slot, date, now, dragging, onGrab, onOpen, carried
           <span
             aria-hidden
             className="hidden size-3.5 shrink-0 rounded-xs @min-[7rem]:block"
-            style={{ background: coverImageFor(slot.work_id, covers.get(slot.work_id)) }}
+            style={coverStyle(slot.work_id, covers.get(slot.work_id))}
           />
           {/* The hour, where the line is wide enough to say it before the
               title - a week's day on a wide window, the agenda's rows. */}

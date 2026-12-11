@@ -380,7 +380,7 @@ function FactWords({ fact, shape }: { fact: ReadFact['fact']; shape: SectionShap
         <span className="flex items-center gap-2">
           <span
             aria-hidden
-            className="size-5 rounded-md shadow-[inset_0_0_0_1px_var(--color-line)]"
+            className="size-5 rounded-md forced-datum shadow-[inset_0_0_0_1px_var(--color-line)]"
             style={{ background: text('color') }}
           />
           {fact.body}
@@ -397,7 +397,7 @@ function FactWords({ fact, shape }: { fact: ReadFact['fact']; shape: SectionShap
             <span
               className={cn(
                 'rounded-sm px-1 text-2xs',
-                on ? 'bg-accent-soft text-accent-2' : 'bg-soft text-faint',
+                on ? 'bg-accent-soft text-accent-2 forced-selected' : 'bg-soft text-faint',
               )}
             >
               {on ? t('canon.detailOn') : t('canon.detailOff')}

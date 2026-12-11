@@ -38,7 +38,7 @@ export function CardPicture({
       className={cn(
         'shrink-0 overflow-hidden ring-in bg-soft',
         small ? 'size-12 rounded-md' : 'aspect-square rounded-lg',
-        chosen && 'ring-2 ring-accent',
+        chosen && 'outline-2 outline-accent',
       )}
       title={small ? `${role} · ${picture.original_name ?? ''}` : undefined}
     >

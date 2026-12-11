@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { Pin, RefreshCw } from 'lucide-react'
 import type { ScoredWork } from '@/lib/api/types'
 import { tierRanges, type CatalogueRow, type ColumnId } from '@/lib/catalogue'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { formatDay, formatNumber } from '@/lib/format'
 import { badgeVariantOf } from '@/lib/markIcon'
 import { today } from '@/lib/month'
@@ -100,7 +100,7 @@ export function CatalogueCell({
             <span
               aria-hidden
               className="size-5 shrink-0 rounded-sm border border-line/60"
-              style={{ background: coverImageFor(row.work_id, covers.get(row.work_id)) }}
+              style={coverStyle(row.work_id, covers.get(row.work_id))}
             />
             <span className="min-w-0 truncate font-semibold" title={row.title}>
               {row.title}

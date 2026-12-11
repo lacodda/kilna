@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import type { ScoredWork } from '@/lib/api/types'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { queries } from '@/lib/query/queries'
 import { useCovers } from '@/lib/useCovers'
 import { cn } from '@/lib/utils'
@@ -214,7 +214,7 @@ function Row({ row }: { row: ScoredWork }) {
           <span
             aria-hidden
             className="size-6 shrink-0 rounded-md"
-            style={{ background: coverImageFor(row.work_id, covers.get(row.work_id)) }}
+            style={coverStyle(row.work_id, covers.get(row.work_id))}
           />
         }
         hint={

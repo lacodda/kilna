@@ -157,7 +157,7 @@ export function TimeOffDialog({ open, onOpenChange, start, spans, slots, onShift
         key={span.id}
         className={cn(
           'flex items-center gap-2 rounded-md px-2 py-1.5',
-          editing === span.id && 'bg-accent-soft',
+          editing === span.id && 'bg-accent-soft forced-selected',
           span.ends_on < now && 'set-aside',
         )}
       >

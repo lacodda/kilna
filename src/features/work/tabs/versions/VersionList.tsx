@@ -210,7 +210,7 @@ export function VersionList({
               onClick={() => onOpen(version.id)}
               // The version beside the open one keeps a quiet tint, so the pair
               // being compared reads as a pair in the list too.
-              className={cn('flex-1', !isOpen && isCompared && 'bg-soft')}
+              className={cn('flex-1', !isOpen && isCompared && 'bg-soft forced-edge')}
               title={said}
               start={<span className="font-mono text-xs text-faint">v{version.revision}</span>}
               // In mono, as the mockup sets it: figures in a column line up.

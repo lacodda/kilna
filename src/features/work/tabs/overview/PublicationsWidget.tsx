@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ChevronDown } from 'lucide-react'
 import type { Publication, PublicationBasis, Work } from '@/lib/api/types'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { formatDay } from '@/lib/format'
 import { badgeVariantOf } from '@/lib/markIcon'
 import { today } from '@/lib/month'
@@ -161,11 +161,7 @@ function MakeMenu({ make }: { make: MakePublication }) {
 function Thumb({ workId }: { workId: string }) {
   const cover = useCovers().get(workId)
   return (
-    <span
-      aria-hidden
-      className="size-7 shrink-0 rounded-sm"
-      style={{ background: coverImageFor(workId, cover) }}
-    />
+    <span aria-hidden className="size-7 shrink-0 rounded-sm" style={coverStyle(workId, cover)} />
   )
 }
 

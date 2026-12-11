@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { X } from 'lucide-react'
 import type { Decision } from '@/lib/dashboard'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { formatNumber } from '@/lib/format'
 import { stageAt } from '@/lib/stages'
 import { useCovers } from '@/lib/useCovers'
@@ -58,7 +58,7 @@ export function DecisionCard({ decision, onSelect, onDismiss, dismissing = false
       <span
         aria-hidden
         className="block h-10 shrink-0"
-        style={{ background: coverImageFor(decision.workId, covers.get(decision.workId)) }}
+        style={coverStyle(decision.workId, covers.get(decision.workId))}
       />
 
       <div className="flex min-w-0 flex-col gap-1.5 px-3 pt-2 pb-3">

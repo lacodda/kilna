@@ -89,7 +89,7 @@ export function DiscreteScalePicker<Value extends string>({
               className={cn(
                 'relative z-[1] size-4 rounded-full border-2 transition-colors duration-quick',
                 on
-                  ? 'border-accent bg-accent'
+                  ? 'border-accent bg-accent forced-fill'
                   : 'border-line-2 bg-raise group-hover:not-disabled:border-accent',
               )}
             />

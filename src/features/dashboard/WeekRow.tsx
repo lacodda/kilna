@@ -1,5 +1,5 @@
 import type { Slot } from '@/lib/dashboard'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { formatDay } from '@/lib/format'
 import { stageAt } from '@/lib/stages'
 import { useCovers } from '@/lib/useCovers'
@@ -31,7 +31,7 @@ export function WeekRow({
         <span
           aria-hidden
           className="size-5.5 shrink-0 rounded-sm"
-          style={{ background: coverImageFor(release.work_id, covers.get(release.work_id)) }}
+          style={coverStyle(release.work_id, covers.get(release.work_id))}
         />
       }
       end={

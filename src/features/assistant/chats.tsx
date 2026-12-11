@@ -81,7 +81,10 @@ export function ChatMarks({ chat, running }: { chat: ChatSummary; running: boole
   return (
     <>
       {running && (
-        <span aria-hidden className="size-1.5 shrink-0 animate-pulse rounded-full bg-accent" />
+        <span
+          aria-hidden
+          className="size-1.5 shrink-0 animate-pulse rounded-full bg-accent forced-datum"
+        />
       )}
       {/* A question waiting in a chat you are not looking at is the thing
           this mark exists for; a run in flight already pulses. */}

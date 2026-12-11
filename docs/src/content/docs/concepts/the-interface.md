@@ -114,6 +114,12 @@ says, and *System* hands the answer back. What is set aside - a trial dropped,
 a fact outside the lens - is drawn in a quieter ink, never faded, so it stays
 readable either way.
 
+Windows' own contrast themes paint the window in the system's few colours, and
+kilna says what is chosen with them since v0.180: the pressed button, the open
+tab, today in the calendar and the day a release is carried over are filled
+with the system's selection. What a colour itself says - a cover, a palette's
+swatch, the dot of a status - keeps it.
+
 ## Language
 
 kilna speaks English and Russian. The footer button cycles through

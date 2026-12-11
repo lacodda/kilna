@@ -401,7 +401,10 @@ export function BoardSection({ work, board }: Props) {
         )}
         {task.writing && (
           <span className="ml-auto flex items-center gap-2 text-xs text-dim" role="status">
-            <span aria-hidden className="size-2 animate-pulse rounded-full bg-accent" />
+            <span
+              aria-hidden
+              className="size-2 animate-pulse rounded-full bg-accent forced-datum"
+            />
             {t('board.writing', { count: task.coming })}
             {task.since !== null && (
               <span className="font-mono tabular-nums">{clockOf(task.since)}</span>

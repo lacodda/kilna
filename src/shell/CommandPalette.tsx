@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import type { Hit, HitKind } from '@/lib/api/types'
-import { coverImageFor } from '@/lib/cover'
+import { coverStyle } from '@/lib/cover'
 import { cardKindsOf } from '@/lib/canon'
 import { hrefOfHit } from '@/lib/hits'
 import { useProfile } from '@/lib/useProfile'
@@ -266,12 +266,7 @@ function HitRow({ hit, cover }: { hit: Hit; cover: string | undefined }) {
         <span
           aria-hidden
           className="size-6 shrink-0 rounded-md"
-          style={{
-            background: coverImageFor(
-              hit.work_id ?? hit.entity_id,
-              hit.work_id === null ? undefined : cover,
-            ),
-          }}
+          style={coverStyle(hit.work_id ?? hit.entity_id, hit.work_id === null ? undefined : cover)}
         />
       }
       hint={hit.detail}

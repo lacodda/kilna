@@ -190,7 +190,7 @@ export function BrickFace({
     ) : (
       // The colour is the subject here, not the styling: it is the brick's
       // own - one, or the gradient its colours make.
-      <span className={cn('block h-18.5', className)} style={{ background: fill }} />
+      <span className={cn('block h-18.5 forced-datum', className)} style={{ background: fill }} />
     )
   }
   if (form === 'phrase') {
@@ -274,7 +274,7 @@ export function BrickFace({
     return brick.colours.length === 0 ? (
       <Empty className={className} />
     ) : (
-      <span className={cn('flex h-18.5', className)}>
+      <span className={cn('flex h-18.5 forced-datum', className)}>
         {brick.colours.map((colour, index) => (
           <span key={index} className="flex-1" style={{ background: colour }} />
         ))}

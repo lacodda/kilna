@@ -45,7 +45,7 @@ export function StyleDropCard({ onPaths, busy }: Props) {
         disabled={busy}
         className={cn(
           'min-h-37.5 w-full items-center justify-center gap-1.5 rounded-lg border-dashed bg-softer p-4.5 text-center',
-          over && 'border-accent bg-accent-soft',
+          over && 'border-accent bg-accent-soft forced-selected',
         )}
       >
         <ImagePlus aria-hidden className="size-5 text-dim" />

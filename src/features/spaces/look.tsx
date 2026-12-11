@@ -119,7 +119,7 @@ export function SpaceGlyph({ space, size = 'sm', className }: GlyphProps) {
     <span
       aria-hidden
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-md text-white',
+        'inline-flex shrink-0 items-center justify-center rounded-md text-white forced-datum',
         size === 'sm' ? 'size-5' : 'size-8',
         className,
       )}
