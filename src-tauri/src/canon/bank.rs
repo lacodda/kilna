@@ -159,6 +159,14 @@ pub fn state(data: &Map<String, Value>, today: time::Date) -> (BankState, Option
     state_for(data, &BTreeSet::new(), When::From(today))
 }
 
+/// Whether an item rests once it is used, so that two works in a row cannot
+/// both take it.
+pub fn rests(data: &Map<String, Value>) -> bool {
+    data.get("cooldown_months")
+        .and_then(Value::as_u64)
+        .is_some_and(|months| months > 0)
+}
+
 /// Where an item stands for a work that goes out at `when` (v0.179), and -
 /// resting - the month it is free again. The uses by `line`, the work itself
 /// and what is on its line, are its own and do not stand in its way.

@@ -8,4 +8,10 @@ export type BankTaken = { work_id: string, title: string, item: string, state: B
 /**
  * Resting: the month it is free again.
  */
-until: string | null, };
+until: string | null, 
+/**
+ * Another work of the same proposal that takes it first: an item that
+ * rests after a use is one work's, though it is free to both of them
+ * today (v0.180).
+ */
+also: string | null, };

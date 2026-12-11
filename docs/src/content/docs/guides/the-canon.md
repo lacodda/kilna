@@ -216,8 +216,9 @@ today - available, resting until a month, locked - and narrows to one of
 them. **Mark used by a work…** on an item records a use; a bank whose
 section names a work field (`binds` - the music channel's `tradition`)
 marks its item by itself when a release of a work naming it goes out, and
-one undo takes back the mark and the use. A prompt is handed only the items
-free today.
+one undo takes back the mark and the use. A prompt about a work is handed only
+the items free on the day it goes out (v0.180), and one about no work, or about
+a work with no day, those free today.
 
 Such a field offers the bank where it is written (v0.179), on the work's
 **Overview** and in a collection's **Table**. Click it and the items drop

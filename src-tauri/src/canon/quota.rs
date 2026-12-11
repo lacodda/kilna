@@ -155,6 +155,18 @@ impl Bound {
         }
     }
 
+    /// How far a measure is from what the rule wants; nought when it holds.
+    fn missed(&self, measured: f64) -> f64 {
+        match self {
+            Bound::Between(low, high) => (low - measured).max(measured - high).max(0.0),
+            Bound::Min(least) => (least - measured).max(0.0),
+            Bound::Max(most) => (measured - most).max(0.0),
+            Bound::Eq(exact) => (measured - exact).abs(),
+            // Counted by the words found: each is one too many.
+            Bound::NotContains(_) => measured.max(1.0),
+        }
+    }
+
     /// What the rule wants, as a person reads it beside the measure.
     fn said(&self) -> String {
         match self {
@@ -547,28 +559,78 @@ pub fn propose_release(
     }
 }
 
-/// The rules of each work measured on one that may not be made yet (v0.179):
-/// a package read before it is applied, `proposed` over what `work` says.
+/// A package for one work read before it is applied (v0.179), `proposed` over
+/// what `work` says: the rules of each work on it, and - since v0.180 - the
+/// rules of the `month` it stands in and of the space, over the works there
+/// with this one among them.
+///
+/// Of the rules that count many works, only what the package itself does is
+/// said: a breach it brings, or one it makes worse. A month of five tracks is
+/// short of nine whatever this package writes, and saying so beside it would
+/// blame it for the tracks nobody has thought of yet.
 pub fn check_work(
     conn: &Connection,
     config: &ProfileConfig,
     work: &Work,
     proposed: Map<String, Value>,
+    month: Option<&str>,
 ) -> Result<QuotaReport> {
     let proposed = Proposed::from([(work.id.clone(), proposed)]);
-    let mut reader = Reader {
+    let nothing = Proposed::new();
+    let reader = |proposed| Reader {
         conn,
         config,
-        proposed: &proposed,
+        proposed,
         cache: BTreeMap::new(),
     };
+    let (mut after, mut before) = (reader(&proposed), reader(&nothing));
     let mut asked = 0u32;
     let mut findings = Vec::new();
-    for rule in rules(conn, &work.profile_id, config)? {
-        if rule.active && rule.scope == Scope::Item {
-            asked += 1;
-            findings.extend(reader.one(&rule, work)?);
+    // The works the rules of many are asked over, without the package's and
+    // with it: those of its month, and those of the space.
+    let around = |without: Vec<Work>| {
+        let mut with = without.clone();
+        if !with.iter().any(|one| one.id == work.id) {
+            with.push(work.clone());
         }
+        (without, with)
+    };
+    let (mut of_month, mut of_space) = (None, None);
+    for rule in rules(conn, &work.profile_id, config)? {
+        if !rule.active {
+            continue;
+        }
+        if rule.scope == Scope::Item {
+            asked += 1;
+            findings.extend(after.one(&rule, work)?);
+            continue;
+        }
+        let (without, with) = match (rule.scope, month) {
+            (Scope::CollectionPeriod, None) => continue,
+            (Scope::CollectionPeriod, Some(month)) => match &mut of_month {
+                Some(set) => set,
+                empty => empty.insert(around(month_works(conn, config, &work.profile_id, month)?)),
+            },
+            _ => match &mut of_space {
+                Some(set) => set,
+                empty => empty.insert(around(all_works(conn, &work.profile_id)?)),
+            },
+        };
+        asked += 1;
+        let stood = before.many(&rule, without)?;
+        findings.extend(after.many(&rule, with)?.into_iter().filter(|found| {
+            let same = |one: &&QuotaFinding| {
+                one.work_id == found.work_id
+                    && one.value.as_deref().map(str::to_lowercase)
+                        == found.value.as_deref().map(str::to_lowercase)
+            };
+            // A rule that measures each text on its own says nothing of the
+            // others' texts here.
+            found.work_id.as_ref().is_none_or(|id| *id == work.id)
+                && stood.iter().find(same).is_none_or(|was| {
+                    rule.bound.missed(found.measured) > rule.bound.missed(was.measured)
+                })
+        }));
     }
     Ok(QuotaReport {
         rules: asked,

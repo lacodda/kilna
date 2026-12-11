@@ -74,4 +74,4 @@ not meet an empty one. It holds at most fifty works a space, strongest first.
   with the reason.
 - A prompt still receives the items free today, not on the work's day, and a
   package is not measured against the rules of its month. Both are left for
-  later.
+  later - and done in v0.180 (ADR 0101).
