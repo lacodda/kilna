@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { onAction, sendNotification, type ActionPerformed } from '@tauri-apps/plugin-notification'
+import { focusManager } from '@tanstack/react-query'
 import { emit } from '@tauri-apps/api/event'
 import { hearNoticeClicks, inFront, tell, watchPresence } from '@/lib/outward'
 import { mockBackend } from '@/test/backend'
@@ -85,6 +86,23 @@ describe('saying it to a person who may not be looking', () => {
     await emit('app:background', false)
     stop()
     expect(inFront()).toBe(true)
+  })
+
+  it('tells what is looked at again on coming back, by the window and not the page', async () => {
+    looking(true)
+    mockBackend({})
+    const stop = await watchPresence()
+    const back = vi.fn()
+    const unsubscribe = focusManager.subscribe(back)
+
+    await emit('tauri://blur')
+    expect(focusManager.isFocused()).toBe(false)
+    await emit('tauri://focus')
+    expect(focusManager.isFocused()).toBe(true)
+    expect(back).toHaveBeenLastCalledWith(true)
+
+    unsubscribe()
+    stop()
   })
 
   it('a warning in front is a warning toast', () => {
