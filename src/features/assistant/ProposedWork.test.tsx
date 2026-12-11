@@ -131,6 +131,7 @@ describe('a proposed package with trials', () => {
           item: 'Mande',
           state: 'cooldown',
           until: '2027-04',
+          also: null,
         },
       ],
       register: [{ work_id: '', title: 'Breaks under guitars', word: 'dusk', scope: 'title' }],

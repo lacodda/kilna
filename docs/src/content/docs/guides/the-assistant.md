@@ -544,9 +544,13 @@ work carries a **checklist** above its button (v0.179), as a month's drafts do:
 the work is read as it would stand with the package on it, and nothing is
 written by reading. The checklist names the rules it would break with the
 numbers, the bank's items it takes while they rest or are locked on the day
-the work goes out, and the register's spent words it says. A package is
-measured by the rules of each work alone; the ones about a month's works
-together are read in [the month's own pass](/kilna/guides/planning-a-release/#a-month-in-one-pass).
+the work goes out, and the register's spent words it says. Since v0.180 the
+rules about many works are read too - those of the month the work goes out in,
+or of the month its collection is, and those of the whole space - and only for
+what the package does to them: a month already short of something is not this
+work's to answer for, while a third track of a genre allowed twice is. The
+whole month is read in
+[its own pass](/kilna/guides/planning-a-release/#a-month-in-one-pass).
 The button stays in use: a breach is yours to allow.
 
 ## Closing the window while it works

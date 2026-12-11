@@ -474,6 +474,7 @@ fn a_bank_item_used_rests_and_the_undo_takes_the_use_back() {
         today.day()
     );
     let used = crate::actions::canon::use_bank_item(&conn, &mande.id, &song.id, &day).unwrap();
+    let used_at = crate::undo::last(&conn).unwrap().unwrap();
     assert_eq!(used.data["last_used_at"], json!(day));
     assert_eq!(used.data["used_in"][0]["title"], json!("Kora at dawn"));
 
@@ -484,8 +485,35 @@ fn a_bank_item_used_rests_and_the_undo_takes_the_use_back() {
     assert!(!read.contains("Gnawa"), "locked: {read}");
     assert!(read.contains("(2 more resting or locked"), "{read}");
 
-    let offer = crate::undo::last(&conn).unwrap().unwrap();
-    crate::undo::undo(&conn, &offer.operation_id).unwrap();
+    // Read for a work, it is what is free on the day that work goes out: a
+    // year from now Mande has rested, and to the song that used it, it is its
+    // own.
+    let read_for = |work_id: &str| {
+        let reading = crate::canon::view::Reading::of_work(&conn, work_id).unwrap();
+        crate::canon::view::render_for(&conn, &card, crate::profile::config::Lens::Work, &reading)
+            .unwrap()
+    };
+    let later = fixtures::video(&conn, &profile_id, "Next year");
+    let near = fixtures::video(&conn, &profile_id, "Next day");
+    let on = |date: time::Date| date.to_string();
+    fixtures::release(
+        &conn,
+        &later.id,
+        "youtube",
+        Some(&on(today + time::Duration::days(365))),
+    );
+    let tomorrow = on(today + time::Duration::days(1));
+    fixtures::release(&conn, &near.id, "youtube", Some(&tomorrow));
+    assert!(read_for(&later.id).contains("- Mande"), "rested by then");
+    let read = read_for(&near.id);
+    assert!(!read.contains("Mande"), "{read}");
+    assert!(
+        read.contains(&format!("(2 more resting or locked on {tomorrow}")),
+        "{read}"
+    );
+    assert!(read_for(&song.id).contains("- Mande"), "its own use");
+
+    crate::undo::undo(&conn, &used_at.operation_id).unwrap();
     let back = fact::get(&conn, &mande.id).unwrap().unwrap();
     assert!(!back.data.contains_key("used_in"), "{:?}", back.data);
 

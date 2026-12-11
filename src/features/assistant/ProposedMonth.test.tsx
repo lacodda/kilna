@@ -7,6 +7,7 @@ import { createQueryClient } from '@/lib/query/client'
 import { ProposedMonth } from '@/features/assistant/ProposedMonth'
 import { mockBackend, type Backend } from '@/test/backend'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
+import en from '@/i18n/locales/en.json'
 
 /*
  * A month's drafts proposed in one pass (v0.153, FR-20 20.4): the card says
@@ -53,6 +54,16 @@ beforeEach(() => {
             item: 'Gnawa',
             state: 'locked',
             until: null,
+            also: null,
+          },
+          // Free by itself, and taken by another work of the same month (v0.180).
+          {
+            work_id: IDS.draft,
+            title: 'Harbour at dusk',
+            item: 'Mande',
+            state: 'available',
+            until: null,
+            also: 'Paper Lanterns',
           },
         ],
         register: [{ work_id: IDS.draft, title: 'Harbour at dusk', word: 'dusk', scope: 'title' }],
@@ -92,6 +103,9 @@ describe('a month proposed in one pass', () => {
     expect(await within(card).findByText('Suno prompt length')).toBeInTheDocument()
     expect(within(card).getByText('12, wants >= 400')).toBeInTheDocument()
     expect(within(card).getByText('Gnawa')).toBeInTheDocument()
+    expect(
+      within(card).getByText(en.proposalCheck.bankAlso.replace('{{title}}', 'Paper Lanterns')),
+    ).toBeInTheDocument()
     expect(within(card).getByText('dusk')).toBeInTheDocument()
 
     fireEvent.click(apply)

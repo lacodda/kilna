@@ -20,7 +20,9 @@ interface Props {
  * What the space's rules find in a proposal as it would stand, read before
  * anything is written and drawn over the button that applies it (v0.153,
  * FR-20 20.4; a work's package too since v0.179): the quotas it breaks, the
- * bank's items it takes while they are not free, the spent words it says.
+ * bank's items it takes while they are not free - or two of its works take
+ * at once - and the spent words it says. A work's package is read against its
+ * month too (v0.180), and only for what it does to it.
  *
  * It advises. The button stays in use: a breach is the person's to allow.
  */
@@ -71,12 +73,14 @@ function Found({ found, single }: { found: ProposalCheck; single: boolean }) {
                 <span
                   aria-hidden
                   className={cn(
-                    'size-1.5 rounded-full',
+                    'size-1.5 rounded-full forced-datum',
                     one.severity === 'error' ? 'bg-bad' : 'bg-warn',
                   )}
                 />
                 <span>{one.label}</span>
-                {!single && (
+                {/* Of one work only the rules of many say whose they are:
+                    the month it stands in, or the whole space (v0.180). */}
+                {(!single || one.scope !== 'item') && (
                   <span className="text-dim">{one.title ?? t(`quota.together.${one.scope}`)}</span>
                 )}
                 {one.value !== null && (
@@ -104,9 +108,15 @@ function Found({ found, single }: { found: ProposalCheck; single: boolean }) {
                 <span>{one.item}</span>
                 {!single && <span className="text-dim">{one.title}</span>}
                 <span className="text-2xs text-faint">
-                  {one.state === 'locked'
-                    ? t('bank.locked')
-                    : t('bank.restingUntil', { month: one.until ?? '' })}
+                  {[
+                    one.state === 'locked' ? t('bank.locked') : null,
+                    one.state === 'cooldown'
+                      ? t('bank.restingUntil', { month: one.until ?? '' })
+                      : null,
+                    one.also === null ? null : t('proposalCheck.bankAlso', { title: one.also }),
+                  ]
+                    .filter((part) => part !== null)
+                    .join(' · ')}
                 </span>
               </li>
             ))}

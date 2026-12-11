@@ -1,7 +1,7 @@
 //! Reading the canon: the list of cards, one card whole, a card read for a
 //! task, the timeline - and the text a prompt is given.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
@@ -390,6 +390,40 @@ pub fn expand_cards(conn: &Connection, text: &str) -> Result<String> {
     Ok(out)
 }
 
+/// Who a card is read for: nobody in particular, or the text of one work.
+///
+/// A bank hands over what is free to take - and free on the day the work goes
+/// out, not today (v0.180): a tradition that rests until March is free for a
+/// track of April, and one another work takes the week before is not.
+pub struct Reading {
+    line: BTreeSet<String>,
+    when: super::bank::When,
+    /// The day the work goes out; none for a work with none, or for nobody.
+    day: Option<String>,
+}
+
+impl Reading {
+    /// For nobody in particular: what is free today.
+    pub fn today() -> Self {
+        Self {
+            line: BTreeSet::new(),
+            when: super::bank::When::From(super::bank::today()),
+            day: None,
+        }
+    }
+
+    /// For a work's text: what is free for it on the day it goes out, its own
+    /// uses left out of the count.
+    pub fn of_work(conn: &Connection, work_id: &str) -> Result<Self> {
+        let day = super::pool::day_of(conn, work_id)?;
+        Ok(Self {
+            line: super::pool::family(conn, work_id)?,
+            when: super::pool::when(day.as_deref()),
+            day,
+        })
+    }
+}
+
 /// A card as a prompt reads it, through `lens`: the header, then every
 /// section the lens reads with the facts it may see, then the relations.
 ///
@@ -399,7 +433,17 @@ pub fn expand_cards(conn: &Connection, text: &str) -> Result<String> {
 /// internal layer gives details without their addresses, the last layer
 /// stays inside the work.
 pub fn render(conn: &Connection, note_id: &str, lens: Lens) -> Result<String> {
-    render_from(conn, note_id, lens, &mut Vec::new())
+    render_for(conn, note_id, lens, &Reading::today())
+}
+
+/// [`render`], read for the text of one work.
+pub fn render_for(
+    conn: &Connection,
+    note_id: &str,
+    lens: Lens,
+    reading: &Reading,
+) -> Result<String> {
+    render_from(conn, note_id, lens, reading, &mut Vec::new())
 }
 
 /// [`render`], with the cards already read on the way: a variant reads its
@@ -408,6 +452,7 @@ fn render_from(
     conn: &Connection,
     note_id: &str,
     lens: Lens,
+    reading: &Reading,
     seen: &mut Vec<String>,
 ) -> Result<String> {
     seen.push(note_id.to_owned());
@@ -484,17 +529,17 @@ fn render_from(
                     }
                 }
             }
-            // A bank hands over what is free to take today: an item resting
-            // or locked is left out, and the count of them said.
+            // A bank hands over what is free to take on the day the text is
+            // read for: an item resting or locked is left out, and the count
+            // of them said.
             SectionShape::Bank => {
-                let today = super::bank::today();
                 let mut resting = 0usize;
                 for read in view
                     .facts
                     .iter()
                     .filter(|f| f.fact.section == section.key && f.lenses.contains(&lens))
                 {
-                    match super::bank::state(&read.fact.data, today).0 {
+                    match super::bank::state_for(&read.fact.data, &reading.line, reading.when).0 {
                         super::bank::BankState::Available => {
                             lines.push(super::bank::line(&read.fact.body, &read.fact.data));
                         }
@@ -502,9 +547,12 @@ fn render_from(
                     }
                 }
                 if resting > 0 && !lines.is_empty() {
-                    lines.push(format!(
-                        "({resting} more resting or locked: not to be taken now)"
-                    ));
+                    lines.push(match &reading.day {
+                        Some(day) => {
+                            format!("({resting} more resting or locked on {day}: not to be taken)")
+                        }
+                        None => format!("({resting} more resting or locked: not to be taken now)"),
+                    });
                 }
             }
             shape => {
@@ -539,7 +587,7 @@ fn render_from(
         if seen.contains(&base) {
             continue;
         }
-        let read = render_from(conn, &base, lens, seen)?;
+        let read = render_from(conn, &base, lens, reading, seen)?;
         if read.is_empty() {
             continue;
         }

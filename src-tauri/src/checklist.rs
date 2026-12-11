@@ -4,7 +4,7 @@
 //! register's spent terms their texts say - each read from this space's own
 //! data, no number of any channel in the code.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::Connection;
 use serde::Serialize;
@@ -30,6 +30,10 @@ pub struct BankTaken {
     pub state: BankState,
     /// Resting: the month it is free again.
     pub until: Option<String>,
+    /// Another work of the same proposal that takes it first: an item that
+    /// rests after a use is one work's, though it is free to both of them
+    /// today (v0.180).
+    pub also: Option<String>,
 }
 
 /// A spent term of the register a proposed text says, in the place it is
@@ -159,7 +163,6 @@ fn package_check(conn: &Connection, chat: &Chat, proposal: &Proposal) -> Result<
             &mut proposed,
         );
     }
-    let quotas = quota::check_work(conn, &config, &work, proposed)?;
     // The day it would stand on once applied: the first the package books,
     // beside the one the work has.
     let booked = releases
@@ -170,6 +173,15 @@ fn package_check(conn: &Connection, chat: &Chat, proposal: &Proposal) -> Result<
         Some(has) => Some(booked.map_or(has.clone(), |booked| booked.min(has))),
         None => booked,
     };
+    // The month it stands in, by the one rule: its day's, or with no day the
+    // one its collection is meant for.
+    let month = match day.as_deref().and_then(|day| day.get(..7)) {
+        Some(month) => Some(month.to_owned()),
+        None => crate::collection::months(conn, &config, &chat.profile_id)?
+            .get(&work.id)
+            .map(|(year, month)| format!("{year:04}-{:02}", u8::from(*month))),
+    };
+    let quotas = quota::check_work(conn, &config, &work, proposed, month.as_deref())?;
     let draft = Draft {
         // A new work's title is proposed as much as its texts are.
         renamed: title.as_deref().filter(|_| chat.work_id.is_none()),
@@ -192,8 +204,10 @@ fn read(
 ) -> Result<ProposalCheck> {
     let config = crate::profile::config_for(conn, profile_id)?;
     let mut bank = Vec::new();
+    // Who takes each item first, in the order the proposal lists its works.
+    let mut first: BTreeMap<String, &Draft<'_>> = BTreeMap::new();
     for draft in drafts {
-        bank.extend(taken(conn, &config, profile_id, draft)?);
+        bank.extend(taken(conn, &config, profile_id, draft, &mut first)?);
     }
     Ok(ProposalCheck {
         quotas,
@@ -203,12 +217,14 @@ fn read(
 }
 
 /// The items a draft takes that are not free on the day it stands on: the
-/// ones it names outright, and the ones a field bound to a bank calls by name.
-fn taken(
+/// ones it names outright, and the ones a field bound to a bank calls by
+/// name - with the ones a work before it in the proposal takes already.
+fn taken<'a>(
     conn: &Connection,
     config: &ProfileConfig,
     profile_id: &str,
-    draft: &Draft<'_>,
+    draft: &'a Draft<'a>,
+    first: &mut BTreeMap<String, &'a Draft<'a>>,
 ) -> Result<Vec<BankTaken>> {
     let mut facts = Vec::new();
     for id in &draft.bank {
@@ -229,12 +245,24 @@ fn taken(
         .filter(|fact| seen.insert(fact.id.clone()))
         .filter_map(|fact| {
             let (state, until) = bank::state_for(&fact.data, &line, when);
-            (state != BankState::Available).then(|| BankTaken {
+            // A song and its clip are one idea, and one use.
+            let also = match first.get(&fact.id) {
+                Some(other) if !line.contains(&other.work.id) && bank::rests(&fact.data) => {
+                    Some(other.title().to_owned())
+                }
+                Some(_) => None,
+                None => {
+                    first.insert(fact.id.clone(), draft);
+                    None
+                }
+            };
+            (state != BankState::Available || also.is_some()).then(|| BankTaken {
                 work_id: draft.work.id.clone(),
                 title: draft.title().to_owned(),
                 item: fact.body,
                 state,
                 until,
+                also,
             })
         })
         .collect())

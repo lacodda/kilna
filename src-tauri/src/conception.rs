@@ -326,6 +326,7 @@ fn canon(conn: &Connection, work: &Work, brief: Option<&Version>) -> Result<Stri
     let text = brief
         .map(|version| version.body.as_str())
         .unwrap_or_default();
+    let reading = crate::canon::view::Reading::of_work(conn, &work.id)?;
     let mut root = Vec::new();
     let mut about = Vec::new();
     for card in crate::canon::view::cards(
@@ -334,7 +335,12 @@ fn canon(conn: &Connection, work: &Work, brief: Option<&Version>) -> Result<Stri
         &crate::canon::view::CardFilter::default(),
     )? {
         if config.card_kind(&card.kind).is_some_and(|kind| kind.root) {
-            root.push(crate::canon::view::render(conn, &card.id, Lens::Public)?);
+            root.push(crate::canon::view::render_for(
+                conn,
+                &card.id,
+                Lens::Public,
+                &reading,
+            )?);
             continue;
         }
         let named = card
@@ -343,7 +349,12 @@ fn canon(conn: &Connection, work: &Work, brief: Option<&Version>) -> Result<Stri
             .chain(card.aliases.iter())
             .any(|name| crate::canon::appearances::names_word(text, name));
         if card.work_id.as_deref() == Some(work.id.as_str()) || named {
-            about.push(crate::canon::view::render(conn, &card.id, Lens::Work)?);
+            about.push(crate::canon::view::render_for(
+                conn,
+                &card.id,
+                Lens::Work,
+                &reading,
+            )?);
         }
     }
     Ok(root
