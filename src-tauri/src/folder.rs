@@ -548,6 +548,24 @@ pub fn of_work(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result
     Ok(found)
 }
 
+/// Where takes and pictures to choose from are kept, inside a work's folder.
+pub const CANDIDATES: &str = "candidates";
+
+/// The files lying in a work's folder that nothing attaches, the oldest
+/// first (v0.180): what a render of the work may be made from when nothing
+/// is attached to it. What is still to be chosen from - the `candidates`
+/// folder - is not among them.
+pub fn lying_in(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<Vec<FolderFile>> {
+    let mut files = of_work(conn, config, work)?.files;
+    files.retain(|file| {
+        file.relative
+            .split_once('/')
+            .is_none_or(|(first, _)| !first.eq_ignore_ascii_case(CANDIDATES))
+    });
+    files.sort_by(|a, b| a.modified.cmp(&b.modified));
+    Ok(files)
+}
+
 /// Whether two paths name one place, step by step as [`lies_under`] reads
 /// them.
 pub fn same_place(a: &Path, b: &Path) -> bool {
@@ -907,6 +925,20 @@ pub fn name_after(prefix: &str, file_name: &str) -> String {
     match Path::new(file_name).extension() {
         Some(extension) => format!("{prefix}.{}", extension.to_string_lossy()),
         None => prefix.to_owned(),
+    }
+}
+
+/// The name a file takes in a shared folder when its own is worth keeping: in
+/// brackets after the work's, where it still reads as the work's.
+pub fn name_beside(prefix: &str, file_name: &str) -> String {
+    if is_named_after(file_name, prefix) {
+        return file_name.to_owned();
+    }
+    let path = Path::new(file_name);
+    let stem = path.file_stem().unwrap_or_default().to_string_lossy();
+    match path.extension() {
+        Some(extension) => format!("{prefix} ({stem}).{}", extension.to_string_lossy()),
+        None => format!("{prefix} ({stem})"),
     }
 }
 

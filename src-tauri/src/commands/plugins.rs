@@ -323,10 +323,14 @@ pub fn run_plugin(
     } else {
         None
     };
+    let files = if target.is_work() && target != Target::Cover {
+        actions::plugin::own_names(&state.conn(), &id, outcome.files)?
+    } else {
+        outcome.files
+    };
     let finished = if target == Target::Cover {
         let media = state.media_dir()?;
-        let files = outcome
-            .files
+        let files = files
             .iter()
             .chain(candidates.iter().flat_map(|one| one.files.iter()));
         for file in files {
@@ -334,7 +338,7 @@ pub fn run_plugin(
         }
         None
     } else if target.is_work() {
-        actions::plugin::keep_files(&state.conn(), &id, &outcome.files)?
+        actions::plugin::keep_files(&state.conn(), &id, &files)?
     } else {
         None
     };
@@ -355,7 +359,7 @@ pub fn run_plugin(
     Ok(PluginReply {
         message: outcome.message,
         meta: outcome.meta,
-        files: outcome.files,
+        files,
         finished,
         proposed_score,
         candidates,
@@ -401,17 +405,18 @@ pub fn run_plugin_on_files(
     )?;
     count_quota(&state, &ready.executable, outcome.quota.as_ref());
     let_play(&app, &outcome.candidates);
-    let (finished, length) = match &files.into {
-        Some(Destination::Work { id }) => (
-            actions::plugin::keep_files(&state.conn(), id, &outcome.files)?,
-            length_for(&state, id, &outcome.candidates)?,
-        ),
-        Some(Destination::File { .. }) | None => (None, None),
+    let (made, finished, length) = match &files.into {
+        Some(Destination::Work { id }) => {
+            let made = actions::plugin::own_names(&state.conn(), id, outcome.files)?;
+            let finished = actions::plugin::keep_files(&state.conn(), id, &made)?;
+            (made, finished, length_for(&state, id, &outcome.candidates)?)
+        }
+        Some(Destination::File { .. }) | None => (outcome.files, None, None),
     };
     Ok(PluginReply {
         message: outcome.message,
         meta: outcome.meta,
-        files: outcome.files,
+        files: made,
         finished,
         proposed_score: None,
         candidates: outcome.candidates,
@@ -452,7 +457,8 @@ pub fn keep_plugin_candidate(
 ) -> Result<Option<String>> {
     let conn = state.conn();
     actions::plugin::keep(&conn, Target::Work, &work_id, &candidate.meta)?;
-    actions::plugin::keep_files(&conn, &work_id, &candidate.files)
+    let files = actions::plugin::own_names(&conn, &work_id, candidate.files)?;
+    actions::plugin::keep_files(&conn, &work_id, &files)
 }
 
 /// One work of a batch, as it ended.
@@ -584,9 +590,10 @@ pub fn run_plugin_batch(
         }
         drop(sender);
         for (id, title, outcome) in results {
-            let kept = outcome.and_then(|outcome| {
+            let kept = outcome.and_then(|mut outcome| {
                 count_quota(&state, &executable, outcome.quota.as_ref());
                 actions::plugin::keep(&state.conn(), Target::Work, &id, &outcome.meta)?;
+                outcome.files = actions::plugin::own_names(&state.conn(), &id, outcome.files)?;
                 actions::plugin::keep_files(&state.conn(), &id, &outcome.files)?;
                 Ok(outcome)
             });
@@ -646,6 +653,14 @@ pub fn build_sources(
     work_id: String,
 ) -> Result<crate::build::BuildSources> {
     crate::build::sources(&state.conn(), &work_id)
+}
+
+/// How long the track at `path` plays, in seconds, as its own file says it
+/// (v0.180): what the Build tab lays its timeline on when the window cannot
+/// decode the track itself. `null` for a file that says nothing.
+#[tauri::command(async)]
+pub fn track_length(path: String) -> Option<f64> {
+    crate::matcher::track_seconds(std::path::Path::new(&path))
 }
 
 /// The endings a simple video's picture and track can have (v0.176): what

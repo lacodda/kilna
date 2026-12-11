@@ -149,6 +149,60 @@ fn a_file_of_the_wrong_kind_is_refused_and_left_where_it_was() {
     assert!(source.exists());
 }
 
+/// In a folder the works of a month share every file is called after its work
+/// (v0.180): one that is not would be nobody's, the next work's as much as
+/// this one's.
+#[test]
+fn in_a_shared_folder_every_file_is_called_after_its_work() {
+    let at = place();
+    let mut config = crate::profile::config_for(&at.conn, &at.profile_id).unwrap();
+    for kind in &mut config.work_kinds {
+        if kind.key == "song" {
+            kind.folder = Some("Month".into());
+            kind.files_named = Some("Demo – {title}".into());
+        }
+    }
+    crate::profile::update_config(&at.conn, &at.profile_id, &config).unwrap();
+    let song = fixtures::song(&at.conn, &at.profile_id, "Dawn");
+    let take_as = |name: &str, role: MediaRole| {
+        at.take(&song.id, &at.download(name), role)
+            .unwrap()
+            .relative
+    };
+
+    assert_eq!(
+        take_as("a.mp3", MediaRole::CandidateAudio),
+        "candidates/Demo – Dawn (take).mp3"
+    );
+    assert_eq!(
+        take_as("b.mp3", MediaRole::CandidateAudio),
+        "candidates/Demo – Dawn (take) (2).mp3"
+    );
+    assert_eq!(take_as("c.mp3", MediaRole::FinalAudio), "Demo – Dawn.mp3");
+    assert_eq!(
+        take_as("stems.zip", MediaRole::Asset),
+        "Demo – Dawn (stems).zip"
+    );
+
+    // One already there under another name is called after the work too; one
+    // that is stays where it is.
+    let folder = crate::folder::locate(&at.conn, &config, &song)
+        .unwrap()
+        .path
+        .unwrap();
+    let lying = Path::new(&folder).join("mix.wav");
+    std::fs::write(&lying, b"mix").unwrap();
+    let taken = at.take(&song.id, &lying, MediaRole::FinalAudio).unwrap();
+    assert_eq!(taken.relative, "Demo – Dawn.wav");
+    assert!(!lying.exists());
+    let again = at
+        .take(&song.id, Path::new(&taken.path), MediaRole::FinalAudio)
+        .unwrap();
+    assert_eq!(again.path, taken.path);
+    let found = crate::folder::of_work(&at.conn, &config, &song).unwrap();
+    assert_eq!(found.files.len(), 5, "{:?}", found.files);
+}
+
 /// Wish 8223 p.4: a track saved in a video's box is taken as a track, and a
 /// video is not, whatever both are named.
 #[test]

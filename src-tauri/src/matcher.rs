@@ -155,6 +155,11 @@ struct TrackFacts {
     seconds: Option<f64>,
 }
 
+/// How long the track at `path` plays, as its file says it.
+pub fn track_seconds(path: &Path) -> Option<f64> {
+    track_facts(path).seconds
+}
+
 fn track_facts(path: &Path) -> TrackFacts {
     use lofty::file::{AudioFile, TaggedFileExt};
     use lofty::tag::Accessor;
