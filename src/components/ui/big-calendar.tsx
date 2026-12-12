@@ -376,7 +376,7 @@ export function BigCalendar({
                     row < weeks.length - 1 && 'border-b border-line',
                     outside && 'bg-softer',
                     onDaySelect && 'cursor-pointer hover:bg-soft',
-                    target && 'bg-accent-soft hover:bg-accent-soft',
+                    target && 'bg-accent-soft hover:bg-accent-soft forced-selected',
                   )}
                 >
                   {/* The day in full for whoever cannot see the grid: "14" on
@@ -392,7 +392,7 @@ export function BigCalendar({
                       className={cn(
                         'rounded-xs px-1 font-mono text-2xs tabular-nums',
                         date === now
-                          ? 'bg-accent font-semibold text-on-accent'
+                          ? 'bg-accent font-semibold text-on-accent forced-selected'
                           : outside
                             ? 'text-faint'
                             : 'text-dim',
@@ -456,7 +456,10 @@ export function BigCalendar({
                   {target && dropHint != null && (
                     <p
                       id={`${id}${date}h`}
-                      className="pointer-events-none absolute inset-x-1 bottom-1 rounded-sm bg-raise px-1 py-0.5 text-2xs leading-tight text-dim shadow-lift"
+                      // In a contrast theme the day is the system's selection,
+                      // and so is the hint: the words take the selection's ink,
+                      // which the raised ground of the theme is not made for.
+                      className="pointer-events-none absolute inset-x-1 bottom-1 rounded-sm bg-raise px-1 py-0.5 text-2xs leading-tight text-dim shadow-lift forced-selected"
                     >
                       {dropHint}
                     </p>

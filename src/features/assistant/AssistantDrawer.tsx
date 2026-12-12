@@ -189,17 +189,10 @@ function Drawer({
       {/* Wide enough for the list and a conversation beside it: at the width
           of a side panel the chat was a column of three words a line, and the
           list had to be left for it. */}
-      {/* Nothing in the panel is dragged to close it (FR-19 19.3). Base UI's
-          drawer takes a pointer pressed anywhere in its popup as the start
-          of a swipe and captures it: the bar of a scrolling list could not
-          be dragged, and a selection begun in an answer moved the panel
-          instead. A panel of text to read, select and scroll is closed by
-          its cross, by Escape and by a click beside it. Since dowel-ui 1.1
-          ScrollArea's bars opt out by themselves, but the selection still
-          needs this: dowel's DrawerPopup puts no `Drawer.Content` around
-          what it holds, which is what Base UI reads to leave a mouse
-          selection alone. */}
-      <DrawerPopup size="xl" className="bg-bg p-4" data-base-ui-swipe-ignore="">
+      {/* A selection begun in an answer stays a selection (FR-19 19.3):
+          since dowel-ui 1.5 DrawerPopup wraps what it holds in Base UI's
+          `Drawer.Content`, and ScrollArea's bars opt out of the swipe. */}
+      <DrawerPopup size="xl" className="bg-bg p-4">
         <ChatSurface
           list="side"
           initialChat={initialChat}

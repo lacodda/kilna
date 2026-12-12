@@ -129,26 +129,15 @@ textarea,
  * neighbour. Whatever says it is pressed, or the chosen one of a set, is drawn
  * with the system's selection - one rule for every screen of kilna's, so a new
  * toggle does not have to remember it. What says it to nobody but the eye - a
- * day a drag is over, the row being edited - names `forced-selected` itself,
- * and a dot or a swatch whose colour is what it says names `forced-datum`.
+ * row being edited - names `forced-selected` itself, and a dot or a swatch
+ * whose colour is what it says names `forced-datum`. dowel's Button does this
+ * for itself since dowel-ui 1.5, as does its calendar for today, a day under a
+ * drag and a booking; the rule stays for the toggles that are raw buttons.
  */
 [aria-pressed='true'],
 [role='option'][aria-selected='true'],
 [role='radio'][aria-checked='true'] {
   @apply forced-selected;
-}
-
-/*
- * The calendar's grid (dowel's) says today, a day a line is carried over and
- * a line itself by their grounds too: the first two are filled, and a line has
- * an edge to be seen by.
- */
-[role='gridcell'][data-drop-target],
-[role='gridcell'][aria-current='date'] > div > span[aria-hidden] {
-  @apply forced-selected;
-}
-[data-chip] {
-  @apply forced-edge;
 }
 
 /*
