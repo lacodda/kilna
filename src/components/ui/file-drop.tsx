@@ -281,7 +281,7 @@ export function FileDrop({
         // The control is the hidden input; its focus is drawn on the zone, or
         // it is drawn nowhere.
         'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
-        over && !disabled && 'border-accent bg-accent-soft',
+        over && !disabled && 'border-accent bg-accent-soft forced-edge',
         disabled && 'pointer-events-none opacity-50',
         className,
       )}

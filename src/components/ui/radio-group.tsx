@@ -73,26 +73,34 @@ export function RadioGroup({ children, orientation, className, ...props }: Radio
 export interface RadioProps {
   /** What the group's `value` becomes when this radio is chosen. */
   value: string
-  /** The words next to the dot. */
+  /** The words next to the dot. Omit only where the option is already on
+   * screen beside it - a row of a table - and give `aria-label` instead. */
   children?: ReactNode
   /** Disables this radio alone; the label dims with it. */
   disabled?: boolean
+  /** The accessible name, for a radio with no `children`. */
+  'aria-label'?: string
   className?: string
 }
 
-export function Radio({ value, children, disabled, className }: RadioProps) {
+export function Radio({ value, children, disabled, 'aria-label': ariaLabel, className }: RadioProps) {
   const dot = (
     <Base.Root
       value={value}
       disabled={disabled}
+      aria-label={ariaLabel}
       className={cn(
         'flex size-4 shrink-0 items-center justify-center rounded-full border border-edge bg-transparent',
         'transition-colors',
-        'hover:border-accent',
+        'not-data-[disabled]:hover:border-accent',
         'data-[checked]:border-accent',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        children === undefined && className,
+        // Base UI's state, not `:disabled`: the dot is a `<span>`, which the
+        // pseudo-class never matches - a bare disabled radio looked enabled.
+        'data-[disabled]:cursor-not-allowed',
+        // Alone, the dot is the whole control: it dims itself, and the
+        // caller's classes are its own. With words the label does both.
+        children === undefined && cn('data-[disabled]:opacity-50', className),
       )}
     >
       <Base.Indicator className="size-2 rounded-full bg-accent forced-fill" render={<span />} />

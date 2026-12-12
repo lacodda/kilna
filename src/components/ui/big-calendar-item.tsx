@@ -132,6 +132,9 @@ export function BigCalendarItem({
             tentative
               ? 'border border-dashed border-line-2 font-medium text-dim'
               : cn(
+                  // A contrast theme takes the fill, which is all the edge a
+                  // booking has; a plan keeps its dashes there.
+                  'forced-edge',
                   done ? 'font-medium' : 'font-semibold',
                   color === undefined && (done ? 'bg-softer' : 'bg-soft text-text'),
                 ),
