@@ -736,12 +736,12 @@ pub fn deleted(conn: &Connection, profile_id: &str) -> Result<Vec<DeletedEntry>>
         .collect())
 }
 
-/// Bring a deleted shipped entry back as this build ships it, in its place in
-/// the list: a change to the document a person could have made by typing the
-/// entry again - logged, and taken back by an undo. What the space was given
-/// is left alone: the entry now reads as it ships, which the rule meets as
-/// untouched from here on.
-pub fn restore(conn: &Connection, profile_id: &str, wanted: &OfferRef) -> Result<super::Profile> {
+/// The document with a deleted shipped entry back as this build ships it, in
+/// its place in the list: a change a person could have made by typing the
+/// entry again, written by `actions::profile::restore_shipped` - logged, and
+/// taken back by an undo. What the space was given is left alone: the entry
+/// now reads as it ships, which the rule meets as untouched from here on.
+pub fn restored(conn: &Connection, profile_id: &str, wanted: &OfferRef) -> Result<ProfileConfig> {
     let gone = deleted(conn, profile_id)?
         .into_iter()
         .find(|one| one.collection == wanted.collection && one.key == wanted.key)
@@ -767,8 +767,7 @@ pub fn restore(conn: &Connection, profile_id: &str, wanted: &OfferRef) -> Result
         .ok_or_else(|| Error::refused("profile.notDeleted"))?;
     let at = arriving_at(list, before);
     list.insert(at, gone.standard);
-    let config: ProfileConfig = serde_json::from_value(doc)?;
-    crate::actions::profile::update_config(conn, profile_id, &config)
+    Ok(serde_json::from_value(doc)?)
 }
 
 /// Where a list named like `work_kinds/song/statuses` stands in a document.
@@ -1099,7 +1098,7 @@ mod tests {
             collection: "prompts".into(),
             key: gone.clone(),
         };
-        restore(&conn, &id, &wanted).unwrap();
+        crate::actions::profile::restore_shipped(&conn, &id, &wanted).unwrap();
         assert_eq!(keys(&conn)[1], gone, "back where it ships");
         assert!(deleted(&conn, &id).unwrap().is_empty());
         assert!(
@@ -1115,7 +1114,7 @@ mod tests {
             Some(Standing::Standard)
         );
         assert_eq!(
-            restore(&conn, &id, &wanted)
+            crate::actions::profile::restore_shipped(&conn, &id, &wanted)
                 .unwrap_err()
                 .refusal()
                 .map(|r| r.code),
