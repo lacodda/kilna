@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { EntryStanding, ProfileConfig, PromptTemplate } from '@/lib/api/types'
 import { actionsOfScope, isButton } from '@/lib/actions'
-import { answers, copyKey, grouped, laidOver, NO_FILTER, skillSet } from '@/lib/skills'
+import { resolveLabel } from '@/lib/label'
+import { answers, copyKey, grouped, laidOver, movedAmong, NO_FILTER, skillSet } from '@/lib/skills'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, NOW, studio, type Studio } from '@/test/workspace'
@@ -56,6 +57,11 @@ beforeEach(() => {
     check_profile_config: () => [],
     shipped_standing: () => standing,
     shipped_offers: () => [],
+    method_entities: () => [
+      { name: 'workspace', about: 'The space served.', proposes: false },
+      { name: 'canon', about: 'The canon of the space.', proposes: false },
+      { name: 'propose_canon', about: 'Propose cards and facts.', proposes: true },
+    ],
     preview_skill: ({ action }) => ({
       method: (action as PromptTemplate).method ?? null,
       answer: 'End your reply with a fenced json block',
@@ -157,14 +163,61 @@ describe('settings → skills', () => {
     expect(prompts[0]!.template).toBe('Critique {title} as it stands')
   })
 
-  it('shows what the assistant would be handed', async () => {
+  it('shows what the assistant would be handed, from the draft rather than the saved profile', async () => {
     await open()
     expand(/Song workflow/)
+    // An edit nobody saved yet is part of what the preview reads.
+    fireEvent.change(screen.getByRole('textbox', { name: en.skills.when }), {
+      target: { value: 'Before a release' },
+    })
     fireEvent.click(screen.getByRole('button', { name: en.skills.preview }))
     const preview = await screen.findByRole('region', { name: en.skills.previewTitle })
     expect(within(preview).getByText('Go through the song in this order.')).toBeVisible()
     expect(within(preview).getByText('End your reply with a fenced json block')).toBeVisible()
-    expect(backend.argsOf('preview_skill')[0]).toMatchObject({ kind: 'song' })
+    const sent = backend.argsOf('preview_skill')[0] as { kind: string; config: ProfileConfig }
+    expect(sent.kind).toBe('song')
+    const when = sent.config.prompts.find((one) => one.key === 'song-workflow')?.when
+    expect(resolveLabel(when, 'en')).toBe('Before a release')
+    expect(workspace.profile.config.prompts.find((one) => one.key === 'song-workflow')?.when).toBe(
+      undefined,
+    )
+  })
+
+  it('marks the tools a method names and puts one in at the caret from the list beside it', async () => {
+    await open()
+    expand(/Song workflow/)
+    const method = screen.getByRole('textbox', { name: en.editor.actionMethod })
+    fireEvent.change(method, { target: { value: 'Read `workspace` and `critique`.' } })
+    const mirror = method.parentElement!.querySelector('[data-mirror]')!
+    expect(mirror.querySelector('mark.method-entity')).toHaveTextContent('`workspace`')
+    expect(mirror.querySelector('mark.method-skill')).toHaveTextContent('`critique`')
+
+    fireEvent.change(method, { target: { value: 'Read  first.' } })
+    ;(method as HTMLTextAreaElement).setSelectionRange(5, 5)
+    fireEvent.click(screen.getByRole('button', { name: en.skills.entities.open }))
+    const reads = await screen.findByRole('region', { name: en.skills.entities.reads })
+    fireEvent.click(within(reads).getByRole('button', { name: /^canon/ }))
+    const prompts = await save()
+    expect(prompts.find((one) => one.key === 'song-workflow')!.method).toBe('Read `canon` first.')
+  })
+
+  it('moves a skill within its group with Alt and an arrow, leaving the others in place', async () => {
+    workspace.profile.config.prompts = [
+      critique,
+      workflow,
+      own,
+      { ...critique, key: 'critique-two', label: 'Second critique' },
+    ]
+    await open()
+    const second = row(/Second critique/)
+    fireEvent.keyDown(second, { key: 'ArrowUp', altKey: true })
+    const prompts = await save()
+    expect(prompts.map((one) => one.key)).toEqual([
+      'critique-two',
+      'song-workflow',
+      'mine',
+      'critique',
+    ])
   })
 })
 
@@ -204,5 +257,24 @@ describe('reading skills', () => {
     expect(merged.actions[1]!.template).toBe('New')
     expect([merged.replaced, merged.added]).toEqual([1, 1])
     expect(JSON.parse(skillSet([own]))).toEqual({ kilna: 'skills', version: 1, skills: [own] })
+  })
+
+  it('moves a skill among the shown ones and never one that was hidden', () => {
+    const second = { ...critique, key: 'critique-two' }
+    const keys = (list: PromptTemplate[]) => list.map((one) => one.key)
+    const all = [critique, workflow, own, second]
+    expect(keys(movedAmong(all, ['critique', 'critique-two'], 'critique', 1))).toEqual([
+      'critique-two',
+      'song-workflow',
+      'mine',
+      'critique',
+    ])
+    expect(keys(movedAmong(all, ['critique', 'mine', 'critique-two'], 'critique-two', 1))).toEqual([
+      'critique',
+      'song-workflow',
+      'critique-two',
+      'mine',
+    ])
+    expect(keys(movedAmong(all, ['critique', 'critique-two'], 'critique', 0))).toEqual(keys(all))
   })
 })

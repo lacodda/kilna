@@ -1075,6 +1075,8 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     // Nothing of what kilna ships waits beside the profile (ADR 0087).
     shipped_offers: () => [],
     shipped_standing: () => [],
+    shipped_deleted: () => [],
+    method_entities: () => [],
     skill_triggers: () => [],
     // No work is planned on a day before it can go out (v0.138).
     work_plans: () => [],

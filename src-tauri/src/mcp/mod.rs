@@ -43,6 +43,41 @@ mod tools;
 use skills::{get_prompt, list_prompts};
 pub use tools::run_tool;
 
+/// A tool of the server as a skill's method names it (FR-17): what an agent
+/// reads or proposes through, in backticks - `workspace`, `canon`, `brief`.
+/// The method editor offers these and marks them, read from the list a client
+/// is told, so a method never names a tool the server does not serve.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+pub struct MethodEntity {
+    pub name: String,
+    /// The first sentence of what a client is told about it.
+    pub about: String,
+    /// Whether it proposes something to the person rather than reads.
+    pub proposes: bool,
+}
+
+/// Every tool of the server, in the order a client is told them.
+pub fn entities() -> Vec<MethodEntity> {
+    schema::tools()
+        .iter()
+        .filter_map(|tool| {
+            let name = tool.get("name")?.as_str()?;
+            let description = tool.get("description")?.as_str()?;
+            Some(MethodEntity {
+                name: name.to_owned(),
+                about: first_sentence(description),
+                proposes: name.starts_with("propose_"),
+            })
+        })
+        .collect()
+}
+
+/// A description up to the end of its first sentence, its spaces made one.
+fn first_sentence(text: &str) -> String {
+    let end = text.find(". ").map_or(text.len(), |at| at + 1);
+    text[..end].split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 const PROTOCOL_VERSION: &str = "2024-11-05";
 const METHOD_NOT_FOUND: i64 = -32601;
 const INVALID_PARAMS: i64 = -32602;

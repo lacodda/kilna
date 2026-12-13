@@ -368,6 +368,21 @@ fn renewed(standard: &Value, mine: Option<&Value>, nested: &[&str]) -> Value {
     next
 }
 
+/// Where an entry arrives in a stored list: after the nearest entry it
+/// follows in the shipped list (`before`, the shipped entries ahead of it)
+/// that the space still has, as an entry shipped in the middle of a list
+/// belongs there - and at the end when it has none of them.
+fn arriving_at(list: &[Value], before: &[Value]) -> usize {
+    before
+        .iter()
+        .rev()
+        .find_map(|entry| {
+            let key = key_of(entry)?;
+            list.iter().position(|e| key_of(e) == Some(key))
+        })
+        .map_or(list.len(), |position| position + 1)
+}
+
 /// Carry the rule through `doc` against `ship`, writing what it writes and
 /// noting what it gave in `ledger`. Every shipped entry is reported.
 fn sync(doc: &mut Value, ship: &Value, ledger: &mut Ledger) -> Vec<Seen> {
@@ -412,14 +427,7 @@ fn sync(doc: &mut Value, ship: &Value, ledger: &mut Ledger) -> Vec<Seen> {
                         list[at] = renewed(standard, mine.as_ref(), collection.nested);
                     }
                     (Verdict::Added, _) => {
-                        // After the nearest entry it follows in the shipped
-                        // list that the space still has, as an entry shipped
-                        // in the middle of a list belongs there.
-                        let after = shipped[..index].iter().rev().find_map(|before| {
-                            let before = key_of(before)?;
-                            list.iter().position(|e| key_of(e) == Some(before))
-                        });
-                        let at = after.map_or(list.len(), |position| position + 1);
+                        let at = arriving_at(list, &shipped[..index]);
                         list.insert(at, standard.clone());
                     }
                     _ => {}
@@ -695,6 +703,72 @@ pub fn keep(conn: &Connection, profile_id: &str, wanted: &[OfferRef]) -> Result<
         ledger.save(conn, profile_id, &origin)?;
     }
     Ok(())
+}
+
+/// A shipped entry its owner deleted - or left out of a list they wrote
+/// whole - which the rule keeps out, and a person can bring back (v0.181).
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct DeletedEntry {
+    /// The list it was in, named as an offer's is.
+    pub collection: String,
+    pub key: String,
+    /// The version this build ships: what bringing it back writes.
+    #[ts(type = "Record<string, unknown>")]
+    pub standard: Value,
+}
+
+/// The shipped entries a profile no longer has, in the order they ship.
+pub fn deleted(conn: &Connection, profile_id: &str) -> Result<Vec<DeletedEntry>> {
+    let Some((_, stored, shipped)) = both(conn, profile_id)? else {
+        return Ok(Vec::new());
+    };
+    let mut ledger = Ledger::load(conn, profile_id)?;
+    let mut doc = serde_json::to_value(&stored)?;
+    let ship = serde_json::to_value(&shipped)?;
+    Ok(sync(&mut doc, &ship, &mut ledger)
+        .into_iter()
+        .filter(|one| one.verdict == Verdict::Deleted)
+        .map(|one| DeletedEntry {
+            collection: one.collection,
+            key: one.key,
+            standard: one.standard,
+        })
+        .collect())
+}
+
+/// Bring a deleted shipped entry back as this build ships it, in its place in
+/// the list: a change to the document a person could have made by typing the
+/// entry again - logged, and taken back by an undo. What the space was given
+/// is left alone: the entry now reads as it ships, which the rule meets as
+/// untouched from here on.
+pub fn restore(conn: &Connection, profile_id: &str, wanted: &OfferRef) -> Result<super::Profile> {
+    let gone = deleted(conn, profile_id)?
+        .into_iter()
+        .find(|one| one.collection == wanted.collection && one.key == wanted.key)
+        .ok_or_else(|| Error::refused("profile.notDeleted"))?;
+    let Some((_, stored, shipped)) = both(conn, profile_id)? else {
+        return Err(Error::refused("profile.notDeleted"));
+    };
+    let ship = serde_json::to_value(&shipped)?;
+    let mut doc = serde_json::to_value(&stored)?;
+    let shipped_list = pointer_to(&ship, &wanted.collection)
+        .and_then(|pointer| ship.pointer(&pointer))
+        .and_then(Value::as_array)
+        .ok_or_else(|| Error::refused("profile.notDeleted"))?;
+    let before = shipped_list
+        .iter()
+        .position(|e| key_of(e) == Some(wanted.key.as_str()))
+        .map_or(&shipped_list[..], |index| &shipped_list[..index]);
+    let pointer =
+        pointer_to(&doc, &wanted.collection).ok_or_else(|| Error::refused("profile.notDeleted"))?;
+    let list = doc
+        .pointer_mut(&pointer)
+        .and_then(Value::as_array_mut)
+        .ok_or_else(|| Error::refused("profile.notDeleted"))?;
+    let at = arriving_at(list, before);
+    list.insert(at, gone.standard);
+    let config: ProfileConfig = serde_json::from_value(doc)?;
+    crate::actions::profile::update_config(conn, profile_id, &config)
 }
 
 /// Where a list named like `work_kinds/song/statuses` stands in a document.
@@ -989,6 +1063,72 @@ mod tests {
         profile::seed(&conn, DEFAULT_KIND).unwrap();
         assert_eq!(label_now(&conn), "Sketch");
         assert!(offers(&conn, &id).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_deleted_shipped_entry_comes_back_in_its_place_and_an_undo_takes_it_away() {
+        let conn = db::open_in_memory().unwrap();
+        profile::seed(&conn, DEFAULT_KIND).unwrap();
+        let id = profile::id_for_key(&conn, DEFAULT_KIND).unwrap().unwrap();
+        assert!(
+            deleted(&conn, &id).unwrap().is_empty(),
+            "nothing deleted yet"
+        );
+
+        let mut config = profile::config_for(&conn, &id).unwrap();
+        let gone = config.prompts.remove(1).key;
+        crate::actions::profile::update_config(&conn, &id, &config).unwrap();
+        profile::seed(&conn, DEFAULT_KIND).unwrap();
+        let keys = |conn: &Connection| {
+            profile::config_for(conn, &id)
+                .unwrap()
+                .prompts
+                .into_iter()
+                .map(|p| p.key)
+                .collect::<Vec<_>>()
+        };
+        assert!(!keys(&conn).contains(&gone), "a start keeps it deleted");
+        let listed = deleted(&conn, &id).unwrap();
+        assert_eq!(listed.len(), 1, "{listed:?}");
+        assert_eq!(
+            (listed[0].collection.as_str(), listed[0].key.as_str()),
+            ("prompts", gone.as_str())
+        );
+
+        let wanted = OfferRef {
+            collection: "prompts".into(),
+            key: gone.clone(),
+        };
+        restore(&conn, &id, &wanted).unwrap();
+        assert_eq!(keys(&conn)[1], gone, "back where it ships");
+        assert!(deleted(&conn, &id).unwrap().is_empty());
+        assert!(
+            offers(&conn, &id).unwrap().is_empty(),
+            "it reads as it ships"
+        );
+        let stood = standing(&conn, &id, "prompts").unwrap();
+        assert_eq!(
+            stood
+                .iter()
+                .find(|one| one.key == gone)
+                .map(|one| one.standing),
+            Some(Standing::Standard)
+        );
+        assert_eq!(
+            restore(&conn, &id, &wanted)
+                .unwrap_err()
+                .refusal()
+                .map(|r| r.code),
+            Some("profile.notDeleted"),
+            "brought back once, nothing is deleted"
+        );
+
+        let last = crate::undo::last(&conn)
+            .unwrap()
+            .expect("bringing back can be undone");
+        crate::undo::undo(&conn, &last.operation_id).unwrap();
+        assert!(!keys(&conn).contains(&gone));
+        assert_eq!(deleted(&conn, &id).unwrap().len(), 1);
     }
 
     #[test]

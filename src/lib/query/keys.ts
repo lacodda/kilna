@@ -15,6 +15,8 @@ export const keys = {
   shippedOffers: (profileId: string) => ['workspace', 'shipped', profileId] as const,
   shippedStanding: (profileId: string, collection: string) =>
     ['workspace', 'standing', profileId, collection] as const,
+  /** The shipped entries a profile no longer has (v0.181). */
+  shippedDeleted: (profileId: string) => ['workspace', 'deleted', profileId] as const,
   /** The spaces this machine knows, and the one open (ADR 0077). */
   spaces: ['spaces'] as const,
   currentSpace: ['spaces', 'current'] as const,
@@ -324,6 +326,8 @@ export const keys = {
   buildSources: (workId: string) => ['plugins', 'build', workId] as const,
   trackLength: (path: string) => ['plugins', 'trackLength', path] as const,
   buildEndings: ['buildEndings'] as const,
+  /** The tools a skill's method may name: fixed for a build. */
+  methodEntities: ['methodEntities'] as const,
   pluginsFolder: ['pluginsFolder'] as const,
 
   // Facts about this machine's install, asked once per screen that shows them.

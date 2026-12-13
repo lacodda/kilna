@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import type { ShippedOffer } from '@/lib/api/types'
+import type { DeletedEntry, ShippedOffer } from '@/lib/api/types'
 import { Providers } from '@/app/Providers'
+import { ShippedDeleted } from '@/features/settings/ShippedDeleted'
 import { ShippedOffers } from '@/features/settings/ShippedOffers'
 import { changes, listOf, shown } from '@/lib/shippedOffer'
 import { createQueryClient } from '@/lib/query/client'
@@ -58,10 +59,11 @@ describe('what kilna ships now', () => {
     mounted([draft, action])
     const offer = (await screen.findByRole('heading', { name: /^Sketch/ })).closest('li')!
     expect(within(offer).getByText(/of Song/)).toBeVisible()
-    // A word differs: the owner's beside the standard.
-    expect(within(offer).getByText('label')).toBeVisible()
+    // A word differs: the owner's beside the standard, under the field's
+    // name in the window's words.
+    expect(within(offer).getByText(en.settings.shipped.field.label)).toBeVisible()
     expect(within(offer).getByText('Draft / Черновик')).toBeVisible()
-    expect(within(offer).queryByText('derive')).toBeNull()
+    expect(within(offer).queryByText(en.settings.shipped.field.derive)).toBeNull()
     // A text of several lines is compared line by line.
     const critique = screen.getByRole('heading', { name: /^Critique/ }).closest('li')!
     expect(within(critique).getByText('Say what works.').closest('[data-change]')).toHaveAttribute(
@@ -99,6 +101,62 @@ describe('what kilna ships now', () => {
   })
 })
 
+describe('shipped entries the owner deleted', () => {
+  const gone: DeletedEntry = {
+    collection: 'prompts',
+    key: 'titles',
+    standard: {
+      key: 'titles',
+      label: { en: 'Suggest titles', ru: 'Названия' },
+      template: 'Titles',
+    },
+  }
+
+  function mountedDeleted(entries: DeletedEntry[]) {
+    const workspace = studio()
+    const backend = mockBackend({
+      ...answersFor(workspace),
+      shipped_deleted: () => entries,
+      restore_shipped: () => workspace.profile,
+    })
+    const view = render(
+      <Providers client={createQueryClient()}>
+        <ProfileContext.Provider value={workspace.profile}>
+          <ShippedDeleted />
+        </ProfileContext.Provider>
+      </Providers>,
+    )
+    return { backend, view, profileId: workspace.profile.id }
+  }
+
+  it('shows nothing while nothing is deleted', async () => {
+    const { backend, view } = mountedDeleted([])
+    await waitFor(() => expect(backend.argsOf('shipped_deleted')).toHaveLength(1))
+    expect(view.container).toBeEmptyDOMElement()
+  })
+
+  it('lists them when asked, and brings one back as it ships', async () => {
+    const { backend, profileId } = mountedDeleted([gone])
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: en.settings.shipped.deleted.show.replace('{{count}}', '1'),
+      }),
+    )
+    const list = screen.getByRole('list', { name: en.settings.shipped.deleted.title })
+    expect(within(list).getByText('Suggest titles')).toBeVisible()
+    fireEvent.click(
+      within(list).getByRole('button', {
+        name: `${en.settings.shipped.deleted.restore}: Suggest titles`,
+      }),
+    )
+    await waitFor(() =>
+      expect(backend.argsOf('restore_shipped')).toEqual([
+        { id: profileId, entry: { collection: 'prompts', key: 'titles' } },
+      ]),
+    )
+  })
+})
+
 describe('reading an offer', () => {
   it('names only the fields that differ, a word in every language joined', () => {
     expect(changes(draft.mine, draft.standard)).toEqual([
@@ -122,5 +180,7 @@ describe('reading an offer', () => {
     expect(listOf('vibe/moods', config)).toEqual({ word: 'vibe_moods' })
     expect(listOf('work_kinds/song/statuses', config)).toEqual({ word: 'statuses', of: 'Song' })
     expect(listOf('note_kinds/gone/sections', config)).toEqual({ word: 'sections', of: 'gone' })
+    // Any list inside an entry of another reads the same way: a board's cards.
+    expect(listOf('boards/nowhere/cards', config)).toEqual({ word: 'cards', of: 'nowhere' })
   })
 })

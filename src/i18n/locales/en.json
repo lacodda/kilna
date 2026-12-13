@@ -2294,6 +2294,7 @@
     "factSaveFailed": "Could not save the fact.",
     "collectionSaveFailed": "Could not save the collection.",
     "shippedTakeFailed": "Could not take the standard",
+    "shippedRestoreFailed": "Could not bring the entry back",
     "shippedKeepFailed": "Could not keep yours",
     "skillPreviewFailed": "Could not read the skill as the assistant would",
     "triggerFailed": "Could not write the trigger"
@@ -3323,7 +3324,44 @@
         "sections": "Section",
         "vibe_moods": "Mood",
         "vibe_characters": "Character",
-        "vibe_complexities": "Complexity"
+        "vibe_complexities": "Complexity",
+        "cards": "Kind of card",
+        "fields": "Field",
+        "relation_kinds": "Kind of relation"
+      },
+      "field": {
+        "label": "Name",
+        "description": "Description",
+        "icon": "Icon",
+        "category": "Group",
+        "template": "Message",
+        "method": "Method",
+        "when": "When to use it",
+        "kinds": "Kinds of work",
+        "scope": "What it is about",
+        "produces": "What it answers with",
+        "show_in_ui": "Shown as a button",
+        "web": "Searches the web",
+        "colour": "Colour",
+        "color": "Colour",
+        "hex": "Colour",
+        "derive": "How it is set",
+        "percent": "Share",
+        "glyph": "Glyph",
+        "strokes": "Strokes",
+        "type": "Type",
+        "options": "Options",
+        "default": "Default",
+        "hint": "Hint",
+        "shape": "Shape",
+        "sections": "Sections"
+      },
+      "deleted": {
+        "title": "Shipped entries you deleted",
+        "hint": "kilna keeps these out because you took them away. Bring one back to have it as kilna ships it now, in its place in the list; an undo takes it away again.",
+        "show": "Show them ({{count}})",
+        "restore": "Bring back",
+        "restored": "Brought back as kilna ships it. Undo takes it away again."
       },
       "waiting_one": "One newer version waits beside your entries",
       "waiting_other": "{{count}} newer versions wait beside your entries",
@@ -3402,7 +3440,7 @@
     "when": "When to use it, and how it differs from the ones beside it",
     "showInUi": "Show as a button in the window",
     "templateHidden": "Not a button now: the message is kept for when it is shown again.",
-    "methodHint": "How it is done, in markdown: the role, what to check and in what order, the shape of the answer. It reaches the model as its instruction, and agents read it through MCP. It may lean on the workspace, the canon, the register and the brief rather than name them.",
+    "methodHint": "How it is done, in markdown: the role, what to check and in what order, the shape of the answer. It reaches the model as its instruction, and agents read it through MCP. Name what it leans on in backticks - the workspace, the canon, the register, the brief, another skill - and the editor marks each name the server or the profile knows.",
     "preview": "Preview what the assistant is handed",
     "previewKind": "For the kind",
     "previewTitle": "What the assistant is handed",
@@ -3413,8 +3451,18 @@
     "previewReadsNothing": "Its message reads nothing of the work.",
     "reset": "Reset to the standard",
     "duplicate": "Duplicate",
-    "earlier": "Move earlier",
-    "later": "Move later"
+    "moveHint": "Drag by the grip, or press Alt with an arrow on its row, to move {{key}}: the buttons on a card stand in this order",
+    "entities": {
+      "open": "Tools and skills",
+      "title": "What a method can name",
+      "hint": "An agent reads and proposes through these tools of kilna's MCP server, and opens a skill with `guide`. Pick one to put it in at the caret, in backticks.",
+      "reads": "Reads",
+      "proposes": "Proposes",
+      "skills": "Skills of this profile",
+      "insert": "Put `{{name}}` in at the caret",
+      "legendTool": "a tool of the server",
+      "legendSkill": "a skill of the profile"
+    }
   },
   "packs": {
     "get": "Get styles",
@@ -3664,7 +3712,8 @@
       "noneActive": "No profile is open.",
       "invalid": "The profile cannot be saved as written: {{problems}}",
       "unreadable": "{{path}} is not a profile kilna can read: {{cause}}",
-      "noOffer": "Nothing of kilna’s waits beside this entry any more - it reads as it ships, or the offer was answered."
+      "noOffer": "Nothing of kilna’s waits beside this entry any more - it reads as it ships, or the offer was answered.",
+      "notDeleted": "This entry is not one kilna ships that the profile lacks - it is there already, or kilna does not ship it."
     },
     "work": {
       "unknownKind": "The profile has no kind of work “{{kind}}”. Its kinds are: {{known}}.",

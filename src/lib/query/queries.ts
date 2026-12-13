@@ -128,6 +128,8 @@ import { pluginQuotas } from '@/lib/api/plugins'
 import {
   getWorkspace,
   mcpRegistration,
+  methodEntities,
+  shippedDeleted,
   shippedOffers,
   shippedStanding,
   skillTriggers,
@@ -149,6 +151,8 @@ import { keys } from '@/lib/query/keys'
 export const queries = {
   workspace: () => queryOptions({ queryKey: keys.workspace, queryFn: getWorkspace }),
   skillTriggers: () => queryOptions({ queryKey: keys.skillTriggers, queryFn: skillTriggers }),
+  methodEntities: () =>
+    queryOptions({ queryKey: keys.methodEntities, queryFn: methodEntities, staleTime: Infinity }),
   stylePacks: () => queryOptions({ queryKey: keys.stylePacks, queryFn: stylePacks }),
   workPlans: () => queryOptions({ queryKey: keys.workPlans, queryFn: workPlans }),
   periodPlan: (from: string, months: number) =>
@@ -160,6 +164,11 @@ export const queries = {
     queryOptions({
       queryKey: keys.shippedStanding(profileId, collection),
       queryFn: () => shippedStanding(profileId, collection),
+    }),
+  shippedDeleted: (profileId: string) =>
+    queryOptions({
+      queryKey: keys.shippedDeleted(profileId),
+      queryFn: () => shippedDeleted(profileId),
     }),
   shippedOffers: (profileId: string) =>
     queryOptions({

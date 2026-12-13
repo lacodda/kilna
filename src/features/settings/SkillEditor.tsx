@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Board, PromptTemplate, SkillPreview, VersionRole, WorkKind } from '@/lib/api/types'
+import type { ProfileConfig, PromptTemplate, SkillPreview } from '@/lib/api/types'
 import { previewSkill } from '@/lib/api/workspace'
 import { ACTION_ICON_NAMES } from '@/lib/actionIcon'
 import { scopeOf } from '@/lib/actions'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { CATEGORIES } from '@/lib/skills'
-import { say as sayLabel } from '@/lib/useProfile'
+import { allOf, say as sayLabel } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
-import { Field } from '@/components/ui/field'
+import { Field, FieldGroup } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { LabelInput } from '@/features/settings/LabelInput'
+import { MethodEditor } from '@/features/settings/MethodEditor'
 
 /**
  * One skill, whole (FR-17): its name, when to reach for it and its group,
@@ -24,25 +25,26 @@ import { LabelInput } from '@/features/settings/LabelInput'
  * offered; picking one never quietly makes it a different skill.
  *
  * What the assistant would be handed is one press away: the method and the
- * shape of the answer said with the profile's live vocabulary - a score
- * names every axis with its rubric.
+ * shape of the answer said with the vocabulary of the profile's draft - a
+ * score names every axis with its rubric, an axis added and not yet saved
+ * among them.
  */
 export function SkillEditor({
+  config,
   action,
-  kinds,
-  roles,
-  boards,
   set,
   problems,
 }: {
+  /** The profile's draft, which the skill is part of and is previewed in. */
+  config: ProfileConfig
   action: PromptTemplate
-  kinds: WorkKind[]
-  roles: VersionRole[]
-  boards: Board[]
   set: (changes: Partial<PromptTemplate>) => void
   problems: readonly string[]
 }) {
   const { t } = useTranslation()
+  const kinds = config.work_kinds
+  const roles = allOf(config, 'version_roles')
+  const boards = config.boards ?? []
   const shown = action.show_in_ui !== false
 
   // Prose is the absence of a value, and Base UI items may not carry an
@@ -99,7 +101,7 @@ export function SkillEditor({
   const previewKind = kindKeys.includes(kind) ? kind : (kindKeys[0] ?? '')
   const [preview, setPreview] = useState<SkillPreview | null>(null)
   const read = useAppMutation({
-    mutationFn: () => previewSkill(previewKind, action),
+    mutationFn: () => previewSkill(config, previewKind, action),
     onSuccess: setPreview,
     failure: 'toast.skillPreviewFailed',
   })
@@ -220,19 +222,18 @@ export function SkillEditor({
           onChange={(event) => set({ template: event.target.value })}
         />
       </Field>
-      <Field label={t('editor.actionMethod')} help={t('skills.methodHint')}>
-        <Textarea
-          autoResize
-          maxRows={30}
-          rows={6}
-          className="font-mono text-xs"
+      {/* A group, not a Field: a Field hands its child the control's own
+          change handler, which reads an event, and the method's editor
+          answers with the text. */}
+      <FieldGroup label={t('editor.actionMethod')} help={t('skills.methodHint')}>
+        <MethodEditor
           value={action.method ?? ''}
+          skills={config.prompts}
+          label={t('editor.actionMethod')}
           placeholder={t('editor.actionMethodPlaceholder')}
-          onChange={(event) =>
-            set({ method: event.target.value === '' ? undefined : event.target.value })
-          }
+          onChange={(method) => set({ method: method === '' ? undefined : method })}
         />
-      </Field>
+      </FieldGroup>
 
       <div className="flex flex-wrap items-center gap-2">
         {kindKeys.length > 1 && (

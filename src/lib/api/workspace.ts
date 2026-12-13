@@ -1,6 +1,8 @@
 import { invoke } from '@tauri-apps/api/core'
 import type {
+  DeletedEntry,
   EntryStanding,
+  MethodEntity,
   OfferRef,
   Profile,
   ProfileConfig,
@@ -23,12 +25,19 @@ export const takeShipped = (id: string, offer: OfferRef) =>
   invoke<Profile>('take_shipped', { id, offer })
 export const keepMine = (id: string, offers: OfferRef[]) =>
   invoke<null>('keep_mine', { id, offers })
+/** The shipped entries the profile no longer has, to be brought back. */
+export const shippedDeleted = (id: string) => invoke<DeletedEntry[]>('shipped_deleted', { id })
+export const restoreShipped = (id: string, entry: OfferRef) =>
+  invoke<Profile>('restore_shipped', { id, entry })
 /** Where each shipped entry of one list stands, with what a reset puts back. */
 export const shippedStanding = (id: string, collection: string) =>
   invoke<EntryStanding[]>('shipped_standing', { id, collection })
-/** A skill as the assistant would be handed it, for a kind of work (FR-17). */
-export const previewSkill = (kind: string, action: PromptTemplate) =>
-  invoke<SkillPreview>('preview_skill', { kind, action })
+/** A skill as the assistant would be handed it, for a kind of work (FR-17):
+ *  read from the profile's draft, so what is edited and not saved is in it. */
+export const previewSkill = (config: ProfileConfig, kind: string, action: PromptTemplate) =>
+  invoke<SkillPreview>('preview_skill', { config, kind, action })
+/** The tools a skill's method may name: what the MCP server serves. */
+export const methodEntities = () => invoke<MethodEntity[]>('method_entities')
 /** The skills a file holds, to lay over the profile's draft. */
 export const readSkillSet = (path: string) => invoke<PromptTemplate[]>('read_skill_set', { path })
 /** The thin trigger each agent is given, and where it goes (FR-17). */

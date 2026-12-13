@@ -1,5 +1,6 @@
 import type { PromptTemplate, Standing } from '@/lib/api/types'
 import { isButton, scopeOf, type ActionScope } from '@/lib/actions'
+import { moveTo } from '@/lib/collections'
 import { resolveLabel } from '@/lib/label'
 
 /**
@@ -88,6 +89,25 @@ export function grouped(
     if (held.length > 0) groups.push({ category, actions: held })
   }
   return groups
+}
+
+/** The skills with one of them moved among the ones shown beside it - a
+ *  group, a filtered list - to place `to` of `shown`. The places those hold in
+ *  the whole list are kept and dealt out again in the new order, so a skill
+ *  nobody could see never moves: the order is the buttons' on a card. */
+export function movedAmong(
+  actions: PromptTemplate[],
+  shown: readonly string[],
+  key: string,
+  to: number,
+): PromptTemplate[] {
+  const order = moveTo(shown, key, to)
+  const byKey = new Map(actions.map((action) => [action.key, action]))
+  const places = new Set(shown)
+  let next = 0
+  return actions.map((action) =>
+    places.has(action.key) ? (byKey.get(order[next++]!) ?? action) : action,
+  )
 }
 
 /** A key for a copy of a skill that no skill has yet: `critique-copy`,
