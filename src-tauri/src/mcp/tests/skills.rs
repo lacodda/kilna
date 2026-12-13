@@ -127,3 +127,118 @@ fn a_method_names_the_tools_the_server_serves_each_said_in_one_sentence() {
         );
     }
 }
+
+#[test]
+fn a_prompt_takes_what_its_message_reads_and_the_list_names_its_space() {
+    let (conn, _) = workspace();
+    let profile_id = profile::active(&conn).unwrap().unwrap().id;
+    let video_id = video(&conn);
+    // The skill reads the clip's context: a clip with none is refused.
+    fixtures::version(&conn, &video_id, "context", "a clip at the harbour");
+    for (section, words) in [
+        ("intro", "the harbour at dawn"),
+        ("verse 1", "hands on a rope"),
+    ] {
+        scene::create(
+            &conn,
+            &profile_id,
+            scene::NewScene {
+                work_id: video_id.clone(),
+                section: Some(section.into()),
+                description: Some(words.into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    }
+    let mut session = claude();
+    session.space = Some(SpaceInfo {
+        name: "Harbour".into(),
+        kind: "music".into(),
+        read_only_held_by: None,
+        others: vec!["Elsewhere".into()],
+        neighbours: Vec::new(),
+    });
+
+    let listed = handle(
+        &conn,
+        &mut session,
+        &json!({ "jsonrpc": "2.0", "id": 1, "method": "prompts/list" }),
+    )
+    .unwrap();
+    assert_eq!(listed["result"]["_meta"]["kilna/space"], "Harbour");
+    let names = |key: &str| -> Vec<String> {
+        listed["result"]["prompts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["name"] == key)
+            .unwrap()["arguments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|a| a["name"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let scene_skill = names("prompts");
+    assert!(scene_skill.contains(&"scene".to_owned()), "{scene_skill:?}");
+    assert_eq!(scene_skill.last().map(String::as_str), Some("space"));
+    assert!(!names("score").contains(&"scene".to_owned()));
+
+    // The second scene, by its number: the message is written about it, not
+    // with a hole where it should be.
+    let got = handle(
+        &conn,
+        &mut session,
+        &json!({ "jsonrpc": "2.0", "id": 2, "method": "prompts/get",
+                 "params": { "name": "prompts",
+                             "arguments": { "work": video_id, "scene": "2" } } }),
+    )
+    .unwrap();
+    let text = got["result"]["messages"][0]["content"]["text"]
+        .as_str()
+        .unwrap_or_else(|| panic!("{got}"));
+    let (_, message) = text.split_once("---").unwrap();
+    let the_scene = message.split("The scene:").nth(1).unwrap();
+    assert!(the_scene.contains("hands on a rope"), "{the_scene}");
+    assert!(!the_scene.contains("the harbour at dawn"), "{the_scene}");
+
+    let unknown = handle(
+        &conn,
+        &mut session,
+        &json!({ "jsonrpc": "2.0", "id": 3, "method": "prompts/get",
+                 "params": { "name": "prompts",
+                             "arguments": { "work": video_id, "scene": "9" } } }),
+    )
+    .unwrap();
+    assert_eq!(unknown["error"]["code"], INVALID_PARAMS);
+}
+
+#[test]
+fn guide_gives_the_boards_and_style_types_whole() {
+    let (conn, _) = workspace();
+    let opened: Value = serde_json::from_str(
+        &run_tool(
+            &conn,
+            &claude(),
+            "guide",
+            &args(json!({ "skill": "research" })),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let context = &opened["workspace_context"];
+    let board = &context["boards"][0];
+    assert!(
+        board["cards"].is_array(),
+        "a board's kinds of card: {board}"
+    );
+    let fields = board["cards"][0]["fields"].as_array().unwrap();
+    assert!(
+        fields.iter().any(|field| field.get("shape").is_some()),
+        "each field with its shape where it has one: {fields:?}"
+    );
+    let style = &context["style_types"][0];
+    assert!(style.get("form").is_some(), "a style type's form: {style}");
+    assert!(style["families"].is_array());
+}

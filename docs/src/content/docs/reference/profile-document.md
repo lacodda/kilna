@@ -66,8 +66,14 @@ by one rule at every start:
   under **Settings → Profile → What kilna ships now**, with what differs, to
   be kept or taken - **Take the standard** is an edit like any other, and an
   undo brings yours back;
-- an entry you deleted stays deleted;
+- an entry you deleted stays deleted - until you bring it back from the list
+  of deleted shipped entries under **Settings → Profile** (or **Settings →
+  Skills** for a skill), which puts it where it ships (v0.181);
 - an entry shipped since arrives after the one it follows in the shipped list.
+
+**What kilna ships now** names each field that differs in the window's
+language - *Icon*, *Description*, *Message* - rather than by its key in the
+document (v0.181).
 
 A kind's statuses, a kind of note's sections and the vibe's words are lists
 you write as a whole: one met for the first time without some of what ships

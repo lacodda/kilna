@@ -415,7 +415,7 @@ impl WorkKind {
         // A folder template names a place under the media folder and nothing
         // else: one that climbs out of it, or names no folder at all, would
         // list somebody's home in a work's Files tab. The reason it gives is
-        // said by the folder's own rules, already in English.
+        // the folder's own, by the key its editor says it by (v0.181).
         if let Some(template) = &self.folder
             && let Some(problem) = crate::folder::problem(template)
         {
@@ -423,7 +423,7 @@ impl WorkKind {
                 Reason::of("problem.folderTemplate")
                     .param("place", place.clone())
                     .param("template", template.as_str())
-                    .param("problem", problem.to_string()),
+                    .param("problem", problem),
             );
         }
         // The name a work's files take in a shared folder is one step of a
@@ -432,7 +432,7 @@ impl WorkKind {
             && let Some(problem) = crate::folder::problem(template).or_else(|| {
                 template
                     .contains(['/', '\\'])
-                    .then(|| "names a folder; it is what a file is called".to_owned())
+                    .then(|| Reason::of("problem.filesNamedFolder"))
             })
         {
             problems.push(
@@ -451,7 +451,7 @@ impl WorkKind {
                 Reason::of("problem.fileRule")
                     .param("place", place.clone())
                     .param("rule", rule.as_str())
-                    .param("problem", problem.to_string()),
+                    .param("problem", problem),
             );
         }
 

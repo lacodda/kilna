@@ -159,6 +159,11 @@ pub(super) fn tools() -> Vec<Value> {
             json!({
                 "skill": text_arg("A skill's key, as the catalogue lists it"),
                 "work": text_arg("With `skill`: a work, by id or exact title - the skill's message written for it, and for a short its stretches, variant and build"),
+                "version": text_arg("With `work`: a version of it by id, read as the body in place of the current one"),
+                "scene": text_arg("With `work`: a scene of its storyboard, by number or id, for a skill about a scene"),
+                "selection": text_arg("With `work`: the lines of the text a skill about a selection is about"),
+                "styles": text_arg("With `work`: style bricks by id, separated by commas, for a skill that reads the styles picked"),
+                "today": text_arg("With `work`: the person's day, YYYY-MM-DD, for a skill that reads the week"),
                 "kind": text_arg("A work kind key: only the skills for it, and its context alone"),
                 "scope": text_arg("What the skill is about: work, scene, selection, style, comment, canon, release, cover, phrases, lab, board"),
             }),
@@ -168,7 +173,8 @@ pub(super) fn tools() -> Vec<Value> {
             "catalogue",
             "Every work in the profile with its verdict: id, title, kind, status, score total and \
              tier, whether the score is stale (the text changed since), releases out and scheduled, \
-             when it was last touched. Filter by a substring of the title, a kind or a status. \
+             whether the person starred it in the catalogue (`starred`, `starred_at`), when it was \
+             last touched. Filter by a substring of the title, a kind, a status, or the star. \
              The answer is a page: `works`, with `total`, `limit`, `offset` and `has_more` - ask \
              for the next with `offset`.",
             json!({
@@ -178,15 +184,17 @@ pub(super) fn tools() -> Vec<Value> {
                 "mood": text_arg("A mood key, as `workspace` lists them under `vibe`: the works that show it, their own or the one of what they were made from"),
                 "character": text_arg("A character key, as `workspace` lists them under `vibe`"),
                 "complexity": text_arg("A complexity key, as `workspace` lists them under `vibe`"),
+                "starred": { "type": "boolean", "description": "true for only the works the person starred in the catalogue, false for only the others" },
                 "limit": limit_arg(100),
                 "offset": offset_arg(),
-                "summary": summary_arg("id, title, kind, status and when it was last touched"),
+                "summary": summary_arg("id, title, kind, status, the star and when it was last touched"),
             }),
             &[],
         ),
         tool(
             "work",
-            "One work as its card shows it: the fields and meta, tags, every version by role \
+            "One work as its card shows it: the fields and meta, tags, the catalogue's star \
+             (`starred_at`, null when it has none), every version by role \
              (id, revision, label, length, which is current, `parent` - the id of the version \
              it was written from, when that is known), the latest score with its axes, \
              the releases, how many notes and scenes, the cover (the prompt written from its \
@@ -205,7 +213,7 @@ pub(super) fn tools() -> Vec<Value> {
                 "work": work_arg(),
                 "limit": limit_arg(100),
                 "offset": offset_arg(),
-                "summary": summary_arg("id, title, kind, status, stage, tags, each role with its count and current version, the latest total and counts of releases, notes, scenes, sources and derived"),
+                "summary": summary_arg("id, title, kind, status, stage, tags, the star, each role with its count and current version, the latest total and counts of releases, notes, scenes, sources and derived"),
             }),
             &["work"],
         ),

@@ -34,7 +34,9 @@ export function folderProblem(text: string, t: TFunction): string | null {
       const close = rest.indexOf('}', open)
       if (close === -1) return t('editor.folderBraces')
       const name = rest.slice(open + 1, close)
-      if (!/^(origin\.)?[A-Za-z0-9_-]+$/.test(name)) {
+      // Several between `|` take the first that holds a value (v0.163).
+      const choices = name.split('|').map((one) => one.trim())
+      if (!choices.every((one) => /^(origin\.)?[A-Za-z0-9_-]+$/.test(one))) {
         return t('editor.folderPlaceholder', { name: `{${name}}` })
       }
       rest = rest.slice(close + 1)

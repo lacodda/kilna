@@ -618,6 +618,69 @@ fn longest_backtick_run(text: &str) -> usize {
     longest
 }
 
+/// The word for each part an answer may name and have left out - of a
+/// trial, an idea for a cover, a card - by the name the answer gave it
+/// (v0.181): a Russian window reads "герой", not `hero`. A part this table
+/// lacks is said as it was named.
+const PARTS: &[(&str, &str)] = &[
+    ("accent", "proposalBody.part.accent"),
+    ("angle", "proposalBody.part.angle"),
+    ("background", "proposalBody.part.background"),
+    ("brick", "proposalBody.part.brick"),
+    ("card", "proposalBody.part.card"),
+    ("column", "proposalBody.part.column"),
+    ("composition", "proposalBody.part.composition"),
+    ("crop", "proposalBody.part.crop"),
+    ("depth", "proposalBody.part.depth"),
+    ("disc", "proposalBody.part.disc"),
+    ("dressing", "proposalBody.part.dressing"),
+    ("entry", "proposalBody.part.entry"),
+    ("environment", "proposalBody.part.environment"),
+    ("field", "proposalBody.part.field"),
+    ("grading", "proposalBody.part.grading"),
+    ("ground", "proposalBody.part.ground"),
+    ("hero", "proposalBody.part.hero"),
+    ("idea", "proposalBody.part.idea"),
+    ("kind", "proposalBody.part.kind"),
+    ("layering", "proposalBody.part.layering"),
+    ("layout", "proposalBody.part.layout"),
+    ("lighting", "proposalBody.part.lighting"),
+    ("look", "proposalBody.part.look"),
+    ("mark", "proposalBody.part.mark"),
+    ("medium", "proposalBody.part.medium"),
+    ("optics", "proposalBody.part.optics"),
+    ("parent", "proposalBody.part.parent"),
+    ("place", "proposalBody.part.place"),
+    ("pose", "proposalBody.part.pose"),
+    ("proof", "proposalBody.part.proof"),
+    ("quote", "proposalBody.part.quote"),
+    ("row", "proposalBody.part.row"),
+    ("size", "proposalBody.part.size"),
+    ("source", "proposalBody.part.source"),
+    ("style", "proposalBody.part.style"),
+    ("subject", "proposalBody.part.subject"),
+    ("title_colour", "proposalBody.part.title_colour"),
+    ("trial", "proposalBody.part.trial"),
+    ("typography", "proposalBody.part.typography"),
+    ("verdict", "proposalBody.part.verdict"),
+];
+
+/// A part of an item, in the language of the body.
+fn part_word(part: &str, speech: Speech<'_>) -> String {
+    PARTS
+        .iter()
+        .find(|(name, _)| *name == part)
+        .map_or_else(|| part.to_owned(), |(_, key)| speech.say(key))
+}
+
+/// A trial's verdict, in the language of the body.
+fn verdict_word(verdict: crate::lab::trial::Verdict, speech: Speech<'_>) -> String {
+    speech.say(match verdict {
+        crate::lab::trial::Verdict::Keep => "proposalBody.keep",
+        crate::lab::trial::Verdict::Drop => "proposalBody.drop",
+    })
+}
+
 /// What was left out of a proposal, as its lines: which item, what part of
 /// it, and the value the workspace does not have.
 fn dropped_lines<'d>(
@@ -640,7 +703,7 @@ fn dropped_lines<'d>(
                 line,
                 &[
                     ("n", json!(n.to_string())),
-                    ("part", json!(part)),
+                    ("part", json!(part_word(part, speech))),
                     ("value", json!(value)),
                 ]
             )
@@ -679,7 +742,7 @@ pub fn render_trials(
             ));
         }
         if let Some(verdict) = trial.verdict {
-            head.push_str(&format!(" · {}", verdict.as_str()));
+            head.push_str(&format!(" · {}", verdict_word(verdict, speech)));
         }
         out.push_str(&head);
         out.push('\n');
@@ -1303,4 +1366,39 @@ pub fn render_canon(
         }
     }
     out.trim_end().to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::lab::answer::{Dropped, Packaged};
+    use crate::lab::trial::Verdict;
+
+    /// A trial's verdict and the part of what was left out are words of the
+    /// body's language, not the tokens the answer named them by (v0.181).
+    #[test]
+    fn a_trials_verdict_and_a_dropped_part_are_said_in_the_window_language() {
+        let trials = [Packaged {
+            series: "A".into(),
+            angle: "darker".into(),
+            body: "low strings".into(),
+            verdict: Some(Verdict::Keep),
+            ..Packaged::default()
+        }];
+        let dropped = [Dropped {
+            trial: 1,
+            part: "brick".into(),
+            value: "No such brick".into(),
+        }];
+        let russian = render_trials(&trials, &dropped, Speech::of("ru"));
+        assert!(russian.contains("· оставить"), "{russian}");
+        assert!(russian.contains("кирпич «No such brick»"), "{russian}");
+        assert!(!russian.contains("keep"), "{russian}");
+
+        let english = render_trials(&trials, &dropped, Speech::ENGLISH);
+        assert!(english.contains("· keep"), "{english}");
+        assert!(english.contains("brick “No such brick”"), "{english}");
+        // A part no table names is said as the answer named it.
+        assert_eq!(part_word("somewhere", Speech::of("ru")), "somewhere");
+    }
 }

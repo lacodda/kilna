@@ -137,8 +137,11 @@ pub fn serve(app_dir: &Path) -> Result<()> {
         let calls_a_tool = method == Some("tools/call");
         let reads_a_space = reads_a_space(method);
         let response = if reads_a_space {
+            // A tool and a prompt name it among their arguments; the list of
+            // prompts has none, and names it beside them (v0.181).
             let named = request
                 .pointer("/params/arguments/space")
+                .or_else(|| request.pointer("/params/space"))
                 .and_then(Value::as_str)
                 .map(str::trim)
                 .filter(|name| !name.is_empty())
@@ -315,7 +318,7 @@ pub fn handle(conn: &Connection, session: &mut Session, request: &Value) -> Opti
         "tools/call" => call_tool(conn, session, &params),
         // The profile's skills as the client's own prompts - slash commands
         // in the clients that offer them (FR-17).
-        "prompts/list" => list_prompts(conn),
+        "prompts/list" => list_prompts(conn, session.space.as_ref()),
         "prompts/get" => get_prompt(conn, &params),
         other => Err(Failure {
             code: METHOD_NOT_FOUND,

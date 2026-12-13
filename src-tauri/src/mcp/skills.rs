@@ -107,17 +107,28 @@ pub(super) fn skill_document(
         "answer_with": answer_with(prompt),
         "workspace_context": {
             "kinds": kinds,
-            "boards": config.boards.iter().map(|b| json!({ "key": b.key, "label": b.label })).collect::<Vec<_>>(),
-            "style_types": config.style_types.iter().filter(|t| t.retired.is_none()).map(|t| json!({ "key": t.key, "label": t.label })).collect::<Vec<_>>(),
+            // Whole, as `workspace` gives them: a board's kinds of card with
+            // their fields and each field's shape, a style type's form and
+            // families - what a method that writes onto a board or into the
+            // dictionary has to shape its answer by (v0.181).
+            "boards": config.boards,
+            "style_types": super::tools::style_types(config),
             "reading": "`catalogue`, `work`, `text`, `scores`, `canon`, `notes`, `register`, `brief`, `search`",
             "proposing": "the `propose_*` tools: you propose, the person applies it in kilna",
         },
     })
 }
 
-/// The profile's skills as MCP prompts: each by its key, with the work it is
-/// about as its one argument.
-pub(super) fn list_prompts(conn: &Connection) -> std::result::Result<Value, Failure> {
+/// The profile's skills as MCP prompts (FR-17): each by its key, with the
+/// work it is about and whatever else its message reads - the version, the
+/// scene, the lines selected, the style bricks picked, the person's day - as
+/// its arguments, and the space it is read from, which `space` may change.
+/// The answer names that space in its `_meta`, since a client lists the
+/// prompts of one space at a time (v0.181).
+pub(super) fn list_prompts(
+    conn: &Connection,
+    space: Option<&super::SpaceInfo>,
+) -> std::result::Result<Value, Failure> {
     let profile = active(conn).map_err(|err| Failure {
         code: INVALID_PARAMS,
         message: err.to_string(),
@@ -136,19 +147,147 @@ pub(super) fn list_prompts(conn: &Connection) -> std::result::Result<Value, Fail
                 "name": p.key,
                 "title": p.label.as_str(),
                 "description": said,
-                "arguments": [{
-                    "name": "work",
-                    "description": "The work it is about, by id or exact title; the method alone when left out",
-                    "required": false,
-                }],
+                "arguments": arguments_of(p),
             })
         })
         .collect();
-    Ok(json!({ "prompts": prompts }))
+    let mut listed = json!({ "prompts": prompts });
+    if let Some(space) = space {
+        listed["_meta"] = json!({ "kilna/space": space.name, "kilna/spaces": space.others });
+    }
+    Ok(listed)
+}
+
+/// What a skill's prompt takes: the work always, then what its message
+/// reads beyond the work, then the space.
+fn arguments_of(prompt: &crate::assistant::prompt::PromptTemplate) -> Vec<Value> {
+    let reads = prompt.placeholders();
+    let reads_any = |names: &[&str]| {
+        reads.iter().any(|one| {
+            names
+                .iter()
+                .any(|name| one == name || one.starts_with(&format!("{name}:")))
+        })
+    };
+    let mut out = vec![json!({
+        "name": "work",
+        "description": "The work it is about, by id or exact title; the method alone when left out",
+        "required": false,
+    })];
+    let mut add = |name: &str, description: &str| {
+        out.push(json!({ "name": name, "description": description, "required": false }));
+    };
+    if prompt.sends() && reads_any(&["body", "role"]) {
+        add(
+            "version",
+            "A version of the work, by id: its text stands for the body; the current one when left out",
+        );
+    }
+    if reads_any(&["scene"]) {
+        add(
+            "scene",
+            "A scene of the work's storyboard, by its number or id",
+        );
+    }
+    if reads_any(&["selection"]) {
+        add(
+            "selection",
+            "The lines of the text the skill is about, as selected",
+        );
+    }
+    if reads_any(&["styles"]) {
+        add(
+            "styles",
+            "Style bricks picked from the dictionary, by id, separated by commas, in the order picked",
+        );
+    }
+    if reads_any(&[crate::assistant::prompt::WEEK]) {
+        add(
+            "today",
+            "The person's day, YYYY-MM-DD: the week it falls in is the one read",
+        );
+    }
+    add(
+        "space",
+        "A space by name, as `workspace` lists them; the one kilna last opened when left out",
+    );
+    out
+}
+
+/// What a skill's message is rendered against beside the work, as an agent
+/// names it - in a prompt's arguments or in `guide`'s (v0.181). Before it, a
+/// message was rendered with nothing: a scene's skill sent a hole where the
+/// scene should be, or was refused.
+#[derive(Debug, Default)]
+struct Beside {
+    version: Option<String>,
+    scene: Option<String>,
+    selection: Option<String>,
+    styles: Vec<String>,
+    today: Option<String>,
+}
+
+impl Beside {
+    /// Read from what `named` answers by an argument's name; a scene named by
+    /// its number is found on the work's board.
+    fn read(
+        conn: &Connection,
+        work_id: &str,
+        named: impl Fn(&str) -> Option<String>,
+    ) -> Result<Self> {
+        let scene = match named("scene") {
+            Some(scene) => {
+                let board = crate::scene::for_work(conn, work_id)?;
+                let found = board
+                    .iter()
+                    .find(|one| one.id == scene || one.position.to_string() == scene)
+                    .ok_or_else(|| Error::refused("mcp.unknownScene").param("scene", scene))?;
+                Some(found.id.clone())
+            }
+            None => None,
+        };
+        Ok(Self {
+            version: named("version"),
+            scene,
+            selection: named("selection"),
+            styles: named("styles")
+                .map(|list| {
+                    list.split(',')
+                        .map(str::trim)
+                        .filter(|id| !id.is_empty())
+                        .map(str::to_owned)
+                        .collect()
+                })
+                .unwrap_or_default(),
+            today: named("today"),
+        })
+    }
+
+    fn context(&self) -> crate::assistant::prompt::Context<'_> {
+        crate::assistant::prompt::Context {
+            version_id: self.version.as_deref(),
+            scene_id: self.scene.as_deref(),
+            style_brick_ids: &self.styles,
+            selection: self.selection.as_deref(),
+            today: self.today.as_deref(),
+        }
+    }
+}
+
+/// An argument as text, trimmed; none when absent or blank. A number is read
+/// as its text, so a scene may be named `3`.
+fn text_of(value: Option<&Value>) -> Option<String> {
+    let text = match value? {
+        Value::String(text) => text.trim().to_owned(),
+        Value::Number(number) => number.to_string(),
+        _ => return None,
+    };
+    (!text.is_empty()).then_some(text)
 }
 
 /// One skill as a prompt: its method, then its message filled from the work
-/// when one is named - or the method alone, to be applied as the person asks.
+/// and what its arguments name beside it - or the method alone, to be applied
+/// as the person asks.
 pub(super) fn get_prompt(conn: &Connection, params: &Value) -> std::result::Result<Value, Failure> {
     let failed = |message: String| Failure {
         code: INVALID_PARAMS,
@@ -165,11 +304,8 @@ pub(super) fn get_prompt(conn: &Connection, params: &Value) -> std::result::Resu
         .iter()
         .find(|p| p.key == name)
         .ok_or_else(|| failed(format!("kilna has no skill keyed `{name}`")))?;
-    let work = params
-        .pointer("/arguments/work")
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|w| !w.is_empty());
+    let argument = |key: &str| text_of(params.pointer(&format!("/arguments/{key}")));
+    let work = argument("work");
 
     let mut text = String::new();
     if let Some(method) = prompt.method() {
@@ -178,18 +314,20 @@ pub(super) fn get_prompt(conn: &Connection, params: &Value) -> std::result::Resu
     }
     match (work, prompt.sends()) {
         (Some(named), true) => {
-            let found = find_work(conn, &profile.id, named).map_err(|err| failed(err.to_string()))?;
+            let found = find_work(conn, &profile.id, &named).map_err(|err| failed(err.to_string()))?;
+            let beside =
+                Beside::read(conn, &found.id, argument).map_err(|err| failed(err.to_string()))?;
             let rendered = crate::assistant::prompt::for_work(
                 conn,
                 &found.id,
                 &prompt.template,
-                crate::assistant::prompt::Context::default(),
+                beside.context(),
             )
             .map_err(|err| failed(err.to_string()))?;
             text.push_str(&rendered);
         }
         (Some(named), false) => {
-            let found = find_work(conn, &profile.id, named).map_err(|err| failed(err.to_string()))?;
+            let found = find_work(conn, &profile.id, &named).map_err(|err| failed(err.to_string()))?;
             text.push_str(&format!(
                 "Apply this to the work \"{}\" (id `{}`): read it with `work` and `text`, and propose \
                  through {}.",
@@ -243,11 +381,12 @@ pub(super) fn guide(call: &Call) -> Result<String> {
             if let Some(named) = arg(args, "work") {
                 let found = find_work(call.conn, &call.profile.id, named)?;
                 let message = if skill.sends() {
+                    let beside = Beside::read(call.conn, &found.id, |key| text_of(args.get(key)))?;
                     Some(crate::assistant::prompt::for_work(
                         call.conn,
                         &found.id,
                         &skill.template,
-                        crate::assistant::prompt::Context::default(),
+                        beside.context(),
                     )?)
                 } else {
                     None

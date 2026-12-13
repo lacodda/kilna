@@ -71,18 +71,7 @@ pub(super) fn workspace(call: &Call) -> Result<String> {
             })
         })
         .collect();
-    let style_types: Vec<Value> = config
-        .style_types
-        .iter()
-        .filter(|style| style.retired.is_none())
-        .map(|style| {
-            json!({
-                "key": style.key, "label": style.label, "form": style.form,
-                "hint": style.hint,
-                "families": style.families.iter().map(|f| json!({ "key": f.key, "label": f.label })).collect::<Vec<_>>(),
-            })
-        })
-        .collect();
+    let style_types = style_types(config);
     // The kinds of note a work's material is kept as - a phrase, a
     // note (ADR 0064) - and the cards of the canon apart: those are
     // read through `canon`.
@@ -121,6 +110,24 @@ pub(super) fn workspace(call: &Call) -> Result<String> {
         // `guide` opens one by one (FR-17).
         "guides": guides(config, None, None),
     }))
+}
+
+/// The style types of the dictionary that are not retired, as an agent reads
+/// them: each with its form and its families - in `workspace` and in a
+/// skill's context alike.
+pub(in crate::mcp) fn style_types(config: &crate::profile::config::ProfileConfig) -> Vec<Value> {
+    config
+        .style_types
+        .iter()
+        .filter(|style| style.retired.is_none())
+        .map(|style| {
+            json!({
+                "key": style.key, "label": style.label, "form": style.form,
+                "hint": style.hint,
+                "families": style.families.iter().map(|f| json!({ "key": f.key, "label": f.label })).collect::<Vec<_>>(),
+            })
+        })
+        .collect()
 }
 
 /// `search`: anything by its text, each hit with the work it belongs to.
