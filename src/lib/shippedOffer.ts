@@ -63,17 +63,18 @@ export function entryName(entry: Record<string, unknown>, key: string): string {
 }
 
 /** The list an offer is in, as `[word, of]`: the word names what the entry
- *  is - `settings.shipped.list.statuses` - and `of` the kind it belongs to,
- *  for the lists inside a kind. */
+ *  is - `settings.shipped.list.statuses` - and `of` the entry it belongs to,
+ *  for a list inside an entry of another: a kind's statuses, a kind of note's
+ *  sections, a board's kinds of card, a kind of collection's fields. */
 export function listOf(collection: string, config: ProfileConfig): { word: string; of?: string } {
   const parts = collection.split('/')
-  if (parts[0] === 'work_kinds' && parts.length === 3) {
-    const kind = config.work_kinds.find((one) => one.key === parts[1])
-    return { word: parts[2]!, of: kind === undefined ? parts[1] : say(kind.label) }
-  }
-  if (parts[0] === 'note_kinds' && parts.length === 3) {
-    const kind = config.note_kinds.find((one) => one.key === parts[1])
-    return { word: parts[2]!, of: kind === undefined ? parts[1] : say(kind.label) }
+  if (parts.length === 3) {
+    const [list, key, word] = parts as [string, string, string]
+    const parents = (config as unknown as Record<string, unknown>)[list]
+    const parent = Array.isArray(parents)
+      ? (parents as { key?: string; label?: Label }[]).find((one) => one?.key === key)
+      : undefined
+    return { word, of: parent?.label === undefined ? key : say(parent.label) }
   }
   return { word: parts.join('_') }
 }

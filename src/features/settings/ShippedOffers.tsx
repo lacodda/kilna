@@ -101,7 +101,11 @@ export function ShippedOffers({
               <dl className="flex flex-col gap-1.5 text-xs">
                 {changes(offer.mine, offer.standard).map((change) => (
                   <div key={change.field} className="flex flex-col gap-0.5">
-                    <dt className="font-mono text-faint">{change.field}</dt>
+                    {/* The field in the window's words where it has them -
+                        a person reads "Message", not `template`. */}
+                    <dt className="text-faint">
+                      {t(`settings.shipped.field.${change.field}`, { defaultValue: change.field })}
+                    </dt>
                     <dd>
                       {change.long ? (
                         <ol className="selectable max-h-60 overflow-y-auto rounded-md border border-line bg-bg py-1 font-mono leading-relaxed">

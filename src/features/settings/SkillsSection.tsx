@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { open, save } from '@tauri-apps/plugin-dialog'
@@ -13,6 +13,7 @@ import {
   grouped,
   laidOver,
   modeOf,
+  movedAmong,
   NO_FILTER,
   skillName,
   skillSet,
@@ -20,7 +21,8 @@ import {
   type SkillFilter,
 } from '@/lib/skills'
 import { say } from '@/lib/toast'
-import { allOf, say as sayLabel, useProfile } from '@/lib/useProfile'
+import { say as sayLabel, useProfile } from '@/lib/useProfile'
+import { cn } from '@/lib/utils'
 import { PromptDialog } from '@/components/AppDialog'
 import { Select } from '@/components/AppSelect'
 import { Badge } from '@/components/ui/badge'
@@ -28,8 +30,10 @@ import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RowButton } from '@/components/ui/list-row'
+import { ReorderGrip, ReorderIndicator, useReorder } from '@/components/ui/reorderable-list'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { StatusDot } from '@/components/ui/status-dot'
+import { ShippedDeleted } from '@/features/settings/ShippedDeleted'
 import { ShippedOffers } from '@/features/settings/ShippedOffers'
 import { SkillEditor } from '@/features/settings/SkillEditor'
 import { useProfileDraft } from '@/features/settings/useProfileDraft'
@@ -85,15 +89,6 @@ export function SkillsSection() {
   const setActions = (next: PromptTemplate[]) => edit((current) => ({ ...current, prompts: next }))
   const setOne = (key: string, changes: Partial<PromptTemplate>) =>
     setActions(actions.map((action) => (action.key === key ? { ...action, ...changes } : action)))
-  const move = (key: string, by: -1 | 1) => {
-    const at = actions.findIndex((action) => action.key === key)
-    const to = at + by
-    if (at < 0 || to < 0 || to >= actions.length) return
-    const next = [...actions]
-    const [moved] = next.splice(at, 1)
-    next.splice(to, 0, moved!)
-    setActions(next)
-  }
 
   const add = (key: string) => {
     if (!KEY_SHAPE.test(key)) {
@@ -164,6 +159,7 @@ export function SkillsSection() {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <ShippedOffers only="prompts" folded />
+      <ShippedDeleted only="prompts" />
 
       <FieldGroup label={t('skills.title')} help={t('skills.hint')}>
         <div className="flex flex-col gap-2">
@@ -235,126 +231,121 @@ export function SkillsSection() {
       </p>
 
       {grouped(shown).map((group) => (
-        <section
+        <SkillGroup
           key={group.category ?? 'none'}
-          aria-label={t(`skills.category.${group.category ?? 'none'}`)}
-          className="flex flex-col"
-        >
-          <h3 className="caption pb-1">{t(`skills.category.${group.category ?? 'none'}`)}</h3>
-          <div className="flex flex-col rounded-md border border-line">
-            {group.actions.map((action) => {
-              const origin = originOf(action)
-              const wrong = problemsAt(['action', action.key])
-              const isOpen = openKey === action.key
-              const standard = byKey.get(action.key)?.standard as PromptTemplate | undefined
-              return (
-                <div key={action.key} className="border-b border-line last:border-b-0">
-                  <RowButton
-                    className="border-b-0"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpen(isOpen ? null : action.key)}
-                    start={
-                      <span className="w-36 truncate font-mono text-xs text-faint">
-                        {action.key}
-                      </span>
-                    }
-                    description={
-                      action.when == null ? undefined : sayLabel(action.when) || undefined
-                    }
-                    end={
-                      <span className="flex items-center gap-1.5">
-                        {wrong.length > 0 && (
-                          <StatusDot status="bad" size="sm" label={t('editor.partWrong')} />
-                        )}
-                        <Badge variant={modeOf(action) === 'button' ? 'outline' : 'info'}>
-                          {t(`skills.mode.${modeOf(action)}`)}
-                        </Badge>
-                        <Badge variant={origin === 'update' ? 'accent' : 'soft'}>
-                          {t(`skills.origin.${origin}`)}
-                        </Badge>
-                        <span className="w-24 truncate text-xs text-faint">
-                          {(action.kinds ?? []).length === 0
-                            ? t('editor.actionKindsAll')
-                            : action
-                                .kinds!.map((key) =>
-                                  sayLabel(
-                                    config.work_kinds.find((kind) => kind.key === key)?.label ??
-                                      key,
-                                  ),
-                                )
-                                .join(', ')}
-                        </span>
-                      </span>
-                    }
-                  >
-                    {skillName(action, language)}
-                    {scopeOf(action) !== 'work' && (
-                      <span className="ml-2 text-xs text-faint">
-                        {t(`skills.scope.${scopeOf(action)}`)}
-                      </span>
-                    )}
-                  </RowButton>
-                  {isOpen && (
-                    <div className="flex flex-col gap-3 border-t border-line p-3">
-                      <SkillEditor
-                        action={action}
-                        kinds={config.work_kinds}
-                        roles={allOf(config, 'version_roles')}
-                        boards={config.boards ?? []}
-                        set={(changes) => setOne(action.key, changes)}
-                        problems={wrong}
-                      />
-                      <div className="flex flex-wrap gap-2">
-                        {standard !== undefined && origin !== 'standard' && (
-                          <Button
-                            size="sm"
-                            onClick={() =>
-                              setActions(
-                                actions.map((one) => (one.key === action.key ? standard : one)),
+          category={group.category}
+          actions={group.actions}
+          // Moved among the rows of its group as they are shown: a skill the
+          // filter hides keeps its place in the profile's list.
+          onMove={(key, to) =>
+            setActions(
+              movedAmong(
+                actions,
+                group.actions.map((action) => action.key),
+                key,
+                to,
+              ),
+            )
+          }
+          row={(action) => {
+            const origin = originOf(action)
+            const wrong = problemsAt(['action', action.key])
+            const isOpen = openKey === action.key
+            const standard = byKey.get(action.key)?.standard as PromptTemplate | undefined
+            return {
+              head: (
+                <RowButton
+                  className="border-b-0"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? null : action.key)}
+                  start={
+                    <span className="w-36 truncate font-mono text-xs text-faint">{action.key}</span>
+                  }
+                  description={action.when == null ? undefined : sayLabel(action.when) || undefined}
+                  end={
+                    <span className="flex items-center gap-1.5">
+                      {wrong.length > 0 && (
+                        <StatusDot status="bad" size="sm" label={t('editor.partWrong')} />
+                      )}
+                      <Badge variant={modeOf(action) === 'button' ? 'outline' : 'info'}>
+                        {t(`skills.mode.${modeOf(action)}`)}
+                      </Badge>
+                      <Badge variant={origin === 'update' ? 'accent' : 'soft'}>
+                        {t(`skills.origin.${origin}`)}
+                      </Badge>
+                      <span className="w-24 truncate text-xs text-faint">
+                        {(action.kinds ?? []).length === 0
+                          ? t('editor.actionKindsAll')
+                          : action
+                              .kinds!.map((key) =>
+                                sayLabel(
+                                  config.work_kinds.find((kind) => kind.key === key)?.label ?? key,
+                                ),
                               )
-                            }
-                          >
-                            {t('skills.reset')}
-                          </Button>
-                        )}
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            const key = copyKey(actions, action.key)
-                            const at = actions.findIndex((one) => one.key === action.key)
-                            const next = [...actions]
-                            next.splice(at + 1, 0, { ...action, key })
-                            setActions(next)
-                            setOpen(key)
-                          }}
-                        >
-                          {t('skills.duplicate')}
-                        </Button>
-                        <Button size="sm" onClick={() => move(action.key, -1)}>
-                          {t('skills.earlier')}
-                        </Button>
-                        <Button size="sm" onClick={() => move(action.key, 1)}>
-                          {t('skills.later')}
-                        </Button>
-                        <span className="flex-1" />
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          onClick={() => {
-                            setActions(actions.filter((one) => one.key !== action.key))
-                            setOpen(null)
-                          }}
-                        >
-                          {t('editor.removeAction')}
-                        </Button>
-                      </div>
-                    </div>
+                              .join(', ')}
+                      </span>
+                    </span>
+                  }
+                >
+                  {skillName(action, language)}
+                  {scopeOf(action) !== 'work' && (
+                    <span className="ml-2 text-xs text-faint">
+                      {t(`skills.scope.${scopeOf(action)}`)}
+                    </span>
                   )}
+                </RowButton>
+              ),
+              body: isOpen && (
+                <div className="flex flex-col gap-3 border-t border-line p-3">
+                  <SkillEditor
+                    config={config}
+                    action={action}
+                    set={(changes) => setOne(action.key, changes)}
+                    problems={wrong}
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    {standard !== undefined && origin !== 'standard' && (
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          setActions(
+                            actions.map((one) => (one.key === action.key ? standard : one)),
+                          )
+                        }
+                      >
+                        {t('skills.reset')}
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        const key = copyKey(actions, action.key)
+                        const at = actions.findIndex((one) => one.key === action.key)
+                        const next = [...actions]
+                        next.splice(at + 1, 0, { ...action, key })
+                        setActions(next)
+                        setOpen(key)
+                      }}
+                    >
+                      {t('skills.duplicate')}
+                    </Button>
+                    <span className="flex-1" />
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      onClick={() => {
+                        setActions(actions.filter((one) => one.key !== action.key))
+                        setOpen(null)
+                      }}
+                    >
+                      {t('editor.removeAction')}
+                    </Button>
+                  </div>
                 </div>
-              )
-            })}
-          </div>
-        </section>
+              ),
+            }
+          }}
+        />
       ))}
 
       <PromptDialog
@@ -370,5 +361,64 @@ export function SkillsSection() {
         }}
       />
     </div>
+  )
+}
+
+/**
+ * One group of skills, each row dragged by its grip to another place in the
+ * group or moved with Alt and an arrow (FR-17). The order is the profile's:
+ * the buttons on a card stand in it. A drag never crosses into another group -
+ * the group is the skill's own field, not its place.
+ */
+function SkillGroup({
+  category,
+  actions,
+  onMove,
+  row,
+}: {
+  category: string | null
+  actions: PromptTemplate[]
+  onMove: (key: string, to: number) => void
+  row: (action: PromptTemplate) => { head: ReactNode; body: ReactNode }
+}) {
+  const { t } = useTranslation()
+  const name = t(`skills.category.${category ?? 'none'}`)
+  const reorder = useReorder<string>({
+    order: actions.map((action) => action.key),
+    onMove,
+    // One skill is no order to change.
+    disabled: actions.length < 2,
+  })
+  return (
+    <section aria-label={name} className="flex flex-col">
+      <h3 className="caption pb-1">{name}</h3>
+      <div {...reorder.listProps} className="relative flex flex-col rounded-md border border-line">
+        {actions.map((action) => {
+          const { head, body } = row(action)
+          return (
+            <div
+              key={action.key}
+              {...reorder.rowProps(action.key)}
+              className={cn(
+                'border-b border-line last:border-b-0',
+                reorder.dragging === action.key && 'opacity-50',
+              )}
+            >
+              <div className="flex items-center pl-1.5">
+                {actions.length > 1 && (
+                  <ReorderGrip
+                    {...reorder.gripProps(action.key)}
+                    title={t('skills.moveHint', { key: action.key })}
+                  />
+                )}
+                {head}
+              </div>
+              {body}
+            </div>
+          )
+        })}
+        <ReorderIndicator offset={reorder.slotOffset} />
+      </div>
+    </section>
   )
 }

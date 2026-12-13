@@ -44,20 +44,23 @@ pub fn shipped_standing(
 }
 
 /// A skill as the assistant would be handed it, for a kind of work: read
-/// from the action as it stands in the editor, saved or not.
+/// from the action and the profile as they stand in the editor, saved or not.
+/// The draft is the whole of what is read - an axis added and not saved yet
+/// is in a score's rubric, as the person expects of a preview (FR-17).
 #[tauri::command]
 pub fn preview_skill(
-    state: State<'_, AppState>,
+    config: profile::config::ProfileConfig,
     kind: String,
     action: crate::assistant::prompt::PromptTemplate,
-) -> Result<crate::assistant::task::SkillPreview> {
-    let profile = profile::active(&state.conn())?
-        .ok_or_else(|| crate::error::Error::refused("profile.noneActive"))?;
-    Ok(crate::assistant::task::preview(
-        &profile.config,
-        &kind,
-        &action,
-    ))
+) -> crate::assistant::task::SkillPreview {
+    crate::assistant::task::preview(&config, &kind, &action)
+}
+
+/// The tools a skill's method may name, as the MCP server serves them: what
+/// the method editor offers and marks (FR-17).
+#[tauri::command]
+pub fn method_entities() -> Vec<crate::mcp::MethodEntity> {
+    crate::mcp::entities()
 }
 
 /// The skills a file holds, to be laid over the profile's draft.
@@ -112,6 +115,25 @@ pub fn take_shipped(
     offer: profile::shipped::OfferRef,
 ) -> Result<Profile> {
     profile::shipped::take(&state.conn(), &id, &offer)
+}
+
+/// The shipped entries a profile no longer has, to be brought back.
+#[tauri::command]
+pub fn shipped_deleted(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<Vec<profile::shipped::DeletedEntry>> {
+    profile::shipped::deleted(&state.conn(), &id)
+}
+
+/// Bring a deleted shipped entry back as this build ships it.
+#[tauri::command]
+pub fn restore_shipped(
+    state: State<'_, AppState>,
+    id: String,
+    entry: profile::shipped::OfferRef,
+) -> Result<Profile> {
+    profile::shipped::restore(&state.conn(), &id, &entry)
 }
 
 /// Keep the owner's entries over the shipped versions waiting beside them.

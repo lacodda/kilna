@@ -104,3 +104,26 @@ fn the_skills_are_served_as_prompts_filled_from_a_work_when_one_is_named() {
     .unwrap();
     assert_eq!(unknown["error"]["code"], INVALID_PARAMS);
 }
+
+#[test]
+fn a_method_names_the_tools_the_server_serves_each_said_in_one_sentence() {
+    let entities = crate::mcp::entities();
+    let named = |name: &str| entities.iter().find(|entity| entity.name == name);
+    for read in ["workspace", "canon", "register", "brief", "notes", "guide"] {
+        let entity = named(read).unwrap_or_else(|| panic!("{read} is a tool a method reads"));
+        assert!(!entity.proposes, "{read} reads");
+    }
+    assert!(named("propose_canon").unwrap().proposes);
+    // As many as a client is told, and each in one line of its own words.
+    assert_eq!(entities.len(), tools().len());
+    for entity in &entities {
+        assert!(!entity.about.is_empty(), "{} says what it is", entity.name);
+        assert!(!entity.about.contains("  "), "{} is one line", entity.name);
+        assert!(
+            !entity.about.trim_end_matches('.').contains(". "),
+            "{} is one sentence: {}",
+            entity.name,
+            entity.about
+        );
+    }
+}
