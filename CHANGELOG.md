@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.181.0] - 2026-12-13
+
+### Bug Fixes
+- Bring a shipped entry back through the profile's action
+
+### Features
+- Edit skills against the draft and bring back what ships
+- Fill a skill's prompt from its scene and name the catalogue star
+
 ## [0.180.0] - 2026-12-11
 
 ### Bug Fixes
