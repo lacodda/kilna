@@ -768,3 +768,45 @@ fn a_package_records_the_bank_items_its_work_takes() {
     assert!(alone("Mande").is_ok());
     assert!(alone("Atlantis").is_err());
 }
+
+/// The catalogue's star reaches an agent (v0.181): a plan of "the starred
+/// songs" is read from the catalogue, not from the database behind it.
+#[test]
+fn the_catalogue_star_is_read_and_filtered_by() {
+    let (conn, work_id) = workspace();
+    let profile_id = profile::active(&conn).unwrap().unwrap().id;
+    let other = fixtures::song(&conn, &profile_id, "Night ferry").id;
+    work::update(
+        &conn,
+        &work_id,
+        work::WorkPatch {
+            bookmarked: Some(true),
+            ..work::WorkPatch::default()
+        },
+    )
+    .unwrap();
+
+    let starred = read(&conn, "catalogue", json!({ "starred": true }));
+    let ids: Vec<&str> = starred["works"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| row["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids, [work_id.as_str()]);
+    assert_eq!(starred["works"][0]["starred"], true);
+    assert!(starred["works"][0]["starred_at"].is_string());
+
+    let rest = read(
+        &conn,
+        "catalogue",
+        json!({ "starred": false, "summary": true }),
+    );
+    assert_eq!(rest["works"][0]["id"], other.as_str());
+    assert_eq!(rest["works"][0]["starred"], false);
+
+    let card = read(&conn, "work", json!({ "work": work_id }));
+    assert!(card["starred_at"].is_string());
+    let head = read(&conn, "work", json!({ "work": other, "summary": true }));
+    assert!(head["starred_at"].is_null());
+}

@@ -25,6 +25,8 @@ mod styles;
 mod words;
 mod works;
 
+pub(super) use space::style_types;
+
 /// Runs the tool a client named, in the space the call is served from, and
 /// gives its answer as the text the client is handed.
 pub fn run_tool(

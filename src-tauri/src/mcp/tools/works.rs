@@ -31,6 +31,13 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
         ("character", arg(args, "character")),
         ("complexity", arg(args, "complexity")),
     ];
+    // The catalogue's star (v0.181): the works the person marked to come
+    // back to - "the starred songs" is how a plan is often asked for.
+    let starred = match args.get("starred") {
+        Some(Value::Bool(wanted)) => Some(*wanted),
+        Some(Value::String(said)) => Some(said.trim() == "true"),
+        _ => None,
+    };
     let page = Page::of(args, 100);
     // The guard's mark, by work (ADR 0054): what a song that has not
     // gone out shares with songs that have.
@@ -49,6 +56,7 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
         })
         .filter(|row| kind.is_none_or(|k| row.kind == k))
         .filter(|row| status.is_none_or(|s| row.status == s))
+        .filter(|row| starred.is_none_or(|wanted| row.bookmarked_at.is_some() == wanted))
         .filter(|row| {
             felt.iter().all(|(line, wanted)| {
                 wanted.is_none_or(|wanted| {
@@ -66,6 +74,7 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
             if page.summary {
                 json!({
                     "id": row.work_id, "title": row.title, "kind": row.kind, "status": row.status,
+                    "starred": row.bookmarked_at.is_some(),
                     "updated_at": row.updated_at,
                 })
             } else {
@@ -75,6 +84,8 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
                     "stale": row.stale, "released": row.released, "scheduled": row.scheduled,
                     "scored_at": row.scored_at, "updated_at": row.updated_at,
                     "stage": row.stage,
+                    // Starred in the catalogue, and when (v0.181).
+                    "starred": row.bookmarked_at.is_some(), "starred_at": row.bookmarked_at,
                     // What it feels like, its own or taken from what it was
                     // made from (`from`), when anybody has said (FR-02).
                     "vibe": row.vibe,
@@ -127,6 +138,7 @@ pub(super) fn work(call: &Call) -> Result<String> {
             "id": found.id, "title": found.title, "kind": found.kind, "status": found.status,
             "stage": found.stage, "tags": found.tags, "marks": found.marks,
             "vibe": found.vibe,
+            "starred_at": found.bookmarked_at,
             "created_at": found.created_at, "updated_at": found.updated_at,
             "roles": roles,
             "latest_score": latest.map(|one| json!({
@@ -209,6 +221,8 @@ pub(super) fn work(call: &Call) -> Result<String> {
         "vibe": found.vibe,
         "shown_vibe": crate::work::shown_vibes(conn, &profile.id)?.remove(&found.id),
         "tier_pinned": found.tier_pinned, "tier_pin_reason": found.tier_pin_reason,
+        // Starred in the catalogue, and when; null when it is not (v0.181).
+        "starred_at": found.bookmarked_at,
         // The day it is planned for before anything of it can go out
         // (v0.138), when it is.
         "work_plan": crate::work_plan::of_work(conn, &found.id)?

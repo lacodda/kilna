@@ -45,7 +45,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::error::{Error, Result};
+use crate::error::{Error, Reason, Result};
 use crate::profile::config::ProfileConfig;
 use crate::work::Work;
 
@@ -181,32 +181,29 @@ enum Piece {
     Value(Vec<Placeholder>),
 }
 
-/// A template read into its segments, or what is wrong with it.
-fn parse(template: &str) -> std::result::Result<Vec<Vec<Piece>>, String> {
+/// A template read into its segments, or what is wrong with it - said by a
+/// key of the window's locale, the one its editor says it by as it is typed,
+/// so a Russian window reads the backend's reason in Russian (v0.181).
+fn parse(template: &str) -> std::result::Result<Vec<Vec<Piece>>, Reason> {
     let template = template.trim();
     if template.is_empty() {
-        return Err("is empty".into());
+        return Err(Reason::of("problem.folderEmpty"));
     }
     if template.starts_with(['/', '\\'])
         || template.as_bytes().get(1) == Some(&b':')
         || Path::new(template).is_absolute()
     {
-        return Err(
-            "is a place on a disk; it names a folder under the media folder, as `songs/{title}`"
-                .into(),
-        );
+        return Err(Reason::of("editor.folderAbsolute"));
     }
 
     let mut segments = Vec::new();
     for segment in template.split(['/', '\\']) {
         let segment = segment.trim();
         if segment.is_empty() {
-            return Err("has an empty step between two slashes".into());
+            return Err(Reason::of("editor.folderEmptyStep"));
         }
         if segment == "." || segment == ".." {
-            return Err(format!(
-                "steps `{segment}`; a work's folder lies under the media folder"
-            ));
+            return Err(Reason::of("editor.folderClimbs"));
         }
         let mut pieces = Vec::new();
         let mut rest = segment;
@@ -216,7 +213,7 @@ fn parse(template: &str) -> std::result::Result<Vec<Vec<Piece>>, String> {
             }
             let after = &rest[open + 1..];
             let Some(close) = after.find('}') else {
-                return Err(format!("opens `{{` in `{segment}` and never closes it"));
+                return Err(Reason::of("editor.folderBraces"));
             };
             let inner = &after[..close];
             let Some(choices) = inner
@@ -224,15 +221,15 @@ fn parse(template: &str) -> std::result::Result<Vec<Vec<Piece>>, String> {
                 .map(|one| Placeholder::parse(one.trim()))
                 .collect::<Option<Vec<_>>>()
             else {
-                return Err(format!(
-                    "reads `{{{inner}}}`; a placeholder is `{{title}}`, a field's key, or either after `origin.` - several between `|` take the first that holds a value"
-                ));
+                return Err(
+                    Reason::of("editor.folderPlaceholder").param("name", format!("{{{inner}}}"))
+                );
             };
             pieces.push(Piece::Value(choices));
             rest = &after[close + 1..];
         }
         if rest.contains('}') {
-            return Err(format!("closes `}}` in `{segment}` it never opened"));
+            return Err(Reason::of("editor.folderBraces"));
         }
         if !rest.is_empty() {
             pieces.push(Piece::Text(rest.to_owned()));
@@ -241,9 +238,7 @@ fn parse(template: &str) -> std::result::Result<Vec<Vec<Piece>>, String> {
             if let Piece::Text(text) = piece
                 && text.chars().any(is_forbidden)
             {
-                return Err(format!(
-                    "writes `{text}`, which no folder can be called on every system"
-                ));
+                return Err(Reason::of("editor.folderForbidden").param("text", text.as_str()));
             }
         }
         segments.push(pieces);
@@ -253,7 +248,7 @@ fn parse(template: &str) -> std::result::Result<Vec<Vec<Piece>>, String> {
 
 /// What is wrong with a template, for the profile's validation; `None` when
 /// it can name a folder.
-pub fn problem(template: &str) -> Option<String> {
+pub fn problem(template: &str) -> Option<Reason> {
     parse(template).err()
 }
 
@@ -640,36 +635,30 @@ fn finished_in(
 }
 
 /// The steps of a rule for a finished file - `video/*.mp4` - or what is
-/// wrong with it. A step may hold `*` for any run of characters and `?` for
-/// one; a rule names a file inside the work's folder and nothing else.
-fn steps_of(rule: &str) -> std::result::Result<Vec<String>, String> {
+/// wrong with it, by the key its editor says it by. A step may hold `*` for
+/// any run of characters and `?` for one; a rule names a file inside the
+/// work's folder and nothing else.
+fn steps_of(rule: &str) -> std::result::Result<Vec<String>, Reason> {
     let rule = rule.trim();
     if rule.is_empty() {
-        return Err("is empty".into());
+        return Err(Reason::of("problem.fileEmpty"));
     }
     if rule.starts_with(['/', '\\']) || rule.as_bytes().get(1) == Some(&b':') {
-        return Err(
-            "is a place on a disk; it names a file inside the work's folder, as `video/*.mp4`"
-                .into(),
-        );
+        return Err(Reason::of("editor.fileAbsolute"));
     }
     let mut steps = Vec::new();
     for step in rule.split(['/', '\\']) {
         if step.is_empty() {
-            return Err("has an empty step between two slashes".into());
+            return Err(Reason::of("editor.folderEmptyStep"));
         }
         if step == "." || step == ".." {
-            return Err(format!(
-                "steps `{step}`; a finished file lies inside the work's folder"
-            ));
+            return Err(Reason::of("editor.fileClimbs"));
         }
         if step
             .chars()
             .any(|c| c != '*' && c != '?' && is_forbidden(c))
         {
-            return Err(format!(
-                "writes `{step}`, which no file can be called on every system"
-            ));
+            return Err(Reason::of("editor.fileForbidden").param("text", step));
         }
         steps.push(step.to_owned());
     }
@@ -721,7 +710,7 @@ pub fn move_file(from: &Path, to: &Path) -> std::result::Result<(), String> {
 
 /// What is wrong with a rule for a finished file, for the profile's
 /// validation; `None` when it can name one.
-pub fn rule_problem(rule: &str) -> Option<String> {
+pub fn rule_problem(rule: &str) -> Option<Reason> {
     steps_of(rule).err()
 }
 

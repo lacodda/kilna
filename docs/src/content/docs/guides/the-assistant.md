@@ -182,6 +182,23 @@ key the profile has replaces it, one it does not have joins at the end.
 Everything is part of the profile's draft and saved by the same bar as the
 profile.
 
+Since v0.181 the section works on that draft throughout. The preview is
+said from the profile as it stands in the editor, saved or not: rename an
+axis, and the preview of a scoring skill names the new one before you save.
+A skill is moved within its group by dragging its grip, or with **Alt+↑**
+and **Alt+↓** on the row; skills a filter hides keep their places. The method
+is written in an editor that marks what it names: a tool of kilna's
+(`` `catalogue` ``, `` `propose_cover` ``) shaded, another skill of the
+profile underlined, headings, bold and code as markdown shows them. The
+braces button beside it lists what a method can name - what an agent reads,
+what it proposes through, the profile's other skills - each in one line,
+and puts the name in at the caret.
+
+A shipped skill you deleted is not lost: **Shipped entries you deleted** at the
+foot of the section lists them, and **Bring back** puts one back where it
+ships, as an edit an undo takes away. The same list stands under **Settings
+→ Profile** for the other shipped lists.
+
 Since v0.128 every shipped skill says **when** to reach for it, in both
 languages, and has a method; and each craft ships a **playbook** of its
 whole cycle - a skill that is a method only, naming the other skills in

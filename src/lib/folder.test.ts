@@ -13,6 +13,7 @@ describe('a folder template', () => {
       'songs/{title}',
       'songs/{origin.source_id}/clip',
       'songs\\{origin.title} (draft)',
+      'songs/{source_id|title}',
     ]) {
       expect(folderProblem(template, t), template).toBeNull()
     }
@@ -30,6 +31,7 @@ describe('a folder template', () => {
       ['songs/title}', 'editor.folderBraces'],
       ['songs/{a b}', 'editor.folderPlaceholder'],
       ['songs/{}', 'editor.folderPlaceholder'],
+      ['songs/{source_id|}', 'editor.folderPlaceholder'],
       ['songs?/{title}', 'editor.folderForbidden'],
     ]
     for (const [template, reason] of cases) {
