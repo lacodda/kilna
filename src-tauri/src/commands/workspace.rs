@@ -133,7 +133,7 @@ pub fn restore_shipped(
     id: String,
     entry: profile::shipped::OfferRef,
 ) -> Result<Profile> {
-    profile::shipped::restore(&state.conn(), &id, &entry)
+    actions::profile::restore_shipped(&state.conn(), &id, &entry)
 }
 
 /// Keep the owner's entries over the shipped versions waiting beside them.

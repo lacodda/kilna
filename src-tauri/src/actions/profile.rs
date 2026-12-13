@@ -6,6 +6,18 @@ use super::gesture_in;
 use crate::error::Result;
 use crate::profile::{self, Profile, config::ProfileConfig};
 
+/// Bring a deleted shipped entry back where it ships (v0.181): the document
+/// with the entry put back, written as one edit of the profile - the same
+/// `profile.update` a person typing it in would make, which an undo takes back.
+pub fn restore_shipped(
+    conn: &Connection,
+    id: &str,
+    wanted: &profile::shipped::OfferRef,
+) -> Result<Profile> {
+    let config = profile::shipped::restored(conn, id, wanted)?;
+    update_config(conn, id, &config)
+}
+
 /// Replace a profile's configuration.
 ///
 /// Existing works keep their status and kind even when the vocabulary that
