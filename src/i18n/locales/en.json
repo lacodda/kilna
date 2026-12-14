@@ -195,7 +195,8 @@
     "canon": "Canon",
     "register": "Register",
     "tools": "Tools",
-    "rail": "Navigation"
+    "rail": "Navigation",
+    "backTo": "Back to {{place}}"
   },
   "themeName": {
     "system": "System theme",

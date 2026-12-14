@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { ArrowLeft, ArrowRight, Undo2 } from 'lucide-react'
@@ -22,6 +23,9 @@ import { useUndo } from '@/lib/useUndo'
  *   ignored: Mod+Shift+Z is redo, and kilna has none.
  * - Escape closes what is open. Declared without a run: the dialog or the
  *   menu that is open answers it, and it is here to be listed.
+ * - A mouse's side buttons are back and forward too, as in a browser
+ *   (v0.194). The engine's own answer to them is cancelled and the router
+ *   walks instead, so a press is one step whatever the engine would do.
  */
 export function useShellKeys(): void {
   const { t } = useTranslation()
@@ -59,4 +63,29 @@ export function useShellKeys(): void {
     },
     { id: 'close', label: t('keys.action.close'), group: actions, keys: 'Escape' },
   ])
+
+  useEffect(() => {
+    const step = (button: number) => (button === BACK ? -1 : button === FORWARD ? 1 : 0)
+    // Cancelled on the way down as well as up: an engine that moves on the
+    // press would otherwise move before the release is heard.
+    const press = (event: MouseEvent) => {
+      if (step(event.button) !== 0) event.preventDefault()
+    }
+    const release = (event: MouseEvent) => {
+      const by = step(event.button)
+      if (by === 0) return
+      event.preventDefault()
+      void navigate(by)
+    }
+    window.addEventListener('mousedown', press)
+    window.addEventListener('mouseup', release)
+    return () => {
+      window.removeEventListener('mousedown', press)
+      window.removeEventListener('mouseup', release)
+    }
+  }, [navigate])
 }
+
+/** The side buttons of a mouse, as `MouseEvent.button` numbers them. */
+const BACK = 3
+const FORWARD = 4

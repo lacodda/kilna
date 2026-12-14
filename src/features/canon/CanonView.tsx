@@ -29,6 +29,7 @@ import { CardDetail } from '@/features/canon/CardDetail'
 import { CardList } from '@/features/canon/CardList'
 import { CardSide } from '@/features/canon/CardSide'
 import { NewCardDialog } from '@/features/canon/NewCardDialog'
+import { useEntryState } from '@/lib/trail'
 
 /**
  * The canon: the world a channel's works are made from, kept as facts on
@@ -58,9 +59,10 @@ export function CanonView() {
   const graph = cardId === undefined && params.has('graph')
   const { config } = useProfile()
 
-  const [lens, setLens] = useState<LensChoice>('all')
-  const [text, setText] = useState('')
-  const [status, setStatus] = useState<FactStatus | undefined>(undefined)
+  // Kept on the entry of the history (v0.194), as every screen's filters.
+  const [lens, setLens] = useEntryState<LensChoice>('canon.lens', 'all')
+  const [text, setText] = useEntryState('canon.text', '')
+  const [status, setStatus] = useEntryState<FactStatus | undefined>('canon.status', undefined)
   const [creating, setCreating] = useState(false)
   const [gathering, setGathering] = useState(false)
   const query = useDebounced(text.trim(), 200)

@@ -46,6 +46,7 @@ import {
   STUCK_RIGHT_MENU,
 } from './columns'
 import { WorkRow } from './WorkRow'
+import { useKeptScroll } from '@/lib/trail'
 
 interface Props {
   /** What is on show: narrowed and sorted. */
@@ -247,7 +248,7 @@ export function CatalogueTable({
   // window counts the rows that would be drawn - a folded group's are not.
   const folds = (key: string | null) => groupBy !== 'none' && collapsed.has(key ?? GROUPLESS)
   const visibleCount = blocks.reduce((sum, one) => sum + (folds(one.key) ? 0 : one.rows.length), 0)
-  const { shown: windowShown, sentinel } = useGrowingWindow(visibleCount)
+  const { shown: windowShown, sentinel } = useGrowingWindow(visibleCount, 'catalogue')
   // How many rows each block may draw, the window shared out in order.
   const rooms = blocks.reduce<number[]>((out, one, index) => {
     const used = out.reduce((sum, room, at) => sum + (folds(blocks[at]!.key) ? 0 : room), 0)
@@ -321,13 +322,16 @@ export function CatalogueTable({
   ]
 
   const span = columns.length + 2
+  const keptScroll = useKeptScroll('catalogue')
 
   return (
     // The box a drop from a folder is taken on: the panel's, which takes no
     // ref of its own.
     <div ref={surface} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <Panel className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ring-in">
-        <ScrollArea label={t('nav.catalogue')} className="flex-1">
+        {/* Its place - both ways - is kept on the entry of the history, and
+            found again coming back from a work (v0.194). */}
+        <ScrollArea label={t('nav.catalogue')} className="flex-1" viewportRef={keptScroll}>
           {/* `min-width`, never `width`, once columns have been sized by hand.
             A table given an explicit width WIDER than the box it scrolls in
             takes that width as its own edge — and `sticky right-0` holds a

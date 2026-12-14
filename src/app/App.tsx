@@ -25,6 +25,7 @@ import { Titlebar } from '@/shell/Titlebar'
 import { Panel } from '@/components/ui/panel'
 import { AppShell, Screen } from '@/components/ui/app-shell'
 import { drawn, screenAt } from '@/app/screens'
+import { useTrail } from '@/lib/trail'
 
 export default function App() {
   const { t } = useTranslation()
@@ -35,6 +36,9 @@ export default function App() {
   // and because the shortcuts should answer while the workspace is still
   // loading rather than arriving a moment after the shell does.
   useShellKeys()
+  // What each entry of the history was opened from, before any screen reads
+  // its way back (v0.194).
+  useTrail()
   const { rail, toggle: toggleRail } = useRail()
   // A link or a space's file handed to kilna opens from the first frame on.
   useOpenRequests()

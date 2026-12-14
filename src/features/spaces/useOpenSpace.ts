@@ -5,6 +5,7 @@ import { openSpace, openTarget } from '@/lib/api/spaces'
 import type { CurrentSpace } from '@/lib/api/types'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
+import { JUMP } from '@/lib/trail'
 
 /**
  * Open another space in the window: the backend swaps its database, and
@@ -19,7 +20,9 @@ function useArrive() {
   const navigate = useNavigate()
   const client = useQueryClient()
   return async (current: CurrentSpace, route: string | null = null) => {
-    navigate(route ?? '/dashboard')
+    // From outside the window, or into another space: no place here to lead
+    // back to.
+    navigate(route ?? '/dashboard', { state: JUMP })
     await client.resetQueries()
     say.ok(t('spaces.opened', { name: current.space.name }))
   }

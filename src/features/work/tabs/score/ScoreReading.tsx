@@ -75,6 +75,7 @@ export function ScoreReading({
             // draft is the rest of the sentence this number starts.
             <Link
               to={`/works/${workId}/versions?version=${score.version_id}`}
+              replace
               className="ml-auto shrink-0 text-xs text-dim underline decoration-dotted underline-offset-2 transition-colors hover:text-text"
             >
               {t('score.openVersion')}

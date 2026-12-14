@@ -103,10 +103,11 @@ export const SCREENS: readonly ScreenSpec[] = [
     render: (open) => <Catalogue onSelect={open} />,
   },
   {
-    // An open work belongs to the catalogue, where its trail and back link
-    // lead. Its header stands still and the open tab scrolls inside itself.
-    // The open tab is part of the address, so the back button walks between
-    // tabs and a tab can be linked to directly.
+    // An open work is named after the catalogue when it was opened from
+    // nowhere in particular; opened from a place, its trail, its way back and
+    // the rail name that place (v0.194). Its header stands still and the open
+    // tab scrolls inside itself. The open tab is part of the address, so a
+    // tab can be linked to directly; it is changed in place.
     key: 'works',
     path: '/works/:workId?/:tab?',
     nav: 'nav.catalogue',
@@ -275,7 +276,9 @@ export function screenAt(pathname: string): ScreenSpec {
  * named after. An open work is called Catalogue in the title bar and its trail
  * leads back there, so the rail says the same: without this the rail lit
  * nothing at all while a work was open, and the one screen used most had no
- * "you are here".
+ * "you are here". Since v0.194 the rail is handed the place a work was
+ * opened from (`homeOf` in `lib/trail`), and a work's own address reaches here
+ * only when it was opened from nowhere in particular.
  */
 export function railAt(pathname: string): string | undefined {
   const here = screenAt(pathname)

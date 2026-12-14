@@ -27,6 +27,7 @@ import { Frame, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { cn } from '@/lib/utils'
 import { formatStamp } from '@/lib/format'
+import { useKeptScroll } from '@/lib/trail'
 
 /**
  * The word for what an entry used to be, one key per kind.
@@ -154,6 +155,7 @@ function Row({
  */
 export function TrashView() {
   const { t } = useTranslation()
+  const kept = useKeptScroll('trash')
   const client = useQueryClient()
   const covers = useCovers()
   const [confirmingEmpty, setConfirmingEmpty] = useState(false)
@@ -163,7 +165,7 @@ export function TrashView() {
 
   const entries = useQuery(queries.deletions())
   // Drawn a step at a time, as every long list is (v0.167).
-  const { shown, sentinel } = useGrowingWindow(entries.data?.length ?? 0)
+  const { shown, sentinel } = useGrowingWindow(entries.data?.length ?? 0, 'trash')
 
   const restore = useAppMutation({
     mutationFn: restoreDeletion,
@@ -247,7 +249,7 @@ export function TrashView() {
         }
       >
         {(data) => (
-          <Pane label={t('nav.trash')}>
+          <Pane label={t('nav.trash')} viewportRef={kept}>
             <Table>
               {/* Sticky inside the pane's scroll: two hundred rows down, the
                   columns still say what they are. */}

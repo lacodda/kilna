@@ -90,7 +90,7 @@ export function NotesWidget({ work }: { work: Work }) {
               <Button
                 variant="icon"
                 size={null}
-                onClick={() => void navigate(`/works/${work.id}/conception`)}
+                onClick={() => void navigate(`/works/${work.id}/conception`, { replace: true })}
                 className="w-full justify-start gap-2 px-1.5 py-1 text-left font-normal"
               >
                 <StickyNote aria-hidden className="size-3.5 shrink-0 text-faint" />
@@ -104,7 +104,10 @@ export function NotesWidget({ work }: { work: Work }) {
       )}
       {more > 0 && (
         <p className="text-xs">
-          <Button variant="link" onClick={() => void navigate(`/works/${work.id}/conception`)}>
+          <Button
+            variant="link"
+            onClick={() => void navigate(`/works/${work.id}/conception`, { replace: true })}
+          >
             {t('overview.notesMore', { count: more })}
           </Button>
         </p>

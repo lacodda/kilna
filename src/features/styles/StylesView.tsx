@@ -31,6 +31,7 @@ import { CanonMirror } from '@/features/styles/CanonMirror'
 import { NO_SET, SetsPanel } from '@/features/styles/SetsPanel'
 import { useExplainPhrases } from '@/features/styles/useExplainPhrases'
 import { useNewStyle } from '@/features/styles/useNewStyle'
+import { useEntryState, useKeptScroll } from '@/lib/trail'
 
 /*
  * What a type chip is called in its group. "All" is a chip of its own, and the
@@ -96,14 +97,16 @@ export function StylesView() {
   // The dictionary in its halves (v0.94): what a picture is built from, and
   // what each composition writes a text out of - the sound of a song.
   const halves = halvesOf(config, allTypes)
-  const [halfKey, setHalfKey] = useState<string>(PICTURE)
+  // Kept on the entry of the history (v0.194), as every screen's filters.
+  const [halfKey, setHalfKey] = useEntryState<string>('styles.half', PICTURE)
 
-  const [typeKey, setTypeKey] = useState<string | undefined>(undefined)
-  const [family, setFamily] = useState<string | undefined>(undefined)
-  const [origin, setOrigin] = useState<StyleOrigin | undefined>(undefined)
-  const [status, setStatus] = useState<string | undefined>(undefined)
-  const [favorite, setFavorite] = useState(false)
-  const [text, setText] = useState('')
+  const [typeKey, setTypeKey] = useEntryState<string | undefined>('styles.type', undefined)
+  const [family, setFamily] = useEntryState<string | undefined>('styles.family', undefined)
+  const [origin, setOrigin] = useEntryState<StyleOrigin | undefined>('styles.origin', undefined)
+  const [status, setStatus] = useEntryState<string | undefined>('styles.status', undefined)
+  const [favorite, setFavorite] = useEntryState('styles.favorite', false)
+  const [text, setText] = useEntryState('styles.text', '')
+  const kept = useKeptScroll('styles')
   // The list is a query; typing into it unthrottled would refetch per letter.
   const query = useDebounced(text, 200)
   // A style just made opens with its name ready to be typed over.
@@ -242,7 +245,11 @@ export function StylesView() {
         return (
           // A hair of room around the grid, so a card's focus ring is not cut
           // by the edge of the scrolling box.
-          <Scroll label={t('nav.styles')} contentClassName="flex flex-col gap-2.5 p-0.5">
+          <Scroll
+            label={t('nav.styles')}
+            contentClassName="flex flex-col gap-2.5 p-0.5"
+            viewportRef={kept}
+          >
             {/* The channel's own is not a style: said once, above the
                   dictionary, so nobody goes looking for the mark here. */}
             <p className="text-xs text-faint">{t('styles.brandNote')}</p>

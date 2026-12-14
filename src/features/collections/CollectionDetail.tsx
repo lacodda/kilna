@@ -406,6 +406,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
                   <li
                     key={workId}
                     {...reorder.rowProps(workId)}
+                    data-goes={`/works/${workId}`}
                     tabIndex={0}
                     aria-label={row?.title ?? workId}
                     className={cn(

@@ -52,6 +52,8 @@ export function WorkRow({
           // its menu is open the row stays lit, so it is obvious which of
           // twenty rows the actions belong to.
           data-work-id={workId}
+          // The row a work was opened by is marked on the way back (v0.194).
+          data-goes={`/works/${workId}`}
           className={cn(
             'group cursor-pointer select-none data-[popup-open]:bg-soft',
             carried && 'opacity-50',

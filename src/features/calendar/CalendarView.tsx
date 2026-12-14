@@ -49,6 +49,7 @@ import { batchable } from '@/lib/releaseFields'
 import { closedDays } from '@/lib/timeOff'
 import { say } from '@/lib/toast'
 import { useProfile, vocabularyOf } from '@/lib/useProfile'
+import { useEntryState } from '@/lib/trail'
 
 interface Props {
   onSelect: (workId: string, tab?: string) => void
@@ -90,19 +91,23 @@ export function CalendarView({ onSelect }: Props) {
   // What is waiting for a day: a queued release's id, or a work's.
   const [picked, setPicked] = useState<string | null>(null)
   // The day the screen is on. The views show its month or its week.
-  // A finding that names a month opens the calendar on it (v0.104).
+  // A finding that names a month opens the calendar on it (v0.104). The day,
+  // the pane and the filters belong to the entry of the history (v0.194):
+  // back from a work opened here, the calendar stands on the month it was
+  // left on, not on this one.
   const location = useLocation()
-  const [anchor, setAnchor] = useState(
+  const [anchor, setAnchor] = useEntryState(
+    'calendar.anchor',
     () => (location.state as { day?: string } | null)?.day ?? today(),
   )
   const [view, setView] = useState<View>(loadView)
-  const [source, setSource] = useState<PaneSource>('queue')
+  const [source, setSource] = useEntryState<PaneSource>('calendar.source', 'queue')
   // Which kinds the calendar is showing. The pane is deliberately not
   // filtered with it (`QueuePane`).
-  const [kind, setKind] = useState<KindFilter>(null)
+  const [kind, setKind] = useEntryState<KindFilter>('calendar.kind', null)
   // The planned slots of works (v0.138): drawn unless the chip says not.
   const workPlans = useQuery(queries.workPlans())
-  const [showPlans, setShowPlans] = useState(true)
+  const [showPlans, setShowPlans] = useEntryState('calendar.plans', true)
   const [openPlan, setOpenPlan] = useState<PlanShown | null>(null)
   // How much of the screen the calendar gets. Named for the width rather
   // than the layout because the auto-layout's plan is a layout too, and two

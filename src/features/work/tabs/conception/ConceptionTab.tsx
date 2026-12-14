@@ -170,7 +170,7 @@ function ActionButton({
       say.withAction(
         t('assistant.taskStarted', { title: started.title }),
         t('conception.openChat'),
-        () => void navigate(`/works/${work.id}/assistant`),
+        () => void navigate(`/works/${work.id}/assistant`, { replace: true }),
       ),
   })
   const Icon = icon === 'refine' ? Wand2 : PenLine

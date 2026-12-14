@@ -7,6 +7,7 @@ import { screenAt } from '@/app/screens'
 import { queries } from '@/lib/query/queries'
 import { openWorkId } from '@/lib/route'
 import { useProfile } from '@/lib/useProfile'
+import { useWayBack } from '@/shell/useWayBack'
 import { Breadcrumbs } from '@/components/ui/breadcrumbs'
 import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/ui/kbd'
@@ -34,6 +35,9 @@ interface Props {
  * On an open card the screen's own name is not enough: "Works" says nothing
  * about which work, and the way back to the list is otherwise the browser's
  * back button alone. The first crumb is a link; the last is where you stand.
+ * The first crumb is the card's own way back (v0.194): the place the work was
+ * opened from, a step back through the history - not the catalogue whatever
+ * it was opened from.
  */
 function Trail() {
   const { t } = useTranslation()
@@ -44,20 +48,24 @@ function Trail() {
   const workId = openWorkId(location.pathname)
 
   const work = useQuery({ ...queries.work(workId ?? ''), enabled: workId !== undefined })
+  const back = useWayBack()
 
-  const screen = t(screenAt(location.pathname).nav)
   const items =
     workId === undefined
-      ? [{ id: 'screen', label: screen }]
+      ? [{ id: 'screen', label: t(screenAt(location.pathname).nav) }]
       : // Nothing while the title loads, rather than a placeholder that is
         // replaced a moment later - the trail would jump under the cursor.
         [
-          { id: 'catalogue', label: screen },
+          { id: 'from', label: back.label },
           { id: 'work', label: work.data?.title ?? '' },
         ]
 
   return (
-    <Breadcrumbs label={t('shell.trail')} items={items} render={() => <Link to="/catalogue" />} />
+    <Breadcrumbs
+      label={t('shell.trail')}
+      items={items}
+      render={() => <Link to={back.to} onClick={back.onClick} />}
+    />
   )
 }
 

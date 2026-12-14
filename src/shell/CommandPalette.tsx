@@ -31,6 +31,7 @@ import {
   type ListedCommand,
 } from '@/components/ui/commands'
 import { Kbd } from '@/components/ui/kbd'
+import { JUMP } from '@/lib/trail'
 
 interface Props {
   open: boolean
@@ -170,7 +171,9 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
 
   const run = (entry: Entry) => {
     onOpenChange(false)
-    if (entry.type === 'hit') navigate(hrefOfHit(entry.hit, cardKinds))
+    // A jump, not a step from a place: the way back from what it opens is
+    // the catalogue rather than whatever screen the search was opened on.
+    if (entry.type === 'hit') navigate(hrefOfHit(entry.hit, cardKinds), { state: JUMP })
     else entry.command.run?.()
   }
 

@@ -85,14 +85,16 @@ export function useShellCommands(shell: ShellCommands): void {
             label: t('search.action.score', { title }),
             group: actions,
             icon: <Star aria-hidden />,
-            run: () => navigate(`/works/${workId}/score`),
+            // The open work's own tab: changed in place, as the tab strip
+            // changes it.
+            run: () => navigate(`/works/${workId}/score`, { replace: true }),
           },
           {
             id: 'release',
             label: t('search.action.release', { title }),
             group: actions,
             icon: <CalendarPlus aria-hidden />,
-            run: () => navigate(`/works/${workId}`),
+            run: () => navigate(`/works/${workId}`, { replace: true }),
           },
         ]
 

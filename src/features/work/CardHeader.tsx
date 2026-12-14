@@ -15,6 +15,7 @@ import { coverStyle } from '@/lib/cover'
 import { fieldText } from '@/lib/fieldValue'
 import { formatDay, formatTotal } from '@/lib/format'
 import { useCovers } from '@/lib/useCovers'
+import { useWayBack } from '@/shell/useWayBack'
 import { cn } from '@/lib/utils'
 import { nameOf } from '@/lib/media'
 import { COVER_DROP, useCarry } from '@/features/work/coverCarry'
@@ -78,8 +79,29 @@ interface Props {
  * real covers arrive; it is what makes one card distinguishable from another
  * before a single word is read.
  */
-export function CardHeader({ work, tabs, counts, onDelete }: Props) {
+/**
+ * The way back, named by where it leads (v0.194): the calendar for a work
+ * opened from the calendar, another work's title for one opened from it,
+ * the catalogue for one opened by a search or from outside. It walks back
+ * through the history, so the place is found as it was left.
+ */
+function BackLink() {
   const { t } = useTranslation()
+  const back = useWayBack()
+  return (
+    <Link
+      to={back.to}
+      onClick={back.onClick}
+      aria-label={back.label === '' ? undefined : t('nav.backTo', { place: back.label })}
+      className="absolute top-2.25 left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-md bg-black/35 px-2.5 py-0.75 text-sm text-white/90 no-underline backdrop-blur-sm transition-colors hover:bg-black/50 hover:text-white/100"
+    >
+      <ArrowLeft aria-hidden className="size-3.5 shrink-0" />
+      <span className="truncate">{back.label}</span>
+    </Link>
+  )
+}
+
+export function CardHeader({ work, tabs, counts, onDelete }: Props) {
   const cover = useCovers().get(work.id)
 
   return (
@@ -94,13 +116,7 @@ export function CardHeader({ work, tabs, counts, onDelete }: Props) {
         {...{ [COVER_DROP]: work.id }}
       >
         <CoverDropMark workId={work.id} />
-        <Link
-          to="/catalogue"
-          className="absolute top-2.25 left-3 inline-flex items-center gap-1.5 rounded-md bg-black/35 px-2.5 py-0.75 text-sm text-white/90 no-underline backdrop-blur-sm transition-colors hover:bg-black/50 hover:text-white/100"
-        >
-          <ArrowLeft aria-hidden className="size-3.5" />
-          {t('nav.catalogue')}
-        </Link>
+        <BackLink />
       </div>
 
       {/* The name on a line of its own, and under it one row of chips: what

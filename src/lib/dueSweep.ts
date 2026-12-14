@@ -8,6 +8,7 @@ import type { WentOut } from '@/lib/api/types'
 import { tell, type Notice } from '@/lib/outward'
 import { keys } from '@/lib/query/keys'
 import { refresh } from '@/lib/query/refresh'
+import { JUMP } from '@/lib/trail'
 
 /**
  * What went out by itself (v0.180, ADR 0099): a release booked on its
@@ -27,7 +28,7 @@ export function useDueSweep(): () => Promise<void> {
     for (const queryKey of [...refresh.works, keys.journal]) {
       void client.invalidateQueries({ queryKey })
     }
-    tell(wentOutNotice(out, t, navigate))
+    tell(wentOutNotice(out, t, (path) => navigate(path, { state: JUMP })))
   }, [client, navigate, t])
 }
 

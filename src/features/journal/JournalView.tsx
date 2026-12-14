@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { save } from '@tauri-apps/plugin-dialog'
@@ -18,6 +17,7 @@ import { SkeletonList } from '@/components/ui/skeleton'
 import { Frame, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { JournalLines } from '@/features/journal/JournalFeed'
+import { useEntryState, useKeptScroll } from '@/lib/trail'
 
 /**
  * Everything that happened in this profile, newest first.
@@ -28,7 +28,8 @@ import { JournalLines } from '@/features/journal/JournalFeed'
  */
 export function JournalView() {
   const { t } = useTranslation()
-  const [unreadOnly, setUnreadOnly] = useState(false)
+  const [unreadOnly, setUnreadOnly] = useEntryState('journal.unreadOnly', false)
+  const kept = useKeptScroll('journal')
 
   const entries = useQuery(queries.journalFeed())
 
@@ -150,7 +151,7 @@ export function JournalView() {
             )
           }
           return (
-            <Pane label={t('journal.title')}>
+            <Pane label={t('journal.title')} viewportRef={kept}>
               <JournalLines entries={shown} />
             </Pane>
           )

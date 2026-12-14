@@ -90,7 +90,8 @@ in place, the ones that need a look first, with *See all* leading to
 [History](/kilna/guides/the-history/).
 
 The whole shell answers to the keyboard: `G` then a letter jumps between
-screens, `Alt+←` walks back the way a browser does, and `?` shows the list from
+screens, `Alt+←` or the mouse's back button walks back the way a browser does,
+and `?` shows the list from
 wherever you are — see [Keyboard](/kilna/reference/keyboard/).
 
 One more thing floats over every screen: the **assistant button** in the
@@ -145,10 +146,29 @@ half in English is the kind of bug nobody reports and everybody notices.
 ## Screens are URLs
 
 Every screen has an address, and the open work is part of it: `/works/abc123`
-is that work, opened, and `/works/abc123/score` is its Score tab. The back
-button walks your actual history — including between tabs of the same card —
-and anything that can hold a link, a note, a chat message, a journal entry,
-can point at a tab directly.
+is that work, opened, and `/works/abc123/score` is its Score tab. Anything
+that can hold a link, a note, a chat message, a journal entry, can point at a
+tab directly. Changing tabs changes the address in place rather than adding to
+the history, so back leaves the work however many tabs you looked at.
+
+## Back is where you came from
+
+Back leads to the place you opened a work from, and says which: *Calendar*
+over a work opened from the calendar, *Dashboard*, another work's title, a
+note's screen. The link on the card, the first part of the trail in the title
+bar and the lit entry of the left menu all name the same place. A work found
+with the search, or opened from outside the window, leads back to the
+catalogue.
+
+Going back finds the place as you left it. Each list stands where it was
+scrolled to - the catalogue, the dashboard's findings, notes, the canon, the
+register, styles, collections, comments, history and the trash - and the row
+you left by is marked, so the next one down is one look away. The calendar is
+on the month you left, with its pane and filters; the catalogue keeps its
+groups and the ones you folded; every screen keeps the filters you set. Going
+to the same screen again from the left menu is a fresh visit: it starts at
+the top, unfiltered by anything but what lasts on purpose, such as the
+catalogue's filter and sort.
 
 ## A work's card
 
@@ -161,8 +181,8 @@ Overview: a publication goes out once.
 **The cover** is a gradient derived from the work's id. It is not decoration
 you chose; it is there so one card is distinguishable from another before you
 have read a word, and it stays the same for as long as the work exists. Real
-covers replace it later. The way back to the catalogue sits on it — the one
-part of the card carrying nothing else.
+covers replace it later. The way back sits on it — the one part of the card
+carrying nothing else — named by the place it leads to.
 
 **The header stands still.** The cover, the work's name, its status, its tier
 and score, the profile's own fields and the tabs stay where they are, and the

@@ -3,6 +3,7 @@ import { afterEach, beforeEach } from 'vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { clearMocks } from '@tauri-apps/api/mocks'
 import i18n from '@/i18n'
+import { forgetTrail } from '@/lib/trail'
 
 /*
  * How long a test waits for the screen to answer: `findBy` and `waitFor`.
@@ -65,5 +66,7 @@ afterEach(async () => {
   await new Promise((resolve) => setTimeout(resolve, 0))
   clearMocks()
   localStorage.clear()
+  // Every test's window starts a history of its own (v0.194).
+  forgetTrail()
   await i18n.changeLanguage('en')
 })

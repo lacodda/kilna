@@ -54,7 +54,11 @@ export function DecisionCard({ decision, onSelect, onDismiss, dismissing = false
   })()
 
   return (
-    <Tile render={<Panel />} className="overflow-hidden ring-in">
+    <Tile
+      render={<Panel />}
+      className="overflow-hidden ring-in"
+      data-goes={`/works/${decision.workId}`}
+    >
       <span
         aria-hidden
         className="block h-10 shrink-0"
