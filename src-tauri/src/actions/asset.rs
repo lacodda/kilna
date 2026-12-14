@@ -50,10 +50,34 @@ pub fn attach(conn: &Connection, media: &Path, source: &str, new: NewAsset) -> R
 /// was brought for, or named in a refusal (see [`worn_or_refused`]). What
 /// is not a work's is attached as [`attach`] attaches it.
 pub fn bring(conn: &Connection, media: &Path, source: &str, new: NewAsset) -> Result<Asset> {
+    // A file under the media folder is recorded where it lies, and no bytes
+    // are copied: it is the file the person chose, not a twin of it.
+    if under_the_media_folder(conn, &new, Path::new(source))? {
+        return attach(conn, media, source, new);
+    }
     if let Some(there) = already_there(conn, &new, || Content::of_file(Path::new(source)))? {
         return worn_or_refused(conn, media, &there, &new);
     }
     attach(conn, media, source, new)
+}
+
+/// Whether a file for a work lies under the media folder of the work's
+/// space, where attaching it records it in place.
+pub(crate) fn under_the_media_folder(
+    conn: &Connection,
+    new: &NewAsset,
+    source: &Path,
+) -> Result<bool> {
+    let Some(work_id) = new.work_id.as_deref() else {
+        return Ok(false);
+    };
+    let Some(work) = crate::work::get(conn, work_id)? else {
+        return Ok(false);
+    };
+    let Some(root) = crate::folder::root(conn, &work.profile_id)? else {
+        return Ok(false);
+    };
+    Ok(crate::folder::lies_under(source, Path::new(&root)))
 }
 
 /// The file of the work a new file is for that already holds what it

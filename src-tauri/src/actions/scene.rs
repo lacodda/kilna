@@ -174,6 +174,15 @@ pub fn attach_frame(
     kind: &str,
     source: &str,
 ) -> Result<SceneFrame> {
+    // A file under the media folder is hung where it lies, as chosen.
+    let work_id = scene::get(conn, scene_id)?.map(|scene| scene.work_id);
+    let chosen = crate::asset::NewAsset {
+        work_id,
+        ..crate::asset::NewAsset::default()
+    };
+    if super::asset::under_the_media_folder(conn, &chosen, Path::new(source))? {
+        return hang_file(conn, media, scene_id, kind, source);
+    }
     let found = already_for_scene(conn, scene_id, kind, || {
         crate::work_files::Content::of_file(Path::new(source))
     })?;

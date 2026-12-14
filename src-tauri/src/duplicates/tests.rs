@@ -359,3 +359,14 @@ fn a_generators_picture_is_kept_once() {
     let candidates = asset::for_work(&at.conn, &at.work.id).unwrap();
     assert_eq!(candidates.len(), 1);
 }
+
+/// A file chosen where it lies under the media folder is recorded as it is,
+/// not as the twin of it the work also holds: nothing is copied either way.
+#[test]
+fn a_file_chosen_in_the_folder_is_itself() {
+    let at = place();
+    at.lay("images/still.png", b"the same picture");
+    let twin = at.lay("raw/still (2).png", b"the same picture");
+    let recorded = at.bring(&twin, asset::CANDIDATE).unwrap();
+    assert!(folder::same_place(Path::new(&recorded.path), &twin));
+}
