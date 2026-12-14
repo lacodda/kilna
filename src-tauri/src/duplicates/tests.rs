@@ -370,3 +370,34 @@ fn a_file_chosen_in_the_folder_is_itself() {
     let recorded = at.bring(&twin, asset::CANDIDATE).unwrap();
     assert!(folder::same_place(Path::new(&recorded.path), &twin));
 }
+
+/// A file let go of goes with every name it has: a hard link left behind
+/// would keep its bytes on the disk, and free nothing. A record naming the
+/// link names the file kept.
+#[test]
+fn a_merge_lets_go_of_every_name_of_a_file() {
+    let at = place();
+    let keep = at.lay("raw/still.png", b"the same picture");
+    let twin = at.lay("images/still (2).png", b"the same picture");
+    let link = at.folder.join("still-link.png");
+    std::fs::hard_link(&twin, &link).unwrap();
+    let candidate = at.bring(&link, asset::CANDIDATE).unwrap();
+
+    let found = at.find(&Scope::Work(at.work.id.clone()));
+    let group = &found.groups[0];
+    let held = group
+        .files
+        .iter()
+        .find(|file| !folder::same_place(Path::new(&file.path), &keep))
+        .unwrap();
+    assert_eq!(
+        held.records.len(),
+        1,
+        "the link's record goes with its file"
+    );
+
+    at.merge(&keep, &[&twin, &link]).unwrap();
+    assert!(!twin.exists() && !link.exists());
+    let moved = asset::get(&at.conn, &candidate.id).unwrap().unwrap();
+    assert!(folder::same_place(Path::new(&moved.path), &keep));
+}

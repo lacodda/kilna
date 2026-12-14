@@ -42,8 +42,9 @@ pub struct Duplicate {
     #[ts(optional)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub modified: Option<String>,
-    /// The other names of this very file - hard links of it - which go with
-    /// it, and are no duplicates.
+    /// The other names of this very file - hard links of it - which are no
+    /// duplicates, and go with it: to the recycle bin too when it is let go
+    /// of, since a name left behind would keep its bytes on the disk.
     pub also: Vec<String>,
     /// What the space records of it: the works it is a file of, and as what.
     pub records: Vec<DuplicateRecord>,
@@ -342,6 +343,19 @@ where
                 .iter()
                 .map(|&at| {
                     let one = &met[at];
+                    let also: Vec<String> = names
+                        .get(&at)
+                        .or_else(|| linked.get(&one.path))
+                        .cloned()
+                        .unwrap_or_default();
+                    // What any name of the file is recorded as: the records
+                    // go with the file, whichever of its names they give.
+                    let records = std::iter::once(one.path.clone())
+                        .chain(also.iter().map(PathBuf::from))
+                        .filter_map(|path| folder::steps_of_path(&path))
+                        .filter_map(|steps| held.get(&steps).cloned())
+                        .flatten()
+                        .collect();
                     Duplicate {
                         path: one.path.to_string_lossy().into_owned(),
                         relative: root
@@ -351,14 +365,8 @@ where
                             .ok()
                             .and_then(|found| found.modified().ok())
                             .and_then(folder::stamp),
-                        also: names
-                            .get(&at)
-                            .or_else(|| linked.get(&one.path))
-                            .cloned()
-                            .unwrap_or_default(),
-                        records: folder::steps_of_path(&one.path)
-                            .and_then(|steps| held.get(&steps).cloned())
-                            .unwrap_or_default(),
+                        also,
+                        records,
                     }
                 })
                 .collect();
