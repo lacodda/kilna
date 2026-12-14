@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.189.0] - 2026-12-14
+
+### Bug Fixes
+- Give the carried picture a box of its own height
+
+### Features
+- Draw a work's files as one list
+
+### Testing
+- Narrow the record before renaming it in the mock backend
+
 ## [0.188.0] - 2026-12-14
 
 ### CI
