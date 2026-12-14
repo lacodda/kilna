@@ -1519,7 +1519,7 @@ export function simpleVideoPlugin(): Plugin {
 /** kilna's own short style (v0.168), as the backend gives it to a space that
  *  set none: what the constructor opens on. */
 /** kilna's own way of keeping a space's files, as `FilesConfig::default`. */
-export function filesConfig(): FilesConfig {
+function filesConfig(): FilesConfig {
   return {
     view: 'tiles',
     hidden: ['*.alignment.json', '*.part', '*.crdownload', '*.tmp'],
