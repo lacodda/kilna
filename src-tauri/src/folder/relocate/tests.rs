@@ -160,15 +160,19 @@ fn the_media_folder_moves_with_its_works_and_comes_back() {
     assert_eq!(song_folder(&config).as_deref(), Some("{title}"));
 }
 
-/// A folder several works share - a month's - moves once, with every work
-/// it is the folder of named, and the folder above it that it leaves empty
-/// goes.
+/// The layout a music channel grew up in - a month's folder of the shared
+/// `Music/` folder, `Music/{month}/CN - {month}`, every track's files named
+/// after it - moved to a folder of the channel's own, `{month}` under it.
+/// A month's folder moves once with all its works, the folders it leaves
+/// empty go, and what is no work's stays (v0.192, the owner's layout).
 #[test]
-fn a_shared_folder_moves_once() {
+fn a_month_folder_moves_once_to_a_channel_of_its_own() {
     let (conn, profile_id) = crate::fixtures::workspace();
     let dir = tempfile::tempdir().unwrap();
-    let (old, new) = (dir.path().join("old"), dir.path().join("new"));
-    std::fs::create_dir_all(old.join("Music").join("CN - all")).unwrap();
+    let old = dir.path().join("YouTube");
+    let new = dir.path().join("Channels").join("Celestia Nomad");
+    std::fs::create_dir_all(old.join("_All")).unwrap();
+    std::fs::write(old.join("_All").join("playlist.txt"), b"all").unwrap();
     crate::folder::set_root(
         &conn,
         &profile_id,
@@ -179,29 +183,68 @@ fn a_shared_folder_moves_once() {
     let mut config = crate::profile::config_for(&conn, &profile_id).unwrap();
     for kind in &mut config.work_kinds {
         if kind.key == "song" {
-            kind.folder = Some("Music/CN - all".into());
+            kind.folder = Some("Music/{month}/CN - {month}".into());
             kind.files_named = Some("{title}".into());
         }
     }
     crate::profile::update_config(&conn, &profile_id, &config).unwrap();
-    crate::fixtures::song(&conn, &profile_id, "Dusk");
-    crate::fixtures::song(&conn, &profile_id, "Harbour lights");
-    for name in ["Dusk.wav", "Harbour lights.wav"] {
-        std::fs::write(old.join("Music/CN - all").join(name), name).unwrap();
+    for (title, month) in [
+        ("Dusk", "2026-12"),
+        ("Harbour lights", "2026-12"),
+        ("Low tide", "2027-01"),
+    ] {
+        let song = crate::fixtures::song(&conn, &profile_id, title);
+        conn.execute(
+            "UPDATE work SET meta = json_set(meta, '$.month', ?2) WHERE id = ?1",
+            rusqlite::params![song.id, month],
+        )
+        .unwrap();
+        let folder = old.join("Music").join(month).join(format!("CN - {month}"));
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join(format!("{title}.wav")), title).unwrap();
     }
-    let request = asked(&new, &[("song", "all")]);
+    let request = asked(&new, &[("song", "{month}")]);
 
     let shown = plan(&conn, &profile_id, &request).unwrap();
-    assert_eq!(shown.moves.len(), 1);
-    let mut works = shown.moves[0].works.clone();
-    works.sort();
-    assert_eq!(works, ["Dusk", "Harbour lights"]);
+    let mut moves: Vec<(PathBuf, Vec<String>)> = shown
+        .moves
+        .iter()
+        .map(|one| {
+            let mut works = one.works.clone();
+            works.sort();
+            (PathBuf::from(&one.to), works)
+        })
+        .collect();
+    moves.sort();
+    assert_eq!(
+        moves,
+        [
+            (
+                new.join("2026-12"),
+                vec!["Dusk".to_owned(), "Harbour lights".to_owned()]
+            ),
+            (new.join("2027-01"), vec!["Low tide".to_owned()]),
+        ]
+    );
+    assert_eq!(shown.left.names, ["_All"]);
     crate::actions::media_folder::move_media_folder(&conn, &profile_id, &request, &shown.moves)
         .unwrap();
 
-    assert!(new.join("all/Dusk.wav").is_file() && new.join("all/Harbour lights.wav").is_file());
-    assert!(!old.join("Music").exists(), "the folder it left empty goes");
-    assert!(old.is_dir(), "the old media folder itself stays");
+    for (month, title) in [
+        ("2026-12", "Dusk"),
+        ("2026-12", "Harbour lights"),
+        ("2027-01", "Low tide"),
+    ] {
+        assert!(
+            new.join(month).join(format!("{title}.wav")).is_file(),
+            "{title}"
+        );
+    }
+    assert!(!old.join("Music").exists(), "the folders it left empty go");
+    assert!(
+        old.join("_All/playlist.txt").is_file(),
+        "no work's files stay"
+    );
 }
 
 /// Where a folder would go something already is: the plan says so, and a
