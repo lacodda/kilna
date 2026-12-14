@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.191.0] - 2026-12-14
+
+### Bug Fixes
+- Say why a shared folder is not named again
+- Free a hard-linked file's bytes once, when every name goes
+- Box a found file and leave the naming language optional
+
+### Documentation
+- Describe how a space keeps its files
+
+### Features
+- Let a space say how it keeps its files
+- Find the space's duplicates in Files
+- Rename a shared folder's files with their work
+- Name the example after the work last touched
+
+### Testing
+- Keep the test space's file rules to itself
+- Expect the twin a style's picture is brought with
+
 ## [0.190.0] - 2026-12-14
 
 ### Bug Fixes
