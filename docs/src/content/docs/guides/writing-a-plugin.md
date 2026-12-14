@@ -351,7 +351,7 @@ chooses the plugin, a folder in the cloud and what a freed file becomes; a
 file goes to the same steps under that folder as it has under the media
 folder, so the cloud reads like the disk without kilna.
 
-kilna asks for five commands through the ordinary [`run`](#running-a-command-run),
+kilna asks for six commands through the ordinary [`run`](#running-a-command-run),
 each with `"target": "storage"` and a `subject` of its own. Paths in the cloud
 start with `/`, use `/` between steps and are in Unicode NFC:
 
@@ -362,6 +362,7 @@ start with `/`, use `/` between steps and are in Unicode NFC:
 | `list`    | `remote`                      | Lists everything under the folder `remote`, at every depth |
 | `stat`    | `remote`                      | Says whether `remote` is there, and its size               |
 | `remove`  | `remote`                      | Deletes `remote` - into the service's bin, if it has one   |
+| `cancel`  | `command`, `subject`          | Calls off a `put` or `get` kilna stopped, named by both    |
 
 Each answers on stdout as any command does, with what it found under
 `entries`:
@@ -394,6 +395,24 @@ the uplink is slow. Say how far along you are on stderr as any command does
 order asked, and the queue survives a restart: a plugin may be asked to send
 a file again that it already has, and should replace it only when asked to
 `remove` first.
+
+**A stopped transfer is called off with you.** When kilna stops a `put` or a
+`get` - the person pressed Stop, or the clock ran out - it ends your process
+and then runs you once more with `cancel`, handing over the command it
+stopped and that command's subject:
+
+```jsonc
+{ "command": "cancel", "target": "storage",
+  "subject": { "command": "get", "subject": { "remote": "/Channels/Dusk/take.wav", "local": "C:\\Channels\\Dusk\\take.wav.part", "size": 48211022 } } }
+```
+
+A plugin whose transfers end with its process answers `{}`. One whose
+service moves files in a server of its own - a daemon that goes on once the
+client that asked has gone - tells that server to stop, and takes away what
+it wrote of the file. kilna asks once and does not wait on the answer. A
+transfer may also be cut short by kilna itself stopping, with no `cancel`
+after it: the next `put` or `get` of the same file is the time to clear what
+the last one left.
 
 ## How metadata is merged
 
