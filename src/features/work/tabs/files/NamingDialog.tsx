@@ -60,18 +60,13 @@ export function NamingDialog({
       title={t('naming.title')}
       description={t('naming.body')}
       footer={
-        <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            {t('naming.cancel')}
-          </Button>
-          <Button
-            variant="primary"
-            disabled={shown.length === 0 || rename.isPending}
-            onClick={() => rename.mutate(shown)}
-          >
-            {t('naming.confirm', { count: shown.length })}
-          </Button>
-        </>
+        <Button
+          variant="primary"
+          disabled={shown.length === 0 || rename.isPending}
+          onClick={() => rename.mutate(shown)}
+        >
+          {t('naming.confirm', { count: shown.length })}
+        </Button>
       }
     >
       {plan.isPending ? (
