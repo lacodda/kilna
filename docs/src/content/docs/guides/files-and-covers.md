@@ -246,7 +246,9 @@ nothing else does. See
 on this machine (v0.164): a file dropped on the Files tab or attached goes to
 `raw/`, a cover's candidate to `candidates/`, the cover to `images/` - the
 folder's own level is for what the work is finished as. A file that already
-lies under the media folder is attached where it lies, never copied.
+lies under the media folder is attached where it lies, never copied. Taking a
+file off a work, or emptying the trash, never deletes a file in a work's
+folder: it is yours.
 
 **Settings → Files** says the rest (v0.191):
 
@@ -277,10 +279,9 @@ by the template.
 **Name by template** on the Files tab names the work's files again: it shows
 each as it is called and as the template calls it, and renames exactly that.
 Files already named by the template stay. The file the work is finished as
-is not renamed, and a folder shared by several works is not offered. One
-**Undo** puts every name back. Taking a file
-off a work, or emptying the trash, never deletes a file in a work's folder:
-it is yours.
+is not renamed. A folder shared by several works is not renamed either - each
+file there is named after the work that has it - and the dialog says so. One
+**Undo** puts every name back.
 
 **Otherwise a file is copied into the workspace**, not pointed at where it
 lay - a style's picture, a card's, a work's in a space with no media folder.

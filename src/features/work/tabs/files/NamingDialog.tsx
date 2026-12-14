@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import { renameByTemplate } from '@/lib/api/folders'
 import type { Renaming } from '@/lib/api/types'
 import { announceEdited } from '@/lib/edited'
+import { humanError, isRefusal } from '@/lib/errors'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -79,7 +80,11 @@ export function NamingDialog({
           <Skeleton className="h-4 w-3/4" />
         </div>
       ) : plan.isError ? (
-        <p className="text-sm text-bad">{t('naming.failed')}</p>
+        // A refusal says why - a shared folder, no template; anything else
+        // is a folder that could not be read.
+        <p className="text-sm text-bad">
+          {isRefusal(plan.error) ? humanError(plan.error) : t('naming.failed')}
+        </p>
       ) : shown.length === 0 ? (
         <p className="text-sm text-dim">{t('naming.nothing')}</p>
       ) : (

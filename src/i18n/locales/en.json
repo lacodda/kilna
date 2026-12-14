@@ -4598,6 +4598,10 @@
       "blankTitle": "A work's title cannot be blank.",
       "planBooked": "A day in the plan is for a work with no day of its own; this one goes out on {{day}}.",
       "planReleased": "A day in the plan is for a work that has not gone out; this one is out."
+    },
+    "naming": {
+      "noTemplate": "The space names no files by a template.",
+      "sharedFolder": "This folder is shared by several works: each names its own files."
     }
   },
   "proposalBody": {

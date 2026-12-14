@@ -292,3 +292,32 @@ fn a_works_files_are_named_again_by_the_template() {
     assert_eq!(refused.refusal().map(|r| r.code), Some("folder.nameTaken"));
     assert!(still.is_file() && take.is_file());
 }
+
+/// A work's files are not named again where there is no template to name
+/// them by, or where the folder is shared by several works and names each
+/// file after the work that has it: refused, not "nothing to rename".
+#[test]
+fn a_plan_is_refused_without_a_template_or_in_a_shared_folder() {
+    let at = place();
+    at.lay("raw/take.wav", b"one");
+    let refused = |at: &Place| {
+        crate::naming::plan::for_work(&at.conn, &at.work)
+            .unwrap_err()
+            .refusal()
+            .map(|refusal| refusal.code)
+    };
+    // `place` keeps the names files come with.
+    assert_eq!(refused(&at), Some("naming.noTemplate"));
+
+    at.files(|files| files.naming.by_template = true);
+    let mut config = crate::profile::config_for(&at.conn, &at.profile_id).unwrap();
+    let video = config
+        .work_kinds
+        .iter_mut()
+        .find(|kind| kind.key == "video")
+        .expect("a video kind");
+    video.folder = Some("videos/all".into());
+    video.files_named = Some("{title}".into());
+    crate::profile::update_config(&at.conn, &at.profile_id, &config).unwrap();
+    assert_eq!(refused(&at), Some("naming.sharedFolder"));
+}

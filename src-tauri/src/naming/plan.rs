@@ -15,7 +15,7 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
 use super::{Filling, Role, fill, fits, numbers, strip_tails};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::media_kind::{MediaKind, by_name};
 use crate::work::Work;
 use crate::work_files::{FileRole, Lies, WorkFile};
@@ -31,17 +31,20 @@ pub struct Renaming {
 }
 
 /// The files of a work's folder that the template names otherwise than
-/// they are named, each with the name it would take. Empty when the space
-/// keeps the names files come with, or the work's folder is shared.
+/// they are named, each with the name it would take; empty when every one
+/// is named by it already. Refused, rather than empty, when there is no
+/// template to name by (`naming.noTemplate`) or the folder is shared by
+/// several works, whose files are named after the work that has each
+/// (`naming.sharedFolder`): "nothing to rename" would not be true.
 pub fn for_work(conn: &Connection, work: &Work) -> Result<Vec<Renaming>> {
     let config = crate::profile::config_for(conn, &work.profile_id)?;
     let naming = config.files().naming;
     let language = super::language_of(&naming);
     if !naming.by_template || naming.template.trim().is_empty() {
-        return Ok(Vec::new());
+        return Err(Error::refused("naming.noTemplate"));
     }
     if crate::folder::named_prefix(conn, &config, work).is_some() {
-        return Ok(Vec::new());
+        return Err(Error::refused("naming.sharedFolder"));
     }
     let listed = crate::work_files::of_work(conn, &config, work)?;
     let Some(dir) = listed.folder.path.as_deref().map(PathBuf::from) else {

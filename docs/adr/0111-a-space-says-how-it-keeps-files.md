@@ -84,8 +84,9 @@ video channel keep their files differently, and one person keeps both.
   shows each file of the work's folder as it is called and as the template
   calls it, and renames exactly what it showed, as one gesture: one undo
   puts every name back. A file named by the template already is left alone.
-  The file the work is finished as is not renamed, and a folder shared by
-  several works is not offered: its names belong to more than one work.
+  The file the work is finished as is not renamed. A folder shared by
+  several works is refused (`naming.sharedFolder`): its names belong to more
+  than one work, and "nothing to rename" would not be true.
   The plan is checked again before anything moves: a file gone or a name
   taken since refuses the whole renaming, and nothing is renamed.
 
