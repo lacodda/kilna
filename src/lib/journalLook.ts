@@ -254,6 +254,7 @@ const LOOKS: Readonly<Record<string, readonly [JournalTone, LucideIcon]>> = {
   'proposal.batch': ['accent', Sparkles],
   'proposal.short': ['accent', Sparkles],
   'proposal.shortStyle': ['accent', Sparkles],
+  'proposal.profile': ['accent', Sparkles],
   'assistant.batchStarted': ['accent', Sparkles],
   'assistant.overBudget': ['warn', Wallet],
 
