@@ -1,5 +1,6 @@
 pub mod manifest;
 pub mod settings;
+pub mod storage;
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -260,6 +261,11 @@ pub struct Outcome {
     /// the plugin says it - shown, never kept in the space.
     #[serde(default)]
     pub quota: Option<PluginQuota>,
+    /// What a cloud holds, as a storage command reads it (v0.193, ADR
+    /// 0113): the file sent or fetched as it stands there, or every file
+    /// and folder under the one listed.
+    #[serde(default)]
+    pub entries: Vec<storage::Entry>,
 }
 
 /// One result of several a command offers to choose from.
@@ -517,8 +523,12 @@ pub struct Run<'a> {
 /// stdout, so a plugin can be written in any language. Plugins live for the
 /// duration of a call; nothing here starts a service.
 pub fn invoke(path: &Path, invocation: &Invocation<'_>, run: Run<'_>) -> Result<Outcome> {
-    let payload = serde_json::to_vec(invocation)?;
+    invoke_raw(path, &serde_json::to_vec(invocation)?, run)
+}
 
+/// Run one call of one plugin with what it is handed already written: a
+/// command on a row, or a storage command (v0.193).
+pub(crate) fn invoke_raw(path: &Path, payload: &[u8], run: Run<'_>) -> Result<Outcome> {
     let mut run_it = command(path);
     run_it
         .arg("run")
@@ -534,7 +544,7 @@ pub fn invoke(path: &Path, invocation: &Invocation<'_>, run: Run<'_>) -> Result<
             .stdin()
             .take()
             .ok_or_else(|| Error::Internal("the plugin's stdin was not piped".into()))?;
-        if let Err(error) = stdin.write_all(&payload) {
+        if let Err(error) = stdin.write_all(payload) {
             // A plugin is allowed to answer without reading its input; if it
             // exits first, the write sees a closed pipe. The verdict still
             // arrives through stdout and the exit status, so only a failure
@@ -569,6 +579,7 @@ pub fn invoke(path: &Path, invocation: &Invocation<'_>, run: Run<'_>) -> Result<
             score: None,
             candidates: Vec::new(),
             quota: None,
+            entries: Vec::new(),
         });
     }
 

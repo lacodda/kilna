@@ -420,6 +420,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0067_file_index.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 68,
+        name: "cloud",
+        sql: include_str!("../../migrations/0068_cloud.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what
