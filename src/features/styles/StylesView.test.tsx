@@ -261,8 +261,9 @@ describe('the style dictionary', () => {
     await settled(client)
 
     expect(backend.argsOf('create_style_brick')).toHaveLength(1)
+    // Asked of nothing: a style's picture is no work's file (v0.191).
     expect(backend.argsOf('attach_asset')).toEqual([
-      { source: 'C:\\refs\\dusk.png', asset: { style_brick_id: MADE } },
+      { source: 'C:\\refs\\dusk.png', asset: { style_brick_id: MADE }, twin: null },
     ])
     expect(await screen.findByText(en.styles.notPictures.replace('{{count}}', '1'))).toBeVisible()
     expect(await screen.findByRole('textbox', { name: en.styles.name })).toHaveValue(
