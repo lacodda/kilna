@@ -481,6 +481,44 @@ folder, for files you moved yourself.
 
 See [ADR 0112](https://github.com/lacodda/kilna/blob/main/docs/adr/0112-a-media-folder-moves-whole-or-not-at-all.md).
 
+### Keeping files in a cloud
+
+A space can keep its files in a cloud too (v0.193), and free the disk of the
+works you no longer touch. It needs a storage plugin - `kilna-plugin-mega`
+keeps them in MEGA - put beside kilna like any
+[plugin](/kilna/guides/writing-a-plugin/#keeping-files-in-a-cloud).
+
+**Settings → Files → Cloud** names the plugin, the folder in the cloud and
+what a freed file becomes: it goes to the recycle bin by default, so the
+space comes back once the bin is emptied, or it is deleted at once. A file
+goes to the same place under the cloud folder as it has under the media
+folder: `C:\Channels\Dusk\2026-12\take.wav` with the folder `/Channels/Dusk`
+lands at `/Channels/Dusk/2026-12/take.wav`, and the cloud reads like the disk
+without kilna. Once the profile is saved:
+
+- **Take what is there** reads the cloud folder and marks every file the disk
+  has at the same size as already in the cloud. Nothing is sent: a cloud
+  filled by hand or by another program counts as it is.
+- **Send everything** sends every file the cloud does not hold as it stands,
+  one at a time, in the background. The queue is listed below it, with the
+  file in hand and how far along, and goes on after a restart. A transfer
+  that failed says why and is tried again on asking.
+
+In a work's Files tab each file says how it stands with the cloud - in it,
+changed since it went, on its way and how far, failed and why. A file's menu
+sends it, sends it again once it changed, or **frees its space**: the file
+goes up if it is not there yet, kilna asks the cloud for it again on its own
+and checks the size, and only then does the file leave the disk - and only
+if it is still the file that went. **Free space** in the tab's head does that
+for the whole work, all but the cover it wears.
+
+A freed file keeps its place in the tab, by a picture kilna takes of it
+before it leaves - a still is drawn small, a video by a frame a second in -
+in grey, with a cloud on it. A click brings it back to where it was. A file
+the cloud holds that nothing on the disk has is drawn the same way.
+
+See [ADR 0113](https://github.com/lacodda/kilna/blob/main/docs/adr/0113-a-cloud-is-a-plugin-and-a-file-leaves-the-disk-only-once-it-is-there.md).
+
 ### Moving the folders to a new layout
 
 A folder is found by its template, so a template changed in the profile
