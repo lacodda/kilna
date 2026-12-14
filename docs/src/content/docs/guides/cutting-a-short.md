@@ -35,7 +35,7 @@ the short's folder, where kilna finds it as the short's
    **Settings → Shorts**. **Settings → Plugins** holds only where the file
    goes inside the short's folder and how well it is encoded.
 4. **Folders.** The short needs a folder of its own, and the video it is cut
-   from a finished file: a media folder in **Settings → Data**, a folder for
+   from a finished file: a media folder in **Settings → Files**, a folder for
    each kind - Studio ships `{kind}s/{id}`, a folder per work - and
    a rule for the finished file. The Build tab says which of these is missing.
 

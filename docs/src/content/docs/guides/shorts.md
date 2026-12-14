@@ -45,7 +45,7 @@ its Files tab. It says what stands in the way, or that nothing does:
 
 - *Nothing to cut yet* — the splice is empty.
 - *No folder on disk to find its file in* — set the media folder in
-  **Settings → Data**, or name the folder of the video's kind.
+  **Settings → Files**, or name the folder of the video's kind.
 - *No finished file yet* — nothing in the video's folder matches its kind's
   rule: the clip is not rendered, or lies somewhere the rule does not look.
 - *Its kind names no rule* — choose the clip on the video's Files tab.

@@ -64,7 +64,7 @@ long its stretches run, where its words come from, and what it still lacks.
 | --- | --- |
 | *No stretch is marked yet* | Mark one on the [Cuts](/kilna/guides/shorts/) tab. |
 | *…which a stretch is cut from, has no finished file* | Render the video, or choose its file on its Files tab. |
-| *The short has no folder on disk* | Set the media folder in **Settings → Data**. |
+| *The short has no folder on disk* | Set the media folder in **Settings → Files**. |
 | *No cover is chosen* | The short is built without its cover at the end; choose one on its [Cover](/kilna/guides/the-cover/) tab to have it. |
 
 **Build the short** draws the layers of the frame, hands them over and runs
