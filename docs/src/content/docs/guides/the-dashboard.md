@@ -102,6 +102,14 @@ tier or of a kind of work than the profile's
 ask - *November: 2 releases of the tier "Strong" short of the month's goal*.
 And since v0.105, one of [your own lines](#your-own-lines) whose day has come.
 
+**Findings stand in groups, one per reason**, each with its count: planned
+days coming, days passed and not marked out, lines whose day came, releases
+out without a link, months short of the rhythm or of their goals first; then
+weak work holding a slot, work judged and not booked, scores older than their
+text, work with no score and drafts that have not moved. A reason with a day
+to it stands open; the others are folded until you open them, and kilna
+remembers what you opened and folded.
+
 **Nothing here changes anything.** A finding names a work and what is off about
 it; clicking the text opens the work at the tab that answers it. Where a profile
 action fits the complaint, it is offered as a button — pressing it starts that

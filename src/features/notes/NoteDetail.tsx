@@ -27,6 +27,7 @@ import { NoteBodyEditor } from '@/features/notes/NoteBodyEditor'
 import { NoteTagAdder } from '@/features/notes/NoteTagAdder'
 import { PromoteNoteDialog } from '@/features/notes/PromoteNoteDialog'
 import { useNoteBody } from '@/features/notes/useNoteBody'
+import { useKeptScroll } from '@/lib/trail'
 
 interface Props {
   note: Note
@@ -68,6 +69,8 @@ export function NoteDetail({ note, tags, startEditing, onTag, onGone }: Props) {
   )
 
   const [title, setTitle] = useState(note.title ?? '')
+  // How far down the note was read, for the way back and the rail (v0.197).
+  const kept = useKeptScroll('notes.note')
   const [editing, setEditing] = useState(startEditing)
   const [promoting, setPromoting] = useState(false)
   const [attaching, setAttaching] = useState(false)
@@ -242,7 +245,7 @@ export function NoteDetail({ note, tags, startEditing, onTag, onGone }: Props) {
       {/* The line's overlay bar, as every other part of a frame scrolls. The
           box being typed into takes the whole column and scrolls itself
           past it; the note read is a page that scrolls here. */}
-      <TextScroll label={t('notes.bodyLabel')}>
+      <TextScroll label={t('notes.bodyLabel')} viewportRef={kept}>
         {editing ? (
           // A picture pasted or dropped goes into the text (v0.93).
           <NoteBodyEditor

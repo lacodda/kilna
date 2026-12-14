@@ -65,9 +65,11 @@ describe('the dashboard', () => {
     const { client } = renderApp('/dashboard')
     await settled(client)
 
-    const line = (await screen.findByText('“Paper Lanterns” has not moved in a while')).closest(
-      'li',
-    )!
+    // Under its reason, folded: a draft that stalled has no day to it.
+    const stalled = await screen.findByRole('region', { name: en.findings.group['stale-draft'] })
+    expect(screen.queryByText('“Paper Lanterns” has not moved in a while')).toBeNull()
+    fireEvent.click(within(stalled).getByRole('button', { expanded: false }))
+    const line = screen.getByText('“Paper Lanterns” has not moved in a while').closest('li')!
     fireEvent.click(within(line).getByRole('button', { name: en.findings.dismiss }))
     await settled(client)
 
@@ -81,6 +83,19 @@ describe('the dashboard', () => {
       { key: { kind: 'stale-draft', work_id: IDS.song, complaint: 'stale-draft:2' } },
       { key: { kind: 'ready-unscheduled', work_id: IDS.song, complaint: 'ready-unscheduled' } },
     ])
+  })
+
+  it('remembers a reason opened, and one folded, the next time it is drawn (v0.197)', async () => {
+    const first = renderApp('/dashboard')
+    await settled(first.client)
+    const reason = () => screen.findByRole('region', { name: en.findings.group['stale-draft'] })
+    fireEvent.click(within(await reason()).getByRole('button', { expanded: false }))
+    first.unmount()
+
+    const again = renderApp('/dashboard')
+    await settled(again.client)
+    expect(within(await reason()).getByRole('button', { expanded: true })).toBeVisible()
+    expect(screen.getByText('“Paper Lanterns” has not moved in a while')).toBeVisible()
   })
 
   it('shows what the assistant is running and on which work, and says what waits once', async () => {

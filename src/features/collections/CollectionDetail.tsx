@@ -26,7 +26,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { InlineField, numberCodec } from '@/components/ui/inline-field'
 import { Progress } from '@/components/ui/progress'
 import { ReorderGrip, ReorderIndicator, useReorder } from '@/components/ui/reorderable-list'
-import { useListOrder } from '@/lib/trail'
+import { useEntryState, useKeptScroll, useListOrder } from '@/lib/trail'
 import { DatePicker } from '@/components/DatePicker'
 import { Pane } from '@/components/ui/frame'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
@@ -79,7 +79,9 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
   const [publishing, setPublishing] = useState(false)
   // The works as a table to fill in (v0.152), and the days they are planned
   // on - a draft's day is its slot's.
-  const [asTable, setAsTable] = useState(false)
+  const [asTable, setAsTable] = useEntryState('collection.asTable', false)
+  // How far down the collection was read, for the way back and the rail.
+  const kept = useKeptScroll('collection')
   // One task for the whole month (v0.153, FR-20 20.4): a chat of its own,
   // asked to write every draft in one pass and to answer with one proposal
   // the checklist reads before anything is written.
@@ -167,6 +169,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
   return (
     <Pane
       label={collection.title}
+      viewportRef={kept}
       bodyClassName="flex flex-col gap-4 p-3"
       head={
         <>

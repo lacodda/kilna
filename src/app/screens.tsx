@@ -226,7 +226,8 @@ export const SCREENS: readonly ScreenSpec[] = [
   },
   {
     // The section is part of the address, like a card's tab: the rail's
-    // Settings link lands on the first one. Only the section scrolls, and the
+    // Settings link goes back to the section left, and from Settings itself
+    // to the first one (v0.197). Only the section scrolls, and the
     // list of sections stands.
     key: 'settings',
     path: '/settings/:section?',

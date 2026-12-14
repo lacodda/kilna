@@ -5,6 +5,7 @@ import {
   NEAREST_LIMIT,
   SCHEDULE_LIMIT,
   aside,
+  byReason,
   decide,
   isQuiet,
   subjectOf,
@@ -343,6 +344,32 @@ describe('aside', () => {
     )
 
     expect(aside(standing, decisions).map((f) => f.kind)).toEqual(['stale-score'])
+  })
+})
+
+describe('byReason', () => {
+  const one = (kind: Finding['kind'], workId: string): Finding => ({
+    kind,
+    workId,
+    title: workId,
+    complaint: `${kind}:${workId}`,
+  })
+
+  it('groups by reason, a day coming or gone first, each in the order found (v0.197)', () => {
+    const groups = byReason([
+      one('stale-draft', 'a'),
+      one('no-link', 'b'),
+      one('stale-draft', 'c'),
+      one('work-plan-due', 'd'),
+      one('stale-score', 'e'),
+    ])
+    expect(groups.map((group) => [group.kind, group.dated])).toEqual([
+      ['work-plan-due', true],
+      ['no-link', true],
+      ['stale-score', false],
+      ['stale-draft', false],
+    ])
+    expect(groups.at(-1)?.findings.map((finding) => finding.workId)).toEqual(['a', 'c'])
   })
 })
 

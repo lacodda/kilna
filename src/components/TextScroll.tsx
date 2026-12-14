@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { ScrollArea } from '@/components/ui/scroll-area'
 
 /**
@@ -16,11 +16,21 @@ import { ScrollArea } from '@/components/ui/scroll-area'
  * Held to the vertical axis, as the frame's `Scroll` is: a text wraps to the
  * column rather than pushing it wider.
  */
-export function TextScroll({ label, children }: { label: string; children: ReactNode }) {
+export function TextScroll({
+  label,
+  viewportRef,
+  children,
+}: {
+  label: string
+  /** The box that scrolls, for a caller that keeps its place. */
+  viewportRef?: Ref<HTMLDivElement>
+  children: ReactNode
+}) {
   return (
     <ScrollArea
       label={label}
       orientation="vertical"
+      viewportRef={viewportRef}
       className="flex-1"
       viewportClassName="*:flex! *:min-h-full! *:flex-col!"
     >

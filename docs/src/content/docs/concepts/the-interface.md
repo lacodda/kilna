@@ -167,10 +167,16 @@ scrolled to - the catalogue, the dashboard's findings, notes, the canon, the
 register, styles, collections, comments, history and the trash - and the row
 you left by is marked, so the next one down is one look away. The calendar is
 on the month you left, with its pane and filters; the catalogue keeps its
-groups and the ones you folded; every screen keeps the filters you set. Going
-to the same screen again from the left menu is a fresh visit: it starts at
-the top, unfiltered by anything but what lasts on purpose, such as the
-catalogue's filter and sort.
+groups and the ones you folded; every screen keeps the filters you set, and
+the card or the note it had open, read as far down as you had read it.
+
+**The left menu goes back to a screen as you left it** too, for as long as
+kilna is open: Settings on the section you were in, Notes on the same kind,
+shelf, tag, search and open note, the canon on its card under the same lens,
+each list scrolled as it was and the row you left by marked. The palette and
+the screen keys (`G` then a letter) go the same way. **Pressing the lit entry
+of the screen you are on starts it afresh** - at its top, nothing chosen,
+nothing open.
 
 ## The next work
 

@@ -22,6 +22,7 @@ import { PickWorkDialog } from '@/components/PickWorkDialog'
 import { LineItem } from '@/features/notes/LineItem'
 import { PromoteNoteDialog } from '@/features/notes/PromoteNoteDialog'
 import { Shelves } from '@/features/notes/Shelves'
+import { useEntryState } from '@/lib/trail'
 
 /** How many rows are drawn at first, and how many more each "show more". */
 const PAGE = 200
@@ -64,9 +65,12 @@ export function LineBank({ kind, filter, tag, filtered: narrowed, total }: Props
   const lines = useQuery(queries.lines(filter))
   const shelves = useQuery(queries.shelves())
   const catalogue = useQuery(queries.catalogue())
-  const [scope, setScope] = useState<LineScope>(ALL_LINES)
-  const [draft, setDraft] = useState('')
-  const [shown, setShown] = useState(PAGE)
+  // The shelf on show, how far down the list was shown and what was being
+  // typed belong to the entry of the history (v0.197): back from a work, or
+  // from the rail, the bank is as it was left.
+  const [scope, setScope] = useEntryState<LineScope>('notes.lines.scope', ALL_LINES)
+  const [draft, setDraft] = useEntryState('notes.lines.draft', '')
+  const [shown, setShown] = useEntryState('notes.lines.shown', PAGE)
   const [attaching, setAttaching] = useState<LineRow | null>(null)
   const [promoting, setPromoting] = useState<LineRow | null>(null)
   // The shelf a carried phrase is over, lit while it is.
@@ -80,7 +84,7 @@ export function LineBank({ kind, filter, tag, filtered: narrowed, total }: Props
     scope === ALL_LINES || scope === NO_SHELF || shelfOf(scope, list) !== null ? scope : ALL_LINES
   const shelf = shelfOf(current, list)
   // The work the phrases arose at, to narrow to one (v0.145, FR-09 9.3).
-  const [origin, setOrigin] = useState('')
+  const [origin, setOrigin] = useEntryState('notes.lines.origin', '')
   const visible = useMemo(
     () =>
       linesIn(current, rows, list).filter(

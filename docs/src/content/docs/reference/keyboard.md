@@ -28,6 +28,9 @@ no letter either.
 | `G` `T` | Trash |
 | `G` `S` | Settings |
 
+A screen opens as you left it, the way its entry in the left menu goes back
+to it; the keys of the screen you are on start it afresh.
+
 The sequence waits about a second and a half for its second key. If none arrives,
 or the key goes nowhere, the sequence is dropped and nothing happens — a forgotten
 `G` never turns a later keystroke into a jump.

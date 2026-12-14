@@ -5,7 +5,7 @@ import { nextTheme, useTheme, type Theme } from '@/lib/theme'
 import { nextLanguage, useLanguage } from '@/lib/language'
 import { useProfile } from '@/lib/useProfile'
 import { onRail, railAt, SOON, type ScreenSpec } from '@/app/screens'
-import { homeOf } from '@/lib/trail'
+import { doorTo, homeOf } from '@/lib/trail'
 import { NavColumn, NavGroup, NavRail, NavSpacer, type NavRailItem } from '@/components/ui/nav-rail'
 import { SpaceSwitcher } from '@/shell/SpaceSwitcher'
 
@@ -27,9 +27,6 @@ function entryOf(screen: ScreenSpec, label: string): NavRailItem {
   const Icon = screen.rail!.icon
   return { id: screen.key, label, icon: <Icon /> }
 }
-
-/** A screen's entry is a link to it: the rail puts its clothes on the router's. */
-const asLink = (item: NavRailItem) => <Link to={`/${item.id}`} />
 
 interface Props {
   /** Icons only: the words and the version chips are dropped, the names move
@@ -81,6 +78,13 @@ export function Sidebar({ compact }: Props) {
   // A work lights the place it was opened from (v0.194): the calendar for a
   // work opened from the calendar, the catalogue for one opened by a search.
   const active = railAt(homeOf(key, pathname))
+  // A screen's entry is a link to it, the rail putting its clothes on the
+  // router's: back to the screen as it was left, or - the screen open now -
+  // to its start (v0.197).
+  const asLink = (item: NavRailItem) => {
+    const door = doorTo(item.id, pathname)
+    return <Link to={door.to} state={door.state} />
+  }
   const run = { activeId: active, collapsed: compact, render: asLink }
 
   return (

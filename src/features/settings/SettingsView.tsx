@@ -21,6 +21,7 @@ import { ProfileSection } from '@/features/settings/ProfileSection'
 import { ShortsSection } from '@/features/settings/ShortsSection'
 import { SpacesSection } from '@/features/settings/SpacesSection'
 import { useProfileDraft } from '@/features/settings/useProfileDraft'
+import { useKeptScroll } from '@/lib/trail'
 
 /**
  * The sections of Settings, in the order they are listed.
@@ -106,6 +107,8 @@ export function SettingsView() {
   const draft = useProfileDraft()
   const space = useQuery(queries.currentSpace()).data?.space
   const cutsShorts = useProfile().config.work_kinds.some((kind) => kind.excerpt === true)
+  // How far down the section was, for the way back and the rail (v0.197).
+  const kept = useKeptScroll('settings.section')
 
   if (!isSection(section)) {
     return <Navigate to={`/settings/${DEFAULT_SECTION}`} replace />
@@ -177,7 +180,10 @@ export function SettingsView() {
           </Pane>
         }
         detail={
+          // Each section its own box: one opened starts at its top.
           <Pane
+            key={section}
+            viewportRef={kept}
             label={t(`settings.section.${section}`)}
             bodyClassName="flex flex-col px-4.5 py-4"
             // The profile is the one section with a Save: its bar stands at

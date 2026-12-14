@@ -39,6 +39,7 @@ import { SaveState, useSaveStatus } from '@/components/ui/save-state'
 import { Textarea } from '@/components/ui/textarea'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
 import { ChannelField } from '@/features/comments/ChannelField'
+import { useKeptScroll } from '@/lib/trail'
 
 interface Props {
   comment: Comment
@@ -74,6 +75,8 @@ export function CommentDetail({
   const { config } = useProfile()
   const replier = commentAction(config.prompts, 'reply')
 
+  // How far down the comment was read, for the way back and the rail (v0.197).
+  const kept = useKeptScroll('comments.comment')
   const [reply, setReply] = useState(comment.reply ?? '')
   const [lastSaved, setLastSaved] = useState(comment.reply ?? '')
   const [editingBody, setEditingBody] = useState(false)
@@ -270,7 +273,7 @@ export function CommentDetail({
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+      <div ref={kept} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
         {/* What they said. Read as they wrote it; a click corrects a
             misreading, the one edit a comment usually needs. */}
         {editingBody ? (

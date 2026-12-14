@@ -28,6 +28,7 @@ import { Panel } from '@/components/ui/panel'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Table, TableBody, TableCell, TableHead, TableHeader } from '@/components/ui/table'
 import { RowMenu, type RowAction } from '@/components/RowMenu'
+import { RowStar } from '@/features/catalogue/RowStar'
 import { say } from '@/lib/toast'
 import { sayAlreadyThere } from '@/lib/bring'
 import { useBringing } from '@/components/useBringing'
@@ -414,7 +415,7 @@ export function CatalogueTable({
                     />
                   )
                 })}
-                <TableHeader className={cn('w-10', STUCK_HEADING, 'right-0')} />
+                <TableHeader className={cn('w-16', STUCK_HEADING, 'right-0')} />
               </tr>
             </TableHead>
             {/* Nothing matched, and the headings stay above the gap.
@@ -541,11 +542,20 @@ export function CatalogueTable({
                             />
                           ))}
 
+                          {/* The star at the row's end, beside its menu (v0.197):
+                              between the tick and the title it was a miss away
+                              from either, and a press meant for the title took
+                              a work's star away. The row's two ends are its
+                              two other purposes - the tick picks, the end
+                              acts - and its middle opens the work. */}
                           <TableCell className={cn('px-1 text-right', STUCK_RIGHT_MENU)}>
-                            <RowMenu
-                              label={t('catalogue.rowMenu', { title: row.title })}
-                              actions={actionsFor(row)}
-                            />
+                            <span className="inline-flex items-center gap-1">
+                              <RowStar row={row} />
+                              <RowMenu
+                                label={t('catalogue.rowMenu', { title: row.title })}
+                                actions={actionsFor(row)}
+                              />
+                            </span>
                           </TableCell>
                         </WorkRow>
                       ))}

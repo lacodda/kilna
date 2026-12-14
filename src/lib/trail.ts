@@ -46,6 +46,11 @@ export interface Entry {
    * walked through that list.
    */
   list?: string
+  /**
+   * Started fresh from the rail (v0.197): the screen's lit entry pressed
+   * again. Nothing the session kept for the screen is read back into it.
+   */
+  fresh?: boolean
   /** How far each of the entry's scrolling boxes was scrolled, by name. */
   scroll: Record<string, Scrolled>
 }
@@ -59,12 +64,20 @@ export interface Scrolled {
 export interface Arrival {
   /** The entry is a jump: see `Entry.jumped`. */
   jumped?: boolean
+  /**
+   * The entry carries on from this one, the last its screen stood on
+   * (v0.197): the rail going back to a screen finds it as it was left.
+   */
+  resume?: string
+  /** The entry starts its screen afresh: see `Entry.fresh`. */
+  fresh?: boolean
 }
 
 /** The state to navigate with for a jump. */
 export const JUMP: Arrival = { jumped: true }
 
 const KEY = 'kilna.trail'
+const LAST_KEY = 'kilna.trail.last'
 /** Entries kept for the session: an afternoon's walking, many times over. */
 const KEPT = 300
 
@@ -92,6 +105,23 @@ const orders = new Map<string, Map<string, readonly string[]>>()
 /** The list the last click or key on the open entry landed in. */
 let touched: { key: string; list: string } | null = null
 
+/**
+ * The last entry the window stood on for each screen, by the first part of
+ * its address (v0.197): where the rail goes back to. Kept for the session
+ * with the trail.
+ */
+const lastOf = new Map<string, string>()
+
+/**
+ * How many times each screen was started fresh from the rail: the screen
+ * is drawn anew each time, so nothing it held in its own state outlives the
+ * press.
+ */
+const generations = new Map<string, number>()
+
+/** The screen an address belongs to: the first part of its path. */
+const screenOf = (path: string) => path.split('?')[0]?.split('/')[1] ?? ''
+
 function load(): void {
   if (loaded) return
   loaded = true
@@ -103,6 +133,13 @@ function load(): void {
     for (const item of parsed) {
       if (Array.isArray(item) && typeof item[0] === 'string' && isEntry(item[1])) {
         entries.set(item[0], item[1])
+      }
+    }
+    const last: unknown = JSON.parse(sessionStorage.getItem(LAST_KEY) ?? '[]')
+    if (!Array.isArray(last)) return
+    for (const item of last) {
+      if (Array.isArray(item) && typeof item[0] === 'string' && typeof item[1] === 'string') {
+        lastOf.set(item[0], item[1])
       }
     }
   } catch {
@@ -127,15 +164,19 @@ function save(): void {
   if (saving !== undefined) return
   saving = setTimeout(() => {
     saving = undefined
-    while (entries.size > KEPT) {
-      const oldest = entries.keys().next().value
-      if (oldest === undefined) break
-      entries.delete(oldest)
-      views.delete(oldest)
-      orders.delete(oldest)
+    // The oldest go first - but not the last a screen stood on, which the
+    // rail goes back to however long ago it was.
+    const held = new Set(lastOf.values())
+    for (const key of [...entries.keys()]) {
+      if (entries.size <= KEPT) break
+      if (held.has(key)) continue
+      entries.delete(key)
+      views.delete(key)
+      orders.delete(key)
     }
     try {
       sessionStorage.setItem(KEY, JSON.stringify([...entries]))
+      sessionStorage.setItem(LAST_KEY, JSON.stringify([...lastOf]))
     } catch {
       // Storage full or blocked: the trail holds in memory and is lost on a
       // reload, which loses nothing that was not lost before.
@@ -153,11 +194,14 @@ export function forgetTrail(): void {
   entries.clear()
   views.clear()
   orders.clear()
+  lastOf.clear()
+  generations.clear()
   touched = null
   committed = null
   loaded = false
   try {
     sessionStorage.removeItem(KEY)
+    sessionStorage.removeItem(LAST_KEY)
   } catch {
     // Nothing kept to forget.
   }
@@ -199,10 +243,18 @@ function arrive(
   if (known !== undefined) return known
 
   const path = pathOf(location)
-  const { jumped } = arrivalOf(location.state)
+  const { jumped, resume, fresh } = arrivalOf(location.state)
   const before = previous === null ? undefined : entries.get(previous.key)
+  const resumed = resume === undefined ? undefined : entries.get(resume)
   let entry: Entry
-  if (previous !== null && type === 'PUSH') {
+  if (previous !== null && type === 'PUSH' && resumed !== undefined && resume !== undefined) {
+    // Back to a screen from the rail (v0.197): as the entry it was left on
+    // stood - its lists scrolled, the row it was left by, its own state.
+    entry = { path, from: previous, depth: 0, left: resumed.left, scroll: { ...resumed.scroll } }
+    const held = views.get(resume)
+    if (held !== undefined) views.set(location.key, new Map(held))
+    if (before !== undefined) before.left = path
+  } else if (previous !== null && type === 'PUSH') {
     const work = openWorkId(location.pathname)
     const sameWork = work !== undefined && openWorkId(previous.path.split('?')[0] ?? '') === work
     entry =
@@ -244,6 +296,11 @@ function arrive(
     // The first entry, or one whose story this session never saw.
     entry = { path, jumped: jumped === true, depth: 0, scroll: {} }
   }
+  if (fresh === true) {
+    entry.fresh = true
+    const screen = screenOf(path)
+    generations.set(screen, (generations.get(screen) ?? 0) + 1)
+  }
   entries.set(location.key, entry)
   save()
   return entry
@@ -259,6 +316,8 @@ export function useTrail(): void {
   arrive(location, type, committed)
   useEffect(() => {
     committed = { key: location.key, path: pathOf(location) }
+    lastOf.set(screenOf(location.pathname), location.key)
+    save()
   }, [location])
   // Which list a work is opened out of: the one the click or the key that
   // opens it lands in. One outside every list forgets it - but not one in a
@@ -323,6 +382,40 @@ export function neighboursOf(key: string, workId: string): Neighbours | undefine
   const index = ids.indexOf(workId)
   if (index < 0) return undefined
   return { previous: ids[index - 1], next: ids[index + 1], position: index + 1, total: ids.length }
+}
+
+/** Where a way to a screen leads, and what it hands the entry it makes. */
+export interface Door {
+  to: string
+  state?: Arrival
+}
+
+/**
+ * The way to a screen from the rail, the palette or its key (v0.197): back
+ * to the entry it was last left on, as it was left, for as long as the
+ * window is open. The screen the window is on, pressed again, starts
+ * afresh - at its top, nothing chosen, nothing open.
+ */
+export function doorTo(screen: string, pathname: string): Door {
+  load()
+  if (screenOf(pathname) === screen) return { to: `/${screen}`, state: { fresh: true } }
+  const last = lastOf.get(screen)
+  const entry = last === undefined ? undefined : entries.get(last)
+  if (last === undefined || entry === undefined) return { to: `/${screen}` }
+  return { to: entry.path, state: { resume: last } }
+}
+
+/**
+ * How many times a screen was started afresh: the screen is drawn under
+ * this as its key, so a fresh start drops whatever it held.
+ */
+export function generationOf(screen: string): number {
+  return generations.get(screen) ?? 0
+}
+
+/** Whether the entry was started afresh from the rail. */
+export function isFresh(key: string): boolean {
+  return entryOf(key)?.fresh === true
 }
 
 /** The way back from an entry: where to, and how many steps of the history. */
@@ -404,6 +497,13 @@ export function useKeptScroll(name: string): (node: HTMLElement | null) => void 
     let frame = 0
     const started = performance.now()
     unmark(node)
+
+    // A box that stays drawn while the history moves - a list beside the
+    // item it opened - stands where it stood: the new entry writes that
+    // down, so the way back, and the rail, find the list where it was.
+    if (target === undefined && entry !== undefined) {
+      keepScroll(key, name, { top: node.scrollTop, left: node.scrollLeft })
+    }
 
     const stop = () => {
       restoring = false
@@ -496,9 +596,14 @@ export function useEntryState<T>(
   let current = held
   if (held.key !== key) {
     // The entry changed under a screen that stays: the entry's own value
-    // when it has one, the screen's when it does not.
+    // when it has one, the screen's when it does not - written down for the
+    // new entry, so the way back to it, or the rail, finds it there too.
     const kept = views.get(key)
-    current = { key, value: kept?.has(name) === true ? (kept.get(name) as T) : held.value }
+    if (kept?.has(name) === true) current = { key, value: kept.get(name) as T }
+    else {
+      current = { key, value: held.value }
+      keepView(key, name, held.value)
+    }
     setHeld(current)
   }
 

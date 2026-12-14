@@ -140,6 +140,27 @@ describe('the catalogue', () => {
     expect(song.queryByText('Working on it')).toBeNull()
   })
 
+  it("keeps a row's star at its end, apart from the tick and the title (v0.197)", async () => {
+    backend.answer('update_work', ({ id }) => ({ id }))
+    const { client, rowOf } = await open()
+    const row = rowOf('Harbour Lights')
+    const star = within(row).getByRole('button', { name: en.work.star })
+    // The title's cell holds no star: a press that misses the title stays
+    // in the cell that opens the work.
+    const title = within(row).getByText('Harbour Lights', { exact: true }).closest('td')!
+    expect(within(title).queryByRole('button', { name: en.work.star })).toBeNull()
+    // It stands with the row's menu, at the end of the row.
+    const menu = en.catalogue.rowMenu.replace('{{title}}', 'Harbour Lights')
+    const end = within(row).getByRole('button', { name: menu }).closest('td')
+    expect(star.closest('td')).toBe(end)
+
+    await act(async () => {
+      fireEvent.click(star)
+    })
+    await settled(client)
+    expect(backend.argsOf('update_work')).toEqual([{ id: IDS.draft, patch: { bookmarked: true } }])
+  })
+
   it('raises a mark from its cell without opening the work (v0.139)', async () => {
     backend.answer('update_work', ({ id }) => ({ id }))
     const { client, main, rowOf } = await open()

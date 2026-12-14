@@ -467,6 +467,19 @@
       "rhythm-goal": "short of the month's goal",
       "line-due": "its day came",
       "work-plan-due": "its planned day is near"
+    },
+    "group": {
+      "unscored": "No score yet",
+      "stale-score": "Edited after the score",
+      "ready-unscheduled": "Judged, nothing booked",
+      "weak-scheduled": "Weak work holding a slot",
+      "stale-draft": "Not moved in a while",
+      "no-link": "Out without a link",
+      "unmarked": "Day passed, not marked out",
+      "rhythm-gap": "Short of the rhythm",
+      "rhythm-goal": "Short of the month's goal",
+      "line-due": "Lines whose day came",
+      "work-plan-due": "Planned days"
     }
   },
   "focus": {

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { SectionNav } from '@/components/ui/section-nav'
 import { Frame, ListDetail, Pane } from '@/components/ui/frame'
 import { SimpleVideoTool } from '@/features/tools/SimpleVideoTool'
+import { useKeptScroll } from '@/lib/trail'
 
 /**
  * The tools that work on files from disk rather than on the space's works
@@ -27,6 +28,8 @@ function isTool(value: string | undefined): value is Tool {
 export function ToolsView() {
   const { t } = useTranslation()
   const { tool } = useParams()
+  // How far down the tool was, for the way back and the rail (v0.197).
+  const kept = useKeptScroll('tools.tool')
 
   if (!isTool(tool)) return <Navigate to={`/tools/${TOOLS[0]}`} replace />
 
@@ -53,7 +56,12 @@ export function ToolsView() {
           </Pane>
         }
         detail={
-          <Pane label={t(WORDS[tool].name)} bodyClassName="flex flex-col gap-3 px-4.5 py-4">
+          <Pane
+            key={tool}
+            label={t(WORDS[tool].name)}
+            viewportRef={kept}
+            bodyClassName="flex flex-col gap-3 px-4.5 py-4"
+          >
             <SimpleVideoTool />
           </Pane>
         }

@@ -25,7 +25,7 @@ import { Titlebar } from '@/shell/Titlebar'
 import { Panel } from '@/components/ui/panel'
 import { AppShell, Screen } from '@/components/ui/app-shell'
 import { drawn, screenAt } from '@/app/screens'
-import { useTrail } from '@/lib/trail'
+import { generationOf, useTrail } from '@/lib/trail'
 
 export default function App() {
   const { t } = useTranslation()
@@ -125,7 +125,8 @@ export default function App() {
 
             {/* Keyed by the screen so the entry animation replays on
                 navigation, but not when moving between works inside the same
-                screen.
+                screen - and by how often the screen was started afresh from
+                the rail, which draws it anew (v0.197).
 
                 This box does not scroll, and neither does any screen: each
                 is held against the height it is handed and lays itself out
@@ -134,7 +135,7 @@ export default function App() {
                 point. `data-screen-area` is how the tests find it to hold
                 every screen to that (`app/smoke.test.tsx`). */}
             <div
-              key={screen}
+              key={`${screen}:${generationOf(screen)}`}
               data-screen-area
               className="screen-in flex min-h-0 flex-1 flex-col overflow-hidden"
             >
