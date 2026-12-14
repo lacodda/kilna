@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 use crate::assistant::proposal::{self, PackagedVersion, Proposal};
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, arg, find_work, pretty, required};
+use crate::mcp::call::{Call, Page, arg, find_work, pretty, required};
 use crate::mcp::deliver::deliver;
 use crate::work;
 use crate::{profile, release};
@@ -106,6 +106,159 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
         answer["cross_spaces_queue"] = Value::Array(queued);
     }
     pretty(&answer)
+}
+
+/// `outgoing`: what goes out over a span of days (v0.188, ADR 0108) - each
+/// release as the window's put-out-by-hand step gives it: the file its
+/// place is handed, the cover, the fields and the meta it goes out under,
+/// its door's label and link patterns, and the moment, on its clock and as
+/// an instant. What cannot go out yet, or is out already, comes apart with
+/// why. A span is `from`..`to` or a `month`; without either, the next 31
+/// days from today on the rhythm's clock. `out` reads what is out already
+/// as steps too, `undated` adds what has no day yet, and `every` is every
+/// release of the space - what a script that links a channel reads.
+pub(super) fn outgoing(call: &Call) -> Result<String> {
+    let Call {
+        conn,
+        profile,
+        config,
+        args,
+        ..
+    } = *call;
+    let today = today_for(config);
+    let flag = |key: &str| args.get(key).and_then(Value::as_bool).unwrap_or(false);
+    let every = flag("every");
+    if every
+        && ["from", "to", "month"]
+            .iter()
+            .any(|key| args.contains_key(*key))
+    {
+        return Err(Error::refused("mcp.everyOrSpan"));
+    }
+    let span = if every {
+        None
+    } else {
+        Some(span(args, today)?)
+    };
+    let reach = crate::studio::Reach {
+        span: span.clone(),
+        out: every || flag("out"),
+        undated: every || flag("undated"),
+    };
+    let today = today.to_string();
+    let door = arg(args, "door");
+    if let Some(door) = door
+        && !config.all_release_kinds().iter().any(|one| one.key == door)
+    {
+        let known: Vec<String> = config
+            .all_release_kinds()
+            .iter()
+            .map(|one| one.key.clone())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        return Err(Error::refused("mcp.unknownDoor")
+            .param("door", door)
+            .param("known", known.join(", ")));
+    }
+    let works: Option<BTreeSet<String>> = match args.get("works") {
+        None | Some(Value::Null) => None,
+        Some(Value::Array(named)) => Some(
+            named
+                .iter()
+                .map(|one| {
+                    let name = one
+                        .as_str()
+                        .ok_or_else(|| Error::refused("mcp.worksNotArray"))?;
+                    Ok(find_work(conn, &profile.id, name.trim())?.id)
+                })
+                .collect::<Result<_>>()?,
+        ),
+        Some(_) => return Err(Error::refused("mcp.worksNotArray")),
+    };
+    let keep = |release: &release::Release| {
+        door.is_none_or(|door| release.kind == door)
+            && works
+                .as_ref()
+                .is_none_or(|works| works.contains(&release.work_id))
+    };
+    let mut pack = crate::studio::outgoing(conn, &profile.id, &reach, &today)?;
+    pack.items.retain(|item| keep(&item.release));
+    pack.skipped.retain(|skip| {
+        works
+            .as_ref()
+            .is_none_or(|works| works.contains(&skip.work_id))
+            && door.is_none_or(|door| skip.release_kind.as_deref() == Some(door))
+    });
+    let items = pack
+        .items
+        .iter()
+        .map(serde_json::to_value)
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    let mut answer = Page::of(args, 100).cut("items", items);
+    if let Some((from, to)) = span {
+        answer.insert("from".into(), json!(from));
+        answer.insert("to".into(), json!(to));
+    }
+    answer.insert("skipped".into(), serde_json::to_value(&pack.skipped)?);
+    pretty(&answer)
+}
+
+/// Today on the rhythm's clock, the day a channel lives by; on this
+/// machine's when the rhythm names no zone.
+fn today_for(config: &crate::profile::config::ProfileConfig) -> jiff::civil::Date {
+    let zone = config
+        .rhythm
+        .as_ref()
+        .and_then(|rhythm| rhythm.timezone.as_deref())
+        .and_then(|name| jiff::tz::TimeZone::get(name).ok())
+        .unwrap_or_else(jiff::tz::TimeZone::system);
+    jiff::Timestamp::now().to_zoned_datetime(zone).date()
+}
+
+/// The days `outgoing` reads: `from`..`to`, both inside, or a `month`; the
+/// 31 days from `today` when neither is given.
+fn span(
+    args: &serde_json::Map<String, Value>,
+    today: jiff::civil::Date,
+) -> Result<(String, String)> {
+    let day = |key: &str| -> Result<Option<jiff::civil::Date>> {
+        arg(args, key)
+            .map(|value| {
+                value.parse::<jiff::civil::Date>().map_err(|_| {
+                    Error::refused("mcp.badDay")
+                        .param("key", key)
+                        .param("value", value)
+                })
+            })
+            .transpose()
+    };
+    if let Some(month) = arg(args, "month") {
+        if args.contains_key("from") || args.contains_key("to") {
+            return Err(Error::refused("mcp.monthOrSpan"));
+        }
+        let first = format!("{month}-01")
+            .parse::<jiff::civil::Date>()
+            .ok()
+            .filter(|_| month.len() == 7)
+            .ok_or_else(|| Error::refused("mcp.badMonth").param("value", month))?;
+        return Ok((first.to_string(), first.last_of_month().to_string()));
+    }
+    let from = day("from")?.unwrap_or(today);
+    let to = match day("to")? {
+        Some(to) => to,
+        None => from.checked_add(jiff::Span::new().days(30)).map_err(|_| {
+            Error::refused("mcp.badDay")
+                .param("key", "from")
+                .param("value", from.to_string())
+        })?,
+    };
+    if to < from {
+        return Err(Error::refused("mcp.backwardsSpan")
+            .param("from", from.to_string())
+            .param("to", to.to_string()));
+    }
+    Ok((from.to_string(), to.to_string()))
 }
 
 /// The most works of one neighbour's queue `calendar` names, strongest first:

@@ -30,10 +30,28 @@ pub(super) fn notes(call: &Call) -> Result<String> {
         ),
         None => None,
     };
+    // Notes carrying every one of these tags (v0.188): a script reads the
+    // notes it keeps by their tags, not a space's thousands of notes. A
+    // filter it cannot read is refused, never dropped: dropped, it would
+    // answer with every note.
+    let tags: Vec<String> = match args.get("tags") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(list)) => list
+            .iter()
+            .map(|one| {
+                one.as_str()
+                    .map(|tag| tag.trim().trim_start_matches('#').to_owned())
+                    .filter(|tag| !tag.is_empty())
+                    .ok_or_else(|| Error::refused("mcp.tagsNotArray"))
+            })
+            .collect::<Result<_>>()?,
+        Some(_) => return Err(Error::refused("mcp.tagsNotArray")),
+    };
     let filter = NoteFilter {
         work_id,
         search: arg(args, "query").map(str::to_owned),
         kind: arg(args, "kind").map(str::to_owned),
+        tag: tags.first().cloned(),
         state,
         ..NoteFilter::default()
     };
@@ -58,6 +76,13 @@ pub(super) fn notes(call: &Call) -> Result<String> {
     }
     let page = Page::of(args, 50);
     let mut notes = read_notes(conn, &profile.id, config, &filter, arg(args, "shelf"))?;
+    notes.retain(|shown| {
+        tags.iter().skip(1).all(|tag| {
+            shown["tags"]
+                .as_array()
+                .is_some_and(|carried| carried.iter().any(|one| one == tag))
+        })
+    });
     if page.summary {
         notes = notes.iter().map(note_summary).collect();
     }

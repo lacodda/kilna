@@ -426,7 +426,10 @@ fn initialize() -> Value {
     remembering them. The profile itself - its statuses, marks, stages, fields, the skills' \
     methods, the hours of its rhythm - is the person's document: `profile` reads it a piece at \
     a time, by a path, and `propose_profile` proposes changes to pieces of it, which the person \
-    keeps as one edit of the profile.",
+    keeps as one edit of the profile. A script reads kilna through these tools, never \
+    its database: `outgoing` reads what goes out over a span of days - each release with \
+    its file, cover, fields and moment as an instant - and `texts` the texts of many \
+    works in one call.",
     })
 }
 

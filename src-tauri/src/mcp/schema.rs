@@ -241,13 +241,35 @@ pub(super) fn tools() -> Vec<Value> {
         tool(
             "text",
             "The body of a version: the current version of a role by default, or the version \
-             named by id. Plain roles come back exactly as typed; markdown roles are markdown.",
+             named by id - which alone names its work too (v0.188). Plain roles come back \
+             exactly as typed; markdown roles are markdown.",
             json!({
                 "work": work_arg(),
                 "role": text_arg("A version role key; the profile's first role when omitted"),
-                "version": text_arg("A version id, to read a particular revision instead of the current one"),
+                "version": text_arg("A version id, to read a particular revision instead of the current one; with it, `work` may be left out"),
             }),
-            &["work"],
+            &[],
+        ),
+        tool(
+            "texts",
+            "The texts of many works in one call (v0.188): the `works` named, or every work of a \
+             `kind` - the oldest first, the newest with `newest: true` - each with its id, \
+             title, kind, status and when it was made, the version \
+             that stands for each of its roles (`text`'s answer: version, role, revision, \
+             label, reads_as, created_at, body), and `missing`, the roles it has no version \
+             of yet. `roles` keeps some roles only; `revisions: true` gives every version of \
+             them, newest first, in place of the one that stands. It is paged by work - \
+             `limit`, 50 unless given, and `offset` - for a script that reads a corpus.",
+            json!({
+                "works": { "type": "array", "items": { "type": "string" }, "description": "Works by id or exact title" },
+                "kind": text_arg("Every work of this kind, instead of `works`"),
+                "roles": { "type": "array", "items": { "type": "string" }, "description": "Only these version roles" },
+                "revisions": { "type": "boolean", "description": "Every version of each role, newest first" },
+                "newest": { "type": "boolean", "description": "With `kind`: the newest works first" },
+                "limit": limit_arg(50),
+                "offset": { "type": "integer", "description": "How many works to skip" },
+            }),
+            &[],
         ),
         tool(
             "scores",
@@ -279,6 +301,40 @@ pub(super) fn tools() -> Vec<Value> {
                     "description": "true for every other space, or a list of their names",
                     "anyOf": [{ "type": "boolean" }, { "type": "array", "items": { "type": "string" } }],
                 },
+            }),
+            &[],
+        ),
+        tool(
+            "outgoing",
+            "What goes out over a span of days (v0.188): each release planned for one of them, \
+             in the order they go out, as the window's put-out-by-hand step gives it - \
+             `release` (its id, kind, status, link, day, own time and zone, and `meta`, \
+             playlists among it), `work_title`, `work_kind`, the `door` it goes out at and the \
+             `links` an address of it looks like, `date`, `time` (its own, else the rhythm's \
+             usual hour for its kind and day), `time_zone`, `offset`, `at` - the moment as an \
+             instant in UTC - `takes` (what its place is handed: `video` or `audio`), `file` \
+             (the work's finished file by its kind's rule, or one attached), `cover` (the \
+             chosen cover), `folder` and `fields` (every field it goes out under, with its \
+             value and limit). `skipped`: the releases of the span that are out already \
+             (`released`) or lack what their place is handed (`noVideo`, `noAudio`), each with \
+             its work, `release_id`, `release_kind`, `date` and its door's `links`. A span \
+             is `from`..`to`, both inside, or a `month`; without either, 31 days from today \
+             on the rhythm's clock. `out: true` reads the releases that are out as steps too - \
+             their link, texts and cover - and `undated: true` adds the ones with no day yet, \
+             after the rest; `every: true` is every release of the space, any day or none, out \
+             or not. `door` keeps one kind of release, `works` some works. Paged like the \
+             other long readings.",
+            json!({
+                "from": text_arg("The first day, YYYY-MM-DD; today when left out"),
+                "to": text_arg("The last day, YYYY-MM-DD; 30 days after `from` when left out"),
+                "month": text_arg("A whole month, YYYY-MM, instead of `from` and `to`"),
+                "out": { "type": "boolean", "description": "The releases that are out, as steps too" },
+                "undated": { "type": "boolean", "description": "The releases with no day yet, too" },
+                "every": { "type": "boolean", "description": "Every release of the space, instead of a span" },
+                "door": text_arg("Only releases of this kind, by key (`short`, `youtube`)"),
+                "works": { "type": "array", "items": { "type": "string" }, "description": "Only these works, by id or exact title" },
+                "limit": limit_arg(100),
+                "offset": { "type": "integer", "description": "How many to skip" },
             }),
             &[],
         ),
@@ -365,13 +421,15 @@ pub(super) fn tools() -> Vec<Value> {
              arguments, also `shelves`: every shelf in the owner's order with how many \
              phrases it holds. The notes come a page at a time, in `notes`, with `total`, \
              `limit`, `offset` and `has_more`; `summary` leaves the bodies out; `note` reads \
-             one note whole, by its id or its exact title.",
+             one note whole, by its id or its exact title; `tags` keeps the notes that carry \
+             every one of the tags named.",
             json!({
                 "work": work_arg(),
                 "query": text_arg("A substring of the title, the body or whose words they are"),
                 "kind": text_arg("Only notes of this kind, as `workspace` lists them"),
                 "state": text_arg("Only notes in this state: fresh, used, parked or dropped"),
                 "shelf": text_arg("Only the phrases on this shelf, by id or by name"),
+                "tags": { "type": "array", "items": { "type": "string" }, "description": "Only the notes carrying every one of these tags" },
                 "note": text_arg("One note, by its id or its exact title: read whole"),
                 "limit": limit_arg(50),
                 "offset": offset_arg(),

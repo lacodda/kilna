@@ -11,6 +11,11 @@
 //! track - and what its addresses look like, and one batch may hold releases
 //! of several doors. Nothing here knows the name of a platform.
 //!
+//! The same steps are what an agent outside the window reads of the days to
+//! come (v0.188, ADR 0108): `outgoing` over a span of days, with the moment
+//! each goes out as an instant, so a script that uploads does not work out
+//! the folder, the file, the cover and the hour again over the database.
+//!
 //! This module reads; the steps write through the release's own actions:
 //! the link kept, or the release marked out. A release booked on the platform
 //! with its link kept goes out there by itself, so here it is marked out by
@@ -32,6 +37,8 @@ use crate::work::Work;
 pub struct StudioItem {
     pub release: Release,
     pub work_title: String,
+    /// The kind of the work that goes out, by key (v0.188).
+    pub work_kind: String,
     /// The place it goes out at, as the profile calls it.
     pub door: Label,
     /// What a link to something put out there looks like, as the profile's
@@ -50,6 +57,9 @@ pub struct StudioItem {
     /// The zone's offset today at that time: another than `offset` when
     /// summer time lies between.
     pub offset_now: Option<String>,
+    /// The moment it goes out, as an instant in UTC - `2027-07-15T22:00:00Z`
+    /// - when its day, its time and its zone are all known (v0.188).
+    pub at: Option<String>,
     /// What the place is handed: the video, or the track. None for a place
     /// handed no media - a post is its text.
     pub takes: Option<DoorFile>,
@@ -68,6 +78,23 @@ pub struct StudioItem {
 pub struct StudioSkip {
     pub work_id: String,
     pub title: String,
+    /// The release that has no step, when there is one (v0.188).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub release_id: Option<String>,
+    /// Its kind, by key, and the day it is planned for (v0.188): what a
+    /// script says of it without reading it again.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub release_kind: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub date: Option<String>,
+    /// What an address of its place looks like, as an item's `links` (v0.188):
+    /// which platform it was to go out on.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub links: Vec<String>,
     /// `noRelease` (nothing of it goes out), `released` (it is out),
     /// `noVideo` or `noAudio` (what its place is handed is not made yet).
     pub reason: String,
@@ -260,79 +287,197 @@ fn file_of(
 /// The pack of these works' releases: one step for each that is still to go
 /// out and has what its place is handed, in the order they go out.
 pub fn pack(conn: &Connection, work_ids: &[String], today: &str) -> Result<StudioPack> {
-    let mut items = Vec::new();
-    let mut skipped = Vec::new();
+    let mut pack = StudioPack {
+        items: Vec::new(),
+        skipped: Vec::new(),
+    };
     for work_id in work_ids {
         let Some(work) = crate::work::get(conn, work_id)? else {
             continue;
         };
-        let skip = |reason: &str| StudioSkip {
-            work_id: work.id.clone(),
-            title: work.title.clone(),
-            reason: reason.to_owned(),
-        };
         let Some(found) = release::of_work(conn, &work.id)? else {
-            skipped.push(skip("noRelease"));
+            pack.skipped.push(StudioSkip {
+                work_id: work.id.clone(),
+                title: work.title.clone(),
+                release_id: None,
+                release_kind: None,
+                date: None,
+                links: Vec::new(),
+                reason: "noRelease".into(),
+            });
             continue;
         };
-        if found.status == release::RELEASED {
-            skipped.push(skip("released"));
-            continue;
-        }
-        let config = crate::profile::config_for(conn, &work.profile_id)?;
-        let kind = config.vocabulary(&work.kind);
-        let door = kind.release_kinds.iter().find(|one| one.key == found.kind);
-        let place = crate::folder::locate(conn, &config, &work)?;
-        let takes = door.and_then(|door| door.file_for(kind.file.as_deref()));
-        let file = match takes {
-            Some(takes) => file_of(conn, &config, &work, &place, takes)?,
-            None => None,
-        };
-        if let (Some(takes), None) = (takes, &file) {
-            skipped.push(skip(match takes {
-                DoorFile::Video => "noVideo",
-                DoorFile::Audio => "noAudio",
-            }));
-            continue;
-        }
-        let Slot {
-            date,
-            time,
-            time_zone,
-        } = Slot::of(&found, &work.kind, config.rhythm.as_ref());
-        let at = |day: &str| {
-            time_zone
-                .as_deref()
-                .zip(time.as_deref())
-                .and_then(|(zone, clock)| offset_at(zone, day, clock))
-        };
-        items.push(StudioItem {
-            door: door.map_or_else(
-                || Label::from(found.kind.as_str()),
-                |door| door.label.clone(),
-            ),
-            links: links_of(&config, &found),
-            offset: date.as_deref().and_then(at),
-            offset_now: at(today),
-            date,
-            time,
-            time_zone,
-            takes,
-            file,
-            cover: crate::asset::cover_of(conn, &work.id)?.map(|asset| asset.path),
-            folder: place.path.clone(),
-            fields: crate::release_meta::fields(conn, &found.id)?,
-            work_title: work.title.clone(),
-            release: found,
-        });
+        pack.take(step(conn, &work, found, today, false)?);
     }
-    items.sort_by(|a, b| {
+    pack.sort();
+    Ok(pack)
+}
+
+/// Which releases [`outgoing`] reads (v0.188).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Reach {
+    /// The days, `YYYY-MM-DD`, first and last inside; none for every day.
+    pub span: Option<(String, String)>,
+    /// The releases that are out already, read as steps too - their link,
+    /// their texts, their cover - rather than set apart.
+    pub out: bool,
+    /// The releases with no day yet, after the ones with a day.
+    pub undated: bool,
+}
+
+/// What goes out over the days `reach` names (v0.188, ADR 0108): every
+/// release of the space planned for one of them, as the steps of a pack -
+/// in the order they go out, each with its file, its cover, its fields and
+/// its moment - and the ones that cannot go out yet, or are out already,
+/// with why.
+pub fn outgoing(
+    conn: &Connection,
+    profile_id: &str,
+    reach: &Reach,
+    today: &str,
+) -> Result<StudioPack> {
+    let mut statement = conn.prepare(
+        "SELECT r.id, r.scheduled_at FROM release r JOIN work w ON w.id = r.work_id
+          WHERE w.profile_id = ?1
+          ORDER BY r.scheduled_at IS NULL, r.scheduled_at, r.rowid",
+    )?;
+    let found = statement
+        .query_map(rusqlite::params![profile_id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut pack = StudioPack {
+        items: Vec::new(),
+        skipped: Vec::new(),
+    };
+    for (id, day) in found {
+        let wanted = match (day.as_deref().and_then(|at| at.get(..10)), &reach.span) {
+            (None, _) => reach.undated,
+            (Some(_), None) => true,
+            (Some(day), Some((from, to))) => from.as_str() <= day && day <= to.as_str(),
+        };
+        if !wanted {
+            continue;
+        }
+        let Some(found) = release::get(conn, &id)? else {
+            continue;
+        };
+        let Some(work) = crate::work::get(conn, &found.work_id)? else {
+            continue;
+        };
+        pack.take(step(conn, &work, found, today, reach.out)?);
+    }
+    // In the order they go out; what has no day yet after all of it.
+    pack.items.sort_by(|a, b| {
         a.date
-            .cmp(&b.date)
+            .is_none()
+            .cmp(&b.date.is_none())
+            .then_with(|| a.date.cmp(&b.date))
             .then_with(|| a.time.cmp(&b.time))
             .then_with(|| a.work_title.cmp(&b.work_title))
     });
-    Ok(StudioPack { items, skipped })
+    Ok(pack)
+}
+
+impl StudioPack {
+    fn take(&mut self, step: std::result::Result<StudioItem, StudioSkip>) {
+        match step {
+            Ok(item) => self.items.push(item),
+            Err(skip) => self.skipped.push(skip),
+        }
+    }
+
+    fn sort(&mut self) {
+        self.items.sort_by(|a, b| {
+            a.date
+                .cmp(&b.date)
+                .then_with(|| a.time.cmp(&b.time))
+                .then_with(|| a.work_title.cmp(&b.work_title))
+        });
+    }
+}
+
+/// The step `found`, a release of `work`, is put out by - or why it has
+/// none: it is out, or what its place is handed is not made yet. With
+/// `out_too`, a release that is out is a step as well, whether or not its
+/// file is still there: what it went out with is read, not put out again.
+fn step(
+    conn: &Connection,
+    work: &Work,
+    found: Release,
+    today: &str,
+    out_too: bool,
+) -> Result<std::result::Result<StudioItem, StudioSkip>> {
+    let config = crate::profile::config_for(conn, &work.profile_id)?;
+    let skip = |reason: &str| StudioSkip {
+        work_id: work.id.clone(),
+        title: work.title.clone(),
+        release_id: Some(found.id.clone()),
+        release_kind: Some(found.kind.clone()),
+        date: found
+            .scheduled_at
+            .as_deref()
+            .and_then(|at| at.get(..10))
+            .map(str::to_owned),
+        links: links_of(&config, &found),
+        reason: reason.to_owned(),
+    };
+    let is_out = found.status == release::RELEASED;
+    if is_out && !out_too {
+        return Ok(Err(skip("released")));
+    }
+    let kind = config.vocabulary(&work.kind);
+    let door = kind.release_kinds.iter().find(|one| one.key == found.kind);
+    let place = crate::folder::locate(conn, &config, work)?;
+    let takes = door.and_then(|door| door.file_for(kind.file.as_deref()));
+    let file = match takes {
+        Some(takes) => file_of(conn, &config, work, &place, takes)?,
+        None => None,
+    };
+    if let (Some(takes), None, false) = (takes, &file, is_out) {
+        return Ok(Err(skip(match takes {
+            DoorFile::Video => "noVideo",
+            DoorFile::Audio => "noAudio",
+        })));
+    }
+    let Slot {
+        date,
+        time,
+        time_zone,
+    } = Slot::of(&found, &work.kind, config.rhythm.as_ref());
+    let offset = |day: &str| {
+        time_zone
+            .as_deref()
+            .zip(time.as_deref())
+            .and_then(|(zone, clock)| offset_at(zone, day, clock))
+    };
+    let at = date
+        .as_deref()
+        .zip(time_zone.as_deref())
+        .zip(time.as_deref())
+        .and_then(|((day, zone), clock)| moment(zone, day, clock))
+        .map(|moment| moment.timestamp().to_string());
+    Ok(Ok(StudioItem {
+        door: door.map_or_else(
+            || Label::from(found.kind.as_str()),
+            |door| door.label.clone(),
+        ),
+        links: links_of(&config, &found),
+        offset: date.as_deref().and_then(offset),
+        offset_now: offset(today),
+        at,
+        date,
+        time,
+        time_zone,
+        takes,
+        file,
+        cover: crate::asset::cover_of(conn, &work.id)?.map(|asset| asset.path),
+        folder: place.path.clone(),
+        fields: crate::release_meta::fields(conn, &found.id)?,
+        work_title: work.title.clone(),
+        work_kind: work.kind.clone(),
+        release: found,
+    }))
 }
 
 #[cfg(test)]

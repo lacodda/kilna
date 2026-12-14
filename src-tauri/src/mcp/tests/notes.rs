@@ -49,6 +49,52 @@ fn notes_are_narrowed_by_the_state_they_stand_in() {
 
 /// A summary leaves the long texts out and says how long they are; one
 /// entry is then read whole by its id or its name.
+/// `notes` narrowed by tags gives the notes carrying every one of them
+/// (v0.188): a script reads the notes it keeps, not the whole space. Tags
+/// it cannot read are refused rather than dropped, which would answer with
+/// every note.
+#[test]
+fn notes_are_narrowed_by_every_tag_they_carry() {
+    let (conn, _) = workspace();
+    let profile_id = profile::active(&conn).unwrap().unwrap().id;
+    let note = |body: &str, tags: &[&str]| {
+        note::create(
+            &conn,
+            &profile_id,
+            note::NewNote {
+                body: body.into(),
+                tags: tags.iter().map(|tag| (*tag).to_owned()).collect(),
+                ..note::NewNote::default()
+            },
+        )
+        .unwrap()
+        .id
+    };
+    let both = note("a spec of a prompt", &["prompt", "spec"]);
+    let one = note("a prompt written by hand", &["prompt"]);
+    note("a thought with no tags", &[]);
+    let ids = |with: Value| -> Vec<String> {
+        read(&conn, "notes", with)["notes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|note| note["id"].as_str().unwrap().to_owned())
+            .collect()
+    };
+
+    assert_eq!(ids(json!({ "tags": ["prompt", "spec"] })), [both.as_str()]);
+    let prompts = ids(json!({ "tags": ["#prompt"] }));
+    assert_eq!(prompts.len(), 2, "a tag is read without its hash");
+    assert!(prompts.contains(&both) && prompts.contains(&one));
+    assert!(ids(json!({ "tags": ["spec", "nowhere"] })).is_empty());
+
+    for wrong in [json!("prompt"), json!([7]), json!([" "])] {
+        let refused =
+            run_tool(&conn, &claude(), "notes", &args(json!({ "tags": wrong }))).unwrap_err();
+        assert_eq!(refused.refusal().map(|r| r.code), Some("mcp.tagsNotArray"));
+    }
+}
+
 #[test]
 fn a_summary_leaves_the_texts_out_and_one_entry_is_read_whole() {
     let (conn, work_id) = workspace();

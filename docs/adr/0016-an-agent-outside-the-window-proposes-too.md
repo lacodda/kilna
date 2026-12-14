@@ -133,3 +133,10 @@ rhythm's hours, a mark, each named by a path, shown as it is and as it would
 become and kept as one edit of the profile. A piece changed meanwhile
 refuses the card. See
 [ADR 0107](0107-an-agent-proposes-changes-to-the-profile.md).
+
+## Amended by ADR 0108 (v0.188)
+
+A script outside kilna reads it through the same server, never its
+database: `outgoing` reads what goes out over a span of days with its file,
+cover, fields and moment, and `texts` the texts of many works in one call.
+See [ADR 0108](0108-a-script-reads-kilna-through-its-server.md).

@@ -209,3 +209,131 @@ fn a_release_is_marked_out_by_itself_once_and_only_once() {
             .is_empty()
     );
 }
+
+/// What goes out over a span of days (v0.188): every release planned for one
+/// of them, whatever work it is of, with its moment as an instant; the ones
+/// out already or without their file said apart; nothing outside the span.
+#[test]
+fn a_span_of_days_is_read_as_the_steps_it_holds() {
+    let (conn, profile_id) = crate::fixtures::workspace();
+    let early = booked(
+        &conn,
+        &profile_id,
+        "Early",
+        "2027-07-15",
+        Some(("18:00", "America/New_York")),
+        None,
+    );
+    let late = booked(&conn, &profile_id, "Late", "2027-07-20", None, None);
+    booked(&conn, &profile_id, "Outside", "2027-08-01", None, None);
+    let out = booked(&conn, &profile_id, "Out", "2027-07-16", None, None);
+    crate::actions::release::mark_released(&conn, &out.id, None, Some("2027-07-16".into()), None)
+        .unwrap();
+    for (one, work_id) in [("Early", &early.work_id), ("Late", &late.work_id)] {
+        conn.execute(
+            "INSERT INTO asset (id, profile_id, work_id, kind, path, created_at)
+             VALUES (?1, ?2, ?3, 'attachment', ?4, ?5)",
+            rusqlite::params![
+                uuid::Uuid::new_v4().to_string(),
+                profile_id,
+                work_id,
+                format!("C:/nowhere/{one}.mp4"),
+                crate::time::now()
+            ],
+        )
+        .unwrap();
+    }
+
+    let reach = Reach {
+        span: Some(("2027-07-15".into(), "2027-07-31".into())),
+        ..Reach::default()
+    };
+    let read = outgoing(&conn, &profile_id, &reach, TODAY).unwrap();
+
+    let steps: Vec<_> = read
+        .items
+        .iter()
+        .map(|one| {
+            (
+                one.work_title.as_str(),
+                one.work_kind.as_str(),
+                one.at.as_deref(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        steps,
+        [
+            ("Early", "video", Some("2027-07-15T22:00:00Z")),
+            ("Late", "video", None),
+        ],
+        "summer time in New York is four hours behind UTC; no clock, no instant"
+    );
+    assert_eq!(read.items[0].release.id, early.id);
+    let skipped: Vec<_> = read
+        .skipped
+        .iter()
+        .map(|one| {
+            (
+                one.title.as_str(),
+                one.release_id.as_deref(),
+                one.reason.as_str(),
+            )
+        })
+        .collect();
+    assert_eq!(skipped, [("Out", Some(out.id.as_str()), "released")]);
+    let said = &read.skipped[0];
+    assert_eq!(
+        (said.release_kind.as_deref(), said.date.as_deref()),
+        (Some("youtube"), Some("2027-07-16")),
+        "a skip says what and when without being read again"
+    );
+    assert!(said.links.iter().any(|link| link.contains("youtube")));
+
+    // Every release, out or not, with a day or without: what a script that
+    // links and syncs a channel reads.
+    let work = crate::fixtures::video(&conn, &profile_id, "Someday");
+    crate::fixtures::release(&conn, &work.id, "youtube", None);
+    conn.execute(
+        "INSERT INTO asset (id, profile_id, work_id, kind, path, created_at)
+         VALUES (?1, ?2, ?3, 'attachment', 'C:/nowhere/Someday.mp4', ?4)",
+        rusqlite::params![
+            uuid::Uuid::new_v4().to_string(),
+            profile_id,
+            work.id,
+            crate::time::now()
+        ],
+    )
+    .unwrap();
+    let every = outgoing(
+        &conn,
+        &profile_id,
+        &Reach {
+            span: None,
+            out: true,
+            undated: true,
+        },
+        TODAY,
+    )
+    .unwrap();
+    let titles: Vec<&str> = every
+        .items
+        .iter()
+        .map(|one| one.work_title.as_str())
+        .collect();
+    assert_eq!(
+        titles,
+        ["Early", "Out", "Late", "Someday"],
+        "no day yet, last"
+    );
+    let skipped: Vec<&str> = every
+        .skipped
+        .iter()
+        .map(|one| one.reason.as_str())
+        .collect();
+    assert_eq!(
+        skipped,
+        ["noVideo"],
+        "out, a release is read whether or not its file is there; a planned one still needs it"
+    );
+}

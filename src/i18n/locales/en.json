@@ -4098,7 +4098,20 @@
       "profileSamePath": "“{{path}}” is changed twice in one call: say it once, as it should end up.",
       "profileNoChange": "Every piece is already as said: nothing in the profile to change.",
       "profileChangeShape": "`changes` is a list of `{path, value}`, or give one `path` and its `value`.",
-      "profileOverlap": "“{{path}}” and “{{other}}” are one inside the other: change the outer piece once, with the inner as it should be."
+      "profileOverlap": "“{{path}}” and “{{other}}” are one inside the other: change the outer piece once, with the inner as it should be.",
+      "unknownDoor": "There is no kind of release “{{door}}” in this space; its kinds are {{known}}.",
+      "worksNotArray": "`works` is a list of works, each by id or exact title.",
+      "badDay": "`{{key}}` “{{value}}” is not a day; write it as YYYY-MM-DD.",
+      "badMonth": "“{{value}}” is not a month; write it as YYYY-MM.",
+      "monthOrSpan": "Give a `month` or `from` and `to`, not both.",
+      "backwardsSpan": "The span ends on {{to}}, before it starts on {{from}}.",
+      "worksOrKind": "Give `works` or a `kind`, not both.",
+      "textsNeedWorks": "Name the works whose texts to read: `works`, or every work of a `kind`.",
+      "unknownKind": "There is no kind of work “{{kind}}” in this space; its kinds are {{known}}.",
+      "rolesNotArray": "`roles` is a list of version roles, by key.",
+      "unknownTextRole": "The works named have no role “{{role}}”; their roles are {{known}}.",
+      "everyOrSpan": "`every` reads every release of the space: give it without `from`, `to` or `month`.",
+      "tagsNotArray": "`tags` is a list of tags, each a word or a phrase: the notes carrying every one of them."
     },
     "note": {
       "promoteNeedsTitle": "A work needs a title.",
