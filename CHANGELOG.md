@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.193.0] - 2026-12-14
+
+### Bug Fixes
+- Finish a run when the plugin exits, not its group
+- Give the media move and the naming one Cancel, not two
+
+### Documentation
+- Say how a storage plugin answers and how a space uses one
+
+### Features
+- Keep a space's files in a cloud through a storage plugin
+- Send a work's files to the cloud and free their space
+- Call off a stopped transfer with the storage plugin
+
 ## [0.192.0] - 2026-12-14
 
 ### Bug Fixes
