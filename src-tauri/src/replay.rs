@@ -138,8 +138,8 @@ fn take_back(
         return Ok(true);
     }
     // A profile's edit is taken back in the profile this workspace knows
-    // by its key.
-    if taken.kind == "profile.update" {
+    // by its key; a move of the media folder only as far as its templates.
+    if matches!(taken.kind.as_str(), "profile.update" | "media.move") {
         if let Some(raw) = taken.params.get("before") {
             let id = profile_of(conn, &taken.params)?;
             let before: crate::profile::config::ProfileConfig =
@@ -874,6 +874,17 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
         // to, like the file itself, live with the files the log does not
         // carry: see `asset.attach` below.
         kind if PAST_THE_LOG.contains(&kind) => {}
+
+        // A media folder moved: the root and the rows are this machine's,
+        // the templates changed with it are the space's (v0.192).
+        "media.move" => {
+            if params.contains_key("config") {
+                let id = profile_of(conn, params)?;
+                let config: crate::profile::config::ProfileConfig = from_params(params, "config")?;
+                let at = required(params, "at")?;
+                crate::profile::update_config_at(conn, &id, &config, &at)?;
+            }
+        }
 
         "entity.discard" => {
             let entity = trash::Entity::parse(&required(params, "entity")?)?;

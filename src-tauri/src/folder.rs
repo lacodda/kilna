@@ -49,6 +49,9 @@ use crate::error::{Error, Reason, Result};
 use crate::profile::config::ProfileConfig;
 use crate::work::Work;
 
+pub mod relocate;
+pub(crate) mod shift;
+
 /// What a placeholder reads off the work it is about: its title, or a field.
 const TITLE: &str = "title";
 
@@ -1321,28 +1324,32 @@ pub fn move_after_rename(
         return Ok(Vec::new());
     };
     let root = PathBuf::from(root);
-    let mut moved = Vec::new();
-    for step in plan_after_rename(conn, work_id, old_title)? {
-        // Gone since, or something has come to stand where it was going.
-        if !step.at.exists() || (step.to.exists() && !one_folder(&step.at, &step.to)) {
-            continue;
+    // Gone since, or something has come to stand where it was going.
+    let steps: Vec<Planned> = plan_after_rename(conn, work_id, old_title)?
+        .into_iter()
+        .filter(|step| step.at.exists() && (!step.to.exists() || one_folder(&step.at, &step.to)))
+        .collect();
+    let shifts: Vec<shift::Shift> = steps
+        .iter()
+        .map(|step| shift::Shift::new(step.at.clone(), step.to.clone()))
+        .collect();
+    // All of them or none (wish 9723): a move that fails puts the ones
+    // before it back, and so do rows that will not follow.
+    shift::all_or_none(&shifts).map_err(shift::Failed::refusal)?;
+    let repointed = crate::db::unit::atomically(conn, |tx| {
+        for one in &shifts {
+            crate::asset::repoint(tx, &one.from, &one.to)?;
         }
-        let failed = |cause: std::io::Error| {
-            Error::refused("folder.moveFailed")
-                .param("path", step.shown.from.clone())
-                .param("cause", cause.to_string())
-        };
-        if let Some(parent) = step.to.parent() {
-            std::fs::create_dir_all(parent).map_err(failed)?;
-        }
-        std::fs::rename(&step.at, &step.to).map_err(failed)?;
-        crate::db::unit::atomically(conn, |tx| {
-            crate::asset::repoint(tx, &step.at, &step.to).map(|_| ())
-        })?;
-        leave_no_empty_parents(&step.at, &root);
-        moved.push(step.shown);
+        Ok(())
+    });
+    if let Err(refused) = repointed {
+        shift::undo(&shifts);
+        return Err(refused);
     }
-    Ok(moved)
+    for one in &shifts {
+        leave_no_empty_parents(&one.from, &root);
+    }
+    Ok(steps.into_iter().map(|step| step.shown).collect())
 }
 
 /// Take away the folders above `left` that hold nothing now that what was in

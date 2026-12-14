@@ -118,3 +118,72 @@ describe('how a space keeps its files', () => {
     expect(within(twice).getByRole('button', { name: en.duplicates.findInSpace })).toBeVisible()
   })
 })
+
+/*
+ * The media folder moved (v0.192): the works' folders go with it, each
+ * where its kind's template - changed in the same step - puts it. The plan
+ * is shown before anything moves, and moved exactly as shown.
+ */
+describe('moving the media folder', () => {
+  const plan = (held: boolean) => ({
+    from_root: 'D:\\media',
+    to_root: 'E:\\channels\\cn',
+    moves: [
+      {
+        from: 'D:\\media\\songs\\a1',
+        to: 'E:\\channels\\cn\\tracks\\a1',
+        works: ['Paper Lanterns'],
+        files: 3,
+        bytes: 3000,
+      },
+    ],
+    held: held
+      ? [{ from: 'D:\\media\\songs\\b2', to: null, works: ['Tide'], reason: 'unfilled' }]
+      : [],
+    templates: [{ kind: 'song', before: '{kind}s/{id}', after: 'tracks/{id}' }],
+    left: { files: 2, bytes: 10, names: ['_library'], more: false },
+    same_volume: false,
+    files: 3,
+    bytes: 3000,
+  })
+
+  it('shows what moves and where, and moves it as shown', async () => {
+    backend.answer('media_root', () => 'D:\\media')
+    backend.answer('media_move_plan', () => plan(false))
+    backend.answer('move_media_folder', () => ({
+      root: 'E:\\channels\\cn',
+      folders: 1,
+      files: 3,
+    }))
+    await open()
+
+    fireEvent.click(screen.getByRole('button', { name: en.data.mediaFolderMove }))
+    const dialog = await screen.findByRole('dialog', { name: en.mediaMove.title })
+    fireEvent.change(within(dialog).getByLabelText(en.mediaMove.to), {
+      target: { value: 'E:\\channels\\cn' },
+    })
+    const list = await within(dialog).findByRole('list', { name: en.mediaMove.list })
+    expect(within(list).getByText('songs\\a1')).toBeVisible()
+    expect(within(dialog).getByText(/_library/)).toBeVisible()
+
+    fireEvent.click(within(dialog).getByRole('button', { name: en.mediaMove.confirm }))
+    await waitFor(() => expect(backend.argsOf('move_media_folder')).toHaveLength(1))
+    const [call] = backend.argsOf('move_media_folder')
+    expect(call?.request).toEqual({ to_root: 'E:\\channels\\cn', templates: [] })
+    expect(call?.seen).toEqual(plan(false).moves)
+  })
+
+  it('moves nothing while a folder is held, and says why', async () => {
+    backend.answer('media_root', () => 'D:\\media')
+    backend.answer('media_move_plan', () => plan(true))
+    await open()
+
+    fireEvent.click(screen.getByRole('button', { name: en.data.mediaFolderMove }))
+    const dialog = await screen.findByRole('dialog', { name: en.mediaMove.title })
+    fireEvent.change(within(dialog).getByLabelText(en.mediaMove.to), {
+      target: { value: 'E:\\channels\\cn' },
+    })
+    expect(await within(dialog).findByText(new RegExp(en.mediaMove.held.unfilled))).toBeVisible()
+    expect(within(dialog).getByRole('button', { name: en.mediaMove.confirm })).toBeDisabled()
+  })
+})

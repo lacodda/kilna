@@ -577,6 +577,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::assets::save_picture,
             commands::folders::media_root,
             commands::folders::set_media_root,
+            commands::folders::media_move_plan,
+            commands::folders::move_media_folder,
             commands::folders::work_folder,
             commands::folders::open_work_folder,
             commands::folders::read_text_file,

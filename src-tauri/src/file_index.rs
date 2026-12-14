@@ -58,6 +58,35 @@ pub(crate) fn identity(_path: &Path) -> Option<Identity> {
     None
 }
 
+/// The volume a file or folder is on: two places on one can be renamed into
+/// each other, two on different ones only copied (v0.192).
+#[cfg(windows)]
+pub(crate) fn volume(path: &Path) -> Option<u64> {
+    use std::os::windows::fs::OpenOptionsExt;
+    // FILE_FLAG_BACKUP_SEMANTICS: what lets a folder be opened at all.
+    let file = std::fs::OpenOptions::new()
+        .access_mode(0)
+        .custom_flags(0x0200_0000)
+        .open(path)
+        .ok()?;
+    Some(
+        winapi_util::file::information(&file)
+            .ok()?
+            .volume_serial_number(),
+    )
+}
+
+#[cfg(unix)]
+pub(crate) fn volume(path: &Path) -> Option<u64> {
+    use std::os::unix::fs::MetadataExt;
+    Some(std::fs::metadata(path).ok()?.dev())
+}
+
+#[cfg(not(any(windows, unix)))]
+pub(crate) fn volume(_path: &Path) -> Option<u64> {
+    None
+}
+
 /// How many names a file has on its disk: one, unless hard links share it.
 /// Nothing where the system will not say.
 #[cfg(windows)]

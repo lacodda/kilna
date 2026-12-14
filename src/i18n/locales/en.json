@@ -239,7 +239,7 @@
   },
   "data": {
     "mediaFolder": "Media folder",
-    "mediaFolderHint": "Where this workspace keeps its media on this machine: renders, takes, stills. kilna looks into each work's folder under it and never changes a file there. Its files stay yours: a backup and an export do not copy them. The place itself belongs to this machine and stays out of the profile.",
+    "mediaFolderHint": "Where this workspace keeps its media on this machine: renders, takes, stills. kilna looks into each work's folder under it and changes a file there only when you ask it to. Its files stay yours: a backup and an export do not copy them. The place itself belongs to this machine and stays out of the profile. Change points the workspace at another folder and leaves the files where they are; Move takes the works' folders along.",
     "mediaFolderNone": "Not chosen yet.",
     "mediaFolderChoose": "Choose a folder…",
     "mediaFolderChange": "Change…",
@@ -354,7 +354,8 @@
     "historyForGood": "For good",
     "historyFailed": "Could not change how long the history is kept.",
     "duplicates": "Duplicates",
-    "duplicatesHint": "Files the space holds more than once under different names: in the media folder, and among what it records anywhere else. Keep one of each and send the rest to the recycle bin."
+    "duplicatesHint": "Files the space holds more than once under different names: in the media folder, and among what it records anywhere else. Keep one of each and send the rest to the recycle bin.",
+    "mediaFolderMove": "Move…"
   },
   "dashboard": {
     "decisions": "Needs a decision",
@@ -2852,7 +2853,8 @@
     "asset.relink": "finding a file again",
     "file.rename": "renaming a file",
     "file.merge": "cleaning up duplicates",
-    "file.renameAll": "naming files by the template"
+    "file.renameAll": "naming files by the template",
+    "media.move": "moving the media folder"
   },
   "stage": {
     "label": "Stage",
@@ -4038,7 +4040,8 @@
       "renameFailed": "Could not rename the file to “{{name}}”: {{cause}}",
       "copyFailed": "Could not save the copy to {{path}}: {{cause}}",
       "trashFailed": "Could not move “{{path}}” to the recycle bin: {{cause}}",
-      "moveFailed": "Could not move the folder “{{path}}”: {{cause}}"
+      "moveFailed": "Could not move “{{path}}”: {{cause}}. Nothing was moved: what moved before it went back.",
+      "moveStuck": "Could not move “{{path}}”: {{cause}}. What moved before it could not all go back, and stands where it went: {{stuck}}."
     },
     "asset": {
       "inlineNeedsNote": "A picture in a text belongs to a note.",
@@ -4567,7 +4570,9 @@
       "wrongKind": "“{{name}}” is not a file of the kind it was meant to be taken as.",
       "noFolder": "The folder of “{{title}}” is not there to move the file into.",
       "moveFailed": "“{{name}}” could not be moved: {{cause}}",
-      "notHanded": "“{{path}}” is not a file of the batch being sorted."
+      "notHanded": "“{{path}}” is not a file of the batch being sorted.",
+      "held": "Some folders cannot move as asked: the plan says why. Nothing was moved.",
+      "planChanged": "The disk has changed since the plan was read. Nothing was moved: read the plan again."
     },
     "receiver": {
       "badMinutes": "A receiver waits from 1 to {{most}} minutes, not {{value}}.",
@@ -7095,5 +7100,40 @@
       "link": "Link it in",
       "linkHint": "A hard link: the work gets a name of its own, the disk holds the file once."
     }
+  },
+  "mediaMove": {
+    "title": "Move the media folder",
+    "body": "The works' folders go to the new place, each where its kind's template puts it there. What lies in no work's folder stays where it is. One undo puts everything back.",
+    "to": "Move to",
+    "choose": "Choose…",
+    "chooseTitle": "Where the media folder goes",
+    "templates": "Each kind names its folders there:",
+    "nothing": "No work's folder moves: only the place and the templates change.",
+    "sameVolume_one": "{{count}} folder moves, renamed at once on the same disk.",
+    "sameVolume_other": "{{count}} folders move, renamed at once on the same disk.",
+    "otherVolume_one": "{{count}} folder goes to another disk: {{size}} copied, checked, then taken away from here.",
+    "otherVolume_other": "{{count}} folders go to another disk: {{size}} copied, checked, then taken away from here.",
+    "list": "What moves",
+    "becomes": "goes to",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "heldTitle": "Nothing moves until each of these is settled:",
+    "heldList": "What holds the move back",
+    "held": {
+      "taken": "something is already where it would go",
+      "split": "its works would go to different places, and one folder cannot",
+      "merged": "another folder would go to the same place",
+      "inside": "it would go inside itself",
+      "crossed": "a folder moved after it would carry it somewhere else",
+      "unfilled": "the new template names no folder for one of its works"
+    },
+    "left_one": "{{count}} file in no work's folder stays where it is ({{size}}): {{names}}",
+    "left_other": "{{count}} files in no work's folder stay where they are ({{size}}): {{names}}",
+    "confirm": "Move",
+    "cancel": "Cancel",
+    "failed": "Could not read what the move would do.",
+    "moveFailed": "Could not move the media folder.",
+    "moved_one": "Media folder moved, {{count}} folder with it.",
+    "moved_other": "Media folder moved, {{count}} folders with it."
   }
 }
