@@ -35,6 +35,16 @@ cover is the cover where it already lies. A picture brought in as a
 candidate, a still or a clip is given that role where it lies, if it lies in
 the work's folder.
 
+Where the space looks for a file it has, and what it does with one, is the
+space's to say in **Settings → Files** (v0.191). It can look across the whole
+space - every work's files and the whole media folder - not only the work.
+And it can ask instead of leaving the file out: the window then asks once
+for the batch, **Leave out**, **Bring a copy** or **Link in**. Linking in
+gives this work a name of its own for a file another work holds: a hard
+link, the same bytes under two names, with nothing more on the disk. Change
+the file in one work and it changes in the other - that is what a shared
+backdrop is for. **Bring a copy** is there when you want two files.
+
 ## Looking through the files
 
 The top of the tab says where the work's folder is - its path, **Open the
@@ -235,9 +245,40 @@ nothing else does. See
 **A work's file goes to the work's folder** when the space has a media folder
 on this machine (v0.164): a file dropped on the Files tab or attached goes to
 `raw/`, a cover's candidate to `candidates/`, the cover to `images/` - the
-folder's own level is for what the work is finished as; in a folder the work
-shares with others, it is named after the work. A file that already lies
-under the media folder is attached where it lies, never copied. Taking a file
+folder's own level is for what the work is finished as. A file that already
+lies under the media folder is attached where it lies, never copied.
+
+**Settings → Files** says the rest (v0.191):
+
+- **Copy or move.** A file is copied by default. A space set to move takes
+  it from where it was - unless the space records it there, in which case it
+  is copied all the same, so nothing loses its file.
+- **The subfolder for each role**: covers, candidates, video, audio, and
+  everything else. Empty is the work's folder itself.
+- **The name.** By default a file is named by the template
+  `{title} - {role} {n}`: `Harbour lights - audio 01.wav`. The variables are
+  `{title}`, `{kind}`, `{role}`, `{n}` (the first free number, two digits),
+  `{date}` and `{original}` (the name it arrived under); in Russian they are
+  `{название}`, `{вид}`, `{роль}`, `{номер}`, `{дата}` and `{исходное}`, and
+  either works. The settings show what the template makes of an example as
+  you type, and say which names in braces are not variables. The role is
+  said in the window's language, or in the one the space pins. Turn the
+  template off and a file keeps the name it arrived under.
+- **Generators' tails.** Ids, hashes and marks like `4x` or `[0m00s-5m05s]`
+  come off the name a file arrived under.
+- **What the Files tab never lists**: `*.alignment.json`, `*.part`,
+  `*.crdownload` and `*.tmp` by default. `desktop.ini`, `Thumbs.db` and names
+  starting with a dot are never listed.
+- **The view the Files tab opens in**, until you choose one on this machine.
+
+In a folder the work shares with others, a file is named after the work, not
+by the template.
+
+**Name by template** on the Files tab names the work's files again: it shows
+each as it is called and as the template calls it, and renames exactly that.
+Files already named by the template stay. The file the work is finished as
+is not renamed, and a folder shared by several works is not offered. One
+**Undo** puts every name back. Taking a file
 off a work, or emptying the trash, never deletes a file in a work's folder:
 it is yours.
 
@@ -305,7 +346,7 @@ records of each marked on it.
 Two things say where it is:
 
 - **The media folder** - where this workspace keeps its media on this
-  machine. Choose it in **Settings → Data**. It is a fact about the machine,
+  machine. Choose it in **Settings → Files**. It is a fact about the machine,
   like which profile is open: it stays out of exports and the profile,
   because on the next computer the same media lives somewhere else. The files
   in it stay yours - a backup or an export does not copy them.

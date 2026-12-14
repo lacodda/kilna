@@ -162,7 +162,7 @@ A work kind may also say:
 | `frame` | boolean, optional | Its works play under one picture for their whole length - an audio release on a video platform - and so have a [frame](/kilna/guides/files-and-covers/#the-frame): a still, a loop of what moves in it, and a negative. The card draws a **Frame** tab. Absent is no frame. |
 | `made_title` | string or map, optional | What a work of this kind is called when it is made from another: `{title}` is the title of what it is all made from - the song, even for a short cut from its clip - and `{n}` its number among the works of this kind made from it. Studio's are one string for every language: `"{title} (video)"`, `"{title} (audio)"`, `"{title} (short)"`. A template without `{n}` numbers only the second and later ones, inside a closing bracket when it ends with one: *Tide (short)*, *Tide (short 2)*. A title one of them already has is skipped. A map per language is still read, in the window's language. Absent means the source's title as it is. |
 | `open_on` | string, optional | The tab a work of this kind opens on when the address names none - from the catalogue, the calendar, a search hit: `versions`, `score`, `scenes`, `cover`, `frame`, `files`, `links`, `notes`, `comments`, `assistant`, `history` or `overview`. Studio's song could open on `versions`, its short on `scenes`. kilna writes it when you choose in **Settings › The work card**. A tab the kind's works do not have, or a word this build does not know, opens the Overview; absent is the Overview. Added in v0.90.1 - before, one tab for every card was kept on the machine. |
-| `folder` | string, optional | Where a work of this kind keeps its files on disk, under the media folder this machine names for the workspace (**Settings › Data**): `songs/{origin.title}`. See [A work's folder on disk](#a-works-folder-on-disk). Absent is no folder. Added in v0.93. |
+| `folder` | string, optional | Where a work of this kind keeps its files on disk, under the media folder this machine names for the workspace (**Settings › Files**): `songs/{origin.title}`. See [A work's folder on disk](#a-works-folder-on-disk). Absent is no folder. Added in v0.93. |
 | `file` | string, optional | Which file in that folder a work of this kind is finished as - what a short is cut from, what a cutter made: `video/*.mp4`. See [A work's finished file](#a-works-finished-file). Absent is no rule: only a file chosen by hand. Added in v0.101. |
 | `excerpt` | boolean, optional | A work of this kind is a piece of what it is made from - Studio's short - rather than the whole of it. An excerpt never opens a song: a teaser out before the track leaves the track the [premiere](#what-a-release-goes-out-as). Absent is a whole work. Added in v0.100.1. |
 
@@ -1092,6 +1092,36 @@ names what it sets.
 
 A short wears the variant kept on it (`short_variant` among its fields) or
 else the one the round gives the day it goes out.
+
+## `files`
+
+How the space keeps its works' files (v0.191), edited in **Settings →
+Files**. Optional - a profile without it keeps files in kilna's own way, the
+values below - and every key is optional too.
+
+```json
+"files": {
+  "view": "tiles",
+  "hidden": ["*.alignment.json", "*.part", "*.crdownload", "*.tmp"],
+  "bring": "copy",
+  "subfolders": { "cover": "images", "candidate": "candidates", "video": "raw", "audio": "raw", "raw": "raw" },
+  "naming": { "by_template": true, "template": "{title} - {role} {n}", "strip_tails": true },
+  "duplicates": { "scope": "work", "action": "skip" }
+}
+```
+
+| Key | What it is |
+| --- | --- |
+| `view` | The view the Files tab opens in until the person chooses one on this machine: `large`, `tiles`, `list` or `table`. |
+| `hidden` | Names and masks (`*`, `?`) the Files tab and the duplicates reading never list. `desktop.ini`, `Thumbs.db` and names starting with a dot are never listed whatever this says. |
+| `bring` | `copy` or `move`: what happens to a file brought in from elsewhere on the disk. A file another record of the space names is copied even when this says `move`. |
+| `subfolders` | The folder inside the work's folder a file lands in: `cover`, `candidate` (a cover's candidates), `video`, `audio`, and `raw` for everything else. Steps are separated by `/`; empty is the work's folder; a step `..` is passed over. |
+| `naming.by_template` | Name a new file by `template`; `false` keeps the name it arrived under. |
+| `naming.template` | `{title}`, `{kind}`, `{role}`, `{n}`, `{date}`, `{original}`, or their Russian names `{название}`, `{вид}`, `{роль}`, `{номер}`, `{дата}`, `{исходное}`. `{n}` is the first free number, two digits; without it a name that meets another gets ` (2)`. An unknown name in braces is left as written. |
+| `naming.language` | The language `{role}` is said in, `en` or `ru`. Absent is the window's language; a process with no window - the MCP server - says it in English. |
+| `naming.strip_tails` | Take generators' ids, hashes, time ranges and `4x` marks off the name a file arrived under. |
+| `duplicates.scope` | Where a file brought in is looked for: `work` (the work's own files) or `space` (every work's files and the whole media folder). |
+| `duplicates.action` | What happens to a file found there: `skip` (left out, and said), `ask` (the window asks), or `link` (a hard link to the file another work has - so only with `space`; a file the work has itself is left out). |
 
 ## `rhythm`
 
