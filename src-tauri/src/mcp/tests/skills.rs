@@ -111,9 +111,16 @@ fn a_method_names_the_tools_the_server_serves_each_said_in_one_sentence() {
     let named = |name: &str| entities.iter().find(|entity| entity.name == name);
     for read in ["workspace", "canon", "register", "brief", "notes", "guide"] {
         let entity = named(read).unwrap_or_else(|| panic!("{read} is a tool a method reads"));
-        assert!(!entity.proposes, "{read} reads");
+        assert_eq!(entity.mode, crate::mcp::ToolMode::Reads, "{read} reads");
     }
-    assert!(named("propose_canon").unwrap().proposes);
+    assert_eq!(
+        named("propose_canon").unwrap().mode,
+        crate::mcp::ToolMode::Proposes
+    );
+    assert_eq!(
+        named("record_release").unwrap().mode,
+        crate::mcp::ToolMode::Records
+    );
     // As many as a client is told, and each in one line of its own words.
     assert_eq!(entities.len(), tools().len());
     for entity in &entities {

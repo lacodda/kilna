@@ -1,6 +1,6 @@
 ---
 title: MCP server
-description: kilna --mcp serves your workspace to an agent over the Model Context Protocol — reading is open, writing is a proposal you apply with one click, a whole work at a time if you like.
+description: kilna --mcp serves your workspace to an agent over the Model Context Protocol — reading is open, writing is a proposal you apply with one click, a whole work at a time if you like, and what happened outside kilna the agent records.
 ---
 
 `kilna --mcp` is the same build without a window: the workspace served to an
@@ -28,7 +28,8 @@ to them — no need to have kilna open, though it is fine if it is.
 Every tool answers from the [space](/kilna/guides/spaces/) kilna last opened -
 looked up at every call, so the server follows the window - or from the one its
 `space` argument names, as `workspace` lists them. A space another machine
-holds open is served for reading only, and a proposal there is refused.
+holds open is served for reading only: a proposal or a record there is refused
+before anything is tried, with the machine that holds it named.
 
 **The methods live in kilna.** `workspace` gives each kind's axes whole -
 their rubrics, options and descriptions - and `guides`, the index of the
@@ -138,6 +139,27 @@ for packages and the mark,
 [ADR 0018](https://github.com/lacodda/kilna/blob/main/docs/adr/0018-a-proposal-is-applied-by-the-application-and-marked.md);
 for storyboards and what replacing one means,
 [ADR 0022](https://github.com/lacodda/kilna/blob/main/docs/adr/0022-a-storyboard-is-proposed-whole-and-replaced-by-number.md).
+
+## What an agent can record
+
+Some of what a space holds is not made by anyone: the link a platform gave
+back for a video put up there, the day it went out, the numbers the platform
+counted. An agent that put the videos up, or read the numbers, **records**
+it (since v0.183). A record is not a proposal - there is nothing to judge,
+and kilna checks the fact itself - so it is written at once, as the
+person's own mark or import would be, and the window shows it as it lands.
+
+| Tool | What it records |
+| --- | --- |
+| `record_release` | Releases as they went out on their platforms: `releases`, each `{release or work, url, out_on?, door?}` - `release` by id, or `work` (an id or exact title) for the work it is the release of - or `file`, the path of a JSON file holding the same list, as a script that put the videos up wrote it, so no link is retyped. The link is held to the patterns of the release's place, with or without `https://`, and kept with it; a link of another place the work goes out at moves the release there, and a link of no such place - or a place's address with nothing after it - is refused. With `out_on` (`YYYY-MM-DD`) the release is marked out on that day, the mark a person makes: its line in the history, the bank's items its work takes used on the day, a song's premiere tail moved to what opens it now, the work and what it was made from restated. Without it only the link is kept - the video is booked there and not out yet - and the window marks it out when its moment comes. A release already out keeps its day and takes a new link; a different place for it is refused. Each release is checked on its own: the answer lists what was recorded (`out`, `linked` or `unchanged`) and what was `refused`, by its place in the list and with the reason, and the rest lands. |
+| `record_analytics` | A platform's numbers: `file`, the path of the CSV YouTube Studio exports in its advanced mode, read exactly as **Import numbers** reads it - each row matched to a release by the video's id in the release's link, else by its exact title, and its numbers kept on that release beside the earlier readings. The answer says how many were kept, how many rows were matched by id and by title, and lists the rows nothing was found for. |
+
+A call is one gesture: one line in the [history](/kilna/guides/the-history/)
+names the client - *Claude Code recorded 3 releases as they stand on their
+platforms* - and one **Undo** in kilna takes the whole call back, a link
+recorded with a mark included. A call where everything already stood so
+changes nothing and leaves no line. See
+[ADR 0103](https://github.com/lacodda/kilna/blob/main/docs/adr/0103-an-agent-records-what-happened-outside-kilna.md).
 
 ## A session, end to end
 

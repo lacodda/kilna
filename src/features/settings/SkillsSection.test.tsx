@@ -58,9 +58,9 @@ beforeEach(() => {
     shipped_standing: () => standing,
     shipped_offers: () => [],
     method_entities: () => [
-      { name: 'workspace', about: 'The space served.', proposes: false },
-      { name: 'canon', about: 'The canon of the space.', proposes: false },
-      { name: 'propose_canon', about: 'Propose cards and facts.', proposes: true },
+      { name: 'workspace', about: 'The space served.', mode: 'reads' },
+      { name: 'canon', about: 'The canon of the space.', mode: 'reads' },
+      { name: 'propose_canon', about: 'Propose cards and facts.', mode: 'proposes' },
     ],
     preview_skill: ({ action }) => ({
       method: (action as PromptTemplate).method ?? null,

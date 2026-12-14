@@ -92,3 +92,12 @@ person applies - the rule of this ADR); keeping the refusal of a proposed
 description (the reason was that only the action knew the facts it answers
 to; an agent reads the same card first, and the fingerprint is taken when
 the person keeps it either way).
+
+## Amended by ADR 0103 (v0.183)
+
+What happened outside kilna - a release as it went out on its platform, the
+numbers its platform counted - is not proposed but recorded: kilna checks the
+fact and writes it at once, as one gesture the person can take back with one
+undo, with a line in the history naming the client. What a person makes is
+still only proposed. See
+[ADR 0103](0103-an-agent-records-what-happened-outside-kilna.md).

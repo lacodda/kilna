@@ -1,0 +1,69 @@
+{
+  "fits": [
+    {
+      "links": ["video.example/watch", "vid.example"],
+      "cases": [
+        { "url": "https://www.video.example/watch?v=a1", "fits": true },
+        { "url": "https://m.video.example/watch/a1", "fits": true },
+        { "url": "vid.example/a1?t=3", "fits": true },
+        { "url": "https://vid.example/", "fits": false },
+        { "url": "https://video.example/@channel", "fits": false },
+        { "url": "https://notvid.example/a1", "fits": false },
+        { "url": "ftp://vid.example/a1", "fits": false },
+        { "url": "", "fits": false }
+      ]
+    },
+    {
+      "links": [],
+      "cases": [
+        { "url": "https://anywhere.example/post", "fits": true },
+        { "url": "not a link", "fits": false }
+      ]
+    }
+  ],
+  "doors": [
+    {
+      "doors": [
+        { "key": "upload", "links": ["video.example/watch", "vid.example", "video.example/live/"] },
+        { "key": "streaming", "links": ["music.video.example", "listen.example"] }
+      ],
+      "cases": [
+        { "url": "https://www.video.example/watch?v=abc", "door": "upload" },
+        { "url": "https://vid.example/abc", "door": "upload" },
+        { "url": "vid.example/abc", "door": "upload" },
+        { "url": "https://listen.example/track/1", "door": "streaming" },
+        { "url": "https://music.video.example/watch?v=abc", "door": "streaming" },
+        { "url": "https://vid.example/", "door": null },
+        { "url": "https://elsewhere.example/abc", "door": null },
+        { "url": "file:///C:/video.mp4", "door": null }
+      ]
+    },
+    {
+      "doors": [
+        { "key": "upload", "links": ["video.example/watch", "vid.example"] },
+        { "key": "premiere", "links": ["video.example/watch", "vid.example"] }
+      ],
+      "cases": [
+        { "url": "https://www.video.example/watch?v=abc", "door": null },
+        { "url": "https://vid.example/abc", "door": null }
+      ]
+    },
+    {
+      "doors": [
+        { "key": "video", "links": ["video.example"] },
+        { "key": "short", "links": ["video.example/shorts/"] }
+      ],
+      "cases": [
+        { "url": "https://m.video.example/shorts/abc", "door": "short" },
+        { "url": "https://video.example/@channel", "door": "video" }
+      ]
+    },
+    {
+      "doors": [{ "key": "newsletter", "links": ["letters.example"] }],
+      "cases": [
+        { "url": "https://someone.letters.example/p/post", "door": "newsletter" },
+        { "url": "https://notletters.example/p/post", "door": null }
+      ]
+    }
+  ]
+}

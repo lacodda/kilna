@@ -70,8 +70,9 @@ export function MethodEditor({
     })
   }
 
-  const reads = entities.filter((entity) => !entity.proposes)
-  const proposes = entities.filter((entity) => entity.proposes)
+  const reads = entities.filter((entity) => entity.mode === 'reads')
+  const proposes = entities.filter((entity) => entity.mode === 'proposes')
+  const records = entities.filter((entity) => entity.mode === 'records')
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -103,12 +104,13 @@ export function MethodEditor({
                 entities={proposes}
                 onPick={insert}
               />
+              <EntityList title={t('skills.entities.records')} entities={records} onPick={insert} />
               <EntityList
                 title={t('skills.entities.skills')}
                 entities={skills.map((skill) => ({
                   name: skill.key,
                   about: skillName(skill, language),
-                  proposes: false,
+                  mode: 'reads',
                 }))}
                 onPick={insert}
               />

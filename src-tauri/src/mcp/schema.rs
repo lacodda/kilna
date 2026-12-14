@@ -1072,6 +1072,53 @@ pub(super) fn tools() -> Vec<Value> {
             }),
             &[],
         ),
+        tool(
+            "record_release",
+            "Record releases as they went out on their platforms: the link the platform gave \
+             back, and the day it went out. Not a proposal: what happened elsewhere is a fact \
+             kilna checks itself, and it is written at once - as the person's own mark would \
+             be, the bank's items used on the day, a premiere's title tails settled, the work \
+             and what it was made from restated. The link is held to the patterns of the \
+             release's place; a link of another place the work goes out at moves the release \
+             there, and a link of none is refused. With `out_on` the release is out on that \
+             day; without it only its link is kept - booked and not out yet - and kilna marks \
+             it out when its moment comes. A release already out keeps its day and takes a new \
+             link. Each release is checked on its own: one that cannot be recorded is listed \
+             under `refused` with the reason, and the rest is recorded. The whole call is one \
+             gesture with one line in the history naming you, which one undo in kilna takes \
+             back. Give the releases as `releases`, or as `file`: the path of a JSON file \
+             holding the same list, as a script that put the videos up wrote it - no link \
+             retyped.",
+            json!({
+                "releases": {
+                    "type": "array",
+                    "description": "The releases as they went out",
+                    "items": { "type": "object", "properties": {
+                        "release": text_arg("The release, by id"),
+                        "work": text_arg("Or the work it is the release of: its id, or its exact title"),
+                        "url": text_arg("The link its platform gave back; with or without https://"),
+                        "out_on": text_arg("The day it went out, YYYY-MM-DD; left out, it is booked there and not out yet"),
+                        "door": text_arg("The place it went out at, a key of its kind's releases in `workspace`; left out, its own, or the one its link names"),
+                    }, "required": ["url"] },
+                },
+                "file": text_arg("Or: the path of a JSON file holding that list, absolute on this machine"),
+            }),
+            &[],
+        ),
+        tool(
+            "record_analytics",
+            "Record the numbers a platform counted: its export of a channel's videos as CSV - \
+             the YouTube Studio table, with the video's id in `Content` and its title beside it. \
+             Each row is matched to a release by the video's id in the release's link, else by \
+             the exact title, and its numbers are kept on that release, read in the window \
+             beside it. Not a proposal: written at once, as one gesture with one line in the \
+             history naming you, which one undo in kilna takes back. The answer says how many \
+             rows were matched and how, and lists those that were not.",
+            json!({
+                "file": text_arg("The CSV export: its path, absolute on this machine"),
+            }),
+            &["file"],
+        ),
     ]
 }
 

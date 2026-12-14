@@ -191,8 +191,9 @@ is written in an editor that marks what it names: a tool of kilna's
 (`` `catalogue` ``, `` `propose_cover` ``) shaded, another skill of the
 profile underlined, headings, bold and code as markdown shows them. The
 braces button beside it lists what a method can name - what an agent reads,
-what it proposes through, the profile's other skills - each in one line,
-and puts the name in at the caret.
+what it proposes through, what it records what happened outside kilna with,
+the profile's other skills - each in one line, and puts the name in at the
+caret.
 
 A shipped skill you deleted is not lost: **Shipped entries you deleted** at the
 foot of the section lists them, and **Bring back** puts one back where it

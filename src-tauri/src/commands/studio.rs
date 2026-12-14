@@ -46,18 +46,12 @@ pub fn studio_link(
         .ok_or_else(|| Error::not_found("work", found.work_id.clone()))?;
     let config = crate::profile::config_for(&conn, &work.profile_id)?;
     let url = url.trim().to_owned();
-    if !studio::is_link_at(&url, &studio::links_of(&config, &found)) {
+    if !crate::profile::config::is_link_at(&url, &studio::links_of(&config, &found)) {
         return Err(Error::refused("studio.notALink")
             .param("url", url)
             .param("door", config.door_named(&work.kind, &found.kind)));
     }
-    // Copied without its scheme it is the same address; kept with one, so
-    // the window can open it.
-    let url = if url.contains("://") {
-        url
-    } else {
-        format!("https://{url}")
-    };
+    let url = crate::profile::config::web_address(&url);
     let rhythm = config.rhythm.as_ref();
     if studio::is_out_by(&found, &work.kind, rhythm, &crate::time::now(), &today) {
         let day = found

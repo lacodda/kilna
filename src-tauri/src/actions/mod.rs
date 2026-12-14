@@ -35,6 +35,7 @@ pub mod period;
 pub mod plugin;
 pub mod profile;
 pub mod proposal;
+pub mod record;
 pub mod register;
 pub mod release;
 pub mod scene;

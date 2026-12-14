@@ -187,6 +187,8 @@ const LOOKS: Readonly<Record<string, readonly [JournalTone, LucideIcon]>> = {
   'release.releasedBatch': ['good', Send],
   'release.fieldsBatch': ['dim', ListChecks],
   'release.metaWritten': ['accent', ListChecks],
+  'release.recorded': ['good', Link2],
+  'release.numbersRecorded': ['dim', Hash],
   'layout.applied': ['warn', CalendarRange],
   'layout.shiftedLater': ['warn', CalendarRange],
   'layout.shiftedEarlier': ['warn', CalendarRange],
