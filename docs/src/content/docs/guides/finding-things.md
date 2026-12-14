@@ -30,7 +30,10 @@ It looks in four places at once, and groups what it finds:
 | Assistant | What was said in chats about a work |
 
 Each hit opens the work it belongs to, on the tab where the hit lives — a line
-found in a draft opens Versions, a note opens Notes.
+found in a draft opens Versions, a note opens Notes. A work found by a craft
+field, a tag or its cover's words rather than its title carries the words
+around what matched under its title, so it is clear why it is in the list.
+The palette takes as much of the window's height as it needs.
 
 ## It is for recognising, not for browsing
 

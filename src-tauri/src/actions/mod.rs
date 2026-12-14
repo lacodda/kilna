@@ -181,6 +181,16 @@ impl<'c> Act<'c> {
         restate(self.conn, &self.profile_id, work_id);
     }
 
+    /// Restate a work this gesture's own line already speaks of, alone or in
+    /// a batch (v0.197). "«X» went out" says the work is out; "«X» is now
+    /// released - was scheduled" a line below said it twice, on every
+    /// release. The work's own change is kept quiet, the way an applied
+    /// layout keeps its works'; a work up its chain that follows it is still
+    /// said, as no line names it.
+    pub fn restate_told(&self, work_id: &str) {
+        restate_with(self.conn, &self.profile_id, work_id, Told::InTheLine);
+    }
+
     fn record_the_intent(self) -> Result<()> {
         if self.unchanged.get() {
             return Ok(());
@@ -261,6 +271,17 @@ pub fn active_profile_id(conn: &Connection) -> Result<String> {
 /// what was true. A pinned work is left alone by [`crate::work::status::refresh`]
 /// itself, so a call site never has to remember to check.
 pub fn restate(conn: &Connection, profile_id: &str, work_id: &str) {
+    restate_with(conn, profile_id, work_id, Told::NotYet);
+}
+
+/// Whether a line of the gesture already says what became of the work.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Told {
+    NotYet,
+    InTheLine,
+}
+
+fn restate_with(conn: &Connection, profile_id: &str, work_id: &str, told: Told) {
     let config = match crate::profile::config_for(conn, profile_id) {
         Ok(config) => config,
         Err(cause) => {
@@ -269,7 +290,7 @@ pub fn restate(conn: &Connection, profile_id: &str, work_id: &str) {
         }
     };
 
-    restate_one(conn, profile_id, &config, work_id);
+    restate_one(conn, profile_id, &config, work_id, told);
 
     // A fact about a clip is a fact about the song it was made from, when the
     // song has no door of its own (v0.86): the song's status is derived from
@@ -278,21 +299,24 @@ pub fn restate(conn: &Connection, profile_id: &str, work_id: &str) {
     match crate::link::ancestors(conn, work_id) {
         Ok(ancestors) => {
             for ancestor in ancestors {
-                restate_one(conn, profile_id, &config, &ancestor);
+                restate_one(conn, profile_id, &config, &ancestor, Told::NotYet);
             }
         }
         Err(cause) => crate::log::error("status", &format!("could not read the sources: {cause}")),
     }
 }
 
-/// Restate one work and say so in the history.
+/// Restate one work and say so in the history, unless a line of the
+/// gesture already did.
 fn restate_one(
     conn: &Connection,
     profile_id: &str,
     config: &crate::profile::config::ProfileConfig,
     work_id: &str,
+    told: Told,
 ) {
     match crate::work::status::refresh(conn, config, work_id) {
+        Ok(Some(_)) if told == Told::InTheLine => {}
         Ok(Some(change)) => journal::record(
             conn,
             profile_id,

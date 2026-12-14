@@ -5,6 +5,7 @@ import type {
   CommentPatch,
   NewComment,
   PendingCommentProposal,
+  StateCounts,
   ComposedTask,
   StartedBatch,
   StartedTask,
@@ -14,6 +15,10 @@ import type {
 
 export const listComments = (filter?: CommentFilter) =>
   invoke<Comment[]>('list_comments', { filter: filter ?? null })
+/** How many comments each state holds under the rest of the filter: the
+ *  counts on the state tabs (v0.197). */
+export const commentStateCounts = (filter?: CommentFilter) =>
+  invoke<StateCounts>('comment_state_counts', { filter: filter ?? null })
 /** Every channel comments came through, with how many wait on each. */
 export const commentChannels = () => invoke<[string, number][]>('comment_channels')
 export const createComment = (comment: NewComment) => invoke<Comment>('create_comment', { comment })

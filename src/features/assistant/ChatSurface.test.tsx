@@ -330,3 +330,57 @@ describe('the drawer', () => {
     expect(backend.unanswered).toEqual([])
   })
 })
+
+describe('a long list of chats', () => {
+  it("names an agent's chat by its work, and finds a chat by what it is about (v0.197)", async () => {
+    const ws = studio()
+    const asked = Array.from({ length: 12 }, (_, n) => ({
+      id: `chat-${n}`,
+      work_id: null,
+      title: `Question number ${n}`,
+      first_prompt: `Question number ${n}`,
+      cost_usd: 0,
+      updated_at: NOW,
+    }))
+    ws.chats = [
+      ...ws.chats,
+      ...asked,
+      {
+        id: 'chat-agent',
+        work_id: IDS.song,
+        work_title: 'Paper Lanterns',
+        title: 'agent-x',
+        client: 'agent-x',
+        cost_usd: 0,
+        updated_at: NOW,
+      },
+    ]
+    mockBackend(answersFor(ws))
+    const { client } = renderApp('/dashboard')
+    await settled(client)
+    fireEvent.click(await screen.findByRole('button', { name: en.assistant.open }))
+    const drawer = await screen.findByRole('dialog')
+    await settled(client)
+
+    // Named by the work, with the agent under it - not "agent-x" over it.
+    const agents = await within(drawer).findByRole('button', { name: /^Paper Lanterns/ })
+    expect(agents).toHaveTextContent('agent-x')
+    expect(within(drawer).queryByRole('button', { name: /^agent-x/ })).toBeNull()
+
+    fireEvent.change(within(drawer).getByRole('textbox', { name: en.assistant.findChat }), {
+      target: { value: 'number 7' },
+    })
+    await vi.waitFor(() =>
+      expect(within(drawer).queryByRole('button', { name: /Question number 3/ })).toBeNull(),
+    )
+    expect(within(drawer).getByRole('button', { name: /Question number 7/ })).toBeInTheDocument()
+
+    fireEvent.change(within(drawer).getByRole('textbox', { name: en.assistant.findChat }), {
+      target: { value: 'agent-x' },
+    })
+    expect(
+      await within(drawer).findByRole('button', { name: /^Paper Lanterns/ }),
+    ).toBeInTheDocument()
+    expect(within(drawer).queryByRole('button', { name: /Question number 7/ })).toBeNull()
+  })
+})

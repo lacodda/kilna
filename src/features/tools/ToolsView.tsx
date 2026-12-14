@@ -4,6 +4,7 @@ import { SectionNav } from '@/components/ui/section-nav'
 import { Frame, ListDetail, Pane } from '@/components/ui/frame'
 import { SimpleVideoTool } from '@/features/tools/SimpleVideoTool'
 import { useKeptScroll } from '@/lib/trail'
+import { useRendererState } from '@/features/work/tabs/build/useBuild'
 
 /**
  * The tools that work on files from disk rather than on the space's works
@@ -30,6 +31,10 @@ export function ToolsView() {
   const { tool } = useParams()
   // How far down the tool was, for the way back and the rail (v0.197).
   const kept = useKeptScroll('tools.tool')
+  // A tool whose plugin is missing or off says so in the list, before it is
+  // opened (v0.197): it looked as ready as any other.
+  const { renderer, known } = useRendererState()
+  const off = (entry: Tool) => entry === 'simple-video' && known && renderer === undefined
 
   if (!isTool(tool)) return <Navigate to={`/tools/${TOOLS[0]}`} replace />
 
@@ -47,7 +52,7 @@ export function ToolsView() {
               items={TOOLS.map((entry) => ({
                 id: entry,
                 label: <span className="font-semibold text-text">{t(WORDS[entry].name)}</span>,
-                description: t(WORDS[entry].hint),
+                description: off(entry) ? t('tools.pluginOff') : t(WORDS[entry].hint),
               }))}
               // A link, so the back button walks between tools and one can
               // be opened by address.

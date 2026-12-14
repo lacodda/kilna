@@ -1,9 +1,13 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 import type { ChatSummary } from '@/lib/api/types'
 import { useChatLabel } from '@/lib/useChatLabel'
 import { formatCost } from '@/lib/format'
+import { useEntryState } from '@/lib/trail'
+import { useDebounced } from '@/lib/useDebounced'
+import { useGrowingWindow } from '@/lib/useGrowingWindow'
+import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -86,6 +90,9 @@ export function ChatChips({
   )
 }
 
+/** A list this long is found in rather than read down (v0.197). */
+const FOUND_FROM = 12
+
 /**
  * The chats as rows down the side of the conversation - the drawer, which
  * holds every chat of the profile and so needs the room a chip row does not
@@ -104,6 +111,28 @@ export function ChatRows({
 }: ChatListProps) {
   const { t } = useTranslation()
   const chatName = useChatLabel()
+  // An agent's chat on a work is named by the work, the agent under it
+  // (v0.197): every chat of the profile is here, and 196 of the owner's 1 707
+  // read "claude-code" with the work in small type.
+  const nameOf = (chat: ChatSummary) =>
+    chat.client !== undefined && chat.work_title !== undefined ? chat.work_title : chatName(chat)
+  const [text, setText] = useEntryState('assistant.chats.text', '')
+  const needle = useDebounced(text.trim().toLocaleLowerCase(), 150)
+  const found = useMemo(
+    () =>
+      needle === ''
+        ? chats
+        : chats.filter((chat) =>
+            [chatName(chat), chat.work_title ?? '', chat.first_prompt ?? '', chat.client ?? '']
+              .join(' ')
+              .toLocaleLowerCase()
+              .includes(needle),
+          ),
+    [chats, needle, chatName],
+  )
+  // Drawn a step at a time, as every long list is: 1 707 rows laid out at once
+  // was 18 703 px before the first could be read.
+  const { shown, sentinel } = useGrowingWindow(found.length, 'assistant.chats')
 
   return (
     <Pane
@@ -126,19 +155,32 @@ export function ChatRows({
         </>
       }
     >
+      {!pending && chats.length > FOUND_FROM && (
+        <Input
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder={t('assistant.findChat')}
+          aria-label={t('assistant.findChat')}
+          className="mb-1.5 w-full"
+        />
+      )}
       {pending ? (
         <SkeletonList rows={3} />
       ) : chats.length === 0 ? (
         <EmptyState plain title={t('assistant.noChatsTitle')} body={t('assistant.noChats')} />
+      ) : found.length === 0 ? (
+        <EmptyState plain variant="filtered" title={t('assistant.noChatFound')} />
       ) : (
         <ul className="flex flex-col gap-0.5">
-          {chats.map((chat) => {
+          {found.slice(0, shown).map((chat) => {
             const actions = actionsOf(chat)
             const busy = running.has(chat.id)
             const waiting = chat.waiting_since !== undefined
-            // What the chat is about and what it has cost, under its name.
+            // What the chat is about - or, named by its work, whose it is -
+            // and what it has cost, under its name.
+            const byWork = chat.client !== undefined && chat.work_title !== undefined
             const about = [
-              chat.work_title ?? '',
+              byWork ? (chat.client ?? '') : (chat.work_title ?? ''),
               chat.cost_usd > 0 ? formatCost(chat.cost_usd) : '',
             ]
               .filter((part) => part !== '')
@@ -169,12 +211,13 @@ export function ChatRows({
                   }
                   description={about === '' ? undefined : about}
                 >
-                  {chatName(chat)}
+                  {nameOf(chat)}
                 </RowButton>
                 <RowMenu label={t('assistant.chatMenu')} actions={actions} />
               </RowContextMenu>
             )
           })}
+          {shown < found.length && <li ref={sentinel} aria-hidden className="h-8" />}
         </ul>
       )}
     </Pane>

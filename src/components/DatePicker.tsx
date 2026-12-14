@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Calendar as CalendarIcon } from 'lucide-react'
 import { Popover, PopoverPopup, PopoverTrigger } from '@/components/ui/popover'
 import { Calendar } from '@/components/ui/calendar'
+import { formatDay } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 interface Props {
@@ -66,7 +67,11 @@ export function DatePicker({
         {selected === undefined ? (
           <span className="text-faint">{placeholder}</span>
         ) : (
-          <span className="font-mono tabular-nums">{value}</span>
+          // Said as every list says a day (v0.197): a comment's row read
+          // "10 Nov" and its own field "2026-11-10", one date in two ways.
+          <time dateTime={value} className="tabular-nums">
+            {formatDay(value)}
+          </time>
         )}
       </PopoverTrigger>
 

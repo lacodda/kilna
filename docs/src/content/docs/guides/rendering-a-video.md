@@ -32,6 +32,10 @@ kind's rule would not find one by itself.
    settings: the preset, the codec, the quality, the frames a second, the
    loudness, the fades.
 
+While it is missing or turned off, the Build tab and the **Tools** screen say
+so with a link to **Settings → Plugins**, and the tools list marks the simple
+video as off.
+
 ## Rendering
 
 **Render the video** stands in the head of a work's Overview. It takes:

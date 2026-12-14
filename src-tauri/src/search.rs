@@ -92,6 +92,13 @@ pub struct Hit {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub card_id: Option<String>,
+    /// For a work found by something other than its title - a field, a tag,
+    /// its cover's prompt - the words around what matched (v0.197). Three of
+    /// six works found for a word in the owner's palette did not have it in
+    /// their titles, and the row did not say why it was there.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub excerpt: Option<String>,
 }
 
 /// How many hits of each kind are worth showing.
@@ -211,7 +218,9 @@ fn of_kind(conn: &Connection, profile_id: &str, expression: &str, kind: Kind) ->
     // the match itself marked. Rust cannot do better here without reading the
     // body back, and it is what made the old search read every body.
     let mut statement = conn.prepare(
-        "SELECT s.entity_id, s.work_id, snippet(search_index, 4, '', '', '…', 12)
+        "SELECT s.entity_id, s.work_id, snippet(search_index, 4, '', '', '…', 12),
+                CASE WHEN s.entity = 'work'
+                     THEN highlight(search_index, 4, char(1), char(2)) END
            FROM search_index s
           WHERE search_index MATCH ?1
             AND s.profile_id = ?2
@@ -228,13 +237,14 @@ fn of_kind(conn: &Connection, profile_id: &str, expression: &str, kind: Kind) ->
                     row.get::<_, String>(0)?,
                     row.get::<_, Option<String>>(1)?,
                     row.get::<_, String>(2)?,
+                    row.get::<_, Option<String>>(3)?,
                 ))
             },
         )?
         .collect::<rusqlite::Result<Vec<_>>>()?;
 
     let mut hits = Vec::with_capacity(rows.len());
-    for (index, (entity_id, work_id, snippet)) in rows.into_iter().enumerate() {
+    for (index, (entity_id, work_id, snippet, marked)) in rows.into_iter().enumerate() {
         // A hit with nowhere to open is worse than no hit: a chat on nothing is
         // skipped rather than offered. A note or a comment on nothing opens on
         // its own screen, so it stays.
@@ -245,8 +255,15 @@ fn of_kind(conn: &Connection, profile_id: &str, expression: &str, kind: Kind) ->
         else {
             continue;
         };
+        let excerpt = match (&described.kind, marked) {
+            (Kind::Work, Some(marked)) if !matched_in_title(&marked, &described.title) => {
+                Some(one_line(&snippet))
+            }
+            _ => None,
+        };
         hits.push(Hit {
             rank: index as i64,
+            excerpt,
             ..described
         });
     }
@@ -291,6 +308,7 @@ fn describe(
                 detail: format!("{kind_key} · {status}"),
                 rank: 0,
                 card_id: None,
+                excerpt: None,
             }),
         Kind::Version => conn
             .query_row(
@@ -321,6 +339,7 @@ fn describe(
                 ),
                 rank: 0,
                 card_id: None,
+                excerpt: None,
             }),
         Kind::Note => conn
             .query_row(
@@ -345,6 +364,7 @@ fn describe(
                 detail: note_kind,
                 rank: 0,
                 card_id: None,
+                excerpt: None,
             }),
         Kind::Message => conn
             .query_row(
@@ -365,6 +385,7 @@ fn describe(
                 detail: role,
                 rank: 0,
                 card_id: None,
+                excerpt: None,
             }),
         // Named by who said it and where: the words are the snippet already.
         Kind::Comment => conn
@@ -393,6 +414,7 @@ fn describe(
                 },
                 rank: 0,
                 card_id: None,
+                excerpt: None,
             }),
         // Named by what it says, placed by the card it is a fact of - which
         // is what opening it shows.
@@ -419,6 +441,7 @@ fn describe(
                 detail: format!("{card_kind} · {card_title}"),
                 rank: 0,
                 card_id: Some(card_id),
+                excerpt: None,
             }),
     };
 
@@ -432,6 +455,17 @@ fn describe(
 }
 
 /// A body is many lines; a hit is one line of interface.
+/// Whether a work's body, its matches marked with `\u{1}`, matched within
+/// the title it opens with: the index holds the title first, then the
+/// fields, the tags and the cover's words.
+fn matched_in_title(marked: &str, title: &str) -> bool {
+    let title_chars = title.chars().count();
+    marked
+        .chars()
+        .position(|c| c == '\u{1}')
+        .is_some_and(|at| at < title_chars)
+}
+
 fn one_line(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
@@ -564,12 +598,27 @@ mod tests {
 
         for query in ["surrealism", "winter"] {
             let hits = find(&conn, &profile_id, query).unwrap();
+            let hit = hits
+                .iter()
+                .find(|hit| hit.kind == Kind::Work && hit.entity_id == work)
+                .unwrap_or_else(|| panic!("`{query}` should have found the work"));
+            // Found by a field, the row says by what (v0.197).
             assert!(
-                hits.iter()
-                    .any(|hit| hit.work_id.as_deref() == Some(work.as_str())),
-                "`{query}` should have found the work"
+                hit.excerpt
+                    .as_deref()
+                    .is_some_and(|said| said.contains(query)),
+                "`{query}`: {:?}",
+                hit.excerpt
             );
         }
+
+        // Found by its title, the title says it all.
+        let hits = find(&conn, &profile_id, "harbour").unwrap();
+        let by_title = hits
+            .iter()
+            .find(|hit| hit.kind == Kind::Work && hit.entity_id == work)
+            .expect("found by its title");
+        assert_eq!(by_title.excerpt, None);
     }
 
     #[test]

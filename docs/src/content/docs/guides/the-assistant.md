@@ -320,6 +320,12 @@ asks first.
 A chat does not exist until something is asked in it: the first message
 creates it, and an unnamed chat borrows its first question as its name.
 
+The drawer lists every chat of the profile. An agent's chat on a work - the
+one its proposals land in - is named there by the work, with the agent under
+it; on the work's own card it keeps the agent's name. Past a dozen chats a box
+at the top of the list finds one by its name, its work, its first question or
+the agent.
+
 Answers render as text with formatting — headings, lists, code. Every code
 block carries a copy button, and every answer has one for the whole reply.
 The header shows what the open chat has cost so far, summed from what each

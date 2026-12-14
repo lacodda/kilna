@@ -22,6 +22,7 @@ import { ShortFrame } from '@/features/shorts/ShortFrame'
 import { useShortLayers } from '@/features/shorts/useShortLayers'
 import { useBuilder } from '@/features/work/tabs/build/useBuild'
 import { useWorkEdit } from '@/features/work/tabs/overview/useWorkEdit'
+import { PluginOff } from '@/components/PluginOff'
 
 /** The key of a work's fields its variant is kept under when a person gave
  *  it one (`short::VARIANT_KEY`). */
@@ -195,9 +196,7 @@ function Body({ work, view }: { work: Work; view: ShortView }) {
               {t('shorts.build')}
             </Button>
           )}
-          {builder === undefined && (
-            <span className="text-xs text-dim">{t('shorts.noBuilder')}</span>
-          )}
+          {builder === undefined && <PluginOff said={t('shorts.noBuilder')} className="text-xs" />}
         </div>
 
         {view.file !== null && (

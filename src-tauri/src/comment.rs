@@ -155,13 +155,68 @@ pub fn get(conn: &Connection, id: &str) -> Result<Option<Comment>> {
         .optional()?)
 }
 
-/// A profile's comments, newest first.
+/// A profile's comments, the latest written first.
 ///
-/// Newest by when the person kept it rather than when the viewer wrote it:
-/// the inbox is read in the order things arrived in it, and a comment from
-/// last year kept today is today's errand.
+/// By the day the viewer wrote it, the day each row shows (v0.197): ordered
+/// by when it was kept instead, a list of screenshots pasted in a batch read
+/// "17 Nov, 7 Nov, 10 Nov, 9 Nov" down the page, and the person had to read
+/// every date to find a week. A comment with no day written goes by the day
+/// it was kept; of one day, the later kept comes first.
 pub fn list(conn: &Connection, profile_id: &str, filter: &CommentFilter) -> Result<Vec<Comment>> {
-    let mut sql = format!("{SELECT_COMMENT} WHERE profile_id = ?1");
+    let (narrowing, values) = narrowed(profile_id, filter, true);
+    let sql = format!(
+        "{SELECT_COMMENT} WHERE {narrowing} \
+         ORDER BY coalesce(commented_on, substr(created_at, 1, 10)) DESC, created_at DESC, rowid DESC"
+    );
+
+    let mut statement = conn.prepare(&sql)?;
+    let params = rusqlite::params_from_iter(values.iter().map(AsRef::as_ref));
+    let rows = statement
+        .query_map(params, read_row)?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows)
+}
+
+/// How many comments each state holds, as narrowed by everything in the
+/// filter but the state: the counts on the state tabs (v0.197). An empty
+/// "Open" said "no comments yet" over sixty-one answered ones; with the
+/// counts the tab says where they went.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct StateCounts {
+    pub open: i64,
+    pub posted: i64,
+    pub archived: i64,
+}
+
+pub fn state_counts(
+    conn: &Connection,
+    profile_id: &str,
+    filter: &CommentFilter,
+) -> Result<StateCounts> {
+    let (narrowing, values) = narrowed(profile_id, filter, false);
+    let sql = format!(
+        "SELECT coalesce(sum(state = '{OPEN}'), 0), coalesce(sum(state = '{POSTED}'), 0), \
+                coalesce(sum(state = '{ARCHIVED}'), 0) \
+           FROM comment WHERE {narrowing}"
+    );
+    let params = rusqlite::params_from_iter(values.iter().map(AsRef::as_ref));
+    Ok(conn.query_row(&sql, params, |row| {
+        Ok(StateCounts {
+            open: row.get(0)?,
+            posted: row.get(1)?,
+            archived: row.get(2)?,
+        })
+    })?)
+}
+
+/// The `WHERE` a filter makes, with its values: the state's part only when
+/// `by_state`, so the counts can be taken across every state at once.
+fn narrowed(
+    profile_id: &str,
+    filter: &CommentFilter,
+    by_state: bool,
+) -> (String, Vec<Box<dyn rusqlite::ToSql>>) {
+    let mut sql = String::from("profile_id = ?1");
     let mut values: Vec<Box<dyn rusqlite::ToSql>> = vec![Box::new(profile_id.to_owned())];
 
     if let Some(work_id) = &filter.work_id {
@@ -172,12 +227,14 @@ pub fn list(conn: &Connection, profile_id: &str, filter: &CommentFilter) -> Resu
         values.push(Box::new(channel.clone()));
         sql.push_str(&format!(" AND channel = ?{}", values.len()));
     }
-    match &filter.state {
-        Some(state) => {
-            values.push(Box::new(state.clone()));
-            sql.push_str(&format!(" AND state = ?{}", values.len()));
+    if by_state {
+        match &filter.state {
+            Some(state) => {
+                values.push(Box::new(state.clone()));
+                sql.push_str(&format!(" AND state = ?{}", values.len()));
+            }
+            None => sql.push_str(&format!(" AND state <> '{ARCHIVED}'")),
         }
-        None => sql.push_str(&format!(" AND state <> '{ARCHIVED}'")),
     }
     if let Some(search) = filter
         .search
@@ -191,15 +248,7 @@ pub fn list(conn: &Connection, profile_id: &str, filter: &CommentFilter) -> Resu
             " AND (body LIKE ?{n} OR coalesce(reply, '') LIKE ?{n} OR coalesce(author, '') LIKE ?{n})"
         ));
     }
-
-    sql.push_str(" ORDER BY created_at DESC, rowid DESC");
-
-    let mut statement = conn.prepare(&sql)?;
-    let params = rusqlite::params_from_iter(values.iter().map(AsRef::as_ref));
-    let rows = statement
-        .query_map(params, read_row)?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    Ok(rows)
+    (sql, values)
 }
 
 /// Update a comment with the change's moment already decided (ADR 0014).
@@ -545,6 +594,92 @@ mod tests {
         .unwrap();
         assert_eq!(archived.len(), 1);
         assert_eq!(archived[0].body, "one");
+    }
+
+    /// The list goes by the day each comment was written, the day its row
+    /// shows, whatever order they were kept in (v0.197).
+    #[test]
+    fn comments_are_listed_by_the_day_they_were_written() {
+        let (conn, profile_id) = fixtures::workspace();
+        for (body, day) in [
+            ("kept first", Some("2026-11-07")),
+            ("kept second", Some("2026-11-17")),
+            ("no day", None),
+            ("kept last", Some("2026-11-10")),
+        ] {
+            keep(
+                &conn,
+                &profile_id,
+                NewComment {
+                    commented_on: day.map(Into::into),
+                    ..said("main", body)
+                },
+            )
+            .unwrap();
+        }
+
+        let listed: Vec<String> = list(&conn, &profile_id, &CommentFilter::default())
+            .unwrap()
+            .into_iter()
+            .map(|one| one.body)
+            .collect();
+
+        // The one with no day goes by the day it was kept: today, the latest.
+        assert_eq!(
+            listed,
+            ["no day", "kept second", "kept last", "kept first"],
+            "{listed:?}"
+        );
+    }
+
+    /// The tabs count what each state holds, under the channel and the
+    /// search, and the state filter itself is no part of the count.
+    #[test]
+    fn the_states_are_counted_under_everything_but_the_state() {
+        let (conn, profile_id) = fixtures::workspace();
+        let open = keep(&conn, &profile_id, said("main", "open one")).unwrap();
+        let answered = keep(&conn, &profile_id, said("main", "answered one")).unwrap();
+        let archived = keep(&conn, &profile_id, said("main", "archived one")).unwrap();
+        keep(&conn, &profile_id, said("other", "open elsewhere")).unwrap();
+        for (id, state) in [(&answered.id, POSTED), (&archived.id, ARCHIVED)] {
+            update_at(
+                &conn,
+                id,
+                CommentPatch {
+                    state: Some(state.into()),
+                    ..CommentPatch::default()
+                },
+                "2026-09-22T00:00:00Z",
+            )
+            .unwrap();
+        }
+        assert_eq!(open.state, OPEN);
+
+        let on_main = CommentFilter {
+            channel: Some("main".into()),
+            state: Some(OPEN.into()),
+            ..CommentFilter::default()
+        };
+        assert_eq!(
+            state_counts(&conn, &profile_id, &on_main).unwrap(),
+            StateCounts {
+                open: 1,
+                posted: 1,
+                archived: 1
+            }
+        );
+        let searched = CommentFilter {
+            search: Some("open".into()),
+            ..CommentFilter::default()
+        };
+        assert_eq!(
+            state_counts(&conn, &profile_id, &searched).unwrap(),
+            StateCounts {
+                open: 2,
+                posted: 0,
+                archived: 0
+            }
+        );
     }
 
     #[test]

@@ -78,6 +78,43 @@ describe('the rail', () => {
 })
 
 describe('the palette', () => {
+  it('says by what a work was found when its title does not hold the word (v0.197)', async () => {
+    mockBackend({
+      ...answersFor(studio()),
+      search: () => [
+        {
+          kind: 'work',
+          entity_id: IDS.song,
+          work_id: IDS.song,
+          work_title: 'Paper Lanterns',
+          title: 'Paper Lanterns',
+          detail: 'song · draft',
+          rank: 0,
+          excerpt: '…lanterns over a winter harbour…',
+        },
+        {
+          kind: 'work',
+          entity_id: IDS.video,
+          work_id: IDS.video,
+          work_title: 'Winter harbour',
+          title: 'Winter harbour',
+          detail: 'video · draft',
+          rank: 1,
+        },
+      ],
+    })
+    await open('/dashboard')
+    const box = await palette()
+    // As tall as the window leaves it, not a fixed 24rem.
+    expect(box.className).toContain('44rem')
+
+    fireEvent.change(within(box).getByRole('combobox'), { target: { value: 'winter' } })
+    const found = await within(box).findByRole('option', { name: /Paper Lanterns/ })
+    expect(found).toHaveTextContent('…lanterns over a winter harbour…')
+    const named = within(box).getByRole('option', { name: /Winter harbour/ })
+    expect(named.textContent).not.toContain('…')
+  })
+
   it('opened on nothing, lists what can be done and where to go', async () => {
     await open('/dashboard')
     const box = await palette()

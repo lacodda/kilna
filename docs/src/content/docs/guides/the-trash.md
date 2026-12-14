@@ -34,6 +34,11 @@ was, where it came from — a version's row names the work it belonged to, and
 carries that work's cover — and the day and time it went. **Restore** on the
 row is the same action as *Undo*, available for as long as you want it.
 
+A trash a few months old holds a hundred entries or more. The box at the top
+finds one by its name or by the work it came from, and the chips narrow the
+list to one kind - works, notes, files, versions - with how many of each
+there are.
+
 ## What comes back with what
 
 Deleting a work takes everything hanging off it: its versions, scores,

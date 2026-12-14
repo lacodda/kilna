@@ -138,6 +138,15 @@ pub struct ChatSummary {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub waiting_since: Option<String>,
     pub updated_at: String,
+    /// The agent or plugin whose proposals the chat holds, when it is that
+    /// one's chat on the work - named after it, as [`apply::into_chat`]
+    /// makes it (v0.197). The drawer lists every chat of the profile, and
+    /// 196 of the owner's read "claude-code" there with the work in small
+    /// type under it: the list names such a chat by its work, and says the
+    /// proposer under it.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub client: Option<String>,
 }
 
 pub const USER: &str = "user";
@@ -192,7 +201,11 @@ pub fn summaries(
                 (SELECT coalesce(sum(r.cost_usd), 0)
                  FROM chat_run r WHERE r.chat_id = c.id),
                 c.waiting_since,
-                c.updated_at
+                c.updated_at,
+                (SELECT json_extract(m.meta, '$.client') FROM chat_message m
+                 WHERE m.chat_id = c.id AND m.role = 'assistant'
+                   AND json_extract(m.meta, '$.client') = c.title
+                 LIMIT 1)
          FROM chat c LEFT JOIN work w ON w.id = c.work_id
          WHERE c.profile_id = ?1",
     );
@@ -212,6 +225,7 @@ pub fn summaries(
             cost_usd: row.get(6)?,
             waiting_since: row.get(7)?,
             updated_at: row.get(8)?,
+            client: row.get(9)?,
         })
     };
 
@@ -576,6 +590,38 @@ mod tests {
     use serde_json::json;
 
     use crate::work::{self, NewWork};
+
+    /// An agent's chat on a work says whose it is (v0.197); a chat someone
+    /// named the same, with no proposal of that agent in it, does not.
+    #[test]
+    fn a_chat_holding_an_agents_proposals_names_the_agent() {
+        let (conn, profile_id) = fixtures::workspace();
+        let work = fixtures::video(&conn, &profile_id, "Harbour lights");
+        let titled = |title: &str| {
+            create(
+                &conn,
+                &profile_id,
+                NewChat {
+                    work_id: Some(work.id.clone()),
+                    title: Some(title.into()),
+                    ..NewChat::default()
+                },
+            )
+            .unwrap()
+        };
+        let agents = titled("agent-x");
+        let mut meta = Map::new();
+        meta.insert("client".into(), json!("agent-x"));
+        append(&conn, &agents.id, ASSISTANT, "A score for it.", meta).unwrap();
+        let named = titled("agent-x");
+        append(&conn, &named.id, ASSISTANT, "Hello.", Map::new()).unwrap();
+
+        let listed = summaries(&conn, &profile_id, None).unwrap();
+        let of = |id: &str| listed.iter().find(|chat| chat.id == id).unwrap().clone();
+        assert_eq!(of(&agents.id).client.as_deref(), Some("agent-x"));
+        assert_eq!(of(&agents.id).work_title.as_deref(), Some("Harbour lights"));
+        assert_eq!(of(&named.id).client, None, "a name alone is not an agent");
+    }
 
     #[test]
     fn a_new_chat_has_no_session_until_a_turn_happens() {

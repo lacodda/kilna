@@ -46,6 +46,9 @@ export const commandPalettePopupVariants = cva(
       size: {
         md: 'max-h-[min(24rem,var(--available-height))]',
         lg: 'max-h-[min(32rem,var(--available-height))]',
+        // As tall as the window leaves under it: for a palette whose list is
+        // what it is opened for.
+        tall: 'max-h-[min(44rem,var(--available-height))]',
       },
     },
     defaultVariants: { size: 'md' },

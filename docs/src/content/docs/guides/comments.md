@@ -87,9 +87,16 @@ is for a comment that needs no reply.
 | Archived | Needs nothing |
 
 The chips along the top narrow the list to one channel and show how many wait
-on each; **Open**, **Answered** and **Archive** switch between the three. The
-search finds comments by their words, their reply or who wrote them — and so
-does `Ctrl+K`, which opens a comment where it lives.
+on each; **Open**, **Answered** and **Archive** switch between the three, each
+with how many it holds under the channel and the search. When nothing waits,
+**Open** says every comment has its answer and offers the answered ones,
+rather than "no comments yet". The search finds comments by their words, their
+reply or who wrote them — and so does `Ctrl+K`, which opens a comment where it
+lives.
+
+The list goes by the day each comment was written, the latest first - the day
+its row shows - whatever order the screenshots were pasted in. A comment with
+no day goes by the day it was kept.
 
 A work's **Comments** tab counts its comments; the number turns to the accent
 colour and shows how many still wait when any do.

@@ -28,6 +28,7 @@ import { useRendererState } from '@/features/work/tabs/build/useBuild'
 import { gainToTarget, RunBar, usePluginRun } from '@/features/work/tabs/build/usePluginRun'
 import { VideoEditor } from '@/features/work/tabs/build/VideoEditor'
 import { asVideo, partOf, sortDropped, stemOf } from '@/features/tools/files'
+import { PluginOff } from '@/components/PluginOff'
 
 /** Where the video goes, as chosen on the screen. */
 type Mode = 'work' | 'file'
@@ -141,7 +142,7 @@ export function SimpleVideoTool() {
   })
 
   if (!known) return null
-  if (renderer === undefined) return <p className="text-sm text-dim">{t('build.noRenderer')}</p>
+  if (renderer === undefined) return <PluginOff said={t('build.noRenderer')} />
 
   const choosePicture = async (list: Endings) => {
     const chosen = await open({

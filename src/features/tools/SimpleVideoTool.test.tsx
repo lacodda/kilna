@@ -91,3 +91,20 @@ describe('the simple video from files', () => {
     })
   })
 })
+
+describe('the simple video without its plugin', () => {
+  it('says so in the list and leads to where the plugin is turned on (v0.197)', async () => {
+    backend.answer('list_plugins', () => [])
+    const { client } = renderApp('/tools')
+    await settled(client)
+
+    expect(await screen.findByText(en.build.noRenderer)).toBeInTheDocument()
+    expect(screen.getByText(en.tools.pluginOff)).toBeInTheDocument()
+    expect(screen.queryByText(en.tools.simpleVideo.hint)).toBeNull()
+
+    const way = screen.getByRole('link', { name: en.plugins.openSettings })
+    expect(way).toHaveAttribute('href', '/settings/plugins')
+    fireEvent.click(way)
+    await waitFor(() => expect(screen.queryByText(en.build.noRenderer)).toBeNull())
+  })
+})

@@ -28,4 +28,13 @@ cost_usd: number,
 /**
  * Set while this chat holds an unanswered question.
  */
-waiting_since?: string, updated_at: string, };
+waiting_since?: string, updated_at: string, 
+/**
+ * The agent or plugin whose proposals the chat holds, when it is that
+ * one's chat on the work - named after it, as [`apply::into_chat`]
+ * makes it (v0.197). The drawer lists every chat of the profile, and
+ * 196 of the owner's read "claude-code" there with the work in small
+ * type under it: the list names such a chat by its work, and says the
+ * proposer under it.
+ */
+client?: string, };

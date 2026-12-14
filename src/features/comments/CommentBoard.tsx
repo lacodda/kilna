@@ -89,6 +89,11 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
     search: query === '' ? undefined : query,
   }
   const comments = useQuery(queries.commentsMatching(filter))
+  // What each state holds under the channel and the search (v0.197): the
+  // numbers on the tabs, and what an empty "Open" has to say.
+  const tally = useQuery(
+    queries.commentStateCounts({ work_id: workId, channel, search: filter.search }),
+  ).data
   const channels = useQuery(queries.commentChannels())
   const proposals = useQuery(queries.commentProposals())
 
@@ -148,6 +153,11 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
   const rows = comments.data ?? []
   const selected: Comment | undefined = rows.find((one) => one.id === selectedId)
   const filtered = channel !== undefined || query !== '' || state !== 'open'
+  // Nothing at all is only said once the counts know it; nothing open over
+  // answered ones is said as that, with the way to them.
+  const total = tally === undefined ? undefined : tally.open + tally.posted + tally.archived
+  const allDealtWith = !filtered && tally !== undefined && tally.open === 0 && total !== 0
+  const nothingYet = !filtered && total === 0
 
   return (
     <Frame
@@ -178,6 +188,12 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
             {STATES.map((one) => (
               <Segment key={one} value={one}>
                 {t(`comments.states.${one}`)}
+                {/* A space for the name read aloud, "Open 3"; the flex gap
+                    is the one seen. */}
+                {tally !== undefined && ' '}
+                {tally !== undefined && (
+                  <span className="font-mono text-xs text-dim tabular-nums">{tally[one]}</span>
+                )}
               </Segment>
             ))}
           </SegmentedControl>
@@ -247,7 +263,13 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
                 <EmptyState
                   plain
                   variant={filtered ? 'filtered' : 'empty'}
-                  title={filtered ? t('comments.noMatches') : t('comments.none')}
+                  title={
+                    filtered
+                      ? t('comments.noMatches')
+                      : allDealtWith
+                        ? t('comments.noneWaiting')
+                        : t('comments.none')
+                  }
                   className="p-2"
                 />
               }
@@ -290,14 +312,31 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
           ) : (
             <EmptyState
               className="flex-1"
-              title={rows.length === 0 && !filtered ? t('comments.empty') : t('comments.pick')}
-              body={rows.length === 0 && !filtered ? t('comments.emptyBody') : undefined}
+              title={
+                rows.length === 0 && nothingYet
+                  ? t('comments.empty')
+                  : rows.length === 0 && allDealtWith
+                    ? t('comments.allAnswered')
+                    : t('comments.pick')
+              }
+              body={
+                rows.length === 0 && nothingYet
+                  ? t('comments.emptyBody')
+                  : rows.length === 0 && allDealtWith
+                    ? t('comments.allAnsweredBody', {
+                        answered: tally?.posted ?? 0,
+                        archived: tally?.archived ?? 0,
+                      })
+                    : undefined
+              }
               action={
-                rows.length === 0 && !filtered ? (
+                rows.length === 0 && nothingYet ? (
                   <Button variant="primary" onClick={() => setAdding(true)}>
                     <Plus aria-hidden />
                     {t('comments.new')}
                   </Button>
+                ) : rows.length === 0 && allDealtWith && (tally?.posted ?? 0) > 0 ? (
+                  <Button onClick={() => setState('posted')}>{t('comments.showAnswered')}</Button>
                 ) : undefined
               }
             />

@@ -99,6 +99,33 @@ describe('the trash', () => {
     expect(backend.argsOf('restore_deletion')).toEqual([{ id: 'd-work' }])
   })
 
+  it('finds an entry by its name or its work, and narrows to a kind (v0.197)', async () => {
+    const { client } = renderApp('/trash')
+    await settled(client)
+    const main = await screen.findByRole('main')
+    await rowOf('An old idea')
+
+    fireEvent.change(screen.getByRole('textbox', { name: en.trash.search }), {
+      target: { value: 'low tide' },
+    })
+    // The work by its name, and its version by the work it came from.
+    await vi.waitFor(() => expect(within(main).queryByText('An old idea')).toBeNull())
+    expect(within(main).getByText('Low Tide', { exact: true })).toBeInTheDocument()
+    expect(within(main).getByText('Third pass')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${en.trash.entity.version}`) }))
+    await vi.waitFor(() => expect(within(main).queryByText('Low Tide', { exact: true })).toBeNull())
+    expect(within(main).getByText('Third pass')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('textbox', { name: en.trash.search }), {
+      target: { value: 'nothing by this name' },
+    })
+    expect(await within(main).findByText(en.trash.noMatches)).toBeInTheDocument()
+    fireEvent.click(within(main).getByRole('button', { name: en.trash.showAll }))
+    expect(await within(main).findByText('An old idea')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: en.trash.search })).toHaveValue('')
+  })
+
   it('asks before it deletes anything for good', async () => {
     const { client } = renderApp('/trash')
     await settled(client)

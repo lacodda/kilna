@@ -4,7 +4,7 @@ use tauri::State;
 
 use super::active;
 use crate::actions;
-use crate::comment::{self, Comment, CommentFilter, CommentPatch, NewComment};
+use crate::comment::{self, Comment, CommentFilter, CommentPatch, NewComment, StateCounts};
 use crate::error::Result;
 use crate::state::AppState;
 use crate::trash::Entity;
@@ -16,6 +16,17 @@ pub fn list_comments(
 ) -> Result<Vec<Comment>> {
     let conn = state.conn();
     comment::list(&conn, &active(&conn)?, &filter.unwrap_or_default())
+}
+
+/// How many comments each state holds under the filter's other narrowing:
+/// the counts on the state tabs.
+#[tauri::command]
+pub fn comment_state_counts(
+    state: State<'_, AppState>,
+    filter: Option<CommentFilter>,
+) -> Result<StateCounts> {
+    let conn = state.conn();
+    comment::state_counts(&conn, &active(&conn)?, &filter.unwrap_or_default())
 }
 
 /// Every channel comments came through, with how many still wait on each.
