@@ -70,7 +70,9 @@ describe('how a space keeps its files', () => {
   it('shows what the template names a file, and what it does not know', async () => {
     await open()
     const naming = screen.getByRole('region', { name: en.filesSettings.naming })
-    expect(await within(naming).findByText('Harbour lights - still 03.jpg')).toBeVisible()
+    // A still of the work last touched, as the template names it.
+    const latest = [...workspace.works].sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0]!
+    expect(await within(naming).findByText(`${latest.title} - still 03.jpg`)).toBeVisible()
 
     const template = within(naming).getByRole('textbox', { name: en.filesSettings.template })
     fireEvent.change(template, { target: { value: '{title} {mood}' } })

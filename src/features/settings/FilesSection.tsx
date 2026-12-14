@@ -9,7 +9,9 @@ import type {
   FilesConfig,
   FilesView,
   Naming,
+  ProfileConfig,
   Subfolders,
+  Work,
 } from '@/lib/api/types'
 import { VIEWS } from '@/lib/fileList'
 import { keys } from '@/lib/query/keys'
@@ -22,6 +24,7 @@ import { Radio, RadioGroup } from '@/components/ui/radio-group'
 import { TagInput } from '@/components/ui/tag-input'
 import { Section } from '@/features/cover/Section'
 import { MediaFolderField } from '@/features/settings/MediaFolderField'
+import { say } from '@/lib/useProfile'
 import { DuplicatesField } from '@/features/settings/Upkeep'
 import { useProfileDraft } from '@/features/settings/useProfileDraft'
 
@@ -128,6 +131,7 @@ export function FilesSection() {
             hint={t('filesSettings.namingHint')}
           >
             <NamingFields
+              config={config}
               naming={files.naming}
               onChange={(patch) => change({ naming: { ...files.naming, ...patch } })}
             />
@@ -200,16 +204,25 @@ export function FilesSection() {
 /** What a file is called: by the template or as it came, the template with
  *  its variables and a live example, the language and the tails. */
 function NamingFields({
+  config,
   naming,
   onChange,
 }: {
+  config: ProfileConfig
   naming: Naming
   onChange: (patch: Partial<Naming>) => void
 }) {
   const { t } = useTranslation()
+  // The example is a still of the work last touched, as a generator named
+  // it - a space with no work yet names one of kilna's.
+  const latest = useQuery(queries.works()).data?.reduce<Work | undefined>(
+    (newest, work) => (newest === undefined || work.updated_at > newest.updated_at ? work : newest),
+    undefined,
+  )
+  const kind = config.work_kinds.find((one) => one.key === latest?.kind)
   const file = {
-    title: t('filesSettings.example.title'),
-    kind: t('filesSettings.example.kind'),
+    title: latest?.title ?? t('filesSettings.example.title'),
+    kind: kind === undefined ? t('filesSettings.example.kind') : say(kind.label, naming.language),
     role: 'still',
     original: 'img_7fc71227',
   }
