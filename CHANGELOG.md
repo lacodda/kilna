@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.193.1] - 2026-12-14
+
+### Bug Fixes
+- Draw a work's cloud-only files when its folder is bare
+
 ## [0.193.0] - 2026-12-14
 
 ### Bug Fixes
