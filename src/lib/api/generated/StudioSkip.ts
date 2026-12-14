@@ -5,6 +5,20 @@
  */
 export type StudioSkip = { work_id: string, title: string, 
 /**
+ * The release that has no step, when there is one (v0.188).
+ */
+release_id?: string, 
+/**
+ * Its kind, by key, and the day it is planned for (v0.188): what a
+ * script says of it without reading it again.
+ */
+release_kind?: string, date?: string, 
+/**
+ * What an address of its place looks like, as an item's `links` (v0.188):
+ * which platform it was to go out on.
+ */
+links?: Array<string>, 
+/**
  * `noRelease` (nothing of it goes out), `released` (it is out),
  * `noVideo` or `noAudio` (what its place is handed is not made yet).
  */

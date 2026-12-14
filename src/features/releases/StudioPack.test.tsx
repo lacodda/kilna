@@ -36,6 +36,7 @@ const PACK: Pack = {
     {
       release: RELEASE,
       work_title: 'Paper Lanterns',
+      work_kind: 'audio',
       door: { en: 'Audius' },
       links: ['audius.co'],
       date: '2027-07-15',
@@ -43,6 +44,7 @@ const PACK: Pack = {
       time_zone: 'America/New_York',
       offset: '-04:00',
       offset_now: '-05:00',
+      at: '2027-07-15T22:00:00Z',
       takes: 'audio',
       file: 'C:/media/w-lanterns/Paper Lanterns.wav',
       cover: null,

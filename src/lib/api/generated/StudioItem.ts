@@ -9,6 +9,10 @@ import type { Release } from "./Release";
  */
 export type StudioItem = { release: Release, work_title: string, 
 /**
+ * The kind of the work that goes out, by key (v0.188).
+ */
+work_kind: string, 
+/**
  * The place it goes out at, as the profile calls it.
  */
 door: Label, 
@@ -40,6 +44,11 @@ offset: string | null,
  * summer time lies between.
  */
 offset_now: string | null, 
+/**
+ * The moment it goes out, as an instant in UTC - `2027-07-15T22:00:00Z`
+ * - when its day, its time and its zone are all known (v0.188).
+ */
+at: string | null, 
 /**
  * What the place is handed: the video, or the track. None for a place
  * handed no media - a post is its text.

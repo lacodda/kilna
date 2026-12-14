@@ -12,7 +12,7 @@ use crate::mcp::call::{Call, Page, arg, find_work, pretty, required};
 use crate::mcp::deliver::deliver;
 use crate::speech::Speech;
 use crate::work::version;
-use crate::{link, release, scene, score};
+use crate::{link, release, scene, score, work};
 
 /// `catalogue`: every work with its verdict, a page at a time, narrowed by
 /// title, kind, status or what it feels like.
@@ -255,6 +255,161 @@ pub(super) fn work(call: &Call) -> Result<String> {
 
 /// `text`: the body of a version - the one that stands for a role, or the
 /// one named by id, which must be the work's own.
+/// `texts`: the texts of many works in one call (v0.188, ADR 0108) - the
+/// works named, or every work of a kind - each with the version that stands
+/// for each of its roles, or with every version of them; for a script that
+/// reads a corpus, which otherwise opens the database itself.
+pub(super) fn texts(call: &Call) -> Result<String> {
+    let Call {
+        conn,
+        profile,
+        config,
+        args,
+        ..
+    } = *call;
+    let works: Vec<crate::work::Work> = match (args.get("works"), arg(args, "kind")) {
+        (Some(_), Some(_)) => return Err(Error::refused("mcp.worksOrKind")),
+        (Some(Value::Array(named)), None) => named
+            .iter()
+            .map(|one| {
+                let name = one
+                    .as_str()
+                    .ok_or_else(|| Error::refused("mcp.worksNotArray"))?;
+                find_work(conn, &profile.id, name.trim())
+            })
+            .collect::<Result<_>>()?,
+        (Some(_), None) => return Err(Error::refused("mcp.worksNotArray")),
+        (None, Some(kind)) => {
+            if !config.work_kinds.iter().any(|one| one.key == kind) {
+                return Err(Error::refused("mcp.unknownKind").param("kind", kind).param(
+                    "known",
+                    config
+                        .work_kinds
+                        .iter()
+                        .map(|one| one.key.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                ));
+            }
+            // A corpus is read the same way twice: by when each work was
+            // made, the oldest first as its pages are walked, or the newest
+            // first with `newest`. Works brought in together share their
+            // second; the order they came in parts them, as an id would not.
+            let newest = args.get("newest").and_then(Value::as_bool).unwrap_or(false);
+            let ids: Vec<String> = conn
+                .prepare(if newest {
+                    "SELECT id FROM work WHERE profile_id = ?1 AND kind = ?2
+                      ORDER BY created_at DESC, rowid DESC"
+                } else {
+                    "SELECT id FROM work WHERE profile_id = ?1 AND kind = ?2
+                      ORDER BY created_at, rowid"
+                })?
+                .query_map(rusqlite::params![profile.id, kind], |row| row.get(0))?
+                .collect::<rusqlite::Result<_>>()?;
+            ids.iter()
+                .map(|id| crate::work::get(conn, id))
+                .collect::<Result<Vec<_>>>()?
+                .into_iter()
+                .flatten()
+                .collect()
+        }
+        (None, None) => return Err(Error::refused("mcp.textsNeedWorks")),
+    };
+    let roles: Option<Vec<String>> = match args.get("roles") {
+        None | Some(Value::Null) => None,
+        Some(Value::Array(roles)) => Some(
+            roles
+                .iter()
+                .map(|one| {
+                    one.as_str()
+                        .map(|role| role.trim().to_owned())
+                        .ok_or_else(|| Error::refused("mcp.rolesNotArray"))
+                })
+                .collect::<Result<_>>()?,
+        ),
+        Some(_) => return Err(Error::refused("mcp.rolesNotArray")),
+    };
+    if let Some(roles) = &roles {
+        let kinds: std::collections::BTreeSet<&str> =
+            works.iter().map(|one| one.kind.as_str()).collect();
+        let known: std::collections::BTreeSet<String> = kinds
+            .iter()
+            .flat_map(|kind| {
+                config
+                    .vocabulary(kind)
+                    .version_roles
+                    .iter()
+                    .map(|role| role.key.clone())
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        if let Some(stranger) = roles.iter().find(|role| !known.contains(*role)) {
+            return Err(Error::refused("mcp.unknownTextRole")
+                .param("role", stranger.clone())
+                .param("known", known.into_iter().collect::<Vec<_>>().join(", ")));
+        }
+    }
+    let every = args
+        .get("revisions")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let page = Page::of(args, 50);
+
+    // The bodies are read for the page alone: a corpus of a thousand works
+    // is counted whole and read fifty at a time.
+    let total = works.len();
+    let mut shown = Vec::new();
+    for found in works.iter().skip(page.offset).take(page.limit) {
+        let vocabulary = config.vocabulary(&found.kind);
+        let wanted: Vec<&crate::profile::config::VersionRole> = vocabulary
+            .version_roles
+            .iter()
+            .filter(|role| roles.as_ref().is_none_or(|roles| roles.contains(&role.key)))
+            .collect();
+        let mut texts = Vec::new();
+        let mut missing = Vec::new();
+        for role in wanted {
+            let reads = if role.reads_as_markdown() {
+                "markdown"
+            } else {
+                "plain"
+            };
+            let versions: Vec<version::Version> = if every {
+                version::list(conn, &found.id)?
+                    .into_iter()
+                    .filter(|one| one.role == role.key)
+                    .map(|one| version::get(conn, &one.id))
+                    .collect::<Result<Vec<_>>>()?
+                    .into_iter()
+                    .flatten()
+                    .collect()
+            } else {
+                version::for_role(conn, &found.id, &role.key)?
+                    .into_iter()
+                    .collect()
+            };
+            if versions.is_empty() {
+                missing.push(role.key.clone());
+            }
+            for one in versions {
+                texts.push(json!({
+                    "version": one.id, "role": one.role, "revision": one.revision,
+                    "label": one.label, "reads_as": reads, "created_at": one.created_at,
+                    "body": one.body,
+                }));
+            }
+        }
+        shown.push(json!({
+            "id": found.id, "title": found.title, "kind": found.kind, "status": found.status,
+            "created_at": found.created_at, "texts": texts, "missing": missing,
+        }));
+    }
+    pretty(&json!({
+        "total": total, "limit": page.limit, "offset": page.offset,
+        "has_more": page.offset + shown.len() < total, "works": shown,
+    }))
+}
+
 pub(super) fn text(call: &Call) -> Result<String> {
     let Call {
         conn,
@@ -263,7 +418,18 @@ pub(super) fn text(call: &Call) -> Result<String> {
         args,
         ..
     } = *call;
-    let found = find_work(conn, &profile.id, required(args, "work")?)?;
+    // A version names its work (v0.188): a script that kept the id of the
+    // text it built from reads it again without the title.
+    let found = match (arg(args, "work"), arg(args, "version")) {
+        (Some(named), _) => find_work(conn, &profile.id, named)?,
+        (None, Some(id)) => version::get(conn, id)?
+            .map(|one| work::get(conn, &one.work_id))
+            .transpose()?
+            .flatten()
+            .filter(|one| one.profile_id == profile.id)
+            .ok_or_else(|| Error::not_found("version", id))?,
+        (None, None) => return Err(Error::refused("mcp.missingArg").param("key", "work")),
+    };
     let body = match arg(args, "version") {
         Some(id) => {
             let v = version::get(conn, id)?.ok_or_else(|| Error::not_found("version", id))?;
