@@ -359,6 +359,21 @@ impl Progress {
 pub const PLUGIN_TIMEOUT: std::time::Duration =
     std::time::Duration::from_secs(manifest::DEFAULT_TIMEOUT_SECONDS);
 
+/// How long the output of a child that has exited is waited for once it has
+/// stopped coming. A child that finished has written all it will; what is
+/// still on its way is in the pipe and arrives at once. A pipe that stays
+/// open past this is held by something the child left running - a service
+/// it started, such as a cloud client's server - and the end it would
+/// bring may be hours away.
+const SILENCE_AFTER_EXIT: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// What the reader of a child's stderr hands on: a line of progress, or
+/// bytes kept for the message if the child fails.
+enum Said {
+    Progress(Progress),
+    Kept(Vec<u8>),
+}
+
 /// Wait for a child to finish, reading its output as it goes, and stop it if
 /// it runs past `limit` or `cancel` is raised.
 ///
@@ -367,6 +382,13 @@ pub const PLUGIN_TIMEOUT: std::time::Duration =
 /// would wait for ever. Lines of stderr that are progress are handed to
 /// `on_progress` on this thread as they come; the rest are kept as the
 /// child's stderr.
+///
+/// The wait is for the child itself, and the readers hand what they read
+/// over as it comes, not at the end of the pipe (v0.193): a program the
+/// child starts and leaves running - a cloud client's server - is in its
+/// group and, on Windows, holds the pipes it inherited for as long as it
+/// runs. Once the child has exited, what it said is taken until the pipes
+/// fall silent, and the wait is over.
 fn wait_within(
     mut child: Box<dyn ChildWrapper>,
     limit: std::time::Duration,
@@ -375,21 +397,26 @@ fn wait_within(
 ) -> Result<std::process::Output> {
     use std::io::{BufRead, Read};
     use std::sync::atomic::Ordering;
+    use std::sync::mpsc::{RecvTimeoutError, channel};
 
-    let mut stdout = child.stdout().take();
+    let stdout = child.stdout().take();
     let stderr = child.stderr().take();
-    let read_out = std::thread::spawn(move || {
-        let mut bytes = Vec::new();
-        if let Some(pipe) = stdout.as_mut() {
-            let _ = pipe.read_to_end(&mut bytes);
+    let (out_sender, out) = channel::<Vec<u8>>();
+    std::thread::spawn(move || {
+        let Some(mut pipe) = stdout else {
+            return;
+        };
+        let mut chunk = vec![0u8; 64 * 1024];
+        while let Ok(read) = pipe.read(&mut chunk) {
+            if read == 0 || out_sender.send(chunk[..read].to_vec()).is_err() {
+                break;
+            }
         }
-        bytes
     });
-    let (sender, progress) = std::sync::mpsc::channel::<Progress>();
-    let read_err = std::thread::spawn(move || {
-        let mut kept = Vec::new();
+    let (err_sender, err) = channel::<Said>();
+    std::thread::spawn(move || {
         let Some(pipe) = stderr else {
-            return kept;
+            return;
         };
         let mut reader = std::io::BufReader::new(pipe);
         let mut line = Vec::new();
@@ -400,23 +427,37 @@ fn wait_within(
             if read == 0 {
                 break;
             }
-            match Progress::of_line(&String::from_utf8_lossy(&line)) {
-                Some(step) => {
-                    let _ = sender.send(step);
-                }
-                None => kept.extend_from_slice(&line),
+            let said = match Progress::of_line(&String::from_utf8_lossy(&line)) {
+                Some(step) => Said::Progress(step),
+                None => Said::Kept(std::mem::take(&mut line)),
+            };
+            if err_sender.send(said).is_err() {
+                break;
             }
             line.clear();
         }
-        kept
     });
+
+    let mut stdout = Vec::new();
+    let mut kept = Vec::new();
+    let mut take = |said: Said, on_progress: &mut dyn FnMut(Progress)| match said {
+        Said::Progress(step) => on_progress(step),
+        Said::Kept(bytes) => kept.extend_from_slice(&bytes),
+    };
 
     let started = std::time::Instant::now();
     let status = loop {
-        while let Ok(step) = progress.try_recv() {
-            on_progress(step);
+        while let Ok(said) = err.try_recv() {
+            take(said, on_progress);
         }
-        match child.try_wait() {
+        while let Ok(chunk) = out.try_recv() {
+            stdout.extend_from_slice(&chunk);
+        }
+        // The plugin itself, not its group: a job object is done only when
+        // every program in it is, and a plugin may leave one running on
+        // purpose - a browser it opened, a cloud client's server. The group
+        // is still what a stop ends.
+        match child.inner_mut().try_wait() {
             Ok(Some(status)) => break status,
             Ok(None) if cancel.load(Ordering::SeqCst) => {
                 let _ = child.kill();
@@ -437,16 +478,25 @@ fn wait_within(
         }
     };
 
-    let stderr = read_err.join().unwrap_or_default();
     // What the child said in its last moments, after the loop stopped
-    // looking: a bar that ends at 90 % reads as a plugin that gave up.
-    while let Ok(step) = progress.try_recv() {
-        on_progress(step);
+    // looking: a bar that ends at 90 % reads as a plugin that gave up, and
+    // an answer cut short is no answer.
+    loop {
+        match out.recv_timeout(SILENCE_AFTER_EXIT) {
+            Ok(chunk) => stdout.extend_from_slice(&chunk),
+            Err(RecvTimeoutError::Disconnected | RecvTimeoutError::Timeout) => break,
+        }
+    }
+    loop {
+        match err.recv_timeout(SILENCE_AFTER_EXIT) {
+            Ok(said) => take(said, on_progress),
+            Err(RecvTimeoutError::Disconnected | RecvTimeoutError::Timeout) => break,
+        }
     }
     Ok(std::process::Output {
         status,
-        stdout: read_out.join().unwrap_or_default(),
-        stderr,
+        stdout,
+        stderr: kept,
     })
 }
 
@@ -658,6 +708,51 @@ mod tests {
         assert!(
             started.elapsed() < std::time::Duration::from_secs(3),
             "stopped at the limit, not when the child finished on its own"
+        );
+    }
+
+    /// A plugin that leaves a program running - a cloud client's server it
+    /// started - is done when it exits, not when that program lets go of the
+    /// pipes it inherited (v0.193). What it said before it exited is all
+    /// there.
+    #[test]
+    fn a_plugin_that_leaves_something_running_is_done_when_it_exits() {
+        #[cfg(windows)]
+        let mut command = {
+            let mut command = std::process::Command::new("cmd");
+            command.args([
+                "/C",
+                "start /B ping -n 9 127.0.0.1 >NUL & echo {\"message\":\"done\"}",
+            ]);
+            command
+        };
+        #[cfg(not(windows))]
+        let mut command = {
+            let mut command = std::process::Command::new("sh");
+            command.args(["-c", "sleep 8 & echo '{\"message\":\"done\"}'"]);
+            command
+        };
+        command.stdout(Stdio::piped()).stderr(Stdio::piped());
+        let child = grouped(command).spawn().unwrap();
+
+        let started = std::time::Instant::now();
+        let output = wait_within(
+            child,
+            std::time::Duration::from_secs(30),
+            &std::sync::atomic::AtomicBool::new(false),
+            &mut |_| {},
+        )
+        .unwrap();
+        assert!(output.status.success());
+        assert!(
+            String::from_utf8_lossy(&output.stdout).contains("done"),
+            "what it said before it exited is kept: {:?}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "done at the exit, not when the program it left let go: {:?}",
+            started.elapsed()
         );
     }
 
