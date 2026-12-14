@@ -200,6 +200,7 @@ export function ScoreList({
             <Link
               key={version.id}
               to={`/works/${workId}/versions?version=${version.id}`}
+              replace
               className="flex items-baseline gap-2 rounded-md px-2 py-1.5 no-underline transition-colors hover:bg-soft"
             >
               <span className="shrink-0 text-xs text-dim">{labelOf(roles, version.role)}</span>

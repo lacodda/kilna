@@ -75,7 +75,9 @@ export function ContextStrip({ workId }: { workId: string }) {
         )}
         <Button
           size="sm"
-          onClick={() => void navigate(`/works/${workId}/versions?role=${CONTEXT_ROLE}`)}
+          onClick={() =>
+            void navigate(`/works/${workId}/versions?role=${CONTEXT_ROLE}`, { replace: true })
+          }
         >
           {current === undefined ? t('scenes.writeContext') : t('scenes.editContext')}
         </Button>

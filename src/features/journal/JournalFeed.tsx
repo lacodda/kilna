@@ -134,6 +134,8 @@ function Line({ entry }: { entry: JournalEntry }) {
   return (
     <ListRow
       render={<li />}
+      // Marked on the way back from where it leads (v0.194).
+      data-goes={to ?? undefined}
       // The dot is placed against the row, in its left padding.
       className="relative items-start"
       start={

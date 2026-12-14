@@ -58,6 +58,7 @@ export function FindingsWidget({ work }: { work: Work }) {
                 ) : (
                   <Link
                     to={`/works/${work.id}/${tab}`}
+                    replace
                     className="text-text no-underline hover:underline"
                   >
                     {said}

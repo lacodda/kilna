@@ -15,6 +15,7 @@ import { Loaded } from '@/components/Loaded'
 import { CollectionCard } from './CollectionCard'
 import { CollectionDetail } from './CollectionDetail'
 import { NewCollectionDialog } from './NewCollectionDialog'
+import { useKeptScroll } from '@/lib/trail'
 
 /**
  * The albums, books and seasons: a grid of cards, each saying how full it is
@@ -34,6 +35,7 @@ import { NewCollectionDialog } from './NewCollectionDialog'
  */
 export function CollectionsView() {
   const { t } = useTranslation()
+  const kept = useKeptScroll('collections')
   const navigate = useNavigate()
   const { collectionId } = useParams()
   const [making, setMaking] = useState(false)
@@ -60,7 +62,11 @@ export function CollectionsView() {
       {(all) => (
         // A hair of room around the grid, so a card's focus ring is not cut by
         // the edge of the scrolling box.
-        <Scroll label={t('nav.collections')} contentClassName="flex flex-col gap-2.5 p-0.5">
+        <Scroll
+          label={t('nav.collections')}
+          contentClassName="flex flex-col gap-2.5 p-0.5"
+          viewportRef={kept}
+        >
           {all.length === 0 && (
             <EmptyState plain title={t('collections.none')} body={t('collections.noneBody')} />
           )}

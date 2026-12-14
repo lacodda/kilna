@@ -120,12 +120,14 @@ export function Widget({
   // A click on the widget goes to the tab that owns it, not to a modal (the
   // owner's rule): the text lives on Versions, and a copy of the editor here
   // would give it two homes. The link in the caption is the same way there
-  // for the keyboard and a screen reader.
+  // for the keyboard and a screen reader. Every way out of a widget is to a
+  // tab of the same work, and a tab is changed in place (v0.194): each of
+  // them replaces the entry rather than adding one.
   const onClick =
     to === undefined
       ? undefined
       : (event: MouseEvent<HTMLElement>) => {
-          if (!leaveAlone(event)) void navigate(to)
+          if (!leaveAlone(event)) void navigate(to, { replace: true })
         }
 
   const heading = (
@@ -172,6 +174,7 @@ export function Widget({
             // Still in the tab order, and shown when reached by it.
             <Link
               to={to}
+              replace
               className="inline-flex shrink-0 items-center gap-1 text-xs text-faint no-underline opacity-0 transition-opacity group-hover/widget:opacity-100 hover:text-text focus-visible:opacity-100"
             >
               {way}
@@ -195,7 +198,7 @@ export function Widget({
 
   const goButton =
     to === undefined ? null : (
-      <Button size="xs" render={<Link to={to} />}>
+      <Button size="xs" render={<Link to={to} replace />}>
         {way}
         <ArrowRight aria-hidden />
       </Button>
@@ -280,7 +283,7 @@ export function Invite({ children }: { children: ReactNode }) {
 /** The button of an invitation: the way to the tab where the thing is made. */
 export function InviteLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Button size="xs" variant="soft" render={<Link to={to} />}>
+    <Button size="xs" variant="soft" render={<Link to={to} replace />}>
       {children}
     </Button>
   )

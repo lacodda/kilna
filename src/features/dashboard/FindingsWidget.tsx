@@ -73,6 +73,8 @@ export function FindingsWidget({
           {findings.map((finding) => (
             <li
               key={`${finding.kind}:${finding.workId}:${finding.complaint}`}
+              // Marked on the way back from its work (v0.194).
+              data-goes={finding.workId === '' ? undefined : `/works/${finding.workId}`}
               className="flex min-w-0 flex-col items-start gap-1.5 border-b border-line py-2 first:pt-0 last:border-b-0"
             >
               {/* The complaint is the way to the work it names, so it is

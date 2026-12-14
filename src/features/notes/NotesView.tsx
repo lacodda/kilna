@@ -29,6 +29,7 @@ import { Loaded } from '@/components/Loaded'
 import { LineBank } from '@/features/notes/LineBank'
 import { NoteDetail } from '@/features/notes/NoteDetail'
 import { TagMenu } from '@/features/notes/TagMenu'
+import { useEntryState, useKeptScroll } from '@/lib/trail'
 
 /** Where the kind on show is kept in the address: `/notes?kind=phrase`. */
 const KIND = 'kind'
@@ -77,9 +78,12 @@ export function NotesView() {
     void navigate(`/notes?${new URLSearchParams({ [KIND]: next }).toString()}`)
   }
 
-  const [state, setState] = useState<NoteState | typeof ANY_STATE>('fresh')
-  const [tag, setTag] = useState('')
-  const [text, setText] = useState('')
+  // The filters belong to the entry of the history (v0.194): back from a
+  // work a note led to, the list is filtered as it was left.
+  const [state, setState] = useEntryState<NoteState | typeof ANY_STATE>('notes.state', 'fresh')
+  const [tag, setTag] = useEntryState('notes.tag', '')
+  const [text, setText] = useEntryState('notes.text', '')
+  const kept = useKeptScroll('notes')
   // The list is a query; typing into it unthrottled would refetch per letter.
   const query = useDebounced(text.trim(), 200)
   // A note just made opens in the editor rather than as an empty page.
@@ -133,7 +137,7 @@ export function NotesView() {
   // A long list is drawn a step at a time (v0.167), as the catalogue is: a
   // space with thousands of rows laid every one of them out before the first
   // could be read. The rest come as the list is scrolled toward them.
-  const { shown, sentinel } = useGrowingWindow(rows.length)
+  const { shown, sentinel } = useGrowingWindow(rows.length, 'notes')
   const selected: Note | undefined =
     rows.find((note) => note.id === noteId) ??
     (everything.data ?? []).find((note) => note.id === noteId)
@@ -238,6 +242,7 @@ export function NotesView() {
           list={
             <Pane
               label={t('nav.notes')}
+              viewportRef={kept}
               bodyClassName="p-1.5"
               head={
                 selections.length > 0 ? (

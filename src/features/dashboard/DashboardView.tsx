@@ -37,6 +37,7 @@ import { SlotCard } from '@/features/dashboard/SlotCard'
 import { WeekRow } from '@/features/dashboard/WeekRow'
 import { WorkedWidget } from '@/features/dashboard/WorkedWidget'
 import { WorksWidget } from '@/features/dashboard/WorksWidget'
+import { useKeptScroll } from '@/lib/trail'
 
 interface Props {
   onSelect: (workId: string, tab?: string) => void
@@ -163,10 +164,17 @@ function Summary({
   // beside it. Claiming nothing is waiting while one stands would be a lie the
   // screen tells confidently, which is worse than a busy screen.
   const leadIsEmpty = isQuiet(summary) && decisions.length === 0
+  // Both columns keep their place on the entry of the history (v0.194).
+  const keptLead = useKeptScroll('dashboard.lead')
+  const keptSide = useKeptScroll('dashboard.side')
 
   return (
     <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] grid-rows-1 gap-2.5">
-      <Pane label={t('dashboard.lead')} bodyClassName="flex flex-col gap-4 p-3">
+      <Pane
+        label={t('dashboard.lead')}
+        bodyClassName="flex flex-col gap-4 p-3"
+        viewportRef={keptLead}
+      >
         {leadIsEmpty &&
           (standing.length === 0 ? (
             <EmptyState title={t('dashboard.quietTitle')} body={t('dashboard.quietBody')} />
@@ -266,6 +274,7 @@ function Summary({
       <Scroll
         label={t('dashboard.side')}
         bound
+        viewportRef={keptSide}
         contentClassName="grid h-[100cqh] min-h-136 grid-rows-[auto] auto-rows-[minmax(0,max-content)] content-start gap-2.5"
       >
         <WorksWidget works={works} />

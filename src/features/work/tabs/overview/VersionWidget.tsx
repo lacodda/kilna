@@ -197,12 +197,12 @@ function VersionActions({
       {/* Straight into edit (v0.166): the button says Edit, and opening
           the version to press Edit again was the same word twice. */}
       {presentation === 'card' && (
-        <Button size="xs" render={<Link to={`${open}&edit=1`} />}>
+        <Button size="xs" render={<Link to={`${open}&edit=1`} replace />}>
           {t('overview.edit')}
         </Button>
       )}
       {before !== undefined && (
-        <Button size="xs" render={<Link to={`${open}&compare=${before.id}`} />}>
+        <Button size="xs" render={<Link to={`${open}&compare=${before.id}`} replace />}>
           {t('overview.compareWith', { number: before.revision })}
         </Button>
       )}

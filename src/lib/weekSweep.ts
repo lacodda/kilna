@@ -10,6 +10,7 @@ import { tell, type Notice } from '@/lib/outward'
 import { keys } from '@/lib/query/keys'
 import { missing, sayNeed } from '@/lib/readiness'
 import { useProfile } from '@/lib/useProfile'
+import { JUMP } from '@/lib/trail'
 
 /**
  * The sweep of the coming week, whoever runs it: the shell at start and when
@@ -32,7 +33,8 @@ export function useWeekSweep(): (day?: string) => Promise<void> {
     async (day = today()) => {
       const { standing, tomorrow } = await warnUnreadyReleases(day)
       if (standing > 0) void client.invalidateQueries({ queryKey: keys.journal })
-      if (tomorrow.length > 0) tell(tomorrowNotice(tomorrow, config, t, navigate))
+      if (tomorrow.length > 0)
+        tell(tomorrowNotice(tomorrow, config, t, (path) => navigate(path, { state: JUMP })))
     },
     [client, config, navigate, t],
   )

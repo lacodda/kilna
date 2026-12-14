@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Panel } from '@/components/ui/panel'
 import { Scroll } from '@/components/Scroll'
 import { cn } from '@/lib/utils'
+import { useKeptScroll } from '@/lib/trail'
 
 interface Props {
   /** What the widget is about, as its caption. */
@@ -50,6 +51,10 @@ export function Widget({
   children,
   className,
 }: Props) {
+  // A list that scrolls keeps its place on the entry of the history, named
+  // by its label (v0.194): coming back from a finding's work finds the
+  // finding where it was.
+  const kept = useKeptScroll(`widget:${scroll ?? title}`)
   return (
     <Panel
       className={cn(
@@ -69,7 +74,12 @@ export function Widget({
       ) : (
         // Out to the panel's edges, so the bar runs down its border rather
         // than over the ends of the lines.
-        <Scroll label={scroll} className="-mx-3" contentClassName="flex flex-col gap-2 px-3">
+        <Scroll
+          label={scroll}
+          className="-mx-3"
+          contentClassName="flex flex-col gap-2 px-3"
+          viewportRef={kept}
+        >
           {children}
         </Scroll>
       )}

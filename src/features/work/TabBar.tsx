@@ -18,11 +18,12 @@ interface Props {
 /**
  * The card's tabs, as links.
  *
- * Each tab is its own URL, so the back button walks between them and a tab can
- * be linked to from a note, a journal entry or a chat — the same reason the open
- * work became `/works/:id` in v0.11. That is also why this is not the design
- * system's Tabs: those switch panels inside one page, and a tab here is an
- * address.
+ * Each tab is its own URL, so a tab can be linked to from a note, a journal
+ * entry or a chat — the same reason the open work became `/works/:id` in
+ * v0.11. That is also why this is not the design system's Tabs: those switch
+ * panels inside one page, and a tab here is an address. A tab is changed in
+ * place, though, not added to the history (v0.194): walking Versions, Files,
+ * Versions, Files took four presses of back to leave the work.
  *
  * Twelve tabs do not fit every window, so the strip scrolls sideways - without
  * a scrollbar, which a strip this shallow cannot spare the height for - and
@@ -89,6 +90,7 @@ export function TabBar({ workId, tabs, counts = {} }: Props) {
               <NavLink
                 key={tab}
                 to={`/works/${workId}/${tab}`}
+                replace
                 className={({ isActive }) =>
                   cn(
                     'flex shrink-0 items-center gap-1.5 rounded-t-sm border-b-2 border-transparent px-2.5 py-1.75 text-sm whitespace-nowrap text-dim no-underline transition-colors hover:text-text',

@@ -409,3 +409,29 @@ textarea,
 @utility editor-font {
   font-family: var(--editor-font);
 }
+
+/*
+ * The row a list was left by, found again on the way back (v0.194, ADR 0114):
+ * a quiet mark, not a selection - it says "you were here" and does nothing
+ * else. Drawn as an image over the row's own ground rather than as a new
+ * ground: the catalogue's held cells paint theirs opaque on purpose, so the
+ * rows sliding under them stay hidden, and a see-through tint would undo that.
+ * Unlayered, so no cell's own ground is above it.
+ */
+[data-goes][data-left]:not(tr),
+tr[data-goes][data-left] > td {
+  background-image: linear-gradient(var(--accent-soft), var(--accent-soft));
+}
+
+[data-goes][data-left]:not(tr),
+tr[data-goes][data-left] > td:first-child {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* A contrast theme paints no image: the mark is the system's own ring there. */
+@media (forced-colors: active) {
+  [data-goes][data-left] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

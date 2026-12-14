@@ -14,6 +14,7 @@ import { SkeletonList } from '@/components/ui/skeleton'
 import { Frame, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { useSayMoment } from '@/features/work/tabs/history/moments'
+import { openWorkId } from '@/lib/route'
 
 /** The dot a moment sits on, one tint per kind of thing. */
 const DOT: Record<MomentKind | 'begun', string> = {
@@ -100,6 +101,9 @@ export function HistoryTab({ workId }: { workId: string }) {
         ) : (
           <Link
             to={said.to}
+            // A moment of this work opens one of its tabs, changed in place;
+            // one of another work is a step to that work.
+            replace={openWorkId(said.to.split('?')[0] ?? '') === workId}
             title={said.text}
             className="min-w-0 flex-1 truncate text-text no-underline hover:underline"
           >

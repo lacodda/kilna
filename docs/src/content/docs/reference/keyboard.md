@@ -41,10 +41,12 @@ or the key goes nowhere, the sequence is dropped and nothing happens — a forgo
 | `Alt+→` | Forward |
 
 Back and forward are the browser's own keys, and they work here for the same
-reason the address bar would: every screen, every open work and every tab is an
-address ([ADR 0006](https://github.com/lacodda/kilna/blob/main/docs/adr/0006-browser-routing-inside-tauri.md)).
-Opening a work, switching to its Score tab and pressing `Alt+←` twice puts you
-back where you started.
+reason the address bar would: every screen and every open work is an address
+([ADR 0006](https://github.com/lacodda/kilna/blob/main/docs/adr/0006-browser-routing-inside-tauri.md)).
+A mouse's side buttons do the same. A tab is changed in place, so opening a
+work, walking through any of its tabs and pressing `Alt+←` once puts you back
+where you started, scrolled as you left it
+([ADR 0114](https://github.com/lacodda/kilna/blob/main/docs/adr/0114-back-is-where-you-came-from.md)).
 
 ## Actions
 

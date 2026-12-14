@@ -33,6 +33,7 @@ import { CommentDetail } from '@/features/comments/CommentDetail'
 import { NewCommentDialog } from '@/features/comments/NewCommentDialog'
 import { ProposedComment } from '@/features/comments/ProposedComment'
 import { ScreenshotDialog } from '@/features/comments/ScreenshotDialog'
+import { useEntryState, useKeptScroll } from '@/lib/trail'
 
 interface Props {
   /** The work whose comments these are, on its card; absent is the inbox. */
@@ -72,9 +73,11 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
   const reader = commentAction(config.prompts, 'comment')
   const replier = commentAction(config.prompts, 'reply')
 
-  const [channel, setChannel] = useState<string | undefined>(undefined)
-  const [state, setState] = useState<CommentState>('open')
-  const [text, setText] = useState('')
+  // Kept on the entry of the history (v0.194), as every screen's filters.
+  const [channel, setChannel] = useEntryState<string | undefined>('comments.channel', undefined)
+  const [state, setState] = useEntryState<CommentState>('comments.state', 'open')
+  const [text, setText] = useEntryState('comments.text', '')
+  const kept = useKeptScroll('comments')
   const query = useDebounced(text.trim(), 200)
   const [pasted, setPasted] = useState<File[]>([])
   const [adding, setAdding] = useState(false)
@@ -202,7 +205,11 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
       <ListDetail
         open={selected !== undefined}
         list={
-          <Pane label={t('nav.comments')} bodyClassName="flex flex-col gap-1.5 p-1.5">
+          <Pane
+            label={t('nav.comments')}
+            bodyClassName="flex flex-col gap-1.5 p-1.5"
+            viewportRef={kept}
+          >
             {readingBatches.map((batch) => (
               <BatchProgress
                 key={batch.id}

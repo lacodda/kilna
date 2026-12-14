@@ -5,6 +5,7 @@ import { nextTheme, useTheme, type Theme } from '@/lib/theme'
 import { nextLanguage, useLanguage } from '@/lib/language'
 import { useProfile } from '@/lib/useProfile'
 import { onRail, railAt, SOON, type ScreenSpec } from '@/app/screens'
+import { homeOf } from '@/lib/trail'
 import { NavColumn, NavGroup, NavRail, NavSpacer, type NavRailItem } from '@/components/ui/nav-rail'
 import { SpaceSwitcher } from '@/shell/SpaceSwitcher'
 
@@ -43,7 +44,7 @@ interface Props {
 // name; the handle that folds this rail to icons sits beside it there.
 export function Sidebar({ compact }: Props) {
   const { t } = useTranslation()
-  const { pathname } = useLocation()
+  const { key, pathname } = useLocation()
   const { config } = useProfile()
   const { theme, setTheme } = useTheme()
   const { language, setLanguage } = useLanguage()
@@ -77,7 +78,9 @@ export function Sidebar({ compact }: Props) {
     }
   })
 
-  const active = railAt(pathname)
+  // A work lights the place it was opened from (v0.194): the calendar for a
+  // work opened from the calendar, the catalogue for one opened by a search.
+  const active = railAt(homeOf(key, pathname))
   const run = { activeId: active, collapsed: compact, render: asLink }
 
   return (

@@ -67,6 +67,7 @@ import { CatalogueTable } from './CatalogueTable'
 import { CatalogueToolbar } from './CatalogueToolbar'
 import { BatchMatcher } from '@/features/receiver/BatchMatcher'
 import { useShownRows } from './useShownRows'
+import { useEntryState } from '@/lib/trail'
 
 interface Props {
   /** Opens a work, optionally straight onto one of its tabs. */
@@ -149,8 +150,14 @@ export function Catalogue({ onSelect }: Props) {
   // Grouping is deliberately of the moment, like the filter and unlike the
   // sort: it is a way of interrogating the list today, and finding the
   // catalogue folded into blocks tomorrow reads as something being wrong.
-  const [groupBy, setGroupByState] = useState<GroupBy>('none')
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
+  // The moment lasts as long as the entry of the history (v0.194): coming
+  // back from a work finds the blocks and the folds as they were left, and
+  // the catalogue opened anew from the rail starts unfolded.
+  const [groupBy, setGroupByState] = useEntryState<GroupBy>('catalogue.groupBy', 'none')
+  const [collapsed, setCollapsed] = useEntryState<ReadonlySet<string>>(
+    'catalogue.collapsed',
+    () => new Set(),
+  )
   const setGroupBy = (next: GroupBy) => {
     setGroupByState(next)
     // Blocks from the previous grouping mean nothing under the new one, and a

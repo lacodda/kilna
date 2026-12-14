@@ -15,6 +15,7 @@ import { SkeletonList } from '@/components/ui/skeleton'
 import { Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { CardAvatar } from '@/features/canon/CardAvatar'
+import { useKeptScroll } from '@/lib/trail'
 
 /** The status chips over the list: every card, or those holding facts in a state. */
 const FILTERS = ['all', 'canon', 'draft', 'open'] as const
@@ -40,6 +41,7 @@ interface Props {
  */
 export function CardList({ query, total, text, onText, status, onStatus, openId, onOpen }: Props) {
   const { t } = useTranslation()
+  const kept = useKeptScroll('canon')
   const { config } = useProfile()
   const filter: Filter = status === undefined ? 'all' : (status as Filter)
   const filtered = status !== undefined || text.trim() !== ''
@@ -51,6 +53,7 @@ export function CardList({ query, total, text, onText, status, onStatus, openId,
   return (
     <Pane
       label={t('nav.canon')}
+      viewportRef={kept}
       bodyClassName="p-1.5"
       head={
         <div className="flex w-full flex-col gap-2">

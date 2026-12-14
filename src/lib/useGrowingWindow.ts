@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useEntryState } from '@/lib/trail'
 
 /** How many rows are drawn at first, and how many more each time. */
 export const WINDOW_STEP = 150
@@ -13,13 +14,22 @@ export const WINDOW_STEP = 150
  * The list only grows - what was drawn stays, so a scroll back up finds its
  * rows where it left them. Where the page cannot observe (a test's DOM, an
  * old engine) every row is drawn at once, as before.
+ *
+ * How far it grew is kept on the entry of the history, under `keep`
+ * (v0.194): coming back to a list left deep down draws as many rows as it
+ * had, so the scroll it is put back to is there to be put back to.
  */
-export function useGrowingWindow(total: number): {
+export function useGrowingWindow(
+  total: number,
+  keep: string,
+): {
   shown: number
   sentinel: (node: Element | null) => void
 } {
   const observable = typeof IntersectionObserver !== 'undefined'
-  const [shown, setShown] = useState(observable ? WINDOW_STEP : Number.POSITIVE_INFINITY)
+  const [shown, setShown] = useEntryState(`grown:${keep}`, () =>
+    observable ? WINDOW_STEP : Number.POSITIVE_INFINITY,
+  )
   const [node, setNode] = useState<Element | null>(null)
 
   useEffect(() => {
@@ -35,7 +45,7 @@ export function useGrowingWindow(total: number): {
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [node, observable, shown])
+  }, [node, observable, shown, setShown])
 
   return { shown: Math.min(shown, total), sentinel: setNode }
 }

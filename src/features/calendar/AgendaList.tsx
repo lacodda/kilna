@@ -17,6 +17,7 @@ import { PlannedLine, ReleaseLine } from '@/features/calendar/ReleaseLine'
 import type { DropTarget } from '@/features/calendar/useCalendarDrag'
 import { useLandingVerdict } from '@/features/calendar/useLandingVerdict'
 import { cn } from '@/lib/utils'
+import { useKeptScroll } from '@/lib/trail'
 
 interface Props {
   /** The month's own days, in order. */
@@ -63,6 +64,8 @@ export function AgendaList({
   target,
 }: Props) {
   const { t } = useTranslation()
+  // Its place is kept on the entry of the history (v0.194).
+  const kept = useKeptScroll('calendar.agenda')
   const now = today()
   const onDays = byDate(slots, (slot) => slot.scheduled_at)
   const claiming = claimingId !== null
@@ -203,6 +206,7 @@ export function AgendaList({
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ring-in rounded-lg border border-line bg-raise">
       <Scroll
         label={t('agenda.label')}
+        viewportRef={kept}
         className="min-h-0 flex-1"
         contentClassName="flex flex-col gap-1.5 p-2"
       >

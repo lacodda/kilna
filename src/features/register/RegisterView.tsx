@@ -20,6 +20,7 @@ import { Loaded } from '@/components/Loaded'
 import { NewTermDialog } from '@/features/register/NewTermDialog'
 import { TermDetail } from '@/features/register/TermDetail'
 import { FromTextsDialog } from '@/features/words/FromTextsDialog'
+import { useEntryState, useKeptScroll } from '@/lib/trail'
 
 /**
  * The register of repeats (ADR 0044): what the works have spent, strictest
@@ -42,9 +43,11 @@ export function RegisterView() {
   const { termId } = useParams()
   const terms = useQuery(queries.terms())
 
-  const [facet, setFacet] = useState<Facet>('all')
-  const [kind, setKind] = useState<TermKind | ''>('')
-  const [text, setText] = useState('')
+  // Kept on the entry of the history (v0.194), as every screen's filters.
+  const [facet, setFacet] = useEntryState<Facet>('register.facet', 'all')
+  const [kind, setKind] = useEntryState<TermKind | ''>('register.kind', '')
+  const [text, setText] = useEntryState('register.text', '')
+  const kept = useKeptScroll('register')
   const [adding, setAdding] = useState(false)
   const [finding, setFinding] = useState(false)
 
@@ -71,7 +74,7 @@ export function RegisterView() {
   // A long list is drawn a step at a time (v0.167), as the catalogue is: a
   // space with thousands of rows laid every one of them out before the first
   // could be read. The rest come as the list is scrolled toward them.
-  const { shown, sentinel } = useGrowingWindow(rows.length)
+  const { shown, sentinel } = useGrowingWindow(rows.length, 'register')
 
   const open = (id: string | null) => void navigate(id === null ? '/register' : `/register/${id}`)
   const selected = all.find((entry) => entry.id === termId)
@@ -121,7 +124,7 @@ export function RegisterView() {
       <ListDetail
         open={selected !== undefined}
         list={
-          <Pane label={t('nav.register')} bodyClassName="p-1.5">
+          <Pane label={t('nav.register')} bodyClassName="p-1.5" viewportRef={kept}>
             <Loaded
               query={terms}
               skeleton={<SkeletonList rows={6} />}

@@ -26,6 +26,7 @@ export function WeekRow({
   return (
     <RowButton
       onClick={() => onSelect(release.work_id)}
+      data-goes={`/works/${release.work_id}`}
       className="rounded-none"
       start={
         <span
