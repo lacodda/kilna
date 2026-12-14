@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import type { ProfileConfig, PropertyChange, Vibe } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
+import { formatDay } from '@/lib/format'
 import { stageAt } from '@/lib/stages'
 import { labelOf, say, vocabularyOf } from '@/lib/useProfile'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -24,8 +25,9 @@ interface Props {
 }
 
 /**
- * What a package changes about a work that is there (v0.185, ADR 0105): each
- * property as it is and as it would become, with a box to leave it out.
+ * What a package changes about a work (v0.185, ADR 0105), or makes a new one
+ * with (v0.186, ADR 0106): each property as it is and as it would become,
+ * with a box to leave it out.
  */
 export function ProposedProperties({
   changes,
@@ -117,6 +119,13 @@ function changeText(
     }
     case 'collection':
       return arrow(change.was?.name ?? none, change.becomes?.name ?? none)
+    case 'plan':
+      return arrow(
+        change.was === undefined ? none : formatDay(change.was),
+        change.becomes === undefined
+          ? t('assistant.property.unplanned')
+          : formatDay(change.becomes),
+      )
     case 'current': {
       const revision = (one: { revision: number; label?: string }) => {
         const number = t('assistant.property.revision', { revision: one.revision })

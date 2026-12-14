@@ -70,3 +70,10 @@ change says what the property is now and what it would become.
   Before, a package that wrote more than one thing offered no undo.
 
 Amends ADR 0016 (an agent outside the window proposes).
+
+## Amended by ADR 0106 (v0.186)
+
+A new work is made with its properties too: they are read against the work
+as it will stand when made, and only `current` still needs a work that is
+there. A day in the plan, `plan`, is a property of its own. See
+[ADR 0106](0106-a-package-makes-a-work-from-another.md).

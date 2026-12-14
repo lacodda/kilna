@@ -545,12 +545,19 @@ pub(super) fn tools() -> Vec<Value> {
         tool(
             "propose_work",
             "Propose a whole work, or a package of changes to one, applied together with one \
-             click. Without `work`: a NEW work — `title` and `kind` are required, plus any of \
-             the rest. With `work`: a package for that work — `kind` is ignored, the rest is \
-             added to it, and `title`, `marks`, `tags`, `stage`, `vibe`, `star`, `status`, \
-             `tier`, `collection` and `current` change its properties: each is shown as it is \
-             and as it would become, kept one by one; what already stands is dropped, a word \
-             the space does not have is left out and named. `fields` are the overview fields of the profile (see \
+             click. Without `work`: a NEW work — `kind` is required, and `title` unless it is \
+             made `from` another, plus any of the rest. With `work`: a package for that work — \
+             `kind` is ignored, the rest is added to it, and `title` changes its title. \
+             `marks`, `tags`, `stage`, `vibe`, `star`, `status`, `tier`, `collection`, `plan` \
+             and, with `work`, `current` are its properties: each is shown as it is and as it \
+             would become, kept one by one; what already stands is dropped, a word the space \
+             does not have is left out and named. `from` makes a new work from another, as \
+             the card makes one - a short from its clip, a clip from its song: the fields its kind \
+             shares, the numbered title, the link, the release its kind goes out through (a \
+             `releases` entry of that kind fills it). `cuts` are the stretches of its source \
+             it is cut from, in seconds; `idea` or `ideas` the ideas for its cover, as \
+             `propose_cover` takes them; `plan` the day in the plan for a work with no day of \
+             its own - planning again moves it. `fields` are the overview fields of the profile (see \
              `workspace`: `fields`), by key — a premise, a mood, a tagline go here, not into a \
              note. `versions` are texts by role; on a new work the first of them in a role that is a draft becomes its text, and the rest wait beside it, each current of its own role, \
              on an existing one they wait beside the current. `score` is marks along the kind's \
@@ -564,7 +571,41 @@ pub(super) fn tools() -> Vec<Value> {
              refuses the whole package. Nothing is written until the person applies it.",
             json!({
                 "work": text_arg("An existing work to package changes for: its id, or its exact title. Omit to propose a new work"),
-                "title": text_arg("The title of the new work, required without `work`; with `work`, the work's new title"),
+                "title": text_arg("The title of the new work, required without `work` unless it is made `from` another - then its kind's numbered title is taken; with `work`, the work's new title"),
+                "from": {
+                    "description": "Without `work`: the work the new one is made from, by id or exact title - or `{work, role}`, where `role` is `donor`, the only one an agent makes. A short from its clip, a clip or an audio from its song",
+                    "anyOf": [
+                        { "type": "string" },
+                        { "type": "object", "properties": {
+                            "work": text_arg("The work it is made from: its id, or its exact title"),
+                            "role": text_arg("`donor`"),
+                        }, "required": ["work"] },
+                    ],
+                },
+                "cuts": {
+                    "type": "array",
+                    "description": "The stretches of its source it is cut from, in the order they are spliced, after any it has. Of the work it is made `from`, or of the one work a work that is there was made from - else name the `source` of each. Within the source's duration when that is known",
+                    "items": { "type": "object", "properties": {
+                        "starts_at": { "type": "number", "description": "Seconds from the source's start" },
+                        "ends_at": { "type": "number", "description": "Seconds from the source's start, after `starts_at`" },
+                        "label": text_arg("What the stretch is, a few words, optional"),
+                        "source": text_arg("The work it is of, by id or exact title, when the work is made from several"),
+                    }, "required": ["starts_at", "ends_at"] },
+                },
+                "idea": {
+                    "type": "object",
+                    "description": "One idea for its cover, shaped as an idea of `propose_cover` (`idea` and `scene` required); for a kind with a cover",
+                    "additionalProperties": true,
+                },
+                "ideas": {
+                    "type": "array",
+                    "description": "Ideas for its cover, each shaped as in `propose_cover`",
+                    "items": { "type": "object", "additionalProperties": true },
+                },
+                "plan": {
+                    "type": ["string", "null"],
+                    "description": "The day in the plan the work is meant to go out on, YYYY-MM-DD, for a work with no day of its own - one whose release has a day says it there; planning again moves it, null takes it off",
+                },
                 "vibe": {
                     "type": "object",
                     "description": "What the work feels like, a word on each of three lines as `workspace` lists them under `vibe`; leave out a line you cannot tell. On a work that is there, the lines said replace its own and the rest stay.",
@@ -576,7 +617,7 @@ pub(super) fn tools() -> Vec<Value> {
                 },
                 "kind": text_arg("The kind of the new work, as `workspace` lists them; required without `work`"),
                 "marks": {
-                    "description": "With `work`: marks to raise, by the keys `workspace` lists under `marks` - a list, or `{add, remove}` to lower some too. The rest stay",
+                    "description": "Marks to raise, by the keys `workspace` lists under `marks` - a list, or `{add, remove}` to lower some too. The rest stay",
                     "anyOf": [
                         { "type": "array", "items": { "type": "string" } },
                         { "type": "object", "properties": {
@@ -586,7 +627,7 @@ pub(super) fn tools() -> Vec<Value> {
                     ],
                 },
                 "tags": {
-                    "description": "With `work`: the author's tags to add - a list, or `{add, remove}` to take some off too. The rest stay",
+                    "description": "The author's tags to add - a list, or `{add, remove}` to take some off too. The rest stay",
                     "anyOf": [
                         { "type": "array", "items": { "type": "string" } },
                         { "type": "object", "properties": {
@@ -596,17 +637,17 @@ pub(super) fn tools() -> Vec<Value> {
                     ],
                 },
                 "stage": {
-                    "description": "With `work`: how finished it is - a stage key `workspace` lists under `stages`, or 0, 25, 50, 75 or 100",
+                    "description": "How finished it is - a stage key `workspace` lists under `stages`, or 0, 25, 50, 75 or 100",
                     "anyOf": [{ "type": "string" }, { "type": "integer" }],
                 },
-                "star": { "type": "boolean", "description": "With `work`: the catalogue's star on or off" },
+                "star": { "type": "boolean", "description": "The catalogue's star on or off" },
                 "status": {
                     "type": ["string", "null"],
-                    "description": "With `work`: a status the kind sets by hand (`derive` is manual in `workspace`), held until a person lets go; null hands the status back to kilna",
+                    "description": "A status the kind sets by hand (`derive` is manual in `workspace`), held until a person lets go; null hands the status back to kilna",
                 },
                 "tier": {
                     "type": ["object", "null"],
-                    "description": "With `work`: the tier to hold the work at over its score, and why; null lets the score speak again",
+                    "description": "The tier to hold the work at over its score, and why; null lets the score speak again",
                     "properties": {
                         "tier": text_arg("A tier key of the work's kind"),
                         "reason": text_arg("Why it is held there - required"),
@@ -614,7 +655,7 @@ pub(super) fn tools() -> Vec<Value> {
                 },
                 "collection": {
                     "type": ["string", "null"],
-                    "description": "With `work`: the collection to put it in - an album, a single, a cycle - by id or exact title; null takes it out",
+                    "description": "The collection to put it in - an album, a single, a cycle - by id or exact title; null takes it out",
                 },
                 "current": {
                     "type": "array",

@@ -153,6 +153,21 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Option<WorkPlan>> {
 
 /// The days of the work's own releases on the calendar, and of the releases
 /// of everything made from it, `YYYY-MM-DD`.
+/// Whether a work has a day of its own on the calendar: the first day a
+/// release of it goes out on, or `Some(None)` for one that is out with no
+/// day written. A slot in the plan is for a work with neither (v0.186).
+pub fn own_day(conn: &Connection, work_id: &str) -> Result<Option<Option<String>>> {
+    conn.query_row(
+        "SELECT substr(scheduled_at, 1, 10) FROM release
+          WHERE work_id = ?1 AND (scheduled_at IS NOT NULL OR status = 'released')
+          ORDER BY scheduled_at IS NULL, scheduled_at, rowid LIMIT 1",
+        params![work_id],
+        |row| row.get::<_, Option<String>>(0),
+    )
+    .optional()
+    .map_err(Into::into)
+}
+
 fn booked_days(conn: &Connection, work_id: &str) -> Result<(bool, Vec<String>)> {
     let own: bool = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM release

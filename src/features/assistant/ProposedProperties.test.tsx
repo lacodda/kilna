@@ -5,11 +5,14 @@ import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
+import { formatDay } from '@/lib/format'
 
 /*
  * A package that changes a work's properties (v0.185, ADR 0105): each change
  * read as it is and as it would become, kept one by one, and what the agent
- * said that the space does not have named above it.
+ * said that the space does not have named above it. Since v0.186 (ADR 0106)
+ * a day in the plan is one of them, and a package names the stretches it
+ * cuts and the ideas for the cover it brings.
  */
 
 const CHAT = 'chat-props'
@@ -17,6 +20,8 @@ const MESSAGE = 'm-props'
 
 let backend: Backend
 let applied: Applied | null
+/** What else the package holds, beside its changes. */
+let more: Record<string, unknown>
 
 const message = (): Message => ({
   id: MESSAGE,
@@ -29,6 +34,7 @@ const message = (): Message => ({
       properties: [
         { property: 'title', was: 'Breaks under guitars', becomes: 'Breaks under drums' },
         { property: 'star', was: false, becomes: true },
+        { property: 'plan', was: '2027-01-10' },
       ],
       properties_left_out: [
         {
@@ -36,6 +42,7 @@ const message = (): Message => ({
           params: { mark: 'no-such-mark', known: 'working, priority' },
         },
       ],
+      ...more,
     },
     ...(applied === null ? {} : { applied }),
   },
@@ -46,6 +53,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
   applied = null
+  more = {}
   const workspace = studio()
   workspace.chats.push({
     id: CHAT,
@@ -91,6 +99,9 @@ describe('a package that changes a work', () => {
     expect(card.textContent).toContain('Breaks under guitars → Breaks under drums')
     expect(card.textContent).toContain(en.assistant.property.starred)
     expect(card.textContent).toContain(
+      `${formatDay('2027-01-10')} → ${en.assistant.property.unplanned}`,
+    )
+    expect(card.textContent).toContain(
       'Left out: There is no mark “no-such-mark” in this space; its marks are working, priority.',
     )
   })
@@ -105,13 +116,13 @@ describe('a package that changes a work', () => {
     })
     await act(async () => fireEvent.click(star))
     const part = screen.getByRole('button', {
-      name: en.assistant.applyPackagePart.replace('{{n}}', '1').replace('{{total}}', '2'),
+      name: en.assistant.applyPackagePart.replace('{{n}}', '2').replace('{{total}}', '3'),
     })
     await act(async () => fireEvent.click(part))
     await settled(client)
 
     expect(backend.argsOf('apply_proposal')).toEqual([
-      { messageId: MESSAGE, overrides: { items: ['property:0'] } },
+      { messageId: MESSAGE, overrides: { items: ['property:0', 'property:2'] } },
     ])
   })
 
@@ -126,5 +137,31 @@ describe('a package that changes a work', () => {
     expect(title.parentElement!.className).not.toContain('line-through')
     const star = within(list).getByText(en.assistant.property.starred)
     expect(star.parentElement!.className).toContain('line-through')
+  })
+})
+
+describe('a package that cuts a work and brings its cover', () => {
+  it('says how many stretches it cuts and how many ideas it brings', async () => {
+    more = {
+      cuts: [
+        { source_id: IDS.lab, source_title: 'Breaks under guitars', starts_at: 12, ends_at: 41.5 },
+        { source_id: IDS.lab, source_title: 'Breaks under guitars', starts_at: 60, ends_at: 75 },
+      ],
+      ideas: [
+        {
+          source: 'ai',
+          angle: 'wide',
+          headline: '',
+          concept: { idea: 'Low tide', scene: '', avoid: '' },
+        },
+      ],
+    }
+    const { client } = renderApp(`/works/${IDS.lab}/assistant`)
+    await settled(client)
+
+    const apply = await screen.findByRole('button', { name: en.assistant.applyPackage })
+    const card = apply.closest('section')!
+    expect(card.textContent).toContain(en.assistant.packageCuts_other.replace('{{count}}', '2'))
+    expect(card.textContent).toContain(en.assistant.packageIdeas_one.replace('{{count}}', '1'))
   })
 })

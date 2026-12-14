@@ -43,7 +43,8 @@ export function writesOf(applied: Applied): number {
     (applied.facts?.length ?? 0) +
     (applied.relations?.length ?? 0) +
     (applied.ideas?.length ?? 0) +
-    (applied.properties?.length ?? 0)
+    (applied.properties?.length ?? 0) +
+    (applied.cuts?.length ?? 0)
   )
 }
 

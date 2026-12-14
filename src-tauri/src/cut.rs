@@ -121,7 +121,7 @@ pub fn create_minted(
     if new.work_id == new.source_id {
         return Err(Error::refused("cut.outOfItself"));
     }
-    check_within(conn, &source, new.ends_at)?;
+    check_within(&source, new.ends_at)?;
 
     // At the end of the splice unless the caller says otherwise: a stretch
     // noticed later is ordinarily a stretch that comes later.
@@ -162,7 +162,7 @@ pub fn update(conn: &Connection, id: &str, patch: CutPatch) -> Result<Cut> {
     let ends_at = patch.ends_at.unwrap_or(before.ends_at);
     check_span(starts_at, ends_at)?;
     let source = in_profile(conn, &before.profile_id, &before.source_id)?;
-    check_within(conn, &source, ends_at)?;
+    check_within(&source, ends_at)?;
 
     let label = match &patch.label {
         Some(label) => label.clone(),
@@ -345,6 +345,14 @@ pub fn sources_by_work(
     Ok(map)
 }
 
+/// Whether a stretch of `source` can be cut: a span that is one, within the
+/// source as far as its length is known. What a package proposes is held to
+/// the same rule before it is kept (v0.186).
+pub fn check(source: &crate::work::Work, starts_at: f64, ends_at: f64) -> Result<()> {
+    check_span(starts_at, ends_at)?;
+    check_within(source, ends_at)
+}
+
 /// A span that ends before it starts is a typo, not a stretch played
 /// backwards; a span of no length produces no video and no error anywhere
 /// downstream. Both are refused here as well as by the schema, so the person
@@ -370,8 +378,7 @@ fn check_span(starts_at: f64, ends_at: f64) -> Result<()> {
 /// has written down yet is the ordinary state of a work in progress, and
 /// refusing to mark a cut in it would make the field mandatory by the back
 /// door.
-fn check_within(conn: &Connection, source: &crate::work::Work, ends_at: f64) -> Result<()> {
-    let _ = conn;
+fn check_within(source: &crate::work::Work, ends_at: f64) -> Result<()> {
     let Some(duration) = crate::scene::duration_of(source) else {
         return Ok(());
     };

@@ -10,7 +10,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
-use crate::assistant::proposal::{BoardChange, PackagedScene, Proposal};
+use crate::assistant::proposal::{BoardChange, PackagedScene, Proposal, WorkPackage};
 use crate::assistant::{ASSISTANT, Message};
 use crate::error::{Error, Result};
 use crate::profile;
@@ -325,12 +325,16 @@ pub fn dismiss(conn: &Connection, message_id: &str) -> Result<()> {
 /// message is stored with, and the window's own when the window reads the
 /// chat - the headings from the locale, the profile's words in that language.
 pub fn render_package(
+    conn: &Connection,
     proposal: &Proposal,
     config: &profile::config::ProfileConfig,
     kind: &str,
     speech: Speech<'_>,
 ) -> String {
-    let Proposal::Work {
+    let Proposal::Work(package) = proposal else {
+        return String::new();
+    };
+    let WorkPackage {
         title,
         fields,
         unknown_fields,
@@ -345,17 +349,32 @@ pub fn render_package(
         bank,
         properties,
         properties_left_out,
+        from,
+        cuts,
+        ideas,
+        ideas_dropped,
         ..
-    } = proposal
-    else {
-        return String::new();
-    };
+    } = &**package;
     let vocabulary = config.vocabulary(kind);
     let mut out = String::new();
 
-    if let Some(title) = title {
+    // A work made from another without a title of its own takes the one its
+    // kind gives it (v0.186), numbered again when it is kept.
+    if let Some(title) = title
+        .as_deref()
+        .or(from.as_ref().map(|from| from.made_title.as_str()))
+    {
         let kind_label = config.kind(kind).map_or(kind, |k| speech.word(&k.label));
         out.push_str(&format!("## {title} · {kind_label}\n\n"));
+    }
+    if let Some(from) = from {
+        out.push_str(&format!(
+            "_{}_\n\n",
+            speech.say_with(
+                "proposalBody.madeFrom",
+                &[("title", json!(from.work_title))]
+            )
+        ));
     }
 
     // What it changes about the work, first: the rest is added to it.
@@ -545,6 +564,33 @@ pub fn render_package(
                 )
             ));
         }
+    }
+
+    // The stretches it is cut from (v0.186), in the order they are spliced.
+    if !cuts.is_empty() {
+        out.push_str(&format!("### {}\n\n", speech.say("proposalBody.cuts")));
+        for cut in cuts {
+            out.push_str(&format!(
+                "- “{}” {}-{}",
+                cut.source_title,
+                crate::scene::timecode(cut.starts_at),
+                crate::scene::timecode(cut.ends_at)
+            ));
+            if let Some(label) = &cut.label {
+                out.push_str(&format!(" · {label}"));
+            }
+            out.push('\n');
+        }
+        out.push('\n');
+    }
+
+    if !ideas.is_empty() || !ideas_dropped.is_empty() {
+        out.push_str(&format!(
+            "### {}\n\n",
+            speech.say("proposalBody.coverIdeas")
+        ));
+        out.push_str(&render_ideas(conn, ideas, ideas_dropped, speech));
+        out.push_str("\n\n");
     }
 
     out.trim_end().to_owned()
@@ -1015,11 +1061,9 @@ pub fn spoken_body(
         .cloned()
         .and_then(|value| serde_json::from_value(value).ok())?;
     match &proposal {
-        Proposal::Work {
-            work_kind: named, ..
-        } => {
-            let kind = named.as_deref().or(work_kind)?;
-            Some(render_package(&proposal, config, kind, speech))
+        Proposal::Work(package) => {
+            let kind = package.work_kind.as_deref().or(work_kind)?;
+            Some(render_package(conn, &proposal, config, kind, speech))
         }
         Proposal::Scenes { scenes, change } => Some(render_board(
             scenes,

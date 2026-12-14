@@ -74,15 +74,12 @@ pub(super) fn propose_batch(call: &Call) -> Result<String> {
             .unwrap_or_default();
         match outcome {
             Ok(tool) => items.extend(gathered.into_iter().map(|one| {
-                if let Proposal::Work {
-                    properties_left_out,
-                    ..
-                } = &one.proposal
-                    && !properties_left_out.is_empty()
+                if let Proposal::Work(package) = &one.proposal
+                    && !package.properties_left_out.is_empty()
                 {
                     left_out.push(json!({
                         "item": number,
-                        "left_out": properties_left_out
+                        "left_out": package.properties_left_out
                             .iter()
                             .map(crate::error::Reason::english)
                             .collect::<Vec<_>>(),

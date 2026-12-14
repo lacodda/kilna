@@ -36,6 +36,10 @@ interface Props {
  * change as it is and as it would become, with a box to leave it out; the
  * rest of the package is kept whole. Whatever is kept is one gesture, which
  * the toast offers to take back.
+ *
+ * A new work may be made from another (v0.186, ADR 0106) - a short from its
+ * clip, with the stretches it is cut from and the idea of its cover - and is
+ * then made as the card's *Make … from this* makes it.
  */
 export function ProposedWork({ workId, messageId, proposal, applied, dismissed }: Props) {
   const { t } = useTranslation()
@@ -67,6 +71,9 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
           keys.scenes,
           keys.allChats,
           keys.canon,
+          // Made from another and cut from it (v0.186).
+          keys.links,
+          keys.cuts,
         ]
       : [
           // A package may plan releases and take the bank's items (v0.179),
@@ -80,6 +87,7 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
           keys.notes,
           keys.scenes,
           keys.canon,
+          keys.cuts,
         ],
   })
 
@@ -87,6 +95,9 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
   const fields = Object.keys(proposal.fields ?? {})
   const notes = proposal.notes ?? []
   const parts: string[] = []
+  if (proposal.from !== undefined) {
+    parts.push(t('assistant.packageFrom', { title: proposal.from.work_title }))
+  }
   if (versions.length > 0) {
     const roles = versions
       .map((v) => {
@@ -120,6 +131,11 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
   // An experiment comes with its board: how many trials it lands with.
   const trials = proposal.trials ?? []
   if (trials.length > 0) parts.push(t('assistant.packageTrials', { count: trials.length }))
+  // A short comes with the stretches it is cut from and its cover's idea.
+  const cuts = proposal.cuts ?? []
+  if (cuts.length > 0) parts.push(t('assistant.packageCuts', { count: cuts.length }))
+  const ideas = proposal.ideas ?? []
+  if (ideas.length > 0) parts.push(t('assistant.packageIdeas', { count: ideas.length }))
   // The bank's items it marks used (v0.179).
   const items = proposal.bank ?? []
   if (items.length > 0) {
@@ -136,6 +152,8 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
     )
   }
 
+  // A work made from another without a title of its own takes its kind's.
+  const freshTitle = proposal.title ?? proposal.from?.made_title
   const unknownFields = proposal.unknown_fields ?? []
   const unknownAxes = proposal.score?.unknown ?? []
   const leftOut = proposal.properties_left_out ?? []
@@ -170,9 +188,9 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
       applying={apply.isPending}
       appliedLabel={t(fresh ? 'assistant.workCreatedMark' : 'assistant.packageAppliedMark')}
     >
-      {fresh && proposal.title !== undefined && (
+      {fresh && freshTitle !== undefined && (
         <p>
-          <b className="font-semibold text-text">{proposal.title}</b>
+          <b className="font-semibold text-text">{freshTitle}</b>
           {kindLabel !== '' && <> · {kindLabel}</>}
         </p>
       )}

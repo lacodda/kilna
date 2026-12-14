@@ -127,31 +127,47 @@ fn a_work_already_as_said_is_nothing_to_propose() {
     );
 }
 
-/// A new work has nothing to change: a property on it is refused and named,
-/// except the vibe it is made with.
+/// A new work is proposed with its properties (v0.186): read against the
+/// work as it will stand - what a new work already is drops out - except a
+/// version to stand for a role, which it has none of yet.
 #[test]
-fn a_new_work_is_proposed_before_it_is_changed() {
+fn a_new_work_is_proposed_with_its_properties() {
     let (conn, _) = workspace();
+    let answer = run_tool(
+        &conn,
+        &claude(),
+        "propose_work",
+        &args(json!({
+            "title": "Tidewater",
+            "kind": "song",
+            "marks": ["for-shorts"],
+            "stage": "idea",
+            "vibe": { "mood": "warm" },
+        })),
+    )
+    .unwrap();
+    assert!(answer.contains("changes of marks"), "{answer}");
+    assert!(
+        !answer.contains("stage"),
+        "the first stage is no change: {answer}"
+    );
+    let message = first_message_anywhere(&conn);
+    let changes = message.meta["proposal"]["properties"].as_array().unwrap();
+    assert_eq!(changes.len(), 1);
+    assert_eq!(changes[0]["property"], "marks");
+
     let refused = run_tool(
         &conn,
         &claude(),
         "propose_work",
-        &args(json!({ "title": "Tidewater", "kind": "song", "marks": ["for-shorts"] })),
+        &args(json!({ "title": "Tidewater", "kind": "song", "current": [{ "role": "lyrics", "version": 1 }] })),
     )
     .unwrap_err();
     assert_eq!(
         refused.refusal().map(|r| r.code),
         Some("mcp.propertyNeedsWork")
     );
-    assert_eq!(refused.refusal().unwrap().params["key"], "marks");
-
-    run_tool(
-        &conn,
-        &claude(),
-        "propose_work",
-        &args(json!({ "title": "Tidewater", "kind": "song", "vibe": { "mood": "warm" } })),
-    )
-    .unwrap();
+    assert_eq!(refused.refusal().unwrap().params["key"], "current");
 }
 
 /// What it was asked for: twelve songs marked for shorts in one card. Three

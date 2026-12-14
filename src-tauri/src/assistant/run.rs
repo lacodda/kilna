@@ -1072,23 +1072,29 @@ fn proposed(conn: &Connection, run: &Run, body: &str) -> Read {
             if fields.is_empty() && versions.is_empty() {
                 return Read::Nothing;
             }
-            value(super::proposal::Proposal::Work {
-                vibe: None,
-                title: None,
-                work_kind: None,
-                fields,
-                unknown_fields: Vec::new(),
-                versions,
-                score: None,
-                notes: Vec::new(),
-                scenes: Vec::new(),
-                releases: Vec::new(),
-                trials: Vec::new(),
-                boards: Vec::new(),
-                bank: Vec::new(),
-                properties: Vec::new(),
-                properties_left_out: Vec::new(),
-            })
+            value(super::proposal::Proposal::Work(Box::new(
+                super::proposal::WorkPackage {
+                    vibe: None,
+                    title: None,
+                    work_kind: None,
+                    fields,
+                    unknown_fields: Vec::new(),
+                    versions,
+                    score: None,
+                    notes: Vec::new(),
+                    scenes: Vec::new(),
+                    releases: Vec::new(),
+                    trials: Vec::new(),
+                    boards: Vec::new(),
+                    bank: Vec::new(),
+                    properties: Vec::new(),
+                    properties_left_out: Vec::new(),
+                    from: None,
+                    cuts: Vec::new(),
+                    ideas: Vec::new(),
+                    ideas_dropped: Vec::new(),
+                },
+            )))
         }
     }
 }

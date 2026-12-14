@@ -11,7 +11,7 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use crate::assistant::Chat;
-use crate::assistant::proposal::{MonthItem, PackagedVersion, Proposal};
+use crate::assistant::proposal::{MonthItem, PackagedVersion, Proposal, WorkPackage};
 use crate::canon::bank::{self, BankState};
 use crate::canon::pool;
 use crate::canon::quota::{self, QuotaReport, QuotaSubject};
@@ -85,7 +85,7 @@ pub fn check(conn: &Connection, chat: &Chat, proposal: &Proposal) -> Result<Prop
             items,
             ..
         } => month_check(conn, collection_id.clone(), month.clone(), items),
-        Proposal::Work { .. } => package_check(conn, chat, proposal),
+        Proposal::Work(_) => package_check(conn, chat, proposal),
         _ => Err(Error::refused("proposal.nothingToCheck")),
     }
 }
@@ -128,7 +128,10 @@ fn month_check(
 }
 
 fn package_check(conn: &Connection, chat: &Chat, proposal: &Proposal) -> Result<ProposalCheck> {
-    let Proposal::Work {
+    let Proposal::Work(package) = proposal else {
+        return Err(Error::refused("proposal.nothingToCheck"));
+    };
+    let WorkPackage {
         title,
         work_kind,
         fields,
@@ -136,10 +139,7 @@ fn package_check(conn: &Connection, chat: &Chat, proposal: &Proposal) -> Result<
         releases,
         bank,
         ..
-    } = proposal
-    else {
-        return Err(Error::refused("proposal.nothingToCheck"));
-    };
+    } = &**package;
     let config = crate::profile::config_for(conn, &chat.profile_id)?;
     let work = match &chat.work_id {
         Some(id) => crate::work::get(conn, id)?.ok_or_else(|| Error::not_found("work", id))?,

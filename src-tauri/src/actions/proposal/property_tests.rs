@@ -1,4 +1,5 @@
-//! A package that changes a work's properties (v0.185, ADR 0105): read
+//! A package that changes a work's properties (v0.185, ADR 0105; a new
+//! work's too since v0.186, ADR 0106): read
 //! against the work as it stands, kept each as the edit a hand makes, kept in
 //! part, refused by the change the profile no longer allows, and taken back
 //! with one undo.
@@ -30,23 +31,11 @@ fn chat_on(conn: &Connection, profile_id: &str, work_id: &str) -> String {
 
 /// A package holding only `properties`, and `notes` when given.
 fn package(properties: Vec<PropertyChange>, notes: Vec<PackagedNote>) -> Proposal {
-    Proposal::Work {
-        vibe: None,
-        title: None,
-        work_kind: None,
-        fields: Map::new(),
-        unknown_fields: Vec::new(),
-        versions: Vec::new(),
-        score: None,
+    Proposal::Work(Box::new(WorkPackage {
         notes,
-        scenes: Vec::new(),
-        releases: Vec::new(),
-        trials: Vec::new(),
-        boards: Vec::new(),
-        bank: Vec::new(),
         properties,
-        properties_left_out: Vec::new(),
-    }
+        ..WorkPackage::default()
+    }))
 }
 
 fn propose(conn: &Connection, chat_id: &str, proposal: &Proposal) -> String {
@@ -65,7 +54,7 @@ fn read(
 ) -> (Vec<PropertyChange>, Vec<crate::error::Reason>) {
     let config = profile::config_for(conn, profile_id).unwrap();
     let found = work::get(conn, work_id).unwrap().unwrap();
-    property::read(conn, &config, &found, said.as_object().unwrap()).unwrap()
+    property::read(conn, &config, &found, said.as_object().unwrap(), false).unwrap()
 }
 
 fn album(conn: &Connection, profile_id: &str, title: &str) -> crate::collection::Collection {
@@ -364,7 +353,8 @@ fn a_shape_kilna_cannot_read_refuses() {
         json!({ "tier": "audio" }),
         json!({ "current": "lyrics" }),
     ] {
-        let refused = property::read(&conn, &config, &song, said.as_object().unwrap()).unwrap_err();
+        let refused =
+            property::read(&conn, &config, &song, said.as_object().unwrap(), false).unwrap_err();
         assert_eq!(
             refused.refusal().map(|r| r.code),
             Some("mcp.badProperty"),
@@ -465,9 +455,10 @@ fn a_status_a_tier_and_a_collection_are_handed_back() {
     assert_eq!(undone.collection_id.as_deref(), Some(shelf.id.as_str()));
 }
 
-/// A package on nothing makes a work, which has nothing to change yet.
+/// A package on nothing makes a work with its properties (v0.186): read
+/// against the work as it will stand, and kept on it in the same click.
 #[test]
-fn properties_need_a_work_that_is_there() {
+fn a_new_work_is_made_with_its_properties() {
     let (conn, profile_id) = fixtures::workspace();
     let chat = assistant::create(
         &conn,
@@ -480,26 +471,33 @@ fn properties_need_a_work_that_is_there() {
     .unwrap()
     .id;
     let mut proposal = package(
-        vec![PropertyChange::Star {
-            was: false,
-            becomes: true,
-        }],
+        vec![
+            PropertyChange::Star {
+                was: false,
+                becomes: true,
+            },
+            PropertyChange::Plan {
+                was: None,
+                becomes: Some("2027-02-01".into()),
+            },
+        ],
         Vec::new(),
     );
-    if let Proposal::Work {
-        title, work_kind, ..
-    } = &mut proposal
-    {
-        *title = Some("New song".into());
-        *work_kind = Some("song".into());
+    if let Proposal::Work(package) = &mut proposal {
+        package.title = Some("New song".into());
+        package.work_kind = Some("song".into());
     }
     let message = propose(&conn, &chat, &proposal);
 
-    let refused = apply(&conn, &message, Overrides::default()).unwrap_err();
+    let outcome = apply(&conn, &message, Overrides::default()).unwrap();
 
-    let problems = serde_json::to_string(&Value::from(refused.reason())).unwrap();
-    assert!(
-        problems.contains("refusal.proposal.propertiesNeedWork"),
-        "{problems}"
-    );
+    assert!(outcome.created_work);
+    assert_eq!(outcome.properties, [0, 1]);
+    let made = work::get(&conn, outcome.work_id.as_deref().unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(made.title, "New song");
+    assert!(made.bookmarked_at.is_some());
+    let slot = crate::work_plan::of_work(&conn, &made.id).unwrap().unwrap();
+    assert_eq!(slot.scheduled_at, "2027-02-01");
 }

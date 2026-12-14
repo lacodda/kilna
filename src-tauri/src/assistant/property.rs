@@ -90,6 +90,17 @@ pub enum PropertyChange {
         #[ts(optional)]
         becomes: Option<Named>,
     },
+    /// The day in the plan the work is meant to go out on, `YYYY-MM-DD`
+    /// (v0.186): a slot on the calendar for a work with no release of its
+    /// own yet. Planning again moves the slot; none takes it off.
+    Plan {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        was: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        becomes: Option<String>,
+    },
     /// The version that stands for a role: the work's current, for a role
     /// that is a draft; the role's main one, for a style or a brief.
     Current {
@@ -138,13 +149,14 @@ impl PropertyChange {
             Self::Status { .. } => "status",
             Self::Tier { .. } => "tier",
             Self::Collection { .. } => "collection",
+            Self::Plan { .. } => "plan",
             Self::Current { .. } => "current",
         }
     }
 }
 
 /// The arguments of `propose_work` that change a work's properties.
-pub const ARGUMENTS: [&str; 9] = [
+pub const ARGUMENTS: [&str; 10] = [
     "marks",
     "tags",
     "stage",
@@ -153,6 +165,7 @@ pub const ARGUMENTS: [&str; 9] = [
     "status",
     "tier",
     "collection",
+    "plan",
     "current",
 ];
 
@@ -160,11 +173,17 @@ pub const ARGUMENTS: [&str; 9] = [
 /// it stands and the profile's words: the changes, and what was left out
 /// with why. What already stands as said is no change and is left out
 /// without a word. A shape kilna cannot read at all refuses the call.
+///
+/// A work the package makes (`fresh`, read against [`crate::work::unmade`])
+/// is made with
+/// what is said of it: its title and vibe are the package's own, and it has
+/// no version yet to stand for a role.
 pub fn read(
     conn: &Connection,
     config: &ProfileConfig,
     work: &Work,
     args: &Map<String, Value>,
+    fresh: bool,
 ) -> Result<(Vec<PropertyChange>, Vec<Reason>)> {
     let mut changes = Vec::new();
     let mut left_out = Vec::new();
@@ -182,7 +201,7 @@ pub fn read(
         Ok(())
     };
 
-    if let Some(said) = args.get("title").and_then(Value::as_str) {
+    if let Some(said) = args.get("title").and_then(Value::as_str).filter(|_| !fresh) {
         let said = said.trim();
         if !said.is_empty() && said != work.title {
             changes.push(PropertyChange::Title {
@@ -262,7 +281,7 @@ pub fn read(
         });
         skip(outcome, &mut changes)?;
     }
-    if let Some(raw) = args.get("vibe").filter(|raw| !raw.is_null()) {
+    if let Some(raw) = args.get("vibe").filter(|raw| !raw.is_null() && !fresh) {
         let said: Vibe =
             serde_json::from_value(raw.clone()).map_err(|_| Error::refused("mcp.badVibe"))?;
         let was = work.vibe.clone();
@@ -381,7 +400,37 @@ pub fn read(
         };
         skip(outcome, &mut changes)?;
     }
-    if let Some(raw) = args.get("current") {
+    if let Some(raw) = args.get("plan") {
+        let was = if fresh {
+            None
+        } else {
+            planned(conn, config, &work.id)?
+        };
+        let becomes = match raw {
+            Value::Null => None,
+            Value::String(day) if crate::comment::is_day(day.trim()) => Some(day.trim().to_owned()),
+            _ => return Err(bad_plan()),
+        };
+        // A work with a day of its own has no use for a slot: the calendar
+        // would read it as gone the moment it was made.
+        let own = match (&becomes, fresh) {
+            (Some(_), false) => crate::work_plan::own_day(conn, &work.id)?,
+            _ => None,
+        };
+        match own {
+            Some(Some(day)) => skip(
+                Err(Error::refused("property.planBooked").param("day", day)),
+                &mut changes,
+            )?,
+            Some(None) => skip(Err(Error::refused("property.planReleased")), &mut changes)?,
+            None if becomes != was => changes.push(PropertyChange::Plan { was, becomes }),
+            None => {}
+        }
+    }
+    if let Some(raw) = args.get("current").filter(|raw| !raw.is_null()) {
+        if fresh {
+            return Err(Error::refused("mcp.propertyNeedsWork").param("key", "current"));
+        }
         let said: Vec<&Map<String, Value>> = match raw {
             Value::Object(one) => vec![one],
             Value::Array(list) => list.iter().filter_map(Value::as_object).collect(),
@@ -401,6 +450,25 @@ pub fn read(
         }
     }
     Ok((changes, left_out))
+}
+
+/// The day a work's slot in the plan stands on, while it is open: a slot
+/// its work has since gone out past is read as gone, as the calendar reads
+/// it.
+fn planned(conn: &Connection, config: &ProfileConfig, work_id: &str) -> Result<Option<String>> {
+    let Some(slot) = crate::work_plan::of_work(conn, work_id)? else {
+        return Ok(None);
+    };
+    if crate::work_plan::closed(conn, &slot, config.plan_window())? {
+        return Ok(None);
+    }
+    Ok(Some(slot.scheduled_at))
+}
+
+fn bad_plan() -> Error {
+    Error::refused("mcp.badProperty")
+        .param("key", "plan")
+        .param("shape", "`\"YYYY-MM-DD\"` | `null`")
 }
 
 /// A list said whole (`["a"]`, added) or as `{add, remove}`.
@@ -665,6 +733,12 @@ pub fn check(
             _ => Err(Error::refused("property.unknownCollection")
                 .param("collection", named.name.clone())),
         },
+        PropertyChange::Plan {
+            becomes: Some(day), ..
+        } if !crate::comment::is_day(day) => Err(bad_plan()),
+        PropertyChange::Current { .. } if work.id.is_empty() => {
+            Err(Error::refused("mcp.propertyNeedsWork").param("key", "current"))
+        }
         PropertyChange::Current { role, becomes, .. } => {
             version::check_belongs(conn, &work.id, &becomes.id)?;
             match version::get(conn, &becomes.id)? {
@@ -806,6 +880,13 @@ pub fn render(
                 was.as_ref().map_or(none.clone(), |c| c.name.clone()),
                 becomes.as_ref().map_or(none.clone(), |c| c.name.clone())
             ),
+            PropertyChange::Plan { was, becomes } => format!(
+                "{} → {}",
+                was.clone().unwrap_or_else(|| none.clone()),
+                becomes
+                    .clone()
+                    .unwrap_or_else(|| speech.say("proposalBody.property.unplanned"))
+            ),
             PropertyChange::Current { role, was, becomes } => {
                 let role = vocabulary
                     .version_roles
@@ -838,6 +919,7 @@ fn label_key(change: &PropertyChange) -> &'static str {
         PropertyChange::Status { .. } => "proposalBody.property.status",
         PropertyChange::Tier { .. } => "proposalBody.property.tier",
         PropertyChange::Collection { .. } => "proposalBody.property.collection",
+        PropertyChange::Plan { .. } => "proposalBody.property.plan",
         PropertyChange::Current { .. } => "proposalBody.property.current",
     }
 }

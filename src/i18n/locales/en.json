@@ -1006,6 +1006,11 @@
     "packageScenes_other": "{{count}} scenes",
     "packageTrials_one": "{{count}} trial",
     "packageTrials_other": "{{count}} trials",
+    "packageFrom": "made from “{{title}}”",
+    "packageCuts_one": "{{count}} stretch to cut",
+    "packageCuts_other": "{{count}} stretches to cut",
+    "packageIdeas_one": "{{count}} idea for the cover",
+    "packageIdeas_other": "{{count}} ideas for the cover",
     "proposedScenes": "Scenes for the board, proposed",
     "proposedScenesReplace": "A storyboard to replace the board, proposed",
     "scenesReplaceHint": "A scene with the same number is rewritten in place; the rest of the board goes to the trash.",
@@ -1174,7 +1179,9 @@
       "starred": "starred",
       "unstarred": "star taken off",
       "handedBack": "back to the facts",
-      "scoreSpeaks": "the score decides"
+      "scoreSpeaks": "the score decides",
+      "plan": "Day in the plan",
+      "unplanned": "off the plan"
     },
     "propertiesLeftOut": "Left out: {{reasons}}",
     "keepProperty": "Keep the change: {{property}}",
@@ -3871,7 +3878,10 @@
       "nothingToCheck": "Only a month and a package for a work are read against the quotas.",
       "notMedia": "This proposal moves no files: only a proposal of files is answered in the matcher.",
       "inItem": "Item {{item}} - {{title}}: {{reason}}",
-      "propertiesNeedWork": "A package changes the properties of a work that is there; this one is on no work."
+      "fromNeedsNewWork": "A package on a work cannot make it again from another: it is made already.",
+      "sourceGone": "“{{title}}”, the work this one is made or cut from, is not in this space any more.",
+      "cutNotFromSource": "This work is not made from “{{title}}”, so nothing of it can be cut into this one.",
+      "noCover": "A {{kind}} has no cover to have ideas for."
     },
     "file": {
       "isDirectory": "{{path}} is a folder, not a file.",
@@ -4059,7 +4069,15 @@
       "propertyNeedsWork": "`{{key}}` changes a work that is there: name it with `work`. Propose a new work first, and change it once it is kept.",
       "nothingToChange": "Nothing to propose for “{{title}}”: it already stands as said.",
       "nothingToChangeLeftOut": "Nothing to propose for “{{title}}”: the rest already stands as said, and this was left out: {{left_out}}",
-      "batchNothing": "None of the {{count}} items proposes anything, so nothing was proposed: {{passed}}"
+      "batchNothing": "None of the {{count}} items proposes anything, so nothing was proposed: {{passed}}",
+      "fromNeedsNewWork": "`from` says what a new work is made from; a work that is there was made already. Leave out `work` to propose a new one.",
+      "badFrom": "`from` is the work a new work is made from: its title or id, or `{work, role}`.",
+      "unknownLinkRole": "A work proposed here is made from another as its `{{known}}`, not “{{role}}”: an experiment is made in the lab, with what it reworks.",
+      "cutsNotArray": "`cuts` is a list of stretches, each `{starts_at, ends_at}` in seconds, with an optional `label` and `source`.",
+      "cutWithoutSource": "“{{title}}” is made from nothing, so there is nothing to cut it from. Link the work it is cut from first.",
+      "cutNeedsFrom": "A new work is cut from the work it is made from: name it in `from`.",
+      "cutNeedsSource": "“{{title}}” is made from several works ({{sources}}): say which one each stretch is of, in its `source`.",
+      "cutSeconds": "Stretch {{index}} has no `{{key}}`: seconds from the start of its source, as a number."
     },
     "note": {
       "promoteNeedsTitle": "A work needs a title.",
@@ -4461,7 +4479,9 @@
       "ambiguousCollection": "More than one collection is called “{{collection}}” ({{count}}); name the one by its id.",
       "unknownRole": "A work of the kind “{{kind}}” has no version role “{{role}}”.",
       "unknownVersion": "This work has no version {{version}} in the role “{{role}}”.",
-      "blankTitle": "A work's title cannot be blank."
+      "blankTitle": "A work's title cannot be blank.",
+      "planBooked": "A day in the plan is for a work with no day of its own; this one goes out on {{day}}.",
+      "planReleased": "A day in the plan is for a work that has not gone out; this one is out."
     }
   },
   "proposalBody": {
@@ -4565,8 +4585,13 @@
       "unstarred": "star taken off",
       "handedBack": "back to the facts",
       "scoreSpeaks": "the score decides",
-      "leftOut": "Left out: {{reason}}"
-    }
+      "leftOut": "Left out: {{reason}}",
+      "plan": "Day in the plan",
+      "unplanned": "off the plan"
+    },
+    "madeFrom": "Made from “{{title}}”",
+    "cuts": "Cut from",
+    "coverIdeas": "Ideas for the cover"
   },
   "skip": {
     "alreadyThere": "already that way",

@@ -816,7 +816,9 @@ pub fn merge_fields(meta: &mut Map<String, Value>, fields: Map<String, Value>) {
 /// A work nobody has made yet, as a proposal would start it (v0.179): its
 /// kind and its title, everything else as a new work has it, and no id - so
 /// nothing stored is read for it. What a check reads a package against before
-/// there is a work to read.
+/// there is a work to read, and what a package's properties are read against
+/// (v0.186). Its status is the one [`create`] gives a new work - the kind's
+/// starting status, not merely its first.
 pub fn unmade(
     config: &crate::profile::config::ProfileConfig,
     profile_id: &str,
@@ -831,8 +833,7 @@ pub fn unmade(
         title: title.trim().to_owned(),
         status: config
             .vocabulary(kind)
-            .statuses
-            .first()
+            .starting_status()
             .map(|status| status.key.clone())
             .unwrap_or_default(),
         status_pinned_at: None,
