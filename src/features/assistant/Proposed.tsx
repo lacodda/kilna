@@ -19,6 +19,7 @@ import { ProposedWords } from '@/features/assistant/ProposedWords'
 import { ProposedBricks } from '@/features/assistant/ProposedBricks'
 import { ProposedShort } from '@/features/assistant/ProposedShort'
 import { ProposedStyles } from '@/features/assistant/ProposedStyles'
+import { ProposedProfile } from '@/features/assistant/ProposedProfile'
 
 interface Props {
   /** The settled answer that carries the proposal. */
@@ -199,6 +200,15 @@ export function Proposed({ answer, workId, onChooseVersion }: Props) {
     case 'words':
       return (
         <ProposedWords
+          messageId={messageId}
+          proposal={proposal}
+          applied={applied}
+          dismissed={dismissed}
+        />
+      )
+    case 'profile':
+      return (
+        <ProposedProfile
           messageId={messageId}
           proposal={proposal}
           applied={applied}

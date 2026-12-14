@@ -22,6 +22,7 @@ mod cover;
 mod lab;
 mod media;
 mod notes;
+mod profile_document;
 mod proposals;
 mod record;
 mod shorts;
@@ -98,6 +99,8 @@ pub fn run_tool(
         "propose_note" => notes::propose_note(&call),
         "propose_batch" => batch::propose_batch(&call),
         "proposals" => proposals::proposals(&call),
+        "profile" => profile_document::profile(&call),
+        "propose_profile" => profile_document::propose_profile(&call),
         "record_release" => record::record_release(&call),
         "record_analytics" => record::record_analytics(&call),
         other => Err(Error::refused("mcp.unknownTool").param("name", other)),

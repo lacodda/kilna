@@ -183,6 +183,14 @@ pub enum Proposal {
     /// rather than in the message body, because there are several; the body
     /// is a rendering of the package a person reads before applying it.
     Work(Box<WorkPackage>),
+    /// Changes of the space's profile, piece by piece (v0.187, ADR 0107):
+    /// each the piece at a path as it stood when proposed and what it
+    /// becomes, kept one by one (`change:N`) as one edit of the profile. Made
+    /// by an agent outside the window.
+    Profile {
+        profile_id: String,
+        changes: Vec<crate::profile::piece::ProfileChange>,
+    },
     /// A storyboard for the chat's work: scenes added after the last, the
     /// whole board replaced, or numbered scenes revised in place. Made by
     /// an agent outside the window, or by an action of the Scenes tab.

@@ -88,6 +88,9 @@ pub(super) fn deliver(
         (Proposal::Notes { .. }, Some(_)) => Record::new("proposal.notes"),
         (Proposal::Notes { .. }, None) => Record::new("proposal.freeNotes"),
         (Proposal::Work(_), Some(_)) => Record::new("proposal.package"),
+        (Proposal::Profile { changes, .. }, _) => {
+            Record::new("proposal.profile").param("count", changes.len())
+        }
         (Proposal::Scenes { .. }, _) => Record::new("proposal.scenes"),
         (Proposal::Release { .. }, _) => Record::new("proposal.release"),
         (Proposal::CoverIdeas { .. }, _) => Record::new("proposal.coverIdeas"),

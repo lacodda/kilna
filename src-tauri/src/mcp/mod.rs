@@ -423,7 +423,10 @@ fn initialize() -> Value {
     kilna, never in your own files: `workspace` lists the skills of this profile under \
     `guides`, `guide` hands you a skill's method with the live context of the space, and \
     `canon` and `notes` hold the world and the words. Read them each time rather than \
-    remembering them.",
+    remembering them. The profile itself - its statuses, marks, stages, fields, the skills' \
+    methods, the hours of its rhythm - is the person's document: `profile` reads it a piece at \
+    a time, by a path, and `propose_profile` proposes changes to pieces of it, which the person \
+    keeps as one edit of the profile.",
     })
 }
 

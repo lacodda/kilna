@@ -1193,6 +1193,46 @@ pub(super) fn tools() -> Vec<Value> {
             &["items"],
         ),
         tool(
+            "profile",
+            "The space's profile - its document of kinds, statuses, marks, stages, fields, the \
+             vibe's words, the skills (`prompts`, each with its `method`) and the rhythm - read a \
+             piece at a time (v0.187). Without `path`: an outline, each part with the keys of \
+             its entries. With `path`: the piece there, as `propose_profile` takes it. A path is \
+             its steps joined by `/`: a field of an object by its name, an entry of a list by \
+             its `key` - `prompts/critique/method`, `marks/for-shorts`, `rhythm/hours` - or, in \
+             a list without keys, by its place from 0.",
+            json!({
+                "path": text_arg("The piece to read, e.g. `prompts/critique/method`; leave it out for the outline"),
+            }),
+            &[],
+        ),
+        tool(
+            "propose_profile",
+            "Propose changes of the space's profile, a piece at a time (v0.187): a skill's \
+             method, the rhythm's hours, a field, the marks, the stages, the vibe's words. Each \
+             change names a `path`, as `profile` reads it, and the `value` it becomes - the whole \
+             piece, as `profile` shows it - or `null` to take the piece out; an entry new to a \
+             list goes at its end with the key its path names. The document the changes make is \
+             checked as the profile editor checks it: a problem refuses the call and is named. \
+             The card shows each piece as it is and as it would become; the person keeps it \
+             whole or change by change, as one edit of the profile one undo takes back. A piece \
+             changed in the window meanwhile refuses the card: read it again and propose anew.",
+            json!({
+                "changes": {
+                    "type": "array",
+                    "description": "The changes, each a path and what is there after",
+                    "items": { "type": "object", "properties": {
+                        "path": text_arg("Where: steps joined by `/`, entries of a list by their `key`"),
+                        "value": { "description": "The piece as it becomes; `null` or left out takes it out" },
+                    }, "required": ["path"] },
+                },
+                "path": text_arg("One change's path, instead of `changes`"),
+                "value": { "description": "That change's value, with `path`" },
+                "note": text_arg("Why, a line the person reads above the card, optional"),
+            }),
+            &[],
+        ),
+        tool(
             "proposals",
             "What became of your proposals (v0.184): each one you made in this space, newest \
              first, with its kind, the work it is on and whether it is waiting, kept, kept in \

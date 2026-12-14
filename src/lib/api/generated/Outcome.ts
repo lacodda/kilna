@@ -107,4 +107,9 @@ properties?: Array<number>,
 /**
  * The stretches a package cut its work from (v0.186).
  */
-cuts?: Array<string>, };
+cuts?: Array<string>, 
+/**
+ * The changes of the profile that were kept, by their place in the
+ * proposal (v0.187, ADR 0107).
+ */
+profile_changes?: Array<number>, };

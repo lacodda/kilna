@@ -575,6 +575,9 @@ export type { TermSaid } from './generated/TermSaid'
 export type WordsProposal = Extract<Proposal, { kind: 'words' }>
 export type BricksProposal = Extract<Proposal, { kind: 'bricks' }>
 export type StylesProposal = Extract<Proposal, { kind: 'styles' }>
+/** Changes of the profile, a piece at a time (v0.187, ADR 0107). */
+export type ProfileProposal = Extract<Proposal, { kind: 'profile' }>
+export type { ProfileChange } from './generated/ProfileChange'
 export type ShortProposal = Extract<Proposal, { kind: 'short' }>
 
 // Data in and out.

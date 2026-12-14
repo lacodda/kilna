@@ -165,6 +165,10 @@ pub struct Outcome {
     /// The stretches a package cut its work from (v0.186).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cuts: Vec<String>,
+    /// The changes of the profile that were kept, by their place in the
+    /// proposal (v0.187, ADR 0107).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub profile_changes: Vec<u32>,
 }
 
 impl Outcome {
@@ -197,6 +201,7 @@ impl Outcome {
         self.unapplied.extend(one.unapplied);
         self.properties.extend(one.properties);
         self.cuts.extend(one.cuts);
+        self.profile_changes.extend(one.profile_changes);
     }
 }
 
@@ -411,6 +416,18 @@ pub fn check(
         Proposal::Note { note_kind, .. } => {
             if let Some(kind) = note_kind {
                 note(plain_note_kind(config, kind));
+            }
+        }
+        // The profile as it is now (v0.187): each piece kept still as it was
+        // proposed against, and the whole still a profile.
+        Proposal::Profile {
+            profile_id,
+            changes,
+        } => {
+            if *profile_id == chat.profile_id {
+                note(profile_kept(conn, profile_id, changes, overrides).map(|_| ()));
+            } else {
+                note(Err(Error::refused("proposal.otherProfile")));
             }
         }
         Proposal::Notes { notes } => {
@@ -853,6 +870,42 @@ pub fn check(
 /// they named none, else the ones named `card:<index>`.
 /// Whether the person kept the note at `index` of a proposal of several:
 /// every one when they named none, else the ones named `note:<index>`.
+/// The profile with the changes the person kept made on it as it is now,
+/// and which they were, by place. A piece that moved since it was proposed
+/// refuses the card: keeping what was proposed against another state would
+/// quietly undo whoever moved it.
+fn profile_kept(
+    conn: &Connection,
+    profile_id: &str,
+    changes: &[crate::profile::piece::ProfileChange],
+    overrides: &Overrides,
+) -> Result<(crate::profile::config::ProfileConfig, Vec<u32>)> {
+    use crate::profile::piece;
+    let config = crate::profile::config_for(conn, profile_id)?;
+    let document = serde_json::to_value(&config)?;
+    let mut taken = Vec::new();
+    let mut kept = Vec::new();
+    for (index, change) in changes.iter().enumerate() {
+        if !taken_change(overrides, index) {
+            continue;
+        }
+        if piece::get(&document, &piece::steps(&change.path)?) != change.was.as_ref() {
+            return Err(Error::refused("proposal.profileMoved").param("path", change.path.clone()));
+        }
+        taken.push(change.clone());
+        kept.push(u32::try_from(index).unwrap_or(u32::MAX));
+    }
+    let (made, _) = piece::made(&config, &taken)?;
+    Ok((made, kept))
+}
+
+fn taken_change(overrides: &Overrides, index: usize) -> bool {
+    overrides
+        .items
+        .as_ref()
+        .is_none_or(|items| items.iter().any(|item| *item == format!("change:{index}")))
+}
+
 fn taken_note(overrides: &Overrides, index: usize) -> bool {
     overrides
         .items
@@ -1358,6 +1411,19 @@ fn keep(
                 outcome.ideas.push(made.id);
             }
             outcome.work_id = Some(work_id);
+        }
+
+        // One edit of the profile, whatever was kept of it: the same
+        // `profile.update` the editor makes, which one undo takes back.
+        Proposal::Profile {
+            profile_id,
+            changes,
+        } => {
+            let (config, kept) = profile_kept(conn, &profile_id, &changes, &overrides)?;
+            if !kept.is_empty() {
+                super::profile::update_config(conn, &profile_id, &config)?;
+            }
+            outcome.profile_changes = kept;
         }
 
         Proposal::Notes { notes } => {

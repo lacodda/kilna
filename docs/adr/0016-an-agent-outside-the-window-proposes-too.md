@@ -125,3 +125,11 @@ with the stretches it is cut from, the ideas for its cover and its day in
 the plan, and with the properties a work that is there would be changed by.
 It is made as the card's *Make … from this* makes it, and kept as one gesture. See
 [ADR 0106](0106-a-package-makes-a-work-from-another.md).
+
+## Amended by ADR 0107 (v0.187)
+
+The profile itself is proposed too, a piece at a time: a skill's method, the
+rhythm's hours, a mark, each named by a path, shown as it is and as it would
+become and kept as one edit of the profile. A piece changed meanwhile
+refuses the card. See
+[ADR 0107](0107-an-agent-proposes-changes-to-the-profile.md).

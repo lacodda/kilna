@@ -29,6 +29,7 @@ mod lab;
 mod made_from;
 mod media;
 mod notes;
+mod profile_document;
 mod properties;
 mod protocol;
 mod record;

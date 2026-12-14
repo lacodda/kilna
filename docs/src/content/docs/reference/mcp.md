@@ -75,6 +75,7 @@ uses.
 | `search` | Works, versions, notes, facts and replies by text; every hit names its work or its card. |
 | `proposals` | What became of the agent's own proposals in the space (v0.184), newest first: each with `message`, `kind`, the `work` it is on, when it was `made`, its `status` - `waiting`, `kept`, `kept_in_part` or `turned_down` - and when it was `answered`. Kept in part, it says what was `kept` by the keys its card names the items with (`note:0`, `card:2`, counted from 0); a batch lists its `items` instead, each with its place from 1, its tool, kind and work and, once answered, whether it was `kept`. `status` narrows the list, `work` keeps the proposals on a work - a batch is on every work an item of it is on - and it is a page like the other long readings (`limit`, 50 unless given, `offset`). Read it before proposing again: what the person turned down is not proposed a second time, and what waits is not proposed twice. |
 | `guide` | The skills of the profile (v0.127): without `skill`, the catalogue - key, name, description, `when`, group, kinds, scope, what it answers with, whether it is a button - narrowed by `kind` and `scope`; with `skill`, the whole method, the message its button sends, which `propose_*` tool its answer goes through (`answer_with`), and `workspace_context` - each kind's axes with their rubrics, tiers, roles, statuses and doors, the boards and the style types, read live. With `work` as well (v0.168), `work_context`: the message written for that work and, for a short, its stretches, the variant it wears and its build - what the **Shape the short** skill works from. Since v0.181 the message is written with what a button would add to it: `version` (the id of the version it is about), `scene` (a scene's id, or its number on the board from 1), `selection` (the words picked out of the text), `styles` (the style it is written against) and `today` (`YYYY-MM-DD`, for a skill about the week). |
+| `profile` | The space's profile, a piece at a time (v0.187): without `path`, an outline - each part of the [document](/kilna/reference/profile-document/) with the keys of its entries, or its fields; with `path`, the piece there, as `propose_profile` takes it. A path is its steps joined by `/`: a field by its name, an entry of a list by its `key` - `prompts/critique/method`, `marks/for-shorts`, `rhythm/hours` - or, in a list without keys, by its place from 0. A path that names nothing is refused with what is there instead. |
 
 A work is named by id, or by its exact title. A title two works share is
 refused with the ids to choose from, rather than guessed.
@@ -111,6 +112,7 @@ proposals apply these:
 | `propose_words` | Words for the record, kept in one click: to keep as a phrase (`phrase: true`, and a `shelf` by name, made when there is none), how a word is sung (`sung`: `[{written, sung}]`), a term for the register (`strictness`), the works a meaning is in (`works`: ids or exact titles). A plain string is a phrase to keep. A word kept only as a phrase writes no term; a word with `sung`, `strictness`, forms or `works` also writes or updates the term, and one the record already keeps gains what is proposed and loses nothing. A phrase already kept in the same words is not kept twice; a work that cannot be found is named and left out. The message lists every word under a box; keep all of them or some. Since v0.116 a word the record already keeps is **changed** by what is proposed - `strictness` replaces the one it has (`null` unspends it), `forms` join (or replace, with `replace_forms: true`), `kind`, `topic` and `note` are written over - and the proposal says each change, was and becomes; a field the register would not take when it is kept is said, never dropped in silence. `action: "delete"` takes a word out of the record, into the trash; `action: "split"` with `into: [...]` makes a word that is several into them, each with what the one held and the works named for it. A new `word` written with a comma or a slash is warned about: one word is one thing a text can say. |
 | `propose_short` | What the space's shorts look like, the variant one short wears, or both (v0.168). `style` is laid over the [short style](/kilna/guides/the-short-style/) there - read it in `workspace` under `short_style`: a block is changed by the keys it names (`accent`, `second`, `header`, `sign`, `ground`, `stamp`, `wave`, `karaoke`, `effects`, `tail`), `variants` are changed by `key` and added when new, `remove_variants` takes them out. A picture read as `<kept: N chars>` stays as it is when sent back or left out. `work` and `variant` propose the variant a short wears, by the variant's key; a work that is not cut from another, or a key the style has not got, is refused. The message draws the proposed style as one frame; **Take it** writes the style as one edit of the profile and the variant into the short's fields. The build is started by the person. |
 | `propose_style` | Styles for the dictionary, kept in one click or one by one (v0.134): new bricks of any type (`type` and `name`) and rewrites of bricks it has (`id` from `styles`; a rewrite changes only the fields it names) - `description`, `family`, `when`, `explanation` per language, `colours`, and a `contract` of `needs`, `provides` and `conflicts`. An item of an unknown type, an unknown id or a new one with no name is left out and said. Each kept item is the dictionary's own new style or edit, undone like any other. |
+| `propose_profile` | Changes of the profile, a piece at a time (v0.187): `changes`, each a `path` as `profile` reads it and the `value` the piece becomes, or one `path` and its `value`. See [Changing the profile](#changing-the-profile). |
 | `propose_canon` | Cards, facts and relations for the [canon](/kilna/guides/the-canon/). A fact is an `add` to a card (by id, name, or the `handle` of a card proposed in the same call), a `refine` of a fact's id, or a `retire` with its reason; one that contradicts the canon says which fact in `contradicts`. `work` is where the facts were read from: every fact with no other source cites it, with the line in `line`, and a card with `on_work: true` lives at it. The message lists every item under a box, with the facts it contradicts beside it; **Keep all** writes the package, or untick what you do not want and keep the rest. A fact kept from a proposal is a draft — the works read it, a cover and a public text do not — until you settle it; one proposed as `open` stays a live zone. An item the canon has no place for — a kind or a section it does not have, a card it cannot find — is named in the answer and left out. `pictures` attach files on this machine (`path`, absolute; JPEG, PNG, WebP, GIF or AVIF) to a `card`, or to one `fact` of it such as an outfit, with a `role` — portrait, reference, outfit, mood, still or mark, reference when absent; a file is copied into the workspace only when the picture is kept. `descriptions` write what a generator is told about an existing `card`, in English, from its appearance facts; kept, one replaces the card's description and is fingerprinted against its facts as they stand. Since v0.144: `card_updates` change a card of the canon - `title`, `aliases` (the whole list), `layer`, `note` (its summary), `on_work` - named by id, name, alias, or `root` for the passport, and shown beside the card's name as it stands; a second passport proposed in `cards` becomes an update of the one standing, and the facts naming its handle land on it. A fact can be `move`d to another `section` of its card or `delete`d (to the trash, an undo away), and a `refine` with a `section` files it there. A new fact a card nearly holds already - the same words, or four in five of its longer words in any order - comes back marked `similar_to` (the fact's id, words and section), in the answer and beside the item. A relation with `action: "delete"` takes the relation between the two cards away. |
 
 `propose_work` also takes a `vibe` - `{"mood", "character", "complexity"}`,
@@ -219,6 +221,45 @@ for packages and the mark,
 [ADR 0018](https://github.com/lacodda/kilna/blob/main/docs/adr/0018-a-proposal-is-applied-by-the-application-and-marked.md);
 for storyboards and what replacing one means,
 [ADR 0022](https://github.com/lacodda/kilna/blob/main/docs/adr/0022-a-storyboard-is-proposed-whole-and-replaced-by-number.md).
+
+### Changing the profile
+
+The profile is the person's [document](/kilna/reference/profile-document/):
+its kinds and statuses, marks, stages, fields, the vibe's words, the skills
+with their methods, the rhythm's hours. `propose_profile` changes pieces of
+it, each named by a path, without sending the rest:
+
+```json
+{
+  "changes": [
+    { "path": "prompts/critique/method", "value": "# Lyrics critic\n\nRead every line aloud first." },
+    { "path": "rhythm/hours", "value": [{ "time": "10:00" }, { "days": ["sat"], "time": "08:00" }] },
+    { "path": "marks/live-take", "value": { "label": { "en": "Live take" }, "colour": "info", "icon": "mic" } },
+    { "path": "marks/redraw-cover", "value": null }
+  ]
+}
+```
+
+- **The value is the whole piece.** `profile` with the same path shows the
+  piece as it is; send it back changed. `null` takes the piece out. An entry
+  new to a list goes at its end, with the key its path names.
+- **Every step above the piece must be there.** A path that names nothing is
+  refused with what is there instead; a key that disagrees with its path is
+  refused.
+- **Checked as the editor checks.** If what the changes make is not a
+  profile, breaks one of the profile's rules (two stages on one stop, two
+  hours for the same days), or holds something the profile has no place for,
+  the call is refused and says where.
+- **Kept as one edit.** The card shows each piece as it is and as it would
+  become, line by line. The person keeps it whole or change by change, as
+  one edit of the profile that one undo takes back.
+- **A piece changed meanwhile refuses the card.** If the piece has changed in
+  the window since it was proposed, keeping the card would undo that change,
+  so the card is refused and names the piece. Read it again and propose anew.
+
+`proposals` lists a profile card's `changes` by path, each with whether it
+was kept. The decision is
+[ADR 0107](https://github.com/lacodda/kilna/blob/main/docs/adr/0107-an-agent-proposes-changes-to-the-profile.md).
 
 ## Many proposals at once
 

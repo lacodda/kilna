@@ -3,14 +3,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { OfferRef, ShippedOffer } from '@/lib/api/types'
 import { keepMine, takeShipped } from '@/lib/api/workspace'
-import { diffLines } from '@/lib/diff'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { changes, entryName, listOf } from '@/lib/shippedOffer'
 import { say } from '@/lib/toast'
 import { useProfile } from '@/lib/useProfile'
-import { cn } from '@/lib/utils'
+import { LineDiff } from '@/components/LineDiff'
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
 
@@ -108,27 +107,7 @@ export function ShippedOffers({
                     </dt>
                     <dd>
                       {change.long ? (
-                        <ol className="selectable max-h-60 overflow-y-auto rounded-md border border-line bg-bg py-1 font-mono leading-relaxed">
-                          {diffLines(change.mine, change.standard).map((line, index) => (
-                            <li
-                              key={index}
-                              data-change={line.kind}
-                              className={cn(
-                                'px-2 whitespace-pre-wrap',
-                                line.kind === 'added' && 'bg-good-soft',
-                                line.kind === 'removed' && 'bg-bad-soft text-dim',
-                              )}
-                            >
-                              <span
-                                aria-hidden
-                                className="mr-2 inline-block w-2 text-dim select-none"
-                              >
-                                {line.kind === 'added' ? '+' : line.kind === 'removed' ? '−' : ' '}
-                              </span>
-                              {line.text === '' ? ' ' : line.text}
-                            </li>
-                          ))}
-                        </ol>
+                        <LineDiff was={change.mine} becomes={change.standard} />
                       ) : (
                         <span className="grid grid-cols-[auto_1fr] gap-x-2">
                           <span className="text-faint">{t('settings.shipped.mine')}</span>
