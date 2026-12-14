@@ -596,3 +596,90 @@ describe('the pane beside the calendar (v0.169)', () => {
     })
   })
 })
+
+describe('the calendar for the session (v0.195)', () => {
+  const rail = () => screen.getByRole('navigation', { name: en.nav.screens })
+  const month = () => screen.getByRole('heading', { level: 1 }).textContent
+
+  it('stands on the month it was left on when come to again from the rail', async () => {
+    const { client } = renderApp('/calendar')
+    await settled(client)
+    const now = month()
+    fireEvent.click(screen.getByRole('button', { name: en.calendar.nextMonth }))
+    const next = month()
+    expect(next).not.toBe(now)
+    fireEvent.change(screen.getByRole('textbox', { name: en.calendar.queueSearch }), {
+      target: { value: 'tide' },
+    })
+
+    fireEvent.click(within(rail()).getByRole('link', { name: en.nav.catalogue }))
+    await settled(client)
+    fireEvent.click(within(rail()).getByRole('link', { name: en.nav.calendar }))
+    await settled(client)
+
+    expect(month()).toBe(next)
+    expect(screen.getByRole('textbox', { name: en.calendar.queueSearch })).toHaveValue('tide')
+
+    // Today is still the way to now.
+    fireEvent.click(screen.getByRole('button', { name: en.calendar.today }))
+    expect(month()).toBe(now)
+  })
+
+  it("opens a booked release's work with a click, on its Overview", async () => {
+    const { client } = renderApp('/calendar')
+    await settled(client)
+    const main = await screen.findByRole('main')
+    fireEvent.click(await within(main).findByText('Paper Lanterns — audio', { exact: true }))
+
+    await screen.findByRole('heading', { level: 1, name: /^Paper Lanterns/ })
+    const tabs = screen.getByRole('navigation', { name: en.card.tabs })
+    expect(
+      within(tabs).getByRole('link', { name: new RegExp(`^${en.card.tab.overview}`) }),
+    ).toHaveAttribute('aria-current', 'page')
+    // No dialog over the month on the way.
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it("opens a planned slot's work with a click, and its form from the menu", async () => {
+    backend.answer('work_plans', () => [
+      {
+        id: 'plan-harbour',
+        work_id: IDS.draft,
+        scheduled_at: '2026-09-22',
+        note: null,
+        created_at: NOW,
+        updated_at: NOW,
+      },
+    ])
+    const { client } = renderApp('/calendar')
+    await settled(client)
+    const main = await screen.findByRole('main')
+    const slot = () => within(main).findByText('Harbour Lights', { exact: true })
+
+    fireEvent.contextMenu(await slot())
+    const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
+    expect(items[0]).toBe(en.workPlan.edit)
+    fireEvent.click(screen.getByRole('menuitem', { name: en.workPlan.edit }))
+    const form = await screen.findByRole('dialog', { name: 'Harbour Lights' })
+    expect(within(form).getByText(en.workPlan.description)).toBeInTheDocument()
+    fireEvent.keyDown(form, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(await slot())
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^Harbour Lights/ }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it("offers the release's own form from the chip's menu, before the day's", async () => {
+    const { client } = renderApp('/calendar')
+    await settled(client)
+    const main = await screen.findByRole('main')
+    fireEvent.contextMenu(await within(main).findByText('Paper Lanterns — audio', { exact: true }))
+
+    const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
+    expect(items[0]).toBe(en.calendar.editRelease)
+    expect(items).toContain(en.calendar.addOnDay)
+  })
+})

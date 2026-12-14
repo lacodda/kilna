@@ -34,7 +34,8 @@ import { QueueDrop } from '@/features/calendar/QueueDrop'
 import type { PlanShown } from '@/features/calendar/WorkPlanEditor'
 import { carriedWork, carryWork, type DropTarget } from '@/features/calendar/useCalendarDrag'
 import { cn } from '@/lib/utils'
-import { useEntryState, useKeptScroll } from '@/lib/trail'
+import { useKeptScroll } from '@/lib/trail'
+import { isNumbers, isString, isStringOrNull, isStrings, useLastingState } from '@/lib/session'
 
 /** What each list is for, said under the segments. */
 const HINTS = {
@@ -133,18 +134,18 @@ export function QueuePane({
   // works, and that question is asked here. The month's kind chips
   // deliberately do not reach it - hiding part of what is waiting behind a
   // view of the month would hide work waiting.
-  // Kept on the entry of the history (v0.194), as every screen's filters.
-  const [query, setQuery] = useEntryState('queue.query', '')
-  const [workKind, setWorkKind] = useEntryState<string | null>('queue.kind', null)
+  // Kept for the session, as the calendar's own filters (v0.195).
+  const [query, setQuery] = useLastingState('queue.query', isString, '')
+  const [workKind, setWorkKind] = useLastingState<string | null>('queue.kind', isStringOrNull, null)
   // The stops ticked, as the catalogue's stage funnel ticks them - the same
   // five dials, read by the same rule (`standsAt`). "What is closest to
   // going out" is the last stops ticked together. Until v0.111 this was a
   // dropdown of the pane's own that meant "has reached".
-  const [stages, setStages] = useEntryState<number[]>('queue.stages', [])
+  const [stages, setStages] = useLastingState<number[]>('queue.stages', isNumbers, [])
   // The words of a vibe ticked (v0.169), as the catalogue's funnel ticks
   // them: a week is filled by what it should feel like as much as by what
   // is ready.
-  const [vibes, setVibes] = useEntryState<string[]>('queue.vibes', [])
+  const [vibes, setVibes] = useLastingState<string[]>('queue.vibes', isStrings, [])
   const kept = useKeptScroll('calendar.queue')
   const axes = axesOf(profile.config)
 

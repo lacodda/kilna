@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarOff, Plus } from 'lucide-react'
 import type { ScheduledRelease, TimeOff } from '@/lib/api/types'
@@ -11,7 +12,7 @@ import { RowContextMenu } from '@/components/RowMenu'
 import { Scroll } from '@/components/Scroll'
 import { Button } from '@/components/ui/button'
 import { CarriedChip } from '@/features/calendar/CarriedChip'
-import { dayActions } from '@/features/calendar/days'
+import { chipActions, chipOf, dayActions, type Chip } from '@/features/calendar/days'
 import { LandingLines, landingSays } from '@/features/calendar/LandingLines'
 import { PlannedLine, ReleaseLine } from '@/features/calendar/ReleaseLine'
 import type { DropTarget } from '@/features/calendar/useCalendarDrag'
@@ -28,6 +29,8 @@ interface Props {
   claimingId: string | null
   onPickDay: (date: string) => void
   onOpenRelease: (releaseId: string) => void
+  /** The release's own form, from its menu. */
+  onEditRelease: (releaseId: string) => void
   onAddOn: (date: string) => void
   onTimeOff: (date: string, closedBy: TimeOff | null) => void
   onShiftFrom: (date: string) => void
@@ -55,6 +58,7 @@ export function AgendaList({
   claimingId,
   onPickDay,
   onOpenRelease,
+  onEditRelease,
   onAddOn,
   onTimeOff,
   onShiftFrom,
@@ -83,12 +87,17 @@ export function AgendaList({
     now,
   )
 
-  const actionsFor = (date: string, span: TimeOff | null) =>
-    dayActions(t, span, {
+  // The chip a right click landed on, read before the day's menu opens.
+  const [menuChip, setMenuChip] = useState<Chip>(null)
+  const actionsFor = (date: string, span: TimeOff | null) => [
+    // The agenda draws no planned slots, so a chip here is a release.
+    ...chipActions(t, menuChip, { editRelease: onEditRelease, editPlan: () => {} }),
+    ...dayActions(t, span, {
       add: () => onAddOn(date),
       timeOff: () => onTimeOff(date, span),
       shift: () => onShiftFrom(date),
-    })
+    }),
+  ]
 
   const dayGroup = (run: Extract<AgendaRun, { kind: 'day' }>) => {
     const verdict = verdictFor(run.date)
@@ -104,6 +113,7 @@ export function AgendaList({
           <section
             // Where a carried release lands, read back on release.
             data-day={run.date}
+            onContextMenuCapture={(event) => setMenuChip(chipOf(event.target))}
             aria-label={formatWeekday(run.date)}
             onClick={claiming ? () => onPickDay(run.date) : undefined}
             onPointerEnter={claiming || carrying ? target(run.date).onPointerEnter : undefined}

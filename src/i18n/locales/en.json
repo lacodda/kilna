@@ -621,7 +621,8 @@
     "plansEmpty": "No work is planned on a day.",
     "plansSearch": "Find a plan",
     "queueVibe": "Vibe",
-    "queueVibeFilter": "Filter by vibe"
+    "queueVibeFilter": "Filter by vibe",
+    "editRelease": "Edit the release…"
   },
   "releases": {
     "kind": "Place",
@@ -6472,7 +6473,8 @@
     "line": "{{title}} · plan",
     "marker": "Planned slot",
     "due": "Time to make it",
-    "filter": "Planned slots"
+    "filter": "Planned slots",
+    "edit": "Edit the planned slot…"
   },
   "build": {
     "noRenderer": "The simple-video plugin is not installed or is off: Settings, Plugins.",

@@ -21,6 +21,11 @@ interface Props {
    * same in its card; two popups over one glyph is one too many.
    */
   tooltip?: boolean
+  /**
+   * On a line narrower than 8rem the dot stands alone, its count left to the
+   * hover card (v0.195). Needs a `@container` around it.
+   */
+  fold?: boolean
   className?: string
 }
 
@@ -44,7 +49,7 @@ const INK = { bad: 'text-bad', warn: 'text-warn' } as const
  * hue, or cannot hover, hears all of it. The tooltip is the same sentence for
  * the eye, plus how many more stand behind it.
  */
-export function RepeatMark({ mark, look = 'dot', tooltip = true, className }: Props) {
+export function RepeatMark({ mark, look = 'dot', tooltip = true, fold = false, className }: Props) {
   const { t } = useTranslation()
   if (mark === undefined) return null
 
@@ -61,7 +66,13 @@ export function RepeatMark({ mark, look = 'dot', tooltip = true, className }: Pr
       >
         <span aria-hidden className={statusDotVariants({ status, size: 'md' })} />
         {mark.count > 1 && (
-          <span aria-hidden className="font-mono text-2xs leading-none tabular-nums">
+          <span
+            aria-hidden
+            className={cn(
+              'font-mono text-2xs leading-none tabular-nums',
+              fold && 'hidden @min-[8rem]:inline',
+            )}
+          >
             {mark.count}
           </span>
         )}

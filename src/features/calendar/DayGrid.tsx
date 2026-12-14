@@ -13,7 +13,7 @@ import { PlannedLine, ReleaseLine, WorkPlanLine } from '@/features/calendar/Rele
 import type { PlanShown } from '@/features/calendar/WorkPlanEditor'
 import { QUEUE, type DaysTarget } from '@/features/calendar/useCalendarDrag'
 import { useLandingVerdict } from '@/features/calendar/useLandingVerdict'
-import { dayActions, mondayFirst } from '@/features/calendar/days'
+import { chipActions, chipOf, dayActions, mondayFirst, type Chip } from '@/features/calendar/days'
 
 interface Props {
   /** What the grid draws: the anchor's month, or its week. */
@@ -26,6 +26,8 @@ interface Props {
   /** The planned slots of works by day (v0.138), and whether each is due. */
   plans?: ReadonlyMap<string, { shown: PlanShown; due: boolean }[]>
   onOpenPlan?: (shown: PlanShown) => void
+  /** The planned slot's own form, from its menu. */
+  onEditPlan?: (shown: PlanShown) => void
   /** The closed days among them, with the span that closes each. */
   closed: ReadonlyMap<string, TimeOff>
   /** An auto-layout preview by day: where the queue would land, booked by
@@ -35,6 +37,8 @@ interface Props {
   claimingId: string | null
   onPickDay: (date: string) => void
   onOpenRelease: (releaseId: string) => void
+  /** The release's own form, from its menu. */
+  onEditRelease: (releaseId: string) => void
   /** Add a work that goes out on this day: the `+` a day shows under the
    * pointer, and the first entry in its right-click menu. */
   onAddOn: (date: string) => void
@@ -76,6 +80,7 @@ interface Props {
 export function DayGrid({
   plans,
   onOpenPlan,
+  onEditPlan,
   view,
   anchor,
   onAnchorChange,
@@ -85,6 +90,7 @@ export function DayGrid({
   claimingId,
   onPickDay,
   onOpenRelease,
+  onEditRelease,
   onAddOn,
   onTimeOff,
   onShiftFrom,
@@ -97,6 +103,7 @@ export function DayGrid({
   const { t, i18n } = useTranslation()
   // The day a right click landed on, for the menu it opens.
   const [menuDay, setMenuDay] = useState<string | null>(null)
+  const [menuChip, setMenuChip] = useState<Chip>(null)
 
   const onDays = byDate(slots, (slot) => slot.scheduled_at)
   const now = today()
@@ -164,11 +171,22 @@ export function DayGrid({
       actions={
         menuDay === null
           ? []
-          : dayActions(t, menuSpan, {
-              add: () => onAddOn(menuDay),
-              timeOff: () => onTimeOff(menuDay, menuSpan),
-              shift: () => onShiftFrom(menuDay),
-            })
+          : [
+              ...chipActions(t, menuChip, {
+                editRelease: onEditRelease,
+                editPlan: (id) => {
+                  const shown = [...(plans?.values() ?? [])]
+                    .flat()
+                    .find((one) => one.shown.plan.id === id)?.shown
+                  if (shown !== undefined) onEditPlan?.(shown)
+                },
+              }),
+              ...dayActions(t, menuSpan, {
+                add: () => onAddOn(menuDay),
+                timeOff: () => onTimeOff(menuDay, menuSpan),
+                shift: () => onShiftFrom(menuDay),
+              }),
+            ]
       }
       render={
         <div
@@ -182,6 +200,7 @@ export function DayGrid({
               event.stopPropagation()
             }
             setMenuDay(day)
+            setMenuChip(chipOf(event.target))
           }}
           className="flex min-h-0 min-w-0 flex-1 flex-col"
         />

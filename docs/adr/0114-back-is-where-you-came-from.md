@@ -77,7 +77,8 @@ from, how far the page was scrolled, and the state the page put there.
 - Going to a screen from the rail is a new entry, and a fresh visit: the
   calendar on this month, the catalogue unfolded and at its top. What lasts
   past a visit on purpose - the catalogue's filter for the session, its sort
-  and the calendar's view for good - lasts as before.
+  and the calendar's view for good - lasts as before. (The calendar's place
+  lasts the session since ADR 0115.)
 - A deleted work's card is left the way it was come to: back to where it was
   opened from, or to the catalogue in its place.
 - A new screen with a list gets all of this by naming its box and its state:
