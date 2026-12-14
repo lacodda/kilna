@@ -678,7 +678,9 @@ export function FilesTab({ work }: Props) {
     ]
   }
 
-  const empty = files.data !== undefined && files.data.files.length === 0
+  // Empty is nothing to show at all: a work whose files are all only in the
+  // cloud has its folder bare and every file still drawn, to bring back.
+  const empty = files.data !== undefined && entries.length === 0
 
   return (
     <Frame
@@ -885,10 +887,15 @@ export function FilesTab({ work }: Props) {
         open={freeing}
         onOpenChange={setFreeing}
         title={t('cloud.freeWorkTitle', { count: freeable.length })}
-        description={t('cloud.freeWorkBody', {
-          count: freeable.length,
-          size: formatBytes(freeable.reduce((sum, entry) => sum + entry.size, 0)),
-        })}
+        description={[
+          t('cloud.freeWorkBody', {
+            count: freeable.length,
+            size: formatBytes(freeable.reduce((sum, entry) => sum + entry.size, 0)),
+          }),
+          // Said only of a work that has one: a promise about a cover that
+          // is not there reads as one the window did not check.
+          ...(worn === undefined ? [] : [t('cloud.freeWorkKeepsCover')]),
+        ].join(' ')}
         actionLabel={t('cloud.freeWorkConfirm')}
         pending={send.isPending}
         onConfirm={() => send.mutate({ sent: freeable, free: true })}
