@@ -9,6 +9,12 @@ import {
   BookImage,
   CircleCheck,
   Clapperboard,
+  Cloud,
+  CloudCheck,
+  CloudDownload,
+  CloudExclamationPoint,
+  CloudSync,
+  CloudUpload,
   File,
   FileX,
   Film,
@@ -27,6 +33,9 @@ import type {
   FilesLook,
   SortBy,
 } from '@/lib/fileList'
+import { fileSrc } from '@/lib/api/assets'
+import { isGhost } from '@/lib/cloud'
+import { humanError } from '@/lib/errors'
 import { formatBytes, formatMoment } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -232,6 +241,7 @@ function EntryTile({
   const { t } = useTranslation()
   const where = whereOf?.(entry)
   const missing = entry.missing === true
+  const ghost = isGhost(entry)
   return (
     <Held
       entry={entry}
@@ -240,7 +250,7 @@ function EntryTile({
         <li
           className={cn(
             'group relative overflow-hidden ring-in rounded-md border bg-raise',
-            missing ? 'border-dashed border-line-2' : 'border-line',
+            missing || ghost ? 'border-dashed border-line-2' : 'border-line',
             playing === entry.path && PLAYING,
           )}
         />
@@ -258,7 +268,7 @@ function EntryTile({
         aria-label={openLabel(entry)}
         onClick={() => onOpen(entry)}
         onPointerDown={
-          onPress !== undefined && entry.category === 'image' && !missing
+          onPress !== undefined && entry.category === 'image' && !missing && !ghost
             ? (event) => onPress(entry, event)
             : undefined
         }
@@ -270,6 +280,24 @@ function EntryTile({
             <FileX aria-hidden className="size-7" />
             {t('files.missing.tile')}
           </span>
+        ) : ghost ? (
+          // Only in the cloud: the picture kept of it when its place was
+          // freed, in grey, or its kind - and the way back is the click.
+          entry.preview !== undefined ? (
+            <img
+              src={fileSrc(entry.preview)}
+              alt={entry.name}
+              className="pointer-events-none max-h-full max-w-full object-contain grayscale"
+              draggable={false}
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <span className="flex flex-col items-center gap-1.5 font-mono text-xs tracking-caption text-faint uppercase">
+              <Cloud aria-hidden className="size-7" />
+              {entry.ending}
+            </span>
+          )
         ) : entry.category === 'audio' ? (
           // A sound has nothing to look at: the way to hear it, and its kind.
           <span className="flex flex-col items-center gap-1.5 font-mono text-xs tracking-caption text-faint uppercase">
@@ -300,6 +328,7 @@ function EntryTile({
           <RoleBadge key={role} role={role} scene={entry.scene} />
         ))}
         <Places entry={entry} />
+        <CloudBadge entry={entry} />
       </span>
       {actions !== undefined && (
         <span
@@ -339,12 +368,19 @@ function EntryRow({ entry, onOpen, openLabel, actions, menu, playing, whereOf }:
         title={openLabel(entry)}
         onClick={() => onOpen(entry)}
       >
-        <span className={cn('truncate', entry.missing === true && 'text-faint line-through')}>
+        <span
+          className={cn(
+            'truncate',
+            entry.missing === true && 'text-faint line-through',
+            isGhost(entry) && 'text-dim',
+          )}
+        >
           {entry.name}
         </span>
       </Button>
       <Roles entry={entry} />
       <Places entry={entry} />
+      <CloudBadge entry={entry} />
       <span className="ml-auto flex shrink-0 items-center gap-2">
         {whereOf !== undefined && (
           <span className="max-w-56 truncate text-xs text-faint" title={whereOf(entry)}>
@@ -498,12 +534,14 @@ function EntryTable({
                         className={cn(
                           'truncate',
                           entry.missing === true && 'text-faint line-through',
+                          isGhost(entry) && 'text-dim',
                         )}
                       >
                         {entry.name}
                       </span>
                     </Button>
                     <Places entry={entry} />
+                    <CloudBadge entry={entry} />
                   </span>
                 </TableCell>
                 <TableCell className="whitespace-nowrap text-dim">
@@ -638,6 +676,66 @@ function Places({ entry }: { entry: FileEntry }) {
     >
       <Link2 aria-hidden className="size-3.5" />
       {t('files.placesShort', { count })}
+    </span>
+  )
+}
+
+/**
+ * How a file stands with the space's cloud (v0.193), as a mark on it: on
+ * its way up or back and how far, failed to go and why, up, changed since
+ * it went, or only there. Nothing for a file the cloud has never held.
+ */
+function CloudBadge({ entry }: { entry: FileEntry }) {
+  const { t } = useTranslation()
+  const transfer = entry.transfer
+  const mark = ((): { Icon: typeof File; said: string; tone: string; share?: number } | null => {
+    if (transfer !== undefined) {
+      const up = transfer.direction === 'up'
+      if (transfer.state === 'failed') {
+        return {
+          Icon: CloudExclamationPoint,
+          said: t(up ? 'cloud.mark.failedUp' : 'cloud.mark.failedDown', {
+            reason: humanError(transfer.error),
+          }),
+          tone: 'text-bad',
+        }
+      }
+      const running = transfer.state === 'running'
+      return {
+        Icon: up ? CloudUpload : CloudDownload,
+        said: running
+          ? t(up ? 'cloud.mark.goingUp' : 'cloud.mark.comingDown')
+          : t(up ? 'cloud.mark.waitingUp' : 'cloud.mark.waitingDown'),
+        tone: running ? 'text-accent' : 'text-dim',
+        share: running ? transfer.share : undefined,
+      }
+    }
+    if (entry.cloud === 'up')
+      return { Icon: CloudCheck, said: t('cloud.mark.up'), tone: 'text-good' }
+    if (entry.cloud === 'changed') {
+      return { Icon: CloudSync, said: t('cloud.mark.changed'), tone: 'text-warn' }
+    }
+    if (entry.cloud === 'onlyThere') {
+      return { Icon: Cloud, said: t('cloud.mark.onlyThere'), tone: 'text-dim' }
+    }
+    return null
+  })()
+  if (mark === null) return null
+  const { Icon, said, tone, share } = mark
+  return (
+    <span
+      role="img"
+      aria-label={said}
+      title={said}
+      className={cn(
+        'flex h-5 shrink-0 items-center gap-0.5 rounded-sm bg-raise/90 px-1 shadow-lift',
+        tone,
+      )}
+    >
+      <Icon aria-hidden className="size-3.5" />
+      {share !== undefined && (
+        <span className="font-mono text-2xs tabular-nums">{Math.round(share * 100)}%</span>
+      )}
     </span>
   )
 }

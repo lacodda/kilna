@@ -234,6 +234,9 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             // The runs and the queue say when they change, and the window
             // hears the count: its close button, its badge and the tray's.
             commands::activity::watch(app.handle());
+            // Files on their way to the space's cloud and back go one at a
+            // time, whatever the window shows (v0.193, ADR 0113).
+            commands::cloud::start(app.handle());
             // A click on a notification brings the window back; what it then
             // opens is the page's, which hears the same click.
             {
@@ -580,6 +583,15 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::folders::set_media_root,
             commands::folders::media_move_plan,
             commands::folders::move_media_folder,
+            commands::cloud::cloud_storages,
+            commands::cloud::work_cloud,
+            commands::cloud::cloud_send,
+            commands::cloud::cloud_fetch,
+            commands::cloud::cloud_send_everything,
+            commands::cloud::cloud_take_stock,
+            commands::cloud::cloud_transfers,
+            commands::cloud::cloud_cancel,
+            commands::cloud::cloud_retry,
             commands::folders::work_folder,
             commands::folders::open_work_folder,
             commands::folders::read_text_file,

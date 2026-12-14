@@ -4,7 +4,7 @@ import type { ProfileConfig } from '@/lib/api/types'
 import { keepProfileDraft } from '@/lib/profileDraft'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
-import { answersFor, studio, type Studio } from '@/test/workspace'
+import { answersFor, filesConfig, studio, type Studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -185,5 +185,115 @@ describe('moving the media folder', () => {
     })
     expect(await within(dialog).findByText(new RegExp(en.mediaMove.held.unfilled))).toBeVisible()
     expect(within(dialog).getByRole('button', { name: en.mediaMove.confirm })).toBeDisabled()
+  })
+})
+
+describe("the space's cloud (v0.193)", () => {
+  const MEGA = {
+    executable: 'kilna-plugin-mega',
+    service: 'MEGA',
+    usable: true,
+    enabled: true,
+  }
+
+  it('says when no storage plugin is installed', async () => {
+    await open()
+    const cloud = screen.getByRole('region', { name: en.cloudSettings.title })
+    expect(within(cloud).getByText(en.cloudSettings.noPlugin)).toBeVisible()
+    // Nothing to send to: no way to send.
+    expect(within(cloud).queryByRole('button', { name: en.cloudSettings.everything })).toBeNull()
+  })
+
+  it('keeps a plugin, a folder and what a freed file becomes, with the profile', async () => {
+    backend = mockBackend({
+      ...answersFor(workspace),
+      cloud_storages: () => [MEGA],
+      update_profile_config: ({ config }) => {
+        saved.push(config as ProfileConfig)
+        workspace.profile.config = config as ProfileConfig
+        return workspace.profile
+      },
+    })
+    await open()
+    const cloud = screen.getByRole('region', { name: en.cloudSettings.title })
+
+    fireEvent.click(within(cloud).getByRole('combobox', { name: en.cloudSettings.plugin }))
+    // Base UI takes an option on the press, as a mouse gives it.
+    const mega = await screen.findByRole('option', { name: 'MEGA' })
+    fireEvent.pointerDown(mega, { pointerType: 'mouse' })
+    fireEvent.click(mega)
+    fireEvent.change(within(cloud).getByRole('textbox', { name: en.cloudSettings.folder }), {
+      target: { value: '/kilna/Dawn Chorus' },
+    })
+    fireEvent.click(
+      within(cloud).getByRole('radio', { name: new RegExp(en.cloudSettings.freedAs.delete) }),
+    )
+    // What is typed is not where files go until it is saved.
+    expect(within(cloud).getByText(en.cloudSettings.saveFirst)).toBeVisible()
+
+    const files = await save()
+    expect(files.cloud).toEqual({
+      plugin: 'kilna-plugin-mega',
+      folder: '/kilna/Dawn Chorus',
+      freed: 'delete',
+    })
+  })
+
+  it('takes what the cloud holds, and shows what waits and what failed', async () => {
+    workspace.profile.config = {
+      ...workspace.profile.config,
+      files: {
+        ...filesConfig(),
+        cloud: { plugin: 'kilna-plugin-mega', folder: '/kilna/Dawn Chorus', freed: 'recycleBin' },
+      },
+    }
+    backend = mockBackend({
+      ...answersFor(workspace),
+      cloud_storages: () => [MEGA],
+      cloud_take_stock: () => ({ matched: 12, only_there: 3, changed: ['a/b.wav'], lost: [] }),
+      cloud_retry: () => 1,
+      cloud_transfers: () => [
+        {
+          id: 't-1',
+          written: 'Music/2026-12/take.wav',
+          direction: 'up',
+          free: true,
+          size: 4096,
+          state: 'failed',
+          error: {
+            kind: 'refused',
+            code: 'cloud.notThere',
+            message: 'not there',
+            params: { path: '/take.wav' },
+          },
+        },
+      ],
+    })
+    await open()
+    const cloud = screen.getByRole('region', { name: en.cloudSettings.title })
+
+    fireEvent.click(within(cloud).getByRole('button', { name: en.cloudSettings.take }))
+    expect(
+      await within(cloud).findByText(
+        en.cloudSettings.stock
+          .replace('{{matched}}', '12')
+          .replace('{{onlyThere}}', '3')
+          .replace('{{changed}}', '1'),
+      ),
+    ).toBeVisible()
+    expect(backend.argsOf('cloud_take_stock')).toEqual([{ language: 'en' }])
+
+    // A failure says why, in the window's words, and is tried again.
+    const queue = within(cloud).getByRole('list', { name: en.cloudSettings.queueLabel })
+    expect(within(queue).getByText('take.wav')).toBeVisible()
+    expect(
+      within(queue).getByText(en.refusal.cloud.notThere.replace('{{path}}', '/take.wav')),
+    ).toBeVisible()
+    fireEvent.click(
+      within(cloud).getByRole('button', {
+        name: en.cloudSettings.retry_one.replace('{{count}}', '1'),
+      }),
+    )
+    await waitFor(() => expect(backend.argsOf('cloud_retry')).toHaveLength(1))
   })
 })

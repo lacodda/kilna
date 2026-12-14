@@ -4,6 +4,7 @@ import { queryOptions } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import { whatWorked } from '@/lib/api/analytics'
 import { listReleaseAssets, listWorkAssets, listCovers } from '@/lib/api/assets'
+import { cloudStorages, cloudTransfers, workCloud } from '@/lib/api/cloud'
 import {
   filesConfigDefault,
   mediaDirectory,
@@ -239,6 +240,16 @@ export const queries = {
   /** A work's files as one list (v0.189): its folder's and the recorded
       ones. Looked at again when the window comes back into focus, as the
       folder is, and for the same reason. */
+  /** How a work's files stand with the space's cloud (v0.193). Looked at
+      again with the folder, since a file freed leaves it. */
+  workCloud: (workId: string) =>
+    queryOptions({
+      queryKey: keys.workCloud(workId),
+      queryFn: () => workCloud(workId),
+      refetchOnWindowFocus: 'always',
+    }),
+  cloudTransfers: () => queryOptions({ queryKey: keys.cloudTransfers, queryFn: cloudTransfers }),
+  cloudStorages: () => queryOptions({ queryKey: keys.cloudStorages, queryFn: cloudStorages }),
   files: (workId: string) =>
     queryOptions({
       queryKey: keys.filesFor(workId),

@@ -1,0 +1,642 @@
+//! A space's files in its cloud, from the window (v0.193, ADR 0113).
+//!
+//! The window asks for files to go up or come down; they wait in the space's
+//! queue, and one runner carries them one at a time, through the storage
+//! plugin the space names. The runner holds the space only to read a
+//! transfer and to write down what was done - never while bytes move - and
+//! says each change as [`CLOUD_EVENT`], and how far the file in hand is as
+//! [`CLOUD_PROGRESS_EVENT`].
+//!
+//! Every write here is to this machine's record of the cloud and its queue,
+//! never to the space's log: none of it is a gesture a replay rebuilds.
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::{Duration, Instant};
+
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Emitter, Manager, State};
+
+use super::active;
+use crate::cloud::carry::{self, Following};
+use crate::cloud::marks::{self, WorkCloud};
+use crate::cloud::queue::{self, Direction, Transfer};
+use crate::cloud::stock::{self, Stock};
+use crate::cloud::{files_under, place_of, record};
+use crate::error::{Error, Result};
+use crate::folder;
+use crate::plugin::Progress;
+use crate::plugin::storage::{Keeper, asking};
+use crate::state::AppState;
+
+/// Said whenever a transfer is asked for, begins, ends or fails, and when
+/// what the cloud holds is read again.
+pub const CLOUD_EVENT: &str = "cloud:changed";
+
+/// Said as the file in hand moves: its transfer's id and how far along.
+pub const CLOUD_PROGRESS_EVENT: &str = "cloud:progress";
+
+/// The transfer in hand: its id, how far along, and the flag that stops it.
+struct InHand {
+    id: String,
+    share: Option<f64>,
+    cancel: Arc<AtomicBool>,
+}
+
+static IN_HAND: Mutex<Option<InHand>> = Mutex::new(None);
+
+/// Raised to have the runner look for a transfer now, not at its next round.
+static NUDGE: (Mutex<bool>, Condvar) = (Mutex::new(false), Condvar::new());
+
+/// How long the runner rests when nothing waits, before it looks again by
+/// itself.
+const REST: Duration = Duration::from_secs(60);
+
+/// Whether a transfer is under way: what keeps the window from closing
+/// without a word.
+pub fn running_count() -> usize {
+    IN_HAND.lock().map_or(0, |held| usize::from(held.is_some()))
+}
+
+fn nudge() {
+    let (asked, wake) = &NUDGE;
+    if let Ok(mut asked) = asked.lock() {
+        *asked = true;
+        wake.notify_one();
+    }
+}
+
+fn rest() {
+    let (asked, wake) = &NUDGE;
+    let Ok(guard) = asked.lock() else {
+        std::thread::sleep(REST);
+        return;
+    };
+    let mut guard = wake
+        .wait_timeout_while(guard, REST, |asked| !*asked)
+        .map_or_else(|poisoned| poisoned.into_inner().0, |(guard, _)| guard);
+    *guard = false;
+}
+
+fn told(app: &AppHandle) {
+    let _ = app.emit(CLOUD_EVENT, ());
+}
+
+/// A refusal as the window reads one, to be kept on a failed transfer.
+fn kept(error: &Error) -> serde_json::Value {
+    serde_json::to_value(error).unwrap_or_else(|_| serde_json::json!(error.to_string()))
+}
+
+/// Start the runner. Called once, at setup.
+pub fn start(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let mut woken: Option<PathBuf> = None;
+        loop {
+            match step(&app, &mut woken) {
+                Ok(true) => {}
+                Ok(false) | Err(_) => rest(),
+            }
+        }
+    });
+}
+
+/// A transfer read from the space, ready to be carried.
+struct Taken {
+    job: carry::Job,
+    plugin: String,
+    freed: crate::profile::config::Freed,
+    profile_id: String,
+    space: PathBuf,
+    preview: Option<String>,
+}
+
+/// Carry the next transfer, when one waits. Whether one was taken: the
+/// runner looks for the next at once, and rests otherwise.
+fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
+    let state = app.state::<AppState>();
+    // A space opened for reading only - held by another machine - is left
+    // as it is: its transfers go when it is this machine's again.
+    if state.held_by().is_some() {
+        return Ok(false);
+    }
+    let space = state.path();
+    let taken = {
+        let conn = state.conn();
+        if woken.as_ref() != Some(&space) {
+            // What was under way when kilna stopped, or when this space was
+            // last left, waits again.
+            queue::wake(&conn)?;
+            *woken = Some(space.clone());
+        }
+        let profile_id = active(&conn)?;
+        let Some(transfer) = queue::next(&conn, &profile_id)? else {
+            return Ok(false);
+        };
+        let at = crate::time::now();
+        let config = crate::profile::config_for(&conn, &profile_id)?;
+        let cloud = config.files().cloud;
+        let prepared = (|| -> Result<(String, carry::Job)> {
+            let (plugin, folder) = cloud
+                .place()
+                .ok_or_else(|| Error::refused("cloud.noPlace"))?;
+            let root =
+                folder::root(&conn, &profile_id)?.ok_or_else(|| Error::refused("folder.noRoot"))?;
+            let job = carry::job(
+                &conn,
+                &profile_id,
+                Path::new(&root),
+                &folder,
+                transfer.clone(),
+            )?;
+            Ok((plugin.to_owned(), job))
+        })();
+        let (plugin, job) = match prepared {
+            Ok(prepared) => prepared,
+            Err(error) => {
+                queue::fail(&conn, &transfer.id, &kept(&error), &at)?;
+                drop(conn);
+                told(app);
+                return Ok(true);
+            }
+        };
+        queue::start(&conn, &transfer.id, &at)?;
+        let name = marks::preview_name(&job.placed.key);
+        let preview = marks::preview_path(&state.media_dir()?, &name)
+            .is_file()
+            .then_some(name);
+        Taken {
+            job,
+            plugin,
+            freed: cloud.freed,
+            profile_id,
+            space: space.clone(),
+            preview,
+        }
+    };
+    told(app);
+    let id = taken.job.transfer.id.clone();
+    let carried = carry_one(app, &state, &taken);
+    let conn = state.conn();
+    // Another space opened while it went: the transfer stays under way in
+    // its own space, and is woken there and asked of the cloud again.
+    if state.path() != taken.space {
+        return Ok(true);
+    }
+    let at = crate::time::now();
+    // Stopped once the file was there already: what the cloud holds is
+    // written down - it is so - and nothing is freed on the word of a
+    // transfer no longer asked for.
+    let mut job = taken.job.clone();
+    if queue::get(&conn, &id)?.is_none() {
+        job.transfer.free = false;
+    }
+    let bin = |path: &Path| trash::delete(path).map_err(|cause| cause.to_string());
+    let finished = carried.and_then(|carried| {
+        carry::finish(
+            &conn,
+            &taken.profile_id,
+            &job,
+            carried,
+            taken.freed,
+            &bin,
+            taken.preview.as_deref(),
+            &at,
+        )
+    });
+    match finished {
+        Ok(_) => queue::done(&conn, &id)?,
+        // Asked for no longer: its row is gone already.
+        Err(error)
+            if error
+                .refusal()
+                .is_some_and(|r| r.code == "plugin.cancelled") => {}
+        Err(error) => queue::fail(&conn, &id, &kept(&error), &at)?,
+    }
+    drop(conn);
+    told(app);
+    Ok(true)
+}
+
+/// The space's plugin, ready to keep files - or why it cannot: a plugin
+/// that says nothing of a storage is asked nothing of one.
+fn keeper(state: &AppState, plugin: &str, command: &str) -> Result<super::plugins::Ready> {
+    let ready = super::plugins::ready(state, plugin, command)?;
+    if !ready.storage {
+        return Err(Error::refused("cloud.notStorage").param("plugin", plugin));
+    }
+    Ok(ready)
+}
+
+/// Move the file through the space's plugin, followed: stopped by
+/// [`cloud_cancel`], its progress said as it comes.
+fn carry_one(app: &AppHandle, state: &AppState, taken: &Taken) -> Result<carry::Carried> {
+    let ready = keeper(state, &taken.plugin, "put")?;
+    let cancel = Arc::new(AtomicBool::new(false));
+    if let Ok(mut held) = IN_HAND.lock() {
+        *held = Some(InHand {
+            id: taken.job.transfer.id.clone(),
+            share: None,
+            cancel: Arc::clone(&cancel),
+        });
+    }
+    super::activity::announce(app);
+    let keeper = Keeper {
+        path: &ready.path,
+        settings: &ready.settings,
+        language: taken.job.transfer.language.as_deref(),
+    };
+    let mut said = Instant::now();
+    let mut on_progress = |progress: Progress| {
+        let Some(share) = progress.progress else {
+            return;
+        };
+        if let Ok(mut held) = IN_HAND.lock()
+            && let Some(held) = held.as_mut()
+        {
+            held.share = Some(share);
+        }
+        // A bar moved twice a second is a bar that moves; more is noise
+        // across the bridge.
+        if said.elapsed() >= Duration::from_millis(500) || share >= 1.0 {
+            said = Instant::now();
+            let _ = app.emit(
+                CLOUD_PROGRESS_EVENT,
+                serde_json::json!({ "id": taken.job.transfer.id, "share": share }),
+            );
+        }
+    };
+    let carried = carry::carry(
+        &keeper,
+        &taken.job,
+        &mut Following {
+            cancel: &cancel,
+            on_progress: &mut on_progress,
+        },
+    );
+    if let Ok(mut held) = IN_HAND.lock() {
+        *held = None;
+    }
+    super::activity::announce(app);
+    carried
+}
+
+/// A storage plugin found on this machine, as Settings - Files offers it.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct StorageOffer {
+    pub executable: String,
+    /// The service it keeps files in: `MEGA`.
+    pub service: String,
+    pub usable: bool,
+    pub enabled: bool,
+}
+
+/// The storage plugins on this machine. Off the main thread: every plugin
+/// found is started to ask what it is.
+#[tauri::command(async)]
+pub fn cloud_storages(state: State<'_, AppState>) -> Result<Vec<StorageOffer>> {
+    let found = crate::plugin::discover(&super::plugins::plugin_directory(&state));
+    let conn = state.conn();
+    let mut offers = Vec::new();
+    for plugin in found {
+        let Some(storage) = plugin
+            .manifest
+            .as_ref()
+            .and_then(|manifest| manifest.storage.clone())
+        else {
+            continue;
+        };
+        let kept = crate::plugin::settings::kept(&conn, &plugin.executable)?;
+        offers.push(StorageOffer {
+            executable: plugin.executable,
+            service: storage.service,
+            usable: plugin.usable,
+            enabled: kept.enabled,
+        });
+    }
+    Ok(offers)
+}
+
+/// How the files the cloud holds under a work's folder stand.
+#[tauri::command(async)]
+pub fn work_cloud(state: State<'_, AppState>, work_id: String) -> Result<WorkCloud> {
+    let conn = state.conn();
+    let work =
+        crate::work::get(&conn, &work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
+    let config = crate::profile::config_for(&conn, &work.profile_id)?;
+    marks::of_work(&conn, &config, &work, &state.media_dir()?)
+}
+
+/// The picture a file is kept by once its place is freed, drawn by the
+/// window: the picture itself, or a frame of the video, about 400 px.
+#[derive(Debug, Clone, Deserialize, ts_rs::TS)]
+pub struct CloudPreview {
+    pub path: String,
+    /// A JPEG.
+    pub bytes: Vec<u8>,
+}
+
+/// Files asked to go up.
+#[derive(Debug, Clone, Deserialize, ts_rs::TS)]
+pub struct CloudSend {
+    /// Whole paths, under the media folder.
+    pub paths: Vec<String>,
+    /// Their places freed once they are there.
+    #[serde(default)]
+    pub free: bool,
+    #[serde(default)]
+    pub previews: Vec<CloudPreview>,
+    /// The window's language, which the plugin is told to speak.
+    #[serde(default)]
+    pub language: Option<String>,
+}
+
+/// What asking did.
+#[derive(Debug, Clone, Default, Serialize, ts_rs::TS)]
+pub struct CloudAsked {
+    /// Transfers asked for.
+    pub count: usize,
+    #[ts(type = "number")]
+    pub bytes: u64,
+    /// Files that cannot go: not under the media folder, or not on the
+    /// disk.
+    pub skipped: Vec<String>,
+}
+
+/// The space's root and cloud folder, or why files cannot go.
+fn placed_space(conn: &rusqlite::Connection) -> Result<(String, PathBuf, String)> {
+    let profile_id = active(conn)?;
+    let config = crate::profile::config_for(conn, &profile_id)?;
+    let (_, folder) = config
+        .files()
+        .cloud
+        .place()
+        .ok_or_else(|| Error::refused("cloud.noPlace"))?;
+    let root = folder::root(conn, &profile_id)?.ok_or_else(|| Error::refused("folder.noRoot"))?;
+    Ok((profile_id, PathBuf::from(root), folder))
+}
+
+/// Send files to the space's cloud: kept here, or their places freed once
+/// they are there. A file only waits in the queue; the runner carries it.
+#[tauri::command(async)]
+pub fn cloud_send(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    request: CloudSend,
+) -> Result<CloudAsked> {
+    let media = state.media_dir()?;
+    let conn = state.conn();
+    let (profile_id, root, folder) = placed_space(&conn)?;
+    let at = crate::time::now();
+    let mut asked = CloudAsked::default();
+    for path in &request.paths {
+        let local = Path::new(path);
+        let (Some(placed), Some(stand)) = (
+            place_of(&root, &folder, local),
+            crate::file_index::stand_of(local),
+        ) else {
+            asked.skipped.push(path.clone());
+            continue;
+        };
+        if request.free
+            && let Some(preview) = request
+                .previews
+                .iter()
+                .find(|preview| folder::same_place(Path::new(&preview.path), local))
+        {
+            let kept_at = marks::preview_path(&media, &marks::preview_name(&placed.key));
+            if let Some(parent) = kept_at.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            std::fs::write(&kept_at, &preview.bytes)?;
+        }
+        queue::ask(
+            &conn,
+            &profile_id,
+            &placed.written,
+            Direction::Up,
+            request.free,
+            stand.size,
+            request.language.as_deref(),
+            &at,
+        )?;
+        asked.count += 1;
+        asked.bytes += stand.size;
+    }
+    drop(conn);
+    nudge();
+    told(&app);
+    Ok(asked)
+}
+
+/// Bring files back from the space's cloud to their places.
+#[tauri::command(async)]
+pub fn cloud_fetch(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+    language: Option<String>,
+) -> Result<CloudAsked> {
+    let conn = state.conn();
+    let (profile_id, root, folder) = placed_space(&conn)?;
+    let at = crate::time::now();
+    let mut asked = CloudAsked::default();
+    for path in &paths {
+        let known = place_of(&root, &folder, Path::new(path))
+            .map(|placed| record::get(&conn, &profile_id, &placed.key))
+            .transpose()?
+            .flatten();
+        let Some(known) = known else {
+            asked.skipped.push(path.clone());
+            continue;
+        };
+        queue::ask(
+            &conn,
+            &profile_id,
+            &known.written,
+            Direction::Down,
+            false,
+            known.size,
+            language.as_deref(),
+            &at,
+        )?;
+        asked.count += 1;
+        asked.bytes += known.size;
+    }
+    drop(conn);
+    nudge();
+    told(&app);
+    Ok(asked)
+}
+
+/// Send every file under the media folder the cloud does not hold as it
+/// stands - the first sending of a space, and every one after (task 3204).
+/// A file already up is not asked for again; one waiting already is asked
+/// for once.
+#[tauri::command(async)]
+pub fn cloud_send_everything(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    language: Option<String>,
+) -> Result<CloudAsked> {
+    let (profile_id, root, folder, hidden) = {
+        let conn = state.conn();
+        let (profile_id, root, folder) = placed_space(&conn)?;
+        let hidden = crate::profile::config_for(&conn, &profile_id)?
+            .files()
+            .hidden;
+        (profile_id, root, folder, hidden)
+    };
+    // Read off the space: walking a year of files takes a moment.
+    let files = files_under(&root, &hidden);
+    let conn = state.conn();
+    let at = crate::time::now();
+    let mut asked = CloudAsked::default();
+    for (path, stand) in files {
+        let Some(placed) = place_of(&root, &folder, &path) else {
+            continue;
+        };
+        let known = record::get(&conn, &profile_id, &placed.key)?;
+        if record::standing(known.as_ref(), Some(stand)) == Some(crate::cloud::Standing::Up) {
+            continue;
+        }
+        queue::ask(
+            &conn,
+            &profile_id,
+            &placed.written,
+            Direction::Up,
+            false,
+            stand.size,
+            language.as_deref(),
+            &at,
+        )?;
+        asked.count += 1;
+        asked.bytes += stand.size;
+    }
+    drop(conn);
+    nudge();
+    told(&app);
+    Ok(asked)
+}
+
+/// Read what the cloud folder holds, and take it: files the disk has at the
+/// same size are marked up without sending a byte (task 3202).
+#[tauri::command(async)]
+pub fn cloud_take_stock(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    language: Option<String>,
+) -> Result<Stock> {
+    let (profile_id, root, folder, plugin) = {
+        let conn = state.conn();
+        let (profile_id, root, folder) = placed_space(&conn)?;
+        let plugin = crate::profile::config_for(&conn, &profile_id)?
+            .files()
+            .cloud
+            .plugin
+            .unwrap_or_default();
+        (profile_id, root, folder, plugin)
+    };
+    let ready = keeper(&state, &plugin, "list")?;
+    let keeper = Keeper {
+        path: &ready.path,
+        settings: &ready.settings,
+        language: language.as_deref(),
+    };
+    let cancel = AtomicBool::new(false);
+    let entries = crate::cloud::Cloud::list(
+        &keeper,
+        &folder,
+        crate::plugin::Run {
+            limit: asking(),
+            cancel: &cancel,
+            on_progress: &mut |_| {},
+        },
+    )?;
+    let conn = state.conn();
+    let stock = stock::take(
+        &conn,
+        &profile_id,
+        &root,
+        &folder,
+        &entries,
+        &crate::time::now(),
+    )?;
+    drop(conn);
+    told(&app);
+    Ok(stock)
+}
+
+/// The transfers of the open space, in the order they go, the one in hand
+/// with how far along it is.
+#[tauri::command]
+pub fn cloud_transfers(state: State<'_, AppState>) -> Result<Vec<Transfer>> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    let mut transfers = queue::list(&conn, &profile_id)?;
+    if let Some(root) = folder::root(&conn, &profile_id)? {
+        for transfer in &mut transfers {
+            let local = crate::cloud::local_of(Path::new(&root), &transfer.written);
+            transfer.path = Some(local.to_string_lossy().into_owned());
+        }
+    }
+    if let Ok(held) = IN_HAND.lock()
+        && let Some(held) = held.as_ref()
+        && let Some(running) = transfers.iter_mut().find(|one| one.id == held.id)
+    {
+        running.share = held.share;
+    }
+    Ok(transfers)
+}
+
+/// Ask for a transfer no longer: one under way is stopped.
+#[tauri::command]
+pub fn cloud_cancel(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<()> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    queue::drop(&conn, &profile_id, &id)?;
+    drop(conn);
+    if let Ok(held) = IN_HAND.lock()
+        && let Some(held) = held.as_ref()
+        && held.id == id
+    {
+        held.cancel.store(true, Ordering::SeqCst);
+    }
+    told(&app);
+    Ok(())
+}
+
+/// Every failed transfer waits again.
+#[tauri::command]
+pub fn cloud_retry(app: AppHandle, state: State<'_, AppState>) -> Result<usize> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    let again = queue::retry(&conn, &profile_id, &crate::time::now())?;
+    drop(conn);
+    nudge();
+    told(&app);
+    Ok(again)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_transfer_keeps_the_refusal_as_the_window_reads_it() {
+        let error = Error::refused("cloud.notThere").param("path", "/Channels/a.wav");
+        let kept = kept(&error);
+        assert_eq!(kept["code"], "cloud.notThere");
+        assert_eq!(kept["params"]["path"], "/Channels/a.wav");
+    }
+
+    #[test]
+    fn the_states_a_transfer_is_in_are_said_in_the_windows_case() {
+        assert_eq!(
+            serde_json::to_value(crate::cloud::queue::TransferState::Waiting).unwrap(),
+            "waiting"
+        );
+        assert_eq!(serde_json::to_value(Direction::Down).unwrap(), "down");
+    }
+}

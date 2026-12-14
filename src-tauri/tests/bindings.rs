@@ -208,6 +208,13 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::folder::relocate::MediaMoveRequest,
         kilna_lib::folder::relocate::MediaMovePlan,
         kilna_lib::folder::relocate::MediaMoved,
+        // cloud.rs (v0.193)
+        kilna_lib::cloud::marks::WorkCloud,
+        kilna_lib::cloud::queue::Transfer,
+        kilna_lib::cloud::stock::Stock,
+        kilna_lib::commands::cloud::StorageOffer,
+        kilna_lib::commands::cloud::CloudSend,
+        kilna_lib::commands::cloud::CloudAsked,
         kilna_lib::assistant::settings::AutoScore,
         kilna_lib::commands::assistant::CaughtUp,
         kilna_lib::folder::FolderState,

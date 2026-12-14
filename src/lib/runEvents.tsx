@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
-import type { Activity, Batch, Run, RunEmission, TaskQueue } from '@/lib/api/types'
+import type { Activity, Batch, Run, RunEmission, TaskQueue, Transfer } from '@/lib/api/types'
+import { CLOUD_CHANGED, CLOUD_PROGRESS, type CloudProgress } from '@/lib/api/cloud'
 import { keys } from '@/lib/query/keys'
 import { withEvent } from '@/lib/runs'
 import { movesTaskList } from '@/lib/tasks'
@@ -77,7 +78,23 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
         void client.invalidateQueries({ queryKey: key })
       }
     })
+    // A file went to the space's cloud or came back (v0.193): the queue
+    // moved, and the work it is of lost a file from its folder or gained
+    // one. Which work is not said, and a transfer ends a few times a
+    // minute at most: every work's files are read again.
+    const cloud = listen(CLOUD_CHANGED, () => {
+      void client.invalidateQueries({ queryKey: keys.cloudTransfers })
+      void client.invalidateQueries({ queryKey: ['assets'] })
+    })
+    // How far the file in hand is, kept on its transfer.
+    const carrying = listen<CloudProgress>(CLOUD_PROGRESS, ({ payload }) => {
+      client.setQueryData<Transfer[]>(keys.cloudTransfers, (previous) =>
+        previous?.map((one) => (one.id === payload.id ? { ...one, share: payload.share } : one)),
+      )
+    })
     return () => {
+      void cloud.then((unlisten) => unlisten())
+      void carrying.then((unlisten) => unlisten())
       void runs.then((unlisten) => unlisten())
       void queue.then((unlisten) => unlisten())
       void busy.then((unlisten) => unlisten())
