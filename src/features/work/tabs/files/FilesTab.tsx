@@ -738,12 +738,12 @@ function CarriedPicture({ workId }: { workId: string }) {
     <div
       aria-hidden
       className={cn(
-        'pointer-events-none fixed [z-index:var(--z-modal)] w-20 overflow-hidden rounded-md border bg-raise shadow-lift',
+        'pointer-events-none fixed [z-index:var(--z-modal)] flex h-20 w-20 flex-col overflow-hidden rounded-md border bg-raise shadow-lift',
         over ? 'border-accent' : 'border-line',
       )}
       style={{ left: x + 14, top: y + 14 }}
     >
-      <MediaPreview path={carried.path} alt="" className="h-14 w-full object-cover" />
+      <MediaPreview path={carried.path} alt="" className="min-h-0 w-full flex-1 object-cover" />
       <p className="truncate px-1.5 py-0.5 text-2xs">{carried.name}</p>
     </div>
   )
