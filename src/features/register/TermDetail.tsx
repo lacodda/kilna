@@ -28,6 +28,7 @@ import {
   TopicField,
 } from '@/features/register/TermFields'
 import { MergeTermDialog, SplitTermDialog } from '@/features/register/TermReshape'
+import { useKeptScroll } from '@/lib/trail'
 
 interface Props {
   entry: RegisterEntry
@@ -50,6 +51,8 @@ export function TermDetail({ entry, onGone }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const client = useQueryClient()
+  // How far down the term was read, for the way back and the rail (v0.197).
+  const kept = useKeptScroll('register.term')
   const [word, setWord] = useState(entry.word)
   const [forms, setForms] = useState(entry.forms.join(', '))
   const [topic, setTopic] = useState(entry.topic ?? '')
@@ -100,6 +103,7 @@ export function TermDetail({ entry, onGone }: Props) {
   return (
     <Pane
       label={entry.word}
+      viewportRef={kept}
       bodyClassName="flex flex-col gap-4 px-4 py-3"
       head={
         <>

@@ -79,6 +79,8 @@ from, how far the page was scrolled, and the state the page put there.
   past a visit on purpose - the catalogue's filter for the session, its sort
   and the calendar's view for good - lasts as before. (The calendar's place
   lasts the session since ADR 0115.)
+  Since v0.197 the rail goes back to the screen as it was left, and only its
+  lit entry pressed on its own screen starts it afresh ([ADR 0117](0117-the-rail-goes-back-to-a-screen-as-it-was-left.md)).
 - A deleted work's card is left the way it was come to: back to where it was
   opened from, or to the catalogue in its place.
 - A new screen with a list gets all of this by naming its box and its state:

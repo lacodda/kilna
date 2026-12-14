@@ -25,6 +25,7 @@ import { THEMES, useTheme, type Theme } from '@/lib/theme'
 import { useAssistant } from '@/lib/useAssistant'
 import { useProfile } from '@/lib/useProfile'
 import { useOpenSpace } from '@/features/spaces/useOpenSpace'
+import { doorTo } from '@/lib/trail'
 
 /** What the shell hands the commands: the parts of it that live elsewhere. */
 export interface ShellCommands {
@@ -158,7 +159,11 @@ export function useShellCommands(shell: ShellCommands): void {
         group: screens,
         icon: <Icon aria-hidden />,
         keys: screen.jump === undefined ? undefined : `G ${screen.jump.toUpperCase()}`,
-        run: () => navigate(`/${screen.key}`),
+        // The same way as the rail's: back to the screen as it was left.
+        run: () => {
+          const door = doorTo(screen.key, pathname)
+          void navigate(door.to, { state: door.state })
+        },
       }
     }),
     ...(spaces.data ?? [])

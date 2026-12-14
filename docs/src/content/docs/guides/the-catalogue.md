@@ -145,7 +145,10 @@ The two dropdowns narrow by status and tier.
 come back to. A star is raised and lowered with a click, on the row or on
 the card's header, and undo takes it back like any edit; it derives
 nothing and is not a word of the profile, which is why it is a chip and
-not a token in the box.
+not a token in the box. On a row the star stands at its end, beside the
+row's menu: the tick at the start picks the row, the star and the menu at
+the end act on it, and everything between opens the work - so a press that
+misses the title opens the work rather than taking its star away.
 
 **The dial** in its own column says how finished each work is, as its author
 judges it: one of five stops - an empty ring at the start, an arc of a

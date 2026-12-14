@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useMemo, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Minus, Plus, Scan } from 'lucide-react'
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
 import { Pane } from '@/components/ui/frame'
 import { clipped, forceLayout, toneOf } from '@/features/canon/graph'
+import { useEntryState } from '@/lib/trail'
 
 const WIDTH = 1000
 const HEIGHT = 700
@@ -36,9 +37,11 @@ export function CanonGraph({
   const present = kinds.filter((kind) => cards.some((card) => card.kind === kind))
   // The kinds hidden by the chips: every kind shows until one is let go,
   // whenever the cards arrive.
-  const [hidden, setHidden] = useState<string[]>([])
-  const [zoom, setZoom] = useState(3)
-  const [pan, setPan] = useState({ x: 0, y: 0 })
+  // The kinds let go, the zoom and the pan are the entry's (v0.197): the
+  // graph come back to is framed as it was left.
+  const [hidden, setHidden] = useEntryState<string[]>('canon.graph.hidden', [])
+  const [zoom, setZoom] = useEntryState('canon.graph.zoom', 3)
+  const [pan, setPan] = useEntryState('canon.graph.pan', { x: 0, y: 0 })
   const dragging = useRef<{ x: number; y: number; from: { x: number; y: number } } | null>(null)
 
   const visible = cards.filter((card) => !hidden.includes(card.kind))

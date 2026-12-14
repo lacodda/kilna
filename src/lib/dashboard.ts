@@ -268,6 +268,67 @@ export function aside(standing: readonly Finding[], decisions: readonly Decision
   )
 }
 
+/**
+ * The reasons a finding stands, in the order they are read (v0.197): what
+ * has a day coming or gone first, then what waits on a choice, then what
+ * only lingers. A kind left out of this list is read last.
+ */
+const BY_URGENCY: readonly FindingKind[] = [
+  'work-plan-due',
+  'unmarked',
+  'line-due',
+  'no-link',
+  'rhythm-gap',
+  'rhythm-goal',
+  'weak-scheduled',
+  'ready-unscheduled',
+  'stale-score',
+  'unscored',
+  'stale-draft',
+]
+
+/**
+ * The reasons with a day to them - one coming, or one gone by: read
+ * unasked, where the rest wait to be opened (v0.197).
+ */
+const DATED: readonly FindingKind[] = [
+  'work-plan-due',
+  'unmarked',
+  'line-due',
+  'no-link',
+  'rhythm-gap',
+  'rhythm-goal',
+]
+
+/** The findings that stand for one reason. */
+export interface FindingGroup {
+  kind: FindingKind
+  findings: Finding[]
+  /** A day is coming or has gone: the group stands open until folded. */
+  dated: boolean
+}
+
+/**
+ * The findings beside the decisions, one group per reason, most pressing
+ * first (v0.197): a hundred and fifty complaints in one column were read as
+ * none. Each group keeps its findings in the order they were found.
+ */
+export function byReason(findings: readonly Finding[]): FindingGroup[] {
+  const groups = new Map<FindingKind, Finding[]>()
+  for (const finding of findings) {
+    const group = groups.get(finding.kind)
+    if (group === undefined) groups.set(finding.kind, [finding])
+    else group.push(finding)
+  }
+  const rank = (kind: FindingKind) => {
+    const at = BY_URGENCY.indexOf(kind)
+    return at < 0 ? BY_URGENCY.length : at
+  }
+  return [...groups]
+    .map(([kind, list]) => ({ kind, findings: list, dated: DATED.includes(kind) }))
+    .sort((a, b) => rank(a.kind) - rank(b.kind))
+}
+
 /** The catalogue in three figures, for the widget that says how big it is. */
 export interface Tally {
   works: number

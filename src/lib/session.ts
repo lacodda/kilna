@@ -1,21 +1,24 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
-import { useEntryState } from '@/lib/trail'
+import { useLocation } from 'react-router'
+import { isFresh, useEntryState } from '@/lib/trail'
 import { fromSession, keepForSession } from '@/lib/sessionStore'
 
 /**
  * A screen's state that lasts the session: `useEntryState` - so the way back
  * finds what the entry was left with - whose new entries start from the last
- * value the session kept rather than from `initial`.
+ * value the session kept rather than from `initial`. A screen started afresh
+ * from the rail (v0.197) starts from `initial`, and the session keeps that.
  */
 export function useLastingState<T>(
   name: string,
   valid: (value: unknown) => value is T,
   initial: T | (() => T),
 ): [T, Dispatch<SetStateAction<T>>] {
+  const { key } = useLocation()
   const [value, setValue] = useEntryState<T>(
     name,
     () =>
-      fromSession(name, valid) ??
+      (isFresh(key) ? undefined : fromSession(name, valid)) ??
       (typeof initial === 'function' ? (initial as () => T)() : initial),
   )
   useEffect(() => keepForSession(name, value), [name, value])

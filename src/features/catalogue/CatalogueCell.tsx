@@ -27,7 +27,6 @@ import { MarkAvatars } from '@/components/MarkAvatars'
 import { StagePicker } from '@/components/StagePicker'
 import { VibePicker } from '@/components/VibePicker'
 import { WorkRepeatMark } from '@/components/RepeatMark'
-import { RowStar } from './RowStar'
 import { STUCK_LEFT_TITLE, TITLE_HOLD } from './columns'
 
 interface Props {
@@ -93,7 +92,6 @@ export function CatalogueCell({
           style={titleStuck ? TITLE_HOLD : undefined}
         >
           <span className="inline-flex max-w-full items-center gap-2">
-            <RowStar row={row} />
             {/* The cover as a chip beside the title rather than a column of
                 its own: a column of pictures costs every row its height,
                 and what the catalogue is read down is titles. */}

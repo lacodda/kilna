@@ -40,6 +40,7 @@ import { Detailed, isDetailed } from '@/features/canon/disclosure'
 import { SectionBlock } from '@/features/canon/SectionBlock'
 import { NoteBodyEditor } from '@/features/notes/NoteBodyEditor'
 import { useNoteBody } from '@/features/notes/useNoteBody'
+import { useEntryState, useKeptScroll } from '@/lib/trail'
 
 interface Props {
   view: CardView
@@ -70,11 +71,18 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
   const card = view.card
   const kind = cardKindOf(config, card.kind)
   // Sections opened from "+ Add section" (v0.141), shown though still empty.
-  const [opened, setOpened] = useState<string[]>([])
-  const [needle, setNeedle] = useState('')
-  const [stateFilter, setStateFilter] = useState<'all' | 'canon' | 'draft' | 'open'>('all')
+  // What the card is narrowed to, and how far down it was read, belong to
+  // the entry of the history (v0.197): back from a work, or from the rail,
+  // the card is as it was left.
+  const [opened, setOpened] = useEntryState<string[]>('canon.card.opened', [])
+  const [needle, setNeedle] = useEntryState('canon.card.needle', '')
+  const [stateFilter, setStateFilter] = useEntryState<'all' | 'canon' | 'draft' | 'open'>(
+    'canon.card.state',
+    'all',
+  )
+  const kept = useKeptScroll('canon.card')
   const [folds, setFolds] = useFoldedAll()
-  const [summaryFolded, setSummaryFolded] = useState(false)
+  const [summaryFolded, setSummaryFolded] = useEntryState('canon.card.summaryFolded', false)
   const [title, setTitle] = useState(card.title ?? '')
   const [aliases, setAliases] = useState(card.aliases.join(', '))
   const [editingNote, setEditingNote] = useState(false)
@@ -220,6 +228,7 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
   return (
     <Pane
       label={card.title ?? t('canon.untitled')}
+      viewportRef={kept}
       bodyClassName="flex flex-col px-3.5 pb-4"
       head={
         <div className="flex w-full flex-col gap-2">

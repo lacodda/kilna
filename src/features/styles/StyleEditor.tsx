@@ -42,6 +42,7 @@ import { StyleReferences } from '@/features/styles/StyleReferences'
 import { useStyleDraft } from '@/features/styles/useStyleDraft'
 import { ORIGIN_TONE } from '@/features/styles/StyleBrickCard'
 import { isButton } from '@/lib/actions'
+import { useKeptScroll } from '@/lib/trail'
 
 /** The action of the profile that writes a description from references. */
 const DESCRIBE = 'describe-style'
@@ -151,6 +152,8 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
 
   // The style's own words beside what ships for it, open or not.
   const [comparing, setComparing] = useState(false)
+  // How far down the style was read, for the way back and the rail (v0.197).
+  const kept = useKeptScroll('styles.style')
   // Back as the set or the pack has it (v0.175: a pack's too): one edit,
   // which undo takes back like any other.
   const restore = useAppMutation({
@@ -210,6 +213,7 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
     >
       <Pane
         label={form.name.trim() === '' ? t('styles.untitled') : form.name}
+        viewportRef={kept}
         bodyClassName="flex flex-col gap-5 p-4"
         head={
           <>

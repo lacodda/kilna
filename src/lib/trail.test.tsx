@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
+import type { ReactNode } from 'react'
+import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { homeOf, JUMP, leadsTo, useEntryState, useKeptScroll, useTrail, wayBack } from '@/lib/trail'
+import {
+  doorTo,
+  generationOf,
+  homeOf,
+  JUMP,
+  leadsTo,
+  useEntryState,
+  useKeptScroll,
+  useTrail,
+  wayBack,
+} from '@/lib/trail'
+import { useLastingState } from '@/lib/session'
 
 /*
  * The window's history keeps what each of its entries was (v0.194): where it
@@ -145,25 +157,64 @@ function List() {
   )
 }
 
+const isNumber = (value: unknown): value is number => typeof value === 'number'
+
+/** A count the session keeps, as a screen's filter is kept. */
+function Lasting() {
+  const [count, setCount] = useLastingState('lasting', isNumber, 0)
+  return <Button onClick={() => setCount((before) => before + 1)}>{`lasting ${count}`}</Button>
+}
+
+/** The rail's way to the counter screen, as the rail draws it. */
+function Rail() {
+  const { pathname } = useLocation()
+  const door = doorTo('counter', pathname)
+  return (
+    <Link to={door.to} state={door.state}>
+      rail
+    </Link>
+  )
+}
+
+/** The screen's box, drawn anew when the screen is started afresh - as the app draws it. */
+function Box({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  const at = pathname.split('/')[1] ?? ''
+  return <div key={`${at}:${generationOf(at)}`}>{children}</div>
+}
+
 function screens(first: string) {
   render(
     <MemoryRouter initialEntries={[first]}>
       <Trail />
       <Probe />
-      <Routes>
-        <Route
-          path="/counter"
-          element={
-            <>
-              <Counter />
-              <List />
-            </>
-          }
-        />
-        <Route path="/works/:id" element={<p>a work</p>} />
-      </Routes>
+      <Rail />
+      <Box>
+        <Routes>
+          <Route
+            path="/counter/:item?"
+            element={
+              <>
+                <Counter />
+                <Lasting />
+                <List />
+              </>
+            }
+          />
+          <Route path="/works/:id" element={<p>a work</p>} />
+        </Routes>
+      </Box>
     </MemoryRouter>,
   )
+}
+
+/** Scrolls the list as a reader would. */
+function scrollList(top: number) {
+  const box = screen.getByRole('group', { name: 'list' })
+  act(() => {
+    box.scrollTop = top
+    box.dispatchEvent(new Event('scroll'))
+  })
 }
 
 describe("an entry's own state", () => {
@@ -216,5 +267,62 @@ describe("an entry's scroll", () => {
     const fresh = screen.getByRole('group', { name: 'list' })
     expect(fresh.scrollTop).toBe(0)
     expect(screen.getByText('b')).not.toHaveAttribute('data-left')
+  })
+})
+
+describe('a screen come back to from the rail (v0.197)', () => {
+  it('is as it was left: the item open, its state, its lists and the row left by', async () => {
+    screens('/counter')
+    fireEvent.click(screen.getByRole('button', { name: 'count 0' }))
+    fireEvent.click(screen.getByRole('button', { name: 'count 1' }))
+    scrollList(300)
+    // An item opened beside the list: the list stays, and so does its place.
+    go('push', '/counter/x')
+    go('push', '/works/b')
+
+    fireEvent.click(screen.getByRole('link', { name: 'rail' }))
+    expect(read('at')).toBe('/counter/x')
+    expect(screen.getByRole('button', { name: 'count 2' })).toBeVisible()
+    await waitFor(() => expect(screen.getByRole('group', { name: 'list' }).scrollTop).toBe(300))
+    await waitFor(() => expect(screen.getByText('b')).toHaveAttribute('data-left'))
+    // A new entry rather than a step back: back leads to the work.
+    fireEvent.click(screen.getByRole('button', { name: 'back' }))
+    expect(read('at')).toBe('/works/b')
+  })
+
+  it('pressed again while open, starts afresh - and the session forgets what it kept', () => {
+    screens('/counter')
+    fireEvent.click(screen.getByRole('button', { name: 'count 0' }))
+    fireEvent.click(screen.getByRole('button', { name: 'lasting 0' }))
+    scrollList(300)
+    go('push', '/counter/x')
+
+    fireEvent.click(screen.getByRole('link', { name: 'rail' }))
+    expect(read('at')).toBe('/counter')
+    expect(screen.getByRole('button', { name: 'count 0' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'lasting 0' })).toBeVisible()
+    expect(screen.getByRole('group', { name: 'list' }).scrollTop).toBe(0)
+
+    // What the session keeps starts again from there.
+    go('push', '/works/b')
+    go('push', '/counter')
+    expect(screen.getByRole('button', { name: 'lasting 0' })).toBeVisible()
+  })
+
+  it('leads to the screen at its start when it was never open', () => {
+    screens('/works/a')
+    expect(screen.getByRole('link', { name: 'rail' })).toHaveAttribute('href', '/counter')
+  })
+})
+
+describe('a list beside the item it opened', () => {
+  it('is found where it stood on the way back to the item', async () => {
+    screens('/counter')
+    scrollList(300)
+    go('push', '/counter/x')
+    go('push', '/works/b')
+    fireEvent.click(screen.getByRole('button', { name: 'back' }))
+    expect(read('at')).toBe('/counter/x')
+    await waitFor(() => expect(screen.getByRole('group', { name: 'list' }).scrollTop).toBe(300))
   })
 })
