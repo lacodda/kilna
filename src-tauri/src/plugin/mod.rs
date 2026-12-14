@@ -403,7 +403,7 @@ fn wait_within(
 ) -> Result<std::process::Output> {
     use std::io::{BufRead, Read};
     use std::sync::atomic::Ordering;
-    use std::sync::mpsc::{RecvTimeoutError, channel};
+    use std::sync::mpsc::channel;
 
     let stdout = child.stdout().take();
     let stderr = child.stderr().take();
@@ -487,17 +487,13 @@ fn wait_within(
     // What the child said in its last moments, after the loop stopped
     // looking: a bar that ends at 90 % reads as a plugin that gave up, and
     // an answer cut short is no answer.
-    loop {
-        match out.recv_timeout(SILENCE_AFTER_EXIT) {
-            Ok(chunk) => stdout.extend_from_slice(&chunk),
-            Err(RecvTimeoutError::Disconnected | RecvTimeoutError::Timeout) => break,
-        }
+    // Each stops at the end of its pipe, or at a pause long enough that
+    // what holds it open is not the child.
+    while let Ok(chunk) = out.recv_timeout(SILENCE_AFTER_EXIT) {
+        stdout.extend_from_slice(&chunk);
     }
-    loop {
-        match err.recv_timeout(SILENCE_AFTER_EXIT) {
-            Ok(said) => take(said, on_progress),
-            Err(RecvTimeoutError::Disconnected | RecvTimeoutError::Timeout) => break,
-        }
+    while let Ok(said) = err.recv_timeout(SILENCE_AFTER_EXIT) {
+        take(said, on_progress);
     }
     Ok(std::process::Output {
         status,
