@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.185.0] - 2026-12-14
+
+### Bug Fixes
+- Satisfy clippy on the grown package proposal
+
+### Features
+- Propose changes to a work's properties
+
 ## [0.184.0] - 2026-12-14
 
 ### Bug Fixes
