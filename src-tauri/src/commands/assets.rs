@@ -4,14 +4,23 @@ use tauri::State;
 
 use super::active;
 use crate::actions;
+use crate::actions::asset::Twin;
 use crate::asset::{self, Asset, NewAsset};
 use crate::error::Result;
 use crate::state::AppState;
 
+/// Bring a file into the workspace for a work, a release or a style.
+/// `twin` is what the person chose for a file the space already has, when
+/// the space asked (v0.191).
 #[tauri::command(async)]
-pub fn attach_asset(state: State<'_, AppState>, source: String, asset: NewAsset) -> Result<Asset> {
+pub fn attach_asset(
+    state: State<'_, AppState>,
+    source: String,
+    asset: NewAsset,
+    twin: Option<Twin>,
+) -> Result<Asset> {
     let media = state.media_dir()?;
-    actions::asset::bring(&state.conn(), &media, &source, asset)
+    actions::asset::bring(&state.conn(), &media, &source, asset, twin)
 }
 
 /// The files attached to a work, oldest first.
@@ -48,9 +57,10 @@ pub fn paste_asset(
     bytes: Vec<u8>,
     name: String,
     asset: NewAsset,
+    twin: Option<Twin>,
 ) -> Result<Asset> {
     let media = state.media_dir()?;
-    actions::asset::paste(&state.conn(), &media, &bytes, &name, asset)
+    actions::asset::paste(&state.conn(), &media, &bytes, &name, asset, twin)
 }
 
 /// Make a picture the work's cover - the final one, the release's preview.

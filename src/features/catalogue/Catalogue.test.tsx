@@ -360,7 +360,7 @@ describe('the catalogue', () => {
     )
     await settled(client)
     expect(backend.argsOf('attach_asset')).toEqual([
-      { source: 'D:/in/demo.wav', asset: { work_id: IDS.song } },
+      { source: 'D:/in/demo.wav', asset: { work_id: IDS.song }, twin: null },
     ])
     expect(row.className).not.toContain('outline-dashed')
   })

@@ -4,15 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { open, save } from '@tauri-apps/plugin-dialog'
 import { Download, ImagePlus, Star, Trash2 } from 'lucide-react'
 import type { Asset, CoverView, Work } from '@/lib/api/types'
-import {
-  assetBytes,
-  attachAsset,
-  chooseCover,
-  detachAsset,
-  fileSrc,
-  pasteAsset,
-  savePicture,
-} from '@/lib/api/assets'
+import { assetBytes, chooseCover, detachAsset, fileSrc, savePicture } from '@/lib/api/assets'
+import { sayAlreadyThere } from '@/lib/bring'
 import { composeWithMark } from '@/lib/compose'
 import { picturesAmong } from '@/lib/drop'
 import { PICTURES } from '@/lib/media'
@@ -25,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Panel, SectionLabel } from '@/components/ui/panel'
 import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from '@/components/ui/preview-card'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
+import { useBringing } from '@/components/useBringing'
 import { PictureViewer } from '@/features/work/tabs/cover/PictureViewer'
 
 /** The kinds a picture of the Cover tab has: the final one, and the rest. */
@@ -69,16 +63,20 @@ export function CoverResult({ work, view, strip = false }: Props) {
   // The one looked at full size (v0.173), by id.
   const [viewing, setViewing] = useState<string | null>(null)
 
-  const attach = useAppMutation({
-    mutationFn: (source: string) => attachAsset(source, { work_id: work.id, kind: CANDIDATE }),
+  // A picture the space already has comes in no second time: said, or -
+  // where the space asks (v0.191) - asked about.
+  const candidate = { work_id: work.id, kind: CANDIDATE }
+  const { bring, dialog: twinDialog } = useBringing({
     refresh: REFRESHED,
-    onSuccess: () => say.ok(t('cover.result.added')),
-  })
-  const paste = useAppMutation({
-    mutationFn: ({ bytes, name }: { bytes: Uint8Array; name: string }) =>
-      pasteAsset(bytes, name, { work_id: work.id, kind: CANDIDATE }),
-    refresh: REFRESHED,
-    onSuccess: () => say.ok(t('cover.result.pasted')),
+    onTold: (told, bringing) => {
+      if (told.there.length > 0) sayAlreadyThere(told)
+      else if (told.attached.length > 0)
+        say.ok(
+          'bytes' in bringing
+            ? t('cover.result.pasted')
+            : t('cover.result.added', { count: told.attached.length }),
+        )
+    },
   })
   const choose = useAppMutation({
     mutationFn: (id: string) => chooseCover(id),
@@ -95,15 +93,16 @@ export function CoverResult({ work, view, strip = false }: Props) {
       multiple: true,
       filters: [{ name: t('cover.result.pictures'), extensions: PICTURES }],
     })
-    for (const source of Array.isArray(chosen) ? chosen : chosen === null ? [] : [chosen]) {
-      attach.mutate(source)
-    }
+    // One bringing for the lot: one question, if the space asks, and one
+    // toast.
+    const sources = Array.isArray(chosen) ? chosen : chosen === null ? [] : [chosen]
+    if (sources.length > 0) bring.mutate({ sources, asset: candidate })
   }
 
   // A file dropped from a folder: the panel's, when the pointer is over it.
   const over = useDesktopDrop(region, (paths) => {
     const { pictures: dropped, others } = picturesAmong(paths)
-    for (const source of dropped) attach.mutate(source)
+    if (dropped.length > 0) bring.mutate({ sources: dropped, asset: candidate })
     if (others > 0) say.warn(t('cover.result.notPictures', { count: others }))
   })
 
@@ -120,7 +119,7 @@ export function CoverResult({ work, view, strip = false }: Props) {
       try {
         const extension = file.type.split('/')[1] ?? 'png'
         const name = file.name || `pasted-${Date.now()}.${extension}`
-        paste.mutate({ bytes: new Uint8Array(await file.arrayBuffer()), name })
+        bring.mutate({ bytes: new Uint8Array(await file.arrayBuffer()), name, asset: candidate })
       } catch (error) {
         say.failed(error)
       }
@@ -149,7 +148,7 @@ export function CoverResult({ work, view, strip = false }: Props) {
         {strip && final !== undefined && (
           <ExportButton work={work} view={view} final={final} mark={laidOver} />
         )}
-        <Button size="xs" className="ml-auto" onClick={pick} disabled={attach.isPending}>
+        <Button size="xs" className="ml-auto" onClick={pick} disabled={bring.isPending}>
           <ImagePlus />
           {t('cover.result.pick')}
         </Button>
@@ -205,6 +204,7 @@ export function CoverResult({ work, view, strip = false }: Props) {
         onChoose={(id) => choose.mutate(id)}
         busy={choose.isPending}
       />
+      {twinDialog}
     </Panel>
   )
 }

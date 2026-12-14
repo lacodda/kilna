@@ -42,6 +42,7 @@ pub mod matcher;
 pub mod mcp;
 pub mod media_kind;
 pub mod minted;
+pub mod naming;
 pub mod note;
 pub mod operation;
 pub mod ordinal;
@@ -585,6 +586,11 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::folders::found_again,
             commands::folders::find_duplicates,
             commands::folders::merge_files,
+            commands::folders::rename_plan,
+            commands::folders::rename_by_template,
+            commands::folders::name_example,
+            commands::folders::window_language,
+            commands::folders::files_config_default,
             commands::folders::trash_folder_file,
             commands::folders::work_folder_moves,
             commands::folders::move_work_folders,

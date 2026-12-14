@@ -747,3 +747,128 @@ describe('no file twice (v0.190)', () => {
     expect(await screen.findByText('notes.txt')).toBeVisible()
   })
 })
+
+/** The refusal of a file the space has, where the space asks what to do. */
+const askedAbout = (code: 'asset.alreadyThere' | 'asset.alreadyInSpace', name: string) =>
+  Promise.reject({
+    kind: 'refused',
+    code,
+    message: 'already here',
+    params: { name, path: `${ROOT}\\${name}`, ask: true },
+  })
+
+describe('what the space asks about (v0.191)', () => {
+  /** A backend that asks about the first bringing and takes the second. */
+  function asking(code: 'asset.alreadyThere' | 'asset.alreadyInSpace') {
+    const answering = answers()
+    return mockBackend({
+      ...answering,
+      attach_asset: (args) =>
+        args.twin === null ? askedAbout(code, 'songs/Dusk/take.wav') : answering.attach_asset(args),
+    })
+  }
+
+  it('links in a file of another work when the person says so', async () => {
+    folder = FOUND
+    files = []
+    backend = asking('asset.alreadyInSpace')
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await settled(client)
+
+    act(() => drop({ payload: { type: 'drop', paths: ['D:/in/take.wav'], position: AT } }))
+    const dialog = await screen.findByRole('dialog', {
+      name: en.twin.titleOne.replace('{{name}}', 'take.wav'),
+    })
+    expect(
+      within(dialog).getByText(en.twin.inSpace.replace('{{name}}', 'songs/Dusk/take.wav')),
+    ).toBeVisible()
+    fireEvent.click(within(dialog).getByRole('button', { name: en.twin.link }))
+
+    expect(await screen.findByText('take.wav')).toBeVisible()
+    expect(backend.argsOf('attach_asset').map((args) => args.twin)).toEqual([null, 'link'])
+  })
+
+  it("offers no link for a file of this work's own, only a copy", async () => {
+    folder = FOUND
+    files = []
+    backend = asking('asset.alreadyThere')
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await settled(client)
+
+    act(() => drop({ payload: { type: 'drop', paths: ['D:/in/take.wav'], position: AT } }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByRole('button', { name: en.twin.link })).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: en.twin.copy }))
+
+    await waitFor(() =>
+      expect(backend.argsOf('attach_asset').map((args) => args.twin)).toEqual([null, 'copy']),
+    )
+  })
+
+  it('brings nothing when the person leaves the file out', async () => {
+    folder = FOUND
+    files = []
+    backend = asking('asset.alreadyInSpace')
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await settled(client)
+
+    act(() => drop({ payload: { type: 'drop', paths: ['D:/in/take.wav'], position: AT } }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: en.twin.skip }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(backend.argsOf('attach_asset')).toHaveLength(1)
+  })
+})
+
+describe('naming the files by the template (v0.191)', () => {
+  const plan = [
+    {
+      from: `${FOLDER}\\raw\\img_7fc71227.png`,
+      to: `${FOLDER}\\raw\\Harbour lights - still 01.png`,
+      from_relative: 'raw/img_7fc71227.png',
+      to_relative: 'raw/Harbour lights - still 01.png',
+    },
+  ]
+
+  it('shows each name as it is and as it will be, and renames them as shown', async () => {
+    folder = FOUND
+    files = [onDisk('raw/img_7fc71227.png')]
+    backend = mockBackend({
+      ...answers(),
+      rename_plan: () => plan,
+      rename_by_template: () => plan.length,
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('img_7fc71227.png')
+    await settled(client)
+
+    fireEvent.click(screen.getByRole('button', { name: en.naming.open }))
+    const dialog = await screen.findByRole('dialog', { name: en.naming.title })
+    expect(await within(dialog).findByText('raw/Harbour lights - still 01.png')).toBeVisible()
+    expect(within(dialog).getByText('raw/img_7fc71227.png')).toBeVisible()
+
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: en.naming.confirm_one.replace('{{count}}', '1') }),
+    )
+    expect(await screen.findByText(en.naming.renamed_one.replace('{{count}}', '1'))).toBeVisible()
+    expect(backend.argsOf('rename_by_template')).toEqual([{ workId: IDS.video, plan }])
+  })
+
+  it('says when every file is named by the template already', async () => {
+    folder = FOUND
+    files = [onDisk('raw/Harbour lights - still 01.png')]
+    backend = mockBackend({ ...answers(), rename_plan: () => [] })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await settled(client)
+
+    fireEvent.click(await screen.findByRole('button', { name: en.naming.open }))
+    const dialog = await screen.findByRole('dialog', { name: en.naming.title })
+    expect(await within(dialog).findByText(en.naming.nothing)).toBeVisible()
+    expect(
+      within(dialog).getByRole('button', {
+        name: en.naming.confirm_other.replace('{{count}}', '0'),
+      }),
+    ).toBeDisabled()
+  })
+})

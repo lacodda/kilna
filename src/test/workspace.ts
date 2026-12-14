@@ -12,6 +12,9 @@ import type {
   Comment,
   Cut,
   Deletion,
+  ExampleFile,
+  FilesConfig,
+  Naming,
   ShortStyle,
   ShortView,
   Derived,
@@ -1203,6 +1206,22 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     cut_parts: () => [],
     short_view: () => shortView(),
     short_style_default: () => shortStyle(),
+    // How a space keeps its files when it has not said (v0.191), and what
+    // a naming calls an example file: the template filled in plainly.
+    files_config_default: () => filesConfig(),
+    name_example: ({ naming, file }) => {
+      const { template } = naming as Naming
+      const { title, kind, role, original } = file as ExampleFile
+      const name = template
+        .replaceAll('{title}', title)
+        .replaceAll('{kind}', kind)
+        .replaceAll('{role}', role)
+        .replaceAll('{n}', '03')
+        .replaceAll('{original}', original)
+      return { name, unknown: [...name.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!) }
+    },
+    rename_plan: () => [],
+    window_language: () => null,
     stage_short_layers: () => null,
     list_work_assets: () => noAssets,
     // No media folder is set in this studio, so every work's folder says so.
@@ -1499,6 +1518,24 @@ export function simpleVideoPlugin(): Plugin {
 
 /** kilna's own short style (v0.168), as the backend gives it to a space that
  *  set none: what the constructor opens on. */
+/** kilna's own way of keeping a space's files, as `FilesConfig::default`. */
+export function filesConfig(): FilesConfig {
+  return {
+    view: 'tiles',
+    hidden: ['*.alignment.json', '*.part', '*.crdownload', '*.tmp'],
+    bring: 'copy',
+    subfolders: {
+      cover: 'images',
+      candidate: 'candidates',
+      video: 'raw',
+      audio: 'raw',
+      raw: 'raw',
+    },
+    naming: { by_template: true, template: '{title} - {role} {n}', strip_tails: true },
+    duplicates: { scope: 'work', action: 'skip' },
+  }
+}
+
 function shortStyle(): ShortStyle {
   return {
     accent: '#F2C14E',

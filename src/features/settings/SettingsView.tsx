@@ -12,6 +12,7 @@ import { AssistantSection } from '@/features/settings/AssistantSection'
 import { CardSection } from '@/features/settings/CardSection'
 import { AboutSection } from '@/features/settings/AboutSection'
 import { DataSection } from '@/features/settings/DataSection'
+import { FilesSection } from '@/features/settings/FilesSection'
 import { GeneralSection } from '@/features/settings/GeneralSection'
 import { PluginsSection } from '@/features/settings/PluginsSection'
 import { ProfileDraftBar } from '@/features/settings/ProfileDraftBar'
@@ -40,6 +41,7 @@ export const SECTIONS = [
   'profile',
   'skills',
   'shorts',
+  'files',
   'plugins',
   'data',
 ] as const
@@ -53,14 +55,14 @@ export type Section = (typeof SECTIONS)[number]
  */
 const GROUPS: { key: 'app' | 'space'; sections: readonly Section[] }[] = [
   { key: 'app', sections: ['general', 'card', 'assistant', 'agents', 'spaces', 'about'] },
-  { key: 'space', sections: ['profile', 'skills', 'shorts', 'plugins', 'data'] },
+  { key: 'space', sections: ['profile', 'skills', 'shorts', 'files', 'plugins', 'data'] },
 ]
 
 const DEFAULT_SECTION: Section = 'general'
 
 /** The sections that edit the profile's draft: each shows that it waits, and
  *  the bar that saves it. */
-const DRAFTED: readonly Section[] = ['profile', 'skills', 'shorts']
+const DRAFTED: readonly Section[] = ['profile', 'skills', 'shorts', 'files']
 
 function isSection(value: string | undefined): value is Section {
   return value !== undefined && (SECTIONS as readonly string[]).includes(value)
@@ -78,6 +80,8 @@ function Body({ section }: { section: Section }) {
       return <SkillsSection />
     case 'shorts':
       return <ShortsSection />
+    case 'files':
+      return <FilesSection />
     case 'assistant':
       return <AssistantSection />
     case 'plugins':

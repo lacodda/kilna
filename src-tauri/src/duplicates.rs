@@ -173,13 +173,16 @@ where
             }
         }
     };
+    let hidden = crate::profile::config_for(&lock(), &profile_id)?
+        .files()
+        .hidden;
 
     // The files to look at, and how each stands.
     let (paths, truncated) = match listed {
         Some(paths) => (paths, false),
         None => {
             let (mut paths, truncated) = match root.as_deref() {
-                Some(root) => walk(root, told),
+                Some(root) => walk(root, &hidden, told),
                 None => (Vec::new(), false),
             };
             // What the space records outside its media folder - its own
@@ -484,9 +487,28 @@ where
 }
 
 /// Every file under `root`, as deep as a reading goes.
-fn walk(root: &Path, told: &dyn Fn(DuplicatesProgress)) -> (Vec<PathBuf>, bool) {
+fn walk(root: &Path, hidden: &[String], told: &dyn Fn(DuplicatesProgress)) -> (Vec<PathBuf>, bool) {
     let mut files = Vec::new();
-    let mut truncated = false;
+    let truncated = visit(root, hidden, &mut |entry| {
+        if files.len() == MOST_FILES {
+            return false;
+        }
+        files.push(entry.path());
+        if files.len() % 500 == 0 {
+            told(DuplicatesProgress {
+                stage: DuplicatesStage::Listing,
+                done: files.len(),
+                of: 0,
+            });
+        }
+        true
+    });
+    (files, truncated)
+}
+
+/// Go through every file under `root` the space does not hide, handing
+/// each to `each` until it says to stop. Whether it was stopped.
+fn visit(root: &Path, hidden: &[String], each: &mut dyn FnMut(&std::fs::DirEntry) -> bool) -> bool {
     let mut pending = vec![(root.to_path_buf(), 0usize)];
     while let Some((dir, depth)) = pending.pop() {
         let Ok(entries) = std::fs::read_dir(&dir) else {
@@ -506,24 +528,53 @@ fn walk(root: &Path, told: &dyn Fn(DuplicatesProgress)) -> (Vec<PathBuf>, bool) 
                 }
                 continue;
             }
-            if !kind.is_file() {
+            if !kind.is_file() || crate::profile::config::is_hidden(&name, hidden) {
                 continue;
             }
-            if files.len() == MOST_FILES {
-                truncated = true;
-                continue;
-            }
-            files.push(entry.path());
-            if files.len() % 500 == 0 {
-                told(DuplicatesProgress {
-                    stage: DuplicatesStage::Listing,
-                    done: files.len(),
-                    of: 0,
-                });
+            if !each(&entry) {
+                return true;
             }
         }
     }
-    (files, truncated)
+    false
+}
+
+/// A file under the space's media folder that holds these bytes (v0.191),
+/// the first by its path when there are several: a backdrop every work
+/// shares is found in the folder of any work that has it. Only a file of
+/// the same length is read, and what is read is kept.
+pub fn same_in_space(
+    conn: &Connection,
+    profile_id: &str,
+    content: &crate::work_files::Content,
+) -> Result<Option<PathBuf>> {
+    let Some(root) = folder::root(conn, profile_id)?.map(PathBuf::from) else {
+        return Ok(None);
+    };
+    if !root.is_dir() {
+        return Ok(None);
+    }
+    let hidden = crate::profile::config_for(conn, profile_id)?.files().hidden;
+    let mut sized = Vec::new();
+    visit(&root, &hidden, &mut |entry| {
+        // On Windows the length comes with the listing, and no file is
+        // opened to learn it.
+        if entry
+            .metadata()
+            .is_ok_and(|metadata| metadata.len() == content.size)
+        {
+            sized.push(entry.path());
+        }
+        true
+    });
+    sized.sort();
+    for path in sized {
+        let digest = crate::file_index::digest(conn, profile_id, Some(&root), &path)?;
+        if digest.as_deref() == Some(content.sha256.as_str()) {
+            return Ok(Some(path));
+        }
+    }
+    Ok(None)
 }
 
 #[cfg(test)]

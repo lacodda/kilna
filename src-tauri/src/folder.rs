@@ -271,7 +271,7 @@ const LONGEST_VALUE: usize = 120;
 /// may hold taken out, runs of space made one, trailing dots and spaces
 /// dropped (Windows drops them itself, and then cannot find the folder it
 /// was asked for). Empty when nothing is left.
-fn as_name(value: &str) -> String {
+pub(crate) fn as_name(value: &str) -> String {
     let kept: String = value
         .chars()
         .filter(|c| !is_forbidden(*c))
@@ -525,7 +525,8 @@ pub fn of_work(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result
         && let Some(path) = found.path.as_deref()
     {
         let named = named_prefix(conn, config, work);
-        let (mut files, truncated) = list(Path::new(path), named.as_deref());
+        let (mut files, truncated) =
+            list(Path::new(path), named.as_deref(), &config.files().hidden);
         // A file attached to the work is drawn among its attachments, with
         // its role; listed here too it would show twice (v0.164).
         let attached: Vec<String> = conn
@@ -721,7 +722,7 @@ pub fn rule_problem(rule: &str) -> Option<Reason> {
 /// Whether a name matches one step of a rule: `*` any run of characters, `?`
 /// any one, everything else itself whatever its case - the systems a person
 /// keeps media on mostly do not tell `V1.MP4` from `v1.mp4`.
-fn step_matches(step: &str, name: &str) -> bool {
+pub(crate) fn step_matches(step: &str, name: &str) -> bool {
     let step: Vec<char> = step.to_lowercase().chars().collect();
     let name: Vec<char> = name.to_lowercase().chars().collect();
     // The classic two-pointer match with one remembered star: linear, and no
@@ -1348,9 +1349,13 @@ pub fn remove_if_empty(folder: &Path) -> bool {
 ///
 /// What the system keeps for itself is left out - hidden files, a folder's
 /// thumbnail cache, its view settings - and so is anything that cannot be
-/// read: a listing is a look, and a look at a folder with one locked
-/// subfolder still shows the rest.
-pub(crate) fn list(folder: &Path, named: Option<&str>) -> (Vec<FolderFile>, bool) {
+/// read, and the names the space hides (v0.191): a listing is a look, and
+/// a look at a folder with one locked subfolder still shows the rest.
+pub(crate) fn list(
+    folder: &Path,
+    named: Option<&str>,
+    hidden: &[String],
+) -> (Vec<FolderFile>, bool) {
     let mut files = Vec::new();
     let mut truncated = false;
     let mut pending = vec![(folder.to_path_buf(), 0usize)];
@@ -1373,7 +1378,8 @@ pub(crate) fn list(folder: &Path, named: Option<&str>) -> (Vec<FolderFile>, bool
                 }
                 continue;
             }
-            if !kind.is_file() {
+            // What the space hides (v0.191) is no file of the list.
+            if !kind.is_file() || crate::profile::config::is_hidden(&name, hidden) {
                 continue;
             }
             // In a folder shared with other works, only this one's files.
@@ -1785,7 +1791,7 @@ mod tests {
         std::fs::write(folder.join("Thumbs.db"), b"x").unwrap();
         std::fs::write(folder.join(".cache").join("hidden.bin"), b"x").unwrap();
 
-        let (files, truncated) = list(folder, None);
+        let (files, truncated) = list(folder, None, &[]);
         let names: Vec<&str> = files.iter().map(|f| f.relative.as_str()).collect();
         assert_eq!(names, ["clip/v1/take.mp4", "cover.png"]);
         assert!(!truncated);

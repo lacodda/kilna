@@ -21,6 +21,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::minted::Minted;
+use crate::profile::config::{Bringing, Subfolders};
 
 /// What an asset is for, as the application reads it.
 ///
@@ -152,6 +153,61 @@ pub fn attach_minted(
     new: NewAsset,
     minted: Minted,
 ) -> Result<Asset> {
+    arrive(
+        conn,
+        profile_id,
+        media_dir,
+        Arrival::File(source),
+        new,
+        minted,
+    )
+}
+
+/// Record a file brought as `name` for a work as a hard link of `twin`, a
+/// file of the space's media folder that holds the same bytes (v0.191): a
+/// name of its own in the work's folder, and no more bytes on the disk.
+/// Where the disk makes no link, the bytes are copied.
+pub fn attach_linked_minted(
+    conn: &Connection,
+    profile_id: &str,
+    media_dir: &Path,
+    name: &str,
+    twin: &Path,
+    new: NewAsset,
+    minted: Minted,
+) -> Result<Asset> {
+    arrive(
+        conn,
+        profile_id,
+        media_dir,
+        Arrival::Linked { name, twin },
+        new,
+        minted,
+    )
+}
+
+/// Where the bytes of a file being attached come from.
+#[derive(Debug, Clone, Copy)]
+enum Arrival<'a> {
+    /// A file on the disk: copied or moved in, or named where it lies.
+    File(&'a Path),
+    /// A file the space holds, linked in under the name of the one brought.
+    Linked { name: &'a str, twin: &'a Path },
+}
+
+fn arrive(
+    conn: &Connection,
+    profile_id: &str,
+    media_dir: &Path,
+    arrival: Arrival<'_>,
+    new: NewAsset,
+    minted: Minted,
+) -> Result<Asset> {
+    // The name the file is brought by, and the file its bytes are read from.
+    let (source, bytes) = match arrival {
+        Arrival::File(path) => (path, path),
+        Arrival::Linked { name, twin } => (Path::new(name), twin),
+    };
     let mut new = new;
     // A picture of a fact is a picture of its card: the card is what the
     // trash takes it with and what the gallery shows it on.
@@ -217,8 +273,8 @@ pub fn attach_minted(
             .ok_or_else(|| Error::not_found("trial", trial_id))?;
     }
 
-    if !source.is_file() {
-        return Err(Error::refused("asset.fileMissing").param("path", source.display().to_string()));
+    if !bytes.is_file() {
+        return Err(Error::refused("asset.fileMissing").param("path", bytes.display().to_string()));
     }
     let original_name = source
         .file_name()
@@ -234,15 +290,14 @@ pub fn attach_minted(
     // file already under it is named where it lies (v0.164, FR-04 4.3);
     // what has no folder - a style's picture, a card's, a work of a space
     // with no media folder - is copied into the space's own `media/`.
-    let (stored, copied) = match placement(conn, profile_id, &new, &kind, source) {
-        Some(Placement::InPlace(path)) => (path, false),
+    let (stored, landed) = match placement(conn, profile_id, &new, &kind, source) {
+        Some(Placement::InPlace(path)) => (path, Landed::InPlace),
         Some(Placement::Into(path)) => {
-            std::fs::copy(source, &path).map_err(|cause| {
-                Error::refused("asset.copyFailed")
-                    .param("path", source.display().to_string())
-                    .param("cause", cause.to_string())
-            })?;
-            (path, true)
+            let landed = match arrival {
+                Arrival::File(source) => bring_into(conn, profile_id, source, &path)?,
+                Arrival::Linked { twin, .. } => link_into(twin, &path)?,
+            };
+            (path, landed)
         }
         None => {
             let stored = media_dir.join(stored_name(minted.id(), source));
@@ -257,12 +312,12 @@ pub fn attach_minted(
                     minted.id()
                 )));
             }
-            std::fs::copy(source, &stored).map_err(|cause| {
+            std::fs::copy(bytes, &stored).map_err(|cause| {
                 Error::refused("asset.copyFailed")
-                    .param("path", source.display().to_string())
+                    .param("path", bytes.display().to_string())
                     .param("cause", cause.to_string())
             })?;
-            (stored, true)
+            (stored, Landed::Copied)
         }
     };
     let label = new
@@ -294,9 +349,16 @@ pub fn attach_minted(
         // The row is what makes the copy an asset; without it the file is
         // litter, and litter in the workspace's own directory is litter a
         // backup carries forever. A file named where it lay is the
-        // person's, and stays.
-        if copied {
-            let _ = std::fs::remove_file(&stored);
+        // person's, and stays; a file moved in goes back where it was.
+        match landed {
+            // A link taken away is one name of the file: the other stays.
+            Landed::Copied | Landed::Linked => {
+                let _ = std::fs::remove_file(&stored);
+            }
+            Landed::Moved => {
+                let _ = crate::folder::move_file(&stored, source);
+            }
+            Landed::InPlace => {}
         }
         return Err(cause.into());
     }
@@ -321,13 +383,101 @@ enum Placement {
     Into(PathBuf),
 }
 
-/// The subfolder of a work's folder a file of this kind goes to (FR-04 4.2):
-/// the folder's own level is for what the work is finished as.
-fn subfolder_for(kind: &str) -> &'static str {
+/// The folder inside a work's folder a file of this kind goes to (FR-04
+/// 4.2): the space's own for the role, since v0.191 - a clip and a sound
+/// by what they are when they play no role. A step that climbs, or holds
+/// what no folder name may, is passed over.
+fn subfolder_for(dir: &Path, subfolders: &Subfolders, kind: &str, file_name: &str) -> PathBuf {
+    use crate::media_kind::{MediaKind, by_name};
+    let steps = match kind {
+        COVER => &subfolders.cover,
+        CANDIDATE => &subfolders.candidate,
+        _ => match by_name(file_name) {
+            MediaKind::Video => &subfolders.video,
+            MediaKind::Audio => &subfolders.audio,
+            _ => &subfolders.raw,
+        },
+    };
+    steps
+        .split(['/', '\\'])
+        .map(crate::folder::as_name)
+        .filter(|step| !step.is_empty() && step != "." && step != "..")
+        .fold(dir.to_path_buf(), |path, step| path.join(step))
+}
+
+/// How a file came to be where its record names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Landed {
+    /// Named where it lay.
+    InPlace,
+    Copied,
+    /// Taken from where it was.
+    Moved,
+    /// A new name of a file the space holds.
+    Linked,
+}
+
+/// Bring a file into a work's folder (v0.191): copied, or - where the space
+/// moves what it brings in - moved, unless a record names it where it lies:
+/// moving that one would take the file from under its record.
+fn bring_into(conn: &Connection, profile_id: &str, source: &Path, to: &Path) -> Result<Landed> {
+    let moving = crate::profile::config_for(conn, profile_id)?.files().bring == Bringing::Move
+        && !recorded_at(conn, source)?;
+    let done = if moving {
+        crate::folder::move_file(source, to).map(|()| Landed::Moved)
+    } else {
+        std::fs::copy(source, to)
+            .map(|_| Landed::Copied)
+            .map_err(|cause| cause.to_string())
+    };
+    done.map_err(|cause| {
+        Error::refused("asset.copyFailed")
+            .param("path", source.display().to_string())
+            .param("cause", cause)
+    })
+}
+
+/// A hard link of `twin` at `to`, or a copy where the disk makes none - a
+/// media folder spread over two drives.
+fn link_into(twin: &Path, to: &Path) -> Result<Landed> {
+    if std::fs::hard_link(twin, to).is_ok() {
+        return Ok(Landed::Linked);
+    }
+    std::fs::copy(twin, to)
+        .map(|_| Landed::Copied)
+        .map_err(|cause| {
+            Error::refused("asset.copyFailed")
+                .param("path", twin.display().to_string())
+                .param("cause", cause.to_string())
+        })
+}
+
+/// Whether a record names the file at `path`.
+fn recorded_at(conn: &Connection, path: &Path) -> Result<bool> {
+    let paths: Vec<String> = conn
+        .prepare("SELECT path FROM asset")?
+        .query_map([], |row| row.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(paths
+        .iter()
+        .any(|one| crate::folder::same_place(Path::new(one), path)))
+}
+
+/// What a file is to its work, as its name says it.
+fn role_of(kind: &str, file_name: &str) -> crate::naming::Role {
+    use crate::media_kind::{MediaKind, by_name};
+    use crate::naming::Role;
     match kind {
-        COVER => "images",
-        CANDIDATE => "candidates",
-        _ => "raw",
+        COVER => Role::Cover,
+        CANDIDATE => Role::Candidate,
+        crate::scene_frame::FRAME => Role::Still,
+        crate::scene_frame::VIDEO => Role::Clip,
+        _ => match by_name(file_name) {
+            MediaKind::Audio => Role::Audio,
+            MediaKind::Video => Role::Video,
+            MediaKind::Image => Role::Picture,
+            MediaKind::Other => Role::File,
+        },
     }
 }
 
@@ -397,17 +547,46 @@ fn into_work_folder(
             .path
             .ok_or_else(|| Error::refused("asset.noFolder"))?,
     );
-    let (dir, name) = match crate::folder::named_prefix(conn, &config, &work) {
-        // A folder many works share names a work's files after it.
-        Some(prefix) => (dir, crate::folder::name_after(&prefix, file_name)),
-        None => (dir.join(subfolder_for(kind)), file_name.to_owned()),
-    };
-    std::fs::create_dir_all(&dir).map_err(|cause| {
+    // A folder many works share names a work's files after it.
+    if let Some(prefix) = crate::folder::named_prefix(conn, &config, &work) {
+        made(&dir)?;
+        return Ok(crate::folder::free_name(
+            &dir,
+            &crate::folder::name_after(&prefix, file_name),
+        ));
+    }
+    let files = config.files();
+    let dir = subfolder_for(&dir, &files.subfolders, kind, file_name);
+    made(&dir)?;
+    let path = Path::new(file_name);
+    let filling = crate::naming::Filling::of(
+        &config,
+        &work,
+        role_of(kind, file_name),
+        &path
+            .file_stem()
+            .map(|stem| stem.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+    );
+    let extension = path
+        .extension()
+        .map(|extension| extension.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    Ok(crate::naming::name_in(
+        &dir,
+        &files.naming,
+        &filling,
+        &extension,
+    ))
+}
+
+/// A folder made, or the refusal that says why it could not be.
+fn made(dir: &Path) -> Result<()> {
+    std::fs::create_dir_all(dir).map_err(|cause| {
         Error::refused("folder.createFailed")
             .param("path", dir.display().to_string())
             .param("cause", cause.to_string())
-    })?;
-    Ok(crate::folder::free_name(&dir, &name))
+    })
 }
 
 /// Whether kilna keeps these bytes itself - a copy in the space's own
@@ -830,8 +1009,9 @@ pub fn set_names(
 /// its work's folder - the opposite of "copy into the workspace" (FR-14).
 ///
 /// The place a file of its kind would have taken had it arrived with the
-/// folder already there ([`into_work_folder`]), under the name it arrived
-/// with, or the name it is stored as when it came with none. Refused when
+/// folder already there ([`into_work_folder`]), named as the space names
+/// what comes in - from the name it arrived with, or the name it is stored
+/// as when it came with none. Refused when
 /// the bytes are not kilna's to move - a file already in a work's folder,
 /// or named where it lay, is the person's - when the file belongs to no
 /// work, and when the work has no folder to receive it, with the reason the

@@ -4,7 +4,14 @@ import { queryOptions } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import { whatWorked } from '@/lib/api/analytics'
 import { listReleaseAssets, listWorkAssets, listCovers } from '@/lib/api/assets'
-import { mediaDirectory, mediaRoot, workFiles, workFolder } from '@/lib/api/folders'
+import {
+  filesConfigDefault,
+  mediaDirectory,
+  mediaRoot,
+  renamePlan,
+  workFiles,
+  workFolder,
+} from '@/lib/api/folders'
 import {
   activeRuns,
   activeTasks,
@@ -291,6 +298,14 @@ export const queries = {
       queryFn: shortStyleDefault,
       staleTime: Infinity,
     }),
+  filesConfigDefault: () =>
+    queryOptions({
+      queryKey: keys.filesConfigDefault,
+      queryFn: filesConfigDefault,
+      staleTime: Infinity,
+    }),
+  renamePlan: (workId: string) =>
+    queryOptions({ queryKey: keys.renamePlan(workId), queryFn: () => renamePlan(workId) }),
 
   scoreHistory: (workId: string) =>
     queryOptions({ queryKey: keys.scoreHistory(workId), queryFn: () => scoreHistory(workId) }),

@@ -10,7 +10,6 @@ import { say } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
-import { MediaFolderField } from '@/features/settings/MediaFolderField'
 import { IntakeDialog } from '@/features/intake/IntakeDialog'
 import { AnalyticsImportDialog } from '@/features/releases/AnalyticsImportDialog'
 import {
@@ -211,9 +210,8 @@ export function DataSection() {
           </FieldGroup>
         )}
 
-        {/* Where the work's media lives outside the workspace: a place on this
-            machine, beside the place the workspace itself lives. */}
-        <MediaFolderField />
+        {/* The media folder lives with the rest of the space's files, in
+            Files (v0.191). */}
       </section>
 
       {/* Looking after the space (v0.114): its size, an examination of it,

@@ -70,6 +70,17 @@ pub fn workspace_with_media() -> (Connection, String, tempfile::TempDir) {
     (conn, profile_id, media)
 }
 
+/// Keep the names files come with in the space's works' folders, as a
+/// test that finds a file by its name needs: the line's own way names them
+/// by a template since v0.191.
+pub fn keep_names(conn: &Connection, profile_id: &str) {
+    let mut config = crate::profile::config_for(conn, profile_id).unwrap();
+    let mut files = config.files();
+    files.naming.by_template = false;
+    config.files = Some(files);
+    crate::profile::update_config(conn, profile_id, &config).unwrap();
+}
+
 /// A workspace on disk, with the shipped profile active - for a gesture that
 /// finds its files beside the database, as the window's workspace has them.
 pub fn workspace_on_disk() -> (Connection, String, tempfile::TempDir) {

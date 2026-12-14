@@ -1,11 +1,13 @@
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
-import type { Asset, NewAsset } from '@/lib/api/types'
+import type { Asset, NewAsset, Twin } from '@/lib/api/types'
 import { bytesOf } from '@/lib/compose'
 
 // Files kept in the workspace, and the covers among them.
 
-export const attachAsset = (source: string, asset: NewAsset) =>
-  invoke<Asset>('attach_asset', { source, asset })
+/** Bring a file in. `twin` is what the person chose for a file the space
+ *  already has, when the space asked (v0.191). */
+export const attachAsset = (source: string, asset: NewAsset, twin?: Twin) =>
+  invoke<Asset>('attach_asset', { source, asset, twin: twin ?? null })
 export const listWorkAssets = (workId: string) => invoke<Asset[]>('list_work_assets', { workId })
 /** The files attached to one release - its thumbnail, its subtitles - oldest first. */
 export const listReleaseAssets = (releaseId: string) =>
@@ -14,8 +16,8 @@ export const listReleaseAssets = (releaseId: string) =>
 export const listCovers = () => invoke<[string, string][]>('list_covers')
 export const detachAsset = (id: string) => invoke<void>('detach_asset', { id })
 /** A picture pasted straight onto a work - a candidate for its cover. */
-export const pasteAsset = (bytes: Uint8Array, name: string, asset: NewAsset) =>
-  invoke<Asset>('paste_asset', { bytes: Array.from(bytes), name, asset })
+export const pasteAsset = (bytes: Uint8Array, name: string, asset: NewAsset, twin?: Twin) =>
+  invoke<Asset>('paste_asset', { bytes: Array.from(bytes), name, asset, twin: twin ?? null })
 /** Call a file kept in the space's own `media/` something else, or `null` to
  *  go back to the name it arrived under. Recorded, so an undo takes it back.
  *  A file anywhere else is renamed on disk: `renameWorkFile`. */

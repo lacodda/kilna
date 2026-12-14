@@ -176,7 +176,11 @@ const namedByBackend = (key) =>
   key.startsWith('plugins.why.') ||
   // The words of a proposal's body, which the backend writes out whole in
   // the window's language (`speech.rs`).
-  key.startsWith('proposalBody.')
+  key.startsWith('proposalBody.') ||
+  // What a file is to its work, in the names the template gives files
+  // (v0.191): the backend says it in the space's language (`naming.rs`),
+  // and holds every role to every locale.
+  key.startsWith('files.naming.role.')
 for (const key of sourceStems) {
   if (namedByBackend(key) || whole.has(key)) continue
   if (built.some((prefix) => key.startsWith(prefix))) continue

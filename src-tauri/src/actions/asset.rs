@@ -4,12 +4,27 @@
 use std::path::Path;
 
 use rusqlite::Connection;
+use serde::{Deserialize, Serialize};
 
-use super::gesture;
+use super::{Act, gesture};
 use crate::asset::{self, Asset, NewAsset};
 use crate::error::{Error, Result};
 use crate::journal::Record;
+use crate::profile::config::{DuplicatesAction, DuplicatesScope};
+use crate::work::Work;
 use crate::work_files::{Content, FileRole, WorkFile};
+
+/// What a person chose for a file the space already has, when the space
+/// asks (v0.191).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub enum Twin {
+    /// Bring a copy all the same.
+    Copy,
+    /// Bring a hard link of the file that is there: a name of its own, and
+    /// no more bytes on the disk.
+    Link,
+}
 
 /// Copy a file into the workspace and attach it to a work, a release or a
 /// style.
@@ -24,41 +39,168 @@ pub fn attach(conn: &Connection, media: &Path, source: &str, new: NewAsset) -> R
         let minted = act.mint();
         let attached =
             asset::attach_minted(act, act.profile_id(), media, Path::new(source), new, minted)?;
-
-        let named = Record::new("asset.attached").param(
-            "name",
-            attached
-                .original_name
-                .clone()
-                .or_else(|| attached.label.clone())
-                .unwrap_or_default(),
-        );
-        // A file attached to a release belongs to no work, and the feed's
-        // line is about the file either way.
-        act.journal(match attached.work_id.as_deref() {
-            Some(work_id) => named.about("work", work_id.to_owned()),
-            None => named,
-        });
+        tell_attached(act, &attached);
         Ok(attached)
     })
+}
+
+/// Attach a file brought as `name` as a hard link of `twin`, a file of the
+/// space that holds its bytes (v0.191).
+fn attach_linked(
+    conn: &Connection,
+    media: &Path,
+    name: &str,
+    twin: &Path,
+    new: NewAsset,
+) -> Result<Asset> {
+    gesture(conn, "asset.attach", |act| {
+        act.param("source", name);
+        act.param("linked", twin.display().to_string());
+        act.json("asset", &new)?;
+        let minted = act.mint();
+        let attached =
+            asset::attach_linked_minted(act, act.profile_id(), media, name, twin, new, minted)?;
+        tell_attached(act, &attached);
+        Ok(attached)
+    })
+}
+
+/// The feed's line of a file attached.
+fn tell_attached(act: &Act<'_>, attached: &Asset) {
+    let named = Record::new("asset.attached").param(
+        "name",
+        attached
+            .original_name
+            .clone()
+            .or_else(|| attached.label.clone())
+            .unwrap_or_default(),
+    );
+    // A file attached to a release belongs to no work, and the feed's line
+    // is about the file either way.
+    act.journal(match attached.work_id.as_deref() {
+        Some(work_id) => named.about("work", work_id.to_owned()),
+        None => named,
+    });
 }
 
 /// A file brought into a work by a person or a generator (v0.190): dropped
 /// on its Files tab, picked with "Attach a file", made by a plugin. When
 /// the work already has its bytes under some name, nothing is copied: the
 /// file there is worn as the cover, or given the role it was brought for,
-/// or named in a refusal (see [`worn_or_refused`]). What is not a work's is
-/// attached as [`attach`] attaches it.
-pub fn bring(conn: &Connection, media: &Path, source: &str, new: NewAsset) -> Result<Asset> {
+/// or named in a refusal (see [`worn_or_refused`]). Where the space looks
+/// for its files everywhere (v0.191), a file of another work is linked in,
+/// or named in a refusal, as the space says. `twin` is what the person
+/// chose when the space asked. What is not a work's is attached as
+/// [`attach`] attaches it.
+pub fn bring(
+    conn: &Connection,
+    media: &Path,
+    source: &str,
+    new: NewAsset,
+    twin: Option<Twin>,
+) -> Result<Asset> {
     // A file under the media folder is recorded where it lies, and no bytes
     // are copied: it is the file the person chose, not a twin of it.
     if under_the_media_folder(conn, &new, Path::new(source))? {
         return attach(conn, media, source, new);
     }
-    if let Some(there) = already_there(conn, &new, || Content::of_file(Path::new(source)))? {
-        return worn_or_refused(conn, media, &there, &new);
+    // A copy the person asked for, knowing the space has the file.
+    if twin == Some(Twin::Copy) {
+        return attach(conn, media, source, new);
     }
-    attach(conn, media, source, new)
+    let Some(work) = work_of(conn, &new)? else {
+        return attach(conn, media, source, new);
+    };
+    let Some(content) = Content::of_file(Path::new(source)) else {
+        return attach(conn, media, source, new);
+    };
+    let name = Path::new(source)
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    match found(conn, &work, &content)? {
+        None => attach(conn, media, source, new),
+        Some(Found::InWork(there, _)) if twin == Some(Twin::Link) => {
+            attach_linked(conn, media, &name, Path::new(&there.path), new)
+        }
+        Some(Found::InWork(there, action)) => {
+            worn_or_refused(conn, media, &(work, there), &new, action)
+        }
+        Some(Found::Elsewhere(there)) => linked_or_refused(conn, media, &name, &there, new, twin),
+    }
+}
+
+/// Where a file a work is brought already lies in the space.
+enum Found {
+    /// Among the work's own files, with what the space does with one.
+    InWork(WorkFile, DuplicatesAction),
+    /// In the folder of another work, as the space looks everywhere.
+    Elsewhere(Elsewhere),
+}
+
+/// A file of another work, and what the space does with one.
+struct Elsewhere {
+    path: std::path::PathBuf,
+    name: String,
+    action: DuplicatesAction,
+}
+
+/// Where the space already holds `content`, as its rule for duplicates
+/// says where to look.
+fn found(conn: &Connection, work: &Work, content: &Content) -> Result<Option<Found>> {
+    let rule = crate::profile::config_for(conn, &work.profile_id)?
+        .files()
+        .duplicates;
+    if let Some(there) = crate::work_files::already_in(conn, work, content)? {
+        return Ok(Some(Found::InWork(there, rule.action)));
+    }
+    if rule.scope != DuplicatesScope::Space {
+        return Ok(None);
+    }
+    let Some(path) = crate::duplicates::same_in_space(conn, &work.profile_id, content)? else {
+        return Ok(None);
+    };
+    let root = crate::folder::root(conn, &work.profile_id)?.unwrap_or_default();
+    let name = path
+        .strip_prefix(&root)
+        .unwrap_or(&path)
+        .components()
+        .map(|step| step.as_os_str().to_string_lossy().into_owned())
+        .collect::<Vec<_>>()
+        .join("/");
+    Ok(Some(Found::Elsewhere(Elsewhere {
+        path,
+        name,
+        action: rule.action,
+    })))
+}
+
+/// A file of another work, for one brought in again: linked in when the
+/// space links or the person chose to, refused otherwise - asking, where
+/// the space asks.
+fn linked_or_refused(
+    conn: &Connection,
+    media: &Path,
+    name: &str,
+    there: &Elsewhere,
+    new: NewAsset,
+    twin: Option<Twin>,
+) -> Result<Asset> {
+    if twin == Some(Twin::Link) || (twin.is_none() && there.action == DuplicatesAction::Link) {
+        return attach_linked(conn, media, name, &there.path, new);
+    }
+    Err(Error::refused("asset.alreadyInSpace")
+        .param("name", there.name.clone())
+        .param("path", there.path.display().to_string())
+        .param("ask", there.action == DuplicatesAction::Ask))
+}
+
+/// The work a new file is for, when it is for one.
+fn work_of(conn: &Connection, new: &NewAsset) -> Result<Option<Work>> {
+    match new.work_id.as_deref() {
+        Some(work_id) => crate::work::get(conn, work_id),
+        None => Ok(None),
+    }
 }
 
 /// Whether a file for a work lies under the media folder of the work's
@@ -80,36 +222,18 @@ pub(crate) fn under_the_media_folder(
     Ok(crate::folder::lies_under(source, Path::new(&root)))
 }
 
-/// The file of the work a new file is for that already holds what it
-/// would bring - asked only of a file for a work.
-fn already_there(
-    conn: &Connection,
-    new: &NewAsset,
-    content: impl FnOnce() -> Option<Content>,
-) -> Result<Option<(crate::work::Work, WorkFile)>> {
-    let Some(work_id) = new.work_id.as_deref() else {
-        return Ok(None);
-    };
-    let Some(work) = crate::work::get(conn, work_id)? else {
-        return Ok(None);
-    };
-    let Some(content) = content() else {
-        return Ok(None);
-    };
-    Ok(crate::work_files::already_in(conn, &work, &content)?.map(|file| (work, file)))
-}
-
 /// A file the work already has, for one brought in again. Brought as the
 /// cover, the file there is worn. Brought for another role - a candidate
 /// for the cover, a still, a clip - a file of the work's folder that does
 /// not play it yet is given it where it lies, and nothing is copied.
 /// Anything else is refused, with the name the person knows the file by,
-/// so the window can show where it lies.
+/// so the window can show where it lies - and asks, where the space asks.
 fn worn_or_refused(
     conn: &Connection,
     media: &Path,
-    (work, there): &(crate::work::Work, WorkFile),
+    (work, there): &(Work, WorkFile),
     new: &NewAsset,
+    action: DuplicatesAction,
 ) -> Result<Asset> {
     let kind = new.kind.as_deref().map(str::trim);
     if kind == Some(asset::COVER) {
@@ -133,7 +257,7 @@ fn worn_or_refused(
             return attach(conn, media, &there.path, new.clone());
         }
     }
-    Err(already_there_refusal(there))
+    Err(already_there_refusal(there).param("ask", action == DuplicatesAction::Ask))
 }
 
 /// The refusal of a file a work already has, naming it as the Files tab
@@ -149,33 +273,38 @@ pub(crate) fn already_there_refusal(there: &WorkFile) -> Error {
 
 /// Take a picture straight from the clipboard and attach it to a work - a
 /// candidate for its cover, pasted from a generator's page. A picture the
-/// work already has is not kept twice (v0.190).
+/// work already has is not kept twice (v0.190), nor one of another work
+/// where the space looks everywhere (v0.191); `twin` is what the person
+/// chose when the space asked.
 pub fn paste(
     conn: &Connection,
     media: &Path,
     bytes: &[u8],
     name: &str,
     new: NewAsset,
+    twin: Option<Twin>,
 ) -> Result<Asset> {
-    if let Some(there) = already_there(conn, &new, || Some(Content::of_bytes(bytes)))? {
-        return worn_or_refused(conn, media, &there, &new);
+    if twin != Some(Twin::Copy)
+        && let Some(work) = work_of(conn, &new)?
+    {
+        match found(conn, &work, &Content::of_bytes(bytes))? {
+            None => {}
+            Some(Found::InWork(there, action)) => {
+                if twin == Some(Twin::Link) {
+                    return attach_linked(conn, media, name, Path::new(&there.path), new);
+                }
+                return worn_or_refused(conn, media, &(work, there), &new, action);
+            }
+            Some(Found::Elsewhere(there)) => {
+                return linked_or_refused(conn, media, name, &there, new, twin);
+            }
+        }
     }
     gesture(conn, "asset.attach", |act| {
         act.param("source", format!("<pasted: {name}>"));
         act.json("asset", &new)?;
         let attached = asset::attach_bytes(act, act.profile_id(), media, bytes, name, new)?;
-        let named = Record::new("asset.attached").param(
-            "name",
-            attached
-                .original_name
-                .clone()
-                .or_else(|| attached.label.clone())
-                .unwrap_or_default(),
-        );
-        act.journal(match attached.work_id.as_deref() {
-            Some(work_id) => named.about("work", work_id.to_owned()),
-            None => named,
-        });
+        tell_attached(act, &attached);
         Ok(attached)
     })
 }
@@ -434,11 +563,14 @@ mod tests {
             "{}",
             dropped.path
         );
+        // Named by the space's template, the line's own until it says
+        // otherwise (v0.191): the work, what the file is to it, a number.
         assert!(
-            dropped.path.contains("raw") && dropped.path.ends_with("take.wav"),
+            dropped.path.contains("raw") && dropped.path.ends_with("Harbour lights - audio 01.wav"),
             "{}",
             dropped.path
         );
+        assert_eq!(dropped.original_name.as_deref(), Some("take.wav"));
         assert!(take.is_file(), "the original stays where it was");
 
         let kept = root.join("cover.png");
@@ -598,8 +730,8 @@ mod tests {
         let landed = Path::new(&moved.path).to_path_buf();
         assert!(crate::folder::lies_under(&landed, &root), "{}", moved.path);
         assert!(
-            moved.path.contains("raw") && moved.path.ends_with("take.wav"),
-            "by its kind, under the name it came with: {}",
+            moved.path.contains("raw") && moved.path.ends_with("Harbour lights - audio 01.wav"),
+            "by its kind, under the name the space gives it: {}",
             moved.path
         );
         assert!(landed.is_file() && !in_media.exists(), "moved, not copied");

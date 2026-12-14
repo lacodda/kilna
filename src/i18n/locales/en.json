@@ -1541,7 +1541,29 @@
     "forgetConfirm": "Remove the record",
     "alreadyThere": "The work already has this file: {{name}}",
     "showIt": "Show",
-    "someAlreadyThere": "Added {{added}}, skipped {{skipped}}: the work already has them"
+    "someAlreadyThere": "Added {{added}}, skipped {{skipped}}: the work already has them",
+    "someAlreadyInSpace": "Added {{added}}, skipped {{skipped}}: the space already has them",
+    "naming": {
+      "variable": {
+        "title": "title",
+        "kind": "kind",
+        "role": "role",
+        "n": "n",
+        "date": "date",
+        "original": "original"
+      },
+      "role": {
+        "cover": "cover",
+        "candidate": "candidate",
+        "still": "still",
+        "clip": "clip",
+        "video": "video",
+        "audio": "audio",
+        "picture": "picture",
+        "file": "file"
+      }
+    },
+    "alreadyInSpace": "The space already has this file: {{name}}."
   },
   "viewer": {
     "previous": "The file before",
@@ -2822,7 +2844,8 @@
     "work.unpinTier": "letting the score decide the tier",
     "asset.relink": "finding a file again",
     "file.rename": "renaming a file",
-    "file.merge": "cleaning up duplicates"
+    "file.merge": "cleaning up duplicates",
+    "file.renameAll": "naming files by the template"
   },
   "stage": {
     "label": "Stage",
@@ -3192,7 +3215,8 @@
       "title": "Result",
       "hint": "the final one is the release's preview: the catalogue, the calendar and the header show it",
       "pick": "Add a picture",
-      "added": "Picture added",
+      "added_one": "Picture added",
+      "added_other": "{{count}} pictures added",
       "pasted": "Picture pasted",
       "chosen": "That is the cover now",
       "pictures": "Pictures",
@@ -3323,7 +3347,8 @@
       "title": "Result of the frame",
       "pick": "Add a picture or a loop",
       "files": "Pictures and clips",
-      "added": "Added to the frame’s results.",
+      "added_one": "Added to the frame’s results.",
+      "added_other": "{{count}} files added to the frame’s results.",
       "none": "A still or an mp4 loop the generator made goes here: pick it, drop it, or paste a picture with Ctrl+V.",
       "remove": "Take it out",
       "pasted": "Pasted into the frame’s results.",
@@ -3362,7 +3387,8 @@
       "spaces": "Spaces",
       "skills": "Skills",
       "about": "About kilna",
-      "shorts": "Shorts"
+      "shorts": "Shorts",
+      "files": "Files"
     },
     "hint": {
       "general": "How the window looks and speaks.",
@@ -3375,7 +3401,8 @@
       "spaces": "The folders kilna keeps your works in: make, rename, trash.",
       "skills": "Buttons and methods: what the assistant and agents are asked to do.",
       "about": "The version, updates, and what to send when something breaks.",
-      "shorts": "What a short looks like: the blocks of its frame and its variants."
+      "shorts": "What a short looks like: the blocks of its frame and its variants.",
+      "files": "The media folder, how files come into a work, and what they are called there."
     },
     "groups": {
       "app": "Application",
@@ -4026,7 +4053,8 @@
       "moveFailed": "Could not move “{{path}}”: {{cause}}",
       "notMissing": "“{{name}}” is where its record says: there is nothing to find.",
       "relinkOutside": "{{path}} lies outside the media folder and the space: kilna shows no file from there.",
-      "alreadyThere": "The work already has this file: {{name}}."
+      "alreadyThere": "The work already has this file: {{name}}.",
+      "alreadyInSpace": "The space already has this file: {{name}}."
     },
     "clone": {
       "needsTitle": "A clone is given a title."
@@ -6965,5 +6993,96 @@
     "merged_other": "{{count}} copies sent to the recycle bin, {{size}} freed.",
     "notBinned_one": "{{count}} file could not go to the recycle bin and stays where it is.",
     "notBinned_other": "{{count}} files could not go to the recycle bin and stay where they are."
+  },
+  "twin": {
+    "titleOne": "“{{name}}” is here already",
+    "title_one": "{{count}} file is here already",
+    "title_other": "{{count}} files are here already",
+    "body": "The space has the same bytes under another name. Bring a second copy, or leave them out.",
+    "bodyLink": "Another work holds the same bytes. Link them in to give this work its own name for the same file, with nothing more on the disk.",
+    "inWork": "This work has it as {{name}}",
+    "inSpace": "In the space as {{name}}",
+    "skip": "Leave out",
+    "copy": "Bring a copy",
+    "link": "Link in"
+  },
+  "naming": {
+    "open": "Name by template",
+    "title": "Name the files by the template",
+    "body": "Each file of the work's folder as it is called now and as the space's template calls it. Files already named by it stay as they are. Undo puts every name back.",
+    "list": "Renamings",
+    "becomes": "becomes",
+    "nothing": "Every file is named by the template already.",
+    "failed": "Could not read the folder.",
+    "cancel": "Cancel",
+    "confirm_one": "Rename {{count}} file",
+    "confirm_other": "Rename {{count}} files",
+    "renamed_one": "{{count}} file renamed by the template.",
+    "renamed_other": "{{count}} files renamed by the template.",
+    "renameFailed": "Could not rename the files."
+  },
+  "filesSettings": {
+    "look": "The Files tab",
+    "lookHint": "How a work's files open, and what is never listed.",
+    "view": "Opens as",
+    "hidden": "Never listed",
+    "hiddenPlaceholder": "*.tmp",
+    "hiddenRemove": "Stop hiding {{tag}}",
+    "hiddenHint": "A name or a mask with * and ?. desktop.ini, Thumbs.db and names starting with a dot are hidden always.",
+    "bring": "Bringing a file in",
+    "bringHint": "What happens to a file taken from elsewhere on the disk, and where in the work's folder it lands.",
+    "bringAs": {
+      "copy": "Copy",
+      "copyHint": "The file stays where it was; the work gets its own copy.",
+      "move": "Move",
+      "moveHint": "The file goes into the work's folder. One the space already records elsewhere is copied all the same."
+    },
+    "subfoldersHint": "The folder inside the work's folder a file lands in, by what it is. Empty is the work's folder itself.",
+    "subfolder": {
+      "cover": "Covers",
+      "candidate": "Cover candidates",
+      "video": "Video",
+      "audio": "Audio",
+      "raw": "Everything else"
+    },
+    "subfolderTop": "the work's folder",
+    "naming": "Names",
+    "namingHint": "What a file brought into a work is called there.",
+    "byTemplate": "Name files by the template",
+    "template": "Template",
+    "variables": "Variables",
+    "variablesHint": "Click one to add it. {n} is the number, two digits; a template without it gets (2), (3) when names meet.",
+    "example": {
+      "label": "Example",
+      "title": "Harbour lights",
+      "kind": "Song"
+    },
+    "unknown": "Not a variable: {{names}}. It is left as written.",
+    "language": "Roles in",
+    "languageIs": {
+      "window": "The window's language",
+      "en": "English",
+      "ru": "Russian"
+    },
+    "stripTails": "Strip what generators add to a name",
+    "stripTailsHint": "Ids, hashes and marks like “4x” or “[0m00s-5m05s]” come off the original name.",
+    "duplicates": "A file the space has already",
+    "duplicatesHint": "The same bytes brought in a second time.",
+    "scope": "Look for it",
+    "scopeIs": {
+      "work": "In the work",
+      "workHint": "Only the files of the work it is brought into.",
+      "space": "In the whole space",
+      "spaceHint": "Every work's files and the whole media folder."
+    },
+    "action": "Then",
+    "actionIs": {
+      "skip": "Leave it out",
+      "skipHint": "It is not brought in, and the window says where it is.",
+      "ask": "Ask",
+      "askHint": "The window asks what to do each time.",
+      "link": "Link it in",
+      "linkHint": "A hard link: the work gets a name of its own, the disk holds the file once."
+    }
   }
 }
