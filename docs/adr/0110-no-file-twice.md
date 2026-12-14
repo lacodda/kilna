@@ -55,6 +55,9 @@ cleans up the duplicates already there.**
     "Added N, skipped M" for a batch.
   - A still or a clip brought for a scene is hung where the folder holds it.
     One the scene already shows is refused the same way.
+  - A file chosen from under the media folder is recorded where it lies, as
+    it always was. It copies nothing, and it is the file the person chose,
+    not a twin of it the work also holds.
 - **Duplicates are found, and cleaned up.** `duplicates::find` reads one work
   or the whole space: the media folder and every file the space records
   elsewhere. It groups files by size, takes hard links as one file, compares
