@@ -22,6 +22,7 @@ import { Radio, RadioGroup } from '@/components/ui/radio-group'
 import { TagInput } from '@/components/ui/tag-input'
 import { Section } from '@/features/cover/Section'
 import { MediaFolderField } from '@/features/settings/MediaFolderField'
+import { DuplicatesField } from '@/features/settings/Upkeep'
 import { useProfileDraft } from '@/features/settings/useProfileDraft'
 
 /** The variables a template fills, by their English names. */
@@ -185,6 +186,10 @@ export function FilesSection() {
                 </Radio>
               ))}
             </RadioGroup>
+            {/* The files the space holds twice already (v0.190): found and
+                cleaned up here, beside the rule that keeps more from coming
+                in (v0.191). */}
+            <DuplicatesField />
           </Section>
         </>
       )}

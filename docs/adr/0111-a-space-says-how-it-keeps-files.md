@@ -104,7 +104,8 @@ the problem.
   who wants a copy chooses **Bring a copy**.
 - Moving a file in is never the default. A space opts into it, and a file
   the space records elsewhere is never moved.
-- The media folder moved from Settings → Data to Settings → Files. The
-  rest of Data is about the database.
+- The media folder and the reading for duplicates across the space moved
+  from Settings → Data to Settings → Files. What stays in Data is about the
+  database: backups, history, the log, what comes in from elsewhere.
 - Wish 9723 (a shared folder's files renamed with the work's title) waits:
   renaming by template is offered only for a work's own folder.

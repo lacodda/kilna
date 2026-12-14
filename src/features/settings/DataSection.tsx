@@ -12,13 +12,7 @@ import { FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { IntakeDialog } from '@/features/intake/IntakeDialog'
 import { AnalyticsImportDialog } from '@/features/releases/AnalyticsImportDialog'
-import {
-  DuplicatesField,
-  ExamineField,
-  HistoryField,
-  KeptBackups,
-  StorageField,
-} from '@/features/settings/Upkeep'
+import { ExamineField, HistoryField, KeptBackups, StorageField } from '@/features/settings/Upkeep'
 
 /** What a finished gesture says, and where it can be seen when it left something on disk. */
 interface Said {
@@ -220,7 +214,6 @@ export function DataSection() {
         <h3 className="caption">{t('data.groupCare')}</h3>
         <StorageField />
         <ExamineField />
-        <DuplicatesField />
         <HistoryField />
       </section>
 

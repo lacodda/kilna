@@ -109,8 +109,10 @@ describe('how a space keeps its files', () => {
     expect(files.duplicates).toEqual({ scope: 'space', action: 'link' })
   })
 
-  it('keeps the media folder here, beside the rest', async () => {
+  it('keeps the media folder and the reading for duplicates here, beside the rest', async () => {
     await open()
     expect(screen.getByText(en.data.mediaFolder)).toBeVisible()
+    const twice = screen.getByRole('region', { name: en.filesSettings.duplicates })
+    expect(within(twice).getByRole('button', { name: en.duplicates.findInSpace })).toBeVisible()
   })
 })
