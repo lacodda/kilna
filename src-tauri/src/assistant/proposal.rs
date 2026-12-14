@@ -112,6 +112,10 @@ pub struct NoteBefore {
 /// What an answer proposed, if anything.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(tag = "kind", rename_all = "camelCase")]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "a package outgrew the other proposals in v0.185; it moves behind a box of its own in v0.186"
+)]
 pub enum Proposal {
     /// Values along the profile's scoring axes.
     Score {

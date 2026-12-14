@@ -420,7 +420,7 @@ fn a_status_a_tier_and_a_collection_are_handed_back() {
     let (conn, profile_id) = fixtures::workspace();
     let song = fixtures::song(&conn, &profile_id, "Breakwater");
     let shelf = album(&conn, &profile_id, "Coastline");
-    crate::actions::collection::add(&conn, &shelf.id, &[song.id.clone()]).unwrap();
+    crate::actions::collection::add(&conn, &shelf.id, std::slice::from_ref(&song.id)).unwrap();
     crate::actions::work::update(
         &conn,
         &song.id,
