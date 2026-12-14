@@ -41,8 +41,9 @@ from outside.
   reason. A span is `from`..`to` or a `month`. Without either it is 31 days
   from today on the rhythm's clock. `out` reads what is out as steps too,
   `undated` adds what has no day yet, and `every` is every release of the
-  space: a script that links a channel's videos to their releases needs all
-  of them.
+  space, each read whether or not its file is here: a script that links a
+  channel's videos to their releases needs all of them, the ones the person
+  put up from another machine too.
 - **`texts` reads many works' texts in one call.** It takes the works named,
   or every work of a kind, oldest first or, with `newest`, newest first. It
   gives each its standing version per role, or every revision. It is paged

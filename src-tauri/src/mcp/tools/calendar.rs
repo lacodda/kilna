@@ -144,6 +144,7 @@ pub(super) fn outgoing(call: &Call) -> Result<String> {
         span: span.clone(),
         out: every || flag("out"),
         undated: every || flag("undated"),
+        fileless: every,
     };
     let today = today.to_string();
     let door = arg(args, "door");
