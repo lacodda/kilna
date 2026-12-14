@@ -28,7 +28,7 @@ the core does not carry integrations (ADR 0004).
 ## Decision
 
 **A cloud is a plugin.** A manifest may declare a `storage` block, naming
-the service it keeps files in. Such a plugin answers five commands through
+the service it keeps files in. Such a plugin answers six commands through
 the ordinary `run` call, with `"target": "storage"`:
 
 | command  | subject                       | answer `entries`                 |
@@ -38,11 +38,19 @@ the ordinary `run` call, with `"target": "storage"`:
 | `list`   | `remote` (a folder)           | every file and folder under it   |
 | `stat`   | `remote`                      | the one entry, or none           |
 | `remove` | `remote`                      | none                             |
+| `cancel` | `command`, `subject`          | none                             |
 
 An entry is `{ path, size, folder }`. A remote path is absolute, `/`
 between its steps, composed (NFC). `remove` puts the file where the
 service keeps what is deleted, when it has such a place. Progress comes
 as it does for any command, as lines on stderr.
+
+A `put` or a `get` that kilna stops - by hand, or by the clock - is
+followed by one `cancel` naming the command and its subject. A service
+that moves files in a server of its own goes on once the plugin is
+gone: MEGAcmd's server finishes a download into the folder seconds after
+its client was killed. Only the plugin can tell that server to stop, so
+the protocol asks it to; kilna does not wait on the answer.
 
 **Nothing a plugin says is taken on its word.** A `put` is done when the
 entry it answers with has the size of the file sent; a `get` when the file
