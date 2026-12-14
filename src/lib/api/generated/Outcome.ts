@@ -103,4 +103,8 @@ works?: Array<string>,
  * The changes of a package's properties that were kept, by their place
  * in its list (v0.185, ADR 0105).
  */
-properties?: Array<number>, };
+properties?: Array<number>, 
+/**
+ * The stretches a package cut its work from (v0.186).
+ */
+cuts?: Array<string>, };

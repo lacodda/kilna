@@ -117,3 +117,11 @@ title, marks, tags, stage, vibe, star, status, tier, collection and the
 version that stands for a role - each shown as it is and as it would
 become, and kept one by one. See
 [ADR 0105](0105-a-package-changes-a-works-properties.md).
+
+## Amended by ADR 0106 (v0.186)
+
+A package for a new work may make it from another - a short from its clip -
+with the stretches it is cut from, the ideas for its cover and its day in
+the plan, and with the properties a work that is there would be changed by.
+It is made as the card's *Make … from this* makes it, and kept as one gesture. See
+[ADR 0106](0106-a-package-makes-a-work-from-another.md).

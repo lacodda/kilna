@@ -26,6 +26,7 @@ mod conception;
 mod cover;
 mod deliver;
 mod lab;
+mod made_from;
 mod media;
 mod notes;
 mod properties;

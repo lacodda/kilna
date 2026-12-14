@@ -112,10 +112,6 @@ pub struct NoteBefore {
 /// What an answer proposed, if anything.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(tag = "kind", rename_all = "camelCase")]
-#[expect(
-    clippy::large_enum_variant,
-    reason = "a package outgrew the other proposals in v0.185; it moves behind a box of its own in v0.186"
-)]
 pub enum Proposal {
     /// Values along the profile's scoring axes.
     Score {
@@ -186,70 +182,7 @@ pub enum Proposal {
     /// new works, which then need `title` and `kind`. The texts travel here
     /// rather than in the message body, because there are several; the body
     /// is a rendering of the package a person reads before applying it.
-    Work {
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        title: Option<String>,
-        /// The kind of the new work. Not `kind`: that name is the tag that
-        /// says which variant this is.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        work_kind: Option<String>,
-        /// Overview field key to value, already checked against the profile.
-        #[serde(default, skip_serializing_if = "Map::is_empty")]
-        fields: Map<String, Value>,
-        /// Field keys the package named that the profile does not have.
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        unknown_fields: Vec<String>,
-        /// What the work feels like (FR-02). On a new work it is its own; on
-        /// one that has a vibe the author said, it is left alone. Boxed: a
-        /// package is the largest proposal there is, and most carry none.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[ts(optional, as = "Option<crate::work::Vibe>")]
-        vibe: Option<Box<crate::work::Vibe>>,
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        versions: Vec<PackagedVersion>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        score: Option<Marks>,
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        notes: Vec<PackagedNote>,
-        /// The storyboard of a new video, or scenes added to an existing
-        /// one's board. Only for a kind that has a storyboard.
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        scenes: Vec<PackagedScene>,
-        /// Releases to plan, with what each goes out as. An agent that has
-        /// just written a video's board is the one that knows what its
-        /// description should say, and making it propose the release
-        /// separately would mean a second round trip for one half of one
-        /// thought.
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        releases: Vec<PackagedRelease>,
-        /// Trials for an experiment's board, by series, each naming the one
-        /// it varies (v0.95, ADR 0061). Only for a kind that is a lab.
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        trials: Vec<crate::lab::answer::Packaged>,
-        /// Cards for the boards of the work's conception, board by board -
-        /// a new song arrives with its research (v0.100, ADR 0066). Only on
-        /// boards the kind lays out.
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        boards: Vec<PackagedBoard>,
-        /// The items of the space's banks the work takes, each marked used
-        /// by it on the day it stands on when the package is applied
-        /// (v0.179) - as a month's items are.
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        #[ts(optional, as = "Option<Vec<PackagedItem>>")]
-        bank: Vec<PackagedItem>,
-        /// What the package changes about the work that is there - its title,
-        /// marks, tags, stage, vibe, star, status, tier, collection, the
-        /// version that stands for a role - each as it is and as it would
-        /// become, kept one by one (`property:N`, v0.185, ADR 0105).
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        #[ts(optional, as = "Option<Vec<super::property::PropertyChange>>")]
-        properties: Vec<super::property::PropertyChange>,
-        /// What the agent said about those that kilna left out, and why: a
-        /// mark or a stage the profile does not have, a status kilna derives.
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        #[ts(optional, as = "Option<Vec<crate::error::Reason>>")]
-        properties_left_out: Vec<crate::error::Reason>,
-    },
+    Work(Box<WorkPackage>),
     /// A storyboard for the chat's work: scenes added after the last, the
     /// whole board replaced, or numbered scenes revised in place. Made by
     /// an agent outside the window, or by an action of the Scenes tab.
@@ -666,6 +599,123 @@ pub struct PackagedRelease {
     /// proposal that only half fits is worth applying, but not silently.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unknown_fields: Vec<String>,
+}
+
+/// What a package holds (ADR 0016): a whole work, or changes to one. Boxed
+/// in [`Proposal::Work`] since v0.186: it is many times the size of any other
+/// proposal, and a proposal is passed whole wherever it goes.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+pub struct WorkPackage {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// The kind of the new work. Not `kind`: that name is the tag that
+    /// says which variant this is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub work_kind: Option<String>,
+    /// Overview field key to value, already checked against the profile.
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub fields: Map<String, Value>,
+    /// Field keys the package named that the profile does not have.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unknown_fields: Vec<String>,
+    /// What the work feels like (FR-02). On a new work it is its own; on
+    /// one that has a vibe the author said, it is left alone. Boxed: a
+    /// package is the largest proposal there is, and most carry none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, as = "Option<crate::work::Vibe>")]
+    pub vibe: Option<Box<crate::work::Vibe>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub versions: Vec<PackagedVersion>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub score: Option<Marks>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<PackagedNote>,
+    /// The storyboard of a new video, or scenes added to an existing
+    /// one's board. Only for a kind that has a storyboard.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub scenes: Vec<PackagedScene>,
+    /// Releases to plan, with what each goes out as. An agent that has
+    /// just written a video's board is the one that knows what its
+    /// description should say, and making it propose the release
+    /// separately would mean a second round trip for one half of one
+    /// thought.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub releases: Vec<PackagedRelease>,
+    /// Trials for an experiment's board, by series, each naming the one
+    /// it varies (v0.95, ADR 0061). Only for a kind that is a lab.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub trials: Vec<crate::lab::answer::Packaged>,
+    /// Cards for the boards of the work's conception, board by board -
+    /// a new song arrives with its research (v0.100, ADR 0066). Only on
+    /// boards the kind lays out.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub boards: Vec<PackagedBoard>,
+    /// The items of the space's banks the work takes, each marked used
+    /// by it on the day it stands on when the package is applied
+    /// (v0.179) - as a month's items are.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<PackagedItem>>")]
+    pub bank: Vec<PackagedItem>,
+    /// What the package changes about the work that is there - its title,
+    /// marks, tags, stage, vibe, star, status, tier, collection, the
+    /// version that stands for a role - each as it is and as it would
+    /// become, kept one by one (`property:N`, v0.185, ADR 0105).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<super::property::PropertyChange>>")]
+    pub properties: Vec<super::property::PropertyChange>,
+    /// What the agent said about those that kilna left out, and why: a
+    /// mark or a stage the profile does not have, a status kilna derives.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<crate::error::Reason>>")]
+    pub properties_left_out: Vec<crate::error::Reason>,
+    /// The work a new work is made from, and as what - a short from its
+    /// clip, a clip from its song (v0.186, ADR 0106). Made as **Make
+    /// from** makes it: the fields its kind shares, the numbered title,
+    /// the link, and the release its kind goes out through.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub from: Option<PackagedFrom>,
+    /// The stretches of a source the work is cut from, in seconds on the
+    /// source's timeline, in the order they are spliced (v0.186).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<PackagedCut>>")]
+    pub cuts: Vec<PackagedCut>,
+    /// Ideas for the work's cover, read as `propose_cover` reads them
+    /// (v0.186).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<crate::cover::idea::Packaged>>")]
+    pub ideas: Vec<crate::cover::idea::Packaged>,
+    /// What those ideas named that the workspace does not have, left out
+    /// and said.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<crate::cover::idea::Dropped>>")]
+    pub ideas_dropped: Vec<crate::cover::idea::Dropped>,
+}
+
+/// The work a new work is made from, inside a package (v0.186).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+pub struct PackagedFrom {
+    pub work_id: String,
+    pub work_title: String,
+    /// What the link says the source is to it: `donor` unless said.
+    pub role: String,
+    /// The title the new work is given when the package names none - the
+    /// kind's made title as it reads when proposed; numbered again when
+    /// kept.
+    pub made_title: String,
+}
+
+/// A stretch of a source a work is cut from, inside a package (v0.186).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+pub struct PackagedCut {
+    pub source_id: String,
+    pub source_title: String,
+    /// Seconds on the source's timeline, from its start.
+    pub starts_at: f64,
+    pub ends_at: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub label: Option<String>,
 }
 
 /// Cards for one board of a work's conception, inside a package.
@@ -2135,7 +2185,7 @@ mod tests {
 
     #[test]
     fn a_stored_proposal_reads_back_as_it_was_written() {
-        let proposal = Proposal::Work {
+        let proposal = Proposal::Work(Box::new(WorkPackage {
             vibe: None,
             title: Some("Harbour lights".into()),
             work_kind: Some("song".into()),
@@ -2156,7 +2206,11 @@ mod tests {
             bank: Vec::new(),
             properties: Vec::new(),
             properties_left_out: Vec::new(),
-        };
+            from: None,
+            cuts: Vec::new(),
+            ideas: Vec::new(),
+            ideas_dropped: Vec::new(),
+        }));
         let stored = serde_json::to_value(&proposal).unwrap();
         assert_eq!(stored["kind"], "work");
         assert!(

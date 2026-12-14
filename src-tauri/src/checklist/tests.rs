@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 
 use super::*;
 use crate::assistant::NewChat;
-use crate::assistant::proposal::{PackagedItem, PackagedRelease};
+use crate::assistant::proposal::{PackagedItem, PackagedRelease, WorkPackage};
 use crate::canon::NewFact;
 use crate::fixtures;
 use crate::minted::Minted;
@@ -65,35 +65,41 @@ fn a_new_work_is_read_before_it_is_made() {
         },
     )
     .unwrap();
-    let package = |day: &str| Proposal::Work {
-        vibe: None,
-        title: Some("Kora at dawn".into()),
-        work_kind: Some("track".into()),
-        fields: json!({ "tradition": "fado" }).as_object().cloned().unwrap(),
-        unknown_fields: Vec::new(),
-        versions: vec![PackagedVersion {
-            role: "suno_prompt".into(),
-            body: "kora".into(),
-            label: None,
-            from: None,
-        }],
-        score: None,
-        notes: Vec::new(),
-        scenes: Vec::new(),
-        releases: vec![PackagedRelease {
-            kind: "youtube".into(),
-            scheduled_at: Some(day.into()),
-            fields: json!({ "title": "Kora" }).as_object().cloned().unwrap(),
+    let package = |day: &str| {
+        Proposal::Work(Box::new(WorkPackage {
+            vibe: None,
+            title: Some("Kora at dawn".into()),
+            work_kind: Some("track".into()),
+            fields: json!({ "tradition": "fado" }).as_object().cloned().unwrap(),
             unknown_fields: Vec::new(),
-        }],
-        trials: Vec::new(),
-        boards: Vec::new(),
-        bank: vec![PackagedItem {
-            fact_id: mande.clone(),
-            name: "Mande".into(),
-        }],
-        properties: Vec::new(),
-        properties_left_out: Vec::new(),
+            versions: vec![PackagedVersion {
+                role: "suno_prompt".into(),
+                body: "kora".into(),
+                label: None,
+                from: None,
+            }],
+            score: None,
+            notes: Vec::new(),
+            scenes: Vec::new(),
+            releases: vec![PackagedRelease {
+                kind: "youtube".into(),
+                scheduled_at: Some(day.into()),
+                fields: json!({ "title": "Kora" }).as_object().cloned().unwrap(),
+                unknown_fields: Vec::new(),
+            }],
+            trials: Vec::new(),
+            boards: Vec::new(),
+            bank: vec![PackagedItem {
+                fact_id: mande.clone(),
+                name: "Mande".into(),
+            }],
+            properties: Vec::new(),
+            properties_left_out: Vec::new(),
+            from: None,
+            cuts: Vec::new(),
+            ideas: Vec::new(),
+            ideas_dropped: Vec::new(),
+        }))
     };
     let on_nothing = crate::assistant::create(&conn, &profile_id, NewChat::default()).unwrap();
     let labels = |read: &ProposalCheck| -> Vec<String> {
@@ -243,22 +249,28 @@ fn a_package_answers_for_what_it_does_to_its_month() {
         },
     )
     .unwrap();
-    let becoming = |genre: &str| Proposal::Work {
-        vibe: None,
-        title: None,
-        work_kind: None,
-        fields: json!({ "genre": genre }).as_object().cloned().unwrap(),
-        unknown_fields: Vec::new(),
-        versions: Vec::new(),
-        score: None,
-        notes: Vec::new(),
-        scenes: Vec::new(),
-        releases: Vec::new(),
-        trials: Vec::new(),
-        boards: Vec::new(),
-        bank: Vec::new(),
-        properties: Vec::new(),
-        properties_left_out: Vec::new(),
+    let becoming = |genre: &str| {
+        Proposal::Work(Box::new(WorkPackage {
+            vibe: None,
+            title: None,
+            work_kind: None,
+            fields: json!({ "genre": genre }).as_object().cloned().unwrap(),
+            unknown_fields: Vec::new(),
+            versions: Vec::new(),
+            score: None,
+            notes: Vec::new(),
+            scenes: Vec::new(),
+            releases: Vec::new(),
+            trials: Vec::new(),
+            boards: Vec::new(),
+            bank: Vec::new(),
+            properties: Vec::new(),
+            properties_left_out: Vec::new(),
+            from: None,
+            cuts: Vec::new(),
+            ideas: Vec::new(),
+            ideas_dropped: Vec::new(),
+        }))
     };
     let values = |genre: &str| -> Vec<(String, f64)> {
         check(&conn, &chat, &becoming(genre))

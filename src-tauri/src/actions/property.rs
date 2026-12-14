@@ -105,6 +105,23 @@ pub(super) fn keep(conn: &Connection, work_id: &str, change: PropertyChange) -> 
             }
             Ok(())
         }
+        PropertyChange::Plan {
+            becomes: Some(day), ..
+        } => super::work_plan::plan(
+            conn,
+            crate::work_plan::NewWorkPlan {
+                work_id: work_id.to_owned(),
+                scheduled_at: day,
+                note: None,
+            },
+        )
+        .map(|_| ()),
+        PropertyChange::Plan { becomes: None, .. } => {
+            if let Some(slot) = crate::work_plan::of_work(conn, work_id)? {
+                super::work_plan::delete(conn, &slot.id)?;
+            }
+            Ok(())
+        }
         PropertyChange::Current { role, becomes, .. } => {
             if version::is_draft(conn, work_id, &role)? {
                 super::work::set_current_version(conn, work_id, &becomes.id).map(|_| ())

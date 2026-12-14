@@ -621,6 +621,20 @@ pub fn derive(
     locale: Option<&str>,
     door: Option<&str>,
 ) -> Result<Made> {
+    derive_as(conn, source_id, kind, title, locale, door, None)
+}
+
+/// [`derive`], with what the link says the source is to the new work:
+/// `donor` when `role` is none (v0.186).
+pub fn derive_as(
+    conn: &Connection,
+    source_id: &str,
+    kind: &str,
+    title: Option<&str>,
+    locale: Option<&str>,
+    door: Option<&str>,
+    role: Option<&str>,
+) -> Result<Made> {
     atomically(conn, |conn| {
         let source =
             work::get(conn, source_id)?.ok_or_else(|| Error::not_found("work", source_id))?;
@@ -678,7 +692,7 @@ pub fn derive(
             NewLink {
                 work_id: created.id.clone(),
                 source_id: source_id.to_owned(),
-                role: None,
+                role: role.map(str::to_owned),
                 source_version_id: None,
             },
         )?;

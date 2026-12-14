@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use serde_json::{Value, json};
 
 use crate::assistant::apply;
-use crate::assistant::proposal::{self, PackagedNote, PackagedVersion, Proposal};
+use crate::assistant::proposal::{self, PackagedNote, PackagedVersion, Proposal, WorkPackage};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, find_work, pretty, required};
 use crate::mcp::deliver::deliver;
@@ -523,18 +523,34 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         Some(named) => Some(find_work(conn, &profile.id, named)?),
         None => None,
     };
+    // What a new work is made from (v0.186, ADR 0106): a work that is there
+    // was made already, and a new one made from another can take the title
+    // its kind gives it.
+    let from_said = args.get("from").filter(|raw| !raw.is_null());
+    if found.is_some() && from_said.is_some() {
+        return Err(Error::refused("mcp.fromNeedsNewWork"));
+    }
     let (title, kind) = match &found {
         Some(w) => (None, w.kind.clone()),
         None => {
-            let title = required(args, "title")
-                .map_err(|_| Error::refused("proposal.newWorkNeedsTitle"))?;
+            let title = arg(args, "title")
+                .map(str::trim)
+                .filter(|title| !title.is_empty())
+                .map(str::to_owned);
+            if title.is_none() && from_said.is_none() {
+                return Err(Error::refused("proposal.newWorkNeedsTitle"));
+            }
             let kind =
                 required(args, "kind").map_err(|_| Error::refused("proposal.newWorkNeedsKind"))?;
-            (Some(title.to_owned()), kind.to_owned())
+            (title, kind.to_owned())
         }
     };
     config.require_kind(&kind)?;
     let vocabulary = config.vocabulary(&kind);
+    let from = match from_said {
+        Some(raw) => Some(made_from(conn, config, &profile.id, &kind, raw)?),
+        None => None,
+    };
 
     let (fields, unknown_fields) = proposal::fields_from(
         args.get("fields")
@@ -761,21 +777,70 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
 
     // What it changes about a work that is there (v0.185): each property
     // read against the work as it stands; what already stands as said is no
-    // change, and a word the profile does not have is left out and named.
-    let (properties, properties_left_out) = match &found {
-        Some(work) => crate::assistant::property::read(conn, config, work, args)?,
-        None => {
-            // A new work is made with its vibe; the rest are changes of a
-            // work that is there, proposed once it is.
-            if let Some(key) = crate::assistant::property::ARGUMENTS
-                .iter()
-                .filter(|key| **key != "vibe")
-                .find(|key| args.get(**key).is_some_and(|v| !v.is_null()))
-            {
-                return Err(Error::refused("mcp.propertyNeedsWork").param("key", *key));
+    // change, and a word the profile does not have is left out and named. A
+    // new work is made with them (v0.186), read against the work as it will
+    // stand the moment it is made.
+    let (mut properties, mut properties_left_out) = match &found {
+        Some(work) => crate::assistant::property::read(conn, config, work, args, false)?,
+        None => crate::assistant::property::read(
+            conn,
+            config,
+            &crate::work::unmade(
+                config,
+                &profile.id,
+                &kind,
+                title.as_deref().unwrap_or_default(),
+            ),
+            args,
+            true,
+        )?,
+    };
+    // A day in the plan is for a work with no day of its own: one the
+    // package books a release on has its day already.
+    if let Some(day) = releases.iter().find_map(|r| r.scheduled_at.as_deref())
+        && let Some(at) = properties.iter().position(|change| {
+            matches!(
+                change,
+                crate::assistant::property::PropertyChange::Plan {
+                    becomes: Some(_),
+                    ..
+                }
+            )
+        })
+    {
+        properties.remove(at);
+        properties_left_out.push(
+            Error::refused("property.planBooked")
+                .param("day", day.to_owned())
+                .reason(),
+        );
+    }
+
+    // The stretches of its source it is cut from (v0.186): of the work it
+    // is made from, or of a work a work that is there was made from.
+    let cuts = match args.get("cuts").filter(|raw| !raw.is_null()) {
+        Some(raw) => cuts_from(conn, &profile.id, found.as_ref(), from.as_ref(), raw)?,
+        None => Vec::new(),
+    };
+
+    // Ideas for its cover, read as `propose_cover` reads them (v0.186): a
+    // short arrives with the idea of its cover.
+    let ideas_said = match (args.get("ideas"), args.get("idea")) {
+        (Some(Value::Array(list)), _) if !list.is_empty() => Some(Value::Array(list.clone())),
+        (_, Some(one @ Value::Object(_))) => Some(Value::Array(vec![one.clone()])),
+        (None | Some(Value::Null), None | Some(Value::Null)) => None,
+        (Some(Value::Array(_)), None | Some(Value::Null)) => None,
+        _ => return Err(Error::refused("mcp.ideasNotArray")),
+    };
+    let (ideas, ideas_dropped) = match ideas_said {
+        Some(raw) => {
+            if !vocabulary.cover {
+                return Err(Error::refused("proposal.noCover").param("kind", kind.clone()));
             }
-            (Vec::new(), Vec::new())
+            let read = crate::cover::idea::read(conn, &profile.id, config, &raw, None)?;
+            (read.ideas, read.dropped)
         }
+        None => (Vec::new(), Vec::new()),
     };
 
     if found.is_some()
@@ -790,6 +855,8 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         && trials.is_empty()
         && boards.is_empty()
         && properties.is_empty()
+        && cuts.is_empty()
+        && ideas.is_empty()
     {
         // Everything it said already stands, or was left out: nothing to
         // propose - said apart from an empty call, so a batch can pass over
@@ -811,7 +878,7 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         return Err(Error::refused("mcp.emptyPackage"));
     }
 
-    let proposal = Proposal::Work {
+    let proposal = Proposal::Work(Box::new(WorkPackage {
         vibe: vibe.map(Box::new),
         title,
         work_kind: Some(kind.clone()),
@@ -827,10 +894,14 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         bank,
         properties,
         properties_left_out,
-    };
-    let body = apply::render_package(&proposal, config, &kind, Speech::ENGLISH);
+        from,
+        cuts,
+        ideas,
+        ideas_dropped,
+    }));
+    let body = apply::render_package(conn, &proposal, config, &kind, Speech::ENGLISH);
     let changes_properties =
-        matches!(&proposal, Proposal::Work { properties, .. } if !properties.is_empty());
+        matches!(&proposal, Proposal::Work(package) if !package.properties.is_empty());
     let mut summary = package_summary(&proposal);
     if !bank_left_out.is_empty() {
         summary.push_str(&format!(
@@ -877,9 +948,147 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
     })
 }
 
+/// The work a new work is made from, said as its title or id, or as
+/// `{work, role}` (v0.186).
+///
+/// The role is `donor` - the work this one was made from, a short's clip or
+/// a clip's song. The lab's link is not made here: an experiment is made by
+/// its own gesture, with the core it reworks, and a link of the lab without
+/// it would be an experiment of nothing.
+fn made_from(
+    conn: &rusqlite::Connection,
+    config: &crate::profile::config::ProfileConfig,
+    profile_id: &str,
+    kind: &str,
+    raw: &Value,
+) -> Result<proposal::PackagedFrom> {
+    let (named, role) = match raw {
+        Value::String(named) => (named.as_str(), None),
+        Value::Object(said) => (required(said, "work")?, arg(said, "role")),
+        _ => return Err(Error::refused("mcp.badFrom")),
+    };
+    let role = role
+        .map(str::trim)
+        .filter(|role| !role.is_empty())
+        .unwrap_or(link::DONOR);
+    if role != link::DONOR {
+        return Err(Error::refused("mcp.unknownLinkRole")
+            .param("role", role.to_owned())
+            .param("known", link::DONOR));
+    }
+    let source = find_work(conn, profile_id, named)?;
+    let (made_title, _) = crate::publication::made_title(
+        conn,
+        config,
+        kind,
+        &source,
+        crate::profile::config::SOURCE_LOCALE,
+    )?;
+    Ok(proposal::PackagedFrom {
+        work_id: source.id,
+        work_title: source.title,
+        role: role.to_owned(),
+        made_title,
+    })
+}
+
+/// The stretches a package cuts its work from, each of a source the work is
+/// made from: the work a new one is made from, or one a work that is there
+/// was made from - the only one, unless the stretch names which (v0.186).
+fn cuts_from(
+    conn: &rusqlite::Connection,
+    profile_id: &str,
+    found: Option<&crate::work::Work>,
+    from: Option<&proposal::PackagedFrom>,
+    raw: &Value,
+) -> Result<Vec<proposal::PackagedCut>> {
+    let list = raw
+        .as_array()
+        .filter(|list| !list.is_empty())
+        .ok_or_else(|| Error::refused("mcp.cutsNotArray"))?;
+    // What it can be cut from, as (id, title).
+    let sources: Vec<(String, String)> = match (found, from) {
+        (Some(work), _) => {
+            let mut sources = Vec::new();
+            for linked in link::sources(conn, &work.id)? {
+                if linked.role == link::DONOR
+                    && let Some(source) = crate::work::get(conn, &linked.source_id)?
+                {
+                    sources.push((source.id, source.title));
+                }
+            }
+            sources
+        }
+        (None, Some(from)) => vec![(from.work_id.clone(), from.work_title.clone())],
+        (None, None) => Vec::new(),
+    };
+    let title = found.map(|work| work.title.clone()).unwrap_or_default();
+    let mut cuts = Vec::new();
+    for (index, item) in list.iter().enumerate() {
+        let item = item
+            .as_object()
+            .ok_or_else(|| Error::refused("mcp.cutsNotArray"))?;
+        let source = match arg(item, "source") {
+            Some(named) => {
+                let named = find_work(conn, profile_id, named)?;
+                sources
+                    .iter()
+                    .find(|(id, _)| *id == named.id)
+                    .cloned()
+                    .ok_or_else(|| {
+                        Error::refused("proposal.cutNotFromSource").param("title", named.title)
+                    })?
+            }
+            None => match sources.as_slice() {
+                [only] => only.clone(),
+                [] if found.is_some() => {
+                    return Err(Error::refused("mcp.cutWithoutSource").param("title", title));
+                }
+                [] => return Err(Error::refused("mcp.cutNeedsFrom")),
+                many => {
+                    return Err(Error::refused("mcp.cutNeedsSource")
+                        .param("title", title)
+                        .param(
+                            "sources",
+                            many.iter()
+                                .map(|(_, title)| format!("“{title}”"))
+                                .collect::<Vec<_>>()
+                                .join(", "),
+                        ));
+                }
+            },
+        };
+        let seconds = |key: &str| -> Result<f64> {
+            item.get(key).and_then(Value::as_f64).ok_or_else(|| {
+                Error::refused("mcp.cutSeconds")
+                    .param("index", index + 1)
+                    .param("key", key.to_owned())
+            })
+        };
+        let (starts_at, ends_at) = (seconds("starts_at")?, seconds("ends_at")?);
+        let work = crate::work::get(conn, &source.0)?
+            .ok_or_else(|| Error::not_found("work", &source.0))?;
+        crate::cut::check(&work, starts_at, ends_at)?;
+        cuts.push(proposal::PackagedCut {
+            source_id: source.0,
+            source_title: source.1,
+            starts_at,
+            ends_at,
+            label: arg(item, "label")
+                .map(str::trim)
+                .filter(|label| !label.is_empty())
+                .map(str::to_owned),
+        });
+    }
+    Ok(cuts)
+}
+
 /// What a package holds, in one clause for the agent's answer.
 fn package_summary(proposal: &Proposal) -> String {
-    let Proposal::Work {
+    let Proposal::Work(package) = proposal else {
+        return String::new();
+    };
+    let WorkPackage {
         title,
         fields,
         unknown_fields,
@@ -893,12 +1102,56 @@ fn package_summary(proposal: &Proposal) -> String {
         bank,
         properties,
         properties_left_out,
+        from,
+        cuts,
+        ideas,
+        ideas_dropped,
         ..
-    } = proposal
-    else {
-        return String::new();
-    };
+    } = &**package;
     let mut parts = Vec::new();
+    if let Some(from) = from {
+        parts.push(format!(
+            "made from “{}”{}",
+            from.work_title,
+            if title.is_none() {
+                format!(" as “{}”", from.made_title)
+            } else {
+                String::new()
+            }
+        ));
+    }
+    if !cuts.is_empty() {
+        parts.push(format!(
+            "{} stretch{} to cut ({})",
+            cuts.len(),
+            if cuts.len() == 1 { "" } else { "es" },
+            cuts.iter()
+                .map(|cut| format!(
+                    "{}-{}",
+                    scene::timecode(cut.starts_at),
+                    scene::timecode(cut.ends_at)
+                ))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
+    if !ideas.is_empty() {
+        parts.push(format!(
+            "{} cover idea{}",
+            ideas.len(),
+            if ideas.len() == 1 { "" } else { "s" }
+        ));
+    }
+    if !ideas_dropped.is_empty() {
+        parts.push(format!(
+            "left out of the cover's ideas (not in the workspace): {}",
+            ideas_dropped
+                .iter()
+                .map(|one| format!("idea {}: {} “{}”", one.idea, one.part, one.value))
+                .collect::<Vec<_>>()
+                .join("; ")
+        ));
+    }
     if !properties.is_empty() {
         parts.push(format!(
             "changes of {}",

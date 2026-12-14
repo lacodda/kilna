@@ -4,29 +4,22 @@ import type { BoardChange } from "./BoardChange";
 import type { BricksPackage } from "./BricksPackage";
 import type { CardDropped } from "./CardDropped";
 import type { IdeaDropped } from "./IdeaDropped";
-import type { Marks } from "./Marks";
 import type { MediaItem } from "./MediaItem";
 import type { MonthItem } from "./MonthItem";
 import type { MonthTerm } from "./MonthTerm";
 import type { Package } from "./Package";
-import type { PackagedBoard } from "./PackagedBoard";
 import type { PackagedCard } from "./PackagedCard";
 import type { PackagedIdea } from "./PackagedIdea";
-import type { PackagedItem } from "./PackagedItem";
-import type { PackagedNote } from "./PackagedNote";
-import type { PackagedRelease } from "./PackagedRelease";
 import type { PackagedScene } from "./PackagedScene";
 import type { PackagedTrial } from "./PackagedTrial";
-import type { PackagedVersion } from "./PackagedVersion";
-import type { PropertyChange } from "./PropertyChange";
 import type { ProposedNote } from "./ProposedNote";
-import type { Reason } from "./Reason";
 import type { ReplyVariant } from "./ReplyVariant";
 import type { ShortStyle } from "./ShortStyle";
 import type { StylesPackage } from "./StylesPackage";
 import type { TrialDropped } from "./TrialDropped";
 import type { Vibe } from "./Vibe";
 import type { WordsPackage } from "./WordsPackage";
+import type { WorkPackage } from "./WorkPackage";
 import type { JsonValue } from "./serde_json/JsonValue";
 
 /**
@@ -67,68 +60,7 @@ from?: string | null, } | { "kind": "note", title?: string | null,
 /**
  * Named apart from the proposal's own `kind`, its tag.
  */
-note_kind?: string | null, attribution?: string | null, shelf?: string | null, } | { "kind": "notes", notes: Array<ProposedNote>, } | { "kind": "work", title?: string | null, 
-/**
- * The kind of the new work. Not `kind`: that name is the tag that
- * says which variant this is.
- */
-work_kind?: string | null, 
-/**
- * Overview field key to value, already checked against the profile.
- */
-fields?: { [key in string]: JsonValue }, 
-/**
- * Field keys the package named that the profile does not have.
- */
-unknown_fields?: Array<string>, 
-/**
- * What the work feels like (FR-02). On a new work it is its own; on
- * one that has a vibe the author said, it is left alone. Boxed: a
- * package is the largest proposal there is, and most carry none.
- */
-vibe?: Vibe, versions?: Array<PackagedVersion>, score?: Marks | null, notes?: Array<PackagedNote>, 
-/**
- * The storyboard of a new video, or scenes added to an existing
- * one's board. Only for a kind that has a storyboard.
- */
-scenes?: Array<PackagedScene>, 
-/**
- * Releases to plan, with what each goes out as. An agent that has
- * just written a video's board is the one that knows what its
- * description should say, and making it propose the release
- * separately would mean a second round trip for one half of one
- * thought.
- */
-releases?: Array<PackagedRelease>, 
-/**
- * Trials for an experiment's board, by series, each naming the one
- * it varies (v0.95, ADR 0061). Only for a kind that is a lab.
- */
-trials?: Array<PackagedTrial>, 
-/**
- * Cards for the boards of the work's conception, board by board -
- * a new song arrives with its research (v0.100, ADR 0066). Only on
- * boards the kind lays out.
- */
-boards?: Array<PackagedBoard>, 
-/**
- * The items of the space's banks the work takes, each marked used
- * by it on the day it stands on when the package is applied
- * (v0.179) - as a month's items are.
- */
-bank?: Array<PackagedItem>, 
-/**
- * What the package changes about the work that is there - its title,
- * marks, tags, stage, vibe, star, status, tier, collection, the
- * version that stands for a role - each as it is and as it would
- * become, kept one by one (`property:N`, v0.185, ADR 0105).
- */
-properties?: Array<PropertyChange>, 
-/**
- * What the agent said about those that kilna left out, and why: a
- * mark or a stage the profile does not have, a status kilna derives.
- */
-properties_left_out?: Array<Reason>, } | { "kind": "scenes", scenes: Array<PackagedScene>, 
+note_kind?: string | null, attribution?: string | null, shelf?: string | null, } | { "kind": "notes", notes: Array<ProposedNote>, } | { "kind": "work" } & WorkPackage | { "kind": "scenes", scenes: Array<PackagedScene>, 
 /**
  * What the proposal does to the board that is there.
  */

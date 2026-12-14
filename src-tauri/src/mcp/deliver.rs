@@ -87,7 +87,7 @@ pub(super) fn deliver(
         (Proposal::Note { .. }, None) => Record::new("proposal.freeNote"),
         (Proposal::Notes { .. }, Some(_)) => Record::new("proposal.notes"),
         (Proposal::Notes { .. }, None) => Record::new("proposal.freeNotes"),
-        (Proposal::Work { .. }, Some(_)) => Record::new("proposal.package"),
+        (Proposal::Work(_), Some(_)) => Record::new("proposal.package"),
         (Proposal::Scenes { .. }, _) => Record::new("proposal.scenes"),
         (Proposal::Release { .. }, _) => Record::new("proposal.release"),
         (Proposal::CoverIdeas { .. }, _) => Record::new("proposal.coverIdeas"),
@@ -104,9 +104,16 @@ pub(super) fn deliver(
                 .param("count", items.len())
                 .param("works", works.len())
         }
-        (Proposal::Work { title, .. }, None) => {
-            Record::new("proposal.work").param("title", title.clone().unwrap_or_default())
-        }
+        // A work made from another without a title of its own is named by
+        // the title its kind gives it (v0.186).
+        (Proposal::Work(package), None) => Record::new("proposal.work").param(
+            "title",
+            package
+                .title
+                .clone()
+                .or_else(|| package.from.as_ref().map(|from| from.made_title.clone()))
+                .unwrap_or_default(),
+        ),
         (Proposal::Words { .. }, _) => Record::new("proposal.words"),
         (Proposal::Styles { .. }, _) => Record::new("proposal.styles"),
         (Proposal::Short { .. }, Some(_)) => Record::new("proposal.short"),

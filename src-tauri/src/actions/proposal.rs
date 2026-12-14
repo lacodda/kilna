@@ -25,7 +25,7 @@ use serde_json::{Map, Value};
 
 use super::active_profile_id;
 use crate::assistant::proposal::{
-    BoardChange, Marks, PackagedNote, PackagedRelease, PackagedScene, Proposal,
+    BoardChange, Marks, PackagedNote, PackagedRelease, PackagedScene, Proposal, WorkPackage,
 };
 use crate::assistant::{self, Chat, apply::DISMISSED, apply::is_pending};
 use crate::db::unit::atomically;
@@ -162,6 +162,9 @@ pub struct Outcome {
     /// in its list (v0.185, ADR 0105).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub properties: Vec<u32>,
+    /// The stretches a package cut its work from (v0.186).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cuts: Vec<String>,
 }
 
 impl Outcome {
@@ -193,6 +196,7 @@ impl Outcome {
         self.style_bricks.extend(one.style_bricks);
         self.unapplied.extend(one.unapplied);
         self.properties.extend(one.properties);
+        self.cuts.extend(one.cuts);
     }
 }
 
@@ -437,37 +441,87 @@ pub fn check(
                 }
             }
         }
-        Proposal::Work {
-            title,
-            work_kind,
-            versions,
-            scenes,
-            releases,
-            trials,
-            boards,
-            properties,
-            ..
-        } => {
+        Proposal::Work(package) => {
+            let WorkPackage {
+                title,
+                work_kind,
+                versions,
+                scenes,
+                releases,
+                trials,
+                boards,
+                properties,
+                from,
+                cuts,
+                ideas,
+                ..
+            } = &**package;
             // What it changes about the work, read again against the profile
-            // as it stands now (v0.185); a new work has nothing to change.
+            // as it stands now (v0.185); a work the package makes, against
+            // the work as it will stand when made (v0.186).
             if !properties.is_empty() {
-                match &chat.work_id {
-                    None => note(Err(Error::refused("proposal.propertiesNeedWork"))),
-                    Some(_) => {
-                        if let Ok(found) = chat_work() {
-                            for (index, change) in properties.iter().enumerate() {
-                                if taken_property(overrides, index) {
-                                    note(crate::assistant::property::check(
-                                        conn, config, &found, change,
-                                    ));
-                                }
-                            }
+                let standing = match &chat.work_id {
+                    Some(_) => chat_work().ok(),
+                    None => Some(crate::work::unmade(
+                        config,
+                        &chat.profile_id,
+                        work_kind.as_deref().unwrap_or_default(),
+                        title.as_deref().unwrap_or_default(),
+                    )),
+                };
+                if let Some(standing) = standing {
+                    for (index, change) in properties.iter().enumerate() {
+                        if taken_property(overrides, index) {
+                            note(crate::assistant::property::check(
+                                conn, config, &standing, change,
+                            ));
                         }
                     }
                 }
             }
+            // What a new work is made from is still there to make it from,
+            // in this space (v0.186).
+            if let Some(from) = from {
+                match &chat.work_id {
+                    Some(_) => note(Err(Error::refused("proposal.fromNeedsNewWork"))),
+                    None => match work::get(conn, &from.work_id)? {
+                        Some(source) if source.profile_id == chat.profile_id => {}
+                        _ => note(Err(Error::refused("proposal.sourceGone")
+                            .param("title", from.work_title.clone()))),
+                    },
+                }
+            }
+            // Each stretch is of a work this one is made from, and within
+            // it as far as its length is known.
+            if !cuts.is_empty() {
+                let sources: Vec<String> = match (&chat.work_id, from) {
+                    (None, Some(from)) => vec![from.work_id.clone()],
+                    (None, None) => Vec::new(),
+                    (Some(work_id), _) => crate::link::sources(conn, work_id)?
+                        .into_iter()
+                        .map(|link| link.source_id)
+                        .collect(),
+                };
+                for packaged in cuts {
+                    if !sources.contains(&packaged.source_id) {
+                        note(Err(Error::refused("proposal.cutNotFromSource")
+                            .param("title", packaged.source_title.clone())));
+                        continue;
+                    }
+                    match work::get(conn, &packaged.source_id)? {
+                        Some(source) => note(crate::cut::check(
+                            &source,
+                            packaged.starts_at,
+                            packaged.ends_at,
+                        )),
+                        None => note(Err(Error::refused("proposal.sourceGone")
+                            .param("title", packaged.source_title.clone()))),
+                    }
+                }
+            }
             // A package on a work adds to it; one in a chat on nothing is a
-            // new work and has to say what it is.
+            // new work and has to say what it is - its title, unless it is
+            // made from another and takes the title its kind gives it.
             let kind = match &chat.work_id {
                 Some(_) => match chat_work() {
                     Ok(found) => Some(found.kind),
@@ -477,7 +531,9 @@ pub fn check(
                     }
                 },
                 None => {
-                    if title.as_deref().is_none_or(|title| title.trim().is_empty()) {
+                    if from.is_none()
+                        && title.as_deref().is_none_or(|title| title.trim().is_empty())
+                    {
                         note(Err(Error::refused("proposal.newWorkNeedsTitle")));
                     }
                     match work_kind.as_deref().filter(|kind| !kind.trim().is_empty()) {
@@ -500,6 +556,11 @@ pub fn check(
                         }
                         for packaged in releases {
                             note(config.require_release_kind(&kind, &packaged.kind));
+                        }
+                        if !ideas.is_empty() && !config.vocabulary(&kind).cover {
+                            note(Err(
+                                Error::refused("proposal.noCover").param("kind", kind.clone())
+                            ));
                         }
                         if !trials.is_empty() && config.lab(&kind).is_none() {
                             note(Err(
@@ -923,28 +984,69 @@ fn keep(
             outcome.notes.push(made);
         }
 
-        Proposal::Work {
-            title,
-            work_kind,
-            fields,
-            versions,
-            score: marks,
-            notes,
-            scenes,
-            releases,
-            trials,
-            boards,
-            vibe,
-            bank,
-            properties,
-            ..
-        } => {
-            let (work_id, kind, fresh) = match &chat.work_id {
-                Some(id) => {
+        Proposal::Work(package) => {
+            let WorkPackage {
+                title,
+                work_kind,
+                fields,
+                versions,
+                score: marks,
+                notes,
+                scenes,
+                releases,
+                trials,
+                boards,
+                vibe,
+                bank,
+                properties,
+                from,
+                cuts,
+                ideas,
+                ..
+            } = *package;
+            let mut releases = releases;
+            let (work_id, kind, fresh) = match (&chat.work_id, from) {
+                (Some(id), _) => {
                     let found = work::get(conn, id)?.ok_or_else(|| Error::not_found("work", id))?;
                     (found.id, found.kind, false)
                 }
-                None => {
+                // Made from another as the card's *Make … from this* makes
+                // it (v0.186): the fields its kind shares, the numbered title
+                // unless one is given, the link, and the release its kind
+                // goes out through - filled by the package's first release
+                // rather than planning a second (a work has one, ADR 0051).
+                (None, Some(from)) => {
+                    let kind = work_kind.unwrap_or_default();
+                    let door = releases.first().map(|packaged| packaged.kind.clone());
+                    let made = super::work::derive_as(
+                        conn,
+                        &from.work_id,
+                        &kind,
+                        title.as_deref(),
+                        None,
+                        door.as_deref(),
+                        Some(&from.role),
+                    )?;
+                    if let Some(release_id) = made.release_id {
+                        if !releases.is_empty() {
+                            fill_release(conn, &release_id, releases.remove(0))?;
+                        }
+                        outcome.releases.push(release_id);
+                    }
+                    if !fields.is_empty() {
+                        outcome.fields = fields.keys().cloned().collect();
+                        super::work::update(
+                            conn,
+                            &made.work.id,
+                            WorkPatch {
+                                meta: Some(fields.clone()),
+                                ..WorkPatch::default()
+                            },
+                        )?;
+                    }
+                    (made.work.id, kind, true)
+                }
+                (None, None) => {
                     let kind = work_kind.unwrap_or_default();
                     let created = super::work::create(
                         conn,
@@ -1037,6 +1139,37 @@ fn keep(
             // the work before it makes sense to plan shipping it.
             for packaged in releases {
                 outcome.releases.push(release(conn, &work_id, packaged)?);
+            }
+            // The stretches it is cut from, after the last it has (v0.186).
+            for packaged in cuts {
+                let made = super::cut::create(
+                    conn,
+                    crate::cut::NewCut {
+                        work_id: work_id.clone(),
+                        source_id: packaged.source_id,
+                        starts_at: packaged.starts_at,
+                        ends_at: packaged.ends_at,
+                        position: None,
+                        label: packaged.label,
+                    },
+                )?;
+                outcome.cuts.push(made.id);
+            }
+            // Ideas for its cover, on its board as the cover's own would be.
+            for idea in ideas {
+                let made = super::idea::create(
+                    conn,
+                    crate::cover::idea::NewIdea {
+                        work_id: work_id.clone(),
+                        source: idea.source,
+                        from_work_id: None,
+                        angle: idea.angle,
+                        headline: idea.headline,
+                        concept: idea.concept,
+                        verdict: None,
+                    },
+                )?;
+                outcome.ideas.push(made.id);
             }
             // After the releases: the day an item is used on is the day the
             // package books, when it books one.
@@ -1639,6 +1772,24 @@ fn note(conn: &Connection, work_id: Option<&str>, packaged: PackagedNote) -> Res
 }
 
 /// Plan a release, with what it goes out as.
+/// A packaged release written into the one a work made from another was
+/// planned: its day and what it goes out as (v0.186).
+fn fill_release(conn: &Connection, release_id: &str, packaged: PackagedRelease) -> Result<()> {
+    if packaged.scheduled_at.is_none() && packaged.fields.is_empty() {
+        return Ok(());
+    }
+    super::release::update(
+        conn,
+        release_id,
+        crate::release::ReleasePatch {
+            scheduled_at: packaged.scheduled_at.map(Some),
+            meta: (!packaged.fields.is_empty()).then_some(packaged.fields),
+            ..crate::release::ReleasePatch::default()
+        },
+    )?;
+    Ok(())
+}
+
 fn release(conn: &Connection, work_id: &str, packaged: PackagedRelease) -> Result<String> {
     let created = super::release::create(
         conn,
@@ -1836,7 +1987,7 @@ mod tests {
         for axis in ["imagery", "hook"] {
             axes.insert(axis.into(), json!(7.0));
         }
-        Proposal::Work {
+        Proposal::Work(Box::new(WorkPackage {
             vibe: None,
             title: Some("Winter road".into()),
             work_kind: Some("song".into()),
@@ -1875,7 +2026,11 @@ mod tests {
             bank: Vec::new(),
             properties: Vec::new(),
             properties_left_out: Vec::new(),
-        }
+            from: None,
+            cuts: Vec::new(),
+            ideas: Vec::new(),
+            ideas_dropped: Vec::new(),
+        }))
     }
 
     /// A video in the profile — a kind with a storyboard — with `boarded`
@@ -2076,7 +2231,7 @@ mod tests {
             &conn,
             &chat,
             "rendered",
-            Proposal::Work {
+            Proposal::Work(Box::new(WorkPackage {
                 vibe: None,
                 title: Some("Winter road — the clip".into()),
                 work_kind: Some("video".into()),
@@ -2092,7 +2247,11 @@ mod tests {
                 bank: Vec::new(),
                 properties: Vec::new(),
                 properties_left_out: Vec::new(),
-            },
+                from: None,
+                cuts: Vec::new(),
+                ideas: Vec::new(),
+                ideas_dropped: Vec::new(),
+            })),
         );
 
         let outcome = apply(&conn, &message, Overrides::default()).unwrap();
@@ -2711,14 +2870,15 @@ mod tests {
     fn a_package_in_a_chat_on_nothing_needs_a_title_and_a_kind() {
         let (conn, profile_id, _) = workspace();
         let chat = chat_on(&conn, &profile_id, None);
-        let Proposal::Work { versions, .. } = package() else {
+        let Proposal::Work(package) = package() else {
             unreachable!()
         };
+        let WorkPackage { versions, .. } = *package;
         let message = propose(
             &conn,
             &chat,
             "rendered",
-            Proposal::Work {
+            Proposal::Work(Box::new(WorkPackage {
                 vibe: None,
                 title: None,
                 work_kind: Some("song".into()),
@@ -2734,7 +2894,11 @@ mod tests {
                 bank: Vec::new(),
                 properties: Vec::new(),
                 properties_left_out: Vec::new(),
-            },
+                from: None,
+                cuts: Vec::new(),
+                ideas: Vec::new(),
+                ideas_dropped: Vec::new(),
+            })),
         );
 
         let err = apply(&conn, &message, Overrides::default()).unwrap_err();
@@ -2749,12 +2913,12 @@ mod tests {
     fn a_package_names_every_problem_at_once() {
         let (conn, profile_id, _) = workspace();
         let chat = chat_on(&conn, &profile_id, None);
-        let Proposal::Work {
-            fields, versions, ..
-        } = package()
-        else {
+        let Proposal::Work(package) = package() else {
             unreachable!()
         };
+        let WorkPackage {
+            fields, versions, ..
+        } = *package;
         let mut versions = versions;
         versions.push(PackagedVersion {
             role: "storyboard".into(),
@@ -2766,7 +2930,7 @@ mod tests {
             &conn,
             &chat,
             "rendered",
-            Proposal::Work {
+            Proposal::Work(Box::new(WorkPackage {
                 vibe: None,
                 title: Some("Winter road".into()),
                 work_kind: Some("song".into()),
@@ -2787,7 +2951,11 @@ mod tests {
                 bank: Vec::new(),
                 properties: Vec::new(),
                 properties_left_out: Vec::new(),
-            },
+                from: None,
+                cuts: Vec::new(),
+                ideas: Vec::new(),
+                ideas_dropped: Vec::new(),
+            })),
         );
 
         let err = apply(&conn, &message, Overrides::default()).unwrap_err();
@@ -2813,9 +2981,10 @@ mod tests {
     fn a_package_that_fails_while_it_is_written_leaves_nothing_behind() {
         let (conn, profile_id, _) = workspace();
         let chat = chat_on(&conn, &profile_id, None);
-        let Proposal::Work { fields, .. } = package() else {
+        let Proposal::Work(package) = package() else {
             unreachable!()
         };
+        let WorkPackage { fields, .. } = *package;
         let mut backwards = packaged("ends before it starts");
         backwards.starts_at = Some(20.0);
         backwards.ends_at = Some(5.0);
@@ -2823,7 +2992,7 @@ mod tests {
             &conn,
             &chat,
             "rendered",
-            Proposal::Work {
+            Proposal::Work(Box::new(WorkPackage {
                 vibe: None,
                 title: Some("The clip".into()),
                 work_kind: Some("video".into()),
@@ -2849,7 +3018,11 @@ mod tests {
                 bank: Vec::new(),
                 properties: Vec::new(),
                 properties_left_out: Vec::new(),
-            },
+                from: None,
+                cuts: Vec::new(),
+                ideas: Vec::new(),
+                ideas_dropped: Vec::new(),
+            })),
         );
         let works_before = work::list(&conn, &profile_id, &Default::default())
             .unwrap()
@@ -2901,21 +3074,21 @@ mod tests {
         )
         .unwrap();
         let chat = chat_on(&conn, &profile_id, Some(&work_id));
-        let Proposal::Work {
+        let Proposal::Work(package) = package() else {
+            unreachable!()
+        };
+        let WorkPackage {
             fields,
             versions,
             score,
             notes,
             ..
-        } = package()
-        else {
-            unreachable!()
-        };
+        } = *package;
         let message = propose(
             &conn,
             &chat,
             "rendered",
-            Proposal::Work {
+            Proposal::Work(Box::new(WorkPackage {
                 vibe: None,
                 title: None,
                 work_kind: None,
@@ -2931,7 +3104,11 @@ mod tests {
                 bank: Vec::new(),
                 properties: Vec::new(),
                 properties_left_out: Vec::new(),
-            },
+                from: None,
+                cuts: Vec::new(),
+                ideas: Vec::new(),
+                ideas_dropped: Vec::new(),
+            })),
         );
 
         let outcome = apply(&conn, &message, Overrides::default()).unwrap();
@@ -3249,7 +3426,13 @@ mod tests {
         let (conn, profile_id, _) = workspace();
         let config = profile::config_for(&conn, &profile_id).unwrap();
 
-        let body = render_package(&package(), &config, "song", crate::speech::Speech::ENGLISH);
+        let body = render_package(
+            &conn,
+            &package(),
+            &config,
+            "song",
+            crate::speech::Speech::ENGLISH,
+        );
 
         assert!(body.starts_with("## Winter road · Song"), "{body}");
         assert!(
@@ -3274,7 +3457,7 @@ mod tests {
     fn a_fence_outlasts_the_backticks_in_the_text() {
         let (conn, profile_id, _) = workspace();
         let config = profile::config_for(&conn, &profile_id).unwrap();
-        let proposal = Proposal::Work {
+        let proposal = Proposal::Work(Box::new(WorkPackage {
             vibe: None,
             title: None,
             work_kind: None,
@@ -3295,9 +3478,19 @@ mod tests {
             bank: Vec::new(),
             properties: Vec::new(),
             properties_left_out: Vec::new(),
-        };
+            from: None,
+            cuts: Vec::new(),
+            ideas: Vec::new(),
+            ideas_dropped: Vec::new(),
+        }));
 
-        let body = render_package(&proposal, &config, "song", crate::speech::Speech::ENGLISH);
+        let body = render_package(
+            &conn,
+            &proposal,
+            &config,
+            "song",
+            crate::speech::Speech::ENGLISH,
+        );
 
         assert!(body.contains("````\na line with ``` in it\n````"), "{body}");
     }
