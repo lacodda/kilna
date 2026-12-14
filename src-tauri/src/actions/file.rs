@@ -385,9 +385,18 @@ pub fn merge_with(
     gesture(conn, "file.merge", |act| {
         let mut dropped: Vec<Dropped> = Vec::new();
         let mut failed: Vec<NotBinned> = Vec::new();
+        // A file's bytes are freed once, and only once every name of it is
+        // in the bin: two names of one file let go of free one file's bytes,
+        // and a name let go of while another stays frees none (v0.191). By
+        // file: its names read before the first goes, the names binned, its
+        // size.
+        let mut by_file: std::collections::HashMap<crate::file_index::Identity, (u64, u64, u64)> =
+            std::collections::HashMap::new();
         let mut freed = 0u64;
         for (kept, size, drop) in &going {
             for path in drop.iter().copied() {
+                let which = crate::file_index::identity(Path::new(path))
+                    .zip(crate::file_index::names(Path::new(path)));
                 match bin(Path::new(path)) {
                     Ok(()) => {
                         let repointed = asset::repoint_file_recorded(act, Path::new(path), kept)?;
@@ -395,7 +404,14 @@ pub fn merge_with(
                             path: path.clone(),
                             repointed,
                         });
-                        freed += size;
+                        match which {
+                            Some((identity, names)) => {
+                                by_file.entry(identity).or_insert((names, 0, *size)).1 += 1;
+                            }
+                            // A system that will not say which file it is:
+                            // each name is taken for a file of its own.
+                            None => freed += size,
+                        }
                     }
                     Err(cause) => failed.push(NotBinned {
                         path: path.clone(),
@@ -404,6 +420,11 @@ pub fn merge_with(
                 }
             }
         }
+        freed += by_file
+            .values()
+            .filter(|(names, binned, _)| binned >= names)
+            .map(|(_, _, size)| size)
+            .sum::<u64>();
         if dropped.is_empty() {
             if let Some(first) = failed.first() {
                 return Err(Error::refused("folder.trashFailed")

@@ -58,6 +58,27 @@ pub(crate) fn identity(_path: &Path) -> Option<Identity> {
     None
 }
 
+/// How many names a file has on its disk: one, unless hard links share it.
+/// Nothing where the system will not say.
+#[cfg(windows)]
+pub(crate) fn names(path: &Path) -> Option<u64> {
+    use std::os::windows::fs::OpenOptionsExt;
+    let file = std::fs::OpenOptions::new().access_mode(0).open(path).ok()?;
+    let information = winapi_util::file::information(&file).ok()?;
+    Some(information.number_of_links())
+}
+
+#[cfg(unix)]
+pub(crate) fn names(path: &Path) -> Option<u64> {
+    use std::os::unix::fs::MetadataExt;
+    Some(std::fs::metadata(path).ok()?.nlink())
+}
+
+#[cfg(not(any(windows, unix)))]
+pub(crate) fn names(_path: &Path) -> Option<u64> {
+    None
+}
+
 /// How a file stands on the disk: what tells whether a digest read of it is
 /// still its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

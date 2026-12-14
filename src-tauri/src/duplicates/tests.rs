@@ -397,8 +397,28 @@ fn a_merge_lets_go_of_every_name_of_a_file() {
         "the link's record goes with its file"
     );
 
-    at.merge(&keep, &[&twin, &link]).unwrap();
+    let merged = at.merge(&keep, &[&twin, &link]).unwrap();
     assert!(!twin.exists() && !link.exists());
+    assert_eq!(
+        (merged.binned, merged.freed),
+        (2, 16),
+        "two names of one file free its bytes once"
+    );
     let moved = asset::get(&at.conn, &candidate.id).unwrap().unwrap();
     assert!(folder::same_place(Path::new(&moved.path), &keep));
+}
+
+/// A name let go of while another name of the same file stays frees
+/// nothing: the bytes are still on the disk under the name kept.
+#[test]
+fn a_name_let_go_of_beside_another_frees_nothing() {
+    let at = place();
+    let keep = at.lay("raw/still.png", b"the same picture");
+    let twin = at.lay("images/still (2).png", b"the same picture");
+    let link = at.folder.join("still-link.png");
+    std::fs::hard_link(&twin, &link).unwrap();
+
+    let merged = at.merge(&keep, &[&twin]).unwrap();
+    assert_eq!((merged.binned, merged.freed), (1, 0));
+    assert!(link.is_file(), "the other name stays");
 }
