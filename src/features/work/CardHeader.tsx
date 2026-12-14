@@ -14,6 +14,8 @@ import { coverStyle } from '@/lib/cover'
 import { fieldText } from '@/lib/fieldValue'
 import { formatDay, formatTotal } from '@/lib/format'
 import { useCovers } from '@/lib/useCovers'
+import { cn } from '@/lib/utils'
+import { COVER_DROP, useCarry } from '@/features/work/coverCarry'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
@@ -82,8 +84,14 @@ export function CardHeader({ work, tabs, counts, onDelete }: Props) {
     <header className="shrink-0 overflow-hidden ring-in rounded-t-xl border border-b-0 border-line bg-raise">
       {/* The cover: what tells one card from another at a glance, before a
           word is read. The way back sits on it because that is the one place
-          on the card that carries nothing else. */}
-      <div className="relative h-14" style={coverStyle(work.id, cover)}>
+          on the card that carries nothing else. A picture of the work carried
+          from the Files tab is let go on it to become the cover (v0.189). */}
+      <div
+        className="relative h-14"
+        style={coverStyle(work.id, cover)}
+        {...{ [COVER_DROP]: work.id }}
+      >
+        <CoverDropMark workId={work.id} />
         <Link
           to="/catalogue"
           className="absolute top-2.25 left-3 inline-flex items-center gap-1.5 rounded-md bg-black/35 px-2.5 py-0.75 text-sm text-white/90 no-underline backdrop-blur-sm transition-colors hover:bg-black/50 hover:text-white/100"
@@ -120,6 +128,28 @@ export function CardHeader({ work, tabs, counts, onDelete }: Props) {
 
       <TabBar workId={work.id} tabs={tabs} counts={counts} />
     </header>
+  )
+}
+
+/**
+ * What the cover says while a picture of the work is carried over the card:
+ * that it can be let go here, and - with the pointer on it - that letting go
+ * makes it the cover. Nothing at any other time.
+ */
+function CoverDropMark({ workId }: { workId: string }) {
+  const { t } = useTranslation()
+  const { carried, over } = useCarry()
+  if (carried?.workId !== workId) return null
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'pointer-events-none absolute inset-1 flex items-center justify-center rounded-md border-2 border-dashed px-2 text-center text-sm font-semibold text-text transition-colors',
+        over ? 'border-accent bg-bg/85' : 'border-accent/70 bg-bg/55',
+      )}
+    >
+      {over ? t('files.carry.letGo') : t('files.carry.here')}
+    </span>
   )
 }
 

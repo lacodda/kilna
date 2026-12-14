@@ -1,15 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { Asset, FolderFile } from '@/lib/api/types'
+import type { Asset, WorkFile } from '@/lib/api/types'
 import { extensionOf } from '@/lib/media'
 import {
   arrange,
   assetName,
   categoryOf,
   DEFAULT_LOOK,
-  entryOfAsset,
-  entryOfFolderFile,
+  ELSEWHERE_PLACE,
+  entryOfWorkFile,
   liesUnder,
+  MEDIA_PLACE,
   loadLook,
   neighbour,
   OPENABLE,
@@ -35,6 +36,7 @@ const entry = (name: string, extra: Partial<FileEntry> = {}): FileEntry => ({
   place: '',
   roles: [],
   size: 0,
+  lies: 'folder',
   ...extra,
 })
 
@@ -61,65 +63,60 @@ describe('a file', () => {
     }
   })
 
-  it('attached carries what it is for, its size and when it changed', () => {
-    const asset = {
-      id: 'a1',
-      kind: 'cover',
-      path: 'C:/ws/media/a1.png',
-      original_name: 'Final cover.png',
-      size_bytes: 2048,
-      modified_at: '2026-11-01T10:00:00Z',
-    } as Asset
-
-    expect(entryOfAsset(asset, 'a1')).toEqual({
-      key: 'a1',
-      name: 'Final cover.png',
-      path: 'C:/ws/media/a1.png',
-      ending: 'png',
-      category: 'image',
-      place: 'cover',
-      roles: ['cover'],
-      size: 2048,
-      modified: '2026-11-01T10:00:00Z',
-    })
-    // An older cover is a file like any other; a candidate says it is one.
-    expect(entryOfAsset(asset, 'a2').roles).toEqual([])
-    expect(entryOfAsset({ ...asset, kind: 'candidate' }, 'a2').roles).toEqual(['candidate'])
-    // A kind invented later is filed with the rest.
-    expect(entryOfAsset({ ...asset, kind: 'stem' }, undefined).place).toBe('other')
-    // Called something by the person, it is drawn by that name (v0.172) -
-    // and stays what its file is.
-    const renamed = entryOfAsset({ ...asset, label: 'The one we chose' }, 'a1')
-    expect([renamed.name, renamed.ending, renamed.category]).toEqual([
-      'The one we chose',
-      'png',
-      'image',
-    ])
-    expect(assetName({ id: 'a1', label: null, original_name: null })).toBe('a1')
-    // The category is read off the name the file came under: the stored
-    // name is the workspace's own.
-    expect(
-      entryOfAsset({ ...asset, path: 'C:/ws/media/a1', original_name: 'mix.wav' }, undefined)
-        .category,
-    ).toBe('audio')
-  })
-
-  it('on disk is named by its last step and placed by the folder it is in', () => {
-    const file: FolderFile = {
+  it('of the one list is placed by the folder it is in, or by where it lies outside it', () => {
+    const file: WorkFile = {
+      key: 'C:/media/songs/x/scenes/take 2/v1.mp4',
       path: 'C:/media/songs/x/scenes/take 2/v1.mp4',
+      name: 'v1.mp4',
+      lies: 'folder',
       relative: 'scenes/take 2/v1.mp4',
       size: 10,
       modified: '2026-11-02T10:00:00Z',
+      missing: false,
+      roles: ['finished'],
+      also: ['v1.mp4'],
     }
-    const at = entryOfFolderFile(file, file.path)
-    expect([at.name, at.place, at.category, at.roles]).toEqual([
+    const at = entryOfWorkFile(file)
+    expect([at.name, at.place, at.category, at.roles, at.also]).toEqual([
       'v1.mp4',
       'scenes/take 2',
       'video',
       ['finished'],
+      ['v1.mp4'],
     ])
-    const top = entryOfFolderFile({ ...file, relative: 'final.mp4' }, undefined)
-    expect([top.name, top.place, top.roles]).toEqual(['final.mp4', '', []])
+    expect(entryOfWorkFile({ ...file, relative: 'final.mp4' }).place).toBe('')
+
+    // A copy kilna keeps is read by the name it arrived under: the name it
+    // is stored as is the workspace's own, and may have no ending.
+    const asset = {
+      id: 'a1',
+      kind: 'cover',
+      path: 'C:/ws/media/a1',
+      label: 'The one we chose',
+      original_name: 'Final cover.png',
+    } as Asset
+    const kept = entryOfWorkFile({
+      ...file,
+      key: 'a1',
+      path: asset.path,
+      name: 'The one we chose',
+      lies: 'media',
+      relative: undefined,
+      asset,
+      roles: ['cover'],
+      also: [],
+    })
+    expect([kept.key, kept.name, kept.ending, kept.category, kept.place]).toEqual([
+      'a1',
+      'The one we chose',
+      'png',
+      'image',
+      MEDIA_PLACE,
+    ])
+    expect(entryOfWorkFile({ ...file, lies: 'elsewhere', relative: undefined }).place).toBe(
+      ELSEWHERE_PLACE,
+    )
+    expect(assetName({ id: 'a1', label: null, original_name: null })).toBe('a1')
   })
 })
 
@@ -143,6 +140,28 @@ describe('the files arranged', () => {
     const groups = arrange(files, look({ group: 'place' }))
     expect(groups.map((group) => group.key)).toEqual(['', 'raw', 'scenes'])
     expect(names(groups[0]!.entries)).toEqual(['Cover.png', 'notes.txt'])
+  })
+
+  it("stand outside the work's folder last: the space's copies, then anywhere else", () => {
+    const groups = arrange(
+      [
+        entry('a.png', { place: ELSEWHERE_PLACE, lies: 'elsewhere' }),
+        entry('b.png', { place: MEDIA_PLACE, lies: 'media' }),
+        entry('c.png', { place: 'raw' }),
+        entry('d.png', { place: 'v10' }),
+        entry('e.png', { place: 'v2' }),
+        entry('f.png'),
+      ],
+      look({ group: 'place' }),
+    )
+    expect(groups.map((group) => group.key)).toEqual([
+      '',
+      'raw',
+      'v2',
+      'v10',
+      MEDIA_PLACE,
+      ELSEWHERE_PLACE,
+    ])
   })
 
   it('keep the order given for places, and show a place nobody ordered after it', () => {
@@ -283,6 +302,9 @@ describe('looking at a file', () => {
     // Alone, or not among them, there is nowhere to go.
     expect(neighbour([entry('a.png'), entry('mix.wav')], 'a.png', 1)).toBeUndefined()
     expect(neighbour(files, 'gone.png', 1)).toBeUndefined()
+    // A file that is not there is not looked at either.
+    const gap = [entry('a.png'), entry('lost.png', { missing: true }), entry('b.png')]
+    expect(neighbour(gap, 'a.png', 1)?.name).toBe('b.png')
   })
 })
 

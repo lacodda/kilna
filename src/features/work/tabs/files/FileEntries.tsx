@@ -1,6 +1,23 @@
-import { cloneElement, type ReactElement, type ReactNode } from 'react'
+import {
+  cloneElement,
+  type PointerEvent as ReactPointerEvent,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleCheck, File, Film, Image as ImageIcon, Music, Play } from 'lucide-react'
+import {
+  BookImage,
+  CircleCheck,
+  Clapperboard,
+  File,
+  FileX,
+  Film,
+  Image as ImageIcon,
+  Images,
+  Link2,
+  Music,
+  Play,
+} from 'lucide-react'
 import type {
   FileCategory,
   FileEntry,
@@ -50,6 +67,14 @@ interface Props {
   /** The file the card's player has on, by its path: it is marked, so the
    *  one that is heard is seen among forty. */
   playing?: string | null
+  /** Where a file lies, in words: a column of the list and the table, and
+   *  said on a tile's name (v0.189). */
+  whereOf?: (entry: FileEntry) => string
+  /** What a group's heading offers for the whole of it: the space's own
+   *  copies moved into the work's folder at once. */
+  headingAction?: (group: FileGroup) => ReactNode
+  /** A press on a picture's tile, for carrying it onto the cover. */
+  onPress?: (entry: FileEntry, event: ReactPointerEvent) => void
 }
 
 const CATEGORY_ICON: Record<FileCategory, typeof File> = {
@@ -79,8 +104,11 @@ export function FileEntries({
   actions,
   menu,
   playing,
+  whereOf,
+  headingAction,
+  onPress,
 }: Props) {
-  const one = { onOpen, openLabel, actions, menu, playing }
+  const one = { onOpen, openLabel, actions, menu, playing, whereOf, onPress }
   // The table is one, with the groups as rows of it (v0.172): a table of its
   // own per group could not be sorted by its headings, and its columns lined
   // up from one group to the next only by being given fixed widths.
@@ -90,6 +118,7 @@ export function FileEntries({
         groups={groups}
         headingOf={headingOf}
         pathHeadings={pathHeadings}
+        headingAction={headingAction}
         sort={sort}
         onSort={onSort}
         {...one}
@@ -100,14 +129,20 @@ export function FileEntries({
     <div className="flex flex-col gap-3">
       {groups.map((group) => (
         <section key={group.key} className="flex flex-col gap-2">
-          <h3
-            className={cn(
-              'caption',
-              pathHeadings && group.by === 'place' && 'font-mono normal-case',
-            )}
-          >
-            {headingOf(group)} · {group.entries.length}
-          </h3>
+          <div className="flex min-w-0 items-center gap-2">
+            <h3
+              className={cn(
+                'caption',
+                pathHeadings &&
+                  group.by === 'place' &&
+                  isFolder(group.key) &&
+                  'font-mono normal-case',
+              )}
+            >
+              {headingOf(group)} · {group.entries.length}
+            </h3>
+            {headingAction?.(group)}
+          </div>
           {view === 'list' ? (
             <ul className="flex flex-col">
               {group.entries.map((entry) => (
@@ -134,8 +169,17 @@ export function FileEntries({
   )
 }
 
-type One = Pick<Props, 'onOpen' | 'openLabel' | 'actions' | 'menu' | 'playing'> & {
+type One = Pick<
+  Props,
+  'onOpen' | 'openLabel' | 'actions' | 'menu' | 'playing' | 'whereOf' | 'onPress'
+> & {
   entry: FileEntry
+}
+
+/** Whether a group of files gathered by place is a folder on disk - and its
+ *  heading a path - rather than the space's copies or the rest. */
+function isFolder(place: string): boolean {
+  return !place.startsWith(':')
 }
 
 /**
@@ -182,8 +226,12 @@ function EntryTile({
   actions,
   menu,
   playing,
+  whereOf,
+  onPress,
 }: One & { large: boolean }) {
   const { t } = useTranslation()
+  const where = whereOf?.(entry)
+  const missing = entry.missing === true
   return (
     <Held
       entry={entry}
@@ -191,7 +239,8 @@ function EntryTile({
       render={
         <li
           className={cn(
-            'group relative overflow-hidden ring-in rounded-md border border-line bg-raise',
+            'group relative overflow-hidden ring-in rounded-md border bg-raise',
+            missing ? 'border-dashed border-line-2' : 'border-line',
             playing === entry.path && PLAYING,
           )}
         />
@@ -208,8 +257,20 @@ function EntryTile({
         title={openLabel(entry)}
         aria-label={openLabel(entry)}
         onClick={() => onOpen(entry)}
+        onPointerDown={
+          onPress !== undefined && entry.category === 'image' && !missing
+            ? (event) => onPress(entry, event)
+            : undefined
+        }
       >
-        {entry.category === 'audio' ? (
+        {missing ? (
+          // Its record names a file that is not there: what it was, greyed,
+          // and the way to find it is the click.
+          <span className="flex flex-col items-center gap-1.5 text-xs text-faint">
+            <FileX aria-hidden className="size-7" />
+            {t('files.missing.tile')}
+          </span>
+        ) : entry.category === 'audio' ? (
           // A sound has nothing to look at: the way to hear it, and its kind.
           <span className="flex flex-col items-center gap-1.5 font-mono text-xs tracking-caption text-faint uppercase">
             <Play aria-hidden className="size-8 rounded-full bg-accent p-2 text-on-accent" />
@@ -219,30 +280,26 @@ function EntryTile({
           <MediaPreview
             path={entry.path}
             alt={entry.name}
-            className="max-h-full max-w-full object-contain"
+            className="pointer-events-none max-h-full max-w-full object-contain"
           />
         )}
       </TileButton>
-      <p className="flex items-center gap-1 px-2 py-1.5 text-xs" title={entry.name}>
-        {entry.roles.includes('finished') && (
-          <CircleCheck
-            aria-label={t('files.role.finished')}
-            className="size-3.5 shrink-0 text-good"
-          />
-        )}
-        <span className="truncate">{entry.name}</span>
-        {large && (
+      <p
+        className={cn('flex items-center gap-1 px-2 py-1.5 text-xs', missing && 'text-faint')}
+        title={where === undefined ? entry.name : `${entry.name}\n${where}`}
+      >
+        <span className={cn('truncate', missing && 'line-through')}>{entry.name}</span>
+        {large && !missing && (
           <span className="ml-auto shrink-0 font-mono text-2xs text-faint">
             {formatBytes(entry.size)}
           </span>
         )}
       </p>
       <span className="absolute top-1.5 left-1.5 flex gap-1">
-        {entry.roles
-          .filter((role) => role !== 'finished')
-          .map((role) => (
-            <RoleTag key={role} role={role} />
-          ))}
+        {entry.roles.map((role) => (
+          <RoleBadge key={role} role={role} scene={entry.scene} />
+        ))}
+        <Places entry={entry} />
       </span>
       {actions !== undefined && (
         <span
@@ -258,9 +315,10 @@ function EntryTile({
   )
 }
 
-/** A file as a line of a list: its kind, its name, what it is, its size. */
-function EntryRow({ entry, onOpen, openLabel, actions, menu, playing }: One) {
-  const Icon = CATEGORY_ICON[entry.category]
+/** A file as a line of a list: its kind, its name, what it is, where it
+ *  lies, its size. */
+function EntryRow({ entry, onOpen, openLabel, actions, menu, playing, whereOf }: One) {
+  const Icon = entry.missing === true ? FileX : CATEGORY_ICON[entry.category]
   return (
     <Held
       entry={entry}
@@ -281,10 +339,18 @@ function EntryRow({ entry, onOpen, openLabel, actions, menu, playing }: One) {
         title={openLabel(entry)}
         onClick={() => onOpen(entry)}
       >
-        <span className="truncate">{entry.name}</span>
+        <span className={cn('truncate', entry.missing === true && 'text-faint line-through')}>
+          {entry.name}
+        </span>
       </Button>
-      <Roles roles={entry.roles} />
+      <Roles entry={entry} />
+      <Places entry={entry} />
       <span className="ml-auto flex shrink-0 items-center gap-2">
+        {whereOf !== undefined && (
+          <span className="max-w-56 truncate text-xs text-faint" title={whereOf(entry)}>
+            {whereOf(entry)}
+          </span>
+        )}
         {actions !== undefined && (
           <span className="flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
             {actions(entry)}
@@ -322,6 +388,8 @@ function EntryTable({
   actions,
   menu,
   playing,
+  whereOf,
+  headingAction,
 }: Pick<
   Props,
   | 'groups'
@@ -334,9 +402,11 @@ function EntryTable({
   | 'actions'
   | 'menu'
   | 'playing'
+  | 'whereOf'
+  | 'headingAction'
 >) {
   const { t } = useTranslation()
-  const columns = actions === undefined ? 5 : 6
+  const columns = 5 + (actions === undefined ? 0 : 1) + (whereOf === undefined ? 0 : 1)
   const shown: Sort | undefined =
     sort === undefined
       ? undefined
@@ -362,8 +432,9 @@ function EntryTable({
     <Table className="table-fixed">
       <colgroup>
         <col />
-        <col className="w-44" />
         <col className="w-36" />
+        {whereOf !== undefined && <col className="w-44" />}
+        <col className="w-32" />
         <col className="w-24" />
         <col className="w-32" />
         {actions !== undefined && <col className="w-24" />}
@@ -372,6 +443,7 @@ function EntryTable({
         <TableRow>
           {heading('name', t('files.column.name'))}
           {heading('type', t('files.column.type'))}
+          {whereOf !== undefined && <TableHeader>{t('files.column.where')}</TableHeader>}
           <TableHeader>{t('files.column.role')}</TableHeader>
           {heading('size', t('files.column.size'), true)}
           {heading('modified', t('files.column.modified'))}
@@ -392,14 +464,20 @@ function EntryTable({
               colSpan={columns}
               className={cn(
                 'caption px-3 pt-3 pb-1 text-left',
-                pathHeadings && group.by === 'place' && 'font-mono normal-case',
+                pathHeadings &&
+                  group.by === 'place' &&
+                  isFolder(group.key) &&
+                  'font-mono normal-case',
               )}
             >
-              {headingOf(group)} · {group.entries.length}
+              <span className="flex items-center gap-2">
+                {headingOf(group)} · {group.entries.length}
+                {headingAction?.(group)}
+              </span>
             </th>
           </TableRow>
           {group.entries.map((entry) => {
-            const Icon = CATEGORY_ICON[entry.category]
+            const Icon = entry.missing === true ? FileX : CATEGORY_ICON[entry.category]
             return (
               <Held
                 key={entry.key}
@@ -416,8 +494,16 @@ function EntryTable({
                       title={openLabel(entry)}
                       onClick={() => onOpen(entry)}
                     >
-                      <span className="truncate">{entry.name}</span>
+                      <span
+                        className={cn(
+                          'truncate',
+                          entry.missing === true && 'text-faint line-through',
+                        )}
+                      >
+                        {entry.name}
+                      </span>
                     </Button>
+                    <Places entry={entry} />
                   </span>
                 </TableCell>
                 <TableCell className="whitespace-nowrap text-dim">
@@ -428,8 +514,13 @@ function EntryTable({
                     </span>
                   )}
                 </TableCell>
+                {whereOf !== undefined && (
+                  <TableCell className="truncate text-dim" title={whereOf(entry)}>
+                    {whereOf(entry)}
+                  </TableCell>
+                )}
                 <TableCell className="whitespace-nowrap">
-                  <Roles roles={entry.roles} />
+                  <Roles entry={entry} />
                 </TableCell>
                 <TableCell numeric className="whitespace-nowrap text-dim">
                   {formatBytes(entry.size)}
@@ -454,31 +545,99 @@ function EntryTable({
 }
 
 /** What a file is to its work, in words: for a line and a table's cell. */
-function Roles({ roles }: { roles: FileRole[] }) {
-  if (roles.length === 0) return null
+function Roles({ entry }: { entry: FileEntry }) {
+  if (entry.roles.length === 0) return null
   return (
     <span className="flex shrink-0 gap-1">
-      {roles.map((role) => (
-        <RoleTag key={role} role={role} />
+      {entry.roles.map((role) => (
+        <RoleTag key={role} role={role} scene={entry.scene} />
       ))}
     </span>
   )
 }
 
+/** The words for a role: a still or a clip says the scene it is of. */
+function useRoleWords() {
+  const { t } = useTranslation()
+  return (role: FileRole, scene: number | undefined) =>
+    (role === 'frame' || role === 'clip') && scene !== undefined
+      ? t(`files.role.${role}OfScene`, { scene })
+      : t(`files.role.${role}`)
+}
+
 /** One role as a tag. The cover's is the accent's - it is what the work
  *  wears; the finished file's is the colour of something done. */
-function RoleTag({ role }: { role: FileRole }) {
-  const { t } = useTranslation()
+function RoleTag({ role, scene }: { role: FileRole; scene?: number }) {
+  const words = useRoleWords()
   return (
     <span
       className={cn(
-        'rounded-xs px-1.5 text-2xs font-semibold tracking-wide',
+        'rounded-xs px-1.5 text-2xs font-semibold tracking-wide whitespace-nowrap',
         role === 'cover' && 'bg-accent text-on-accent',
-        role === 'candidate' && 'bg-soft text-dim',
+        (role === 'candidate' || role === 'frame' || role === 'clip') && 'bg-soft text-dim',
         role === 'finished' && 'bg-good/15 text-good',
       )}
     >
-      {t(`files.role.${role}`)}
+      {words(role, scene)}
+    </span>
+  )
+}
+
+const ROLE_ICON: Record<FileRole, typeof File> = {
+  cover: BookImage,
+  candidate: Images,
+  finished: CircleCheck,
+  frame: Clapperboard,
+  clip: Film,
+}
+
+/** One role as a mark on a tile (v0.189): an icon on the picture, its words
+ *  for the pointer and a reader. On a picture, so it carries a ground of
+ *  its own. */
+function RoleBadge({ role, scene }: { role: FileRole; scene?: number }) {
+  const words = useRoleWords()
+  const Icon = ROLE_ICON[role]
+  const said = words(role, scene)
+  return (
+    <span
+      role="img"
+      aria-label={said}
+      title={said}
+      className={cn(
+        'flex h-5 items-center gap-0.5 rounded-sm px-1 shadow-lift',
+        role === 'cover' ? 'bg-accent text-on-accent' : 'bg-raise/90',
+        role === 'finished' && 'text-good',
+        (role === 'candidate' || role === 'frame' || role === 'clip') && 'text-dim',
+      )}
+    >
+      <Icon aria-hidden className="size-3.5" />
+      {(role === 'frame' || role === 'clip') && scene !== undefined && (
+        <span className="font-mono text-2xs">{scene}</span>
+      )}
+    </span>
+  )
+}
+
+/** The other names of a hard-linked file (v0.189): one file, drawn once,
+ *  that lies in more than one place of the work's folder. */
+function Places({ entry }: { entry: FileEntry }) {
+  const { t } = useTranslation()
+  const others = entry.also ?? []
+  if (others.length === 0) return null
+  const count = others.length + 1
+  const said = t('files.places', {
+    count,
+    places: [entry.relative ?? entry.name, ...others].join('\n'),
+  })
+  return (
+    <span
+      role="img"
+      aria-label={said}
+      title={said}
+      className="flex h-5 shrink-0 items-center gap-0.5 rounded-sm bg-raise/90 px-1 text-2xs text-dim shadow-lift"
+    >
+      <Link2 aria-hidden className="size-3.5" />
+      {t('files.placesShort', { count })}
     </span>
   )
 }

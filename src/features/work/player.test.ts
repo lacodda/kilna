@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Asset, WorkFolder } from '@/lib/api/types'
+import type { Asset, WorkFile, WorkFiles } from '@/lib/api/types'
 import { clock } from '@/components/AudioPlayer'
 import { soundsOf } from '@/features/work/player'
 
@@ -10,7 +10,7 @@ const ASSET: Asset = {
   work_id: 'w',
   release_id: null,
   kind: 'attachment',
-  path: 'C:/ws/media/a1.mp3',
+  path: 'C:/ws/media/a1',
   label: null,
   original_name: 'demo.mp3',
   style_brick_id: null,
@@ -20,31 +20,48 @@ const ASSET: Asset = {
   created_at: '2026-09-15T10:00:00Z',
 }
 
-const FOLDER: WorkFolder = {
-  state: 'found',
+const file = (path: string, extra: Partial<WorkFile> = {}): WorkFile => ({
+  key: path,
+  path,
+  name: path.slice(path.lastIndexOf('/') + 1),
+  lies: 'folder',
+  size: 1,
+  missing: false,
+  roles: [],
+  also: [],
+  ...extra,
+})
+
+const FILES: WorkFiles = {
+  folder: { state: 'found', files: [], truncated: false, file: { state: 'noRule' } },
   files: [
-    {
-      path: 'D:/s/mix/v1/final.wav',
+    file('D:/s/mix/v1/final.wav', {
       relative: 'mix/v1/final.wav',
-      size: 1,
       modified: '2026-10-01T10:00:00Z',
-    },
-    { path: 'D:/s/still.png', relative: 'still.png', size: 1, modified: '2026-10-02T10:00:00Z' },
-    { path: 'D:/s/take.flac', relative: 'take.flac', size: 1 },
+    }),
+    file('D:/s/still.png', { relative: 'still.png', modified: '2026-10-02T10:00:00Z' }),
+    file('D:/s/take.flac', { relative: 'take.flac' }),
+    // Kept in the space's own copies, under the name it arrived with.
+    file(ASSET.path, { key: 'a1', name: 'demo.mp3', lies: 'media', asset: ASSET }),
+    // Its record lost it: nothing to play.
+    file('D:/s/gone.wav', {
+      relative: 'gone.wav',
+      missing: true,
+      modified: '2026-12-01T10:00:00Z',
+    }),
   ],
   truncated: false,
-  file: { state: 'noRule' },
 }
 
 describe("the card's sounds", () => {
-  it('are the sounds attached and in the folder, newest first, each saying where it lies', () => {
-    expect(soundsOf([ASSET], FOLDER, 'attached')).toEqual([
+  it('are the sounds of the work that are there, newest first, each saying where it lies', () => {
+    expect(soundsOf(FILES, { top: '', media: 'attached' })).toEqual([
       { path: 'D:/s/mix/v1/final.wav', name: 'final.wav', where: 'mix/v1' },
-      { path: 'C:/ws/media/a1.mp3', name: 'demo.mp3', where: 'attached' },
+      { path: 'C:/ws/media/a1', name: 'demo.mp3', where: 'attached' },
       // A file whose system gave no time goes last.
       { path: 'D:/s/take.flac', name: 'take.flac', where: '' },
     ])
-    expect(soundsOf(undefined, undefined, 'attached')).toEqual([])
+    expect(soundsOf(undefined, { top: '', media: 'attached' })).toEqual([])
   })
 
   it('tell the time the way a clock does', () => {

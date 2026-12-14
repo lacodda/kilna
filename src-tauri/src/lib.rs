@@ -85,6 +85,7 @@ pub mod upkeep;
 pub mod wikilinks;
 pub mod words;
 pub mod work;
+pub mod work_files;
 pub mod work_plan;
 
 pub use error::{Error, Result};
@@ -565,6 +566,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::assets::detach_asset,
             commands::assets::paste_asset,
             commands::assets::choose_cover,
+            commands::assets::choose_cover_file,
+            commands::assets::relink_asset,
             commands::assets::rename_asset,
             commands::assets::move_asset_to_folder,
             commands::assets::asset_bytes,
@@ -575,7 +578,9 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::folders::open_work_folder,
             commands::folders::read_text_file,
             commands::folders::save_file_copy,
-            commands::folders::rename_folder_file,
+            commands::folders::work_files,
+            commands::folders::rename_work_file,
+            commands::folders::found_again,
             commands::folders::trash_folder_file,
             commands::folders::work_folder_moves,
             commands::folders::move_work_folders,

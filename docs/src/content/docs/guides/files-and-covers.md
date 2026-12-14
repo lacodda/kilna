@@ -1,12 +1,17 @@
 ---
 title: Files and covers
-description: Attaching files to a work — a cover that shows everywhere, references kept beside it, where a file goes - into the work's folder, or copied into the workspace, the work's folder on disk, and the player on the card.
+description: A work's files as one list - its folder on disk and what kilna records of it together, a cover chosen among the work's own pictures, a file found again when it moved, where an attached file goes, and the player on the card.
 ---
 
 A work can carry files: a cover, a reference, a mix, a subtitle track, the
-lyrics as a text. They live on the card's **Files** tab - beside the files
-kilna finds in the work's [folder on disk](#the-works-folder-on-disk), which
-it looks at and never takes over.
+lyrics as a text. They live on the card's **Files** tab, as one list (v0.189):
+the files of the work's [folder on disk](#the-works-folder-on-disk) and what
+kilna records against the work, together. A file is drawn once, however many
+things kilna records of it, and says on itself what it is to the work.
+
+Until v0.189 the tab drew two lists - the attached files, grouped by what each
+was for, and under them the folder on disk - and a file attached where it lay
+stood in the first list only, though it lay in the second.
 
 ## Attaching a file
 
@@ -23,25 +28,39 @@ file never arrives on a work you were not looking at.
 
 ## Looking through the files
 
-The bar under the buttons arranges the tab - the attached files and the
-folder on disk together - and is remembered on this machine:
+The top of the tab says where the work's folder is - its path, **Open the
+folder**, the work's [number](#the-works-folder-on-disk) and the
+[finished file](#the-finished-file) - and **↻** reads it again. Under it, a
+bar arranges the list, remembered on this machine:
 
 - **Images / Audio / Video / Other** - press one or several to show only
   those; each says how many there are. A file is filed by its ending:
   everything that is not a picture, a sound or a clip is *Other*.
 - **By type / By folder** - gathered by what the files are, or by where they
-  lie: what an attached file is for (the cover, its candidates, a scene's
-  stills and clips), and for the folder on disk the folder each file is in,
-  the work's own first. Every folder below is read, however deep.
+  lie: the top of the work's folder first, then each folder inside it, every
+  one read however deep. After them, **Kept in the space (media/)** - copies
+  the space keeps of its own, from before it had a media folder - and
+  **Elsewhere on the disk**, for a file recorded where it lay outside both.
 - **Sort by** name, date changed, size or type, and the arrow beside it
   turns the order round.
-- **Large icons, tiles, list, table** - the table has the type, the role, the
-  size and when the file last changed beside each name. It is one table, the
-  groups as rows across it (v0.172), and a heading sorts every group by its
-  column - pressed again, the other way round; the bar's sort follows it.
+- **Large icons, tiles, list, table** - the table has the type, where the
+  file lies, its role, the size and when it last changed beside each name. It
+  is one table, the groups as rows across it (v0.172), and a heading sorts
+  every group by its column - pressed again, the other way round; the bar's
+  sort follows it.
 
-A file says what it is to the work with a tag: **Cover**, **Candidate**, or
-**Finished file**.
+A file says what it is to the work with a mark on its tile, and in words in
+a list and a table: the **Cover**, a **Candidate** for it, the **Finished
+file**, a **Still** or a **Clip** of a scene - with the scene's number. A
+storyboard of fifty scenes is two hundred pictures; the marks say which is
+which without sorting them into lists of their own, and the scenes
+themselves are handled on the board (see [Scenes](/kilna/guides/scenes/)).
+
+**One file, several names.** A hard link is one file under two names - the
+same bytes in `images/cover.png` and at the top of the folder. It is drawn
+once, with **2 places** on it; the pointer over it lists the places.
+
+See [ADR 0109](https://github.com/lacodda/kilna/blob/main/docs/adr/0109-a-works-files-are-one-list.md).
 
 ## Looking at a file
 
@@ -73,41 +92,72 @@ document, never for a program.
 
 ## What can be done with a file
 
-A right click on a file opens its menu. For any file: **Look at it**, **Open
-in its program**, **Show where it lies**, **Save a copy…** and **Copy the
-path**; a picture can be made the cover. An attached file is removed from
-here - it goes to kilna's trash.
+A right click on a file opens its menu: **Look at it**, **Open in its
+program**, **Show where it lies**, **Rename…**, **Save a copy…** and **Copy
+the path** for any file, and as it fits the file:
 
-An attached file has two more (v0.172):
+- **Rename…** - a file of the work's folder is renamed on disk, in the folder
+  it lies in, never onto a name that is taken; what kilna records of it - the
+  cover it is, the scene it is a still of - follows the new name, and so does
+  the choice of the [finished file](#the-finished-file). A copy kept in the
+  space is named by a label instead: its name on disk is the space's own, and
+  an empty label, or the name it arrived under, makes it go by that again.
+  Either way **Undo** takes it back (v0.189: a rename on disk used to be one
+  **Undo** could not reach).
+- **Make it the cover** - for any picture of the work (v0.189), a candidate,
+  a still, a picture lying in the folder that nothing records yet. A picture
+  of the folder is recorded where it lies, never copied.
+- **Make it the finished file** - for a clip or a sound of the folder.
+- **Move into the work's folder** - for a copy kept in the space, when the
+  work has a folder to name (a space that has a media folder now): it moves
+  to where a file attached today would land, and stays attached; from then
+  on it is yours, and emptying the trash never deletes it. **Move them all
+  into the work's folder**, beside the group's heading, moves every copy at
+  once. **Undo** moves them back.
+- **Remove the record, keep the file** - what kilna records of a file - its
+  role as the cover or a candidate, its place in the scenes - goes to
+  kilna's trash; the file stays where it lies. For a copy kept in the space
+  it is **Remove this file**: the copy is the space's, and goes to the trash
+  with its record.
+- **Move to the recycle bin** - for a file of the folder, after asking. The
+  file goes to your system's recycle bin and comes back from there - kilna's
+  own undo does not reach a file on disk; what kilna recorded of it goes to
+  kilna's trash.
 
-- **Rename…** - what it is called on the card, in the catalogue's player and
-  everywhere else kilna names it. The file keeps its own name on disk; an
-  empty name, or the one it arrived under, makes it go by that again. A
-  rename is recorded, so **Undo** takes it back.
-- **Move into the work's folder** - for a file the workspace keeps a copy of
-  (attached before the space had a media folder, or in a space that has one
-  now): the copy moves into the work's folder, to the place a file attached
-  today would land, and stays attached. From then on it is yours - emptying
-  the trash never deletes it. The other way from **Copy into the
-  workspace**, and offered only when the work has a folder to move it to.
-  **Undo** moves it back.
+## The cover
 
-A file of the folder on disk has four more: **Rename…** - a name, in the
-folder it lies in, never onto a file that is already there; when it is the
-file the work is finished as, the choice follows the new name - **Make it
-the finished file**, **Copy into the workspace**, and **Move to the recycle
-bin**, which asks first. The file goes to your system's recycle bin and is
-brought back from there: kilna's own undo does not reach a file on disk.
+**Set a cover** - **Change the cover** once there is one - opens the work's
+own pictures first (v0.189): the candidates, the stills, the pictures lying
+in the folder, the cover among them. A click wears one. **From the disk…**
+under them picks a picture from anywhere, attached as the cover in one
+step. A picture is also **carried onto the cover**: pressed on the Files tab
+and let go on the cover at the top of the card. A picture open in the viewer
+has **Make it the cover** beside **Show where it lies**.
 
-**Set a cover** attaches a file and marks it as the work's cover in one
-step. Setting a second one changes the cover: the newest is the one that
-shows, and the one it replaced stays attached rather than disappearing
-behind your back. Remove it and the older one is the cover again.
+Choosing a second cover changes the cover, and the one it replaced stays as
+a candidate rather than disappearing behind your back (v0.189; until then a
+cover attached over another left two covers, the newest shown). **Undo**
+puts the last one back.
 
 Where the cover is drawn rather than photographed, it is built on the card's
 **Cover** tab - see [The cover](/kilna/guides/the-cover/). The pictures a
 generator gives back land there as **candidates**, and one is made the cover;
-here they are a group of files of their own.
+here they are marked as candidates among the rest.
+
+## A file that is not there
+
+A record names a file, and a file can move: renamed in another program, put
+in another folder, downloaded a second time as `cover (2).png`. Since v0.189
+the tab says so rather than drawing nothing: the file stands where it was,
+greyed, as **No file**, with what kilna recorded of it still on it.
+
+A click looks for it: the files of the work's folder called what it was
+called - with a copy's ` (2)` given or taken away - the same name first,
+then the same folder, each with its own size and date. **This is it** points the record at the one it
+is now, and everything recorded of it - the cover, the scene - is back.
+**Pick a file…** points it at any file instead, from the work's folder or
+the space's own; **Remove the record** lets it go. **Undo** takes a file
+found again back to where it was missing.
 
 ## The cover's shape
 
@@ -171,10 +221,12 @@ into the work's folder. A plan and a report first, a copy of the database
 kept before `--apply` writes.
 
 This is the difference between a cover that keeps working and one that
-breaks the day you tidy your downloads folder. It also means the pictures
-travel: **a backup takes the files with the database**, into a directory
-named after the backup, and restoring brings both back. A workspace is one
-folder, and moving it is moving a folder.
+breaks the day you tidy your downloads folder. It also means those copies
+travel: **a backup takes the space's own copies with the database**, into a
+directory named after the backup, and restoring brings both back. A file in
+a work's folder is not in a backup: it is yours, kept where you keep your
+media, and backed up as you back up the rest of that folder (until v0.189
+the Files tab said every attached file was carried).
 
 The name the file arrived under is kept and shown — it is what you
 recognise it by, and often what a generator wrote in it. Inside the
@@ -202,18 +254,7 @@ from its id, so a row of works reads as one family. The picture is laid
 one whose file went missing, shows the work's own colour instead of a white
 hole.
 
-## Files in groups
-
-The tab shows a work's files grouped by what they are for: the cover first,
-then the candidates for it, then the stills its scenes are drawn from, then the clips animated from
-those, then everything else. A group with nothing in it is not drawn at all.
-
-The grouping earns its place on a storyboard. Scene stills and clips are
-files on the work like any other, so a board of fifty scenes with four
-candidates each puts two hundred pictures in this tab — in one flat list the
-cover would be somewhere in the middle of them. Scene material is normally
-handled on the board itself (see [Scenes](/kilna/guides/scenes/)); this tab
-is where you see all of it at once, and what it costs.
+## A file on more than one work
 
 A file may belong to more than one work: copying a board points the copy at
 the same pictures rather than duplicating them. Removing it from one work
@@ -225,8 +266,9 @@ using them lets go.
 Most of what you make for a work never needs to be inside kilna: the renders,
 the takes, the stills a generator gave back, the mix you exported last night.
 They live in a folder of your own, written by other programs. Since v0.93 the
-**Files** tab shows that folder under **On disk** - found by its name, with
-nothing to attach by hand.
+**Files** tab shows that folder - found by its name, with nothing to attach
+by hand - and since v0.189 its files are the tab's one list, with what kilna
+records of each marked on it.
 
 Two things say where it is:
 
@@ -292,9 +334,9 @@ characters no folder may hold are left out - so `AC/DC: Live?` looks in
 **Looked at, never owned.** kilna does nothing to a file in the folder by
 itself. It lists what is there, arranged as
 [the bar](#looking-through-the-files) says, and a file is
-[looked at](#looking-at-a-file) where it lies. **Copy into the workspace** is
-how a file of the folder becomes the work's own - a cover, a reference - with
-everything [above](#where-the-file-goes) that a copy brings. Two things
+[looked at](#looking-at-a-file) where it lies. A picture of the folder made
+the cover is recorded where it lies, never copied (v0.189; until then it was
+copied into the workspace first, and stood twice on the tab). Two things
 change the folder, and each only when you ask for it by name: a file is
 renamed, and a file is moved to the recycle bin
 ([above](#what-can-be-done-with-a-file)).

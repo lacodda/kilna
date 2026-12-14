@@ -31,6 +31,7 @@ export const refresh = {
   finishedFile: (workId: string): readonly QueryKey[] => [
     keys.work(workId),
     keys.folderFor(workId),
+    keys.filesFor(workId),
     keys.cuts,
   ],
   /** A file taken into a work (v0.156): the work and the lists that show

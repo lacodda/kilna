@@ -301,6 +301,14 @@ pub fn attach_minted(
         return Err(cause.into());
     }
 
+    // A cover attached is the cover chosen: the one before it is a
+    // candidate from now on, as [`choose_cover`] leaves it (v0.189). Until
+    // then the older cover kept its kind and only stood behind the newer,
+    // and the Files tab drew it as a cover that was not one.
+    if kind == COVER && new.work_id.is_some() {
+        choose_cover(conn, minted.id())?;
+    }
+
     get(conn, minted.id())?.ok_or_else(|| Error::not_found("asset", minted.id()))
 }
 
@@ -569,14 +577,18 @@ pub fn set_role(conn: &Connection, id: &str, role: &str) -> Result<Asset> {
 ///
 /// One cover, not the newest of several: the final picture is a choice
 /// among the candidates, and a choice that a later attachment silently
-/// overrode would be no choice. Returns each picture whose kind changed
-/// with the kind it had, for the undo.
+/// overrode would be no choice. Any picture of the work may be chosen
+/// (v0.189) - a candidate, a still of a scene, a picture lying in its
+/// folder - not only a candidate: the Files tab offers it on every picture,
+/// and refusing most of them was an offer the backend did not keep.
+/// Returns each picture whose kind changed with the kind it had, for the
+/// undo.
 pub fn choose_cover(conn: &Connection, id: &str) -> Result<Vec<(String, String)>> {
     let chosen = get(conn, id)?.ok_or_else(|| Error::not_found("asset", id))?;
     let Some(work_id) = chosen.work_id.as_deref() else {
         return Err(Error::refused("asset.coverOnlyOnWorks"));
     };
-    if chosen.kind != COVER && chosen.kind != CANDIDATE {
+    if chosen.kind != COVER && chosen.kind != CANDIDATE && !is_picture(&chosen) {
         return Err(Error::refused("asset.notAPicture"));
     }
     let mut changed = Vec::new();
@@ -600,9 +612,15 @@ pub fn choose_cover(conn: &Connection, id: &str) -> Result<Vec<(String, String)>
 }
 
 /// Put pictures back to the kinds they had: the undo of [`choose_cover`].
+/// Any kind a work's file has - the still of a scene chosen as the cover is a
+/// still again - and none a work's file never has: a note's inline picture,
+/// a card's role.
 pub fn restore_kinds(conn: &Connection, kinds: &[(String, String)]) -> Result<()> {
     for (id, kind) in kinds {
-        if kind != COVER && kind != CANDIDATE {
+        if kind.trim().is_empty()
+            || kind == INLINE
+            || crate::canon::fact::PICTURE_ROLES.contains(&kind.as_str())
+        {
             return Err(Error::refused("asset.notAPicture"));
         }
         conn.execute(
@@ -641,6 +659,104 @@ pub fn shown_name(asset: &Asset) -> String {
                 .map(|name| name.to_string_lossy().into_owned())
                 .unwrap_or_default()
         })
+}
+
+/// Whether a file is a picture by the ending of the name it arrived under,
+/// or the one it is stored as: what a cover can be.
+pub fn is_picture(asset: &Asset) -> bool {
+    let named = asset.original_name.as_deref().unwrap_or(&asset.path);
+    Path::new(named)
+        .extension()
+        .and_then(|ending| ending.to_str())
+        .is_some_and(|ending| {
+            crate::scene_frame::PICTURES
+                .iter()
+                .any(|picture| picture.eq_ignore_ascii_case(ending))
+        })
+}
+
+/// Point every row naming the file at `from` - and every row the trash keeps
+/// that names it - at `to`, after it was renamed on disk or found again
+/// somewhere else (v0.189). The rows of a cloned video share a file (v0.69),
+/// and a rename that left one of them behind would break the other's
+/// picture. Returns how many paths changed.
+pub fn repoint_file(conn: &Connection, from: &Path, to: &Path) -> Result<usize> {
+    let to_text = to.to_string_lossy().into_owned();
+    let same = |path: &str| crate::folder::same_place(Path::new(path), from);
+    let mut changed = 0;
+    let rows: Vec<(String, String)> = conn
+        .prepare("SELECT id, path FROM asset")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    for (id, path) in rows {
+        if same(&path) {
+            conn.execute(
+                "UPDATE asset SET path = ?2 WHERE id = ?1",
+                params![id, to_text],
+            )?;
+            changed += 1;
+        }
+    }
+    let entries: Vec<(String, String)> = conn
+        .prepare(
+            "SELECT id, snapshot FROM deletion \
+              WHERE json_type(snapshot, '$.asset') = 'array'",
+        )?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    for (id, raw) in entries {
+        let mut snapshot: serde_json::Value = serde_json::from_str(&raw)?;
+        let mut touched = false;
+        if let Some(rows) = snapshot
+            .get_mut("asset")
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            for row in rows {
+                if row
+                    .get("path")
+                    .and_then(serde_json::Value::as_str)
+                    .is_some_and(same)
+                {
+                    row["path"] = serde_json::Value::String(to_text.clone());
+                    touched = true;
+                    changed += 1;
+                }
+            }
+        }
+        if touched {
+            conn.execute(
+                "UPDATE deletion SET snapshot = ?2 WHERE id = ?1",
+                params![id, serde_json::to_string(&snapshot)?],
+            )?;
+        }
+    }
+    Ok(changed)
+}
+
+/// Point one row at another place, its bytes untouched: a file that went
+/// missing, found again (v0.189).
+pub fn set_path(conn: &Connection, id: &str, path: &Path) -> Result<Asset> {
+    conn.execute(
+        "UPDATE asset SET path = ?2 WHERE id = ?1",
+        params![id, path.to_string_lossy()],
+    )?;
+    get(conn, id)?.ok_or_else(|| Error::not_found("asset", id))
+}
+
+/// What a row calls its file after the file was renamed on disk (v0.189):
+/// the new name is the name it is known by, and a label - the workspace's
+/// word for a file of its own `media/` - is not kept beside it.
+pub fn set_names(
+    conn: &Connection,
+    id: &str,
+    original_name: Option<&str>,
+    label: Option<&str>,
+) -> Result<()> {
+    conn.execute(
+        "UPDATE asset SET original_name = ?2, label = ?3 WHERE id = ?1",
+        params![id, original_name, label],
+    )?;
+    Ok(())
 }
 
 /// Where a file kilna keeps in the space's `media/` goes when it is sent to

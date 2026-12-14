@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { FolderMove, TextFile, WorkFolder } from '@/lib/api/types'
+import type { FolderFile, FolderMove, TextFile, WorkFiles, WorkFolder } from '@/lib/api/types'
 
 // Folders on disk the workspace looks at (ADR 0057): the media folder this
 // machine keeps for the open workspace, and each work's folder under it.
@@ -27,10 +27,18 @@ export const readTextFile = (path: string) => invoke<TextFile>('read_text_file',
 /** Save a copy of a file kilna looks at where the person chose. */
 export const saveFileCopy = (source: string, destination: string) =>
   invoke<void>('save_file_copy', { source, destination })
-/** Rename a file of a work's folder, by its path inside it. Refused onto a
-    name that is taken; a finished file chosen by hand follows its name. */
-export const renameFolderFile = (workId: string, relative: string, name: string) =>
-  invoke<WorkFolder>('rename_folder_file', { workId, relative, name })
+/** A work's files as one list (v0.189): its folder's and the recorded ones,
+    with what each is to it and the other names its bytes go by. */
+export const workFiles = (workId: string) => invoke<WorkFiles>('work_files', { workId })
+/** Rename a file of a work on disk, by its whole path - in its folder, or a
+    recorded one named where it lay - and answer with its path now. Refused
+    onto a name that is taken; its records and a finished file chosen by hand
+    follow it, and an undo gives the name back. */
+export const renameWorkFile = (workId: string, path: string, name: string) =>
+  invoke<string>('rename_work_file', { workId, path, name })
+/** The files of a work's folder a missing file of it may be now. */
+export const foundAgain = (workId: string, assetId: string) =>
+  invoke<FolderFile[]>('found_again', { workId, assetId })
 /** Move a file of a work's folder to the system's recycle bin. */
 export const trashFolderFile = (workId: string, relative: string) =>
   invoke<WorkFolder>('trash_folder_file', { workId, relative })
