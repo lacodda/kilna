@@ -131,9 +131,40 @@ fn take_back(
     if taken.params.contains_key("profile") {
         taken.profile_id = Some(workspace_profile(conn, &taken.params)?);
     }
+    // What was done on the disk was undone there: the log holds nothing of
+    // it to take back, and the disk it was done on is not this one (v0.192
+    // - an undone rename of a file stopped the whole rebuild before).
+    if PAST_THE_LOG.contains(&taken.kind.as_str()) {
+        return Ok(true);
+    }
+    // A profile's edit is taken back in the profile this workspace knows
+    // by its key.
+    if taken.kind == "profile.update" {
+        if let Some(raw) = taken.params.get("before") {
+            let id = profile_of(conn, &taken.params)?;
+            let before: crate::profile::config::ProfileConfig =
+                serde_json::from_value(raw.clone())?;
+            crate::profile::update_config_at(conn, &id, &before, &at)?;
+        }
+        return Ok(true);
+    }
     crate::undo::reverse(conn, &taken, &at, &mut crate::undo::Ids::from_seed(&seed))?;
     Ok(true)
 }
+
+/// Operations whose whole effect lies with the files - their names, their
+/// places, the rows that point at them - which the log does not carry: a
+/// replay plays them, and their undos, as nothing.
+const PAST_THE_LOG: &[&str] = &[
+    "asset.setRole",
+    "asset.chooseCover",
+    "asset.rename",
+    "asset.moveToFolder",
+    "asset.relink",
+    "file.rename",
+    "file.merge",
+    "file.renameAll",
+];
 
 /// Bring derived statuses back in line, the way the command that recorded this
 /// operation did.
@@ -367,7 +398,7 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
         }
 
         "profile.update" => {
-            let id = required(params, "id")?;
+            let id = profile_of(conn, params)?;
             let config: crate::profile::config::ProfileConfig = from_params(params, "config")?;
             let at = required(params, "at")?;
             crate::profile::update_config_at(conn, &id, &config, &at)?;
@@ -842,8 +873,7 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
         // A picture's role, a file's label and the place its bytes were sent
         // to, like the file itself, live with the files the log does not
         // carry: see `asset.attach` below.
-        "asset.setRole" | "asset.chooseCover" | "asset.rename" | "asset.moveToFolder"
-        | "asset.relink" | "file.rename" | "file.merge" | "file.renameAll" => {}
+        kind if PAST_THE_LOG.contains(&kind) => {}
 
         "entity.discard" => {
             let entity = trash::Entity::parse(&required(params, "entity")?)?;
@@ -968,6 +998,18 @@ fn workspace_profile(conn: &Connection, params: &Map<String, Value>) -> Result<S
     let key = required(params, "profile")?;
     profile::id_for_key(conn, &key)?
         .ok_or_else(|| Error::Internal(format!("this workspace has no profile `{key}`")))
+}
+
+/// The profile an operation on one is about, as this workspace knows it: by
+/// the key every gesture logs - the id it also carries was minted in the
+/// workspace the log came from (v0.192) - or by that id, for a log written
+/// before profiles were named by key.
+fn profile_of(conn: &Connection, params: &Map<String, Value>) -> Result<String> {
+    if params.contains_key("profile") {
+        workspace_profile(conn, params)
+    } else {
+        required(params, "id")
+    }
 }
 
 /// The generated values this operation recorded.
