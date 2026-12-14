@@ -52,8 +52,31 @@ pub struct MethodEntity {
     pub name: String,
     /// The first sentence of what a client is told about it.
     pub about: String,
-    /// Whether it proposes something to the person rather than reads.
-    pub proposes: bool,
+    /// What it does with the space.
+    pub mode: ToolMode,
+}
+
+/// What a tool does with the space: reads it, proposes to the person, or
+/// records what happened outside kilna (ADR 0103).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "lowercase")]
+pub enum ToolMode {
+    Reads,
+    Proposes,
+    Records,
+}
+
+impl ToolMode {
+    /// A tool's mode, by the verb its name starts with.
+    pub fn of(name: &str) -> Self {
+        if name.starts_with("propose_") {
+            Self::Proposes
+        } else if name.starts_with("record_") {
+            Self::Records
+        } else {
+            Self::Reads
+        }
+    }
 }
 
 /// Every tool of the server, in the order a client is told them.
@@ -66,7 +89,7 @@ pub fn entities() -> Vec<MethodEntity> {
             Some(MethodEntity {
                 name: name.to_owned(),
                 about: first_sentence(description),
-                proposes: name.starts_with("propose_"),
+                mode: ToolMode::of(name),
             })
         })
         .collect()
@@ -355,7 +378,10 @@ fn initialize() -> Value {
     In it: works, their versions, scores along the \
     craft's axes, releases in a calendar, notes. Start with `workspace` to learn the craft's \
     vocabulary (roles, axes, fields, statuses), then `catalogue` and `work` to find and read. You \
-    cannot write: you PROPOSE, and the person applies it in kilna with one click, or does not. \
+    do not write what the person makes: you PROPOSE, and the person applies it in kilna with one \
+    click, or does not. What happened outside kilna you RECORD: `record_release` - a release as \
+    it went out on its platform, its link and its day - and `record_analytics` - the numbers its \
+    platform counted - are checked by kilna and written at once, one undo taking a call back. \
     `propose_work` proposes a whole new work — title, kind, overview fields, versions by role, a \
     score, notes, a storyboard, and the releases it ships as with the text each goes out under — \
     or, given `work`, a package of those for an existing one; prefer it whenever you have more \

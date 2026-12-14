@@ -23,7 +23,7 @@ use serde::Serialize;
 
 use crate::error::Result;
 use crate::media_kind::{self, MediaKind};
-use crate::profile::config::{DoorFile, Label, ProfileConfig, Rhythm, link_fits};
+use crate::profile::config::{DoorFile, Label, ProfileConfig, Rhythm, is_link_at};
 use crate::release::{self, Release};
 use crate::work::Work;
 
@@ -167,15 +167,6 @@ pub fn links_of(config: &ProfileConfig, release: &Release) -> Vec<String> {
         .find(|door| door.key == release.kind)
         .map(|door| config.place_links(door))
         .unwrap_or_default()
-}
-
-/// Whether `url` is a link to something at a place known by `links`: any
-/// address at all, for a place that names none.
-pub fn is_link_at(url: &str, links: &[String]) -> bool {
-    if links.is_empty() {
-        return crate::profile::config::is_web_link(url);
-    }
-    links.iter().any(|pattern| link_fits(url, pattern))
 }
 
 /// The planned releases that went out by themselves (ADR 0099): booked on the

@@ -135,6 +135,59 @@ pub fn link_fits(url: &str, pattern: &str) -> bool {
             .is_some_and(|rest| !rest.trim_matches(['/', '?', '#', '&']).is_empty())
 }
 
+/// A link as it is kept: trimmed, and with a scheme - copied without one it
+/// is the same address, and kept with one the window can open it.
+pub fn web_address(url: &str) -> String {
+    let url = url.trim();
+    if url.contains("://") {
+        url.to_owned()
+    } else {
+        format!("https://{url}")
+    }
+}
+
+/// Whether `url` is a link to something at a place known by `links` - the
+/// patterns [`ProfileConfig::place_links`] gathers for a door: any address at
+/// all, for a place that names none.
+pub fn is_link_at(url: &str, links: &[String]) -> bool {
+    if links.is_empty() {
+        return is_web_link(url);
+    }
+    links.iter().any(|pattern| link_fits(url, pattern))
+}
+
+/// The door of `doors` a link was put out through (v0.183): the one whose
+/// pattern holds it most closely - a longer host, then a longer path - so
+/// `music.youtube.com` beats `youtube.com/watch` for a streaming page, and
+/// `youtube.com/shorts/` beats `youtube.com`. A pattern holds a link only as
+/// [`link_fits`] says, so the door alone names nothing. Two doors holding it
+/// equally well - a premiere and an upload are both a watch page - say
+/// nothing: a guess between them would be wrong half the time, and silently.
+///
+/// The window reads a pasted link the same way before the press (`readLink`),
+/// and both are held to one table of cases, `src/lib/releaseLink.cases.json`.
+pub fn door_of_link<'d>(url: &str, doors: &'d [ReleaseKind]) -> Option<&'d ReleaseKind> {
+    let mut best: Option<(&ReleaseKind, (usize, usize))> = None;
+    let mut tied = false;
+    for door in doors {
+        for pattern in door.links.iter().filter(|pattern| link_fits(url, pattern)) {
+            let weight = match pattern.find('/') {
+                Some(at) => (at, pattern.len() - at),
+                None => (pattern.len(), 0),
+            };
+            match best {
+                Some((_, held)) if weight < held => {}
+                Some((holder, held)) if weight == held => tied |= holder.key != door.key,
+                _ => {
+                    best = Some((door, weight));
+                    tied = false;
+                }
+            }
+        }
+    }
+    best.filter(|_| !tied).map(|(door, _)| door)
+}
+
 /// Whether `pattern` is a link pattern a door can name: a host with a dot
 /// in it, optionally followed by the start of a path - no scheme, no query,
 /// no spaces, nothing a link could not hold.
@@ -435,5 +488,92 @@ impl ReleaseKind {
     pub fn with_icon(mut self, icon: &str) -> Self {
         self.icon = Some(icon.to_owned());
         self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The cases the window's `releaseLink.ts` is held to as well.
+    #[derive(Deserialize)]
+    struct Table {
+        fits: Vec<FitSet>,
+        doors: Vec<DoorSet>,
+    }
+
+    #[derive(Deserialize)]
+    struct FitSet {
+        links: Vec<String>,
+        cases: Vec<FitCase>,
+    }
+
+    #[derive(Deserialize)]
+    struct FitCase {
+        url: String,
+        fits: bool,
+    }
+
+    #[derive(Deserialize)]
+    struct DoorSet {
+        doors: Vec<DoorLinks>,
+        cases: Vec<DoorCase>,
+    }
+
+    #[derive(Deserialize)]
+    struct DoorLinks {
+        key: String,
+        links: Vec<String>,
+    }
+
+    #[derive(Deserialize)]
+    struct DoorCase {
+        url: String,
+        door: Option<String>,
+    }
+
+    fn table() -> Table {
+        serde_json::from_str(include_str!("../../../../src/lib/releaseLink.cases.json")).unwrap()
+    }
+
+    #[test]
+    fn a_link_fits_its_place_by_the_shared_cases() {
+        let table = table();
+        assert!(!table.fits.is_empty());
+        for set in table.fits {
+            for case in set.cases {
+                assert_eq!(
+                    is_link_at(&case.url, &set.links),
+                    case.fits,
+                    "{} against {:?}",
+                    case.url,
+                    set.links
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_link_names_its_door_by_the_shared_cases() {
+        let table = table();
+        assert!(!table.doors.is_empty());
+        for set in table.doors {
+            let doors: Vec<ReleaseKind> = set
+                .doors
+                .into_iter()
+                .map(|door| ReleaseKind {
+                    links: door.links,
+                    ..ReleaseKind::new(&door.key, &door.key, &[])
+                })
+                .collect();
+            for case in set.cases {
+                assert_eq!(
+                    door_of_link(&case.url, &doors).map(|door| door.key.as_str()),
+                    case.door.as_deref(),
+                    "{}",
+                    case.url
+                );
+            }
+        }
     }
 }

@@ -28,6 +28,7 @@ mod lab;
 mod media;
 mod notes;
 mod protocol;
+mod record;
 mod skills;
 mod space;
 mod storyboard;

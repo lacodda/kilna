@@ -50,24 +50,6 @@ fn a_zones_offset_follows_summer_time() {
 }
 
 #[test]
-fn a_link_is_held_against_the_place_it_was_put_out_at() {
-    let links = ["video.example/watch".to_owned(), "vid.example".to_owned()];
-    assert!(is_link_at("https://www.video.example/watch?v=a1", &links));
-    assert!(is_link_at("https://m.video.example/watch/a1", &links));
-    assert!(is_link_at("vid.example/a1?t=3", &links));
-    assert!(
-        !is_link_at("https://vid.example/", &links),
-        "the door alone"
-    );
-    assert!(!is_link_at("https://video.example/@channel", &links));
-    assert!(!is_link_at("https://notvid.example/a1", &links));
-    assert!(!is_link_at("ftp://vid.example/a1", &links));
-    // A place that names no address takes any, and a sentence is none.
-    assert!(is_link_at("https://anywhere.example/post", &[]));
-    assert!(!is_link_at("not a link", &[]));
-}
-
-#[test]
 fn a_place_is_known_by_every_form_its_platform_gives() {
     let (conn, profile_id) = crate::fixtures::workspace();
     let config = crate::profile::config_for(&conn, &profile_id).unwrap();

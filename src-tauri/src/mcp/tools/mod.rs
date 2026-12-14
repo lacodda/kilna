@@ -1,7 +1,10 @@
 //! The tools, each a function of its own name, filed by what it is about.
 //!
 //! A tool reads, or it proposes: nothing here writes a version, a score or a
-//! note. What a client is told about each is in [`super::schema`].
+//! note. The one exception is what happened outside kilna - a release as it
+//! went out, the numbers its platform counted - which [`record`] writes as a
+//! gesture of kilna's own (ADR 0103). What a client is told about each is in
+//! [`super::schema`].
 
 use rusqlite::Connection;
 use serde_json::{Map, Value};
@@ -18,6 +21,7 @@ mod cover;
 mod lab;
 mod media;
 mod notes;
+mod record;
 mod shorts;
 mod space;
 mod storyboard;
@@ -35,6 +39,18 @@ pub fn run_tool(
     name: &str,
     args: &Map<String, Value>,
 ) -> Result<String> {
+    // A space another machine holds is served for reading: nothing may be
+    // proposed into it or recorded in it. The hold is read at every call, so
+    // a space taken by another machine while the session had it open for
+    // writing is refused as well, before anything is tried.
+    if writes(name)
+        && let Some(space) = session.space.as_ref()
+        && let Some(holder) = space.read_only_held_by.as_deref()
+    {
+        return Err(Error::refused("mcp.spaceHeld")
+            .param("space", space.name.clone())
+            .param("machine", holder));
+    }
     let profile = active(conn)?;
     let config = profile::config_for(conn, &profile.id)?;
     let call = Call {
@@ -78,6 +94,14 @@ pub fn run_tool(
         "propose_scenes" => storyboard::propose_scenes(&call),
         "propose_release" => calendar::propose_release(&call),
         "propose_note" => notes::propose_note(&call),
+        "record_release" => record::record_release(&call),
+        "record_analytics" => record::record_analytics(&call),
         other => Err(Error::refused("mcp.unknownTool").param("name", other)),
     }
+}
+
+/// Whether a tool leaves something in the space: a proposal waiting in a
+/// chat, or a fact recorded.
+fn writes(name: &str) -> bool {
+    super::ToolMode::of(name) != super::ToolMode::Reads
 }
