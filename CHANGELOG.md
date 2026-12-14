@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.195.0] - 2026-12-14
+
+### Features
+- Keep the calendar's place for the session; open a chip's work
+
+### Testing
+- Cover lasting state's guard and its read-back
+
 ## [0.194.0] - 2026-12-14
 
 ### Features
