@@ -66,7 +66,9 @@ afterEach(async () => {
   await new Promise((resolve) => setTimeout(resolve, 0))
   clearMocks()
   localStorage.clear()
-  // Every test's window starts a history of its own (v0.194).
+  // Every test's window starts a session and a history of its own (v0.194,
+  // v0.195).
+  sessionStorage.clear()
   forgetTrail()
   await i18n.changeLanguage('en')
 })

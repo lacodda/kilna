@@ -34,9 +34,8 @@ async function openedFromTheCalendar() {
   fireEvent.change(queueSearch(), { target: { value: 'lantern' } })
 
   const main = await screen.findByRole('main')
+  // A click on a booked release opens its work (v0.195).
   fireEvent.click(await within(main).findByText('Paper Lanterns — audio', { exact: true }))
-  const dialog = await screen.findByRole('dialog', { name: 'Paper Lanterns — audio' })
-  fireEvent.click(within(dialog).getByRole('button', { name: en.calendar.openWork }))
   await screen.findByRole('heading', { level: 1, name: /^Paper Lanterns/ })
   await settled(client)
   return client

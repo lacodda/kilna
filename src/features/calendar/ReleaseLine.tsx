@@ -48,10 +48,17 @@ interface Props {
  * out is `done` - a weaker fill and quieter ink, still readable, where kilna
  * drew it at 60% until v0.110 and its words measured 2.7:1.
  *
- * The title takes what is left, the marks after it are a glyph each. The line
- * is a container, so the cover, the hour and the work's stage come back only
- * where it is wide enough for them to cost the title nothing - a day of the
- * week, a row of the agenda.
+ * The title comes first. The line is a container, and what stands beside the
+ * title comes in by the line's own width, each where it costs the title
+ * nothing (v0.195: at 1200 pixels a month's chip was 88 wide and its marks
+ * left the title six letters):
+ *   - under 8rem - a month on a small window - the title has the line; a gap
+ *     in readiness or a repeat is a dot, and the rest is in the tooltip and
+ *     the hover card;
+ *   - from 8rem, the glyphs: what is missing, the pin, the kind;
+ *   - from 10rem, the cover and the work's stage;
+ *   - from 12rem the hour, and from 14rem the vibe - a day of the week, a row
+ *     of the agenda.
  *
  * The same line everywhere a release is drawn on the calendar: the month, the
  * week, the agenda, and the copy that travels under the pointer.
@@ -91,6 +98,8 @@ export function ReleaseLine({ slot, date, now, dragging, onGrab, onOpen, carried
       color={accentFor(slot.work_id)}
       done={released}
       title={label}
+      // Read by the day's menu, which offers the release's form (v0.195).
+      data-release-id={slot.id}
       onPointerDown={released || carried ? undefined : onGrab}
       onClick={
         carried
@@ -121,7 +130,7 @@ export function ReleaseLine({ slot, date, now, dragging, onGrab, onOpen, carried
               beside the colour it has always had. */}
           <span
             aria-hidden
-            className="hidden size-3.5 shrink-0 rounded-xs @min-[7rem]:block"
+            className="hidden size-3.5 shrink-0 rounded-xs @min-[10rem]:block"
             style={coverStyle(slot.work_id, covers.get(slot.work_id))}
           />
           {/* The hour, where the line is wide enough to say it before the
@@ -131,7 +140,7 @@ export function ReleaseLine({ slot, date, now, dragging, onGrab, onOpen, carried
           {slot.hour !== undefined && (
             <span
               className={cn(
-                'hidden font-mono text-2xs font-normal tabular-nums @min-[10rem]:inline',
+                'hidden font-mono text-2xs font-normal tabular-nums @min-[12rem]:inline',
                 slot.hour.usual && 'text-dim',
               )}
             >
@@ -145,20 +154,22 @@ export function ReleaseLine({ slot, date, now, dragging, onGrab, onOpen, carried
           {/* First among the marks: whether it could go out at all is about
               this release; whether it repeats a song is about where it is.
               No tooltip of its own - the card below says it in words. */}
-          <RepeatMark mark={repeat} tooltip={false} />
-          <ReadyMark release={slot} daysLeft={daysBetween(now, date)} />
-          {slot.slot_pinned_at !== null && <Lock aria-hidden className="size-2.5" />}
-          <StageDial stage={stage} size={10} className="hidden @min-[7rem]:block" />
+          <RepeatMark mark={repeat} tooltip={false} fold />
+          <ReadyMark release={slot} daysLeft={daysBetween(now, date)} fold />
+          {slot.slot_pinned_at !== null && (
+            <Lock aria-hidden className="hidden size-2.5 @min-[8rem]:block" />
+          )}
+          <StageDial stage={stage} size={10} className="hidden @min-[10rem]:block" />
           {/* What the work feels like - its own, or its song's (FR-02). */}
           {vibe !== null && (
             <VibeIcon
               vibe={vibe}
               size={14}
               words={vibeWords(vibe, i18n.resolvedLanguage ?? 'en')}
-              className="hidden @min-[9rem]:block"
+              className="hidden @min-[14rem]:block"
             />
           )}
-          <KindGlyph icon={kind?.icon} className="size-3" />
+          <KindGlyph icon={kind?.icon} className="hidden size-3 @min-[8rem]:block" />
         </>
       }
     >
@@ -279,7 +290,9 @@ export function WorkPlanLine({
       tentative
       color={accentFor(shown.plan.work_id)}
       title={t('workPlan.line', { title: shown.title })}
+      data-plan-id={shown.plan.id}
       onClick={onOpen}
+      className="@container"
       end={
         <>
           {/* How far along the work is and what it feels like (v0.169), as
@@ -288,9 +301,9 @@ export function WorkPlanLine({
           <StageDial
             stage={stageAt(profile.config, shown.stage)}
             size={10}
-            className="hidden @min-[7rem]:block"
+            className="hidden @min-[10rem]:block"
           />
-          <WorkVibeMark shown={shown.vibe} size={14} className="hidden @min-[9rem]:block" />
+          <WorkVibeMark shown={shown.vibe} size={14} className="hidden @min-[14rem]:block" />
           <CalendarClock
             aria-label={due ? t('workPlan.due') : t('workPlan.marker')}
             className={cn('size-3', due ? 'text-warn' : 'text-faint')}
@@ -321,7 +334,8 @@ export function PlannedLine({ ghost }: { ghost: Ghost }) {
       tentative
       color={accentFor(ghost.workId)}
       title={`${ghost.title} · ${labelOf(releaseKinds, ghost.kind)}`}
-      end={<KindGlyph icon={kind?.icon} className="size-3 text-faint" />}
+      className="@container"
+      end={<KindGlyph icon={kind?.icon} className="hidden size-3 text-faint @min-[8rem]:block" />}
     >
       {ghost.title}
     </BigCalendarItem>

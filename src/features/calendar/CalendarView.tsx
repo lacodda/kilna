@@ -43,13 +43,14 @@ import {
 } from '@/lib/calendarPeriod'
 import { comingOut } from '@/lib/comingOut'
 import { ghostsOf, shiftGhostsOf, type Ghost } from '@/lib/layout'
-import { addDays, today } from '@/lib/month'
+import { addDays, isDay, today } from '@/lib/month'
 import { planShown } from '@/lib/unplanned'
 import { batchable } from '@/lib/releaseFields'
 import { closedDays } from '@/lib/timeOff'
 import { say } from '@/lib/toast'
 import { useProfile, vocabularyOf } from '@/lib/useProfile'
 import { useEntryState } from '@/lib/trail'
+import { isBoolean, isStringOrNull, oneOf, useLastingState } from '@/lib/session'
 
 interface Props {
   onSelect: (workId: string, tab?: string) => void
@@ -91,23 +92,32 @@ export function CalendarView({ onSelect }: Props) {
   // What is waiting for a day: a queued release's id, or a work's.
   const [picked, setPicked] = useState<string | null>(null)
   // The day the screen is on. The views show its month or its week.
-  // A finding that names a month opens the calendar on it (v0.104). The day,
-  // the pane and the filters belong to the entry of the history (v0.194):
-  // back from a work opened here, the calendar stands on the month it was
-  // left on, not on this one.
+  // The day, the pane and the filters last the session (v0.195): the
+  // calendar come to again - back from a work, or from the rail - stands on
+  // the month it was left on, as it was left. A finding that names a month
+  // still opens the calendar on it (v0.104), and Today is the way to now.
   const location = useLocation()
-  const [anchor, setAnchor] = useEntryState(
-    'calendar.anchor',
-    () => (location.state as { day?: string } | null)?.day ?? today(),
-  )
+  const named = (location.state as { day?: string } | null)?.day
+  const [anchor, setAnchor] = useLastingState('calendar.anchor', isDay, today)
+  // A month named on the way in is taken once, by the entry it made: the
+  // way back to that entry finds the month it was left on, not the named one.
+  const [taken, setTaken] = useEntryState('calendar.named', false)
+  if (named !== undefined && !taken) {
+    setTaken(true)
+    if (named !== anchor) setAnchor(named)
+  }
   const [view, setView] = useState<View>(loadView)
-  const [source, setSource] = useEntryState<PaneSource>('calendar.source', 'queue')
+  const [source, setSource] = useLastingState<PaneSource>(
+    'calendar.source',
+    oneOf('queue', 'plans', 'works'),
+    'queue',
+  )
   // Which kinds the calendar is showing. The pane is deliberately not
   // filtered with it (`QueuePane`).
-  const [kind, setKind] = useEntryState<KindFilter>('calendar.kind', null)
+  const [kind, setKind] = useLastingState<KindFilter>('calendar.kind', isStringOrNull, null)
   // The planned slots of works (v0.138): drawn unless the chip says not.
   const workPlans = useQuery(queries.workPlans())
-  const [showPlans, setShowPlans] = useEntryState('calendar.plans', true)
+  const [showPlans, setShowPlans] = useLastingState('calendar.plans', isBoolean, true)
   const [openPlan, setOpenPlan] = useState<PlanShown | null>(null)
   // How much of the screen the calendar gets. Named for the width rather
   // than the layout because the auto-layout's plan is a layout too, and two
@@ -344,9 +354,14 @@ export function CalendarView({ onSelect }: Props) {
           const due = addDays(plan.scheduled_at, -Math.max(1, lead)) <= now
           byDay.set(plan.scheduled_at, [...(byDay.get(plan.scheduled_at) ?? []), { shown, due }])
         }
+        // A chip opens its work, on the Overview where the release's form
+        // and the work's plan already are (v0.195); the form of its own, over
+        // the month, is the chip's menu.
+        const openWorkOf = (workId: string) => onSelect(workId, 'overview')
         const shared = {
           plans: byDay,
-          onOpenPlan: setOpenPlan,
+          onOpenPlan: (shown: PlanShown) => openWorkOf(shown.plan.work_id),
+          onEditPlan: setOpenPlan,
           slots: filterByKind(data, kind),
           ghosts: ghostsFor(data),
           closed,
@@ -356,7 +371,11 @@ export function CalendarView({ onSelect }: Props) {
           onPickDay: (date: string) => {
             if (picked !== null) land(picked, date)
           },
-          onOpenRelease: (id: string) => setDialog({ kind: 'edit', releaseId: id }),
+          onOpenRelease: (id: string) => {
+            const slot = data.find((one) => one.id === id)
+            if (slot !== undefined) openWorkOf(slot.work_id)
+          },
+          onEditRelease: (id: string) => setDialog({ kind: 'edit', releaseId: id }),
           onAddOn: (date: string) => setDialog({ kind: 'fill', date }),
           onTimeOff,
           onShiftFrom,

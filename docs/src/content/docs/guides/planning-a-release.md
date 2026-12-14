@@ -217,6 +217,13 @@ remembered between visits. The arrows walk a month, or a week in the week
 view; **Today** comes back to today, whose date is filled in the accent
 colour.
 
+The calendar keeps its place for as long as kilna is open: the month or week
+you left it on, the kind chosen above the grid, the **Planned slots** chip,
+the pane's tab and its search and filters. Go into a work and come back - by
+**Back**, by the rail, from the search - and it stands where you were. A
+finding that names a day, on the Dashboard or in the bell, still opens on that
+day. kilna started again opens on today.
+
 - **Month** asks "is that week empty". Weeks start on Monday in every
   language, and only the weeks the month touches are drawn, with the
   neighbouring days on a quieter ground at either end. A day that has no room
@@ -241,6 +248,9 @@ Each booked release shows as a chip of one line in its day, in the colour the
 work carries everywhere else in kilna: its title, then the
 [ready marks](#ready-marks), the lock if the date is pinned, and the glyph for
 the kind of release — and its cover and stage where the day is wide enough.
+The title comes first: on a narrow day - a month on a small window - the chip
+is all title, and a gap in its readiness or a repeat is a dot in its colour;
+the glyphs come back where the day is wider.
 Hover it for the whole of it: the kind of the work as well — *Video*, *Song* —
 once the profile has more than one, because two kinds of work may ship the
 same kind of release under the same glyph, and a video's YouTube release
@@ -268,9 +278,14 @@ it would hide work waiting to be scheduled. A
 match, so the plan never shows what the month is hiding — booking still books
 every placement, filter or no filter.
 
+**Clicking a chip opens its work**, on the Overview, where the release's
+form is too - and **Back** comes to the calendar on the month you left. To
+change a release without leaving the month, right-click its chip:
+**Edit the release…** opens its dialog over the calendar, before the day's own
+actions.
+
 **Picking a release in the queue turns the grid into a way to answer "when".**
-Days become clickable; clicking one gives the release that date. Clicking a
-chip instead opens the release itself.
+Days become clickable; clicking one gives the release that date.
 
 **The pane beside the calendar lists three things.** **Releases** is what is
 waiting for a date. **Plans** is the open [planned slots](#planned-slots),
@@ -433,7 +448,8 @@ unready release and asks nobody whether it went out - but the guard of
 repeats reads its day, so a song is checked against what is planned around
 it.
 
-Pressing the line opens the slot: its day, a note, and one press that makes
+Pressing the line opens its work; right-clicking it and choosing **Edit the
+planned slot…** opens the slot: its day, a note, and one press that makes
 it real - **Create audio**, **Create video**, **Create short** for a song,
 **Book its release** for a work that goes out itself - which makes the work,
 books its release on the slot's day - at the usual hour of its kind on that
@@ -914,7 +930,8 @@ queue.
 
 ## From a slot to its work
 
-A slot's dialog always ends with **Open the work**, whether the release is
+A click on a chip goes to its work. A slot's dialog, opened from the chip's
+menu, always ends with **Open the work** as well, whether the release is
 planned or out. A slot that went out says so at its foot, with the link when
 one was recorded; marking it released and taking it off its day are offered
 only while it has not (since v0.117 - a released slot with no link recorded

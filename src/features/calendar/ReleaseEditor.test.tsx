@@ -46,12 +46,16 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** The calendar, with the booked song's release open in its dialog. */
+/**
+ * The calendar, with the booked song's release open in its dialog: from the
+ * chip's menu, since a click on the chip opens the work (v0.195).
+ */
 async function editing() {
   const { client } = renderApp('/calendar')
   await settled(client)
   const main = await screen.findByRole('main')
-  fireEvent.click(await within(main).findByText('Paper Lanterns — audio', { exact: true }))
+  fireEvent.contextMenu(await within(main).findByText('Paper Lanterns — audio', { exact: true }))
+  fireEvent.click(await screen.findByRole('menuitem', { name: en.calendar.editRelease }))
   const dialog = await screen.findByRole('dialog', { name: 'Paper Lanterns — audio' })
   return { client, dialog }
 }

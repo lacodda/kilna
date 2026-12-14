@@ -116,6 +116,11 @@ export function today(now: Date = new Date()): string {
   return iso(now.getFullYear(), now.getMonth() + 1, now.getDate())
 }
 
+/** Whether a value read back from storage is an ISO date, `YYYY-MM-DD`. */
+export function isDay(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+}
+
 /** Group things carrying a date by that date. */
 export function byDate<T>(
   items: readonly T[],
