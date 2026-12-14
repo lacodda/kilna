@@ -319,7 +319,9 @@ describe('a rename, followed', () => {
     const dialog = await screen.findByRole('dialog', {
       name: en.folder.renameFilesTitle_other.replace('{{count}}', '2'),
     })
-    expect(within(dialog).getByText(`→ ${shared}\\Paper Boats (2).wav`)).toBeVisible()
+    // The folder once, then each file by name: before and after.
+    expect(within(dialog).getAllByText(shared)).toHaveLength(1)
+    expect(within(dialog).getByText('Paper Lanterns (2).wav → Paper Boats (2).wav')).toBeVisible()
     fireEvent.click(within(dialog).getByRole('button', { name: en.folder.renameConfirm }))
 
     expect(
