@@ -16,6 +16,7 @@ import { fieldText } from '@/lib/fieldValue'
 import { formatDay, formatTotal } from '@/lib/format'
 import { useCovers } from '@/lib/useCovers'
 import { cn } from '@/lib/utils'
+import { nameOf } from '@/lib/media'
 import { COVER_DROP, useCarry } from '@/features/work/coverCarry'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -437,18 +438,67 @@ function Title({ work }: { work: Work }) {
           </Button>
         }
       >
-        <ul aria-label={t('folder.moveList')} className="flex flex-col gap-2 text-sm">
-          {(moving?.moves ?? []).map((one) => (
-            <li key={one.from} className="flex min-w-0 flex-col gap-0.5">
-              <span className="font-semibold">{one.title}</span>
-              <span className="selectable font-mono text-xs break-all text-dim">{one.from}</span>
-              <span className="selectable font-mono text-xs break-all">→ {one.to}</span>
+        <ul aria-label={t('folder.moveList')} className="flex flex-col gap-3 text-sm">
+          {followGroups(moving?.moves ?? []).map((group) => (
+            <li key={group.key} className="flex min-w-0 flex-col gap-0.5">
+              <span className="font-semibold">{group.title}</span>
+              {group.folder === null ? (
+                group.moves.map((one) => (
+                  <span key={one.from} className="flex min-w-0 flex-col gap-0.5">
+                    <span className="selectable font-mono text-xs break-all text-dim">
+                      {one.from}
+                    </span>
+                    <span className="selectable font-mono text-xs break-all">→ {one.to}</span>
+                  </span>
+                ))
+              ) : (
+                <>
+                  <span className="selectable font-mono text-xs break-all text-dim">
+                    {group.folder}
+                  </span>
+                  {group.moves.map((one) => (
+                    <span key={one.from} className="selectable font-mono text-xs break-all">
+                      {nameOf(one.from)} → {nameOf(one.to)}
+                    </span>
+                  ))}
+                </>
+              )}
             </li>
           ))}
         </ul>
       </Dialog>
     </span>
   )
+}
+
+type FollowGroup = {
+  key: string
+  title: string
+  /** The folder a group's files are renamed in - said once, so each line
+   *  is only the name before and after. Null for folders that move: their
+   *  whole path changes. */
+  folder: string | null
+  moves: FolderMove[]
+}
+
+/** The moves after a rename, as the dialog lists them: a folder that moves
+ *  stands on its own, and the files of one work renamed in one folder stand
+ *  together under that folder. */
+function followGroups(moves: readonly FolderMove[]): FollowGroup[] {
+  const groups: FollowGroup[] = []
+  for (const one of moves) {
+    const folder = one.file ? parentOf(one.from) : null
+    const key = folder === null ? one.from : `${one.title}\n${folder}`
+    const same = folder === null ? undefined : groups.find((group) => group.key === key)
+    if (same !== undefined) same.moves.push(one)
+    else groups.push({ key, title: one.title, folder, moves: [one] })
+  }
+  return groups
+}
+
+/** The folder a path lies in, as the path writes it. */
+function parentOf(path: string): string {
+  return path.slice(0, path.length - nameOf(path).length).replace(/[\\/]+$/, '')
 }
 
 /** What the question after a rename asks: to move folders, to rename the
