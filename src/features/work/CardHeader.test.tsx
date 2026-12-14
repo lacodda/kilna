@@ -286,3 +286,47 @@ describe('the vibe a card shows (v0.169)', () => {
     expect(within(header).queryByText(/quota/)).toBeNull()
   })
 })
+
+/*
+ * After a rename, what is named by the old title is offered to follow it:
+ * folders to move (v0.172) and, since v0.191, the files of a folder several
+ * works share, named after the work (wish 9723).
+ */
+describe('a rename, followed', () => {
+  const shared = 'D:\\media\\month'
+  const renamed = (from: string, to: string) => ({
+    work_id: IDS.song,
+    title: 'Paper Boats',
+    from: `${shared}\\${from}`,
+    to: `${shared}\\${to}`,
+    file: true,
+  })
+
+  it('offers to rename the files a shared folder names after the old title', async () => {
+    const moves = [
+      renamed('Paper Lanterns.wav', 'Paper Boats.wav'),
+      renamed('Paper Lanterns (2).wav', 'Paper Boats (2).wav'),
+    ]
+    backend.answer('work_folder_moves', () => moves)
+    backend.answer('move_work_folders', () => moves)
+    const header = await openCard(IDS.song)
+
+    fireEvent.click(within(header).getByRole('button', { name: en.work.rename }))
+    const box = within(header).getByRole('textbox', { name: en.work.title })
+    fireEvent.change(box, { target: { value: 'Paper Boats' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+
+    const dialog = await screen.findByRole('dialog', {
+      name: en.folder.renameFilesTitle_other.replace('{{count}}', '2'),
+    })
+    expect(within(dialog).getByText(`→ ${shared}\\Paper Boats (2).wav`)).toBeVisible()
+    fireEvent.click(within(dialog).getByRole('button', { name: en.folder.renameConfirm }))
+
+    expect(
+      await screen.findByText(en.folder.renamedFiles_other.replace('{{count}}', '2')),
+    ).toBeVisible()
+    expect(backend.argsOf('move_work_folders')).toEqual([
+      { workId: IDS.song, oldTitle: 'Paper Lanterns' },
+    ])
+  })
+})

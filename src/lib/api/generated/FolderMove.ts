@@ -2,12 +2,14 @@
 
 /**
  * A work's folder a rename of a title leaves under the old name, and where
- * it goes - one line of what the window offers to move after a rename.
+ * it goes - one line of what the window offers to move after a rename. Or,
+ * since v0.191, a file of a folder several works share, named after the
+ * work by the title it had (wish 9723).
  */
 export type FolderMove = { 
 /**
- * The work whose folder it is: the one renamed, or one made from it
- * whose template reads `{origin.title}`.
+ * The work whose folder or file it is: the one renamed, or one made
+ * from it whose template reads `{origin.title}`.
  */
 work_id: string, 
 /**
@@ -15,10 +17,14 @@ work_id: string,
  */
 title: string, 
 /**
- * Where the folder is, named by the title the work had.
+ * Where it is, named by the title the work had.
  */
 from: string, 
 /**
  * Where it goes, named by the title it has now.
  */
-to: string, };
+to: string, 
+/**
+ * A file renamed in its shared folder, not a folder moved.
+ */
+file: boolean, };

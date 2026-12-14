@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { Link } from 'react-router'
 import { save } from '@tauri-apps/plugin-dialog'
 import { ArrowLeft, Pencil, Star } from 'lucide-react'
@@ -316,7 +317,16 @@ function Title({ work }: { work: Work }) {
     refresh: [keys.folders],
     onSuccess: (moved) => {
       setMoving(null)
-      say.ok(t('folder.moved', { count: moved.length }))
+      const files = moved.filter((one) => one.file).length
+      const folders = moved.length - files
+      say.ok(
+        [
+          folders > 0 ? t('folder.moved', { count: folders }) : '',
+          files > 0 ? t('folder.renamedFiles', { count: files }) : '',
+        ]
+          .filter((said) => said !== '')
+          .join(' '),
+      )
     },
   })
 
@@ -411,8 +421,8 @@ function Title({ work }: { work: Work }) {
         onOpenChange={(open) => {
           if (!open) setMoving(null)
         }}
-        title={t('folder.moveTitle', { count: moving?.moves.length ?? 0 })}
-        description={t('folder.moveBody')}
+        title={followTitle(t, moving?.moves ?? [])}
+        description={followBody(t, moving?.moves ?? [])}
         footer={
           <Button
             variant="primary"
@@ -421,13 +431,15 @@ function Title({ work }: { work: Work }) {
               if (moving !== null) move.mutate(moving.before)
             }}
           >
-            {t('folder.moveConfirm')}
+            {(moving?.moves ?? []).every((one) => one.file)
+              ? t('folder.renameConfirm')
+              : t('folder.moveConfirm')}
           </Button>
         }
       >
         <ul aria-label={t('folder.moveList')} className="flex flex-col gap-2 text-sm">
           {(moving?.moves ?? []).map((one) => (
-            <li key={one.work_id} className="flex min-w-0 flex-col gap-0.5">
+            <li key={one.from} className="flex min-w-0 flex-col gap-0.5">
               <span className="font-semibold">{one.title}</span>
               <span className="selectable font-mono text-xs break-all text-dim">{one.from}</span>
               <span className="selectable font-mono text-xs break-all">→ {one.to}</span>
@@ -437,6 +449,22 @@ function Title({ work }: { work: Work }) {
       </Dialog>
     </span>
   )
+}
+
+/** What the question after a rename asks: to move folders, to rename the
+ *  files of a shared folder (v0.191), or both. */
+function followTitle(t: TFunction, moves: readonly FolderMove[]): string {
+  const files = moves.filter((one) => one.file).length
+  if (files === 0) return t('folder.moveTitle', { count: moves.length })
+  if (files === moves.length) return t('folder.renameFilesTitle', { count: files })
+  return t('folder.moveAndRenameTitle')
+}
+
+function followBody(t: TFunction, moves: readonly FolderMove[]): string {
+  const files = moves.filter((one) => one.file).length
+  if (files === 0) return t('folder.moveBody')
+  if (files === moves.length) return t('folder.renameFilesBody')
+  return `${t('folder.moveBody')} ${t('folder.renameFilesBody')}`
 }
 
 /**

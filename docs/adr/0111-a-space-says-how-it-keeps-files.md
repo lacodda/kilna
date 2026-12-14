@@ -80,6 +80,14 @@ video channel keep their files differently, and one person keeps both.
   `twin`. Every screen that brings files into a work - the Files tab, a
   catalogue row, a cover's candidates, a frame's results - does this
   through one hook, so none of them answers differently.
+- **A shared folder's files follow a rename.** In a folder several works
+  share (a kind's `files_named`), a file is named after its work. Renaming
+  the work leaves those files under the old title, where the work no longer
+  finds them. The question kilna asks after a rename - whether to move the
+  folders the old title named (ADR 0091) - now lists these files too, each
+  renamed with what followed the old name kept: `Low Tide (2).wav` becomes
+  `High Tide (2).wav`. Another work's files stay, a file whose new name is
+  taken keeps the old one, and a record naming a renamed file follows it.
 - **Naming a work's files again.** **Name by template** on the Files tab
   shows each file of the work's folder as it is called and as the template
   calls it, and renames exactly what it showed, as one gesture: one undo
@@ -108,5 +116,6 @@ the problem.
 - The media folder and the reading for duplicates across the space moved
   from Settings → Data to Settings → Files. What stays in Data is about the
   database: backups, history, the log, what comes in from elsewhere.
-- Wish 9723 (a shared folder's files renamed with the work's title) waits:
-  renaming by template is offered only for a work's own folder.
+- A shared folder's files follow a rename of their work (wish 9723), the
+  same way its folders do since v0.172: asked after the rename, on the
+  person's disk, with no undo of its own.

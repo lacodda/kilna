@@ -885,14 +885,25 @@ pub(crate) fn steps_of_path(path: &Path) -> Option<Vec<String>> {
 /// kind's `files_named` read for this work, as `Demo Channel – Low Tide`
 /// (v0.164). Nothing when the kind's works have folders of their own.
 pub fn named_prefix(conn: &Connection, config: &ProfileConfig, work: &Work) -> Option<String> {
+    let origin = crate::publication::origin(conn, config, &work.id).ok()?;
+    prefix_of(conn, config, work, origin.as_ref().unwrap_or(work))
+}
+
+/// [`named_prefix`], with what the work is all made from given: the title
+/// it had, for the files a rename leaves under it.
+fn prefix_of(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+    origin: &Work,
+) -> Option<String> {
     let template = config
         .work_kinds
         .iter()
         .find(|kind| kind.key == work.kind)?
         .files_named
         .clone()?;
-    let origin = crate::publication::origin(conn, config, &work.id).ok()?;
-    let origin = with_month(conn, origin.as_ref().unwrap_or(work));
+    let origin = with_month(conn, origin);
     match resolve(Path::new(""), &template, &with_month(conn, work), &origin).ok()? {
         Resolved::At(path) => path
             .file_name()
@@ -912,6 +923,19 @@ pub fn is_named_after(file_name: &str, prefix: &str) -> bool {
         .unwrap_or_default();
     let prefix = prefix.to_lowercase();
     !prefix.is_empty() && (stem == prefix || stem.starts_with(&format!("{prefix} (")))
+}
+
+/// A shared folder's file named after `old`, named after `new` instead:
+/// what follows the old name - ` (2).wav`, `.mp3` - stays as it was.
+/// Nothing for a file not named after `old`.
+fn renamed_after(file_name: &str, old: &str, new: &str) -> Option<String> {
+    if !is_named_after(file_name, old) {
+        return None;
+    }
+    let count = old.chars().count();
+    let head: String = file_name.chars().take(count).collect();
+    let rest: String = file_name.chars().skip(count).collect();
+    (head.to_lowercase() == old.to_lowercase()).then(|| format!("{new}{rest}"))
 }
 
 /// The name a file takes in a shared folder: its own when it is already
@@ -1007,18 +1031,32 @@ fn place(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<WorkF
 }
 
 /// A work's folder a rename of a title leaves under the old name, and where
-/// it goes - one line of what the window offers to move after a rename.
+/// it goes - one line of what the window offers to move after a rename. Or,
+/// since v0.191, a file of a folder several works share, named after the
+/// work by the title it had (wish 9723).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 pub struct FolderMove {
-    /// The work whose folder it is: the one renamed, or one made from it
-    /// whose template reads `{origin.title}`.
+    /// The work whose folder or file it is: the one renamed, or one made
+    /// from it whose template reads `{origin.title}`.
     pub work_id: String,
     /// That work's title as it reads now.
     pub title: String,
-    /// Where the folder is, named by the title the work had.
+    /// Where it is, named by the title the work had.
     pub from: String,
     /// Where it goes, named by the title it has now.
     pub to: String,
+    /// A file renamed in its shared folder, not a folder moved.
+    #[serde(default)]
+    pub file: bool,
+}
+
+/// A work a rename touches, as it was and as it is, with what it was and is
+/// all made from.
+struct Renamed {
+    before: Work,
+    now: Work,
+    origin_before: Work,
+    origin_now: Work,
 }
 
 /// One move as it will be carried out: the line shown, and the place the
@@ -1111,16 +1149,17 @@ fn plan_after_rename(conn: &Connection, work_id: &str, old_title: &str) -> Resul
 
     // The work itself: what it is made from did not change, and a work made
     // from nothing is its own origin - with the title it had, and has.
-    let mut candidates = Vec::new();
+    let mut named: Vec<Renamed> = Vec::new();
     let (origin_before, origin_now) = match crate::publication::origin(conn, &config, &work.id)? {
         Some(origin) => (origin.clone(), origin),
         None => (before.clone(), work.clone()),
     };
-    candidates.push((
-        work.clone(),
-        folder_path(conn, &config, &root, &before, &origin_before),
-        folder_path(conn, &config, &root, &work, &origin_now),
-    ));
+    named.push(Renamed {
+        before: before.clone(),
+        now: work.clone(),
+        origin_before,
+        origin_now,
+    });
     // What is made from it, when it is what that is all made from.
     for (id, _) in crate::link::descendants(conn, &work.id)? {
         let Some(made) = crate::work::get(conn, &id)? else {
@@ -1131,16 +1170,23 @@ fn plan_after_rename(conn: &Connection, work_id: &str, old_title: &str) -> Resul
         if !reads_it {
             continue;
         }
-        candidates.push((
-            made.clone(),
-            folder_path(conn, &config, &root, &made, &before),
-            folder_path(conn, &config, &root, &made, &work),
-        ));
+        named.push(Renamed {
+            before: made.clone(),
+            now: made,
+            origin_before: before.clone(),
+            origin_now: work.clone(),
+        });
     }
 
-    let mut found: Vec<(Work, PathBuf, PathBuf)> = candidates
-        .into_iter()
-        .filter_map(|(made, from, to)| Some((made, from?, to?)))
+    let mut found: Vec<(Work, PathBuf, PathBuf)> = named
+        .iter()
+        .filter_map(|one| {
+            Some((
+                one.now.clone(),
+                folder_path(conn, &config, &root, &one.before, &one.origin_before)?,
+                folder_path(conn, &config, &root, &one.now, &one.origin_now)?,
+            ))
+        })
         .filter(|(_, from, to)| from != to && from.is_dir())
         .collect();
     // Outer folders first; the sort keeps the renamed work ahead of what was
@@ -1171,18 +1217,74 @@ fn plan_after_rename(conn: &Connection, work_id: &str, old_title: &str) -> Resul
                 title: made.title.clone(),
                 from: from.to_string_lossy().into_owned(),
                 to: to.to_string_lossy().into_owned(),
+                file: false,
             },
             at,
             to,
         });
+    }
+
+    // A folder several works share names each one's files after it (the
+    // kind's `files_named`): those named after the title the work had are
+    // renamed with it, in the folder as the moves above leave it (v0.191,
+    // wish 9723). A file whose new name is taken keeps the old one.
+    let hidden = config.files().hidden;
+    for one in &named {
+        let (Some(old), Some(new)) = (
+            prefix_of(conn, &config, &one.before, &one.origin_before),
+            prefix_of(conn, &config, &one.now, &one.origin_now),
+        ) else {
+            continue;
+        };
+        if old == new {
+            continue;
+        }
+        let Some(dir) = folder_path(conn, &config, &root, &one.before, &one.origin_before) else {
+            continue;
+        };
+        if !dir.is_dir() {
+            continue;
+        }
+        for file in list(&dir, Some(&old), &hidden).0 {
+            let from = PathBuf::from(&file.path);
+            let Some(name) = from
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+            else {
+                continue;
+            };
+            let Some(renamed) = renamed_after(&name, &old, &new) else {
+                continue;
+            };
+            let at = carried(&planned, &from);
+            let to = at.with_file_name(renamed);
+            if at == to
+                || (to.exists() && !one_folder(&at, &to))
+                || planned.iter().any(|step| step.to == to)
+            {
+                continue;
+            }
+            planned.push(Planned {
+                shown: FolderMove {
+                    work_id: one.now.id.clone(),
+                    title: one.now.title.clone(),
+                    from: from.to_string_lossy().into_owned(),
+                    to: to.to_string_lossy().into_owned(),
+                    file: true,
+                },
+                at,
+                to,
+            });
+        }
     }
     Ok(planned)
 }
 
 /// The folders a rename of `work_id` from `old_title` leaves under the old
 /// name, and where each would go - outer folders first, a folder inside one
-/// that moves riding along with it (see [`plan_after_rename`]). Empty when
-/// the space has no media folder, or nothing is named by the title.
+/// that moves riding along with it (see [`plan_after_rename`]), then the
+/// files of a shared folder named after the old title. Empty when the space
+/// has no media folder, or nothing is named by the title.
 pub fn moves_after_rename(
     conn: &Connection,
     work_id: &str,
@@ -1195,7 +1297,8 @@ pub fn moves_after_rename(
 }
 
 /// Move the folders a rename left under the old name to the name the work
-/// has now - asked for by the person, after the rename, never by the rename
+/// has now, and rename the files of a shared folder named after it
+/// (v0.191). Asked for by the person, after the rename, never by the rename
 /// itself (wish 8254). Answers with what was moved.
 ///
 /// The moves are worked out again here rather than taken from the window:
@@ -1221,7 +1324,7 @@ pub fn move_after_rename(
     let mut moved = Vec::new();
     for step in plan_after_rename(conn, work_id, old_title)? {
         // Gone since, or something has come to stand where it was going.
-        if !step.at.is_dir() || (step.to.exists() && !one_folder(&step.at, &step.to)) {
+        if !step.at.exists() || (step.to.exists() && !one_folder(&step.at, &step.to)) {
             continue;
         }
         let failed = |cause: std::io::Error| {
@@ -2472,6 +2575,7 @@ mod tests {
                 title: "Harbour nights".into(),
                 from: old.to_string_lossy().into_owned(),
                 to: new.to_string_lossy().into_owned(),
+                file: false,
             }],
             "one move: the short's folder goes inside the song's"
         );
@@ -2487,6 +2591,117 @@ mod tests {
                 .unwrap()
                 .is_empty(),
             "nothing is left under the old name"
+        );
+    }
+
+    /// In a folder several works share, a file is named after its work:
+    /// renamed with it, whatever follows the old name kept, when asked to.
+    /// Another work's files stay, a file whose new name is taken keeps the
+    /// old one, and a row naming a renamed file names it where it now lies
+    /// (v0.191, wish 9723).
+    #[test]
+    fn a_shared_folders_files_follow_a_rename() {
+        let (conn, profile_id) = crate::fixtures::workspace();
+        let dir = tempfile::tempdir().unwrap();
+        set_root(
+            &conn,
+            &profile_id,
+            Some(&dir.path().to_string_lossy()),
+            "2030-01-01T00:00:00.000Z",
+        )
+        .unwrap();
+        let mut config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        for kind in &mut config.work_kinds {
+            if kind.key == "song" {
+                kind.folder = Some("songs".into());
+                kind.files_named = Some("{title}".into());
+            }
+        }
+        crate::profile::update_config(&conn, &profile_id, &config).unwrap();
+        let song = crate::fixtures::song(&conn, &profile_id, "Harbour lights");
+        let shared = dir.path().join("songs");
+        std::fs::create_dir_all(&shared).unwrap();
+        for name in [
+            "Harbour lights.wav",
+            "harbour lights (2).wav",
+            "Harbour lights (Remix).mp3",
+            "Harbour lights (cover).png",
+            "Harbour lights II.wav",
+            "Dusk.wav",
+            "Harbour nights (cover).png",
+        ] {
+            std::fs::write(shared.join(name), name).unwrap();
+        }
+        conn.execute(
+            "INSERT INTO asset (id, profile_id, work_id, kind, path, created_at)
+             VALUES ('mix', ?1, ?2, 'attachment', ?3, 't')",
+            params![
+                profile_id,
+                song.id,
+                shared.join("Harbour lights.wav").to_string_lossy()
+            ],
+        )
+        .unwrap();
+        rename(&conn, &song.id, "Harbour nights");
+
+        let moves = moves_after_rename(&conn, &song.id, "Harbour lights").unwrap();
+        let mut shown: Vec<(String, String, bool)> = moves
+            .iter()
+            .map(|one| {
+                let name = |path: &str| {
+                    Path::new(path)
+                        .file_name()
+                        .unwrap()
+                        .to_string_lossy()
+                        .into_owned()
+                };
+                (name(&one.from), name(&one.to), one.file)
+            })
+            .collect();
+        shown.sort();
+        assert_eq!(
+            shown,
+            [
+                (
+                    "Harbour lights (Remix).mp3".into(),
+                    "Harbour nights (Remix).mp3".into(),
+                    true
+                ),
+                (
+                    "Harbour lights.wav".into(),
+                    "Harbour nights.wav".into(),
+                    true
+                ),
+                (
+                    "harbour lights (2).wav".into(),
+                    "Harbour nights (2).wav".into(),
+                    true
+                ),
+            ],
+            "the cover keeps its name: the new one is taken"
+        );
+
+        let moved = move_after_rename(&conn, &song.id, "Harbour lights").unwrap();
+        assert_eq!(moved.len(), 3);
+        for name in [
+            "Harbour nights.wav",
+            "Harbour nights (2).wav",
+            "Harbour nights (Remix).mp3",
+            "Harbour lights (cover).png",
+            "Harbour lights II.wav",
+            "Dusk.wav",
+        ] {
+            assert!(shared.join(name).is_file(), "{name}");
+        }
+        assert!(!shared.join("Harbour lights.wav").exists());
+        let path: String = conn
+            .query_row("SELECT path FROM asset WHERE id = 'mix'", [], |row| {
+                row.get(0)
+            })
+            .unwrap();
+        assert!(
+            same_place(Path::new(&path), &shared.join("Harbour nights.wav")),
+            "{path}"
         );
     }
 
