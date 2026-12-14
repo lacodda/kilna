@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.188.0] - 2026-12-14
+
+### CI
+- Install the Linux deps without Microsoft's package source
+
+### Features
+- Read what goes out and many texts for scripts
+- Read every release whatever its file, with its door's links
+
 ## [0.187.0] - 2026-12-14
 
 ### Bug Fixes
