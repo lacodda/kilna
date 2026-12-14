@@ -108,20 +108,15 @@ export function MediaMoveDialog({
       title={t('mediaMove.title')}
       description={t('mediaMove.body')}
       footer={
-        <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            {t('mediaMove.cancel')}
-          </Button>
-          <Button
-            variant="primary"
-            disabled={!ready || !changes || (plan.data?.held.length ?? 0) > 0 || move.isPending}
-            onClick={() => {
-              if (plan.data !== undefined) move.mutate(plan.data)
-            }}
-          >
-            {t('mediaMove.confirm')}
-          </Button>
-        </>
+        <Button
+          variant="primary"
+          disabled={!ready || !changes || (plan.data?.held.length ?? 0) > 0 || move.isPending}
+          onClick={() => {
+            if (plan.data !== undefined) move.mutate(plan.data)
+          }}
+        >
+          {t('mediaMove.confirm')}
+        </Button>
       }
     >
       <>

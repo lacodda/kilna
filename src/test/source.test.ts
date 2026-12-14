@@ -166,6 +166,27 @@ describe('every component', () => {
     expect(offenders).toEqual([])
   })
 
+  it("leaves a dialog's way out to the dialog", () => {
+    // `Dialog` draws its own Cancel beside what its footer brings. A footer
+    // that brought a Cancel of its own stood two side by side: the media
+    // folder's move (v0.192) and the naming by the template (v0.191) both
+    // shipped so, and nothing looked.
+    const offenders = components().flatMap(({ path, text }) => {
+      if (path === 'src/components/AppDialog.tsx') return []
+      if (!text.includes("from '@/components/AppDialog'")) return []
+      return (
+        footers(text)
+          // A button whose whole doing is to close; one that does its work
+          // and then closes is the footer's own.
+          .filter(({ code }) =>
+            /onClick=\{\(\) => onOpenChange\(false\)\}|<DialogClose\b/.test(code),
+          )
+          .map(({ index }) => `${path}:${index + 1}`)
+      )
+    })
+    expect(offenders).toEqual([])
+  })
+
   it("leaves the step between a dialog's parts to the dialog", () => {
     // `Dialog` stands what it is given in one column, a `gap-3` apart
     // (FR-19 19.2). Before that each dialog brought its own wrapper - at
@@ -310,6 +331,27 @@ describe('every component', () => {
  * what the dialog itself spaces apart. Read by indentation, which the
  * formatter guarantees - a child is one step in from its dialog's tag.
  */
+/** Every `footer={...}` handed to a dialog: its code, and the line it
+ *  starts on. Read by its braces, so a footer of any length is whole. */
+function footers(text: string): { code: string; index: number }[] {
+  const found: { code: string; index: number }[] = []
+  for (const match of text.matchAll(/\bfooter=\{/g)) {
+    const start = match.index + match[0].length
+    let depth = 1
+    let at = start
+    while (at < text.length && depth > 0) {
+      if (text[at] === '{') depth += 1
+      else if (text[at] === '}') depth -= 1
+      at += 1
+    }
+    found.push({
+      code: text.slice(start, at - 1),
+      index: text.slice(0, match.index).split('\n').length - 1,
+    })
+  }
+  return found
+}
+
 function dialogParts(text: string): { line: string; index: number }[][] {
   const lines = text.split('\n')
   const dialogs: { line: string; index: number }[][] = []
