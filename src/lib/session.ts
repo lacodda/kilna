@@ -14,7 +14,7 @@ import { useEntryState } from '@/lib/trail'
  * Kept in `sessionStorage` as JSON and read back through a guard, so a value
  * an older build wrote, or one of the wrong shape, is the default instead.
  */
-export function fromSession<T>(name: string, valid: (value: unknown) => value is T): T | undefined {
+function fromSession<T>(name: string, valid: (value: unknown) => value is T): T | undefined {
   try {
     const raw = sessionStorage.getItem(`${PREFIX}${name}`)
     if (raw === null) return undefined
@@ -26,7 +26,7 @@ export function fromSession<T>(name: string, valid: (value: unknown) => value is
 }
 
 /** Keeps `value` for the session under `name`. */
-export function keepForSession(name: string, value: unknown): void {
+function keepForSession(name: string, value: unknown): void {
   try {
     sessionStorage.setItem(`${PREFIX}${name}`, JSON.stringify(value))
   } catch {
