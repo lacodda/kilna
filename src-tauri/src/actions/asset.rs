@@ -43,12 +43,12 @@ pub fn attach(conn: &Connection, media: &Path, source: &str, new: NewAsset) -> R
     })
 }
 
-/// A file brought into a work by a person or a generator (v0.190) -
-/// dropped on its Files tab, picked with "Attach a file", made by a plugin
-/// - unless the work already has its bytes under some name: then nothing
-/// is copied: the file there is worn as the cover, or given the role it
-/// was brought for, or named in a refusal (see [`worn_or_refused`]). What
-/// is not a work's is attached as [`attach`] attaches it.
+/// A file brought into a work by a person or a generator (v0.190): dropped
+/// on its Files tab, picked with "Attach a file", made by a plugin. When
+/// the work already has its bytes under some name, nothing is copied: the
+/// file there is worn as the cover, or given the role it was brought for,
+/// or named in a refusal (see [`worn_or_refused`]). What is not a work's is
+/// attached as [`attach`] attaches it.
 pub fn bring(conn: &Connection, media: &Path, source: &str, new: NewAsset) -> Result<Asset> {
     // A file under the media folder is recorded where it lies, and no bytes
     // are copied: it is the file the person chose, not a twin of it.
