@@ -10,7 +10,8 @@ import en from '@/i18n/locales/en.json'
  * A song goes out as what is made from it (v0.86, ADR 0047), and its board
  * leads with those: on the fake studio "Paper Lanterns" has a clip, with a
  * release of its own and nothing dated, and an audio booked for 22 September,
- * the studio's day being the 15th. The comment in the studio is under the
+ * the studio's day being the 15th. The audio names no hour of its own, so it
+ * goes out at the studio rhythm's usual hour, noon (v0.182). The comment in the studio is under the
  * clip, waiting.
  */
 
@@ -93,7 +94,7 @@ describe("a song's publications", () => {
     const audio = within(widget).getByRole('link', { name: /^Paper Lanterns — audio/ })
     expect(audio).toHaveAttribute('href', `/works/${IDS.audio}`)
     expect(within(audio).getByText('Audio')).toBeInTheDocument()
-    expect(within(audio).getByText('Booked for Sep 22')).toBeInTheDocument()
+    expect(within(audio).getByText('Booked for Sep 22 · 12:00')).toBeInTheDocument()
     expect(within(audio).getByText('YouTube · 16:9')).toBeInTheDocument()
 
     // Under the list: what the song stands on, and what was said under all of it.
@@ -120,7 +121,7 @@ describe("a song's publications", () => {
     const out = within(widget).getByRole('link', { name: /^Paper Lanterns \(clip\)/ })
     expect(within(out).getByText('Out Sep 2')).toBeInTheDocument()
     const late = within(widget).getByRole('link', { name: /^Paper Lanterns — audio/ })
-    expect(within(late).getByText('Late: due Sep 10')).toBeInTheDocument()
+    expect(within(late).getByText('Late: due Sep 10 · 12:00')).toBeInTheDocument()
   })
 
   it('invites the first publication where nothing is made yet, with the same menu', async () => {
