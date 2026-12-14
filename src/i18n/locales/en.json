@@ -1130,7 +1130,8 @@
       "short": "Short",
       "month": "Month",
       "media": "Files",
-      "other": "Proposal"
+      "other": "Proposal",
+      "properties": "Changes"
     },
     "keepNotesAll": "Keep all",
     "keepNotes": "Keep {{n}}",
@@ -1156,7 +1157,28 @@
     "proposedStyles": "Styles for the dictionary",
     "proposedCardNote": "A summary of the card",
     "vibeDropped_one": "Not a word of this profile’s vibe, left out: {{words}}",
-    "vibeDropped_other": "Not words of this profile’s vibe, left out: {{words}}"
+    "vibeDropped_other": "Not words of this profile’s vibe, left out: {{words}}",
+    "property": {
+      "title": "Title",
+      "marks": "Marks",
+      "tags": "Tags",
+      "stage": "Stage",
+      "vibe": "Vibe",
+      "star": "Star",
+      "status": "Status",
+      "tier": "Tier",
+      "collection": "Collection",
+      "current": "Stands for its role",
+      "revision": "revision {{revision}}",
+      "none": "none",
+      "starred": "starred",
+      "unstarred": "star taken off",
+      "handedBack": "back to the facts",
+      "scoreSpeaks": "the score decides"
+    },
+    "propertiesLeftOut": "Left out: {{reasons}}",
+    "keepProperty": "Keep the change: {{property}}",
+    "applyPackagePart": "Apply, {{n}} of {{total}} changes"
   },
   "links": {
     "sources": "Made from",
@@ -2733,7 +2755,9 @@
     "workPlan.create": "planning the work",
     "workPlan.update": "moving the planned slot",
     "workPlan.delete": "taking the slot off the calendar",
-    "work.markBatch": "a mark on many works"
+    "work.markBatch": "a mark on many works",
+    "work.unpinStatus": "handing a status back to the facts",
+    "work.unpinTier": "letting the score decide the tier"
   },
   "stage": {
     "label": "Stage",
@@ -3846,7 +3870,8 @@
       "monthEmpty": "A month proposed names at least one work.",
       "nothingToCheck": "Only a month and a package for a work are read against the quotas.",
       "notMedia": "This proposal moves no files: only a proposal of files is answered in the matcher.",
-      "inItem": "Item {{item}} - {{title}}: {{reason}}"
+      "inItem": "Item {{item}} - {{title}}: {{reason}}",
+      "propertiesNeedWork": "A package changes the properties of a work that is there; this one is on no work."
     },
     "file": {
       "isDirectory": "{{path}} is a folder, not a file.",
@@ -4029,7 +4054,12 @@
       "batchItem": "item {{item}}: {{reason}}",
       "batchMore": "and {{count}} more",
       "batchInBatch": "A batch does not carry another batch.",
-      "unknownProposalState": "No proposal is “{{status}}”: a proposal is {{known}}."
+      "unknownProposalState": "No proposal is “{{status}}”: a proposal is {{known}}.",
+      "badProperty": "`{{key}}` takes {{shape}}.",
+      "propertyNeedsWork": "`{{key}}` changes a work that is there: name it with `work`. Propose a new work first, and change it once it is kept.",
+      "nothingToChange": "Nothing to propose for “{{title}}”: it already stands as said.",
+      "nothingToChangeLeftOut": "Nothing to propose for “{{title}}”: the rest already stands as said, and this was left out: {{left_out}}",
+      "batchNothing": "None of the {{count}} items proposes anything, so nothing was proposed: {{passed}}"
     },
     "note": {
       "promoteNeedsTitle": "A work needs a title.",
@@ -4418,6 +4448,20 @@
       "variantNeedsWork": "A variant is proposed for a short: name the `work`.",
       "notAShort": "“{{title}}” is not cut from another work: only a short wears a variant.",
       "unknownVariant": "The short style has no variant “{{variant}}”; its variants are: {{known}}."
+    },
+    "property": {
+      "unknownMark": "There is no mark “{{mark}}” in this space; its marks are {{known}}.",
+      "unknownStage": "There is no stage “{{stage}}”; the stages are {{known}}, or 0, 25, 50, 75 and 100.",
+      "vibe": "The vibe was left out: {{reason}}",
+      "derivedStatus": "kilna sets the status “{{status}}” itself, from what happened to the work; a status set by hand is one of: {{known}}.",
+      "unknownStatus": "This kind has no status “{{status}}”; a status set by hand is one of: {{known}}.",
+      "unknownTier": "This kind has no tier “{{tier}}”; its tiers are {{known}}.",
+      "tierNeedsReason": "Holding a work at the tier “{{tier}}” needs a reason - say what the score does not know.",
+      "unknownCollection": "There is no collection “{{collection}}” in this space.",
+      "ambiguousCollection": "More than one collection is called “{{collection}}” ({{count}}); name the one by its id.",
+      "unknownRole": "A work of the kind “{{kind}}” has no version role “{{role}}”.",
+      "unknownVersion": "This work has no version {{version}} in the role “{{role}}”.",
+      "blankTitle": "A work's title cannot be blank."
     }
   },
   "proposalBody": {
@@ -4502,6 +4546,26 @@
       "trial": "trial",
       "typography": "lettering",
       "verdict": "verdict"
+    },
+    "properties": "Changes",
+    "property": {
+      "title": "Title",
+      "marks": "Marks",
+      "tags": "Tags",
+      "stage": "Stage",
+      "vibe": "Vibe",
+      "star": "Star",
+      "status": "Status",
+      "tier": "Tier",
+      "collection": "Collection",
+      "current": "Stands for its role",
+      "revision": "revision {{revision}}",
+      "none": "none",
+      "starred": "starred",
+      "unstarred": "star taken off",
+      "handedBack": "back to the facts",
+      "scoreSpeaks": "the score decides",
+      "leftOut": "Left out: {{reason}}"
     }
   },
   "skip": {

@@ -77,6 +77,14 @@ pub fn update(conn: &Connection, id: &str, patch: WorkPatch) -> Result<Work> {
         act.param("id", id);
         act.json("patch", &patch)?;
         act.before(before.as_ref(), &patch)?;
+        // A status set by hand pins it; the pin it replaced travels with the
+        // edit, so an undo puts back the status and whether the facts moved
+        // it (v0.185). Before, an undone status stayed pinned.
+        if patch.status.is_some()
+            && let Some(before) = &before
+        {
+            act.param("beforePin", before.status_pinned_at.clone());
+        }
         act.stamped();
 
         let updated = work::update_at(act, id, patch, act.at())?;
@@ -141,7 +149,12 @@ pub fn resync_statuses(conn: &Connection) -> Result<Vec<work::status::Change>> {
 /// Hand one work's status back to the automation.
 pub fn unpin_status(conn: &Connection, id: &str) -> Result<Work> {
     gesture(conn, "work.unpinStatus", |act| {
+        let before = work::get(act, id)?.ok_or_else(|| Error::not_found("work", id))?;
         act.param("id", id);
+        // What it stood at and since when, so an undo pins it back exactly
+        // (v0.185).
+        act.param("beforeStatus", before.status.clone());
+        act.param("beforePin", before.status_pinned_at.clone());
         act.stamped();
         let config = crate::profile::config_for(act, act.profile_id())?;
         if let Some(change) = work::status::unpin_at(act, &config, id, act.at())? {
@@ -195,7 +208,12 @@ pub fn pin_tier(conn: &Connection, id: &str, tier: &str, reason: &str) -> Result
 /// Let the score speak for the work's tier again.
 pub fn unpin_tier(conn: &Connection, id: &str) -> Result<Work> {
     gesture(conn, "work.unpinTier", |act| {
+        let before = work::get(act, id)?.ok_or_else(|| Error::not_found("work", id))?;
         act.param("id", id);
+        // The pin and its reason, so an undo holds the work there again with
+        // the reason it was held for (v0.185).
+        act.param("beforeTier", before.tier_pinned.clone());
+        act.param("beforeReason", before.tier_pin_reason.clone());
         act.stamped();
         let freed = work::unpin_tier_at(act, id, act.at())?;
         act.journal(

@@ -109,3 +109,11 @@ card in the agent's chat rather than a card in a chat per work: kept whole or
 item by item, as one gesture one undo takes back. The agent reads what became
 of its proposals with `proposals`. See
 [ADR 0104](0104-many-proposals-land-as-one-card.md).
+
+## Amended by ADR 0105 (v0.185)
+
+A package for an existing work also changes the work's properties - its
+title, marks, tags, stage, vibe, star, status, tier, collection and the
+version that stands for a role - each shown as it is and as it would
+become, and kept one by one. See
+[ADR 0105](0105-a-package-changes-a-works-properties.md).

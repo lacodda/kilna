@@ -28,6 +28,7 @@ mod deliver;
 mod lab;
 mod media;
 mod notes;
+mod properties;
 mod protocol;
 mod record;
 mod skills;

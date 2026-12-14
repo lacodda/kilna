@@ -38,8 +38,11 @@ can derive it. The same goes for any judgement the facts cannot see.
 The head of that list says which of the two is in charge: *Follows what has
 happened* while the automation owns it, *Set by hand — the automation leaves it
 alone* once you do. **Follow the facts**, the last row of the list then, hands
-it back and works the status out immediately. The chip beside it, the work's
-kind, is picked the same way.
+it back and works the status out immediately. Both are taken back by
+**Undo** (since v0.185): undoing **Follow the facts** puts back the status you
+had chosen, held by hand from the moment it was; undoing a status you picked
+gives the work back to the facts, as it was before you picked. The chip beside
+it, the work's kind, is picked the same way.
 
 ## Which word means what
 

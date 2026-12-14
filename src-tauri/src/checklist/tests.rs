@@ -92,6 +92,8 @@ fn a_new_work_is_read_before_it_is_made() {
             fact_id: mande.clone(),
             name: "Mande".into(),
         }],
+        properties: Vec::new(),
+        properties_left_out: Vec::new(),
     };
     let on_nothing = crate::assistant::create(&conn, &profile_id, NewChat::default()).unwrap();
     let labels = |read: &ProposalCheck| -> Vec<String> {
@@ -255,6 +257,8 @@ fn a_package_answers_for_what_it_does_to_its_month() {
         trials: Vec::new(),
         boards: Vec::new(),
         bank: Vec::new(),
+        properties: Vec::new(),
+        properties_left_out: Vec::new(),
     };
     let values = |genre: &str| -> Vec<(String, f64)> {
         check(&conn, &chat, &becoming(genre))

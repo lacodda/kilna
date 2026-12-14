@@ -116,7 +116,8 @@ it with a pin, and stops offering a distance to the next tier, which would be
 advice about a number nobody is chasing. Scores keep being recorded
 underneath; the tier simply stops following them.
 
-**Follow the facts** lets go, and the score decides again.
+**Follow the facts** lets go, and the score decides again. **Undo** holds the
+work at its tier again, with the reason it was held for (since v0.185).
 
 ## Who judged
 

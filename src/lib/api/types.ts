@@ -518,6 +518,7 @@ export type BatchProposal = Extract<Proposal, { kind: 'batch' }>
 export type { BatchedProposal } from './generated/BatchedProposal'
 export type { ProposedNote } from './generated/ProposedNote'
 export type WorkProposal = Extract<Proposal, { kind: 'work' }>
+export type { PropertyChange } from './generated/PropertyChange'
 export type ScenesProposal = Extract<Proposal, { kind: 'scenes' }>
 export type CommentProposal = Extract<Proposal, { kind: 'comment' }>
 export type ReplyProposal = Extract<Proposal, { kind: 'reply' }>

@@ -233,6 +233,18 @@ pub enum Proposal {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[ts(optional, as = "Option<Vec<PackagedItem>>")]
         bank: Vec<PackagedItem>,
+        /// What the package changes about the work that is there - its title,
+        /// marks, tags, stage, vibe, star, status, tier, collection, the
+        /// version that stands for a role - each as it is and as it would
+        /// become, kept one by one (`property:N`, v0.185, ADR 0105).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(optional, as = "Option<Vec<super::property::PropertyChange>>")]
+        properties: Vec<super::property::PropertyChange>,
+        /// What the agent said about those that kilna left out, and why: a
+        /// mark or a stage the profile does not have, a status kilna derives.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(optional, as = "Option<Vec<crate::error::Reason>>")]
+        properties_left_out: Vec<crate::error::Reason>,
     },
     /// A storyboard for the chat's work: scenes added after the last, the
     /// whole board replaced, or numbered scenes revised in place. Made by
@@ -2138,6 +2150,8 @@ mod tests {
             trials: Vec::new(),
             boards: Vec::new(),
             bank: Vec::new(),
+            properties: Vec::new(),
+            properties_left_out: Vec::new(),
         };
         let stored = serde_json::to_value(&proposal).unwrap();
         assert_eq!(stored["kind"], "work");

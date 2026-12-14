@@ -154,7 +154,8 @@ fn an_agent_reads_the_lines_of_a_vibe_proposes_one_and_finds_works_by_it() {
     assert_eq!(said["vibe"]["moods"].as_array().unwrap().len(), 5);
     assert_eq!(said["vibe"]["complexities"][2]["strokes"], 3);
 
-    // A word the profile does not have is refused, with the ones it has.
+    // A word the profile does not have is left out and named, with the ones
+    // it has; with nothing else said there is nothing to propose (v0.185).
     let refused = run_tool(
         &conn,
         &claude(),
@@ -162,7 +163,12 @@ fn an_agent_reads_the_lines_of_a_vibe_proposes_one_and_finds_works_by_it() {
         &args(json!({ "work": work_id, "vibe": { "mood": "sunny" } })),
     )
     .unwrap_err();
-    assert_eq!(refused.refusal().map(|r| r.code), Some("work.unknownVibe"));
+    assert_eq!(
+        refused.refusal().map(|r| r.code),
+        Some("mcp.nothingToChangeLeftOut")
+    );
+    let said = refused.reason().english();
+    assert!(said.contains("sunny"), "{said}");
 
     // A vibe alone is a package worth proposing; kept, it is the work's.
     let answer = run_tool(
@@ -422,7 +428,7 @@ fn a_package_for_a_work_joins_its_chat() {
         &claude(),
         "propose_work",
         &args(
-            json!({ "work": work_id, "title": "ignored", "kind": "video",
+            json!({ "work": work_id, "title": "Harbour lights at dawn", "kind": "video",
                        "versions": [{ "role": "style", "body": "brushed drums" }] }),
         ),
     )
@@ -443,7 +449,17 @@ fn a_package_for_a_work_joins_its_chat() {
     assert_eq!(message.meta["proposal"]["kind"], "work");
     assert!(
         message.meta["proposal"].get("title").is_none(),
-        "an existing work keeps its title"
+        "the package names no work of its own"
+    );
+    // Its title is a change of the work, shown as it is and would become
+    // (v0.185); before, it was dropped without a word.
+    assert_eq!(
+        message.meta["proposal"]["properties"][0]["property"],
+        "title"
+    );
+    assert_eq!(
+        message.meta["proposal"]["properties"][0]["becomes"],
+        "Harbour lights at dawn"
     );
     assert_eq!(message.meta["proposal"]["kind"], "work");
     assert_eq!(message.meta["proposal"]["versions"][0]["role"], "style");

@@ -34,6 +34,7 @@ pub mod note;
 pub mod period;
 pub mod plugin;
 pub mod profile;
+mod property;
 pub mod proposal;
 pub mod record;
 pub mod register;

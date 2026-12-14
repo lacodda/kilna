@@ -18,7 +18,9 @@ import type { PackagedRelease } from "./PackagedRelease";
 import type { PackagedScene } from "./PackagedScene";
 import type { PackagedTrial } from "./PackagedTrial";
 import type { PackagedVersion } from "./PackagedVersion";
+import type { PropertyChange } from "./PropertyChange";
 import type { ProposedNote } from "./ProposedNote";
+import type { Reason } from "./Reason";
 import type { ReplyVariant } from "./ReplyVariant";
 import type { ShortStyle } from "./ShortStyle";
 import type { StylesPackage } from "./StylesPackage";
@@ -114,7 +116,19 @@ boards?: Array<PackagedBoard>,
  * by it on the day it stands on when the package is applied
  * (v0.179) - as a month's items are.
  */
-bank?: Array<PackagedItem>, } | { "kind": "scenes", scenes: Array<PackagedScene>, 
+bank?: Array<PackagedItem>, 
+/**
+ * What the package changes about the work that is there - its title,
+ * marks, tags, stage, vibe, star, status, tier, collection, the
+ * version that stands for a role - each as it is and as it would
+ * become, kept one by one (`property:N`, v0.185, ADR 0105).
+ */
+properties?: Array<PropertyChange>, 
+/**
+ * What the agent said about those that kilna left out, and why: a
+ * mark or a stage the profile does not have, a status kilna derives.
+ */
+properties_left_out?: Array<Reason>, } | { "kind": "scenes", scenes: Array<PackagedScene>, 
 /**
  * What the proposal does to the board that is there.
  */
