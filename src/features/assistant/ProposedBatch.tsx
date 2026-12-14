@@ -19,11 +19,12 @@ interface Props {
 /** The key an apply names the `index`-th item by. */
 const itemOf = (index: number) => `item:${String(index)}`
 
-/** The items of one work, in the order the agent gave them. */
+/** The items of one work, in the order the agent gave them, each with its
+ * place in the batch. */
 interface Group {
   key: string
   title: string | undefined
-  indices: number[]
+  entries: { index: number; item: BatchedProposal }[]
 }
 
 /**
@@ -86,7 +87,7 @@ export function ProposedBatch({ messageId, proposal, applied, dismissed }: Props
       <p>{t('assistant.batchWorks', { count: works })}</p>
       <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto pr-1">
         {groups.map((group) => {
-          const items = group.indices.map(itemOf)
+          const items = group.entries.map(({ index }) => itemOf(index))
           const title = group.title ?? t('assistant.batchNoWork')
           return (
             <li key={group.key} className="flex flex-col gap-1">
@@ -103,8 +104,7 @@ export function ProposedBatch({ messageId, proposal, applied, dismissed }: Props
                 <b className="text-sm font-semibold text-text">{title}</b>
               </span>
               <ul className="flex flex-col gap-1 pl-6">
-                {group.indices.map((index) => {
-                  const item = proposal.items[index]
+                {group.entries.map(({ index, item }) => {
                   const key = itemOf(index)
                   const left = applied !== null && !kept.has(index)
                   return (
@@ -157,8 +157,8 @@ function groupsOf(items: readonly BatchedProposal[]): Group[] {
   const groups = new Map<string, Group>()
   items.forEach((item, index) => {
     const key = item.work_id ?? ''
-    const group = groups.get(key) ?? { key, title: item.work_title, indices: [] }
-    group.indices.push(index)
+    const group = groups.get(key) ?? { key, title: item.work_title, entries: [] }
+    group.entries.push({ index, item })
     groups.set(key, group)
   })
   return [...groups.values()]

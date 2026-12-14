@@ -176,7 +176,7 @@ fn a_batch_kept_in_part_writes_only_the_ticked_items_each_on_its_own_work() {
         outcome.chosen.as_deref(),
         Some(&["item:1".to_owned(), "item:2".to_owned()][..])
     );
-    assert_eq!(outcome.works, [second.id.clone()]);
+    assert_eq!(outcome.works, [second.id.as_str()]);
     assert!(notes_on(&conn, &profile_id, Some(&first.id)).is_empty());
     let kept = version::get(&conn, &outcome.versions[0]).unwrap().unwrap();
     assert_eq!(kept.work_id, second.id, "the version lands on its own work");

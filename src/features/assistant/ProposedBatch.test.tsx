@@ -135,7 +135,7 @@ describe('a batch of proposals', () => {
     await waitFor(() => expect(backend.argsOf('apply_proposal')).toHaveLength(1))
     expect(backend.argsOf('apply_proposal')[0]).toMatchObject({ messageId: MESSAGE })
     // Whole: no items named, as for every kind kept whole.
-    expect(backend.argsOf('apply_proposal')[0].overrides ?? null).toBeNull()
+    expect(backend.argsOf('apply_proposal')[0]?.overrides ?? null).toBeNull()
   })
 
   it('says once kept how many were, and strikes out what was left', async () => {
