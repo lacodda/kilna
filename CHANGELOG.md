@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.184.0] - 2026-12-14
+
+### Bug Fixes
+- Read batch items without unchecked index access
+
+### Features
+- Propose many things over many works as one card
+
 ## [0.183.0] - 2026-12-14
 
 ### Features
