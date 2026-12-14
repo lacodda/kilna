@@ -124,7 +124,7 @@ pub fn bring(
             attach_linked(conn, media, &name, Path::new(&there.path), new)
         }
         Some(Found::InWork(there, action)) => {
-            worn_or_refused(conn, media, &(work, there), &new, action)
+            worn_or_refused(conn, media, &(work, *there), &new, action)
         }
         Some(Found::Elsewhere(there)) => linked_or_refused(conn, media, &name, &there, new, twin),
     }
@@ -133,7 +133,8 @@ pub fn bring(
 /// Where a file a work is brought already lies in the space.
 enum Found {
     /// Among the work's own files, with what the space does with one.
-    InWork(WorkFile, DuplicatesAction),
+    /// Boxed: a file of the list is ten times what the other way holds.
+    InWork(Box<WorkFile>, DuplicatesAction),
     /// In the folder of another work, as the space looks everywhere.
     Elsewhere(Elsewhere),
 }
@@ -152,7 +153,7 @@ fn found(conn: &Connection, work: &Work, content: &Content) -> Result<Option<Fou
         .files()
         .duplicates;
     if let Some(there) = crate::work_files::already_in(conn, work, content)? {
-        return Ok(Some(Found::InWork(there, rule.action)));
+        return Ok(Some(Found::InWork(Box::new(there), rule.action)));
     }
     if rule.scope != DuplicatesScope::Space {
         return Ok(None);
@@ -293,7 +294,7 @@ pub fn paste(
                 if twin == Some(Twin::Link) {
                     return attach_linked(conn, media, name, Path::new(&there.path), new);
                 }
-                return worn_or_refused(conn, media, &(work, there), &new, action);
+                return worn_or_refused(conn, media, &(work, *there), &new, action);
             }
             Some(Found::Elsewhere(there)) => {
                 return linked_or_refused(conn, media, name, &there, new, twin);

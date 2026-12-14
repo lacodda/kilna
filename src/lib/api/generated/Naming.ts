@@ -16,9 +16,10 @@ by_template: boolean,
  */
 template: string, 
 /**
- * The language the template says what a file is in: `still` or `кадр`.
+ * The language the template says what a file is in: `en` names a
+ * still `still`, `ru` names it `кадр`. Absent, the window's language.
  */
-language: string, 
+language?: string, 
 /**
  * Whether what a generator adds to a name - a hash, a span of time, the
  * name of an upscaler - is taken off the name a file came with.
