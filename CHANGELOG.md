@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.192.0] - 2026-12-14
+
+### Bug Fixes
+- Replay undone file gestures and profile edits as they were
+- Read the move again after it is refused
+- Name a shared folder once when its files follow a rename
+
+### Features
+- Move the media folder with its works
+
+### Testing
+- Move a channel's month folders to a folder of its own
+
 ## [0.191.0] - 2026-12-14
 
 ### Bug Fixes
