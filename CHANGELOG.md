@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.187.0] - 2026-12-14
+
+### Bug Fixes
+- Give the profile proposal its look
+
+### Features
+- Propose changes to the profile a piece at a time
+
 ## [0.186.0] - 2026-12-14
 
 ### Features
