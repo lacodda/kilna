@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.183.0] - 2026-12-14
+
+### Features
+- Record releases and numbers from outside kilna
+
 ## [0.182.0] - 2026-12-14
 
 ### Features
