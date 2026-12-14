@@ -24,7 +24,10 @@ pub struct Counts {
     pub versions: i64,
     pub scores: i64,
     pub releases: i64,
-    /// Everything attached to the work, the cover among them.
+    /// The work's files wherever they lie: its folder's and what is
+    /// recorded against it, each file once (v0.189) - the list the Files
+    /// tab draws. Until v0.189 only the records were counted, and a tab
+    /// with forty takes in the folder said 2.
     pub files: i64,
     /// What the work was made from. Apart from `derived` because the card
     /// asks it alone: a work with a donor is one that can be cut.
@@ -71,12 +74,12 @@ pub fn counts(conn: &Connection, work_id: &str) -> Result<Counts> {
     };
     let (comments, comments_waiting) = crate::comment::count_for_work(conn, work_id)?;
     let history = crate::work::timeline::count(conn, work_id)?;
+    let files = crate::work_files::count(conn, work_id)?;
 
     Ok(conn.query_row(
         "SELECT (SELECT count(*) FROM work_version WHERE work_id = ?1 AND role IS NOT ?2),
                 (SELECT count(*) FROM work_score WHERE work_id = ?1),
                 (SELECT count(*) FROM release WHERE work_id = ?1),
-                (SELECT count(*) FROM asset WHERE work_id = ?1),
                 (SELECT count(*) FROM work_link WHERE work_id = ?1),
                 (SELECT count(*) FROM work_link WHERE source_id = ?1),
                 (SELECT count(*) FROM note WHERE work_id = ?1),
@@ -91,18 +94,18 @@ pub fn counts(conn: &Connection, work_id: &str) -> Result<Counts> {
                 versions: row.get(0)?,
                 scores: row.get(1)?,
                 releases: row.get(2)?,
-                files: row.get(3)?,
-                sources: row.get(4)?,
-                derived: row.get(5)?,
-                notes: row.get(6)?,
+                files,
+                sources: row.get(3)?,
+                derived: row.get(4)?,
+                notes: row.get(5)?,
                 comments,
                 comments_waiting,
-                scenes: row.get(7)?,
-                cuts: row.get(8)?,
-                cut_from: row.get(9)?,
+                scenes: row.get(6)?,
+                cuts: row.get(7)?,
+                cut_from: row.get(8)?,
                 history,
-                trials: row.get(10)?,
-                cards: row.get(11)?,
+                trials: row.get(9)?,
+                cards: row.get(10)?,
             })
         },
     )?)

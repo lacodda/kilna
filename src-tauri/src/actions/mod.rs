@@ -26,6 +26,7 @@ pub mod canon;
 pub mod collection;
 pub mod comment;
 pub mod cut;
+pub mod file;
 pub mod focus;
 pub mod idea;
 pub mod link;

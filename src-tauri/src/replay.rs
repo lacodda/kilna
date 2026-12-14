@@ -842,7 +842,8 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
         // A picture's role, a file's label and the place its bytes were sent
         // to, like the file itself, live with the files the log does not
         // carry: see `asset.attach` below.
-        "asset.setRole" | "asset.chooseCover" | "asset.rename" | "asset.moveToFolder" => {}
+        "asset.setRole" | "asset.chooseCover" | "asset.rename" | "asset.moveToFolder"
+        | "asset.relink" | "file.rename" => {}
 
         "entity.discard" => {
             let entity = trash::Entity::parse(&required(params, "entity")?)?;

@@ -1215,6 +1215,13 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       file: { state: 'noFolder' },
     }),
     media_directory: () => 'C:\\Users\\someone\\AppData\\Roaming\\kilna\\media',
+    // The one list of a work's files (v0.189): none, and a folder that
+    // cannot be named for want of a media folder - as `work_folder` says.
+    work_files: () => ({
+      folder: { state: 'noRoot', files: [], truncated: false, file: { state: 'noFolder' } },
+      files: [],
+      truncated: false,
+    }),
 
     list_notes: ({ filter }) => {
       const wanted = (filter ?? {}) as {

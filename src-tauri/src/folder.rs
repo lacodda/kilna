@@ -563,12 +563,16 @@ pub fn lying_in(conn: &Connection, config: &ProfileConfig, work: &Work) -> Resul
 
 /// Whether two paths name one place, step by step as [`lies_under`] reads
 /// them.
+///
+/// Until v0.189 this asked whether `a` lay anywhere under `b`'s folder with
+/// `b`'s name, so `images/still.png` was the same place as `still.png` beside
+/// `images` - and a file attached in a subfolder hid a file of the same name
+/// above it from the folder's listing.
 pub fn same_place(a: &Path, b: &Path) -> bool {
-    lies_under(a, b.parent().unwrap_or(b))
-        && a.file_name()
-            .map(|name| name.to_string_lossy().to_lowercase())
-            == b.file_name()
-                .map(|name| name.to_string_lossy().to_lowercase())
+    match (steps_of_path(a), steps_of_path(b)) {
+        (Some(a), Some(b)) => !a.is_empty() && a == b,
+        _ => false,
+    }
 }
 
 /// A work's finished file: the one chosen by hand when there is one, else the
@@ -843,33 +847,37 @@ fn with_month(conn: &Connection, work: &Work) -> Work {
 /// Windows, letters compared without their case, the long-path prefix left
 /// out. A path that climbs with `..` lies nowhere.
 pub fn lies_under(path: &Path, root: &Path) -> bool {
-    fn steps(path: &Path) -> Option<Vec<String>> {
-        let mut out = Vec::new();
-        for part in path.components() {
-            let step = match part {
-                Component::Prefix(prefix) => prefix
-                    .as_os_str()
-                    .to_string_lossy()
-                    .trim_start_matches(r"\\?\")
-                    .to_owned(),
-                Component::Normal(name) => name.to_string_lossy().into_owned(),
-                Component::RootDir | Component::CurDir => continue,
-                Component::ParentDir => return None,
-            };
-            out.push(if cfg!(windows) {
-                step.to_lowercase()
-            } else {
-                step
-            });
-        }
-        Some(out)
-    }
-    match (steps(path), steps(root)) {
+    match (steps_of_path(path), steps_of_path(root)) {
         (Some(path), Some(root)) => {
             !root.is_empty() && path.len() > root.len() && path[..root.len()] == root[..]
         }
         _ => false,
     }
+}
+
+/// The steps of a path as [`lies_under`] and [`same_place`] compare them:
+/// the long-path prefix left out, letters in one case on Windows, nothing at
+/// all for a path that climbs with `..`.
+fn steps_of_path(path: &Path) -> Option<Vec<String>> {
+    let mut out = Vec::new();
+    for part in path.components() {
+        let step = match part {
+            Component::Prefix(prefix) => prefix
+                .as_os_str()
+                .to_string_lossy()
+                .trim_start_matches(r"\\?\")
+                .to_owned(),
+            Component::Normal(name) => name.to_string_lossy().into_owned(),
+            Component::RootDir | Component::CurDir => continue,
+            Component::ParentDir => return None,
+        };
+        out.push(if cfg!(windows) {
+            step.to_lowercase()
+        } else {
+            step
+        });
+    }
+    Some(out)
 }
 
 /// What a work's files are called in a folder it shares with others - the
@@ -1342,7 +1350,7 @@ pub fn remove_if_empty(folder: &Path) -> bool {
 /// thumbnail cache, its view settings - and so is anything that cannot be
 /// read: a listing is a look, and a look at a folder with one locked
 /// subfolder still shows the rest.
-fn list(folder: &Path, named: Option<&str>) -> (Vec<FolderFile>, bool) {
+pub(crate) fn list(folder: &Path, named: Option<&str>) -> (Vec<FolderFile>, bool) {
     let mut files = Vec::new();
     let mut truncated = false;
     let mut pending = vec![(folder.to_path_buf(), 0usize)];
@@ -1507,13 +1515,29 @@ pub fn file_in(folder: &Path, relative: &str) -> Result<PathBuf> {
 
 /// Give a file of a work's folder another name, in the folder it lies in
 /// (FR-14). Answers with its new path inside the work's folder.
+pub fn rename_file(folder: &Path, relative: &str, name: &str) -> Result<String> {
+    let from = file_in(folder, relative)?;
+    let to = renamed(&from, name)?;
+    let name = name.trim();
+    let relative = inside(relative)?;
+    let renamed = match relative.rfind('/') {
+        Some(cut) => format!("{}/{name}", &relative[..cut]),
+        None => name.to_owned(),
+    };
+    if to != from {
+        rename_on_disk(&from, &to)?;
+    }
+    Ok(renamed)
+}
+
+/// Where a file goes when it is given `name`, in the folder it lies in -
+/// nothing moved yet.
 ///
 /// A name, not a place: no step, no character a file may not hold, no name
 /// the system keeps for a device. Never onto another file - a rename that
-/// lands on a take already there would be a take lost. The one thing kilna
-/// changes in a folder it otherwise only looks at, and only when asked to.
-pub fn rename_file(folder: &Path, relative: &str, name: &str) -> Result<String> {
-    let from = file_in(folder, relative)?;
+/// lands on a take already there would be a take lost. The same file under
+/// another case is this file, where names are told apart by case or not.
+pub fn renamed(from: &Path, name: &str) -> Result<PathBuf> {
     let name = name.trim();
     let stem = name.split('.').next().unwrap_or_default();
     let bad = name.is_empty()
@@ -1528,26 +1552,25 @@ pub fn rename_file(folder: &Path, relative: &str, name: &str) -> Result<String> 
         return Err(Error::refused("folder.badName").param("name", name));
     }
     let to = from.with_file_name(name);
-    let relative = inside(relative)?;
-    let renamed = match relative.rfind('/') {
-        Some(cut) => format!("{}/{name}", &relative[..cut]),
-        None => name.to_owned(),
-    };
-    if to == from {
-        return Ok(renamed);
-    }
-    // The same file under another case is this file, where names are told
-    // apart by case or not; any other file there is somebody else's.
     let same_file = to.to_string_lossy().to_lowercase() == from.to_string_lossy().to_lowercase();
-    if to.exists() && !same_file {
+    if to != from && to.exists() && !same_file {
         return Err(Error::refused("folder.nameTaken").param("name", name));
     }
-    std::fs::rename(&from, &to).map_err(|cause| {
+    Ok(to)
+}
+
+/// Rename a file on disk, said as a refusal when the system will not.
+pub fn rename_on_disk(from: &Path, to: &Path) -> Result<()> {
+    std::fs::rename(from, to).map_err(|cause| {
         Error::refused("folder.renameFailed")
-            .param("name", name)
+            .param(
+                "name",
+                to.file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default(),
+            )
             .param("cause", cause.to_string())
-    })?;
-    Ok(renamed)
+    })
 }
 
 /// Copy a file kilna looks at to a place the person chose - "save a copy".

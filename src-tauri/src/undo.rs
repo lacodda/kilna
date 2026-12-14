@@ -195,6 +195,8 @@ pub fn reversible(kind: &str) -> bool {
             | "asset.chooseCover"
             | "asset.rename"
             | "asset.moveToFolder"
+            | "asset.relink"
+            | "file.rename"
             | "term.create"
             | "term.update"
             | "term.link"
@@ -648,10 +650,46 @@ pub(crate) fn reverse(
             })?;
         }
         // The pictures of the work go back to the kinds they had: the cover
-        // that was set aside is the cover again.
+        // that was set aside is the cover again. A picture of the work's
+        // folder recorded for the choice (v0.189) is not recorded any more -
+        // its file, the person's, stays where it lies - unless a scene has
+        // taken it as material since.
         "asset.chooseCover" => {
             let before: Vec<(String, String)> = from_params(params, "before")?;
-            apply(conn, |tx| crate::asset::restore_kinds(tx, &before))?;
+            let attached: Option<String> = params
+                .get("attached")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            apply(conn, |tx| {
+                crate::asset::restore_kinds(tx, &before)?;
+                if let Some(id) = attached.as_deref()
+                    && crate::scene_frame::scene_of(tx, id)?.is_none()
+                {
+                    crate::asset::delete(tx, id)?;
+                }
+                Ok(())
+            })?;
+        }
+        // A record found again points at the place it named before - a
+        // file that is not there, as it was.
+        "asset.relink" => {
+            let id = required(params, "id")?;
+            let from = required(params, "from")?;
+            apply(conn, |tx| {
+                if crate::asset::get(tx, &id)?.is_none() {
+                    return Ok(());
+                }
+                crate::asset::set_path(tx, &id, std::path::Path::new(&from)).map(|_| ())
+            })?;
+        }
+        // A file renamed on disk gets its name back, and its rows theirs.
+        "file.rename" => {
+            let from = required(params, "from")?;
+            let to = required(params, "to")?;
+            let names: crate::actions::file::Names = from_params(params, "names")?;
+            apply(conn, |tx| {
+                crate::actions::file::rename_back(tx, &from, &to, &names)
+            })?;
         }
         // A file is called what it was called before, or shown by the name
         // it arrived under again when it had no label. The bytes were never

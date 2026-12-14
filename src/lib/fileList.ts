@@ -1,4 +1,4 @@
-import type { Asset, FolderFile } from '@/lib/api/types'
+import type { Asset, Lies, WorkFile } from '@/lib/api/types'
 import { extensionOf } from '@/lib/media'
 
 /*
@@ -8,7 +8,9 @@ import { extensionOf } from '@/lib/media'
  * Two kinds of file meet here - one copied into the workspace and attached to
  * the work, one found in the work's folder on disk - and both are drawn the
  * same way, so they are one shape: an entry. What tells them apart is where
- * they lie (`place`), not how they look.
+ * they lie (`place`), not how they look. Since v0.189 they are one list as
+ * well, read whole from the backend (`work_files`): a file attached in the
+ * folder stands where it lies, with its role on it.
  *
  * Until v0.121 the tab drew tiles and nothing else, grouped by what a file was
  * for. That was right for three pictures and wrong for a folder of renders:
@@ -35,32 +37,49 @@ export function categoryOf(path: string): FileCategory {
 }
 
 /** What a file is to its work, beyond being one of its files. */
-export type FileRole = 'cover' | 'candidate' | 'finished'
+export type FileRole = 'cover' | 'candidate' | 'finished' | 'frame' | 'clip'
 
 /** One file, as the tab draws it. */
 export interface FileEntry {
   /** Unique among the entries drawn together. */
   key: string
-  /** What it is called on screen: for an attached file, what the person
-   *  named it, or the name it arrived under. */
+  /** What it is called on screen: a file of the space's `media/` by what
+   *  the person named it or the name it arrived under; any other by its
+   *  name on disk. */
   name: string
   path: string
   /** The file's own ending, lowercase - read off the file, not off what it
    *  is called: a file renamed "Final take" is still a `wav`. */
   ending: string
   category: FileCategory
-  /** Where it lies: what an attached file is for (`cover`, `frame`, ...,
-   *  `other`), or the folder a file on disk is in, `''` for the work's own. */
+  /** The group it stands in gathered by place: the folder inside the work's
+   *  own it is in, `''` for the work's folder itself, or `MEDIA_PLACE` and
+   *  `ELSEWHERE_PLACE` for a file lying outside it. */
   place: string
   roles: FileRole[]
   size: number
   /** When it last changed, as RFC 3339, when the system says. */
   modified?: string
+  /** Where it lies: in the work's folder, among the space's own copies, or
+   *  anywhere else. */
+  lies: Lies
+  /** Where it is inside the work's folder, `/` between the steps. */
+  relative?: string
+  /** Its record names a file that is not there (v0.189). */
+  missing?: boolean
+  /** What kilna records of it, when anything. */
+  asset?: Asset
+  /** The number of the scene a still or a clip is material of. */
+  scene?: number
+  /** Its other names inside the work's folder: hard links of one file. */
+  also?: string[]
 }
 
-/** The kinds of attached file the tab knows, in the order the work happens
- *  in: what it wears, what was tried for that, what a video is built from. */
-export const ATTACHED_PLACES = ['cover', 'candidate', 'frame', 'video', 'other'] as const
+/** The group of the files kept among the space's own copies - a name no
+ *  folder on disk can have, since no file name holds a colon. */
+export const MEDIA_PLACE = ':media'
+/** The group of the files named where they lay, outside the work's folder. */
+export const ELSEWHERE_PLACE = ':elsewhere'
 
 /** What an attached file is called on screen: the person's name for it
  *  (v0.172), or the name it arrived under. */
@@ -68,43 +87,36 @@ export function assetName(asset: Pick<Asset, 'id' | 'label' | 'original_name'>):
   return asset.label ?? asset.original_name ?? asset.id
 }
 
-/** An attached file as an entry. `coverId` is the asset that is the cover
- *  now - the newest of the covers; an older one is a file like any other. */
-export function entryOfAsset(asset: Asset, coverId: string | undefined): FileEntry {
-  const known = (ATTACHED_PLACES as readonly string[]).includes(asset.kind)
-  const roles: FileRole[] = []
-  if (asset.id === coverId) roles.push('cover')
-  if (asset.kind === 'candidate') roles.push('candidate')
-  // The ending of the name it came under: the stored name is the
-  // workspace's own, and may have none.
-  const arrived = asset.original_name ?? asset.path
+/** A file of the work's one list as an entry. A copy kilna keeps is read by
+ *  the name it arrived under - the name it is stored as is the workspace's
+ *  own, and may have no ending; any other file by its name on disk. */
+export function entryOfWorkFile(file: WorkFile): FileEntry {
+  const read = file.lies === 'media' ? (file.asset?.original_name ?? file.path) : file.path
+  const relative = file.relative ?? ''
+  const cut = relative.lastIndexOf('/')
   return {
-    key: asset.id,
-    name: assetName(asset),
-    path: asset.path,
-    ending: extensionOf(arrived),
-    category: categoryOf(arrived),
-    place: known ? asset.kind : 'other',
-    roles,
-    size: asset.size_bytes,
-    modified: asset.modified_at,
-  }
-}
-
-/** A file of the work's folder as an entry. `finishedPath` is the file the
- *  work is finished as, when there is one. */
-export function entryOfFolderFile(file: FolderFile, finishedPath: string | undefined): FileEntry {
-  const cut = file.relative.lastIndexOf('/')
-  return {
-    key: file.path,
-    name: cut === -1 ? file.relative : file.relative.slice(cut + 1),
+    key: file.key,
+    name: file.name,
     path: file.path,
-    ending: extensionOf(file.path),
-    category: categoryOf(file.path),
-    place: cut === -1 ? '' : file.relative.slice(0, cut),
-    roles: file.path === finishedPath ? ['finished'] : [],
+    ending: extensionOf(read),
+    category: categoryOf(read),
+    place:
+      file.lies === 'folder'
+        ? cut === -1
+          ? ''
+          : relative.slice(0, cut)
+        : file.lies === 'media'
+          ? MEDIA_PLACE
+          : ELSEWHERE_PLACE,
+    roles: file.roles,
     size: file.size,
     modified: file.modified,
+    lies: file.lies,
+    relative: file.relative,
+    missing: file.missing,
+    asset: file.asset,
+    scene: file.scene,
+    also: file.also,
   }
 }
 
@@ -184,10 +196,10 @@ export interface FileGroup {
  * gathered by type or by place, each group sorted.
  *
  * By type the groups stand in the order of `CATEGORIES`. By place they stand
- * in `places` when it is given - what attached files are for has an order of
- * its own - and otherwise with the work's own folder first and the folders
- * under it by name. A group with nothing in it is not there at all: an empty
- * heading is furniture.
+ * in `places` when it is given, and otherwise with the work's own folder
+ * first, the folders under it by name, and the files lying outside it last -
+ * the space's own copies, then the rest. A group with nothing in it is not
+ * there at all: an empty heading is furniture.
  */
 export function arrange(
   entries: readonly FileEntry[],
@@ -209,7 +221,10 @@ export function arrange(
       ? [...CATEGORIES]
       : places !== undefined
         ? [...places]
-        : [...gathered.keys()].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)))
+        : [...gathered.keys()].sort(
+            (a, b) =>
+              placeRank(a) - placeRank(b) || a.localeCompare(b, undefined, { numeric: true }),
+          )
   // A place nobody named an order for still shows, after the rest.
   for (const key of gathered.keys()) if (!order.includes(key)) order.push(key)
 
@@ -219,6 +234,15 @@ export function arrange(
       ? []
       : [{ key, by: look.group, entries: sorted(group, look.sort, look.descending) }]
   })
+}
+
+/** Where a place stands among the groups: the work's folder, its folders,
+ *  the space's copies, anywhere else. */
+function placeRank(place: string): number {
+  if (place === '') return 0
+  if (place === MEDIA_PLACE) return 2
+  if (place === ELSEWHERE_PLACE) return 3
+  return 1
 }
 
 /** By name the way a person reads names - `take 2` before `take 10`. */
@@ -305,13 +329,14 @@ export function opensInSystem({ ending }: Pick<FileEntry, 'ending'>): boolean {
 }
 
 /** The entry `step` places from `key` among those that are looked at - the
- *  sounds left out - going round at either end. */
+ *  sounds and the files that are not there left out - going round at either
+ *  end. */
 export function neighbour(
   entries: readonly FileEntry[],
   key: string,
   step: 1 | -1,
 ): FileEntry | undefined {
-  const seen = entries.filter((one) => sightOf(one) !== 'sound')
+  const seen = entries.filter((one) => sightOf(one) !== 'sound' && one.missing !== true)
   const at = seen.findIndex((one) => one.key === key)
   if (at === -1 || seen.length < 2) return undefined
   return seen[(at + step + seen.length) % seen.length]

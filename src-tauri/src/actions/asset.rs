@@ -95,6 +95,85 @@ pub fn choose_cover(conn: &Connection, id: &str) -> Result<Asset> {
     })
 }
 
+/// Make a picture lying in its work's folder - one nothing records yet - the
+/// work's cover (v0.189): recorded where it lies, never copied, and chosen,
+/// in one gesture, so that one undo takes back both the choice and the
+/// record it needed. Only a file of the work's own folder.
+pub fn choose_cover_file(
+    conn: &Connection,
+    media: &Path,
+    work_id: &str,
+    path: &str,
+) -> Result<Asset> {
+    gesture(conn, "asset.chooseCover", |act| {
+        let work =
+            crate::work::get(act, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
+        let config = crate::profile::config_for(act, &work.profile_id)?;
+        let located = crate::folder::locate(act, &config, &work)?;
+        let source = Path::new(path);
+        let inside = matches!(
+            (located.state, located.path.as_deref()),
+            (crate::folder::FolderState::Found, Some(dir))
+                if crate::folder::lies_under(source, Path::new(dir))
+        );
+        if !inside {
+            return Err(Error::refused("folder.fileOutside").param("path", path));
+        }
+        let minted = act.mint();
+        let attached = asset::attach_minted(
+            act,
+            act.profile_id(),
+            media,
+            source,
+            NewAsset {
+                work_id: Some(work_id.to_owned()),
+                kind: Some(asset::CANDIDATE.to_owned()),
+                ..NewAsset::default()
+            },
+            minted,
+        )?;
+        if !asset::is_picture(&attached) {
+            return Err(Error::refused("asset.notAPicture"));
+        }
+        act.param("attached", attached.id.clone());
+        act.param("title", act.title_of(work_id));
+        let before = asset::choose_cover(act, &attached.id)?;
+        act.json("before", &before)?;
+        asset::get(act, &attached.id)?.ok_or_else(|| Error::not_found("asset", &attached.id))
+    })
+}
+
+/// Point a record whose file is not there any more at the file it is now
+/// (v0.189): a take renamed outside kilna, a copy's ` (2)` tidied away. The
+/// bytes are not touched, and the place it named travels as `from`, so an
+/// undo points it back.
+///
+/// Only at a file under the space's media folder or its own `media/`: the
+/// window shows nothing from anywhere else, and a record pointed there would
+/// be a broken picture by another name.
+pub fn relink(conn: &Connection, id: &str, path: &str) -> Result<Asset> {
+    gesture(conn, "asset.relink", |act| {
+        let found = asset::get(act, id)?.ok_or_else(|| Error::not_found("asset", id))?;
+        if Path::new(&found.path).is_file() {
+            return Err(Error::refused("asset.notMissing").param("name", asset::shown_name(&found)));
+        }
+        let to = Path::new(path);
+        if !to.is_file() {
+            return Err(Error::refused("asset.fileMissing").param("path", path));
+        }
+        let under_root = crate::folder::root(act, act.profile_id())?
+            .is_some_and(|root| crate::folder::lies_under(to, Path::new(&root)));
+        if !under_root && !asset::kept_by_kilna(act, path) {
+            return Err(Error::refused("asset.relinkOutside").param("path", path));
+        }
+        act.param("id", id);
+        act.param("from", found.path.clone());
+        act.param("to", path);
+        act.param("title", asset::shown_name(&found));
+        asset::set_path(act, id, to)
+    })
+}
+
 /// Call a file something else, or take its label away and show it by the
 /// name it arrived under again (FR-14). The bytes keep their name on disk.
 ///

@@ -10,7 +10,10 @@ export type Counts = {
  */
 versions: number, scores: number, releases: number, 
 /**
- * Everything attached to the work, the cover among them.
+ * The work's files wherever they lie: its folder's and what is
+ * recorded against it, each file once (v0.189) - the list the Files
+ * tab draws. Until v0.189 only the records were counted, and a tab
+ * with forty takes in the folder said 2.
  */
 files: number, 
 /**

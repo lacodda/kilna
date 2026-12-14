@@ -2168,6 +2168,7 @@ dependencies = [
  "ts-rs",
  "ureq",
  "uuid",
+ "winapi-util",
  "windows",
  "zip",
 ]

@@ -4,7 +4,7 @@ import { queryOptions } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import { whatWorked } from '@/lib/api/analytics'
 import { listReleaseAssets, listWorkAssets, listCovers } from '@/lib/api/assets'
-import { mediaDirectory, mediaRoot, workFolder } from '@/lib/api/folders'
+import { mediaDirectory, mediaRoot, workFiles, workFolder } from '@/lib/api/folders'
 import {
   activeRuns,
   activeTasks,
@@ -225,6 +225,15 @@ export const queries = {
     queryOptions({
       queryKey: keys.folderFor(workId),
       queryFn: () => workFolder(workId),
+      refetchOnWindowFocus: 'always',
+    }),
+  /** A work's files as one list (v0.189): its folder's and the recorded
+      ones. Looked at again when the window comes back into focus, as the
+      folder is, and for the same reason. */
+  files: (workId: string) =>
+    queryOptions({
+      queryKey: keys.filesFor(workId),
+      queryFn: () => workFiles(workId),
       refetchOnWindowFocus: 'always',
     }),
   mediaRoot: () => queryOptions({ queryKey: keys.mediaRoot, queryFn: mediaRoot }),

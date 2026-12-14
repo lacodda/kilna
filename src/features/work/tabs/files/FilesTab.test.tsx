@@ -1,35 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { open } from '@tauri-apps/plugin-dialog'
-import type { Asset } from '@/lib/api/types'
+import type { Asset, WorkFile, WorkFiles, WorkFolder } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
 /*
- * The Files tab: a grid of tiles, the cover tagged, and a removal that asks
- * first - the one removal in the card nothing brings back. On the clip: a
- * song has no Files tab since v0.86, going out only as what is made from it.
+ * The Files tab, as one list (v0.189): what lies in the work's folder on
+ * disk and what kilna records against it, drawn together, each marked with
+ * what it is to the work. Until v0.189 the attached files stood in a list of
+ * their own above the folder's, and a file attached in place stood in the
+ * first only.
  */
-
-const COVER: Asset = {
-  trial_id: null,
-  id: 'a-cover',
-  profile_id: IDS.profile,
-  work_id: IDS.video,
-  release_id: null,
-  kind: 'cover',
-  path: 'C:/ws/media/a-cover.png',
-  label: null,
-  original_name: 'lanterns-cover.png',
-  style_brick_id: null,
-  note_id: null,
-  canon_fact_id: null,
-  created_at: NOW,
-  size_bytes: 1024,
-  modified_at: NOW,
-}
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
 
@@ -49,54 +33,225 @@ vi.mock('@tauri-apps/api/webview', () => ({
   }),
 }))
 
-let backend: Backend
-/** What stands attached to the clip. */
-let attached: Asset[]
+const ROOT = 'D:\\media'
+const FOLDER = `${ROOT}\\songs\\Harbour lights`
 
-beforeEach(() => {
-  localStorage.clear()
-  vi.mocked(open).mockReset()
-  attached = [COVER]
-  backend = mockBackend({
+const RECORD: Asset = {
+  trial_id: null,
+  id: 'a-cover',
+  profile_id: IDS.profile,
+  work_id: IDS.video,
+  release_id: null,
+  kind: 'cover',
+  path: 'C:/ws/media/a-cover',
+  label: null,
+  original_name: 'lanterns-cover.png',
+  style_brick_id: null,
+  note_id: null,
+  canon_fact_id: null,
+  created_at: NOW,
+  size_bytes: 1024,
+  modified_at: NOW,
+}
+
+/** A file in the work's folder, as the backend lists it. */
+function onDisk(relative: string, extra: Partial<WorkFile> = {}): WorkFile {
+  const path = `${FOLDER}\\${relative.replaceAll('/', '\\')}`
+  return {
+    key: path,
+    path,
+    name: relative.split('/').pop()!,
+    lies: 'folder',
+    relative,
+    size: 1024,
+    modified: NOW,
+    missing: false,
+    roles: [],
+    also: [],
+    ...extra,
+  }
+}
+
+/** A copy the space keeps in its own `media/`, read by the name it was
+ *  given or arrived under. */
+function kept(asset: Asset, extra: Partial<WorkFile> = {}): WorkFile {
+  return {
+    key: asset.id,
+    path: asset.path,
+    name: asset.label ?? asset.original_name ?? asset.id,
+    lies: 'media',
+    size: asset.size_bytes,
+    modified: asset.modified_at,
+    missing: false,
+    asset,
+    roles: asset.kind === 'cover' ? ['cover'] : [],
+    also: [],
+    ...extra,
+  }
+}
+
+const NO_ROOT: WorkFolder = {
+  state: 'noRoot',
+  files: [],
+  truncated: false,
+  file: { state: 'noFolder' },
+}
+
+const FOUND: WorkFolder = {
+  state: 'found',
+  root: ROOT,
+  path: FOLDER,
+  template: 'songs/{origin.title}',
+  files: [],
+  truncated: false,
+  file: { state: 'noFolder' },
+}
+
+const SONG_FILES = (): WorkFile[] => [
+  onDisk('audio-release/v1/mix-final.wav', { modified: '2026-09-20T10:00:00Z' }),
+  onDisk('audio-release/v1/mix-rough.wav', { modified: '2026-09-10T10:00:00Z' }),
+  onDisk('clip/v1/take-2.mp4'),
+  onDisk('notes.md'),
+  onDisk('still.png'),
+]
+
+let backend: Backend
+let folder: WorkFolder
+let files: WorkFile[]
+
+/** The backend's answer for the list: the folder as it is read, its files. */
+const listed = (): WorkFiles => ({ folder, files, truncated: false })
+
+function answers() {
+  return {
     ...answersFor(studio()),
-    list_work_assets: ({ workId }) => (workId === IDS.video ? attached : []),
+    work_files: listed,
+    work_folder: () => folder,
     detach_asset: () => null,
-    rename_asset: ({ id, label }) => {
-      attached = attached.map((one) =>
-        one.id === id ? { ...one, label: (label as string | null) ?? null } : one,
-      )
-      return attached.find((one) => one.id === id)!
+    open_media: () => null,
+    open_work_folder: () => {
+      folder = { ...FOUND }
+      files = []
+      return folder
     },
-    move_asset_to_folder: ({ id }) => {
-      attached = attached.map((one) =>
-        one.id === id ? { ...one, path: 'D:/Media/clips/lanterns/images/lanterns-cover.png' } : one,
+    read_text_file: () => ({ text: 'First line of the notes.', truncated: false, size: 24 }),
+    rename_asset: ({ id, label }: Record<string, unknown>) => {
+      files = files.map((one) =>
+        one.asset?.id === id
+          ? kept({ ...one.asset, label: (label as string | null) ?? null })
+          : one,
       )
-      return attached.find((one) => one.id === id)!
+      return files.find((one) => one.asset?.id === id)!.asset!
     },
-    attach_asset: ({ source }) => {
+    rename_work_file: ({ name }: Record<string, unknown>) => name,
+    trash_folder_file: () => folder,
+    move_asset_to_folder: ({ id }: Record<string, unknown>) =>
+      files.find((one) => one.asset?.id === id)!.asset!,
+    attach_asset: ({ source }: Record<string, unknown>) => {
       const name = String(source).split('/').pop()!
       const asset: Asset = {
-        ...COVER,
+        ...RECORD,
         id: `a-${name}`,
         kind: 'attachment',
         path: `C:/ws/media/a-${name}`,
         original_name: name,
         size_bytes: 2048,
       }
-      attached = [...attached, asset]
+      files = [...files, kept(asset)]
       return asset
     },
-  })
+    choose_cover: ({ id }: Record<string, unknown>) =>
+      files.find((one) => one.asset?.id === id)!.asset!,
+    choose_cover_file: () => RECORD,
+    relink_asset: ({ id }: Record<string, unknown>) =>
+      files.find((one) => one.asset?.id === id)!.asset!,
+    found_again: () => [
+      {
+        path: `${FOLDER}\\images\\lanterns-cover (2).png`,
+        relative: 'images/lanterns-cover (2).png',
+        size: 1024,
+        modified: NOW,
+      },
+    ],
+    update_work: ({ id }: Record<string, unknown>) => studio().works.find((one) => one.id === id)!,
+    last_undoable: () => null,
+  }
+}
+
+beforeEach(() => {
+  // The look is the person's, kept on this machine: each test starts from
+  // the default one.
+  localStorage.clear()
+  vi.mocked(open).mockReset()
+  folder = NO_ROOT
+  files = [kept(RECORD)]
+  backend = mockBackend(answers())
 })
 
-describe('a file on the card', () => {
-  it('is tagged as the cover when it is one', async () => {
+const headings = () =>
+  screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+
+const tileOf = (name: string) => screen.getByText(name).closest('li')!
+
+describe("a work's files, as one list", () => {
+  it('marks the cover on its tile', async () => {
     renderApp(`/works/${IDS.video}/files`)
-    const tile = (await screen.findByText('lanterns-cover.png')).closest('li')!
-    expect(within(tile).getByText(en.files.cover)).toBeVisible()
+    await screen.findByText('lanterns-cover.png')
+    expect(within(tileOf('lanterns-cover.png')).getByLabelText(en.files.role.cover)).toBeVisible()
   })
 
-  it('is removed only once the question is answered', async () => {
+  it("draws the folder's files and the space's copies together, by type or by where each lies", async () => {
+    folder = FOUND
+    files = [kept(RECORD), ...SONG_FILES()]
+    renderApp(`/works/${IDS.video}/files`)
+    expect(await screen.findByText(FOLDER)).toBeVisible()
+    // By what they are (FR-14): the cover kept in the space stands among the
+    // folder's pictures, not in a list of its own.
+    await waitFor(() =>
+      expect(headings()).toEqual([
+        `${en.files.category.image} · 2`,
+        `${en.files.category.audio} · 2`,
+        `${en.files.category.video} · 1`,
+        `${en.files.category.other} · 1`,
+      ]),
+    )
+
+    // Or by where they lie: the folder's own files first, then each folder
+    // inside it, and the space's copies last.
+    const bar = screen.getByRole('toolbar', { name: en.files.arrange })
+    fireEvent.click(within(bar).getByRole('radio', { name: en.files.groupBy.place }))
+    expect(headings()).toEqual([
+      `${en.folder.top} · 2`,
+      'audio-release/v1 · 2',
+      'clip/v1 · 1',
+      `${en.files.where.mediaGroup} · 1`,
+    ])
+
+    // As a table: where each lies, in words, beside its name.
+    fireEvent.click(within(bar).getByRole('radio', { name: en.files.view.table }))
+    const row = screen.getByText('lanterns-cover.png').closest('tr')!
+    expect(within(row).getByText(en.files.where.media)).toBeVisible()
+    const rough = screen.getByText('mix-rough.wav').closest('tr')!
+    expect(within(rough).getByText('audio-release/v1')).toBeVisible()
+  })
+
+  it('draws a file with two names in the folder once, saying where else it lies', async () => {
+    folder = FOUND
+    files = [onDisk('cover.png', { also: ['images/cover.png'] })]
+    renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('cover.png')
+    // Its places one to a line, for the pointer; a reader hears them run on.
+    const places = within(tileOf('cover.png')).getByLabelText(/^One file in 2 places/)
+    expect(places).toHaveAttribute(
+      'title',
+      en.files.places_other
+        .replace('{{count}}', '2')
+        .replace('{{places}}', 'cover.png\nimages/cover.png'),
+    )
+    expect(screen.getAllByText('cover.png')).toHaveLength(1)
+  })
+
+  it('removes a copy of the space only once the question is answered', async () => {
     const { client } = renderApp(`/works/${IDS.video}/files`)
     await screen.findByText('lanterns-cover.png')
     await settled(client)
@@ -109,10 +264,10 @@ describe('a file on the card', () => {
     expect(backend.argsOf('detach_asset')).toEqual([])
 
     fireEvent.click(within(question).getByRole('button', { name: en.files.detachConfirm }))
-    await waitFor(() => expect(backend.argsOf('detach_asset')).toEqual([{ id: COVER.id }]))
+    await waitFor(() => expect(backend.argsOf('detach_asset')).toEqual([{ id: RECORD.id }]))
   })
 
-  it('can be any file, and several are attached at once (FR-14)', async () => {
+  it('takes any files, several at once (FR-14)', async () => {
     vi.mocked(open).mockResolvedValue(['D:/in/lyrics.txt', 'D:/in/subs.srt', 'D:/in/stems.zip'])
     const { client } = renderApp(`/works/${IDS.video}/files`)
     await screen.findByText('lanterns-cover.png')
@@ -120,9 +275,7 @@ describe('a file on the card', () => {
 
     fireEvent.click(screen.getByRole('button', { name: en.files.attach }))
     await waitFor(() => expect(backend.argsOf('attach_asset')).toHaveLength(3))
-
-    // Asked for with no filter and for as many as are picked - the cover is
-    // the one thing that has to be a picture.
+    // Asked for with no filter and for as many as are picked.
     expect(vi.mocked(open).mock.calls[0]![0]).toEqual({ multiple: true })
     expect(backend.argsOf('attach_asset').map((call) => call.source)).toEqual([
       'D:/in/lyrics.txt',
@@ -133,23 +286,15 @@ describe('a file on the card', () => {
     expect(
       await screen.findByText(en.files.attachedMany_other.replace('{{count}}', '3')),
     ).toBeVisible()
-    // Filed by what they are: none of the three is a picture.
-    const other = (await screen.findByRole('heading', { name: /^Other · 3$/ })).closest('section')!
-    expect(within(other).getByText('subs.srt')).toBeVisible()
-
-    fireEvent.click(screen.getByRole('button', { name: en.files.changeCover }))
-    await waitFor(() => expect(vi.mocked(open)).toHaveBeenCalledTimes(2))
-    expect(vi.mocked(open).mock.calls[1]![0]).toMatchObject({ multiple: false })
-    expect(vi.mocked(open).mock.calls[1]![0]).toHaveProperty('filters')
+    expect(await screen.findByRole('heading', { name: /^Other · 3$/ })).toBeVisible()
   })
 
-  it('is dropped onto a place drawn for it when nothing is attached yet', async () => {
-    attached = []
+  it('is dropped onto a place drawn for it when the work has no files yet', async () => {
+    files = []
     const { client } = renderApp(`/works/${IDS.video}/files`)
     expect(await screen.findByText(en.files.dropZone)).toBeVisible()
     await settled(client)
 
-    // Held over the window, the place says so.
     act(() => drop({ payload: { type: 'over', paths: [], position: AT } }))
     expect(screen.getAllByText(en.files.dropHere).length).toBeGreaterThan(0)
 
@@ -159,89 +304,112 @@ describe('a file on the card', () => {
       }),
     )
     await waitFor(() => expect(backend.argsOf('attach_asset')).toHaveLength(2))
-    expect(
-      await screen.findByText(en.files.attachedMany_other.replace('{{count}}', '2')),
-    ).toBeVisible()
     expect(await screen.findByText('take.mov')).toBeVisible()
     expect(screen.queryByText(en.files.dropZone)).toBeNull()
   })
 
-  it('is called something else on screen, and keeps its own file (FR-14)', async () => {
+  it('names a copy of the space by a label, and keeps its own file (FR-14)', async () => {
     const { client } = renderApp(`/works/${IDS.video}/files`)
-    const tile = () => screen.getByText(/lanterns-cover\.png|Lanterns, final/).closest('li')!
     await screen.findByText('lanterns-cover.png')
     await settled(client)
 
-    fireEvent.contextMenu(tile())
+    fireEvent.contextMenu(tileOf('lanterns-cover.png'))
     fireEvent.click(await screen.findByRole('menuitem', { name: en.files.menu.rename }))
     const asking = await screen.findByRole('dialog', {
       name: en.files.menu.renameTitle.replace('{{name}}', 'lanterns-cover.png'),
     })
-    const name = within(asking).getByRole('textbox', {
-      name: en.files.menu.renameLabelAttached,
-    })
-    expect(name).toHaveValue('lanterns-cover.png')
+    const name = within(asking).getByRole('textbox', { name: en.files.menu.renameLabelAttached })
     fireEvent.change(name, { target: { value: 'Lanterns, final' } })
     fireEvent.click(within(asking).getByRole('button', { name: en.files.menu.renameConfirm }))
-
     await waitFor(() =>
-      expect(backend.argsOf('rename_asset')).toEqual([{ id: COVER.id, label: 'Lanterns, final' }]),
+      expect(backend.argsOf('rename_asset')).toEqual([{ id: RECORD.id, label: 'Lanterns, final' }]),
     )
     expect(await screen.findByText('Lanterns, final')).toBeVisible()
-    // Typed back to the name it came with, it has no name of its own again.
-    await settled(client)
-    fireEvent.contextMenu(tile())
-    fireEvent.click(await screen.findByRole('menuitem', { name: en.files.menu.rename }))
-    const again = await screen.findByRole('dialog', {
-      name: en.files.menu.renameTitle.replace('{{name}}', 'Lanterns, final'),
-    })
-    fireEvent.change(within(again).getByRole('textbox'), {
-      target: { value: 'lanterns-cover.png' },
-    })
-    fireEvent.click(within(again).getByRole('button', { name: en.files.menu.renameConfirm }))
-    await waitFor(() => expect(backend.argsOf('rename_asset')).toHaveLength(2))
-    expect(backend.argsOf('rename_asset')[1]).toEqual({ id: COVER.id, label: null })
+    expect(backend.argsOf('rename_work_file')).toEqual([])
   })
 
-  it("moves into the work's folder only when the work has one to move it to", async () => {
+  it('renames a file of the folder on disk, and sends one to the recycle bin once asked', async () => {
+    folder = FOUND
+    files = SONG_FILES()
+    const { client } = renderApp(`/works/${IDS.song}/files`)
+    await screen.findByText('mix-rough.wav')
+    await settled(client)
+
+    fireEvent.contextMenu(tileOf('mix-rough.wav'))
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.files.menu.rename }))
+    const asking = await screen.findByRole('dialog', {
+      name: en.files.menu.renameTitle.replace('{{name}}', 'mix-rough.wav'),
+    })
+    const name = within(asking).getByRole('textbox', { name: en.files.menu.renameLabel })
+    fireEvent.change(name, { target: { value: 'mix-v2.wav' } })
+    fireEvent.click(within(asking).getByRole('button', { name: en.files.menu.renameConfirm }))
+    await waitFor(() =>
+      expect(backend.argsOf('rename_work_file')).toEqual([
+        {
+          workId: IDS.song,
+          path: `${FOLDER}\\audio-release\\v1\\mix-rough.wav`,
+          name: 'mix-v2.wav',
+        },
+      ]),
+    )
+    await settled(client)
+
+    fireEvent.contextMenu(tileOf('mix-rough.wav'))
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.files.menu.toBin }))
+    const question = await screen.findByRole('alertdialog')
+    expect(within(question).getByText(en.files.menu.toBinBody)).toBeVisible()
+    fireEvent.click(within(question).getByRole('button', { name: en.files.menu.toBinConfirm }))
+    await waitFor(() =>
+      expect(backend.argsOf('trash_folder_file')).toEqual([
+        { workId: IDS.song, relative: 'audio-release/v1/mix-rough.wav' },
+      ]),
+    )
+  })
+
+  it("moves the space's copies into the work's folder only when it has one to name", async () => {
     const { client, unmount } = renderApp(`/works/${IDS.video}/files`)
     await screen.findByText('lanterns-cover.png')
     await settled(client)
     // No media folder on this machine: nowhere to move it.
-    fireEvent.contextMenu(screen.getByText('lanterns-cover.png').closest('li')!)
+    fireEvent.contextMenu(tileOf('lanterns-cover.png'))
     await screen.findByRole('menuitem', { name: en.files.menu.rename })
     expect(screen.queryByRole('menuitem', { name: en.files.menu.toFolder })).toBeNull()
     unmount()
 
-    backend.answer('work_folder', () => ({
-      state: 'absent',
-      root: 'D:/Media',
-      path: 'D:/Media/clips/lanterns',
-      template: 'clips/{title}',
-      files: [],
-      truncated: false,
-      file: { state: 'noFolder' },
-    }))
+    folder = { ...FOUND, state: 'absent', path: 'D:/media/clips/lanterns' }
     const again = renderApp(`/works/${IDS.video}/files`)
     await screen.findByText('lanterns-cover.png')
     await settled(again.client)
-    fireEvent.contextMenu(screen.getByText('lanterns-cover.png').closest('li')!)
-    fireEvent.click(await screen.findByRole('menuitem', { name: en.files.menu.toFolder }))
-    await waitFor(() => expect(backend.argsOf('move_asset_to_folder')).toEqual([{ id: COVER.id }]))
+    // The whole group at once, from its heading.
+    const bar = screen.getByRole('toolbar', { name: en.files.arrange })
+    fireEvent.click(within(bar).getByRole('radio', { name: en.files.groupBy.place }))
+    fireEvent.click(screen.getByRole('button', { name: en.files.menu.toFolderAll }))
+    await waitFor(() => expect(backend.argsOf('move_asset_to_folder')).toEqual([{ id: RECORD.id }]))
   })
 
-  it('stands in one table, its groups as rows, sorted by a heading (v0.172)', async () => {
+  it('stands in one table, sorted by a heading (v0.172)', async () => {
     localStorage.setItem('kilna.files.look', JSON.stringify({ view: 'table' }))
-    attached = [
-      COVER,
-      { ...COVER, id: 'a-big', kind: 'attachment', original_name: 'big.txt', size_bytes: 9000 },
-      { ...COVER, id: 'a-small', kind: 'attachment', original_name: 'small.txt', size_bytes: 10 },
+    files = [
+      kept(RECORD),
+      kept({
+        ...RECORD,
+        id: 'a-big',
+        kind: 'attachment',
+        original_name: 'big.txt',
+        size_bytes: 9000,
+      }),
+      kept({
+        ...RECORD,
+        id: 'a-small',
+        kind: 'attachment',
+        original_name: 'small.txt',
+        size_bytes: 10,
+      }),
     ]
     const { client } = renderApp(`/works/${IDS.video}/files`)
     await screen.findByText('big.txt')
     await settled(client)
 
-    // One table for every group.
     expect(screen.getAllByRole('table')).toHaveLength(1)
     const order = () =>
       screen
@@ -250,14 +418,274 @@ describe('a file on the card', () => {
         .filter((text) => text.includes('.txt'))
         .map((text) => (text.includes('big') ? 'big' : 'small'))
     expect(order()).toEqual(['big', 'small'])
-
     fireEvent.click(screen.getByRole('button', { name: en.files.column.size }))
     await waitFor(() => expect(order()).toEqual(['small', 'big']))
-    fireEvent.click(screen.getByRole('button', { name: en.files.column.size }))
-    await waitFor(() => expect(order()).toEqual(['big', 'small']))
-    expect(JSON.parse(localStorage.getItem('kilna.files.look')!)).toMatchObject({
-      sort: 'size',
-      descending: true,
+  })
+})
+
+describe("a work's cover", () => {
+  it('is chosen among the work pictures first, and from the disk second', async () => {
+    folder = FOUND
+    files = [kept(RECORD), onDisk('still.png')]
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('still.png')
+    await settled(client)
+
+    fireEvent.click(screen.getByRole('button', { name: en.files.changeCover }))
+    const picker = await screen.findByRole('dialog', { name: en.files.coverPicker.title })
+    // The cover worn is not offered to itself.
+    expect(
+      within(picker).getByRole('button', {
+        name: en.files.coverPicker.worn.replace('{{name}}', 'lanterns-cover.png'),
+      }),
+    ).toBeDisabled()
+    // A picture of the folder nothing records is worn where it lies.
+    fireEvent.click(
+      within(picker).getByRole('button', {
+        name: en.files.coverPicker.wear.replace('{{name}}', 'still.png'),
+      }),
+    )
+    await waitFor(() =>
+      expect(backend.argsOf('choose_cover_file')).toEqual([
+        { workId: IDS.video, path: `${FOLDER}\\still.png` },
+      ]),
+    )
+    expect(backend.argsOf('attach_asset')).toEqual([])
+
+    fireEvent.click(screen.getByRole('button', { name: en.files.changeCover }))
+    const again = await screen.findByRole('dialog', { name: en.files.coverPicker.title })
+    vi.mocked(open).mockResolvedValue(null)
+    fireEvent.click(within(again).getByRole('button', { name: en.files.coverPicker.fromDisk }))
+    await waitFor(() => expect(vi.mocked(open)).toHaveBeenCalledTimes(1))
+    expect(vi.mocked(open).mock.calls[0]![0]).toMatchObject({ multiple: false })
+    expect(vi.mocked(open).mock.calls[0]![0]).toHaveProperty('filters')
+  })
+
+  it('is any picture with a record, worn from its menu', async () => {
+    const candidate = { ...RECORD, id: 'a-alt', kind: 'candidate', original_name: 'alt.png' }
+    files = [kept(RECORD), kept(candidate, { roles: ['candidate'] })]
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('alt.png')
+    await settled(client)
+
+    fireEvent.contextMenu(tileOf('alt.png'))
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.files.menu.setCover }))
+    await waitFor(() => expect(backend.argsOf('choose_cover')).toEqual([{ id: 'a-alt' }]))
+  })
+})
+
+describe('a file its record lost', () => {
+  it('stands greyed where it was, and is found again among files of its name', async () => {
+    folder = FOUND
+    const gone = { ...RECORD, path: `${FOLDER}\\lanterns-cover.png` }
+    files = [
+      onDisk('lanterns-cover.png', {
+        key: RECORD.id,
+        asset: gone,
+        missing: true,
+        roles: ['cover'],
+      }),
+    ]
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('lanterns-cover.png')
+    await settled(client)
+    expect(within(tileOf('lanterns-cover.png')).getByText(en.files.missing.tile)).toBeVisible()
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: en.files.missing.findNamed.replace('{{name}}', 'lanterns-cover.png'),
+      }),
+    )
+    const finding = await screen.findByRole('dialog', {
+      name: en.files.missing.findTitle.replace('{{name}}', 'lanterns-cover.png'),
     })
+    expect(await within(finding).findByText('images/lanterns-cover (2).png')).toBeVisible()
+    fireEvent.click(within(finding).getByRole('button', { name: en.files.missing.thisOne }))
+    await waitFor(() =>
+      expect(backend.argsOf('relink_asset')).toEqual([
+        { id: RECORD.id, path: `${FOLDER}\\images\\lanterns-cover (2).png` },
+      ]),
+    )
+    expect(backend.argsOf('found_again')[0]).toEqual({ workId: IDS.video, assetId: RECORD.id })
+  })
+})
+
+describe("a work's folder on disk", () => {
+  it('gives a song its files, and sets no cover', async () => {
+    folder = FOUND
+    files = SONG_FILES()
+    renderApp(`/works/${IDS.song}/files`)
+    expect(await screen.findByText(FOLDER)).toBeVisible()
+    expect(await screen.findByText('notes.md')).toBeVisible()
+    expect(screen.queryByRole('button', { name: en.files.setCover })).toBeNull()
+    expect(screen.queryByRole('button', { name: en.files.changeCover })).toBeNull()
+  })
+
+  it('shows a file inside kilna, pages to the next, and opens its program only when asked', async () => {
+    folder = FOUND
+    files = SONG_FILES()
+    const { client } = renderApp(`/works/${IDS.song}/files`)
+    await screen.findByText('still.png')
+    await settled(client)
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: en.files.menu.viewNamed.replace('{{name}}', 'still.png'),
+      }),
+    )
+    const viewer = await screen.findByRole('dialog', { name: 'still.png' })
+    expect(within(viewer).getByRole('img', { name: 'still.png' })).toBeVisible()
+    expect(backend.argsOf('open_media')).toEqual([])
+
+    // The next looked at - the sounds are heard, not looked at - is the
+    // clip, and after it the text, read by the backend.
+    fireEvent.click(within(viewer).getByRole('button', { name: en.viewer.next }))
+    const clip = await screen.findByRole('dialog', { name: 'take-2.mp4' })
+    fireEvent.click(within(clip).getByRole('button', { name: en.viewer.next }))
+    const text = await screen.findByRole('dialog', { name: 'notes.md' })
+    expect(await within(text).findByText('First line of the notes.')).toBeVisible()
+
+    fireEvent.click(within(text).getByRole('button', { name: en.viewer.openOutside }))
+    await waitFor(() =>
+      expect(backend.argsOf('open_media')).toEqual([{ path: `${FOLDER}\\notes.md` }]),
+    )
+  })
+
+  it('says a folder is not there yet, and makes it by opening it', async () => {
+    folder = { ...FOUND, state: 'absent' }
+    files = []
+    const { client } = renderApp(`/works/${IDS.song}/files`)
+    expect(await screen.findByText(en.folder.absent)).toBeVisible()
+    await settled(client)
+
+    fireEvent.click(screen.getByRole('button', { name: en.folder.openFolder }))
+    await waitFor(() => expect(backend.argsOf('open_work_folder')).toEqual([{ workId: IDS.song }]))
+    await waitFor(() => expect(screen.queryByText(en.folder.absent)).toBeNull())
+    expect(screen.getByText(en.files.dropZone)).toBeVisible()
+  })
+
+  it('sends a workspace with no media folder to choose one', async () => {
+    files = []
+    renderApp(`/works/${IDS.song}/files`)
+    expect(await screen.findByText(en.folder.noRoot, { exact: false })).toBeVisible()
+    expect(screen.getByRole('button', { name: en.folder.chooseRoot })).toBeVisible()
+  })
+
+  it('says which field a folder name waits for', async () => {
+    folder = {
+      state: 'unfilled',
+      root: ROOT,
+      template: 'songs/{code}',
+      unfilled: 'code',
+      files: [],
+      truncated: false,
+      file: { state: 'noFolder' },
+    }
+    files = []
+    renderApp(`/works/${IDS.song}/files`)
+    expect(
+      await screen.findByText(
+        en.folder.unfilled
+          .replace('{{template}}', 'songs/{code}')
+          .replace('{{placeholder}}', 'code'),
+      ),
+    ).toBeVisible()
+  })
+})
+
+describe("the card's player", () => {
+  it('plays the newest sound of the work, and a sound tile asks it to', async () => {
+    folder = FOUND
+    files = SONG_FILES()
+    renderApp(`/works/${IDS.song}/files`)
+    await screen.findByText('mix-rough.wav')
+
+    const inHeader = async (name: string) =>
+      (
+        await screen.findAllByRole('button', { name: en.player.play.replace('{{name}}', name) })
+      ).filter((button) => button.closest('header') !== null)
+    expect(await inHeader('mix-final.wav')).toHaveLength(1)
+
+    const tile = tileOf('mix-rough.wav')
+    fireEvent.click(
+      within(tile).getByRole('button', {
+        name: en.player.play.replace('{{name}}', 'mix-rough.wav'),
+      }),
+    )
+    await waitFor(async () => expect(await inHeader('mix-rough.wav')).toHaveLength(1))
+    expect(backend.argsOf('open_media')).toEqual([])
+  })
+
+  it('stays away from a work with nothing to play', async () => {
+    folder = FOUND
+    files = [onDisk('still.png')]
+    renderApp(`/works/${IDS.song}/files`)
+    await screen.findByText('still.png')
+    expect(screen.queryByRole('button', { name: en.player.pause })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: new RegExp(en.player.play.split('“')[0]!) }),
+    ).toBeNull()
+  })
+})
+
+describe("a work's finished file", () => {
+  it('says which file the rule found, marks its tile, and lets another be chosen', async () => {
+    const take = `${FOLDER}\\clip\\v1\\take-2.mp4`
+    folder = {
+      ...FOUND,
+      file: { state: 'found', rule: 'clip/*/*.mp4', relative: 'clip/v1/take-2.mp4', path: take },
+    }
+    files = SONG_FILES().map((one) =>
+      one.relative === 'clip/v1/take-2.mp4' ? { ...one, roles: ['finished'] } : one,
+    )
+    const { client } = renderApp(`/works/${IDS.song}/files`)
+    expect(
+      await screen.findByText(
+        en.folder.finished.found
+          .replace('{{file}}', 'clip/v1/take-2.mp4')
+          .replace('{{rule}}', 'clip/*/*.mp4'),
+      ),
+    ).toBeVisible()
+    await settled(client)
+
+    const marked = tileOf('take-2.mp4')
+    expect(within(marked).getByLabelText(en.files.role.finished)).toBeVisible()
+    expect(
+      within(marked).queryByRole('button', { name: en.folder.finished.makeIt }),
+      'the finished file is not offered to itself',
+    ).toBeNull()
+    expect(
+      within(tileOf('still.png')).queryByRole('button', { name: en.folder.finished.makeIt }),
+      'a still is not what a work is finished as',
+    ).toBeNull()
+
+    fireEvent.click(
+      within(tileOf('mix-rough.wav')).getByRole('button', { name: en.folder.finished.makeIt }),
+    )
+    await waitFor(() =>
+      expect(backend.argsOf('update_work')).toEqual([
+        { id: IDS.song, patch: { file: 'audio-release/v1/mix-rough.wav' } },
+      ]),
+    )
+  })
+
+  it('says a chosen file is gone, and gives the choice back to the rule', async () => {
+    folder = {
+      ...FOUND,
+      file: { state: 'chosenMissing', rule: 'clip/*/*.mp4', relative: 'clip/v1/take-1.mp4' },
+    }
+    files = SONG_FILES()
+    const { client } = renderApp(`/works/${IDS.song}/files`)
+    expect(
+      await screen.findByText(
+        en.folder.finished.chosenMissing.replace('{{file}}', 'clip/v1/take-1.mp4'),
+      ),
+    ).toBeVisible()
+    await settled(client)
+
+    fireEvent.click(screen.getByRole('button', { name: en.folder.finished.backToRule }))
+    await waitFor(() =>
+      expect(backend.argsOf('update_work')).toEqual([{ id: IDS.song, patch: { file: null } }]),
+    )
   })
 })

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, ExternalLink, FolderOpen, Minus, Plus, X } from 'lucide-react'
@@ -32,6 +32,8 @@ interface Props {
   onOpenOutside: (entry: FileEntry) => void
   /** Show it where it lies, in the file manager. */
   onReveal: (entry: FileEntry) => void
+  /** What else can be done with the file looked at: made the cover. */
+  extra?: (entry: FileEntry) => ReactNode
 }
 
 /** The steps a picture is enlarged by. */
@@ -51,7 +53,7 @@ const SPEEDS = ['0.5', '0.75', '1', '1.25', '1.5', '2'] as const
  * the window being left. A sound is not here at all - it plays in the card's
  * player, where it keeps playing while the tab is looked through.
  */
-export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal }: Props) {
+export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal, extra }: Props) {
   const { t } = useTranslation()
   const entry = entries.find((one) => one.key === current)
   const before = entry === undefined ? undefined : neighbour(entries, entry.key, -1)
@@ -126,6 +128,7 @@ export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal
                 </span>
               }
             >
+              {extra?.(entry)}
               <Button onClick={() => onReveal(entry)}>
                 <FolderOpen aria-hidden />
                 {t('folder.reveal')}

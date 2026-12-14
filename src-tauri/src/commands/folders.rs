@@ -9,6 +9,7 @@ use super::active;
 use crate::error::{Error, Result};
 use crate::folder::{self, FolderMove, WorkFolder};
 use crate::state::AppState;
+use crate::work_files::WorkFiles;
 
 /// The media folder of the active workspace on this machine, if one is set.
 #[tauri::command]
@@ -150,39 +151,50 @@ fn folder_there(
     }
 }
 
-/// Rename a file of a work's folder (FR-14). When it is the file the work
-/// was said to be finished as, the work's choice follows the name - through
-/// the ordinary edit of a work, so an undo puts the choice back.
+/// A work's files as one list (v0.189): its folder's and its records',
+/// with what each is to it and the other names its bytes go by.
 #[tauri::command(async)]
-pub fn rename_folder_file(
-    state: State<'_, AppState>,
-    work_id: String,
-    relative: String,
-    name: String,
-) -> Result<WorkFolder> {
+pub fn work_files(state: State<'_, AppState>, work_id: String) -> Result<WorkFiles> {
     let conn = state.conn();
     let (work, config) = work_and_config(&conn, &work_id)?;
-    let at = folder_there(&conn, &work, &config)?;
-    let renamed = folder::rename_file(&at, &relative, &name)?;
-    if work.file.as_deref() == Some(folder::inside(&relative)?.as_str()) && renamed != relative {
-        crate::actions::work::update(
-            &conn,
-            &work_id,
-            crate::work::WorkPatch {
-                file: Some(Some(renamed)),
-                ..Default::default()
-            },
-        )?;
-    }
-    let work =
-        crate::work::get(&conn, &work_id)?.ok_or_else(|| Error::not_found("work", &work_id))?;
-    folder::of_work(&conn, &config, &work)
+    crate::work_files::of_work(&conn, &config, &work)
+}
+
+/// Rename a file of a work on disk (FR-14, v0.189) - in its folder, or a
+/// recorded one named where it lay - and answer with its path now. Its
+/// rows follow it, and so does the work's finished file when it is the
+/// one; an undo gives the name back.
+#[tauri::command(async)]
+pub fn rename_work_file(
+    state: State<'_, AppState>,
+    work_id: String,
+    path: String,
+    name: String,
+) -> Result<String> {
+    crate::actions::file::rename(&state.conn(), &work_id, &path, &name)
+}
+
+/// The files of a work's folder a missing file of it may be now: called
+/// what it was, a copy's ` (2)` given or taken away (v0.189).
+#[tauri::command(async)]
+pub fn found_again(
+    state: State<'_, AppState>,
+    work_id: String,
+    asset_id: String,
+) -> Result<Vec<folder::FolderFile>> {
+    let conn = state.conn();
+    let (work, config) = work_and_config(&conn, &work_id)?;
+    crate::work_files::found_again(&conn, &config, &work, &asset_id)
 }
 
 /// Put a file of a work's folder into the system's recycle bin (FR-14) -
 /// never deleted outright: what a person throws away by a slip of the hand
 /// is brought back where every other file they threw away is. The folder
 /// itself is never removed this way.
+///
+/// A record of the work naming the file goes to kilna's trash with it
+/// (v0.189): a cover thrown away is no cover, and a row left pointing at
+/// the recycle bin would stand in the list as a file gone missing.
 #[tauri::command(async)]
 pub fn trash_folder_file(
     state: State<'_, AppState>,
@@ -193,11 +205,19 @@ pub fn trash_folder_file(
     let (work, config) = work_and_config(&conn, &work_id)?;
     let at = folder_there(&conn, &work, &config)?;
     let path = folder::file_in(&at, &relative)?;
+    let records: Vec<String> = crate::asset::for_work(&conn, &work_id)?
+        .into_iter()
+        .filter(|record| folder::same_place(Path::new(&record.path), &path))
+        .map(|record| record.id)
+        .collect();
     trash::delete(&path).map_err(|cause| {
         Error::refused("folder.trashFailed")
             .param("path", relative.clone())
             .param("cause", cause.to_string())
     })?;
+    for id in records {
+        crate::actions::asset::detach(&conn, &id)?;
+    }
     folder::of_work(&conn, &config, &work)
 }
 

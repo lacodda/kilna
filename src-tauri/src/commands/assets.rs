@@ -59,8 +59,27 @@ pub fn choose_cover(state: State<'_, AppState>, id: String) -> Result<Asset> {
     actions::asset::choose_cover(&state.conn(), &id)
 }
 
-/// Call a file something, or - with nothing - show it by the name it
-/// arrived under again (FR-14).
+/// Make a picture lying in its work's folder the work's cover - recorded
+/// where it lies, never copied (v0.189).
+#[tauri::command]
+pub fn choose_cover_file(
+    state: State<'_, AppState>,
+    work_id: String,
+    path: String,
+) -> Result<Asset> {
+    let media = state.media_dir()?;
+    actions::asset::choose_cover_file(&state.conn(), &media, &work_id, &path)
+}
+
+/// Point a record whose file went missing at the file it is now (v0.189).
+#[tauri::command]
+pub fn relink_asset(state: State<'_, AppState>, id: String, path: String) -> Result<Asset> {
+    actions::asset::relink(&state.conn(), &id, &path)
+}
+
+/// Call a file kilna keeps in the space's own `media/` something, or - with
+/// nothing - show it by the name it arrived under again (FR-14). A file
+/// anywhere else is renamed on disk: see `rename_work_file`.
 #[tauri::command]
 pub fn rename_asset(
     state: State<'_, AppState>,
