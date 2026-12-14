@@ -953,6 +953,50 @@ describe("the space's cloud (v0.193)", () => {
     )
   })
 
+  it('draws the files only the cloud holds when the folder has none left', async () => {
+    // A work freed whole: nothing on the disk, everything in the cloud. The
+    // tab is not empty - the files are there to bring back.
+    folder = FOUND
+    files = []
+    backend = mockBackend({
+      ...answers(),
+      work_cloud: () => ({
+        on: true,
+        marks: [
+          held('still.png', 'onlyThere', 'C:/ws/media/cloud/0a1b.jpg'),
+          held('notes.md', 'onlyThere'),
+        ],
+      }),
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('notes.md')
+    await settled(client)
+
+    expect(screen.queryByText(en.files.empty)).toBeNull()
+    expect(screen.queryByText(en.files.emptyNoCover)).toBeNull()
+    for (const name of ['still.png', 'notes.md']) {
+      expect(
+        within(tileOf(name)).getByRole('button', {
+          name: en.cloud.fetchNamed.replace('{{name}}', name),
+        }),
+      ).toBeVisible()
+    }
+  })
+
+  it('promises nothing of a cover to a work that has none', async () => {
+    folder = FOUND
+    files = [onDisk('notes.md'), onDisk('lyrics.txt')]
+    backend = mockBackend({ ...answers(), work_cloud: () => ({ on: true, marks: [] }) })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('notes.md')
+    await settled(client)
+
+    fireEvent.click(screen.getByRole('button', { name: en.cloud.freeWork }))
+    const question = await screen.findByRole('alertdialog')
+    expect(question).toHaveTextContent(en.cloud.freeWorkTitle_other.replace('{{count}}', '2'))
+    expect(question).not.toHaveTextContent(en.cloud.freeWorkKeepsCover)
+  })
+
   it("frees the work's space, all but the cover, once asked", async () => {
     folder = FOUND
     files = [onDisk('still.png', { roles: ['cover'] }), onDisk('notes.md'), onDisk('lyrics.txt')]
@@ -968,6 +1012,8 @@ describe("the space's cloud (v0.193)", () => {
     fireEvent.click(screen.getByRole('button', { name: en.cloud.freeWork }))
     const question = await screen.findByRole('alertdialog')
     expect(question).toHaveTextContent(en.cloud.freeWorkTitle_other.replace('{{count}}', '2'))
+    // The work has a cover, so the question says it stays.
+    expect(question).toHaveTextContent(en.cloud.freeWorkKeepsCover)
     fireEvent.click(within(question).getByRole('button', { name: en.cloud.freeWorkConfirm }))
     await waitFor(() => expect(backend.argsOf('cloud_send')).toHaveLength(1))
     const [{ request }] = backend.argsOf('cloud_send') as [{ request: CloudSend }]

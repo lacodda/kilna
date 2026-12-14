@@ -7160,8 +7160,8 @@
     "freeWork": "Free space",
     "freeWorkTitle_one": "Free the space of {{count}} file?",
     "freeWorkTitle_other": "Free the space of {{count}} files?",
-    "freeWorkBody_one": "{{count}} file ({{size}}) goes to the cloud and leaves the disk only once the cloud holds it whole. A picture keeps its place here, and a click brings it back. The cover stays.",
-    "freeWorkBody_other": "{{count}} files ({{size}}) go to the cloud and each leaves the disk only once the cloud holds it whole. A picture keeps each one's place here, and a click brings it back. The cover stays.",
+    "freeWorkBody_one": "{{count}} file ({{size}}) goes to the cloud and leaves the disk only once the cloud holds it whole. Its place stays here - a picture or a video as a grey still - and a click brings it back.",
+    "freeWorkBody_other": "{{count}} files ({{size}}) go to the cloud and each leaves the disk only once the cloud holds it whole. Each keeps its place here - a picture or a video as a grey still - and a click brings it back.",
     "freeWorkConfirm": "Free space",
     "mark": {
       "up": "In the cloud",
@@ -7182,7 +7182,8 @@
       "stopUp": "Stop sending",
       "stopDown": "Stop bringing back",
       "retry": "Try again"
-    }
+    },
+    "freeWorkKeepsCover": "The cover stays on the disk."
   },
   "cloudSettings": {
     "title": "Cloud",
