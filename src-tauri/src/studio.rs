@@ -45,6 +45,11 @@ pub struct StudioItem {
     /// patterns say it; empty when the place names no address, and any link
     /// is taken.
     pub links: Vec<String>,
+    /// The patterns of its own door alone (v0.188), its usual form first:
+    /// `links` adds the sibling doors at the same address, whose links a
+    /// platform hands back as readily - a script that writes a link out
+    /// writes it in its door's form.
+    pub door_links: Vec<String>,
     /// The day it goes out, `YYYY-MM-DD`.
     pub date: Option<String>,
     /// The time it goes out, `HH:MM`: the release's own, else the usual hour
@@ -307,7 +312,7 @@ pub fn pack(conn: &Connection, work_ids: &[String], today: &str) -> Result<Studi
             });
             continue;
         };
-        pack.take(step(conn, &work, found, today, false)?);
+        pack.take(step(conn, &work, found, today, false, false)?);
     }
     pack.sort();
     Ok(pack)
@@ -323,6 +328,10 @@ pub struct Reach {
     pub out: bool,
     /// The releases with no day yet, after the ones with a day.
     pub undated: bool,
+    /// Every release a step whether or not its file is made: what is read
+    /// to link, sync or check what is on a platform needs no file, and a
+    /// video the person put up from elsewhere has none here.
+    pub fileless: bool,
 }
 
 /// What goes out over the days `reach` names (v0.188, ADR 0108): every
@@ -365,7 +374,7 @@ pub fn outgoing(
         let Some(work) = crate::work::get(conn, &found.work_id)? else {
             continue;
         };
-        pack.take(step(conn, &work, found, today, reach.out)?);
+        pack.take(step(conn, &work, found, today, reach.out, reach.fileless)?);
     }
     // In the order they go out; what has no day yet after all of it.
     pack.items.sort_by(|a, b| {
@@ -401,12 +410,15 @@ impl StudioPack {
 /// none: it is out, or what its place is handed is not made yet. With
 /// `out_too`, a release that is out is a step as well, whether or not its
 /// file is still there: what it went out with is read, not put out again.
+/// With `fileless`, every release is a step whether or not its file is
+/// made: it is read, not put out.
 fn step(
     conn: &Connection,
     work: &Work,
     found: Release,
     today: &str,
     out_too: bool,
+    fileless: bool,
 ) -> Result<std::result::Result<StudioItem, StudioSkip>> {
     let config = crate::profile::config_for(conn, &work.profile_id)?;
     let skip = |reason: &str| StudioSkip {
@@ -434,7 +446,7 @@ fn step(
         Some(takes) => file_of(conn, &config, work, &place, takes)?,
         None => None,
     };
-    if let (Some(takes), None, false) = (takes, &file, is_out) {
+    if let (Some(takes), None, false, false) = (takes, &file, is_out, fileless) {
         return Ok(Err(skip(match takes {
             DoorFile::Video => "noVideo",
             DoorFile::Audio => "noAudio",
@@ -463,6 +475,7 @@ fn step(
             |door| door.label.clone(),
         ),
         links: links_of(&config, &found),
+        door_links: door.map(|door| door.links.clone()).unwrap_or_default(),
         offset: date.as_deref().and_then(offset),
         offset_now: offset(today),
         at,

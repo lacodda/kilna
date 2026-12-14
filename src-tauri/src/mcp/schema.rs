@@ -310,7 +310,8 @@ pub(super) fn tools() -> Vec<Value> {
              in the order they go out, as the window's put-out-by-hand step gives it - \
              `release` (its id, kind, status, link, day, own time and zone, and `meta`, \
              playlists among it), `work_title`, `work_kind`, the `door` it goes out at and the \
-             `links` an address of it looks like, `date`, `time` (its own, else the rhythm's \
+             `links` an address of it looks like (`door_links`: its own door's alone, its usual \
+             form first), `date`, `time` (its own, else the rhythm's \
              usual hour for its kind and day), `time_zone`, `offset`, `at` - the moment as an \
              instant in UTC - `takes` (what its place is handed: `video` or `audio`), `file` \
              (the work's finished file by its kind's rule, or one attached), `cover` (the \
@@ -322,7 +323,7 @@ pub(super) fn tools() -> Vec<Value> {
              on the rhythm's clock. `out: true` reads the releases that are out as steps too - \
              their link, texts and cover - and `undated: true` adds the ones with no day yet, \
              after the rest; `every: true` is every release of the space, any day or none, out \
-             or not. `door` keeps one kind of release, `works` some works. Paged like the \
+             or not, file or none. `door` keeps one kind of release, `works` some works. Paged like the \
              other long readings.",
             json!({
                 "from": text_arg("The first day, YYYY-MM-DD; today when left out"),
@@ -330,7 +331,7 @@ pub(super) fn tools() -> Vec<Value> {
                 "month": text_arg("A whole month, YYYY-MM, instead of `from` and `to`"),
                 "out": { "type": "boolean", "description": "The releases that are out, as steps too" },
                 "undated": { "type": "boolean", "description": "The releases with no day yet, too" },
-                "every": { "type": "boolean", "description": "Every release of the space, instead of a span" },
+                "every": { "type": "boolean", "description": "Every release of the space, instead of a span, each read whether or not its file is here" },
                 "door": text_arg("Only releases of this kind, by key (`short`, `youtube`)"),
                 "works": { "type": "array", "items": { "type": "string" }, "description": "Only these works, by id or exact title" },
                 "limit": limit_arg(100),

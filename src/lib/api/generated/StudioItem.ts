@@ -23,6 +23,13 @@ door: Label,
  */
 links: Array<string>, 
 /**
+ * The patterns of its own door alone (v0.188), its usual form first:
+ * `links` adds the sibling doors at the same address, whose links a
+ * platform hands back as readily - a script that writes a link out
+ * writes it in its door's form.
+ */
+door_links: Array<string>, 
+/**
  * The day it goes out, `YYYY-MM-DD`.
  */
 date: string | null, 

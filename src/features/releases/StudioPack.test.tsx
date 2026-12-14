@@ -39,6 +39,7 @@ const PACK: Pack = {
       work_kind: 'audio',
       door: { en: 'Audius' },
       links: ['audius.co'],
+      door_links: ['audius.co'],
       date: '2027-07-15',
       time: '18:00',
       time_zone: 'America/New_York',

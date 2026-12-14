@@ -270,6 +270,15 @@ fn a_span_of_days_is_read_as_the_steps_it_holds() {
         "summer time in New York is four hours behind UTC; no clock, no instant"
     );
     assert_eq!(read.items[0].release.id, early.id);
+    let first = &read.items[0];
+    assert!(
+        !first.door_links.is_empty()
+            && first.door_links.iter().all(|own| first.links.contains(own))
+            && first.links.first() == first.door_links.first(),
+        "its door's own patterns, among the place's, its usual form first: {:?} of {:?}",
+        first.door_links,
+        first.links
+    );
     let skipped: Vec<_> = read
         .skipped
         .iter()
@@ -312,6 +321,7 @@ fn a_span_of_days_is_read_as_the_steps_it_holds() {
             span: None,
             out: true,
             undated: true,
+            fileless: true,
         },
         TODAY,
     )
@@ -323,17 +333,22 @@ fn a_span_of_days_is_read_as_the_steps_it_holds() {
         .collect();
     assert_eq!(
         titles,
-        ["Early", "Out", "Late", "Someday"],
+        ["Early", "Out", "Late", "Outside", "Someday"],
         "no day yet, last"
     );
-    let skipped: Vec<&str> = every
-        .skipped
+    assert!(
+        every.skipped.is_empty(),
+        "every release is read, out or planned, whether or not its file is here: {:?}",
+        every.skipped
+    );
+    let bare = every
+        .items
         .iter()
-        .map(|one| one.reason.as_str())
-        .collect();
+        .find(|one| one.work_title == "Outside")
+        .unwrap();
     assert_eq!(
-        skipped,
-        ["noVideo"],
-        "out, a release is read whether or not its file is there; a planned one still needs it"
+        (bare.release.status.as_str(), bare.file.as_deref()),
+        (crate::release::PLANNED, None),
+        "a planned release whose file is not here is a step too, with none"
     );
 }
