@@ -69,10 +69,9 @@ pub fn last(conn: &Connection) -> Result<Option<Undoable>> {
     // And a gesture is taken back whole or not at all (v0.114): one operation
     // of it that cannot be reversed withdraws the offer, rather than leaving
     // half of what was asked for standing.
-    if gesture
-        .iter()
-        .any(|one| one.kind.starts_with(UNDO_PREFIX) || !reversible(&one.kind))
-    {
+    if gesture.iter().any(|one| {
+        one.kind.starts_with(UNDO_PREFIX) || !reversible(&one.kind) || !carries_before(one)
+    }) {
         return Ok(None);
     }
 
@@ -147,6 +146,8 @@ pub fn reversible(kind: &str) -> bool {
             | "work.number"
             | "work.markBatch"
             | "work.pinTier"
+            | "work.unpinStatus"
+            | "work.unpinTier"
             | "note.create"
             | "note.update"
             | "note.promote"
@@ -222,6 +223,17 @@ pub fn reversible(kind: &str) -> bool {
             | "layout.apply"
             | "layout.shift"
     )
+}
+
+/// Whether an operation carries what its undo puts back. Letting a status or
+/// a tier go is taken back since v0.185, when it began to record what it let
+/// go of; one logged before cannot be.
+fn carries_before(entry: &Operation) -> bool {
+    match entry.kind.as_str() {
+        "work.unpinStatus" => entry.params.contains_key("beforeStatus"),
+        "work.unpinTier" => entry.params.contains_key("beforeTier"),
+        _ => true,
+    }
 }
 
 /// Values the sentence about this operation interpolates.
@@ -321,8 +333,47 @@ pub(crate) fn reverse(
                 let sent = params.get("patch").and_then(|patch| patch.get("meta"));
                 crate::work::spell_out_removals(fields, sent);
             }
+            // A status set by hand pinned it; the undo puts back the pin it
+            // replaced, none included (v0.185).
+            let pin = params
+                .get("beforePin")
+                .map(|pin| pin.as_str().map(str::to_owned));
             apply(conn, |tx| {
-                crate::work::update_at(tx, &id, patch, &at).map(|_| ())
+                crate::work::update_at(tx, &id, patch, &at)?;
+                if let Some(pin) = &pin {
+                    crate::work::status::put_pin_at(tx, &id, None, pin.as_deref(), &at)?;
+                }
+                Ok(())
+            })?;
+        }
+        // A status handed back to the facts is pinned again where it stood
+        // (v0.185).
+        "work.unpinStatus" => {
+            let id = required(params, "id")?;
+            let status = required(params, "beforeStatus")?;
+            let pin = params
+                .get("beforePin")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            apply(conn, |tx| {
+                crate::work::status::put_pin_at(tx, &id, Some(&status), pin.as_deref(), &at)
+            })?;
+        }
+        // A tier let go is held again, with the reason it was held for.
+        "work.unpinTier" => {
+            let id = required(params, "id")?;
+            let tier = params
+                .get("beforeTier")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            let reason = params
+                .get("beforeReason")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned();
+            apply(conn, |tx| match tier {
+                Some(tier) => crate::work::pin_tier_at(tx, &id, &tier, &reason, &at).map(|_| ()),
+                None => Ok(()),
             })?;
         }
         // A mark raised or taken off many works goes back on each as it was,
@@ -1095,4 +1146,46 @@ fn from_params<T: serde::de::DeserializeOwned>(
         .get(key)
         .ok_or_else(|| Error::Internal(format!("the operation carries no `{key}`")))?;
     Ok(serde_json::from_value(raw.clone())?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn logged(kind: &str, params: Value) -> Operation {
+        Operation {
+            seq: 1,
+            id: "op".into(),
+            device_id: None,
+            profile_id: None,
+            kind: kind.into(),
+            params: params.as_object().cloned().unwrap_or_default(),
+            recorded_at: "2026-12-14T00:00:00Z".into(),
+            gesture_id: None,
+        }
+    }
+
+    /// A status or a tier let go before v0.185 did not record what it let
+    /// go of: its undo would have nothing to put back, so it is not offered.
+    #[test]
+    fn a_release_logged_without_what_it_released_is_not_offered() {
+        let old_status = logged("work.unpinStatus", serde_json::json!({ "id": "w" }));
+        let old_tier = logged("work.unpinTier", serde_json::json!({ "id": "w" }));
+        assert!(!carries_before(&old_status));
+        assert!(!carries_before(&old_tier));
+        let status = logged(
+            "work.unpinStatus",
+            serde_json::json!({ "id": "w", "beforeStatus": "shelved", "beforePin": null }),
+        );
+        let tier = logged(
+            "work.unpinTier",
+            serde_json::json!({ "id": "w", "beforeTier": "hold", "beforeReason": "why" }),
+        );
+        assert!(carries_before(&status));
+        assert!(carries_before(&tier));
+        assert!(carries_before(&logged(
+            "work.update",
+            serde_json::json!({ "id": "w" })
+        )));
+    }
 }

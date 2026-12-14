@@ -343,6 +343,8 @@ pub fn render_package(
         boards,
         vibe,
         bank,
+        properties,
+        properties_left_out,
         ..
     } = proposal
     else {
@@ -354,6 +356,18 @@ pub fn render_package(
     if let Some(title) = title {
         let kind_label = config.kind(kind).map_or(kind, |k| speech.word(&k.label));
         out.push_str(&format!("## {title} · {kind_label}\n\n"));
+    }
+
+    // What it changes about the work, first: the rest is added to it.
+    out.push_str(&super::property::render(properties, config, kind, speech));
+    for reason in properties_left_out {
+        out.push_str(&format!(
+            "_{}_\n\n",
+            speech.say_with(
+                "proposalBody.property.leftOut",
+                &[("reason", Value::from(reason.clone()))]
+            )
+        ));
     }
 
     for packaged in versions {

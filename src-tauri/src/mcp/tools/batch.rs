@@ -58,6 +58,10 @@ pub(super) fn propose_batch(call: &Call) -> Result<String> {
     let mut items: Vec<BatchedProposal> = Vec::with_capacity(raw.len());
     let mut failed: Vec<Value> = Vec::new();
     let mut failures = 0_usize;
+    // A work already as the item says is passed over, not a failure: "mark
+    // these twelve" over three already marked proposes nine (v0.185).
+    let mut passed: Vec<(usize, crate::error::Reason)> = Vec::new();
+    let mut left_out: Vec<Value> = Vec::new();
     for (index, one) in raw.iter().enumerate() {
         let number = index + 1;
         let outcome = item_call(&gathering, one, number).and_then(|(tool, item_args)| {
@@ -69,14 +73,31 @@ pub(super) fn propose_batch(call: &Call) -> Result<String> {
             .map(|cell| cell.borrow_mut().drain(..).collect())
             .unwrap_or_default();
         match outcome {
-            Ok(tool) => items.extend(gathered.into_iter().map(|one| BatchedProposal {
-                work_id: one.work_id,
-                work_title: one.work_title,
-                tool: tool.clone(),
-                proposal: Box::new(one.proposal),
-                body: one.body,
-                note: one.note,
+            Ok(tool) => items.extend(gathered.into_iter().map(|one| {
+                if let Proposal::Work {
+                    properties_left_out,
+                    ..
+                } = &one.proposal
+                    && !properties_left_out.is_empty()
+                {
+                    left_out.push(json!({
+                        "item": number,
+                        "left_out": properties_left_out
+                            .iter()
+                            .map(crate::error::Reason::english)
+                            .collect::<Vec<_>>(),
+                    }));
+                }
+                BatchedProposal {
+                    work_id: one.work_id,
+                    work_title: one.work_title,
+                    tool: tool.clone(),
+                    proposal: Box::new(one.proposal),
+                    body: one.body,
+                    note: one.note,
+                }
             })),
+            Err(cause) if passes_over(&cause) => passed.push((number, cause.reason())),
             Err(cause) => {
                 failures += 1;
                 if failed.len() < NAMED_FAILURES {
@@ -103,8 +124,28 @@ pub(super) fn propose_batch(call: &Call) -> Result<String> {
             .param("total", raw.len())
             .param("problems", failed));
     }
+    if items.is_empty() {
+        let named: Vec<Value> = passed
+            .into_iter()
+            .take(NAMED_FAILURES)
+            .map(|(number, reason)| {
+                crate::error::Reason::of("refusal.mcp.batchItem")
+                    .param("item", number)
+                    .param("reason", reason)
+                    .into()
+            })
+            .collect();
+        return Err(Error::refused("mcp.batchNothing")
+            .param("count", raw.len())
+            .param("passed", named));
+    }
 
-    let summary = Summary::of(&items);
+    let mut summary = Summary::of(&items);
+    summary.passed = passed
+        .into_iter()
+        .map(|(number, reason)| json!({ "item": number, "why": reason.english() }))
+        .collect();
+    summary.left_out = left_out;
     let body = render(&items);
     deliver(
         conn,
@@ -116,6 +157,18 @@ pub(super) fn propose_batch(call: &Call) -> Result<String> {
         arg(args, "note"),
     )?;
     Ok(summary.said())
+}
+
+/// Whether an item was refused only because its work already stands as it
+/// says, or what it said is not in the space: passed over and named, not a
+/// failure of the batch.
+fn passes_over(cause: &Error) -> bool {
+    cause.refusal().is_some_and(|refusal| {
+        matches!(
+            refusal.code,
+            "mcp.nothingToChange" | "mcp.nothingToChangeLeftOut"
+        )
+    })
 }
 
 /// The tool an item names and the arguments it is called with, or why the
@@ -161,6 +214,10 @@ struct Summary {
     by_tool: BTreeMap<String, usize>,
     works: usize,
     on_nothing: usize,
+    /// The items passed over, by their place, and why.
+    passed: Vec<Value>,
+    /// What items proposed with something left out left out, and why.
+    left_out: Vec<Value>,
 }
 
 impl Summary {
@@ -182,6 +239,8 @@ impl Summary {
             by_tool,
             works: works.len(),
             on_nothing,
+            passed: Vec::new(),
+            left_out: Vec::new(),
         }
     }
 
@@ -193,16 +252,38 @@ impl Summary {
             .map(|(tool, count)| format!("{count} {tool}"))
             .collect::<Vec<_>>()
             .join(", ");
-        let answer = json!({
+        let mut answer = json!({
             "proposed": self.count,
             "by_tool": self.by_tool,
             "works": self.works,
             "on_no_work": self.on_nothing,
         });
+        let mut aside = String::new();
+        if !self.passed.is_empty() {
+            aside.push_str(&format!(
+                " {} item{} passed over: nothing in {} to change.",
+                self.passed.len(),
+                if self.passed.len() == 1 {
+                    " was"
+                } else {
+                    "s were"
+                },
+                if self.passed.len() == 1 { "it" } else { "them" },
+            ));
+            answer["passed_over"] = json!(self.passed);
+        }
+        if !self.left_out.is_empty() {
+            aside.push_str(&format!(
+                " {} item{} left something out; `left_out` says what and why.",
+                self.left_out.len(),
+                if self.left_out.len() == 1 { "" } else { "s" },
+            ));
+            answer["left_out"] = json!(self.left_out);
+        }
         format!(
-            "Proposed {} thing{} in one card ({tools}) over {} work{}. It waits in the chat \
-             named after you; the person keeps it whole or item by item, and one undo in kilna \
-             takes back what they kept.\n{answer}",
+            "Proposed {} thing{} in one card ({tools}) over {} work{}.{aside} It waits in the \
+             chat named after you; the person keeps it whole or item by item, and one undo in \
+             kilna takes back what they kept.\n{answer}",
             self.count,
             if self.count == 1 { "" } else { "s" },
             self.works,
@@ -217,11 +298,12 @@ fn render(items: &[BatchedProposal]) -> String {
     let mut out = String::new();
     for (index, item) in items.iter().enumerate() {
         let on = item.work_title.as_deref().unwrap_or("-");
+        // The first line that says something: a heading only names a part.
         let first = item
             .body
             .lines()
             .map(str::trim)
-            .find(|line| !line.is_empty())
+            .find(|line| !line.is_empty() && !line.starts_with('#'))
             .unwrap_or_default();
         let first: String = first.chars().take(120).collect();
         out.push_str(&format!("{}. {} - {on}", index + 1, item.tool));

@@ -285,6 +285,29 @@ pub fn unpin(conn: &Connection, config: &ProfileConfig, work_id: &str) -> Result
 ///
 /// The seam a replay comes back through: live, `unpin` stamps `now()`;
 /// replaying, the log supplies the moment the first run recorded. See ADR 0014.
+/// Put a work's status and its pin back as an undo found them: the status
+/// when one is given - changed at `at` - and the moment it was pinned, or
+/// none.
+pub fn put_pin_at(
+    conn: &Connection,
+    work_id: &str,
+    status: Option<&str>,
+    pinned_at: Option<&str>,
+    at: &str,
+) -> Result<()> {
+    if let Some(status) = status {
+        conn.execute(
+            "UPDATE work SET status = ?2, updated_at = ?3 WHERE id = ?1",
+            params![work_id, status, at],
+        )?;
+    }
+    conn.execute(
+        "UPDATE work SET status_pinned_at = ?2 WHERE id = ?1",
+        params![work_id, pinned_at],
+    )?;
+    Ok(())
+}
+
 pub fn unpin_at(
     conn: &Connection,
     config: &ProfileConfig,

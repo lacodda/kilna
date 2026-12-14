@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Applied, WorkProposal } from '@/lib/api/types'
+import { sayReason } from '@/lib/errors'
 import { fieldText } from '@/lib/fieldValue'
 import { keys } from '@/lib/query/keys'
 import { refresh } from '@/lib/query/refresh'
@@ -7,6 +9,7 @@ import { useApplyProposal } from '@/lib/useApplyProposal'
 import { say, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { ProposalCard } from '@/features/assistant/ProposalCard'
 import { ProposalChecklist } from '@/features/assistant/ProposalChecklist'
+import { ProposedProperties, propertyOf } from '@/features/assistant/ProposedProperties'
 
 interface Props {
   /** The work the chat is on; absent when the package proposes a new one. */
@@ -28,6 +31,11 @@ interface Props {
  * created with its fields, its versions, its score and its notes in one
  * click, and the mark then links to it — the chat is on nothing, and the
  * work is what was made.
+ *
+ * A package on a work may change its properties too (v0.185, ADR 0105): each
+ * change as it is and as it would become, with a box to leave it out; the
+ * rest of the package is kept whole. Whatever is kept is one gesture, which
+ * the toast offers to take back.
  */
 export function ProposedWork({ workId, messageId, proposal, applied, dismissed }: Props) {
   const { t } = useTranslation()
@@ -38,9 +46,18 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
   const kindLabelRaw = profile.config.work_kinds.find((k) => k.key === kind)?.label
   const kindLabel = kindLabelRaw === undefined ? kind : say(kindLabelRaw)
 
+  const changes = proposal.properties ?? []
+  const everyChange = changes.map((_, index) => propertyOf(index))
+  const [chosen, setChosen] = useState<string[]>(everyChange)
+  const answered = applied !== null || dismissed
+  const keptChanges = applied === null ? null : new Set(applied.properties ?? [])
+
   const apply = useApplyProposal({
     messageId,
     message: t(fresh ? 'assistant.workCreated' : 'assistant.packageApplied'),
+    // The package is kept in one unit (ADR 0104): one undo takes it back
+    // whole, however much it wrote.
+    gesture: true,
     refresh: fresh
       ? [
           ...refresh.release,
@@ -52,8 +69,11 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
           keys.canon,
         ]
       : [
-          // A package may plan releases and take the bank's items (v0.179).
+          // A package may plan releases and take the bank's items (v0.179),
+          // and change what the catalogue lists the work by (v0.185).
           ...refresh.release,
+          keys.works,
+          keys.workspace,
           keys.work(workId),
           keys.versions(workId),
           keys.scores,
@@ -118,7 +138,11 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
 
   const unknownFields = proposal.unknown_fields ?? []
   const unknownAxes = proposal.score?.unknown ?? []
+  const leftOut = proposal.properties_left_out ?? []
   const warnings = [
+    ...(leftOut.length > 0
+      ? [t('assistant.propertiesLeftOut', { reasons: leftOut.map(sayReason).join('; ') })]
+      : []),
     ...(unknownFields.length > 0
       ? [t('assistant.packageUnknownFields', { fields: unknownFields.join(', ') })]
       : []),
@@ -134,9 +158,14 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
       warnings={warnings}
       applied={applied}
       dismissed={dismissed}
-      applyLabel={t(fresh ? 'assistant.createWork' : 'assistant.applyPackage')}
+      applyLabel={
+        chosen.length === everyChange.length
+          ? t(fresh ? 'assistant.createWork' : 'assistant.applyPackage')
+          : t('assistant.applyPackagePart', { n: chosen.length, total: everyChange.length })
+      }
       onApply={() => {
-        apply.mutate(undefined)
+        // Whole when every change is ticked, as notes and batches are kept.
+        apply.mutate(chosen.length === everyChange.length ? undefined : { items: chosen })
       }}
       applying={apply.isPending}
       appliedLabel={t(fresh ? 'assistant.workCreatedMark' : 'assistant.packageAppliedMark')}
@@ -146,6 +175,23 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
           <b className="font-semibold text-text">{proposal.title}</b>
           {kindLabel !== '' && <> · {kindLabel}</>}
         </p>
+      )}
+      {changes.length > 0 && (
+        <ProposedProperties
+          changes={changes}
+          config={profile.config}
+          kind={proposal.work_kind ?? undefined}
+          chosen={chosen}
+          onToggle={(key, on) => {
+            setChosen(
+              on
+                ? everyChange.filter((one) => chosen.includes(one) || one === key)
+                : chosen.filter((one) => one !== key),
+            )
+          }}
+          answered={answered}
+          kept={keptChanges}
+        />
       )}
       {parts.length > 0 && <p>{parts.join(' · ')}</p>}
       {/* Read against the space's rules before the button is pressed

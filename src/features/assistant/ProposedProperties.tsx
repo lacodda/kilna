@@ -1,0 +1,143 @@
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
+import type { ProfileConfig, PropertyChange, Vibe } from '@/lib/api/types'
+import { cn } from '@/lib/utils'
+import { stageAt } from '@/lib/stages'
+import { labelOf, say, vocabularyOf } from '@/lib/useProfile'
+import { Checkbox } from '@/components/ui/checkbox'
+
+/** The key an apply names the `index`-th change by. */
+export const propertyOf = (index: number) => `property:${String(index)}`
+
+interface Props {
+  changes: readonly PropertyChange[]
+  config: ProfileConfig
+  /** The kind of the work the changes are on: its statuses, tiers and roles. */
+  kind: string | undefined
+  /** The changes still ticked, by key. */
+  chosen: readonly string[]
+  onToggle: (key: string, on: boolean) => void
+  /** Kept or turned down: the boxes go, the list stays. */
+  answered: boolean
+  /** Once kept, the changes that were, by their place in the list. */
+  kept: ReadonlySet<number> | null
+}
+
+/**
+ * What a package changes about a work that is there (v0.185, ADR 0105): each
+ * property as it is and as it would become, with a box to leave it out.
+ */
+export function ProposedProperties({
+  changes,
+  config,
+  kind,
+  chosen,
+  onToggle,
+  answered,
+  kept,
+}: Props) {
+  const { t } = useTranslation()
+  return (
+    <ul className="flex flex-col gap-1">
+      {changes.map((change, index) => {
+        const key = propertyOf(index)
+        const left = kept !== null && !kept.has(index)
+        const label = t(`assistant.property.${change.property}`)
+        return (
+          <li key={key} className="flex items-start gap-2">
+            {!answered && (
+              <Checkbox
+                checked={chosen.includes(key)}
+                onCheckedChange={(on) => {
+                  onToggle(key, on)
+                }}
+                aria-label={t('assistant.keepProperty', { property: label })}
+                className="mt-0.5"
+              />
+            )}
+            <span className={cn('min-w-0 flex-1', left && 'text-faint line-through')}>
+              <b className="font-semibold text-text">{label}:</b>{' '}
+              <span className="selectable">{changeText(t, change, config, kind)}</span>
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** One change in words: what it is, and what it becomes. */
+function changeText(
+  t: TFunction,
+  change: PropertyChange,
+  config: ProfileConfig,
+  kind: string | undefined,
+): string {
+  const vocabulary = vocabularyOf(config, kind)
+  const none = t('assistant.property.none')
+  const arrow = (was: string, becomes: string) => `${was} → ${becomes}`
+  const delta = (
+    add: readonly string[],
+    remove: readonly string[],
+    name: (key: string) => string,
+  ) => [...add.map((one) => `+ ${name(one)}`), ...remove.map((one) => `− ${name(one)}`)].join(', ')
+  switch (change.property) {
+    case 'title':
+      return arrow(change.was, change.becomes)
+    case 'marks':
+      return delta(change.add ?? [], change.remove ?? [], (key) => labelOf(config.marks, key))
+    case 'tags':
+      return delta(change.add ?? [], change.remove ?? [], (tag) => tag)
+    case 'stage':
+      return arrow(
+        say(stageAt(config, change.was).label),
+        say(stageAt(config, change.becomes).label),
+      )
+    case 'vibe':
+      return arrow(
+        change.was === undefined ? none : vibeText(config, change.was),
+        vibeText(config, change.becomes),
+      )
+    case 'star':
+      return t(change.becomes ? 'assistant.property.starred' : 'assistant.property.unstarred')
+    case 'status':
+      return arrow(
+        labelOf(vocabulary.statuses, change.was),
+        change.becomes === undefined
+          ? t('assistant.property.handedBack')
+          : labelOf(vocabulary.statuses, change.becomes),
+      )
+    case 'tier': {
+      const tier = (pinned: { tier: string; reason: string }) =>
+        `${labelOf(vocabulary.tiers, pinned.tier)} (${pinned.reason})`
+      return arrow(
+        change.was === undefined ? none : tier(change.was),
+        change.becomes === undefined ? t('assistant.property.scoreSpeaks') : tier(change.becomes),
+      )
+    }
+    case 'collection':
+      return arrow(change.was?.name ?? none, change.becomes?.name ?? none)
+    case 'current': {
+      const revision = (one: { revision: number; label?: string }) => {
+        const number = t('assistant.property.revision', { revision: one.revision })
+        return one.label === undefined ? number : `${number} - ${one.label}`
+      }
+      return `${labelOf(vocabulary.version_roles, change.role)}: ${arrow(
+        change.was === undefined ? none : revision(change.was),
+        revision(change.becomes),
+      )}`
+    }
+  }
+}
+
+/** A vibe in the profile's words, its lines one after another. */
+function vibeText(config: ProfileConfig, vibe: Vibe): string {
+  const axes = config.vibe
+  return [
+    vibe.mood === undefined ? undefined : labelOf(axes?.moods ?? [], vibe.mood),
+    vibe.character === undefined ? undefined : labelOf(axes?.characters ?? [], vibe.character),
+    vibe.complexity === undefined ? undefined : labelOf(axes?.complexities ?? [], vibe.complexity),
+  ]
+    .filter((one) => one !== undefined)
+    .join(' · ')
+}

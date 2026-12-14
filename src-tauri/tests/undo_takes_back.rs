@@ -105,6 +105,102 @@ fn an_edit_is_taken_back() {
     );
 }
 
+/// A status chosen by hand pins it; taking the choice back gives the status
+/// back to the facts, as it was before the hand. Until v0.185 the undone
+/// status stayed pinned, and the automation never moved the work again.
+#[test]
+fn an_undone_status_is_the_facts_again() {
+    let (mut conn, profile_id, work_id) = workspace();
+    let before = work::get(&conn, &work_id).unwrap().unwrap();
+    assert!(before.status_pinned_at.is_none());
+
+    edit(
+        &mut conn,
+        &profile_id,
+        &work_id,
+        WorkPatch {
+            status: Some("shelved".into()),
+            ..WorkPatch::default()
+        },
+    );
+    assert!(
+        work::get(&conn, &work_id)
+            .unwrap()
+            .unwrap()
+            .status_pinned_at
+            .is_some()
+    );
+    let offer = undo::last(&conn).unwrap().unwrap();
+    take_back(&mut conn, &offer);
+
+    let after = work::get(&conn, &work_id).unwrap().unwrap();
+    assert_eq!(after.status, before.status);
+    assert!(
+        after.status_pinned_at.is_none(),
+        "the undone status is still pinned"
+    );
+}
+
+/// Handing a status back to the facts is taken back: the status the hand
+/// chose stands again, pinned since the moment it was.
+#[test]
+fn a_status_handed_back_is_pinned_again_by_undo() {
+    let (mut conn, profile_id, work_id) = workspace();
+    edit(
+        &mut conn,
+        &profile_id,
+        &work_id,
+        WorkPatch {
+            status: Some("shelved".into()),
+            ..WorkPatch::default()
+        },
+    );
+    let pinned = work::get(&conn, &work_id).unwrap().unwrap();
+    actions::work::unpin_status(&conn, &work_id).unwrap();
+    let freed = work::get(&conn, &work_id).unwrap().unwrap();
+    assert!(freed.status_pinned_at.is_none());
+    assert_ne!(freed.status, "shelved");
+
+    let offer = undo::last(&conn)
+        .unwrap()
+        .expect("handing the status back can be taken back");
+    assert_eq!(offer.action, "undo.work.unpinStatus");
+    take_back(&mut conn, &offer);
+
+    let after = work::get(&conn, &work_id).unwrap().unwrap();
+    assert_eq!(after.status, "shelved");
+    assert_eq!(after.status_pinned_at, pinned.status_pinned_at);
+}
+
+/// Letting a tier go is taken back: the work is held there again, with the
+/// reason it was held for.
+#[test]
+fn a_tier_let_go_is_held_again_with_its_reason() {
+    let (mut conn, _profile_id, work_id) = workspace();
+    actions::work::pin_tier(&conn, &work_id, "hold", "waits for a better mix").unwrap();
+    actions::work::unpin_tier(&conn, &work_id).unwrap();
+    assert!(
+        work::get(&conn, &work_id)
+            .unwrap()
+            .unwrap()
+            .tier_pinned
+            .is_none()
+    );
+
+    let offer = undo::last(&conn)
+        .unwrap()
+        .expect("letting the tier go can be taken back");
+    assert_eq!(offer.action, "undo.work.unpinTier");
+    take_back(&mut conn, &offer);
+
+    let after = work::get(&conn, &work_id).unwrap().unwrap();
+    assert_eq!(after.tier_pinned.as_deref(), Some("hold"));
+    assert_eq!(
+        after.tier_pin_reason.as_deref(),
+        Some("waits for a better mix")
+    );
+}
+
 /// The property that separates a real undo from a plausible one.
 ///
 /// Undoing a rename must leave alone a status somebody set in between. This is
@@ -529,7 +625,7 @@ fn an_irreversible_operation_is_not_offered() {
 fn every_operation_is_undoable_or_says_why_not() {
     // The reason is not read by the code — it is read by whoever runs into this
     // test after adding a kind, which is exactly when it needs to exist.
-    const NOT_UNDOABLE: [(&str, &str); 23] = [
+    const NOT_UNDOABLE: [(&str, &str); 21] = [
         (
             "style.attachReference",
             "it carries a file into the workspace, as `asset.attach` does, and \
@@ -555,12 +651,6 @@ fn every_operation_is_undoable_or_says_why_not() {
             "as above; each mark is taken back on its own release, where \
              \"It did not go out\" is",
         ),
-        (
-            "work.unpinStatus",
-            "handing a status back to the automation immediately recomputes it; \
-             re-pinning would put back the word without the reason it was pinned",
-        ),
-        ("work.unpinTier", "as above, for the tier"),
         (
             "release.unmarkReleased",
             "the operation does not carry the link or the day it took away, so \

@@ -99,7 +99,7 @@ proposals apply these:
 
 | Tool | Where it lands |
 | --- | --- |
-| `propose_work` | A whole work — title, kind, overview fields, versions by role, a score, notes, for a kind with a storyboard its scenes, for an experiment its `trials` (in the shape `propose_trials` takes), cards for the boards of its conception (`boards`: each a `board` and its `cards` in the shape `propose_cards` takes - a new song with its research), and the releases it ships as with the text each goes out under — or, with `work`, a package of those for an existing one. A version of a package for an existing work may name `from`, as `propose_version` does. A note of the package may name its `kind` - a phrase or a note, as `workspace` lists `note_kinds` - and a phrase whose words it is, `attribution`. The message shows everything the package would write; **Create the work** or **Apply the package** writes all of it in one click. On a new work the version in the first role becomes current; on an existing one the package's versions wait beside the current, and its scenes go after the last on the board. A `releases` entry names its kind of release, optionally the day it goes out, and `fields` — what it goes out as, by the field keys that kind names. A kind of release the work does not ship refuses the whole package; a field key that kind does not have is named and left out. `bank` (v0.179) names the items of the passport's [bank](/kilna/guides/the-canon/#quotas-and-banks) the work takes: each is marked used by it when the package is applied, on the day the work goes out; a name no bank has is named and left out. The person sees what the package would break of the space's quotas before applying it. |
+| `propose_work` | A whole work — title, kind, overview fields, versions by role, a score, notes, for a kind with a storyboard its scenes, for an experiment its `trials` (in the shape `propose_trials` takes), cards for the boards of its conception (`boards`: each a `board` and its `cards` in the shape `propose_cards` takes - a new song with its research), and the releases it ships as with the text each goes out under — or, with `work`, a package of those for an existing one. A version of a package for an existing work may name `from`, as `propose_version` does. A note of the package may name its `kind` - a phrase or a note, as `workspace` lists `note_kinds` - and a phrase whose words it is, `attribution`. The message shows everything the package would write; **Create the work** or **Apply the package** writes all of it in one click. On a new work the version in the first role becomes current; on an existing one the package's versions wait beside the current, and its scenes go after the last on the board. A `releases` entry names its kind of release, optionally the day it goes out, and `fields` — what it goes out as, by the field keys that kind names. A kind of release the work does not ship refuses the whole package; a field key that kind does not have is named and left out. `bank` (v0.179) names the items of the passport's [bank](/kilna/guides/the-canon/#quotas-and-banks) the work takes: each is marked used by it when the package is applied, on the day the work goes out; a name no bank has is named and left out. The person sees what the package would break of the space's quotas before applying it. With `work` it also changes the work's own properties - title, marks, tags, stage, vibe, star, status, tier, collection, current version - each kept one by one: see [Changing a work](#changing-a-work). |
 | `propose_scenes` | A storyboard for a video or a short: scenes with their number, section, seconds, kind of shot, layer, description and prompt blocks, in the kind's own words. The message shows the board as a table with every block under it. `change` says what happens to the board that is there: `add` (the default) — **Add to the board** numbers the scenes after the last; `replace` — **Replace the board** rewrites a scene with the same number in place — it keeps its id — sends the rest of the old board to the trash, and creates the numbers nobody held; `revise` — **Revise the scenes** changes only the numbered scenes, only in the fields given (a field left out is kept, `blocks` are set together), and sends nothing to the trash. Since v0.134 a scene can name its `bricks` and `motion_bricks`, and since v0.174 how its shot is staged: `subject` (`person`, `object`, `none`; left out, as its cast says), `disc` (a boolean; left out, the clip's cover's) and `ground` (`palette`, `flat`). A kind with no storyboard, an unknown kind of shot, layer or block key, a scene that ends before it starts, a revision without numbers, a staging word kilna does not know refuse the whole package. |
 | `propose_version` | The text of a new version in a role, with a note on what changed. **Insert as version** keeps it, verbatim, under that role and not current; **Choose role…** opens the dialog to change the role, name it or make it current on the way in. `from` names the version of the same role the text rewrites, by the id `work` lists: the version it becomes remembers it as the one it was written from, and the history draws it so. A version of another work or role is refused. Without `from`, a proposal in a chat started on a version, in that version's role, is written from it. For a role a composition writes - a song's style - give `bricks` instead of `body`: the phrases by id or exact name, in the order they are written; kilna writes the text from them as its own constructor does, the work's fields closing it, and says a block picked outside its bounds or a text past its limit. Both at once is refused. |
 | `propose_score` | Marks along the kind's axes, checked the way the assistant's own are: unknown axes are named, marks are clamped to the scale. **Apply** writes the snapshot, judged by the agent — its name is the score's rater. |
@@ -114,11 +114,52 @@ proposals apply these:
 | `propose_canon` | Cards, facts and relations for the [canon](/kilna/guides/the-canon/). A fact is an `add` to a card (by id, name, or the `handle` of a card proposed in the same call), a `refine` of a fact's id, or a `retire` with its reason; one that contradicts the canon says which fact in `contradicts`. `work` is where the facts were read from: every fact with no other source cites it, with the line in `line`, and a card with `on_work: true` lives at it. The message lists every item under a box, with the facts it contradicts beside it; **Keep all** writes the package, or untick what you do not want and keep the rest. A fact kept from a proposal is a draft — the works read it, a cover and a public text do not — until you settle it; one proposed as `open` stays a live zone. An item the canon has no place for — a kind or a section it does not have, a card it cannot find — is named in the answer and left out. `pictures` attach files on this machine (`path`, absolute; JPEG, PNG, WebP, GIF or AVIF) to a `card`, or to one `fact` of it such as an outfit, with a `role` — portrait, reference, outfit, mood, still or mark, reference when absent; a file is copied into the workspace only when the picture is kept. `descriptions` write what a generator is told about an existing `card`, in English, from its appearance facts; kept, one replaces the card's description and is fingerprinted against its facts as they stand. Since v0.144: `card_updates` change a card of the canon - `title`, `aliases` (the whole list), `layer`, `note` (its summary), `on_work` - named by id, name, alias, or `root` for the passport, and shown beside the card's name as it stands; a second passport proposed in `cards` becomes an update of the one standing, and the facts naming its handle land on it. A fact can be `move`d to another `section` of its card or `delete`d (to the trash, an undo away), and a `refine` with a `section` files it there. A new fact a card nearly holds already - the same words, or four in five of its longer words in any order - comes back marked `similar_to` (the fact's id, words and section), in the answer and beside the item. A relation with `action: "delete"` takes the relation between the two cards away. |
 
 `propose_work` also takes a `vibe` - `{"mood", "character", "complexity"}`,
-any of them left out - in the profile's keys; a key it does not have is
-refused with the ones it has. A vibe alone is a package worth proposing.
-Kept, it is the work's own only where the author has said none: a proposal
-never writes over the author's word. A score the assistant writes may carry
-a vibe the same way.
+any of them left out - in the profile's keys. On a new work a key the profile
+does not have is refused with the ones it has. A score the assistant writes
+may carry a vibe the same way.
+
+### Changing a work
+
+Since v0.185, `propose_work` with `work` also changes the work's own
+properties - what you would otherwise change on its card by hand:
+
+| Argument | What it changes |
+|---|---|
+| `title` | The work's title. |
+| `marks` | Marks to raise, by the keys `workspace` lists under `marks`: a list, or `{"add": [...], "remove": [...]}`. The rest stay. |
+| `tags` | Tags to add: a list, or `{"add": [...], "remove": [...]}`. The rest stay. |
+| `stage` | How finished it is: a stage key, or 0, 25, 50, 75 or 100. |
+| `vibe` | The lines said replace the work's own; the lines left out stay. |
+| `star` | The catalogue's star, `true` or `false`. |
+| `status` | A status the kind sets by hand, held there; `null` hands the status back to the facts. |
+| `tier` | `{"tier", "reason"}` holds the work at a tier over its score; `null` lets the score decide. |
+| `collection` | The collection it is in, by id or exact title; `null` takes it out. |
+| `current` | `[{"role", "version"}]`, the version by id or revision: the work's current version for a draft role, the role's main one otherwise. |
+
+Each change is read against the work as it is. The card shows it as it is and
+as it would become - *Stage: halfway / working draft → almost ready /
+polishing* - with a box beside it.
+**Apply the package** keeps every change; untick some to keep the rest, and
+the rest of the package is kept whole either way. Each change is written by
+the same edit a hand makes on the card, and the whole package is one gesture:
+one **Undo** takes it all back. Marks and tags are a change, not a list: they
+are applied to the work as it stands when you keep the card, so a mark you
+raised after the card arrived stays.
+
+What already stands is dropped without a word: a mark already raised, the
+stage it is at. When nothing is left, the call is refused as nothing to
+change. A word the space does not have is left out, and the card and the answer
+both say why. That covers a mark, stage, status, tier, collection, role or
+version it does not know. It also covers a status kilna sets itself from the
+facts (*scored*, *released*) and a tier with no reason. The rest of the call
+is still proposed. A new work has nothing to change yet: it is made with its
+vibe, and any other of these on a new work is refused.
+
+Over many works these go through `propose_batch` - "mark these twelve songs
+for shorts" is one card. A work already as the item says is passed over, and
+the answer names it under `passed_over`; when every work is, nothing is
+proposed. See
+[ADR 0105](https://github.com/lacodda/kilna/blob/main/docs/adr/0105-a-package-changes-a-works-properties.md).
 
 An applied proposal stays marked in the chat — *Inserted*, *Scored*,
 *Created*, with a link to the work a package made — and cannot be applied

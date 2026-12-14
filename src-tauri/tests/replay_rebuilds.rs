@@ -1098,6 +1098,58 @@ fn closed_days_pins_and_shifts_rebuild() {
 /// was made: the operation it names reversed, at the undo's moment, burying
 /// what it buries under the entries it buried them under - so a restore from
 /// the trash logged after it still finds the entry it names.
+/// A status and a tier set, let go and taken back rebuild as they were left:
+/// the pin of each, and the moment it was pinned (v0.185).
+#[test]
+fn pins_let_go_and_taken_back_rebuild() {
+    let source = workspace();
+    let song = actions::work::create(
+        &source,
+        work::NewWork {
+            kind: "song".into(),
+            title: "Harbour lights".into(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    let take_back = |conn: &Connection| {
+        let offer = kilna_lib::undo::last(conn).unwrap().unwrap();
+        kilna_lib::undo::undo(conn, &offer.operation_id).unwrap();
+    };
+    let shelve = || {
+        actions::work::update(
+            &source,
+            &song.id,
+            work::WorkPatch {
+                status: Some("shelved".into()),
+                ..work::WorkPatch::default()
+            },
+        )
+        .unwrap();
+    };
+    shelve();
+    take_back(&source);
+    shelve();
+    actions::work::unpin_status(&source, &song.id).unwrap();
+    take_back(&source);
+    actions::work::pin_tier(&source, &song.id, "hold", "waits for a better mix").unwrap();
+    actions::work::unpin_tier(&source, &song.id).unwrap();
+    take_back(&source);
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+
+    assert!(report.unknown.is_empty(), "{:?}", report.unknown);
+    let held = work::get(&rebuilt, &song.id).unwrap().unwrap();
+    assert_eq!(held.status, "shelved");
+    assert_eq!(held.tier_pinned.as_deref(), Some("hold"));
+    assert_eq!(
+        contents(&rebuilt),
+        contents(&source),
+        "the rebuilt workspace is not the same workspace"
+    );
+}
+
 #[test]
 fn an_undo_rebuilds_as_it_was_taken() {
     let source = workspace();

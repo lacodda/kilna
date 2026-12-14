@@ -117,7 +117,7 @@ export function ProposedBatch({ messageId, proposal, applied, dismissed }: Props
                           }}
                           aria-label={t('assistant.keepBatchItem', {
                             n: index + 1,
-                            kind: kindLabel(t, item.proposal.kind),
+                            kind: kindLabel(t, kindOf(item)),
                           })}
                           className="mt-0.5"
                         />
@@ -130,7 +130,7 @@ export function ProposedBatch({ messageId, proposal, applied, dismissed }: Props
                       >
                         <span className="flex items-baseline gap-1.5">
                           <span className="font-mono text-2xs text-faint">{index + 1}</span>
-                          <span className="font-semibold">{kindLabel(t, item.proposal.kind)}</span>
+                          <span className="font-semibold">{kindLabel(t, kindOf(item))}</span>
                         </span>
                         {firstLine(item.body) !== '' && (
                           <span className="selectable line-clamp-2 whitespace-pre-wrap">
@@ -168,9 +168,24 @@ function groupsOf(items: readonly BatchedProposal[]): Group[] {
 function countKinds(items: readonly BatchedProposal[]): [string, number][] {
   const counts = new Map<string, number>()
   for (const item of items) {
-    counts.set(item.proposal.kind, (counts.get(item.proposal.kind) ?? 0) + 1)
+    const kind = kindOf(item)
+    counts.set(kind, (counts.get(kind) ?? 0) + 1)
   }
   return [...counts.entries()]
+}
+
+/** The kind an item is counted and named as: a package that only changes
+ * its work's properties is a change, not a package (v0.185). */
+function kindOf(item: BatchedProposal): string {
+  const proposal = item.proposal
+  if (proposal.kind !== 'work') return proposal.kind
+  const onlyChanges =
+    (proposal.properties?.length ?? 0) > 0 &&
+    (proposal.versions?.length ?? 0) === 0 &&
+    (proposal.notes?.length ?? 0) === 0 &&
+    proposal.score == null &&
+    Object.keys(proposal.fields ?? {}).length === 0
+  return onlyChanges ? 'properties' : 'work'
 }
 
 /** What a kind of proposal is called on the card. */
@@ -178,7 +193,12 @@ function kindLabel(t: TFunction, kind: string): string {
   return t(`assistant.batchKind.${kind}`, { defaultValue: t('assistant.batchKind.other') })
 }
 
-/** The first line with words in it: what an item says, at a glance. */
+/** The first line with words in it: what an item says, at a glance. A
+ * heading only names a part, and the marks of the text are left out. */
 function firstLine(body: string): string {
-  return body.split('\n').find((line) => line.trim() !== '') ?? ''
+  const line = body
+    .split('\n')
+    .map((one) => one.trim())
+    .find((one) => one !== '' && !one.startsWith('#'))
+  return (line ?? '').replace(/^[-*]\s+/, '').replaceAll('**', '')
 }

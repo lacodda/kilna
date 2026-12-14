@@ -158,6 +158,10 @@ pub struct Outcome {
     /// The works a batch wrote to or made, each once, in the order reached.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub works: Vec<String>,
+    /// The changes of a package's properties that were kept, by their place
+    /// in its list (v0.185, ADR 0105).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub properties: Vec<u32>,
 }
 
 impl Outcome {
@@ -188,6 +192,7 @@ impl Outcome {
         self.terms.extend(one.terms);
         self.style_bricks.extend(one.style_bricks);
         self.unapplied.extend(one.unapplied);
+        self.properties.extend(one.properties);
     }
 }
 
@@ -440,8 +445,27 @@ pub fn check(
             releases,
             trials,
             boards,
+            properties,
             ..
         } => {
+            // What it changes about the work, read again against the profile
+            // as it stands now (v0.185); a new work has nothing to change.
+            if !properties.is_empty() {
+                match &chat.work_id {
+                    None => note(Err(Error::refused("proposal.propertiesNeedWork"))),
+                    Some(_) => {
+                        if let Ok(found) = chat_work() {
+                            for (index, change) in properties.iter().enumerate() {
+                                if taken_property(overrides, index) {
+                                    note(crate::assistant::property::check(
+                                        conn, config, &found, change,
+                                    ));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             // A package on a work adds to it; one in a chat on nothing is a
             // new work and has to say what it is.
             let kind = match &chat.work_id {
@@ -912,6 +936,7 @@ fn keep(
             boards,
             vibe,
             bank,
+            properties,
             ..
         } => {
             let (work_id, kind, fresh) = match &chat.work_id {
@@ -1030,6 +1055,17 @@ fn keep(
                     let made = super::board::put(conn, &work_id, &packaged.board, card)?;
                     outcome.board_cards.push(made.id);
                 }
+            }
+            // What it changes about the work (v0.185): the ones the person
+            // kept, each the edit a hand makes on the card.
+            for (index, change) in properties.into_iter().enumerate() {
+                if !taken_property(&overrides, index) {
+                    continue;
+                }
+                super::property::keep(conn, &work_id, change)?;
+                outcome
+                    .properties
+                    .push(u32::try_from(index).unwrap_or(u32::MAX));
             }
             outcome.created_work = fresh;
             outcome.work_id = Some(work_id);
@@ -1420,6 +1456,17 @@ fn item_chat(chat: &Chat, item: &crate::assistant::proposal::BatchedProposal) ->
         version_id: None,
         ..chat.clone()
     }
+}
+
+/// Whether the person kept the change of a property at `index` of a
+/// package: every one when they named none, else the ones named
+/// `property:<index>`. The rest of a package is kept whole.
+fn taken_property(overrides: &Overrides, index: usize) -> bool {
+    overrides.items.as_ref().is_none_or(|items| {
+        items
+            .iter()
+            .any(|item| *item == format!("property:{index}"))
+    })
 }
 
 /// Whether the person kept the item at `index` of a batch: every one when
@@ -1826,6 +1873,8 @@ mod tests {
             trials: Vec::new(),
             boards: Vec::new(),
             bank: Vec::new(),
+            properties: Vec::new(),
+            properties_left_out: Vec::new(),
         }
     }
 
@@ -2041,6 +2090,8 @@ mod tests {
                 trials: Vec::new(),
                 boards: Vec::new(),
                 bank: Vec::new(),
+                properties: Vec::new(),
+                properties_left_out: Vec::new(),
             },
         );
 
@@ -2681,6 +2732,8 @@ mod tests {
                 trials: Vec::new(),
                 boards: Vec::new(),
                 bank: Vec::new(),
+                properties: Vec::new(),
+                properties_left_out: Vec::new(),
             },
         );
 
@@ -2732,6 +2785,8 @@ mod tests {
                 trials: Vec::new(),
                 boards: Vec::new(),
                 bank: Vec::new(),
+                properties: Vec::new(),
+                properties_left_out: Vec::new(),
             },
         );
 
@@ -2792,6 +2847,8 @@ mod tests {
                 trials: Vec::new(),
                 boards: Vec::new(),
                 bank: Vec::new(),
+                properties: Vec::new(),
+                properties_left_out: Vec::new(),
             },
         );
         let works_before = work::list(&conn, &profile_id, &Default::default())
@@ -2872,6 +2929,8 @@ mod tests {
                 trials: Vec::new(),
                 boards: Vec::new(),
                 bank: Vec::new(),
+                properties: Vec::new(),
+                properties_left_out: Vec::new(),
             },
         );
 
@@ -3234,6 +3293,8 @@ mod tests {
             trials: Vec::new(),
             boards: Vec::new(),
             bank: Vec::new(),
+            properties: Vec::new(),
+            properties_left_out: Vec::new(),
         };
 
         let body = render_package(&proposal, &config, "song", crate::speech::Speech::ENGLISH);
@@ -4114,3 +4175,5 @@ mod bound_to_a_version_tests {
 
 #[cfg(test)]
 mod batch_tests;
+#[cfg(test)]
+mod property_tests;

@@ -146,5 +146,32 @@ fn entry(sent: &Sent) -> Value {
             .collect();
         out.insert("items".into(), Value::Array(listed));
     }
+    // A package's changes of the work's properties, in its order, each with
+    // whether it was kept (v0.185).
+    let changes = proposal
+        .and_then(|p| p.get("properties"))
+        .and_then(Value::as_array)
+        .filter(|changes| !changes.is_empty());
+    if let Some(changes) = changes {
+        let taken: Vec<u64> = applied
+            .and_then(|a| a.get("properties"))
+            .and_then(Value::as_array)
+            .map(|taken| taken.iter().filter_map(Value::as_u64).collect())
+            .unwrap_or_default();
+        let listed: Vec<Value> = changes
+            .iter()
+            .enumerate()
+            .map(|(index, change)| {
+                let mut one = json!({
+                    "property": change.get("property").cloned().unwrap_or(Value::Null),
+                });
+                if applied.is_some() {
+                    one["kept"] = json!(taken.contains(&(index as u64)));
+                }
+                one
+            })
+            .collect();
+        out.insert("properties".into(), Value::Array(listed));
+    }
     Value::Object(out)
 }

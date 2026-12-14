@@ -1086,6 +1086,8 @@ fn proposed(conn: &Connection, run: &Run, body: &str) -> Read {
                 trials: Vec::new(),
                 boards: Vec::new(),
                 bank: Vec::new(),
+                properties: Vec::new(),
+                properties_left_out: Vec::new(),
             })
         }
     }

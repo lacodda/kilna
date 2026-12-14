@@ -547,6 +547,9 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
     // What the work feels like (FR-02), in the profile's words: a
     // word it does not have is refused with the ones it has.
     let vibe = match args.get("vibe") {
+        // On a work that is there it is a change of the author's word, read
+        // with the other properties below (v0.185).
+        _ if found.is_some() => None,
         None | Some(Value::Null) => None,
         Some(raw) => {
             let said: crate::work::Vibe =
@@ -756,6 +759,25 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         }
     }
 
+    // What it changes about a work that is there (v0.185): each property
+    // read against the work as it stands; what already stands as said is no
+    // change, and a word the profile does not have is left out and named.
+    let (properties, properties_left_out) = match &found {
+        Some(work) => crate::assistant::property::read(conn, config, work, args)?,
+        None => {
+            // A new work is made with its vibe; the rest are changes of a
+            // work that is there, proposed once it is.
+            if let Some(key) = crate::assistant::property::ARGUMENTS
+                .iter()
+                .filter(|key| **key != "vibe")
+                .find(|key| args.get(**key).is_some_and(|v| !v.is_null()))
+            {
+                return Err(Error::refused("mcp.propertyNeedsWork").param("key", *key));
+            }
+            (Vec::new(), Vec::new())
+        }
+    };
+
     if found.is_some()
         && bank.is_empty()
         && fields.is_empty()
@@ -767,7 +789,25 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         && releases.is_empty()
         && trials.is_empty()
         && boards.is_empty()
+        && properties.is_empty()
     {
+        // Everything it said already stands, or was left out: nothing to
+        // propose - said apart from an empty call, so a batch can pass over
+        // a work that is already so.
+        if crate::assistant::property::ARGUMENTS
+            .iter()
+            .chain(std::iter::once(&"title"))
+            .any(|key| args.get(*key).is_some())
+        {
+            let title = found.as_ref().map(|w| w.title.clone()).unwrap_or_default();
+            if properties_left_out.is_empty() {
+                return Err(Error::refused("mcp.nothingToChange").param("title", title));
+            }
+            let left_out: Vec<Value> = properties_left_out.into_iter().map(Value::from).collect();
+            return Err(Error::refused("mcp.nothingToChangeLeftOut")
+                .param("title", title)
+                .param("left_out", left_out));
+        }
         return Err(Error::refused("mcp.emptyPackage"));
     }
 
@@ -785,8 +825,12 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         trials,
         boards,
         bank,
+        properties,
+        properties_left_out,
     };
     let body = apply::render_package(&proposal, config, &kind, Speech::ENGLISH);
+    let changes_properties =
+        matches!(&proposal, Proposal::Work { properties, .. } if !properties.is_empty());
     let mut summary = package_summary(&proposal);
     if !bank_left_out.is_empty() {
         summary.push_str(&format!(
@@ -815,7 +859,14 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         &body,
         None,
     )?;
+    // A reason left out ends a sentence of its own.
+    let summary = summary.trim_end_matches('.');
     Ok(match found {
+        Some(w) if changes_properties => format!(
+            "Proposed a package for “{}” — {summary}. It waits in the chat on the work; the \
+             person keeps it whole or change by change, and one undo takes back what they kept.",
+            w.title
+        ),
         Some(w) => format!(
             "Proposed a package for “{}” — {summary}. It waits in the chat on the work; one click applies all of it.",
             w.title
@@ -840,12 +891,34 @@ fn package_summary(proposal: &Proposal) -> String {
         trials,
         boards,
         bank,
+        properties,
+        properties_left_out,
         ..
     } = proposal
     else {
         return String::new();
     };
     let mut parts = Vec::new();
+    if !properties.is_empty() {
+        parts.push(format!(
+            "changes of {}",
+            properties
+                .iter()
+                .map(crate::assistant::property::PropertyChange::key)
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
+    if !properties_left_out.is_empty() {
+        parts.push(format!(
+            "left out: {}",
+            properties_left_out
+                .iter()
+                .map(crate::error::Reason::english)
+                .collect::<Vec<_>>()
+                .join("; ")
+        ));
+    }
     if let Some(title) = title {
         parts.push(format!("“{title}”"));
     }

@@ -546,8 +546,11 @@ pub(super) fn tools() -> Vec<Value> {
             "propose_work",
             "Propose a whole work, or a package of changes to one, applied together with one \
              click. Without `work`: a NEW work — `title` and `kind` are required, plus any of \
-             the rest. With `work`: a package for that work — `title` and `kind` are ignored, \
-             the rest is added to it. `fields` are the overview fields of the profile (see \
+             the rest. With `work`: a package for that work — `kind` is ignored, the rest is \
+             added to it, and `title`, `marks`, `tags`, `stage`, `vibe`, `star`, `status`, \
+             `tier`, `collection` and `current` change its properties: each is shown as it is \
+             and as it would become, kept one by one; what already stands is dropped, a word \
+             the space does not have is left out and named. `fields` are the overview fields of the profile (see \
              `workspace`: `fields`), by key — a premise, a mood, a tagline go here, not into a \
              note. `versions` are texts by role; on a new work the first of them in a role that is a draft becomes its text, and the rest wait beside it, each current of its own role, \
              on an existing one they wait beside the current. `score` is marks along the kind's \
@@ -561,10 +564,10 @@ pub(super) fn tools() -> Vec<Value> {
              refuses the whole package. Nothing is written until the person applies it.",
             json!({
                 "work": text_arg("An existing work to package changes for: its id, or its exact title. Omit to propose a new work"),
-                "title": text_arg("The title of the new work; required without `work`"),
+                "title": text_arg("The title of the new work, required without `work`; with `work`, the work's new title"),
                 "vibe": {
                     "type": "object",
-                    "description": "What the work feels like, a word on each of three lines as `workspace` lists them under `vibe`; leave out a line you cannot tell. Kept only where the author has said nothing.",
+                    "description": "What the work feels like, a word on each of three lines as `workspace` lists them under `vibe`; leave out a line you cannot tell. On a work that is there, the lines said replace its own and the rest stay.",
                     "properties": {
                         "mood": text_arg("A mood key"),
                         "character": text_arg("A character key"),
@@ -572,6 +575,55 @@ pub(super) fn tools() -> Vec<Value> {
                     },
                 },
                 "kind": text_arg("The kind of the new work, as `workspace` lists them; required without `work`"),
+                "marks": {
+                    "description": "With `work`: marks to raise, by the keys `workspace` lists under `marks` - a list, or `{add, remove}` to lower some too. The rest stay",
+                    "anyOf": [
+                        { "type": "array", "items": { "type": "string" } },
+                        { "type": "object", "properties": {
+                            "add": { "type": "array", "items": { "type": "string" } },
+                            "remove": { "type": "array", "items": { "type": "string" } },
+                        } },
+                    ],
+                },
+                "tags": {
+                    "description": "With `work`: the author's tags to add - a list, or `{add, remove}` to take some off too. The rest stay",
+                    "anyOf": [
+                        { "type": "array", "items": { "type": "string" } },
+                        { "type": "object", "properties": {
+                            "add": { "type": "array", "items": { "type": "string" } },
+                            "remove": { "type": "array", "items": { "type": "string" } },
+                        } },
+                    ],
+                },
+                "stage": {
+                    "description": "With `work`: how finished it is - a stage key `workspace` lists under `stages`, or 0, 25, 50, 75 or 100",
+                    "anyOf": [{ "type": "string" }, { "type": "integer" }],
+                },
+                "star": { "type": "boolean", "description": "With `work`: the catalogue's star on or off" },
+                "status": {
+                    "type": ["string", "null"],
+                    "description": "With `work`: a status the kind sets by hand (`derive` is manual in `workspace`), held until a person lets go; null hands the status back to kilna",
+                },
+                "tier": {
+                    "type": ["object", "null"],
+                    "description": "With `work`: the tier to hold the work at over its score, and why; null lets the score speak again",
+                    "properties": {
+                        "tier": text_arg("A tier key of the work's kind"),
+                        "reason": text_arg("Why it is held there - required"),
+                    },
+                },
+                "collection": {
+                    "type": ["string", "null"],
+                    "description": "With `work`: the collection to put it in - an album, a single, a cycle - by id or exact title; null takes it out",
+                },
+                "current": {
+                    "type": "array",
+                    "description": "With `work`: the version that stands for a role - the work's current for a role that is a draft, the role's main one otherwise",
+                    "items": { "type": "object", "properties": {
+                        "role": text_arg("The version role key"),
+                        "version": { "description": "The version's id, or its revision number in the role", "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+                    }, "required": ["role", "version"] },
+                },
                 "fields": { "type": "object", "description": "Overview field key to value, as `workspace` lists the fields", "additionalProperties": true },
                 "versions": {
                     "type": "array",
