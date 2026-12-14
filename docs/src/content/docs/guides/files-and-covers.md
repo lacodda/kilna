@@ -146,7 +146,7 @@ the path** for any file, and as it fits the file:
 ## Duplicates
 
 **Find duplicates** on the Files tab looks for files of the work that hold
-the same bytes under different names (v0.190). **Settings → Data → Find
+the same bytes under different names (v0.190). **Settings → Files → Find
 duplicates…** looks across the whole media folder, and at every file the
 space records anywhere else. A hard link is one file under two names, not a
 duplicate, and is never offered.
