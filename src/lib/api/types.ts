@@ -514,6 +514,8 @@ export type ScoreProposal = Extract<Proposal, { kind: 'score' }>
 export type VersionProposal = Extract<Proposal, { kind: 'version' }>
 export type NoteProposal = Extract<Proposal, { kind: 'note' }>
 export type NotesProposal = Extract<Proposal, { kind: 'notes' }>
+export type BatchProposal = Extract<Proposal, { kind: 'batch' }>
+export type { BatchedProposal } from './generated/BatchedProposal'
 export type { ProposedNote } from './generated/ProposedNote'
 export type WorkProposal = Extract<Proposal, { kind: 'work' }>
 export type ScenesProposal = Extract<Proposal, { kind: 'scenes' }>

@@ -14,6 +14,7 @@ use super::call::{Call, active};
 use crate::error::{Error, Result};
 use crate::profile;
 
+mod batch;
 mod calendar;
 mod canon;
 mod conception;
@@ -21,6 +22,7 @@ mod cover;
 mod lab;
 mod media;
 mod notes;
+mod proposals;
 mod record;
 mod shorts;
 mod space;
@@ -94,6 +96,8 @@ pub fn run_tool(
         "propose_scenes" => storyboard::propose_scenes(&call),
         "propose_release" => calendar::propose_release(&call),
         "propose_note" => notes::propose_note(&call),
+        "propose_batch" => batch::propose_batch(&call),
+        "proposals" => proposals::proposals(&call),
         "record_release" => record::record_release(&call),
         "record_analytics" => record::record_analytics(&call),
         other => Err(Error::refused("mcp.unknownTool").param("name", other)),

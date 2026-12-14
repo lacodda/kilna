@@ -73,6 +73,7 @@ uses.
 | `trials` | The board of an [experiment](/kilna/guides/the-lab/): `anchors` - what every trial keeps; `harvest_role` and `harvest_kinds` - where a kept trial goes; `series` in the order each began; and `trials`, each with its id, series, `parent` (the trial it varies), `angle`, `body`, the `bricks` it was picked from, `reference`, `outcome`, `verdict` (`keep`, `drop` or null), `run_first`, `source` (the song's style it reworks), the anchors it has lost, how many takes it has, and `harvest` - the versions and bricks it went into. Plus `choices`: the phrases of the dictionary a trial is written from, block by block, with their ids, what each means and when to take it. A work that is no experiment is refused. The trials are a page (`total`, `limit` - 50 unless given - `offset`, `has_more`); `summary: true` leaves the texts and the dictionary's `choices` out; `trial` reads one trial whole by its id. |
 | `brief` | The order a writer works from, for a work prepared on a [conception](/kilna/guides/the-conception/): `order`, the whole order in markdown - the same text **Copy the order** copies: the idea, the brief, the texts it keeps to (a song's style prompt), the fields, each board as its rule reads it, the notes and phrases attached with how each is sung, the channel's voice and the canon the work is about, the register - or null while nothing of the conception is written; `boards`, each card with its id, kind, topic, where it came from (`own`, `refined`, `ai`), the verdict (`star`, `rejected` or none), the `entry` of the library it links to and its fields, the directions the last run offered, and `elsewhere` - the other works each entry already worked in. In `order` a quote stands word for word only with the link it was checked at; `brief_role` and `idea_field`. Write from `order` and answer with `propose_version` or `propose_work`. A kind prepared on no conception is refused. |
 | `search` | Works, versions, notes, facts and replies by text; every hit names its work or its card. |
+| `proposals` | What became of the agent's own proposals in the space (v0.184), newest first: each with `message`, `kind`, the `work` it is on, when it was `made`, its `status` - `waiting`, `kept`, `kept_in_part` or `turned_down` - and when it was `answered`. Kept in part, it says what was `kept` by the keys its card names the items with (`note:0`, `card:2`, counted from 0); a batch lists its `items` instead, each with its place from 1, its tool, kind and work and, once answered, whether it was `kept`. `status` narrows the list, `work` keeps the proposals on a work - a batch is on every work an item of it is on - and it is a page like the other long readings (`limit`, 50 unless given, `offset`). Read it before proposing again: what the person turned down is not proposed a second time, and what waits is not proposed twice. |
 | `guide` | The skills of the profile (v0.127): without `skill`, the catalogue - key, name, description, `when`, group, kinds, scope, what it answers with, whether it is a button - narrowed by `kind` and `scope`; with `skill`, the whole method, the message its button sends, which `propose_*` tool its answer goes through (`answer_with`), and `workspace_context` - each kind's axes with their rubrics, tiers, roles, statuses and doors, the boards and the style types, read live. With `work` as well (v0.168), `work_context`: the message written for that work and, for a short, its stretches, the variant it wears and its build - what the **Shape the short** skill works from. Since v0.181 the message is written with what a button would add to it: `version` (the id of the version it is about), `scene` (a scene's id, or its number on the board from 1), `selection` (the words picked out of the text), `styles` (the style it is written against) and `today` (`YYYY-MM-DD`, for a skill about the week). |
 
 A work is named by id, or by its exact title. A title two works share is
@@ -139,6 +140,33 @@ for packages and the mark,
 [ADR 0018](https://github.com/lacodda/kilna/blob/main/docs/adr/0018-a-proposal-is-applied-by-the-application-and-marked.md);
 for storyboards and what replacing one means,
 [ADR 0022](https://github.com/lacodda/kilna/blob/main/docs/adr/0022-a-storyboard-is-proposed-whole-and-replaced-by-number.md).
+
+## Many proposals at once
+
+An agent that goes over many works in one pass - a note on each of twenty
+songs, a score for each of a month's - gives its proposals to
+`propose_batch` (since v0.184) rather than calling each tool on its own:
+`items`, each `{tool, args}` - a `propose_*` tool and the arguments it takes,
+as they would be given to it - and an optional `note`. Each item is read and
+refused exactly as that call alone would be, and the whole lands as **one
+card** in the chat named after the client, on no work, instead of a card in
+a chat per work. When any item is refused nothing lands, and the answer
+names every refused item by its place in the list, from 1 - a batch arrives
+whole or not at all. At most 500 items; an item is never a read, a record or
+another batch, and an item that names another `space` than the batch's is
+refused.
+
+The card counts the items by kind across the top, lists them by work - each
+work once, its items under it, the items on no work together - and has a
+box beside each item and each work. **Keep all** keeps every item;
+unticking some keeps the rest, and the ones left out are turned down with
+it. Whatever is kept is **one gesture**: one line in the
+[history](/kilna/guides/the-history/), and one **Undo** - the toast's or
+`Ctrl+Z` - takes back every item kept, on every work. Each item lands as
+its own tool's proposal would have in the chat on its work: a version not
+current, a score judged by the agent, a note on its work or on nothing.
+`proposals` reads back what became of the batch, item by item. See
+[ADR 0104](https://github.com/lacodda/kilna/blob/main/docs/adr/0104-many-proposals-land-as-one-card.md).
 
 ## What an agent can record
 

@@ -112,6 +112,48 @@ pub fn pending(conn: &Connection, profile_id: &str) -> Result<Vec<Pending>> {
     Ok(out)
 }
 
+/// A proposal one proposer made from outside the window, as its message
+/// stands (v0.184): read back by the agent that made it, so what the person
+/// turned down is not proposed again and what waits is not proposed twice.
+#[derive(Debug, Clone)]
+pub struct Sent {
+    pub message_id: String,
+    pub chat_id: String,
+    /// The work the chat is on; none for a chat on nothing.
+    pub work_id: Option<String>,
+    pub work_title: Option<String>,
+    pub created_at: String,
+    /// The message's meta: the proposal, and what was answered to it.
+    pub meta: Map<String, Value>,
+}
+
+/// Every proposal `client` made in a profile, newest first.
+pub fn sent_by(conn: &Connection, profile_id: &str, client: &str) -> Result<Vec<Sent>> {
+    let mut statement = conn.prepare(
+        "SELECT m.id, m.chat_id, c.work_id, w.title, m.meta, m.created_at
+           FROM chat_message m
+           JOIN chat c ON c.id = m.chat_id
+           LEFT JOIN work w ON w.id = c.work_id
+          WHERE c.profile_id = ?1 AND m.role = ?2
+            AND json_extract(m.meta, '$.source') = 'mcp'
+            AND json_extract(m.meta, '$.client') = ?3
+            AND json_type(m.meta, '$.proposal') = 'object'
+          ORDER BY m.created_at DESC, m.rowid DESC",
+    )?;
+    let rows = statement.query_map(params![profile_id, ASSISTANT, client], |row| {
+        let raw: String = row.get(4)?;
+        Ok(Sent {
+            message_id: row.get(0)?,
+            chat_id: row.get(1)?,
+            work_id: row.get(2)?,
+            work_title: row.get(3)?,
+            created_at: row.get(5)?,
+            meta: serde_json::from_str(&raw).unwrap_or_default(),
+        })
+    })?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
 /// One file of a media proposal nobody has answered, for the batch matcher
 /// whose files it places (v0.177, wish 8231 p.3): the assistant asked about
 /// a batch's pictures answers in its chat, and the answer is read back into

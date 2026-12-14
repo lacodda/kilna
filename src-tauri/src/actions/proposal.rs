@@ -148,6 +148,47 @@ pub struct Outcome {
     /// "kept" never covers a field that was not.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unapplied: Vec<crate::error::Reason>,
+    /// The items the person kept, when they kept only some (v0.184): the
+    /// keys the card sent. Absent, the proposal was kept whole.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chosen: Option<Vec<String>>,
+    /// The items of a batch kept, by their place in it (v0.184).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub batch_items: Vec<u32>,
+    /// The works a batch wrote to or made, each once, in the order reached.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub works: Vec<String>,
+}
+
+impl Outcome {
+    /// Take in what one item of a batch made.
+    fn absorb(&mut self, one: Outcome) {
+        if let Some(work_id) = one.work_id
+            && !self.works.contains(&work_id)
+        {
+            self.works.push(work_id);
+        }
+        self.versions.extend(one.versions);
+        if one.score.is_some() {
+            self.score = one.score;
+        }
+        self.notes.extend(one.notes);
+        self.fields.extend(one.fields);
+        self.scenes.extend(one.scenes);
+        self.removed_scenes.extend(one.removed_scenes);
+        self.releases.extend(one.releases);
+        self.cards.extend(one.cards);
+        self.facts.extend(one.facts);
+        self.relations.extend(one.relations);
+        self.pictures.extend(one.pictures);
+        self.release_fields.extend(one.release_fields);
+        self.ideas.extend(one.ideas);
+        self.trials.extend(one.trials);
+        self.board_cards.extend(one.board_cards);
+        self.terms.extend(one.terms);
+        self.style_bricks.extend(one.style_bricks);
+        self.unapplied.extend(one.unapplied);
+    }
 }
 
 /// Keep the proposal a message carries, and mark the message - as one unit.
@@ -163,6 +204,9 @@ pub fn apply(conn: &Connection, message_id: &str, overrides: Overrides) -> Resul
             return Err(Error::refused("proposal.dismissed"));
         }
         let proposal = stored_proposal(&message.meta)?;
+        // What the person kept, as they said it, before kilna fills in what
+        // they did not have to say.
+        let chosen = overrides.items.clone();
         // What the application already wrote of a release's proposal - the
         // fields that were empty when the answer came - is not offered twice.
         let mut overrides = overrides;
@@ -203,6 +247,7 @@ pub fn apply(conn: &Connection, message_id: &str, overrides: Overrides) -> Resul
             message_id: message_id.to_owned(),
             at: crate::time::now(),
             work_id: chat.work_id.clone(),
+            chosen,
             ..Outcome::default()
         };
         keep(
@@ -616,6 +661,29 @@ pub fn check(
         },
         // Files to take (v0.156): every work still there, every file still
         // a file of the kind its role takes.
+        // A batch (v0.184): each item kept is checked as its own tool's
+        // proposal would be in the chat on its work, and what is wrong is
+        // said with the item it is wrong in.
+        Proposal::Batch { items } => {
+            if overrides.items.as_ref().is_some_and(Vec::is_empty) || items.is_empty() {
+                note(Err(Error::refused("proposal.nothingTaken")));
+            }
+            for (index, item) in items.iter().enumerate() {
+                if !taken_item(overrides, index) {
+                    continue;
+                }
+                let on = item_chat(chat, item);
+                for reason in check(conn, &item.proposal, &on, config, &Overrides::default())? {
+                    note(Err(Error::refused("proposal.inItem")
+                        .param("item", index + 1)
+                        .param(
+                            "title",
+                            item.work_title.clone().unwrap_or_else(|| item.tool.clone()),
+                        )
+                        .param("reason", reason)));
+                }
+            }
+        }
         Proposal::Media { items } => {
             for (index, item) in items.iter().enumerate() {
                 // A file the person did not tick is not taken, nor checked.
@@ -1306,8 +1374,61 @@ fn keep(
             }
             outcome.work_id = Some(work_id);
         }
+
+        // A batch (v0.184): each item kept as its own tool's proposal is, on
+        // its own work, in this one unit - one gesture, one undo. A work an
+        // item wrote to is restated as after any proposal kept on it.
+        Proposal::Batch { items } => {
+            let profile_id = super::active_profile_id(conn)?;
+            for (index, item) in items.into_iter().enumerate() {
+                if !taken_item(&overrides, index) {
+                    continue;
+                }
+                let on = item_chat(chat, &item);
+                let mut one = Outcome {
+                    work_id: on.work_id.clone(),
+                    ..Outcome::default()
+                };
+                keep(
+                    conn,
+                    config,
+                    &on,
+                    &item.body,
+                    *item.proposal,
+                    Overrides::default(),
+                    client.clone(),
+                    &mut one,
+                )?;
+                if let Some(work_id) = &one.work_id {
+                    super::restate(conn, &profile_id, work_id);
+                }
+                outcome.absorb(one);
+                outcome
+                    .batch_items
+                    .push(u32::try_from(index).unwrap_or(u32::MAX));
+            }
+        }
     }
     Ok(())
+}
+
+/// The chat an item of a batch is read in: the batch's own, on the item's
+/// work - what its tool would have put it in.
+fn item_chat(chat: &Chat, item: &crate::assistant::proposal::BatchedProposal) -> Chat {
+    Chat {
+        work_id: item.work_id.clone(),
+        version_id: None,
+        ..chat.clone()
+    }
+}
+
+/// Whether the person kept the item at `index` of a batch: every one when
+/// they named none, else the ones named `item:<index>`.
+fn taken_item(overrides: &Overrides, index: usize) -> bool {
+    overrides
+        .items
+        .as_ref()
+        .is_none_or(|items| items.iter().any(|item| *item == format!("item:{index}")))
 }
 
 /// A proposed storyboard, written onto the board the way it says.
@@ -3990,3 +4111,6 @@ mod bound_to_a_version_tests {
         assert_ne!(score.version_id.as_deref(), Some(first.as_str()));
     }
 }
+
+#[cfg(test)]
+mod batch_tests;

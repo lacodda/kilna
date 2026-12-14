@@ -15,6 +15,10 @@ interface Options {
   /** The query areas the write disturbs; the transcript and the journal are
    * always among them — the mark lives on the message, the line in the feed. */
   refresh: readonly (readonly unknown[])[]
+  /** What applying writes is one gesture an undo takes back whole, however
+   * many operations it holds (a batch, v0.184): the offer is made whatever
+   * the count, and read from the log like any other. */
+  gesture?: boolean
   onApplied?: (applied: Applied) => void
 }
 
@@ -51,7 +55,7 @@ export function writesOf(applied: Applied): number {
  * hand uses and remembered "applied" in its own state, which the next fetch
  * of the transcript forgot.
  */
-export function useApplyProposal({ messageId, message, refresh, onApplied }: Options) {
+export function useApplyProposal({ messageId, message, refresh, gesture, onApplied }: Options) {
   const client = useQueryClient()
 
   const disturbed = [...refresh, keys.transcripts]
@@ -63,7 +67,8 @@ export function useApplyProposal({ messageId, message, refresh, onApplied }: Opt
       // version, score or note is one operation; a package is several, and
       // an offer that would remove the last note and leave the work behind
       // is worse than no offer. Ctrl+Z still walks them back one at a time.
-      if (writesOf(applied) === 1) announceEdited({ client, message, refresh: disturbed })
+      if (gesture === true || writesOf(applied) === 1)
+        announceEdited({ client, message, refresh: disturbed })
       else say.ok(message)
       // Kept in part: a field the register would not take. Said beside the
       // "kept", which never covers a field that was not written (v0.116).

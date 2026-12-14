@@ -101,3 +101,11 @@ fact and writes it at once, as one gesture the person can take back with one
 undo, with a line in the history naming the client. What a person makes is
 still only proposed. See
 [ADR 0103](0103-an-agent-records-what-happened-outside-kilna.md).
+
+## Amended by ADR 0104 (v0.184)
+
+Many proposals made in one pass - each item a `propose_*` call - land as one
+card in the agent's chat rather than a card in a chat per work: kept whole or
+item by item, as one gesture one undo takes back. The agent reads what became
+of its proposals with `proposals`. See
+[ADR 0104](0104-many-proposals-land-as-one-card.md).

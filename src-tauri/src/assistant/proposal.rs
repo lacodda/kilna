@@ -424,6 +424,35 @@ pub enum Proposal {
     /// folder under a name of the work's and given its role. Made by
     /// `propose_media`, into the chat named after the agent.
     Media { items: Vec<MediaItem> },
+    /// Many proposals in one, each on its own work or on none (v0.184, ADR
+    /// 0104): an agent's `propose_batch`, into the chat named after it.
+    /// Applied whole - one gesture, one undo - or item by item (`item:N`),
+    /// the items left out turned down with it.
+    Batch { items: Vec<BatchedProposal> },
+}
+
+/// One proposal of a [`Proposal::Batch`]: what its own tool would have put in
+/// a chat on its work, kept here instead.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+pub struct BatchedProposal {
+    /// The work it is on; none for a new work, a note on nothing, the canon.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub work_id: Option<String>,
+    /// That work's title, for the card. Shown, never read back.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub work_title: Option<String>,
+    /// The tool that proposed it: `propose_note`, `propose_version`.
+    pub tool: String,
+    pub proposal: Box<Proposal>,
+    /// The text its message would have carried: a version's or a note's own
+    /// words, kept verbatim; a rendering of a package a person reads.
+    pub body: String,
+    /// The agent's word on it, when it gave one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub note: Option<String>,
 }
 
 /// One file of a media proposal.
