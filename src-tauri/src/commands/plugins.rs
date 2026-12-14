@@ -32,7 +32,7 @@ pub fn running_count() -> usize {
 
 /// Where plugins are looked for: the application's directory, not a space's -
 /// a plugin is installed on this machine, whatever space is open.
-fn plugin_directory(state: &AppState) -> std::path::PathBuf {
+pub(super) fn plugin_directory(state: &AppState) -> std::path::PathBuf {
     state.app_dir().to_path_buf()
 }
 
@@ -188,19 +188,21 @@ fn length_for(
 
 /// A plugin found, on and able to run one of its commands, with what every
 /// run of it is handed besides its subject.
-struct Ready {
+pub(super) struct Ready {
     executable: String,
-    path: std::path::PathBuf,
+    pub(super) path: std::path::PathBuf,
     /// What was set for it, the defaults of the rest, and its secrets.
-    settings: Map<String, Value>,
+    pub(super) settings: Map<String, Value>,
     /// The command's allowance.
     limit: std::time::Duration,
     /// The plugin and its version, as what it heard is credited.
     heard_by: String,
+    /// Whether it keeps files: a storage plugin (v0.193, ADR 0113).
+    pub(super) storage: bool,
 }
 
 /// The plugin named, ready to run `command` - or why it cannot be.
-fn ready(state: &AppState, executable: &str, command: &str) -> Result<Ready> {
+pub(super) fn ready(state: &AppState, executable: &str, command: &str) -> Result<Ready> {
     let found = plugin::find(&plugin_directory(state), executable)
         .ok_or_else(|| Error::not_found("plugin", executable.to_owned()))?;
     if !found.usable {
@@ -228,12 +230,17 @@ fn ready(state: &AppState, executable: &str, command: &str) -> Result<Ready> {
         Some(manifest) => format!("{} {}", found.executable, manifest.version),
         None => found.executable.clone(),
     };
+    let storage = found
+        .manifest
+        .as_ref()
+        .is_some_and(|manifest| manifest.storage.is_some());
     Ok(Ready {
         executable: found.executable,
         path: std::path::PathBuf::from(found.path),
         settings,
         limit,
         heard_by,
+        storage,
     })
 }
 

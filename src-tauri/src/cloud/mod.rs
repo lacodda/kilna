@@ -8,6 +8,7 @@
 //! test's own.
 
 pub mod carry;
+pub mod marks;
 pub mod queue;
 pub mod record;
 pub mod stock;
@@ -67,6 +68,7 @@ pub struct Placed {
 /// How a file stands with the cloud, as the Files tab marks it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(rename = "CloudStanding")]
 pub enum Standing {
     /// Here and there, the same.
     Up,
@@ -135,4 +137,39 @@ pub fn local_of(root: &Path, written: &str) -> PathBuf {
         .split('/')
         .filter(|step| !step.is_empty())
         .fold(root.to_path_buf(), |path, step| path.join(step))
+}
+
+/// Every file under the media folder `root` the space lists - what the
+/// system keeps in a folder and what the space hides left out - at any
+/// depth, with how it stands: what *Send everything* reads (task 3204).
+/// No bound on the count or the depth: a year of a channel is thousands of
+/// files, and a file the walk stopped short of would never go up.
+pub fn files_under(root: &Path, hidden: &[String]) -> Vec<(PathBuf, crate::file_index::Stand)> {
+    let mut found = Vec::new();
+    let mut pending = vec![root.to_path_buf()];
+    while let Some(dir) = pending.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if crate::folder::is_the_systems(&name) {
+                continue;
+            }
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            let path = entry.path();
+            if kind.is_dir() {
+                pending.push(path);
+            } else if kind.is_file()
+                && !crate::profile::config::is_hidden(&name, hidden)
+                && let Some(stand) = crate::file_index::stand_of(&path)
+            {
+                found.push((path, stand));
+            }
+        }
+    }
+    found.sort_by(|a, b| a.0.cmp(&b.0));
+    found
 }

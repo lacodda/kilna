@@ -70,6 +70,11 @@ pub struct Transfer {
     pub error: Option<Value>,
     #[serde(skip)]
     pub language: Option<String>,
+    /// Where it is on the disk, or will be - what the window matches its
+    /// tiles by. Filled in for the window, never kept.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub path: Option<String>,
 }
 
 const COLUMNS: &str = "id, written, direction, free, size, state, share, error, language";
@@ -86,6 +91,7 @@ fn of_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Transfer> {
         share: row.get(6)?,
         error: error.and_then(|text| serde_json::from_str(&text).ok()),
         language: row.get(8)?,
+        path: None,
     })
 }
 

@@ -23,6 +23,7 @@ use crate::error::{Error, Result};
 
 /// One thing a cloud holds: a file with its size, or a folder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(rename = "CloudEntry")]
 pub struct Entry {
     /// Its whole path in the cloud: absolute, `/` between the steps.
     pub path: String,

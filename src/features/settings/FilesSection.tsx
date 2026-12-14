@@ -1,4 +1,3 @@
-import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { nameExample } from '@/lib/api/folders'
@@ -27,6 +26,8 @@ import { MediaFolderField } from '@/features/settings/MediaFolderField'
 import { say } from '@/lib/useProfile'
 import { DuplicatesField } from '@/features/settings/Upkeep'
 import { useProfileDraft } from '@/features/settings/useProfileDraft'
+import { Choice, Row } from '@/features/settings/FieldRow'
+import { CloudSection } from '@/features/settings/CloudSection'
 
 /** The variables a template fills, by their English names. */
 const VARIABLES = ['title', 'kind', 'role', 'n', 'date', 'original'] as const
@@ -195,6 +196,11 @@ export function FilesSection() {
                 in (v0.191). */}
             <DuplicatesField />
           </Section>
+
+          <CloudSection
+            cloud={files.cloud ?? fallback?.cloud}
+            onChange={(cloud) => change({ cloud })}
+          />
         </>
       )}
     </div>
@@ -308,37 +314,6 @@ function NamingFields({
         {t('filesSettings.stripTails')}
       </Checkbox>
       <p className="text-xs text-dim">{t('filesSettings.stripTailsHint')}</p>
-    </div>
-  )
-}
-
-/** A choice and the line that says what it does. */
-function Choice({ label, hint }: { label: string; hint: string }) {
-  return (
-    <span className="flex flex-col">
-      <span className="text-sm text-text">{label}</span>
-      <span className="text-xs text-dim">{hint}</span>
-    </span>
-  )
-}
-
-function Row({
-  label,
-  wide = false,
-  children,
-}: {
-  label: string
-  wide?: boolean
-  children: ReactNode
-}) {
-  // A row, not a `<label>`: the control names itself, and a label around a
-  // group of chips would forward a click on its words to the first chip.
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span aria-hidden className="w-40 shrink-0 text-dim">
-        {label}
-      </span>
-      <div className={wide ? 'min-w-64 flex-1' : undefined}>{children}</div>
     </div>
   )
 }

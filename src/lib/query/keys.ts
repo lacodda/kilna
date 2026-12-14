@@ -140,6 +140,12 @@ export const keys = {
    *  prefix: what refreshes a work's files refreshes the folder beside them,
    *  and a new media folder refreshes every work's at once. */
   folderFor: (workId: string) => ['assets', 'folder', workId] as const,
+  /** Under the work's folder: a file freed or brought back changes both. */
+  workCloud: (workId: string) => ['assets', 'folder', workId, 'cloud'] as const,
+  /** What waits to go to the cloud or come back, in the open space. */
+  cloudTransfers: ['cloudTransfers'] as const,
+  /** The storage plugins on this machine. */
+  cloudStorages: ['cloudStorages'] as const,
   /** A work's files as one list (v0.189): its records and its folder's
    *  files. Under the work's assets, so what refreshes its records
    *  refreshes the list. */

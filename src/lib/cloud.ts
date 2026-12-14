@@ -1,0 +1,188 @@
+import { fileSrc } from '@/lib/api/assets'
+import type { CloudMark, CloudPreview, Transfer, WorkCloud } from '@/lib/api/types'
+import { categoryOf, type FileEntry } from '@/lib/fileList'
+import { extensionOf, mediaKindOf } from '@/lib/media'
+
+/*
+ * A work's files and the space's cloud, as the Files tab draws them (v0.193,
+ * ADR 0113): what the cloud holds of each file, what is on its way up or
+ * back, and the files whose places on the disk were freed - drawn where they
+ * were, by the picture kept of them, with the way to bring them back.
+ */
+
+/** The longest side of the picture kept of a file whose place is freed. */
+const PREVIEW_SIDE = 400
+
+/** How long a picture is waited for before the file is freed without one. */
+const PATIENCE = 15_000
+
+/** A path as one place: the same file however its separators run, and in
+ *  any case on Windows, whose disks do not tell `A` from `a`. */
+function placeKey(path: string): string {
+  const forward = path.replaceAll('\\', '/')
+  return /^[a-zA-Z]:\//.test(forward) ? forward.toLowerCase() : forward
+}
+
+/** Whether a file is only in the cloud: its place on the disk is free. */
+export function isGhost(entry: FileEntry): boolean {
+  return entry.cloud === 'onlyThere'
+}
+
+/** Whether a transfer is still to happen or happening. */
+export function isPending(transfer: Transfer | undefined): boolean {
+  return transfer !== undefined && transfer.state !== 'failed'
+}
+
+/**
+ * A work's files with what the cloud holds of them, and the files only the
+ * cloud holds now among them, where they were.
+ *
+ * A file attached to the work whose place was freed is not missing: its
+ * record names a file in the cloud, and it is drawn as one, not as a file
+ * to look for.
+ */
+export function withCloud(
+  entries: readonly FileEntry[],
+  cloud: WorkCloud | undefined,
+  transfers: readonly Transfer[] | undefined,
+): FileEntry[] {
+  const marks = new Map<string, CloudMark>()
+  for (const mark of cloud?.marks ?? []) marks.set(placeKey(mark.path), mark)
+  const going = new Map<string, Transfer>()
+  for (const transfer of transfers ?? []) {
+    if (transfer.path !== undefined) going.set(placeKey(transfer.path), transfer)
+  }
+  const drawn = new Set<string>()
+  const marked = entries.map((entry): FileEntry => {
+    const key = placeKey(entry.path)
+    const mark = marks.get(key)
+    const transfer = going.get(key)
+    if (mark === undefined && transfer === undefined) return entry
+    drawn.add(key)
+    const ghost = mark?.standing === 'onlyThere'
+    return {
+      ...entry,
+      cloud: mark?.standing,
+      preview: mark?.preview,
+      transfer,
+      missing: ghost ? undefined : entry.missing,
+    }
+  })
+  for (const mark of cloud?.marks ?? []) {
+    const key = placeKey(mark.path)
+    if (mark.standing !== 'onlyThere' || drawn.has(key)) continue
+    marked.push(ghostOf(mark, going.get(key)))
+  }
+  return marked
+}
+
+/** A file only the cloud holds, as an entry of the work's folder. */
+function ghostOf(mark: CloudMark, transfer: Transfer | undefined): FileEntry {
+  const cut = mark.relative.lastIndexOf('/')
+  const name = mark.relative.slice(cut + 1)
+  return {
+    key: `cloud:${placeKey(mark.path)}`,
+    name,
+    path: mark.path,
+    ending: extensionOf(name),
+    category: categoryOf(name),
+    place: cut === -1 ? '' : mark.relative.slice(0, cut),
+    roles: [],
+    size: mark.size,
+    lies: 'folder',
+    relative: mark.relative,
+    cloud: 'onlyThere',
+    preview: mark.preview,
+    transfer,
+  }
+}
+
+/**
+ * The picture a file is kept by once its place is freed: the picture
+ * itself, or a frame a second into the clip, its longest side
+ * `PREVIEW_SIDE`, as JPEG. Nothing for a sound or a file the window cannot
+ * draw - such a file is freed all the same, and drawn by its kind.
+ *
+ * The window draws it because kilna's core reads no picture and no clip
+ * (no ffmpeg in the core, 2026-09-11). It can: the asset protocol answers
+ * the window's origin, so a frame drawn on a canvas may be read back.
+ */
+export async function previewOf(path: string): Promise<CloudPreview | null> {
+  const kind = mediaKindOf(path)
+  if (kind !== 'picture' && kind !== 'clip') return null
+  try {
+    const bytes = await within(kind === 'picture' ? fromPicture(path) : fromClip(path))
+    return bytes === null ? null : { path, bytes: Array.from(bytes) }
+  } catch {
+    return null
+  }
+}
+
+function within<T>(work: Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('the picture took too long')), PATIENCE)
+    work.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (cause: unknown) => {
+        clearTimeout(timer)
+        reject(cause instanceof Error ? cause : new Error(String(cause)))
+      },
+    )
+  })
+}
+
+async function fromPicture(path: string): Promise<Uint8Array | null> {
+  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const loaded = new Image()
+    loaded.crossOrigin = 'anonymous'
+    loaded.onload = () => resolve(loaded)
+    loaded.onerror = () => reject(new Error('the picture could not be read'))
+    loaded.src = fileSrc(path)
+  })
+  return drawn(image, image.naturalWidth, image.naturalHeight)
+}
+
+async function fromClip(path: string): Promise<Uint8Array | null> {
+  const video = document.createElement('video')
+  try {
+    await new Promise<void>((resolve, reject) => {
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.preload = 'auto'
+      // A second in, or a tenth of a shorter clip: past a fade from black.
+      video.onloadedmetadata = () => {
+        video.currentTime = Math.min(1, (Number.isFinite(video.duration) ? video.duration : 0) / 10)
+      }
+      video.onseeked = () => resolve()
+      video.onerror = () => reject(new Error('the clip could not be read'))
+      video.src = fileSrc(path)
+    })
+    return await drawn(video, video.videoWidth, video.videoHeight)
+  } finally {
+    // Let go of the clip, which the window would otherwise keep reading.
+    video.removeAttribute('src')
+    video.load()
+  }
+}
+
+async function drawn(
+  source: CanvasImageSource,
+  wide: number,
+  tall: number,
+): Promise<Uint8Array | null> {
+  if (wide === 0 || tall === 0) return null
+  const scale = Math.min(1, PREVIEW_SIDE / Math.max(wide, tall))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(wide * scale))
+  canvas.height = Math.max(1, Math.round(tall * scale))
+  const context = canvas.getContext('2d')
+  if (context === null) return null
+  context.drawImage(source, 0, 0, canvas.width, canvas.height)
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', 0.82),
+  )
+  return blob === null ? null : new Uint8Array(await blob.arrayBuffer())
+}

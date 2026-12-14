@@ -1,7 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { open } from '@tauri-apps/plugin-dialog'
-import type { Asset, WorkFile, WorkFiles, WorkFolder } from '@/lib/api/types'
+import type {
+  Asset,
+  CloudMark,
+  CloudSend,
+  CloudStanding,
+  WorkFile,
+  WorkFiles,
+  WorkFolder,
+} from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
@@ -891,5 +899,127 @@ describe('naming the files by the template (v0.191)', () => {
         name: en.naming.confirm_other.replace('{{count}}', '0'),
       }),
     ).toBeDisabled()
+  })
+})
+
+describe("the space's cloud (v0.193)", () => {
+  /** What the cloud holds of a file of the work's folder. */
+  const held = (relative: string, standing: CloudStanding, preview?: string): CloudMark => ({
+    path: `${FOLDER}\\${relative.replaceAll('/', '\\')}`,
+    relative,
+    size: 1024,
+    standing,
+    preview,
+  })
+
+  it('marks a file the cloud holds, and draws one only there where it was, to bring back', async () => {
+    folder = FOUND
+    files = [onDisk('still.png'), onDisk('notes.md')]
+    backend = mockBackend({
+      ...answers(),
+      work_cloud: () => ({
+        on: true,
+        marks: [
+          held('still.png', 'up'),
+          held('clip/v1/take-2.mp4', 'onlyThere', 'C:/ws/media/cloud/0a1b.jpg'),
+        ],
+      }),
+      cloud_fetch: () => ({ count: 1, bytes: 1024, skipped: [] }),
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('take-2.mp4')
+    await settled(client)
+
+    expect(within(tileOf('still.png')).getByLabelText(en.cloud.mark.up)).toBeVisible()
+    // Freed: drawn by the picture kept of it, among the work's videos.
+    const ghost = tileOf('take-2.mp4')
+    expect(within(ghost).getByLabelText(en.cloud.mark.onlyThere)).toBeVisible()
+    expect(within(ghost).getByRole('img', { name: 'take-2.mp4' })).toHaveAttribute(
+      'src',
+      expect.stringContaining('0a1b.jpg'),
+    )
+    expect(headings()).toContain(`${en.files.category.video} · 1`)
+
+    // A click brings it back, rather than opening what is not there.
+    fireEvent.click(
+      within(ghost).getByRole('button', {
+        name: en.cloud.fetchNamed.replace('{{name}}', 'take-2.mp4'),
+      }),
+    )
+    await waitFor(() =>
+      expect(backend.argsOf('cloud_fetch')).toEqual([
+        { paths: [`${FOLDER}\\clip\\v1\\take-2.mp4`], language: 'en' },
+      ]),
+    )
+  })
+
+  it("frees the work's space, all but the cover, once asked", async () => {
+    folder = FOUND
+    files = [onDisk('still.png', { roles: ['cover'] }), onDisk('notes.md'), onDisk('lyrics.txt')]
+    backend = mockBackend({
+      ...answers(),
+      work_cloud: () => ({ on: true, marks: [] }),
+      cloud_send: () => ({ count: 2, bytes: 2048, skipped: [] }),
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('notes.md')
+    await settled(client)
+
+    fireEvent.click(screen.getByRole('button', { name: en.cloud.freeWork }))
+    const question = await screen.findByRole('alertdialog')
+    expect(question).toHaveTextContent(en.cloud.freeWorkTitle_other.replace('{{count}}', '2'))
+    fireEvent.click(within(question).getByRole('button', { name: en.cloud.freeWorkConfirm }))
+    await waitFor(() => expect(backend.argsOf('cloud_send')).toHaveLength(1))
+    const [{ request }] = backend.argsOf('cloud_send') as [{ request: CloudSend }]
+    expect(request.paths).toEqual([`${FOLDER}\\notes.md`, `${FOLDER}\\lyrics.txt`])
+    expect(request.free).toBe(true)
+    // A text has no picture to keep: it is freed and drawn by its kind.
+    expect(request.previews).toEqual([])
+  })
+
+  it('says how far a file on its way has gone, and stops it from its menu', async () => {
+    folder = FOUND
+    files = [onDisk('notes.md')]
+    backend = mockBackend({
+      ...answers(),
+      work_cloud: () => ({ on: true, marks: [] }),
+      cloud_transfers: () => [
+        {
+          id: 't-1',
+          written: 'songs/Harbour lights/notes.md',
+          direction: 'up',
+          free: false,
+          size: 1024,
+          state: 'running',
+          share: 0.4,
+          path: `${FOLDER}\\notes.md`,
+        },
+      ],
+      cloud_cancel: () => null,
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('notes.md')
+    await settled(client)
+
+    expect(
+      await within(tileOf('notes.md')).findByLabelText(en.cloud.mark.goingUp),
+    ).toHaveTextContent('40%')
+    fireEvent.contextMenu(tileOf('notes.md'))
+    expect(screen.queryByRole('menuitem', { name: en.cloud.menu.free })).toBeNull()
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.cloud.menu.stopUp }))
+    await waitFor(() => expect(backend.argsOf('cloud_cancel')).toEqual([{ id: 't-1' }]))
+  })
+
+  it('offers no cloud to a space that keeps none', async () => {
+    folder = FOUND
+    files = [onDisk('notes.md')]
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('notes.md')
+    await settled(client)
+
+    expect(screen.queryByRole('button', { name: en.cloud.freeWork })).toBeNull()
+    fireEvent.contextMenu(tileOf('notes.md'))
+    await screen.findByRole('menuitem', { name: en.files.menu.rename })
+    expect(screen.queryByRole('menuitem', { name: en.cloud.menu.send })).toBeNull()
   })
 })

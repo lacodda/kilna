@@ -27,7 +27,8 @@ pub const BATCHES_EVENT: &str = "app:batches";
 pub fn current(state: &AppState) -> Activity {
     Activity::of(
         state.runs().active(),
-        super::plugins::running_count(),
+        // A file on its way to the cloud or back is a run as a plugin's is.
+        super::plugins::running_count() + super::cloud::running_count(),
         state.queue().len(),
     )
 }

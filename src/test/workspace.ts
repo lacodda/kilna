@@ -1209,6 +1209,10 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     // How a space keeps its files when it has not said (v0.191), and what
     // a naming calls an example file: the template filled in plainly.
     files_config_default: () => filesConfig(),
+    // A space keeps its files in no cloud until it says (v0.193).
+    work_cloud: () => ({ on: false, marks: [] }),
+    cloud_transfers: () => [],
+    cloud_storages: () => [],
     name_example: ({ naming, file }) => {
       const { template } = naming as Naming
       const { title, kind, role, original } = file as ExampleFile
@@ -1519,7 +1523,7 @@ export function simpleVideoPlugin(): Plugin {
 /** kilna's own short style (v0.168), as the backend gives it to a space that
  *  set none: what the constructor opens on. */
 /** kilna's own way of keeping a space's files, as `FilesConfig::default`. */
-function filesConfig(): FilesConfig {
+export function filesConfig(): FilesConfig {
   return {
     view: 'tiles',
     hidden: ['*.alignment.json', '*.part', '*.crdownload', '*.tmp'],
@@ -1533,6 +1537,7 @@ function filesConfig(): FilesConfig {
     },
     naming: { by_template: true, template: '{title} - {role} {n}', strip_tails: true },
     duplicates: { scope: 'work', action: 'skip' },
+    cloud: { folder: '', freed: 'recycleBin' },
   }
 }
 

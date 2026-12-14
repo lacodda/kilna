@@ -4614,6 +4614,18 @@
     "naming": {
       "noTemplate": "The space names no files by a template.",
       "sharedFolder": "This folder is shared by several works: each names its own files."
+    },
+    "cloud": {
+      "fileMissing": "There is no file at “{{path}}” to send.",
+      "notThere": "The cloud does not hold “{{path}}” after all, so nothing was freed.",
+      "sizeDiffers": "The cloud holds “{{path}}” at {{there}} bytes and the file is {{size}}: it did not go whole.",
+      "changedWhileSending": "“{{path}}” changed while it was on its way. Send it again.",
+      "notKnown": "kilna knows of nothing in the cloud at “{{path}}”.",
+      "localDiffers": "Another file is already at “{{path}}”, and it was left as it is.",
+      "notHere": "“{{path}}” did not come back whole.",
+      "notFreed": "“{{path}}” is in the cloud, but its space could not be freed: {{cause}}",
+      "noPlace": "The space keeps its files in no cloud. Choose a storage plugin and a folder in Settings, under Files.",
+      "notStorage": "The plugin “{{plugin}}” keeps no files: choose a storage plugin, such as kilna-plugin-mega."
     }
   },
   "proposalBody": {
@@ -7133,5 +7145,92 @@
     "moveFailed": "Could not move the media folder.",
     "moved_one": "Media folder moved, {{count}} folder with it.",
     "moved_other": "Media folder moved, {{count}} folders with it."
+  },
+  "cloud": {
+    "sendFailed": "Could not send to the cloud",
+    "fetchFailed": "Could not bring the file back",
+    "cancelFailed": "Could not stop it",
+    "retryFailed": "Could not try again",
+    "askedUp_one": "{{count}} file goes to the cloud ({{size}})",
+    "askedUp_other": "{{count}} files go to the cloud ({{size}})",
+    "askedFree_one": "{{count}} file goes to the cloud and leaves the disk once it is there ({{size}})",
+    "askedFree_other": "{{count}} files go to the cloud and leave the disk once they are there ({{size}})",
+    "askedDown": "“{{name}}” is coming back from the cloud",
+    "fetchNamed": "Bring {{name}} back from the cloud",
+    "freeWork": "Free space",
+    "freeWorkTitle_one": "Free the space of {{count}} file?",
+    "freeWorkTitle_other": "Free the space of {{count}} files?",
+    "freeWorkBody_one": "{{count}} file ({{size}}) goes to the cloud and leaves the disk only once the cloud holds it whole. A picture keeps its place here, and a click brings it back. The cover stays.",
+    "freeWorkBody_other": "{{count}} files ({{size}}) go to the cloud and each leaves the disk only once the cloud holds it whole. A picture keeps each one's place here, and a click brings it back. The cover stays.",
+    "freeWorkConfirm": "Free space",
+    "mark": {
+      "up": "In the cloud",
+      "changed": "Changed since it went to the cloud",
+      "onlyThere": "Only in the cloud: click to bring it back",
+      "waitingUp": "Waiting to go to the cloud",
+      "waitingDown": "Waiting to come back from the cloud",
+      "goingUp": "Going to the cloud",
+      "comingDown": "Coming back from the cloud",
+      "failedUp": "Did not go to the cloud: {{reason}}",
+      "failedDown": "Did not come back: {{reason}}"
+    },
+    "menu": {
+      "send": "Send to the cloud",
+      "sendAgain": "Send to the cloud again",
+      "free": "Free its space",
+      "fetch": "Bring back from the cloud",
+      "stopUp": "Stop sending",
+      "stopDown": "Stop bringing back",
+      "retry": "Try again"
+    }
+  },
+  "cloudSettings": {
+    "title": "Cloud",
+    "hint": "Keep the space's files in a cloud as well, and free the disk of those you no longer work on. A file leaves the disk only once the cloud holds it whole.",
+    "plugin": "Storage plugin",
+    "none": "None: files stay on the disk only",
+    "unusable": "{{service}} (cannot be used)",
+    "turnedOff": "{{service}} (turned off)",
+    "missing": "{{plugin}} (not on this machine)",
+    "noPlugin": "No storage plugin is installed. Put one, such as kilna-plugin-mega, beside kilna, and it appears here and under Plugins.",
+    "folder": "Folder in the cloud",
+    "folderPlaceholder": "/kilna/My space",
+    "folderHint": "A file goes to the same place under this folder as it has under the media folder, so the cloud reads like the disk without kilna.",
+    "freed": "A file whose space is freed",
+    "freedAs": {
+      "recycleBin": "Goes to the recycle bin",
+      "recycleBinHint": "The space comes back once the bin is emptied, and a slip of the hand can still be undone there.",
+      "delete": "Is deleted",
+      "deleteHint": "The space comes back at once. The cloud keeps the file."
+    },
+    "take": "Take what is there",
+    "taking": "Reading the cloud…",
+    "takeHint": "Take what is there reads the cloud folder and marks every file the disk has at the same size as in the cloud, sending nothing. Send everything sends what the cloud lacks, one file at a time, and goes on after a restart.",
+    "everything": "Send everything",
+    "everythingThere": "The cloud holds every file already",
+    "everythingHint": "One file at a time, in the background. The queue is below.",
+    "saveFirst": "Save the profile to use this place.",
+    "noFolder": "Choose a folder: a space's files are never put at the top of a cloud.",
+    "takeFailed": "Could not read the cloud",
+    "everythingFailed": "Could not send the files",
+    "stock": "In the cloud already: {{matched}} · only there: {{onlyThere}} · not as on the disk: {{changed}}",
+    "stockChanged": "Not as on the disk: {{paths}}",
+    "stockLost_one": "{{count}} file kilna had in the cloud is gone from it and is not on the disk either: {{paths}}",
+    "stockLost_other": "{{count}} files kilna had in the cloud are gone from it and are not on the disk either: {{paths}}",
+    "queueEmpty": "Nothing waits to go to the cloud or come back.",
+    "queue_one": "{{count}} file to go ({{size}})",
+    "queue_other": "{{count}} files to go ({{size}})",
+    "queueLabel": "Files on their way to the cloud and back",
+    "retry_one": "Try {{count}} failed again",
+    "retry_other": "Try {{count}} failed again",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more",
+    "state": {
+      "waiting": "waiting",
+      "running": "going",
+      "failed": "failed"
+    },
+    "freeing": "then freed",
+    "progress": "How far {{name}} has gone"
   }
 }

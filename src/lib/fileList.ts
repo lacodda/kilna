@@ -1,4 +1,4 @@
-import type { Asset, Lies, WorkFile } from '@/lib/api/types'
+import type { Asset, CloudStanding, Lies, Transfer, WorkFile } from '@/lib/api/types'
 import { extensionOf } from '@/lib/media'
 
 /*
@@ -73,6 +73,13 @@ export interface FileEntry {
   scene?: number
   /** Its other names inside the work's folder: hard links of one file. */
   also?: string[]
+  /** How it stands with the space's cloud (v0.193): up, changed since it
+   *  went, or only there - its place on the disk freed. */
+  cloud?: CloudStanding
+  /** For a file only in the cloud, the picture kept of it. */
+  preview?: string
+  /** On its way to the cloud or back, or failed to go. */
+  transfer?: Transfer
 }
 
 /** The group of the files kept among the space's own copies - a name no

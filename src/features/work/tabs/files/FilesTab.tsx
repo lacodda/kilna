@@ -5,6 +5,8 @@ import { open } from '@tauri-apps/plugin-dialog'
 import {
   BookImage,
   CircleCheck,
+  CloudDownload,
+  CloudUpload,
   CopyMinus,
   FolderInput,
   FolderOpen,
@@ -24,6 +26,10 @@ import {
   renameAsset,
 } from '@/lib/api/assets'
 import { renameWorkFile, trashFolderFile } from '@/lib/api/folders'
+import { cloudCancel, cloudFetch, cloudRetry, cloudSend } from '@/lib/api/cloud'
+import i18n from '@/i18n'
+import { isGhost, isPending, previewOf, withCloud } from '@/lib/cloud'
+import { formatBytes } from '@/lib/format'
 import type { Asset, Work, WorkFolder } from '@/lib/api/types'
 import { updateWork } from '@/lib/api/works'
 import { announceEdited } from '@/lib/edited'
@@ -132,10 +138,23 @@ export function FilesTab({ work }: Props) {
 
   const files = useQuery(queries.files(work.id))
   const folder = files.data?.folder
-  const entries = useMemo(() => (files.data?.files ?? []).map(entryOfWorkFile), [files.data])
+  // How the work's files stand with the space's cloud (v0.193): marked on
+  // them, and the files only the cloud holds drawn where they were.
+  const cloud = useQuery(queries.workCloud(work.id)).data
+  const transfers = useQuery({ ...queries.cloudTransfers(), enabled: cloud?.on === true }).data
+  const entries = useMemo(
+    () => withCloud((files.data?.files ?? []).map(entryOfWorkFile), cloud, transfers),
+    [files.data, cloud, transfers],
+  )
   const groups = arrange(entries, look)
   const worn = entries.find((entry) => entry.roles.includes('cover'))
-  const pictures = entries.filter((entry) => entry.category === 'image' && entry.missing !== true)
+  const pictures = entries.filter(
+    (entry) => entry.category === 'image' && entry.missing !== true && !isGhost(entry),
+  )
+  // What freeing the work's space would send and free: every file of its
+  // folder on the disk but the cover it wears.
+  const freeable = entries.filter((entry) => canFree(entry, cloud?.on === true))
+  const [freeing, setFreeing] = useState(false)
 
   // What a change to a file of the work disturbs: the list, the folder's
   // own reading, every cover, and the tab's number.
@@ -265,6 +284,56 @@ export function FilesTab({ work }: Props) {
     onSuccess: (_, entry) => say.ok(t('folder.finished.madeIt', { name: entry.name })),
   })
 
+  // To the space's cloud (v0.193): kept here, or its place freed once it is
+  // there - with the picture it is known by from then on, drawn here.
+  const send = useAppMutation({
+    mutationFn: async ({ sent, free }: { sent: FileEntry[]; free: boolean }) => {
+      const previews = free
+        ? (await Promise.all(sent.map((entry) => previewOf(entry.path)))).flatMap((preview) =>
+            preview === null ? [] : [preview],
+          )
+        : []
+      return cloudSend({
+        paths: sent.map((entry) => entry.path),
+        free,
+        previews,
+        language: i18n.language,
+      })
+    },
+    failure: 'cloud.sendFailed',
+    refresh: [keys.cloudTransfers],
+    onSuccess: (asked, { free }) => {
+      setFreeing(false)
+      if (asked.count === 0) return
+      say.ok(
+        t(free ? 'cloud.askedFree' : 'cloud.askedUp', {
+          count: asked.count,
+          size: formatBytes(asked.bytes),
+        }),
+      )
+    },
+  })
+
+  // Back from the cloud to its place.
+  const bringBack = useAppMutation({
+    mutationFn: (entry: FileEntry) => cloudFetch([entry.path], i18n.language),
+    failure: 'cloud.fetchFailed',
+    refresh: [keys.cloudTransfers],
+    onSuccess: (_, entry) => say.ok(t('cloud.askedDown', { name: entry.name })),
+  })
+
+  const stop = useAppMutation({
+    mutationFn: (id: string) => cloudCancel(id),
+    failure: 'cloud.cancelFailed',
+    refresh: [keys.cloudTransfers],
+  })
+
+  const retry = useAppMutation({
+    mutationFn: cloudRetry,
+    failure: 'cloud.retryFailed',
+    refresh: [keys.cloudTransfers],
+  })
+
   // A file whose record lost it, found again (v0.189).
   const relink = useAppMutation({
     mutationFn: ({ entry, path }: { entry: FileEntry; path: string }) =>
@@ -340,10 +409,12 @@ export function FilesTab({ work }: Props) {
     covered &&
     entry.category === 'image' &&
     entry.missing !== true &&
+    !isGhost(entry) &&
     !entry.roles.includes('cover')
   const finishable = (entry: FileEntry) =>
     entry.lies === 'folder' &&
     entry.missing !== true &&
+    !isGhost(entry) &&
     (entry.category === 'video' || entry.category === 'audio') &&
     !entry.roles.includes('finished')
 
@@ -358,6 +429,11 @@ export function FilesTab({ work }: Props) {
   // press that carried a picture onto the cover opens nothing.
   const openEntry = (entry: FileEntry) => {
     if (carryJustEnded()) return
+    // Only in the cloud: the click brings it back, unless it is coming.
+    if (isGhost(entry)) {
+      if (!isPending(entry.transfer)) bringBack.mutate(entry)
+      return
+    }
     if (entry.missing === true) {
       setFinding(entry)
       return
@@ -369,11 +445,13 @@ export function FilesTab({ work }: Props) {
     setViewing(entry.key)
   }
   const openLabel = (entry: FileEntry) =>
-    entry.missing === true
-      ? t('files.missing.findNamed', { name: entry.name })
-      : sightOf(entry) === 'sound'
-        ? t('player.play', { name: entry.name })
-        : t('files.menu.viewNamed', { name: entry.name })
+    isGhost(entry)
+      ? t('cloud.fetchNamed', { name: entry.name })
+      : entry.missing === true
+        ? t('files.missing.findNamed', { name: entry.name })
+        : sightOf(entry) === 'sound'
+          ? t('player.play', { name: entry.name })
+          : t('files.menu.viewNamed', { name: entry.name })
 
   // Where a file lies, in words: the folder inside the work's, the space's
   // own copies, or the folder it was named in.
@@ -414,6 +492,12 @@ export function FilesTab({ work }: Props) {
   const menuOf = (entry: FileEntry): RowAction[] => {
     const optional = (wanted: boolean, action: RowAction) => (wanted ? [action] : [])
     const asset = entry.asset
+    if (isGhost(entry)) {
+      return [
+        ...cloudActions(entry),
+        { key: 'path', label: t('files.menu.copyPath'), onSelect: () => gestures.copyPath(entry) },
+      ]
+    }
     if (entry.missing === true) {
       return [
         { key: 'find', label: t('files.missing.find'), onSelect: () => setFinding(entry) },
@@ -458,6 +542,7 @@ export function FilesTab({ work }: Props) {
         label: t('files.menu.setCover'),
         onSelect: () => wear.mutate(entry),
       }),
+      ...cloudActions(entry),
       ...optional(asset !== undefined, {
         key: 'remove',
         label: entry.lies === 'media' ? t('files.detach') : t('files.menu.forget'),
@@ -470,6 +555,58 @@ export function FilesTab({ work }: Props) {
         danger: true,
         onSelect: () => setBinning(entry),
       }),
+    ]
+  }
+
+  // What can be done with a file and the space's cloud: send it up, free
+  // its place, bring it back; stop what is under way, try a failure again.
+  function cloudActions(entry: FileEntry): RowAction[] {
+    if (cloud?.on !== true || entry.lies !== 'folder') return []
+    const transfer = entry.transfer
+    if (transfer !== undefined && isPending(transfer)) {
+      return [
+        {
+          key: 'cloudStop',
+          label: transfer.direction === 'up' ? t('cloud.menu.stopUp') : t('cloud.menu.stopDown'),
+          onSelect: () => stop.mutate(transfer.id),
+        },
+      ]
+    }
+    const again: RowAction[] =
+      transfer?.state === 'failed'
+        ? [{ key: 'cloudRetry', label: t('cloud.menu.retry'), onSelect: () => retry.mutate() }]
+        : []
+    if (isGhost(entry)) {
+      return [
+        {
+          key: 'cloudFetch',
+          label: t('cloud.menu.fetch'),
+          onSelect: () => bringBack.mutate(entry),
+        },
+        ...again,
+      ]
+    }
+    if (entry.missing === true) return again
+    return [
+      ...again,
+      ...(entry.cloud === 'up'
+        ? []
+        : [
+            {
+              key: 'cloudSend',
+              label: entry.cloud === 'changed' ? t('cloud.menu.sendAgain') : t('cloud.menu.send'),
+              onSelect: () => send.mutate({ sent: [entry], free: false }),
+            },
+          ]),
+      ...(canFree(entry, true)
+        ? [
+            {
+              key: 'cloudFree',
+              label: t('cloud.menu.free'),
+              onSelect: () => send.mutate({ sent: [entry], free: true }),
+            },
+          ]
+        : []),
     ]
   }
 
@@ -491,6 +628,18 @@ export function FilesTab({ work }: Props) {
         {icon}
       </Button>
     )
+    if (isGhost(entry)) {
+      return isPending(entry.transfer)
+        ? []
+        : [
+            button(
+              t('cloud.menu.fetch'),
+              <CloudDownload aria-hidden />,
+              () => bringBack.mutate(entry),
+              bringBack.isPending,
+            ),
+          ]
+    }
     if (entry.missing === true) {
       return [
         button(t('files.missing.find'), <Search aria-hidden />, () => setFinding(entry)),
@@ -557,6 +706,12 @@ export function FilesTab({ work }: Props) {
               <Button size="sm" variant="ghost" onClick={() => setDoubling(true)}>
                 <CopyMinus aria-hidden />
                 {t('duplicates.find')}
+              </Button>
+            )}
+            {freeable.length > 0 && (
+              <Button size="sm" variant="ghost" onClick={() => setFreeing(true)}>
+                <CloudUpload aria-hidden />
+                {t('cloud.freeWork')}
               </Button>
             )}
             {!empty && namesByTemplate && folder?.state === 'found' && (
@@ -638,7 +793,9 @@ export function FilesTab({ work }: Props) {
       {twinDialog}
 
       <FileViewer
-        entries={groups.flatMap((group) => group.entries).filter((entry) => entry.missing !== true)}
+        entries={groups
+          .flatMap((group) => group.entries)
+          .filter((entry) => entry.missing !== true && !isGhost(entry))}
         current={viewing}
         onChange={setViewing}
         onOpenOutside={gestures.openOutside}
@@ -721,6 +878,22 @@ export function FilesTab({ work }: Props) {
         }}
       />
 
+      {/* Asked, because the files leave the disk: each once the cloud has
+          it, and kept by a picture - but a space freed is a space whose
+          files are a download away. */}
+      <ConfirmAction
+        open={freeing}
+        onOpenChange={setFreeing}
+        title={t('cloud.freeWorkTitle', { count: freeable.length })}
+        description={t('cloud.freeWorkBody', {
+          count: freeable.length,
+          size: formatBytes(freeable.reduce((sum, entry) => sum + entry.size, 0)),
+        })}
+        actionLabel={t('cloud.freeWorkConfirm')}
+        pending={send.isPending}
+        onConfirm={() => send.mutate({ sent: freeable, free: true })}
+      />
+
       {/* Asked, because it leaves the folder: to the system's recycle bin,
           where it can be brought back from - kilna's own undo does not
           reach a file on disk. */}
@@ -738,6 +911,22 @@ export function FilesTab({ work }: Props) {
         }}
       />
     </Frame>
+  )
+}
+
+/**
+ * Whether a file's place on the disk can be freed: a file of the work's
+ * folder that is there, not on its way anywhere, and not the cover the work
+ * wears - a card without its face is a card nobody finds (v0.193).
+ */
+function canFree(entry: FileEntry, on: boolean): boolean {
+  return (
+    on &&
+    entry.lies === 'folder' &&
+    entry.missing !== true &&
+    !isGhost(entry) &&
+    !isPending(entry.transfer) &&
+    !entry.roles.includes('cover')
   )
 }
 

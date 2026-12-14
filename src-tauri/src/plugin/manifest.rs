@@ -45,6 +45,7 @@ pub struct Manifest {
 
 /// What a storage plugin says of the cloud it keeps files in.
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[ts(rename = "StorageService")]
 pub struct Storage {
     /// The service, as the window names it: `MEGA`.
     pub service: String,
