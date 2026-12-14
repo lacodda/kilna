@@ -31,6 +31,7 @@ pub mod focus;
 pub mod idea;
 pub mod link;
 pub mod media;
+pub mod media_folder;
 pub mod note;
 pub mod period;
 pub mod plugin;

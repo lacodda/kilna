@@ -7,6 +7,7 @@ import { listReleaseAssets, listWorkAssets, listCovers } from '@/lib/api/assets'
 import {
   filesConfigDefault,
   mediaDirectory,
+  mediaMovePlan,
   mediaRoot,
   renamePlan,
   workFiles,
@@ -111,6 +112,7 @@ import { listDeletions } from '@/lib/api/trash'
 import type {
   CardFilter,
   CommentFilter,
+  MediaMoveRequest,
   IntakeRequest,
   Lens,
   NoteFilter,
@@ -244,6 +246,11 @@ export const queries = {
       refetchOnWindowFocus: 'always',
     }),
   mediaRoot: () => queryOptions({ queryKey: keys.mediaRoot, queryFn: mediaRoot }),
+  mediaMovePlan: (request: MediaMoveRequest) =>
+    queryOptions({
+      queryKey: keys.mediaMovePlan(request.to_root, JSON.stringify(request.templates)),
+      queryFn: () => mediaMovePlan(request),
+    }),
   /** Never changes while the app runs. */
   mediaDirectory: () =>
     queryOptions({ queryKey: keys.mediaDirectory, queryFn: mediaDirectory, staleTime: Infinity }),

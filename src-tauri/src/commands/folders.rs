@@ -7,6 +7,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 use super::active;
 use crate::error::{Error, Result};
+use crate::folder::relocate::{MediaMovePlan, MediaMoveRequest, MediaMoved, MediaShift};
 use crate::folder::{self, FolderMove, WorkFolder};
 use crate::state::AppState;
 use crate::work_files::WorkFiles;
@@ -43,6 +44,35 @@ pub fn set_media_root(
         allow(&app, root);
     }
     Ok(root)
+}
+
+/// What moving the media folder as asked would do (v0.192): which of the
+/// works' folders go where, what holds one back, what stays behind.
+#[tauri::command(async)]
+pub fn media_move_plan(
+    state: State<'_, AppState>,
+    request: MediaMoveRequest,
+) -> Result<MediaMovePlan> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    folder::relocate::plan(&conn, &profile_id, &request)
+}
+
+/// Move the media folder as the plan the person saw said: `seen` is its
+/// moves. One gesture, one undo.
+#[tauri::command(async)]
+pub fn move_media_folder(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    request: MediaMoveRequest,
+    seen: Vec<MediaShift>,
+) -> Result<MediaMoved> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    let moved =
+        crate::actions::media_folder::move_media_folder(&conn, &profile_id, &request, &seen)?;
+    allow(&app, &moved.root);
+    Ok(moved)
 }
 
 /// A work's folder on disk, and the files in it.

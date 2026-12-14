@@ -7,6 +7,10 @@ import type {
   FilesConfig,
   FolderFile,
   FolderMove,
+  MediaMovePlan,
+  MediaMoved,
+  MediaMoveRequest,
+  MediaShift,
   Merged,
   MergeSet,
   NameExample,
@@ -79,6 +83,15 @@ export const findDuplicates = (workId?: string) =>
 export const mergeFiles = (sets: MergeSet[]) => invoke<Merged>('merge_files', { sets })
 /** The files of a work's folder the space's template names otherwise, each
     with the name it would take (v0.191) - shown before anything moves. */
+/** What moving the media folder as asked would do (v0.192): which works'
+    folders go where, what holds one back, what stays behind. */
+export const mediaMovePlan = (request: MediaMoveRequest) =>
+  invoke<MediaMovePlan>('media_move_plan', { request })
+/** Move it as the plan the person saw said - `seen` is its moves: one
+    gesture, one undo. Refused when anything is held or the plan reads
+    otherwise now. */
+export const moveMediaFolder = (request: MediaMoveRequest, seen: MediaShift[]) =>
+  invoke<MediaMoved>('move_media_folder', { request, seen })
 export const renamePlan = (workId: string) => invoke<Renaming[]>('rename_plan', { workId })
 /** Rename them as shown: one gesture, one undo. Refused, with nothing
     renamed, when the folder no longer bears the plan. */

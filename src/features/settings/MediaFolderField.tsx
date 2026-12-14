@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { open } from '@tauri-apps/plugin-dialog'
@@ -10,6 +11,7 @@ import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
+import { MediaMoveDialog } from '@/features/settings/MediaMoveDialog'
 
 /**
  * The media folder (v0.93, ADR 0057): where this workspace keeps its media on
@@ -20,11 +22,15 @@ import { Skeleton } from '@/components/ui/skeleton'
  * every export, the way which profile is open is. What *is* the profile's - how a kind names its
  * folder - is listed under it as a reminder of where each work will look,
  * and edited where the rest of the kind is.
+ *
+ * Changing the folder points the workspace elsewhere and leaves the files
+ * where they are; moving it (v0.192) takes the works' folders along.
  */
 export function MediaFolderField() {
   const { t } = useTranslation()
   const { config } = useProfile()
   const root = useQuery(queries.mediaRoot())
+  const [moving, setMoving] = useState(false)
 
   const keep = useAppMutation({
     mutationFn: (path: string | null) => setMediaRoot(path),
@@ -73,6 +79,11 @@ export function MediaFolderField() {
           {root.data == null ? t('data.mediaFolderChoose') : t('data.mediaFolderChange')}
         </Button>
         {root.data != null && (
+          <Button className="self-start" disabled={keep.isPending} onClick={() => setMoving(true)}>
+            {t('data.mediaFolderMove')}
+          </Button>
+        )}
+        {root.data != null && (
           <Button
             variant="ghost"
             className="self-start"
@@ -83,6 +94,9 @@ export function MediaFolderField() {
           </Button>
         )}
       </div>
+      {root.data != null && moving && (
+        <MediaMoveDialog root={root.data} open={moving} onOpenChange={setMoving} />
+      )}
       {named.length > 0 && (
         <div className="flex flex-col gap-1">
           <p className="text-xs text-dim">{t('data.mediaFolderKinds')}</p>

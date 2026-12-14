@@ -198,6 +198,7 @@ pub fn reversible(kind: &str) -> bool {
             | "asset.relink"
             | "file.rename"
             | "file.renameAll"
+            | "media.move"
             | "file.merge"
             | "term.create"
             | "term.update"
@@ -698,6 +699,28 @@ pub(crate) fn reverse(
         "file.merge" => {
             let dropped: Vec<crate::actions::file::Dropped> = from_params(params, "dropped")?;
             apply(conn, |tx| crate::actions::file::merge_back(tx, &dropped))?;
+        }
+        // The media folder goes back, the works' folders with it, and the
+        // space has its old root and templates again (v0.192).
+        "media.move" => {
+            let id = required(params, "id")?;
+            let root_before = required(params, "rootBefore")?;
+            let root_after = required(params, "rootAfter")?;
+            let shifts: Vec<(String, String)> = from_params(params, "shifts")?;
+            let before: Option<crate::profile::config::ProfileConfig> = params
+                .get("before")
+                .map(|raw| serde_json::from_value(raw.clone()))
+                .transpose()?;
+            apply(conn, |tx| {
+                crate::folder::relocate::back(
+                    tx,
+                    &id,
+                    (&root_before, &root_after),
+                    before.as_ref(),
+                    &at,
+                    &shifts,
+                )
+            })?;
         }
         // Files named by the template get the names they had, and their
         // rows follow them back.

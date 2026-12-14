@@ -454,7 +454,32 @@ what followed the old one, so `Low Tide (2).wav` becomes `High Tide (2).wav`.
 Other works' files stay as they are, and a file whose new name is taken
 keeps the old one.
 
+Since v0.192 these moves are all or nothing: if one folder or file cannot
+move - a file open in a player, say - the ones before it go back, and
+nothing is left half in the old place and half in the new.
+
 See [ADR 0091](https://github.com/lacodda/kilna/blob/main/docs/adr/0091-a-works-folder-moves-only-when-asked-and-the-trash-remembers-it.md).
+
+### Moving the media folder
+
+**Settings → Files → Move…** (v0.192) moves the media folder somewhere else
+and takes the works' folders with it. Say where it goes, and - in the same
+step - change any kind's template to name its folders differently there:
+`Music/{month}/CN - {month}` under a shared folder can become `{month}`
+under a folder of the channel's own. The dialog shows each work's folder
+from where it is to where it goes and how many files it holds, says whether
+the move is a rename on one disk or a copy to another, and lists what stays
+behind: files under the old folder in no work's folder are not moved.
+
+A folder several works share moves once. A folder whose place is taken, or
+that cannot go where its works say, is held with the reason, and nothing
+moves until each is settled. The move is all or nothing: if one folder
+cannot move - a file open in a player, say - the ones before it go back.
+One undo puts every folder back, the records with them, and gives the space
+its old place and templates. **Change…** only points the space at another
+folder, for files you moved yourself.
+
+See [ADR 0112](https://github.com/lacodda/kilna/blob/main/docs/adr/0112-a-media-folder-moves-whole-or-not-at-all.md).
 
 ### Moving the folders to a new layout
 

@@ -1230,6 +1230,17 @@ fn an_undo_rebuilds_as_it_was_taken() {
     );
 }
 
+/// The folder a song's kind names, read off a workspace's active profile.
+fn song_folder(conn: &Connection) -> Option<String> {
+    let profile_id = profile::active(conn).unwrap().unwrap().id;
+    profile::config_for(conn, &profile_id)
+        .unwrap()
+        .work_kinds
+        .into_iter()
+        .find(|kind| kind.key == "song")
+        .and_then(|kind| kind.folder)
+}
+
 /// Files named by the template, and the naming taken back, rebuild: what was
 /// done on the disk was undone there, and a replay takes nothing of it back
 /// (v0.192 - the undo looked for the files and stopped the whole rebuild).
@@ -1278,4 +1289,68 @@ fn files_named_and_taken_back_rebuild() {
 
     assert!(report.unknown.is_empty(), "{:?}", report.unknown);
     assert_eq!(contents(&rebuilt), contents(&source));
+}
+
+/// A media folder moved with a template changed, and moved back: the
+/// template is the space's and rebuilds as it was left at each step; the
+/// root and the folders are this machine's (v0.192).
+#[test]
+fn a_media_folder_moved_and_back_rebuilds_its_templates() {
+    let source = workspace();
+    let profile_id = profile::active(&source).unwrap().unwrap().id;
+    let media = tempfile::tempdir().unwrap();
+    let (old, new) = (media.path().join("old"), media.path().join("new"));
+    std::fs::create_dir_all(&old).unwrap();
+    kilna_lib::folder::set_root(
+        &source,
+        &profile_id,
+        Some(&old.to_string_lossy()),
+        "2030-01-01T00:00:00.000Z",
+    )
+    .unwrap();
+    let mut config = profile::config_for(&source, &profile_id).unwrap();
+    for kind in &mut config.work_kinds {
+        if kind.key == "song" {
+            kind.folder = Some("{title}".into());
+        }
+    }
+    actions::profile::update_config(&source, &profile_id, &config).unwrap();
+    let config = profile::config_for(&source, &profile_id).unwrap();
+    let song = actions::work::create(
+        &source,
+        work::NewWork {
+            kind: "song".into(),
+            title: "Harbour lights".into(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    kilna_lib::folder::ensure(&source, &config, &song).unwrap();
+    let request = kilna_lib::folder::relocate::MediaMoveRequest {
+        to_root: new.to_string_lossy().into_owned(),
+        templates: vec![kilna_lib::folder::relocate::KindFolder {
+            kind: "song".into(),
+            folder: "songs/{title}".into(),
+        }],
+    };
+    let shown = kilna_lib::folder::relocate::plan(&source, &profile_id, &request).unwrap();
+    kilna_lib::actions::media_folder::move_media_folder(
+        &source,
+        &profile_id,
+        &request,
+        &shown.moves,
+    )
+    .unwrap();
+
+    let mut moved = workspace();
+    replay::rebuild(&source, &mut moved).unwrap();
+    assert_eq!(song_folder(&moved).as_deref(), Some("songs/{title}"));
+
+    let offer = kilna_lib::undo::last(&source).unwrap().unwrap();
+    kilna_lib::undo::undo(&source, &offer.operation_id).unwrap();
+    let mut back = workspace();
+    let report = replay::rebuild(&source, &mut back).unwrap();
+    assert!(report.unknown.is_empty(), "{:?}", report.unknown);
+    assert_eq!(song_folder(&back).as_deref(), Some("{title}"));
+    assert_eq!(contents(&back), contents(&source));
 }
