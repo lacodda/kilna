@@ -5,7 +5,10 @@ description: The record kilna keeps of what you did — the feed, the bell, a wo
 
 kilna writes down what happens to your work. Adding a work, renaming one,
 saving a version, scoring, planning a release, marking one as released,
-deleting anything and undoing it — each leaves one line in **History**.
+deleting anything and undoing it — each leaves one line in **History**. A
+work's status that follows from it is part of that line: a release going out
+is one line, not a second one saying the work is now released. A work it
+was made from, whose status follows too, gets a line of its own.
 
 The point is not bookkeeping. It is being able to answer *what happened to
 this, and when* three weeks later, when the toast that said so has long

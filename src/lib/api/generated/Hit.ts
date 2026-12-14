@@ -35,4 +35,11 @@ rank: number,
 /**
  * The card a fact belongs to: what opening the hit shows.
  */
-card_id?: string, };
+card_id?: string, 
+/**
+ * For a work found by something other than its title - a field, a tag,
+ * its cover's prompt - the words around what matched (v0.197). Three of
+ * six works found for a word in the owner's palette did not have it in
+ * their titles, and the row did not say why it was there.
+ */
+excerpt?: string, };

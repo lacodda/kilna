@@ -429,6 +429,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::register::unkeep_repeat,
             commands::comments::list_comments,
             commands::comments::comment_channels,
+            commands::comments::comment_state_counts,
             commands::comments::create_comment,
             commands::comments::update_comment,
             commands::comments::delete_comment,

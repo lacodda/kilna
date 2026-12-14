@@ -172,6 +172,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::comment::Comment,
         kilna_lib::comment::CommentFilter,
         kilna_lib::comment::CommentPatch,
+        kilna_lib::comment::StateCounts,
         kilna_lib::comment::NewComment,
         // styles.rs
         kilna_lib::style_brick::StyleBrickFilter,

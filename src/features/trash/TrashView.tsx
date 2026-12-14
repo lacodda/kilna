@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { emptyTrash, purgeDeletion, restoreDeletion } from '@/lib/api/trash'
@@ -27,7 +27,10 @@ import { Frame, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { cn } from '@/lib/utils'
 import { formatStamp } from '@/lib/format'
-import { useKeptScroll } from '@/lib/trail'
+import { useEntryState, useKeptScroll } from '@/lib/trail'
+import { useDebounced } from '@/lib/useDebounced'
+import { Chip, ChipGroup } from '@/components/ui/chip'
+import { Input } from '@/components/ui/input'
 
 /**
  * The word for what an entry used to be, one key per kind.
@@ -59,6 +62,25 @@ const ENTITY_KEYS: Record<DeletedEntity, string> = {
 
 function entityLabel(entity: DeletedEntity, t: (key: string) => string): string {
   return t(ENTITY_KEYS[entity])
+}
+
+/*
+ * What a kind chip is called in its group: "All" is a chip of its own, so
+ * the kinds carry a prefix.
+ */
+const ALL_KINDS = 'all'
+const chipOfKind = (kind: DeletedEntity | undefined) =>
+  kind === undefined ? ALL_KINDS : `kind:${kind}`
+const kindOfChip = (chip: string | undefined) =>
+  chip === undefined || chip === ALL_KINDS
+    ? undefined
+    : (chip.slice('kind:'.length) as DeletedEntity)
+
+/** Whether an entry is the one looked for: its name or what it came from. */
+function matches(entry: Deletion, needle: string): boolean {
+  if (needle === '') return true
+  const said = `${entry.label} ${entry.origin ?? ''}`.toLocaleLowerCase()
+  return said.includes(needle.toLocaleLowerCase())
 }
 
 function Row({
@@ -164,8 +186,31 @@ export function TrashView() {
   const [purging, setPurging] = useState<Deletion | null>(null)
 
   const entries = useQuery(queries.deletions())
+  // Found by name and narrowed by kind (v0.197): the owner's trash held 151
+  // entries - works, notes, files, versions - in one table with neither, and
+  // a work thrown away last month was a scroll through all of them. Kept on
+  // the entry of the history, as every screen's filters.
+  const [kind, setKind] = useEntryState<DeletedEntity | undefined>('trash.kind', undefined)
+  const [text, setText] = useEntryState('trash.text', '')
+  const needle = useDebounced(text.trim(), 150)
+  // The kinds there are, the most held first, with how many of each.
+  const kinds = useMemo(() => {
+    const counted = new Map<DeletedEntity, number>()
+    for (const entry of entries.data ?? []) {
+      counted.set(entry.entity, (counted.get(entry.entity) ?? 0) + 1)
+    }
+    return [...counted].sort((a, b) => b[1] - a[1])
+  }, [entries.data])
+  const found = useMemo(
+    () =>
+      (entries.data ?? []).filter(
+        (entry) => (kind === undefined || entry.entity === kind) && matches(entry, needle),
+      ),
+    [entries.data, kind, needle],
+  )
+  const narrowed = kind !== undefined || needle !== ''
   // Drawn a step at a time, as every long list is (v0.167).
-  const { shown, sentinel } = useGrowingWindow(entries.data?.length ?? 0, 'trash')
+  const { shown, sentinel } = useGrowingWindow(found.length, 'trash')
 
   const restore = useAppMutation({
     mutationFn: restoreDeletion,
@@ -219,6 +264,31 @@ export function TrashView() {
     <Frame
       head={
         <>
+          {kinds.length > 1 && (
+            <ChipGroup
+              aria-label={t('trash.kind')}
+              value={[chipOfKind(kind)]}
+              onValueChange={(next) => setKind(kindOfChip(next[0]))}
+            >
+              <Chip value={chipOfKind(undefined)} count={count}>
+                {t('trash.allKinds')}
+              </Chip>
+              {kinds.map(([one, held]) => (
+                <Chip key={one} value={chipOfKind(one)} count={held}>
+                  {entityLabel(one, t)}
+                </Chip>
+              ))}
+            </ChipGroup>
+          )}
+          {count > 0 && (
+            <Input
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={t('trash.search')}
+              aria-label={t('trash.search')}
+              className="w-52"
+            />
+          )}
           <p className="text-sm text-faint">{t('trash.hint')}</p>
           <Button
             variant="danger-ghost"
@@ -248,37 +318,54 @@ export function TrashView() {
           />
         }
       >
-        {(data) => (
+        {() => (
           <Pane label={t('nav.trash')} viewportRef={kept}>
-            <Table>
-              {/* Sticky inside the pane's scroll: two hundred rows down, the
+            {found.length === 0 && narrowed ? (
+              <EmptyState
+                variant="filtered"
+                title={t('trash.noMatches')}
+                action={
+                  <Button
+                    onClick={() => {
+                      setKind(undefined)
+                      setText('')
+                    }}
+                  >
+                    {t('trash.showAll')}
+                  </Button>
+                }
+              />
+            ) : (
+              <Table>
+                {/* Sticky inside the pane's scroll: two hundred rows down, the
                   columns still say what they are. */}
-              <TableHead sticky className="bg-raise">
-                <tr>
-                  <TableHeader className="caption font-semibold">{t('trash.what')}</TableHeader>
-                  <TableHeader className="caption font-semibold">{t('trash.kind')}</TableHeader>
-                  <TableHeader className="caption font-semibold">{t('trash.when')}</TableHeader>
-                  <TableHeader />
-                </tr>
-              </TableHead>
-              <TableBody>
-                {data.slice(0, shown).map((entry) => (
-                  <Row
-                    key={entry.id}
-                    entry={entry}
-                    cover={entry.work_id === null ? undefined : covers.get(entry.work_id)}
-                    busy={busy}
-                    onRestore={() => restore.mutate(entry.id)}
-                    onPurge={() => setPurging(entry)}
-                  />
-                ))}
-                {shown < data.length && (
-                  <tr ref={sentinel} aria-hidden>
-                    <td colSpan={4} className="h-8" />
+                <TableHead sticky className="bg-raise">
+                  <tr>
+                    <TableHeader className="caption font-semibold">{t('trash.what')}</TableHeader>
+                    <TableHeader className="caption font-semibold">{t('trash.kind')}</TableHeader>
+                    <TableHeader className="caption font-semibold">{t('trash.when')}</TableHeader>
+                    <TableHeader />
                   </tr>
-                )}
-              </TableBody>
-            </Table>
+                </TableHead>
+                <TableBody>
+                  {found.slice(0, shown).map((entry) => (
+                    <Row
+                      key={entry.id}
+                      entry={entry}
+                      cover={entry.work_id === null ? undefined : covers.get(entry.work_id)}
+                      busy={busy}
+                      onRestore={() => restore.mutate(entry.id)}
+                      onPurge={() => setPurging(entry)}
+                    />
+                  ))}
+                  {shown < found.length && (
+                    <tr ref={sentinel} aria-hidden>
+                      <td colSpan={4} className="h-8" />
+                    </tr>
+                  )}
+                </TableBody>
+              </Table>
+            )}
           </Pane>
         )}
       </Loaded>

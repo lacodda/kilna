@@ -202,7 +202,9 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
       // without this the highlight would compare by reference and never match.
       isItemEqualToValue={(a: Entry, b: Entry) => a.id === b.id}
     >
-      <CommandPalettePopup aria-label={t('search.title')}>
+      {/* As tall as the window allows (v0.197): at 24rem an 800-pixel window
+          showed seven of twenty-nine results, the rest behind a scroll. */}
+      <CommandPalettePopup size="tall" aria-label={t('search.title')}>
         <CommandPaletteInput
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -279,6 +281,11 @@ function HitRow({ hit, cover }: { hit: Hit; cover: string | undefined }) {
           text rather than a title. */}
       {hit.kind !== 'work' && hit.work_title !== '' && (
         <span className="block truncate text-xs text-faint">{hit.work_title}</span>
+      )}
+      {/* A work found by a field, a tag or its cover's words rather than its
+          title says by what (v0.197). */}
+      {hit.kind === 'work' && hit.excerpt !== undefined && (
+        <span className="block truncate text-xs text-faint">{hit.excerpt}</span>
       )}
     </CommandPaletteRow>
   )

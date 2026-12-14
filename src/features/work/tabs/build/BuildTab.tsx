@@ -22,6 +22,7 @@ import {
 import { useRenderer } from '@/features/work/tabs/build/useBuild'
 import { gainToTarget, RunBar, usePluginRun } from '@/features/work/tabs/build/usePluginRun'
 import { VideoEditor } from '@/features/work/tabs/build/VideoEditor'
+import { PluginOff } from '@/components/PluginOff'
 
 /** How long after the last change a timeline is written: one entry of the
  *  history for a drag or a number typed, not one a step. */
@@ -91,7 +92,7 @@ export function BuildTab({ work }: { work: Work }) {
   if (renderer === undefined) {
     return (
       <Frame>
-        <p className="text-sm text-dim">{t('build.noRenderer')}</p>
+        <PluginOff said={t('build.noRenderer')} />
       </Frame>
     )
   }

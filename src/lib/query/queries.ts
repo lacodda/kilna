@@ -47,6 +47,7 @@ import {
 import { listCollections } from '@/lib/api/collections'
 import {
   commentChannels,
+  commentStateCounts,
   listComments,
   pendingCommentProposals,
   previewCommentTask,
@@ -455,6 +456,11 @@ export const queries = {
 
   commentsMatching: (filter: CommentFilter) =>
     queryOptions({ queryKey: keys.commentsMatching(filter), queryFn: () => listComments(filter) }),
+  commentStateCounts: (filter: CommentFilter) =>
+    queryOptions({
+      queryKey: keys.commentStateCounts(filter),
+      queryFn: () => commentStateCounts(filter),
+    }),
   commentChannels: () => queryOptions({ queryKey: keys.commentChannels, queryFn: commentChannels }),
   commentProposals: () =>
     queryOptions({ queryKey: keys.commentProposals, queryFn: pendingCommentProposals }),

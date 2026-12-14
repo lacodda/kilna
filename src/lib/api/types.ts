@@ -337,6 +337,7 @@ export type { Comment } from './generated/Comment'
 export type { NewComment } from './generated/NewComment'
 export type { CommentPatch } from './generated/CommentPatch'
 export type { CommentFilter } from './generated/CommentFilter'
+export type { StateCounts } from './generated/StateCounts'
 
 // `state` is plain `string` on the Rust side (`comment::Comment`); kept
 // narrow here for the screen's own switch over the states it draws.

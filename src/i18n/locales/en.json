@@ -970,6 +970,8 @@
     "openWork": "Open the work",
     "noChatsTitle": "No chats yet",
     "noChats": "Ask from a work's card, or start one here about anything.",
+    "findChat": "Find a chat",
+    "noChatFound": "No chat matches.",
     "actions": "AI actions",
     "actionWorking": "{{label}} — working",
     "taskStarted": "Started: {{title}}",
@@ -2295,6 +2297,7 @@
   },
   "plugins": {
     "title": "Plugins",
+    "openSettings": "Open Settings → Plugins",
     "progress": "{{label}}: how far along",
     "stop": "Stop",
     "stopped": "Stopped.",
@@ -2468,6 +2471,10 @@
   },
   "trash": {
     "hint": "Nothing leaves for good until you say so.",
+    "allKinds": "All",
+    "search": "Find in the trash",
+    "noMatches": "Nothing in the trash matches.",
+    "showAll": "Show everything",
     "from": "· from “{{origin}}”",
     "what": "What",
     "kind": "Kind",
@@ -3836,10 +3843,14 @@
     "pasteHint": "Paste a screenshot of a comment anywhere here and it is read in the background",
     "new": "Comment",
     "none": "No comments here yet.",
+    "noneWaiting": "Nothing waits for a reply.",
     "noMatches": "Nothing matches.",
     "pick": "Pick a comment on the left",
     "empty": "No comments yet",
     "emptyBody": "Paste a screenshot of a comment with Ctrl+V, or type one in. Replies are drafted here and posted by you.",
+    "allAnswered": "Every comment has its answer",
+    "allAnsweredBody": "Answered: {{answered}}. Archived: {{archived}}. The next one comes in with Ctrl+V.",
+    "showAnswered": "Show the answered",
     "someone": "Someone",
     "author": "Author",
     "authorPlaceholder": "Who wrote it",
@@ -6498,7 +6509,7 @@
     "edit": "Edit the planned slot…"
   },
   "build": {
-    "noRenderer": "The simple-video plugin is not installed or is off: Settings, Plugins.",
+    "noRenderer": "The simple-video plugin is not installed or is off.",
     "v1": "V1 - the picture",
     "a1": "A1 - the sound",
     "still": "The cover, a still",
@@ -6973,7 +6984,7 @@
     "build": "Build the short",
     "building": "Building the short",
     "drawing": "Drawing the frame",
-    "noBuilder": "kilna-plugin-cut is not installed or is off: Settings, Plugins.",
+    "noBuilder": "kilna-plugin-cut is not installed or is off.",
     "built": "The newest build",
     "builtFile": "The short as built: {{name}}",
     "proposedStyle": "A short style for the space",
@@ -7008,7 +7019,8 @@
       "openWork": "Open the work",
       "showFile": "Show in folder",
       "notTaken": "A simple video cannot use these: {{names}}"
-    }
+    },
+    "pluginOff": "Its plugin is off"
   },
   "duplicates": {
     "find": "Find duplicates",

@@ -1345,6 +1345,14 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       return studio.comments.filter((c) => wanted.work_id == null || c.work_id === wanted.work_id)
     },
     comment_channels: () => counted(studio.comments.map((c) => c.channel)),
+    comment_state_counts: ({ filter }) => {
+      const wanted = (filter ?? {}) as { work_id?: string | null }
+      const of = (state: string) =>
+        studio.comments.filter(
+          (c) => (wanted.work_id == null || c.work_id === wanted.work_id) && c.state === state,
+        ).length
+      return { open: of('open'), posted: of('posted'), archived: of('archived') }
+    },
     pending_comment_proposals: () => [],
 
     list_style_bricks: () => studio.bricks,

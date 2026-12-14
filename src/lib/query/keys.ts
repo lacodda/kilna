@@ -180,6 +180,7 @@ export const keys = {
   commentProposals: ['comments', 'proposals'] as const,
   /** The inbox, under the filter it is read through. */
   commentsMatching: (filter: object) => ['comments', 'list', filter] as const,
+  commentStateCounts: (filter: object) => ['comments', 'counts', filter] as const,
   /** What the links in one body point at, keyed by the ids they name: two
       bodies naming the same works share the answer. */
   resolvedLinks: (ids: string) => ['links', 'resolved', ids] as const,

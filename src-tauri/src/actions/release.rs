@@ -82,7 +82,7 @@ pub fn update(conn: &Connection, id: &str, patch: ReleasePatch) -> Result<Releas
                     .param("slot", updated.scheduled_at.clone().unwrap_or_default())
                     .about("work", updated.work_id.clone()),
             );
-            act.restate(&updated.work_id);
+            act.restate_told(&updated.work_id);
         }
         Ok(updated)
     })
@@ -331,7 +331,7 @@ pub fn schedule(conn: &Connection, id: &str, slot: &str) -> Result<Scheduling> {
                 .param("slot", slot)
                 .about("work", outcome.release.work_id.clone()),
         );
-        act.restate(&outcome.release.work_id);
+        act.restate_told(&outcome.release.work_id);
         Ok(outcome)
     })
 }
@@ -442,8 +442,9 @@ pub fn unschedule_works(conn: &Connection, work_ids: &[String]) -> Result<BulkOu
             }
         }
 
+        // The batch line stands for the works taken off the calendar.
         for work_id in work_ids {
-            act.restate(work_id);
+            act.restate_told(work_id);
         }
 
         // Only the releases actually taken off the calendar go in the log: a
@@ -565,7 +566,7 @@ fn mark_alone(
                 .param("kind", released.kind.clone())
                 .about("work", released.work_id.clone()),
         );
-        act.restate(&released.work_id);
+        act.restate_told(&released.work_id);
         Ok(released)
     })
 }
@@ -642,8 +643,9 @@ fn mark_batch(conn: &Connection, ids: &[String]) -> Result<(BulkOutcome, Vec<(St
             }
         }
 
+        // The batch line stands for the works it marked out.
         for work_id in &works {
-            act.restate(work_id);
+            act.restate_told(work_id);
         }
 
         // Only the releases actually marked go in the log, as only the ones
@@ -709,7 +711,7 @@ pub fn unmark_released(conn: &Connection, id: &str) -> Result<Release> {
                 .param("kind", planned.kind.clone())
                 .about("work", planned.work_id.clone()),
         );
-        act.restate(&planned.work_id);
+        act.restate_told(&planned.work_id);
         Ok(planned)
     })
 }
@@ -1035,12 +1037,80 @@ mod tests {
             .collect();
         assert_eq!(lines.len(), 1, "one line for the batch");
         assert_eq!(lines[0].params["count"], 2);
+        assert_eq!(
+            restated(&conn, &first.id) + restated(&conn, &second.id),
+            0,
+            "the batch line stands for the works it marked out"
+        );
 
         // Said again, there is nothing left to mark - and nothing is logged.
         let again = mark_released_batch(&conn, &ids).unwrap();
         assert_eq!(again.changed, 0);
         assert_eq!(again.skipped.len(), 3);
         assert_eq!(crate::operation::count(&conn).unwrap(), before + 1);
+    }
+
+    fn restated(conn: &Connection, work_id: &str) -> usize {
+        journal::for_entity(conn, "work", work_id)
+            .unwrap()
+            .iter()
+            .filter(|entry| entry.action == "work.restated")
+            .count()
+    }
+
+    /// A release going out is one line in the history (v0.197): "went out"
+    /// already says the work is out, so its status following is not a second
+    /// line about it. A song with no door of its own follows the clip made
+    /// from it, and no line names the song: that change is still said.
+    #[test]
+    fn a_release_going_out_is_said_once_and_the_song_it_came_from_is_said_too() {
+        let (conn, profile_id) = fixtures::workspace();
+        let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        assert!(
+            !config.vocabulary("song").has_doors() && config.vocabulary("video").has_doors(),
+            "the shipped profile sends a song out through what is made from it"
+        );
+        let song = fixtures::song(&conn, &profile_id, "Harbour lights");
+        let clip = fixtures::video(&conn, &profile_id, "Harbour lights - the clip");
+        crate::link::create(
+            &conn,
+            &profile_id,
+            crate::link::NewLink {
+                work_id: clip.id.clone(),
+                source_id: song.id.clone(),
+                role: None,
+                source_version_id: None,
+            },
+        )
+        .unwrap();
+        let door = config.vocabulary("video").release_kinds[0].key.clone();
+        let booked = fixtures::release(&conn, &clip.id, &door, Some("2026-10-01"));
+        let clip_before = work::get(&conn, &clip.id).unwrap().unwrap().status;
+        let song_before = work::get(&conn, &song.id).unwrap().unwrap().status;
+
+        mark_released(&conn, &booked.id, None, Some("2026-10-01".into()), None).unwrap();
+
+        assert_ne!(
+            work::get(&conn, &clip.id).unwrap().unwrap().status,
+            clip_before,
+            "the clip follows the fact"
+        );
+        let about_clip = journal::for_entity(&conn, "work", &clip.id).unwrap();
+        assert_eq!(
+            about_clip
+                .iter()
+                .filter(|entry| entry.action == "release.released")
+                .count(),
+            1
+        );
+        assert_eq!(restated(&conn, &clip.id), 0, "said once, by the release");
+
+        assert_ne!(
+            work::get(&conn, &song.id).unwrap().unwrap().status,
+            song_before,
+            "the song follows its clip"
+        );
+        assert_eq!(restated(&conn, &song.id), 1, "no other line names the song");
     }
 
     /// The day before the slot is said again, once (v0.107): the sweep that
