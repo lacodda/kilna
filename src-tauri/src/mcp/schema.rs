@@ -1073,6 +1073,53 @@ pub(super) fn tools() -> Vec<Value> {
             &[],
         ),
         tool(
+            "propose_batch",
+            "Propose many things over many works as one card (v0.184): each item a `propose_*` \
+             tool and the arguments it takes, read and refused exactly as that call alone would \
+             be. Instead of a card per item in a chat per work, the whole lands as one card in \
+             the chat named after you, listed by work, which the person keeps whole or item by \
+             item; what they keep is one gesture, and one undo in kilna takes all of it back. \
+             When any item is refused, nothing is proposed and the answer names every refused \
+             item by its place (from 1). Use it whenever one pass of yours proposes more than \
+             a few things - notes on twenty works, a score for each of a month's songs. At \
+             most 500 items; a batch carries no batch, and a record or a read is no item.",
+            json!({
+                "items": {
+                    "type": "array",
+                    "description": "The proposals, in the order the card lists them",
+                    "items": { "type": "object", "properties": {
+                        "tool": text_arg("A propose_* tool: propose_note, propose_version, propose_score, propose_work, ..."),
+                        "args": {
+                            "type": "object",
+                            "description": "The arguments that tool takes, as you would give them to it",
+                        },
+                    }, "required": ["tool"] },
+                },
+                "note": text_arg("Why, in a line or two, shown beside the card"),
+            }),
+            &["items"],
+        ),
+        tool(
+            "proposals",
+            "What became of your proposals (v0.184): each one you made in this space, newest \
+             first, with its kind, the work it is on and whether it is waiting, kept, kept in \
+             part (with the items kept) or turned down. Read it before proposing again, so \
+             what the person turned down is not proposed a second time and what waits is not \
+             proposed twice. `status` narrows the list; it is paged like the other long \
+             readings.",
+            json!({
+                "status": {
+                    "type": "string",
+                    "enum": ["waiting", "kept", "kept_in_part", "turned_down"],
+                    "description": "Only the proposals in this state",
+                },
+                "work": work_arg(),
+                "limit": { "type": "integer", "description": "At most this many, 50 when unsaid" },
+                "offset": { "type": "integer", "description": "Skip this many first" },
+            }),
+            &[],
+        ),
+        tool(
             "record_release",
             "Record releases as they went out on their platforms: the link the platform gave \
              back, and the day it went out. Not a proposal: what happened elsewhere is a fact \

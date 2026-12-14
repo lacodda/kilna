@@ -7,11 +7,22 @@ use crate::assistant::apply;
 use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
 use crate::journal::{self, Record};
-use crate::{assistant, work};
+use crate::work;
 
 /// How the chat a proposal lands in is named when the client did not say
 /// who it is.
 pub(super) const UNNAMED_CLIENT: &str = "An agent";
+
+/// A proposal a tool made while `propose_batch` ran it (v0.184): gathered
+/// for the batch instead of put in a chat of its own.
+#[derive(Debug)]
+pub(crate) struct Gathered {
+    pub(crate) work_id: Option<String>,
+    pub(crate) work_title: Option<String>,
+    pub(crate) proposal: Proposal,
+    pub(crate) body: String,
+    pub(crate) note: Option<String>,
+}
 
 /// Put a proposal where a person will see it: an assistant message in the
 /// chat named after the client, on the work when there is one.
@@ -22,6 +33,9 @@ pub(super) const UNNAMED_CLIENT: &str = "An agent";
 /// that is what *insert as version* keeps, verbatim — and the reasoning goes
 /// beside it in `meta.note`. A line in the journal says it arrived, so the
 /// bell in the corner counts it.
+///
+/// While `propose_batch` runs its items, the session gathers what they
+/// propose instead: nothing lands in a chat until the batch does, whole.
 pub(super) fn deliver(
     conn: &Connection,
     profile_id: &str,
@@ -30,7 +44,7 @@ pub(super) fn deliver(
     proposal: Proposal,
     body: &str,
     note: Option<&str>,
-) -> Result<assistant::Message> {
+) -> Result<()> {
     // Comments are read and answered inside the window, from where a
     // screenshot was pasted or a comment was opened; no tool proposes them,
     // and the sentence below has no line for one.
@@ -45,7 +59,20 @@ pub(super) fn deliver(
         .clone()
         .unwrap_or_else(|| UNNAMED_CLIENT.to_owned());
     let work_id = work.map(|w| w.id.as_str());
-    let message = apply::into_chat(conn, profile_id, &client, work_id, &proposal, body, note)?;
+    if let Some(gathering) = &session.gathering {
+        if matches!(proposal, Proposal::Batch { .. }) {
+            return Err(Error::refused("mcp.batchInBatch"));
+        }
+        gathering.borrow_mut().push(Gathered {
+            work_id: work.map(|w| w.id.clone()),
+            work_title: work.map(|w| w.title.clone()),
+            proposal,
+            body: body.to_owned(),
+            note: note.map(str::to_owned),
+        });
+        return Ok(());
+    }
+    apply::into_chat(conn, profile_id, &client, work_id, &proposal, body, note)?;
 
     // Literal keys, one per sentence in the locale: the journal gate reads
     // them out of the source. A note on nothing has no title to name, and a
@@ -68,6 +95,15 @@ pub(super) fn deliver(
         (Proposal::Cards { .. }, _) => Record::new("proposal.cards"),
         (Proposal::Month { .. }, _) => Record::new("proposal.month"),
         (Proposal::Media { .. }, _) => Record::new("proposal.media"),
+        (Proposal::Batch { items }, _) => {
+            let works: std::collections::BTreeSet<&str> = items
+                .iter()
+                .filter_map(|item| item.work_id.as_deref())
+                .collect();
+            Record::new("proposal.batch")
+                .param("count", items.len())
+                .param("works", works.len())
+        }
         (Proposal::Work { title, .. }, None) => {
             Record::new("proposal.work").param("title", title.clone().unwrap_or_default())
         }
@@ -101,5 +137,5 @@ pub(super) fn deliver(
     }
     journal::record(conn, profile_id, record);
 
-    Ok(message)
+    Ok(())
 }

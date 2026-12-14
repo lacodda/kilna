@@ -131,6 +131,7 @@ fn a_space_held_elsewhere_refuses_what_writes_and_serves_what_reads() {
             others: Vec::new(),
             neighbours: Vec::new(),
         }),
+        ..Session::default()
     };
 
     for (name, with) in [

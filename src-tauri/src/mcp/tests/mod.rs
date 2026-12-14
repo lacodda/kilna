@@ -19,6 +19,7 @@ use crate::work::version;
 use crate::work::{self, WorkFilter};
 use crate::{assistant, fixtures, profile, scene, score};
 
+mod batch;
 mod calendar;
 mod canon;
 mod conception;
@@ -48,6 +49,7 @@ fn claude() -> Session {
     Session {
         client: Some("Claude Code".into()),
         space: None,
+        ..Session::default()
     }
 }
 

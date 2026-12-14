@@ -143,6 +143,11 @@ const proposalOf = (message: Message): Proposal | null => {
       return Array.isArray((proposal as Partial<{ items: unknown }>).items)
         ? (proposal as Proposal)
         : null
+    // Many proposals over many works in one card (v0.184).
+    case 'batch':
+      return Array.isArray((proposal as Partial<{ items: unknown }>).items)
+        ? (proposal as Proposal)
+        : null
     // Cards for a board of a conception (v0.99), put on the board.
     case 'cards':
       return Array.isArray((proposal as Partial<{ cards: unknown }>).cards)
@@ -315,6 +320,7 @@ export function offers(item: Exchange, onWork: boolean): Offers {
     kind === 'cards' ||
     kind === 'month' ||
     kind === 'media' ||
+    kind === 'batch' ||
     kind === 'short'
   return {
     insert: onWork && settled && !ownCard,

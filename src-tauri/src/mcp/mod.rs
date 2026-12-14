@@ -295,6 +295,9 @@ pub struct Session {
     pub client: Option<String>,
     /// The space the call at hand is served from, as `workspace` names it.
     pub space: Option<SpaceInfo>,
+    /// While `propose_batch` runs its items: what their tools propose,
+    /// gathered here rather than put in chats one by one (v0.184).
+    gathering: Option<std::cell::RefCell<Vec<deliver::Gathered>>>,
 }
 
 /// The space a call is served from, and the others an agent may name.
@@ -385,7 +388,11 @@ fn initialize() -> Value {
     `propose_work` proposes a whole new work — title, kind, overview fields, versions by role, a \
     score, notes, a storyboard, and the releases it ships as with the text each goes out under — \
     or, given `work`, a package of those for an existing one; prefer it whenever you have more \
-    than one thing to say about a work, so the person applies it all at once. \
+    than one thing to say about a work, so the person applies it all at once. Going over many \
+    works in one pass, give your proposals to `propose_batch` - each item a `propose_*` tool \
+    and its arguments - so they land as one card the person keeps whole or item by item and \
+    takes back with one undo; `proposals` says what became of yours - waiting, kept, kept in \
+    part, turned down - so nothing turned down is proposed again. \
     `propose_version`, `propose_score` and `propose_note` propose one thing each; \
     `propose_scenes` proposes a storyboard for a video or a short, added to the board or \
     replacing it. A song never goes out itself: its clip, its audio release and its shorts do, \

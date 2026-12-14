@@ -67,6 +67,7 @@ fn the_calendar_reads_the_neighbours_on_the_same_days() {
             others: vec!["There".into()],
             neighbours: vec![("There".into(), dir.path().join("kilna.db"))],
         }),
+        ..Session::default()
     };
     let read = run_tool(
         &conn,
@@ -147,6 +148,7 @@ fn the_calendar_reads_a_neighbours_queue() {
             others: vec!["There".into()],
             neighbours: vec![("There".into(), dir.path().join("kilna.db"))],
         }),
+        ..Session::default()
     };
     let read = run_tool(
         &conn,

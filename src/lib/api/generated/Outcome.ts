@@ -85,4 +85,17 @@ style_bricks?: Array<string>,
  * with the word, the field and why (v0.116). The rest was written;
  * "kept" never covers a field that was not.
  */
-unapplied?: Array<Reason>, };
+unapplied?: Array<Reason>, 
+/**
+ * The items the person kept, when they kept only some (v0.184): the
+ * keys the card sent. Absent, the proposal was kept whole.
+ */
+chosen?: Array<string> | null, 
+/**
+ * The items of a batch kept, by their place in it (v0.184).
+ */
+batch_items?: Array<number>, 
+/**
+ * The works a batch wrote to or made, each once, in the order reached.
+ */
+works?: Array<string>, };
