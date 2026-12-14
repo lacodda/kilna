@@ -71,7 +71,12 @@ export function MediaMoveDialog({
 
   const move = useAppMutation({
     mutationFn: (seen: MediaMovePlan) => moveMediaFolder(asked, seen.moves),
-    failure: 'mediaMove.moveFailed',
+    // Refused, the disk is as it was - or changed under the plan: either
+    // way the plan is read again, so what is shown is what would move now.
+    onError: (cause) => {
+      say.failedTo(t('mediaMove.moveFailed'), cause)
+      void plan.refetch()
+    },
     onSuccess: (moved) => {
       onOpenChange(false)
       announceEdited({
