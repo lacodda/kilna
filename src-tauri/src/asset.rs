@@ -681,9 +681,38 @@ pub fn is_picture(asset: &Asset) -> bool {
 /// and a rename that left one of them behind would break the other's
 /// picture. Returns how many paths changed.
 pub fn repoint_file(conn: &Connection, from: &Path, to: &Path) -> Result<usize> {
+    Ok(repoint_file_recorded(conn, from, to)?.len())
+}
+
+/// The rows a repoint changed, by id: the records, and the trash's entries
+/// with the places in each - so that it can be taken back exactly, and a row
+/// that named the other file all along is left alone (v0.190).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Repointed {
+    pub assets: Vec<String>,
+    pub deletions: Vec<(String, Vec<usize>)>,
+}
+
+impl Repointed {
+    pub fn len(&self) -> usize {
+        self.assets.len()
+            + self
+                .deletions
+                .iter()
+                .map(|(_, rows)| rows.len())
+                .sum::<usize>()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
+/// [`repoint_file`], saying which rows it changed.
+pub fn repoint_file_recorded(conn: &Connection, from: &Path, to: &Path) -> Result<Repointed> {
     let to_text = to.to_string_lossy().into_owned();
     let same = |path: &str| crate::folder::same_place(Path::new(path), from);
-    let mut changed = 0;
+    let mut changed = Repointed::default();
     let rows: Vec<(String, String)> = conn
         .prepare("SELECT id, path FROM asset")?
         .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
@@ -694,7 +723,7 @@ pub fn repoint_file(conn: &Connection, from: &Path, to: &Path) -> Result<usize> 
                 "UPDATE asset SET path = ?2 WHERE id = ?1",
                 params![id, to_text],
             )?;
-            changed += 1;
+            changed.assets.push(id);
         }
     }
     let entries: Vec<(String, String)> = conn
@@ -706,31 +735,69 @@ pub fn repoint_file(conn: &Connection, from: &Path, to: &Path) -> Result<usize> 
         .collect::<rusqlite::Result<_>>()?;
     for (id, raw) in entries {
         let mut snapshot: serde_json::Value = serde_json::from_str(&raw)?;
-        let mut touched = false;
+        let mut touched = Vec::new();
         if let Some(rows) = snapshot
             .get_mut("asset")
             .and_then(serde_json::Value::as_array_mut)
         {
-            for row in rows {
+            for (at, row) in rows.iter_mut().enumerate() {
                 if row
                     .get("path")
                     .and_then(serde_json::Value::as_str)
                     .is_some_and(same)
                 {
                     row["path"] = serde_json::Value::String(to_text.clone());
-                    touched = true;
-                    changed += 1;
+                    touched.push(at);
                 }
             }
         }
-        if touched {
+        if !touched.is_empty() {
             conn.execute(
                 "UPDATE deletion SET snapshot = ?2 WHERE id = ?1",
                 params![id, serde_json::to_string(&snapshot)?],
             )?;
+            changed.deletions.push((id, touched));
         }
     }
     Ok(changed)
+}
+
+/// Point the rows a repoint changed back at `to` - the undo of
+/// [`repoint_file_recorded`]. A row since gone is passed over.
+pub fn point_back(conn: &Connection, repointed: &Repointed, to: &Path) -> Result<()> {
+    let to_text = to.to_string_lossy().into_owned();
+    for id in &repointed.assets {
+        conn.execute(
+            "UPDATE asset SET path = ?2 WHERE id = ?1",
+            params![id, to_text],
+        )?;
+    }
+    for (id, rows) in &repointed.deletions {
+        let raw: Option<String> = conn
+            .query_row(
+                "SELECT snapshot FROM deletion WHERE id = ?1",
+                params![id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let Some(raw) = raw else { continue };
+        let mut snapshot: serde_json::Value = serde_json::from_str(&raw)?;
+        if let Some(listed) = snapshot
+            .get_mut("asset")
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            for &at in rows {
+                if let Some(row) = listed.get_mut(at) {
+                    row["path"] = serde_json::Value::String(to_text.clone());
+                }
+            }
+        }
+        conn.execute(
+            "UPDATE deletion SET snapshot = ?2 WHERE id = ?1",
+            params![id, serde_json::to_string(&snapshot)?],
+        )?;
+    }
+    Ok(())
 }
 
 /// Point one row at another place, its bytes untouched: a file that went

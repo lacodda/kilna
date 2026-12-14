@@ -13,6 +13,7 @@ import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { Select } from '@/components/AppSelect'
 import { ConfirmAction } from '@/components/ConfirmAction'
+import { DuplicatesDialog } from '@/components/DuplicatesDialog'
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
 
@@ -179,6 +180,24 @@ export function StorageField() {
       >
         {t('data.compact')}
       </Button>
+    </FieldGroup>
+  )
+}
+
+/**
+ * The files the space holds twice (v0.190, ADR 0110): the same bytes under
+ * two names in the media folder, or among the files it records anywhere
+ * else. Found, and cleaned up, in a dialog of their own.
+ */
+export function DuplicatesField() {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  return (
+    <FieldGroup label={t('data.duplicates')} help={t('data.duplicatesHint')}>
+      <Button className="self-start" onClick={() => setOpen(true)}>
+        {t('duplicates.findInSpace')}
+      </Button>
+      <DuplicatesDialog open={open} onOpenChange={setOpen} />
     </FieldGroup>
   )
 }

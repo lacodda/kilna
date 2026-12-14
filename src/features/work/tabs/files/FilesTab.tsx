@@ -5,6 +5,7 @@ import { open } from '@tauri-apps/plugin-dialog'
 import {
   BookImage,
   CircleCheck,
+  CopyMinus,
   FolderInput,
   FolderOpen,
   Image as ImageIcon,
@@ -54,6 +55,8 @@ import { Button } from '@/components/ui/button'
 import { PromptDialog } from '@/components/AppDialog'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
+import { bringIn, sayAlreadyThere, type AlreadyThere } from '@/lib/bring'
+import { DuplicatesDialog } from '@/components/DuplicatesDialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Frame } from '@/components/ui/frame'
 import { Scroll } from '@/components/Scroll'
@@ -107,6 +110,8 @@ export function FilesTab({ work }: Props) {
   const [renaming, setRenaming] = useState<FileEntry | null>(null)
   const [finding, setFinding] = useState<FileEntry | null>(null)
   const [choosingCover, setChoosingCover] = useState(false)
+  // The reading for files the work holds twice (v0.190).
+  const [doubling, setDoubling] = useState(false)
   // How the tab is arranged: the person's, kept on this machine.
   const [look, setLook] = useState<FilesLook>(() => loadLook())
   const arrangeAs = (next: FilesLook) => {
@@ -136,18 +141,20 @@ export function FilesTab({ work }: Props) {
 
   // Any file, and as many as were picked or dropped (FR-14): a text, a
   // subtitle track, an archive is a file of the work as much as a picture
-  // is. One toast for the lot - forty files dropped are not forty toasts.
+  // is. One toast for the lot - forty files dropped are not forty toasts. A
+  // file the work already has comes in no second time (v0.190), and is
+  // shown on asking.
   const attach = useAppMutation({
-    mutationFn: async ({ sources, kind }: { sources: string[]; kind?: string }) => {
-      const attached: Asset[] = []
-      for (const source of sources) {
-        attached.push(await attachAsset(source, { work_id: work.id, kind }))
-      }
-      return attached
-    },
+    mutationFn: ({ sources, kind }: { sources: string[]; kind?: string }) =>
+      bringIn(sources, (source) => attachAsset(source, { work_id: work.id, kind })),
     failure: 'files.attachFailed',
     refresh: settled,
-    onSuccess: (attached, { kind }) => {
+    onSuccess: (brought, { kind }) => {
+      const { attached, there } = brought
+      if (there.length > 0) {
+        sayAlreadyThere(brought, showThere)
+        return
+      }
       const [only] = attached
       if (only === undefined) return
       say.ok(
@@ -331,6 +338,12 @@ export function FilesTab({ work }: Props) {
     entry.missing !== true &&
     (entry.category === 'video' || entry.category === 'audio') &&
     !entry.roles.includes('finished')
+
+  // A file the work had already, looked at where it lies in the list.
+  const showThere = ({ path }: AlreadyThere) => {
+    const entry = entries.find((one) => one.path === path)
+    if (entry !== undefined) setViewing(entry.key)
+  }
 
   // A sound is played here, in the card's player; a file that is not there
   // is looked for; everything else is looked at in the viewer (FR-14). A
@@ -532,6 +545,12 @@ export function FilesTab({ work }: Props) {
               <Paperclip aria-hidden />
               {t('files.attach')}
             </Button>
+            {!empty && (
+              <Button size="sm" variant="ghost" onClick={() => setDoubling(true)}>
+                <CopyMinus aria-hidden />
+                {t('duplicates.find')}
+              </Button>
+            )}
             <span className="ml-auto text-xs text-faint">
               {over ? t('files.dropHere') : hintOf(folder, t)}
             </span>
@@ -599,6 +618,8 @@ export function FilesTab({ work }: Props) {
       </Scroll>
 
       <CarriedPicture workId={work.id} />
+
+      <DuplicatesDialog workId={work.id} open={doubling} onOpenChange={setDoubling} />
 
       <FileViewer
         entries={groups.flatMap((group) => group.entries).filter((entry) => entry.missing !== true)}

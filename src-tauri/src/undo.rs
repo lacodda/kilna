@@ -197,6 +197,7 @@ pub fn reversible(kind: &str) -> bool {
             | "asset.moveToFolder"
             | "asset.relink"
             | "file.rename"
+            | "file.merge"
             | "term.create"
             | "term.update"
             | "term.link"
@@ -690,6 +691,12 @@ pub(crate) fn reverse(
             apply(conn, |tx| {
                 crate::actions::file::rename_back(tx, &from, &to, &names)
             })?;
+        }
+        // The rows a merge pointed at the file kept name the files they
+        // named again - once those are back from the recycle bin.
+        "file.merge" => {
+            let dropped: Vec<crate::actions::file::Dropped> = from_params(params, "dropped")?;
+            apply(conn, |tx| crate::actions::file::merge_back(tx, &dropped))?;
         }
         // A file is called what it was called before, or shown by the name
         // it arrived under again when it had no label. The bytes were never

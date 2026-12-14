@@ -414,6 +414,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0066_scene_staging.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 67,
+        name: "file_index",
+        sql: include_str!("../../migrations/0067_file_index.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

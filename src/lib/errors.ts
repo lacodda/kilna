@@ -59,6 +59,17 @@ function isReason(value: unknown): value is Reason {
 }
 
 /**
+ * The values a refusal of `code` came with, when `cause` is one - for a
+ * screen that does something of its own about that refusal rather than only
+ * say it (v0.190: a file the work already has is shown, not just named).
+ */
+export function refusedAs(cause: unknown, code: string): Record<string, JsonValue> | null {
+  return isAppError(cause) && cause.kind === 'refused' && cause.code === code
+    ? (cause.params ?? {})
+    : null
+}
+
+/**
  * The values a sentence interpolates, each said in the window's language: a
  * reason inside a reason in its own words, a list of reasons one after
  * another. A word of the profile (`{ en, ru }`) is left to the i18n formatter,

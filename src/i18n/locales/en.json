@@ -352,7 +352,9 @@
     "historyHint": "How long a line of the history you have read is kept. After that it goes to a page of its month in {{path}} - in English, as every exported page is - and leaves the window. A line you have not read stays however old it is.",
     "historyDays": "{{count}} days",
     "historyForGood": "For good",
-    "historyFailed": "Could not change how long the history is kept."
+    "historyFailed": "Could not change how long the history is kept.",
+    "duplicates": "Duplicates",
+    "duplicatesHint": "Files the space holds more than once under different names: in the media folder, and among what it records anywhere else. Keep one of each and send the rest to the recycle bin."
   },
   "dashboard": {
     "decisions": "Needs a decision",
@@ -1536,7 +1538,10 @@
     "placesShort_other": "{{count}} places",
     "forgetTitle": "Remove the record of “{{name}}”?",
     "forgetBody": "The file stays where it lies. Only what kilna records of it goes - its role as the cover or a candidate, its place in the scenes - to kilna’s trash, and it comes back from there.",
-    "forgetConfirm": "Remove the record"
+    "forgetConfirm": "Remove the record",
+    "alreadyThere": "The work already has this file: {{name}}",
+    "showIt": "Show",
+    "someAlreadyThere": "Added {{added}}, skipped {{skipped}}: the work already has them"
   },
   "viewer": {
     "previous": "The file before",
@@ -2816,7 +2821,8 @@
     "work.unpinStatus": "handing a status back to the facts",
     "work.unpinTier": "letting the score decide the tier",
     "asset.relink": "finding a file again",
-    "file.rename": "renaming a file"
+    "file.rename": "renaming a file",
+    "file.merge": "cleaning up duplicates"
   },
   "stage": {
     "label": "Stage",
@@ -3906,7 +3912,8 @@
     "undo": {
       "nothing": "There is nothing to undo.",
       "stale": "Something else has happened since; there is nothing to undo here.",
-      "fileMoved": "The file is not where it was left, or its old place is taken: “{{path}}”. Nothing was moved back."
+      "fileMoved": "The file is not where it was left, or its old place is taken: “{{path}}”. Nothing was moved back.",
+      "notInTheBin": "“{{path}}” could not be taken out of the recycle bin: it is not there any more, or something now has its name. Nothing was moved back."
     },
     "proposal": {
       "alreadyApplied": "This proposal is already applied.",
@@ -3945,7 +3952,8 @@
     "file": {
       "isDirectory": "{{path}} is a folder, not a file.",
       "notWritten": "Could not write {{path}}: {{cause}}",
-      "keptInSpace": "A file kept in the space is named by its label: its name on disk is the space’s own."
+      "keptInSpace": "A file kept in the space is named by its label: its name on disk is the space’s own.",
+      "notTheSame": "“{{name}}” has changed since it was read and is no duplicate any more: look for duplicates again."
     },
     "plugin": {
       "unusable": "The plugin “{{plugin}}” cannot be used: {{reason}}",
@@ -4017,7 +4025,8 @@
       "noFolder": "The work’s folder could not be named, so the file stays where it is.",
       "moveFailed": "Could not move “{{path}}”: {{cause}}",
       "notMissing": "“{{name}}” is where its record says: there is nothing to find.",
-      "relinkOutside": "{{path}} lies outside the media folder and the space: kilna shows no file from there."
+      "relinkOutside": "{{path}} lies outside the media folder and the space: kilna shows no file from there.",
+      "alreadyThere": "The work already has this file: {{name}}."
     },
     "clone": {
       "needsTitle": "A clone is given a title."
@@ -6920,5 +6929,41 @@
       "showFile": "Show in folder",
       "notTaken": "A simple video cannot use these: {{names}}"
     }
+  },
+  "duplicates": {
+    "find": "Find duplicates",
+    "findInSpace": "Find duplicates…",
+    "title": "Duplicates",
+    "bodyWork": "Files of this work with the same bytes under different names. Keep one of each: the others go to the recycle bin, and every record that named them names the one kept. A hard link is one file, not a duplicate.",
+    "bodySpace": "Files under the media folder, and files the space records anywhere else, with the same bytes under different names. Keep one of each: the others go to the recycle bin, and every record that named them names the one kept. A hard link is one file, not a duplicate.",
+    "reading": "Looking for duplicates…",
+    "listing_one": "Listing files: {{count}} so far…",
+    "listing_other": "Listing files: {{count}} so far…",
+    "readingOf": "Comparing files: {{done}} of {{of}}",
+    "failed": "Could not look for duplicates.",
+    "none_one": "No duplicates: {{count}} file looked at.",
+    "none_other": "No duplicates among {{count}} files.",
+    "summary_one": "{{count}} file is held more than once. Keeping one of each frees {{size}} ({{files}} to the recycle bin).",
+    "summary_other": "{{count}} files are held more than once. Keeping one of each frees {{size}} ({{files}} to the recycle bin).",
+    "truncated": "The media folder holds more files than one reading goes through: the files past them were not read.",
+    "group_one": "{{count}} copy · {{size}}",
+    "group_other": "{{count}} copies · {{size}}",
+    "keepChosen": "Keep the chosen one",
+    "whichToKeep": "Which to keep",
+    "alsoNamed_one": "{{count}} more name (a hard link)",
+    "alsoNamed_other": "{{count}} more names (hard links)",
+    "toBin": "to the recycle bin",
+    "recorded": "Recorded",
+    "mergeAll_one": "Clean up all: {{count}} file to the bin",
+    "mergeAll_other": "Clean up all: {{count}} files to the bin",
+    "mergeAllTitle_one": "Send {{count}} file to the recycle bin?",
+    "mergeAllTitle_other": "Send {{count}} files to the recycle bin?",
+    "mergeAllBody": "The chosen file of each is kept. Every record that named a file sent away names the one kept, and an undo brings the files back. {{size}} is freed.",
+    "mergeAllConfirm": "Clean up",
+    "mergeFailed": "Could not clean up the duplicates.",
+    "merged_one": "{{count}} copy sent to the recycle bin, {{size}} freed.",
+    "merged_other": "{{count}} copies sent to the recycle bin, {{size}} freed.",
+    "notBinned_one": "{{count}} file could not go to the recycle bin and stays where it is.",
+    "notBinned_other": "{{count}} files could not go to the recycle bin and stay where they are."
   }
 }

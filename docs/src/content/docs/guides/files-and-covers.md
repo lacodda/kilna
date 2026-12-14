@@ -26,6 +26,15 @@ are attached to that work (v0.172): the row under the pointer is lit while
 they are held over it. A drop anywhere else on the window lands nowhere, so a
 file never arrives on a work you were not looking at.
 
+A file the work already has does not come in a second time (v0.190), under
+whatever name it arrives. kilna compares the bytes, not the names. A file
+brought in again is not copied. The window says where the one the work has
+lies, with **Show** to look at it. In a batch it says how many came in and
+how many were skipped, naming the skipped ones. A picture brought in as the
+cover is the cover where it already lies. A picture brought in as a
+candidate, a still or a clip is given that role where it lies, if it lies in
+the work's folder.
+
 ## Looking through the files
 
 The top of the tab says where the work's folder is - its path, **Open the
@@ -123,6 +132,29 @@ the path** for any file, and as it fits the file:
   file goes to your system's recycle bin and comes back from there - kilna's
   own undo does not reach a file on disk; what kilna recorded of it goes to
   kilna's trash.
+
+## Duplicates
+
+**Find duplicates** on the Files tab looks for files of the work that hold
+the same bytes under different names (v0.190). **Settings → Data → Find
+duplicates…** looks across the whole media folder, and at every file the
+space records anywhere else. A hard link is one file under two names, not a
+duplicate, and is never offered.
+
+Each content stands once, with every name it is held under, where each lies,
+when it was last written, and what kilna records of it. The name to keep is
+chosen for you: the cover, else the one most records name, else the oldest.
+Pick another if you like. **Keep the chosen one** sends the others to your
+system's recycle bin. Every record that named them names the one kept, so a
+cover stays a cover and a scene keeps its still. **Clean up all** does every
+group at once, after asking. **Undo** takes the files out of the recycle bin
+and points the records back. On macOS, bring the files back from the bin
+yourself first: the system gives kilna no way to take them out.
+
+The first reading of a large folder takes a while: it reads only the files
+whose size another file shares, and only their first and last megabyte
+before reading one whole. What it learns is kept on this machine, so the
+next reading is quicker. See [ADR 0110](https://github.com/lacodda/kilna/blob/main/docs/adr/0110-no-file-twice.md).
 
 ## The cover
 
