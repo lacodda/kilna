@@ -36,6 +36,11 @@ editor says so. What stays on the profile is what is genuinely about the
 profile: collection kinds, meta fields, marks, stages, prompts, the rhythm, the
 catalogue columns.
 
+An agent outside the window reads the document a piece at a time and
+proposes changes to pieces of it by path - `prompts/critique/method`,
+`rhythm/hours` - which the person keeps as one edit of the profile (v0.187):
+see [Changing the profile](/kilna/reference/mcp/#changing-the-profile).
+
 **A flat document still reads.** A profile written the old way — the five
 lists beside `work_kinds` — is taken as *every kind gets these*: each kind
 that declares nothing of its own receives the flat lists, all of them, and

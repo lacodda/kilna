@@ -12,6 +12,7 @@ import type { PackagedCard } from "./PackagedCard";
 import type { PackagedIdea } from "./PackagedIdea";
 import type { PackagedScene } from "./PackagedScene";
 import type { PackagedTrial } from "./PackagedTrial";
+import type { ProfileChange } from "./ProfileChange";
 import type { ProposedNote } from "./ProposedNote";
 import type { ReplyVariant } from "./ReplyVariant";
 import type { ShortStyle } from "./ShortStyle";
@@ -60,7 +61,7 @@ from?: string | null, } | { "kind": "note", title?: string | null,
 /**
  * Named apart from the proposal's own `kind`, its tag.
  */
-note_kind?: string | null, attribution?: string | null, shelf?: string | null, } | { "kind": "notes", notes: Array<ProposedNote>, } | { "kind": "work" } & WorkPackage | { "kind": "scenes", scenes: Array<PackagedScene>, 
+note_kind?: string | null, attribution?: string | null, shelf?: string | null, } | { "kind": "notes", notes: Array<ProposedNote>, } | { "kind": "work" } & WorkPackage | { "kind": "profile", profile_id: string, changes: Array<ProfileChange>, } | { "kind": "scenes", scenes: Array<PackagedScene>, 
 /**
  * What the proposal does to the board that is there.
  */

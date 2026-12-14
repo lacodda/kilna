@@ -173,5 +173,30 @@ fn entry(sent: &Sent) -> Value {
             .collect();
         out.insert("properties".into(), Value::Array(listed));
     }
+    // The changes of the profile, by path, each with whether it was kept
+    // (v0.187).
+    let changes = (kind == "profile")
+        .then(|| proposal.and_then(|p| p.get("changes")))
+        .flatten()
+        .and_then(Value::as_array);
+    if let Some(changes) = changes {
+        let taken: Vec<u64> = applied
+            .and_then(|a| a.get("profile_changes"))
+            .and_then(Value::as_array)
+            .map(|taken| taken.iter().filter_map(Value::as_u64).collect())
+            .unwrap_or_default();
+        let listed: Vec<Value> = changes
+            .iter()
+            .enumerate()
+            .map(|(index, change)| {
+                let mut one = json!({ "path": change.get("path").cloned().unwrap_or(Value::Null) });
+                if applied.is_some() {
+                    one["kept"] = json!(taken.contains(&(index as u64)));
+                }
+                one
+            })
+            .collect();
+        out.insert("changes".into(), Value::Array(listed));
+    }
     Value::Object(out)
 }

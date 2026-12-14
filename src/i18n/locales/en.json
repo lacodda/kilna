@@ -1063,7 +1063,8 @@
       "words": "Words were proposed",
       "cards": "Cards for a board were proposed",
       "trials": "Trials were proposed",
-      "batch": "Several things were proposed at once"
+      "batch": "Several things were proposed at once",
+      "profile": "Changes of the profile were proposed"
     },
     "keepAsNote": "Keep as a note",
     "keepAsNoteTitle": "Keep as a note",
@@ -1136,7 +1137,8 @@
       "month": "Month",
       "media": "Files",
       "other": "Proposal",
-      "properties": "Changes"
+      "properties": "Changes",
+      "profile": "Profile"
     },
     "keepNotesAll": "Keep all",
     "keepNotes": "Keep {{n}}",
@@ -1185,7 +1187,12 @@
     },
     "propertiesLeftOut": "Left out: {{reasons}}",
     "keepProperty": "Keep the change: {{property}}",
-    "applyPackagePart": "Apply, {{n}} of {{total}} changes"
+    "applyPackagePart": "Apply, {{n}} of {{total}} changes",
+    "profileKept": "Profile changed.",
+    "proposedProfile": "Changes of the profile",
+    "keepProfileChange": "Keep the change of {{path}}",
+    "profileAdded": "new",
+    "profileTakenOut": "taken out"
   },
   "links": {
     "sources": "Made from",
@@ -2598,7 +2605,9 @@
     "proposal.batch_one": "{{client}} proposed {{count}} thing in one pass.",
     "proposal.batch_other": "{{client}} proposed {{count}} things in one pass (works: {{works}}).",
     "proposal.short": "{{client}} proposed how the short “{{title}}” is dressed.",
-    "proposal.shortStyle": "{{client}} proposed a short style for the space."
+    "proposal.shortStyle": "{{client}} proposed a short style for the space.",
+    "proposal.profile_one": "{{client}} proposed {{count}} change of the profile.",
+    "proposal.profile_other": "{{client}} proposed {{count}} changes of the profile."
   },
   "card": {
     "tab": {
@@ -3791,7 +3800,13 @@
       "invalid": "The profile cannot be saved as written: {{problems}}",
       "unreadable": "{{path}} is not a profile kilna can read: {{cause}}",
       "noOffer": "Nothing of kilna’s waits beside this entry any more - it reads as it ships, or the offer was answered.",
-      "notDeleted": "This entry is not one kilna ships that the profile lacks - it is there already, or kilna does not ship it."
+      "notDeleted": "This entry is not one kilna ships that the profile lacks - it is there already, or kilna does not ship it.",
+      "badPath": "“{{path}}” is not a path in the profile: steps joined by `/`, none of them empty.",
+      "noSuchPath": "The profile has nothing at “{{path}}”; what is there: {{known}}.",
+      "pathPastValue": "“{{path}}” goes past a value: there is nothing inside it to step into.",
+      "keyNotPath": "The entry says its key is “{{key}}”, but its path names “{{step}}”: they must agree.",
+      "badShape": "What the changes make is not a profile kilna can read: {{why}}",
+      "notKept": "The profile would not keep everything said at “{{path}}”: “{{at}}” has no place in it, or is read otherwise. Read the piece with `profile` for its shape."
     },
     "work": {
       "unknownKind": "The profile has no kind of work “{{kind}}”. Its kinds are: {{known}}.",
@@ -3881,7 +3896,9 @@
       "fromNeedsNewWork": "A package on a work cannot make it again from another: it is made already.",
       "sourceGone": "“{{title}}”, the work this one is made or cut from, is not in this space any more.",
       "cutNotFromSource": "This work is not made from “{{title}}”, so nothing of it can be cut into this one.",
-      "noCover": "A {{kind}} has no cover to have ideas for."
+      "noCover": "A {{kind}} has no cover to have ideas for.",
+      "otherProfile": "These changes are for another space’s profile; open that space to keep them.",
+      "profileMoved": "“{{path}}” has changed in the profile since this was proposed. Ask for it again against the profile as it is now."
     },
     "file": {
       "isDirectory": "{{path}} is a folder, not a file.",
@@ -4077,7 +4094,11 @@
       "cutWithoutSource": "“{{title}}” is made from nothing, so there is nothing to cut it from. Link the work it is cut from first.",
       "cutNeedsFrom": "A new work is cut from the work it is made from: name it in `from`.",
       "cutNeedsSource": "“{{title}}” is made from several works ({{sources}}): say which one each stretch is of, in its `source`.",
-      "cutSeconds": "Stretch {{index}} has no `{{key}}`: seconds from the start of its source, as a number."
+      "cutSeconds": "Stretch {{index}} has no `{{key}}`: seconds from the start of its source, as a number.",
+      "profileSamePath": "“{{path}}” is changed twice in one call: say it once, as it should end up.",
+      "profileNoChange": "Every piece is already as said: nothing in the profile to change.",
+      "profileChangeShape": "`changes` is a list of `{path, value}`, or give one `path` and its `value`.",
+      "profileOverlap": "“{{path}}” and “{{other}}” are one inside the other: change the outer piece once, with the inner as it should be."
     },
     "note": {
       "promoteNeedsTitle": "A work needs a title.",
@@ -4591,7 +4612,11 @@
     },
     "madeFrom": "Made from “{{title}}”",
     "cuts": "Cut from",
-    "coverIdeas": "Ideas for the cover"
+    "coverIdeas": "Ideas for the cover",
+    "profileWas": "Now",
+    "profileBecomes": "Becomes",
+    "profileNotThere": "not there yet",
+    "profileTakenOut": "taken out"
   },
   "skip": {
     "alreadyThere": "already that way",

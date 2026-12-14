@@ -1,4 +1,5 @@
 pub mod config;
+pub mod piece;
 pub mod shipped;
 mod upgrade;
 

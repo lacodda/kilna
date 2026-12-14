@@ -1091,8 +1091,45 @@ pub fn spoken_body(
             speech,
         )),
         Proposal::Canon { package } => Some(render_canon(conn, package, speech)),
+        Proposal::Profile { changes, .. } => Some(render_profile(changes, speech)),
         _ => None,
     }
+}
+
+/// The message body proposed changes of the profile are shown with (v0.187):
+/// each piece by its path, as it is and as it would become, in fences - a
+/// skill's method is markdown of its own, and a list is read as the profile
+/// keeps it.
+pub fn render_profile(
+    changes: &[crate::profile::piece::ProfileChange],
+    speech: Speech<'_>,
+) -> String {
+    let shown = |value: &Option<Value>, none: &str| -> String {
+        let Some(value) = value else {
+            return format!("_{}_\n\n", speech.say(none));
+        };
+        let text = match value {
+            Value::String(text) => text.clone(),
+            other => serde_json::to_string_pretty(other).unwrap_or_default(),
+        };
+        let fence = "`".repeat(longest_backtick_run(&text).max(2) + 1);
+        format!("{fence}\n{}\n{fence}\n\n", text.trim_end())
+    };
+    let mut out = String::new();
+    for change in changes {
+        out.push_str(&format!("### `{}`\n\n", change.path));
+        out.push_str(&format!(
+            "**{}**\n\n",
+            speech.say("proposalBody.profileWas")
+        ));
+        out.push_str(&shown(&change.was, "proposalBody.profileNotThere"));
+        out.push_str(&format!(
+            "**{}**\n\n",
+            speech.say("proposalBody.profileBecomes")
+        ));
+        out.push_str(&shown(&change.becomes, "proposalBody.profileTakenOut"));
+    }
+    out.trim_end().to_owned()
 }
 
 /// The message meta a proposal from outside the window is stored with.

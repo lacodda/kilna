@@ -44,7 +44,9 @@ export function writesOf(applied: Applied): number {
     (applied.relations?.length ?? 0) +
     (applied.ideas?.length ?? 0) +
     (applied.properties?.length ?? 0) +
-    (applied.cuts?.length ?? 0)
+    (applied.cuts?.length ?? 0) +
+    // However many pieces, the profile is written once (v0.187).
+    ((applied.profile_changes?.length ?? 0) > 0 ? 1 : 0)
   )
 }
 

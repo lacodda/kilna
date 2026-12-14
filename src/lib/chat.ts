@@ -165,6 +165,11 @@ const proposalOf = (message: Message): Proposal | null => {
       return Array.isArray((proposal as Partial<{ package: { styles?: unknown } }>).package?.styles)
         ? (proposal as Proposal)
         : null
+    // Changes of the profile, a piece at a time (v0.187).
+    case 'profile':
+      return Array.isArray((proposal as Partial<{ changes: unknown }>).changes)
+        ? (proposal as Proposal)
+        : null
     case 'bricks':
       return typeof (proposal as Partial<{ package: unknown }>).package === 'object'
         ? (proposal as Proposal)
