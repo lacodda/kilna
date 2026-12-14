@@ -137,7 +137,7 @@ function answers() {
     read_text_file: () => ({ text: 'First line of the notes.', truncated: false, size: 24 }),
     rename_asset: ({ id, label }: Record<string, unknown>) => {
       files = files.map((one) =>
-        one.asset?.id === id
+        one.asset !== undefined && one.asset.id === id
           ? kept({ ...one.asset, label: (label as string | null) ?? null })
           : one,
       )
