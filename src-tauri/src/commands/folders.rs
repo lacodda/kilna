@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use super::active;
 use crate::error::{Error, Result};
@@ -273,4 +273,37 @@ pub fn allow(app: &AppHandle, root: &str) {
             &format!("the window may not read {root}: {cause}"),
         );
     }
+}
+
+/// The event a reading for duplicates says how far it has got on.
+pub const DUPLICATES_PROGRESS: &str = "duplicates:progress";
+
+/// The files held twice (v0.190, ADR 0110): in one work, or - with no work
+/// named - under the space's whole media folder and wherever it records a
+/// file. The disk is read with the space's connection let go of, and the
+/// window is told how far the reading has got.
+#[tauri::command(async)]
+pub fn find_duplicates(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    work_id: Option<String>,
+) -> Result<crate::duplicates::Duplicates> {
+    let scope = match work_id {
+        Some(work_id) => crate::duplicates::Scope::Work(work_id),
+        None => crate::duplicates::Scope::Space(active(&state.conn())?),
+    };
+    crate::duplicates::find(|| state.conn(), &scope, &|progress| {
+        let _ = app.emit(DUPLICATES_PROGRESS, progress);
+    })
+}
+
+/// Keep one name of each content and send the others to the recycle bin,
+/// the rows that named them pointed at the one kept (v0.190): one gesture,
+/// so one undo brings every file of it back.
+#[tauri::command(async)]
+pub fn merge_files(
+    state: State<'_, AppState>,
+    sets: Vec<crate::actions::file::MergeSet>,
+) -> Result<crate::actions::file::Merged> {
+    crate::actions::file::merge(&state.conn(), &sets)
 }

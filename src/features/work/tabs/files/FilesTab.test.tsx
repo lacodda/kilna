@@ -689,3 +689,61 @@ describe("a work's finished file", () => {
     )
   })
 })
+
+/** The refusal of a file the work already has, as the backend sends it. */
+const alreadyThere = (file: WorkFile) =>
+  Promise.reject({
+    kind: 'refused',
+    code: 'asset.alreadyThere',
+    message: 'already there',
+    params: { name: file.relative ?? file.name, path: file.path },
+  })
+
+describe('no file twice (v0.190)', () => {
+  it('brings a file the work has no second time, and shows the one it has', async () => {
+    folder = FOUND
+    const still = onDisk('images/still.png')
+    files = [still]
+    backend = mockBackend({ ...answers(), attach_asset: () => alreadyThere(still) })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('still.png')
+    await settled(client)
+
+    act(() => drop({ payload: { type: 'drop', paths: ['D:/in/still (1).png'], position: AT } }))
+    expect(
+      await screen.findByText(en.files.alreadyThere.replace('{{name}}', 'images/still.png')),
+    ).toBeVisible()
+    expect(screen.getAllByText('still.png')).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: en.files.showIt }))
+    expect(await screen.findByRole('dialog', { name: 'still.png' })).toBeVisible()
+  })
+
+  it('says what a batch skipped, and brings in the rest', async () => {
+    folder = FOUND
+    const take = onDisk('raw/take.wav')
+    files = [take]
+    const answering = answers()
+    backend = mockBackend({
+      ...answering,
+      attach_asset: (args) =>
+        String(args.source).endsWith('take (1).wav')
+          ? alreadyThere(take)
+          : answering.attach_asset(args),
+    })
+    vi.mocked(open).mockResolvedValue(['D:/in/take (1).wav', 'D:/in/notes.txt'])
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    // Named twice: in the list, and in the card's player.
+    await screen.findAllByText('take.wav')
+    await settled(client)
+
+    fireEvent.click(screen.getByRole('button', { name: en.files.attach }))
+    expect(
+      await screen.findByText(
+        en.files.someAlreadyThere.replace('{{added}}', '1').replace('{{skipped}}', '1'),
+      ),
+    ).toBeVisible()
+    expect(screen.getByText('raw/take.wav')).toBeVisible()
+    expect(await screen.findByText('notes.txt')).toBeVisible()
+  })
+})

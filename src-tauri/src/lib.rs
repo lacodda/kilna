@@ -22,8 +22,10 @@ pub mod demo;
 pub mod device;
 pub mod diagnostics;
 pub mod donor_map;
+pub mod duplicates;
 pub mod error;
 pub mod exchange;
+pub mod file_index;
 #[doc(hidden)]
 pub mod fixtures;
 pub mod focus;
@@ -581,6 +583,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::folders::work_files,
             commands::folders::rename_work_file,
             commands::folders::found_again,
+            commands::folders::find_duplicates,
+            commands::folders::merge_files,
             commands::folders::trash_folder_file,
             commands::folders::work_folder_moves,
             commands::folders::move_work_folders,

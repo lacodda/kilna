@@ -1,5 +1,16 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { FolderFile, FolderMove, TextFile, WorkFiles, WorkFolder } from '@/lib/api/types'
+import { listen, type UnlistenFn } from '@tauri-apps/api/event'
+import type {
+  Duplicates,
+  DuplicatesProgress,
+  FolderFile,
+  FolderMove,
+  Merged,
+  MergeSet,
+  TextFile,
+  WorkFiles,
+  WorkFolder,
+} from '@/lib/api/types'
 
 // Folders on disk the workspace looks at (ADR 0057): the media folder this
 // machine keeps for the open workspace, and each work's folder under it.
@@ -50,3 +61,19 @@ export const workFolderMoves = (workId: string, oldTitle: string) =>
 /** Move those folders to where the new title puts them; answers what moved. */
 export const moveWorkFolders = (workId: string, oldTitle: string) =>
   invoke<FolderMove[]>('move_work_folders', { workId, oldTitle })
+/** The files held twice (v0.190): in one work, or - with no work named -
+    under the whole media folder and wherever the space records a file. A
+    hard link is one file and no duplicate. How far the reading has got
+    arrives as `duplicates:progress`. */
+export const findDuplicates = (workId?: string) =>
+  invoke<Duplicates>('find_duplicates', { workId: workId ?? null })
+/** Keep one name of each content and send the others to the recycle bin,
+    the records that named them pointed at the one kept - one gesture, so
+    one undo takes every file of it out of the bin again. Refused when a
+    file is not the same now. */
+export const mergeFiles = (sets: MergeSet[]) => invoke<Merged>('merge_files', { sets })
+/** Hear how far a reading for duplicates has got. */
+export const onDuplicatesProgress = (
+  handler: (progress: DuplicatesProgress) => void,
+): Promise<UnlistenFn> =>
+  listen<DuplicatesProgress>('duplicates:progress', (event) => handler(event.payload))

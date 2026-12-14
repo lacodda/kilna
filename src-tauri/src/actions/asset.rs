@@ -9,6 +9,7 @@ use super::gesture;
 use crate::asset::{self, Asset, NewAsset};
 use crate::error::{Error, Result};
 use crate::journal::Record;
+use crate::work_files::{Content, FileRole, WorkFile};
 
 /// Copy a file into the workspace and attach it to a work, a release or a
 /// style.
@@ -42,8 +43,89 @@ pub fn attach(conn: &Connection, media: &Path, source: &str, new: NewAsset) -> R
     })
 }
 
+/// A file brought into a work by a person or a generator (v0.190) -
+/// dropped on its Files tab, picked with "Attach a file", made by a plugin
+/// - unless the work already has its bytes under some name: then nothing
+/// is copied: the file there is worn as the cover, or given the role it
+/// was brought for, or named in a refusal (see [`worn_or_refused`]). What
+/// is not a work's is attached as [`attach`] attaches it.
+pub fn bring(conn: &Connection, media: &Path, source: &str, new: NewAsset) -> Result<Asset> {
+    if let Some(there) = already_there(conn, &new, || Content::of_file(Path::new(source)))? {
+        return worn_or_refused(conn, media, &there, &new);
+    }
+    attach(conn, media, source, new)
+}
+
+/// The file of the work a new file is for that already holds what it
+/// would bring - asked only of a file for a work.
+fn already_there(
+    conn: &Connection,
+    new: &NewAsset,
+    content: impl FnOnce() -> Option<Content>,
+) -> Result<Option<(crate::work::Work, WorkFile)>> {
+    let Some(work_id) = new.work_id.as_deref() else {
+        return Ok(None);
+    };
+    let Some(work) = crate::work::get(conn, work_id)? else {
+        return Ok(None);
+    };
+    let Some(content) = content() else {
+        return Ok(None);
+    };
+    Ok(crate::work_files::already_in(conn, &work, &content)?.map(|file| (work, file)))
+}
+
+/// A file the work already has, for one brought in again. Brought as the
+/// cover, the file there is worn. Brought for another role - a candidate
+/// for the cover, a still, a clip - a file of the work's folder that does
+/// not play it yet is given it where it lies, and nothing is copied.
+/// Anything else is refused, with the name the person knows the file by,
+/// so the window can show where it lies.
+fn worn_or_refused(
+    conn: &Connection,
+    media: &Path,
+    (work, there): &(crate::work::Work, WorkFile),
+    new: &NewAsset,
+) -> Result<Asset> {
+    let kind = new.kind.as_deref().map(str::trim);
+    if kind == Some(asset::COVER) {
+        return match &there.asset {
+            Some(record) if there.roles.contains(&FileRole::Cover) => Ok(record.clone()),
+            Some(record) => choose_cover(conn, &record.id),
+            None => choose_cover_file(conn, media, &work.id, &there.path),
+        };
+    }
+    let role = match kind {
+        Some(asset::CANDIDATE) => Some(FileRole::Candidate),
+        Some(crate::scene_frame::FRAME) => Some(FileRole::Frame),
+        Some(crate::scene_frame::VIDEO) => Some(FileRole::Clip),
+        _ => None,
+    };
+    if let Some(role) = role {
+        // The cover is the first candidate the strip shows.
+        let plays = there.roles.contains(&role)
+            || (role == FileRole::Candidate && there.roles.contains(&FileRole::Cover));
+        if !plays && there.lies == crate::work_files::Lies::Folder {
+            return attach(conn, media, &there.path, new.clone());
+        }
+    }
+    Err(already_there_refusal(there))
+}
+
+/// The refusal of a file a work already has, naming it as the Files tab
+/// does and saying where it lies, for the window to show it.
+pub(crate) fn already_there_refusal(there: &WorkFile) -> Error {
+    Error::refused("asset.alreadyThere")
+        .param(
+            "name",
+            there.relative.clone().unwrap_or_else(|| there.name.clone()),
+        )
+        .param("path", there.path.clone())
+}
+
 /// Take a picture straight from the clipboard and attach it to a work - a
-/// candidate for its cover, pasted from a generator's page.
+/// candidate for its cover, pasted from a generator's page. A picture the
+/// work already has is not kept twice (v0.190).
 pub fn paste(
     conn: &Connection,
     media: &Path,
@@ -51,6 +133,9 @@ pub fn paste(
     name: &str,
     new: NewAsset,
 ) -> Result<Asset> {
+    if let Some(there) = already_there(conn, &new, || Some(Content::of_bytes(bytes)))? {
+        return worn_or_refused(conn, media, &there, &new);
+    }
     gesture(conn, "asset.attach", |act| {
         act.param("source", format!("<pasted: {name}>"));
         act.json("asset", &new)?;

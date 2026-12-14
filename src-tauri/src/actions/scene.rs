@@ -165,7 +165,59 @@ pub fn renumber(conn: &Connection, work_id: &str, ids: &[String]) -> Result<Vec<
 /// The path comes from the picker, from a drop, or from a pasted image the
 /// window wrote to a temporary file; by the time it gets here it is a place
 /// on this machine, and the bytes are copied into the workspace's `media/`.
+/// A picture the work's folder already holds is hung where it lies, not
+/// copied again (v0.190).
 pub fn attach_frame(
+    conn: &Connection,
+    media: &Path,
+    scene_id: &str,
+    kind: &str,
+    source: &str,
+) -> Result<SceneFrame> {
+    let found = already_for_scene(conn, scene_id, kind, || {
+        crate::work_files::Content::of_file(Path::new(source))
+    })?;
+    hang_file(
+        conn,
+        media,
+        scene_id,
+        kind,
+        found.as_deref().unwrap_or(source),
+    )
+}
+
+/// The file of a scene's work that already holds what is brought for the
+/// scene, to be hung where it lies: asked of the work's folder, since a
+/// file anywhere else would be copied into it all the same. One the scene
+/// already shows as the same kind is refused, naming it.
+fn already_for_scene(
+    conn: &Connection,
+    scene_id: &str,
+    kind: &str,
+    content: impl FnOnce() -> Option<crate::work_files::Content>,
+) -> Result<Option<String>> {
+    let Some(scene) = scene::get(conn, scene_id)? else {
+        return Ok(None);
+    };
+    let Some(work) = crate::work::get(conn, &scene.work_id)? else {
+        return Ok(None);
+    };
+    let Some(content) = content() else {
+        return Ok(None);
+    };
+    let Some(there) = crate::work_files::already_in(conn, &work, &content)? else {
+        return Ok(None);
+    };
+    let shown = scene_frame::of_kind(conn, scene_id, kind)?
+        .iter()
+        .any(|frame| crate::folder::same_place(Path::new(&frame.path), Path::new(&there.path)));
+    if shown {
+        return Err(super::asset::already_there_refusal(&there));
+    }
+    Ok((there.lies == crate::work_files::Lies::Folder).then_some(there.path))
+}
+
+fn hang_file(
     conn: &Connection,
     media: &Path,
     scene_id: &str,
@@ -201,6 +253,12 @@ pub fn paste_frame(
     bytes: &[u8],
     name: &str,
 ) -> Result<SceneFrame> {
+    let found = already_for_scene(conn, scene_id, kind, || {
+        Some(crate::work_files::Content::of_bytes(bytes))
+    })?;
+    if let Some(path) = found {
+        return hang_file(conn, media, scene_id, kind, &path);
+    }
     gesture(conn, "scene.attachFrame", |act| {
         act.param("sceneId", scene_id);
         act.param("kind", kind);

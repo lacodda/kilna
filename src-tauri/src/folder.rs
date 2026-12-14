@@ -858,7 +858,7 @@ pub fn lies_under(path: &Path, root: &Path) -> bool {
 /// The steps of a path as [`lies_under`] and [`same_place`] compare them:
 /// the long-path prefix left out, letters in one case on Windows, nothing at
 /// all for a path that climbs with `..`.
-fn steps_of_path(path: &Path) -> Option<Vec<String>> {
+pub(crate) fn steps_of_path(path: &Path) -> Option<Vec<String>> {
     let mut out = Vec::new();
     for part in path.components() {
         let step = match part {
@@ -1598,8 +1598,14 @@ pub fn stamp(moment: std::time::SystemTime) -> Option<String> {
         .ok()
 }
 
+/// Send a file to the system's recycle bin, saying why when it would not
+/// go: what a merge of duplicates lets go of (v0.190).
+pub fn to_the_bin(path: &Path) -> std::result::Result<(), String> {
+    trash::delete(path).map_err(|cause| cause.to_string())
+}
+
 /// Whether a name is one the system keeps for itself in a folder.
-fn is_the_systems(name: &str) -> bool {
+pub(crate) fn is_the_systems(name: &str) -> bool {
     name.starts_with('.')
         || name.eq_ignore_ascii_case("desktop.ini")
         || name.eq_ignore_ascii_case("thumbs.db")

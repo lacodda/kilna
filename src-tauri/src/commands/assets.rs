@@ -11,7 +11,7 @@ use crate::state::AppState;
 #[tauri::command(async)]
 pub fn attach_asset(state: State<'_, AppState>, source: String, asset: NewAsset) -> Result<Asset> {
     let media = state.media_dir()?;
-    actions::asset::attach(&state.conn(), &media, &source, asset)
+    actions::asset::bring(&state.conn(), &media, &source, asset)
 }
 
 /// The files attached to a work, oldest first.

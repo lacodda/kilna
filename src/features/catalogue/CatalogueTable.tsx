@@ -30,6 +30,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader } from '@/component
 import { RowMenu, type RowAction } from '@/components/RowMenu'
 import { say } from '@/lib/toast'
 import { attachAsset } from '@/lib/api/assets'
+import { bringIn, sayAlreadyThere } from '@/lib/bring'
 import { openWorkFolder } from '@/lib/api/folders'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -152,19 +153,23 @@ export function CatalogueTable({
       ?.closest<HTMLElement>('[data-work-id]')
       ?.getAttribute('data-work-id') ?? null
   const attachTo = useAppMutation({
-    mutationFn: async ({ workId, sources }: { workId: string; sources: string[] }) => {
-      for (const source of sources) await attachAsset(source, { work_id: workId })
-      return sources.length
-    },
+    mutationFn: ({ workId, sources }: { workId: string; sources: string[] }) =>
+      bringIn(sources, (source) => attachAsset(source, { work_id: workId })),
     failure: 'files.attachFailed',
     refresh: [keys.covers, keys.catalogue, ['assets']],
-    onSuccess: (count, { workId }) =>
+    onSuccess: (brought, { workId }) => {
+      // A file the work already has comes in no second time (v0.190).
+      if (brought.there.length > 0) {
+        sayAlreadyThere(brought)
+        return
+      }
       say.ok(
         t('catalogue.droppedOn', {
-          count,
+          count: brought.attached.length,
           title: rows.find((row) => row.work_id === workId)?.title ?? '',
         }),
-      ),
+      )
+    },
   })
   useDesktopDrop(
     surface,

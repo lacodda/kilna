@@ -843,7 +843,7 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
         // to, like the file itself, live with the files the log does not
         // carry: see `asset.attach` below.
         "asset.setRole" | "asset.chooseCover" | "asset.rename" | "asset.moveToFolder"
-        | "asset.relink" | "file.rename" => {}
+        | "asset.relink" | "file.rename" | "file.merge" => {}
 
         "entity.discard" => {
             let entity = trash::Entity::parse(&required(params, "entity")?)?;

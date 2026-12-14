@@ -308,9 +308,16 @@ pub fn keep(
 
 /// A picture a generator made, set beside the work's cover to choose from
 /// (v0.158): copied into the space as a cover candidate. A file that is no
-/// picture is left out.
+/// picture is left out, and so is one the work already has (v0.190): a
+/// generator asked twice can give the same picture back.
 pub fn keep_picture(conn: &Connection, media: &Path, work_id: &str, file: &str) -> Result<bool> {
     if !crate::actions::media::MediaRole::CandidateCover.fits(std::path::Path::new(file)) {
+        return Ok(false);
+    }
+    if let Some(work) = crate::work::get(conn, work_id)?
+        && let Some(content) = crate::work_files::Content::of_file(std::path::Path::new(file))
+        && crate::work_files::already_in(conn, &work, &content)?.is_some()
+    {
         return Ok(false);
     }
     super::asset::attach(

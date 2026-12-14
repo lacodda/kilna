@@ -23,6 +23,7 @@ use serde::Serialize;
 
 use crate::asset::{self, Asset};
 use crate::error::{Error, Result};
+use crate::file_index::{Identity, identity};
 use crate::folder::{self, FolderFile, FolderState, WorkFolder};
 use crate::profile::config::ProfileConfig;
 use crate::work::Work;
@@ -106,43 +107,6 @@ pub struct WorkFiles {
     pub files: Vec<WorkFile>,
     /// Whether the folder held more files than a listing goes to.
     pub truncated: bool,
-}
-
-/// Which file on a disk a name is: the volume and the index the system
-/// gives it, the same for every hard link of it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-struct Identity {
-    volume: u64,
-    index: u64,
-}
-
-#[cfg(windows)]
-fn identity(path: &Path) -> Option<Identity> {
-    use std::os::windows::fs::OpenOptionsExt;
-    // Opened for no access at all, as the system's own reading of a file's
-    // facts is: enough to be told which file it is, without a read that a
-    // virus scanner would stop to look at.
-    let file = std::fs::OpenOptions::new().access_mode(0).open(path).ok()?;
-    let information = winapi_util::file::information(&file).ok()?;
-    Some(Identity {
-        volume: information.volume_serial_number(),
-        index: information.file_index(),
-    })
-}
-
-#[cfg(unix)]
-fn identity(path: &Path) -> Option<Identity> {
-    use std::os::unix::fs::MetadataExt;
-    let found = std::fs::metadata(path).ok()?;
-    Some(Identity {
-        volume: found.dev(),
-        index: found.ino(),
-    })
-}
-
-#[cfg(not(any(windows, unix)))]
-fn identity(_path: &Path) -> Option<Identity> {
-    None
 }
 
 /// A file found on the way to the list: a record, or a file of the folder.
@@ -331,6 +295,64 @@ pub fn count(conn: &Connection, work_id: &str) -> Result<i64> {
     let config = crate::profile::config_for(conn, &work.profile_id)?;
     let listed = of_work(conn, &config, &work)?;
     Ok(i64::try_from(listed.files.len()).unwrap_or(i64::MAX))
+}
+
+/// The bytes a file is about to bring into a work, as a duplicate is
+/// looked for by: their size and their digest.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Content {
+    pub size: u64,
+    pub sha256: String,
+}
+
+impl Content {
+    /// What a file on the disk holds; nothing when it is no file, or cannot
+    /// be read.
+    pub fn of_file(path: &Path) -> Option<Self> {
+        let stand = crate::file_index::stand_of(path)?;
+        Some(Self {
+            size: stand.size,
+            sha256: crate::file_index::sha256_of(path)?,
+        })
+    }
+
+    /// What bytes in hand hold - a picture pasted from the clipboard.
+    pub fn of_bytes(bytes: &[u8]) -> Self {
+        use sha2::Digest;
+        Self {
+            size: bytes.len() as u64,
+            sha256: sha2::Sha256::digest(bytes)
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect(),
+        }
+    }
+}
+
+/// The file of a work that already holds these bytes (v0.190): under any
+/// name, in its folder or recorded against it. A file the work has under
+/// one name is not brought in again under another. The digests of the
+/// work's files are read only for a file of the same size, and kept
+/// (`file_index`), so a folder of forty takes is read once.
+pub fn already_in(conn: &Connection, work: &Work, content: &Content) -> Result<Option<WorkFile>> {
+    let config = crate::profile::config_for(conn, &work.profile_id)?;
+    let listed = of_work(conn, &config, work)?;
+    let root = folder::root(conn, &work.profile_id)?.map(PathBuf::from);
+    for file in listed.files {
+        if file.missing || file.size != content.size {
+            continue;
+        }
+        let digest = crate::file_index::digest(
+            conn,
+            &work.profile_id,
+            root.as_deref(),
+            Path::new(&file.path),
+        )?;
+        if digest.as_deref() == Some(content.sha256.as_str()) {
+            return Ok(Some(file));
+        }
+    }
+    Ok(None)
 }
 
 /// The roles a record gives its file. The cover is the newest file

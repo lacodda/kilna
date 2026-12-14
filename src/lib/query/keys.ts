@@ -140,6 +140,10 @@ export const keys = {
    *  refreshes the list. */
   filesFor: (workId: string) => ['assets', workId, 'files'] as const,
   folders: ['assets', 'folder'] as const,
+  /** A reading for files held twice (v0.190): in one work, or in the whole
+   *  space. Not under the assets' prefix - a write to a record must not send
+   *  the disk to be read again. */
+  duplicates: (workId?: string) => ['duplicates', workId ?? null] as const,
   /** The media folder of the open workspace on this machine. */
   mediaRoot: ['assets', 'mediaRoot'] as const,
   /** Where the workspace keeps its own files - what a note's `media/<name>`
