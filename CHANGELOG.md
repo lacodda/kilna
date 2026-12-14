@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.182.0] - 2026-12-14
+
+### Features
+- Set the usual hour by kind of work and day of the week
+
+### Testing
+- Expect the usual hour on a booked publication
+
 ## [0.181.0] - 2026-12-13
 
 ### Bug Fixes
