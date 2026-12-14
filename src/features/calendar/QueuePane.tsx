@@ -35,7 +35,8 @@ import type { PlanShown } from '@/features/calendar/WorkPlanEditor'
 import { carriedWork, carryWork, type DropTarget } from '@/features/calendar/useCalendarDrag'
 import { cn } from '@/lib/utils'
 import { useKeptScroll } from '@/lib/trail'
-import { isNumbers, isString, isStringOrNull, isStrings, useLastingState } from '@/lib/session'
+import { useLastingState } from '@/lib/session'
+import { isNumbers, isString, isStringOrNull, isStrings } from '@/lib/sessionStore'
 
 /** What each list is for, said under the segments. */
 const HINTS = {

@@ -4,7 +4,9 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { VersionRole, VersionSummary } from '@/lib/api/types'
 import { queries } from '@/lib/query/queries'
 import { useBodyEditing } from '@/lib/useBodyEditing'
-import { labelOf } from '@/lib/useProfile'
+import { labelOf, useWorkKind } from '@/lib/useProfile'
+import { useKindChoice } from '@/lib/session'
+import { isString } from '@/lib/sessionStore'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { BodyPane, type Reading } from '@/features/work/tabs/versions/BodyPane'
 import { Stage } from '@/features/work/tabs/versions/Stage'
@@ -39,11 +41,14 @@ export function Commentary({ workId, roles, comments, revision, staged, onStage 
   const { t } = useTranslation()
   const [pickedId, setPickedId] = useState<string | null>(null)
   const [reading, setReading] = useState<Reading>('view')
+  // The kind of commentary the last work of this kind was read with - the
+  // critique, the analysis (v0.196) - when this revision has one.
+  const [keptRole, keepRole] = useKindChoice('versions.commentary', useWorkKind(workId), isString)
 
   const openId =
     pickedId !== null && comments.some((c) => c.id === pickedId)
       ? pickedId
-      : (comments[0]?.id ?? null)
+      : (comments.find((c) => c.role === keptRole)?.id ?? comments[0]?.id ?? null)
 
   const comment = useQuery({
     ...queries.version(openId ?? ''),
@@ -76,6 +81,8 @@ export function Commentary({ workId, roles, comments, revision, staged, onStage 
               onValueChange={(id) => {
                 setPickedId(id)
                 setReading('view')
+                const picked = comments.find((c) => c.id === id)
+                if (picked !== undefined) keepRole(picked.role)
               }}
             >
               {comments.map((entry) => (

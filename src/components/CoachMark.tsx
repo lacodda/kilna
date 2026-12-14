@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Lightbulb } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -75,9 +75,15 @@ export function CoachMark({ screen }: { screen: string }) {
   const { t } = useTranslation()
   const [seen, setSeen] = useState(read)
   const [silenced, setSilenced] = useState(quiet)
-  if (silenced || seen.includes(screen) || !(COACHED as readonly string[]).includes(screen)) {
-    return null
-  }
+  const shown =
+    !silenced && !seen.includes(screen) && (COACHED as readonly string[]).includes(screen)
+  // Said once (v0.196): shown, it is seen. It stays for this visit and is not
+  // drawn on the next - a hint nobody pressed "Got it" on stood over the card
+  // on every visit, sixty pixels of every tab.
+  useEffect(() => {
+    if (shown && !read().includes(screen)) keep(SEEN, JSON.stringify([...read(), screen]))
+  }, [shown, screen])
+  if (!shown) return null
   const dismiss = () => {
     const next = [...seen, screen]
     keep(SEEN, JSON.stringify(next))

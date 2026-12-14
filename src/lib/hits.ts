@@ -1,8 +1,7 @@
 import type { Hit, HitKind } from '@/lib/api/types'
 
 /** The card tab each kind of hit lives on, for the hits a card opens on. */
-const TAB_FOR: Record<Exclude<HitKind, 'note' | 'comment' | 'fact'>, string> = {
-  work: 'overview',
+const TAB_FOR: Record<Exclude<HitKind, 'note' | 'comment' | 'fact' | 'work'>, string> = {
   version: 'versions',
   message: 'assistant',
 }
@@ -24,6 +23,10 @@ export function hrefOfHit(hit: Hit, cardKinds: readonly string[] = []): string {
   if (hit.kind === 'note' && cardKinds.includes(hit.detail)) return `/canon/${hit.entity_id}`
   if (hit.kind === 'note') return `/notes/${hit.entity_id}`
   if (hit.kind === 'comment') return `/comments/${hit.entity_id}`
+  // A work found by its title opens as any work opens (v0.196): on the tab
+  // the last of its kind was left on. What is found inside it - a draft, a
+  // reply - opens where it is.
+  if (hit.kind === 'work') return `/works/${hit.work_id ?? ''}`
   const tab = `/works/${hit.work_id ?? ''}/${TAB_FOR[hit.kind]}`
   if (hit.kind === 'version') return `${tab}?version=${encodeURIComponent(hit.entity_id)}`
   return tab

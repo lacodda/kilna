@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ScheduledRelease } from '@/lib/api/types'
 import type { Ghost } from '@/lib/layout'
-import { countByKind, filterByKind, filterGhosts } from './calendarFilter'
+import { calendarOrder, countByKind, filterByKind, filterGhosts } from './calendarFilter'
 
 /** Only the fields the filter looks at; the rest of the row is irrelevant here. */
 const slot = (id: string, kind: string) => ({ id, kind }) as ScheduledRelease
@@ -91,5 +91,41 @@ describe('filterGhosts', () => {
 
   it('keeps nothing for a kind the plan does not hold', () => {
     expect(filterGhosts(GHOSTS, 'audio').size).toBe(0)
+  })
+})
+
+describe('calendarOrder (v0.196)', () => {
+  const booked = (work_id: string, scheduled_at: string | null, time?: string) =>
+    ({
+      work_id,
+      scheduled_at,
+      hour: time === undefined ? undefined : { time, usual: false, time_zone: null },
+    }) as ScheduledRelease
+
+  it('walks the days in order, a day by its hours, its plans last', () => {
+    const order = calendarOrder(
+      [
+        booked('late', '2026-09-03', '18:00'),
+        booked('dawn', '2026-09-03', '06:00'),
+        booked('no-hour', '2026-09-03'),
+        booked('before', '2026-09-01', '23:00'),
+        booked('queued', null),
+      ],
+      [{ work_id: 'planned', scheduled_at: '2026-09-03' }],
+    )
+    expect(order).toEqual(['before', 'dawn', 'late', 'no-hour', 'planned'])
+  })
+
+  it('stands a work booked twice where it comes first', () => {
+    expect(
+      calendarOrder(
+        [
+          booked('song', '2026-09-02', '10:00'),
+          booked('clip', '2026-09-05'),
+          booked('song', '2026-09-09'),
+        ],
+        [],
+      ),
+    ).toEqual(['song', 'clip'])
   })
 })

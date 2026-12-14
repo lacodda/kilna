@@ -1,40 +1,6 @@
-import { useEffect, type Dispatch, type SetStateAction } from 'react'
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { useEntryState } from '@/lib/trail'
-
-/**
- * What lasts until the window closes (v0.195): a screen's state that a new
- * visit finds as the last one left it, not only the way back.
- *
- * The calendar is the screen it is for. Left on January to open a work, and
- * come to again from the rail, it stood on December - the history kept the
- * entry's month (ADR 0114), but a new visit is a new entry. Planning a month
- * is done over many visits, so the month, the pane and the filters last the
- * session, as the catalogue's filter does; closing the window is the reset.
- *
- * Kept in `sessionStorage` as JSON and read back through a guard, so a value
- * an older build wrote, or one of the wrong shape, is the default instead.
- */
-function fromSession<T>(name: string, valid: (value: unknown) => value is T): T | undefined {
-  try {
-    const raw = sessionStorage.getItem(`${PREFIX}${name}`)
-    if (raw === null) return undefined
-    const parsed: unknown = JSON.parse(raw)
-    return valid(parsed) ? parsed : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/** Keeps `value` for the session under `name`. */
-function keepForSession(name: string, value: unknown): void {
-  try {
-    sessionStorage.setItem(`${PREFIX}${name}`, JSON.stringify(value))
-  } catch {
-    // Storage full or blocked: the screen still works, it just forgets.
-  }
-}
-
-const PREFIX = 'kilna.lasting.'
+import { fromSession, keepForSession } from '@/lib/sessionStore'
 
 /**
  * A screen's state that lasts the session: `useEntryState` - so the way back
@@ -56,21 +22,35 @@ export function useLastingState<T>(
   return [value, setValue]
 }
 
-export const isString = (value: unknown): value is string => typeof value === 'string'
-
-export const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean'
-
-export const isStringOrNull = (value: unknown): value is string | null =>
-  value === null || typeof value === 'string'
-
-export const isNumbers = (value: unknown): value is number[] =>
-  Array.isArray(value) && value.every((item) => typeof item === 'number')
-
-export const isStrings = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((item) => typeof item === 'string')
-
-/** One of a fixed set of words. */
-export const oneOf =
-  <T extends string>(...words: readonly T[]) =>
-  (value: unknown): value is T =>
-    typeof value === 'string' && (words as readonly string[]).includes(value)
+/**
+ * A choice made inside a card that the next work of the same kind opens with
+ * (v0.196): the lane of the Versions tab, the commentary beside it, reading
+ * or editing, how the files are arranged. Kept for the session, per kind of
+ * work - a song's text lane is not a video's - and `undefined` until one is
+ * made, or while the kind is not known yet, so the caller's own default
+ * stands. What an address asks for is the caller's to put first.
+ */
+export function useKindChoice<T>(
+  name: string,
+  kind: string | undefined,
+  valid: (value: unknown) => value is T,
+): [T | undefined, (value: T) => void] {
+  const stored = kind === undefined ? undefined : `${name}.${kind}`
+  const [held, setHeld] = useState(() => ({
+    stored,
+    value: stored === undefined ? undefined : fromSession(stored, valid),
+  }))
+  // Another work of another kind in the same card: read its own.
+  if (held.stored !== stored) {
+    setHeld({ stored, value: stored === undefined ? undefined : fromSession(stored, valid) })
+  }
+  const choose = useCallback(
+    (value: T) => {
+      if (stored === undefined) return
+      keepForSession(stored, value)
+      setHeld({ stored, value })
+    },
+    [stored],
+  )
+  return [held.stored === stored ? held.value : undefined, choose]
+}

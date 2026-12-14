@@ -3,6 +3,7 @@ import { conceptionOf } from '@/lib/conception'
 import { canBeCut } from '@/lib/cuts'
 import { vocabularyOf } from '@/lib/useProfile'
 import { coverHoldsAnything } from '@/features/work/tabs/cover/useCoverEdit'
+import { fromSession, keepForSession } from '@/lib/sessionStore'
 
 /**
  * The card's tabs, in the order the mockup puts them.
@@ -176,6 +177,24 @@ export function openingTab(config: ProfileConfig, kind: string): Tab {
   const named = config.work_kinds.find((entry) => entry.key === kind)?.open_on ?? undefined
   return isTab(named) ? named : DEFAULT_TAB
 }
+
+/**
+ * The tab a work opens on when its address names none (v0.196): the one the
+ * last work of its kind was left on this session, else the one its kind
+ * names. Opening song after song on Files - from the catalogue, the search,
+ * the calendar's queue, the next work in a list - stays on Files; a link that
+ * names a tab still opens that tab, and is remembered in its turn.
+ */
+export function rememberedTab(kind: string): Tab | undefined {
+  return fromSession(`card.tab.${kind}`, isTabValue)
+}
+
+/** Keeps the tab a work of `kind` is on, for the next one to open on. */
+export function rememberTab(kind: string, tab: Tab): void {
+  keepForSession(`card.tab.${kind}`, tab)
+}
+
+const isTabValue = (value: unknown): value is Tab => typeof value === 'string' && isTab(value)
 
 export function isTab(value: string | undefined): value is Tab {
   return value !== undefined && (TABS as readonly string[]).includes(value)

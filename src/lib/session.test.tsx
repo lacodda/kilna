@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { isString, oneOf, useLastingState } from '@/lib/session'
+import { useLastingState } from '@/lib/session'
+import { isString, oneOf } from '@/lib/sessionStore'
 import { useTrail } from '@/lib/trail'
 
 function Trail() {

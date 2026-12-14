@@ -1,5 +1,5 @@
 import { WorkPlanEditor, type PlanShown } from '@/features/calendar/WorkPlanEditor'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { useLocation } from 'react-router'
@@ -30,7 +30,7 @@ import { useCalendarActions } from '@/features/calendar/useCalendarActions'
 import { QUEUE, carriedWork, useCalendarDrag } from '@/features/calendar/useCalendarDrag'
 import { QuotaReportDialog } from '@/features/canon/QuotaReportDialog'
 import { PlanPeriodDialog } from '@/features/calendar/PlanPeriodDialog'
-import { filterByKind, filterGhosts, type KindFilter } from '@/lib/calendarFilter'
+import { calendarOrder, filterByKind, filterGhosts, type KindFilter } from '@/lib/calendarFilter'
 import { loadLayout, saveLayout, type CalendarLayout } from '@/lib/calendarLayout'
 import {
   daysOf,
@@ -49,8 +49,9 @@ import { batchable } from '@/lib/releaseFields'
 import { closedDays } from '@/lib/timeOff'
 import { say } from '@/lib/toast'
 import { useProfile, vocabularyOf } from '@/lib/useProfile'
-import { useEntryState } from '@/lib/trail'
-import { isBoolean, isStringOrNull, oneOf, useLastingState } from '@/lib/session'
+import { useEntryState, useListOrder } from '@/lib/trail'
+import { useLastingState } from '@/lib/session'
+import { isBoolean, isStringOrNull, oneOf } from '@/lib/sessionStore'
 
 interface Props {
   onSelect: (workId: string, tab?: string) => void
@@ -139,6 +140,20 @@ export function CalendarView({ onSelect }: Props) {
   const queued = useQuery(queries.releaseQueue())
   const works = useQuery(queries.catalogue())
   const timeOff = useQuery(queries.timeOff())
+  // The order a card opened from a chip walks to its neighbours in (v0.196):
+  // what the month shows - the kind chosen above it, the planned slots while
+  // they are on - day by day.
+  useListOrder(
+    'calendar',
+    useMemo(
+      () =>
+        calendarOrder(
+          filterByKind(slots.data ?? [], kind),
+          showPlans ? (workPlans.data ?? []) : [],
+        ),
+      [slots.data, kind, showPlans, workPlans.data],
+    ),
+  )
 
   const actions = useCalendarActions({
     onChanged: () => setPreview(null),

@@ -60,9 +60,11 @@ becomes a thin rule, and each icon names its screen on hover. The choice is
 kept on this machine rather than in the profile — how much room the menu takes
 is a habit of the person at this screen, not a fact of the craft. Settings is sections under their own addresses — General, The
 work card, Profile, Assistant, Plugins, Data, Agents — and *The work card* is where you choose
-which tab a work opens on, for each kind of work: a song on its Versions, an
-audio release on its Overview, a short on its Scenes. Overview by default. The
-choice is kept in the profile, by kind
+which tab a work opens on the first time this session, for each kind of work:
+a song on its Versions, an audio release on its Overview, a short on its
+Scenes. Overview by default. After that a work opens where the last one of its
+kind was left - see [The next work](#the-next-work). The choice is kept in the
+profile, by kind
 ([`open_on`](/kilna/reference/profile-document/#work_kinds-release_kinds-collection_kinds)).
 
 ## The title bar
@@ -170,6 +172,26 @@ to the same screen again from the left menu is a fresh visit: it starts at
 the top, unfiltered by anything but what lasts on purpose, such as the
 catalogue's filter and sort.
 
+## The next work
+
+**A card walks the list it was opened from.** Beside the card's actions stand
+two arrows and where the work is - *3 of 48* - in the list it came from: the
+calendar's releases in the order of their days, the catalogue's rows as they
+are sorted and filtered, a collection's works in its order. The arrows, or
+<kbd>Alt+PageUp</kbd> and <kbd>Alt+PageDown</kbd>, open the work before or
+after it, on the tab you are on. The walk is made in place: **Back** goes to
+the list once, at the row of the work you stopped on. A work found with the
+search, or opened from another work, has no arrows - there is no list to walk.
+
+**A work opens as the last one of its kind was left**, for as long as kilna is
+open. Leave a song on **Files**, and the next song opens on Files, from
+wherever you open it - the catalogue, the search, a collection, the
+arrows. Inside the tab the same holds: the lane of **Versions** (lyrics, the
+style prompt, a review), the commentary beside it or not, reading or editing,
+how **Files** are arranged. A short keeps its own. A link that names a tab or
+a version - a finding, the assistant's proposal, **Score** from the
+catalogue, a chip on the calendar - opens what it names.
+
 ## A work's card
 
 Opening a work gives you a card with a cover, a header and its tabs —
@@ -188,6 +210,9 @@ carrying nothing else — named by the place it leads to.
 and score, the profile's own fields and the tabs stay where they are, and the
 open tab takes the rest of the window and scrolls inside itself — a long
 version otherwise leaves you reading with no idea whose words they are.
+Reading down a tab folds the cover, the chips and the fields away, leaving
+the name, the actions, the player and the tabs; back at the top of the tab
+they open again.
 The name comes first and the craft's numbers under it: BPM and key are
 reference you consult, not what you identify the card by. The fields there are
 read-only, and long ones are cut short with the whole value a hover away — you

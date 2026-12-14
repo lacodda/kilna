@@ -46,7 +46,7 @@ import {
   STUCK_RIGHT_MENU,
 } from './columns'
 import { WorkRow } from './WorkRow'
-import { useKeptScroll } from '@/lib/trail'
+import { useKeptScroll, useListOrder } from '@/lib/trail'
 
 interface Props {
   /** What is on show: narrowed and sorted. */
@@ -257,6 +257,12 @@ export function CatalogueTable({
   }, [])
   const chosen = shownIds.filter((id) => selected.has(id))
   const allChosen = chosen.length > 0 && chosen.length === shownIds.length
+  // The rows in the order they stand, block by block, for a card opened from
+  // one to walk to the next (v0.196). A folded block's are not on show.
+  useListOrder(
+    'catalogue',
+    blocks.flatMap((one) => (folds(one.key) ? [] : one.rows.map((row) => row.work_id))),
+  )
 
   const toggleRow = (workId: string, extend: boolean) => {
     const next = new Set(selected)
@@ -327,7 +333,7 @@ export function CatalogueTable({
   return (
     // The box a drop from a folder is taken on: the panel's, which takes no
     // ref of its own.
-    <div ref={surface} className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div ref={surface} data-list="catalogue" className="flex min-h-0 min-w-0 flex-1 flex-col">
       <Panel className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ring-in">
         {/* Its place - both ways - is kept on the entry of the history, and
             found again coming back from a work (v0.194). */}

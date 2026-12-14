@@ -16,6 +16,7 @@ import { fieldText } from '@/lib/fieldValue'
 import { formatDay, formatTotal } from '@/lib/format'
 import { useCovers } from '@/lib/useCovers'
 import { useWayBack } from '@/shell/useWayBack'
+import { Neighbours } from '@/features/work/Neighbours'
 import { cn } from '@/lib/utils'
 import { nameOf } from '@/lib/media'
 import { COVER_DROP, useCarry } from '@/features/work/coverCarry'
@@ -63,6 +64,11 @@ interface Props {
   counts: Partial<Record<Tab, TabCount>>
   /** Deleting the work, from the header's menu. */
   onDelete: () => void
+  /**
+   * The open tab is scrolled down its content (v0.196): the cover, the chips
+   * and the fields fold away, and the name, the actions and the tabs stand.
+   */
+  folded?: boolean
 }
 
 /**
@@ -101,8 +107,11 @@ function BackLink() {
   )
 }
 
-export function CardHeader({ work, tabs, counts, onDelete }: Props) {
+export function CardHeader({ work, tabs, counts, onDelete, folded = false }: Props) {
   const cover = useCovers().get(work.id)
+  // Folding is a height, so it can be eased; not under reduced motion.
+  const easing =
+    'transition-[height,grid-template-rows] duration-160 ease-out motion-reduce:transition-none'
 
   return (
     <header className="shrink-0 overflow-hidden ring-in rounded-t-xl border border-b-0 border-line bg-raise">
@@ -111,7 +120,9 @@ export function CardHeader({ work, tabs, counts, onDelete }: Props) {
           on the card that carries nothing else. A picture of the work carried
           from the Files tab is let go on it to become the cover (v0.189). */}
       <div
-        className="relative h-14"
+        data-folded={folded ? '' : undefined}
+        inert={folded}
+        className={cn('relative overflow-hidden', folded ? 'h-0' : 'h-14', easing)}
         style={coverStyle(work.id, cover)}
         {...{ [COVER_DROP]: work.id }}
       >
@@ -129,18 +140,26 @@ export function CardHeader({ work, tabs, counts, onDelete }: Props) {
           <Title work={work} />
 
           {/* Pushed to the end of the row: the actions are what you reach
-              for, not what tells you whose card this is. */}
-          <span className="ml-auto">
+              for, not what tells you whose card this is. The way to the
+              next work of the list stands before them (v0.196). */}
+          <span className="ml-auto flex items-center gap-2">
+            <Neighbours workId={work.id} />
             <HeaderActions work={work} onDelete={onDelete} />
           </span>
         </div>
 
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-          <Standing work={work} />
-          <TagBar work={work} />
-        </div>
+        {/* What folds while the tab is read down: the chips and the fields.
+            The player stays - a song playing is stopped from here. */}
+        <div className={cn('grid', folded ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]', easing)}>
+          <div inert={folded} className="min-h-0 overflow-hidden ring-in">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <Standing work={work} />
+              <TagBar work={work} />
+            </div>
 
-        <MetaStrip work={work} />
+            <MetaStrip work={work} />
+          </div>
+        </div>
         <WorkPlayer workId={work.id} />
       </div>
 

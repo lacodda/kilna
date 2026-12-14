@@ -26,6 +26,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { InlineField, numberCodec } from '@/components/ui/inline-field'
 import { Progress } from '@/components/ui/progress'
 import { ReorderGrip, ReorderIndicator, useReorder } from '@/components/ui/reorderable-list'
+import { useListOrder } from '@/lib/trail'
 import { DatePicker } from '@/components/DatePicker'
 import { Pane } from '@/components/ui/frame'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
@@ -113,6 +114,8 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
   // very list the drop was made from must show it, not the drop again.
   if (asked !== null && asked.from !== basis) setAsked(null)
   const order = asked !== null && asked.from === basis ? asked.order : collection.work_ids
+  // A work opened from the list walks the collection in its order (v0.196).
+  useListOrder('collection', order)
 
   const progress = progressOf(collection, today)
   const standing = standingOf({ ...collection, work_ids: order }, rows)
@@ -381,92 +384,94 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
             </SegmentedControl>
           )}
         </div>
-        {order.length > 0 && asTable ? (
-          <CollectionTable
-            collection={{ ...collection, work_ids: order }}
-            works={standing.works}
-            plans={plans.data ?? []}
-          />
-        ) : order.length === 0 ? (
-          <EmptyState
-            plain
-            title={t('collections.emptyTitle')}
-            body={t('collections.emptyBody')}
-            className="p-2"
-          />
-        ) : (
-          // The line where a row would land is drawn against this box.
-          <div {...reorder.listProps} className="relative">
-            <ol className="flex flex-col gap-0.5">
-              {order.map((workId, index) => {
-                const row = byId.get(workId)
-                const vocabulary = vocabularyOf(config, row?.kind)
-                const stop = stageAt(config, row?.stage ?? 0)
-                return (
-                  <li
-                    key={workId}
-                    {...reorder.rowProps(workId)}
-                    data-goes={`/works/${workId}`}
-                    tabIndex={0}
-                    aria-label={row?.title ?? workId}
-                    className={cn(
-                      'flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent',
-                      reorder.dragging === workId && 'opacity-50',
-                    )}
-                  >
-                    {order.length > 1 ? (
-                      <ReorderGrip {...reorder.gripProps(workId)} title={t('collections.move')} />
-                    ) : (
-                      <span aria-hidden className="w-3.5 shrink-0" />
-                    )}
-                    <span className="w-6 shrink-0 text-right font-mono text-xs text-faint tabular-nums">
-                      {index + 1}
-                    </span>
-                    <span
-                      aria-hidden
-                      className="size-5 shrink-0 rounded-sm"
-                      style={coverStyle(workId, covers.get(workId))}
-                    />
-                    <Button
-                      variant="link"
-                      className="min-w-0 flex-1 justify-start truncate text-left text-sm text-text"
-                      onClick={() => void navigate(`/works/${workId}`)}
+        <div data-list="collection" className="contents">
+          {order.length > 0 && asTable ? (
+            <CollectionTable
+              collection={{ ...collection, work_ids: order }}
+              works={standing.works}
+              plans={plans.data ?? []}
+            />
+          ) : order.length === 0 ? (
+            <EmptyState
+              plain
+              title={t('collections.emptyTitle')}
+              body={t('collections.emptyBody')}
+              className="p-2"
+            />
+          ) : (
+            // The line where a row would land is drawn against this box.
+            <div {...reorder.listProps} className="relative">
+              <ol className="flex flex-col gap-0.5">
+                {order.map((workId, index) => {
+                  const row = byId.get(workId)
+                  const vocabulary = vocabularyOf(config, row?.kind)
+                  const stop = stageAt(config, row?.stage ?? 0)
+                  return (
+                    <li
+                      key={workId}
+                      {...reorder.rowProps(workId)}
+                      data-goes={`/works/${workId}`}
+                      tabIndex={0}
+                      aria-label={row?.title ?? workId}
+                      className={cn(
+                        'flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent',
+                        reorder.dragging === workId && 'opacity-50',
+                      )}
                     >
-                      {row?.title ?? t('collections.unknownWork')}
-                    </Button>
-                    {row !== undefined && (
-                      <Chip variant="soft" className="shrink-0">
-                        {labelOf(config.work_kinds, row.kind)}
-                      </Chip>
-                    )}
-                    <StageDial stage={stop} size={14} />
-                    <span className="w-24 shrink-0 text-right font-mono text-xs text-dim tabular-nums">
-                      {row?.total === null || row?.total === undefined
-                        ? t('collections.unjudgedOne')
-                        : `${row.tier === null ? '' : `${labelOf(vocabulary.tiers, row.tier)} · `}${formatTotal(row.total)}`}
-                    </span>
-                    <Button
-                      variant="icon"
-                      size="icon-sm"
-                      title={t('collections.takeOut')}
-                      aria-label={t('collections.takeOutWork', { title: row?.title ?? workId })}
-                      disabled={arrange.isPending}
-                      onClick={() =>
-                        put(
-                          order.filter((id) => id !== workId),
-                          t('collections.takenOut', { title: row?.title ?? '' }),
-                        )
-                      }
-                    >
-                      <X aria-hidden />
-                    </Button>
-                  </li>
-                )
-              })}
-            </ol>
-            <ReorderIndicator offset={reorder.slotOffset} />
-          </div>
-        )}
+                      {order.length > 1 ? (
+                        <ReorderGrip {...reorder.gripProps(workId)} title={t('collections.move')} />
+                      ) : (
+                        <span aria-hidden className="w-3.5 shrink-0" />
+                      )}
+                      <span className="w-6 shrink-0 text-right font-mono text-xs text-faint tabular-nums">
+                        {index + 1}
+                      </span>
+                      <span
+                        aria-hidden
+                        className="size-5 shrink-0 rounded-sm"
+                        style={coverStyle(workId, covers.get(workId))}
+                      />
+                      <Button
+                        variant="link"
+                        className="min-w-0 flex-1 justify-start truncate text-left text-sm text-text"
+                        onClick={() => void navigate(`/works/${workId}`)}
+                      >
+                        {row?.title ?? t('collections.unknownWork')}
+                      </Button>
+                      {row !== undefined && (
+                        <Chip variant="soft" className="shrink-0">
+                          {labelOf(config.work_kinds, row.kind)}
+                        </Chip>
+                      )}
+                      <StageDial stage={stop} size={14} />
+                      <span className="w-24 shrink-0 text-right font-mono text-xs text-dim tabular-nums">
+                        {row?.total === null || row?.total === undefined
+                          ? t('collections.unjudgedOne')
+                          : `${row.tier === null ? '' : `${labelOf(vocabulary.tiers, row.tier)} · `}${formatTotal(row.total)}`}
+                      </span>
+                      <Button
+                        variant="icon"
+                        size="icon-sm"
+                        title={t('collections.takeOut')}
+                        aria-label={t('collections.takeOutWork', { title: row?.title ?? workId })}
+                        disabled={arrange.isPending}
+                        onClick={() =>
+                          put(
+                            order.filter((id) => id !== workId),
+                            t('collections.takenOut', { title: row?.title ?? '' }),
+                          )
+                        }
+                      >
+                        <X aria-hidden />
+                      </Button>
+                    </li>
+                  )
+                })}
+              </ol>
+              <ReorderIndicator offset={reorder.slotOffset} />
+            </div>
+          )}
+        </div>
       </section>
 
       <PickWorkDialog
