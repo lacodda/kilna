@@ -336,6 +336,65 @@ and set beside the work's cover to choose from on the Cover tab; nothing
 becomes the cover until the person picks it. A file that is not a picture is
 left out.
 
+## Keeping files in a cloud
+
+A storage plugin - by convention `kilna-plugin-<service>`, such as
+`kilna-plugin-mega` - keeps a space's files in a cloud (v0.193). It says so in
+its manifest, beside or instead of its commands:
+
+```jsonc
+"storage": { "service": "MEGA" }
+```
+
+Settings - Files - Cloud then offers it, by the service's name. The person
+chooses the plugin, a folder in the cloud and what a freed file becomes; a
+file goes to the same steps under that folder as it has under the media
+folder, so the cloud reads like the disk without kilna.
+
+kilna asks for five commands through the ordinary [`run`](#running-a-command-run),
+each with `"target": "storage"` and a `subject` of its own. Paths in the cloud
+start with `/`, use `/` between steps and are in Unicode NFC:
+
+| `command` | `subject`                     | What the plugin does                                       |
+| --------- | ----------------------------- | ---------------------------------------------------------- |
+| `put`     | `local`, `remote`, `size`     | Sends the file at `local` to `remote`, replacing nothing   |
+| `get`     | `remote`, `local`, `size`     | Writes the file at `remote` to `local`, exactly that name  |
+| `list`    | `remote`                      | Lists everything under the folder `remote`, at every depth |
+| `stat`    | `remote`                      | Says whether `remote` is there, and its size               |
+| `remove`  | `remote`                      | Deletes `remote` - into the service's bin, if it has one   |
+
+Each answers on stdout as any command does, with what it found under
+`entries`:
+
+```jsonc
+{
+  "entries": [
+    { "path": "/Channels/Dusk/2026-12/take.wav", "size": 48211022 },
+    { "path": "/Channels/Dusk/2026-12", "folder": true }
+  ]
+}
+```
+
+`put` answers with the entry it made, `stat` with the one it found or none,
+`list` with every file and folder below. A folder the cloud does not have
+holds nothing: `list` answers `[]`, not a failure.
+
+**Nothing a storage plugin says is taken on its word.** After a `put`, kilna
+asks `stat` again on its own, and writes the file down as in the cloud only
+when that answer has the size the file has on the disk. Only then may its
+place be freed, and only while the file on the disk is still as it was when
+it went. After a `get`, kilna reads the size of the file on the disk itself.
+`get` is handed a `.part` name beside the real one; kilna renames it once
+the size agrees, so a download cut short never stands as the file.
+
+A transfer may take a long time: kilna allows ten minutes plus a quarter of a
+megabyte a second, so a stop by the clock means something is wrong, not that
+the uplink is slow. Say how far along you are on stderr as any command does
+- the bar on the file's tile fills from it. Transfers go one at a time, in the
+order asked, and the queue survives a restart: a plugin may be asked to send
+a file again that it already has, and should replace it only when asked to
+`remove` first.
+
 ## How metadata is merged
 
 Whatever a plugin returns under `meta` is merged into the subject's existing
@@ -383,6 +442,12 @@ write to a new name and only then report it.
   Rust has no stable ABI for that, and the integrations plugins exist for
   (talking to other services, running external tools) are exactly the kind a
   sandboxed runtime would forbid anyway.
+- **A helper you start is yours to detach.** A plugin may start a process
+  that outlives it - a storage plugin a service's own server, say. kilna ends
+  the run when the plugin exits, not when everything it started does (since
+  v0.193), and reads what is left in the pipes for a second more. On Windows
+  start the helper without inheriting the plugin's handles, or it holds the
+  pipes open for as long as it runs.
 - **Windows needs a runnable extension.** On Windows, only `.exe`, `.cmd` and
   `.bat` files under the `kilna-plugin-` prefix are treated as plugins; a
   stray `kilna-plugin-notes.txt` is correctly ignored.
