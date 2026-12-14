@@ -5,7 +5,8 @@ import en from '@/i18n/locales/en.json'
 
 /*
  * What a screen is for, said on its first visit on this machine (v0.129,
- * #112): once per screen, all off on request, and back from Settings.
+ * #112): once per screen - shown is seen (v0.196) - all off on request, and
+ * back from Settings.
  */
 
 beforeEach(() => {
@@ -25,6 +26,15 @@ describe('a first-visit hint', () => {
     // Another screen still has its first visit.
     render(<CoachMark screen="calendar" />)
     expect(screen.getByText(en.coach.screens.calendar)).toBeVisible()
+  })
+
+  it('is said once: the next visit is quiet though nothing was pressed (v0.196)', () => {
+    const first = render(<CoachMark screen="works" />)
+    expect(screen.getByText(en.coach.screens.works)).toBeVisible()
+    first.unmount()
+
+    render(<CoachMark screen="works" />)
+    expect(screen.queryByText(en.coach.screens.works)).toBeNull()
   })
 
   it('goes quiet everywhere on request, and comes back from Settings', () => {

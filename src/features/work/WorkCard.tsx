@@ -22,6 +22,8 @@ import {
   isTab,
   NOTHING_COUNTED,
   openingTab,
+  rememberedTab,
+  rememberTab,
   tabCounts,
   tabsOf,
 } from '@/features/work/tabs'
@@ -73,6 +75,17 @@ export function WorkCard({ workId, tab, onDeleted, onUndone }: Props) {
   // the card makes, from any tab (see `keys.cardCounts`). They are also what
   // the work holds, which keeps a tab its kind no longer names (`factsOf`).
   const counts = useQuery(queries.cardCounts(workId))
+
+  // The header folds while the tab is read down, and opens at its top.
+  const [folded, foldBy] = useFolding(tab ?? '')
+
+  // The tab shown is the one the next work of this kind opens on (v0.196).
+  // Only a tab the address keeps: a wrong one is corrected before it is
+  // shown, and the correction is what is remembered.
+  const kind = work.data?.kind
+  useEffect(() => {
+    if (kind !== undefined && isTab(tab)) rememberTab(kind, tab)
+  }, [kind, tab])
 
   const remove = useAppMutation({
     mutationFn: () => deleteWork(workId),
@@ -129,11 +142,13 @@ export function WorkCard({ workId, tab, onDeleted, onUndone }: Props) {
 
   const current = work.data
 
-  // A URL naming no tab opens on the one the work's kind names; one naming a
-  // tab that does not exist is corrected rather than shown empty. `replace`
-  // keeps the bad address out of the history either way.
+  // A URL naming no tab opens on the one the last work of this kind was left
+  // on, else on the one its kind names (v0.196); one naming a tab that does
+  // not exist is corrected rather than shown empty. `replace` keeps the bad
+  // address out of the history either way.
   if (!isTab(tab)) {
-    return <Navigate to={`/works/${workId}/${openingTab(profile.config, current.kind)}`} replace />
+    const opening = rememberedTab(current.kind) ?? openingTab(profile.config, current.kind)
+    return <Navigate to={`/works/${workId}/${opening}`} replace />
   }
 
   // A tab this work does not have - a storyboard on a song, a splice on a work
@@ -150,7 +165,12 @@ export function WorkCard({ workId, tab, onDeleted, onUndone }: Props) {
     ),
   )
   if (!tabs.includes(tab)) {
-    return <Navigate to={`/works/${workId}/${DEFAULT_TAB}`} replace />
+    // The kind's own tab where this work has it - a remembered Scenes on a
+    // video that has none opens where videos open - else the overview.
+    const opening = openingTab(profile.config, current.kind)
+    return (
+      <Navigate to={`/works/${workId}/${tabs.includes(opening) ? opening : DEFAULT_TAB}`} replace />
+    )
   }
 
   return (
@@ -161,6 +181,7 @@ export function WorkCard({ workId, tab, onDeleted, onUndone }: Props) {
       <WorkPlayerProvider>
         <div className="flex min-h-0 flex-1 flex-col">
           <CardHeader
+            folded={folded}
             work={current}
             tabs={tabsOf(
               factsOf(
@@ -181,6 +202,7 @@ export function WorkCard({ workId, tab, onDeleted, onUndone }: Props) {
             sticky, and what keeps a tab's own head and foot on screen.
             `data-tab-body` is how the smoke test holds every tab to it. */}
           <div
+            ref={foldBy}
             data-tab-body
             className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-xl border border-line p-3"
           >
@@ -190,6 +212,49 @@ export function WorkCard({ workId, tab, onDeleted, onUndone }: Props) {
       </WorkPlayerProvider>
     </BlindJudgingContext>
   )
+}
+
+/** How far a tab is scrolled before the header folds. */
+const FOLD_AT = 48
+/**
+ * What a box must have left to scroll for the header to fold over it: more
+ * than folding gives back, or the box would come back to its top as the
+ * header folded, and open it again.
+ */
+const FOLD_ROOM = 240
+
+/**
+ * Whether the card's header is folded (v0.196): at 1200 by 800 the cover, the
+ * name, the chips and the tabs took 270 pixels of the 800, and every tab read
+ * in what was left. Folded once the open tab is scrolled down - any box in it,
+ * read in the capture phase since a scroll does not bubble - and open again
+ * when that box is back at its top, or another tab is opened.
+ */
+function useFolding(tab: string): [boolean, (node: HTMLElement | null) => void] {
+  const [node, setNode] = useState<HTMLElement | null>(null)
+  const [folded, setFolded] = useState(false)
+  const [foldedOn, setFoldedOn] = useState(tab)
+  if (foldedOn !== tab) {
+    setFoldedOn(tab)
+    setFolded(false)
+  }
+  useEffect(() => {
+    if (node === null) return
+    // A box scrolled sideways - a wide table - says nothing about folding.
+    const tops = new WeakMap<EventTarget, number>()
+    const onScroll = (event: Event) => {
+      const box = event.target
+      if (!(box instanceof HTMLElement)) return
+      const top = box.scrollTop
+      if (tops.get(box) === top) return
+      tops.set(box, top)
+      if (top > FOLD_AT && box.scrollHeight - box.clientHeight > FOLD_ROOM) setFolded(true)
+      else if (top <= 2) setFolded(false)
+    }
+    node.addEventListener('scroll', onScroll, { capture: true, passive: true })
+    return () => node.removeEventListener('scroll', onScroll, { capture: true })
+  }, [node])
+  return [folded, setNode]
 }
 
 /** The card's own shape while it loads: the header's band and title, then a

@@ -213,7 +213,11 @@ export function AgendaList({
   }
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ring-in rounded-lg border border-line bg-raise">
+    <div
+      // A work opened from a release walks this list (v0.196).
+      data-list="calendar"
+      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ring-in rounded-lg border border-line bg-raise"
+    >
       <Scroll
         label={t('agenda.label')}
         viewportRef={kept}

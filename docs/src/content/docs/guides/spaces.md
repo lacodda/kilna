@@ -70,8 +70,9 @@ deleted like anything else, and it goes only into a space with no works:
 **New space…** offers it too.
 
 **First-visit hints.** The first time a screen opens on a machine it says,
-in two sentences, what it is for; **Got it** puts that one away, **No more
-hints** all of them, and **Settings → General** brings them back.
+in two sentences, what it is for - once: the next visit is quiet whether or
+not **Got it** was pressed. **No more hints** puts all of them away, and
+**Settings → General** brings them back.
 
 ## Making one and switching
 

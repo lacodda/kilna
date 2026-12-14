@@ -14,8 +14,9 @@ const hit = (over: Partial<Hit>): Hit => ({
 })
 
 describe('hrefOfHit', () => {
-  it('opens a work on its overview and a version on the versions tab', () => {
-    expect(hrefOfHit(hit({ kind: 'work' }))).toBe('/works/w1/overview')
+  it('opens a work as any work opens, and a version on the versions tab', () => {
+    // A work found by its title opens on the tab its kind opens on (v0.196).
+    expect(hrefOfHit(hit({ kind: 'work' }))).toBe('/works/w1')
     expect(hrefOfHit(hit({ kind: 'version', entity_id: 'v1' }))).toBe(
       '/works/w1/versions?version=v1',
     )

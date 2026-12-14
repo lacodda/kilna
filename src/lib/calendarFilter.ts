@@ -55,3 +55,33 @@ export function filterGhosts(ghosts: Map<string, Ghost[]>, kind: KindFilter): Ma
   }
   return kept
 }
+
+/**
+ * The works of the calendar in the order their days come (v0.196): what a
+ * card opened from a chip walks through to its neighbours. Each day's
+ * releases by the hour they go out, the ones with none after, then its
+ * planned slots; a work booked twice stands where it comes first.
+ */
+export function calendarOrder(
+  slots: readonly Pick<ScheduledRelease, 'scheduled_at' | 'hour' | 'work_id'>[],
+  plans: readonly { scheduled_at: string; work_id: string }[],
+): string[] {
+  const lines = [
+    ...slots.flatMap((slot) =>
+      slot.scheduled_at === null
+        ? []
+        : [
+            {
+              day: slot.scheduled_at.slice(0, 10),
+              at: slot.hour?.time ?? '~',
+              workId: slot.work_id,
+            },
+          ],
+    ),
+    ...plans.map((plan) => ({ day: plan.scheduled_at, at: '~~', workId: plan.work_id })),
+  ].sort((a, b) => byCode(a.day, b.day) || byCode(a.at, b.at))
+  return [...new Set(lines.map((line) => line.workId))]
+}
+
+// By code point, not by the locale's collation, which puts `~` before digits.
+const byCode = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)

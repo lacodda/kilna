@@ -1,5 +1,6 @@
 import type { Asset, CloudStanding, Lies, Transfer, WorkFile } from '@/lib/api/types'
 import { extensionOf } from '@/lib/media'
+import { fromSession, keepForSession } from '@/lib/sessionStore'
 
 /*
  * A work's files as a list a person can look through (FR-14, v0.121): what
@@ -168,7 +169,7 @@ export function loadLook(
   storage: Pick<Storage, 'getItem'> = localStorage,
   spaceView: FileView = DEFAULT_LOOK.view,
 ): FilesLook {
-  let kept: Partial<Record<keyof FilesLook, unknown>> = {}
+  let kept: Kept = {}
   try {
     const raw = storage.getItem(STORED)
     const read: unknown = raw === null ? {} : JSON.parse(raw)
@@ -176,10 +177,17 @@ export function loadLook(
   } catch {
     // Not JSON: the default.
   }
+  return lookFrom(kept, chosenView(storage, kept.view), spaceView)
+}
+
+type Kept = Partial<Record<keyof FilesLook, unknown>>
+
+/** A look read from what was kept, anything unreadable put back. */
+function lookFrom(kept: Kept, view: unknown, spaceView: FileView): FilesLook {
   const oneOf = <T extends string>(all: readonly T[], value: unknown, otherwise: T): T =>
     all.includes(value as T) ? (value as T) : otherwise
   return {
-    view: oneOf(VIEWS, chosenView(storage, kept.view), spaceView),
+    view: oneOf(VIEWS, view, spaceView),
     group: oneOf(['type', 'place'] as const, kept.group, DEFAULT_LOOK.group),
     sort: oneOf(SORTS, kept.sort, DEFAULT_LOOK.sort),
     descending: kept.descending === true,
@@ -187,6 +195,24 @@ export function loadLook(
       ? CATEGORIES.filter((category) => (kept.only as unknown[]).includes(category))
       : [],
   }
+}
+
+const isKept = (value: unknown): value is Kept => typeof value === 'object' && value !== null
+
+/**
+ * The look the last work of `kind` was arranged in this session (v0.196): a
+ * video's files read as a table and a song's as tiles, and the next one of
+ * each opens so. Over the machine's look, which is what a kind not arranged
+ * yet this session opens in.
+ */
+export function kindLook(kind: string, spaceView: FileView): FilesLook | undefined {
+  const kept = fromSession(`files.look.${kind}`, isKept)
+  return kept === undefined ? undefined : lookFrom(kept, kept.view, spaceView)
+}
+
+/** Keeps how a work of `kind` is arranged, for the next one this session. */
+export function keepKindLook(kind: string, look: FilesLook): void {
+  keepForSession(`files.look.${kind}`, look)
 }
 
 /** The view the person chose on this machine, if they chose one. Before

@@ -39,6 +39,13 @@ export interface Entry {
   depth: number
   /** The address this entry was left for, by a step forward. */
   left?: string
+  /**
+   * The list on the entry it was opened from that the work was opened out
+   * of, by the name its container carries in `data-list` (v0.196): the
+   * calendar's month or its queue, the catalogue's rows. Its neighbours are
+   * walked through that list.
+   */
+  list?: string
   /** How far each of the entry's scrolling boxes was scrolled, by name. */
   scroll: Record<string, Scrolled>
 }
@@ -74,6 +81,16 @@ let saving: ReturnType<typeof setTimeout> | undefined
  * the history is.
  */
 let committed: { key: string; path: string } | null = null
+
+/**
+ * The lists each entry drew, in the order they showed them, by the list's
+ * name (v0.196): what a card opened from one walks through. In memory only,
+ * and for the entries kept.
+ */
+const orders = new Map<string, Map<string, readonly string[]>>()
+
+/** The list the last click or key on the open entry landed in. */
+let touched: { key: string; list: string } | null = null
 
 function load(): void {
   if (loaded) return
@@ -115,6 +132,7 @@ function save(): void {
       if (oldest === undefined) break
       entries.delete(oldest)
       views.delete(oldest)
+      orders.delete(oldest)
     }
     try {
       sessionStorage.setItem(KEY, JSON.stringify([...entries]))
@@ -134,6 +152,8 @@ export function forgetTrail(): void {
   saving = undefined
   entries.clear()
   views.clear()
+  orders.clear()
+  touched = null
   committed = null
   loaded = false
   try {
@@ -189,18 +209,37 @@ function arrive(
       sameWork && before !== undefined
         ? // Another tab of the same work: the card still came from where
           // the work was opened, one step further on.
-          { path, from: before.from, jumped: before.jumped, depth: before.depth + 1, scroll: {} }
-        : { path, from: previous, jumped: jumped === true, depth: 0, scroll: {} }
+          {
+            path,
+            from: before.from,
+            jumped: before.jumped,
+            depth: before.depth + 1,
+            list: before.list,
+            scroll: {},
+          }
+        : {
+            path,
+            from: previous,
+            jumped: jumped === true,
+            depth: 0,
+            list: jumped !== true && touched?.key === previous.key ? touched.list : undefined,
+            scroll: {},
+          }
     if (before !== undefined) before.left = path
   } else if (previous !== null && type === 'REPLACE') {
-    // Changed in place - a tab, a redirect: where it came from stays.
+    // Changed in place - a tab, a redirect, the next work of the list it
+    // came from: where it came from stays, and the place it was opened
+    // from now leads to where the walk has got to (v0.196).
     entry = {
       path,
       from: before?.from,
       jumped: before?.jumped === true || jumped === true,
       depth: before?.depth ?? 0,
+      list: before?.list,
       scroll: {},
     }
+    const origin = before?.from === undefined ? undefined : entries.get(before.from.key)
+    if (origin !== undefined) origin.left = path
   } else {
     // The first entry, or one whose story this session never saw.
     entry = { path, jumped: jumped === true, depth: 0, scroll: {} }
@@ -221,6 +260,69 @@ export function useTrail(): void {
   useEffect(() => {
     committed = { key: location.key, path: pathOf(location) }
   }, [location])
+  // Which list a work is opened out of: the one the click or the key that
+  // opens it lands in. One outside every list forgets it - but not one in a
+  // menu, which belongs to the row it was opened on and stands apart from it.
+  useEffect(() => {
+    const note = (event: Event) => {
+      if (!(event.target instanceof Element) || committed === null) return
+      const list = event.target.closest<HTMLElement>('[data-list]')?.dataset.list
+      if (list !== undefined) touched = { key: committed.key, list }
+      else if (event.target.closest('[role=menu]') === null) touched = null
+    }
+    document.addEventListener('click', note, true)
+    document.addEventListener('keydown', note, true)
+    return () => {
+      document.removeEventListener('click', note, true)
+      document.removeEventListener('keydown', note, true)
+    }
+  }, [])
+}
+
+/**
+ * Publishes the order a list shows its works in, for the entry it is drawn
+ * on (v0.196): a card opened out of it walks to its neighbours through it.
+ * Its container carries the same name in `data-list`.
+ */
+export function useListOrder(name: string, workIds: readonly string[]): void {
+  const { key } = useLocation()
+  useEffect(() => {
+    const lists = orders.get(key) ?? new Map<string, readonly string[]>()
+    lists.set(name, workIds)
+    orders.set(key, lists)
+  }, [key, name, workIds])
+}
+
+/** Where a card stands in the list it was opened out of. */
+export interface Neighbours {
+  previous?: string
+  next?: string
+  /** Its place, from 1. */
+  position: number
+  total: number
+}
+
+/**
+ * The works either side of `workId` in the list its entry was opened out of:
+ * the list the click landed in, or the only one that entry drew. Nothing for
+ * a work come to by a jump, from another work, or from a list it is not in -
+ * a wrong neighbour is worse than none.
+ */
+export function neighboursOf(key: string, workId: string): Neighbours | undefined {
+  const entry = entryOf(key)
+  if (entry === undefined || entry.jumped === true || entry.from === undefined) return undefined
+  const lists = orders.get(entry.from.key)
+  if (lists === undefined) return undefined
+  const ids =
+    entry.list !== undefined
+      ? lists.get(entry.list)
+      : lists.size === 1
+        ? lists.values().next().value
+        : undefined
+  if (ids === undefined || ids.length < 2) return undefined
+  const index = ids.indexOf(workId)
+  if (index < 0) return undefined
+  return { previous: ids[index - 1], next: ids[index + 1], position: index + 1, total: ids.length }
 }
 
 /** The way back from an entry: where to, and how many steps of the history. */
@@ -316,8 +418,7 @@ export function useKeptScroll(name: string): (node: HTMLElement | null) => void 
         there =
           Math.abs(node.scrollTop - target.top) <= 1 && Math.abs(node.scrollLeft - target.left) <= 1
       }
-      if (!marked && left !== undefined && there)
-        marked = markLeft(node, left, target === undefined)
+      if (!marked && left !== undefined && there) marked = markLeft(node, left)
       if ((there && marked) || performance.now() - started > RESTORING_MS) stop()
       else frame = requestAnimationFrame(step)
     }
@@ -358,16 +459,17 @@ function unmark(box: HTMLElement): void {
 }
 
 /** Marks the row the entry was left by; whether it was found among the drawn. */
-function markLeft(box: HTMLElement, left: string, reveal: boolean): boolean {
+function markLeft(box: HTMLElement, left: string): boolean {
   const row = [...box.querySelectorAll<HTMLElement>('[data-goes]')].find((candidate) =>
     leadsTo(candidate.dataset.goes ?? '', left),
   )
   if (row === undefined) return false
   row.setAttribute('data-left', '')
-  // A box put back where it stood shows what it showed; one with no place
-  // kept - a list come back to unscrolled, or re-sorted - is brought to the
-  // row.
-  if (reveal) row.scrollIntoView({ block: 'nearest' })
+  // A box put back where it stood shows the row it was left by, and stays;
+  // one with no place kept - a list come back to unscrolled, re-sorted - or
+  // left by a walk through the cards to a row out of sight (v0.196) is
+  // brought to the row, by no more than it takes.
+  row.scrollIntoView({ block: 'nearest' })
   return true
 }
 

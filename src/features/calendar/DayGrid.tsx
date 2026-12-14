@@ -191,6 +191,8 @@ export function DayGrid({
       render={
         <div
           ref={gridRef}
+          // A work opened from a chip walks this list (v0.196).
+          data-list="calendar"
           // The day the right click is on, read before the menu opens; off
           // the days - the weekday row - there is nothing to offer.
           onContextMenuCapture={(event) => {

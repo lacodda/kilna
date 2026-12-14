@@ -395,6 +395,28 @@ describe("a work's files, as one list", () => {
     await waitFor(() => expect(backend.argsOf('move_asset_to_folder')).toEqual([{ id: RECORD.id }]))
   })
 
+  it('opens the next work of a kind as the last one was arranged, each kind its own (v0.196)', async () => {
+    const view = (name: string) =>
+      within(screen.getByRole('toolbar', { name: en.files.arrange })).getByRole('radio', { name })
+    const open = async (workId: string) => {
+      const shown = renderApp(`/works/${workId}/files`)
+      await screen.findByText('lanterns-cover.png')
+      await settled(shown.client)
+      return shown
+    }
+
+    const song = await open(IDS.song)
+    fireEvent.click(view(en.files.view.table))
+    song.unmount()
+    const video = await open(IDS.video)
+    fireEvent.click(view(en.files.view.list))
+    video.unmount()
+
+    // The machine keeps the last look of all; the session, each kind's.
+    await open(IDS.song)
+    expect(view(en.files.view.table)).toHaveAttribute('aria-checked', 'true')
+  })
+
   it('stands in one table, sorted by a heading (v0.172)', async () => {
     localStorage.setItem('kilna.files.look', JSON.stringify({ view: 'table' }))
     files = [

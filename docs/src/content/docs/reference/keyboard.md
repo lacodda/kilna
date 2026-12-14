@@ -39,6 +39,8 @@ or the key goes nowhere, the sequence is dropped and nothing happens — a forgo
 | `Ctrl+K` / `⌘K` | Find anything: works, drafts, notes, comments, assistant replies. A note opens on the Notes screen, a comment on the Comments screen |
 | `Alt+←` | Back |
 | `Alt+→` | Forward |
+| `Alt+PageUp` | On a work's card: the work before it in the list it was opened from |
+| `Alt+PageDown` | On a work's card: the work after it in that list |
 
 Back and forward are the browser's own keys, and they work here for the same
 reason the address bar would: every screen and every open work is an address
@@ -47,6 +49,9 @@ A mouse's side buttons do the same. A tab is changed in place, so opening a
 work, walking through any of its tabs and pressing `Alt+←` once puts you back
 where you started, scrolled as you left it
 ([ADR 0114](https://github.com/lacodda/kilna/blob/main/docs/adr/0114-back-is-where-you-came-from.md)).
+Walking to the next work with `Alt+PageDown` is made in place too: `Alt+←`
+then goes back to the list at the work you stopped on
+([ADR 0116](https://github.com/lacodda/kilna/blob/main/docs/adr/0116-a-card-walks-its-list-and-opens-as-its-kind-was-left.md)).
 
 ## Actions
 

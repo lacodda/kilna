@@ -40,10 +40,15 @@ import { VersionEditor } from '@/features/work/tabs/versions/VersionEditor'
 import { VersionList } from '@/features/work/tabs/versions/VersionList'
 import { useLaneStats } from '@/features/work/tabs/versions/useLaneStats'
 import { useVersionDraft } from '@/features/work/tabs/versions/useVersionDraft'
+import { useKindChoice } from '@/lib/session'
+import { isBoolean, isString, oneOf } from '@/lib/sessionStore'
 
 interface Props {
   workId: string
 }
+
+/** Reading or editing, as a kind's last text was left (v0.196). */
+const isReading = oneOf<Reading>('view', 'edit')
 
 /**
  * The Versions tab: the mockup's `.split` - the roles and their versions on
@@ -82,6 +87,12 @@ export function VersionPanel({ workId }: Props) {
   // `?role=context`), then the profile's first.
   const [pickedRole, setPickedRole] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // What the last work of this kind was left on this session (v0.196): its
+  // lane, reading or editing, the commentary beside it or not. Under what
+  // the address asks for and what is picked here.
+  const [keptLane, keepLane] = useKindChoice('versions.lane', kind, isString)
+  const [keptReading, keepReading] = useKindChoice('versions.reading', kind, isReading)
+  const [keptBeside, keepBeside] = useKindChoice('versions.beside', kind, isBoolean)
   // A comparison named in the address, the way a version is: a link whose
   // source moved on points here with both - the version taken and the one
   // it is on now - and the diff is open on arrival.
@@ -104,14 +115,16 @@ export function VersionPanel({ workId }: Props) {
   // overview's "Edit" opened the version and left the second press to the
   // reader. Read once, as the comparison is: what the address asked for on
   // arrival, not a mode it holds the panel in.
-  const [reading, setReading] = useState<Reading>(() =>
-    params.get('edit') === '1' && asked !== null ? 'edit' : 'view',
+  const [readingSet, setReading] = useState<Reading | null>(() =>
+    params.get('edit') === '1' && asked !== null ? 'edit' : null,
   )
+  const reading = readingSet ?? keptReading ?? 'view'
   const [staged, setStaged] = useState<'text' | 'comment' | null>(null)
   // Whether the commentary on the open revision stands beside it. On by
   // default - reading a review away from its text is reading half of it -
   // and one press gives the text the panel's whole width on a narrow window.
-  const [besideShown, setBesideShown] = useState(true)
+  const [besideSet, setBesideShown] = useState<boolean | null>(null)
+  const besideShown = besideSet ?? keptBeside ?? true
 
   const versions = useQuery(queries.versions(workId))
   const all = versions.data ?? []
@@ -140,6 +153,7 @@ export function VersionPanel({ workId }: Props) {
     pickedRole ??
     known(all.find((version) => version.id === asked)?.role) ??
     known(params.get('role')) ??
+    known(keptLane) ??
     roles[0]?.key ??
     ''
   const commentaryLane = isCommentary(roles, lane)
@@ -311,6 +325,7 @@ export function VersionPanel({ workId }: Props) {
 
   const pickLane = (next: string) => {
     setPickedRole(next)
+    keepLane(next)
     // Picking a lane by hand ends the link's claim on the panel.
     if (asked !== null) setParams({}, { replace: true })
     // The selection, the comparison and the form belonged to the lane being
@@ -519,7 +534,10 @@ export function VersionPanel({ workId }: Props) {
                 aria-pressed={besideShown}
                 title={t('versions.commentaryBeside')}
                 aria-label={t('versions.commentaryBeside')}
-                onClick={() => setBesideShown((on) => !on)}
+                onClick={() => {
+                  setBesideShown(!besideShown)
+                  keepBeside(!besideShown)
+                }}
               >
                 <MessageSquareText aria-hidden />
               </Button>
@@ -529,7 +547,10 @@ export function VersionPanel({ workId }: Props) {
         markdown={roles.find((r) => r.key === shown.role)?.body === 'markdown'}
         body={shown.body}
         reading={reading}
-        onReading={setReading}
+        onReading={(next) => {
+          setReading(next)
+          keepReading(next)
+        }}
         against={
           againstId !== null && compared.data != null
             ? {

@@ -39,15 +39,17 @@ import {
   CATEGORIES,
   ELSEWHERE_PLACE,
   entryOfWorkFile,
+  type FileCategory,
+  type FileEntry,
+  type FileGroup,
+  type FilesLook,
+  keepKindLook,
+  kindLook,
   loadLook,
   MEDIA_PLACE,
   opensInSystem,
   saveLook,
   sightOf,
-  type FileCategory,
-  type FileEntry,
-  type FileGroup,
-  type FilesLook,
 } from '@/lib/fileList'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -123,13 +125,17 @@ export function FilesTab({ work }: Props) {
   // The work's files named again by the space's template (v0.191).
   const [naming, setNaming] = useState(false)
   const namesByTemplate = config.files?.naming.by_template ?? true
-  // How the tab is arranged: the person's, kept on this machine - in the
-  // view the space opens its files in until they choose one (v0.191).
+  // How the tab is arranged: as the last work of this kind was this session
+  // (v0.196), else the person's, kept on this machine - in the view the
+  // space opens its files in until they choose one (v0.191).
   const spaceView = config.files?.view ?? 'tiles'
-  const [look, setLook] = useState<FilesLook>(() => loadLook(localStorage, spaceView))
+  const [look, setLook] = useState<FilesLook>(
+    () => kindLook(work.kind, spaceView) ?? loadLook(localStorage, spaceView),
+  )
   const arrangeAs = (next: FilesLook) => {
     setLook(next)
     saveLook(next, localStorage, next.view !== look.view)
+    keepKindLook(work.kind, next)
   }
   const player = usePlayer()
   const gestures = useFileGestures()
