@@ -39,7 +39,7 @@ export function monthMarkdown(
     .sort(
       (a, b) =>
         (a.scheduled_at ?? '').localeCompare(b.scheduled_at ?? '') ||
-        (a.scheduled_time ?? '').localeCompare(b.scheduled_time ?? ''),
+        (a.hour?.time ?? '').localeCompare(b.hour?.time ?? ''),
     )
   const head = [
     words.date,
@@ -55,7 +55,7 @@ export function monthMarkdown(
     lines.push(
       row([
         slot.scheduled_at ?? '',
-        slot.scheduled_time ?? '',
+        slot.hour?.time ?? '',
         slot.work_title,
         kindLabel(config, slot.work_kind, language),
         doorLabel(config, slot, language),
@@ -99,9 +99,12 @@ export function calendarIcs(
     if (slot.scheduled_at === null) continue
     const day = compact(slot.scheduled_at)
     lines.push('BEGIN:VEVENT', `UID:${slot.id}@kilna`, `DTSTAMP:${now}`)
-    if (slot.scheduled_time !== null) {
-      const at = `${day}T${compact(slot.scheduled_time)}00`
-      lines.push(slot.time_zone === null ? `DTSTART:${at}` : `DTSTART;TZID=${slot.time_zone}:${at}`)
+    // Its own hour, else the usual hour of its kind on its day (v0.182):
+    // the moment it goes out, as the calendar shows it.
+    if (slot.hour !== undefined) {
+      const at = `${day}T${compact(slot.hour.time)}00`
+      const zone = slot.hour.time_zone
+      lines.push(zone === null ? `DTSTART:${at}` : `DTSTART;TZID=${zone}:${at}`)
     } else {
       lines.push(
         `DTSTART;VALUE=DATE:${day}`,

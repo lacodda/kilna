@@ -64,19 +64,21 @@ pub struct Going {
     pub kind: String,
     pub status: String,
     pub scheduled_at: Option<String>,
-    pub scheduled_time: Option<String>,
+    /// When it goes out by the clock: its own hour, else the usual hour of
+    /// its kind on its day (v0.182).
+    pub hour: Option<release::Hour>,
     pub released_at: Option<String>,
     pub url: Option<String>,
 }
 
 impl Going {
-    fn of(release: release::Release) -> Self {
+    fn of(release: release::Release, work_kind: &str, config: &ProfileConfig) -> Self {
         Self {
+            hour: release::hour_of(&release, work_kind, config.rhythm.as_ref()),
             id: release.id,
             kind: release.kind,
             status: release.status,
             scheduled_at: release.scheduled_at,
-            scheduled_time: release.scheduled_time,
             released_at: release.released_at,
             url: release.url,
         }
@@ -126,7 +128,7 @@ pub fn of(conn: &Connection, config: &ProfileConfig, work_id: &str) -> Result<Pu
         } else {
             None
         };
-        let going = release::of_work(conn, &id)?.map(Going::of);
+        let going = release::of_work(conn, &id)?.map(|found| Going::of(found, &made.kind, config));
         let (comments, comments_waiting) = crate::comment::count_for_work(conn, &id)?;
         items.push(Publication {
             work_id: made.id,

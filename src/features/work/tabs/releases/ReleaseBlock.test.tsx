@@ -242,6 +242,30 @@ describe('the release block', () => {
     expect(zone).toHaveAttribute('aria-expanded', 'false')
   })
 
+  it('says the usual hour of its kind on its day while it names none (v0.182)', async () => {
+    const workspace = studio()
+    const release = workspace.releases.find((r) => r.id === IDS.youtube)!
+    // A Saturday, with an hour for clips on Saturdays under one for every day.
+    release.scheduled_at = '2026-12-19'
+    workspace.profile.config.rhythm = {
+      every_days: 3,
+      monthly: [],
+      hours: [{ time: '12:00' }, { kind: 'video', days: ['sat'], time: '08:00' }],
+    }
+    backend = mockBackend({ ...answersFor(workspace), release_fields: () => FIELDS })
+    const { client } = renderApp(`/works/${IDS.video}`)
+    await settled(client)
+    const main = await screen.findByRole('main')
+    await within(main).findByRole('combobox', { name: en.releases.kind })
+
+    expect(
+      within(main).getByText(en.calendar.usualHour.replace('{{time}}', '08:00')),
+    ).toBeInTheDocument()
+    // Nothing is written for it: the release follows the rule.
+    expect(within(main).getByLabelText(en.calendar.slotTime)).toHaveValue('')
+    expect(backend.argsOf('update_release')).toEqual([])
+  })
+
   it('keeps the place of a release that went out', async () => {
     const workspace = studio()
     const release = workspace.releases.find((r) => r.id === IDS.youtube)!

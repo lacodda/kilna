@@ -9,7 +9,7 @@
         }
       }
     ],
-    "format": 3,
+    "format": 4,
     "marks": [],
     "note_kinds": [
       {
@@ -31,7 +31,6 @@
     ],
     "prompts": [],
     "rhythm": {
-      "default_time": null,
       "every_days": 7,
       "monthly": []
     },

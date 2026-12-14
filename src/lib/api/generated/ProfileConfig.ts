@@ -32,6 +32,10 @@ import type { WorkKind } from "./WorkKind";
  * **Format 3** (v0.88): a kind says whether it has a cover (`cover: true`)
  * rather than naming the parts of its prompt; a format 2 document's
  * `cover_blocks` is read as the flag.
+ *
+ * **Format 4** (v0.182): the rhythm's usual hour is a list of rules by kind
+ * of work and day of the week (`hours`) rather than one `default_time`; a
+ * format 3 document's time is read as the rule for every kind and day.
  */
 export type ProfileConfig = { 
 /**

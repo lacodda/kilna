@@ -368,7 +368,7 @@ describe('publicationFact', () => {
       kind: 'youtube',
       status: 'planned',
       scheduled_at: null,
-      scheduled_time: null,
+      hour: null,
       released_at: null,
       url: null,
       ...fields,
@@ -390,7 +390,13 @@ describe('publicationFact', () => {
 
   it('says it is booked for its day and hour, and late once that day has passed', () => {
     expect(
-      publicationFact(going({ scheduled_at: '2026-09-22', scheduled_time: '18:00' }), TODAY),
+      publicationFact(
+        going({
+          scheduled_at: '2026-09-22',
+          hour: { time: '18:00', time_zone: null, usual: false },
+        }),
+        TODAY,
+      ),
     ).toEqual({ said: 'booked', day: '2026-09-22', time: '18:00' })
     expect(publicationFact(going({ scheduled_at: '2026-09-10' }), TODAY)).toEqual({
       said: 'late',

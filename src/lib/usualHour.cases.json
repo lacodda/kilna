@@ -1,0 +1,40 @@
+[
+  {
+    "about": "Rules of every precision: a kind and days, a kind, days, everything",
+    "hours": [
+      { "time": "12:00" },
+      { "kind": "song", "time": "10:00" },
+      { "kind": "song", "days": ["sat"], "time": "08:00" },
+      { "days": ["sun"], "time": "09:00" },
+      { "kind": "short", "time": "11:00" }
+    ],
+    "cases": [
+      { "kind": "song", "day": "tue", "time": "10:00" },
+      { "kind": "song", "day": "sat", "time": "08:00" },
+      { "kind": "song", "day": "sun", "time": "10:00" },
+      { "kind": "short", "day": "sat", "time": "11:00" },
+      { "kind": "short", "day": "sun", "time": "11:00" },
+      { "kind": "video", "day": "sun", "time": "09:00" },
+      { "kind": "video", "day": "mon", "time": "12:00" }
+    ]
+  },
+  {
+    "about": "No rule for everything: a kind and a day nothing speaks of has no hour",
+    "hours": [
+      { "kind": "song", "days": ["tue", "sat"], "time": "10:00" },
+      { "days": ["fri"], "time": "18:30" }
+    ],
+    "cases": [
+      { "kind": "song", "day": "sat", "time": "10:00" },
+      { "kind": "song", "day": "fri", "time": "18:30" },
+      { "kind": "song", "day": "wed", "time": null },
+      { "kind": "video", "day": "fri", "time": "18:30" },
+      { "kind": "video", "day": "tue", "time": null }
+    ]
+  },
+  {
+    "about": "No rules at all",
+    "hours": [],
+    "cases": [{ "kind": "song", "day": "mon", "time": null }]
+  }
+]

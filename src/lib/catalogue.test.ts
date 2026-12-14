@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { hourOf } from '@/lib/rhythm'
 import {
   ALL_COLUMNS,
   andBlocked,
@@ -1039,7 +1040,7 @@ describe('the star', () => {
 function release(
   over: Partial<ScheduledRelease> & Pick<ScheduledRelease, 'id' | 'work_id'>,
 ): ScheduledRelease {
-  return {
+  const row: ScheduledRelease = {
     kind: 'audio',
     status: 'planned',
     scheduled_at: '2026-09-22',
@@ -1059,6 +1060,9 @@ function release(
     work_stage: 0,
     ...over,
   }
+  // Its hour read off its own, as the backend does with no rule to fall back on.
+  const hour = hourOf(row, row.work_kind, null)
+  return hour === null ? row : { ...row, hour }
 }
 
 describe('the next release', () => {

@@ -4345,7 +4345,7 @@
     },
     "rhythm": {
       "every_days": 3,
-      "default_time": "12:00"
+      "hours": [{ "time": "12:00" }]
     },
     "prompts": [
       {

@@ -395,7 +395,15 @@ pub(super) fn work_page(
         page.push_str("\n## Releases\n\n");
         for entry in &releases {
             let release = &entry.release;
-            let when = match (&release.scheduled_time, &release.time_zone) {
+            // Its own hour, else the usual hour of its kind on its day
+            // (v0.182): the moment it is booked for, as the calendar says it.
+            let hour = entry.hour.as_ref();
+            let when = match (
+                hour.map(|hour| hour.time.as_str()),
+                hour.map_or(release.time_zone.as_deref(), |hour| {
+                    hour.time_zone.as_deref()
+                }),
+            ) {
                 (Some(time), Some(zone)) => format!(" {time} {zone}"),
                 (Some(time), None) => format!(" {time}"),
                 (None, Some(zone)) => format!(" ({zone})"),

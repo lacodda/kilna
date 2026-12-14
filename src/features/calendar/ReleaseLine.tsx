@@ -125,10 +125,17 @@ export function ReleaseLine({ slot, date, now, dragging, onGrab, onOpen, carried
             style={coverStyle(slot.work_id, covers.get(slot.work_id))}
           />
           {/* The hour, where the line is wide enough to say it before the
-              title - a week's day on a wide window, the agenda's rows. */}
-          {slot.scheduled_time !== null && (
-            <span className="hidden font-mono text-2xs font-normal tabular-nums @min-[10rem]:inline">
-              {slot.scheduled_time}
+              title - a week's day on a wide window, the agenda's rows. A
+              usual hour (v0.182) is the rule's, not the release's word, and
+              reads fainter. */}
+          {slot.hour !== undefined && (
+            <span
+              className={cn(
+                'hidden font-mono text-2xs font-normal tabular-nums @min-[10rem]:inline',
+                slot.hour.usual && 'text-dim',
+              )}
+            >
+              {slot.hour.time}
             </span>
           )}
         </>
@@ -192,13 +199,14 @@ export function ReleaseLine({ slot, date, now, dragging, onGrab, onOpen, carried
           )}
           {/* The hour and whose clock it is on: the line's face has the hour
               only where it is wide. */}
-          {slot.scheduled_time !== null && (
+          {slot.hour !== undefined && (
             <div className="flex justify-between gap-3">
               <dt className="text-faint">{t('calendar.slotTime')}</dt>
               <dd className="text-right">
-                <span className="font-mono tabular-nums">{slot.scheduled_time}</span>
-                {slot.time_zone !== null && (
-                  <span className="text-dim"> · {zoneLabel(slot.time_zone)}</span>
+                <span className="font-mono tabular-nums">{slot.hour.time}</span>
+                {slot.hour.usual && <span className="text-dim"> · {t('calendar.usualMark')}</span>}
+                {slot.hour.time_zone !== null && (
+                  <span className="text-dim"> · {zoneLabel(slot.hour.time_zone)}</span>
                 )}
               </dd>
             </div>

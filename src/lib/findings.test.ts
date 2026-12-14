@@ -515,7 +515,7 @@ describe('a month short of the rhythm (v0.104)', () => {
 describe('a month short of its goals (v0.111)', () => {
   const config = (monthly: NonNullable<ProfileConfig['rhythm']>['monthly']) => ({
     work_kinds: [...CONFIG.work_kinds, { key: 'short', label: { en: 'Short', ru: 'Шортс' } }],
-    rhythm: { every_days: 2, default_time: null, monthly },
+    rhythm: { every_days: 2, monthly },
   })
 
   it('says which goal a month falls short of, by tier and by kind, and by how many', () => {

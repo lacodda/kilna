@@ -474,7 +474,7 @@
         "role": "style"
       }
     ],
-    "format": 3,
+    "format": 4,
     "marks": [
       {
         "colour": "warn",
@@ -2626,8 +2626,12 @@
       }
     ],
     "rhythm": {
-      "default_time": "12:00",
       "every_days": 3,
+      "hours": [
+        {
+          "time": "12:00"
+        }
+      ],
       "monthly": []
     },
     "stages": [

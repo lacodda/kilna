@@ -161,7 +161,7 @@ export function withNextReleases(
 function sooner(a: ScheduledRelease, b: ScheduledRelease): boolean {
   const day = (a.scheduled_at ?? '').localeCompare(b.scheduled_at ?? '')
   if (day !== 0) return day < 0
-  const hour = (a.scheduled_time ?? '').localeCompare(b.scheduled_time ?? '')
+  const hour = (a.hour?.time ?? '').localeCompare(b.hour?.time ?? '')
   if (hour !== 0) return hour < 0
   return a.id.localeCompare(b.id) < 0
 }

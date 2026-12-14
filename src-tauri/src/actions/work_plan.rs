@@ -130,19 +130,15 @@ pub fn fulfill(conn: &Connection, id: &str, kind: Option<&str>) -> Result<Fulfil
             })?;
             (made.work.id, release_id)
         };
-        // The day as an edit of the release, at the hour the rhythm says,
-        // so the whole gesture is one an undo takes back.
-        let config = crate::profile::config_for(conn, &work.profile_id)?;
+        // The day as an edit of the release, so the whole gesture is one an
+        // undo takes back. No hour is written: the release goes out at the
+        // usual hour of its kind on that day (v0.182), and follows the rule
+        // when it changes, until a person names an hour of its own.
         super::release::update(
             conn,
             &release_id,
             crate::release::ReleasePatch {
                 scheduled_at: Some(Some(slot.scheduled_at.clone())),
-                scheduled_time: config
-                    .rhythm
-                    .as_ref()
-                    .and_then(|rhythm| rhythm.default_time.clone())
-                    .map(Some),
                 ..crate::release::ReleasePatch::default()
             },
         )?;

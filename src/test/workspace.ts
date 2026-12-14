@@ -40,6 +40,7 @@ import type {
   Work,
 } from '@/lib/api/types'
 import type { Args, Handler } from '@/test/backend'
+import { hourOf } from '@/lib/rhythm'
 import music from '@/test/fixtures/profiles/music.json'
 
 /*
@@ -663,8 +664,10 @@ function shownVibeOf(studio: Studio, workId: string, depth = 0): ShownVibe | und
 function scheduled(studio: Studio, release: Release): ScheduledRelease {
   const owner = studio.works.find((w) => w.id === release.work_id)
   const score = studio.scores.find((s) => s.work_id === release.work_id)
+  const hour = hourOf(release, owner?.kind ?? '', studio.profile.config.rhythm)
   return {
     ...release,
+    ...(hour === null ? {} : { hour }),
     work_title: owner?.title ?? '',
     work_kind: owner?.kind ?? '',
     total: score?.total ?? null,
@@ -783,7 +786,11 @@ function goingOf(studio: Studio, workId: string): Going | null {
     kind: found.kind,
     status: found.status,
     scheduled_at: found.scheduled_at,
-    scheduled_time: found.scheduled_time,
+    hour: hourOf(
+      found,
+      studio.works.find((w) => w.id === workId)?.kind ?? '',
+      studio.profile.config.rhythm,
+    ),
     released_at: found.released_at,
     url: found.url,
   }
@@ -839,7 +846,12 @@ function timelineOf(studio: Studio, workId: string): Moment[] {
       title,
       kind: release.kind,
       released,
-      time: release.scheduled_time,
+      time:
+        hourOf(
+          release,
+          studio.works.find((w) => w.id === release.work_id)?.kind ?? '',
+          studio.profile.config.rhythm,
+        )?.time ?? null,
       url: release.url,
     })
   }

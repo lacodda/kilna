@@ -60,7 +60,7 @@ export function WeekRow({
               one - a premiere is booked to the hour. */}
           <time dateTime={release.scheduled_at ?? undefined} className="font-mono">
             {formatDay(release.scheduled_at as string)}
-            {release.scheduled_time === null ? '' : ` · ${release.scheduled_time}`}
+            {release.hour === undefined ? '' : ` · ${release.hour.time}`}
           </time>
         </>
       }

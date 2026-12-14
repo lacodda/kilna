@@ -32,6 +32,56 @@ pub struct Release {
     pub updated_at: String,
 }
 
+/// When a release goes out by the clock (v0.182): the hour it names itself,
+/// else the hour its rhythm usually gives its kind of work on its day.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct Hour {
+    /// `HH:MM`.
+    pub time: String,
+    /// Whose clock: the release's zone, else the rhythm's; none for the
+    /// person's own.
+    pub time_zone: Option<String>,
+    /// The rhythm's usual hour rather than one set on the release: it moves
+    /// when the rule does.
+    pub usual: bool,
+}
+
+/// The hour `release`, of a work of `work_kind`, goes out at: its own, else -
+/// while it is planned for a day - the usual hour of its kind on that day of
+/// the week ([`Rhythm::usual_time`]). None without either. A release that went
+/// out keeps only an hour it named: when it really went is `released_at`, and
+/// a rule written since says nothing of it.
+///
+/// [`Rhythm::usual_time`]: crate::profile::config::Rhythm::usual_time
+pub fn hour_of(
+    release: &Release,
+    work_kind: &str,
+    rhythm: Option<&crate::profile::config::Rhythm>,
+) -> Option<Hour> {
+    let time_zone = release
+        .time_zone
+        .clone()
+        .or_else(|| rhythm.and_then(|rhythm| rhythm.timezone.clone()));
+    if let Some(time) = &release.scheduled_time {
+        return Some(Hour {
+            time: time.clone(),
+            time_zone,
+            usual: false,
+        });
+    }
+    if release.status == RELEASED {
+        return None;
+    }
+    let format = time::macros::format_description!("[year]-[month]-[day]");
+    let day = time::Date::parse(release.scheduled_at.as_deref()?.get(..10)?, &format).ok()?;
+    let time = rhythm?.usual_time(work_kind, crate::profile::config::Weekday::of(day))?;
+    Some(Hour {
+        time: time.to_owned(),
+        time_zone,
+        usual: true,
+    })
+}
+
 /// A release with the context the calendar needs to draw it.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 pub struct ScheduledRelease {
@@ -61,6 +111,13 @@ pub struct ScheduledRelease {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub work_vibe: Option<crate::work::ShownVibe>,
+    /// When it goes out by the clock (v0.182): its own hour, else the usual
+    /// hour of its kind on its day - see [`hour_of`]. What the calendar, the
+    /// week and a calendar file show; `scheduled_time` stays the release's
+    /// own word, for the form that edits it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub hour: Option<Hour>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
@@ -871,10 +928,24 @@ pub fn calendar(conn: &Connection, profile_id: &str) -> Result<Vec<ScheduledRele
     let config = crate::profile::config_for(conn, profile_id)?;
     let mut statement = conn.prepare(&format!(
         "{} AND r.scheduled_at IS NOT NULL \
-         ORDER BY r.scheduled_at, r.scheduled_time IS NULL, r.scheduled_time, w.title, r.rowid",
+         ORDER BY r.scheduled_at, w.title, r.rowid",
         select_scheduled(&config)
     ))?;
-    read_scheduled(conn, &mut statement, profile_id)
+    let mut rows = read_scheduled(conn, &mut statement, profile_id)?;
+    // The hour a release goes out at is its own or its rule's (v0.182), and
+    // only the reading knows the rule: the day's order is settled here, the
+    // stable sort keeping the title order among releases of one hour.
+    rows.sort_by(|a, b| {
+        let key = |row: &ScheduledRelease| {
+            (
+                row.release.scheduled_at.clone(),
+                row.hour.is_none(),
+                row.hour.as_ref().map(|hour| hour.time.clone()),
+            )
+        };
+        key(a).cmp(&key(b))
+    });
+    Ok(rows)
 }
 
 /// Everything planned but unscheduled, strongest first — the queue that feeds
@@ -1034,8 +1105,10 @@ fn read_scheduled_where(
                     meta: &release.meta,
                 },
             );
+            let work_kind = kinds.get(&release.work_id).cloned().unwrap_or_default();
             Ok(ScheduledRelease {
-                work_kind: kinds.get(&release.work_id).cloned().unwrap_or_default(),
+                hour: hour_of(&release, &work_kind, config.rhythm.as_ref()),
+                work_kind,
                 work_stage: stages.get(&release.work_id).copied().unwrap_or(0),
                 work_vibe: vibes.get(&release.work_id).cloned(),
                 release,
@@ -2039,6 +2112,16 @@ mod tests {
         at("Anytime", None);
         at("Evening", Some("18:00"));
         at("Morning", Some("09:30"));
+        // No usual hour to fall back on: what names no hour goes last.
+        let set_hours = |hours: Vec<crate::profile::config::UsualHour>| {
+            let mut config = crate::profile::config_for(&conn, &profile_id).unwrap();
+            config.rhythm = Some(crate::profile::config::Rhythm {
+                hours,
+                ..Default::default()
+            });
+            crate::profile::update_config(&conn, &profile_id, &config).unwrap();
+        };
+        set_hours(Vec::new());
 
         let order: Vec<String> = calendar(&conn, &profile_id)
             .unwrap()
@@ -2046,6 +2129,113 @@ mod tests {
             .map(|entry| entry.work_title)
             .collect();
         assert_eq!(order, ["Morning", "Evening", "Anytime"]);
+
+        // A rule for clips on Tuesdays (v0.182) gives the one with no hour
+        // of its own its place in the day, and says the hour is the rule's.
+        set_hours(vec![crate::profile::config::UsualHour {
+            kind: Some("video".into()),
+            days: vec![crate::profile::config::Weekday::Tue],
+            time: "12:00".into(),
+        }]);
+        let day = calendar(&conn, &profile_id).unwrap();
+        let order: Vec<(&str, Option<(&str, bool)>)> = day
+            .iter()
+            .map(|entry| {
+                (
+                    entry.work_title.as_str(),
+                    entry
+                        .hour
+                        .as_ref()
+                        .map(|hour| (hour.time.as_str(), hour.usual)),
+                )
+            })
+            .collect();
+        assert_eq!(
+            order,
+            [
+                ("Morning", Some(("09:30", false))),
+                ("Anytime", Some(("12:00", true))),
+                ("Evening", Some(("18:00", false))),
+            ]
+        );
+        // The release still names no hour of its own: the rule is not copied.
+        assert!(day[1].release.scheduled_time.is_none());
+    }
+
+    /// The hour a release goes out at (v0.182): its own, else the usual hour
+    /// of its kind on its day while it is planned - and nothing for a
+    /// release with no day, a kind no rule speaks of, or one already out.
+    #[test]
+    fn a_release_with_no_hour_goes_out_at_the_usual_hour_of_its_kind_and_day() {
+        use crate::profile::config::{Rhythm, UsualHour, Weekday};
+        let rule = |days: Vec<Weekday>, time: &str| UsualHour {
+            kind: Some("song".into()),
+            days,
+            time: time.into(),
+        };
+        let rhythm = Rhythm {
+            hours: vec![rule(vec![Weekday::Sat], "08:00"), rule(Vec::new(), "10:00")],
+            timezone: Some("America/Asuncion".into()),
+            ..Rhythm::default()
+        };
+        let release = |day: Option<&str>, time: Option<&str>, status: &str| Release {
+            id: "r".into(),
+            work_id: "w".into(),
+            kind: "youtube".into(),
+            status: status.into(),
+            scheduled_at: day.map(str::to_owned),
+            released_at: None,
+            url: None,
+            slot_pinned_at: None,
+            scheduled_time: time.map(str::to_owned),
+            time_zone: None,
+            meta: Map::new(),
+            created_at: String::new(),
+            updated_at: String::new(),
+        };
+        // 2026-12-19 is a Saturday, 2026-12-22 a Tuesday.
+        assert_eq!(
+            hour_of(
+                &release(Some("2026-12-19"), None, PLANNED),
+                "song",
+                Some(&rhythm)
+            ),
+            Some(Hour {
+                time: "08:00".into(),
+                time_zone: Some("America/Asuncion".into()),
+                usual: true,
+            })
+        );
+        let tuesday = hour_of(
+            &release(Some("2026-12-22"), None, PLANNED),
+            "song",
+            Some(&rhythm),
+        );
+        assert_eq!(tuesday.map(|hour| hour.time), Some("10:00".into()));
+        let own = hour_of(
+            &release(Some("2026-12-19"), Some("21:15"), PLANNED),
+            "song",
+            Some(&rhythm),
+        )
+        .unwrap();
+        assert_eq!((own.time.as_str(), own.usual), ("21:15", false));
+        let saturday = Some("2026-12-19");
+        assert_eq!(
+            hour_of(&release(None, None, PLANNED), "song", Some(&rhythm)),
+            None
+        );
+        assert_eq!(
+            hour_of(&release(saturday, None, PLANNED), "short", Some(&rhythm)),
+            None
+        );
+        assert_eq!(
+            hour_of(&release(saturday, None, PLANNED), "song", None),
+            None
+        );
+        assert_eq!(
+            hour_of(&release(saturday, None, RELEASED), "song", Some(&rhythm)),
+            None
+        );
     }
 
     /// A release of a work nobody judges goes out for what it was made from,

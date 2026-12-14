@@ -19,7 +19,7 @@ names its own.
 
 ```jsonc
 {
-  "format": 3,
+  "format": 4,
   "work_kinds": [
     { "key": "song",  "label": "Song",  "axes": [...], "tiers": [...], "version_roles": [...], "release_kinds": [...], "statuses": [...] },
     { "key": "video", "label": "Video", "axes": [...], "tiers": [...], "version_roles": [...], "release_kinds": [...], "statuses": [...] }
@@ -1095,7 +1095,12 @@ The pace releases go out at:
 ```jsonc
 {
   "every_days": 3,
-  "default_time": "12:00",
+  "hours": [
+    { "time": "12:00" },
+    { "kind": "song", "time": "10:00" },
+    { "kind": "song", "days": ["sat"], "time": "08:00" },
+    { "kind": "short", "time": "11:00" }
+  ],
   "monthly": [
     { "tier": "clip", "count": 4 },
     { "kind": "short", "count": 8 }
@@ -1106,7 +1111,7 @@ The pace releases go out at:
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `every_days` | number | Days the [auto-layout](/kilna/guides/planning-a-release/#the-rhythm-and-the-auto-layout) keeps between releases. `1` is daily. |
-| `default_time` | string, optional | Time of day (`HH:MM`) a release usually ships, shown beside the date when editing a release. |
+| `hours` | list, optional | The usual hours (v0.182): rules a planned release that names no hour of its own goes out by. Each has a `time` (`HH:MM`), and optionally a work `kind` and `days` of the week (`mon` to `sun`); no kind is every kind, no days is every day. |
 | `monthly` | list, optional | What a month should hold (v0.111): each entry counts releases of one `tier`, or of works of one `kind`, and asks for `count` of them a month. |
 | `plan_lead_days` | number, optional | How many days before a [planned slot's](/kilna/guides/planning-a-release/#planned-slots) day it starts to remind; at least one, a week when absent. Added in v0.138; set in the window since v0.169. |
 | `plan_match_window_days` | number, optional | How near a planned slot's day something made from its work must be booked to close it, in days either side; a week when absent. |
@@ -1124,13 +1129,25 @@ work; the dashboard says which goal a month falls short of. The auto-layout
 does not read the goals: it keeps the pace, and the goals say what the pace
 should be made of.
 
-Calendar slots stay whole days, and the usual time lives here as a single fact
-about the craft. The original reason was that a date was contested per day and
-a time would have split the contest; the contest went in v0.44 and the shape
+The usual hour of a release is the `time` of the rule that fits it best: one
+with its kind and its day, else one with its kind and no days, else one with
+its day and no kind, else the one with neither. A rule names a kind the profile
+has, each day once, and no two rules may both fit one release best - the same
+kind, or both none, both naming days or neither, and a day in common; such a
+pair is refused. The hour is on the rhythm's `timezone`.
+
+Calendar slots stay whole days, and the usual hours live here as facts about
+the craft. The original reason was that a date was contested per day and a
+time would have split the contest; the contest went in v0.44 and the shape
 stayed, because the calendar is read a month at a time and a column of clock
 times is not what makes a month legible. Since v0.50 a release can also carry
-its own time of day and time zone, for the platforms that ask for one; this
-default is what a release starts from.
+its own time of day and time zone, for the platforms that ask for one. A
+release that names none is not given a copy of the usual hour: it is read off
+the rules every time, so a rule changed moves every release that follows it.
+
+Format 4 (v0.182) replaced the single `default_time` with `hours`. A document
+in format 3 or older is still read: its `default_time` becomes the rule for
+every kind and every day, and the stored copy is written back in format 4.
 
 ## `catalogue_columns`
 

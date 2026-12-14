@@ -416,7 +416,7 @@ export function publicationFact(
   }
   const next = going.scheduled_at
   if (next !== null) {
-    return { said: next < today ? 'late' : 'booked', day: next, time: going.scheduled_time }
+    return { said: next < today ? 'late' : 'booked', day: next, time: going.hour?.time ?? null }
   }
   return { said: 'status', day: null, time: null }
 }

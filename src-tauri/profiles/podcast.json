@@ -1142,7 +1142,7 @@
     ],
     "rhythm": {
       "every_days": 7,
-      "default_time": "08:00"
+      "hours": [{ "time": "08:00" }]
     },
     "prompts": [
       {

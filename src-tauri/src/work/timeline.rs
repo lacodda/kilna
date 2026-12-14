@@ -151,8 +151,14 @@ pub fn of(conn: &Connection, work_id: &str) -> Result<Vec<Moment>> {
         });
     }
 
+    let rhythm = crate::profile::config_for(conn, &found.profile_id)?.rhythm;
     if let Some(own) = release::of_work(conn, work_id)? {
-        moments.extend(release_moment(own, found.title.clone()));
+        moments.extend(release_moment(
+            own,
+            found.title.clone(),
+            &found.kind,
+            rhythm.as_ref(),
+        ));
     }
     for (id, depth) in link::descendants(conn, work_id)? {
         let Some(made) = work::get(conn, &id)? else {
@@ -166,7 +172,12 @@ pub fn of(conn: &Connection, work_id: &str) -> Result<Vec<Moment>> {
             depth,
         });
         if let Some(going) = release::of_work(conn, &id)? {
-            moments.extend(release_moment(going, made.title));
+            moments.extend(release_moment(
+                going,
+                made.title,
+                &made.kind,
+                rhythm.as_ref(),
+            ));
         }
     }
 
@@ -236,7 +247,14 @@ pub fn count(conn: &Connection, work_id: &str) -> Result<i64> {
 
 /// A release on the axis, on the day it went out or is booked for. A release
 /// with neither - queued, no day yet - has no place on an axis of days.
-fn release_moment(release: release::Release, title: String) -> Option<Moment> {
+fn release_moment(
+    release: release::Release,
+    title: String,
+    work_kind: &str,
+    rhythm: Option<&crate::profile::config::Rhythm>,
+) -> Option<Moment> {
+    // Its own hour, else the usual hour of its kind on its day (v0.182).
+    let time = release::hour_of(&release, work_kind, rhythm).map(|hour| hour.time);
     let released = release.status == release::RELEASED;
     let at = if released {
         release.released_at.clone()
@@ -250,7 +268,7 @@ fn release_moment(release: release::Release, title: String) -> Option<Moment> {
         title,
         kind: release.kind,
         released,
-        time: release.scheduled_time,
+        time,
         url: release.url,
     })
 }
