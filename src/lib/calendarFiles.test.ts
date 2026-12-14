@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { hourOf } from '@/lib/rhythm'
 import type { ProfileConfig, ScheduledRelease } from '@/lib/api/types'
 import { calendarIcs, monthMarkdown, type TableWords } from '@/lib/calendarFiles'
 
@@ -12,8 +13,10 @@ const CONFIG = {
   ],
 } as unknown as ProfileConfig
 
+/** A row as the calendar hands it over: its hour read off its own, as the
+ *  backend does for a release with no rule to fall back on. */
 function slot(over: Partial<ScheduledRelease>): ScheduledRelease {
-  return {
+  const row = {
     id: 'r1',
     work_id: 'w1',
     work_title: 'Tide (audio)',
@@ -28,6 +31,8 @@ function slot(over: Partial<ScheduledRelease>): ScheduledRelease {
     time_zone: null,
     ...over,
   } as ScheduledRelease
+  const hour = hourOf(row, row.work_kind, null)
+  return hour === null ? row : { ...row, hour }
 }
 
 const WORDS: TableWords = {

@@ -317,7 +317,7 @@
         }
       }
     ],
-    "format": 3,
+    "format": 4,
     "marks": [
       {
         "colour": "warn",
@@ -1121,8 +1121,12 @@
       }
     ],
     "rhythm": {
-      "default_time": "08:00",
       "every_days": 7,
+      "hours": [
+        {
+          "time": "08:00"
+        }
+      ],
       "monthly": []
     },
     "stages": [

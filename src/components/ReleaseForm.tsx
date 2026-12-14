@@ -8,6 +8,7 @@ import { say, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { inZone } from '@/lib/zonedTime'
 import { formatDay } from '@/lib/format'
 import { today } from '@/lib/month'
+import { usualTime } from '@/lib/rhythm'
 import { cn } from '@/lib/utils'
 import { Select } from '@/components/AppSelect'
 import { DatePicker } from '@/components/DatePicker'
@@ -81,7 +82,13 @@ export function ReleaseForm({
   // why the link will not open. Refusing to save would lose the text they have.
   const linkLooksWrong = value.url.trim() !== '' && !isWebLink(value.url)
   const row = layout === 'row'
-  const usualTime = profile.config.rhythm?.default_time
+  // The hour it goes out at while it names none of its own (v0.182): the
+  // usual hour of its kind on the day picked here. Nothing is written for
+  // it - the release follows the rule, and moves when the rule does.
+  const usualHour =
+    value.date === '' || release.status === 'released'
+      ? null
+      : usualTime(profile.config.rhythm, release.work_kind, value.date)
   // The zone the hour is on: the one the release holds or was given here,
   // this machine's while it has none - what saving would write.
   const zone = value.zone === '' ? localZone() : value.zone
@@ -138,21 +145,15 @@ export function ReleaseForm({
 
       {/* The hour the platform is told, for the places that ask, and whose
           clock it is on (v0.97): the zone picked for it, this machine's for
-          a first time typed. While the box is empty the profile's usual hour
-          is one click away. */}
+          a first time typed. While the box is empty the release goes out at
+          the usual hour of its kind on its day, and the line under it says
+          which. */}
       <Field
         label={t('calendar.slotTime')}
         help={
-          value.time === '' && typeof usualTime === 'string' ? (
-            // eslint-disable-next-line dowel/no-raw-button -- a word inside a line of help text, where a Button's height would break the line
-            <button
-              type="button"
-              className="underline decoration-dotted underline-offset-2 hover:text-text"
-              onClick={() => settle({ time: usualTime })}
-            >
-              {t('calendar.useUsualTime', { time: usualTime })}
-            </button>
-          ) : undefined
+          value.time === '' && usualHour !== null
+            ? t('calendar.usualHour', { time: usualHour })
+            : undefined
         }
         className={cn(row && 'w-28')}
       >

@@ -260,7 +260,10 @@ pub(super) fn tools() -> Vec<Value> {
             "calendar",
             "The calendar. `releases`: every release with a date, in calendar order - what, of \
              which work, which kind, scheduled for when, released when, the link, whether its \
-             date is kept (`slot_pinned_at`); past releases included. `closed`: the time off - \
+             date is kept (`slot_pinned_at`); past releases included. `hour`: when it goes \
+             out by the clock - `time`, `time_zone`, and `usual` when it is the rhythm's usual \
+             hour for its kind and day rather than one set on the release \
+             (`scheduled_time`). `closed`: the time off - \
              spans of days nothing should go out on, `starts_on`..`ends_on` both inside, and \
              why (`label`). Filter with `from` to start at a day. `cross_spaces` - `true` for \
              every other space, or a list of their names - adds `cross_spaces`: on the days this \

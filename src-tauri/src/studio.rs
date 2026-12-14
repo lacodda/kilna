@@ -40,7 +40,8 @@ pub struct StudioItem {
     pub links: Vec<String>,
     /// The day it goes out, `YYYY-MM-DD`.
     pub date: Option<String>,
-    /// The time it goes out, `HH:MM`: the release's own, else the rhythm's.
+    /// The time it goes out, `HH:MM`: the release's own, else the usual hour
+    /// of its kind on its day (v0.182).
     pub time: Option<String>,
     /// Whose day: the release's zone, else the rhythm's.
     pub time_zone: Option<String>,
@@ -98,7 +99,7 @@ pub fn offset_at(zone: &str, date: &str, clock: &str) -> Option<String> {
 }
 
 /// When a release goes out: its day, and the time and the zone of it - its
-/// own, else the rhythm's.
+/// own, else the usual hour of its kind on its day ([`release::hour_of`]).
 struct Slot {
     date: Option<String>,
     time: Option<String>,
@@ -106,21 +107,22 @@ struct Slot {
 }
 
 impl Slot {
-    fn of(release: &Release, rhythm: Option<&Rhythm>) -> Self {
+    fn of(release: &Release, work_kind: &str, rhythm: Option<&Rhythm>) -> Self {
+        let hour = release::hour_of(release, work_kind, rhythm);
         Self {
             date: release
                 .scheduled_at
                 .as_deref()
                 .and_then(|at| at.get(..10))
                 .map(str::to_owned),
-            time: release
-                .scheduled_time
-                .clone()
-                .or_else(|| rhythm.and_then(|one| one.default_time.clone())),
-            time_zone: release
-                .time_zone
-                .clone()
-                .or_else(|| rhythm.and_then(|one| one.timezone.clone())),
+            time: hour.as_ref().map(|hour| hour.time.clone()),
+            // A zone named with no hour still says whose day it is.
+            time_zone: hour.and_then(|hour| hour.time_zone).or_else(|| {
+                release
+                    .time_zone
+                    .clone()
+                    .or_else(|| rhythm.and_then(|one| one.timezone.clone()))
+            }),
         }
     }
 
@@ -143,9 +145,16 @@ impl Slot {
     }
 }
 
-/// Whether a release's moment is past, or it has none to wait for.
-pub fn is_out_by(release: &Release, rhythm: Option<&Rhythm>, now: &str, today: &str) -> bool {
-    let slot = Slot::of(release, rhythm);
+/// Whether a release of a work of `work_kind` has its moment past, or has
+/// none to wait for.
+pub fn is_out_by(
+    release: &Release,
+    work_kind: &str,
+    rhythm: Option<&Rhythm>,
+    now: &str,
+    today: &str,
+) -> bool {
+    let slot = Slot::of(release, work_kind, rhythm);
     slot.date.is_none() || slot.has_come(now, today)
 }
 
@@ -179,18 +188,18 @@ pub fn is_link_at(url: &str, links: &[String]) -> bool {
 pub fn due(conn: &Connection, profile_id: &str, now: &str, today: &str) -> Result<Vec<Release>> {
     let config = crate::profile::config_for(conn, profile_id)?;
     let mut statement = conn.prepare(
-        "SELECT r.id FROM release r JOIN work w ON w.id = r.work_id
+        "SELECT r.id, w.kind FROM release r JOIN work w ON w.id = r.work_id
           WHERE w.profile_id = ?1 AND r.status = ?2
             AND r.scheduled_at IS NOT NULL AND trim(coalesce(r.url, '')) <> ''
           ORDER BY r.scheduled_at, r.rowid",
     )?;
     let ids = statement
         .query_map(rusqlite::params![profile_id, release::PLANNED], |row| {
-            row.get::<_, String>(0)
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let mut out = Vec::new();
-    for id in ids {
+    for (id, work_kind) in ids {
         let Some(found) = release::get(conn, &id)? else {
             continue;
         };
@@ -199,7 +208,7 @@ pub fn due(conn: &Connection, profile_id: &str, now: &str, today: &str) -> Resul
             .as_deref()
             .is_some_and(|url| is_link_at(url, &links_of(&config, &found)));
         if at_its_place
-            && Slot::of(&found, config.rhythm.as_ref()).has_come(now, today)
+            && Slot::of(&found, &work_kind, config.rhythm.as_ref()).has_come(now, today)
             && !was_marked(conn, &found.id)?
         {
             out.push(found);
@@ -299,7 +308,7 @@ pub fn pack(conn: &Connection, work_ids: &[String], today: &str) -> Result<Studi
             date,
             time,
             time_zone,
-        } = Slot::of(&found, config.rhythm.as_ref());
+        } = Slot::of(&found, &work.kind, config.rhythm.as_ref());
         let at = |day: &str| {
             time_zone
                 .as_deref()

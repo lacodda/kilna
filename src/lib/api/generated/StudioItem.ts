@@ -23,7 +23,8 @@ links: Array<string>,
  */
 date: string | null, 
 /**
- * The time it goes out, `HH:MM`: the release's own, else the rhythm's.
+ * The time it goes out, `HH:MM`: the release's own, else the usual hour
+ * of its kind on its day (v0.182).
  */
 time: string | null, 
 /**

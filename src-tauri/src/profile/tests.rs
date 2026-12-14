@@ -1132,7 +1132,7 @@ fn every_builtin_profile_is_internally_consistent() {
             .as_ref()
             .unwrap_or_else(|| panic!("{key} ships without a rhythm"));
         assert!(rhythm.every_days >= 1, "{key} has a rhythm of zero days");
-        if let Some(time) = &rhythm.default_time {
+        for time in rhythm.hours.iter().map(|rule| &rule.time) {
             let split = time.split_once(':');
             let sane = split.is_some_and(|(hours, minutes)| {
                 hours.parse::<u8>().is_ok_and(|h| h < 24)
@@ -1140,7 +1140,7 @@ fn every_builtin_profile_is_internally_consistent() {
                     && hours.len() == 2
                     && minutes.len() == 2
             });
-            assert!(sane, "{key} has a default time of `{time}`, not HH:MM");
+            assert!(sane, "{key} has a usual hour of `{time}`, not HH:MM");
         }
 
         // Prompts may only ask for roles every kind they are for has;
@@ -1206,7 +1206,6 @@ fn an_older_workspace_gains_the_rhythm_its_profile_was_missing() {
     let mut config = config_for(&conn, &id).unwrap();
     config.rhythm = Some(config::Rhythm {
         every_days: 30,
-        default_time: None,
         monthly: Vec::new(),
         plan_lead_days: 7,
         plan_match_window_days: 7,

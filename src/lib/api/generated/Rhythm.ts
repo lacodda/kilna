@@ -2,6 +2,7 @@
 import type { MonthlyGoal } from "./MonthlyGoal";
 import type { Overflow } from "./Overflow";
 import type { Shortage } from "./Shortage";
+import type { UsualHour } from "./UsualHour";
 import type { Weekday } from "./Weekday";
 
 /**
@@ -13,11 +14,14 @@ export type Rhythm = {
  */
 every_days: number, 
 /**
- * Time of day a release usually ships (HH:MM), shown beside the date when
- * editing a release. Slots themselves stay dates: the contest is per day,
- * and a time would split it.
+ * The hours releases usually go out at (v0.182): rules by kind of work
+ * and day of the week. A planned release that names no hour of its own
+ * goes out at the most fitting one - see [`Rhythm::usual_time`] - so a
+ * rule changed moves every release that follows it, and none holds a
+ * copy. Slots themselves stay dates: the contest is per day, and an
+ * hour would split it.
  */
-default_time: string | null, 
+hours?: Array<UsualHour>, 
 /**
  * What a month should hold, by tier or by kind of work (v0.111): "four of
  * the top tier a month", "eight shorts a month". `every_days` paces the

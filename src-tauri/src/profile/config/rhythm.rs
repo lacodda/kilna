@@ -7,11 +7,23 @@ use serde::{Deserialize, Serialize};
 pub struct Rhythm {
     /// Days the auto-layout keeps between releases. 1 is daily.
     pub every_days: u32,
-    /// Time of day a release usually ships (HH:MM), shown beside the date when
-    /// editing a release. Slots themselves stay dates: the contest is per day,
-    /// and a time would split it.
-    #[serde(default)]
-    pub default_time: Option<String>,
+    /// The hours releases usually go out at (v0.182): rules by kind of work
+    /// and day of the week. A planned release that names no hour of its own
+    /// goes out at the most fitting one - see [`Rhythm::usual_time`] - so a
+    /// rule changed moves every release that follows it, and none holds a
+    /// copy. Slots themselves stay dates: the contest is per day, and an
+    /// hour would split it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<UsualHour>>")]
+    pub hours: Vec<UsualHour>,
+    /// Format 3's one `default_time`, read so a stored document keeps its
+    /// hour and never written: [`Rhythm::lifted`] makes it the rule for
+    /// every kind and every day. Public only so a rhythm can be written
+    /// `..Rhythm::default()` outside the crate; nothing reads it but that.
+    #[doc(hidden)]
+    #[serde(default, rename = "default_time", skip_serializing)]
+    #[ts(skip)]
+    pub time_before_v0182: Option<String>,
     /// What a month should hold, by tier or by kind of work (v0.111): "four of
     /// the top tier a month", "eight shorts a month". `every_days` paces the
     /// whole output and says nothing of what it is made of; a month can keep
@@ -59,7 +71,8 @@ impl Default for Rhythm {
     fn default() -> Self {
         Self {
             every_days: 1,
-            default_time: None,
+            hours: Vec::new(),
+            time_before_v0182: None,
             monthly: Vec::new(),
             plan_lead_days: 7,
             plan_match_window_days: 7,
@@ -147,7 +160,80 @@ pub struct MonthSlot {
     pub floating: bool,
 }
 
+/// One rule of the usual hour (v0.182): the hour works of a kind go out at
+/// on some days of the week - a song on Saturdays earlier than on Tuesdays,
+/// a short every day at one hour.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+pub struct UsualHour {
+    /// The kind of work it is for, by key; none for every kind.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kind: Option<String>,
+    /// The days of the week it holds on; none named for every day.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<Weekday>>")]
+    pub days: Vec<Weekday>,
+    /// The hour, `HH:MM`, on the rhythm's clock.
+    pub time: String,
+}
+
+impl UsualHour {
+    /// How closely the rule says what it fits: a kind and days over a kind
+    /// alone, a kind alone over days alone, days alone over a rule for
+    /// everything. A kind outranks days because an hour is first a habit of
+    /// what goes out - a short is watched at its hour on any day - and the
+    /// day only bends it.
+    fn precision(&self) -> u8 {
+        u8::from(self.kind.is_some()) * 2 + u8::from(!self.days.is_empty())
+    }
+
+    /// Whether the rule speaks of a work of `kind` going out on `day`.
+    fn fits(&self, kind: &str, day: Weekday) -> bool {
+        self.kind.as_deref().is_none_or(|own| own == kind)
+            && (self.days.is_empty() || self.days.contains(&day))
+    }
+
+    /// Whether two rules could both be the most fitting for one release:
+    /// the same kind (or both for every kind), both naming days or neither,
+    /// and a day in common. Such a pair leaves the hour to the order of the
+    /// list, so a profile never keeps one.
+    pub fn clashes_with(&self, other: &Self) -> bool {
+        self.kind == other.kind
+            && self.days.is_empty() == other.days.is_empty()
+            && (self.days.is_empty() || self.days.iter().any(|day| other.days.contains(day)))
+    }
+}
+
 impl Rhythm {
+    /// The rhythm in the current format: format 3's one default time is the
+    /// rule for every kind and every day, unless rules are already there.
+    #[must_use]
+    pub(crate) fn lifted(mut self) -> Self {
+        if let Some(time) = self.time_before_v0182.take()
+            && self.hours.is_empty()
+        {
+            self.hours.push(UsualHour {
+                kind: None,
+                days: Vec::new(),
+                time,
+            });
+        }
+        self
+    }
+
+    /// The hour a work of `kind` usually goes out at on `day`: the time of
+    /// the most fitting rule of [`Self::hours`], none when no rule fits.
+    pub fn usual_time(&self, kind: &str, day: Weekday) -> Option<&str> {
+        self.hours
+            .iter()
+            .filter(|rule| rule.fits(kind, day))
+            // The first of the most precise: a profile keeps no two of one
+            // precision that fit one release (`clashes_with`), and a document
+            // edited by hand still answers the same way every time.
+            .min_by_key(|rule| std::cmp::Reverse(rule.precision()))
+            .map(|rule| rule.time.as_str())
+    }
+
     /// Whether the rhythm keeps to days of the week rather than to a spacing.
     pub fn by_weekdays(&self) -> bool {
         !self.weekdays.is_empty()
@@ -342,6 +428,96 @@ mod tests {
                 .month_slots(2026, Month::February)
                 .is_empty()
         );
+    }
+
+    /// The cases the window's resolver is held to as well
+    /// (`src/lib/rhythm.test.ts`): one table, so the hour a form offers is
+    /// the hour the backend goes out at.
+    #[derive(Deserialize)]
+    struct CaseSet {
+        about: String,
+        hours: Vec<UsualHour>,
+        cases: Vec<Case>,
+    }
+
+    #[derive(Deserialize)]
+    struct Case {
+        kind: String,
+        day: Weekday,
+        time: Option<String>,
+    }
+
+    #[test]
+    fn the_most_fitting_rule_gives_the_hour() {
+        let sets: Vec<CaseSet> =
+            serde_json::from_str(include_str!("../../../../src/lib/usualHour.cases.json")).unwrap();
+        assert!(!sets.is_empty());
+        for set in sets {
+            let rhythm = Rhythm {
+                hours: set.hours,
+                ..Rhythm::default()
+            };
+            for case in set.cases {
+                assert_eq!(
+                    rhythm.usual_time(&case.kind, case.day),
+                    case.time.as_deref(),
+                    "{}: {} on {:?}",
+                    set.about,
+                    case.kind,
+                    case.day
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn format_three_s_one_time_becomes_the_rule_for_everything() {
+        let read: Rhythm =
+            serde_json::from_str(r#"{"every_days": 2, "default_time": "12:00"}"#).unwrap();
+        let lifted = read.lifted();
+        assert_eq!(
+            lifted.hours,
+            vec![UsualHour {
+                kind: None,
+                days: Vec::new(),
+                time: "12:00".into(),
+            }]
+        );
+        assert_eq!(lifted.usual_time("anything", Weekday::Wed), Some("12:00"));
+        // Never written back: the document says it in its own words.
+        let written = serde_json::to_value(&lifted).unwrap();
+        assert!(written.get("default_time").is_none(), "{written}");
+        assert_eq!(written["hours"][0]["time"], "12:00");
+        // Rules already there are the document's word, and the old time is
+        // dropped rather than added beside them.
+        let both: Rhythm = serde_json::from_str(
+            r#"{"every_days": 2, "default_time": "12:00",
+                "hours": [{"kind": "song", "time": "10:00"}]}"#,
+        )
+        .unwrap();
+        let both = both.lifted();
+        assert_eq!(both.hours.len(), 1);
+        assert_eq!(both.usual_time("short", Weekday::Wed), None);
+    }
+
+    #[test]
+    fn two_rules_clash_only_where_both_could_be_the_most_fitting() {
+        let rule = |kind: Option<&str>, days: &[Weekday]| UsualHour {
+            kind: kind.map(str::to_owned),
+            days: days.to_vec(),
+            time: "10:00".into(),
+        };
+        let song = Some("song");
+        assert!(rule(song, &[]).clashes_with(&rule(song, &[])));
+        assert!(rule(None, &[]).clashes_with(&rule(None, &[])));
+        assert!(
+            rule(song, &[Weekday::Sat, Weekday::Tue]).clashes_with(&rule(song, &[Weekday::Tue]))
+        );
+        // A kind alone under a kind on a day is a fallback, not a clash.
+        assert!(!rule(song, &[]).clashes_with(&rule(song, &[Weekday::Sat])));
+        assert!(!rule(song, &[Weekday::Sat]).clashes_with(&rule(song, &[Weekday::Tue])));
+        assert!(!rule(song, &[]).clashes_with(&rule(Some("short"), &[])));
+        assert!(!rule(None, &[Weekday::Sat]).clashes_with(&rule(song, &[Weekday::Sat])));
     }
 
     #[test]

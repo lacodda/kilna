@@ -90,10 +90,20 @@ The funnel fills while it narrows the list.
 ## The rhythm and the auto-layout
 
 The profile can state a [rhythm](/kilna/reference/profile-document/#rhythm) —
-how many days the craft keeps between releases, and optionally the usual time
-of day, which is shown beside the date when editing a release. With a rhythm
-set, **Lay out the queue** plans a date for everything waiting, in one click;
-without one, the button explains what to set first.
+how many days the craft keeps between releases, and the hours releases usually
+go out at. With a rhythm set, **Lay out the queue** plans a date for
+everything waiting, in one click; without one, the button explains what to set
+first.
+
+**Usual hours** (v0.182) are rules, set in **Settings → Rhythm**: a kind of
+work or any kind, days of the week or every day, and the hour - songs at 10:00,
+songs on Saturdays at 08:00, shorts every day at 11:00. A planned release that
+names no hour of its own goes out at the hour of the rule that fits it best: a
+kind on given days first, then a kind on any day, then given days for any kind,
+then the rule for every release. Nothing is copied into the release: change a
+rule and every release that follows it moves, while a release you gave an hour
+keeps it. Two rules that would both fit one release best - the same kind and a
+day in common - are said in the editor and refused on save.
 
 A rhythm can also keep to **days of the week** (v0.150): Tuesday, Thursday
 and Saturday, say, with **Releases a month** set to thirteen. Each month is
@@ -426,7 +436,8 @@ it.
 Pressing the line opens the slot: its day, a note, and one press that makes
 it real - **Create audio**, **Create video**, **Create short** for a song,
 **Book its release** for a work that goes out itself - which makes the work,
-books its release on the slot's day at the rhythm's hour, and takes the slot
+books its release on the slot's day - at the usual hour of its kind on that
+day, until you give it one - and takes the slot
 away, all as one change an undo takes back. **Take off the calendar** leaves
 the work as it was. The **Planned slots** chip hides or shows them.
 
@@ -865,8 +876,11 @@ what its work can do to it are the same list, minus the drag that only a grid
 can offer.
 
 **The hour** is for the places that ask for one. While the box is empty, the
-profile's usual hour (the [rhythm](#the-rhythm-and-the-auto-layout)'s
-*default time*) is one click away under it. The hour is said in a **zone**:
+release goes out at the usual hour of its kind on its day (the
+[rhythm](#the-rhythm-and-the-auto-layout)'s *usual hours*), and the line under
+the box says which - *Goes out at its usual hour, 08:00*. Typing an hour gives
+the release one of its own, which a rule changed later leaves alone. The hour
+is said in a **zone**:
 the first time you set one it is the zone this computer is in, and the
 **Zone** box beside it - type a city, *asun*, *mosc* - says whose clock it
 is on: the platform's, the audience's. When the release's zone is not this
@@ -874,10 +888,12 @@ computer's, the box says the same moment on your clock - *06:00 on your
 clock*, with the day too when the hour crosses midnight. The zone is kept
 with the release, so it still means one moment when it is read elsewhere.
 
-A day's releases are listed in the order they go out - by the hour, the ones
-with no hour after - in the agenda, in the week and in the release dialog's
-day. The week's two-line chips show the hour under the title, the agenda's
-rows before it, and the hover card says it with its zone.
+A day's releases are listed in the order they go out - by the hour, its own or
+the usual one, the ones with neither after - in the agenda, in the week and in
+the release dialog's day. The week's two-line chips show the hour under the
+title, the agenda's rows before it, and the hover card says it with its zone;
+a usual hour reads fainter, and the hover card calls it one. The calendar
+files and the batch put out by hand go out at the same hour.
 
 Changing
 the date here **moves** the booking rather than bidding for a new one — a date

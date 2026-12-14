@@ -59,7 +59,7 @@ pub fn studio_link(
         format!("https://{url}")
     };
     let rhythm = config.rhythm.as_ref();
-    if studio::is_out_by(&found, rhythm, &crate::time::now(), &today) {
+    if studio::is_out_by(&found, &work.kind, rhythm, &crate::time::now(), &today) {
         let day = found
             .scheduled_at
             .as_deref()

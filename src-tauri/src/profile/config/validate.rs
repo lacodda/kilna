@@ -291,10 +291,36 @@ impl ProfileConfig {
             {
                 problems.push(Reason::of("problem.rhythmZone").param("zone", zone.as_str()));
             }
-            if let Some(time) = &rhythm.default_time
-                && !crate::time::is_clock_time(time)
-            {
-                problems.push(Reason::of("problem.rhythmTime").param("time", time.as_str()));
+            // A usual hour (v0.182) is a time of day, for a kind the profile
+            // has, on days each named once - and no two rules may both be the
+            // most fitting for one release, or the hour would be the list's
+            // order rather than anybody's word.
+            for (index, rule) in rhythm.hours.iter().enumerate() {
+                if !crate::time::is_clock_time(&rule.time) {
+                    problems
+                        .push(Reason::of("problem.rhythmTime").param("time", rule.time.as_str()));
+                }
+                if let Some(kind) = &rule.kind
+                    && !self.work_kinds.iter().any(|known| known.key == *kind)
+                {
+                    problems.push(Reason::of("problem.rhythmHourKind").param("key", kind.as_str()));
+                }
+                let mut named = rule.days.clone();
+                named.sort();
+                named.dedup();
+                if named.len() != rule.days.len() {
+                    problems.push(Reason::of("problem.rhythmWeekdayTwice"));
+                }
+                if let Some(other) = rhythm.hours[..index]
+                    .iter()
+                    .position(|earlier| earlier.clashes_with(rule))
+                {
+                    problems.push(
+                        Reason::of("problem.rhythmHourTwice")
+                            .param("first", other + 1)
+                            .param("second", index + 1),
+                    );
+                }
             }
             // A goal names a tier or a kind the profile has: one that names
             // neither would stand unmet every month and say so every month.

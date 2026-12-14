@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Plus, X } from 'lucide-react'
-import type { MonthlyGoal, ProfileConfig, Rhythm } from '@/lib/api/types'
+import type { MonthlyGoal, ProfileConfig, Rhythm, UsualHour } from '@/lib/api/types'
 import type { Weekday } from '@/lib/api/generated/Weekday'
-import { goalChoices, goalKey, goalOf } from '@/lib/rhythm'
+import { WEEKDAYS, clashes, goalChoices, goalKey, goalOf } from '@/lib/rhythm'
+import { say } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
@@ -11,12 +12,9 @@ import { Input } from '@/components/ui/input'
 import { TimeField } from '@/components/ui/time-field'
 import { NumberField } from '@/components/ui/number-field'
 
-/** The days of the week, in a week's order. */
-const WEEKDAYS: readonly Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
-
 /**
- * How often releases go out, at what time of day by default, and what a
- * month should hold (v0.111).
+ * How often releases go out, at what hours by kind and day (v0.182), and what
+ * a month should hold (v0.111).
  *
  * The pace is one number and says nothing of what goes out at it; the goals
  * under it say what a month is held to - so many of a tier, so many of a kind
@@ -69,31 +67,16 @@ export function RhythmEditor({
                 days === null
                   ? null
                   : {
-                      ...(rhythm ?? { default_time: null, monthly: [] }),
+                      ...(rhythm ?? { monthly: [] }),
                       every_days: Math.max(1, Math.trunc(days)),
                     },
               )
             }}
           />
-          <label className="ml-4 flex items-center gap-2 text-sm">
-            {t('editor.rhythmTime')}
-            {/* The line's own time field (v0.166), not the browser's: it
-                reads a time the way it is typed - "9", "930", "9:30" - and
-                tells it once, when the box is left, where the native one
-                saved the rhythm on every digit. */}
-            <TimeField
-              className="w-28"
-              value={rhythm?.default_time ?? null}
-              disabled={rhythm == null}
-              aria-label={t('editor.rhythmTime')}
-              onValueChange={(time) => {
-                if (rhythm == null) return
-                onChange({ ...rhythm, default_time: time })
-              }}
-            />
-          </label>
         </div>
       </FieldGroup>
+
+      {rhythm != null && <UsualHours config={config} rhythm={rhythm} onChange={onChange} />}
 
       {/* A grid of weekdays (v0.150, FR-20): the days of the week a release
           goes out on, a month's target, what a month of too many or too few
@@ -283,5 +266,130 @@ export function RhythmEditor({
         </FieldGroup>
       )}
     </>
+  )
+}
+
+/** A rule as the document keeps it: a kind and days only when said - no kind
+ *  is every kind, no days every day. */
+function ruleOf(kind: string, days: Weekday[], time: string): UsualHour {
+  return { ...(kind === '' ? {} : { kind }), ...(days.length === 0 ? {} : { days }), time }
+}
+
+/**
+ * The usual hours (v0.182): one row a rule - a kind of work or any, days of
+ * the week or every day, and the hour. A release that names no hour of its own
+ * goes out at the most fitting rule's; two rules that would both be the most
+ * fitting for one release are said here, beside the second, before the
+ * backend refuses the profile for them.
+ */
+function UsualHours({
+  config,
+  rhythm,
+  onChange,
+}: {
+  config: Pick<ProfileConfig, 'work_kinds'>
+  rhythm: Rhythm
+  onChange: (rhythm: Rhythm) => void
+}) {
+  const { t } = useTranslation()
+  const hours = rhythm.hours ?? []
+  const setHours = (next: UsualHour[]) =>
+    onChange({ ...rhythm, hours: next.length === 0 ? undefined : next })
+  const setRule = (index: number, rule: UsualHour) =>
+    setHours(hours.map((held, at) => (at === index ? rule : held)))
+  const kinds = [
+    { value: '', label: t('editor.rhythmHourAnyKind') },
+    ...config.work_kinds.map((kind) => ({ value: kind.key, label: say(kind.label) })),
+  ]
+  // A new rule is for the first kind that has no hour of its own yet, so it
+  // does not start out clashing with one already there.
+  const unclaimed = config.work_kinds.find(
+    (kind) => !hours.some((rule) => rule.kind === kind.key && (rule.days ?? []).length === 0),
+  )
+
+  return (
+    <FieldGroup label={t('editor.rhythmHours')} help={t('editor.rhythmHoursHint')}>
+      <div className="flex flex-col items-start gap-2">
+        {hours.map((rule, index) => {
+          const clash = hours.slice(0, index).findIndex((earlier) => clashes(earlier, rule))
+          return (
+            // The position is the rule's name: two rules may say the same
+            // kind and days while one is being changed.
+            <div key={index} className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Select
+                  className="w-48"
+                  value={rule.kind ?? ''}
+                  aria-label={t('editor.rhythmHourKind')}
+                  onChange={(kind) => setRule(index, ruleOf(kind, rule.days ?? [], rule.time))}
+                  options={kinds}
+                />
+                <ChipGroup
+                  multiple
+                  aria-label={t('editor.rhythmHourDays')}
+                  value={rule.days ?? []}
+                  onValueChange={(next) =>
+                    setRule(
+                      index,
+                      ruleOf(
+                        rule.kind ?? '',
+                        WEEKDAYS.filter((day) => next.includes(day)),
+                        rule.time,
+                      ),
+                    )
+                  }
+                >
+                  {WEEKDAYS.map((day) => (
+                    <Chip key={day} value={day}>
+                      {t(`editor.weekday.${day}`)}
+                    </Chip>
+                  ))}
+                </ChipGroup>
+                {/* The line's own time field (v0.166), not the browser's: it
+                    reads a time the way it is typed - "9", "930", "9:30" -
+                    and tells it once, when the box is left. An emptied box
+                    keeps the hour: a rule is its hour, and it goes by the
+                    cross beside it. */}
+                <TimeField
+                  className="w-28"
+                  value={rule.time}
+                  aria-label={t('editor.rhythmHourTime')}
+                  onValueChange={(time) => {
+                    if (time !== null) setRule(index, { ...rule, time })
+                  }}
+                />
+                <Button
+                  variant="icon"
+                  size="icon-sm"
+                  title={t('editor.rhythmHourRemove')}
+                  aria-label={t('editor.rhythmHourRemove')}
+                  onClick={() => setHours(hours.filter((_, at) => at !== index))}
+                >
+                  <X aria-hidden />
+                </Button>
+              </div>
+              {clash >= 0 && (
+                <p role="alert" className="text-sm text-bad">
+                  {t('editor.rhythmHourClash', { n: clash + 1 })}
+                </p>
+              )}
+            </div>
+          )
+        })}
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() =>
+            setHours([
+              ...hours,
+              unclaimed === undefined ? { time: '12:00' } : { kind: unclaimed.key, time: '12:00' },
+            ])
+          }
+        >
+          <Plus aria-hidden />
+          {t('editor.rhythmHourAdd')}
+        </Button>
+      </div>
+    </FieldGroup>
   )
 }

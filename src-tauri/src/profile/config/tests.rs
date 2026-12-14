@@ -287,7 +287,6 @@ fn a_monthly_goal_counts_a_tier_or_a_kind_the_profile_has() {
     let goal = |of: GoalOf, count: u32| MonthlyGoal { of, count };
     config.rhythm = Some(Rhythm {
         every_days: 2,
-        default_time: None,
         monthly: vec![
             goal(GoalOf::Tier(tier.clone()), 4),
             goal(GoalOf::Kind(kind.clone()), 8),
@@ -300,7 +299,6 @@ fn a_monthly_goal_counts_a_tier_or_a_kind_the_profile_has() {
 
     config.rhythm = Some(Rhythm {
         every_days: 2,
-        default_time: None,
         monthly: vec![
             goal(GoalOf::Tier("no-such-tier".into()), 4),
             goal(GoalOf::Kind("no-such-kind".into()), 8),
@@ -326,10 +324,65 @@ fn a_monthly_goal_counts_a_tier_or_a_kind_the_profile_has() {
 }
 
 #[test]
-fn a_rhythm_needs_no_default_time() {
+fn a_rhythm_needs_no_usual_hour() {
     let rhythm: Rhythm = serde_json::from_value(json!({ "every_days": 3 })).unwrap();
     assert_eq!(rhythm.every_days, 3);
-    assert!(rhythm.default_time.is_none());
+    assert!(rhythm.hours.is_empty());
+}
+
+/// A usual hour (v0.182) is a time of day for a kind the profile has, on
+/// days named once each, and no two rules fit one release equally well.
+#[test]
+fn the_usual_hours_are_held_to_a_clock_a_known_kind_and_one_answer() {
+    use super::rhythm::Weekday;
+    let rule = |kind: Option<&str>, days: Vec<Weekday>, time: &str| UsualHour {
+        kind: kind.map(str::to_owned),
+        days,
+        time: time.into(),
+    };
+    let mut config = config();
+    config.rhythm = Some(Rhythm {
+        every_days: 2,
+        hours: vec![
+            rule(None, Vec::new(), "12:00"),
+            rule(Some("song"), Vec::new(), "10:00"),
+            rule(Some("song"), vec![Weekday::Sat], "08:00"),
+            rule(None, vec![Weekday::Sun], "09:00"),
+        ],
+        ..Default::default()
+    });
+    assert_eq!(config.validate(), Vec::<String>::new());
+
+    config.rhythm = Some(Rhythm {
+        every_days: 2,
+        hours: vec![
+            rule(Some("song"), vec![Weekday::Sat, Weekday::Tue], "10:00"),
+            rule(Some("ghost"), Vec::new(), "11:00"),
+            rule(Some("song"), vec![Weekday::Tue], "9:5"),
+            rule(None, vec![Weekday::Fri, Weekday::Fri], "18:00"),
+        ],
+        ..Default::default()
+    });
+    let keys: Vec<String> = config
+        .problems()
+        .into_iter()
+        .map(|problem| problem.key)
+        .collect();
+    for key in [
+        "problem.rhythmTime",
+        "problem.rhythmHourKind",
+        "problem.rhythmHourTwice",
+        "problem.rhythmWeekdayTwice",
+    ] {
+        assert!(keys.contains(&key.to_owned()), "{key}: {keys:?}");
+    }
+    let problems = config.validate();
+    assert!(
+        problems
+            .iter()
+            .any(|problem| problem.contains("1 and 3") && problem.contains("same releases")),
+        "{problems:?}"
+    );
 }
 
 #[test]
@@ -526,7 +579,11 @@ fn every_problem_names_its_place() {
     });
     config.rhythm = Some(Rhythm {
         every_days: 0,
-        default_time: Some("noon".into()),
+        hours: vec![UsualHour {
+            kind: None,
+            days: Vec::new(),
+            time: "noon".into(),
+        }],
         monthly: Vec::new(),
         plan_lead_days: 7,
         plan_match_window_days: 7,
@@ -553,7 +610,7 @@ fn every_problem_names_its_place() {
     expect("release kind 1 (`clip`) weights `ghost`");
     expect("version role 2 (`review`) comments on `prose`");
     expect("the rhythm must be at least one day");
-    expect("default time `noon`");
+    expect("usual hour of the rhythm, `noon`");
 }
 
 #[test]

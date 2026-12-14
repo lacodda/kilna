@@ -3275,7 +3275,7 @@
     },
     "rhythm": {
       "every_days": 2,
-      "default_time": "12:00",
+      "hours": [{ "time": "12:00" }],
       "weekdays": [
         "tue",
         "thu",

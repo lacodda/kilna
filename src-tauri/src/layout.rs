@@ -546,7 +546,6 @@ mod tests {
         let mut config = profile::config_for(conn, profile_id).unwrap();
         config.rhythm = every_days.map(|every_days| Rhythm {
             every_days,
-            default_time: None,
             monthly: Vec::new(),
             plan_lead_days: 7,
             plan_match_window_days: 7,

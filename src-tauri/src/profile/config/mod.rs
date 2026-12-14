@@ -46,7 +46,7 @@ pub use work_kind::*;
 mod tests;
 
 /// The version of the document's shape. See [`ProfileConfig::format`].
-pub const FORMAT: u32 = 3;
+pub const FORMAT: u32 = 4;
 
 /// A craft scenario. Everything that differs between music, prose and podcasting
 /// is described here rather than in the schema.
@@ -63,6 +63,10 @@ pub const FORMAT: u32 = 3;
 /// **Format 3** (v0.88): a kind says whether it has a cover (`cover: true`)
 /// rather than naming the parts of its prompt; a format 2 document's
 /// `cover_blocks` is read as the flag.
+///
+/// **Format 4** (v0.182): the rhythm's usual hour is a list of rules by kind
+/// of work and day of the week (`hours`) rather than one `default_time`; a
+/// format 3 document's time is read as the rule for every kind and day.
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[serde(from = "RawProfileConfig")]
 pub struct ProfileConfig {
@@ -345,7 +349,7 @@ impl From<RawProfileConfig> for ProfileConfig {
             stages: raw.stages,
             prompts: raw.prompts,
             vibe: raw.vibe,
-            rhythm: raw.rhythm,
+            rhythm: raw.rhythm.map(Rhythm::lifted),
             catalogue_columns: raw.catalogue_columns,
             catalogue_columns_by_kind: raw.catalogue_columns_by_kind,
             note_kinds: raw.note_kinds,
