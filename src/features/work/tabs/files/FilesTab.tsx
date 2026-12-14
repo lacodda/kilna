@@ -11,11 +11,11 @@ import {
   Image as ImageIcon,
   Paperclip,
   Search,
+  TextCursorInput,
   Upload,
   X,
 } from 'lucide-react'
 import {
-  attachAsset,
   chooseCover,
   chooseCoverFile,
   detachAsset,
@@ -55,7 +55,7 @@ import { Button } from '@/components/ui/button'
 import { PromptDialog } from '@/components/AppDialog'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
-import { bringIn, sayAlreadyThere, type AlreadyThere } from '@/lib/bring'
+import { sayAlreadyThere, type AlreadyThere } from '@/lib/bring'
 import { DuplicatesDialog } from '@/components/DuplicatesDialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Frame } from '@/components/ui/frame'
@@ -64,6 +64,8 @@ import { MediaPreview } from '@/components/MediaPreview'
 import { usePlayer } from '@/features/work/player'
 import { carryJustEnded, pressPicture, useCarry } from '@/features/work/coverCarry'
 import type { RowAction } from '@/components/RowMenu'
+import { useBringing } from '@/components/useBringing'
+import { NamingDialog } from '@/features/work/tabs/files/NamingDialog'
 import { FileEntries } from '@/features/work/tabs/files/FileEntries'
 import { CoverPicker, FindFile } from '@/features/work/tabs/files/FileDialogs'
 import { FileViewer } from '@/features/work/tabs/files/FileViewer'
@@ -112,11 +114,16 @@ export function FilesTab({ work }: Props) {
   const [choosingCover, setChoosingCover] = useState(false)
   // The reading for files the work holds twice (v0.190).
   const [doubling, setDoubling] = useState(false)
-  // How the tab is arranged: the person's, kept on this machine.
-  const [look, setLook] = useState<FilesLook>(() => loadLook())
+  // The work's files named again by the space's template (v0.191).
+  const [naming, setNaming] = useState(false)
+  const namesByTemplate = config.files?.naming.by_template ?? true
+  // How the tab is arranged: the person's, kept on this machine - in the
+  // view the space opens its files in until they choose one (v0.191).
+  const spaceView = config.files?.view ?? 'tiles'
+  const [look, setLook] = useState<FilesLook>(() => loadLook(localStorage, spaceView))
   const arrangeAs = (next: FilesLook) => {
     setLook(next)
-    saveLook(next)
+    saveLook(next, localStorage, next.view !== look.view)
   }
   const player = usePlayer()
   const gestures = useFileGestures()
@@ -142,17 +149,16 @@ export function FilesTab({ work }: Props) {
   // Any file, and as many as were picked or dropped (FR-14): a text, a
   // subtitle track, an archive is a file of the work as much as a picture
   // is. One toast for the lot - forty files dropped are not forty toasts. A
-  // file the work already has comes in no second time (v0.190), and is
-  // shown on asking.
-  const attach = useAppMutation({
-    mutationFn: ({ sources, kind }: { sources: string[]; kind?: string }) =>
-      bringIn(sources, (source) => attachAsset(source, { work_id: work.id, kind })),
+  // file the space already has comes in no second time (v0.190), and is
+  // shown on asking - or, where the space asks (v0.191), the person says
+  // what to do with it.
+  const { bring: attach, dialog: twinDialog } = useBringing({
     failure: 'files.attachFailed',
     refresh: settled,
-    onSuccess: (brought, { kind }) => {
-      const { attached, there } = brought
+    onTold: (told, { asset: { kind } }) => {
+      const { attached, there } = told
       if (there.length > 0) {
-        sayAlreadyThere(brought, showThere)
+        sayAlreadyThere(told, showThere)
         return
       }
       const [only] = attached
@@ -287,7 +293,7 @@ export function FilesTab({ work }: Props) {
             })
           : await open({ multiple: true })
       const sources = chosen === null ? [] : Array.isArray(chosen) ? chosen : [chosen]
-      if (sources.length > 0) attach.mutate({ sources, kind })
+      if (sources.length > 0) attach.mutate({ sources, asset: { work_id: work.id, kind } })
     } catch (cause) {
       say.failedTo(t('files.attachFailed'), cause)
     } finally {
@@ -316,7 +322,9 @@ export function FilesTab({ work }: Props) {
   // Files dropped on the window. The drop is the window's - Tauri takes it
   // before the page - so this listens only while the tab is open, and a drop
   // anywhere in it lands here.
-  const over = useDesktopDrop('window', (sources) => attach.mutate({ sources }))
+  const over = useDesktopDrop('window', (sources) =>
+    attach.mutate({ sources, asset: { work_id: work.id } }),
+  )
 
   const counts = useMemo(() => {
     const counted = Object.fromEntries(CATEGORIES.map((one) => [one, 0])) as Record<
@@ -551,6 +559,12 @@ export function FilesTab({ work }: Props) {
                 {t('duplicates.find')}
               </Button>
             )}
+            {!empty && namesByTemplate && folder?.state === 'found' && (
+              <Button size="sm" variant="ghost" onClick={() => setNaming(true)}>
+                <TextCursorInput aria-hidden />
+                {t('naming.open')}
+              </Button>
+            )}
             <span className="ml-auto text-xs text-faint">
               {over ? t('files.dropHere') : hintOf(folder, t)}
             </span>
@@ -620,6 +634,8 @@ export function FilesTab({ work }: Props) {
       <CarriedPicture workId={work.id} />
 
       <DuplicatesDialog workId={work.id} open={doubling} onOpenChange={setDoubling} />
+      <NamingDialog workId={work.id} open={naming} onOpenChange={setNaming} />
+      {twinDialog}
 
       <FileViewer
         entries={groups.flatMap((group) => group.entries).filter((entry) => entry.missing !== true)}

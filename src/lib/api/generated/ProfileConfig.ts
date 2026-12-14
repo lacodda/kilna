@@ -2,6 +2,7 @@
 import type { Board } from "./Board";
 import type { CollectionKind } from "./CollectionKind";
 import type { Composition } from "./Composition";
+import type { FilesConfig } from "./FilesConfig";
 import type { Guard } from "./Guard";
 import type { Kind } from "./Kind";
 import type { Mark } from "./Mark";
@@ -181,4 +182,12 @@ boards?: Array<Board>,
  * still builds a short. Added in v0.168 - a document without it is the
  * same document.
  */
-shorts?: ShortStyle, };
+shorts?: ShortStyle, 
+/**
+ * How the space keeps its works' files (v0.191): the Files tab's look,
+ * the names it hides, how a file comes in, where it lands, what it is
+ * called and what a file the space already has becomes. Absent means
+ * the line's own way - see [`Self::files`]. Added in v0.191 - a
+ * document without it is the same document.
+ */
+files?: FilesConfig, };

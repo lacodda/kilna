@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { open } from '@tauri-apps/plugin-dialog'
 import { ImagePlus, Trash2 } from 'lucide-react'
 import type { Asset, Work } from '@/lib/api/types'
-import { attachAsset, detachAsset, fileSrc, pasteAsset } from '@/lib/api/assets'
+import { detachAsset, fileSrc } from '@/lib/api/assets'
+import { sayAlreadyThere } from '@/lib/bring'
 import { CLIPS, PICTURES, mediaKindOf } from '@/lib/media'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -16,6 +17,7 @@ import { Panel, SectionLabel } from '@/components/ui/panel'
 import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from '@/components/ui/preview-card'
 import { MediaPreview } from '@/components/MediaPreview'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
+import { useBringing } from '@/components/useBringing'
 import { PictureViewer } from '@/features/work/tabs/cover/PictureViewer'
 
 /** The kind a frame's result is kept under among the work's files. */
@@ -44,16 +46,20 @@ export function FrameResult({ work }: { work: Work }) {
   const results = (assets.data ?? []).filter((asset) => asset.kind === FRAME).reverse()
   const [viewing, setViewing] = useState<string | null>(null)
   const refresh = [keys.assetsFor(work.id), keys.cardCounts(work.id)]
-  const attach = useAppMutation({
-    mutationFn: (source: string) => attachAsset(source, { work_id: work.id, kind: FRAME }),
+  // A file the space already has comes in no second time, or as the person
+  // says where the space asks (v0.191).
+  const result = { work_id: work.id, kind: FRAME }
+  const { bring, dialog: twinDialog } = useBringing({
     refresh,
-    onSuccess: () => say.ok(t('frame.result.added')),
-  })
-  const paste = useAppMutation({
-    mutationFn: ({ bytes, name }: { bytes: Uint8Array; name: string }) =>
-      pasteAsset(bytes, name, { work_id: work.id, kind: FRAME }),
-    refresh,
-    onSuccess: () => say.ok(t('frame.result.pasted')),
+    onTold: (told, bringing) => {
+      if (told.there.length > 0) sayAlreadyThere(told)
+      else if (told.attached.length > 0)
+        say.ok(
+          'bytes' in bringing
+            ? t('frame.result.pasted')
+            : t('frame.result.added', { count: told.attached.length }),
+        )
+    },
   })
   const remove = useAppMutation({
     mutationFn: (id: string) => detachAsset(id),
@@ -64,15 +70,14 @@ export function FrameResult({ work }: { work: Work }) {
       multiple: true,
       filters: [{ name: t('frame.result.files'), extensions: [...PICTURES, ...CLIPS] }],
     })
-    for (const source of Array.isArray(chosen) ? chosen : chosen === null ? [] : [chosen]) {
-      attach.mutate(source)
-    }
+    const sources = Array.isArray(chosen) ? chosen : chosen === null ? [] : [chosen]
+    if (sources.length > 0) bring.mutate({ sources, asset: result })
   }
 
   // A file dropped from a folder: the strip's, when the pointer is over it.
   const over = useDesktopDrop(region, (paths) => {
     const taken = paths.filter(isResult)
-    for (const source of taken) attach.mutate(source)
+    if (taken.length > 0) bring.mutate({ sources: taken, asset: result })
     const others = paths.length - taken.length
     if (others > 0) say.warn(t('frame.result.notMedia', { count: others }))
   })
@@ -91,7 +96,7 @@ export function FrameResult({ work }: { work: Work }) {
       try {
         const extension = file.type.split('/')[1] ?? 'png'
         const name = file.name || `pasted-${Date.now()}.${extension}`
-        paste.mutate({ bytes: new Uint8Array(await file.arrayBuffer()), name })
+        bring.mutate({ bytes: new Uint8Array(await file.arrayBuffer()), name, asset: result })
       } catch (error) {
         say.failed(error)
       }
@@ -109,7 +114,7 @@ export function FrameResult({ work }: { work: Work }) {
           size="xs"
           className="ml-auto"
           onClick={() => void pick()}
-          disabled={attach.isPending}
+          disabled={bring.isPending}
         >
           <ImagePlus />
           {t('frame.result.pick')}
@@ -136,6 +141,7 @@ export function FrameResult({ work }: { work: Work }) {
         </p>
       </div>
       <PictureViewer pictures={results} current={viewing} onChange={setViewing} />
+      {twinDialog}
     </Panel>
   )
 }

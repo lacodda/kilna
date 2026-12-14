@@ -108,7 +108,7 @@ function FolderState({
       return (
         <Said>
           {t('folder.noRoot')}{' '}
-          <Button variant="link" onClick={() => onSettings('data')}>
+          <Button variant="link" onClick={() => onSettings('files')}>
             {t('folder.chooseRoot')}
           </Button>
         </Said>

@@ -7,6 +7,7 @@ use crate::error::Reason;
 mod axis;
 mod board;
 mod collection_kind;
+mod files;
 mod label;
 mod lookup;
 mod mark;
@@ -27,6 +28,7 @@ mod work_kind;
 pub use axis::*;
 pub use board::*;
 pub use collection_kind::*;
+pub use files::*;
 pub use label::*;
 pub use mark::*;
 pub use meta_field::*;
@@ -192,12 +194,25 @@ pub struct ProfileConfig {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub shorts: Option<ShortStyle>,
+    /// How the space keeps its works' files (v0.191): the Files tab's look,
+    /// the names it hides, how a file comes in, where it lands, what it is
+    /// called and what a file the space already has becomes. Absent means
+    /// the line's own way - see [`Self::files`]. Added in v0.191 - a
+    /// document without it is the same document.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub files: Option<FilesConfig>,
 }
 
 impl ProfileConfig {
     /// The style the space's shorts are built in: its own, or the line's.
     pub fn short_style(&self) -> ShortStyle {
         self.shorts.clone().unwrap_or_default()
+    }
+
+    /// How the space keeps its files: its own way, or the line's.
+    pub fn files(&self) -> FilesConfig {
+        self.files.clone().unwrap_or_default()
     }
 }
 
@@ -299,6 +314,8 @@ pub struct RawProfileConfig {
     pub boards: Vec<Board>,
     #[serde(default)]
     pub shorts: Option<ShortStyle>,
+    #[serde(default)]
+    pub files: Option<FilesConfig>,
     // Format 1: the vocabulary, flat on the profile.
     #[serde(default)]
     pub release_kinds: Vec<ReleaseKind>,
@@ -361,6 +378,7 @@ impl From<RawProfileConfig> for ProfileConfig {
             guard: raw.guard,
             boards: raw.boards,
             shorts: raw.shorts,
+            files: raw.files,
         }
     }
 }

@@ -249,6 +249,11 @@ static LOCALES: LazyLock<Vec<(&'static str, Map<String, Value>)>> = LazyLock::ne
     .collect()
 });
 
+/// The languages the window speaks, by their codes.
+pub fn languages() -> impl Iterator<Item = &'static str> {
+    LOCALES.iter().map(|(name, _)| *name)
+}
+
 /// The sentences of a locale: `ru` for `ru-RU`, and none for a language the
 /// window does not speak.
 fn sentences(locale: &str) -> Option<&'static Map<String, Value>> {

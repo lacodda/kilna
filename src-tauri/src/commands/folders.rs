@@ -307,3 +307,51 @@ pub fn merge_files(
 ) -> Result<crate::actions::file::Merged> {
     crate::actions::file::merge(&state.conn(), &sets)
 }
+
+/// The files of a work's folder the space's template names otherwise, each
+/// with the name it would take (v0.191): shown before anything is renamed.
+#[tauri::command]
+pub fn rename_plan(
+    state: State<'_, AppState>,
+    work_id: String,
+) -> Result<Vec<crate::naming::plan::Renaming>> {
+    let conn = state.conn();
+    let work =
+        crate::work::get(&conn, &work_id)?.ok_or_else(|| Error::not_found("work", &work_id))?;
+    crate::naming::plan::for_work(&conn, &work)
+}
+
+/// Rename the files of a work's folder as the plan shown said (v0.191): one
+/// gesture, one undo.
+#[tauri::command]
+pub fn rename_by_template(
+    state: State<'_, AppState>,
+    work_id: String,
+    plan: Vec<crate::naming::plan::Renaming>,
+) -> Result<usize> {
+    crate::actions::file::rename_by_template(&state.conn(), &work_id, &plan)
+}
+
+/// How a space keeps its files when it has not said (v0.191): what the
+/// settings show before the space's own way is written.
+#[tauri::command]
+pub fn files_config_default() -> crate::profile::config::FilesConfig {
+    crate::profile::config::FilesConfig::default()
+}
+
+/// The language the window speaks, said at its start and on every change:
+/// what a space that pins none names its files' roles in (v0.191).
+#[tauri::command]
+pub fn window_language(language: String) {
+    crate::naming::set_window_language(&language);
+}
+
+/// What a naming of the space's files calls an example file, for the
+/// settings to show while the template is typed (v0.191).
+#[tauri::command]
+pub fn name_example(
+    naming: crate::profile::config::Naming,
+    file: crate::naming::ExampleFile,
+) -> crate::naming::NameExample {
+    crate::naming::example(&naming, &file)
+}

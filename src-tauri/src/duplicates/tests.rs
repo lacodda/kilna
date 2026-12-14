@@ -88,6 +88,7 @@ impl Place {
                 kind: Some(kind.to_owned()),
                 ..NewAsset::default()
             },
+            None,
         )
     }
 

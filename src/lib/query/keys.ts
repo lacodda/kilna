@@ -58,6 +58,11 @@ export const keys = {
   /** Under `cuts`: a stretch, a donor's file or a cover changes what a short lacks. */
   shortFor: (workId: string) => ['cuts', 'short', workId] as const,
   shortStyleDefault: ['shortStyleDefault'] as const,
+  filesConfigDefault: ['filesConfigDefault'] as const,
+  /** What a naming calls the settings' example file, while it is typed. */
+  nameExample: (naming: unknown, file: unknown) => ['nameExample', naming, file] as const,
+  /** Under the work's folder: a file added or renamed changes the plan. */
+  renamePlan: (workId: string) => ['assets', 'folder', workId, 'renamePlan'] as const,
   // The frames of a whole board in one key: the storyboard draws every scene
   // together, and a frame arriving changes the row it lands on and the
   // readiness of that row at the same time.

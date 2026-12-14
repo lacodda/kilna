@@ -150,10 +150,17 @@ export const DEFAULT_LOOK: FilesLook = {
 }
 
 const STORED = 'kilna.files.look'
+/** The view, kept apart (v0.191): only once the person has chosen one does
+ *  it stand over the space's own. */
+const VIEW_STORED = 'kilna.files.view'
 
 /** The look kept on this machine, with anything unreadable put back to the
- *  default - a key from an older release, a hand edit. */
-export function loadLook(storage: Pick<Storage, 'getItem'> = localStorage): FilesLook {
+ *  default - a key from an older release, a hand edit. The view is the one
+ *  the person chose here, else the space's (`spaceView`, v0.191). */
+export function loadLook(
+  storage: Pick<Storage, 'getItem'> = localStorage,
+  spaceView: FileView = DEFAULT_LOOK.view,
+): FilesLook {
   let kept: Partial<Record<keyof FilesLook, unknown>> = {}
   try {
     const raw = storage.getItem(STORED)
@@ -165,7 +172,7 @@ export function loadLook(storage: Pick<Storage, 'getItem'> = localStorage): File
   const oneOf = <T extends string>(all: readonly T[], value: unknown, otherwise: T): T =>
     all.includes(value as T) ? (value as T) : otherwise
   return {
-    view: oneOf(VIEWS, kept.view, DEFAULT_LOOK.view),
+    view: oneOf(VIEWS, chosenView(storage, kept.view), spaceView),
     group: oneOf(['type', 'place'] as const, kept.group, DEFAULT_LOOK.group),
     sort: oneOf(SORTS, kept.sort, DEFAULT_LOOK.sort),
     descending: kept.descending === true,
@@ -175,9 +182,26 @@ export function loadLook(storage: Pick<Storage, 'getItem'> = localStorage): File
   }
 }
 
-export function saveLook(look: FilesLook, storage: Pick<Storage, 'setItem'> = localStorage): void {
+/** The view the person chose on this machine, if they chose one. Before
+ *  v0.191 it travelled with the rest of the look: a view other than the old
+ *  default there was a choice, and still is. */
+function chosenView(storage: Pick<Storage, 'getItem'>, before: unknown): unknown {
+  const kept = storage.getItem(VIEW_STORED)
+  if (kept !== null) return kept
+  return before === DEFAULT_LOOK.view ? null : before
+}
+
+/** Keep the look on this machine; the view only when the person chose it
+ *  (`viewChosen`), so the space's view stands until they do. */
+export function saveLook(
+  look: FilesLook,
+  storage: Pick<Storage, 'setItem'> = localStorage,
+  viewChosen = false,
+): void {
   try {
-    storage.setItem(STORED, JSON.stringify(look))
+    const { view, ...rest } = look
+    storage.setItem(STORED, JSON.stringify(rest))
+    if (viewChosen) storage.setItem(VIEW_STORED, view)
   } catch {
     // A full or closed store: the look holds for this sitting.
   }

@@ -27,6 +27,7 @@ fn place() -> Place {
         "2030-01-01T00:00:00.000Z",
     )
     .unwrap();
+    fixtures::keep_names(&conn, &profile_id);
     let work = fixtures::video(&conn, &profile_id, "Dawn");
     let config = crate::profile::config_for(&conn, &profile_id).unwrap();
     let made = folder::ensure(&conn, &config, &work).unwrap();
@@ -485,3 +486,5 @@ fn a_missing_file_is_found_again_and_taken_back() {
     let row = crate::asset::get(&at.conn, &record.id).unwrap().unwrap();
     assert!(folder::same_place(Path::new(&row.path), &take));
 }
+
+mod rules;

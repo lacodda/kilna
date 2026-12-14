@@ -29,11 +29,10 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Table, TableBody, TableCell, TableHead, TableHeader } from '@/components/ui/table'
 import { RowMenu, type RowAction } from '@/components/RowMenu'
 import { say } from '@/lib/toast'
-import { attachAsset } from '@/lib/api/assets'
-import { bringIn, sayAlreadyThere } from '@/lib/bring'
+import { sayAlreadyThere } from '@/lib/bring'
+import { useBringing } from '@/components/useBringing'
 import { openWorkFolder } from '@/lib/api/folders'
 import { keys } from '@/lib/query/keys'
-import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useDesktopDrop, type DropPoint } from '@/components/useDesktopDrop'
 import { CatalogueCell } from './CatalogueCell'
 import { ColumnFunnel } from './ColumnFunnel'
@@ -152,21 +151,21 @@ export function CatalogueTable({
       .elementFromPoint(point.x, point.y)
       ?.closest<HTMLElement>('[data-work-id]')
       ?.getAttribute('data-work-id') ?? null
-  const attachTo = useAppMutation({
-    mutationFn: ({ workId, sources }: { workId: string; sources: string[] }) =>
-      bringIn(sources, (source) => attachAsset(source, { work_id: workId })),
+  // A file the space already has comes in no second time (v0.190), or as
+  // the person says where the space asks (v0.191).
+  const { bring: attachTo, dialog: twinDialog } = useBringing({
     failure: 'files.attachFailed',
     refresh: [keys.covers, keys.catalogue, ['assets']],
-    onSuccess: (brought, { workId }) => {
-      // A file the work already has comes in no second time (v0.190).
-      if (brought.there.length > 0) {
-        sayAlreadyThere(brought)
+    onTold: (told, { asset }) => {
+      if (told.there.length > 0) {
+        sayAlreadyThere(told)
         return
       }
+      if (told.attached.length === 0) return
       say.ok(
         t('catalogue.droppedOn', {
-          count: brought.attached.length,
-          title: rows.find((row) => row.work_id === workId)?.title ?? '',
+          count: told.attached.length,
+          title: rows.find((row) => row.work_id === asset.work_id)?.title ?? '',
         }),
       )
     },
@@ -177,7 +176,7 @@ export function CatalogueTable({
       if (!surface.current?.contains(document.elementFromPoint(point.x, point.y) ?? null)) return
       const workId = rowAt(point)
       if (workId !== null && (sources.length === 1 || onSortFiles === undefined))
-        attachTo.mutate({ workId, sources })
+        attachTo.mutate({ sources, asset: { work_id: workId } })
       else onSortFiles?.(sources, workId)
     },
     { onHover: (point) => setDropOn(point === null ? null : rowAt(point)) },
@@ -555,6 +554,7 @@ export function CatalogueTable({
           </Table>
         </ScrollArea>
       </Panel>
+      {twinDialog}
     </div>
   )
 }

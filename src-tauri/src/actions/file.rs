@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
+use serde::{Deserialize, Serialize};
 
 use super::gesture;
 use crate::asset;
@@ -148,6 +149,121 @@ fn rename_in_one(
         folder::rename_on_disk(from, &to)?;
         Ok(to_text)
     })
+}
+
+/// A file named again by the template, and the rows that followed it: what
+/// an undo of [`rename_by_template`] reads.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Renamed {
+    pub from: String,
+    pub to: String,
+    pub repointed: asset::Repointed,
+}
+
+/// Name the files of a work's folder by the space's template (v0.191), as
+/// [`crate::naming::plan::for_work`] showed them, and answer with how many
+/// were renamed.
+///
+/// Every file of the plan is checked before one is touched: it is there, it
+/// stays in its folder inside the work's, its new name is a name and no
+/// file has it. One gesture and one undo for all of them. The rows first
+/// and the disk last, as [`rename`] does; a rename the system refuses puts
+/// the names before it back, and takes the rows' change back with it.
+pub fn rename_by_template(
+    conn: &Connection,
+    work_id: &str,
+    plan: &[crate::naming::plan::Renaming],
+) -> Result<usize> {
+    let work = crate::work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
+    let config = crate::profile::config_for(conn, &work.profile_id)?;
+    let located = folder::locate(conn, &config, &work)?;
+    let Some(dir) = (located.state == FolderState::Found)
+        .then_some(located.path)
+        .flatten()
+        .map(PathBuf::from)
+    else {
+        return Err(Error::refused("folder.noTemplate"));
+    };
+    let mut names = std::collections::HashSet::new();
+    for one in plan {
+        let (from, to) = (Path::new(&one.from), Path::new(&one.to));
+        if !from.is_file() {
+            return Err(Error::refused("folder.fileMissing").param("path", one.from.clone()));
+        }
+        if !folder::lies_under(from, &dir) || from.parent() != to.parent() {
+            return Err(Error::refused("folder.fileOutside").param("path", one.from.clone()));
+        }
+        let name = to
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        folder::renamed(from, &name)?;
+        if to.exists() || !names.insert(one.to.to_lowercase()) {
+            return Err(Error::refused("folder.nameTaken").param("name", name));
+        }
+    }
+    if plan.is_empty() {
+        return Ok(0);
+    }
+    gesture(conn, "file.renameAll", |act| {
+        act.param("workId", work_id);
+        act.param("title", work.title.clone());
+        act.param("count", plan.len());
+        let mut renamed = Vec::new();
+        for one in plan {
+            let repointed =
+                asset::repoint_file_recorded(act, Path::new(&one.from), Path::new(&one.to))?;
+            renamed.push(Renamed {
+                from: one.from.clone(),
+                to: one.to.clone(),
+                repointed,
+            });
+        }
+        act.json("renamed", &renamed)?;
+        let moves: Vec<(&str, &str)> = renamed
+            .iter()
+            .map(|one| (one.from.as_str(), one.to.as_str()))
+            .collect();
+        rename_each(&moves)?;
+        Ok(renamed.len())
+    })
+}
+
+/// Give files named by the template their names back, and point their rows
+/// at them again: the undo of [`rename_by_template`]. Refused, with nothing
+/// moved, when a file is not where the rename put it or its old name is
+/// taken.
+pub fn rename_all_back(conn: &Connection, renamed: &[Renamed]) -> Result<()> {
+    for one in renamed {
+        if !Path::new(&one.to).is_file() {
+            return Err(Error::refused("undo.fileMoved").param("path", one.to.clone()));
+        }
+        if Path::new(&one.from).exists() {
+            return Err(Error::refused("undo.fileMoved").param("path", one.from.clone()));
+        }
+    }
+    for one in renamed {
+        asset::point_back(conn, &one.repointed, Path::new(&one.from))?;
+    }
+    let moves: Vec<(&str, &str)> = renamed
+        .iter()
+        .map(|one| (one.to.as_str(), one.from.as_str()))
+        .collect();
+    rename_each(&moves)
+}
+
+/// Rename each file, `from` to `to`; when one is refused, the ones before
+/// it get their names back and the refusal is the answer.
+fn rename_each(moves: &[(&str, &str)]) -> Result<()> {
+    for (at, (from, to)) in moves.iter().enumerate() {
+        if let Err(refused) = folder::rename_on_disk(Path::new(from), Path::new(to)) {
+            for (from, to) in moves[..at].iter().rev() {
+                let _ = folder::rename_on_disk(Path::new(to), Path::new(from));
+            }
+            return Err(refused);
+        }
+    }
+    Ok(())
 }
 
 /// Give a renamed file its name back, and point its rows at it again: the

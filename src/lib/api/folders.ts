@@ -3,10 +3,15 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import type {
   Duplicates,
   DuplicatesProgress,
+  ExampleFile,
+  FilesConfig,
   FolderFile,
   FolderMove,
   Merged,
   MergeSet,
+  NameExample,
+  Naming,
+  Renaming,
   TextFile,
   WorkFiles,
   WorkFolder,
@@ -72,6 +77,21 @@ export const findDuplicates = (workId?: string) =>
     one undo takes every file of it out of the bin again. Refused when a
     file is not the same now. */
 export const mergeFiles = (sets: MergeSet[]) => invoke<Merged>('merge_files', { sets })
+/** The files of a work's folder the space's template names otherwise, each
+    with the name it would take (v0.191) - shown before anything moves. */
+export const renamePlan = (workId: string) => invoke<Renaming[]>('rename_plan', { workId })
+/** Rename them as shown: one gesture, one undo. Refused, with nothing
+    renamed, when the folder no longer bears the plan. */
+export const renameByTemplate = (workId: string, plan: Renaming[]) =>
+  invoke<number>('rename_by_template', { workId, plan })
+/** What a naming calls an example file, while its template is typed. */
+export const nameExample = (naming: Naming, file: ExampleFile) =>
+  invoke<NameExample>('name_example', { naming, file })
+/** How a space keeps its files when it has not said. */
+export const filesConfigDefault = () => invoke<FilesConfig>('files_config_default')
+/** Tell the backend the language the window speaks: a space that pins no
+    language names its files' roles in it. */
+export const windowLanguage = (language: string) => invoke<void>('window_language', { language })
 /** Hear how far a reading for duplicates has got. */
 export const onDuplicatesProgress = (
   handler: (progress: DuplicatesProgress) => void,

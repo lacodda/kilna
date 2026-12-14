@@ -2481,6 +2481,7 @@ mod instruction_tests {
             guard: None,
             boards: Vec::new(),
             shorts: None,
+            files: None,
             compose: Vec::new(),
             prompts: Vec::new(),
             rhythm: None,

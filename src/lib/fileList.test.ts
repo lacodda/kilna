@@ -245,8 +245,24 @@ describe('the look', () => {
       descending: true,
       only: ['video'],
     })
-    saveLook(mine, held)
+    saveLook(mine, held, true)
     expect(loadLook(held)).toEqual(mine)
+  })
+
+  it("opens in the space's view until the person chooses one here (v0.191)", () => {
+    const held = store()
+    saveLook(look({ view: 'tiles', sort: 'size' }), held)
+    expect(loadLook(held, 'list')).toMatchObject({ view: 'list', sort: 'size' })
+    saveLook(look({ view: 'table', sort: 'size' }), held, true)
+    expect(loadLook(held, 'list').view).toBe('table')
+  })
+
+  it('keeps a view chosen before the space had one', () => {
+    const before = store({ 'kilna.files.look': JSON.stringify({ view: 'large' }) })
+    expect(loadLook(before, 'list').view).toBe('large')
+    // The old default was never a choice: the space's view stands.
+    const untouched = store({ 'kilna.files.look': JSON.stringify({ view: 'tiles' }) })
+    expect(loadLook(untouched, 'list').view).toBe('list')
   })
 
   it('falls back to the default for anything it cannot read', () => {

@@ -150,7 +150,7 @@ pub fn of_work(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result
     let mut truncated = false;
     if let Some(dir) = dir.as_deref() {
         let named = folder::named_prefix(conn, config, work);
-        let (listed, cut) = folder::list(dir, named.as_deref());
+        let (listed, cut) = folder::list(dir, named.as_deref(), &config.files().hidden);
         truncated = cut;
         for FolderFile {
             path,
@@ -434,7 +434,7 @@ pub fn found_again(
     let (lost_base, lost_ending) = base_of(&lost_name);
     let lost_parent = lost.parent().map(Path::to_path_buf);
     let named = folder::named_prefix(conn, config, work);
-    let (listed, _) = folder::list(Path::new(dir), named.as_deref());
+    let (listed, _) = folder::list(Path::new(dir), named.as_deref(), &config.files().hidden);
     let mut matching: Vec<(u8, FolderFile)> = listed
         .into_iter()
         .filter_map(|file| {
