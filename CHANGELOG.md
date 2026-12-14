@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.194.0] - 2026-12-14
+
+### Features
+- Lead back to where a work was opened from, as it was left
+
 ## [0.193.1] - 2026-12-14
 
 ### Bug Fixes
