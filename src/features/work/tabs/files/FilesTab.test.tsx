@@ -855,6 +855,27 @@ describe('naming the files by the template (v0.191)', () => {
     expect(backend.argsOf('rename_by_template')).toEqual([{ workId: IDS.video, plan }])
   })
 
+  it('says why a shared folder is not named again', async () => {
+    folder = FOUND
+    files = [onDisk('raw/take.wav')]
+    backend = mockBackend({
+      ...answers(),
+      rename_plan: () =>
+        Promise.reject({
+          kind: 'refused',
+          code: 'naming.sharedFolder',
+          message: 'shared',
+          params: {},
+        }),
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await settled(client)
+
+    fireEvent.click(await screen.findByRole('button', { name: en.naming.open }))
+    const dialog = await screen.findByRole('dialog', { name: en.naming.title })
+    expect(await within(dialog).findByText(en.refusal.naming.sharedFolder)).toBeVisible()
+  })
+
   it('says when every file is named by the template already', async () => {
     folder = FOUND
     files = [onDisk('raw/Harbour lights - still 01.png')]

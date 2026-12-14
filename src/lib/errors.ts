@@ -58,6 +58,12 @@ function isReason(value: unknown): value is Reason {
   )
 }
 
+/** Whether `cause` is the backend refusing, with a code that says why -
+ *  as against a failure: a refusal is worth showing in its own words. */
+export function isRefusal(cause: unknown): boolean {
+  return isAppError(cause) && cause.kind === 'refused' && typeof cause.code === 'string'
+}
+
 /**
  * The values a refusal of `code` came with, when `cause` is one - for a
  * screen that does something of its own about that refusal rather than only
