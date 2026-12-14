@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.190.0] - 2026-12-14
+
+### Bug Fixes
+- Record a file chosen under the media folder as itself
+- Let go of every name of a duplicate, hard links included
+
+### Features
+- Keep no file twice
+
+### Testing
+- Count the table that keeps what is known of files
+
 ## [0.189.0] - 2026-12-14
 
 ### Bug Fixes
