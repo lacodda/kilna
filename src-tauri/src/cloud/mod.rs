@@ -1,0 +1,138 @@
+//! A space's files in a cloud (v0.193, ADR 0113).
+//!
+//! A file under the media folder goes to the same steps under the space's
+//! cloud folder, so the cloud reads like the disk. What this machine knows
+//! to be up there is kept in [`record`]; what waits to go up or come down,
+//! one at a time, in [`queue`]; and one transfer is carried by [`carry`],
+//! through whatever keeps the cloud - a storage plugin, or a folder of a
+//! test's own.
+
+pub mod carry;
+pub mod queue;
+pub mod record;
+pub mod stock;
+
+#[cfg(test)]
+mod tests;
+
+use std::path::{Component, Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+use crate::error::Result;
+use crate::plugin::Run;
+use crate::plugin::storage::{Entry, Keeper, remote_path};
+
+/// What keeps a space's files in a cloud: the five things the storage
+/// protocol asks. A storage plugin is one; a folder on the disk is another,
+/// for a test.
+pub trait Cloud {
+    fn put(&self, local: &Path, remote: &str, size: u64, run: Run<'_>) -> Result<Entry>;
+    fn get(&self, remote: &str, local: &Path, size: u64, run: Run<'_>) -> Result<()>;
+    fn list(&self, remote: &str, run: Run<'_>) -> Result<Vec<Entry>>;
+    fn stat(&self, remote: &str, run: Run<'_>) -> Result<Option<Entry>>;
+    fn remove(&self, remote: &str, run: Run<'_>) -> Result<()>;
+}
+
+impl Cloud for Keeper<'_> {
+    fn put(&self, local: &Path, remote: &str, size: u64, run: Run<'_>) -> Result<Entry> {
+        Keeper::put(self, local, remote, size, run)
+    }
+    fn get(&self, remote: &str, local: &Path, size: u64, run: Run<'_>) -> Result<()> {
+        Keeper::get(self, remote, local, size, run)
+    }
+    fn list(&self, remote: &str, run: Run<'_>) -> Result<Vec<Entry>> {
+        Keeper::list(self, remote, run)
+    }
+    fn stat(&self, remote: &str, run: Run<'_>) -> Result<Option<Entry>> {
+        Keeper::stat(self, remote, run)
+    }
+    fn remove(&self, remote: &str, run: Run<'_>) -> Result<()> {
+        Keeper::remove(self, remote, run)
+    }
+}
+
+/// Where a file of the disk is in the cloud, and how it is known.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Placed {
+    /// Its steps below the media folder, `/` between them, in one case on
+    /// Windows: what a file on the disk is matched by.
+    pub key: String,
+    /// The same steps as the disk writes them.
+    pub written: String,
+    /// Its whole path in the cloud.
+    pub remote: String,
+}
+
+/// How a file stands with the cloud, as the Files tab marks it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub enum Standing {
+    /// Here and there, the same.
+    Up,
+    /// There, but the file here has changed since it went up.
+    Changed,
+    /// Only there: its place here was freed.
+    OnlyThere,
+}
+
+/// The steps of `path` as the disk writes them, from its top.
+fn written_steps(path: &Path) -> Option<Vec<String>> {
+    let mut out = Vec::new();
+    for part in path.components() {
+        match part {
+            Component::Prefix(prefix) => out.push(
+                prefix
+                    .as_os_str()
+                    .to_string_lossy()
+                    .trim_start_matches(r"\\?\")
+                    .to_owned(),
+            ),
+            Component::Normal(name) => out.push(name.to_string_lossy().into_owned()),
+            Component::RootDir | Component::CurDir => {}
+            Component::ParentDir => return None,
+        }
+    }
+    Some(out)
+}
+
+/// Where `path` goes in the cloud folder `folder`, when it lies under the
+/// media folder `root`; a file elsewhere has no steps below it, and no place
+/// in the cloud.
+pub fn place_of(root: &Path, folder: &str, path: &Path) -> Option<Placed> {
+    let root_steps = crate::folder::steps_of_path(root)?;
+    let steps = crate::folder::steps_of_path(path)?;
+    if root_steps.is_empty()
+        || steps.len() <= root_steps.len()
+        || steps[..root_steps.len()] != root_steps[..]
+    {
+        return None;
+    }
+    let written = written_steps(path)?;
+    let below = &written[written.len() - (steps.len() - root_steps.len())..];
+    let written = below.join("/");
+    Some(Placed {
+        key: steps[root_steps.len()..].join("/"),
+        remote: remote_path(&format!("{folder}/{written}")),
+        written,
+    })
+}
+
+/// The key a file's written steps are matched by: in one case on Windows,
+/// as the disk compares names.
+pub fn key_of(written: &str) -> String {
+    let steps = written.split('/').filter(|step| !step.is_empty());
+    if cfg!(windows) {
+        steps.map(str::to_lowercase).collect::<Vec<_>>().join("/")
+    } else {
+        steps.collect::<Vec<_>>().join("/")
+    }
+}
+
+/// The file on the disk a record's written steps name, under `root`.
+pub fn local_of(root: &Path, written: &str) -> PathBuf {
+    written
+        .split('/')
+        .filter(|step| !step.is_empty())
+        .fold(root.to_path_buf(), |path, step| path.join(step))
+}

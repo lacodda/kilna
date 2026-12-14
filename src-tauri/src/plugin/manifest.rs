@@ -35,6 +35,19 @@ pub struct Manifest {
     /// what was set, and hands every run the values (ADR 0075).
     #[serde(default)]
     pub settings: Vec<Setting>,
+    /// The cloud the plugin keeps a space's files in (v0.193, ADR 0113). A
+    /// plugin that names one answers the storage commands - `put`, `get`,
+    /// `list`, `stat`, `remove` - and is offered in Settings - Files.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub storage: Option<Storage>,
+}
+
+/// What a storage plugin says of the cloud it keeps files in.
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+pub struct Storage {
+    /// The service, as the window names it: `MEGA`.
+    pub service: String,
 }
 
 impl Manifest {

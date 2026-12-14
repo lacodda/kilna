@@ -11,6 +11,7 @@ pub mod card;
 pub mod checklist;
 pub mod clock;
 pub mod clone;
+pub mod cloud;
 pub mod collection;
 pub mod commands;
 pub mod comment;

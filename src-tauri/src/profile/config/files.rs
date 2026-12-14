@@ -29,6 +29,8 @@ pub struct FilesConfig {
     pub subfolders: Subfolders,
     pub naming: Naming,
     pub duplicates: DuplicatesRule,
+    /// Where in a cloud the space keeps its files (v0.193, ADR 0113).
+    pub cloud: CloudConfig,
 }
 
 impl Default for FilesConfig {
@@ -40,8 +42,56 @@ impl Default for FilesConfig {
             subfolders: Subfolders::default(),
             naming: Naming::default(),
             duplicates: DuplicatesRule::default(),
+            cloud: CloudConfig::default(),
         }
     }
+}
+
+/// Where in a cloud a space keeps its files (v0.193, ADR 0113): the plugin
+/// that keeps them, the space's folder there, and what happens to a file on
+/// the disk once it is safely up and its place is freed.
+///
+/// A file under the media folder goes to the same steps under the cloud
+/// folder, so the cloud reads like the disk without kilna. Saved with the
+/// profile: a second machine finds the same place.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(default)]
+pub struct CloudConfig {
+    /// The storage plugin, by its executable name: `kilna-plugin-mega`.
+    /// None keeps the space off any cloud.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub plugin: Option<String>,
+    /// The space's folder in the cloud, from the top: `/Channels/Dusk`.
+    pub folder: String,
+    pub freed: Freed,
+}
+
+impl CloudConfig {
+    /// The plugin and the folder, when the space has both: a cloud to send
+    /// to. A folder that is only `/` is none - a space's files are never
+    /// strewn across the top of an account.
+    pub fn place(&self) -> Option<(&str, String)> {
+        let plugin = self
+            .plugin
+            .as_deref()
+            .filter(|name| !name.trim().is_empty())?;
+        let folder = crate::plugin::storage::remote_path(&self.folder);
+        (folder != "/").then_some((plugin, folder))
+    }
+}
+
+/// What happens to a file on the disk once it is safely in the cloud and its
+/// place is freed.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub enum Freed {
+    /// Into the system's recycle bin: the place comes back when the bin is
+    /// emptied, and a slip of the hand can still be undone there.
+    #[default]
+    RecycleBin,
+    /// Deleted outright: the place comes back at once.
+    Delete,
 }
 
 /// What no list shows unless the space says otherwise: what a generator of
