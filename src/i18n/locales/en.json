@@ -1614,7 +1614,14 @@
       "backToRule": "Back to the rule",
       "makeIt": "Make this the finished file",
       "madeIt": "{{name}} is the finished file now"
-    }
+    },
+    "renameFilesTitle_one": "Rename the file too?",
+    "renameFilesTitle_other": "Rename the {{count}} files too?",
+    "renameFilesBody": "In a folder several works share, a file is named after its work. Named after the old title, it keeps it unless it is renamed.",
+    "moveAndRenameTitle": "Move the folders and rename the files too?",
+    "renameConfirm": "Rename",
+    "renamedFiles_one": "File renamed.",
+    "renamedFiles_other": "{{count}} files renamed."
   },
   "player": {
     "play": "Play “{{name}}”",

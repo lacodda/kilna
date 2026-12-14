@@ -447,6 +447,13 @@ is made again. The move is your disk's, not the workspace's: an undo of the
 rename does not move the folders back. The shipped profiles name folders by
 the id, which a rename never moves.
 
+A folder several works share - a month's folder, say - names each work's
+files after it instead (a kind's `files_named`). Since v0.191 the same
+question lists those files: **Rename** gives each the new title and keeps
+what followed the old one, so `Low Tide (2).wav` becomes `High Tide (2).wav`.
+Other works' files stay as they are, and a file whose new name is taken
+keeps the old one.
+
 See [ADR 0091](https://github.com/lacodda/kilna/blob/main/docs/adr/0091-a-works-folder-moves-only-when-asked-and-the-trash-remembers-it.md).
 
 ### Moving the folders to a new layout

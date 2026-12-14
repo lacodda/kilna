@@ -1775,7 +1775,18 @@
       "backToRule": "Вернуть правило",
       "makeIt": "Сделать готовым файлом",
       "madeIt": "Теперь готовый файл — {{name}}"
-    }
+    },
+    "renameFilesTitle_one": "Переименовать и файл?",
+    "renameFilesTitle_few": "Переименовать и {{count}} файла?",
+    "renameFilesTitle_many": "Переименовать и {{count}} файлов?",
+    "renameFilesTitle_other": "Переименовать и {{count}} файла?",
+    "renameFilesBody": "В папке, общей для нескольких работ, файл назван по своей работе. Названный по старому названию, он сохранит его, если его не переименовать.",
+    "moveAndRenameTitle": "Перенести папки и переименовать файлы?",
+    "renameConfirm": "Переименовать",
+    "renamedFiles_one": "Файл переименован.",
+    "renamedFiles_few": "{{count}} файла переименовано.",
+    "renamedFiles_many": "{{count}} файлов переименовано.",
+    "renamedFiles_other": "{{count}} файла переименовано."
   },
   "player": {
     "play": "Слушать «{{name}}»",
