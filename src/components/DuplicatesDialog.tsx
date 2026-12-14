@@ -115,7 +115,11 @@ function Reading({ workId }: { workId?: string }) {
     const keep = keptOf(group)
     return {
       keep: group.files[keep]?.path ?? '',
-      drop: group.files.filter((_, index) => index !== keep).map((file) => file.path),
+      // Every name of a file let go of: a hard link left behind would keep
+      // its bytes on the disk.
+      drop: group.files
+        .filter((_, index) => index !== keep)
+        .flatMap((file) => [file.path, ...file.also]),
     }
   }
   const freeable = groups.reduce((sum, group) => sum + group.size * (group.files.length - 1), 0)

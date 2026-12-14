@@ -15,8 +15,9 @@ relative?: string,
  */
 modified?: string, 
 /**
- * The other names of this very file - hard links of it - which go with
- * it, and are no duplicates.
+ * The other names of this very file - hard links of it - which are no
+ * duplicates, and go with it: to the recycle bin too when it is let go
+ * of, since a name left behind would keep its bytes on the disk.
  */
 also: Array<string>, 
 /**
