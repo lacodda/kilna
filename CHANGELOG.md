@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.186.0] - 2026-12-14
+
+### Features
+- Propose a work made from another, cut and planned
+
 ## [0.185.0] - 2026-12-14
 
 ### Bug Fixes
