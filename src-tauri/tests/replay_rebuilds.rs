@@ -1229,3 +1229,53 @@ fn an_undo_rebuilds_as_it_was_taken() {
         "the rebuilt workspace is not the same workspace"
     );
 }
+
+/// Files named by the template, and the naming taken back, rebuild: what was
+/// done on the disk was undone there, and a replay takes nothing of it back
+/// (v0.192 - the undo looked for the files and stopped the whole rebuild).
+#[test]
+fn files_named_and_taken_back_rebuild() {
+    let source = workspace();
+    let profile_id = profile::active(&source).unwrap().unwrap().id;
+    let media = tempfile::tempdir().unwrap();
+    kilna_lib::folder::set_root(
+        &source,
+        &profile_id,
+        Some(&media.path().to_string_lossy()),
+        "2030-01-01T00:00:00.000Z",
+    )
+    .unwrap();
+    let mut config = profile::config_for(&source, &profile_id).unwrap();
+    for kind in &mut config.work_kinds {
+        if kind.key == "song" {
+            kind.folder = Some("{title}".into());
+        }
+    }
+    actions::profile::update_config(&source, &profile_id, &config).unwrap();
+    let config = profile::config_for(&source, &profile_id).unwrap();
+    let song = actions::work::create(
+        &source,
+        work::NewWork {
+            kind: "song".into(),
+            title: "Harbour lights".into(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    let folder = kilna_lib::folder::ensure(&source, &config, &song).unwrap();
+    let raw = std::path::Path::new(&folder.path.unwrap()).join("raw");
+    std::fs::create_dir_all(&raw).unwrap();
+    std::fs::write(raw.join("img_7fc71227.png"), b"still").unwrap();
+    let plan = kilna_lib::naming::plan::for_work(&source, &song).unwrap();
+    assert_eq!(plan.len(), 1);
+    actions::file::rename_by_template(&source, &song.id, &plan).unwrap();
+    let offer = kilna_lib::undo::last(&source).unwrap().unwrap();
+    assert_eq!(offer.action, "undo.file.renameAll");
+    kilna_lib::undo::undo(&source, &offer.operation_id).unwrap();
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+
+    assert!(report.unknown.is_empty(), "{:?}", report.unknown);
+    assert_eq!(contents(&rebuilt), contents(&source));
+}
