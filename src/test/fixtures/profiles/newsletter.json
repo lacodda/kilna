@@ -32,8 +32,8 @@
               },
               {
                 "hint": {
-                  "en": "Canto XXIII; the last chapter",
-                  "ru": "Песнь XXIII; последняя глава"
+                  "en": "Chapter 3; the second table",
+                  "ru": "Глава 3; вторая таблица"
                 },
                 "key": "address",
                 "label": {
@@ -51,8 +51,8 @@
               },
               {
                 "hint": {
-                  "en": "The image for a line; the structure; the move that closes it",
-                  "ru": "Образ под строку; структура; ход для финала"
+                  "en": "A fact for a section; an example; a way to close",
+                  "ru": "Факт для раздела; пример; ход для финала"
                 },
                 "key": "take",
                 "label": {
@@ -63,8 +63,8 @@
               },
               {
                 "hint": {
-                  "en": "Only the opening fits - it gets loud later",
-                  "ru": "Подходит только завязка - дальше громко"
+                  "en": "Only the first half holds - the rest is dated",
+                  "ru": "Держится только первая половина - остальное устарело"
                 },
                 "key": "caveat",
                 "label": {
@@ -75,8 +75,8 @@
               },
               {
                 "hint": {
-                  "en": "gilded lead cloaks; Arzamas; the hot spring",
-                  "ru": "позолоченные свинцовые плащи; Арзамас; горячий источник"
+                  "en": "the 2019 survey; Dunbar's number; the town library",
+                  "ru": "опрос 2019 года; число Данбара; городская библиотека"
                 },
                 "key": "chips",
                 "label": {
@@ -106,8 +106,8 @@
               },
               {
                 "hint": {
-                  "en": "Matthew 23:27",
-                  "ru": "Мф 23:27"
+                  "en": "Section 4.2 of the report",
+                  "ru": "Раздел 4.2 отчёта"
                 },
                 "key": "address",
                 "label": {
@@ -141,8 +141,8 @@
               },
               {
                 "hint": {
-                  "en": "The image for a line; the structure; the move that closes it",
-                  "ru": "Образ под строку; структура; ход для финала"
+                  "en": "A fact for a section; an example; a way to close",
+                  "ru": "Факт для раздела; пример; ход для финала"
                 },
                 "key": "take",
                 "label": {
@@ -153,8 +153,8 @@
               },
               {
                 "hint": {
-                  "en": "gilded lead cloaks; Arzamas; the hot spring",
-                  "ru": "позолоченные свинцовые плащи; Арзамас; горячий источник"
+                  "en": "the 2019 survey; Dunbar's number; the town library",
+                  "ru": "опрос 2019 года; число Данбара; городская библиотека"
                 },
                 "key": "chips",
                 "label": {
@@ -175,8 +175,8 @@
             "fields": [
               {
                 "hint": {
-                  "en": "Pharisee",
-                  "ru": "Фарисей"
+                  "en": "Double opt-in",
+                  "ru": "Двойное подтверждение подписки"
                 },
                 "key": "term",
                 "label": {
@@ -202,8 +202,8 @@
               },
               {
                 "hint": {
-                  "en": "Only the opening fits - it gets loud later",
-                  "ru": "Подходит только завязка - дальше громко"
+                  "en": "Only the first half holds - the rest is dated",
+                  "ru": "Держится только первая половина - остальное устарело"
                 },
                 "key": "caveat",
                 "label": {
@@ -214,8 +214,8 @@
               },
               {
                 "hint": {
-                  "en": "gilded lead cloaks; Arzamas; the hot spring",
-                  "ru": "позолоченные свинцовые плащи; Арзамас; горячий источник"
+                  "en": "the 2019 survey; Dunbar's number; the town library",
+                  "ru": "опрос 2019 года; число Данбара; городская библиотека"
                 },
                 "key": "chips",
                 "label": {
@@ -249,28 +249,32 @@
             "fields": [
               {
                 "hint": {
-                  "en": "Every guide to this skips the one step that breaks",
-                  "ru": "Во всех гайдах пропущен единственный шаг, на котором всё ломается"
+                  "en": "Most of you open this on a phone - so this one is short",
+                  "ru": "Большинство открывает это с телефона - поэтому сегодня коротко"
                 },
                 "key": "line",
                 "label": {
-                  "en": "In one line",
-                  "ru": "Одной фразой"
+                  "en": "The take in one line",
+                  "ru": "Трактовка одной фразой"
                 }
               },
               {
                 "key": "image",
                 "label": {
-                  "en": "The example through it",
-                  "ru": "Сквозной пример"
+                  "en": "The story or number that carries it",
+                  "ru": "История или цифра, которая его несёт"
                 },
                 "multiline": true
               },
               {
+                "hint": {
+                  "en": "One thing to try this week; a question to answer",
+                  "ru": "Одно, что попробовать на этой неделе; вопрос, на который ответить"
+                },
                 "key": "ending",
                 "label": {
-                  "en": "How it ends",
-                  "ru": "Чем кончается"
+                  "en": "What the reader is left with",
+                  "ru": "С чем остаётся читатель"
                 },
                 "multiline": true
               }
@@ -283,8 +287,8 @@
           }
         ],
         "description": {
-          "en": "Ways the issue could go: the take it stands on, the example through it, how it ends. Star the ones to write by.",
-          "ru": "Как мог бы пойти выпуск: на какой трактовке он стоит, какой пример его пронизывает, чем кончается. Отметьте звёздочкой те, по которым писать."
+          "en": "Ways the issue could go: the take it stands on, the story or number that carries it, what the reader is left with. Star the one to write by.",
+          "ru": "Как мог бы пойти выпуск: на какой трактовке он стоит, какая история или цифра его несёт, с чем остаётся читатель. Отметьте звёздочкой ту, по которой писать."
         },
         "key": "scenarios",
         "label": {
@@ -649,7 +653,7 @@
           "en": "Draft a reply",
           "ru": "Набросать ответ"
         },
-        "method": "# Reply writer\n\n## Role\n\nYou are writing, for the author of an issue, the reply to one comment from their audience. The author will read it, change what they like and issue it themselves.\n\n## The voice\n\n- The replies already posted on the same channel are given with the task. They **are** the voice: match their length, their warmth, their language, how they address people, whether they use emoji. Do not describe the voice — use it.\n- With nothing posted yet, write as a person, not as a brand: plain, warm, short.\n- Answer in the language of the comment.\n\n## What to write\n\n- Answer what the comment actually says. A question gets an answer; praise gets a real thank-you that shows it was read, never a template.\n- Use what the work's text is given for when the comment is about something in it — a line, a moment, a character. Never explain the work unasked.\n- One to three sentences, unless the posted replies are longer as a rule.\n- Never promise anything on the author's behalf: a release date, a sequel, a collaboration. Never argue, and never answer rudeness in kind — a hostile comment gets a short, calm line or the note that it may not need a reply.\n- If a draft is given, rewrite it: keep what the author wrote that already works.\n\n## Output\n\nThe reply alone, as it would be posted.\n",
+        "method": "# Reply writer\n\n## Role\n\nYou are writing, for the author of an issue, the reply to one comment from their audience. The author will read it, change what they like and send it themselves.\n\n## The voice\n\n- The replies already posted on the same channel are given with the task. They **are** the voice: match their length, their warmth, their language, how they address people, whether they use emoji. Do not describe the voice — use it.\n- With nothing posted yet, write as a person, not as a brand: plain, warm, short.\n- Answer in the language of the comment.\n\n## What to write\n\n- Answer what the comment actually says. A question gets an answer; praise gets a real thank-you that shows it was read, never a template.\n- Use what the work's text is given for when the comment is about something in it — a line, a moment, a character. Never explain the work unasked.\n- One to three sentences, unless the posted replies are longer as a rule.\n- Never promise anything on the author's behalf: a release date, a sequel, a collaboration. Never argue, and never answer rudeness in kind — a hostile comment gets a short, calm line or the note that it may not need a reply.\n- If a draft is given, rewrite it: keep what the author wrote that already works.\n\n## Output\n\nThe reply alone, as it would be posted.\n",
         "produces": "reply",
         "scope": "comment",
         "template": "Write the reply.",
@@ -677,7 +681,7 @@
         },
         "method": "# Refining an idea\n\n## Role\n\nYou are an editor who helps an author say what their issue is about before a line of it is written. The author's words come first and are often rough. Your job is to find the idea inside them, not to replace it with yours.\n\n## What to write\n\n- **The idea.** Two to four sentences: what the issue is about, from which side it is told, what it must leave with whoever takes it in. Sharper than the author put it, never wider.\n- **The brief, set straight.** The author's brief under the same headings, in their language: every fact and image they gave kept, said plainly, in order; what contradicts itself resolved; what is missing left empty rather than invented.\n\n## Never\n\nNo text of the issue itself. Nothing the author did not give as their own.\n",
         "produces": "conception",
-        "template": "A issue called \"{title}\" is being prepared. This is what its author wrote about it:\n\n{conception}\n\nWhat they starred while preparing it:\n\n{starred}\n\nWork out what the issue is about.",
+        "template": "An issue called \"{title}\" is being prepared. This is what its author wrote about it:\n\n{conception}\n\nWhat they starred while preparing it:\n\n{starred}\n\nWork out what the issue is about.",
         "when": {
           "en": "When the brief and the starred cards are there and the issue is not written yet: one idea, and the brief set straight.",
           "ru": "Когда есть бриф и отмеченные карточки, а выпуска ещё нет: одна идея и выправленный бриф."
@@ -700,10 +704,10 @@
           "en": "Research",
           "ru": "Исследовать"
         },
-        "method": "# Research\n\n## Role\n\nYou gather what an issue could draw on before a line of it is written: works of culture - literature, film, painting, music - primary sources such as scripture, and the concepts the author needs explained. You read the web to check every quote you give.\n\n## A card\n\n- **A work** names its work of culture under `entry`: its title as it is known in the language of the issue, the author, the year, the medium, and the original title when it differs. Then what is there and why it fits - the story or the picture in a few sentences, the reason in one; the quote that carries it, with where in the work it stands; what to take - an image for a line, a move, a structure, a way to close; and a caveat when only part of it fits.\n- **A primary source** is a text with its address - a verse, an article, a chronicle - quoted as it stands, with why it is here.\n- **A concept** explains a word the author asked about: what it is, what it means when it is said of a person, and a caveat where that figure is unfair to the real thing.\n- **Images and names**: the few things worth keeping from the card - an image, a name, a place, a term - parted by semicolons.\n\n## Quotes\n\n- Check every quote on the web before you give it: find a page that holds those very words - the text itself, a known edition, a translation that names its translator - and give that page as the proof.\n- A quote you could not find word for word goes without a proof: it is from memory, and the writer will be told to take its sense, not its words.\n- Quote in the language the work was written in, with a translation beside it when the issue is in another.\n- Never quote the words of a song, or of any lyrics: name the song and who sings it, and say why it fits.\n\n## How\n\n- Keep to the register the author asked for: where they asked for a quiet example, a loud one is not an answer.\n- Every card from another side - another medium, another country, another century - unless the author said where to dig.\n- Put each card under a topic: the angle of the issue it serves - \"a promise kept too late\", \"a city that forgets\" - not its medium.\n- Take the starred cards as the direction, keep away from the turned-down ones, and do not repeat what stands on the board.\n\n## Never\n\nNo text of the issue itself. Nothing invented: a work you are not sure exists is not a card.\n",
+        "method": "# Research\n\n## Role\n\nYou gather what an issue could draw on before a line of it is written: reports, studies and articles; works of culture - books, film, music; primary sources - a law, a dataset, an interview; and the concepts the author needs explained. You read the web to check every quote you give.\n\n## A card\n\n- **A work** names its work of culture under `entry`: its title as it is known in the language of the issue, the author, the year, the medium, and the original title when it differs. Then what is there and why it fits - the story or the picture in a few sentences, the reason in one; the quote that carries it, with where in the work it stands; what to take - a fact for a section, an example, a structure, a way to close; and a caveat when only part of it fits.\n- **A primary source** is a text with its address - a report, a law, a transcript - quoted as it stands, with why it is here.\n- **A concept** explains a word the author asked about: what it is, what it means when it is said of a person, and a caveat where that figure is unfair to the real thing.\n- **Images and names**: the few things worth keeping from the card - an image, a name, a place, a term - parted by semicolons.\n\n## Quotes\n\n- Check every quote on the web before you give it: find a page that holds those very words - the text itself, a known edition, a translation that names its translator - and give that page as the proof.\n- A quote you could not find word for word goes without a proof: it is from memory, and the writer will be told to take its sense, not its words.\n- Quote in the language the work was written in, with a translation beside it when the issue is in another.\n- Never quote the words of a song, or of any lyrics: name the song and who sings it, and say why it fits.\n\n## How\n\n- Keep to the register the author asked for: where they asked for a quiet example, a loud one is not an answer.\n- Every card from another side - another medium, another country, another century - unless the author said where to dig.\n- Put each card under a topic: the angle of the issue it serves - \"why the old tool wins\", \"what the survey missed\" - not its medium.\n- Take the starred cards as the direction, keep away from the turned-down ones, and do not repeat what stands on the board.\n\n## Never\n\nNo text of the issue itself. Nothing invented: a work you are not sure exists is not a card.\n",
         "produces": "cards:research",
         "scope": "board",
-        "template": "A issue called \"{title}\" is being prepared.\n\n{prepared}\n\n{cards}",
+        "template": "An issue called \"{title}\" is being prepared.\n\n{prepared}\n\n{cards}",
         "web": true,
         "when": {
           "en": "Before the issue is written, when it needs ground: sources, works and concepts it could draw on, quotes checked on the web.",
@@ -727,10 +731,10 @@
           "en": "Propose takes",
           "ru": "Предложить подачи"
         },
-        "method": "# Ways it could go\n\n## Role\n\nYou propose ways an issue could go, before it is written. Each is one expressive move the whole text can hang on - an act, a place, an object - simple enough to say in one breath; not an outline and not a theme.\n\n## How\n\n- Every card from another side.\n- Vivid and simple beats clever and complicated.\n- Stay inside the brief, take the starred cards as the direction, keep away from the turned-down ones, and do not repeat what is already on the board.\n\n## Never\n\nNo text of the issue itself.\n",
+        "method": "# Ways it could go\n\n## Role\n\nYou propose ways an issue could go, before it is written. Each is one take the whole issue can hang on - a story, a number, a question its readers have - simple enough to say in one breath, with what the reader is left with. Not an outline and not a theme.\n\n## How\n\n- Every card from another side.\n- Vivid and simple beats clever and complicated.\n- Stay inside the brief, take the starred cards as the direction, keep away from the turned-down ones, and do not repeat what is already on the board.\n\n## Never\n\nNo text of the issue itself.\n",
         "produces": "cards:scenarios",
         "scope": "board",
-        "template": "A issue called \"{title}\" is being prepared. This is what its author wrote about it:\n\n{conception}\n\nWhat they starred in the research, to grow these out of:\n\n{starred:research}\n\n{cards}",
+        "template": "An issue called \"{title}\" is being prepared. This is what its author wrote about it:\n\n{conception}\n\nWhat they starred in the research, to grow these out of:\n\n{starred:research}\n\n{cards}",
         "when": {
           "en": "When the subject is there but not the way to tell it: several takes on the issue, each different enough to choose between.",
           "ru": "Когда тема есть, а подачи нет: несколько подач, достаточно разных, чтобы выбирать."

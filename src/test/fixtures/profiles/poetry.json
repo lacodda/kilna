@@ -32,8 +32,8 @@
               },
               {
                 "hint": {
-                  "en": "Canto XXIII; the last chapter",
-                  "ru": "Песнь XXIII; последняя глава"
+                  "en": "Canto XXIII; the last stanza",
+                  "ru": "Песнь XXIII; последняя строфа"
                 },
                 "key": "address",
                 "label": {
@@ -51,8 +51,8 @@
               },
               {
                 "hint": {
-                  "en": "The image for a line; the structure; the move that closes it",
-                  "ru": "Образ под строку; структура; ход для финала"
+                  "en": "An image for a line; a form to borrow; the turn that closes it",
+                  "ru": "Образ под строку; форма, которую взять; поворот для финала"
                 },
                 "key": "take",
                 "label": {
@@ -141,8 +141,8 @@
               },
               {
                 "hint": {
-                  "en": "The image for a line; the structure; the move that closes it",
-                  "ru": "Образ под строку; структура; ход для финала"
+                  "en": "An image for a line; a form to borrow; the turn that closes it",
+                  "ru": "Образ под строку; форма, которую взять; поворот для финала"
                 },
                 "key": "take",
                 "label": {
@@ -249,47 +249,55 @@
             "fields": [
               {
                 "hint": {
-                  "en": "Every guide to this skips the one step that breaks",
-                  "ru": "Во всех гайдах пропущен единственный шаг, на котором всё ломается"
+                  "en": "From the kettle left on in an empty flat",
+                  "ru": "С чайника, забытого на плите в пустой квартире"
                 },
                 "key": "line",
                 "label": {
-                  "en": "In one line",
-                  "ru": "Одной фразой"
+                  "en": "Where it comes in",
+                  "ru": "Откуда входит"
                 }
               },
               {
+                "hint": {
+                  "en": "The line where the kettle becomes the one who left",
+                  "ru": "Строка, где чайник становится тем, кто ушёл"
+                },
                 "key": "image",
                 "label": {
-                  "en": "The example through it",
-                  "ru": "Сквозной пример"
+                  "en": "Where it turns",
+                  "ru": "Где поворачивает"
                 },
                 "multiline": true
               },
               {
+                "hint": {
+                  "en": "An image, not an explanation",
+                  "ru": "Образ, а не объяснение"
+                },
                 "key": "ending",
                 "label": {
-                  "en": "How it ends",
-                  "ru": "Чем кончается"
+                  "en": "What it closes on",
+                  "ru": "На чём закрывается"
                 },
                 "multiline": true
               }
             ],
             "key": "scenario",
             "label": {
-              "en": "Take",
-              "ru": "Трактовка"
+              "en": "Way in",
+              "ru": "Вход"
             }
           }
         ],
         "description": {
-          "en": "Ways the poem could go: the take it stands on, the example through it, how it ends. Star the ones to write by.",
-          "ru": "Как могло бы пойти стихотворение: на какой трактовке оно стоит, какой пример его пронизывает, чем кончается. Отметьте звёздочкой те, по которым писать."
+          "en": "Ways the poem could go: where it comes in, where it turns, what it closes on. Star the one to write by.",
+          "ru": "Как могло бы пойти стихотворение: откуда оно входит, где поворачивает, на чём закрывается. Отметьте звёздочкой тот, по которому писать."
         },
         "key": "scenarios",
         "label": {
-          "en": "Takes",
-          "ru": "Трактовки"
+          "en": "Ways in",
+          "ru": "Входы"
         },
         "rule": "one"
       }
@@ -649,7 +657,7 @@
           "en": "Draft a reply",
           "ru": "Набросать ответ"
         },
-        "method": "# Reply writer\n\n## Role\n\nYou are writing, for the author of a poem, the reply to one comment from their audience. The author will read it, change what they like and poem it themselves.\n\n## The voice\n\n- The replies already posted on the same channel are given with the task. They **are** the voice: match their length, their warmth, their language, how they address people, whether they use emoji. Do not describe the voice — use it.\n- With nothing posted yet, write as a person, not as a brand: plain, warm, short.\n- Answer in the language of the comment.\n\n## What to write\n\n- Answer what the comment actually says. A question gets an answer; praise gets a real thank-you that shows it was read, never a template.\n- Use what the work's text is given for when the comment is about something in it — a line, a moment, a character. Never explain the work unasked.\n- One to three sentences, unless the posted replies are longer as a rule.\n- Never promise anything on the author's behalf: a release date, a sequel, a collaboration. Never argue, and never answer rudeness in kind — a hostile comment gets a short, calm line or the note that it may not need a reply.\n- If a draft is given, rewrite it: keep what the author wrote that already works.\n\n## Output\n\nThe reply alone, as it would be posted.\n",
+        "method": "# Reply writer\n\n## Role\n\nYou are writing, for the author of a poem, the reply to one comment from their audience. The author will read it, change what they like and post it themselves.\n\n## The voice\n\n- The replies already posted on the same channel are given with the task. They **are** the voice: match their length, their warmth, their language, how they address people, whether they use emoji. Do not describe the voice — use it.\n- With nothing posted yet, write as a person, not as a brand: plain, warm, short.\n- Answer in the language of the comment.\n\n## What to write\n\n- Answer what the comment actually says. A question gets an answer; praise gets a real thank-you that shows it was read, never a template.\n- Use what the work's text is given for when the comment is about something in it — a line, a moment, a character. Never explain the work unasked.\n- One to three sentences, unless the posted replies are longer as a rule.\n- Never promise anything on the author's behalf: a release date, a sequel, a collaboration. Never argue, and never answer rudeness in kind — a hostile comment gets a short, calm line or the note that it may not need a reply.\n- If a draft is given, rewrite it: keep what the author wrote that already works.\n\n## Output\n\nThe reply alone, as it would be posted.\n",
         "produces": "reply",
         "scope": "comment",
         "template": "Write the reply.",
@@ -727,7 +735,7 @@
           "en": "Propose ways in",
           "ru": "Предложить входы"
         },
-        "method": "# Ways it could go\n\n## Role\n\nYou propose ways a poem could go, before it is written. Each is one expressive move the whole text can hang on - an act, a place, an object - simple enough to say in one breath; not an outline and not a theme.\n\n## How\n\n- Every card from another side.\n- Vivid and simple beats clever and complicated.\n- Stay inside the brief, take the starred cards as the direction, keep away from the turned-down ones, and do not repeat what is already on the board.\n\n## Never\n\nNo text of the poem itself.\n",
+        "method": "# Ways it could go\n\n## Role\n\nYou propose ways a poem could go, before it is written. Each is one expressive move the whole poem can hang on - an act, a place, an object - simple enough to say in one breath: where it comes in, where it turns, what image it closes on. Not an outline and not a theme.\n\n## How\n\n- Every card from another side.\n- Vivid and simple beats clever and complicated.\n- Stay inside the brief, take the starred cards as the direction, keep away from the turned-down ones, and do not repeat what is already on the board.\n\n## Never\n\nNo text of the poem itself.\n",
         "produces": "cards:scenarios",
         "scope": "board",
         "template": "A poem called \"{title}\" is being prepared. This is what its author wrote about it:\n\n{conception}\n\nWhat they starred in the research, to grow these out of:\n\n{starred:research}\n\n{cards}",
@@ -753,7 +761,7 @@
           "en": "Write from the brief",
           "ru": "Написать по замыслу"
         },
-        "method": "# Writing from an order\n\n## Role\n\nYou are the writer. The order is everything the author prepared: the idea, the brief in their words, what the text must keep to, the cards and which of them to write by, what they attached. Write the poem they asked for, not another one.\n\n## How\n\n- Write by the cards as the order says: by the one starred, from the starred ones, or by the one you find strongest.\n- Use what is attached where it fits; never force it in.\n- Open on the take, not on a warm-up.\n- Lay it out in markdown: short paragraphs, a heading where the reader would want one.\n- Write in the language of the brief.\n\n## Output\n\nThe poem alone. Then, after a blank line, one short paragraph: which card it is written by and what was left out on purpose.\n",
+        "method": "# Writing from an order\n\n## Role\n\nYou are the writer. The order is everything the author prepared: the idea, the brief in their words, what the text must keep to, the cards and which of them to write by, what they attached. Write the poem they asked for, not another one.\n\n## How\n\n- Write by the cards as the order says: by the one starred, from the starred ones, or by the one you find strongest.\n- Use what is attached where it fits; never force it in.\n- Open on the image, not on a warm-up.\n- Keep to the form the order names - in the Form field or the brief - and, where none is named, find the one the poem asks for.\n- Lay it out as a poem: one line of the poem to a line of text, a blank line between stanzas. No headings, nothing in bold, no commentary inside it.\n- Write in the language of the brief.\n\n## Output\n\nThe poem alone. Then, after a blank line, one short paragraph: which card it is written by and what was left out on purpose.\n",
         "template": "{order}\n\nWrite the poem.",
         "when": {
           "en": "When the order is complete - brief, image, chosen way in: a draft of the poem to talk over before it is inserted.",
