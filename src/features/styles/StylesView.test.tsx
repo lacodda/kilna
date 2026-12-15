@@ -445,3 +445,43 @@ describe('the starter set in the dictionary (v0.87)', () => {
     )
   })
 })
+
+describe('the contract offers its tags (v0.205)', () => {
+  it('adds a tag of the picture and one another style gives in one press each', async () => {
+    workspace.bricks.push(
+      fromTheSet({
+        id: 'b-noir',
+        name: 'Noir',
+        set_key: 'noir',
+        contract: { provides: ['color:mono'] },
+      }),
+      fromTheSet({ id: 'b-mine', name: 'Mine', set_key: null, origin: 'own' }),
+    )
+    const { client } = renderApp('/styles/b-mine')
+    await settled(client)
+
+    const needs = await screen.findByRole('group', { name: en.styles.contract.needs })
+    const picture = within(needs).getByRole('group', { name: en.styles.contract.fromPicture })
+    await act(async () =>
+      fireEvent.click(within(picture).getByRole('button', { name: 'crop:min:waist' })),
+    )
+    const others = within(needs).getByRole('group', { name: en.styles.contract.fromStyles })
+    await act(async () =>
+      fireEvent.click(within(others).getByRole('button', { name: 'color:mono' })),
+    )
+    await waitFor(() =>
+      expect(backend.argsOf('update_style_brick')).toContainEqual({
+        id: 'b-mine',
+        patch: {
+          contract: { needs: ['crop:min:waist', 'color:mono'], provides: [], conflicts: [] },
+        },
+      }),
+    )
+    // A tag held is offered no more, and what a style gives is never what
+    // the picture already says.
+    expect(within(needs).queryByRole('button', { name: 'color:mono' })).toBeNull()
+    const gives = screen.getByRole('group', { name: en.styles.contract.provides })
+    expect(within(gives).queryByRole('group', { name: en.styles.contract.fromPicture })).toBeNull()
+    expect(within(gives).getByRole('button', { name: 'color:mono' })).toBeVisible()
+  })
+})

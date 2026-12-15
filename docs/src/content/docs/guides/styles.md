@@ -325,6 +325,15 @@ of any other namespace - `time:night` - is met only by what another style
 gives, so a rule of your own is data, not code. How the cover reads a
 contract is in [the cover](/kilna/guides/the-cover/#layers-and-contracts).
 
+Since v0.205 a tag need not be typed from memory. Under each box stand the
+tags it can take in one press: **The picture says** - who it is of, the
+least or the most of them that shows, whether the ground is a scene or flat,
+whether a title is lettered and where it stands - for what a style needs or
+cannot sit beside; and **Other styles give** - every tag another style of
+the space gives, in the words it gives it, so a need never misses one by a
+letter (`colour:mono` beside `color:mono`). A tag the box holds is offered
+no more.
+
 ## The type is the point
 
 The type is not a label for sorting. It carries a **hint**: what to describe
