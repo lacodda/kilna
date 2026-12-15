@@ -62,9 +62,15 @@ first work, by its title, opened on its card - or **Look around first**. A
 Studio stays the space kilna made; any other kind is a new space, and the
 untouched first one goes. **Later** puts the welcome off to the next start.
 
-**A demo** is a handful of made-up works in English at every stage -
-versions to compare, a score, notes, a card of the canon and, in Studio,
-releases booked for the coming days - so each screen has something on it.
+**A demo** is a handful of made-up works at every stage - versions to
+compare, a score, notes, a card of the canon, the boards of the piece still
+at its idea (two scenarios, one starred, and a concept), words of the
+register its texts use, a collection gathering the works and a slot on the
+plan for the one half done. Studio's adds releases booked for the coming
+days, a place and a theme in the canon, an experiment in the lab with its
+trials judged, three styles of the dictionary, the clip's board of cover
+ideas drawn in them, its storyboard and the first comments on its teaser -
+so each screen has something on it.
 It is written through the ordinary gestures, so it is in the history and is
 deleted like anything else, and it goes only into a space with no works:
 **New space…** offers it too.
@@ -166,7 +172,7 @@ build the site documents:
 <!-- transcript: demo -->
 ```console
 $ kilna --demo-all --workspace demo
-Demo - Studio: 7 works, 4 notes, 2 releases
+Demo - Studio: 8 works, 6 notes, 2 releases
 Demo - Novel: 3 works, 3 notes, 1 releases
 Demo - Podcast: 3 works, 3 notes, 1 releases
 Demo - Blog: 3 works, 2 notes, 1 releases

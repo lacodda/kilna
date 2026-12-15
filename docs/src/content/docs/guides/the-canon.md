@@ -3,6 +3,8 @@ title: The canon
 description: The world your works share, kept as cards of facts — each with a layer, a state, a source and a time — so every task reads exactly what it may, and the assistant proposes what a new text adds.
 ---
 
+![The canon of a demo space: a card of the songs' theme, with what is known of it by section and the place it is tied to](/kilna/screens/canon.png)
+
 A body of work that runs for years grows a world: the people in it, the
 places they go back to, what happened to them, and the channel itself — its
 marks, its palette, its voice, the words it never uses. The **canon** keeps

@@ -3,6 +3,8 @@ title: Notes
 description: Two shelves of things worth keeping - phrases kept as rows on shelves you name, and notes written as pages - with tags, checklists, and a way to grow a note into a work.
 ---
 
+![The notes of a demo space on the shelf of phrases: lines worth keeping, each a row of its own](/kilna/screens/notes.png)
+
 A note is anything worth keeping that is not a work: a line you may sing one
 day, a reference, a list of things to check. kilna keeps them as one kind of
 thing with a **kind** rather than a separate place for each. The kinds are

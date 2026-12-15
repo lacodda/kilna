@@ -3,6 +3,8 @@ title: Scenes
 description: The storyboard of a video — one row per scene with its seconds, its kind of shot and a prompt block per generator, owned by the work.
 ---
 
+![The Scenes tab of a clip: its storyboard, one row per scene with its seconds, its section and its kind of shot](/kilna/screens/scenes.png)
+
 A video is made in scenes. In kilna a scene is a row of the work's
 storyboard: a number, the part of the text it plays against, a few seconds
 of the timeline, a kind of shot, a description, and a prompt block for each

@@ -1,53 +1,35 @@
-//! A demo corpus for a space that wants one (v0.129, FR-16): a handful of
-//! works at every stage, versions to compare, a score, notes, a card of the
-//! canon and releases on the calendar of the coming days - so a new person
-//! sees each screen with something on it.
-//!
-//! Made up, neutral and in English: no real person, no real title, nothing of
-//! anyone's own (the privacy rule of the line). Written through the same
-//! gestures a person makes, so every bit of it is in the history and can be
-//! undone or deleted like anything else; the dates are counted from today, so
-//! the calendar is never a page of the past.
-
-use rusqlite::Connection;
-use serde::Serialize;
-use serde_json::{Map, Value, json};
-
-use crate::actions;
-use crate::error::{Error, Result};
-use crate::note::NewNote;
-use crate::profile::config::ProfileConfig;
-use crate::score::NewScore;
-use crate::work::version::NewVersion;
-use crate::work::{NewWork, WorkPatch};
-
-/// What a demo put into a space.
-#[derive(Debug, Clone, Default, Serialize, ts_rs::TS)]
-pub struct DemoReport {
-    pub works: usize,
-    pub notes: usize,
-    pub releases: usize,
-}
+//! The words of every craft's demo, in English and in Russian: made up,
+//! neutral, nobody's own.
 
 /// One made-up work: its title, how far along it is, and its text - in
 /// versions, oldest first, when it has any.
-struct Piece {
-    title: &'static str,
-    stage: i64,
-    versions: &'static [&'static str],
+pub(super) struct Piece {
+    pub(super) title: &'static str,
+    pub(super) stage: i64,
+    pub(super) versions: &'static [&'static str],
 }
 
 /// The words of one craft's demo.
-struct Corpus {
-    pieces: &'static [Piece],
+pub(super) struct Corpus {
+    pub(super) pieces: &'static [Piece],
     /// The text of the brief, for the piece still at its idea.
-    brief: &'static str,
-    notes: &'static [(&'static str, &'static str)],
+    pub(super) brief: &'static str,
+    pub(super) notes: &'static [(&'static str, &'static str)],
     /// A card of the canon: its kind, name and what is known of it.
-    card: Option<(&'static str, &'static str, &'static str)>,
+    pub(super) card: Option<(&'static str, &'static str, &'static str)>,
+    /// Scenarios for the piece at its idea, rivals to write it by - a line,
+    /// an image, an ending each; the first is starred (v0.203).
+    pub(super) scenarios: &'static [[&'static str; 3]],
+    /// A concept on the research board: its term, and what it is here.
+    pub(super) concept: (&'static str, &'static str),
+    /// Words the demo's texts spend, for the register: each with its forms,
+    /// the word first.
+    pub(super) terms: &'static [&'static [&'static str]],
+    /// The collection the pieces gather in: its title and what it is.
+    pub(super) collection: (&'static str, &'static str),
 }
 
-const STUDIO: Corpus = Corpus {
+pub(super) const STUDIO: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Paper Lanterns",
@@ -96,9 +78,34 @@ const STUDIO: Corpus = Corpus {
         "The demo channel",
         "A small made-up studio that writes quiet songs about ordinary places: harbours, orchards, night trains.",
     )),
+    scenarios: &[
+        [
+            "Nobody asks the man in seat nine where he is going",
+            "frost growing on the inside of the window",
+            "the train stops and he stays on",
+        ],
+        [
+            "A conductor counts the stations out loud",
+            "a cup of tea sliding on the table at every curve",
+            "the last station has no name on its sign",
+        ],
+    ],
+    concept: (
+        "night train",
+        "Somewhere between two lives, where nobody can ask you anything.",
+    ),
+    terms: &[
+        &["lantern", "lanterns"],
+        &["harbour", "harbours"],
+        &["wind"],
+    ],
+    collection: (
+        "Quiet Places",
+        "The first album: songs about ordinary places at the hour nobody looks at them.",
+    ),
 };
 
-const NOVEL: Corpus = Corpus {
+pub(super) const NOVEL: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Chapter 1. The Keeper's Daughter",
@@ -134,9 +141,34 @@ const NOVEL: Corpus = Corpus {
         "Mira",
         "Keeps the lighthouse at Gull Point after her father. Counts things when she is afraid.",
     )),
+    scenarios: &[
+        [
+            "Mira reads the letter a second time, out loud, to the lamp",
+            "the handwriting she knows from the logbook",
+            "she climbs the stairs without counting",
+        ],
+        [
+            "The boat comes early, and the man on it asks for the keeper",
+            "a coat too thin for the Point",
+            "Mira says the keeper is her",
+        ],
+    ],
+    concept: (
+        "the logbook",
+        "What her father wrote every night: the only voice of his she has left.",
+    ),
+    terms: &[
+        &["lamp", "lamps"],
+        &["letter", "letters"],
+        &["night", "nights"],
+    ],
+    collection: (
+        "The Keeper's Daughter",
+        "The first book: Mira's year at Gull Point.",
+    ),
 };
 
-const PODCAST: Corpus = Corpus {
+pub(super) const PODCAST: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Episode 1. Starting From Silence",
@@ -171,11 +203,32 @@ const PODCAST: Corpus = Corpus {
         "A guest to invite",
         "A made-up guest: a lighthouse keeper who records the sea every night.",
     )),
+    scenarios: &[
+        [
+            "Play the hour back as it was: the clock, the coffee, the two of us waiting",
+            "a microphone nobody speaks into",
+            "the guest calls at the very end",
+        ],
+        [
+            "Ask the listeners what they do with an hour that falls through",
+            "voicemails read out one after another",
+            "the host's own answer, last",
+        ],
+    ],
+    concept: (
+        "dead air",
+        "The silence a show is afraid of - and here, the subject of it.",
+    ),
+    terms: &[&["guest", "guests"], &["studio"], &["coffee"]],
+    collection: (
+        "Season One",
+        "The first season: how a small show starts from nothing.",
+    ),
 };
 
 /// A music channel's month (v0.150): tracks from a sketch to one gone out,
 /// each written as the prompt a generator is given.
-const TRACKS: Corpus = Corpus {
+pub(super) const TRACKS: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Salt Road",
@@ -224,9 +277,30 @@ const TRACKS: Corpus = Corpus {
         "The demo channel",
         "A made-up channel that publishes instrumental tracks from the world's traditions three times a week, gathered into monthly packs.",
     )),
+    scenarios: &[
+        [
+            "Start dry, and let the rain arrive halfway",
+            "a radio crackling behind a wall",
+            "the rain is all that is left",
+        ],
+        [
+            "Tabla and Rhodes in a loop that keeps tightening",
+            "a curtain pulled straight by the wind",
+            "the loop breaks on the first thunder",
+        ],
+    ],
+    concept: (
+        "petrichor",
+        "The smell of the first rain on dry ground: what the track should feel like at its turn.",
+    ),
+    terms: &[&["oud"], &["piano"], &["drum", "drums"]],
+    collection: (
+        "December pack",
+        "The month's tracks, gathered to go out together.",
+    ),
 };
 
-const TRACKS_RU: Corpus = Corpus {
+pub(super) const TRACKS_RU: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Соляная дорога",
@@ -275,9 +349,30 @@ const TRACKS_RU: Corpus = Corpus {
         "Демо-канал",
         "Выдуманный канал, который трижды в неделю выпускает инструментальные треки из традиций мира и собирает их в месячные подборки.",
     )),
+    scenarios: &[
+        [
+            "Начать сухо, а дождь пусть приходит к середине",
+            "радио, потрескивающее за стеной",
+            "в конце остаётся только дождь",
+        ],
+        [
+            "Табла и родес в петле, которая всё сжимается",
+            "занавеска, вытянутая ветром в струну",
+            "петля рвётся на первом громе",
+        ],
+    ],
+    concept: (
+        "петрикор",
+        "Запах первого дождя на сухой земле: таким трек должен быть на повороте.",
+    ),
+    terms: &[&["oud"], &["piano"], &["drum", "drums"]],
+    collection: (
+        "Декабрьская подборка",
+        "Треки месяца, собранные, чтобы выйти вместе.",
+    ),
 };
 
-const BLOG: Corpus = Corpus {
+pub(super) const BLOG: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Why Small Tools Win",
@@ -309,9 +404,30 @@ const BLOG: Corpus = Corpus {
         ),
     ],
     card: None,
+    scenarios: &[
+        [
+            "Open with the worst day of writing, word for word",
+            "a draft with half its lines struck out",
+            "why that day counted more than the good ones",
+        ],
+        [
+            "A list of the excuses, each answered in one line",
+            "a calendar with every day ticked but three",
+            "the three days, and what they taught",
+        ],
+    ],
+    concept: (
+        "the bad day",
+        "The day the writing is worst - the one the habit is for.",
+    ),
+    terms: &[&["tool", "tools"], &["thing", "things"], &["day", "days"]],
+    collection: (
+        "Small Tools",
+        "A series of posts on tools that do one thing.",
+    ),
 };
 
-const POETRY: Corpus = Corpus {
+pub(super) const POETRY: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Inventory of a Kitchen at Night",
@@ -340,9 +456,30 @@ const POETRY: Corpus = Corpus {
         ("note", "Try the ferry poem in couplets."),
     ],
     card: None,
+    scenarios: &[
+        [
+            "Start from the switch, warm under the hand",
+            "a light on a timer that clicks off mid-stair",
+            "the dark finishing the climb",
+        ],
+        [
+            "Name everyone the light could have been left for",
+            "a door on every landing, all of them shut",
+            "the speaker turns it off themself",
+        ],
+    ],
+    concept: (
+        "the timer light",
+        "A light that keeps a little company, then leaves.",
+    ),
+    terms: &[&["cup", "cups"], &["kettle"], &["ferry"]],
+    collection: (
+        "Night Inventory",
+        "A cycle of poems about rooms after dark.",
+    ),
 };
 
-const NEWSLETTER: Corpus = Corpus {
+pub(super) const NEWSLETTER: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Issue 1. Why I Started This",
@@ -371,11 +508,29 @@ const NEWSLETTER: Corpus = Corpus {
         ("note", "A reader asked about backups - an issue on that."),
     ],
     card: None,
+    scenarios: &[
+        [
+            "Admit it in the first line: it is a text editor from 1998",
+            "a window that has not changed in twenty years",
+            "the readers' own boring tools",
+        ],
+        [
+            "Tell of the week it nearly broke and nothing else would do",
+            "a backup folder named 'old old final'",
+            "why boring is a feature",
+        ],
+    ],
+    concept: (
+        "a boring tool",
+        "One that never asks for attention, and so keeps it.",
+    ),
+    terms: &[&["tool", "tools"], &["week", "weeks"]],
+    collection: ("Season One", "The first ten issues."),
 };
 
 // The same demos in Russian, the window's second language (v0.130): what a
 // person who reads the window in Russian is given, in place of the English.
-const STUDIO_RU: Corpus = Corpus {
+pub(super) const STUDIO_RU: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Бумажные фонари",
@@ -424,9 +579,34 @@ const STUDIO_RU: Corpus = Corpus {
         "Демо-канал",
         "Небольшая выдуманная студия, которая пишет тихие песни про обычные места: гавани, сады, ночные поезда.",
     )),
+    scenarios: &[
+        [
+            "Никто не спрашивает человека на девятом месте, куда он едет",
+            "иней, растущий на окне изнутри",
+            "поезд стоит, а он не выходит",
+        ],
+        [
+            "Проводница вслух считает станции",
+            "стакан чая едет по столу на каждом повороте",
+            "у последней станции нет названия на табличке",
+        ],
+    ],
+    concept: (
+        "ночной поезд",
+        "Место между двумя жизнями, где никто ни о чём не может спросить.",
+    ),
+    terms: &[
+        &["фонарь", "фонари", "фонарей"],
+        &["гавань", "гавани"],
+        &["дождь", "дождя"],
+    ],
+    collection: (
+        "Тихие места",
+        "Первый альбом: песни про обычные места в час, когда на них никто не смотрит.",
+    ),
 };
 
-const NOVEL_RU: Corpus = Corpus {
+pub(super) const NOVEL_RU: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Глава 1. Дочь смотрителя",
@@ -462,9 +642,27 @@ const NOVEL_RU: Corpus = Corpus {
         "Мира",
         "Смотрит за маяком на Чаячьем мысу после отца. Считает, когда ей страшно.",
     )),
+    scenarios: &[
+        [
+            "Мира перечитывает письмо вслух, для лампы",
+            "почерк, знакомый по вахтенному журналу",
+            "она поднимается по лестнице и не считает",
+        ],
+        [
+            "Катер приходит раньше, и человек с него спрашивает смотрителя",
+            "пальто слишком тонкое для мыса",
+            "Мира отвечает, что смотритель - она",
+        ],
+    ],
+    concept: (
+        "вахтенный журнал",
+        "То, что отец записывал каждую ночь: всё, что осталось от его голоса.",
+    ),
+    terms: &[&["маяк", "маяка"], &["письмо", "письма"], &["ночь", "ночи"]],
+    collection: ("Дочь смотрителя", "Первая книга: год Миры на Чаячьем мысу."),
 };
 
-const PODCAST_RU: Corpus = Corpus {
+pub(super) const PODCAST_RU: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Эпизод 1. Начать с тишины",
@@ -499,9 +697,30 @@ const PODCAST_RU: Corpus = Corpus {
         "Гость, которого стоит позвать",
         "Выдуманный гость: смотритель маяка, который каждую ночь записывает море.",
     )),
+    scenarios: &[
+        [
+            "Проиграть этот час, как он был: часы, кофе, мы вдвоём ждём",
+            "микрофон, в который никто не говорит",
+            "гость звонит в самом конце",
+        ],
+        [
+            "Спросить слушателей, что они делают с часом, который сорвался",
+            "голосовые, прочитанные одно за другим",
+            "ответ ведущего - последним",
+        ],
+    ],
+    concept: (
+        "тишина в эфире",
+        "Пауза, которой боится любая передача, - а здесь она и есть тема.",
+    ),
+    terms: &[&["гость", "гостя"], &["студия", "студии"], &["кофе"]],
+    collection: (
+        "Первый сезон",
+        "Первый сезон: как маленькая передача начинается с нуля.",
+    ),
 };
 
-const BLOG_RU: Corpus = Corpus {
+pub(super) const BLOG_RU: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Почему маленькие инструменты выигрывают",
@@ -533,9 +752,34 @@ const BLOG_RU: Corpus = Corpus {
         ),
     ],
     card: None,
+    scenarios: &[
+        [
+            "Начать с худшего дня письма, слово в слово",
+            "черновик, где зачёркнута половина строк",
+            "почему этот день значил больше хороших",
+        ],
+        [
+            "Список отговорок, и на каждую - ответ в одну строку",
+            "календарь, где отмечены все дни, кроме трёх",
+            "эти три дня и чему они научили",
+        ],
+    ],
+    concept: (
+        "плохой день",
+        "День, когда пишется хуже всего, - ради него и нужна привычка.",
+    ),
+    terms: &[
+        &["инструмент", "инструменты", "инструментов"],
+        &["довод", "довода"],
+        &["день", "дни", "дня"],
+    ],
+    collection: (
+        "Маленькие инструменты",
+        "Серия постов об инструментах, которые делают одно дело.",
+    ),
 };
 
-const POETRY_RU: Corpus = Corpus {
+pub(super) const POETRY_RU: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Опись ночной кухни",
@@ -564,9 +808,31 @@ const POETRY_RU: Corpus = Corpus {
         ("note", "Попробовать паром двустишиями."),
     ],
     card: None,
+    scenarios: &[
+        [
+            "Начать с выключателя, тёплого под рукой",
+            "свет на таймере гаснет посреди пролёта",
+            "темнота сама доходит до верха",
+        ],
+        [
+            "Перечислить всех, для кого могли оставить свет",
+            "на каждой площадке дверь, и все закрыты",
+            "говорящий выключает его сам",
+        ],
+    ],
+    concept: (
+        "свет на таймере",
+        "Свет, который немного побудет рядом и уйдёт.",
+    ),
+    terms: &[
+        &["чашка", "чашки"],
+        &["чайник", "чайника"],
+        &["паром", "парома"],
+    ],
+    collection: ("Ночная опись", "Цикл стихов о комнатах после темноты."),
 };
 
-const NEWSLETTER_RU: Corpus = Corpus {
+pub(super) const NEWSLETTER_RU: Corpus = Corpus {
     pieces: &[
         Piece {
             title: "Выпуск 1. Зачем я это начал",
@@ -598,475 +864,25 @@ const NEWSLETTER_RU: Corpus = Corpus {
         ),
     ],
     card: None,
+    scenarios: &[
+        [
+            "Признаться в первой строке: это текстовый редактор 1998 года",
+            "окно, которое не менялось двадцать лет",
+            "скучные инструменты самих читателей",
+        ],
+        [
+            "Рассказать про неделю, когда он чуть не сломался, а другого не нашлось",
+            "папка резервных копий с названием «старое старое финал»",
+            "почему скучное - это достоинство",
+        ],
+    ],
+    concept: (
+        "скучный инструмент",
+        "Тот, что никогда не просит внимания и потому его удерживает.",
+    ),
+    terms: &[
+        &["инструмент", "инструменты", "инструментов"],
+        &["неделя", "недели", "неделю", "неделе"],
+    ],
+    collection: ("Первый сезон", "Первые десять выпусков."),
 };
-
-/// Put the demo of the space's craft into it. Refused for a space that
-/// already holds works: a demo is a way to look around a new space, never
-/// something mixed into a person's own.
-pub fn seed(conn: &Connection) -> Result<DemoReport> {
-    seed_in(conn, "en")
-}
-
-/// The demo in a language: Russian for the window's second language, English
-/// - the product's - for any other.
-pub fn seed_in(conn: &Connection, language: &str) -> Result<DemoReport> {
-    let works: i64 = conn.query_row("SELECT count(*) FROM work", [], |row| row.get(0))?;
-    if works > 0 {
-        return Err(Error::refused("demo.notEmpty"));
-    }
-    let profile =
-        crate::profile::active(conn)?.ok_or_else(|| Error::refused("profile.noneActive"))?;
-    let russian = language.starts_with("ru");
-    let corpus = match (profile.key.as_str(), russian) {
-        ("music", false) => &STUDIO,
-        ("music", true) => &STUDIO_RU,
-        ("novel", false) => &NOVEL,
-        ("novel", true) => &NOVEL_RU,
-        ("podcast", false) => &PODCAST,
-        ("podcast", true) => &PODCAST_RU,
-        ("poetry", false) => &POETRY,
-        ("poetry", true) => &POETRY_RU,
-        ("newsletter", false) => &NEWSLETTER,
-        ("newsletter", true) => &NEWSLETTER_RU,
-        ("track-channel", false) => &TRACKS,
-        ("track-channel", true) => &TRACKS_RU,
-        (_, false) => &BLOG,
-        (_, true) => &BLOG_RU,
-    };
-    let config = &profile.config;
-    let kind = first_writing_kind(config).ok_or_else(|| Error::refused("demo.noKind"))?;
-    let mut report = DemoReport::default();
-    let mut finished = None;
-
-    for piece in corpus.pieces {
-        let work = actions::work::create(
-            conn,
-            NewWork {
-                kind: kind.clone(),
-                title: piece.title.to_owned(),
-                ..NewWork::default()
-            },
-        )?;
-        report.works += 1;
-        let role = config
-            .vocabulary(&kind)
-            .version_roles
-            .first()
-            .map(|r| r.key.clone());
-        if let Some(role) = &role {
-            for (index, body) in piece.versions.iter().enumerate() {
-                actions::version::create(
-                    conn,
-                    &work.id,
-                    NewVersion {
-                        role: role.clone(),
-                        body: (*body).to_owned(),
-                        label: None,
-                        meta: None,
-                        make_current: index + 1 == piece.versions.len(),
-                        parent_version_id: None,
-                        trial_id: None,
-                    },
-                )?;
-            }
-        }
-        // The piece still at its idea carries its brief, where the kind
-        // prepares a work on a conception.
-        if piece.versions.is_empty()
-            && piece.stage > 0
-            && let Some(conception) = config.conception(&kind)
-        {
-            actions::version::create(
-                conn,
-                &work.id,
-                NewVersion {
-                    role: conception.brief.clone(),
-                    body: corpus.brief.to_owned(),
-                    label: None,
-                    meta: None,
-                    make_current: true,
-                    parent_version_id: None,
-                    trial_id: None,
-                },
-            )?;
-        }
-        actions::work::update(
-            conn,
-            &work.id,
-            WorkPatch {
-                stage: Some(Some(piece.stage)),
-                ..WorkPatch::default()
-            },
-        )?;
-        if piece.stage == 100 && !piece.versions.is_empty() {
-            score(conn, config, &kind, &work.id)?;
-            finished = Some(work.id.clone());
-        }
-    }
-
-    for (note_kind, body) in corpus.notes {
-        let known = config.note_kind(note_kind).is_some();
-        actions::note::create(
-            conn,
-            NewNote {
-                body: (*body).to_owned(),
-                kind: known.then(|| (*note_kind).to_owned()),
-                ..NewNote::default()
-            },
-        )?;
-        report.notes += 1;
-    }
-    if let Some((card_kind, name, body)) = corpus.card
-        && let Some(kind) = config.card_kind(card_kind)
-    {
-        let profile_id = actions::active_profile_id(conn)?;
-        let passport = if kind.root {
-            crate::note::root_card(conn, &profile_id, config)?
-        } else {
-            None
-        };
-        match passport {
-            Some(card) => {
-                actions::note::update(
-                    conn,
-                    &card.id,
-                    crate::note::NotePatch {
-                        title: Some(Some(name.to_owned())),
-                        body: Some(body.to_owned()),
-                        ..crate::note::NotePatch::default()
-                    },
-                )?;
-            }
-            None => {
-                actions::canon::create_card(
-                    conn,
-                    NewNote {
-                        body: body.to_owned(),
-                        kind: Some(card_kind.to_owned()),
-                        title: Some(name.to_owned()),
-                        ..NewNote::default()
-                    },
-                )?;
-            }
-        }
-        report.notes += 1;
-    }
-
-    // What the finished piece goes out as, booked for the coming days: the
-    // piece itself where its kind goes out, as a post or a poem does; what is
-    // made from it where it does not, as a song goes out as its clip.
-    let doors: Vec<String> = config
-        .vocabulary(&kind)
-        .release_kinds
-        .iter()
-        .map(|door| door.key.clone())
-        // A publication goes out once: through its first door.
-        .take(1)
-        .collect();
-    if let Some(source) = finished.as_ref().filter(|_| !doors.is_empty()) {
-        for (offset, door) in doors.iter().enumerate() {
-            actions::release::create(
-                conn,
-                crate::release::NewRelease {
-                    work_id: source.clone(),
-                    kind: door.clone(),
-                    scheduled_at: Some(days_from_today(3 + 4 * offset as i64)),
-                    meta: None,
-                    scheduled_time: None,
-                    time_zone: None,
-                },
-            )?;
-            report.releases += 1;
-        }
-    } else if let Some(source) = finished {
-        let made_of: Vec<String> = config
-            .work_kinds
-            .iter()
-            .filter(|k| k.key != kind && k.has_doors() && k.lab.is_none())
-            .map(|k| k.key.clone())
-            .take(2)
-            .collect();
-        for (offset, made_kind) in made_of.iter().enumerate() {
-            let locale = if russian { "ru" } else { "en" };
-            let made = actions::work::derive(conn, &source, made_kind, None, Some(locale), None)?;
-            report.works += 1;
-            if let Some(release) = made.release_id {
-                let day = days_from_today(3 + 4 * offset as i64);
-                actions::release::schedule(conn, &release, &day)?;
-                report.releases += 1;
-            }
-        }
-    }
-    Ok(report)
-}
-
-/// The file that marks an application folder as a demo stand: one kilna
-/// made with `--demo-all`, and may wipe and make again.
-pub const STAND_MARKER: &str = "demo-stand";
-
-/// A demo stand (v0.130, FR-16): an application folder holding one space of
-/// every shipped craft, each filled with its demo - made from nothing, or
-/// wiped and made again. Refused for a folder that holds spaces and was not
-/// made a stand: nothing a person wrote is ever wiped by a flag.
-pub fn stand(app_dir: &std::path::Path) -> Result<Vec<(String, DemoReport)>> {
-    let marker = app_dir.join(STAND_MARKER);
-    let spaces = app_dir.join(crate::space::SPACES_DIR);
-    let database = app_dir.join(crate::db::APP_DATABASE_FILE);
-    let holds = spaces.is_dir()
-        && std::fs::read_dir(&spaces)
-            .map(|mut entries| entries.next().is_some())
-            .unwrap_or(false);
-    if holds && !marker.is_file() {
-        return Err(Error::refused("demo.notAStand").param("path", app_dir.display().to_string()));
-    }
-    if spaces.is_dir() {
-        std::fs::remove_dir_all(&spaces).map_err(|cause| {
-            Error::refused("file.notWritten")
-                .param("path", spaces.display().to_string())
-                .param("cause", cause.to_string())
-        })?;
-    }
-    for file in ["", "-wal", "-shm"] {
-        let path = std::path::PathBuf::from(format!("{}{file}", database.display()));
-        if path.is_file() {
-            std::fs::remove_file(&path).map_err(|cause| {
-                Error::refused("file.notWritten")
-                    .param("path", path.display().to_string())
-                    .param("cause", cause.to_string())
-            })?;
-        }
-    }
-    std::fs::create_dir_all(app_dir).map_err(|cause| {
-        Error::refused("file.notWritten")
-            .param("path", app_dir.display().to_string())
-            .param("cause", cause.to_string())
-    })?;
-    std::fs::write(
-        &marker,
-        "Made by kilna --demo-all: wiped and made again by it.\n",
-    )
-    .map_err(|cause| {
-        Error::refused("file.notWritten")
-            .param("path", marker.display().to_string())
-            .param("cause", cause.to_string())
-    })?;
-
-    let app = crate::db::open_app(&database)?;
-    let mut made = Vec::new();
-    for profile in crate::profile::builtin()? {
-        if profile.key == crate::profile::BLANK_KIND {
-            continue;
-        }
-        let space = crate::space::create(
-            &app,
-            app_dir,
-            &crate::space::NewSpace {
-                name: format!("Demo - {}", profile.name),
-                kind: profile.key.clone(),
-                colour: None,
-                mark: None,
-                type_id: None,
-            },
-            None,
-        )?;
-        let folder = crate::space::registry::folder(&app, app_dir, &space.id)?;
-        let (conn, _) = crate::state::open_space(&folder, crate::state::Role::Companion)?;
-        made.push((space.name.clone(), seed(&conn)?));
-    }
-    Ok(made)
-}
-
-/// Seed the demo into one space of an application folder while it holds no
-/// works yet: the one named, or the only one there is. With several, a guess
-/// is refused as every migration refuses it (v0.180).
-pub fn seed_space(app_dir: &std::path::Path, name: Option<&str>) -> Result<(String, DemoReport)> {
-    use crate::space::registry;
-    let app = crate::db::open_app(&app_dir.join(crate::db::APP_DATABASE_FILE))?;
-    let found = crate::exchange::target_space(&app, app_dir, name, true)?;
-    let folder = registry::folder(&app, app_dir, &found.id)?;
-    let (conn, held_by) = crate::state::open_space(&folder, crate::state::Role::Companion)?;
-    if held_by.is_some() {
-        return Err(Error::refused("space.unreachable").param("path", found.path.clone()));
-    }
-    Ok((found.name, seed(&conn)?))
-}
-
-/// The kind a craft writes in: the first one with a role to write into.
-fn first_writing_kind(config: &ProfileConfig) -> Option<String> {
-    config
-        .work_kinds
-        .iter()
-        .find(|kind| !config.vocabulary(&kind.key).version_roles.is_empty() && kind.lab.is_none())
-        .or_else(|| config.work_kinds.first())
-        .map(|kind| kind.key.clone())
-}
-
-/// A judgement of the finished piece: every axis a little above the middle
-/// of its scale, said to be the demo's.
-fn score(conn: &Connection, config: &ProfileConfig, kind: &str, work_id: &str) -> Result<()> {
-    let axes: Map<String, Value> = config
-        .vocabulary(kind)
-        .axes
-        .iter()
-        .map(|axis| {
-            let value = (axis.scale * 0.7).round();
-            (axis.key.clone(), json!(value))
-        })
-        .collect();
-    if axes.is_empty() {
-        return Ok(());
-    }
-    actions::score::create(
-        conn,
-        work_id,
-        NewScore {
-            axes,
-            version_id: None,
-            note: Some("A demo score: every axis a little above the middle.".into()),
-            rater: None,
-        },
-    )?;
-    Ok(())
-}
-
-/// A day `days` from today, as the calendar writes it.
-fn days_from_today(days: i64) -> String {
-    let day = time::OffsetDateTime::now_utc().date() + time::Duration::days(days);
-    day.to_string()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::{db, profile};
-
-    fn space(kind: &str) -> Connection {
-        let conn = db::open_in_memory().unwrap();
-        profile::seed(&conn, kind).unwrap();
-        conn
-    }
-
-    #[test]
-    fn every_shipped_craft_gets_a_demo_with_something_on_each_screen() {
-        for kind in [
-            "music",
-            "novel",
-            "podcast",
-            "blog",
-            "poetry",
-            "newsletter",
-            "track-channel",
-        ] {
-            let conn = space(kind);
-            let report = seed(&conn).unwrap();
-            assert!(report.works >= 3, "{kind}: {report:?}");
-            assert!(report.notes >= 2, "{kind}: {report:?}");
-            let scored: i64 = conn
-                .query_row("SELECT count(*) FROM work_score", [], |row| row.get(0))
-                .unwrap();
-            assert_eq!(scored, 1, "{kind}: one finished piece is judged");
-            let stages: Vec<i64> = conn
-                .prepare("SELECT DISTINCT stage FROM work ORDER BY stage")
-                .unwrap()
-                .query_map([], |row| row.get(0))
-                .unwrap()
-                .collect::<rusqlite::Result<_>>()
-                .unwrap();
-            assert!(
-                stages.contains(&0) && stages.contains(&100),
-                "{kind}: {stages:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn studio_s_demo_books_its_releases_in_the_coming_days() {
-        let conn = space("music");
-        let report = seed(&conn).unwrap();
-        assert!(report.releases >= 1, "{report:?}");
-        let today = time::OffsetDateTime::now_utc().date().to_string();
-        let booked: Vec<String> = conn
-            .prepare("SELECT scheduled_at FROM release WHERE scheduled_at IS NOT NULL")
-            .unwrap()
-            .query_map([], |row| row.get(0))
-            .unwrap()
-            .collect::<rusqlite::Result<_>>()
-            .unwrap();
-        assert!(!booked.is_empty());
-        assert!(
-            booked.iter().all(|day| day.as_str() > today.as_str()),
-            "{booked:?}"
-        );
-    }
-
-    #[test]
-    fn a_stand_holds_one_demo_space_of_every_craft_and_is_made_again_whole() {
-        let dir = tempfile::tempdir().unwrap();
-        let made = stand(dir.path()).unwrap();
-        let shipped = profile::builtin().unwrap().len() - 1;
-        assert_eq!(made.len(), shipped, "{made:?}");
-        assert!(made.iter().all(|(_, report)| report.works >= 3));
-        assert!(dir.path().join(STAND_MARKER).is_file());
-
-        // Made again: wiped first, never doubled.
-        let again = stand(dir.path()).unwrap();
-        assert_eq!(again.len(), shipped);
-        let app = crate::db::open_app(&dir.path().join(crate::db::APP_DATABASE_FILE)).unwrap();
-        let listed = crate::space::registry::list(&app, dir.path(), None).unwrap();
-        assert_eq!(listed.len(), shipped);
-    }
-
-    #[test]
-    fn a_folder_of_someone_s_spaces_is_never_made_a_stand() {
-        let dir = tempfile::tempdir().unwrap();
-        let state = crate::state::AppState::start(dir.path(), None).unwrap();
-        drop(state);
-        assert_eq!(
-            stand(dir.path()).unwrap_err().refusal().map(|r| r.code),
-            Some("demo.notAStand")
-        );
-        assert!(
-            dir.path().join(crate::space::SPACES_DIR).is_dir(),
-            "nothing was wiped"
-        );
-    }
-
-    #[test]
-    fn a_demo_comes_in_russian_for_the_window_s_second_language() {
-        for kind in [
-            "music",
-            "novel",
-            "podcast",
-            "blog",
-            "poetry",
-            "newsletter",
-            "track-channel",
-        ] {
-            let conn = space(kind);
-            seed_in(&conn, "ru").unwrap();
-            let title: String = conn
-                .query_row(
-                    "SELECT title FROM work ORDER BY created_at, rowid LIMIT 1",
-                    [],
-                    |row| row.get(0),
-                )
-                .unwrap();
-            assert!(
-                title
-                    .chars()
-                    .any(|c| ('\u{0400}'..='\u{04FF}').contains(&c)),
-                "{kind}: {title}"
-            );
-        }
-    }
-
-    #[test]
-    fn a_demo_is_never_mixed_into_a_space_with_works() {
-        let conn = space("blog");
-        seed(&conn).unwrap();
-        assert_eq!(
-            seed(&conn).unwrap_err().refusal().map(|r| r.code),
-            Some("demo.notEmpty")
-        );
-    }
-}
