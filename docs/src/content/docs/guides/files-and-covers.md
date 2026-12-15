@@ -518,8 +518,11 @@ where it is and where the new title puts it. **Move** moves them with their
 files; a folder nested in another moves with it. Leaving them leaves them
 where they are, under the old name - the work then finds no folder until one
 is made again. The move is your disk's, not the workspace's: an undo of the
-rename does not move the folders back. The shipped profiles name folders by
-the id, which a rename never moves.
+rename does not move the folders back by itself. Since v0.218 it asks again
+instead - the title came back, so the card offers the folders back under it,
+and the same question follows any change of the title while the card is open,
+a plugin's included. The shipped profiles name folders by the id, which a
+rename never moves.
 
 A folder several works share - a month's folder, say - names each work's
 files after it instead (a kind's `files_named`). Since v0.191 the same
