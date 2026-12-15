@@ -192,7 +192,9 @@ export function CardHeader({ work, tabs, counts, onDelete, folded = false, onUnf
 function CoverDropMark({ workId }: { workId: string }) {
   const { t } = useTranslation()
   const { carried, over } = useCarry()
-  if (carried?.workId !== workId) return null
+  // A file that cannot be the cover - a sound, the cover itself - is carried
+  // past the cover without it lighting (v0.202).
+  if (carried?.workId !== workId || carried.wear === undefined) return null
   return (
     <span
       aria-hidden

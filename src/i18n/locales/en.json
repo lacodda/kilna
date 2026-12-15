@@ -1521,7 +1521,8 @@
     },
     "carry": {
       "here": "Drop it here to make it the cover",
-      "letGo": "Let go: it becomes the cover"
+      "letGo": "Let go: it becomes the cover",
+      "moveHere": "Let go to move here"
     },
     "missing": {
       "tile": "No file",
@@ -1616,7 +1617,10 @@
       "binTitle_other": "Put {{count}} files in the recycle bin?",
       "binBody_one": "The file leaves the folder for the system’s recycle bin, and can be brought back from there. Undo in kilna does not bring it back.",
       "binBody_other": "The files leave the folder for the system’s recycle bin, and can be brought back from there. Undo in kilna does not bring them back."
-    }
+    },
+    "dragOutFailed": "Could not carry the files out",
+    "search": "Find a file by name",
+    "noneNamed": "No file here is called anything like “{{query}}”."
   },
   "viewer": {
     "previous": "The file before",
@@ -1631,7 +1635,20 @@
     "copyText": "Copy the text",
     "textCopied": "Text copied",
     "path": "Where it lies",
-    "notDrawn": "kilna does not draw a file of this kind. What is known of it:"
+    "notDrawn": "kilna does not draw a file of this kind. What is known of it:",
+    "length": "Length",
+    "frame": "Picture",
+    "encoding": "Encoding",
+    "sound": "Sound",
+    "kilohertz": "{{rate}} kHz",
+    "mono": "mono",
+    "stereo": "stereo",
+    "channels_one": "{{count}} channel",
+    "channels_other": "{{count}} channels",
+    "bits_one": "{{count}}-bit",
+    "bits_other": "{{count}}-bit",
+    "frameCover": "Make this frame the cover",
+    "frameFailed": "Could not take the frame"
   },
   "folder": {
     "heading": "On disk",
@@ -4117,7 +4134,8 @@
       "copyFailed": "Could not save the copy to {{path}}: {{cause}}",
       "trashFailed": "Could not move “{{path}}” to the recycle bin: {{cause}}",
       "moveFailed": "Could not move “{{path}}”: {{cause}}. Nothing was moved: what moved before it went back.",
-      "moveStuck": "Could not move “{{path}}”: {{cause}}. What moved before it could not all go back, and stands where it went: {{stuck}}."
+      "moveStuck": "Could not move “{{path}}”: {{cause}}. What moved before it could not all go back, and stands where it went: {{stuck}}.",
+      "dragFailed": "The files could not be carried out of the window: {{cause}}"
     },
     "asset": {
       "inlineNeedsNote": "A picture in a text belongs to a note.",

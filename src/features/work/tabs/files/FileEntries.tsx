@@ -55,6 +55,7 @@ import type { Sort } from '@/components/ui/table-sort'
 import { TileButton } from '@/components/ui/tile-button'
 import { MediaPreview } from '@/components/MediaPreview'
 import { RowContextMenu, type RowAction } from '@/components/RowMenu'
+import { FOLDER_DROP, useCarry } from '@/features/work/coverCarry'
 
 interface Props {
   groups: FileGroup[]
@@ -85,7 +86,8 @@ interface Props {
   /** What a group's heading offers for the whole of it: the space's own
    *  copies moved into the work's folder at once. */
   headingAction?: (group: FileGroup) => ReactNode
-  /** A press on a picture's tile, for carrying it onto the cover. */
+  /** A press on a file that is there: a picture carried onto the cover, any
+   *  file carried out of the window (v0.202). */
   onPress?: (entry: FileEntry, event: ReactPointerEvent) => void
   /** The files chosen to do something to all at once, by key (v0.201). */
   selected?: ReadonlySet<string>
@@ -151,7 +153,12 @@ export function FileEntries({
   return (
     <div className="flex flex-col gap-3">
       {groups.map((group) => (
-        <section key={group.key} className="flex flex-col gap-2">
+        <section
+          key={group.key}
+          className="relative flex flex-col gap-2 rounded-md"
+          {...folderDrop(group)}
+        >
+          <FolderDropMark group={group} ring />
           <div className="flex min-w-0 items-center gap-2">
             <h3
               className={cn(
@@ -253,6 +260,41 @@ function ChooseBox({
   )
 }
 
+/** The press a file that is there hears: carried out, or onto the cover. */
+function pressOf(entry: FileEntry, onPress: Props['onPress']) {
+  if (onPress === undefined || entry.missing === true || isGhost(entry)) return undefined
+  return (event: ReactPointerEvent) => onPress(entry, event)
+}
+
+/** A group gathered by a folder of the work's takes the files carried onto
+ *  it (v0.202): its folder, `''` the top. */
+function folderDrop(group: FileGroup): Record<string, string> {
+  return group.by === 'place' && isFolder(group.key) ? { [FOLDER_DROP]: group.key } : {}
+}
+
+/** What a folder's group says while a file carried over it would move into
+ *  it: a ring round the group, or a word beside the table's heading. Read
+ *  apart from the list, so a carry redraws the mark and not every file. */
+function FolderDropMark({ group, ring = false }: { group: FileGroup; ring?: boolean }) {
+  const { t } = useTranslation()
+  const { folder } = useCarry()
+  if (group.by !== 'place' || folder !== group.key) return null
+  const said = (
+    <span className="rounded-xs bg-accent px-1.5 py-0.5 text-2xs font-medium text-on-accent normal-case">
+      {t('files.carry.moveHere')}
+    </span>
+  )
+  if (!ring) return said
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute -inset-1.5 flex items-start justify-end rounded-md bg-accent-soft/40 p-1 ring-2 ring-accent"
+    >
+      {said}
+    </span>
+  )
+}
+
 /** The mark of a chosen file. */
 const CHOSEN = 'bg-accent-soft ring-1 ring-accent ring-inset'
 
@@ -345,9 +387,7 @@ function EntryTile({
         aria-label={openLabel(entry)}
         onClick={(event) => press(entry, event, onOpen, onSelect)}
         onPointerDown={
-          onPress !== undefined && entry.category === 'image' && !missing && !ghost
-            ? (event) => onPress(entry, event)
-            : undefined
+          onPress !== undefined && !missing && !ghost ? (event) => onPress(entry, event) : undefined
         }
       >
         {missing ? (
@@ -443,6 +483,7 @@ function EntryRow({
   whereOf,
   selected,
   onSelect,
+  onPress,
 }: One) {
   const Icon = entry.missing === true ? FileX : CATEGORY_ICON[entry.category]
   const choosing = (selected?.size ?? 0) > 0
@@ -486,6 +527,7 @@ function EntryRow({
         className="min-w-0 justify-start truncate text-sm text-text"
         title={openLabel(entry)}
         onClick={(event) => press(entry, event, onOpen, onSelect)}
+        onPointerDown={pressOf(entry, onPress)}
       >
         <span
           className={cn(
@@ -547,10 +589,12 @@ function EntryTable({
   headingAction,
   selected,
   onSelect,
+  onPress,
 }: Pick<
   Props,
   | 'selected'
   | 'onSelect'
+  | 'onPress'
   | 'groups'
   | 'headingOf'
   | 'pathHeadings'
@@ -614,7 +658,7 @@ function EntryTable({
         </TableRow>
       </TableHead>
       {groups.map((group) => (
-        <TableBody key={group.key}>
+        <TableBody key={group.key} {...folderDrop(group)}>
           {/* The group's heading, as a row the width of the table: a
               heading of the rows under it, for a reader as for the eye. */}
           <TableRow>
@@ -632,6 +676,7 @@ function EntryTable({
               <span className="flex items-center gap-2">
                 {headingOf(group)} · {group.entries.length}
                 {headingAction?.(group)}
+                <FolderDropMark group={group} />
               </span>
             </th>
           </TableRow>
@@ -680,6 +725,7 @@ function EntryTable({
                       className="min-w-0 justify-start truncate text-sm text-text"
                       title={openLabel(entry)}
                       onClick={(event) => press(entry, event, onOpen, onSelect)}
+                      onPointerDown={pressOf(entry, onPress)}
                     >
                       <span
                         className={cn(

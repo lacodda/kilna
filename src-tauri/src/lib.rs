@@ -41,6 +41,7 @@ pub mod link;
 pub mod log;
 pub mod matcher;
 pub mod mcp;
+pub mod media_facts;
 pub mod media_kind;
 pub mod minted;
 pub mod naming;
@@ -598,10 +599,12 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::folders::work_folder,
             commands::folders::open_work_folder,
             commands::folders::read_text_file,
+            commands::folders::read_media_facts,
             commands::folders::save_file_copy,
             commands::folders::work_files,
             commands::folders::rename_work_file,
             commands::folders::move_work_files,
+            commands::folders::drag_files_out,
             commands::folders::found_again,
             commands::folders::find_duplicates,
             commands::folders::merge_files,

@@ -1,11 +1,25 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, ExternalLink, FolderOpen, Minus, Plus, X } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  FolderOpen,
+  ImageUp,
+  Minus,
+  Plus,
+  X,
+} from 'lucide-react'
 import { fileSrc } from '@/lib/api/assets'
-import { readTextFile } from '@/lib/api/folders'
+import { readMediaFacts, readTextFile } from '@/lib/api/folders'
+import { frameOf, type Frame } from '@/lib/videoFrame'
+import { say } from '@/lib/toast'
+import type { MediaFacts } from '@/lib/api/types'
 import { neighbour, opensInSystem, sightOf, type FileEntry } from '@/lib/fileList'
-import { formatBytes, formatMoment } from '@/lib/format'
+import { formatBytes, formatMoment, formatNumber } from '@/lib/format'
+import { formatSeconds } from '@/lib/timecode'
 import { humanError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -34,6 +48,9 @@ interface Props {
   onReveal: (entry: FileEntry) => void
   /** What else can be done with the file looked at: made the cover. */
   extra?: (entry: FileEntry) => ReactNode
+  /** Make the frame a clip is stopped at the work's cover (v0.202); left
+   *  out where the work wears none. */
+  onFrame?: (entry: FileEntry, frame: Frame) => void
 }
 
 /** The steps a picture is enlarged by. */
@@ -53,7 +70,15 @@ const SPEEDS = ['0.5', '0.75', '1', '1.25', '1.5', '2'] as const
  * the window being left. A sound is not here at all - it plays in the card's
  * player, where it keeps playing while the tab is looked through.
  */
-export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal, extra }: Props) {
+export function FileViewer({
+  entries,
+  current,
+  onChange,
+  onOpenOutside,
+  onReveal,
+  extra,
+  onFrame,
+}: Props) {
   const { t } = useTranslation()
   const entry = entries.find((one) => one.key === current)
   const before = entry === undefined ? undefined : neighbour(entries, entry.key, -1)
@@ -100,7 +125,7 @@ export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal
             <DialogBody scroll="held" className="gap-2">
               {/* Keyed by the file, so a picture opens at its own size and a
                   clip at its own beginning rather than at the last one's. */}
-              <Sight key={entry.key} entry={entry} />
+              <Sight key={entry.key} entry={entry} onFrame={onFrame} />
             </DialogBody>
             <DialogActions
               start={
@@ -148,12 +173,12 @@ export function FileViewer({ entries, current, onChange, onOpenOutside, onReveal
 }
 
 /** What is shown of one file. */
-function Sight({ entry }: { entry: FileEntry }) {
+function Sight({ entry, onFrame }: { entry: FileEntry; onFrame: Props['onFrame'] }) {
   switch (sightOf(entry)) {
     case 'image':
       return <Picture entry={entry} />
     case 'video':
-      return <Clip entry={entry} />
+      return <Clip entry={entry} onFrame={onFrame} />
     case 'text':
       return <Text entry={entry} />
     case 'pdf':
@@ -319,13 +344,19 @@ function Picture({ entry }: { entry: FileEntry }) {
 
 /** A clip, with its sound, its own controls - seeking, the whole screen -
  *  and how fast it plays. */
-function Clip({ entry }: { entry: FileEntry }) {
+function Clip({ entry, onFrame }: { entry: FileEntry; onFrame: Props['onFrame'] }) {
   const { t } = useTranslation()
   const [speed, setSpeed] = useState<string>('1')
   const video = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     if (video.current !== null) video.current.playbackRate = Number(speed)
   }, [speed])
+  // What the header says, and what the window learnt by opening the clip:
+  // the header is read first, the element fills what a container this does
+  // not read leaves out.
+  const header = useMediaFacts(entry)
+  const [seen, setSeen] = useState<Partial<MediaFacts>>({})
+  const facts = { ...seen, ...withoutNothing(header.data) }
 
   return (
     <>
@@ -333,14 +364,49 @@ function Clip({ entry }: { entry: FileEntry }) {
         <video
           ref={video}
           src={fileSrc(entry.path)}
+          // Read as a picture the window may hand over, for its frame.
+          crossOrigin="anonymous"
           controls
           aria-label={entry.name}
           className="max-h-full max-w-full"
+          onLoadedMetadata={(event) => {
+            const { videoWidth, videoHeight, duration } = event.currentTarget
+            setSeen({
+              width: videoWidth > 0 ? videoWidth : null,
+              height: videoHeight > 0 ? videoHeight : null,
+              duration_ms: Number.isFinite(duration) ? Math.round(duration * 1000) : null,
+            })
+          }}
         />
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        <Facts entry={entry} />
-        <span className="ml-auto flex items-center gap-2 text-xs text-dim">
+        <Facts entry={entry} extra={clipSaid(facts)} />
+        {onFrame !== undefined && (
+          <Button
+            size="sm"
+            className="ml-auto"
+            disabled={facts.width === null || facts.width === undefined}
+            onClick={() => {
+              const shown = video.current
+              if (shown === null) return
+              shown.pause()
+              frameOf(shown, entry.name).then(
+                (frame) =>
+                  frame === null ? say.warn(t('viewer.frameFailed')) : onFrame(entry, frame),
+                (cause: unknown) => say.failedTo(t('viewer.frameFailed'), cause),
+              )
+            }}
+          >
+            <ImageUp aria-hidden />
+            {t('viewer.frameCover')}
+          </Button>
+        )}
+        <span
+          className={cn(
+            'flex items-center gap-2 text-xs text-dim',
+            onFrame === undefined && 'ml-auto',
+          )}
+        >
           {t('viewer.speed')}
           <Select
             className="w-24"
@@ -407,13 +473,96 @@ function Document({ entry }: { entry: FileEntry }) {
   )
 }
 
+/** What a clip or a sound says of itself in its header, read once for a
+ *  file as it is now (v0.202). A header that cannot be read says nothing:
+ *  the line under the file is a help, never a reason for an error. */
+function useMediaFacts(entry: FileEntry, enabled = true) {
+  return useQuery({
+    queryKey: ['assets', 'media', entry.path, entry.modified ?? ''],
+    queryFn: () => readMediaFacts(entry.path),
+    enabled,
+    staleTime: Infinity,
+    retry: false,
+  })
+}
+
+/** The facts a header gave, without the ones it did not. */
+function withoutNothing(facts: MediaFacts | undefined): Partial<MediaFacts> {
+  if (facts === undefined) return {}
+  return Object.fromEntries(
+    Object.entries(facts).filter(([, value]) => value !== null),
+  ) as Partial<MediaFacts>
+}
+
+/** How long a clip or a sound runs, as a player says it: `2:05`. */
+function lengthOf(facts: Partial<MediaFacts>): string | undefined {
+  const ms = facts.duration_ms
+  return ms === null || ms === undefined ? undefined : formatSeconds(Math.round(ms / 1000))
+}
+
+/** How a clip or a sound is encoded: its picture's, then its sound's. */
+function encodingOf(facts: Partial<MediaFacts>): string | undefined {
+  const said = [facts.video, facts.audio].filter((one) => one !== null && one !== undefined)
+  return said.length === 0 ? undefined : said.join(' · ')
+}
+
+/** The size of a clip's picture: `1920×1080`. */
+function sizeOf(facts: Partial<MediaFacts>): string | undefined {
+  const { width, height } = facts
+  if (width === null || width === undefined || height === null || height === undefined) {
+    return undefined
+  }
+  return `${String(width)}×${String(height)}`
+}
+
+/** The line under a clip: its picture, how long it runs, how it is encoded. */
+function clipSaid(facts: Partial<MediaFacts>): string | undefined {
+  const said = [sizeOf(facts), lengthOf(facts), encodingOf(facts)].filter(
+    (one) => one !== undefined,
+  )
+  return said.length === 0 ? undefined : said.join(' · ')
+}
+
+/** A sound in words: `48 kHz · stereo · 24-bit`. */
+function soundOf(facts: Partial<MediaFacts>, t: TFunction): string | undefined {
+  const { sample_rate: rate, channels, bits } = facts
+  const said = [
+    rate === null || rate === undefined
+      ? undefined
+      : t('viewer.kilohertz', { rate: formatNumber(rate / 1000, rate % 1000 === 0 ? 0 : 1) }),
+    channels === null || channels === undefined
+      ? undefined
+      : channels === 1
+        ? t('viewer.mono')
+        : channels === 2
+          ? t('viewer.stereo')
+          : t('viewer.channels', { count: channels }),
+    bits === null || bits === undefined ? undefined : t('viewer.bits', { count: bits }),
+  ].filter((one) => one !== undefined)
+  return said.length === 0 ? undefined : said.join(' · ')
+}
+
+/** The rows a media file's header adds to what is known of it. */
+function mediaRows(facts: MediaFacts | undefined, t: TFunction): [string, string][] {
+  if (facts === undefined) return []
+  const rows: [string, string | undefined][] = [
+    [t('viewer.length'), lengthOf(facts)],
+    [t('viewer.frame'), sizeOf(facts)],
+    [t('viewer.encoding'), encodingOf(facts)],
+    [t('viewer.sound'), soundOf(facts, t)],
+  ]
+  return rows.filter((row): row is [string, string] => row[1] !== undefined)
+}
+
 /** What is known of a file the window cannot draw: its name, its kind, its
  *  size, when it changed and where it lies. */
 function Known({ entry }: { entry: FileEntry }) {
   const { t } = useTranslation()
+  const media = useMediaFacts(entry, entry.category === 'audio' || entry.category === 'video')
   const rows: [string, string][] = [
     [t('files.column.name'), entry.name],
     [t('files.column.type'), t(`files.category.${entry.category}`)],
+    ...mediaRows(media.data, t),
     [t('files.column.size'), formatBytes(entry.size)],
     ...(entry.modified === undefined
       ? []

@@ -18,6 +18,7 @@ import {
   type SortBy,
 } from '@/lib/fileList'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Chip, ChipGroup } from '@/components/ui/chip'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/AppSelect'
@@ -28,6 +29,10 @@ interface Props {
   /** How many files there are of each category, attached and on disk
    *  together: a chip says what ticking it would leave. */
   counts: Record<FileCategory, number>
+  /** What the files' names are searched for (v0.202), and the search
+   *  changed. */
+  query: string
+  onQuery: (query: string) => void
 }
 
 const VIEW_ICON: Record<FileView, typeof Square> = {
@@ -44,7 +49,7 @@ const VIEW_ICON: Record<FileView, typeof Square> = {
  * they are looked through together, and two bars would be two answers to
  * one question.
  */
-export function FilesToolbar({ look, onChange, counts }: Props) {
+export function FilesToolbar({ look, onChange, counts, query, onQuery }: Props) {
   const { t } = useTranslation()
   const Direction = look.descending ? ArrowDownWideNarrow : ArrowUpNarrowWide
   const direction = look.descending ? t('files.sort.descending') : t('files.sort.ascending')
@@ -55,6 +60,20 @@ export function FilesToolbar({ look, onChange, counts }: Props) {
       aria-label={t('files.arrange')}
       className="flex w-full flex-wrap items-center gap-x-3 gap-y-2"
     >
+      <Input
+        type="search"
+        className="w-48"
+        value={query}
+        placeholder={t('files.search')}
+        aria-label={t('files.search')}
+        onChange={(event) => onQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && query !== '') {
+            event.preventDefault()
+            onQuery('')
+          }
+        }}
+      />
       <ChipGroup
         multiple
         aria-label={t('files.onlyLabel')}

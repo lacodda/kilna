@@ -87,7 +87,8 @@ gone and you have moved on.
 | `Ctrl`+click / `⌘`+click | Choose one more file, or let one go |
 | `Shift`+click | Choose every file from the last one chosen to this one |
 | `Ctrl+A` / `⌘A` | Choose every file the tab shows, on any keyboard layout |
-| `Esc` | Let the chosen files go |
+| `Esc` | Let the chosen files go; stop a file being carried; clear the search box |
+| `Ctrl+V` / `⌘V` | Bring in the picture on the clipboard as a file of the work |
 
 A plain click still opens the file. What can be done to the files chosen
 stands in a bar over the list - see

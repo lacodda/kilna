@@ -86,6 +86,9 @@ regex = "1.13"
 # How much room the disk under the media folder has left (v0.201), asked of
 # the system without unsafe code of our own.
 fs4 = { version = "0.13", default-features = false, features = ["sync"] }
+# A file carried out of the window to another program (v0.202): the drag
+# is the system's own - OLE, AppKit, GTK - started from the window.
+drag = "2.1"
 
 [target.'cfg(windows)'.dependencies]
 # The flags a plugin is started with, kept beside its job object.

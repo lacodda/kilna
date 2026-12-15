@@ -17,7 +17,7 @@ import { FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tile, TileAction } from '@/components/ui/tile-button'
 import { Loaded } from '@/components/Loaded'
-import { pictureIn, readPicture, type PastedPicture } from '@/features/styles/pastedPicture'
+import { pictureIn, readPicture, type PastedPicture } from '@/lib/pastedPicture'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 interface Props {

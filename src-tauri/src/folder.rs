@@ -1689,6 +1689,23 @@ pub fn rename_on_disk(from: &Path, to: &Path) -> Result<()> {
     })
 }
 
+/// Files kilna looks at, as they are named for a program they are carried
+/// to (v0.202): each one a file under one of `places`, and at least one.
+pub fn readable_files(paths: &[String], places: &[PathBuf]) -> Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    for path in paths {
+        let file = PathBuf::from(path);
+        if !within(&file, places) || !file.is_file() {
+            return Err(Error::refused("folder.notReadable").param("path", path.clone()));
+        }
+        files.push(file);
+    }
+    if files.is_empty() {
+        return Err(Error::refused("folder.notReadable").param("path", String::new()));
+    }
+    Ok(files)
+}
+
 /// Copy a file kilna looks at to a place the person chose - "save a copy".
 /// Only a file under one of `places`; where it goes is the person's answer
 /// to the system's own dialog, which has already asked about writing over.

@@ -7,6 +7,7 @@ import type {
   FilesConfig,
   FolderFile,
   FolderMove,
+  MediaFacts,
   MediaMovePlan,
   MediaMoved,
   MediaMoveRequest,
@@ -44,6 +45,9 @@ export const openMedia = (path: string) => invoke<void>('open_media', { path })
     the media folder or among the workspace's own files, and only so much
     of it - the answer says when there is more. */
 export const readTextFile = (path: string) => invoke<TextFile>('read_text_file', { path })
+
+/** What a clip or a sound says of itself in its header (v0.202). */
+export const readMediaFacts = (path: string) => invoke<MediaFacts>('read_media_facts', { path })
 /** Save a copy of a file kilna looks at where the person chose. */
 export const saveFileCopy = (source: string, destination: string) =>
   invoke<void>('save_file_copy', { source, destination })
@@ -60,6 +64,11 @@ export const renameWorkFile = (workId: string, path: string, name: string) =>
  *  not there (v0.201); answers how many moved. One undo takes them back. */
 export const moveWorkFiles = (workId: string, paths: string[], into: string) =>
   invoke<number>('move_work_files', { workId, paths, into })
+/** Carry files out of the window to another program (v0.202), drawn under
+ *  the pointer by `picture`, a PNG; answers whether they were let go
+ *  somewhere that took them. Started while the button is still down. */
+export const dragFilesOut = (paths: string[], picture: number[] | null) =>
+  invoke<boolean>('drag_files_out', { paths, picture })
 /** The files of a work's folder a missing file of it may be now. */
 export const foundAgain = (workId: string, assetId: string) =>
   invoke<FolderFile[]>('found_again', { workId, assetId })

@@ -154,6 +154,21 @@ pub fn read_text_file(state: State<'_, AppState>, path: String) -> Result<folder
     folder::read_text(Path::new(&path), &places(&state)?)
 }
 
+/// What a clip or a sound says of itself, for the viewer's line under it
+/// (v0.202, task 3213): read from its header, only where kilna looks.
+#[tauri::command(async)]
+pub fn read_media_facts(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<crate::media_facts::MediaFacts> {
+    let file = folder::readable_files(std::slice::from_ref(&path), &places(&state)?)?;
+    crate::media_facts::read(&file[0]).map_err(|cause| {
+        Error::refused("folder.readFailed")
+            .param("path", path)
+            .param("cause", cause.to_string())
+    })
+}
+
 /// Save a copy of a file kilna looks at where the person said.
 #[tauri::command(async)]
 pub fn save_file_copy(
@@ -166,6 +181,77 @@ pub fn save_file_copy(
         &places(&state)?,
         Path::new(&destination),
     )
+}
+
+/// Carry files out of the window to wherever they are let go - a folder of
+/// the system's file manager, an editor's timeline, a chat (v0.202, task
+/// 3209) - and answer whether they were let go somewhere that took them.
+///
+/// The drag is the system's: it is started on the window's own thread, the
+/// one the system lets start one, while the button that began it is still
+/// down. On Windows that call holds until the files are let go; elsewhere
+/// it returns at once and says so later - either way this answers when it
+/// is over. Only files kilna looks at go: under the media folder or the
+/// space's own files. `picture` is what is drawn under the pointer, a PNG;
+/// without one, kilna's own mark.
+#[tauri::command(async)]
+pub fn drag_files_out(
+    window: tauri::WebviewWindow,
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+    picture: Option<Vec<u8>>,
+) -> Result<bool> {
+    let files = folder::readable_files(&paths, &places(&state)?)?;
+    let picture = picture
+        .filter(|bytes| bytes.starts_with(PNG))
+        .unwrap_or_else(|| MARK.to_vec());
+    let (tell, heard) = std::sync::mpsc::channel::<std::result::Result<bool, String>>();
+    let on = window.clone();
+    window
+        .run_on_main_thread(move || {
+            let told = tell.clone();
+            let done = move |result: drag::DragResult, _: drag::CursorPosition| {
+                let _ = told.send(Ok(matches!(result, drag::DragResult::Dropped)));
+            };
+            if let Err(cause) = start_drag(&on, files, picture, done) {
+                let _ = tell.send(Err(cause));
+            }
+        })
+        .map_err(|cause| Error::refused("folder.dragFailed").param("cause", cause.to_string()))?;
+    match heard.recv() {
+        Ok(Ok(dropped)) => Ok(dropped),
+        Ok(Err(cause)) => Err(Error::refused("folder.dragFailed").param("cause", cause)),
+        // The window went before the drag said how it ended.
+        Err(_) => Ok(false),
+    }
+}
+
+/// What every PNG begins with: a picture that is not one is not handed to
+/// the system, which on macOS stops the program on it.
+const PNG: &[u8] = b"\x89PNG\r\n\x1a\n";
+
+/// kilna's mark, drawn under the pointer for a file with no picture.
+const MARK: &[u8] = include_bytes!("../../icons/32x32.png");
+
+/// The system's drag of `files`, from the window, on its own thread.
+fn start_drag(
+    window: &tauri::WebviewWindow,
+    files: Vec<std::path::PathBuf>,
+    picture: Vec<u8>,
+    done: impl Fn(drag::DragResult, drag::CursorPosition) + Send + 'static,
+) -> std::result::Result<(), String> {
+    let item = drag::DragItem::Files(files);
+    let image = drag::Image::Raw(picture);
+    let options = drag::Options::default();
+    #[cfg(target_os = "linux")]
+    {
+        let gtk = window.gtk_window().map_err(|cause| cause.to_string())?;
+        drag::start_drag(&gtk, item, image, done, options).map_err(|cause| cause.to_string())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        drag::start_drag(window, item, image, done, options).map_err(|cause| cause.to_string())
+    }
 }
 
 /// The folder of a work that is there, or why it is not.
