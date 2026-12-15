@@ -287,53 +287,90 @@ fn parts() -> Ingredients {
 /// and without: the prompt's words and the scheme's shapes agree. The depth
 /// turns with the size and the crop rather than multiplying them: each place
 /// meets each depth in every layout and shape, many times over.
+///
+/// A hundred thousand prompts and schemes, each needed: the walk is shared
+/// out over a thread for each shape and layout, and what is the same for
+/// all of them - the parts of the cover and its colours - is built once.
 #[test]
 fn the_scheme_and_the_prompt_agree_in_every_combination() {
+    let parts = parts();
+    let colours = super::framing::Colours::on(Some("#EFEBE3"), Some("#FF2E63"));
+    let walks: Vec<(usize, std::collections::BTreeSet<(String, String)>)> =
+        std::thread::scope(|scope| {
+            let walkers: Vec<_> = SHAPES
+                .into_iter()
+                .flat_map(|raw| Layout::ALL.into_iter().map(move |layout| (raw, layout)))
+                .map(|(raw, layout)| {
+                    let (parts, colours) = (&parts, &colours);
+                    scope.spawn(move || walk(Shape::parse(raw).unwrap(), layout, parts, colours))
+                })
+                .collect();
+            walkers
+                .into_iter()
+                .map(|walker| {
+                    walker
+                        .join()
+                        .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+                })
+                .collect()
+        });
+    let checked: usize = walks.iter().map(|(checked, _)| checked).sum();
+    let met: std::collections::BTreeSet<_> = walks.into_iter().flat_map(|(_, met)| met).collect();
+    assert_eq!(checked, 3 * 8 * 13 * 6 * 5 * 3 * 3 * 2);
+    assert_eq!(met.len(), 13 * 3, "every place meets every depth");
+}
+
+/// One shape and layout's share of the walk: how many it checked, and which
+/// places met which depths.
+fn walk(
+    shape: Shape,
+    layout: Layout,
+    parts: &Ingredients,
+    colours: &super::framing::Colours,
+) -> (usize, std::collections::BTreeSet<(String, String)>) {
     let mut checked = 0;
     let mut met = std::collections::BTreeSet::new();
-    for raw in SHAPES {
-        let shape = Shape::parse(raw).unwrap();
-        for layout in Layout::ALL {
-            for place in Place::ALL {
-                for (s, size) in Size::ALL.into_iter().enumerate() {
-                    for (c, crop) in Crop::ALL.into_iter().enumerate() {
-                        let depth = Depth::ALL[(s + c) % Depth::ALL.len()];
-                        met.insert((format!("{place:?}"), format!("{depth:?}")));
-                        for column in Column::ALL {
-                            for row in Row::ALL {
-                                for accent in [false, true] {
-                                    let framing = Framing {
-                                        layout,
-                                        column,
-                                        row,
-                                        size,
-                                        crop,
-                                        place,
-                                        depth,
-                                    };
-                                    agree(shape, framing, accent);
-                                    checked += 1;
-                                }
-                            }
+    for place in Place::ALL {
+        for (s, size) in Size::ALL.into_iter().enumerate() {
+            for (c, crop) in Crop::ALL.into_iter().enumerate() {
+                let depth = Depth::ALL[(s + c) % Depth::ALL.len()];
+                met.insert((format!("{place:?}"), format!("{depth:?}")));
+                for column in Column::ALL {
+                    for row in Row::ALL {
+                        for accent in [false, true] {
+                            let framing = Framing {
+                                layout,
+                                column,
+                                row,
+                                size,
+                                crop,
+                                place,
+                                depth,
+                            };
+                            agree_with(shape, framing, accent, parts, colours);
+                            checked += 1;
                         }
                     }
                 }
             }
         }
     }
-    assert_eq!(checked, 3 * 8 * 13 * 6 * 5 * 3 * 3 * 2);
-    assert_eq!(met.len(), 13 * 3, "every place meets every depth");
+    (checked, met)
 }
 
-fn agree(shape: Shape, framing: Framing, accent: bool) {
+fn agree_with(
+    shape: Shape,
+    framing: Framing,
+    accent: bool,
+    parts: &Ingredients,
+    colours: &super::framing::Colours,
+) {
     let cover = cover_with(framing, accent);
-    let parts = parts();
-    let picture = prompt::build(&cover, Target::Cover, shape, &parts).picture;
-    let colours = super::framing::Colours::on(Some("#EFEBE3"), Some("#FF2E63"));
+    let picture = prompt::build(&cover, Target::Cover, shape, parts).picture;
     let scheme = framing.scheme(super::framing::Drawing {
         shape,
         lettering: true,
-        colours: &colours,
+        colours,
         subject: parts.subject,
         disc: accent,
         mark: None,
