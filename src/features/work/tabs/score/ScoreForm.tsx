@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import type { Score, Work } from '@/lib/api/types'
 import { scoreWork } from '@/lib/api/scores'
+import { clearScoreDraft, readScoreDraft, writeScoreDraft } from '@/lib/drafts'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -47,16 +48,29 @@ interface Props {
  * every new score an edit of the old one - an anchor the eye cannot unsee,
  * which is the bias judging blind exists to take away - and it made "am I
  * reading or judging" a question the panel had to answer in small print.
+ *
+ * What is marked and not yet recorded is kept (v0.198, `lib/drafts`): going
+ * to Overview, to the calendar, or closing the window and coming back finds
+ * the scales as they were left, until the score is recorded or discarded.
  */
 export function ScoreForm({ workId, trail, trend, work, scored, rater, onRater, onSaved }: Props) {
   const { t } = useTranslation()
   const { axes, tiers, version_roles: roles } = useVocabulary(workId)
 
-  const [values, setValues] = useState<Record<string, number>>({})
-  const [note, setNote] = useState('')
+  // Read once, on the way in: the form is drawn anew for every new score.
+  const [kept] = useState(() => readScoreDraft(workId))
+  const [values, setValues] = useState<Record<string, number>>(kept?.axes ?? {})
+  const [note, setNote] = useState(kept?.note ?? '')
   // Empty means "the default below", not "no version": the choice is only
   // stored once the person makes one.
-  const [chosen, setChosen] = useState('')
+  const [chosen, setChosen] = useState(kept?.version ?? '')
+  // Recorded or discarded: nothing is left to keep, and the effect below
+  // must not write the last marks back as the form goes.
+  const [done, setDone] = useState(false)
+
+  useEffect(() => {
+    if (!done) writeScoreDraft(workId, { axes: values, note, version: chosen })
+  }, [workId, values, note, chosen, done])
 
   const versions = useQuery(queries.versions(workId))
   // Only a draft of the work can be judged - not its review, its critique or
@@ -83,10 +97,20 @@ export function ScoreForm({ workId, trail, trend, work, scored, rater, onRater, 
     failure: 'toast.scoreSaveFailed',
     refresh: refresh.score(workId),
     onSuccess: () => {
+      setDone(true)
+      clearScoreDraft(workId)
       say.ok(t('toast.scoreSaved'))
       onSaved()
     },
   })
+
+  const discard = () => {
+    clearScoreDraft(workId)
+    setValues({})
+    setNote('')
+    setChosen('')
+  }
+  const begun = filled > 0 || note.trim() !== ''
 
   const mark = (key: string) => (next: number | undefined) =>
     setValues((current) => {
@@ -111,13 +135,23 @@ export function ScoreForm({ workId, trail, trend, work, scored, rater, onRater, 
           work={work}
           scored={scored}
           action={
-            <Button
-              variant="primary"
-              disabled={filled === 0 || save.isPending}
-              onClick={() => save.mutate()}
-            >
-              {t('score.save')}
-            </Button>
+            <>
+              {/* Said where the button is, as the version form says it: the
+                  marks wait here for the score to be recorded. */}
+              {begun && <span className="text-xs text-faint">{t('score.kept')}</span>}
+              {begun && (
+                <Button variant="ghost" disabled={save.isPending} onClick={discard}>
+                  {t('score.discard')}
+                </Button>
+              )}
+              <Button
+                variant="primary"
+                disabled={filled === 0 || save.isPending}
+                onClick={() => save.mutate()}
+              >
+                {t('score.save')}
+              </Button>
+            </>
           }
         />
       }

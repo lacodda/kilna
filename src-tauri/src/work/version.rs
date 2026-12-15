@@ -605,8 +605,8 @@ pub fn update_body_at(conn: &Connection, id: &str, body: &str, at: &str) -> Resu
     }
 
     conn.execute(
-        "UPDATE work_version SET body = ?2 WHERE id = ?1",
-        params![id, body],
+        "UPDATE work_version SET body = ?2, edited_at = ?3 WHERE id = ?1",
+        params![id, body, at],
     )?;
     // The work moved too: its summary, its place in "recently edited", the
     // catalogue's sort by change all read `updated_at`.

@@ -66,8 +66,11 @@ pub struct ScoredWork {
     /// True when `tier` is the person's, not the score's.
     pub tier_pinned: bool,
     pub scored_at: Option<String>,
-    /// True when the work has changed since it was last scored — the score
-    /// describes an older draft.
+    /// True when the text has moved on since it was last scored - a version
+    /// written, or a draft rewritten, after it - so the score describes an
+    /// older draft. A status, a tag or a name changing is not the text moving
+    /// (v0.198): keeping a score restates the work, and the score read "out of
+    /// date" the moment it was kept.
     pub stale: bool,
     /// How many releases of this work have gone out.
     pub released: i64,
@@ -384,7 +387,11 @@ pub fn catalogue(conn: &Connection, profile_id: &str) -> Result<Vec<ScoredWork>>
     let mut statement = conn.prepare(&format!(
         "SELECT w.id, w.title, w.kind, w.status, s.total,
                 coalesce(w.tier_pinned, s.tier) AS tier, s.scored_at,
-                s.scored_at IS NOT NULL AND w.updated_at > s.scored_at AS stale,
+                s.scored_at IS NOT NULL AND EXISTS (
+                    SELECT 1 FROM work_version v
+                     WHERE v.work_id = w.id{excluded}
+                       AND coalesce(v.edited_at, v.created_at) > s.scored_at
+                ) AS stale,
                 (SELECT count(*) FROM release r
                   WHERE r.work_id = w.id AND r.status = 'released') AS released,
                 (SELECT count(*) FROM release r
@@ -1183,7 +1190,47 @@ mod tests {
     }
 
     #[test]
-    fn a_work_edited_after_scoring_is_marked_stale() {
+    fn a_score_goes_stale_when_the_text_moves_on_and_not_before() {
+        let (conn, profile_id) = fixtures::workspace();
+        let work_id = a_work(&conn, &profile_id, "Subject");
+        // An earlier draft, and the current one the score reads and freezes.
+        let draft = fixtures::version(&conn, &work_id, "lyrics", "first lines");
+        fixtures::version(&conn, &work_id, "lyrics", "second lines");
+        create(
+            &conn,
+            &work_id,
+            NewScore {
+                axes: axes(json!({ "hook": 8 })),
+                version_id: None,
+                note: None,
+                rater: None,
+            },
+        )
+        .unwrap();
+        let stale = |conn: &Connection| catalogue(conn, &profile_id).unwrap()[0].stale;
+        assert!(!stale(&conn));
+
+        // The work touched - its status, its tags - is not the text moving.
+        conn.execute(
+            "UPDATE work SET updated_at = '2099-01-01T00:00:00.000Z', status = 'scored' WHERE id = ?1",
+            params![work_id],
+        )
+        .unwrap();
+        assert!(!stale(&conn), "keeping a score must not make it stale");
+
+        // An unjudged draft rewritten in place after the score is.
+        crate::work::version::update_body_at(
+            &conn,
+            &draft.id,
+            "first lines, rewritten",
+            "2099-01-01T00:00:00.000Z",
+        )
+        .unwrap();
+        assert!(stale(&conn), "the score describes an older draft");
+    }
+
+    #[test]
+    fn a_version_written_after_the_score_makes_it_stale() {
         let (conn, profile_id) = fixtures::workspace();
         let work_id = a_work(&conn, &profile_id, "Subject");
         create(
@@ -1197,19 +1244,15 @@ mod tests {
             },
         )
         .unwrap();
+        assert!(!catalogue(&conn, &profile_id).unwrap()[0].stale);
 
-        let fresh = catalogue(&conn, &profile_id).unwrap();
-        assert!(!fresh[0].stale);
-
-        // Touch the work after the score was taken.
+        fixtures::version(&conn, &work_id, "lyrics", "a second draft");
         conn.execute(
-            "UPDATE work SET updated_at = '2099-01-01T00:00:00Z' WHERE id = ?1",
+            "UPDATE work_version SET created_at = '2099-01-01T00:00:00.000Z' WHERE work_id = ?1",
             params![work_id],
         )
         .unwrap();
-
-        let stale = catalogue(&conn, &profile_id).unwrap();
-        assert!(stale[0].stale, "the score describes an older draft");
+        assert!(catalogue(&conn, &profile_id).unwrap()[0].stale);
     }
 
     #[test]

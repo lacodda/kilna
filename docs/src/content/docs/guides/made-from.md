@@ -45,6 +45,12 @@ one step:
   [Planning a release](/kilna/guides/planning-a-release/#what-it-goes-out-under));
 - the new work opens on its **Cover** tab.
 
+What the assistant will write once the work is made - the release meta, the
+ideas for its cover - is said under each entry of the menu, before you pick
+one. From the click on, a note in the corner says what is being made; when it
+is, the same note says what was made, that you are on its cover, and offers
+**Back to** the song in one press.
+
 ## Making a work from another
 
 On any card, the **Links** tab ends with one button per other kind of work

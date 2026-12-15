@@ -84,8 +84,11 @@ pub struct Hit {
     pub work_title: String,
     /// What to show as the hit's own line: a title, or the matching text.
     pub title: String,
-    /// Where it came from: `lyrics · Revision 2`, `note`, `assistant`.
-    pub detail: String,
+    /// Where it came from, in the record's own terms: a role and a revision,
+    /// a kind and a status. The window says it in the profile's words and its
+    /// own language (v0.198) - the palette read "song · scored" and
+    /// "lyrics · v2" where every other screen says what the profile calls them.
+    pub about: About,
     /// Rank within its kind — lower sorts first.
     pub rank: i64,
     /// The card a fact belongs to: what opening the hit shows.
@@ -99,6 +102,36 @@ pub struct Hit {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub excerpt: Option<String>,
+}
+
+/// Where a hit came from: the keys the profile and the record name it by, for
+/// the window to put into words.
+#[derive(Debug, Clone, PartialEq, Serialize, ts_rs::TS)]
+#[serde(tag = "type", rename_all = "lowercase")]
+#[ts(rename = "HitAbout")]
+pub enum About {
+    /// A work: its kind and its status, as the profile keys them.
+    Work { kind: String, status: String },
+    /// A draft: its role, its revision, and the name a person gave it.
+    Version {
+        role: String,
+        revision: i64,
+        label: Option<String>,
+    },
+    /// A note of the profile's kind `kind`.
+    Note { kind: String },
+    /// A line of a chat: `user` or `assistant`.
+    Message { role: String },
+    /// A comment: the channel, free text, and who wrote it.
+    Comment {
+        channel: String,
+        author: Option<String>,
+    },
+    /// A fact of a card: the card's kind and its title.
+    Fact {
+        card_kind: String,
+        card_title: String,
+    },
 }
 
 /// How many hits of each kind are worth showing.
@@ -305,7 +338,10 @@ fn describe(
                 // A work's own line is its title, not the snippet: the point of
                 // finding a work is recognising it.
                 title,
-                detail: format!("{kind_key} · {status}"),
+                about: About::Work {
+                    kind: kind_key,
+                    status,
+                },
                 rank: 0,
                 card_id: None,
                 excerpt: None,
@@ -331,12 +367,13 @@ fn describe(
                 work_id: work.clone(),
                 work_title,
                 // The line it was found in, not the version's name: the name is
-                // in the detail, and what was searched for is the text.
+                // in `about`, and what was searched for is the text.
                 title: one_line(snippet),
-                detail: format!(
-                    "{role} · {}",
-                    label.unwrap_or_else(|| format!("v{revision}"))
-                ),
+                about: About::Version {
+                    role,
+                    revision,
+                    label,
+                },
                 rank: 0,
                 card_id: None,
                 excerpt: None,
@@ -361,7 +398,7 @@ fn describe(
                 work_id: work.clone(),
                 work_title,
                 title: title.unwrap_or_else(|| one_line(snippet)),
-                detail: note_kind,
+                about: About::Note { kind: note_kind },
                 rank: 0,
                 card_id: None,
                 excerpt: None,
@@ -382,7 +419,7 @@ fn describe(
                 work_id: work.clone(),
                 work_title,
                 title: one_line(snippet),
-                detail: role,
+                about: About::Message { role },
                 rank: 0,
                 card_id: None,
                 excerpt: None,
@@ -408,10 +445,7 @@ fn describe(
                 work_id: work.clone(),
                 work_title,
                 title: one_line(snippet),
-                detail: match author {
-                    Some(author) => format!("{channel} · {author}"),
-                    None => channel,
-                },
+                about: About::Comment { channel, author },
                 rank: 0,
                 card_id: None,
                 excerpt: None,
@@ -438,7 +472,10 @@ fn describe(
                 work_id: None,
                 work_title: String::new(),
                 title: one_line(snippet),
-                detail: format!("{card_kind} · {card_title}"),
+                about: About::Fact {
+                    card_kind,
+                    card_title,
+                },
                 rank: 0,
                 card_id: Some(card_id),
                 excerpt: None,
@@ -861,7 +898,13 @@ mod tests {
                 .find(|hit| hit.kind == Kind::Comment)
                 .unwrap_or_else(|| panic!("`{query}` should find the comment"));
             assert_eq!(hit.entity_id, kept.id);
-            assert_eq!(hit.detail, "main · harbourwatcher");
+            assert_eq!(
+                hit.about,
+                About::Comment {
+                    channel: "main".into(),
+                    author: Some("harbourwatcher".into()),
+                }
+            );
         }
     }
 

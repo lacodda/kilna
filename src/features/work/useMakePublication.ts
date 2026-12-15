@@ -43,6 +43,10 @@ interface Makeable {
   /** An experiment that reworks the source (v0.95), not a publication of it:
    *  offered where anything may be made, left out where publications are. */
   lab: boolean
+  /** What the assistant starts writing once it is made - the release's
+   *  meta, ideas for the cover - said before the click (v0.198); empty when
+   *  nothing follows. */
+  follows: string
 }
 
 export interface MakePublication {
@@ -52,6 +56,14 @@ export interface MakePublication {
   make: (kind: string, door?: string) => void
   /** The kind being made, while it is. */
   making: string | null
+}
+
+/** What is made, and the toast saying so from the moment it is asked. */
+interface Asked {
+  kind: string
+  door?: string
+  /** The `pending` toast the outcome settles. */
+  toast: string
 }
 
 /** What the gesture came back with: the work, and whether the meta and the
@@ -84,6 +96,12 @@ interface Outcome {
  * condition: an assistant that is not there, or a task already running,
  * leaves the work made and says why either did not start, in a toast that
  * warns rather than fails.
+ *
+ * Said from the click on (v0.198): a toast at once names what is being made
+ * and what the assistant will write after it, then turns into what was made,
+ * where it opened, and the way back to the source. The card used to change
+ * under the person after a second of nothing, to another work on its cover,
+ * and the background runs were told of only once they were going.
  */
 export function useMakePublication(source: Work): MakePublication {
   const { t, i18n } = useTranslation()
@@ -108,6 +126,22 @@ export function useMakePublication(source: Work): MakePublication {
   // reworked on a board of its own (ADR 0061).
   const labs = labKindsFor(config, source.kind)
 
+  // What the assistant is set writing after a work of `kind` is made, as
+  // the gesture below decides it - the profile's release action for a kind
+  // with doors, and the cover's ideas for a kind with a cover.
+  const followsOf = (kind: string): string => {
+    const vocabulary = vocabularyOf(config, kind)
+    const runs: string[] = []
+    if (vocabulary.release_kinds.length > 0 && releaseActionOf(config, kind) !== undefined) {
+      runs.push(t('publications.followMeta'))
+    }
+    const count = ideasOnMake(config)
+    if (vocabulary.cover && count > 0 && coverActionOf(config, kind) !== undefined) {
+      runs.push(t('publications.followIdeas', { count }))
+    }
+    return runs.length === 0 ? '' : t('publications.follows', { list: runs.join(', ') })
+  }
+
   const kinds: Makeable[] = offered.map((kind) => {
     const word = wordOf(sayLabel(kind.label), i18n.language)
     const said = { kind: word, context: takesAn(word) ? 'an' : undefined }
@@ -118,6 +152,7 @@ export function useMakePublication(source: Work): MakePublication {
       description: doorsOf(doors, sayLabel),
       places: doors.map((door) => ({ key: door.key, label: doorsOf([door], sayLabel) })),
       lab: false,
+      follows: followsOf(kind.key),
     }
   })
   for (const key of labs) {
@@ -130,6 +165,7 @@ export function useMakePublication(source: Work): MakePublication {
       description: t('trials.makeExperimentHint'),
       places: [],
       lab: true,
+      follows: '',
     })
   }
 
@@ -142,7 +178,7 @@ export function useMakePublication(source: Work): MakePublication {
   })
 
   const mutation = useAppMutation({
-    mutationFn: async ({ kind, door }: { kind: string; door?: string }): Promise<Outcome> => {
+    mutationFn: async ({ kind, door }: Asked): Promise<Outcome> => {
       const made = await deriveWork(source.id, kind, i18n.language, { door })
       const outcome: Outcome = { made, started: false, refused: null, ideas: 0, ideasRefused: null }
       const action = releaseActionOf(config, kind)
@@ -169,7 +205,13 @@ export function useMakePublication(source: Work): MakePublication {
       }
       return outcome
     },
-    failure: 'publications.makeFailed',
+    // Said where the toast that asked stood, rather than in a second one.
+    onError: (cause, { toast }) =>
+      say.settle(toast, {
+        type: 'error',
+        title: t('publications.makeFailed'),
+        description: humanError(cause),
+      }),
     refresh: [
       keys.works,
       keys.catalogue,
@@ -181,7 +223,7 @@ export function useMakePublication(source: Work): MakePublication {
       keys.activeTasks,
       keys.allChats,
     ],
-    onSuccess: ({ made, started, refused, ideas, ideasRefused }) => {
+    onSuccess: ({ made, started, refused, ideas, ideasRefused }, { toast }) => {
       const vocabulary = vocabularyOf(config, made.work.kind)
       const door =
         vocabulary.release_kinds.find((one) => one.key === made.door) ?? vocabulary.release_kinds[0]
@@ -191,19 +233,27 @@ export function useMakePublication(source: Work): MakePublication {
           : t(started ? 'publications.madeWriting' : 'publications.madeRelease', {
               door: sayLabel(door.label),
             })
-      // What was made is the headline, and what came with it is the line.
-      say.ok(
-        t('publications.made', { title: made.work.title }),
-        ideas > 0 ? `${said} ${t('publications.madeIdeas', { count: ideas })}` : said,
-      )
+      // Straight to where the next decision is: the cover, for a kind that
+      // has one to write; the card itself otherwise.
+      const cover = vocabulary.cover
+      // What was made is the headline; where it opened and what came with
+      // it are the line, and the source is one press away.
+      const landed = t(cover ? 'publications.landedCover' : 'publications.landedCard')
+      const came = ideas > 0 ? `${said} ${t('publications.madeIdeas', { count: ideas })}` : said
+      say.settle(toast, {
+        type: 'success',
+        title: t('publications.made', { title: made.work.title }),
+        description: `${landed} ${came}`,
+        action: {
+          label: t('publications.backToSource', { title: source.title }),
+          onAct: () => void navigate(`/works/${source.id}`),
+        },
+      })
       if (refused !== null) say.warn(t('publications.metaNotStarted'), humanError(refused))
       if (ideasRefused !== null) {
         say.warn(t('publications.ideasNotStarted'), humanError(ideasRefused))
       }
 
-      // Straight to where the next decision is: the cover, for a kind that
-      // has one to write; the card itself otherwise.
-      const cover = vocabulary.cover
       void navigate(`/works/${made.work.id}${cover ? '/cover' : ''}`)
     },
   })
@@ -211,8 +261,24 @@ export function useMakePublication(source: Work): MakePublication {
   return {
     kinds,
     make: (kind, door) => {
-      if (labs.includes(kind)) experiment.mutate(undefined)
-      else mutation.mutate({ kind, door })
+      if (labs.includes(kind)) {
+        experiment.mutate(undefined)
+        return
+      }
+      const made = kinds.find((one) => one.key === kind)
+      const word = wordOf(
+        sayLabel(config.work_kinds.find((one) => one.key === kind)?.label),
+        i18n.language,
+      )
+      const toast = say.pending(
+        t('publications.making', {
+          kind: word,
+          title: source.title,
+          context: takesAn(word) ? 'an' : undefined,
+        }),
+        made === undefined || made.follows === '' ? undefined : made.follows,
+      )
+      mutation.mutate({ kind, door, toast })
     },
     making: experiment.isPending
       ? (labs[0] ?? null)

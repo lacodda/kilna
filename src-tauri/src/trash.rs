@@ -156,6 +156,15 @@ pub struct Deletion {
     pub entity_id: String,
     /// What it was: a work's title, a note's opening words.
     pub label: String,
+    /// For what is named by the profile's keys rather than by a person - a
+    /// draft by its role, a release by its door, a score by its tier - the
+    /// keys themselves, for the window to say in the profile's words
+    /// (v0.198). The label was written once, at deletion, out of those keys:
+    /// "lyrics 13", "short", "Scene 4". Read out of the snapshot, so entries
+    /// trashed before this say it in words too.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub name: Option<Naming>,
     /// Where it came from — the parent work's title, when it had one.
     pub origin: Option<String>,
     /// The work it is, or the work it belonged to: what the screen draws the
@@ -169,6 +178,28 @@ pub struct Deletion {
     /// Whether restoring would work right now. A version whose work is itself in
     /// the trash cannot come back alone.
     pub restorable: bool,
+}
+
+/// The keys an entry is named by, when the profile's words name it.
+#[derive(Debug, Clone, PartialEq, Serialize, ts_rs::TS)]
+#[serde(tag = "type", rename_all = "lowercase")]
+#[ts(rename = "DeletionName")]
+pub enum Naming {
+    /// A draft: its role and revision, and the name a person gave it.
+    Version {
+        role: String,
+        revision: i64,
+        label: Option<String>,
+    },
+    /// A score: the tier it reached and its total.
+    Score { tier: Option<String>, total: f64 },
+    /// A release: the door it goes out through.
+    Release { kind: String },
+    /// A scene: its number and the part it plays against.
+    Scene {
+        position: i64,
+        section: Option<String>,
+    },
 }
 
 /// Tables captured for an entity, parents before children.
@@ -1230,6 +1261,7 @@ pub fn list(conn: &Connection, profile_id: &str) -> Result<Vec<Deletion>> {
                     _ => work_in(entity, &snapshot),
                 };
                 Ok(Deletion {
+                    name: naming_in(entity, &snapshot),
                     restorable: missing_parent(conn, entity, &snapshot)?.is_none(),
                     id,
                     entity,
@@ -1274,6 +1306,40 @@ fn work_in(entity: Entity, snapshot: &Map<String, Value>) -> Option<String> {
             Value::String(work_id) => Some(work_id.clone()),
             _ => None,
         },
+        _ => None,
+    }
+}
+
+/// The keys the captured row is named by, for the entities the profile's
+/// words name. `None` for the rest, and for a snapshot missing what it needs:
+/// the label written at deletion still says something.
+fn naming_in(entity: Entity, snapshot: &Map<String, Value>) -> Option<Naming> {
+    let Value::Object(row) = snapshot.get(entity.table())?.as_array()?.first()? else {
+        return None;
+    };
+    let text = |key: &str| {
+        row.get(key)
+            .and_then(Value::as_str)
+            .filter(|value| !value.trim().is_empty())
+            .map(str::to_owned)
+    };
+    match entity {
+        Entity::Version => Some(Naming::Version {
+            role: text("role")?,
+            revision: row.get("revision")?.as_i64()?,
+            label: text("label"),
+        }),
+        Entity::Score => Some(Naming::Score {
+            tier: text("tier"),
+            total: row.get("total")?.as_f64()?,
+        }),
+        Entity::Release => Some(Naming::Release {
+            kind: text("kind")?,
+        }),
+        Entity::Scene => Some(Naming::Scene {
+            position: row.get("position")?.as_i64()?,
+            section: text("section"),
+        }),
         _ => None,
     }
 }
@@ -1898,7 +1964,38 @@ mod tests {
 
         discard(&conn, Entity::Version, &draft.id).unwrap();
 
-        assert_eq!(list(&conn, &profile_id).unwrap()[0].label, "lyrics 1");
+        let listed = &list(&conn, &profile_id).unwrap()[0];
+        assert_eq!(listed.label, "lyrics 1");
+        // And by the keys themselves, for the window to say in the
+        // profile's words rather than as `lyrics 1` (v0.198).
+        assert_eq!(
+            listed.name,
+            Some(Naming::Version {
+                role: "lyrics".into(),
+                revision: 1,
+                label: None,
+            })
+        );
+    }
+
+    #[test]
+    fn a_score_and_a_release_are_named_by_their_keys_for_the_window() {
+        let (conn, profile_id) = fixtures::workspace();
+        let work = work::create(&conn, &profile_id, song("Keyed")).unwrap();
+        let scored = fixtures::score(&conn, &work.id, serde_json::json!({ "hook": 8 }));
+        discard(&conn, Entity::Score, &scored.id).unwrap();
+
+        match &list(&conn, &profile_id).unwrap()[0].name {
+            Some(Naming::Score { tier, total }) => {
+                assert_eq!(tier, &scored.tier);
+                assert!((total - scored.total).abs() < 1e-9);
+            }
+            other => panic!("a score is named by its tier and total, got {other:?}"),
+        }
+
+        // What a person wrote names itself: a work has no keys to say.
+        discard(&conn, Entity::Work, &work.id).unwrap();
+        assert_eq!(list(&conn, &profile_id).unwrap()[0].name, None);
     }
 
     #[test]

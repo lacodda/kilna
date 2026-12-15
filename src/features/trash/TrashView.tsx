@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { emptyTrash, purgeDeletion, restoreDeletion } from '@/lib/api/trash'
-import type { DeletedEntity, Deletion } from '@/lib/api/types'
+import type { TFunction } from 'i18next'
+import type { DeletedEntity, Deletion, ProfileConfig } from '@/lib/api/types'
 import { coverStyle } from '@/lib/cover'
 import { clearDraftsFor } from '@/lib/drafts'
 import { keys } from '@/lib/query/keys'
@@ -29,6 +30,8 @@ import { cn } from '@/lib/utils'
 import { formatStamp } from '@/lib/format'
 import { useEntryState, useKeptScroll } from '@/lib/trail'
 import { useDebounced } from '@/lib/useDebounced'
+import { useProfile } from '@/lib/useProfile'
+import { deletionWords } from '@/lib/keysInWords'
 import { Chip, ChipGroup } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
 
@@ -76,10 +79,19 @@ const kindOfChip = (chip: string | undefined) =>
     ? undefined
     : (chip.slice('kind:'.length) as DeletedEntity)
 
+/**
+ * What an entry is called: in the profile's words when the record names it
+ * by keys - "Lyrics v13", "Short" - and as it was written otherwise (v0.198).
+ * The label kept at deletion was made of the keys themselves.
+ */
+function nameOf(entry: Deletion, config: ProfileConfig, t: TFunction): string {
+  return entry.name === undefined ? entry.label : deletionWords(entry.name, config, t)
+}
+
 /** Whether an entry is the one looked for: its name or what it came from. */
-function matches(entry: Deletion, needle: string): boolean {
+function matches(entry: Deletion, needle: string, config: ProfileConfig, t: TFunction): boolean {
   if (needle === '') return true
-  const said = `${entry.label} ${entry.origin ?? ''}`.toLocaleLowerCase()
+  const said = `${nameOf(entry, config, t)} ${entry.origin ?? ''}`.toLocaleLowerCase()
   return said.includes(needle.toLocaleLowerCase())
 }
 
@@ -98,6 +110,8 @@ function Row({
   busy: boolean
 }) {
   const { t } = useTranslation()
+  const { config } = useProfile()
+  const name = nameOf(entry, config, t)
 
   return (
     <TableRow>
@@ -123,14 +137,10 @@ function Row({
           <span
             className="min-w-0 truncate"
             title={
-              entry.origin === null
-                ? entry.label
-                : `${entry.label} ${t('trash.from', { origin: entry.origin })}`
+              entry.origin === null ? name : `${name} ${t('trash.from', { origin: entry.origin })}`
             }
           >
-            <span className={cn('font-semibold', !entry.restorable && 'text-dim')}>
-              {entry.label}
-            </span>
+            <span className={cn('font-semibold', !entry.restorable && 'text-dim')}>{name}</span>
             {entry.origin !== null && (
               <span className="ml-1 text-xs text-faint">
                 {t('trash.from', { origin: entry.origin })}
@@ -177,6 +187,7 @@ function Row({
  */
 export function TrashView() {
   const { t } = useTranslation()
+  const { config } = useProfile()
   const kept = useKeptScroll('trash')
   const client = useQueryClient()
   const covers = useCovers()
@@ -204,9 +215,10 @@ export function TrashView() {
   const found = useMemo(
     () =>
       (entries.data ?? []).filter(
-        (entry) => (kind === undefined || entry.entity === kind) && matches(entry, needle),
+        (entry) =>
+          (kind === undefined || entry.entity === kind) && matches(entry, needle, config, t),
       ),
-    [entries.data, kind, needle],
+    [entries.data, kind, needle, config, t],
   )
   const narrowed = kind !== undefined || needle !== ''
   // Drawn a step at a time, as every long list is (v0.167).
@@ -375,7 +387,9 @@ export function TrashView() {
         onOpenChange={(open) => {
           if (!open) setPurging(null)
         }}
-        title={t('trash.purgeTitle', { label: purging?.label ?? '' })}
+        title={t('trash.purgeTitle', {
+          label: purging === null ? '' : nameOf(purging, config, t),
+        })}
         description={t('trash.purgeBody')}
         actionLabel={t('trash.purge')}
         pending={purge.isPending}

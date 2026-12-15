@@ -46,10 +46,12 @@ async function openPublications(workId: string): Promise<HTMLElement> {
 /**
  * Answer `derive_work` as the backend would for an audio made from the song:
  * the work, its link to the song and one release through its first door with
- * no day - written into the studio, so the card it opens can read them.
+ * no day - written into the studio, so the card it opens can read them. With
+ * `gate`, the answer waits for it: a backend slow to make the work.
  */
-function answerDerive() {
-  backend.answer('derive_work', ({ sourceId, kind }) => {
+function answerDerive(gate?: Promise<void>) {
+  backend.answer('derive_work', async ({ sourceId, kind }) => {
+    if (gate !== undefined) await gate
     const source = workspace.works.find((w) => w.id === sourceId)!
     const work: Work = {
       ...workspace.works.find((w) => w.id === IDS.audio)!,
@@ -141,7 +143,8 @@ describe("a song's publications", () => {
       'Premiere · 16:9',
       'YouTube · 16:9',
       'Streaming · 1:1',
-      'Make a shortShort · 9:16',
+      // What the assistant writes once it is made, said before it is (v0.198).
+      'Make a shortShort · 9:16Then, in the background: its release meta, 3 ideas for its cover.',
     ])
     expect(within(menu).getByRole('group', { name: 'Make a video' })).toBeInTheDocument()
     expect(within(menu).getByRole('group', { name: 'Make an audio' })).toBeInTheDocument()
@@ -186,9 +189,50 @@ describe('making a publication', () => {
     expect(await screen.findByText('Made “Paper Lanterns — audio 2”')).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Linked, with a YouTube release that has no day yet. Its meta is being written in the background.',
+        /Linked, with a YouTube release that has no day yet\. Its meta is being written in the background\./,
       ),
     ).toBeInTheDocument()
+  })
+
+  it('says what is being made from the click, what follows, and the way back (v0.198)', async () => {
+    // The work is slow to come: what the click started must show before it.
+    let finish: () => void = () => undefined
+    const arrived = new Promise<void>((resolve) => {
+      finish = resolve
+    })
+    answerDerive(arrived)
+    backend.answer('start_release_task', () => ({
+      chatId: 'chat-meta',
+      runId: 'run-meta',
+      taskKey: `release-meta:release:${MADE_RELEASE}`,
+      title: 'Release meta',
+    }))
+    const widget = await openPublications(IDS.song)
+
+    fireEvent.click(within(widget).getByRole('button', { name: en.publications.makeMenu }))
+    const menu = await screen.findByRole('menu')
+    const audio = within(menu).getByRole('group', { name: 'Make an audio' })
+    // What the assistant will write is said before anything is pressed.
+    expect(
+      within(audio).getByText(/^Then, in the background: its release meta/),
+    ).toBeInTheDocument()
+    fireEvent.click(within(audio).getByRole('menuitem', { name: /^YouTube/ }))
+
+    expect(await screen.findByText('Making an audio from “Paper Lanterns”…')).toBeInTheDocument()
+    expect(
+      screen.getAllByText(/^Then, in the background: its release meta/).length,
+    ).toBeGreaterThan(0)
+    expect(backend.argsOf('start_release_task')).toEqual([])
+
+    finish()
+    // The same toast says where it landed, and offers the way back.
+    expect(await screen.findByText('Made “Paper Lanterns — audio 2”')).toBeInTheDocument()
+    expect(screen.queryByText('Making an audio from “Paper Lanterns”…')).toBeNull()
+    expect(screen.getByText(/^You are on its cover\./)).toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1, name: /^Paper Lanterns — audio 2/ })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to “Paper Lanterns”' }))
+    await screen.findByRole('heading', { level: 1, name: /^Paper Lanterns$/ })
   })
 
   it('keeps the work made when its release meta cannot start, and says so', async () => {
@@ -203,7 +247,7 @@ describe('making a publication', () => {
 
     expect(await screen.findByText(en.publications.metaNotStarted)).toBeInTheDocument()
     expect(
-      screen.getByText('Linked, with a YouTube release that has no day yet.'),
+      screen.getByText(/Linked, with a YouTube release that has no day yet\.$/),
     ).toBeInTheDocument()
     await screen.findByRole('heading', { level: 1, name: /^Paper Lanterns — audio 2/ })
   })

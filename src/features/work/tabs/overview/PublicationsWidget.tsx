@@ -128,6 +128,11 @@ function MakeMenu({ make }: { make: MakePublication }) {
           kind.places.length > 1 ? (
             <MenuGroup key={kind.key}>
               <MenuGroupLabel>{kind.label}</MenuGroupLabel>
+              {/* What the assistant starts writing once it is made, said
+                  before the click rather than after it (v0.198). */}
+              {kind.follows !== '' && (
+                <p className="px-2 pb-1 text-xs text-faint">{kind.follows}</p>
+              )}
               {kind.places.map((place) => (
                 <MenuItem
                   key={place.key}
@@ -148,6 +153,7 @@ function MakeMenu({ make }: { make: MakePublication }) {
               {kind.description !== '' && (
                 <span className="text-xs text-faint">{kind.description}</span>
               )}
+              {kind.follows !== '' && <span className="text-xs text-faint">{kind.follows}</span>}
             </MenuItem>
           ),
         )}

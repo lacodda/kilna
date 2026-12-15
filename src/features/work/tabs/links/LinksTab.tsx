@@ -108,7 +108,10 @@ export function LinksTab({ work }: Props) {
                     key={kind.key}
                     size="sm"
                     disabled={make.making !== null}
-                    title={kind.description === '' ? undefined : kind.description}
+                    title={
+                      [kind.description, kind.follows].filter((line) => line !== '').join('\n') ||
+                      undefined
+                    }
                     onClick={() => make.make(kind.key)}
                   >
                     {kind.label}

@@ -31,11 +31,15 @@ totals (`78 → 86 → 91`) and **Record score**. Clicking a score in the list
 opens its marks; **New score** at the foot of the list starts from empty
 scales.
 
-A work that has been scored before opens with the newest recorded marks
-already on the scales — the verdict that stands, on the scales rather than
-only in the list. **Save** stays off until you move a mark, so you cannot
-record the same verdict twice by accident; move one and the scales are yours
-again. After a save the scales settle on the score you just gave.
+A work that has been scored before opens on the verdict that stands, read
+rather than editable: its marks are meters, not scales to move. **Record
+score** stays off until a mark is set on the new scales. After a record the
+tab opens the score you just gave.
+
+A score half given is kept until you record it or press **Discard**: go to
+Overview, to the calendar, or close kilna, and the tab opens again on the
+scales as you left them - the marks, the reason and the draft picked to
+judge. "Draft kept" beside the buttons says so.
 
 You don't need every axis filled. Leaving `production`, `originality` and
 `visual` blank doesn't count against the work — they're excluded from the
@@ -181,10 +185,14 @@ you already have.
 
 ## Reading staleness
 
-If you edit the work again after scoring — even without adding a formal new
-version — the catalogue marks the work **stale**: its most recent score now
-describes an older draft than what's currently in front of you. Staleness is
-a signal to re-score, not an error.
+If the text moves on after scoring — a new version, or a draft that wasn't
+scored rewritten in place — the catalogue marks the work **stale**: its most
+recent score now describes an older draft than what's currently in front of
+you. Staleness is a signal to re-score, not an error.
+
+Only the text counts. Keeping the score itself, moving the work to another
+status, tagging it or renaming it leaves the score as fresh as it was: a score
+reads "out of date" only when there is something new to judge.
 
 ## Where scoring feeds into
 

@@ -16,9 +16,10 @@ the entire reason scoring exists as its own concept rather than a field on the
 work: without a history of snapshots, there would be no way to see that
 rewriting the second verse moved a song from 62 to 78.
 
-A work also tracks whether it's **stale** — edited since its most recent
-score — so a listing can show you when a score describes an older draft
-rather than the one you're looking at now.
+A work also tracks whether its score is **stale** — its text written again
+since the score — so a listing can show you when a score describes an older
+draft rather than the one you're looking at now. Changing the work's status,
+tags or name doesn't count: those aren't the text.
 
 ## Which score speaks for a work
 
