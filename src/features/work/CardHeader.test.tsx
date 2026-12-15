@@ -169,6 +169,27 @@ describe('where a work stands, said in its header', () => {
     expect(offered).not.toContain('Make a song')
   })
 
+  // 8108 (v0.203): the link copied from a card names its space, so it opens
+  // the work from outside the window - in a portable copy's own scheme, so
+  // it opens the copy that holds the space.
+  it('copies a link that names the space, in the scheme of the copy that gave it', async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+    Object.assign(navigator, { clipboard: { writeText } })
+    for (const [scheme, expected] of [
+      ['kilna', `kilna://Studio/work/${IDS.song}`],
+      ['kilna-copy0a1b2c3d4e', `kilna-copy0a1b2c3d4e://Studio/work/${IDS.song}`],
+    ] as const) {
+      cleanup()
+      writeText.mockClear()
+      const current = answersFor(workspace).current_space!({}) as Record<string, unknown>
+      backend.answer('current_space', () => ({ ...current, link_scheme: scheme }))
+      const song = await openCard(IDS.song)
+      fireEvent.click(within(song).getByRole('button', { name: 'Paper Lanterns' }))
+      fireEvent.click(await screen.findByRole('menuitem', { name: en.work.copyLink }))
+      await waitFor(() => expect(writeText).toHaveBeenCalledWith(expected))
+    }
+  })
+
   it("wears the guard's mark: a song its own, a publication its song's", async () => {
     // The guard of repeats (ADR 0054) answers every work's mark at once; the
     // audio made from the song wears the song's.

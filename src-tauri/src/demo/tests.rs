@@ -71,9 +71,20 @@ fn a_stand_holds_one_demo_space_of_every_craft_and_is_made_again_whole() {
     assert!(made.iter().all(|(_, report)| report.works >= 3));
     assert!(dir.path().join(STAND_MARKER).is_file());
 
-    // Made again: wiped first, never doubled.
+    // Made again: wiped first - its log and kept copies with it - never
+    // doubled.
+    let logs = dir.path().join(crate::log::DIRECTORY);
+    let backups = dir.path().join(crate::exchange::backup::KEPT_DIR);
+    for folder in [&logs, &backups] {
+        std::fs::create_dir_all(folder).unwrap();
+        std::fs::write(folder.join("left-from-the-last-taking"), "x").unwrap();
+    }
     let again = stand(dir.path()).unwrap();
     assert_eq!(again.len(), shipped);
+    assert!(
+        !logs.exists() && !backups.exists(),
+        "the last taking's log and copies are gone"
+    );
     let app = crate::db::open_app(&dir.path().join(crate::db::APP_DATABASE_FILE)).unwrap();
     let listed = crate::space::registry::list(&app, dir.path(), None).unwrap();
     assert_eq!(listed.len(), shipped);

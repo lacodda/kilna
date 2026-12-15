@@ -127,10 +127,29 @@ const IN_APP: Record<string, string> = {
  * drawn: the sanitiser keeps a link of an unknown scheme as no link at all,
  * and a route is followed by the window rather than the browser. The body
  * kept on disk keeps the `kilna://` links, which mean the same anywhere.
+ *
+ * A link copied from a card (v0.203) - `kilna://<space>/work/<id>[/<tab>]`,
+ * or the same in a portable copy's own scheme - and pasted into a body
+ * leads to the work too.
  */
 export function inAppLinks(body: string): string {
-  return body.replace(
-    /\]\(kilna:\/\/(note|canon|works?)\/([A-Za-z0-9_-]+)\)/g,
-    (_, kind: string, id: string) => `](${IN_APP[kind] ?? '/'}${id})`,
-  )
+  return body
+    .replace(
+      /\]\(kilna(?:-copy[0-9a-f]+)?:\/\/[^/)\s]+\/work\/([A-Za-z0-9_-]+)(\/[A-Za-z0-9_-]+)?\)/g,
+      (_, id: string, tab: string | undefined) => `](/works/${id}${tab ?? ''})`,
+    )
+    .replace(
+      /\]\(kilna:\/\/(note|canon|works?)\/([A-Za-z0-9_-]+)\)/g,
+      (_, kind: string, id: string) => `](${IN_APP[kind] ?? '/'}${id})`,
+    )
+}
+
+/**
+ * The link that opens a work from anywhere a link is followed (#15,
+ * v0.203): its space by name and the work in it, in the scheme this copy of
+ * kilna writes links in - its own, for a portable copy, so the link opens
+ * the copy that holds the space.
+ */
+export function workLink(scheme: string, space: string, workId: string): string {
+  return `${scheme}://${encodeURIComponent(space)}/work/${workId}`
 }

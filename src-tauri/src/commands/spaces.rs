@@ -24,6 +24,9 @@ pub struct CurrentSpace {
     pub held_by: Option<Holder>,
     /// This copy of kilna keeps its data beside its executable.
     pub portable: bool,
+    /// The scheme this copy's links are written in: `kilna`, or a portable
+    /// copy's own (v0.203).
+    pub link_scheme: String,
 }
 
 /// What a link or a double-click asked the window to open, once the space it
@@ -46,6 +49,7 @@ fn current(state: &AppState) -> Result<CurrentSpace> {
         space: registry::get(&state.app(), state.app_dir(), &id, Some(&id))?,
         held_by: state.held_by(),
         portable: space::portable_dir().is_some(),
+        link_scheme: link_scheme(),
     })
 }
 
@@ -321,11 +325,53 @@ pub struct Link {
 /// The scheme kilna's links are written in.
 pub const SCHEME: &str = "kilna";
 
+/// The scheme this copy of kilna writes its links in (v0.203): `kilna`,
+/// which the installer registers, or - for a portable copy on Windows - one
+/// of its own the copy registers as it starts, so a link it gave opens it
+/// and not the installed kilna, which does not hold its spaces. Elsewhere a
+/// copy cannot register one safely yet, and writes `kilna` too.
+pub fn link_scheme() -> String {
+    match space::portable_dir() {
+        Some(folder) if cfg!(windows) => copy_scheme(&folder),
+        _ => SCHEME.to_owned(),
+    }
+}
+
+/// The scheme a copy of kilna on `folder` writes its links in.
+pub fn copy_scheme(folder: &Path) -> String {
+    format!("{SCHEME}-{}", crate::copy_mark(folder))
+}
+
+/// Whether `scheme` is one of kilna's: `kilna`, or a copy's `kilna-copy`
+/// and its mark. Schemes are read without regard to case.
+fn ours(scheme: &str) -> bool {
+    let scheme = scheme.to_ascii_lowercase();
+    scheme == SCHEME
+        || scheme
+            .strip_prefix(SCHEME)
+            .and_then(|rest| rest.strip_prefix("-copy"))
+            .is_some_and(|mark| !mark.is_empty() && mark.chars().all(|c| c.is_ascii_hexdigit()))
+}
+
+/// A link the deep-link plugin hands the window itself: one in the scheme
+/// the installer registered. A copy's own scheme is not in the plugin's
+/// configuration, and its links are passed on by hand.
+pub fn delivered_by_plugin(target: &str) -> bool {
+    parse_link(target).is_some()
+        && target
+            .trim()
+            .split_once("://")
+            .is_some_and(|(scheme, _)| scheme.eq_ignore_ascii_case(SCHEME))
+}
+
 /// Read `kilna://<space>/work/<id>[/<tab>]` (#15). The space is its name,
 /// percent-encoded as a link must carry a space or a letter beyond ASCII;
 /// what follows names a work, and anything else opens the space alone.
 pub fn parse_link(target: &str) -> Option<Link> {
-    let rest = target.trim().strip_prefix(SCHEME)?.strip_prefix("://")?;
+    let (scheme, rest) = target.trim().split_once("://")?;
+    if !ours(scheme) {
+        return None;
+    }
     let (space, path) = rest.split_once('/').unwrap_or((rest, ""));
     let space = percent_decoded(space)?;
     if space.trim().is_empty() {
@@ -509,6 +555,64 @@ mod tests {
             "a path that would step out is no route"
         );
         assert_eq!(parse_link("kilna://Studio/work/a%2Fb").unwrap().route, None);
+    }
+
+    /// 8108 (v0.203): a portable copy's links are in a scheme of its own,
+    /// which it reads as kilna's - and which the deep-link plugin does not
+    /// deliver, so the copy passes them on itself.
+    #[test]
+    fn a_copy_s_links_are_in_a_scheme_of_its_own_and_read_as_kilna_s() {
+        let folder = tempfile::tempdir().unwrap();
+        let scheme = copy_scheme(folder.path());
+        assert_eq!(
+            scheme,
+            copy_scheme(folder.path()),
+            "the same at every start"
+        );
+        let other = tempfile::tempdir().unwrap();
+        assert_ne!(scheme, copy_scheme(other.path()), "a folder of its own");
+        assert!(
+            scheme.starts_with("kilna-copy")
+                && scheme
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'),
+            "a scheme a URL can carry: {scheme}"
+        );
+        assert!(
+            crate::instance_identifier("com.lacodda.kilna", folder.path())
+                .ends_with(scheme.trim_start_matches("kilna-")),
+            "the copy's identifier and scheme carry the same mark"
+        );
+
+        let link = format!("{scheme}://Night%20Shift/work/abc-123");
+        assert_eq!(
+            parse_link(&link),
+            parse_link("kilna://Night%20Shift/work/abc-123")
+        );
+        assert_eq!(
+            parse_link(&format!(
+                "{}://Night%20Shift/work/abc-123",
+                scheme.to_uppercase()
+            )),
+            parse_link(&link),
+            "a scheme is read without regard to case"
+        );
+        assert!(!delivered_by_plugin(&link), "the copy passes it on itself");
+        assert!(delivered_by_plugin("kilna://Studio/work/w1"));
+        assert!(!delivered_by_plugin("C:/spaces/blog/space.kilna"));
+        for foreign in [
+            "kilnax://Studio/work/w1",
+            "kilna-copy://Studio/work/w1",
+            "kilna-copyzz12://Studio/work/w1",
+            "kilna-other://Studio/work/w1",
+        ] {
+            assert_eq!(parse_link(foreign), None, "{foreign}");
+        }
+        assert_eq!(
+            target_in(std::slice::from_ref(&link)),
+            Some(link),
+            "a start on a copy's link opens it"
+        );
     }
 
     #[test]
