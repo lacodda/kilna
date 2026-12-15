@@ -347,7 +347,13 @@
       "stray": "Files in the space’s folder that nothing names: {{count}}, {{size}}",
       "plugins": "Plugins that cannot run: {{count}}",
       "cli": "The assistant’s CLI cannot be reached.",
-      "more": "and {{count}} more"
+      "more": "and {{count}} more",
+      "putBack": "Put back {{count}} found among the files set aside",
+      "foundAside": "among the files set aside",
+      "find": "Find…",
+      "findTitle": "Where is “{{name}}”?",
+      "openWork": "Open the work’s files",
+      "setAside": "Set them aside"
     },
     "history": "History",
     "historyHint": "How long a line of the history you have read is kept. After that it goes to a page of its month in {{path}} - in English, as every exported page is - and leaves the window. A line you have not read stays however old it is.",
@@ -356,7 +362,17 @@
     "historyFailed": "Could not change how long the history is kept.",
     "duplicates": "Duplicates",
     "duplicatesHint": "Files the space holds more than once under different names: in the media folder, and among what it records anywhere else. Keep one of each and send the rest to the recycle bin.",
-    "mediaFolderMove": "Move…"
+    "mediaFolderMove": "Move…",
+    "setAsideDone": "{{count}} files set aside, {{size}}. Nothing was deleted.",
+    "setAsideLeft": "{{count}} left where they were: written in the last minute, or held by another program.",
+    "setAsideFailed": "Could not set the files aside",
+    "putBackDone": "{{count}} files put back where their records say.",
+    "putBackFailed": "Could not put the files back",
+    "handedBack": "“{{name}}” is back.",
+    "handBackFailed": "Could not hand the file back",
+    "showFolder": "Show the folder",
+    "sizeAside": "Set aside: {{count}}",
+    "restoredApart": "The copy and the files on disk part: {{lost}} its records name are not on disk, {{stray}} on disk it does not name. The examination below says which, and what to do."
   },
   "dashboard": {
     "decisions": "Needs a decision",
@@ -4183,7 +4199,9 @@
       "notMissing": "“{{name}}” is where its record says: there is nothing to find.",
       "relinkOutside": "{{path}} lies outside the media folder and the space: kilna shows no file from there.",
       "alreadyThere": "The work already has this file: {{name}}.",
-      "alreadyInSpace": "The space already has this file: {{name}}."
+      "alreadyInSpace": "The space already has this file: {{name}}.",
+      "notHeld": "“{{name}}” is a file of a work’s folder, not a copy kilna keeps: find it in the work’s files.",
+      "otherKind": "“{{name}}” is a .{{ending}} file: hand it back a file of the same kind."
     },
     "clone": {
       "needsTitle": "A clone is given a title."

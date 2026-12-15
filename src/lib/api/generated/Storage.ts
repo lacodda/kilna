@@ -20,4 +20,9 @@ mediaBytes: number, mediaFiles: number,
 /**
  * The copies kilna keeps of the database, and how many.
  */
-backupsBytes: number, backups: number, };
+backupsBytes: number, backups: number, 
+/**
+ * The files set aside from `media/` (v0.220), and how many, and the
+ * folder they wait in.
+ */
+asideBytes: number, asideFiles: number, asideFolder: string, };

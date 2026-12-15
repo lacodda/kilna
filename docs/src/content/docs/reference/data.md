@@ -119,7 +119,8 @@ the names they have on your machine.
 ## Size, and compacting
 
 **Settings → Data → Size** says what the space takes on disk: the database,
-its files and how many, and the copies kilna keeps. A deleted row leaves its
+its files and how many, the copies kilna keeps, and the files set aside by an
+examination. A deleted row leaves its
 room to be used again rather than giving it back, so a space that lost a
 board's worth of rows keeps their size; **Compact the database** rewrites the
 file without that room and changes nothing else. The line above the button
@@ -138,9 +139,27 @@ says how much it would give back.
 - plugins that cannot run, each with why, and whether the assistant's CLI
   can be reached.
 
-It only looks. What to do about a lost file or a stray one is yours to
-decide: an examination that deleted what it took for litter would be one more
-way to lose a picture.
+It only looks until you press. What it finds comes with what to do about it
+(v0.220), and nothing it offers deletes a file:
+
+- **Set them aside** moves the files nothing names out of `media` into a
+  folder of their own beside it, `set-aside`, a folder each time. They are
+  not deleted and not in the recycle bin: **Size** counts them and **Show the
+  folder** opens it, and what to do with them after is yours. A file written
+  in the last minute stays where it is - it may be a picture on its way in.
+- **Put back** returns every file set aside that a record names again.
+- **Find…** beside a lost copy kilna kept - a scene's still, a cover, a
+  style's picture - asks where you have the file and copies it back in, under
+  the name the record keeps. Only a file of the same kind: a picture is not
+  handed back a clip.
+- **Open the work's files** beside a lost file of a work's folder goes to the
+  work, where a file renamed or moved is found again.
+
+A backup holds the database, not the files. Put back, it can name files
+deleted for good since it was made, and leave files attached since named by
+nothing. kilna says so the moment the copy is back, and opens the
+examination on them. Putting back a later copy afterwards names the files
+set aside once more, and **Put back** returns them.
 
 ## Export to markdown
 
