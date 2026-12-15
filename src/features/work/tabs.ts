@@ -179,6 +179,26 @@ export function openingTab(config: ProfileConfig, kind: string): Tab {
 }
 
 /**
+ * Where a work just made is opened (v0.204): in the editor of its first
+ * version where its kind writes versions, on the tab its kind names where it
+ * names one - never on the one the last work of its kind was left on. A song
+ * made after looking at another's files opened on Files, or on the
+ * Overview's skeleton, one more press from the text it was made to hold:
+ * adding a work is the start of writing it. A lane with nothing in it draws
+ * the form for its first version, so the Versions tab is the editor.
+ */
+export function madeTab(config: ProfileConfig, kind: string): Tab {
+  const named = config.work_kinds.find((entry) => entry.key === kind)?.open_on ?? undefined
+  if (isTab(named)) return named
+  return namesOf(config, kind).roles ? 'versions' : DEFAULT_TAB
+}
+
+/** The address of a work just made: its id, on the tab `madeTab` says. */
+export function madePath(config: ProfileConfig, work: Pick<Work, 'id' | 'kind'>): string {
+  return `/works/${work.id}/${madeTab(config, work.kind)}`
+}
+
+/**
  * The tab a work opens on when its address names none (v0.196): the one the
  * last work of its kind was left on this session, else the one its kind
  * names. Opening song after song on Files - from the catalogue, the search,

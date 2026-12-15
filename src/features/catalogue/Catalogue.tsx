@@ -51,7 +51,7 @@ import {
   type SavedView,
   type ViewShape,
 } from '@/lib/views'
-import type { Tab } from '@/features/work/tabs'
+import { madeTab, type Tab } from '@/features/work/tabs'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { SkeletonList } from '@/components/ui/skeleton'
@@ -579,7 +579,12 @@ export function Catalogue({ onSelect }: Props) {
 
       {/* The empty catalogue's way out: the same dialog the title bar's New
           opens, on the first kind, with the kind a field inside it. */}
-      <NewWorkDialog kind={adding} onClose={() => setAdding(null)} onCreated={onSelect} />
+      <NewWorkDialog
+        kind={adding}
+        onClose={() => setAdding(null)}
+        // In its first version's editor, not where the last of its kind was left.
+        onCreated={(work) => onSelect(work.id, madeTab(profile.config, work.kind))}
+      />
     </Frame>
   )
 }

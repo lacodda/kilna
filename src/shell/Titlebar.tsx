@@ -7,6 +7,7 @@ import { screenAt } from '@/app/screens'
 import { queries } from '@/lib/query/queries'
 import { openWorkId } from '@/lib/route'
 import { useProfile } from '@/lib/useProfile'
+import { madePath } from '@/features/work/tabs'
 import { useWayBack } from '@/shell/useWayBack'
 import { Breadcrumbs } from '@/components/ui/breadcrumbs'
 import { Button } from '@/components/ui/button'
@@ -250,7 +251,7 @@ export function Titlebar({ works, compact, onToggleRail }: Props) {
       <NewWorkDialog
         kind={kind}
         onClose={() => setKind(null)}
-        onCreated={(workId) => navigate(`/works/${workId}`)}
+        onCreated={(work) => navigate(madePath(config, work))}
         onBringIn={bringIn}
       />
       <IntakeDialog

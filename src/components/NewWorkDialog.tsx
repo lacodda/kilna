@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X } from 'lucide-react'
+import type { Work } from '@/lib/api/types'
 import { createWork } from '@/lib/api/works'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -25,8 +26,9 @@ interface Props {
   /** The kind the dialog opens on; `null` keeps it closed. */
   kind: string | null
   onClose: () => void
-  /** Called with the new work's id, after the toast. */
-  onCreated: (workId: string) => void
+  /** Called with the new work, after the toast: its kind says where it is
+   *  opened (v0.204). */
+  onCreated: (work: Work) => void
   /** Opens the way in for works that exist already - files, a folder, a
    *  pasted text - where the caller has one to open. */
   onBringIn?: () => void
@@ -81,7 +83,7 @@ function Form({
 }: {
   kind: string
   onClose: () => void
-  onCreated: (workId: string) => void
+  onCreated: (work: Work) => void
   onBringIn: (() => void) | undefined
 }) {
   const { t } = useTranslation()
@@ -98,7 +100,7 @@ function Form({
       onClose()
       // Straight into the new work: adding one is the start of writing it, not
       // an entry in a list to admire.
-      onCreated(work.id)
+      onCreated(work)
     },
   })
 

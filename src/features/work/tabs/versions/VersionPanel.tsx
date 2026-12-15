@@ -149,11 +149,17 @@ export function VersionPanel({ workId }: Props) {
 
   const known = (key: string | null | undefined) =>
     key != null && roles.some((r) => r.key === key) ? key : undefined
+  // A work with no version yet starts on its kind's first lane, whatever
+  // the last work of its kind was left on (v0.204): a new song opened its
+  // first editor as "New version · Style prompt", and its lyric was one
+  // Save away from being kept as a prompt. Only once the list has answered:
+  // until then the remembered lane stands, as for any other work.
+  const blank = versions.isSuccess && all.length === 0
   const lane =
     pickedRole ??
     known(all.find((version) => version.id === asked)?.role) ??
     known(params.get('role')) ??
-    known(keptLane) ??
+    known(blank ? undefined : keptLane) ??
     roles[0]?.key ??
     ''
   const commentaryLane = isCommentary(roles, lane)
