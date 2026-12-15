@@ -169,7 +169,20 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
       items: entry.commands.map(commandEntry),
     }))
 
-  const groups: Group[] = [...found, ...commanded].filter((group) => group.items.length > 0)
+  const fresh: Group[] = [...found, ...commanded].filter((group) => group.items.length > 0)
+
+  // The list keeps what it showed while what was typed is still being
+  // answered (v0.201). Emptied between the typing and the answer, it took
+  // the highlight with it: Base UI lights the first row once, as the query
+  // changes, and a work found by the search came up with nothing lit - so
+  // Enter closed the palette and opened nothing (live, 0.198).
+  const answering = query !== settled || (!empty && hits.isPending)
+  const [kept, setKept] = useState<{ key: string; groups: Group[] }>({ key: '', groups: [] })
+  const key = fresh
+    .map((group) => `${group.id}:${group.items.map((one) => one.id).join(',')}`)
+    .join('|')
+  if ((!answering || fresh.length > 0) && key !== kept.key) setKept({ key, groups: fresh })
+  const groups = answering && fresh.length === 0 ? kept.groups : fresh
 
   const run = (entry: Entry) => {
     onOpenChange(false)
