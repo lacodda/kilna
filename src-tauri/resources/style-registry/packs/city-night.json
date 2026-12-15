@@ -1,6 +1,6 @@
 {
   "id": "city-night",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "wet-neon-alley",
@@ -10,7 +10,7 @@
         "ru": "Мокрый неоновый переулок"
       },
       "family": "city-night",
-      "description": "ENVIRONMENT: a narrow wet asphalt alley at night after steady rain, dark brick and shuttered storefronts on both sides, shallow puddles reflecting blurred distant signage, damp fire-escape shadows and mist near the streetlights; atmospheric depth with little clutter.",
+      "description": "ENVIRONMENT: a narrow wet asphalt alley at night after steady rain, dark brick and shuttered storefronts on both sides, shallow puddles reflecting blurred distant signage, damp fire-escape shadows and mist near the streetlights; atmospheric depth with little clutter, no crowds and no legible signs.",
       "when": "A noir story, a chase, a goodbye in the rain.",
       "colours": [
         "#1C2230",
@@ -48,7 +48,7 @@
         "ru": "Крыша города"
       },
       "family": "city-night",
-      "description": "ENVIRONMENT: a flat city rooftop at night with an old water tower and antennas, the city lights spread below to the horizon, a hazy orange sky glow, wind and open space.",
+      "description": "ENVIRONMENT: a flat city rooftop at night with an old water tower and antennas, the city lights spread below to the horizon, a hazy orange sky glow, wind and open space; no daylight and no cluttered rooftop machinery.",
       "when": "Freedom, a promise, looking at the city.",
       "colours": [
         "#D9893B",
@@ -67,7 +67,7 @@
         "ru": "Ночная прачечная"
       },
       "family": "city-night",
-      "description": "ENVIRONMENT: a small laundromat open late, rows of round washing-machine doors, flat fluorescent light, a plastic chair, the dark street visible through the big window.",
+      "description": "ENVIRONMENT: a small laundromat open late, rows of round washing-machine doors, flat fluorescent light, a plastic chair, the dark street visible through the big window; no legible signs or logos and no piles of clutter.",
       "when": "An ordinary night, a small sadness.",
       "colours": [
         "#E6EDE8",
@@ -86,7 +86,7 @@
         "ru": "Под эстакадой"
       },
       "family": "city-night",
-      "description": "ENVIRONMENT: the concrete underside of a city overpass at night, heavy pillars, sodium-vapour light, graffiti on the walls and cars passing above as streaks of light.",
+      "description": "ENVIRONMENT: the concrete underside of a city overpass at night, heavy pillars, sodium-vapour light, layered paint marks on the walls and cars passing above as streaks of light; no legible words on the walls and no daylight.",
       "when": "For the street, rap, a hard place.",
       "colours": [
         "#C98A2E",

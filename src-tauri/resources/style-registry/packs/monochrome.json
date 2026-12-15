@@ -1,6 +1,6 @@
 {
   "id": "monochrome",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "charcoal-chiaroscuro",
@@ -47,8 +47,8 @@
         "ru": "Рентгенограмма"
       },
       "family": "monochrome",
-      "description": "STYLE: a medical X-ray radiograph look: translucent glowing white structures against a deep black field, soft internal density layers, faint film scratches and a cool neutral tone. Monochrome only; no colour, no anatomical gore, no illustration lines.",
-      "when": "For what is inside, a hidden truth, fragility.",
+      "description": "STYLE: a medical X-ray radiograph on translucent film viewed over a light box: glowing white bone-like structures and soft internal density layers emerging from a deep black field, subtle gradations where thick and thin matter overlap, faint film scratches, dust specks and slight edge fog, cool neutral grey tone, soft diffuse glow of transmitted light. Strictly monochrome; no colour tint, no anatomical gore, no illustration lines, no sharp digital rendering.",
+      "when": "For what lies inside, a hidden truth or fragility.",
       "colours": [
         "#030303",
         "#6F757A",
@@ -56,7 +56,11 @@
       ],
       "provides": [
         "color:mono"
-      ]
+      ],
+      "explanation": {
+        "en": "A medical X-ray look: glowing white structures on deep black, soft density layers and faint film scratches, no colour.",
+        "ru": "Вид рентгеновского снимка: светящиеся белые структуры на глубоком чёрном, мягкие слои плотности и лёгкие царапины плёнки, без цвета."
+      }
     },
     {
       "key": "halftone-newsprint",
@@ -66,8 +70,8 @@
         "ru": "Газетный растр"
       },
       "family": "monochrome",
-      "description": "STYLE: a coarse black halftone newspaper print: visible round dot screen, slight misregistration and ink bleed into cheap grey newsprint, high contrast and crushed midtones. Black ink on grey paper only; no colour, no smooth photo gradients.",
-      "when": "For news, propaganda, a scandal.",
+      "description": "STYLE: a coarse black halftone print on cheap newsprint: visible round dot screen of varying size, slight misregistration and ink bleed into absorbent grey paper, mechanical high contrast with crushed midtones, rough uneven inking, faint creases and paper fibre, soft ink spread at dot edges. Strictly black ink on grey paper; no colour, no smooth photographic gradients, no glossy finish, no clean vector shapes.",
+      "when": "For news, propaganda or a scandal that should look printed in haste.",
       "colours": [
         "#111111",
         "#8A8780",
@@ -75,7 +79,11 @@
       ],
       "provides": [
         "color:mono"
-      ]
+      ],
+      "explanation": {
+        "en": "A coarse newspaper print: round halftone dots, ink bleeding into grey paper and hard contrast, in black only.",
+        "ru": "Грубая газетная печать: круглый растр, чернила впитываются в серую бумагу, жёсткий контраст, только чёрный цвет."
+      }
     },
     {
       "key": "cyanotype-botanical",
@@ -85,8 +93,8 @@
         "ru": "Цианотипия"
       },
       "family": "monochrome",
-      "description": "STYLE: a cyanotype sun print: deep Prussian-blue ground with pale white silhouettes and soft exposure falloff, slight brush-coated edges and paper fibres. Blue monochrome only; no other colours, no sharp digital edges.",
-      "when": "For botany, memory, a dream in blue.",
+      "description": "STYLE: a cyanotype sun print on watercolour paper: deep Prussian-blue ground with pale white silhouettes where objects blocked the light, soft exposure falloff and gentle gradients, uneven brush-coated edges, visible paper fibres and subtle streaks from hand-applied sensitiser, delicate fine detail in contact-printed forms. Strictly blue monochrome in tones of one blue; no other colours, no black-and-white greys, no sharp digital edges, no glossy gradients.",
+      "when": "For botany, memory or a dream in blue.",
       "colours": [
         "#0E2F5A",
         "#3E6A9B",
@@ -94,7 +102,11 @@
       ],
       "provides": [
         "color:mono"
-      ]
+      ],
+      "explanation": {
+        "en": "A sun print in Prussian blue: pale shapes on deep blue paper, soft exposure edges and brush-coated borders, one colour only.",
+        "ru": "Солнечная печать в берлинской лазури: светлые силуэты на глубоком синем, мягкие края экспозиции и следы кисти, только синий."
+      }
     }
   ]
 }

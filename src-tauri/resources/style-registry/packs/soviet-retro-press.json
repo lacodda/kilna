@@ -1,6 +1,6 @@
 {
   "id": "soviet-retro-press",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "tnm-scifi-mag",
@@ -27,13 +27,17 @@
         "ru": "Графика конверта пластинки"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: a Soviet-era record sleeve design: flat two- or three-colour screen-printed shapes, simple bold geometry and a stylised figure, slight ink misregistration on matte card. Avoid gradients, photorealism, or modern vector gloss.",
-      "when": "For a song that should feel like an old LP.",
+      "description": "STYLE: a Soviet-era vinyl record sleeve design printed on matte card: flat two- or three-colour screen-printed shapes, simple bold geometry and stylised figures, slight ink misregistration and overprint where colours overlap, visible paper tooth and light wear at the corners, palette of aged cream, brick red and deep navy. Avoid gradients, photorealism, glossy vector polish or digital drop shadows.",
+      "when": "For a song that should feel like an old vinyl record sleeve.",
       "colours": [
         "#D9C9A3",
         "#B33A2E",
         "#23395B"
-      ]
+      ],
+      "explanation": {
+        "en": "A Soviet record-sleeve print: flat two or three screen-printed colours, bold simple shapes and slightly shifted ink on matte card.",
+        "ru": "Печать как на советском конверте пластинки: два-три плоских цвета, смелые простые формы и слегка сдвинутая краска на матовом картоне."
+      }
     },
     {
       "key": "thaw-linocut-book",
@@ -43,13 +47,17 @@
         "ru": "Книжная линогравюра"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: a 1960s book-illustration linocut in two colours: carved black lines and one warm flat colour, lyrical simplified figures and landscapes, paper texture showing through. Avoid shading gradients, photographs, or digital effects.",
-      "when": "A lyrical story, a childhood, a village.",
+      "description": "STYLE: a 1960s book-illustration linocut printed in two colours: carved black lines with gouged cuts, one warm flat terracotta colour laid slightly off register, lyrical simplified figures and landscapes, uneven ink coverage and paper texture showing through, rough hand-cut edges, palette of black, burnt orange and unbleached cream. Avoid shading gradients, photographs, airbrush or smooth digital lines.",
+      "when": "For a lyrical story, a childhood or a village.",
       "colours": [
         "#1A1A1A",
         "#C46A3A",
         "#EFE6D2"
-      ]
+      ],
+      "explanation": {
+        "en": "A 1960s linocut in two colours: carved black lines, one warm flat colour and paper texture showing through.",
+        "ru": "Линогравюра шестидесятых в два цвета: резные чёрные линии, один тёплый плоский цвет и проступающая фактура бумаги."
+      }
     },
     {
       "key": "soviet-diafilm-frame",
@@ -59,13 +67,17 @@
         "ru": "Кадр диафильма"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: a frame of a Soviet children’s filmstrip: soft gouache illustration with gentle colours faded by projection light, a slightly soft focus, a rounded-corner frame and a faint caption band below. Avoid modern crispness, neon, or 3D.",
-      "when": "Childhood memory, a fairy tale, nostalgia.",
+      "description": "STYLE: a frame from a Soviet children's filmstrip: soft gouache illustration on translucent film, gentle colours faded by projection light, slightly soft focus, fine film grain and dust, a rounded-corner projected frame with light vignetting, warm projector glow and subtle colour fringing, palette of sand, dusty blue and faded brick. Avoid modern crispness, neon colours, 3D rendering or glossy digital paint.",
+      "when": "For childhood memory, a fairy tale or nostalgia.",
       "colours": [
         "#E3C79A",
         "#7FA3B8",
         "#B85C4A"
-      ]
+      ],
+      "explanation": {
+        "en": "A Soviet children's filmstrip frame: soft gouache, gentle faded colours, slightly soft focus and a rounded projected frame.",
+        "ru": "Кадр советского детского диафильма: мягкая гуашь, нежные выцветшие цвета, слегка мягкий фокус и скруглённая рамка кадра."
+      }
     },
     {
       "key": "nii-modernist-etching",
@@ -75,8 +87,8 @@
         "ru": "Модернистский офорт"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: a modernist technical etching: fine cross-hatched lines bitten into copper, precise architectural and scientific forms, crisp black ink on warm paper with a soft plate tone. Avoid colour, painterly brushwork, or digital lines.",
-      "when": "Science, a research institute, cold reason.",
+      "description": "STYLE: a modernist technical etching printed from copper: fine cross-hatched lines bitten by acid, precise architectural and scientific forms, crisp black ink on warm cream paper, soft plate tone and a faint plate-mark impression, thin even line weight with engraved shading, subtle wiping residue in the recesses. Strictly black ink on cream paper; no colour, no painterly brushwork, no digital vector lines, no photographic gradients.",
+      "when": "For science, a research institute or cold reason.",
       "colours": [
         "#141414",
         "#6B5E4E",
@@ -84,7 +96,11 @@
       ],
       "provides": [
         "color:mono"
-      ]
+      ],
+      "explanation": {
+        "en": "A technical copper etching: fine cross-hatched lines, precise forms and crisp black ink on warm paper, no colour.",
+        "ru": "Техническая офортная гравюра: тонкая перекрёстная штриховка, точные формы и чёткая чёрная краска на тёплой бумаге, без цвета."
+      }
     },
     {
       "key": "tourism-badge-80s",
@@ -94,14 +110,18 @@
         "ru": "Туристический значок"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: an 1980s Soviet souvenir enamel badge: glossy coloured enamel fields inside thin gold metal outlines, a tiny emblem of a city or mountain, slight metallic shine and stamped relief. Avoid realism, gradients outside the enamel, or plastic CGI.",
-      "when": "For a trip, a city, a kitsch memory.",
+      "description": "STYLE: an 1980s Soviet souvenir enamel badge in cloisonne style: glossy coloured enamel fields set inside thin gold-toned metal outlines, a tiny emblem of a city or mountain, stamped relief with slight metallic shine and small scratches, bright but limited palette of gold, signal red, cobalt blue and ivory. Avoid realism, gradients outside the enamel, plastic CGI or soft painterly blending.",
+      "when": "For a trip, a city or a kitsch memory.",
       "colours": [
         "#C9A227",
         "#B23A3A",
         "#2D5E9E",
         "#F2F0E8"
-      ]
+      ],
+      "explanation": {
+        "en": "A 1980s Soviet souvenir enamel badge: glossy colour fields inside thin gold outlines with stamped metal relief.",
+        "ru": "Советский сувенирный значок восьмидесятых: глянцевые цветные эмалевые поля в тонких золотых контурах и штампованный рельеф."
+      }
     }
   ]
 }

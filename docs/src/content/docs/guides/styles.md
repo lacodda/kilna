@@ -112,6 +112,13 @@ still what it does not touch, never the subject a blink is chosen for. And
 the first looks, places, camera angles and poses arrive, each asking for what
 it needs: a look or a pose a person in the frame, a place a scene around it.
 
+A phrase of sound stays the generator's own tag - *post-punk*, *female
+vocal*, *tape saturation* - because the tag is what the generator knows.
+Since v0.208 what is said beside it reaches the catalogue's level: how it
+sounds and what it does in the mix, in both languages, and when to reach for
+it instead of something else. The finer shades - a low smoky alto rather
+than a female vocal - are styles of their own, in the set and in the packs.
+
 Every other type is filed the way the style catalogue files it: lettering
 in six families, the dressing in three, grounds in four, accents in three,
 looks, places, angles and poses in the families their packs fill, and each
@@ -207,13 +214,14 @@ standard of the style catalogue: an image style names its medium, light and
 grain at length and says what it must not turn into; a layer of the picture
 starts with the name of its layer (`LIGHTING:`, `MOTION:`); lettering keeps
 the `[, in {ink}]` slot and stays legible; a ground says what is not there;
-an accent gives its colour as `#RRGGBB`; the dressing holds each caption in
-brackets; a movement says how often it comes and what stays still; a sound is
-production tags with its explanation in both languages and when to reach for
-it, naming no artist. Every style that misses a point is listed under it in
-`src-tauri/tests/golden/style-standard.txt`, so a change that makes the
-shipped words better or worse shows as a diff of that list in the commit
-that makes it.
+an accent gives its colour as `#RRGGBB` and says where it stops; the dressing
+holds each caption in brackets; a look, a place, an angle, a pose, the light,
+the lens and the grade each end on what they keep out; a movement is one
+clause of the loop that says how often it comes and what stays still - a
+camera, what it never does; a sound is production tags with its explanation
+in both languages and when to reach for it, naming no artist. Since v0.208
+this is a gate: a style that misses a point does not ship, and the test that
+refuses it lists every miss under the point it misses.
 
 ## Sets, stars and the switch
 

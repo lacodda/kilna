@@ -1,6 +1,6 @@
 {
   "id": "dramatic-cinema",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "split-cyan-magenta",
@@ -32,7 +32,7 @@
         "ru": "Рембрандтовский ключ"
       },
       "family": "dramatic-cinema",
-      "description": "LIGHTING: a single soft key from high to one side, leaving a small triangle of light on the shadow cheek, deep warm shadows and a dark background; painterly, quiet and sculptural.",
+      "description": "LIGHTING: a single soft key from high to one side, leaving a small triangle of light on the shadow cheek, deep warm shadows and a dark background; painterly, quiet and sculptural, with no flat frontal fill and no hard rim light.",
       "when": "A portrait with weight and dignity.",
       "colours": [
         "#C8955A",
@@ -83,7 +83,7 @@
         "ru": "Синий час"
       },
       "family": "dramatic-cinema",
-      "description": "LIGHTING: blue-hour ambient light after sunset: soft shadowless cool sky light, first warm windows and streetlights glowing, low contrast and a calm deep-blue cast.",
+      "description": "LIGHTING: blue-hour ambient light after sunset: soft shadowless cool sky light, first warm windows and streetlights glowing, low contrast and a calm deep-blue cast; no direct sunlight and no hard shadows.",
       "when": "An ending day, a quiet longing.",
       "colours": [
         "#2C4A73",

@@ -8,19 +8,16 @@
 //! accent gives its colour as #RRGGBB and says where it stops - since
 //! v0.207 its words are the prompt's accent line; the dressing, which
 //! carries on from the title, holds each caption in brackets, so one nobody
-//! fills drops out with its phrase; a movement says how often and what holds
-//! still; a sound is production tags with what it does in the mix, when to
-//! reach for it, and no artist's name.
+//! fills drops out with its phrase; a look, a place, an angle, a pose, the
+//! light, the lens and the grade each end on what they keep out; a movement
+//! is one clause of the loop that says how often and what holds still - a
+//! camera, what it never does; a sound is production tags with what it does
+//! in the mix, when to reach for it, and no artist's name.
 //!
-//! The report is kept in `tests/golden/style-standard.txt`: every style
-//! that misses a point, under the point it misses. It is not yet a gate
-//! that refuses a miss - the core set was written before the standard -
-//! but nothing changes it unseen: a style that misses more, or less, shows
-//! as a diff of the report in the commit that makes it, and
-//!
-//!     KILNA_BLESS=1 cargo test --test style_standard
-//!
-//! writes it again once the diff is read.
+//! A gate since v0.208: every style the line ships meets every point, and a
+//! miss fails with the report - every style that misses, under the point it
+//! misses. Until then it was a report kept beside the tests, while the core
+//! set and the packs were written up to it.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -222,9 +219,18 @@ fn misses(style: &Style) -> Vec<&'static str> {
                 missed.push("bareSlot");
             }
         }
+        "look" | "environment" | "angle" | "pose" | "lighting" | "optics" | "grading" => {
+            if !has(r"(?i)\b(avoid|no|not|never|without|zero|strictly)\b") {
+                missed.push("exclusion");
+            }
+        }
         key if key.starts_with("motion-") => {
             if words(text) < 18 {
                 missed.push("physics");
+            }
+            // Joined with the others into the loop's one sentence.
+            if text.trim_end().trim_end_matches('.').contains(['.', ';']) {
+                missed.push("clause");
             }
             if !has(
                 r"(?i)\b(every|once|twice|steady|steadily|even|gentle|gently|intermittent|intermittently|occasional|occasionally|periodic|rhythm|pace|slow|slowly|throughout|brief|briefly)\b",
@@ -232,7 +238,7 @@ fn misses(style: &Style) -> Vec<&'static str> {
                 missed.push("periodicity");
             }
             let still = if key == "motion-camera" {
-                r"(?i)\bcamera\b"
+                r"(?i)\b(no|never|zero|without)\b.*\b(pan|pans|tilt|tilts|zoom|zooms|shake|roll)\b"
             } else {
                 r"(?i)\b(still|stillness|calm|static|unmoving|motionless|rest of|everything else)\b"
             };
@@ -262,7 +268,12 @@ fn misses(style: &Style) -> Vec<&'static str> {
                 missed.push("when");
             }
             let lower = text.to_lowercase();
-            if ARTISTS.iter().any(|name| lower.contains(name)) {
+            // As a word of its own: "moderate" does not name Moderat.
+            if ARTISTS.iter().any(|name| {
+                Regex::new(&format!(r"\b{}\b", regex::escape(name)))
+                    .unwrap()
+                    .is_match(&lower)
+            }) {
                 missed.push("artist");
             }
         }
@@ -311,19 +322,11 @@ fn every_shipped_style_is_held_to_the_standard() {
         "the core set and the packs are read: {} styles",
         styles.len()
     );
-    let page = report(&styles);
-    let path = root().join("tests/golden/style-standard.txt");
-    if std::env::var_os("KILNA_BLESS").is_some() {
-        std::fs::write(&path, &page).unwrap();
-        return;
-    }
-    let kept = std::fs::read_to_string(&path)
-        .unwrap_or_default()
-        .replace("\r\n", "\n");
-    assert_eq!(
-        kept, page,
-        "the report moved: read the diff, then bless with KILNA_BLESS=1"
-    );
+    let missing = styles
+        .iter()
+        .filter(|style| !misses(style).is_empty())
+        .count();
+    assert_eq!(missing, 0, "{}", report(&styles));
 }
 
 /// The points are the catalogue's own samples' points: each of them passes.

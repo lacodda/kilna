@@ -1,6 +1,6 @@
 {
   "id": "camera-moves",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "slow-push",
@@ -10,11 +10,11 @@
         "ru": "Медленный наезд"
       },
       "family": "camera-moves",
-      "description": "slow steady push in toward the subject",
-      "when": "For a growing feeling, a moment that matters.",
+      "description": "MOTION: the camera pushes slowly and steadily straight toward the subject along its axis, easing in at the start and settling at the end, covering a short distance over the whole loop, with no pan, tilt or zoom and no shake.",
+      "when": "For a growing feeling, or a moment in the song that matters more with every line.",
       "explanation": {
-        "en": "The camera slowly closer.",
-        "ru": "Камера медленно ближе."
+        "en": "The camera glides slowly closer to the subject in a straight line, smooth at both ends, building weight and attention.",
+        "ru": "Камера плавно подъезжает к герою по прямой, мягко начиная и мягко останавливаясь, и нарастает ощущение важности."
       }
     },
     {
@@ -25,11 +25,11 @@
         "ru": "Ручная камера"
       },
       "family": "camera-moves",
-      "description": "subtle handheld drift and sway, documentary feel",
-      "when": "For presence and realism.",
+      "description": "MOTION: the camera is held by hand and drifts with a small, slow, irregular sway of a few centimetres at a constant gentle pace throughout, giving a documentary feel, with no pan, tilt or zoom and no sudden jolts.",
+      "when": "For presence and realism, when the song should feel observed by a living person.",
       "explanation": {
-        "en": "A camera held, not mounted.",
-        "ru": "Камера в руках, а не на штативе."
+        "en": "The camera sways slightly as if held in hands, giving a documentary, lived-in feel instead of a mounted shot.",
+        "ru": "Камера слегка покачивается, как в руках оператора, и кадр выглядит живым и документальным, а не снятым со штатива."
       }
     },
     {
@@ -40,11 +40,11 @@
         "ru": "Подъём крана"
       },
       "family": "camera-moves",
-      "description": "camera rises slowly from ground level to above the subject, revealing the scene",
-      "when": "For an ending or a reveal.",
+      "description": "MOTION: the camera rises smoothly and vertically from ground level to well above the subject over the whole loop, easing in and out at a slow constant pace, with no pan, tilt or zoom, revealing more of the scene below.",
+      "when": "For an ending, a release or a reveal as the song opens out.",
       "explanation": {
-        "en": "The camera rising up and away.",
-        "ru": "Камера поднимается вверх и прочь."
+        "en": "The camera lifts slowly from the ground up and away, easing at both ends, and the whole scene opens below it.",
+        "ru": "Камера медленно поднимается от земли вверх и прочь, плавно начиная и заканчивая, и сцена раскрывается внизу."
       }
     },
     {
@@ -55,11 +55,11 @@
         "ru": "Резкая панорама"
       },
       "family": "camera-moves",
-      "description": "fast whip pan to the side with motion blur",
-      "when": "For a cut on the beat.",
+      "description": "MOTION: the camera whips sideways in one fast horizontal pan lasting a fraction of a second, with strong motion blur, once over the whole loop, accelerating sharply and stopping hard, with no tilt, zoom or shake.",
+      "when": "For a cut on the beat, a sudden change of place or mood in the song.",
       "explanation": {
-        "en": "A turn so fast it blurs.",
-        "ru": "Поворот такой быстрый, что смазывается."
+        "en": "A very fast sideways turn of the camera that smears the frame into blur, like a cut hidden inside a movement.",
+        "ru": "Очень быстрый поворот камеры в сторону, при котором кадр смазывается, как будто склейка спрятана внутри движения."
       }
     },
     {
@@ -70,11 +70,11 @@
         "ru": "Медленный облёт"
       },
       "family": "camera-moves",
-      "description": "camera slowly orbits around the subject at eye level",
-      "when": "For a portrait that turns.",
+      "description": "MOTION: the camera circles slowly around the subject at eye level at a constant pace, covering a gentle arc over the whole loop while keeping the same distance, with no tilt, zoom or shake.",
+      "when": "For a portrait that turns, when the singer or subject is the centre of the song.",
       "explanation": {
-        "en": "The camera circling the subject.",
-        "ru": "Камера кружит вокруг героя."
+        "en": "The camera circles the subject at eye height and the same distance, so the background slowly turns behind them.",
+        "ru": "Камера кружит вокруг героя на уровне глаз на одном расстоянии, и фон медленно поворачивается позади него."
       }
     }
   ]
