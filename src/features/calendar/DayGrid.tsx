@@ -1,8 +1,9 @@
-import { useState, type RefObject } from 'react'
+import { useMemo, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarOff } from 'lucide-react'
 import type { ScheduledRelease, TimeOff } from '@/lib/api/types'
 import type { Ghost } from '@/lib/layout'
+import { distinctTitles } from '@/lib/distinctTitles'
 import { byDate, today } from '@/lib/month'
 import type { Dragging } from '@/lib/useChipDrag'
 import { RowContextMenu } from '@/components/RowMenu'
@@ -106,6 +107,13 @@ export function DayGrid({
   const [menuChip, setMenuChip] = useState<Chip>(null)
 
   const onDays = byDate(slots, (slot) => slot.scheduled_at)
+  // A day of the month is too narrow for a title whole, and a song, its clip
+  // and its short begin alike: each keeps what tells it apart (v0.204). A
+  // week's day is wide enough to say them whole.
+  const narrowTitles = useMemo(
+    () => (view === 'month' ? distinctTitles(slots.map((slot) => slot.work_title)) : null),
+    [view, slots],
+  )
   const now = today()
   const claiming = claimingId !== null
   const carried = slots.find((slot) => slot.id === dragging?.id)
@@ -148,6 +156,7 @@ export function DayGrid({
           dragging={dragging?.id === slot.id}
           onGrab={(event) => onGrab(event, slot.id)}
           onOpen={() => onOpenRelease(slot.id)}
+          shown={narrowTitles?.get(slot.work_title)}
         />
       )),
       ...(plans?.get(date) ?? []).map(({ shown, due }) => (

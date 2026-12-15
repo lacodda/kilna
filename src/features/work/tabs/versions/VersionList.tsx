@@ -261,8 +261,13 @@ export function VersionList({
               }
             >
               {/* The revision's number is at the start already; an unnamed
-                  one is told apart by when it was written. */}
-              {version.label ?? day}
+                  one is told apart by when it was written. A name is what
+                  tells two rewrites apart, and they begin alike - "Rewrite:
+                  …, …" - so it takes a second line rather than losing its
+                  tail (v0.204): the row's one line truncates. */}
+              <span className="line-clamp-2 whitespace-normal [overflow-wrap:anywhere]">
+                {version.label ?? day}
+              </span>
             </RowButton>
 
             {/* Only shown for versions other than the open one: comparing a
