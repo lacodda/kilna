@@ -1,6 +1,6 @@
 {
   "id": "artist-depeche",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "dark-synth-pop-with-industrial-edges",
@@ -11,10 +11,10 @@
       },
       "family": "artist-depeche",
       "description": "dark synth-pop with industrial edges",
-      "when": "For a song that is catchy and grim at once.",
+      "when": "For a song that is catchy and grim at once, chosen instead of bright, cheerful synth-pop.",
       "explanation": {
-        "en": "Melodic electronic pop with a cold, metallic undertone.",
-        "ru": "Мелодичный электронный поп с холодным металлическим подтоном."
+        "en": "Catchy electronic pop with a clear melodic hook, a steady drum machine and a cold, metallic edge from clanging, clipped sounds - it is danceable but serious and grim.",
+        "ru": "Цепкий электронный поп с ясным мелодичным крючком, ровной драм-машиной и холодной металлической кромкой от лязгающих рубленых звуков - танцевальный, но серьёзный и мрачный."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-depeche",
       "description": "cold analog synth arpeggios and sampled metallic percussion",
-      "when": "When the arrangement should feel built from machines.",
+      "when": "When the arrangement should feel built from machines, with no warm acoustic instruments in sight.",
       "explanation": {
-        "en": "Precise sequenced synth patterns against hits sampled from metal objects.",
-        "ru": "Точные секвенсорные узоры синта на фоне ударов по металлу."
+        "en": "Precise, repeating analog synth patterns that run like clockwork, joined by sharp hits sampled from metal objects such as pipes and sheets - the sound is cold, mechanical and exact.",
+        "ru": "Точные повторяющиеся аналоговые синтезаторные узоры, идущие как часы, а рядом резкие удары, снятые с металлических предметов вроде труб и листов - звук холодный, механический и выверенный."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-depeche",
       "description": "deep brooding baritone lead",
-      "when": "For a verse that sounds like a confession at night.",
+      "when": "For a verse that sounds like a confession at night, rather than a bright, open pop delivery.",
       "explanation": {
-        "en": "A low, dark, controlled lead voice with gravity.",
-        "ru": "Низкий тёмный сдержанный ведущий голос с весом."
+        "en": "A low, dark male voice sung with control and a slow, heavy delivery, little vibrato and no strain - it sounds serious and a little weary, anchoring the verse with authority.",
+        "ru": "Низкий тёмный мужской голос, ведущий сдержанно и медленно, с тяжёлой подачей, почти без вибрато и без надрыва - звучит серьёзно и немного устало, удерживая куплет своей весомостью."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-depeche",
       "description": "sequenced synth bass pulse",
-      "when": "When the groove should be relentless but restrained.",
+      "when": "When the groove should be relentless but restrained, instead of a wandering, hand-played bassline.",
       "explanation": {
-        "en": "A steady machine-like bass pattern driving the track.",
-        "ru": "Ровный машинный басовый рисунок, который тянет трек вперёд."
+        "en": "A steady, repeating synth bass pattern programmed in a sequencer, with a tight, even attack - it drives the track like a motor, firm but quiet and never showy.",
+        "ru": "Ровный повторяющийся басовый рисунок синтезатора, запрограммированный в секвенсоре, с плотной одинаковой атакой - ведёт трек как мотор, твёрдо, но негромко и без показной яркости."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-depeche",
       "description": "sensual melancholy",
-      "when": "For a love song with a shadow over it.",
+      "when": "For a love song with a shadow over it, instead of plain sadness or plain romance.",
       "explanation": {
-        "en": "Sad and seductive at the same time.",
-        "ru": "Грусть и соблазн одновременно."
+        "en": "Slow, warm, minor-key sound with soft, close vocals and smooth synths - sad and seductive at once, the kind of tenderness that leaves a faint ache.",
+        "ru": "Медленное тёплое звучание в миноре с мягким близким голосом и гладкими синтезаторами - грустное и соблазнительное одновременно, нежность, после которой остаётся лёгкая боль."
       }
     }
   ]

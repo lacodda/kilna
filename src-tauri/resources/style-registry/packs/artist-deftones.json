@@ -1,6 +1,6 @@
 {
   "id": "artist-deftones",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "dreamy-alternative-metal",
@@ -11,10 +11,10 @@
       },
       "family": "artist-deftones",
       "description": "dreamy alternative metal",
-      "when": "For heaviness that floats.",
+      "when": "For heaviness that floats, chosen instead of a dry, razor-edged metal sound.",
       "explanation": {
-        "en": "Heavy music with a hazy, sensual atmosphere.",
-        "ru": "Тяжёлая музыка с туманной чувственной атмосферой."
+        "en": "Heavy, downtuned riffs softened by hazy chorus and reverb, with a sensual, floating vocal and slow, weighty drums - the sound is crushing but also dreamlike and almost tender.",
+        "ru": "Тяжёлые низко строенные риффы, смягчённые туманным хорусом и ревербератором, с чувственным парящим голосом и медленными увесистыми барабанами - звучит сокрушительно, но и по-сонному, почти нежно."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-deftones",
       "description": "wall of down-tuned shoegaze guitars",
-      "when": "When the guitars should be weather.",
+      "when": "When the guitars should be weather rather than a riff, enveloping the vocal instead of competing with it.",
       "explanation": {
-        "en": "Thick, blurred heavy guitars filling the whole space.",
-        "ru": "Густые размытые тяжёлые гитары, заполняющие всё пространство."
+        "en": "Several layers of low-tuned, heavily distorted and chorused guitars stacked into one thick blur with soft edges - it fills the whole stereo field like a dense cloud.",
+        "ru": "Несколько слоёв низко настроенных, сильно перегруженных гитар с хорусом, сложенных в одно густое размытое пятно с мягкими краями - заполняет всю стереопанораму, как плотное облако."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-deftones",
       "description": "airy croon cutting into a scream",
-      "when": "For beauty with a wound in it.",
+      "when": "For beauty with a wound in it, instead of a voice that stays smooth from start to finish.",
       "explanation": {
-        "en": "A breathy, soft voice that suddenly tears open.",
-        "ru": "Придыхательный мягкий голос, внезапно рвущийся."
+        "en": "A light, breathy, floating singing voice that suddenly breaks into a raw scream and then falls back - the shift from soft to harsh feels like a wound opening.",
+        "ru": "Лёгкий придыхательный парящий певческий голос, внезапно срывающийся в сырой крик и снова отступающий - переход от мягкого к жёсткому похож на открывающуюся рану."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-deftones",
       "description": "washed-out reverb haze over heavy riffs",
-      "when": "For a dream that is also a storm.",
+      "when": "For a dream that is also a storm, instead of a tight, dry, hard-edged riff sound.",
       "explanation": {
-        "en": "Long reverb blurring the edges of hard playing.",
-        "ru": "Длинный реверб, размывающий края жёсткой игры."
+        "en": "A long, soft wash of reverb and delay spread over thick, heavy guitar riffs - the hard attack of the playing stays, but its edges melt into a hazy, floating glow.",
+        "ru": "Длинная мягкая волна реверберации и дилея поверх толстых тяжёлых гитарных риффов - жёсткая атака игры остаётся, но её края тают в туманном парящем сиянии."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-deftones",
       "description": "sensual dread",
-      "when": "For a dark love song.",
+      "when": "For a dark love song, when desire should feel dangerous rather than romantic.",
       "explanation": {
-        "en": "Desire and fear tangled together.",
-        "ru": "Желание и страх, сплетённые вместе."
+        "en": "Slow, low, humid sound with soft, slightly detuned tones and a creeping bass - warm and tempting, but with a thin cold thread of fear running through it.",
+        "ru": "Медленное низкое душное звучание с мягкими чуть расстроенными тонами и ползущим басом - тёплое и манящее, но с тонкой холодной нитью страха внутри."
       }
     }
   ]

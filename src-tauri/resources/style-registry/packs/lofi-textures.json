@@ -1,6 +1,6 @@
 {
   "id": "lofi-textures",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "vinyl-crackle",
@@ -11,10 +11,10 @@
       },
       "family": "lofi-textures",
       "description": "soft vinyl crackle and dust noise under the mix",
-      "when": "For warmth and age under a quiet track.",
+      "when": "For warmth and age under a quiet track, when a perfectly clean digital recording would feel cold.",
       "explanation": {
-        "en": "The surface noise of an old record.",
-        "ru": "Шум поверхности старой пластинки."
+        "en": "A soft layer of pops, crackle and fine dust noise sitting quietly beneath the music, like the surface of an old record, adding warmth without covering the notes.",
+        "ru": "Мягкий слой щелчков, треска и мелкой пыльной шумовой дорожки, тихо лежащий под музыкой, как поверхность старой пластинки - добавляет тепла и не закрывает ноты."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "lofi-textures",
       "description": "gentle tape wow and flutter, slightly unstable pitch on sustained notes",
-      "when": "For a hazy, dreamy, imperfect feel.",
+      "when": "For a hazy, dreamy, imperfect feel, when rock-steady pitch would sound sterile and too exact.",
       "explanation": {
-        "en": "The pitch wavering as an old tape does.",
-        "ru": "Высота плывёт, как на старой кассете."
+        "en": "Slow, gentle drifts in pitch and speed on held notes, like an old cassette running on tired motors - the tone sways softly and sounds dreamy, never perfectly steady.",
+        "ru": "Медленные мягкие колебания высоты и скорости на долгих нотах, как на старой кассете с усталым мотором - тембр слегка покачивается и звучит мечтательно, никогда не бывая ровным."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "lofi-textures",
       "description": "low background hiss and room tone, recorded in a small room",
-      "when": "For intimacy: the song in the room with you.",
+      "when": "For intimacy: the song in the room with you, when a silent, studio-isolated background would feel distant.",
       "explanation": {
-        "en": "The air of a small room left in the recording.",
-        "ru": "Воздух маленькой комнаты, оставленный в записи."
+        "en": "A low background hiss and the faint tone of a small room, caught by the microphone and left in the recording, so the performance feels close and unprocessed.",
+        "ru": "Тихое фоновое шипение и слабый тон маленькой комнаты, пойманные микрофоном и оставленные в записи, так что исполнение звучит близко и необработанно."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "lofi-textures",
       "description": "muffled dusty drum break, rolled-off highs, soft kick",
-      "when": "For a relaxed beat that stays behind the voice.",
+      "when": "For a relaxed beat that stays behind the voice, when bright, snappy drums would compete with the vocal.",
       "explanation": {
-        "en": "Drums with their brightness taken off.",
-        "ru": "Барабаны без яркости."
+        "en": "A dusty drum break with the high end rolled off and a soft, round kick, so the beat sounds dull and warm and sits well back behind the other parts.",
+        "ru": "Пыльный барабанный брейк со срезанными верхами и мягкой круглой бочкой, так что бит звучит глухо и тепло и держится далеко позади остальных партий."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "lofi-textures",
       "description": "electric piano chords slightly bitcrushed and low-passed",
-      "when": "For a soft, slightly digital warmth.",
+      "when": "For a soft, slightly digital warmth, when a clean, pristine electric piano would sound too polished.",
       "explanation": {
-        "en": "Keys with fewer bits than they deserve.",
-        "ru": "Клавиши с меньшей разрядностью, чем положено."
+        "en": "Electric piano chords with a lowered bit depth and the highs cut, giving a grainy, slightly crunchy, mellow tone like a worn sample from an old sampler.",
+        "ru": "Аккорды электропиано с пониженной разрядностью и срезанными верхами дают зернистый, чуть хрустящий, мягкий тембр, как потёртый сэмпл из старого сэмплера."
       }
     }
   ]

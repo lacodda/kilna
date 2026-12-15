@@ -1,6 +1,6 @@
 {
   "id": "artist-richter-arnalds",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "modern-neoclassical-ambient",
@@ -11,10 +11,10 @@
       },
       "family": "artist-richter-arnalds",
       "description": "modern neoclassical ambient",
-      "when": "For a reflective, cinematic piece.",
+      "when": "For a reflective, cinematic piece, instead of a beat-driven track or a dense, full-band arrangement.",
       "explanation": {
-        "en": "Quiet chamber music with electronic space around it.",
-        "ru": "Тихая камерная музыка с электронным пространством вокруг."
+        "en": "Quiet piano and strings in slow, spacious phrases, softened by electronic drones and long reverb - calm, cinematic and close to silence, with plenty of air between the notes.",
+        "ru": "Тихие фортепиано и струнные в медленных просторных фразах, смягчённые электронными дронами и долгим ревербератором - спокойно, кинематографично, почти тишина, с большим воздухом между нотами."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-richter-arnalds",
       "description": "felt piano with soft mechanical noise",
-      "when": "When intimacy should be physical.",
+      "when": "When intimacy should be physical, as if the listener sits next to the player, rather than hearing a polished grand piano.",
       "explanation": {
-        "en": "A muted piano close-miked, hammers and pedals audible.",
-        "ru": "Приглушённое фортепиано близко к микрофону, слышны молоточки и педали."
+        "en": "A muted upright piano with felt on the hammers, recorded very close, so the soft pedal thumps, key clicks and hammer movement become part of the sound.",
+        "ru": "Приглушённое пианино с войлоком на молоточках, записанное совсем близко, так что мягкие удары педали, щелчки клавиш и ход молоточков становятся частью звука."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-richter-arnalds",
       "description": "minimalist repeating motif slowly building",
-      "when": "For patient, rising emotion.",
+      "when": "For patient, rising emotion, when a sudden loud chorus would break the trance of a slow build.",
       "explanation": {
-        "en": "A short figure repeated and layered until it swells.",
-        "ru": "Короткая фигура, повторяемая и наслаиваемая, пока не разрастётся."
+        "en": "A short phrase repeated again and again while new layers of strings and piano are added one by one, so the sound swells almost unnoticed from tiny to huge.",
+        "ru": "Короткая фраза, повторяемая снова и снова, пока один за другим добавляются новые слои струнных и фортепиано, так что звук почти незаметно разрастается от крошечного до огромного."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-richter-arnalds",
       "description": "tape-treated piano reverb",
-      "when": "For a memory-like haze.",
+      "when": "For a memory-like haze, when a bright, clean hall reverb would feel too sharp and present.",
       "explanation": {
-        "en": "A soft, slightly worn halo around the notes.",
-        "ru": "Мягкий, чуть потёртый ореол вокруг нот."
+        "en": "A soft, slightly worn halo of reverb around the piano notes, with tape-style wobble and darkened highs, so each note fades like a half-remembered sound.",
+        "ru": "Мягкий, чуть потёртый ореол реверберации вокруг нот фортепиано, с ленточным дрожанием и притенённой верхушкой, так что каждая нота гаснет, как полузабытый звук."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-richter-arnalds",
       "description": "tender grief",
-      "when": "For a goodbye.",
+      "when": "For a goodbye or a farewell, when loud sobbing drama would spoil the quiet dignity of the loss.",
       "explanation": {
-        "en": "Sorrow held gently rather than cried out.",
-        "ru": "Печаль, которую держат бережно, а не выкрикивают."
+        "en": "Sorrow held gently rather than cried out: slow, soft, hushed sounds that sit low and warm and let the sadness show in small details, not in drama.",
+        "ru": "Печаль, которую держат бережно, а не выкрикивают: медленные, мягкие, приглушённые звуки, низкие и тёплые, в которых грусть видна в мелочах, а не в драме."
       }
     }
   ]

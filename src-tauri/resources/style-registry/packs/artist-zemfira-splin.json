@@ -1,6 +1,6 @@
 {
   "id": "artist-zemfira-splin",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "Russian-guitar-rock-ballad",
@@ -11,10 +11,10 @@
       },
       "family": "artist-zemfira-splin",
       "description": "Russian guitar rock ballad",
-      "when": "For a song people sing along in the kitchen.",
+      "when": "For a song people sing along to in the kitchen, when the words matter more than any production trick.",
       "explanation": {
-        "en": "A guitar-driven song built around its words.",
-        "ru": "Гитарная песня, построенная вокруг текста."
+        "en": "A song carried by acoustic and electric guitars at a medium pace, with a plain structure and a sung Russian lyric that stays in front of everything else.",
+        "ru": "Песня на акустических и электрических гитарах в умеренном темпе, с простой структурой и русским текстом, который остаётся впереди всего остального."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-zemfira-splin",
       "description": "hoarse confessional vocal",
-      "when": "When the voice must be believed.",
+      "when": "When the voice must be believed, and a smooth, trained, flawless singer would sound like acting.",
       "explanation": {
-        "en": "A rough, sincere voice that sounds like speaking the truth.",
-        "ru": "Шершавый искренний голос, как будто говорит правду."
+        "en": "A rough, slightly husky voice recorded close and left unpolished, with breaths and small cracks audible, so the singing sounds like telling the truth to one person.",
+        "ru": "Шершавый, чуть хрипловатый голос, записанный близко и оставленный без лоска, с слышимым дыханием и небольшими надломами, так что пение звучит как правда, сказанная одному человеку."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-zemfira-splin",
       "description": "overdriven guitar riff with a simple melodic hook",
-      "when": "For the riff that starts the song.",
+      "when": "For the riff that starts the song, when the opening needs a hook to hum rather than a vague wash.",
       "explanation": {
-        "en": "A crunchy guitar line that is easy to remember.",
-        "ru": "Хрустящая гитарная линия, которую легко запомнить."
+        "en": "A mid-gain electric guitar with a crunchy edge playing a short, singable riff that repeats and is easy to hum - direct, warm and a little rough.",
+        "ru": "Электрогитара со средним перегрузом и хрустящим краем играет короткий поющийся рифф, который повторяется и легко напевается - прямой, тёплый и чуть грубоватый."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-zemfira-splin",
       "description": "quiet verse building into an anthemic chorus",
-      "when": "For a chorus a crowd can sing.",
+      "when": "For a chorus a crowd can sing, when a flat, steady volume from start to end would waste the lift.",
       "explanation": {
-        "en": "Restrained verses that open into a big shared chorus.",
-        "ru": "Сдержанные куплеты, раскрывающиеся в большой общий припев."
+        "en": "Sparse, soft verses with a few instruments that grow as the song moves, until drums, guitars and voices open into a wide, loud, singalong chorus.",
+        "ru": "Редкие мягкие куплеты с несколькими инструментами, которые разрастаются по ходу песни, пока барабаны, гитары и голоса не раскрываются в широкий громкий припев для хорового пения."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-zemfira-splin",
       "description": "urban loneliness",
-      "when": "For a night walk through a city.",
+      "when": "For a night walk through a city, when the song should feel crowded outside but empty inside.",
       "explanation": {
-        "en": "Alone among lights and people.",
-        "ru": "Один среди огней и людей."
+        "en": "A mood of being alone in a busy city at night: cool, distant sounds with a little reverb, steady and quiet, like neon lights and strangers passing by.",
+        "ru": "Настроение одиночества в оживлённом городе ночью: прохладные далёкие звуки с небольшой реверберацией, ровные и тихие, как неоновые огни и проходящие мимо незнакомцы."
       }
     }
   ]

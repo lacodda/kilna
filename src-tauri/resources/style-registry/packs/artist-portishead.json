@@ -1,6 +1,6 @@
 {
   "id": "artist-portishead",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "slow-trip-hop",
@@ -11,10 +11,10 @@
       },
       "family": "artist-portishead",
       "description": "slow trip-hop",
-      "when": "For a smoky, nocturnal track.",
+      "when": "For a smoky, nocturnal track that should brood and linger instead of driving forward like ordinary hip-hop or dance music.",
       "explanation": {
-        "en": "Downtempo hip-hop beats with cinematic, dark atmosphere.",
-        "ru": "Медленные хип-хоп биты с кинематографичной тёмной атмосферой."
+        "en": "Slow, heavy hip-hop drums over deep bass, dusty samples and a cold cinematic haze - the beat crawls, the space is dark, and the whole track sounds like a city at night.",
+        "ru": "Медленные тяжёлые хип-хоп барабаны поверх глубокого баса, пыльных сэмплов и холодной кинематографичной дымки - бит ползёт, пространство тёмное, и весь трек звучит как ночной город."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-portishead",
       "description": "dusty sampled hip-hop break at a crawling tempo",
-      "when": "When the beat should drag like a heavy heart.",
+      "when": "When the beat should drag like a heavy heart, instead of a crisp, bouncy hip-hop groove at normal speed.",
       "explanation": {
-        "en": "An old drum break, slowed and heavy, with vinyl dust.",
-        "ru": "Старый брейк, замедленный и тяжёлый, с виниловой пылью."
+        "en": "A sampled drum break from an old record, slowed down and thick, with a heavy kick, a dry snare and a layer of vinyl dust that makes it drag.",
+        "ru": "Сэмплированный барабанный брейк со старой пластинки, замедленный и плотный, с тяжёлой бочкой, сухим малым барабаном и слоем виниловой пыли, из-за которого ритм тянется."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-portishead",
       "description": "theremin-like whining synth and scratched vinyl",
-      "when": "For unease under a beautiful voice.",
+      "when": "For a hint of unease under a beautiful voice, when a plain pad or string layer would feel too safe.",
       "explanation": {
-        "en": "An eerie gliding lead and turntable scratches.",
-        "ru": "Жутковатая скользящая партия и скретчи вертушки."
+        "en": "A thin, wavering synth lead that glides between pitches like a theremin, cut by short turntable scratches - eerie and cold, hovering above the beat.",
+        "ru": "Тонкая дрожащая партия синтезатора, скользящая между высотами как терменвокс, и короткие скретчи вертушки - жутковатый холодный слой, парящий над битом."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-portishead",
       "description": "fragile torch-song female vocal",
-      "when": "For heartbreak sung almost under the breath.",
+      "when": "For heartbreak sung almost under the breath, when a powerful belting voice would overplay the hurt.",
       "explanation": {
-        "en": "A vulnerable, aching female voice of an old ballad.",
-        "ru": "Ранимый, щемящий женский голос старой баллады."
+        "en": "A soft, vulnerable female voice with a slight tremble, sung close and almost under the breath in the manner of an old torch ballad - aching and exposed.",
+        "ru": "Мягкий ранимый женский голос с лёгкой дрожью, спетый близко и почти шёпотом, как в старой торч-балладе - щемящий и беззащитный."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-portishead",
       "description": "warped vinyl sample texture",
-      "when": "When the whole track should feel like a found memory.",
+      "when": "When the whole track should feel like a found memory, instead of a clean modern recording.",
       "explanation": {
-        "en": "Wobbling, aged sampled sound as from a bent record.",
-        "ru": "Плывущий состаренный звук, как с покоробленной пластинки."
+        "en": "A wobbling, slightly detuned layer of sampled sound with surface crackle, as if played from a bent record - it blurs the edges and makes everything feel aged.",
+        "ru": "Плывущий, чуть расстроенный слой сэмплированного звука с треском поверхности, как будто играет покоробленная пластинка - он размывает края и делает всё состаренным."
       }
     }
   ]

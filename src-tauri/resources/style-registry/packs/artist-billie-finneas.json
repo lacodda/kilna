@@ -1,6 +1,6 @@
 {
   "id": "artist-billie-finneas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "minimal-dark-bedroom-pop",
@@ -11,10 +11,10 @@
       },
       "family": "artist-billie-finneas",
       "description": "minimal dark bedroom pop",
-      "when": "For a song whispered into one ear.",
+      "when": "For a song whispered into one ear, chosen instead of a polished, wide, radio-ready pop arrangement.",
       "explanation": {
-        "en": "Sparse, moody pop made to sound close and private.",
-        "ru": "Скупой мрачный поп, звучащий близко и лично."
+        "en": "Sparse, shadowy pop with a hushed, close-up voice, a few soft synth and bass lines and no big production - it sounds like it was made alone at night in one small room.",
+        "ru": "Скупой сумрачный поп с приглушённым голосом у самого уха, парой мягких синтов и баса и без пышной аранжировки - звучит так, будто его записали ночью в одиночку в маленькой комнате."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-billie-finneas",
       "description": "whispered close-mic vocal with breathy doubles",
-      "when": "When the singer should feel in the room.",
+      "when": "When the singer should feel inside the listener's room rather than performing from a distant stage.",
       "explanation": {
-        "en": "A soft, intimate voice right at the microphone, doubled with breath.",
-        "ru": "Мягкий интимный голос у самого микрофона, удвоенный дыханием."
+        "en": "A soft whispered voice recorded almost touching the microphone, stacked with airy doubled takes that add breath and shimmer - it sounds intimate, as if the singer leans in right beside the listener.",
+        "ru": "Тихий шёпотный голос, записанный почти вплотную к микрофону, с воздушными дублями, которые добавляют дыхание и мерцание - звучит интимно, словно исполнитель склонился прямо к уху слушателя."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-billie-finneas",
       "description": "sub-heavy 808 bass under sparse beats",
-      "when": "For weight without noise.",
+      "when": "For weight without noise, when a dense band or a bright synth wall would crowd a quiet vocal.",
       "explanation": {
-        "en": "Deep booming bass with very little else around it.",
-        "ru": "Глубокий гулкий бас почти без ничего вокруг."
+        "en": "A long, deep 808 sub-bass that you feel more than hear, sitting under a thin, spaced-out beat - it gives weight and gloom while leaving the rest of the mix almost empty.",
+        "ru": "Протяжный глубокий саб-бас 808, который скорее ощущается телом, чем слышится, под редким разреженным битом - даёт вес и мрак, оставляя остальной микс почти пустым."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-billie-finneas",
       "description": "dry intimate mix with tiny foley percussion",
-      "when": "For a strange, homemade closeness.",
+      "when": "For a strange, homemade closeness, chosen instead of a standard drum kit and a roomy, polished reverb.",
       "explanation": {
-        "en": "Little reverb; clicks, snaps and small sounds as rhythm.",
-        "ru": "Почти без реверба; щелчки и мелкие звуки как ритм."
+        "en": "A dry, close mix with almost no reverb, where finger snaps, clicks, rustles and other small recorded sounds stand in for drums - it feels homemade and oddly tactile.",
+        "ru": "Сухой близкий микс почти без реверберации, где щелчки пальцев, шорохи и другие мелкие записанные звуки заменяют барабаны - звучит по-домашнему и странно осязаемо."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-billie-finneas",
       "description": "eerie calm",
-      "when": "When calm should feel like a warning.",
+      "when": "When the calm should feel like a warning instead of a comfort, as if something is about to go wrong.",
       "explanation": {
-        "en": "Quiet on the surface, unsettling underneath.",
-        "ru": "Тихо на поверхности, тревожно внутри."
+        "en": "A hushed, still sound with slow movement and sparse, cold tones - the surface stays quiet, but a faint unease hums beneath it and keeps the listener on edge.",
+        "ru": "Приглушённое неподвижное звучание с медленным движением и редкими холодными тонами - на поверхности тихо, но под ней гудит слабая тревога, не отпускающая слушателя."
       }
     }
   ]

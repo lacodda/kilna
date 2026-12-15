@@ -1,6 +1,6 @@
 {
   "id": "artist-bmth-lp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "nu-metal-crossover-with-electronic-layers",
@@ -11,10 +11,10 @@
       },
       "family": "artist-bmth-lp",
       "description": "nu-metal crossover with electronic layers",
-      "when": "For anger with a pop hook.",
+      "when": "For anger with a pop hook, chosen instead of pure guitar metal or a purely electronic banger.",
       "explanation": {
-        "en": "Heavy rock fused with synths and programmed elements.",
-        "ru": "Тяжёлый рок, сплавленный с синтами и программингом."
+        "en": "Heavy, downtuned guitars and a hard groove fused with synth layers, samples and programmed beats, with a big sung hook on top - aggressive, but built to be sung along.",
+        "ru": "Тяжёлые низко строенные гитары и жёсткий грув, сплавленные с синтезаторными слоями, сэмплами и программированными ритмами, а сверху большой запоминающийся припев - агрессивно, но под подпевку."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-bmth-lp",
       "description": "down-tuned chugging guitars",
-      "when": "When the riff should hit the chest.",
+      "when": "When the riff should hit the chest, chosen instead of ringing open chords or a melodic lead line.",
       "explanation": {
-        "en": "Low, palm-muted rhythmic guitar riffs.",
-        "ru": "Низкие глушёные ритмичные гитарные риффы."
+        "en": "Thick, low-tuned electric guitars played in tight, palm-muted, rhythmic bursts - the riff works like a percussion instrument, heavy and chunky, anchoring the low end of the song.",
+        "ru": "Толстые низко настроенные электрогитары, играющие плотными глушёными ритмичными очередями - рифф работает как ударный инструмент, тяжёлый и рубленый, и держит низ песни."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-bmth-lp",
       "description": "sung verses breaking into screamed choruses",
-      "when": "For a release of pent-up feeling.",
+      "when": "For a release of pent-up feeling, when a single steady vocal style would flatten the chorus.",
       "explanation": {
-        "en": "A melodic voice that explodes into screaming.",
-        "ru": "Мелодичный голос, взрывающийся криком."
+        "en": "Clean, melodic verses that stay restrained and then tear into harsh screamed choruses - the contrast builds tension in the verse and lets the chorus release it as a burst.",
+        "ru": "Чистые мелодичные куплеты, сдержанные, а затем срывающиеся в жёсткий крик в припевах - контраст создаёт напряжение в куплете, а припев разряжает его взрывом."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-bmth-lp",
       "description": "electronic breakdown before the final chorus",
-      "when": "To make the last chorus land harder.",
+      "when": "For a last chorus that lands harder, when the song risks repeating the same loud texture until the end.",
       "explanation": {
-        "en": "The band drops out for a synthetic interlude, then returns.",
-        "ru": "Группа исчезает ради синтетической вставки и возвращается."
+        "en": "Just before the last chorus the guitars and drums fall away, leaving synths, glitches and a bare pulse - the stripped moment builds suspense so the full band returns with more impact.",
+        "ru": "Перед последним припевом гитары и барабаны уходят, остаются синтезаторы, глитчи и голый пульс - обнажённый момент создаёт ожидание, и группа возвращается с большей силой."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-bmth-lp",
       "description": "punchy hybrid rock-electronic drums",
-      "when": "For modern, powerful drums.",
+      "when": "For modern, powerful drums, chosen instead of a raw live kit or a fully programmed, machine-flat beat.",
       "explanation": {
-        "en": "Live drums layered with programmed hits.",
-        "ru": "Живые барабаны, сложенные с программными ударами."
+        "en": "Acoustic drums doubled with sampled and electronic hits - a snappy live snare and kick with a tight, synthetic edge, pushed forward in the mix and slightly polished.",
+        "ru": "Акустические барабаны, усиленные сэмплами и электронными ударами - хлёсткие живые малая и бочка с плотной синтетической кромкой, выдвинутые вперёд в миксе и слегка отполированные."
       }
     }
   ]

@@ -1,6 +1,6 @@
 {
   "id": "spirit-of-eras",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "late-night-jazz-club",
@@ -11,10 +11,10 @@
       },
       "family": "spirit-of-eras",
       "description": "smoky late-night jazz club, brushed drums, upright bass, muted trumpet, close-miked vocal",
-      "when": "For a slow, intimate, after-hours song.",
+      "when": "For a slow, intimate, after-hours song, when a bright pop or rock band would break the late-night spell.",
       "explanation": {
-        "en": "A small club after midnight.",
-        "ru": "Маленький клуб после полуночи."
+        "en": "A small club after midnight: brushed drums, a walking upright bass, a muted trumpet and a close, low vocal, all in a dim, smoky room sound.",
+        "ru": "Маленький клуб после полуночи: щёточные барабаны, шагающий контрабас, труба с сурдиной и близкий низкий вокал - всё в тусклом, прокуренном звучании комнаты."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "spirit-of-eras",
       "description": "slow downtempo trip-hop, dusty breakbeat, deep bass, cinematic strings, breathy vocal",
-      "when": "For a dark, slow, cinematic song.",
+      "when": "For a dark, slow, cinematic song, when a bright modern beat would take away the shadow and weight.",
       "explanation": {
-        "en": "The slow, smoky beats of the nineties.",
-        "ru": "Медленные дымные биты девяностых."
+        "en": "Slow, smoky beats of the nineties: a dusty breakbeat, deep bass, sweeping cinematic strings and a breathy vocal in a dark, hazy mix.",
+        "ru": "Медленные дымные биты девяностых: пыльный брейкбит, глубокий бас, плывущие кинематографичные струнные и воздушный вокал в тёмном туманном миксе."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "spirit-of-eras",
       "description": "warm seventies soul, lush string section, wah guitar, tight live rhythm section",
-      "when": "For a warm, lifting song with a groove.",
+      "when": "For a warm, lifting song with a groove, when synthetic, programmed rhythm would lose the human feel.",
       "explanation": {
-        "en": "A soul record with an orchestra in the room.",
-        "ru": "Соул-пластинка с оркестром в комнате."
+        "en": "A warm soul record with an orchestra in the room: lush strings, a chirping wah guitar and a tight live rhythm section that grooves in a relaxed pocket.",
+        "ru": "Тёплая соул-пластинка с оркестром в комнате: пышные струнные, квакающая гитара с вау-педалью и собранная живая ритм-секция, которая играет в расслабленном кармане."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "spirit-of-eras",
       "description": "bright eighties synth-pop, gated reverb drums, glossy analogue synth pads, punchy bass synth",
-      "when": "For a bright, nostalgic, danceable song.",
+      "when": "For a bright, nostalgic, danceable song, when a dark, organic arrangement would feel too heavy.",
       "explanation": {
-        "en": "The shine of eighties synthesizers.",
-        "ru": "Блеск синтезаторов восьмидесятых."
+        "en": "The shine of eighties synthesizers: glossy analogue pads, a punchy synth bass and large drums with gated reverb, all polished, bright and wide.",
+        "ru": "Блеск синтезаторов восьмидесятых: глянцевые аналоговые пэды, ударный синтезаторный бас и большие барабаны с гейтовой реверберацией - всё отполированное, яркое и широкое."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "spirit-of-eras",
       "description": "raw sixties garage rock, fuzz guitar, farfisa organ, loose energetic drums, shouted vocal",
-      "when": "For a raw, fast, joyful song.",
+      "when": "For a raw, fast, joyful song, when a polished studio sound would remove the careless energy.",
       "explanation": {
-        "en": "A band in a garage with a fuzz pedal.",
-        "ru": "Группа в гараже с фузз-педалью."
+        "en": "A band in a garage with a fuzz pedal: buzzing guitar, a cheap-sounding organ, loose, energetic drums and a shouted vocal, all recorded raw and loud.",
+        "ru": "Группа в гараже с фузз-педалью: жужжащая гитара, дешёвый по звуку орган, свободные энергичные барабаны и выкрикиваемый вокал - всё записано грубо и громко."
       }
     }
   ]

@@ -1,6 +1,6 @@
 {
   "id": "artist-tame-impala",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "psychedelic-pop",
@@ -11,10 +11,10 @@
       },
       "family": "artist-tame-impala",
       "description": "psychedelic pop",
-      "when": "For a sunny, hazy trip.",
+      "when": "For a sunny, hazy trip, when plain, crisp pop would sound too clear and too earthbound.",
       "explanation": {
-        "en": "Catchy songs wrapped in swirling, dreamy production.",
-        "ru": "Цепкие песни в кружащемся мечтательном продакшне."
+        "en": "Catchy, sweet melodies wrapped in swirling phasers, soft reverb and warm, slightly blurred mixing - bright and dreamy, as if the song were heard through a haze.",
+        "ru": "Цепкие сладкие мелодии в оболочке кружащихся фазеров, мягкой реверберации и тёплого, чуть размытого сведения - светло и мечтательно, будто песню слышишь сквозь дымку."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-tame-impala",
       "description": "melodic fuzzy bass groove",
-      "when": "When the bass should dance.",
+      "when": "When the bass should dance and carry the hook, instead of quietly holding down the root notes.",
       "explanation": {
-        "en": "A warm, slightly distorted bass playing a tune.",
-        "ru": "Тёплый чуть перегруженный бас, играющий мелодию."
+        "en": "A round, warm bass with a slight fuzz that plays a real tune instead of root notes, bouncing along the beat and filling the low middle of the mix.",
+        "ru": "Круглый тёплый бас с лёгким фуззом, играющий настоящую мелодию вместо опорных нот, подпрыгивающий вместе с битом и заполняющий низкую середину микса."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-tame-impala",
       "description": "phased dreamy synths and flanged guitars",
-      "when": "For a woozy head-rush.",
+      "when": "For a woozy head-rush, when static, dry keys and guitars would sit still and feel too sober.",
       "explanation": {
-        "en": "Swirling, sweeping modulation on keys and guitars.",
-        "ru": "Кружащаяся, плывущая модуляция на клавишах и гитарах."
+        "en": "Synth pads and guitars passed through phaser and flanger, so the tone sweeps and swirls in slow waves - lush, spinning and slightly seasick.",
+        "ru": "Синтезаторные пэды и гитары, пропущенные через фэйзер и флэнжер, так что тембр медленными волнами нарастает и кружится - густой, вращающийся и слегка укачивающий."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-tame-impala",
       "description": "airy falsetto with heavy reverb",
-      "when": "For dreamlike lines.",
+      "when": "For dreamlike lines, when a dry, close, forward vocal would break the floating haze.",
       "explanation": {
-        "en": "A light, high voice floating in a big space.",
-        "ru": "Лёгкий высокий голос, парящий в большом пространстве."
+        "en": "A light, breathy high voice drenched in reverb and a touch of echo, so it floats far back in a big space like a voice in a dream.",
+        "ru": "Лёгкий воздушный высокий голос, залитый реверберацией и каплей эха, так что он парит далеко в большом пространстве, как голос во сне."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-tame-impala",
       "description": "punchy compressed vintage drums",
-      "when": "For a hypnotic, bouncy beat.",
+      "when": "For a hypnotic, bouncy beat, when bright, open modern drums would sound too clean and too wide.",
       "explanation": {
-        "en": "Drums squashed hard so they thump like an old record.",
-        "ru": "Барабаны, сильно сжатые, бьют как со старой пластинки."
+        "en": "Drums squashed hard by compression, with a dull, round kick and a snappy snare, so the whole kit thumps like a worn record from decades ago.",
+        "ru": "Барабаны, сильно сжатые компрессией, с глухой круглой бочкой и звонким малым барабаном, так что вся установка бухает, как потёртая пластинка прошлых десятилетий."
       }
     }
   ]

@@ -1,6 +1,6 @@
 {
   "id": "artist-nin",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "industrial-rock",
@@ -11,10 +11,10 @@
       },
       "family": "artist-nin",
       "description": "industrial rock",
-      "when": "For rage that sounds manufactured.",
+      "when": "For rage that sounds manufactured, chosen instead of loose, organic garage rock.",
       "explanation": {
-        "en": "Rock built from machines, noise and distortion.",
-        "ru": "Рок, собранный из машин, шума и перегруза."
+        "en": "Distorted guitars and thumping programmed drums mixed with harsh synths, noise and metallic textures - the sound is dense, abrasive and mechanical, with a cold, hard-edged power.",
+        "ru": "Перегруженные гитары и бухающие программные барабаны, смешанные с резкими синтезаторами, шумом и металлическими фактурами - звук плотный, шершавый и механический, с холодной жёсткой силой."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-nin",
       "description": "mechanical distorted drum loops",
-      "when": "When the beat should feel like a factory.",
+      "when": "When the beat should feel like a factory, instead of a loose, human drummer.",
       "explanation": {
-        "en": "Repetitive, crushed electronic drum patterns.",
-        "ru": "Повторяющиеся сплющенные электронные барабанные рисунки."
+        "en": "Repeating electronic drum patterns, crushed and overdriven until they buzz, with rigid timing and no human swing - they pound like a machine in a factory.",
+        "ru": "Повторяющиеся электронные барабанные рисунки, сплющенные и перегруженные до жужжания, с жёстким таймингом и без живого свинга - бьют, как станок на заводе."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-nin",
       "description": "abrasive noise layers and crushed synths",
-      "when": "For discomfort as texture.",
+      "when": "For discomfort as texture, when a clean, smooth backdrop would feel too comfortable.",
       "explanation": {
-        "en": "Harsh noise and degraded synth sounds under the song.",
-        "ru": "Жёсткий шум и деградированные синты под песней."
+        "en": "Layers of harsh static, buzzing feedback and bit-crushed, degraded synth tones sitting under the song - they rasp and grind, creating a constant uneasy friction.",
+        "ru": "Слои жёсткого статического шума, жужжащей обратной связи и деградировавших синтезаторных тонов с понижением разрядности под песней - скрежещут и трутся, создавая постоянное тревожное трение."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-nin",
       "description": "whispered verses exploding into a shout",
-      "when": "For sudden violence.",
+      "when": "For sudden violence, when a gradual build would give away too much warning.",
       "explanation": {
-        "en": "Intimate whispering that bursts into yelling.",
-        "ru": "Интимный шёпот, срывающийся в крик."
+        "en": "Verses sung in a close, hushed whisper that suddenly burst into a loud, raw shout in the chorus - the jump from private to violent is sharp and startling.",
+        "ru": "Куплеты, спетые близким приглушённым шёпотом, которые внезапно взрываются громким сырым криком в припеве - скачок от личного к яростному резкий и ошарашивающий."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-nin",
       "description": "sudden cut to a quiet piano coda",
-      "when": "For a devastating ending.",
+      "when": "For a devastating ending, chosen instead of a slow fade-out or a final loud chord.",
       "explanation": {
-        "en": "Everything stops and a soft piano ends the song.",
-        "ru": "Всё обрывается, и песню заканчивает тихое фортепиано."
+        "en": "The loud band stops mid-flow and leaves a soft, bare piano playing alone to close the song - the abrupt silence and fragile tone feel like the aftermath of a crash.",
+        "ru": "Громкая группа обрывается на полном ходу, и песню завершает одно мягкое голое фортепиано - резкая тишина и хрупкий тон похожи на последствия аварии."
       }
     }
   ]

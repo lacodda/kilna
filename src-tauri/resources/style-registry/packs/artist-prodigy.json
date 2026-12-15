@@ -1,6 +1,6 @@
 {
   "id": "artist-prodigy",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "big-beat-breakbeat-with-punk-energy",
@@ -11,10 +11,10 @@
       },
       "family": "artist-prodigy",
       "description": "big beat breakbeat with punk energy",
-      "when": "When the track should hit like a riot on a dancefloor.",
+      "when": "When the track should hit like a riot on a dancefloor, not glide like smooth club house.",
       "explanation": {
-        "en": "Breakbeat dance music played with the attitude of a punk band.",
-        "ru": "Брейкбит, сыгранный с напором панк-группы."
+        "en": "Fast, heavily compressed breakbeat dance music with fat bass and gritty distortion, played with the shove and sneer of a punk band.",
+        "ru": "Быстрая, сильно сжатая танцевальная музыка на брейкбите с жирным басом и злой дисторшн-грязью, сыгранная с напором и ухмылкой панк-группы, жёстко и весело."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-prodigy",
       "description": "chopped breakbeats with distorted kicks",
-      "when": "For a beat that feels aggressive rather than polite.",
+      "when": "For a beat that feels aggressive rather than polite, when a clean programmed kick would be too tame.",
       "explanation": {
-        "en": "Sampled drum breaks cut up and driven hard, the kick clipping on purpose.",
-        "ru": "Нарезанные брейки, бочка намеренно перегружена."
+        "en": "Sampled drum breaks cut into stuttering pieces and pushed hard, with a kick that clips on purpose - the low end is crunchy, loud and slightly out of control.",
+        "ru": "Сэмплированные барабанные брейки, нарезанные на заикающиеся кусочки и выжатые до предела, с намеренно перегруженной бочкой - низ хрустит, громкий и чуть выходит из-под контроля."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-prodigy",
       "description": "acid synth riffs and gritty rave stabs",
-      "when": "When the hook should be a sound, not a melody.",
+      "when": "When the hook should be a sound rather than a melody, and a sung line would only get in its way.",
       "explanation": {
-        "en": "A squelching resonant synth line and short dirty chord hits.",
-        "ru": "Хлюпающая резонансная линия синта и короткие грязные аккорды."
+        "en": "A squelching, resonant 303-style synth line that twists as its filter opens, joined by short, dirty chord hits - harsh, hypnotic and built for a warehouse floor.",
+        "ru": "Хлюпающая резонансная линия синтезатора в духе 303, которая извивается при открытии фильтра, и короткие грязные аккорды - жёсткий, гипнотичный звук для складского танцпола."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-prodigy",
       "description": "shouted punk vocal hooks",
-      "when": "For a chant the listener shouts back.",
+      "when": "For a chant the listener shouts back, when a melodic, smooth chorus would take the danger out of it.",
       "explanation": {
-        "en": "Short phrases barked rather than sung, repeated as hooks.",
-        "ru": "Короткие фразы, выкрикнутые, а не спетые, повторяются как хуки."
+        "en": "Short, hoarse phrases barked rather than sung, with almost no melody and plenty of attitude, repeated again and again until they stick like a football chant.",
+        "ru": "Короткие хриплые фразы, которые выкрикивают, а не поют, почти без мелодии и с большим напором, повторяются снова и снова, пока не прилипнут, как кричалка болельщиков."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-prodigy",
       "description": "siren risers into a breakbeat drop",
-      "when": "Before the biggest moment of the track.",
+      "when": "For the build before the biggest moment of the track, when the drop should feel earned instead of simply starting.",
       "explanation": {
-        "en": "Rising alarm-like synths that build tension and fall into the beat.",
-        "ru": "Нарастающие синты-сирены, которые накаляют и обрываются в бит."
+        "en": "Rising alarm-like synth sweeps and sirens that stack up pressure for a few bars, then cut out and slam into a full breakbeat - release after tension.",
+        "ru": "Нарастающие тревожные синтезаторные взлёты и сирены, которые несколько тактов копят напряжение, затем обрываются и врезаются в полноценный брейкбит - разрядка после натяжения."
       }
     }
   ]
