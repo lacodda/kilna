@@ -5007,6 +5007,7 @@
     "droppedTrial": "проба {{n}}: {{part}} «{{value}}»",
     "idea": "Идея {{n}}",
     "avoid": "Избегать: {{avoid}}",
+    "noMark": "без знака",
     "droppedIdea": "идея {{n}}: {{part}} «{{value}}»",
     "digNext": "Куда копать дальше: {{directions}}",
     "leftOutBoard": "Пропущено, на доске этого нет:",
@@ -5989,6 +5990,7 @@
     "filter": "Показать",
     "filters": {
       "all": "Все",
+      "latest": "Последнее предложение",
       "star": "Шорт-лист",
       "mine": "Мои",
       "sibling": "От соседей",

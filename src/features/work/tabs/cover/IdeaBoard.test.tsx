@@ -30,6 +30,7 @@ function idea(id: string, over: Partial<IdeaCard['idea']> = {}): IdeaCard {
       headline: `Idea ${id}`,
       concept: coverOf({ idea: `What ${id} says`, scene: `what ${id} shows` }),
       verdict: null,
+      proposal_message_id: null,
       created_at: '2026-09-20T10:00:00Z',
       updated_at: '2026-09-20T10:00:00Z',
       ...over,
@@ -112,6 +113,42 @@ describe('the board of ideas', () => {
       action: 'cover-ideas',
       request: { count: 3, refine: 'The lantern keeper asleep by the river', more: false },
     })
+  })
+
+  it('shows the last proposal’s ideas apart from the ones already there (v0.200)', async () => {
+    backend.answer('cover_board', () =>
+      board({
+        ideas: [
+          idea('old', { proposal_message_id: 'm-1' }),
+          idea('mine', { source: 'own' }),
+          idea('new-a', { proposal_message_id: 'm-2', verdict: 'star' }),
+          idea('new-b', { proposal_message_id: 'm-2' }),
+        ],
+      }),
+    )
+    await openBoard()
+    fireEvent.click(
+      within(screen.getByRole('group', { name: en.ideas.filter })).getByRole('button', {
+        name: new RegExp(`^${en.ideas.filters.latest}\\s*2`),
+      }),
+    )
+    const shown = screen.getAllByRole('article').map((card) => card.getAttribute('aria-label'))
+    expect(shown).toEqual(['Idea new-b', 'Idea new-a'])
+  })
+
+  it('offers no last proposal on a board no proposal has reached', async () => {
+    backend.answer('cover_board', () => board({ ideas: [idea('mine', { source: 'own' })] }))
+    await openBoard()
+    expect(
+      within(screen.getByRole('group', { name: en.ideas.filter })).getByRole('button', {
+        name: new RegExp(`^${en.ideas.filters.all}`),
+      }),
+    ).toBeVisible()
+    expect(
+      within(screen.getByRole('group', { name: en.ideas.filter })).queryByRole('button', {
+        name: new RegExp(`^${en.ideas.filters.latest}`),
+      }),
+    ).toBeNull()
   })
 
   it('stars a card, turns another down, and takes one into the constructor', async () => {

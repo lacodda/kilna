@@ -7,6 +7,7 @@ import {
   coverActionOf,
   coverTaskKey,
   ideasOnMake,
+  latestProposal,
   requestOf,
   shortlist,
   shows,
@@ -19,6 +20,7 @@ function idea(
   id: string,
   source: IdeaCard['idea']['source'],
   verdict: IdeaCard['idea']['verdict'] = null,
+  proposal: string | null = null,
 ): IdeaCard {
   return {
     idea: {
@@ -31,6 +33,7 @@ function idea(
       headline: id,
       concept: {} as IdeaCard['idea']['concept'],
       verdict,
+      proposal_message_id: proposal,
       created_at: '2026-10-01T00:00:00Z',
       updated_at: '2026-10-01T00:00:00Z',
     },
@@ -53,8 +56,9 @@ const board: CoverBoard = {
   ideas: [
     idea('own', 'own'),
     idea('refined', 'refined', 'star'),
-    idea('ai-1', 'ai', 'rejected'),
-    idea('ai-2', 'ai', 'star'),
+    idea('ai-1', 'ai', 'rejected', 'm-1'),
+    idea('ai-2', 'ai', 'star', 'm-2'),
+    idea('ai-3', 'ai', null, 'm-2'),
     idea('copied', 'sibling'),
   ],
   siblings: [sibling],
@@ -65,19 +69,39 @@ describe('the board of ideas', () => {
     const cards = cardsOf(board)
     expect(
       cards.map((card) => (card.kind === 'idea' ? card.card.idea.id : card.sibling.work_id)),
-    ).toEqual(['copied', 'ai-2', 'ai-1', 'refined', 'own', 'clip'])
+    ).toEqual(['copied', 'ai-3', 'ai-2', 'ai-1', 'refined', 'own', 'clip'])
   })
 
   it('counts what each filter shows', () => {
-    expect(counts(cardsOf(board))).toEqual({ all: 6, star: 2, mine: 2, sibling: 2, rejected: 1 })
+    expect(counts(cardsOf(board))).toEqual({
+      all: 7,
+      latest: 2,
+      star: 2,
+      mine: 2,
+      sibling: 2,
+      rejected: 1,
+    })
+  })
+
+  it('tells the last proposal’s ideas from the ones before it (v0.200)', () => {
+    const cards = cardsOf(board)
+    // The newest card was copied from a neighbour: the proposal is read
+    // past it.
+    expect(latestProposal(cards)).toBe('m-2')
+    const latest = cards.filter((card) => shows(card, 'latest', 'm-2'))
+    expect(latest.map((card) => card.kind === 'idea' && card.card.idea.id)).toEqual([
+      'ai-3',
+      'ai-2',
+    ])
+    expect(latestProposal(cardsOf({ ...board, ideas: [idea('own', 'own')] }))).toBeNull()
   })
 
   it('keeps a turned-down idea under "all" and off the shortlist', () => {
     const rejected = cardsOf(board).find(
       (card) => card.kind === 'idea' && card.card.idea.id === 'ai-1',
     )!
-    expect(shows(rejected, 'all')).toBe(true)
-    expect(shows(rejected, 'star')).toBe(false)
+    expect(shows(rejected, 'all', null)).toBe(true)
+    expect(shows(rejected, 'star', null)).toBe(false)
     expect(shortlist(board).map((card) => card.idea.id)).toEqual(['refined', 'ai-2'])
   })
 })

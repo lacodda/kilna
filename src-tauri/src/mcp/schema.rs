@@ -294,7 +294,13 @@ pub(super) fn tools() -> Vec<Value> {
              pictures of one day apart without mixing their records. With it comes \
              `cross_spaces_queue`: what each neighbour means to put out and has given no day, \
              strongest first and no more than fifty a space, in the same fields with `month` - \
-             the month of the collection it waits in, when that says one - in place of the date.",
+             the month of the collection it waits in, when that says one - in place of the date. \
+             `what_worked`: what the space's numbers say for the next plan - by each field the \
+             profile compares (a genre, a mood) and by the register's meanings, the values whose \
+             releases were watched more than the usual of their door, best first, each with \
+             `times` (1.8 is eighty hundredths over the usual) and `works`, how many works it \
+             rests on; `releases` is how many releases have numbers, `read_at` when they were \
+             last read, and `groups` is empty while there is too little to compare.",
             json!({
                 "from": text_arg("Only what is on or after this day, YYYY-MM-DD"),
                 "cross_spaces": {
@@ -347,7 +353,9 @@ pub(super) fn tools() -> Vec<Value> {
              the person applies whole after reading the checklist the space's quotas give over \
              the month as it would stand. Name the month with `collection` (an id or its exact \
              title) or `month` (YYYY-MM), so the checklist reads its works together. Read \
-             `quotas`, the passport's bank and `register` first; a field the profile does not \
+             `quotas`, the passport's bank and `register` first, and `calendar` for \
+             `what_worked` - lean the month toward what did better than usual, a value resting \
+             on two works weighed as two; a field the profile does not \
              have and a bank item it does not keep are named and left out, an unknown work or \
              role refuses the whole proposal. Nothing is written until the person applies it.",
             json!({
@@ -898,8 +906,10 @@ pub(super) fn tools() -> Vec<Value> {
              optics, grading - each a brick id of the type of its own name; `background`, \
              a ground brick id or a colour #RRGGBB or a name of the palette; `accent`, a \
              colour #RRGGBB or a name of the palette; `title_colour`, contrast, harmonious or \
-             a colour; `mark`, a variant id whose meaning fits the song; `captions`, lines by \
-             slot of the dressing. Read `cover` first for the ids: a name that is not in the \
+             a colour; `mark`, a variant id whose meaning fits the song, or `none` for a cover \
+             with no mark - left out, the publication keeps the mark it has; `captions`, lines \
+             by slot of the dressing; `starred`, true to put it on the board starred, for the \
+             ideas you stand behind. Read `cover` first for the ids: a name that is not in the \
              workspace is left out of its idea and said in the answer, the rest lands. \
              Vary the ideas by angle - the hero close or small, from below, in a vast space - \
              reach for the house styles, never propose what the channel bans, and do not \
@@ -936,8 +946,9 @@ pub(super) fn tools() -> Vec<Value> {
                         "background": text_arg("A ground brick id, or a colour #RRGGBB or a name of the channel's palette"),
                         "accent": text_arg("A colour #RRGGBB, or a name of the channel's palette"),
                         "title_colour": text_arg("The title's colour: contrast (reads on the ground), harmonious (the picture's palette), or a colour #RRGGBB or a name of the palette"),
-                        "mark": text_arg("A variant id of the channel's mark"),
+                        "mark": text_arg("A variant id of the channel's mark, or `none` for a cover with no mark. Left out, the publication keeps the mark it has"),
                         "captions": { "type": "object", "description": "Lines by slot of the dressing", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+                        "starred": { "type": "boolean", "description": "Put it on the board starred - the person's own star, which they take back as any other. For the ideas you stand behind; off unless asked for" },
                     }, "required": ["idea", "scene"] },
                 },
                 "note": text_arg("One sentence on the choices made, optional"),

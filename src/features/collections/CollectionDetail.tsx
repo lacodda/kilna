@@ -96,6 +96,9 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
         monthSkill === undefined
           ? 'Read workspace, the passport with canon, quotas for the collection and register first.'
           : `Open the skill ${monthSkill.key} with guide and follow its method.`,
+        // What did better than usual (v0.200): read with the calendar, each
+        // value with the number of works it rests on.
+        "Read calendar's what_worked and lean the month toward it, weighing a value by the works it rests on.",
         `Answer with one propose_batch_prompts naming the collection ${collection.id}: a title, the fields and the texts for every work, and the bank items each takes.`,
       ].join(' ')
       await startRun(chat.id, order)

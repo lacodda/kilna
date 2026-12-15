@@ -64,8 +64,16 @@ constructor, the neighbour's cover is copied, not linked; starred or turned
 down, it is copied onto the board as it stands.
 
 The filters - all, the shortlist, mine, from neighbours, turned down - count
-what each holds. In the constructor, the shortlist stands over the idea:
-one press builds the cover from another starred idea.
+what each holds. Once an agent's proposal has been put on the board, **Last
+proposal** shows only the ideas it brought, so three new ones are not lost
+among twenty older ones. An agent may put an idea on the board already
+starred, which is the same star as yours and comes off the same way, and may
+propose a cover with no mark. Taking such an idea in removes the mark from
+the publication; taking an idea that names a variant later puts the mark
+back. In the constructor, the shortlist stands over the idea: one press
+builds the cover from another starred idea. An idea taken in brings its
+picture, its frame, its bricks, its accent, its captions and its title's
+colour. The title's words and where the mark sits stay the publication's.
 
 **Make… starts the ideas.** Making a clip, an audio or a short from a song
 asks for ideas for its cover beside its release meta, and lands on the board

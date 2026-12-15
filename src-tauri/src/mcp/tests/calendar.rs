@@ -383,3 +383,53 @@ fn a_release_proposal_needs_a_work_that_goes_out() {
     .unwrap_err();
     assert_eq!(none.refusal().map(|r| r.code), Some("mcp.workHasNoRelease"));
 }
+
+/// What the numbers say reaches an agent planning the month (v0.200, wish
+/// 9724): `calendar` carries the dashboard's "What worked", each value with
+/// the number of works it rests on.
+#[test]
+fn the_calendar_says_what_worked_and_on_how_many_works() {
+    let (conn, _) = workspace();
+    let profile_id = profile::active(&conn).unwrap().unwrap().id;
+    let empty: Value =
+        serde_json::from_str(&run_tool(&conn, &claude(), "calendar", &args(json!({}))).unwrap())
+            .unwrap();
+    assert_eq!(
+        empty["what_worked"]["groups"],
+        json!([]),
+        "too little to compare"
+    );
+    assert_eq!(empty["what_worked"]["releases"], 0);
+
+    for (title, direction) in [
+        ("Dawn", "Synthwave"),
+        ("Noon", "synthwave"),
+        ("Dusk", "Folk"),
+        ("Midnight", "Folk"),
+    ] {
+        let song = fixtures::song(&conn, &profile_id, title);
+        conn.execute(
+            "UPDATE work SET meta = json_object('direction', ?1) WHERE id = ?2",
+            rusqlite::params![direction, song.id],
+        )
+        .unwrap();
+    }
+    for (song, views) in [
+        ("Dawn", 300.0),
+        ("Noon", 200.0),
+        ("Dusk", 50.0),
+        ("Midnight", 100.0),
+    ] {
+        fixtures::watched(&conn, &profile_id, song, ("video", "youtube"), views);
+    }
+
+    let read: Value =
+        serde_json::from_str(&run_tool(&conn, &claude(), "calendar", &args(json!({}))).unwrap())
+            .unwrap();
+    let worked = &read["what_worked"];
+    assert_eq!(worked["releases"], 4);
+    let values = &worked["groups"][0]["values"];
+    assert_eq!(values[0]["name"], "Synthwave", "{worked}");
+    assert_eq!(values[0]["works"], 2);
+    assert!(values[0]["times"].as_f64().unwrap() > 1.0);
+}

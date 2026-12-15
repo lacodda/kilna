@@ -596,6 +596,11 @@ by it** in **Settings → Profile → Fields** - a channel's genre, tradition an
 mood as shipped - and the meanings the
 [register](/kilna/guides/the-register/) ties to works.
 
+An agent planning the month reads the same thing (v0.200). The `calendar` tool
+answers with `what_worked`, each value with the number of works it rests on.
+**Write with the assistant** on a collection asks the assistant to lean the
+month toward those values.
+
 ## Time off
 
 Some days nothing should go out on: a holiday, a fortnight away, the week of

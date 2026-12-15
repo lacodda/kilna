@@ -328,3 +328,43 @@ pub fn with_audio_tails(conn: &Connection, profile_id: &str) {
     }
     crate::profile::update_config(conn, profile_id, &config).unwrap();
 }
+
+/// A publication of the work titled `song`, of the work kind and release kind
+/// of `door`, gone out and read at `views` (v0.180): what "What worked" holds
+/// against the usual of its door.
+pub fn watched(conn: &Connection, profile_id: &str, song: &str, door: (&str, &str), views: f64) {
+    let (kind, release_kind) = door;
+    let title = format!("{song} {kind} {release_kind}");
+    let made_from = work(conn, profile_id, kind, &title);
+    let source = conn
+        .query_row("SELECT id FROM work WHERE title = ?1", [song], |row| {
+            row.get::<_, String>(0)
+        })
+        .expect("the song is there");
+    crate::link::create(
+        conn,
+        profile_id,
+        crate::link::NewLink {
+            work_id: made_from.id.clone(),
+            source_id: source,
+            role: None,
+            source_version_id: None,
+        },
+    )
+    .expect("the link is written");
+    let made = self::release(conn, &made_from.id, release_kind, None);
+    let numbers = std::collections::BTreeMap::from([("views".to_owned(), views)]);
+    release::update(
+        conn,
+        &made.id,
+        release::ReleasePatch {
+            meta: Some(crate::analytics::with_numbers(
+                &made.meta,
+                &numbers,
+                "2026-11-19T10:00:00.000Z",
+            )),
+            ..Default::default()
+        },
+    )
+    .expect("the numbers are written");
+}

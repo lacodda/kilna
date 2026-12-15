@@ -6,4 +6,9 @@ import type { IdeaSource } from "./IdeaSource";
  * An idea inside a proposal: what it is, already checked against the
  * workspace.
  */
-export type PackagedIdea = { source: IdeaSource, angle: string, headline: string, concept: Cover, };
+export type PackagedIdea = { source: IdeaSource, angle: string, headline: string, concept: Cover, 
+/**
+ * Put on the board already starred (v0.200): the assistant marks the
+ * ideas it stands behind, the same mark the person's star is.
+ */
+starred?: boolean, };

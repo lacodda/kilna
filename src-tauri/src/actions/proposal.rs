@@ -1210,18 +1210,8 @@ fn keep(
             }
             // Ideas for its cover, on its board as the cover's own would be.
             for idea in ideas {
-                let made = super::idea::create(
-                    conn,
-                    crate::cover::idea::NewIdea {
-                        work_id: work_id.clone(),
-                        source: idea.source,
-                        from_work_id: None,
-                        angle: idea.angle,
-                        headline: idea.headline,
-                        concept: idea.concept,
-                        verdict: None,
-                    },
-                )?;
+                let made =
+                    super::idea::create(conn, proposed_idea(&work_id, idea, &outcome.message_id))?;
                 outcome.ideas.push(made.id);
             }
             // After the releases: the day an item is used on is the day the
@@ -1396,18 +1386,8 @@ fn keep(
                 if !taken_idea(&overrides, index) {
                     continue;
                 }
-                let made = super::idea::create(
-                    conn,
-                    crate::cover::idea::NewIdea {
-                        work_id: work_id.clone(),
-                        source: idea.source,
-                        from_work_id: None,
-                        angle: idea.angle,
-                        headline: idea.headline,
-                        concept: idea.concept,
-                        verdict: None,
-                    },
-                )?;
+                let made =
+                    super::idea::create(conn, proposed_idea(&work_id, idea, &outcome.message_id))?;
                 outcome.ideas.push(made.id);
             }
             outcome.work_id = Some(work_id);
@@ -1649,6 +1629,27 @@ fn keep(
 
 /// The chat an item of a batch is read in: the batch's own, on the item's
 /// work - what its tool would have put it in.
+/// An idea of a proposal as it goes on the board (v0.200): starred when the
+/// assistant stood behind it - the person's own star, which they take back
+/// as any other - and marked with the proposal it came with, so the board
+/// can show the newest ideas apart from the ones already there.
+fn proposed_idea(
+    work_id: &str,
+    idea: crate::cover::idea::Packaged,
+    message_id: &str,
+) -> crate::cover::idea::NewIdea {
+    crate::cover::idea::NewIdea {
+        work_id: work_id.to_owned(),
+        source: idea.source,
+        from_work_id: None,
+        angle: idea.angle,
+        headline: idea.headline,
+        concept: idea.concept,
+        verdict: idea.starred.then_some(crate::cover::idea::Verdict::Star),
+        proposal_message_id: Some(message_id.to_owned()),
+    }
+}
+
 fn item_chat(chat: &Chat, item: &crate::assistant::proposal::BatchedProposal) -> Chat {
     Chat {
         work_id: item.work_id.clone(),
