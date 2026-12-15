@@ -166,8 +166,10 @@ when you update kilna.
 
 Create a work, give it a title and a kind (a **song**, if you're still on the
 Music profile), and add a version — the body of a draft, kept whole rather
-than as a diff. A song keeps lyrics and style as separate version roles; other
-profiles use different roles for the same idea.
+than as a diff. A new work opens straight on the form for its first version,
+in its kind's first role — the lyrics of a song — whatever the last work of
+its kind was left on. A song keeps lyrics and style as separate version
+roles; other profiles use different roles for the same idea.
 
 ## Where next
 

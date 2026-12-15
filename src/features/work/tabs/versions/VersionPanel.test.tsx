@@ -3,6 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { mockBackend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
+import { keepForSession } from '@/lib/sessionStore'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -187,6 +188,11 @@ describe('the Versions tab', () => {
     ).not.toContain('before:bg-good')
 
     const since = within(main).getByRole('button', { name: /since v1/ })
+    // An item of the bar's own row, which wraps before it, rather than of the
+    // name's box, which let it run into the button beside it (v0.204).
+    expect(
+      within(since.parentElement!).getByRole('button', { name: en.versions.view }),
+    ).toBeVisible()
     fireEvent.click(since)
     // The first lyric stands beside the text, and the margin steps aside
     // for the comparison's own marks.
@@ -217,6 +223,28 @@ describe('the Versions tab', () => {
       'aria-pressed',
       'true',
     )
+  })
+
+  // Walk of 15.12 (v0.204): a song made after reading another's style prompt
+  // opened its first editor as "New version · Style prompt".
+  it("opens a work with no version on its kind's first lane, not the one kept", async () => {
+    const workspace = studio()
+    const blank = { ...workspace.works.find((one) => one.id === IDS.draft)!, id: 'w-blank' }
+    workspace.works.push({ ...blank, title: 'A blank song', current_version_id: null })
+    mockBackend(answersFor(workspace))
+    keepForSession('versions.lane.song', 'style')
+    try {
+      const { client } = renderApp('/works/w-blank/versions')
+      await settled(client)
+      const main = await screen.findByRole('main')
+      const lanes = await within(main).findByRole('group', { name: en.versions.lanes })
+      expect(within(lanes).getByRole('button', { name: /^Lyrics/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+    } finally {
+      sessionStorage.clear()
+    }
   })
 
   it('marks a style prompt main, and offers it only where a version is no draft', async () => {
