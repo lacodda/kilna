@@ -112,6 +112,11 @@ pub struct PackBrick {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub conflicts: Vec<String>,
+    /// The frame it holds, for a type made of frames (v0.214): installed,
+    /// it stands beside the eight layouts as a frame the owner saved does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub framing: Option<crate::cover::Framing>,
 }
 
 impl PackBrick {
@@ -130,7 +135,7 @@ impl PackBrick {
             needs: &self.needs,
             provides: &self.provides,
             conflicts: &self.conflicts,
-            framing: None,
+            framing: self.framing.as_ref(),
         }
     }
 
@@ -166,6 +171,7 @@ impl PackBrick {
             colours: self.colours.clone(),
             sample: self.sample.clone(),
             contract: self.contract(),
+            framing: self.framing,
             newer: given.is_some_and(|given| given != digest),
             digest,
         }
@@ -562,7 +568,13 @@ fn standing_in(
     pack: &str,
     brick: &PackBrick,
 ) -> Result<BrickStanding> {
-    if profile.config.style_type(&brick.type_key).is_none() {
+    // A brick fits a type it names, and holds a frame exactly when the
+    // type is made of frames: a frame elsewhere, or a frame type's brick
+    // with none, would be refused or never offered (v0.214).
+    let Some(kind) = profile.config.style_type(&brick.type_key) else {
+        return Ok(BrickStanding::Unfit);
+    };
+    if brick.framing.is_some() != (kind.form == crate::profile::config::StyleForm::Framing) {
         return Ok(BrickStanding::Unfit);
     }
     let id = brick_id(&profile.key, pack, &brick.key);
@@ -725,6 +737,7 @@ pub fn install(
                         set_digest: Some(brick.digest()),
                         source: Some(source.clone()),
                         contract: Some(brick.contract()),
+                        framing: brick.framing,
                         ..NewStyleBrick::default()
                     },
                 )?;
@@ -854,6 +867,9 @@ pub struct OpenedBrick {
     /// The brick as the space has it (v0.175): read beside the pack's words
     /// when its owner changed them.
     pub mine: Option<StyleBrick>,
+    /// The frame a brick of a frame type holds, drawn as the constructor
+    /// draws a layout (v0.214): a square picture with a title and a person.
+    pub scheme: Option<crate::cover::Scheme>,
 }
 
 /// A pack opened: its bricks and where each stands.
@@ -939,10 +955,21 @@ pub fn opened(
         .map(|brick| {
             let standing = standing_in(conn, &profile, &entry.id, &brick)?;
             let mine = style_brick::get(conn, &brick_id(&profile.key, &entry.id, &brick.key))?;
+            let scheme = brick.framing.map(|framing| {
+                framing.scheme(crate::cover::framing::Drawing {
+                    shape: crate::cover::Shape::SQUARE,
+                    lettering: true,
+                    colours: &crate::cover::framing::Colours::on(None, None),
+                    subject: crate::cover::Subject::Person,
+                    disc: false,
+                    mark: None,
+                })
+            });
             Ok(OpenedBrick {
                 brick,
                 standing,
                 mine,
+                scheme,
             })
         })
         .collect::<Result<Vec<_>>>()?;
@@ -1392,6 +1419,98 @@ mod tests {
             )
             .unwrap();
         assert_eq!(logged, 1, "the history says it came back");
+    }
+
+    /// A frame fits only a type made of frames, and such a type takes only
+    /// a brick that holds one (v0.214): either would be refused on install
+    /// or never offered beside the layouts.
+    #[test]
+    fn a_frame_fits_only_a_type_made_of_frames() {
+        let conn = studio();
+        let profile = profile::active(&conn).unwrap().unwrap();
+        let frame = manifest_of("grid-geometry").bricks[0].clone();
+        let stands =
+            |brick: &PackBrick| standing_in(&conn, &profile, "grid-geometry", brick).unwrap();
+        assert_eq!(stands(&frame), BrickStanding::Absent);
+        let elsewhere = PackBrick {
+            type_key: "lighting".into(),
+            ..frame.clone()
+        };
+        assert_eq!(stands(&elsewhere), BrickStanding::Unfit);
+        let empty = PackBrick {
+            framing: None,
+            ..frame
+        };
+        assert_eq!(stands(&empty), BrickStanding::Unfit);
+    }
+
+    /// No frame a pack ships is one of the eight layouts, or a frame
+    /// another brick ships: a tile beside the layouts that draws one of
+    /// them is a tile too many.
+    #[test]
+    fn no_frame_a_pack_ships_repeats_a_layout_or_another() {
+        let mut seen: Vec<crate::cover::Framing> = crate::cover::framing::Layout::ALL
+            .iter()
+            .map(|layout| layout.defaults())
+            .collect();
+        for entry in index(&registry(), &Source::Builtin).unwrap().packs {
+            for brick in manifest_of(&entry.id).bricks {
+                if let Some(framing) = brick.framing {
+                    assert!(
+                        !seen.contains(&framing),
+                        "{}: {} repeats a frame",
+                        entry.id,
+                        brick.key
+                    );
+                    seen.push(framing);
+                }
+            }
+        }
+        assert!(seen.len() >= 8 + 16, "the snapshot ships its frames");
+    }
+
+    /// A frame a pack ships installs as a frame the owner saved, is drawn
+    /// in the catalogue, and a newer frame renews one nobody touched.
+    #[test]
+    fn a_frame_a_pack_ships_installs_is_drawn_and_renews() {
+        let conn = studio();
+        let folder = tempfile::tempdir().unwrap();
+        let listed = entry("dramatic-symmetry");
+        let source = Source::Folder(folder.path().display().to_string());
+        let mut manifest = manifest_of("dramatic-symmetry");
+        folder_registry(folder.path(), &listed, &manifest);
+        let done = install_from(&conn, &registry(), &source, "dramatic-symmetry", None).unwrap();
+        assert_eq!((done.added, done.unfit), (4, 0));
+
+        let profile = profile::active(&conn).unwrap().unwrap();
+        let opened = open(&conn, &registry(), &source, "dramatic-symmetry").unwrap();
+        for one in &opened.bricks {
+            assert_eq!(one.standing, BrickStanding::Installed, "{}", one.brick.key);
+            let mine = one.mine.as_ref().unwrap();
+            assert_eq!(mine.framing, one.brick.framing, "{}", one.brick.key);
+            assert!(
+                style_brick::offered(&profile.config, mine),
+                "{}",
+                one.brick.key
+            );
+            assert!(one.scheme.is_some(), "{} is drawn", one.brick.key);
+        }
+
+        let first = manifest.bricks[0].framing.unwrap();
+        let moved = crate::cover::Framing {
+            depth: crate::cover::Depth::Back,
+            ..first
+        };
+        assert_ne!(moved, first);
+        manifest.bricks[0].framing = Some(moved);
+        folder_registry(folder.path(), &listed, &manifest);
+        let done = install_from(&conn, &registry(), &source, "dramatic-symmetry", None).unwrap();
+        assert_eq!(done.renewed, 1, "{done:?}");
+        let id = brick_id(&profile.key, "dramatic-symmetry", &manifest.bricks[0].key);
+        assert_eq!(
+            style_brick::get(&conn, &id).unwrap().unwrap().framing,
+            Some(moved)
+        );
     }
 
     #[test]

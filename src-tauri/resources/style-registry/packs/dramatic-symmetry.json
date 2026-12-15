@@ -1,0 +1,102 @@
+{
+  "id": "dramatic-symmetry",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "dead-centre",
+      "type": "composition",
+      "label": {
+        "en": "Dead centre",
+        "ru": "Точно в центре"
+      },
+      "family": "dramatic-symmetry",
+      "description": "COMPOSITION: the hero large and dead centre, cut at the chest, facing out; the title along the bottom.",
+      "when": "for a confrontation, a portrait that stares back, a symmetrical hall",
+      "explanation": {
+        "en": "The hero stands exactly in the middle, large and facing out, and the title closes the frame from below.",
+        "ru": "Герой стоит точно посередине, крупно и лицом к зрителю, а надпись закрывает кадр снизу."
+      },
+      "framing": {
+        "layout": "centre",
+        "column": "centre",
+        "row": "middle",
+        "size": "large",
+        "crop": "bust",
+        "place": "bottom",
+        "depth": "middle"
+      }
+    },
+    {
+      "key": "title-behind-the-face",
+      "type": "composition",
+      "label": {
+        "en": "Title behind the face",
+        "ru": "Надпись за лицом"
+      },
+      "family": "dramatic-symmetry",
+      "description": "COMPOSITION: the head so large it breaks the top edge; the title across the middle, behind it.",
+      "when": "for a face that has to win over its own name",
+      "explanation": {
+        "en": "The face is bigger than the frame, and the title runs across the middle behind it, half hidden.",
+        "ru": "Лицо больше кадра, а надпись идёт через середину за ним и наполовину скрыта."
+      },
+      "framing": {
+        "layout": "masthead",
+        "column": "centre",
+        "row": "bottom",
+        "size": "over",
+        "crop": "head",
+        "place": "centre",
+        "depth": "back"
+      }
+    },
+    {
+      "key": "eye-line",
+      "type": "composition",
+      "label": {
+        "en": "Eye line",
+        "ru": "Линия глаз"
+      },
+      "family": "dramatic-symmetry",
+      "description": "COMPOSITION: a detail of the face across the whole frame; the title across the middle, in front of it.",
+      "when": "for the most intimate cover: a look, a tear, a mouth",
+      "explanation": {
+        "en": "One detail of the face fills the frame, and the title lies across it in front.",
+        "ru": "Одна деталь лица заполняет кадр, а надпись лежит поверх неё."
+      },
+      "framing": {
+        "layout": "closeUp",
+        "column": "centre",
+        "row": "middle",
+        "size": "macro",
+        "crop": "detail",
+        "place": "centre",
+        "depth": "front"
+      }
+    },
+    {
+      "key": "rising-diagonal",
+      "type": "composition",
+      "label": {
+        "en": "Rising diagonal",
+        "ru": "Восходящая диагональ"
+      },
+      "family": "dramatic-symmetry",
+      "description": "COMPOSITION: the hero large and whole on the left from the bottom edge; the title rising from the lower left to the upper right.",
+      "when": "for motion, a climb or a break-out",
+      "explanation": {
+        "en": "The hero stands on the left, and the title climbs the frame on a diagonal, pulling the eye upward.",
+        "ru": "Герой стоит слева, а надпись поднимается по диагонали и тянет взгляд вверх."
+      },
+      "framing": {
+        "layout": "centre",
+        "column": "left",
+        "row": "bottom",
+        "size": "large",
+        "crop": "full",
+        "place": "diagonal",
+        "depth": "middle"
+      }
+    }
+  ]
+}

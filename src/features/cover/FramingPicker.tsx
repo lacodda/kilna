@@ -5,7 +5,7 @@ import { createStyleBrick, updateStyleBrick } from '@/lib/api/styles'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useStarredLayouts } from '@/lib/starredLayouts'
-import { styleTypesOf, useProfile } from '@/lib/useProfile'
+import { say as sayLabel, styleTypesOf, useProfile } from '@/lib/useProfile'
 import { say as toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -211,9 +211,14 @@ export function FramingPicker({
   const [text, setText] = useState('')
   const needle = text.trim().toLowerCase()
   // The words follow what the picture is of (v0.174): a thing has no head
-  // to put the title behind.
+  // to put the title behind. A frame a pack shipped is named in the
+  // window's language (v0.214).
   const nameOf = (option: CoverLayoutOption) =>
-    option.preset?.name ?? t(layoutKey(option.framing.layout, subject))
+    option.preset === null
+      ? t(layoutKey(option.framing.layout, subject))
+      : option.preset.label !== null
+        ? sayLabel(option.preset.label)
+        : option.preset.name
   const where = t(whereKey(subject))
   const cropCaption = t(cropCaptionKey(subject))
   const isStarred = (option: CoverLayoutOption) =>

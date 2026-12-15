@@ -1,0 +1,150 @@
+{
+  "id": "grid-geometry",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "thirds-left",
+      "type": "composition",
+      "label": {
+        "en": "Left third",
+        "ru": "Левая треть"
+      },
+      "family": "grid-geometry",
+      "description": "COMPOSITION: the hero large in the left third, cut at the waist; the title in the open right third.",
+      "when": "when the hero should lead and the title still needs a clear field of its own",
+      "explanation": {
+        "en": "The hero stands on the left line of thirds, large and cut at the waist, and the right third is left to the title.",
+        "ru": "Герой стоит на левой линии третей, крупно и по пояс, а правая треть остаётся надписи."
+      },
+      "framing": {
+        "layout": "emblemLeft",
+        "column": "left",
+        "row": "middle",
+        "size": "large",
+        "crop": "waist",
+        "place": "right",
+        "depth": "middle"
+      }
+    },
+    {
+      "key": "thirds-right-low",
+      "type": "composition",
+      "label": {
+        "en": "Right third, low",
+        "ru": "Правая треть внизу"
+      },
+      "family": "grid-geometry",
+      "description": "COMPOSITION: the hero filling the right third from the bottom edge, cut at the waist; a small title in the upper left corner.",
+      "when": "for a quiet cover where the picture carries the weight and the title is a label",
+      "explanation": {
+        "en": "The hero rises from the bottom edge on the right third, and the title sits small in the opposite corner.",
+        "ru": "Герой поднимается от нижнего края на правой трети, а надпись стоит маленькой в противоположном углу."
+      },
+      "framing": {
+        "layout": "emblemRight",
+        "column": "right",
+        "row": "bottom",
+        "size": "full",
+        "crop": "waist",
+        "place": "topLeft",
+        "depth": "middle"
+      }
+    },
+    {
+      "key": "small-in-the-corner",
+      "type": "composition",
+      "label": {
+        "en": "Small in the corner",
+        "ru": "Мал в углу"
+      },
+      "family": "grid-geometry",
+      "description": "COMPOSITION: the hero small and whole in the lower right, a wide field around; a small title in the upper left corner.",
+      "when": "for loneliness, distance or a big place around a small person",
+      "explanation": {
+        "en": "The hero is small and seen whole in the lower right, and the empty field across the frame does the talking.",
+        "ru": "Герой мал и виден целиком справа внизу, а пустое поле через весь кадр говорит само."
+      },
+      "framing": {
+        "layout": "figure",
+        "column": "right",
+        "row": "bottom",
+        "size": "small",
+        "crop": "full",
+        "place": "topLeft",
+        "depth": "middle"
+      }
+    },
+    {
+      "key": "figure-up-high",
+      "type": "composition",
+      "label": {
+        "en": "Figure up high",
+        "ru": "Фигура наверху"
+      },
+      "family": "grid-geometry",
+      "description": "COMPOSITION: the hero small and whole near the top on the left, open ground below; a small title in the lower right corner.",
+      "when": "for a hero on a ridge, a roof or a stair, with the ground falling away beneath",
+      "explanation": {
+        "en": "The hero is small near the top of the frame, and the open space below makes the height felt.",
+        "ru": "Герой мал и стоит у верхнего края, а открытое пространство под ним даёт почувствовать высоту."
+      },
+      "framing": {
+        "layout": "figure",
+        "column": "left",
+        "row": "top",
+        "size": "small",
+        "crop": "full",
+        "place": "bottomRight",
+        "depth": "middle"
+      }
+    },
+    {
+      "key": "half-and-half",
+      "type": "composition",
+      "label": {
+        "en": "Half and half, hero right",
+        "ru": "Пополам, герой справа"
+      },
+      "family": "grid-geometry",
+      "description": "COMPOSITION: the hero filling the right half, cut at the waist; a vertical title down the left half.",
+      "when": "the split frame turned the other way, when the hero faces left",
+      "explanation": {
+        "en": "The frame is cut in two: the hero fills the right half and the title runs down the left.",
+        "ru": "Кадр разрезан пополам: герой занимает правую половину, а надпись идёт вертикально по левой."
+      },
+      "framing": {
+        "layout": "split",
+        "column": "right",
+        "row": "bottom",
+        "size": "full",
+        "crop": "waist",
+        "place": "vertical",
+        "depth": "middle"
+      }
+    },
+    {
+      "key": "grid-label",
+      "type": "composition",
+      "label": {
+        "en": "Grid label",
+        "ru": "Подпись по сетке"
+      },
+      "family": "grid-geometry",
+      "description": "COMPOSITION: the hero centred at middle size, cut at the chest; a small title set in the lower right corner like a grid caption.",
+      "when": "for a calm, designed cover where the title reads as a caption, not a headline",
+      "explanation": {
+        "en": "The hero sits in the middle of an ordered frame, and the title is set small in a corner like a caption on a grid.",
+        "ru": "Герой стоит в центре упорядоченного кадра, а надпись поставлена мелко в угол, как подпись по сетке."
+      },
+      "framing": {
+        "layout": "centre",
+        "column": "centre",
+        "row": "middle",
+        "size": "emblem",
+        "crop": "bust",
+        "place": "bottomRight",
+        "depth": "middle"
+      }
+    }
+  ]
+}

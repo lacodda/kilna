@@ -1,0 +1,150 @@
+{
+  "id": "poster-framing",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "full-bleed-headline",
+      "type": "composition",
+      "label": {
+        "en": "Full-width headline",
+        "ru": "Заголовок во всю ширину"
+      },
+      "family": "poster-framing",
+      "description": "COMPOSITION: the hero filling the frame from the bottom edge, cut at the waist; a full-width title across the top, in front.",
+      "when": "for a loud release, a festival bill, a tour poster",
+      "explanation": {
+        "en": "The hero fills the frame from below and a full-width title runs across the top in front of everything.",
+        "ru": "Герой заполняет кадр снизу, а заголовок во всю ширину идёт поверху перед всем остальным."
+      },
+      "framing": {
+        "layout": "poster",
+        "column": "centre",
+        "row": "bottom",
+        "size": "full",
+        "crop": "waist",
+        "place": "top",
+        "depth": "front"
+      }
+    },
+    {
+      "key": "bottom-banner",
+      "type": "composition",
+      "label": {
+        "en": "Bottom banner",
+        "ru": "Плашка снизу"
+      },
+      "family": "poster-framing",
+      "description": "COMPOSITION: the hero large and centred, cut at the chest; the title along the bottom, in front, like a banner.",
+      "when": "for a cover that reads like a film still with its name printed under it",
+      "explanation": {
+        "en": "The hero is large in the middle and the title runs along the bottom in front, like a banner.",
+        "ru": "Герой крупно в центре, а надпись идёт по низу перед ним, как плашка."
+      },
+      "framing": {
+        "layout": "masthead",
+        "column": "centre",
+        "row": "middle",
+        "size": "large",
+        "crop": "bust",
+        "place": "bottom",
+        "depth": "front"
+      }
+    },
+    {
+      "key": "scattered-letters",
+      "type": "composition",
+      "label": {
+        "en": "Scattered letters",
+        "ru": "Рассыпанные буквы"
+      },
+      "family": "poster-framing",
+      "description": "COMPOSITION: the hero large and centred, cut at the chest; the letters of the title scattered over the frame, behind the hero.",
+      "when": "for noise, chaos, a punk or glitch cover",
+      "explanation": {
+        "en": "The hero stands in front, and the letters of the title are scattered across the frame behind.",
+        "ru": "Герой стоит впереди, а буквы надписи рассыпаны по кадру за ним."
+      },
+      "framing": {
+        "layout": "poster",
+        "column": "centre",
+        "row": "middle",
+        "size": "large",
+        "crop": "bust",
+        "place": "chaotic",
+        "depth": "back"
+      }
+    },
+    {
+      "key": "figure-between-the-lines",
+      "type": "composition",
+      "label": {
+        "en": "Figure between the lines",
+        "ru": "Фигура между строк"
+      },
+      "family": "poster-framing",
+      "description": "COMPOSITION: the hero whole and large in the middle; a huge title across the top and a second line at the bottom.",
+      "when": "for a theatre or film bill where the figure stands between its name and its date",
+      "explanation": {
+        "en": "The hero is seen whole between two lines of the title, one huge on top and one at the bottom.",
+        "ru": "Герой виден целиком между двумя строками надписи: огромной сверху и второй внизу."
+      },
+      "framing": {
+        "layout": "centre",
+        "column": "centre",
+        "row": "bottom",
+        "size": "large",
+        "crop": "full",
+        "place": "poster",
+        "depth": "middle"
+      }
+    },
+    {
+      "key": "head-over-the-edge",
+      "type": "composition",
+      "label": {
+        "en": "Head over the edge",
+        "ru": "Голова за кромкой"
+      },
+      "family": "poster-framing",
+      "description": "COMPOSITION: a head so large it breaks the top edge; the title along the bottom, in front.",
+      "when": "for a portrait poster where the face is the whole message",
+      "explanation": {
+        "en": "The head breaks out of the top of the frame and the title holds the bottom in front.",
+        "ru": "Голова выходит за верхний край кадра, а надпись держит низ перед ней."
+      },
+      "framing": {
+        "layout": "poster",
+        "column": "centre",
+        "row": "bottom",
+        "size": "over",
+        "crop": "head",
+        "place": "bottom",
+        "depth": "front"
+      }
+    },
+    {
+      "key": "title-in-front",
+      "type": "composition",
+      "label": {
+        "en": "Title in front",
+        "ru": "Надпись перед героем"
+      },
+      "family": "poster-framing",
+      "description": "COMPOSITION: the hero filling the frame from the bottom edge, cut at the chest; the title across the middle, in front of the hero.",
+      "when": "for a bold cover where the name is louder than the face",
+      "explanation": {
+        "en": "The hero fills the frame and the title cuts across the middle in front of them.",
+        "ru": "Герой заполняет кадр, а надпись пересекает его посередине спереди."
+      },
+      "framing": {
+        "layout": "masthead",
+        "column": "centre",
+        "row": "bottom",
+        "size": "full",
+        "crop": "bust",
+        "place": "centre",
+        "depth": "front"
+      }
+    }
+  ]
+}

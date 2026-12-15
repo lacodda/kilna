@@ -194,8 +194,8 @@ pack's file, `title` and `description` in every language, `half`,
 `preview_webp_url`), and a file per pack listing its styles in the shape of
 the starter set (`key`, `type`, `label`, `family`, `description` - in
 English, naming no artist - `when`, `explanation`, `colours`, `sample`), with
-an optional `preview_webp` and what a style `needs`, `provides` and
-`conflicts` with. A pack whose file does not match its digest is refused.
+an optional `preview_webp`, what a style `needs`, `provides` and
+`conflicts` with, and the `framing` a frame holds. A pack whose file does not match its digest is refused.
 
 Since v0.137 the snapshot holds thirty packs: black and white, a photo studio,
 Soviet print, cinematic light, the city at night, film stocks, stage looks,
@@ -334,6 +334,15 @@ are not made, and the type's chip says why.
 card shows the layout, where the title goes and at what depth. A frame is
 not written by hand here - it is saved from a cover, and picked again beside
 the eight layouts.
+
+Since v0.214 a pack can ship frames too. Three do - *Grids and thirds*,
+*Symmetry and drama* and *Poster frames*, sixteen frames in all, none of them
+one of the eight layouts. The catalogue draws each one as the constructor
+draws a layout. Installed, a frame stands beside the layouts as a frame you
+saved does, named in the window's language. A newer frame from the pack
+renews one you have not changed. A pack's style holds a frame (`framing`, in
+the shape a saved one has) only if its type is made of frames, and a style of
+such a type always holds one; any other is not fit for the space.
 
 A hero with a card in the canon needs no *Character* style either: the card's
 description is built from its facts. The type stays for heroes without one.

@@ -439,6 +439,9 @@ pub struct Shipped {
     pub colours: Vec<String>,
     pub sample: Option<String>,
     pub contract: crate::style_brick::Contract,
+    /// The frame a pack's brick of a frame type holds (v0.214); the set
+    /// ships none.
+    pub framing: Option<crate::cover::Framing>,
     /// Its words are newer than the ones the brick was given: a brick
     /// nobody touched takes them on its next install, one its owner changed
     /// keeps theirs and is offered these.
@@ -467,6 +470,7 @@ impl Shipped {
             colours: entry.colours.clone(),
             sample: entry.sample.clone(),
             contract: entry.contract.clone(),
+            framing: None,
             newer: given.is_some_and(|given| given != digest),
             digest,
         }
@@ -487,6 +491,7 @@ impl Shipped {
             sample: Some(self.sample.clone()),
             explanation: Some(self.explanation.clone()),
             contract: Some(self.contract.clone()),
+            framing: Some(self.framing),
             set_digest: Some(Some(self.digest.clone())),
             ..StyleBrickPatch::default()
         }

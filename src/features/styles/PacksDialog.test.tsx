@@ -65,6 +65,7 @@ function opened(off = false): OpenedPack {
         },
         standing: 'absent',
         mine: null,
+        scheme: null,
       },
       {
         brick: {
@@ -76,6 +77,36 @@ function opened(off = false): OpenedPack {
         },
         standing: 'changed',
         mine,
+        scheme: null,
+      },
+      {
+        brick: {
+          key: 'dead-centre',
+          type: 'composition',
+          label: { en: 'Dead centre', ru: 'Точно в центре' },
+          family: 'film-photo',
+          description: 'The hero large and dead centre.',
+          framing: {
+            layout: 'centre',
+            column: 'centre',
+            row: 'middle',
+            size: 'large',
+            crop: 'bust',
+            place: 'bottom',
+            depth: 'middle',
+          },
+        },
+        standing: 'absent',
+        mine: null,
+        scheme: {
+          width: 100,
+          height: 100,
+          colours: { background: '#EFEBE3', figure: '#57525F', ink: '#121114', accent: '#9D9A94' },
+          shapes: [{ shape: 'rect', rect: { x: 0, y: 0, w: 100, h: 100 }, paint: 'background' }],
+          hero: { x: 30, y: 20, w: 40, h: 60 },
+          zones: [],
+          mark: null,
+        },
       },
     ],
   }
@@ -152,6 +183,15 @@ describe('the catalogue of style packs', () => {
     fireEvent.click(screen.getByRole('button', { name: en.packs.installPack }))
     await waitFor(() => expect(backend.argsOf('install_style_pack')).toHaveLength(2))
     expect(backend.argsOf('install_style_pack')[1]).toMatchObject({ only: null })
+  })
+
+  it('draws a frame a pack ships as the constructor draws a layout', async () => {
+    mounted()
+    await openFilm()
+    const frame = (await screen.findByText('The hero large and dead centre.')).closest('li')!
+    expect(within(frame).getByRole('img', { name: 'Dead centre' })).toBeVisible()
+    const warm = screen.getByText('Warm stock').closest('li')!
+    expect(within(warm).queryByRole('img')).toBeNull()
   })
 
   it('says a site was read from its kept copy, found offline rather than switched', async () => {
