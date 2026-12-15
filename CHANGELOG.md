@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.196.0] - 2026-12-15
+
+### Features
+- Walk a card's list, open each kind as it was left, fold the header
+
 ## [0.195.0] - 2026-12-14
 
 ### Features

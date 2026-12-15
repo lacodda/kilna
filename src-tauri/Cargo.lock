@@ -2142,7 +2142,7 @@ dependencies = [
 
 [[package]]
 name = "kilna"
-version = "0.195.0"
+version = "0.196.0"
 dependencies = [
  "fst",
  "jiff 1.0.3",
