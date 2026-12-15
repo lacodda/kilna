@@ -467,11 +467,15 @@ fn a_loop_of_movements_reads_as_it_was_agreed_to() {
         seconds: 8,
         ..Default::default()
     };
-    let prompts = frame.prompts_with(&[
-        movement("rain-steady"),
-        movement("blink"),
-        movement("locked-tripod"),
-    ]);
+    // A locked tripod holds the camera still, so the loop keeps "no zoom".
+    let prompts = frame.prompts_with(&kilna_lib::work::frame::Movements {
+        said: vec![
+            movement("rain-steady"),
+            movement("blink"),
+            movement("locked-tripod"),
+        ],
+        camera_moves: false,
+    });
     // Beside the pictures, not among them: blessing the pictures rewrites
     // their folder whole.
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/golden/loops");
