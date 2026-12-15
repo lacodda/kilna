@@ -201,8 +201,12 @@ Since v0.137 the snapshot holds thirty packs: black and white, a photo studio,
 Soviet print, cinematic light, the city at night, film stocks, stage looks,
 rain and snow, small movements of a hero, and sixteen sound packs **in the
 spirit of** an artist - the name stands in the pack's title only; every style
-in it is production tags, and a test keeps any artist's name out of them. The
-picture packs set their contracts: a monochrome style brings `color:mono`, a
+in it is production tags, and a test keeps any artist's name out of them.
+Since v0.209 there are thirty-eight: design trends, dark science fiction,
+cover formats and animation bring the rest of the families every space has
+the first of, and a herbarium and scientific atlas, metaphysical spaces,
+ceramics, glass and textile, and sculpture and 3D materials open their own.
+The picture packs set their contracts: a monochrome style brings `color:mono`, a
 place needs `scenery:yes`, a look needs a person shown to the bust. Whoever
 keeps a registry of their own runs `node tools/style-registry.mjs` after
 editing a pack: it writes each pack's digest, count and date into

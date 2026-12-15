@@ -1,0 +1,90 @@
+{
+  "id": "animation-era",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "comic-halftone-animation",
+      "type": "image-style",
+      "label": {
+        "en": "Comic-book animation",
+        "ru": "Комиксная анимация"
+      },
+      "family": "animation-era",
+      "description": "STYLE: a modern animated feature rendered as a printed comic book: thick uneven ink outlines, visible Ben-Day halftone dot screens in the shadows, offset colour plates misregistered by a pixel or two, and hatching lines drawn over painted flat colour. Motion feels held on twos with sudden smeared frames and sketchy extra linework. Saturated magenta, electric cyan, yellow and deep black ink on slightly rough newsprint grain. Avoid smooth 3D CGI shading, soft airbrush gradients, photoreal lighting or clean vector fills.",
+      "when": "If the song is loud, kinetic and youthful, with the punch of a comic page in motion.",
+      "colours": [
+        "#E4278D",
+        "#12C2E9",
+        "#F7D31B",
+        "#17141F"
+      ],
+      "explanation": {
+        "en": "Animation that looks printed: bold ink outlines, halftone dots, slightly shifted colour layers and jerky comic-page energy.",
+        "ru": "Анимация, будто напечатанная как комикс: жирные чернильные контуры, растровые точки, чуть сдвинутые цветовые слои и резкая энергия страницы."
+      }
+    },
+    {
+      "key": "painterly-watercolor",
+      "type": "image-style",
+      "label": {
+        "en": "Painterly watercolour",
+        "ru": "Живописная акварель"
+      },
+      "family": "animation-era",
+      "description": "STYLE: loose wet-in-wet watercolour on heavy cold-pressed paper: washes of transparent pigment dropped into damp paper so edges melt, blooms and backruns open like soft flowers, and granulating pigment settles into the paper tooth. Bare white paper is left as highlight, with a few crisp dry-brush strokes on top and faint pencil traces underneath. Light is the paper glowing through the glaze. Ultramarine, quinacridone rose, sap green and burnt sienna. Avoid hard digital outlines, opaque flat fills, airbrushed gradients or plastic gloss.",
+      "when": "For a gentle, wistful or pastoral song, where soft edges and open space feel like morning light.",
+      "colours": [
+        "#3F5FB3",
+        "#D96C8E",
+        "#7FA65A",
+        "#A5612F"
+      ],
+      "explanation": {
+        "en": "A loose watercolour painting: soft melting edges, pigment blooms, visible paper grain and bare white paper left as light.",
+        "ru": "Свободная акварель: мягкие расплывающиеся края, цветочные разводы пигмента, видна фактура бумаги, а белый лист работает как свет."
+      }
+    },
+    {
+      "key": "impasto-palette-knife",
+      "type": "image-style",
+      "label": {
+        "en": "Palette-knife impasto",
+        "ru": "Пастозная живопись мастихином"
+      },
+      "family": "animation-era",
+      "description": "STYLE: thick oil impasto laid on with a palette knife on stretched canvas: slabs of undiluted paint dragged into sharp ridges, flat knife-scraped planes and sculpted peaks that stand off the surface, with colours mixed partly on the canvas so streaks of another hue show through. Raking light throws long shadows from every ridge and gives a wet glossy shine on the highest crests. Cadmium red, cobalt blue, lemon yellow and titanium white. Avoid smooth blended brushwork, digital gradients, fine detail rendering or flat matte poster colour.",
+      "when": "When a song is bold, raw and emotional, and colour should hit with the weight of real paint.",
+      "colours": [
+        "#C8322B",
+        "#2D55A6",
+        "#F2D230",
+        "#F3EFE6"
+      ],
+      "explanation": {
+        "en": "Paint so thick you could touch it: knife-scraped colour planes, sculpted ridges and strong shadows cast by the paint itself.",
+        "ru": "Краска такой толщины, что хочется потрогать: плоскости цвета, снятые мастихином, лепные гребни и густые тени от самой краски."
+      }
+    },
+    {
+      "key": "silhouette-shadow-play",
+      "type": "image-style",
+      "label": {
+        "en": "Silhouette animation",
+        "ru": "Силуэтная анимация"
+      },
+      "family": "animation-era",
+      "description": "STYLE: cut-paper silhouette animation in the shadow-theatre tradition: intricate black figures and foliage cut from thin card with a scalpel, edges crisp and lace-like with tiny pierced holes and filigree cutouts, pressed flat against a translucent glowing ground lit from behind. Depth comes only from layered cut sheets, with slight soft glow bleeding around each edge and faint paper fibre in the backlit colour. Amber, rose pink, turquoise and deep ink black. Avoid gradients inside the black shapes, visible outlines, 3D shading or photographic detail.",
+      "when": "If the song is a fairy tale or quiet legend, told with delicate shadows against a glowing sky.",
+      "colours": [
+        "#0E0B12",
+        "#F2A93B",
+        "#E4698C",
+        "#2BB3B1"
+      ],
+      "explanation": {
+        "en": "Black cut-paper shapes with lace-like holes against a bright backlit coloured background, like a shadow theatre.",
+        "ru": "Чёрные вырезные силуэты с кружевными прорезями на ярком светящемся цветном фоне, как в театре теней."
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "metaphysical-space",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "metaphysical-arcades",
+      "type": "image-style",
+      "label": {
+        "en": "Metaphysical arcades",
+        "ru": "Метафизические аркады"
+      },
+      "family": "metaphysical-space",
+      "description": "STYLE: a metaphysical oil painting in the manner of early twentieth-century Italian dream realism: thinly scumbled, flat opaque oil on primed canvas with smooth, almost invisible brushwork, hard-edged masses and ruled architectural lines, slightly wrong perspectives that disagree with one another. Long raking shadows cut cleanly across empty ground under a still, low afternoon sun, with a heavy green-black sky. Fine canvas weave and subtle craquelure. Ochre, terracotta, viridian, ultramarine and dusty lemon. Avoid photographic depth of field, soft atmospheric haze, expressive impasto or digital gradients.",
+      "when": "When a song feels eerie, empty and suspended, like waiting in a quiet town at four in the afternoon.",
+      "colours": [
+        "#D9A25B",
+        "#B4552F",
+        "#2E5E4E",
+        "#1F2F55"
+      ],
+      "explanation": {
+        "en": "Flat, smooth oil paint with hard-edged arches, long clean shadows and a still green-dark sky, so the scene feels calm, empty and slightly wrong.",
+        "ru": "Гладкая плоская масляная живопись с чёткими арками, длинными резкими тенями и неподвижным тёмно-зелёным небом: картина спокойная, пустая и слегка тревожная."
+      }
+    },
+    {
+      "key": "impossible-stairs",
+      "type": "image-style",
+      "label": {
+        "en": "Impossible stairs",
+        "ru": "Невозможные лестницы"
+      },
+      "family": "metaphysical-space",
+      "description": "STYLE: a precise black-ink lithograph of paradoxical architecture printed on smooth cream paper: crisp engraved-looking hatching and cross-hatching built from razor-sharp parallel lines, meticulous mathematical perspective that deliberately contradicts itself, flat tonal planes of stone and stair separated by dense line patterns. Fine litho-crayon grain in the darks, clean unprinted paper highlights, slight ink bite at line ends. Directional hard light with crisp shadow shapes. Strictly monochrome grey-black ink on warm off-white. Avoid colour tint, painterly blur, 3D CGI render or soft airbrushed gradients.",
+      "when": "For a looping, hypnotic or obsessive piece about being stuck, repetition or a mind going in circles.",
+      "colours": [
+        "#EFE8D8",
+        "#B8B2A5",
+        "#5B5B5B",
+        "#1B1B1D"
+      ],
+      "explanation": {
+        "en": "A razor-sharp black ink print of stairs and walls built from fine hatching, with perspective that folds back on itself, on plain cream paper.",
+        "ru": "Очень резкий чёрно-белый оттиск лестниц и стен из тонкой штриховки, где перспектива сворачивается сама в себя, на простой кремовой бумаге."
+      }
+    },
+    {
+      "key": "moonlit-ruin-brutalism",
+      "type": "image-style",
+      "label": {
+        "en": "Moonlit brutalist ruin",
+        "ru": "Бруталистские руины под луной"
+      },
+      "family": "metaphysical-space",
+      "description": "STYLE: a calm atmospheric matte painting of weathered board-formed concrete, built in layered digital paint that imitates thin oil glazes: soft misty depth planes, subtle blue-grey tonal gradation, fine concrete pitting and water streaks, dense moss and creeper softened to dark silhouettes. Gentle film-like grain and faint bloom around the moon-cool highlights, shadows kept deep but readable. Cold silver moonlight with a trace of green. Slate blue, concrete grey, moss green and pale moon white. Avoid hyperreal CGI sharpness, neon glow, gritty comic contrast or grim horror lighting.",
+      "when": "For a quiet, melancholic night track about abandoned places, slow decay and nature taking back what was built.",
+      "colours": [
+        "#1E2A36",
+        "#5B6B73",
+        "#4F6B4A",
+        "#C9D3D8"
+      ],
+      "explanation": {
+        "en": "A soft, calm night painting of grey concrete with moss, mist and cold silver light, where shapes fade gently into blue shadow.",
+        "ru": "Мягкая спокойная ночная живопись: серый бетон, мох, дымка и холодный серебристый свет, формы плавно тонут в синей тени."
+      }
+    },
+    {
+      "key": "monolith-megastructure",
+      "type": "image-style",
+      "label": {
+        "en": "Monolith megastructure",
+        "ru": "Мегаструктура-монолит"
+      },
+      "family": "metaphysical-space",
+      "description": "STYLE: a minimal sublime architectural rendering in smooth matte digital painting: a single immense unbroken surface with ruler-straight edges, large quiet planes of gentle tonal gradation, almost no surface detail, tiny scale cues stressing vastness. Fine uniform grain over the whole image, soft aerial haze at the far base, subtle gradient sky. Pale diffused overcast light with one long faint shadow. Bone white, basalt grey, dusty blue and a thin band of warm sand. Avoid ornamental detail, busy sci-fi greebling, glossy chrome or harsh dramatic lighting.",
+      "when": "When a song is vast, austere and awe-inspiring, about something much larger than a person.",
+      "colours": [
+        "#D8D6CE",
+        "#6C7078",
+        "#8EA0B3",
+        "#C8B48F"
+      ],
+      "explanation": {
+        "en": "A smooth, quiet, minimal render of one enormous plain surface with soft haze and pale light, so everything else feels tiny.",
+        "ru": "Гладкий тихий минималистичный рендер одной огромной ровной поверхности с мягкой дымкой и бледным светом, рядом с которой всё остальное кажется крошечным."
+      }
+    },
+    {
+      "key": "spiral-ziggurat-mist",
+      "type": "image-style",
+      "label": {
+        "en": "Ziggurat in mist",
+        "ru": "Зиккурат в тумане"
+      },
+      "family": "metaphysical-space",
+      "description": "STYLE: a dreamlike atmospheric landscape painting in soft gouache and dry-brushed oil on rough-grain paper: stepped masses blurred by layered mist, receding planes separated by cool tonal washes, edges lost and found, faint scumbled grain on weathered stone. Fine paper grain and gentle granulation in the washes, muted low-contrast values. Diffuse pale dawn light glowing through fog, no hard shadows. Umber, dusty ochre, sage green, soft rose-grey and milky blue. Avoid crisp digital sharpness, saturated fantasy colour, hard outlines or glossy 3D rendering.",
+      "when": "If a song is slow, ancient and hazy, like a half-remembered dream or a ritual far away.",
+      "colours": [
+        "#B8A98E",
+        "#8C7A5F",
+        "#8FA08A",
+        "#D9D2C6"
+      ],
+      "explanation": {
+        "en": "Soft misty painting of ancient stepped stone fading into fog, with muted earth colours, pale light and edges that melt away.",
+        "ru": "Мягкая туманная живопись древних ступенчатых каменных масс, тающих в дымке: приглушённые земляные цвета, бледный свет и расплывающиеся края."
+      }
+    }
+  ]
+}

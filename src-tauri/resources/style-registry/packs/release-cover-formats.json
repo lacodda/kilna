@@ -1,0 +1,48 @@
+{
+  "id": "release-cover-formats",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "cassette-jcard-vintage",
+      "type": "image-style",
+      "label": {
+        "en": "Cassette J-card",
+        "ru": "Вкладыш кассеты"
+      },
+      "family": "release-cover-formats",
+      "description": "STYLE: a vintage cassette J-card insert printed by cheap offset lithography on thin folded card: slightly off-register colour plates, coarse halftone rosettes, flat spot inks and muddy overprints. The card shows worn fold creases across the panel, whitened edges, small scuffs and yellowed paper tone, with a faint plastic case reflection and soft glare across one corner. Faded cyan, magenta, mustard yellow and warm black. Avoid clean digital vector sharpness, glossy modern print, perfect alignment or heavy 3D mockup shadows.",
+      "when": "For a nostalgic, lo-fi or underground tape-era song, as if found in a shoebox from the eighties.",
+      "colours": [
+        "#2BA3B8",
+        "#C23C7C",
+        "#E0B43A",
+        "#2A2623"
+      ],
+      "explanation": {
+        "en": "A worn tape insert: faded cheap print, folded creases, scuffed edges and a faint glare from the plastic case.",
+        "ru": "Потрёпанный вкладыш от кассеты: выцветшая дешёвая печать, сгибы, затёртые края и лёгкий блик от пластикового бокса."
+      }
+    },
+    {
+      "key": "ethereal-label-sleeve",
+      "type": "image-style",
+      "label": {
+        "en": "Ethereal label sleeve",
+        "ru": "Эфирный конверт пластинки"
+      },
+      "family": "release-cover-formats",
+      "description": "STYLE: an austere record sleeve in a soft-focus photographic print on uncoated matte card: a single hazy photograph dissolved by long exposure and shallow focus, drifting into vast empty muted space, with fine silver grain, faint paper tooth and gentle vignetting. Light is cold, diffuse and misty, with no hard highlights. Pale grey-blue, slate, fog white and a trace of dusty violet. Avoid saturated colour, sharp digital clarity, glossy lamination, decorative ornament or busy collage layering.",
+      "when": "When a song is slow, atmospheric and hushed, like breath on a cold window.",
+      "colours": [
+        "#C9D1D9",
+        "#8EA0B3",
+        "#5B6B7C",
+        "#E7E9EC"
+      ],
+      "explanation": {
+        "en": "A quiet, foggy sleeve: a blurred soft photograph, a lot of empty cool grey-blue space and a matte paper feel.",
+        "ru": "Тихий туманный конверт: размытая мягкая фотография, много пустого холодного серо-голубого пространства и матовая бумага."
+      }
+    }
+  ]
+}
