@@ -1323,7 +1323,7 @@ document.
 | `hint` | string or map, optional | **What to describe for a style of this type.** Reaches the assistant when it describes one, and never reaches a generator. |
 | `icon` | string, optional | A glyph from the closed set: `palette`, `user`, `shirt`, `tree`, `type`, `camera`, `move`, `layers`, `grid`, `tag`, `square`, `droplet`, and for sound `disc`, `mic`, `drum`, `guitar`, `waves`, `cloud`, `waveform`, `gauge`, `trending`, `sliders`. A name outside it draws the generic shape. |
 | `form` | string, optional | What a style of this type is made of beside its description, and so how its card and editor are drawn: `picture` (the default - reference pictures, and a palette while there are none), `lettering` (a live sample of the typeface), `dressing` (a description with `{slots}`), `colour` (a ground: one colour, or a gradient of up to four), `accent` (a colour the cover leans on, one or a gradient - offered as the cover's accent, never as its ground), `phrase` (a phrase written into a text word for word - a style prompt's `noise guitar bursts` - with what it means beside it and nothing else; a type of phrase must stand in a composition, see `compose`), `motion` (a movement of an animated frame, in words), `framing` (a frame of the cover constructor saved to be picked again beside the eight layouts - since v0.173; never a part of a prompt by its words). The application knows the forms, never the types. |
-| `families` | list, optional | `{ "key", "label" }` pairs a style of this type is filed under - *Tattoo*, *Classic* for an image style. The dictionary narrows by them. |
+| `families` | list, optional | `{ "key", "label" }` pairs a style of this type is filed under - *Tattoo*, *Classic* for an image style. The dictionary narrows by them. A family may name in `was` the keys of the families it took over (v0.205): a stored copy that still has one of them gains it in their place, and the styles filed under them move to it. |
 | `retired` | string or map, optional | Set when styles of this type are no longer made: what does their work now, in a sentence the dictionary shows above them. They still read; a new one, or moving one into the type, is refused. |
 | `canon_kind` | string, optional | A kind of card of the canon that stands in for this type: a hero with a card is described from its facts and needs no style. The dictionary says so above the type. Must name a kind with sections. |
 
@@ -1340,7 +1340,8 @@ one you renamed or added stays yours, matched by key, and a hint, a glyph, a
 form, a retirement or a stand-in is filled in only where your stored copy
 names none. Types and families arrive by key, each after the one it follows
 in the shipped list: a family you relabelled keeps your word, and one you
-added stays where you put it.
+added stays where you put it. A family the line replaced (see `was`) gives
+way to its successor where it stood, off only where all it took over was.
 
 ## `style_set`
 

@@ -2788,60 +2788,66 @@
       {
         "families": [
           {
-            "key": "hand",
+            "key": "hand-brush",
             "label": {
-              "en": "Hand-drawn",
-              "ru": "От руки"
-            }
+              "en": "Hand and brush",
+              "ru": "Рука и кисть"
+            },
+            "was": [
+              "hand",
+              "world"
+            ]
           },
           {
-            "key": "street",
+            "key": "gothic-metal",
             "label": {
-              "en": "Street",
-              "ru": "Улица"
-            }
+              "en": "Gothic and metal",
+              "ru": "Готика и металл"
+            },
+            "was": [
+              "tattoo"
+            ]
           },
           {
-            "key": "tattoo",
+            "key": "editorial-serif",
             "label": {
-              "en": "Tattoo and metal",
-              "ru": "Тату и метал"
-            }
+              "en": "Editorial serif",
+              "ru": "Журнальная антиква"
+            },
+            "was": [
+              "heritage"
+            ]
           },
           {
-            "key": "heritage",
+            "key": "poster-retro",
             "label": {
-              "en": "Old scripts",
-              "ru": "Старое письмо"
-            }
+              "en": "Retro poster",
+              "ru": "Ретро-плакат"
+            },
+            "was": [
+              "era"
+            ]
           },
           {
-            "key": "world",
+            "key": "street-print",
             "label": {
-              "en": "Scripts of the East",
-              "ru": "Письмо Востока"
-            }
+              "en": "Street and print",
+              "ru": "Улица и печать"
+            },
+            "was": [
+              "street",
+              "paper"
+            ]
           },
           {
-            "key": "era",
+            "key": "digital-3d",
             "label": {
-              "en": "Eras",
-              "ru": "Эпохи"
-            }
-          },
-          {
-            "key": "paper",
-            "label": {
-              "en": "Paper and print",
-              "ru": "Бумага и печать"
-            }
-          },
-          {
-            "key": "digital",
-            "label": {
-              "en": "Screen and 3D",
-              "ru": "Экран и 3D"
-            }
+              "en": "Digital and 3D",
+              "ru": "Цифра и 3D"
+            },
+            "was": [
+              "digital"
+            ]
           }
         ],
         "form": "lettering",
@@ -2859,25 +2865,34 @@
       {
         "families": [
           {
-            "key": "quiet",
+            "key": "base",
             "label": {
-              "en": "Quiet",
-              "ru": "Тихое"
-            }
+              "en": "Base",
+              "ru": "Основа"
+            },
+            "was": [
+              "quiet"
+            ]
           },
           {
-            "key": "document",
+            "key": "editorial",
             "label": {
-              "en": "Document",
-              "ru": "Документ"
-            }
+              "en": "Editorial",
+              "ru": "Журнальная"
+            },
+            "was": [
+              "document"
+            ]
           },
           {
-            "key": "loud",
+            "key": "street-zine",
             "label": {
-              "en": "Loud",
-              "ru": "Громкое"
-            }
+              "en": "Street zine",
+              "ru": "Уличный зин"
+            },
+            "was": [
+              "loud"
+            ]
           }
         ],
         "form": "dressing",
@@ -2895,39 +2910,45 @@
       {
         "families": [
           {
-            "key": "neutral",
+            "key": "paper-craft",
             "label": {
-              "en": "Paper and neutrals",
-              "ru": "Бумага и нейтральные"
-            }
+              "en": "Paper and craft",
+              "ru": "Бумага и фактура"
+            },
+            "was": [
+              "neutral"
+            ]
           },
           {
-            "key": "pastel",
+            "key": "pastel-soft",
             "label": {
-              "en": "Pastel",
-              "ru": "Пастель"
-            }
+              "en": "Soft pastel",
+              "ru": "Мягкая пастель"
+            },
+            "was": [
+              "pastel"
+            ]
           },
           {
-            "key": "bright",
+            "key": "deep-vivid",
             "label": {
-              "en": "Bright",
-              "ru": "Яркие"
-            }
+              "en": "Deep and vivid",
+              "ru": "Глубокие и яркие"
+            },
+            "was": [
+              "dark",
+              "bright"
+            ]
           },
           {
-            "key": "dark",
+            "key": "gradient-atmos",
             "label": {
-              "en": "Dark",
-              "ru": "Тёмные"
-            }
-          },
-          {
-            "key": "gradient",
-            "label": {
-              "en": "Gradients",
-              "ru": "Градиенты"
-            }
+              "en": "Atmospheric gradients",
+              "ru": "Градиенты и атмосфера"
+            },
+            "was": [
+              "gradient"
+            ]
           }
         ],
         "form": "colour",
@@ -2945,32 +2966,35 @@
       {
         "families": [
           {
-            "key": "warm",
+            "key": "solid-vivid",
             "label": {
-              "en": "Warm",
-              "ru": "Тёплые"
-            }
+              "en": "Solid and vivid",
+              "ru": "Чистые и яркие"
+            },
+            "was": [
+              "warm",
+              "cool"
+            ]
           },
           {
-            "key": "cool",
+            "key": "metallics-neutrals",
             "label": {
-              "en": "Cool",
-              "ru": "Холодные"
-            }
+              "en": "Metallics and neutrals",
+              "ru": "Металлы и нейтральные"
+            },
+            "was": [
+              "metal"
+            ]
           },
           {
-            "key": "metal",
+            "key": "gradients-glow",
             "label": {
-              "en": "Metal",
-              "ru": "Металл"
-            }
-          },
-          {
-            "key": "gradient",
-            "label": {
-              "en": "Gradients",
-              "ru": "Градиенты"
-            }
+              "en": "Gradients and glow",
+              "ru": "Градиенты и свечение"
+            },
+            "was": [
+              "gradient"
+            ]
           }
         ],
         "form": "accent",
@@ -3349,32 +3373,42 @@
       {
         "families": [
           {
-            "key": "voice",
+            "key": "timbre-lead",
             "label": {
-              "en": "Voice",
-              "ru": "Голос"
+              "en": "Lead timbre",
+              "ru": "Тембр солиста"
+            },
+            "was": [
+              "voice"
+            ]
+          },
+          {
+            "key": "intimate-cold",
+            "label": {
+              "en": "Intimate and cold",
+              "ru": "Близко и холодно"
+            },
+            "was": [
+              "delivery"
+            ]
+          },
+          {
+            "key": "expressive-drive",
+            "label": {
+              "en": "Expressive drive",
+              "ru": "Напор и выразительность"
             }
           },
           {
-            "key": "delivery",
+            "key": "harmonies-fx",
             "label": {
-              "en": "Delivery",
-              "ru": "Подача"
-            }
-          },
-          {
-            "key": "backing",
-            "label": {
-              "en": "Backing",
-              "ru": "Бэк-вокал"
-            }
-          },
-          {
-            "key": "device",
-            "label": {
-              "en": "Voice as an instrument",
-              "ru": "Голос как инструмент"
-            }
+              "en": "Harmonies and effects",
+              "ru": "Подпевки и эффекты"
+            },
+            "was": [
+              "backing",
+              "device"
+            ]
           }
         ],
         "form": "phrase",
@@ -3485,25 +3519,25 @@
       {
         "families": [
           {
-            "key": "synth",
+            "key": "organic-bass",
             "label": {
-              "en": "Synth bass",
-              "ru": "Синт-бас"
-            }
+              "en": "Played and bare",
+              "ru": "Живой и скупой"
+            },
+            "was": [
+              "played",
+              "sparse"
+            ]
           },
           {
-            "key": "played",
+            "key": "synth-sub",
             "label": {
-              "en": "Played bass",
-              "ru": "Живой бас"
-            }
-          },
-          {
-            "key": "sparse",
-            "label": {
-              "en": "Little or none",
-              "ru": "Мало или нет"
-            }
+              "en": "Synth and sub",
+              "ru": "Синт и саб"
+            },
+            "was": [
+              "synth"
+            ]
           }
         ],
         "form": "phrase",
@@ -3521,32 +3555,35 @@
       {
         "families": [
           {
-            "key": "longing",
+            "key": "melancholy-intimate",
             "label": {
-              "en": "Longing",
-              "ru": "Тоска"
-            }
+              "en": "Melancholy and tender",
+              "ru": "Меланхолия и нежность"
+            },
+            "was": [
+              "longing",
+              "warm"
+            ]
           },
           {
-            "key": "dark",
+            "key": "dark-tension",
             "label": {
-              "en": "Dark",
-              "ru": "Мрак"
-            }
+              "en": "Dark tension",
+              "ru": "Тёмное напряжение"
+            },
+            "was": [
+              "dark"
+            ]
           },
           {
-            "key": "warm",
+            "key": "euphoric-cinematic",
             "label": {
-              "en": "Warm and bright",
-              "ru": "Тепло и свет"
-            }
-          },
-          {
-            "key": "dream",
-            "label": {
-              "en": "Dream",
-              "ru": "Сон"
-            }
+              "en": "Euphoric and cinematic",
+              "ru": "Эйфория и кино"
+            },
+            "was": [
+              "dream"
+            ]
           }
         ],
         "form": "phrase",
@@ -3564,32 +3601,44 @@
       {
         "families": [
           {
-            "key": "wear",
+            "key": "analog-tape",
             "label": {
-              "en": "Tape and wear",
-              "ru": "Плёнка и износ"
-            }
+              "en": "Analog tape",
+              "ru": "Аналоговая плёнка"
+            },
+            "was": [
+              "wear"
+            ]
           },
           {
-            "key": "space",
+            "key": "space-reverb",
             "label": {
-              "en": "Room and space",
-              "ru": "Комната и пространство"
-            }
+              "en": "Space and reverb",
+              "ru": "Пространство и реверб"
+            },
+            "was": [
+              "space"
+            ]
           },
           {
-            "key": "noise",
+            "key": "grit-distortion",
             "label": {
-              "en": "Noise and density",
-              "ru": "Шум и плотность"
-            }
+              "en": "Grit and distortion",
+              "ru": "Грязь и перегруз"
+            },
+            "was": [
+              "noise"
+            ]
           },
           {
-            "key": "polish",
+            "key": "clean-hi-fi",
             "label": {
-              "en": "Polish",
-              "ru": "Полировка"
-            }
+              "en": "Clean hi-fi",
+              "ru": "Чистый хай-фай"
+            },
+            "was": [
+              "polish"
+            ]
           }
         ],
         "form": "phrase",
@@ -3607,18 +3656,24 @@
       {
         "families": [
           {
-            "key": "slow",
+            "key": "slow-ballad",
             "label": {
               "en": "Slow",
               "ru": "Медленно"
-            }
+            },
+            "was": [
+              "slow"
+            ]
           },
           {
-            "key": "moving",
+            "key": "drive-fast",
             "label": {
-              "en": "Moving",
-              "ru": "В движении"
-            }
+              "en": "Driving",
+              "ru": "С ходом"
+            },
+            "was": [
+              "moving"
+            ]
           }
         ],
         "form": "phrase",
@@ -3636,25 +3691,25 @@
       {
         "families": [
           {
-            "key": "arc",
+            "key": "build-catharsis",
             "label": {
-              "en": "Arc",
-              "ru": "Дуга"
-            }
+              "en": "Build and catharsis",
+              "ru": "Нарастание и катарсис"
+            },
+            "was": [
+              "arc"
+            ]
           },
           {
-            "key": "contrast",
+            "key": "minimal-contrast",
             "label": {
-              "en": "Contrast",
-              "ru": "Контраст"
-            }
-          },
-          {
-            "key": "steady",
-            "label": {
-              "en": "Steady",
-              "ru": "Ровно"
-            }
+              "en": "Minimal and contrast",
+              "ru": "Минимум и контраст"
+            },
+            "was": [
+              "contrast",
+              "steady"
+            ]
           }
         ],
         "form": "phrase",
@@ -3672,32 +3727,35 @@
       {
         "families": [
           {
-            "key": "break",
+            "key": "breaks-fx",
             "label": {
-              "en": "The break",
-              "ru": "Брейк"
-            }
+              "en": "Breaks and effects",
+              "ru": "Брейки и эффекты"
+            },
+            "was": [
+              "break",
+              "mix"
+            ]
           },
           {
-            "key": "guitar",
+            "key": "guitar-rock-tricks",
             "label": {
-              "en": "Guitar against the beat",
-              "ru": "Гитара против бита"
-            }
+              "en": "Guitar tricks",
+              "ru": "Гитарные приёмы"
+            },
+            "was": [
+              "guitar"
+            ]
           },
           {
-            "key": "mix",
+            "key": "transitions",
             "label": {
-              "en": "The whole mix",
-              "ru": "Весь микс"
-            }
-          },
-          {
-            "key": "moment",
-            "label": {
-              "en": "One moment",
-              "ru": "Один момент"
-            }
+              "en": "Transitions",
+              "ru": "Переходы"
+            },
+            "was": [
+              "moment"
+            ]
           }
         ],
         "form": "phrase",

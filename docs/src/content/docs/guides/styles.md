@@ -74,8 +74,10 @@ A type decides what its styles are made of, and so what their card shows:
 An image style's palette and the ground of a lettering sample are edited the
 same way, one box per colour.
 
-An image style is also filed under a **family** - *Tattoo*, *Classic*,
-*Street*, *Digital*, *Eras* - and the dictionary narrows by it.
+A style is also filed under a **family** - an image style under *Tattoo*,
+*Classic*, *Street*, *Digital*, *Eras*; lettering under *Hand and brush*,
+*Editorial serif*, *Retro poster*; a vocal under *Lead timbre* or
+*Harmonies and effects* - and the dictionary narrows by it.
 
 The channel's own - its mark, signature details, captions and palette - is
 not a style: it lives on the **Channel** card of the
@@ -92,6 +94,14 @@ written in. The
 families run from tattoo and the old masters through the street, the digital
 and the eras to Japan, China, India, Eastern tales, world folk, antiquity
 and what is in fashion now.
+
+Every other type is filed the way the style catalogue files it: lettering
+in six families, the dressing in three, grounds in four, accents in three,
+and each type of sound in its own. Since v0.205 a family the line merges or
+renames is replaced in a workspace that already has it: its successor
+stands where it stood - switched off if everything it takes over was - and
+the styles filed under it move there, the owner's own included, with their
+words untouched.
 
 A newer kilna may bring more of them. They reach a workspace that already
 exists at the next start, and so do the families they are filed under.

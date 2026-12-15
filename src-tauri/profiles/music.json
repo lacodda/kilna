@@ -2546,60 +2546,66 @@
         "icon": "type",
         "families": [
           {
-            "key": "hand",
+            "key": "hand-brush",
             "label": {
-              "en": "Hand-drawn",
-              "ru": "От руки"
-            }
+              "en": "Hand and brush",
+              "ru": "Рука и кисть"
+            },
+            "was": [
+              "hand",
+              "world"
+            ]
           },
           {
-            "key": "street",
+            "key": "gothic-metal",
             "label": {
-              "en": "Street",
-              "ru": "Улица"
-            }
+              "en": "Gothic and metal",
+              "ru": "Готика и металл"
+            },
+            "was": [
+              "tattoo"
+            ]
           },
           {
-            "key": "tattoo",
+            "key": "editorial-serif",
             "label": {
-              "en": "Tattoo and metal",
-              "ru": "Тату и метал"
-            }
+              "en": "Editorial serif",
+              "ru": "Журнальная антиква"
+            },
+            "was": [
+              "heritage"
+            ]
           },
           {
-            "key": "heritage",
+            "key": "poster-retro",
             "label": {
-              "en": "Old scripts",
-              "ru": "Старое письмо"
-            }
+              "en": "Retro poster",
+              "ru": "Ретро-плакат"
+            },
+            "was": [
+              "era"
+            ]
           },
           {
-            "key": "world",
+            "key": "street-print",
             "label": {
-              "en": "Scripts of the East",
-              "ru": "Письмо Востока"
-            }
+              "en": "Street and print",
+              "ru": "Улица и печать"
+            },
+            "was": [
+              "street",
+              "paper"
+            ]
           },
           {
-            "key": "era",
+            "key": "digital-3d",
             "label": {
-              "en": "Eras",
-              "ru": "Эпохи"
-            }
-          },
-          {
-            "key": "paper",
-            "label": {
-              "en": "Paper and print",
-              "ru": "Бумага и печать"
-            }
-          },
-          {
-            "key": "digital",
-            "label": {
-              "en": "Screen and 3D",
-              "ru": "Экран и 3D"
-            }
+              "en": "Digital and 3D",
+              "ru": "Цифра и 3D"
+            },
+            "was": [
+              "digital"
+            ]
           }
         ],
         "form": "lettering"
@@ -2617,25 +2623,34 @@
         "icon": "tag",
         "families": [
           {
-            "key": "quiet",
+            "key": "base",
             "label": {
-              "en": "Quiet",
-              "ru": "Тихое"
-            }
+              "en": "Base",
+              "ru": "Основа"
+            },
+            "was": [
+              "quiet"
+            ]
           },
           {
-            "key": "document",
+            "key": "editorial",
             "label": {
-              "en": "Document",
-              "ru": "Документ"
-            }
+              "en": "Editorial",
+              "ru": "Журнальная"
+            },
+            "was": [
+              "document"
+            ]
           },
           {
-            "key": "loud",
+            "key": "street-zine",
             "label": {
-              "en": "Loud",
-              "ru": "Громкое"
-            }
+              "en": "Street zine",
+              "ru": "Уличный зин"
+            },
+            "was": [
+              "loud"
+            ]
           }
         ],
         "form": "dressing"
@@ -2653,39 +2668,45 @@
         "icon": "square",
         "families": [
           {
-            "key": "neutral",
+            "key": "paper-craft",
             "label": {
-              "en": "Paper and neutrals",
-              "ru": "Бумага и нейтральные"
-            }
+              "en": "Paper and craft",
+              "ru": "Бумага и фактура"
+            },
+            "was": [
+              "neutral"
+            ]
           },
           {
-            "key": "pastel",
+            "key": "pastel-soft",
             "label": {
-              "en": "Pastel",
-              "ru": "Пастель"
-            }
+              "en": "Soft pastel",
+              "ru": "Мягкая пастель"
+            },
+            "was": [
+              "pastel"
+            ]
           },
           {
-            "key": "bright",
+            "key": "deep-vivid",
             "label": {
-              "en": "Bright",
-              "ru": "Яркие"
-            }
+              "en": "Deep and vivid",
+              "ru": "Глубокие и яркие"
+            },
+            "was": [
+              "dark",
+              "bright"
+            ]
           },
           {
-            "key": "dark",
+            "key": "gradient-atmos",
             "label": {
-              "en": "Dark",
-              "ru": "Тёмные"
-            }
-          },
-          {
-            "key": "gradient",
-            "label": {
-              "en": "Gradients",
-              "ru": "Градиенты"
-            }
+              "en": "Atmospheric gradients",
+              "ru": "Градиенты и атмосфера"
+            },
+            "was": [
+              "gradient"
+            ]
           }
         ],
         "form": "colour"
@@ -2703,32 +2724,35 @@
         "icon": "droplet",
         "families": [
           {
-            "key": "warm",
+            "key": "solid-vivid",
             "label": {
-              "en": "Warm",
-              "ru": "Тёплые"
-            }
+              "en": "Solid and vivid",
+              "ru": "Чистые и яркие"
+            },
+            "was": [
+              "warm",
+              "cool"
+            ]
           },
           {
-            "key": "cool",
+            "key": "metallics-neutrals",
             "label": {
-              "en": "Cool",
-              "ru": "Холодные"
-            }
+              "en": "Metallics and neutrals",
+              "ru": "Металлы и нейтральные"
+            },
+            "was": [
+              "metal"
+            ]
           },
           {
-            "key": "metal",
+            "key": "gradients-glow",
             "label": {
-              "en": "Metal",
-              "ru": "Металл"
-            }
-          },
-          {
-            "key": "gradient",
-            "label": {
-              "en": "Gradients",
-              "ru": "Градиенты"
-            }
+              "en": "Gradients and glow",
+              "ru": "Градиенты и свечение"
+            },
+            "was": [
+              "gradient"
+            ]
           }
         ],
         "form": "accent"
@@ -3107,32 +3131,42 @@
         "icon": "mic",
         "families": [
           {
-            "key": "voice",
+            "key": "timbre-lead",
             "label": {
-              "en": "Voice",
-              "ru": "Голос"
+              "en": "Lead timbre",
+              "ru": "Тембр солиста"
+            },
+            "was": [
+              "voice"
+            ]
+          },
+          {
+            "key": "intimate-cold",
+            "label": {
+              "en": "Intimate and cold",
+              "ru": "Близко и холодно"
+            },
+            "was": [
+              "delivery"
+            ]
+          },
+          {
+            "key": "expressive-drive",
+            "label": {
+              "en": "Expressive drive",
+              "ru": "Напор и выразительность"
             }
           },
           {
-            "key": "delivery",
+            "key": "harmonies-fx",
             "label": {
-              "en": "Delivery",
-              "ru": "Подача"
-            }
-          },
-          {
-            "key": "backing",
-            "label": {
-              "en": "Backing",
-              "ru": "Бэк-вокал"
-            }
-          },
-          {
-            "key": "device",
-            "label": {
-              "en": "Voice as an instrument",
-              "ru": "Голос как инструмент"
-            }
+              "en": "Harmonies and effects",
+              "ru": "Подпевки и эффекты"
+            },
+            "was": [
+              "backing",
+              "device"
+            ]
           }
         ],
         "form": "phrase"
@@ -3243,25 +3277,25 @@
         "icon": "waves",
         "families": [
           {
-            "key": "synth",
+            "key": "organic-bass",
             "label": {
-              "en": "Synth bass",
-              "ru": "Синт-бас"
-            }
+              "en": "Played and bare",
+              "ru": "Живой и скупой"
+            },
+            "was": [
+              "played",
+              "sparse"
+            ]
           },
           {
-            "key": "played",
+            "key": "synth-sub",
             "label": {
-              "en": "Played bass",
-              "ru": "Живой бас"
-            }
-          },
-          {
-            "key": "sparse",
-            "label": {
-              "en": "Little or none",
-              "ru": "Мало или нет"
-            }
+              "en": "Synth and sub",
+              "ru": "Синт и саб"
+            },
+            "was": [
+              "synth"
+            ]
           }
         ],
         "form": "phrase"
@@ -3279,32 +3313,35 @@
         "icon": "cloud",
         "families": [
           {
-            "key": "longing",
+            "key": "melancholy-intimate",
             "label": {
-              "en": "Longing",
-              "ru": "Тоска"
-            }
+              "en": "Melancholy and tender",
+              "ru": "Меланхолия и нежность"
+            },
+            "was": [
+              "longing",
+              "warm"
+            ]
           },
           {
-            "key": "dark",
+            "key": "dark-tension",
             "label": {
-              "en": "Dark",
-              "ru": "Мрак"
-            }
+              "en": "Dark tension",
+              "ru": "Тёмное напряжение"
+            },
+            "was": [
+              "dark"
+            ]
           },
           {
-            "key": "warm",
+            "key": "euphoric-cinematic",
             "label": {
-              "en": "Warm and bright",
-              "ru": "Тепло и свет"
-            }
-          },
-          {
-            "key": "dream",
-            "label": {
-              "en": "Dream",
-              "ru": "Сон"
-            }
+              "en": "Euphoric and cinematic",
+              "ru": "Эйфория и кино"
+            },
+            "was": [
+              "dream"
+            ]
           }
         ],
         "form": "phrase"
@@ -3322,32 +3359,44 @@
         "icon": "waveform",
         "families": [
           {
-            "key": "wear",
+            "key": "analog-tape",
             "label": {
-              "en": "Tape and wear",
-              "ru": "Плёнка и износ"
-            }
+              "en": "Analog tape",
+              "ru": "Аналоговая плёнка"
+            },
+            "was": [
+              "wear"
+            ]
           },
           {
-            "key": "space",
+            "key": "space-reverb",
             "label": {
-              "en": "Room and space",
-              "ru": "Комната и пространство"
-            }
+              "en": "Space and reverb",
+              "ru": "Пространство и реверб"
+            },
+            "was": [
+              "space"
+            ]
           },
           {
-            "key": "noise",
+            "key": "grit-distortion",
             "label": {
-              "en": "Noise and density",
-              "ru": "Шум и плотность"
-            }
+              "en": "Grit and distortion",
+              "ru": "Грязь и перегруз"
+            },
+            "was": [
+              "noise"
+            ]
           },
           {
-            "key": "polish",
+            "key": "clean-hi-fi",
             "label": {
-              "en": "Polish",
-              "ru": "Полировка"
-            }
+              "en": "Clean hi-fi",
+              "ru": "Чистый хай-фай"
+            },
+            "was": [
+              "polish"
+            ]
           }
         ],
         "form": "phrase"
@@ -3365,18 +3414,24 @@
         "icon": "gauge",
         "families": [
           {
-            "key": "slow",
+            "key": "slow-ballad",
             "label": {
               "en": "Slow",
               "ru": "Медленно"
-            }
+            },
+            "was": [
+              "slow"
+            ]
           },
           {
-            "key": "moving",
+            "key": "drive-fast",
             "label": {
-              "en": "Moving",
-              "ru": "В движении"
-            }
+              "en": "Driving",
+              "ru": "С ходом"
+            },
+            "was": [
+              "moving"
+            ]
           }
         ],
         "form": "phrase"
@@ -3394,25 +3449,25 @@
         "icon": "trending",
         "families": [
           {
-            "key": "arc",
+            "key": "build-catharsis",
             "label": {
-              "en": "Arc",
-              "ru": "Дуга"
-            }
+              "en": "Build and catharsis",
+              "ru": "Нарастание и катарсис"
+            },
+            "was": [
+              "arc"
+            ]
           },
           {
-            "key": "contrast",
+            "key": "minimal-contrast",
             "label": {
-              "en": "Contrast",
-              "ru": "Контраст"
-            }
-          },
-          {
-            "key": "steady",
-            "label": {
-              "en": "Steady",
-              "ru": "Ровно"
-            }
+              "en": "Minimal and contrast",
+              "ru": "Минимум и контраст"
+            },
+            "was": [
+              "contrast",
+              "steady"
+            ]
           }
         ],
         "form": "phrase"
@@ -3430,32 +3485,35 @@
         "icon": "sliders",
         "families": [
           {
-            "key": "break",
+            "key": "breaks-fx",
             "label": {
-              "en": "The break",
-              "ru": "Брейк"
-            }
+              "en": "Breaks and effects",
+              "ru": "Брейки и эффекты"
+            },
+            "was": [
+              "break",
+              "mix"
+            ]
           },
           {
-            "key": "guitar",
+            "key": "guitar-rock-tricks",
             "label": {
-              "en": "Guitar against the beat",
-              "ru": "Гитара против бита"
-            }
+              "en": "Guitar tricks",
+              "ru": "Гитарные приёмы"
+            },
+            "was": [
+              "guitar"
+            ]
           },
           {
-            "key": "mix",
+            "key": "transitions",
             "label": {
-              "en": "The whole mix",
-              "ru": "Весь микс"
-            }
-          },
-          {
-            "key": "moment",
-            "label": {
-              "en": "One moment",
-              "ru": "Один момент"
-            }
+              "en": "Transitions",
+              "ru": "Переходы"
+            },
+            "was": [
+              "moment"
+            ]
           }
         ],
         "form": "phrase"
@@ -4345,7 +4403,11 @@
     },
     "rhythm": {
       "every_days": 3,
-      "hours": [{ "time": "12:00" }]
+      "hours": [
+        {
+          "time": "12:00"
+        }
+      ]
     },
     "prompts": [
       {
@@ -7717,7 +7779,7 @@
     {
       "key": "dry-brush",
       "type": "typography",
-      "family": "hand",
+      "family": "hand-brush",
       "label": {
         "en": "Dry brush",
         "ru": "Сухая кисть"
@@ -7732,7 +7794,7 @@
     {
       "key": "drip-graffiti",
       "type": "typography",
-      "family": "street",
+      "family": "street-print",
       "label": {
         "en": "Drip graffiti",
         "ru": "Граффити с потёками"
@@ -7747,7 +7809,7 @@
     {
       "key": "metal-halo",
       "type": "typography",
-      "family": "tattoo",
+      "family": "gothic-metal",
       "label": {
         "en": "Metal halo",
         "ru": "Метал-нимб"
@@ -7762,7 +7824,7 @@
     {
       "key": "blackletter",
       "type": "typography",
-      "family": "tattoo",
+      "family": "gothic-metal",
       "label": {
         "en": "Blackletter",
         "ru": "Готика"
@@ -7777,7 +7839,7 @@
     {
       "key": "vyaz",
       "type": "typography",
-      "family": "heritage",
+      "family": "gothic-metal",
       "label": {
         "en": "Old Russian vyaz",
         "ru": "Вязь"
@@ -7792,7 +7854,7 @@
     {
       "key": "roman",
       "type": "typography",
-      "family": "heritage",
+      "family": "editorial-serif",
       "label": {
         "en": "Roman capitals",
         "ru": "Римская антиква"
@@ -7807,7 +7869,7 @@
     {
       "key": "quill",
       "type": "typography",
-      "family": "heritage",
+      "family": "hand-brush",
       "label": {
         "en": "Quill calligraphy",
         "ru": "Перо летописца"
@@ -7822,7 +7884,7 @@
     {
       "key": "paper-tag",
       "type": "typography",
-      "family": "world",
+      "family": "hand-brush",
       "label": {
         "en": "Paper tag",
         "ru": "Бирка с печатью"
@@ -7837,7 +7899,7 @@
     {
       "key": "rubber-stamp",
       "type": "typography",
-      "family": "paper",
+      "family": "street-print",
       "label": {
         "en": "Rubber stamp",
         "ru": "Штамп"
@@ -7852,7 +7914,7 @@
     {
       "key": "redacted",
       "type": "typography",
-      "family": "paper",
+      "family": "street-print",
       "label": {
         "en": "Redacted",
         "ru": "Цензура"
@@ -7867,7 +7929,7 @@
     {
       "key": "burning",
       "type": "typography",
-      "family": "paper",
+      "family": "street-print",
       "label": {
         "en": "Burning letters",
         "ru": "Горящие буквы"
@@ -7882,7 +7944,7 @@
     {
       "key": "ransom",
       "type": "typography",
-      "family": "paper",
+      "family": "street-print",
       "label": {
         "en": "Ransom note",
         "ru": "Вырезанные буквы"
@@ -7897,7 +7959,7 @@
     {
       "key": "constructivist",
       "type": "typography",
-      "family": "era",
+      "family": "poster-retro",
       "label": {
         "en": "Constructivist blocks",
         "ru": "Конструктивизм"
@@ -7912,7 +7974,7 @@
     {
       "key": "glitch-type",
       "type": "typography",
-      "family": "digital",
+      "family": "digital-3d",
       "label": {
         "en": "Glitch",
         "ru": "Глитч"
@@ -7927,7 +7989,7 @@
     {
       "key": "pixel",
       "type": "typography",
-      "family": "digital",
+      "family": "digital-3d",
       "label": {
         "en": "Pixel",
         "ru": "Пиксель"
@@ -7942,7 +8004,7 @@
     {
       "key": "liquid-chrome",
       "type": "typography",
-      "family": "digital",
+      "family": "digital-3d",
       "label": {
         "en": "Liquid chrome",
         "ru": "Жидкий хром"
@@ -7957,7 +8019,7 @@
     {
       "key": "cyber-sigil",
       "type": "typography",
-      "family": "tattoo",
+      "family": "gothic-metal",
       "label": {
         "en": "Cyber-sigilism",
         "ru": "Кибер-сигилизм"
@@ -7972,7 +8034,7 @@
     {
       "key": "neon",
       "type": "typography",
-      "family": "digital",
+      "family": "digital-3d",
       "label": {
         "en": "Neon sign",
         "ru": "Неон"
@@ -7987,7 +8049,7 @@
     {
       "key": "marquee",
       "type": "typography",
-      "family": "era",
+      "family": "poster-retro",
       "label": {
         "en": "Circus marquee",
         "ru": "Цирковая афиша"
@@ -8002,7 +8064,7 @@
     {
       "key": "tattoo-banner",
       "type": "typography",
-      "family": "tattoo",
+      "family": "poster-retro",
       "label": {
         "en": "Tattoo banner",
         "ru": "Тату-лента"
@@ -8017,7 +8079,7 @@
     {
       "key": "varsity",
       "type": "typography",
-      "family": "era",
+      "family": "poster-retro",
       "label": {
         "en": "Varsity",
         "ru": "Варсити"
@@ -8032,7 +8094,7 @@
     {
       "key": "melting",
       "type": "typography",
-      "family": "hand",
+      "family": "hand-brush",
       "label": {
         "en": "Melting",
         "ru": "Плавящиеся"
@@ -8047,7 +8109,7 @@
     {
       "key": "extended-grotesk",
       "type": "typography",
-      "family": "digital",
+      "family": "digital-3d",
       "label": {
         "en": "Extended grotesk",
         "ru": "Растянутый гротеск"
@@ -8062,7 +8124,7 @@
     {
       "key": "marker",
       "type": "typography",
-      "family": "hand",
+      "family": "street-print",
       "label": {
         "en": "Marker scrawl",
         "ru": "Маркер от руки"
@@ -8077,7 +8139,7 @@
     {
       "key": "stencil",
       "type": "typography",
-      "family": "street",
+      "family": "street-print",
       "label": {
         "en": "Stencil",
         "ru": "Трафарет"
@@ -8092,7 +8154,7 @@
     {
       "key": "comic-boom",
       "type": "typography",
-      "family": "digital",
+      "family": "digital-3d",
       "label": {
         "en": "Comic boom",
         "ru": "Комикс-бум"
@@ -8107,7 +8169,7 @@
     {
       "key": "folk-lettering",
       "type": "typography",
-      "family": "heritage",
+      "family": "poster-retro",
       "label": {
         "en": "Folk lettering",
         "ru": "Лубочная"
@@ -8122,7 +8184,7 @@
     {
       "key": "stacked",
       "type": "typography",
-      "family": "digital",
+      "family": "digital-3d",
       "label": {
         "en": "Stacked word",
         "ru": "Слово стопкой"
@@ -8137,7 +8199,7 @@
     {
       "key": "calligraffiti",
       "type": "typography",
-      "family": "street",
+      "family": "street-print",
       "label": {
         "en": "Calligraffiti",
         "ru": "Каллиграффити"
@@ -8152,7 +8214,7 @@
     {
       "key": "chicano",
       "type": "typography",
-      "family": "tattoo",
+      "family": "street-print",
       "label": {
         "en": "Chicano script",
         "ru": "Чикано-скрипт"
@@ -8167,7 +8229,7 @@
     {
       "key": "captions-only",
       "type": "typography",
-      "family": "paper",
+      "family": "editorial-serif",
       "label": {
         "en": "Captions only",
         "ru": "Только подписи"
@@ -8182,7 +8244,7 @@
     {
       "key": "sumi-brush",
       "type": "typography",
-      "family": "world",
+      "family": "hand-brush",
       "label": {
         "en": "Japanese brush",
         "ru": "Японская кисть"
@@ -8197,7 +8259,7 @@
     {
       "key": "manga-sfx",
       "type": "typography",
-      "family": "world",
+      "family": "street-print",
       "label": {
         "en": "Manga sound effect",
         "ru": "Манга-звук"
@@ -8212,7 +8274,7 @@
     {
       "key": "meiji-label",
       "type": "typography",
-      "family": "world",
+      "family": "editorial-serif",
       "label": {
         "en": "Meiji label",
         "ru": "Этикетка Мэйдзи"
@@ -8227,7 +8289,7 @@
     {
       "key": "kaishu",
       "type": "typography",
-      "family": "world",
+      "family": "hand-brush",
       "label": {
         "en": "Chinese brush",
         "ru": "Китайская кисть"
@@ -8242,7 +8304,7 @@
     {
       "key": "spring-couplet",
       "type": "typography",
-      "family": "world",
+      "family": "poster-retro",
       "label": {
         "en": "Spring couplet",
         "ru": "Чуньлянь"
@@ -8257,7 +8319,7 @@
     {
       "key": "seal-stamp",
       "type": "typography",
-      "family": "world",
+      "family": "street-print",
       "label": {
         "en": "Seal stamp",
         "ru": "Печать"
@@ -8272,7 +8334,7 @@
     {
       "key": "bollywood-title",
       "type": "typography",
-      "family": "world",
+      "family": "poster-retro",
       "label": {
         "en": "Bollywood title",
         "ru": "Болливуд-титр"
@@ -8287,7 +8349,7 @@
     {
       "key": "headline-bar",
       "type": "typography",
-      "family": "world",
+      "family": "poster-retro",
       "label": {
         "en": "Headline bar",
         "ru": "Строка-широрекха"
@@ -8302,7 +8364,7 @@
     {
       "key": "arabesque",
       "type": "typography",
-      "family": "world",
+      "family": "hand-brush",
       "label": {
         "en": "Arabesque",
         "ru": "Арабеска"
@@ -8317,7 +8379,7 @@
     {
       "key": "storybook-gilt",
       "type": "typography",
-      "family": "heritage",
+      "family": "editorial-serif",
       "label": {
         "en": "Storybook gilt",
         "ru": "Сказочная позолота"
@@ -8332,7 +8394,7 @@
     {
       "key": "gemstone",
       "type": "typography",
-      "family": "digital",
+      "family": "digital-3d",
       "label": {
         "en": "Jewelled letters",
         "ru": "Самоцветы"
@@ -8347,7 +8409,7 @@
     {
       "key": "church-ustav",
       "type": "typography",
-      "family": "heritage",
+      "family": "editorial-serif",
       "label": {
         "en": "Church ustav",
         "ru": "Церковный устав"
@@ -8362,7 +8424,7 @@
     {
       "key": "uncial",
       "type": "typography",
-      "family": "heritage",
+      "family": "editorial-serif",
       "label": {
         "en": "Insular uncial",
         "ru": "Унциал"
@@ -8377,7 +8439,7 @@
     {
       "key": "cartouche",
       "type": "typography",
-      "family": "heritage",
+      "family": "editorial-serif",
       "label": {
         "en": "Cartouche",
         "ru": "Картуш"
@@ -8392,7 +8454,7 @@
     {
       "key": "runic",
       "type": "typography",
-      "family": "heritage",
+      "family": "gothic-metal",
       "label": {
         "en": "Runic carving",
         "ru": "Рунная резьба"
@@ -8407,7 +8469,7 @@
     {
       "key": "rotulo",
       "type": "typography",
-      "family": "street",
+      "family": "street-print",
       "label": {
         "en": "Mexican sign painting",
         "ru": "Мексиканская вывеска"
@@ -8422,7 +8484,7 @@
     {
       "key": "art-deco-type",
       "type": "typography",
-      "family": "era",
+      "family": "poster-retro",
       "label": {
         "en": "Art Deco letters",
         "ru": "Буквы ар-деко"
@@ -8437,7 +8499,7 @@
     {
       "key": "playbill",
       "type": "typography",
-      "family": "era",
+      "family": "poster-retro",
       "label": {
         "en": "Victorian playbill",
         "ru": "Викторианская афиша"
@@ -8452,7 +8514,7 @@
     {
       "key": "copperplate",
       "type": "typography",
-      "family": "heritage",
+      "family": "editorial-serif",
       "label": {
         "en": "Copperplate script",
         "ru": "Копперплейт"
@@ -8467,7 +8529,7 @@
     {
       "key": "bauhaus-type",
       "type": "typography",
-      "family": "era",
+      "family": "poster-retro",
       "label": {
         "en": "Bauhaus letters",
         "ru": "Буквы Баухауса"
@@ -8482,7 +8544,7 @@
     {
       "key": "thaw-modern",
       "type": "typography",
-      "family": "era",
+      "family": "poster-retro",
       "label": {
         "en": "Sixties modernism",
         "ru": "Оттепель"
@@ -8497,7 +8559,7 @@
     {
       "key": "didone",
       "type": "typography",
-      "family": "era",
+      "family": "editorial-serif",
       "label": {
         "en": "Fashion Didone",
         "ru": "Глянцевая антиква"
@@ -8512,7 +8574,7 @@
     {
       "key": "groovy",
       "type": "typography",
-      "family": "era",
+      "family": "poster-retro",
       "label": {
         "en": "Groovy 70s",
         "ru": "Грув 70-х"
@@ -8527,7 +8589,7 @@
     {
       "key": "psychedelic-type",
       "type": "typography",
-      "family": "era",
+      "family": "poster-retro",
       "label": {
         "en": "Psychedelic letters",
         "ru": "Психоделические буквы"
@@ -8542,7 +8604,7 @@
     {
       "key": "inflated-type",
       "type": "typography",
-      "family": "digital",
+      "family": "digital-3d",
       "label": {
         "en": "Inflated letters",
         "ru": "Надувные буквы"
@@ -8557,7 +8619,7 @@
     {
       "key": "outrun",
       "type": "typography",
-      "family": "era",
+      "family": "digital-3d",
       "label": {
         "en": "Outrun chrome",
         "ru": "Аутран"
@@ -8572,7 +8634,7 @@
     {
       "key": "doodle",
       "type": "typography",
-      "family": "hand",
+      "family": "street-print",
       "label": {
         "en": "Doodle letters",
         "ru": "Каракули"
@@ -8587,7 +8649,7 @@
     {
       "key": "chalk",
       "type": "typography",
-      "family": "hand",
+      "family": "street-print",
       "label": {
         "en": "Chalkboard",
         "ru": "Мел на доске"
@@ -8602,7 +8664,7 @@
     {
       "key": "floral",
       "type": "typography",
-      "family": "hand",
+      "family": "hand-brush",
       "label": {
         "en": "Floral letters",
         "ru": "Цветочные буквы"
@@ -8617,7 +8679,7 @@
     {
       "key": "streetwear-badge",
       "type": "typography",
-      "family": "street",
+      "family": "street-print",
       "label": {
         "en": "Streetwear badge",
         "ru": "Стритвир-эмблема"
@@ -8632,7 +8694,7 @@
     {
       "key": "kustom-script",
       "type": "typography",
-      "family": "street",
+      "family": "street-print",
       "label": {
         "en": "Kustom script",
         "ru": "Кастом-скрипт"
@@ -8647,7 +8709,7 @@
     {
       "key": "lucha-poster",
       "type": "typography",
-      "family": "street",
+      "family": "street-print",
       "label": {
         "en": "Lucha libre poster",
         "ru": "Афиша луча либре"
@@ -8662,7 +8724,7 @@
     {
       "key": "signature",
       "type": "typography",
-      "family": "hand",
+      "family": "hand-brush",
       "label": {
         "en": "Signature",
         "ru": "Автограф"
@@ -8677,7 +8739,7 @@
     {
       "key": "dj-logo",
       "type": "typography",
-      "family": "digital",
+      "family": "digital-3d",
       "label": {
         "en": "DJ logo",
         "ru": "Логотип диджея"
@@ -8692,7 +8754,7 @@
     {
       "key": "tattoo-lockup",
       "type": "typography",
-      "family": "tattoo",
+      "family": "street-print",
       "label": {
         "en": "Tattoo lockup",
         "ru": "Тату-композиция"
@@ -8707,7 +8769,7 @@
     {
       "key": "sticker-script",
       "type": "typography",
-      "family": "street",
+      "family": "street-print",
       "label": {
         "en": "Sticker script",
         "ru": "Стикер-скрипт"
@@ -8722,7 +8784,7 @@
     {
       "key": "drift-decal",
       "type": "typography",
-      "family": "street",
+      "family": "street-print",
       "label": {
         "en": "Drift decal",
         "ru": "Дрифт-наклейка"
@@ -8737,7 +8799,7 @@
     {
       "key": "gradient-brush",
       "type": "typography",
-      "family": "hand",
+      "family": "hand-brush",
       "label": {
         "en": "Gradient brush lettering",
         "ru": "Градиентная кисть"
@@ -8752,7 +8814,7 @@
     {
       "key": "freestyle-calligraphy",
       "type": "typography",
-      "family": "tattoo",
+      "family": "hand-brush",
       "label": {
         "en": "Freestyle calligraphy",
         "ru": "Фристайл-каллиграфия"
@@ -8767,7 +8829,7 @@
     {
       "key": "neo-tribal",
       "type": "typography",
-      "family": "tattoo",
+      "family": "gothic-metal",
       "label": {
         "en": "Neo-tribal letters",
         "ru": "Нео-трайбл"
@@ -8782,7 +8844,7 @@
     {
       "key": "merch-lettering",
       "type": "typography",
-      "family": "street",
+      "family": "street-print",
       "label": {
         "en": "Merch lettering",
         "ru": "Мерч-леттеринг"
@@ -8797,7 +8859,7 @@
     {
       "key": "neo-gothic",
       "type": "typography",
-      "family": "tattoo",
+      "family": "gothic-metal",
       "label": {
         "en": "Neo-gothic",
         "ru": "Нео-готика"
@@ -8812,7 +8874,7 @@
     {
       "key": "blade-calligraphy",
       "type": "typography",
-      "family": "tattoo",
+      "family": "gothic-metal",
       "label": {
         "en": "Blade calligraphy",
         "ru": "Каллиграфия-клинок"
@@ -8827,7 +8889,7 @@
     {
       "key": "brush-logotype",
       "type": "typography",
-      "family": "world",
+      "family": "hand-brush",
       "label": {
         "en": "Running brush logotype",
         "ru": "Каллиграфический логотип"
@@ -8842,7 +8904,7 @@
     {
       "key": "letter-wreath",
       "type": "typography",
-      "family": "era",
+      "family": "street-print",
       "label": {
         "en": "Letter wreath",
         "ru": "Венок из букв"
@@ -8857,7 +8919,7 @@
     {
       "key": "swash-stack",
       "type": "typography",
-      "family": "era",
+      "family": "editorial-serif",
       "label": {
         "en": "Swash stack",
         "ru": "Колонна с росчерками"
@@ -8872,7 +8934,7 @@
     {
       "key": "clean",
       "type": "dressing",
-      "family": "quiet",
+      "family": "base",
       "label": {
         "en": "Clean",
         "ru": "Чисто"
@@ -8883,7 +8945,7 @@
     {
       "key": "minimal",
       "type": "dressing",
-      "family": "quiet",
+      "family": "base",
       "label": {
         "en": "Minimal",
         "ru": "Минимум"
@@ -8894,7 +8956,7 @@
     {
       "key": "hype",
       "type": "dressing",
-      "family": "loud",
+      "family": "street-zine",
       "label": {
         "en": "Hype poster",
         "ru": "Хайп-постер"
@@ -8905,7 +8967,7 @@
     {
       "key": "dossier",
       "type": "dressing",
-      "family": "document",
+      "family": "street-zine",
       "label": {
         "en": "Dossier",
         "ru": "Досье"
@@ -8916,7 +8978,7 @@
     {
       "key": "proofreading",
       "type": "dressing",
-      "family": "document",
+      "family": "editorial",
       "label": {
         "en": "Proofreading",
         "ru": "Корректура"
@@ -8927,7 +8989,7 @@
     {
       "key": "museum-label",
       "type": "dressing",
-      "family": "document",
+      "family": "editorial",
       "label": {
         "en": "Museum label",
         "ru": "Музейная этикетка"
@@ -8938,7 +9000,7 @@
     {
       "key": "stickers",
       "type": "dressing",
-      "family": "loud",
+      "family": "street-zine",
       "label": {
         "en": "Stickers and labels",
         "ru": "Стикеры и ярлыки"
@@ -8949,7 +9011,7 @@
     {
       "key": "swiss-grid",
       "type": "dressing",
-      "family": "quiet",
+      "family": "editorial",
       "label": {
         "en": "Swiss grid",
         "ru": "Швейцарская сетка"
@@ -8960,7 +9022,7 @@
     {
       "key": "bg-paper",
       "type": "background",
-      "family": "neutral",
+      "family": "paper-craft",
       "label": {
         "en": "Paper",
         "ru": "Бумага"
@@ -8974,7 +9036,7 @@
     {
       "key": "bg-cream",
       "type": "background",
-      "family": "neutral",
+      "family": "paper-craft",
       "label": {
         "en": "Cream",
         "ru": "Крем"
@@ -8988,7 +9050,7 @@
     {
       "key": "bg-newsprint",
       "type": "background",
-      "family": "neutral",
+      "family": "paper-craft",
       "label": {
         "en": "Newsprint",
         "ru": "Газетная"
@@ -9002,7 +9064,7 @@
     {
       "key": "bg-kraft",
       "type": "background",
-      "family": "neutral",
+      "family": "paper-craft",
       "label": {
         "en": "Kraft",
         "ru": "Крафт"
@@ -9016,7 +9078,7 @@
     {
       "key": "bg-dusty-rose",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Dusty rose",
         "ru": "Пыльная роза"
@@ -9030,7 +9092,7 @@
     {
       "key": "bg-lavender",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Lavender",
         "ru": "Лаванда"
@@ -9044,7 +9106,7 @@
     {
       "key": "bg-sage",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Sage",
         "ru": "Шалфей"
@@ -9058,7 +9120,7 @@
     {
       "key": "bg-olive",
       "type": "background",
-      "family": "dark",
+      "family": "deep-vivid",
       "label": {
         "en": "Olive",
         "ru": "Олива"
@@ -9072,7 +9134,7 @@
     {
       "key": "bg-mustard",
       "type": "background",
-      "family": "bright",
+      "family": "pastel-soft",
       "label": {
         "en": "Mustard",
         "ru": "Горчица"
@@ -9086,7 +9148,7 @@
     {
       "key": "bg-acid",
       "type": "background",
-      "family": "bright",
+      "family": "deep-vivid",
       "label": {
         "en": "Acid lime",
         "ru": "Кислотный"
@@ -9100,7 +9162,7 @@
     {
       "key": "bg-terracotta",
       "type": "background",
-      "family": "bright",
+      "family": "pastel-soft",
       "label": {
         "en": "Terracotta",
         "ru": "Терракота"
@@ -9114,7 +9176,7 @@
     {
       "key": "bg-signal-red",
       "type": "background",
-      "family": "bright",
+      "family": "deep-vivid",
       "label": {
         "en": "Signal red",
         "ru": "Сигнальный"
@@ -9128,7 +9190,7 @@
     {
       "key": "bg-oxblood",
       "type": "background",
-      "family": "dark",
+      "family": "deep-vivid",
       "label": {
         "en": "Oxblood",
         "ru": "Бордо"
@@ -9142,7 +9204,7 @@
     {
       "key": "bg-cobalt",
       "type": "background",
-      "family": "bright",
+      "family": "deep-vivid",
       "label": {
         "en": "Cobalt",
         "ru": "Кобальт"
@@ -9156,7 +9218,7 @@
     {
       "key": "bg-midnight",
       "type": "background",
-      "family": "dark",
+      "family": "deep-vivid",
       "label": {
         "en": "Midnight",
         "ru": "Полночь"
@@ -9170,7 +9232,7 @@
     {
       "key": "bg-concrete",
       "type": "background",
-      "family": "neutral",
+      "family": "paper-craft",
       "label": {
         "en": "Concrete",
         "ru": "Бетон"
@@ -9184,7 +9246,7 @@
     {
       "key": "bg-asphalt",
       "type": "background",
-      "family": "dark",
+      "family": "paper-craft",
       "label": {
         "en": "Asphalt",
         "ru": "Асфальт"
@@ -9198,7 +9260,7 @@
     {
       "key": "bg-ink",
       "type": "background",
-      "family": "dark",
+      "family": "paper-craft",
       "label": {
         "en": "Ink black",
         "ru": "Чернила"
@@ -9212,7 +9274,7 @@
     {
       "key": "bg-salmon",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Salmon",
         "ru": "Лосось"
@@ -9226,7 +9288,7 @@
     {
       "key": "bg-peach",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Peach",
         "ru": "Персик"
@@ -9240,7 +9302,7 @@
     {
       "key": "bg-apricot",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Apricot",
         "ru": "Абрикос"
@@ -9254,7 +9316,7 @@
     {
       "key": "bg-coral",
       "type": "background",
-      "family": "bright",
+      "family": "deep-vivid",
       "label": {
         "en": "Coral",
         "ru": "Коралл"
@@ -9268,7 +9330,7 @@
     {
       "key": "bg-blush",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Blush",
         "ru": "Румяна"
@@ -9282,7 +9344,7 @@
     {
       "key": "bg-butter",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Butter",
         "ru": "Сливочное масло"
@@ -9296,7 +9358,7 @@
     {
       "key": "bg-pistachio",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Pistachio",
         "ru": "Фисташка"
@@ -9310,7 +9372,7 @@
     {
       "key": "bg-mint",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Mint",
         "ru": "Мята"
@@ -9324,7 +9386,7 @@
     {
       "key": "bg-powder-blue",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Powder blue",
         "ru": "Пудрово-голубой"
@@ -9338,7 +9400,7 @@
     {
       "key": "bg-periwinkle",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Periwinkle",
         "ru": "Барвинок"
@@ -9352,7 +9414,7 @@
     {
       "key": "bg-lilac",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Lilac",
         "ru": "Сирень"
@@ -9366,7 +9428,7 @@
     {
       "key": "bg-mauve",
       "type": "background",
-      "family": "pastel",
+      "family": "pastel-soft",
       "label": {
         "en": "Mauve",
         "ru": "Мов"
@@ -9380,7 +9442,7 @@
     {
       "key": "bg-sand",
       "type": "background",
-      "family": "neutral",
+      "family": "paper-craft",
       "label": {
         "en": "Sand",
         "ru": "Песок"
@@ -9394,7 +9456,7 @@
     {
       "key": "bg-mocha",
       "type": "background",
-      "family": "neutral",
+      "family": "paper-craft",
       "label": {
         "en": "Mocha mousse",
         "ru": "Мокко-мусс"
@@ -9408,7 +9470,7 @@
     {
       "key": "bg-cloud",
       "type": "background",
-      "family": "neutral",
+      "family": "paper-craft",
       "label": {
         "en": "Cloud white",
         "ru": "Облачный белый"
@@ -9422,7 +9484,7 @@
     {
       "key": "bg-ivory",
       "type": "background",
-      "family": "neutral",
+      "family": "paper-craft",
       "label": {
         "en": "Ivory",
         "ru": "Слоновая кость"
@@ -9436,7 +9498,7 @@
     {
       "key": "bg-ochre",
       "type": "background",
-      "family": "bright",
+      "family": "pastel-soft",
       "label": {
         "en": "Ochre",
         "ru": "Охра"
@@ -9450,7 +9512,7 @@
     {
       "key": "bg-tangerine",
       "type": "background",
-      "family": "bright",
+      "family": "deep-vivid",
       "label": {
         "en": "Tangerine",
         "ru": "Мандарин"
@@ -9464,7 +9526,7 @@
     {
       "key": "bg-shocking-pink",
       "type": "background",
-      "family": "bright",
+      "family": "deep-vivid",
       "label": {
         "en": "Shocking pink",
         "ru": "Шокирующий розовый"
@@ -9478,7 +9540,7 @@
     {
       "key": "bg-cherry",
       "type": "background",
-      "family": "dark",
+      "family": "deep-vivid",
       "label": {
         "en": "Cherry",
         "ru": "Вишня"
@@ -9492,7 +9554,7 @@
     {
       "key": "bg-teal",
       "type": "background",
-      "family": "dark",
+      "family": "deep-vivid",
       "label": {
         "en": "Deep teal",
         "ru": "Глубокий бирюзовый"
@@ -9506,7 +9568,7 @@
     {
       "key": "bg-emerald",
       "type": "background",
-      "family": "dark",
+      "family": "deep-vivid",
       "label": {
         "en": "Emerald",
         "ru": "Изумруд"
@@ -9520,7 +9582,7 @@
     {
       "key": "bg-forest",
       "type": "background",
-      "family": "dark",
+      "family": "deep-vivid",
       "label": {
         "en": "Forest green",
         "ru": "Лесной"
@@ -9534,7 +9596,7 @@
     {
       "key": "bg-klein",
       "type": "background",
-      "family": "bright",
+      "family": "deep-vivid",
       "label": {
         "en": "Klein blue",
         "ru": "Синий Кляйна"
@@ -9548,7 +9610,7 @@
     {
       "key": "bg-plum",
       "type": "background",
-      "family": "dark",
+      "family": "deep-vivid",
       "label": {
         "en": "Plum",
         "ru": "Слива"
@@ -9562,7 +9624,7 @@
     {
       "key": "bg-chocolate",
       "type": "background",
-      "family": "dark",
+      "family": "deep-vivid",
       "label": {
         "en": "Chocolate",
         "ru": "Шоколад"
@@ -9576,7 +9638,7 @@
     {
       "key": "bg-charcoal",
       "type": "background",
-      "family": "dark",
+      "family": "paper-craft",
       "label": {
         "en": "Charcoal",
         "ru": "Уголь"
@@ -9590,7 +9652,7 @@
     {
       "key": "bg-sunset",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Sunset",
         "ru": "Закат"
@@ -9606,7 +9668,7 @@
     {
       "key": "bg-peach-sky",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Peach sky",
         "ru": "Персиковое небо"
@@ -9621,7 +9683,7 @@
     {
       "key": "bg-dawn",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Dawn",
         "ru": "Рассвет"
@@ -9637,7 +9699,7 @@
     {
       "key": "bg-dusk",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Dusk",
         "ru": "Сумерки"
@@ -9653,7 +9715,7 @@
     {
       "key": "bg-aurora",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Aurora",
         "ru": "Северное сияние"
@@ -9669,7 +9731,7 @@
     {
       "key": "bg-lagoon",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Lagoon",
         "ru": "Лагуна"
@@ -9684,7 +9746,7 @@
     {
       "key": "bg-mint-lemonade",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Mint lemonade",
         "ru": "Мятный лимонад"
@@ -9699,7 +9761,7 @@
     {
       "key": "bg-rose-gold",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Rose gold",
         "ru": "Розовое золото"
@@ -9714,7 +9776,7 @@
     {
       "key": "bg-aura",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Aura",
         "ru": "Аура"
@@ -9730,7 +9792,7 @@
     {
       "key": "bg-embers",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Embers",
         "ru": "Угли"
@@ -9746,7 +9808,7 @@
     {
       "key": "bg-smoke",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Smoke",
         "ru": "Дым"
@@ -9761,7 +9823,7 @@
     {
       "key": "bg-lavender-haze",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Lavender haze",
         "ru": "Лавандовая дымка"
@@ -9776,7 +9838,7 @@
     {
       "key": "bg-sage-mist",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Sage mist",
         "ru": "Шалфейный туман"
@@ -9791,7 +9853,7 @@
     {
       "key": "bg-neon-night",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Neon night",
         "ru": "Неоновая ночь"
@@ -9806,7 +9868,7 @@
     {
       "key": "bg-desert",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Desert",
         "ru": "Пустыня"
@@ -9821,7 +9883,7 @@
     {
       "key": "bg-holographic",
       "type": "background",
-      "family": "gradient",
+      "family": "gradient-atmos",
       "label": {
         "en": "Holographic",
         "ru": "Голография"
@@ -9838,7 +9900,7 @@
     {
       "key": "accent-salmon",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Salmon",
         "ru": "Лосось"
@@ -9852,7 +9914,7 @@
     {
       "key": "accent-coral",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Coral",
         "ru": "Коралл"
@@ -9866,7 +9928,7 @@
     {
       "key": "accent-peach",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Peach",
         "ru": "Персик"
@@ -9880,7 +9942,7 @@
     {
       "key": "accent-tangerine",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Tangerine",
         "ru": "Мандарин"
@@ -9894,7 +9956,7 @@
     {
       "key": "accent-marigold",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Marigold",
         "ru": "Бархатцы"
@@ -9908,7 +9970,7 @@
     {
       "key": "accent-lemon",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Lemon",
         "ru": "Лимон"
@@ -9922,7 +9984,7 @@
     {
       "key": "accent-acid",
       "type": "accent",
-      "family": "cool",
+      "family": "solid-vivid",
       "label": {
         "en": "Acid lime",
         "ru": "Кислотный лайм"
@@ -9936,7 +9998,7 @@
     {
       "key": "accent-mint",
       "type": "accent",
-      "family": "cool",
+      "family": "solid-vivid",
       "label": {
         "en": "Mint",
         "ru": "Мята"
@@ -9950,7 +10012,7 @@
     {
       "key": "accent-teal",
       "type": "accent",
-      "family": "cool",
+      "family": "solid-vivid",
       "label": {
         "en": "Teal",
         "ru": "Бирюза"
@@ -9964,7 +10026,7 @@
     {
       "key": "accent-turquoise",
       "type": "accent",
-      "family": "cool",
+      "family": "solid-vivid",
       "label": {
         "en": "Turquoise",
         "ru": "Яркая бирюза"
@@ -9978,7 +10040,7 @@
     {
       "key": "accent-sky",
       "type": "accent",
-      "family": "cool",
+      "family": "solid-vivid",
       "label": {
         "en": "Sky blue",
         "ru": "Небесно-голубой"
@@ -9992,7 +10054,7 @@
     {
       "key": "accent-klein",
       "type": "accent",
-      "family": "cool",
+      "family": "solid-vivid",
       "label": {
         "en": "Klein blue",
         "ru": "Синий Кляйна"
@@ -10006,7 +10068,7 @@
     {
       "key": "accent-periwinkle",
       "type": "accent",
-      "family": "cool",
+      "family": "solid-vivid",
       "label": {
         "en": "Periwinkle",
         "ru": "Барвинок"
@@ -10020,7 +10082,7 @@
     {
       "key": "accent-violet",
       "type": "accent",
-      "family": "cool",
+      "family": "solid-vivid",
       "label": {
         "en": "Electric violet",
         "ru": "Электрик-фиолетовый"
@@ -10034,7 +10096,7 @@
     {
       "key": "accent-lilac",
       "type": "accent",
-      "family": "cool",
+      "family": "solid-vivid",
       "label": {
         "en": "Lilac",
         "ru": "Сирень"
@@ -10048,7 +10110,7 @@
     {
       "key": "accent-hot-pink",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Hot pink",
         "ru": "Горячий розовый"
@@ -10062,7 +10124,7 @@
     {
       "key": "accent-bubblegum",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Bubblegum",
         "ru": "Жвачка"
@@ -10076,7 +10138,7 @@
     {
       "key": "accent-blush",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Blush",
         "ru": "Румяна"
@@ -10090,7 +10152,7 @@
     {
       "key": "accent-signal-red",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Signal red",
         "ru": "Сигнальный красный"
@@ -10104,7 +10166,7 @@
     {
       "key": "accent-cherry",
       "type": "accent",
-      "family": "warm",
+      "family": "solid-vivid",
       "label": {
         "en": "Cherry",
         "ru": "Вишня"
@@ -10118,7 +10180,7 @@
     {
       "key": "accent-emerald",
       "type": "accent",
-      "family": "cool",
+      "family": "solid-vivid",
       "label": {
         "en": "Emerald",
         "ru": "Изумруд"
@@ -10132,7 +10194,7 @@
     {
       "key": "accent-gold",
       "type": "accent",
-      "family": "metal",
+      "family": "metallics-neutrals",
       "label": {
         "en": "Gold",
         "ru": "Золото"
@@ -10146,7 +10208,7 @@
     {
       "key": "accent-silver",
       "type": "accent",
-      "family": "metal",
+      "family": "metallics-neutrals",
       "label": {
         "en": "Silver",
         "ru": "Серебро"
@@ -10160,7 +10222,7 @@
     {
       "key": "accent-copper",
       "type": "accent",
-      "family": "metal",
+      "family": "metallics-neutrals",
       "label": {
         "en": "Copper",
         "ru": "Медь"
@@ -10174,7 +10236,7 @@
     {
       "key": "accent-cream",
       "type": "accent",
-      "family": "warm",
+      "family": "metallics-neutrals",
       "label": {
         "en": "Cream",
         "ru": "Сливки"
@@ -10188,7 +10250,7 @@
     {
       "key": "accent-mocha",
       "type": "accent",
-      "family": "warm",
+      "family": "metallics-neutrals",
       "label": {
         "en": "Mocha mousse",
         "ru": "Мокко-мусс"
@@ -10202,7 +10264,7 @@
     {
       "key": "accent-grad-sunset",
       "type": "accent",
-      "family": "gradient",
+      "family": "gradients-glow",
       "label": {
         "en": "Sunset gradient",
         "ru": "Закатный градиент"
@@ -10217,7 +10279,7 @@
     {
       "key": "accent-grad-peach-lilac",
       "type": "accent",
-      "family": "gradient",
+      "family": "gradients-glow",
       "label": {
         "en": "Peach to lilac",
         "ru": "Персик в сирень"
@@ -10232,7 +10294,7 @@
     {
       "key": "accent-grad-neon",
       "type": "accent",
-      "family": "gradient",
+      "family": "gradients-glow",
       "label": {
         "en": "Neon gradient",
         "ru": "Неоновый градиент"
@@ -10248,7 +10310,7 @@
     {
       "key": "accent-grad-fire",
       "type": "accent",
-      "family": "gradient",
+      "family": "gradients-glow",
       "label": {
         "en": "Fire gradient",
         "ru": "Огненный градиент"
@@ -10264,7 +10326,7 @@
     {
       "key": "accent-grad-lagoon",
       "type": "accent",
-      "family": "gradient",
+      "family": "gradients-glow",
       "label": {
         "en": "Lagoon gradient",
         "ru": "Лагуна"
@@ -10279,7 +10341,7 @@
     {
       "key": "accent-grad-holographic",
       "type": "accent",
-      "family": "gradient",
+      "family": "gradients-glow",
       "label": {
         "en": "Holographic",
         "ru": "Голографический"
@@ -10296,7 +10358,7 @@
     {
       "key": "accent-grad-gold-foil",
       "type": "accent",
-      "family": "metal",
+      "family": "gradients-glow",
       "label": {
         "en": "Gold foil",
         "ru": "Золотая фольга"
@@ -10313,7 +10375,7 @@
     {
       "key": "accent-grad-chrome",
       "type": "accent",
-      "family": "metal",
+      "family": "gradients-glow",
       "label": {
         "en": "Chrome",
         "ru": "Хром"
@@ -10330,7 +10392,7 @@
     {
       "key": "accent-grad-rose-gold",
       "type": "accent",
-      "family": "metal",
+      "family": "gradients-glow",
       "label": {
         "en": "Rose gold gradient",
         "ru": "Розовое золото"
@@ -10345,7 +10407,7 @@
     {
       "key": "accent-grad-toxic",
       "type": "accent",
-      "family": "gradient",
+      "family": "gradients-glow",
       "label": {
         "en": "Toxic gradient",
         "ru": "Токсичный градиент"
@@ -10360,7 +10422,7 @@
     {
       "key": "accent-grad-candy",
       "type": "accent",
-      "family": "gradient",
+      "family": "gradients-glow",
       "label": {
         "en": "Candy gradient",
         "ru": "Леденец"
@@ -10375,7 +10437,7 @@
     {
       "key": "accent-grad-twilight",
       "type": "accent",
-      "family": "gradient",
+      "family": "gradients-glow",
       "label": {
         "en": "Twilight gradient",
         "ru": "Сумеречный градиент"
@@ -11447,7 +11509,7 @@
     {
       "key": "sound-female-vocal",
       "type": "vocal",
-      "family": "voice",
+      "family": "timbre-lead",
       "label": {
         "en": "female vocal",
         "ru": "женский вокал"
@@ -11462,7 +11524,7 @@
     {
       "key": "sound-male-vocal",
       "type": "vocal",
-      "family": "voice",
+      "family": "timbre-lead",
       "label": {
         "en": "male vocal",
         "ru": "мужской вокал"
@@ -11477,7 +11539,7 @@
     {
       "key": "sound-constant-female-backing-vocals",
       "type": "vocal",
-      "family": "backing",
+      "family": "harmonies-fx",
       "label": {
         "en": "constant female backing vocals",
         "ru": "постоянные женские подпевки"
@@ -11492,7 +11554,7 @@
     {
       "key": "sound-intimate-close-mic-female-vocal",
       "type": "vocal",
-      "family": "voice",
+      "family": "intimate-cold",
       "label": {
         "en": "intimate close-mic female vocal",
         "ru": "близкий интимный женский вокал"
@@ -11507,7 +11569,7 @@
     {
       "key": "sound-breathy-whisper-vocal",
       "type": "vocal",
-      "family": "voice",
+      "family": "intimate-cold",
       "label": {
         "en": "breathy whisper vocal",
         "ru": "дыхание и шёпот"
@@ -11522,7 +11584,7 @@
     {
       "key": "sound-double-tracked-vocal",
       "type": "vocal",
-      "family": "backing",
+      "family": "harmonies-fx",
       "label": {
         "en": "double-tracked vocal",
         "ru": "дабл-трек вокала"
@@ -11537,7 +11599,7 @@
     {
       "key": "sound-layered-vocal-harmonies",
       "type": "vocal",
-      "family": "backing",
+      "family": "harmonies-fx",
       "label": {
         "en": "layered vocal harmonies",
         "ru": "многослойные гармонии"
@@ -11552,7 +11614,7 @@
     {
       "key": "sound-sparse-backing-vocals",
       "type": "vocal",
-      "family": "backing",
+      "family": "harmonies-fx",
       "label": {
         "en": "sparse backing vocals",
         "ru": "редкие подпевки"
@@ -11567,7 +11629,7 @@
     {
       "key": "sound-spoken-word-verses",
       "type": "vocal",
-      "family": "delivery",
+      "family": "intimate-cold",
       "label": {
         "en": "spoken word verses",
         "ru": "куплеты речитативом"
@@ -11582,7 +11644,7 @@
     {
       "key": "sound-belted-emotional-chorus",
       "type": "vocal",
-      "family": "delivery",
+      "family": "expressive-drive",
       "label": {
         "en": "belted emotional chorus",
         "ru": "припев на разрыв"
@@ -11597,7 +11659,7 @@
     {
       "key": "sound-wordless-vocal",
       "type": "vocal",
-      "family": "device",
+      "family": "timbre-lead",
       "label": {
         "en": "wordless vocal",
         "ru": "вокализ без слов"
@@ -11612,7 +11674,7 @@
     {
       "key": "sound-vocal-chops",
       "type": "vocal",
-      "family": "device",
+      "family": "harmonies-fx",
       "label": {
         "en": "vocal chops",
         "ru": "нарезка вокала"
@@ -11627,7 +11689,7 @@
     {
       "key": "sound-deadpan-flat-delivery",
       "type": "vocal",
-      "family": "delivery",
+      "family": "intimate-cold",
       "label": {
         "en": "deadpan flat delivery",
         "ru": "бесстрастная подача"
@@ -11642,7 +11704,7 @@
     {
       "key": "sound-no-backing-vocals",
       "type": "vocal",
-      "family": "backing",
+      "family": "harmonies-fx",
       "label": {
         "en": "no backing vocals",
         "ru": "без подпевок"
@@ -11657,7 +11719,7 @@
     {
       "key": "sound-detached-baritone-vocal",
       "type": "vocal",
-      "family": "voice",
+      "family": "intimate-cold",
       "label": {
         "en": "detached baritone vocal",
         "ru": "отстранённый баритон"
@@ -11672,7 +11734,7 @@
     {
       "key": "sound-raspy-conversational-vocal",
       "type": "vocal",
-      "family": "voice",
+      "family": "timbre-lead",
       "label": {
         "en": "raspy conversational vocal",
         "ru": "хрипловатая разговорная манера"
@@ -11687,7 +11749,7 @@
     {
       "key": "sound-snarled-punk-vocal",
       "type": "vocal",
-      "family": "voice",
+      "family": "expressive-drive",
       "label": {
         "en": "snarled punk vocal",
         "ru": "рычащий панк-вокал"
@@ -11702,7 +11764,7 @@
     {
       "key": "sound-chanted-mantra-hook",
       "type": "vocal",
-      "family": "device",
+      "family": "expressive-drive",
       "label": {
         "en": "chanted mantra hook",
         "ru": "хук-мантра"
@@ -11717,7 +11779,7 @@
     {
       "key": "sound-pitched-up-vocal-double",
       "type": "vocal",
-      "family": "backing",
+      "family": "harmonies-fx",
       "label": {
         "en": "pitched-up vocal double",
         "ru": "дубль вокала с повышенным питчем"
@@ -11732,7 +11794,7 @@
     {
       "key": "sound-long-slow-vocal-notes",
       "type": "vocal",
-      "family": "delivery",
+      "family": "timbre-lead",
       "label": {
         "en": "long slow vocal notes",
         "ru": "долгие медленные ноты"
@@ -12647,7 +12709,7 @@
     {
       "key": "sound-deep-sub-bass",
       "type": "bass",
-      "family": "synth",
+      "family": "synth-sub",
       "label": {
         "en": "deep sub bass",
         "ru": "глубокий саб-бас"
@@ -12662,7 +12724,7 @@
     {
       "key": "sound-warm-round-bass-guitar",
       "type": "bass",
-      "family": "played",
+      "family": "organic-bass",
       "label": {
         "en": "warm round bass guitar",
         "ru": "тёплый округлый бас"
@@ -12677,7 +12739,7 @@
     {
       "key": "sound-upright-bass",
       "type": "bass",
-      "family": "played",
+      "family": "organic-bass",
       "label": {
         "en": "upright bass",
         "ru": "контрабас"
@@ -12692,7 +12754,7 @@
     {
       "key": "sound-fuzzy-bass",
       "type": "bass",
-      "family": "played",
+      "family": "organic-bass",
       "label": {
         "en": "fuzzy bass",
         "ru": "грязный бас"
@@ -12707,7 +12769,7 @@
     {
       "key": "sound-dub-bass",
       "type": "bass",
-      "family": "synth",
+      "family": "synth-sub",
       "label": {
         "en": "dub bass",
         "ru": "даб-бас"
@@ -12722,7 +12784,7 @@
     {
       "key": "sound-minimal-bass",
       "type": "bass",
-      "family": "sparse",
+      "family": "organic-bass",
       "label": {
         "en": "minimal bass",
         "ru": "минимальный бас"
@@ -12737,7 +12799,7 @@
     {
       "key": "sound-no-bass",
       "type": "bass",
-      "family": "sparse",
+      "family": "organic-bass",
       "label": {
         "en": "no bass",
         "ru": "без баса"
@@ -12752,7 +12814,7 @@
     {
       "key": "sound-reese-bass",
       "type": "bass",
-      "family": "synth",
+      "family": "synth-sub",
       "label": {
         "en": "reese bass",
         "ru": "риис-бас"
@@ -12767,7 +12829,7 @@
     {
       "key": "sound-acid-303-bassline",
       "type": "bass",
-      "family": "synth",
+      "family": "synth-sub",
       "label": {
         "en": "acid 303 bassline",
         "ru": "эйсид-бас 303"
@@ -12782,7 +12844,7 @@
     {
       "key": "sound-fuzz-bass-with-an-octave-pedal",
       "type": "bass",
-      "family": "played",
+      "family": "organic-bass",
       "label": {
         "en": "fuzz bass with an octave pedal",
         "ru": "фузз-бас с октавером"
@@ -12797,7 +12859,7 @@
     {
       "key": "sound-melancholic",
       "type": "mood",
-      "family": "longing",
+      "family": "melancholy-intimate",
       "label": {
         "en": "melancholic",
         "ru": "меланхоличное"
@@ -12812,7 +12874,7 @@
     {
       "key": "sound-cold-atmosphere",
       "type": "mood",
-      "family": "dark",
+      "family": "dark-tension",
       "label": {
         "en": "cold atmosphere",
         "ru": "холодная атмосфера"
@@ -12827,7 +12889,7 @@
     {
       "key": "sound-nostalgic",
       "type": "mood",
-      "family": "longing",
+      "family": "melancholy-intimate",
       "label": {
         "en": "nostalgic",
         "ru": "ностальгическое"
@@ -12842,7 +12904,7 @@
     {
       "key": "sound-emotional-detachment",
       "type": "mood",
-      "family": "dark",
+      "family": "dark-tension",
       "label": {
         "en": "emotional detachment",
         "ru": "эмоциональная отстранённость"
@@ -12857,7 +12919,7 @@
     {
       "key": "sound-surreal",
       "type": "mood",
-      "family": "dream",
+      "family": "euphoric-cinematic",
       "label": {
         "en": "surreal",
         "ru": "сюрреалистичное"
@@ -12872,7 +12934,7 @@
     {
       "key": "sound-bittersweet",
       "type": "mood",
-      "family": "longing",
+      "family": "melancholy-intimate",
       "label": {
         "en": "bittersweet",
         "ru": "горько-сладкое"
@@ -12887,7 +12949,7 @@
     {
       "key": "sound-wistful-longing",
       "type": "mood",
-      "family": "longing",
+      "family": "melancholy-intimate",
       "label": {
         "en": "wistful longing",
         "ru": "томление"
@@ -12902,7 +12964,7 @@
     {
       "key": "sound-eerie",
       "type": "mood",
-      "family": "dark",
+      "family": "dark-tension",
       "label": {
         "en": "eerie",
         "ru": "жутковатое"
@@ -12917,7 +12979,7 @@
     {
       "key": "sound-hopeful-melancholy",
       "type": "mood",
-      "family": "longing",
+      "family": "melancholy-intimate",
       "label": {
         "en": "hopeful melancholy",
         "ru": "грусть с надеждой"
@@ -12932,7 +12994,7 @@
     {
       "key": "sound-numb",
       "type": "mood",
-      "family": "dark",
+      "family": "dark-tension",
       "label": {
         "en": "numb",
         "ru": "оцепенение"
@@ -12947,7 +13009,7 @@
     {
       "key": "sound-tender-intimate",
       "type": "mood",
-      "family": "warm",
+      "family": "melancholy-intimate",
       "label": {
         "en": "tender intimate",
         "ru": "нежное и близкое"
@@ -12962,7 +13024,7 @@
     {
       "key": "sound-anxious-tension",
       "type": "mood",
-      "family": "dark",
+      "family": "dark-tension",
       "label": {
         "en": "anxious tension",
         "ru": "тревожное напряжение"
@@ -12977,7 +13039,7 @@
     {
       "key": "sound-warm-comforting",
       "type": "mood",
-      "family": "warm",
+      "family": "melancholy-intimate",
       "label": {
         "en": "warm comforting",
         "ru": "тёплое и утешающее"
@@ -12992,7 +13054,7 @@
     {
       "key": "sound-dreamlike-hazy",
       "type": "mood",
-      "family": "dream",
+      "family": "euphoric-cinematic",
       "label": {
         "en": "dreamlike hazy",
         "ru": "дымка сна"
@@ -13007,7 +13069,7 @@
     {
       "key": "sound-quiet-desperation",
       "type": "mood",
-      "family": "dark",
+      "family": "dark-tension",
       "label": {
         "en": "quiet desperation",
         "ru": "тихое отчаяние"
@@ -13022,7 +13084,7 @@
     {
       "key": "sound-cinematic",
       "type": "mood",
-      "family": "dream",
+      "family": "euphoric-cinematic",
       "label": {
         "en": "cinematic",
         "ru": "кинематографичное"
@@ -13037,7 +13099,7 @@
     {
       "key": "sound-menacing",
       "type": "mood",
-      "family": "dark",
+      "family": "dark-tension",
       "label": {
         "en": "menacing",
         "ru": "угрожающее"
@@ -13052,7 +13114,7 @@
     {
       "key": "sound-euphoric",
       "type": "mood",
-      "family": "warm",
+      "family": "euphoric-cinematic",
       "label": {
         "en": "euphoric",
         "ru": "эйфоричное"
@@ -13067,7 +13129,7 @@
     {
       "key": "sound-defiant",
       "type": "mood",
-      "family": "warm",
+      "family": "euphoric-cinematic",
       "label": {
         "en": "defiant",
         "ru": "вызывающее"
@@ -13082,7 +13144,7 @@
     {
       "key": "sound-mournful",
       "type": "mood",
-      "family": "longing",
+      "family": "melancholy-intimate",
       "label": {
         "en": "mournful",
         "ru": "скорбное"
@@ -13097,7 +13159,7 @@
     {
       "key": "sound-vinyl-crackle",
       "type": "texture",
-      "family": "wear",
+      "family": "analog-tape",
       "label": {
         "en": "vinyl crackle",
         "ru": "треск винила"
@@ -13112,7 +13174,7 @@
     {
       "key": "sound-lo-fi",
       "type": "texture",
-      "family": "wear",
+      "family": "analog-tape",
       "label": {
         "en": "lo-fi",
         "ru": "лоу-фай"
@@ -13127,7 +13189,7 @@
     {
       "key": "sound-no-live-recording",
       "type": "texture",
-      "family": "polish",
+      "family": "clean-hi-fi",
       "label": {
         "en": "no live recording",
         "ru": "студийная запись"
@@ -13142,7 +13204,7 @@
     {
       "key": "sound-balanced-radio-friendly-indie-production",
       "type": "texture",
-      "family": "polish",
+      "family": "clean-hi-fi",
       "label": {
         "en": "balanced radio-friendly indie production",
         "ru": "сбалансированный радио-инди микс"
@@ -13157,7 +13219,7 @@
     {
       "key": "sound-tape-saturation",
       "type": "texture",
-      "family": "wear",
+      "family": "analog-tape",
       "label": {
         "en": "tape saturation",
         "ru": "плёночное насыщение"
@@ -13172,7 +13234,7 @@
     {
       "key": "sound-cassette-warble",
       "type": "texture",
-      "family": "wear",
+      "family": "analog-tape",
       "label": {
         "en": "cassette warble",
         "ru": "плавающий питч кассеты"
@@ -13187,7 +13249,7 @@
     {
       "key": "sound-heavy-reverb",
       "type": "texture",
-      "family": "space",
+      "family": "space-reverb",
       "label": {
         "en": "heavy reverb",
         "ru": "тяжёлая реверберация"
@@ -13202,7 +13264,7 @@
     {
       "key": "sound-spring-reverb",
       "type": "texture",
-      "family": "space",
+      "family": "space-reverb",
       "label": {
         "en": "spring reverb",
         "ru": "пружинная реверберация"
@@ -13217,7 +13279,7 @@
     {
       "key": "sound-tape-delay",
       "type": "texture",
-      "family": "wear",
+      "family": "analog-tape",
       "label": {
         "en": "tape delay",
         "ru": "плёночное эхо"
@@ -13232,7 +13294,7 @@
     {
       "key": "sound-sidechained-pumping",
       "type": "texture",
-      "family": "polish",
+      "family": "clean-hi-fi",
       "label": {
         "en": "sidechained pumping",
         "ru": "дышащая компрессия"
@@ -13247,7 +13309,7 @@
     {
       "key": "sound-bit-crushed-textures",
       "type": "texture",
-      "family": "noise",
+      "family": "grit-distortion",
       "label": {
         "en": "bit-crushed textures",
         "ru": "бит-краш фактуры"
@@ -13262,7 +13324,7 @@
     {
       "key": "sound-field-recording-ambience",
       "type": "texture",
-      "family": "space",
+      "family": "space-reverb",
       "label": {
         "en": "field recording ambience",
         "ru": "полевые записи"
@@ -13277,7 +13339,7 @@
     {
       "key": "sound-analog-warmth",
       "type": "texture",
-      "family": "wear",
+      "family": "analog-tape",
       "label": {
         "en": "analog warmth",
         "ru": "аналоговое тепло"
@@ -13292,7 +13354,7 @@
     {
       "key": "sound-distant-muffled-mix",
       "type": "texture",
-      "family": "space",
+      "family": "space-reverb",
       "label": {
         "en": "distant muffled mix",
         "ru": "приглушённый далёкий микс"
@@ -13307,7 +13369,7 @@
     {
       "key": "sound-airy-spacious-mix",
       "type": "texture",
-      "family": "space",
+      "family": "space-reverb",
       "label": {
         "en": "airy spacious mix",
         "ru": "воздушный просторный микс"
@@ -13322,7 +13384,7 @@
     {
       "key": "sound-raw-unpolished",
       "type": "texture",
-      "family": "noise",
+      "family": "grit-distortion",
       "label": {
         "en": "raw unpolished",
         "ru": "сырое звучание"
@@ -13337,7 +13399,7 @@
     {
       "key": "sound-dense-wall-of-sound",
       "type": "texture",
-      "family": "noise",
+      "family": "grit-distortion",
       "label": {
         "en": "dense wall of sound",
         "ru": "плотная стена звука"
@@ -13352,7 +13414,7 @@
     {
       "key": "sound-sustained-wall-of-fuzz-guitars",
       "type": "texture",
-      "family": "noise",
+      "family": "grit-distortion",
       "label": {
         "en": "sustained wall of fuzz guitars",
         "ru": "стена гудящего фуззом"
@@ -13367,7 +13429,7 @@
     {
       "key": "sound-digital-clipping",
       "type": "texture",
-      "family": "noise",
+      "family": "grit-distortion",
       "label": {
         "en": "digital clipping",
         "ru": "цифровой клиппинг"
@@ -13382,7 +13444,7 @@
     {
       "key": "sound-dry-live-room-sound",
       "type": "texture",
-      "family": "space",
+      "family": "clean-hi-fi",
       "label": {
         "en": "dry live-room sound",
         "ru": "сухой звук живой комнаты"
@@ -13397,7 +13459,7 @@
     {
       "key": "sound-long-feedback-tails",
       "type": "texture",
-      "family": "noise",
+      "family": "grit-distortion",
       "label": {
         "en": "long feedback tails",
         "ru": "длинные хвосты фидбэка"
@@ -13412,7 +13474,7 @@
     {
       "key": "sound-backwards-tape-guitars",
       "type": "texture",
-      "family": "wear",
+      "family": "analog-tape",
       "label": {
         "en": "backwards tape guitars",
         "ru": "гитары с обратной лентой"
@@ -13427,7 +13489,7 @@
     {
       "key": "sound-slow-tempo",
       "type": "tempo",
-      "family": "slow",
+      "family": "slow-ballad",
       "label": {
         "en": "slow tempo",
         "ru": "медленный темп"
@@ -13442,7 +13504,7 @@
     {
       "key": "sound-mid-tempo",
       "type": "tempo",
-      "family": "moving",
+      "family": "drive-fast",
       "label": {
         "en": "mid tempo",
         "ru": "средний темп"
@@ -13457,7 +13519,7 @@
     {
       "key": "sound-ballad-tempo",
       "type": "tempo",
-      "family": "slow",
+      "family": "slow-ballad",
       "label": {
         "en": "ballad tempo",
         "ru": "темп баллады"
@@ -13472,7 +13534,7 @@
     {
       "key": "sound-building-tempo",
       "type": "tempo",
-      "family": "moving",
+      "family": "drive-fast",
       "label": {
         "en": "building tempo",
         "ru": "нарастающий темп"
@@ -13487,7 +13549,7 @@
     {
       "key": "sound-downtempo",
       "type": "tempo",
-      "family": "slow",
+      "family": "slow-ballad",
       "label": {
         "en": "downtempo",
         "ru": "даунтемпо"
@@ -13502,7 +13564,7 @@
     {
       "key": "sound-uptempo",
       "type": "tempo",
-      "family": "moving",
+      "family": "drive-fast",
       "label": {
         "en": "uptempo",
         "ru": "быстрый темп"
@@ -13517,7 +13579,7 @@
     {
       "key": "sound-double-time-feel",
       "type": "tempo",
-      "family": "moving",
+      "family": "drive-fast",
       "label": {
         "en": "double-time feel",
         "ru": "ощущение двойного темпа"
@@ -13532,7 +13594,7 @@
     {
       "key": "sound-half-time-feel",
       "type": "tempo",
-      "family": "slow",
+      "family": "slow-ballad",
       "label": {
         "en": "half-time feel",
         "ru": "ощущение половинного темпа"
@@ -13547,7 +13609,7 @@
     {
       "key": "sound-quiet-loud-dynamics",
       "type": "dynamics",
-      "family": "contrast",
+      "family": "minimal-contrast",
       "label": {
         "en": "quiet-loud dynamics",
         "ru": "динамика тихо-громко"
@@ -13562,7 +13624,7 @@
     {
       "key": "sound-slow-build-to-cathartic-peak",
       "type": "dynamics",
-      "family": "arc",
+      "family": "build-catharsis",
       "label": {
         "en": "slow build to cathartic peak",
         "ru": "медленный рост к катарсису"
@@ -13577,7 +13639,7 @@
     {
       "key": "sound-stripped-intro-to-full-outro",
       "type": "dynamics",
-      "family": "arc",
+      "family": "build-catharsis",
       "label": {
         "en": "stripped intro to full outro",
         "ru": "голое начало, плотный финал"
@@ -13592,7 +13654,7 @@
     {
       "key": "sound-sudden-drop-to-silence",
       "type": "dynamics",
-      "family": "contrast",
+      "family": "minimal-contrast",
       "label": {
         "en": "sudden drop to silence",
         "ru": "резкий обрыв в тишину"
@@ -13607,7 +13669,7 @@
     {
       "key": "sound-sparse-verse-and-dense-chorus",
       "type": "dynamics",
-      "family": "contrast",
+      "family": "minimal-contrast",
       "label": {
         "en": "sparse verse and dense chorus",
         "ru": "разреженный куплет, плотный припев"
@@ -13622,7 +13684,7 @@
     {
       "key": "sound-one-take-intimate-feel",
       "type": "dynamics",
-      "family": "steady",
+      "family": "minimal-contrast",
       "label": {
         "en": "one-take intimate feel",
         "ru": "ощущение одного дубля"
@@ -13637,7 +13699,7 @@
     {
       "key": "sound-repetitive-hypnotic-loop",
       "type": "dynamics",
-      "family": "steady",
+      "family": "minimal-contrast",
       "label": {
         "en": "repetitive hypnotic loop",
         "ru": "гипнотический повтор"
@@ -13652,7 +13714,7 @@
     {
       "key": "sound-outro-instrumental-jam",
       "type": "dynamics",
-      "family": "steady",
+      "family": "minimal-contrast",
       "label": {
         "en": "outro instrumental jam",
         "ru": "инструментальный финал"
@@ -13667,7 +13729,7 @@
     {
       "key": "sound-build-and-collapse-structure",
       "type": "dynamics",
-      "family": "arc",
+      "family": "build-catharsis",
       "label": {
         "en": "build-and-collapse structure",
         "ru": "нагнетание и срыв"
@@ -13682,7 +13744,7 @@
     {
       "key": "sound-break-fading-in-late",
       "type": "dynamics",
-      "family": "arc",
+      "family": "build-catharsis",
       "label": {
         "en": "break fading in late",
         "ru": "брейк проступает поздно"
@@ -13697,7 +13759,7 @@
     {
       "key": "sound-final-chorus-switching-to-double-time",
       "type": "dynamics",
-      "family": "arc",
+      "family": "build-catharsis",
       "label": {
         "en": "final chorus switching to double-time",
         "ru": "последний припев вдвое быстрее"
@@ -13712,7 +13774,7 @@
     {
       "key": "sound-straight-beat-verses-with-a-breakbeat-chorus",
       "type": "dynamics",
-      "family": "contrast",
+      "family": "minimal-contrast",
       "label": {
         "en": "straight-beat verses with a breakbeat chorus",
         "ru": "куплеты на ровном бите, припев на брейке"
@@ -13727,7 +13789,7 @@
     {
       "key": "sound-chopped-breakbeat-instead-of-a-rock-beat",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "chopped breakbeat instead of a rock beat",
         "ru": "брейк вместо рок-бита"
@@ -13742,7 +13804,7 @@
     {
       "key": "sound-half-time-guitar-over-the-break",
       "type": "knob",
-      "family": "break",
+      "family": "guitar-rock-tricks",
       "label": {
         "en": "half-time guitar over the break",
         "ru": "гитара вдвое медленнее брейка"
@@ -13757,7 +13819,7 @@
     {
       "key": "sound-real-distorted-guitars-stay-in-front",
       "type": "knob",
-      "family": "guitar",
+      "family": "guitar-rock-tricks",
       "label": {
         "en": "real distorted guitars stay in front",
         "ru": "живые гитары остаются впереди"
@@ -13772,7 +13834,7 @@
     {
       "key": "sound-everything-in-the-red",
       "type": "knob",
-      "family": "mix",
+      "family": "breaks-fx",
       "label": {
         "en": "everything in the red",
         "ru": "всё в красной зоне"
@@ -13787,7 +13849,7 @@
     {
       "key": "sound-everything-clipping",
       "type": "knob",
-      "family": "mix",
+      "family": "breaks-fx",
       "label": {
         "en": "everything clipping",
         "ru": "всё клиппует"
@@ -13802,7 +13864,7 @@
     {
       "key": "sound-dusty-vinyl-sampled-break",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "dusty vinyl-sampled break",
         "ru": "пыльный сэмпл с винила"
@@ -13817,7 +13879,7 @@
     {
       "key": "sound-breakbeat-run-through-a-fuzz-pedal",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "breakbeat run through a fuzz pedal",
         "ru": "брейк через фузз"
@@ -13832,7 +13894,7 @@
     {
       "key": "sound-break-played-in-a-big-live-room",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "break played in a big live room",
         "ru": "брейк в большой комнате"
@@ -13847,7 +13909,7 @@
     {
       "key": "sound-gated-reverb-on-the-break-snare",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "gated reverb on the break snare",
         "ru": "гейтовая реверберация на снэйре"
@@ -13862,7 +13924,7 @@
     {
       "key": "sound-pitched-up-break-with-fast-chipmunk-snares",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "pitched-up break with fast chipmunk snares",
         "ru": "ускоренный брейк"
@@ -13877,7 +13939,7 @@
     {
       "key": "sound-slow-enormous-pitched-down-break",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "slow enormous pitched-down break",
         "ru": "замедленный брейк"
@@ -13892,7 +13954,7 @@
     {
       "key": "sound-stuttered-snare-rolls-before-every-chorus",
       "type": "knob",
-      "family": "moment",
+      "family": "transitions",
       "label": {
         "en": "stuttered snare rolls before every chorus",
         "ru": "заикающиеся снэйр-роллы перед припевом"
@@ -13907,7 +13969,7 @@
     {
       "key": "sound-reversed-snare-rising-into-each-section",
       "type": "knob",
-      "family": "moment",
+      "family": "transitions",
       "label": {
         "en": "reversed snare rising into each section",
         "ru": "реверсный снэйр перед секцией"
@@ -13922,7 +13984,7 @@
     {
       "key": "sound-tape-stop-at-the-end-of-the-bridge",
       "type": "knob",
-      "family": "moment",
+      "family": "transitions",
       "label": {
         "en": "tape stop at the end of the bridge",
         "ru": "остановка ленты в конце бриджа"
@@ -13937,7 +13999,7 @@
     {
       "key": "sound-break-filtered-thin-in-the-intro",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "break filtered thin in the intro",
         "ru": "тонкий брейк в начале"
@@ -13952,7 +14014,7 @@
     {
       "key": "sound-drums-drop-out-for-two-bars-before-the-last-chorus",
       "type": "knob",
-      "family": "moment",
+      "family": "transitions",
       "label": {
         "en": "drums drop out for two bars before the last chorus",
         "ru": "барабаны пропадают перед последним припевом"
@@ -13967,7 +14029,7 @@
     {
       "key": "sound-chopped-amen-drum-break-alone-for-eight-bars",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "chopped amen drum break alone for eight bars",
         "ru": "соло амен-брейка"
@@ -13982,7 +14044,7 @@
     {
       "key": "sound-reese-bass-doubled-by-a-downtuned-distorted-guitar",
       "type": "knob",
-      "family": "guitar",
+      "family": "guitar-rock-tricks",
       "label": {
         "en": "reese bass doubled by a downtuned distorted guitar",
         "ru": "риис-бас в унисон с гитарой"
@@ -13997,7 +14059,7 @@
     {
       "key": "sound-one-hoover-synth-stab-answering-the-guitar-riff",
       "type": "knob",
-      "family": "guitar",
+      "family": "guitar-rock-tricks",
       "label": {
         "en": "one hoover synth stab answering the guitar riff",
         "ru": "хувер-удар в ответ риффу"
@@ -14012,7 +14074,7 @@
     {
       "key": "sound-rave-siren-rising-through-the-build",
       "type": "knob",
-      "family": "moment",
+      "family": "transitions",
       "label": {
         "en": "rave siren rising through the build",
         "ru": "рейв-сирена в нарастании"
@@ -14027,7 +14089,7 @@
     {
       "key": "sound-noise-guitar-bursts-between-phrases",
       "type": "knob",
-      "family": "guitar",
+      "family": "guitar-rock-tricks",
       "label": {
         "en": "noise guitar bursts between phrases",
         "ru": "шумовые вспышки гитары между фразами"
@@ -14042,7 +14104,7 @@
     {
       "key": "sound-palm-muted-guitar-stabs-locked-to-the-kick-pattern",
       "type": "knob",
-      "family": "guitar",
+      "family": "guitar-rock-tricks",
       "label": {
         "en": "palm-muted guitar stabs locked to the kick pattern",
         "ru": "приглушённые гитарные удары по бочке"
@@ -14057,7 +14119,7 @@
     {
       "key": "sound-the-break-supplies-all-the-motion",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "the break supplies all the motion",
         "ru": "всё движение даёт брейк"
@@ -14072,7 +14134,7 @@
     {
       "key": "sound-no-drop-and-no-build-up",
       "type": "knob",
-      "family": "mix",
+      "family": "transitions",
       "label": {
         "en": "no drop and no build-up",
         "ru": "без дропа и нарастания"
@@ -14087,7 +14149,7 @@
     {
       "key": "sound-soft-distant-break-running-at-double-time",
       "type": "knob",
-      "family": "break",
+      "family": "breaks-fx",
       "label": {
         "en": "soft distant break running at double time",
         "ru": "мягкий далёкий брейк вдвое быстрее"

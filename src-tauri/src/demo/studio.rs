@@ -134,7 +134,7 @@ const ENGLISH: Words = Words {
         },
         Style {
             type_key: "typography",
-            family: "hand",
+            family: "editorial-serif",
             name: "Hand-set serif",
             description: "A small serif set by hand, slightly uneven, letter-spaced, never bold.",
         },
@@ -280,7 +280,7 @@ const RUSSIAN: Words = Words {
         },
         Style {
             type_key: "typography",
-            family: "hand",
+            family: "editorial-serif",
             name: "Ручной набор с засечками",
             description: "Небольшая антиква, набранная вручную, чуть неровная, в разрядку, никогда не жирная.",
         },

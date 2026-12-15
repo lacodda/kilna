@@ -772,11 +772,12 @@ fn register_families(
         if style.families.iter().any(|f| f.key == brick.family) {
             continue;
         }
-        style.families.push(crate::profile::config::StyleFamily {
-            off: false,
-            key: brick.family.clone(),
-            label: title.clone(),
-        });
+        style
+            .families
+            .push(crate::profile::config::StyleFamily::new(
+                brick.family.clone(),
+                title.clone(),
+            ));
         changed = true;
     }
     if changed {
