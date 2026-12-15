@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input'
 import { StatusDot } from '@/components/ui/status-dot'
 import { kindLook, SPACE_KINDS } from '@/features/spaces/look'
 import { LookPicker } from '@/features/spaces/LookPicker'
+import { madePath } from '@/features/work/tabs'
 
 type Step = 'check' | 'space' | 'first'
 
@@ -39,7 +40,10 @@ export function WelcomeDialog() {
   const [step, setStep] = useState<Step>('check')
   const [done, setDone] = useState(false)
 
-  const open = (space?.welcome === true || step === 'first') && !later && !done
+  // Once begun, the welcome stays until it is finished or put off: making
+  // the space answers it on the backend, and the step after - the first
+  // work - is still to come.
+  const open = (space?.welcome === true || step !== 'check') && !later && !done
   return (
     <Dialog
       open={open}
@@ -52,19 +56,26 @@ export function WelcomeDialog() {
       dirty={step !== 'check'}
       // Each step's answer at the foot, where every dialog keeps it; the
       // forms are submitted from there by their ids.
+      // Each step's buttons keyed by the step (v0.204). Unkeyed, React kept
+      // the one button and changed its type under the press: Next became the
+      // submit of the space's form while its click was still being handled,
+      // and the browser submitted it - one press made a space of the kind
+      // nobody picked and skipped the step that picks it.
       footer={
         step === 'check' ? (
-          <Button variant="primary" onClick={() => setStep('space')}>
+          <Button key="check-next" variant="primary" onClick={() => setStep('space')}>
             {t('welcome.next')}
           </Button>
         ) : step === 'space' ? (
-          <Button variant="primary" type="submit" form="welcome-space">
+          <Button key="space-make" variant="primary" type="submit" form="welcome-space">
             {t('welcome.space.make')}
           </Button>
         ) : (
           <>
-            <Button onClick={() => setDone(true)}>{t('welcome.first.skip')}</Button>
-            <Button variant="primary" type="submit" form="welcome-first">
+            <Button key="first-skip" onClick={() => setDone(true)}>
+              {t('welcome.first.skip')}
+            </Button>
+            <Button key="first-make" variant="primary" type="submit" form="welcome-first">
               {t('welcome.first.make')}
             </Button>
           </>
@@ -77,7 +88,11 @@ export function WelcomeDialog() {
           kind={space?.kind ?? 'music'}
           onShaped={async (demo) => {
             navigate('/dashboard')
-            await client.resetQueries()
+            // Fetched again, not reset (v0.204): the space is the same one,
+            // only its shape changed. A reset emptied the workspace's answer,
+            // the app stood its splash in its place, and the welcome went
+            // with it - its step forgotten, the first work never asked for.
+            await client.invalidateQueries()
             if (demo) {
               setDone(true)
               return
@@ -88,9 +103,9 @@ export function WelcomeDialog() {
       )}
       {step === 'first' && (
         <First
-          onMade={(id) => {
+          onMade={(path) => {
             setDone(true)
-            navigate(`/works/${id}`)
+            navigate(path)
           }}
         />
       )}
@@ -214,16 +229,19 @@ function Shape({
 /** The first work, by hand: a title, and its kind - the space's first,
  *  unless another is picked (v0.203): a podcast may start from its show
  *  notes, a studio from a clip. */
-function First({ onMade }: { onMade: (id: string) => void }) {
+function First({ onMade }: { onMade: (path: string) => void }) {
   const { t } = useTranslation()
   const [title, setTitle] = useState('')
-  const kinds = useQuery(queries.workspace()).data?.profile?.config.work_kinds ?? []
+  const config = useQuery(queries.workspace()).data?.profile?.config
+  const kinds = config?.work_kinds ?? []
   const [picked, setPicked] = useState<string | null>(null)
   const kind = picked ?? kinds[0]?.key
   const make = useAppMutation({
     mutationFn: () => createWork({ kind: kind ?? 'song', title: title.trim() }),
     failure: 'welcome.failed',
-    onSuccess: (work) => onMade(work.id),
+    // Into the editor its kind starts in (v0.204).
+    onSuccess: (work) =>
+      onMade(config === undefined ? `/works/${work.id}` : madePath(config, work)),
   })
   return (
     <form
