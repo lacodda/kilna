@@ -14,8 +14,14 @@ files: number,
  */
 missing: number, 
 /**
- * Bricks its scenes named that this space has nothing like (v0.174):
- * neither the id, nor a brick of the same set, nor one of the same type
- * and name. Left out of the scenes that named them.
+ * Bricks its cover, frame and scenes named that this space has nothing
+ * like (v0.174): neither the id, nor a brick of the same set, nor one of
+ * the same type and name. Left out of what named them.
  */
-bricksLeft: number, };
+bricksLeft: number, 
+/**
+ * What of the canon its cover and frame named that this space does not
+ * hold (v0.203): a hero, a mark, a detail of the channel. Cards and
+ * facts are found by their id alone, and left out when it is not here.
+ */
+canonLeft: number, };

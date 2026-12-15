@@ -6580,7 +6580,8 @@
     "brought": "Brought in: {{count}}.",
     "passedOver": "Already here: {{here}}, deleted here: {{deleted}}.",
     "missingFiles": "Files that did not arrive: {{count}}.",
-    "bricksLeft": "Bricks its scenes named that this space has nothing like, left out: {{count}}.",
+    "bricksLeft": "Bricks its cover, frame and scenes named that this space has nothing like, left out: {{count}}.",
+    "canonLeft": "Heroes, marks and details of the canon its cover and frame named that this space does not hold, left out: {{count}}.",
     "refused": "Could not be brought in: {{count}}. The list says why.",
     "failed": "Could not bring the works in."
   },
