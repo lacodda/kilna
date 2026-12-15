@@ -2278,7 +2278,23 @@
       "kindOfferedOf": "Offer {{kind}} for new cards",
       "sectionOfferedOf": "Offer the section {{key}} of {{kind}}",
       "bindsPlaceholder": "The work field that names an item: tradition",
-      "bindsOf": "The work field the items of {{key}} in {{kind}} are named by"
+      "bindsOf": "The work field the items of {{key}} in {{kind}} are named by",
+      "readBy": "Read by, beside the work:",
+      "lens": {
+        "cover": "A cover",
+        "public": "A public text"
+      },
+      "lensesOf": "Who reads {{key}} of {{kind}} beside the work",
+      "gathers": "Gathers cards of:",
+      "gathersOf": "The kinds of card {{key}} of {{kind}} gathers",
+      "plain": "Plain kinds of note",
+      "plainHint": "Made a card, a kind is filled in by sections, and its notes move from Notes to the Canon. It starts with one section of facts.",
+      "makeCard": "Make it a card",
+      "makeCardOf": "Make {{kind}} a kind of card",
+      "relationKinds": "Kinds of relation",
+      "relationKindsHint": "What a tie between two cards can be: family, a place, a guest. The words each card uses for the other are the tie’s own.",
+      "addRelationKind": "Add a kind of relation",
+      "relationWordOf": "The word of the relation {{key}}"
     },
     "vibe": {
       "hint": "The three lines a work’s feel is said along. A mood is drawn in its colour (#RRGGBB, as it reads on the dark theme), a character in its shape, a complexity in its strokes.",

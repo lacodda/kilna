@@ -70,6 +70,84 @@ describe('the canon and the vibe in the profile', () => {
     expect(typeof label === 'string' ? label : label.en).toBe('Who they are')
   })
 
+  // 8105 (v0.203): a plain kind of note made a card, who reads a section,
+  // what a section of relations gathers, and the kinds of relation.
+  it('makes a plain kind of note a card, with one section of facts', async () => {
+    const plain = workspace.profile.config.note_kinds!.find(
+      (kind) =>
+        (kind.sections ?? []).length === 0 &&
+        !kind.line &&
+        !kind.library &&
+        !kind.document &&
+        !kind.material,
+    )!
+    const word = typeof plain.label === 'string' ? plain.label : plain.label.en!
+    const { client } = await open(en.editor.part.canon)
+    fireEvent.click(
+      screen.getByRole('button', { name: en.editor.canon.makeCardOf.replace('{{kind}}', word) }),
+    )
+    // A card now: its sections are edited where the other cards' are.
+    expect(
+      await screen.findByRole('group', {
+        name: en.editor.canon.sectionsOf.replace('{{kind}}', word),
+      }),
+    ).toBeVisible()
+    const config = await saved(client)
+    const after = config.note_kinds!.find((kind) => kind.key === plain.key)!
+    expect(after.sections).toEqual([
+      { key: 'facts', label: en.editor.canon.shape.facts, shape: 'facts' },
+    ])
+  })
+
+  it('says who reads a section, and what a section of relations gathers', async () => {
+    const card = workspace.profile.config.note_kinds!.find(
+      (kind) => (kind.sections ?? []).length > 0,
+    )!
+    const section = card.sections!.find((one) => (one.lenses ?? []).length === 0)!
+    const kindWord = typeof card.label === 'string' ? card.label : card.label.en!
+    const named = (text: string) =>
+      text.replace('{{key}}', section.key).replace('{{kind}}', kindWord)
+    const { client } = await open(en.editor.part.canon)
+    const lenses = screen.getByRole('group', { name: named(en.editor.canon.lensesOf) })
+    fireEvent.click(within(lenses).getByRole('button', { name: en.editor.canon.lens.public }))
+    // Made a section of relations, it gathers the kinds of card picked.
+    fireEvent.click(screen.getByRole('combobox', { name: named(en.editor.canon.shapeOf) }))
+    // Pressed the way a pointer does: Base UI picks on the press.
+    const relations = await screen.findByRole('option', { name: en.editor.canon.shape.relations })
+    fireEvent.pointerDown(relations, { pointerType: 'mouse' })
+    fireEvent.click(relations)
+    const gathers = await screen.findByRole('group', { name: named(en.editor.canon.gathersOf) })
+    fireEvent.click(within(gathers).getByRole('button', { name: kindWord }))
+    const config = await saved(client)
+    const after = config
+      .note_kinds!.find((kind) => kind.key === card.key)!
+      .sections!.find((one) => one.key === section.key)!
+    expect(after).toMatchObject({ lenses: ['public'], shape: 'relations', kinds: [card.key] })
+  })
+
+  it('names a new kind of relation between cards', async () => {
+    const { client } = await open(en.editor.part.canon)
+    const list = screen.getByRole('group', { name: en.editor.canon.relationKinds })
+    expect(within(list).getAllByRole('listitem').length).toBe(
+      (workspace.profile.config.relation_kinds ?? []).length,
+    )
+    fireEvent.change(
+      within(list).getByRole('textbox', {
+        name: en.editor.keyOf.replace('{{list}}', en.editor.canon.relationKinds),
+      }),
+      { target: { value: 'mentor' } },
+    )
+    fireEvent.click(within(list).getByRole('button', { name: en.editor.canon.addRelationKind }))
+    fireEvent.change(
+      await screen.findByRole('textbox', {
+        name: en.editor.canon.relationWordOf.replace('{{key}}', 'mentor'),
+      }),
+      { target: { value: 'Mentor' } },
+    )
+    const config = await saved(client)
+    expect(config.relation_kinds!.at(-1)).toEqual({ key: 'mentor', label: 'Mentor' })
+  })
+
   it('renames a word of the vibe, each with its shape and its strokes', async () => {
     const vibe = workspace.profile.config.vibe!
     // Joined so the colour check of the source does not read it as a style.

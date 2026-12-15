@@ -270,6 +270,8 @@ picture is written of it.
 *neighbour*, *member*, *place*…), a word for each side — *neighbour* one way,
 *neighbour and first listener* the other — and a layer of its own. A
 relation is one line between two cards; it shows on both, from each side.
+The kinds are named in **Settings → Profile → Canon**, under **Kinds of
+relation**.
 
 **The graph** (v0.143). On the right of an open card, under **Around it**,
 the card is drawn among the cards it is related to: itself in the middle,
@@ -318,6 +320,10 @@ on, and nothing dims until you pick one:
 - **A public text** — a release's text, a reply to a comment — reads only
   settled, public facts in the sections given to it. A card that publicly
   does not exist is not seen at all.
+
+Which sections a cover or a public text reads is the profile's to say:
+**Settings → Profile → Canon**, under each section, **Read by, beside the
+work**.
 
 It is one rule, and everything reads through it: this screen, the
 assistant's actions and an agent over [MCP](/kilna/reference/mcp/). A draft

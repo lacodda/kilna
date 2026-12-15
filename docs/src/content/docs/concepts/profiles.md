@@ -115,6 +115,14 @@ the whole document, laid out in parts:
   kinds that have it, the answers of a choice, and what the
   [register](/kilna/guides/the-register/#titles-pictures-and-sound) reads it
   as.
+- **Canon** — the kinds of card and the sections each is filled in by: a
+  section's word, its hint, its shape, who reads it beside the work (a cover,
+  a public text) and, for a section of relations, the kinds of card it
+  gathers. A plain kind of note is made a card here - its notes move to the
+  Canon screen - and the kinds of relation between cards are named here
+  (since v0.203).
+- **Vibe** — the words of the vibe a work carries: its moods, characters and
+  complexities.
 - **Actions** — the assistant's actions: the message, the method, what the
   answer becomes and what the action is about.
 
