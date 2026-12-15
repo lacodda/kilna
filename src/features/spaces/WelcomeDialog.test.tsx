@@ -14,7 +14,10 @@ import en from '@/i18n/locales/en.json'
 let backend: Backend
 let workspace: Studio
 
+let shaped = false
+
 function welcomed(found: boolean) {
+  shaped = false
   workspace = studio()
   const answers = answersFor(workspace)
   const current = answers.current_space!({}) as { space: Record<string, unknown> }
@@ -26,13 +29,29 @@ function welcomed(found: boolean) {
       version: found ? '2.4.0' : null,
       reason: found ? null : 'not found',
     }),
-    welcome_space: () => ({ ...current, space: { ...current.space, welcome: false } }),
+    welcome_space: () => {
+      shaped = true
+      return { ...current, space: { ...current.space, welcome: false } }
+    },
+    // The workspace answers as slowly once the space is shaped as the app
+    // does live: a reset that emptied it drew the splash, and the welcome
+    // went with it (v0.203).
+    get_workspace: (args) =>
+      shaped
+        ? new Promise((done) => setTimeout(() => done(answers.get_workspace!(args)), 50))
+        : answers.get_workspace!(args),
     seed_demo: () => ({ works: 7, notes: 4, releases: 2 }),
-    create_work: ({ work }) => ({
-      ...workspace.works[0],
-      id: 'w-first',
-      title: (work as { title: string }).title,
-    }),
+    // Kept, so the card it opens on finds it.
+    create_work: ({ work }) => {
+      const made = {
+        ...workspace.works[0]!,
+        ...(work as { title: string; kind: string }),
+        id: 'w-first',
+        current_version_id: null,
+      }
+      workspace.works.push(made)
+      return made
+    },
   })
 }
 
@@ -85,8 +104,13 @@ describe('the welcome', () => {
   it('makes the first work by hand when there is no demo', async () => {
     welcomed(true)
     const dialog = await welcome()
-    fireEvent.click(within(dialog).getByRole('button', { name: en.welcome.next }))
+    const next = within(dialog).getByRole('button', { name: en.welcome.next })
+    fireEvent.click(next)
     const shape = await screen.findByRole('dialog', { name: en.welcome.space.title })
+    // Live of v0.203: the same button, turned into the space's submit while
+    // its press was handled, made the space at once. A button of its own.
+    expect(within(shape).getByRole('button', { name: en.welcome.space.make })).not.toBe(next)
+    expect(backend.argsOf('welcome_space')).toEqual([])
     fireEvent.click(within(shape).getByRole('button', { name: en.welcome.space.make }))
 
     const first = await screen.findByRole('dialog', { name: en.welcome.first.title })
@@ -100,6 +124,15 @@ describe('the welcome', () => {
       }),
     )
     expect(backend.argsOf('seed_demo')).toEqual([])
+    // Into the editor of its first lyric (v0.204), not onto its overview.
+    // The card's own main, asked for each time: the dashboard's is gone.
+    const lanes = await vi.waitFor(() =>
+      within(screen.getByRole('main')).getByRole('group', { name: en.versions.lanes }),
+    )
+    expect(within(lanes).getByRole('button', { name: /^Lyrics/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   // 8105 (v0.203): the first work need not be of the space's first kind.
