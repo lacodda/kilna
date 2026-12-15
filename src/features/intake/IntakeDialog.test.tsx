@@ -39,6 +39,7 @@ const done: IntakeBrought = {
       files: 0,
       missing: 0,
       bricksLeft: 0,
+      canonLeft: 0,
     },
   ],
   here: 0,
@@ -103,6 +104,34 @@ describe('bringing works in', () => {
       title: 'Low water',
       kind: 'song',
     })
+  })
+
+  // 9068 (v0.203): what the cover and the frame named that this space has
+  // nothing like is counted in the toast, bricks and canon apart.
+  it('says what a cover and a frame left behind', async () => {
+    backend = mockBackend({
+      ...answersFor(studio()),
+      survey_intake: () => [pastedPage],
+      bring_intake: () => ({
+        ...done,
+        works: [{ ...done.works[0]!, bricksLeft: 2, canonLeft: 1 }],
+      }),
+    })
+    const dialog = await openDialog()
+    fireEvent.change(within(dialog).getByLabelText(en.intake.paste), {
+      target: { value: 'the tide is out' },
+    })
+    const ready = await within(dialog).findByRole('button', {
+      name: en.intake.bring.replace('{{count}}', '1'),
+    })
+    await waitFor(() => expect(ready).toBeEnabled())
+    fireEvent.click(ready)
+    expect(
+      await screen.findByText(en.intake.bricksLeft.replace('{{count}}', '2'), { exact: false }),
+    ).toBeVisible()
+    expect(
+      screen.getByText(en.intake.canonLeft.replace('{{count}}', '1'), { exact: false }),
+    ).toBeVisible()
   })
 
   it('says why a thing cannot come in and keeps the button off', async () => {

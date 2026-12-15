@@ -839,6 +839,159 @@ mod tests {
         assert_eq!(landed.staging, staging);
     }
 
+    // 9068 (v0.203): the cover and the frame travel, their bricks found by
+    // what they are and their canon by its id alone.
+    #[test]
+    fn a_parcel_carries_the_cover_and_the_frame_in_what_the_space_it_lands_in_has() {
+        use crate::cover::{Bricks, Cover, Hero, MarkChoice};
+        use crate::work::frame::Frame;
+
+        let (from, from_profile, from_dir) = fixtures::workspace_on_disk();
+        let (into, into_profile, _into_dir) = fixtures::workspace_on_disk();
+        let (kin, kin_profile, _kin_dir) = fixtures::workspace_on_disk();
+        let brick = |conn: &Connection, profile_id: &str, type_key: &str, name: &str| {
+            crate::style_brick::create(
+                conn,
+                profile_id,
+                crate::style_brick::NewStyleBrick {
+                    type_key: type_key.into(),
+                    name: name.into(),
+                    description: Some(format!("{name}, for a test")),
+                    ..Default::default()
+                },
+            )
+            .unwrap()
+            .id
+        };
+        let gouache = brick(&from, &from_profile, "image-style", "Soft gouache");
+        let neon = brick(&from, &from_profile, "lighting", "Neon rain");
+        let drift = brick(&from, &from_profile, "motion-camera", "Slow drift");
+        let gouache_here = brick(&into, &into_profile, "image-style", "Soft gouache");
+        let drift_here = brick(&into, &into_profile, "motion-camera", "Slow drift");
+
+        let hero = fixtures::card(&from, &from_profile, "character", "The keeper");
+        let channel = fixtures::card(&from, &from_profile, "channel", "The channel");
+        let variant = fixtures::fact(&from, &channel.id, "mark", "a lantern");
+        let detail = crate::canon::fact::create_minted(
+            &from,
+            crate::canon::NewFact {
+                note_id: channel.id.clone(),
+                section: "details".into(),
+                body: "a gull, always".into(),
+                data: [("template".to_owned(), json!("a gull on {place}"))]
+                    .into_iter()
+                    .collect(),
+                ..crate::canon::NewFact::default()
+            },
+            crate::minted::Minted::fresh(),
+        )
+        .unwrap();
+        let cover = Cover {
+            idea: "the last lantern on the quay".into(),
+            hero: Some(Hero {
+                card: hero.id.clone(),
+                references: true,
+            }),
+            bricks: Bricks {
+                style: Some(gouache),
+                lighting: Some(neon.clone()),
+                ..Bricks::default()
+            },
+            mark: MarkChoice {
+                variant: Some(variant.id.clone()),
+                ..MarkChoice::default()
+            },
+            details: [(detail.id.clone(), false)].into_iter().collect(),
+            ..Cover::default()
+        };
+        let frame = Frame {
+            still: "the quay at dusk".into(),
+            hero: Some(Some(Hero {
+                card: hero.id.clone(),
+                references: false,
+            })),
+            bricks: Some(Bricks {
+                lighting: Some(neon),
+                ..Bricks::default()
+            }),
+            motion_bricks: vec![drift],
+            ..Frame::default()
+        };
+        let audio = fixtures::work(&from, &from_profile, "audio", "Harbour lights");
+        crate::work::update(
+            &from,
+            &audio.id,
+            crate::work::WorkPatch {
+                cover: Some(cover.clone()),
+                frame: Some(frame.clone()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let zip = from_dir
+            .path()
+            .join(parcel::file_name(&from, &audio.id).unwrap());
+        parcel::write_zip(&from, &audio.id, &zip).unwrap();
+
+        // A space that holds none of the canon and only some of the bricks.
+        let brought = bring_in(&into, &into_profile, &paths(&zip));
+        assert_eq!(brought.refused, Vec::new());
+        assert_eq!(brought.works[0].bricks_left, 1, "the neon has no like");
+        assert_eq!(
+            brought.works[0].canon_left, 3,
+            "the hero, the mark, the detail"
+        );
+        let landed = crate::work::get(&into, &audio.id).unwrap().unwrap();
+        assert_eq!(landed.cover.idea, cover.idea);
+        assert_eq!(landed.cover.hero, None);
+        assert_eq!(
+            landed.cover.staging.subject,
+            Some(crate::cover::Subject::Person),
+            "still a picture of a person"
+        );
+        assert_eq!(landed.cover.bricks.style, Some(gouache_here));
+        assert_eq!(landed.cover.bricks.lighting, None);
+        assert_eq!(landed.cover.mark.variant, None);
+        assert!(landed.cover.details.is_empty());
+        assert_eq!(landed.frame.still, frame.still);
+        assert_eq!(landed.frame.hero, Some(None), "no hero, not the cover's");
+        assert_eq!(landed.frame.bricks, Some(Bricks::default()));
+        assert_eq!(landed.frame.motion_bricks, vec![drift_here]);
+
+        // A space that has the hero under its id keeps it; one whose craft
+        // draws the style's type as a lettering leaves the style out.
+        crate::note::create_minted(
+            &kin,
+            &kin_profile,
+            crate::note::NewNote {
+                kind: Some("character".into()),
+                title: Some("The keeper".into()),
+                ..crate::note::NewNote::default()
+            },
+            crate::minted::Minted::of(hero.id.clone(), hero.created_at.clone()),
+        )
+        .unwrap();
+        brick(&kin, &kin_profile, "image-style", "Soft gouache");
+        kin.execute(
+            "UPDATE profile SET config = json_set(config, '$.style_types[0].form', 'lettering')
+              WHERE id = ?1",
+            [&kin_profile],
+        )
+        .unwrap();
+        let brought = bring_in(&kin, &kin_profile, &paths(&zip));
+        assert_eq!(brought.refused, Vec::new());
+        assert_eq!(brought.works[0].canon_left, 2, "the mark and the detail");
+        assert_eq!(
+            brought.works[0].bricks_left, 3,
+            "the style misfits; neon, drift"
+        );
+        let landed = crate::work::get(&kin, &audio.id).unwrap().unwrap();
+        assert_eq!(landed.cover.hero, cover.hero);
+        assert_eq!(landed.cover.staging.subject, None);
+        assert_eq!(landed.cover.bricks.style, None, "a lettering is no style");
+        assert_eq!(landed.frame.hero, frame.hero);
+    }
+
     #[test]
     fn a_folder_of_texts_becomes_works_of_the_kind_named() {
         let (conn, profile_id, dir) = fixtures::workspace_on_disk();

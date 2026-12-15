@@ -15,13 +15,15 @@
 //!
 //! What it carries is what belongs to the work alone: its fields, its
 //! versions with their lineage, its scores, its release and what that goes
-//! out under, its notes, its board with the pictures drawn for it, and its
-//! files. What it leaves behind is what points at something else in the space
-//! it came from - the collection it stands in, the works it was made from,
-//! the cards and bricks its cover is built of, the trials of an experiment,
-//! the boards of its conception, what the audience said. Those are the
-//! space's as much as the work's, and carrying them is the merge this is the
-//! forerunner of.
+//! out under, its notes, its cover and its frame, its board with the
+//! pictures drawn for it, and its files. What it leaves behind is what points
+//! at something else in the space it came from - the collection it stands
+//! in, the works it was made from, the cards of the canon and the bricks of
+//! the dictionary, the trials of an experiment, the boards of its conception,
+//! what the audience said. Those are the space's as much as the work's, and
+//! carrying them is the merge this is the forerunner of. A brick the cover, the
+//! frame or a scene names is found again where the parcel lands by what it
+//! is; a card or a fact of the canon only by its id (v0.203).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read, Write};
@@ -81,11 +83,21 @@ pub struct Parcel {
     pub assets: Vec<PackedAsset>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub frames: Vec<PackedFrame>,
-    /// What the bricks its scenes are built of are (v0.174): the dictionary
-    /// stays behind, so a brick the space it lands in does not hold under
-    /// the same id is found there by what it is, or left out and counted.
+    /// What the bricks its cover, its frame and its scenes are built of are
+    /// (v0.174, the cover and the frame since v0.203): the dictionary stays
+    /// behind, so a brick the space it lands in does not hold under the same
+    /// id is found there by what it is, or left out and counted.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub bricks: Vec<PackedBrick>,
+    /// The cover as the constructor holds it (v0.203), when it holds
+    /// anything. Its bricks are named in `bricks`; its hero, its mark and the
+    /// channel's details it turns on are of the canon, which stays behind.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover: Option<crate::cover::Cover>,
+    /// The frame the work plays under (v0.203), when it is not the frame
+    /// every work starts with.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub frame: Option<crate::work::frame::Frame>,
 }
 
 /// A brick a parcel's scene names, as it is known beyond its id.
@@ -329,6 +341,8 @@ impl Parcel {
             assets: Vec::new(),
             frames: Vec::new(),
             bricks: Vec::new(),
+            cover: None,
+            frame: None,
         }
     }
 
@@ -448,27 +462,46 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Parcel> {
         })
         .collect();
 
-    // What each brick the scenes name is, once, in the order first named.
+    // The cover when it holds anything, and the frame when it is not the one
+    // every work starts with: an empty one is the same on both sides.
+    let cover = Some(found.cover.clone()).filter(crate::cover::Cover::holds_anything);
+    let frame =
+        Some(found.frame.clone()).filter(|one| *one != crate::work::frame::Frame::default());
+
+    // What each brick the cover, the frame and the scenes name is, once, in
+    // the order first named.
     let mut named = BTreeSet::new();
     let mut bricks = Vec::new();
-    for one in &scenes {
-        let ids = one
-            .bricks
+    let pictures = cover
+        .iter()
+        .flat_map(|one| one.bricks.ids())
+        .chain(
+            frame
+                .iter()
+                .flat_map(|one| one.bricks.iter().flat_map(crate::cover::Bricks::ids)),
+        )
+        .chain(
+            frame
+                .iter()
+                .flat_map(|one| one.motion_bricks.iter().map(String::as_str)),
+        );
+    let staged = scenes.iter().flat_map(|one| {
+        one.bricks
             .iter()
             .flat_map(crate::cover::Bricks::ids)
-            .chain(one.motion_bricks.iter().map(String::as_str));
-        for id in ids {
-            if !named.insert(id.to_owned()) {
-                continue;
-            }
-            if let Some(brick) = crate::style_brick::get(conn, id)? {
-                bricks.push(PackedBrick {
-                    id: brick.id,
-                    type_key: brick.type_key,
-                    name: brick.name,
-                    set_key: brick.set_key,
-                });
-            }
+            .chain(one.motion_bricks.iter().map(String::as_str))
+    });
+    for id in pictures.chain(staged) {
+        if !named.insert(id.to_owned()) {
+            continue;
+        }
+        if let Some(brick) = crate::style_brick::get(conn, id)? {
+            bricks.push(PackedBrick {
+                id: brick.id,
+                type_key: brick.type_key,
+                name: brick.name,
+                set_key: brick.set_key,
+            });
         }
     }
 
@@ -555,6 +588,8 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Parcel> {
         assets,
         frames,
         bricks,
+        cover,
+        frame,
     })
 }
 
@@ -668,10 +703,14 @@ pub struct LandedWork {
     /// Files it names that did not arrive: a page carries none, and a file
     /// missing from the workspace it was packed in is missing from the zip.
     pub missing: usize,
-    /// Bricks its scenes named that this space has nothing like (v0.174):
-    /// neither the id, nor a brick of the same set, nor one of the same type
-    /// and name. Left out of the scenes that named them.
+    /// Bricks its cover, frame and scenes named that this space has nothing
+    /// like (v0.174): neither the id, nor a brick of the same set, nor one of
+    /// the same type and name. Left out of what named them.
     pub bricks_left: usize,
+    /// What of the canon its cover and frame named that this space does not
+    /// hold (v0.203): a hero, a mark, a detail of the channel. Cards and
+    /// facts are found by their id alone, and left out when it is not here.
+    pub canon_left: usize,
 }
 
 /// The bricks a parcel's scenes name, found in the space it lands in
@@ -741,6 +780,120 @@ impl BrickFinder {
         self.answered.insert(id.to_owned(), answer.clone());
         answer
     }
+
+    /// A cover's or a frame's bricks by the ids they have here. A brick
+    /// found under a type this craft draws in another form than the place
+    /// asks for - a lettering where the style goes - is left out with the
+    /// rest: the save would refuse it, and so would the next edit.
+    fn bricks(
+        &mut self,
+        config: &ProfileConfig,
+        bricks: &crate::cover::Bricks,
+    ) -> crate::cover::Bricks {
+        let mapped = bricks.map_ids(|id| self.here(id));
+        let wrong: BTreeSet<String> = mapped
+            .chosen()
+            .filter(|(id, form)| {
+                let type_key = self
+                    .here
+                    .iter()
+                    .find(|(here, ..)| here == id)
+                    .map(|(_, type_key, ..)| type_key);
+                let actual = type_key.and_then(|key| {
+                    config
+                        .style_types
+                        .iter()
+                        .find(|kind| &kind.key == key)
+                        .map(|kind| kind.form)
+                });
+                actual != Some(*form)
+            })
+            .map(|(id, _)| id.to_owned())
+            .collect();
+        if wrong.is_empty() {
+            return mapped;
+        }
+        // Counted under the id it has here, which no brick left out has.
+        self.left.extend(wrong.iter().cloned());
+        mapped.map_ids(|id| (!wrong.contains(id)).then(|| id.to_owned()))
+    }
+}
+
+/// The canon a landing cover or frame names, as this space holds it: a card
+/// or a fact is the space's own and is found by its id alone - a hero of
+/// another space is nobody here.
+struct CanonFinder<'a> {
+    conn: &'a Connection,
+    profile_id: &'a str,
+    config: &'a ProfileConfig,
+    /// The ids looked for and not found, each once.
+    left: BTreeSet<String>,
+}
+
+impl CanonFinder<'_> {
+    /// Whether the card is here and still a card.
+    fn card(&mut self, id: &str) -> Result<bool> {
+        let here = note::get(self.conn, id)?.is_some_and(|one| {
+            one.profile_id == self.profile_id && self.config.card_kind(&one.kind).is_some()
+        });
+        if !here {
+            self.left.insert(id.to_owned());
+        }
+        Ok(here)
+    }
+
+    /// Whether the fact is here.
+    fn fact(&mut self, id: &str) -> Result<bool> {
+        let here = crate::canon::fact::get(self.conn, id)?
+            .is_some_and(|one| one.profile_id == self.profile_id);
+        if !here {
+            self.left.insert(id.to_owned());
+        }
+        Ok(here)
+    }
+
+    /// The hero kept when its card is here.
+    fn hero(&mut self, hero: Option<&crate::cover::Hero>) -> Result<Option<crate::cover::Hero>> {
+        match hero {
+            Some(one) if !one.card.is_empty() => Ok(self.card(&one.card)?.then(|| one.clone())),
+            _ => Ok(None),
+        }
+    }
+
+    /// A cover in this space's canon. A hero that is not here leaves the
+    /// picture of a person rather than of a thing: what it was of stays.
+    fn cover(&mut self, cover: &crate::cover::Cover) -> Result<crate::cover::Cover> {
+        let mut landed = cover.clone();
+        if cover.hero_card().is_some() {
+            landed.hero = self.hero(cover.hero.as_ref())?;
+            if landed.hero.is_none() && landed.staging.subject.is_none() {
+                landed.staging.subject = Some(crate::cover::Subject::Person);
+            }
+        }
+        if let Some(variant) = cover.mark.variant.as_deref()
+            && !self.fact(variant)?
+        {
+            landed.mark.variant = None;
+        }
+        let mut details = BTreeMap::new();
+        for (id, on) in &cover.details {
+            if self.fact(id)? {
+                details.insert(id.clone(), *on);
+            }
+        }
+        landed.details = details;
+        Ok(landed)
+    }
+
+    /// A frame in this space's canon. Its own hero that is not here is no
+    /// hero rather than the cover's: the frame said it was not the cover's.
+    fn frame(&mut self, frame: &crate::work::frame::Frame) -> Result<crate::work::frame::Frame> {
+        let mut landed = frame.clone();
+        if let Some(Some(hero)) = &frame.hero {
+            landed.hero = Some(self.hero(Some(hero))?);
+        }
+        Ok(landed)
+    }
 }
 
 /// Put a parcel's rows into the space, under the ids and moments it carries.
@@ -793,6 +946,7 @@ pub fn land(
         files: 0,
         missing: 0,
         bricks_left: 0,
+        canon_left: 0,
     };
 
     // Versions, each role counting up, a parent before its children.
@@ -956,7 +1110,54 @@ pub fn land(
         staged.insert(one.id.as_str());
         landed.scenes += 1;
     }
+
+    // The cover and the frame, in this space's bricks and canon (v0.203). A
+    // kind here that has no cover or plays under no picture lands the work
+    // without it, as a vibe of words this space lacks does.
+    let mut canon = CanonFinder {
+        conn,
+        profile_id,
+        config: &config,
+        left: BTreeSet::new(),
+    };
+    let cover = match &parcel.cover {
+        Some(one) if kind.cover && one.holds_anything() => {
+            let mut cover = canon.cover(one)?;
+            cover.bricks = found.bricks(&config, &one.bricks);
+            Some(cover)
+        }
+        _ => None,
+    };
+    let frame = match &parcel.frame {
+        Some(one) if kind.frame => {
+            let mut frame = canon.frame(one)?;
+            frame.bricks = one
+                .bricks
+                .as_ref()
+                .map(|bricks| found.bricks(&config, bricks));
+            frame.motion_bricks = one
+                .motion_bricks
+                .iter()
+                .filter_map(|id| found.here(id))
+                .collect();
+            Some(frame)
+        }
+        _ => None,
+    };
+    if let Some(one) = &cover {
+        conn.execute(
+            "UPDATE work SET cover = ?2 WHERE id = ?1",
+            params![made.id, serde_json::to_string(one)?],
+        )?;
+    }
+    if let Some(one) = &frame {
+        conn.execute(
+            "UPDATE work SET frame = ?2 WHERE id = ?1",
+            params![made.id, serde_json::to_string(one)?],
+        )?;
+    }
     landed.bricks_left = found.left.len();
+    landed.canon_left = canon.left.len();
 
     // The files, each under the name it was stored as - which is its id, so
     // a note's body goes on showing the picture it names.

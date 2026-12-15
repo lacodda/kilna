@@ -108,9 +108,13 @@ function Body({ open, onOpenChange, onBrought }: Props) {
       }
       const missing = brought.works.reduce((sum, one) => sum + one.missing, 0)
       if (missing > 0) said.push(t('intake.missingFiles', { count: missing }))
-      // Bricks its scenes named that this space has nothing like (v0.174).
+      // Bricks its cover, frame and scenes named that this space has nothing
+      // like (v0.174), and the canon they named that it does not hold
+      // (v0.203).
       const bricksLeft = brought.works.reduce((sum, one) => sum + one.bricksLeft, 0)
       if (bricksLeft > 0) said.push(t('intake.bricksLeft', { count: bricksLeft }))
+      const canonLeft = brought.works.reduce((sum, one) => sum + one.canonLeft, 0)
+      if (canonLeft > 0) said.push(t('intake.canonLeft', { count: canonLeft }))
       if (brought.refused.length > 0) {
         // Left open: the list says which, and why.
         say.warn(said.join(' '), t('intake.refused', { count: brought.refused.length }))

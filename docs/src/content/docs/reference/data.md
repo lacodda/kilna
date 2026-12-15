@@ -248,13 +248,14 @@ itself, three ways:
 A parcel holds what is the work's own: its fields, tags and marks, every
 version with its number and the version it was written from, its scores, its
 release and what that goes out under, its notes with the pictures in them,
-its storyboard with the stills and clips drawn for each scene, and its files.
+its cover and its frame as their constructors hold them, its storyboard with
+the stills and clips drawn for each scene, and its files.
 It keeps the ids and the dates everything was made under, so the work that
 arrives elsewhere is the same work, scored on the same days.
 
 What a parcel leaves behind is what points at the space it came from: the
-collection it stands in, the works it was made from, the cards and bricks its
-cover is built of, an experiment's trials, the boards of its conception,
+collection it stands in, the works it was made from, the cards of the canon
+and the bricks of the dictionary, an experiment's trials, the boards of its conception,
 comments and chats. The page says them in words; the parcel does not carry
 them. Your [media folder](/kilna/guides/files-and-covers/#the-works-folder-on-disk)
 of renders and takes is not carried either - it only ever had its path
@@ -268,6 +269,17 @@ of the same type and name. A brick it has nothing like is left out of the
 scene, and the toast after **Bring in** counts it. A scene's built frame and
 its staging (what its shot is of, its disc, its ground) travel with it. See
 [ADR 0093](https://github.com/lacodda/kilna/blob/main/docs/adr/0093-a-frame-says-none-a-scene-stages-itself-a-parcel-names-its-bricks.md).
+
+Since v0.203 the cover and the frame travel too, and their bricks - the
+style, the lettering, the layers, the movements of the loop - are found the
+same way. A brick found under a type this craft draws in another form than
+its place asks for is left out with the rest. What they name of the canon -
+the hero, the channel's mark, the details turned on or off - is found only
+by its id, so it stays when the space is a copy of the one the work came
+from and is left out elsewhere: a cover whose hero is not here is still a
+picture of a person, and a frame whose own hero is not here has none rather
+than the cover's. The toast counts both. A kind here with no cover, or one
+that plays under no picture, takes the work without it.
 
 ## Bringing works in
 
