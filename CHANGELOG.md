@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.197.0] - 2026-12-15
+
+### Bug Fixes
+- Keep the registry's palette and size it where it is used
+
+### Features
+- Go back to a screen from the rail as it was left
+- Say a release once, count the inbox, find in the trash and chats
+
 ## [0.196.0] - 2026-12-15
 
 ### Features
