@@ -502,10 +502,12 @@ fn every_type_a_command_names_is_generated() {
     // `Response` is Tauri's raw answer - bytes, which arrive in the window as
     // an `ArrayBuffer` and have no shape to generate. `Launch` is managed state
     // like `AppState`: the link the start was handed, kept for the window.
-    const NOT_ON_THE_WIRE: [&str; 11] = [
+    const NOT_ON_THE_WIRE: [&str; 12] = [
         "State",
         "AppState",
         "AppHandle",
+        // The window a command acts on, handed in by Tauri (v0.202).
+        "WebviewWindow",
         "Launch",
         "Result",
         "Option",
