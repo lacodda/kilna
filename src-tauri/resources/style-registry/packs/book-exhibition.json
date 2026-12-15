@@ -1,0 +1,51 @@
+{
+  "id": "book-exhibition",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "exhibition-poster-band",
+      "type": "dressing",
+      "label": {
+        "en": "Exhibition band",
+        "ru": "Выставочная полоса"
+      },
+      "family": "book-exhibition",
+      "description": "Add a solid band across the top in the same ink as the title[, carrying small set lines \"{kv}\" in crisp letterpress like an exhibition poster], kept to the top edge and clear of the main subject.",
+      "when": "For art-driven, gallery-like songs and covers that want the look of a show poster.",
+      "explanation": {
+        "en": "A solid band runs across the top of the cover in the title ink, with small exhibition-style lines on it when given.",
+        "ru": "Сверху через всю обложку идёт сплошная полоса цвета названия, а на ней мелкие строки в духе афиши выставки, если они заданы."
+      }
+    },
+    {
+      "key": "library-card-pocket",
+      "type": "dressing",
+      "label": {
+        "en": "Library card",
+        "ru": "Библиотечный формуляр"
+      },
+      "family": "book-exhibition",
+      "description": "Add a paper pocket stuck in a lower corner holding a due-date card with rows of faint stamped marks[ and a small number \"{num}\" in typewriter ink], on matte off-white paper and clear of the main subject.",
+      "when": "For songs about books, memory, school and old things returned late.",
+      "explanation": {
+        "en": "A paper pocket with a due-date card and faint stamps is glued in a lower corner, with a typed number when set.",
+        "ru": "В нижний угол приклеен бумажный кармашек с формуляром и бледными штампами, а при заданном номере - с напечатанным номером."
+      }
+    },
+    {
+      "key": "colophon-block",
+      "type": "dressing",
+      "label": {
+        "en": "Colophon",
+        "ru": "Выходные данные"
+      },
+      "family": "book-exhibition",
+      "description": "Add a tiny justified colophon paragraph[ reading \"{micro}\"] in fine letterpress ink at the bottom margin, with a small printer's mark beside it, kept clear of the main subject and the frame edge.",
+      "when": "For literary, bookish and archival songs where the cover may end like a printed book.",
+      "explanation": {
+        "en": "A tiny block of colophon text with a small printer's mark sits in the bottom margin, as at the end of a book.",
+        "ru": "В нижнем поле стоит крошечный абзац выходных данных с маленьким знаком типографии, как в конце книги."
+      }
+    }
+  ]
+}

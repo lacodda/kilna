@@ -1,0 +1,114 @@
+{
+  "id": "editorial-inks",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "accent-risograph-fluo-pink",
+      "type": "accent",
+      "label": {
+        "en": "Risograph fluorescent pink",
+        "ru": "Ризограф: флуоресцентный розовый"
+      },
+      "family": "editorial-inks",
+      "description": "ACCENT: tactile fluorescent risograph pink pigment (#FF48B0), applied strictly to secondary key details, small printed seals, light rims and typography accents, without flooding the overall scene.",
+      "when": "For zine-like, pop and indie songs; on cream, paper and black grounds.",
+      "colours": [
+        "#FF48B0"
+      ],
+      "explanation": {
+        "en": "Fluorescent pink print ink in a tactile risograph look, applied only to small seals, rims and key details.",
+        "ru": "Флуоресцентно-розовая печатная краска с фактурой ризографа - только мелкие печати, кромки и ключевые детали."
+      }
+    },
+    {
+      "key": "accent-risograph-blue",
+      "type": "accent",
+      "label": {
+        "en": "Risograph blue",
+        "ru": "Ризограф: синий"
+      },
+      "family": "editorial-inks",
+      "description": "ACCENT: medium blue (#3A5FCD) as risograph medium soy ink with a grainy uneven fill, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For zine, indie and calm songs; on cream, paper and pink grounds.",
+      "colours": [
+        "#3A5FCD"
+      ],
+      "explanation": {
+        "en": "Grainy medium-blue soy ink, used only for small highlights, light rims and key details.",
+        "ru": "Зернистая синяя соевая краска ризографа - только в мелких акцентах, кромках и ключевых деталях."
+      }
+    },
+    {
+      "key": "accent-stamp-red",
+      "type": "accent",
+      "label": {
+        "en": "Stamp-pad red",
+        "ru": "Штемпельный красный"
+      },
+      "family": "editorial-inks",
+      "description": "ACCENT: stamp-pad red (#C8202F) as rubber stamp pad ink with an uneven, slightly blotchy impression, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For documentary, bureaucratic and verdict songs; on paper, cream and kraft grounds.",
+      "colours": [
+        "#C8202F"
+      ],
+      "explanation": {
+        "en": "Stamp-pad red with an uneven rubber impression, kept to small marks, rims and key details.",
+        "ru": "Штемпельный красный с неровным оттиском резины - только мелкие знаки, кромки и ключевые детали."
+      }
+    },
+    {
+      "key": "accent-highlighter-yellow",
+      "type": "accent",
+      "label": {
+        "en": "Highlighter yellow",
+        "ru": "Жёлтый маркер"
+      },
+      "family": "editorial-inks",
+      "description": "ACCENT: highlighter yellow (#F5FF3D) as a translucent fluorescent highlighter marker stroke that lets the page show through, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For study, note and scribbled-memory songs; on paper, dark navy and charcoal grounds.",
+      "colours": [
+        "#F5FF3D"
+      ],
+      "explanation": {
+        "en": "Translucent fluorescent marker yellow, used only for small highlights, light rims and key details.",
+        "ru": "Полупрозрачный флуоресцентный жёлтый маркер - только мелкие выделения, кромки и ключевые детали."
+      }
+    },
+    {
+      "key": "accent-fountain-indigo",
+      "type": "accent",
+      "label": {
+        "en": "Fountain pen indigo",
+        "ru": "Чернильный индиго"
+      },
+      "family": "editorial-inks",
+      "description": "ACCENT: deep indigo (#2B2F8F) as fountain pen ink, slightly pooled at the stroke ends with a faint darker edge, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For letter, diary and quiet literary songs; on cream, paper and sand grounds.",
+      "colours": [
+        "#2B2F8F"
+      ],
+      "explanation": {
+        "en": "Pooled fountain-pen indigo ink appears only as small highlights, light rims and key details.",
+        "ru": "Чернильный индиго пера с лёгкими натёками - только мелкие акценты, кромки и ключевые детали."
+      }
+    },
+    {
+      "key": "accent-letterpress-vermilion",
+      "type": "accent",
+      "label": {
+        "en": "Letterpress vermilion",
+        "ru": "Типографская киноварь"
+      },
+      "family": "editorial-inks",
+      "description": "ACCENT: vermilion (#E34234) as letterpress ink pressed deep into the paper with a slight bite and uneven coverage, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For classic, ceremonial and bookish songs; on cream, paper and black grounds.",
+      "colours": [
+        "#E34234"
+      ],
+      "explanation": {
+        "en": "Vermilion letterpress ink pressed into the paper, used only for small highlights, rims and key details.",
+        "ru": "Киноварь типографской краски, вдавленная в бумагу - только мелкие акценты, кромки и ключевые детали."
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "poster-ephemera",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "ticket-stub",
+      "type": "dressing",
+      "label": {
+        "en": "Ticket stub",
+        "ru": "Корешок билета"
+      },
+      "family": "poster-ephemera",
+      "description": "Add a torn perforated paper ticket stub in a lower corner, printed in matte ink on thin card with a ragged perforated edge[, carrying a short line \"{micro.0}\"][ and a seat number \"{num}\"], placed clear of the main subject.",
+      "when": "For concert, cinema or stage songs, and covers that should feel like a kept memento of a night out.",
+      "explanation": {
+        "en": "A torn, perforated ticket stub in a lower corner with a short line and a seat number, like a kept souvenir of a show.",
+        "ru": "Надорванный перфорированный корешок билета в нижнем углу с короткой строкой и номером места - как сохранённая память о вечере."
+      }
+    },
+    {
+      "key": "tape-corners",
+      "type": "dressing",
+      "label": {
+        "en": "Taped corners",
+        "ru": "Скотч по углам"
+      },
+      "family": "poster-ephemera",
+      "description": "Add strips of yellowed clear tape across the four corners as if the picture were taped to a wall, translucent with slightly wrinkled edges[, one carrying a handwritten note \"{micro.0}\" in marker ink], never covering the main subject.",
+      "when": "For punk, zine, garage and teen-room songs, and covers that should look pinned up on a wall.",
+      "explanation": {
+        "en": "Strips of yellowed tape across all four corners, as if the cover were stuck to a wall, one with a handwritten note.",
+        "ru": "Полоски пожелтевшего скотча на всех четырёх углах, будто обложку приклеили к стене, и на одной - рукописная пометка."
+      }
+    },
+    {
+      "key": "flyer-info-strip",
+      "type": "dressing",
+      "label": {
+        "en": "Flyer strip",
+        "ru": "Полоса афиши"
+      },
+      "family": "poster-ephemera",
+      "description": "Add a band along the bottom edge like a gig flyer, a flat strip of print ink in the same colour as the title[ with condensed lines \"{kv}\" separated by small dots], kept inside the frame edge and clear of the main subject.",
+      "when": "For club, punk and live songs, and covers styled as a gig flyer on a light or dark ground.",
+      "explanation": {
+        "en": "A band along the bottom edge like a gig flyer, with condensed lines of information separated by small dots.",
+        "ru": "Полоса вдоль нижнего края, как на афише концерта, с плотными строками сведений, разделёнными маленькими точками."
+      }
+    },
+    {
+      "key": "wheatpaste-torn-edge",
+      "type": "dressing",
+      "label": {
+        "en": "Torn poster edges",
+        "ru": "Рваные края афиш"
+      },
+      "family": "poster-ephemera",
+      "description": "Add scraps of older torn posters peeking in from the frame edges, glue-wrinkled and layered, showing only halftone dots and colour fragments with no readable words, kept to the margins and never covering the main subject.",
+      "when": "For street, urban and underground songs, and covers that should look pasted on a city wall.",
+      "explanation": {
+        "en": "Scraps of older torn posters peek in from the frame edges, wrinkled by glue, with only halftone and colour fragments and no words.",
+        "ru": "Обрывки старых афиш выглядывают из-за краёв кадра, смятые клеем: только растр и цветные фрагменты, без читаемых слов."
+      }
+    }
+  ]
+}

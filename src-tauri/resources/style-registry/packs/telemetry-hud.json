@@ -1,0 +1,66 @@
+{
+  "id": "telemetry-hud",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "viewfinder-brackets",
+      "type": "dressing",
+      "label": {
+        "en": "Viewfinder brackets",
+        "ru": "Рамка видоискателя"
+      },
+      "family": "telemetry-hud",
+      "description": "Frame the picture with four thin L-shaped corner brackets inset from the frame edges, drawn in hairline lines in the same ink as the title[, with tiny monospace readouts \"{kv}\" in one corner], keeping clear of the main subject.",
+      "when": "For cold, technical or night-vision songs, and covers that should feel like a camera or sensor view.",
+      "explanation": {
+        "en": "Four thin corner brackets inside the frame like a camera viewfinder, with small monospace readouts in one corner.",
+        "ru": "Четыре тонкие угловые скобки внутри кадра, как в видоискателе камеры, и мелкие моноширинные показания в одном из углов."
+      }
+    },
+    {
+      "key": "coordinate-ticker",
+      "type": "dressing",
+      "label": {
+        "en": "Coordinates line",
+        "ru": "Строка координат"
+      },
+      "family": "telemetry-hud",
+      "description": "Set one thin line of small monospace text along the bottom edge in the same ink as the title[: \"{coords}\"][ and \"{num}\"], separated by tiny tick marks, sitting clear of the frame edge and never covering the main subject.",
+      "when": "For songs about places, journeys and signals; works on any ground with telemetry or map-like covers.",
+      "explanation": {
+        "en": "One thin line of small monospace text along the bottom edge, with coordinates and a number split by tiny tick marks.",
+        "ru": "Одна тонкая строка мелкого моноширинного текста вдоль нижнего края: координаты и номер, разделённые крошечными засечками."
+      }
+    },
+    {
+      "key": "scale-ruler-edge",
+      "type": "dressing",
+      "label": {
+        "en": "Scale ruler",
+        "ru": "Мерная линейка"
+      },
+      "family": "telemetry-hud",
+      "description": "Add a ruler of fine tick marks with small numerals along one edge of the frame, printed in hairline lines in the same ink as the title[, with a small label \"{micro.0}\" beside it], never covering the main subject.",
+      "when": "For precise, scientific or architectural covers where a measuring scale adds order, in cold or modern styles.",
+      "explanation": {
+        "en": "A ruler of fine tick marks and tiny numerals along one edge, with a small label beside it, like a measuring scale on a plan.",
+        "ru": "Мерная линейка из тонких делений с мелкими цифрами вдоль одного края и небольшая подпись рядом - как масштаб на чертеже."
+      }
+    },
+    {
+      "key": "callout-leader-tags",
+      "type": "dressing",
+      "label": {
+        "en": "Callout tags",
+        "ru": "Выноски"
+      },
+      "family": "telemetry-hud",
+      "description": "Add two or three small rectangular tags with thin leader lines pointing toward the title[, each carrying a short note from \"{micro}\"], drawn in hairline ink in the same colour as the title, with the lines never pointing at or crossing the main subject.",
+      "when": "For technical, diagram-like or sci-fi covers where small labels annotate the title, on light or dark grounds.",
+      "explanation": {
+        "en": "Two or three small tags with thin leader lines run toward the title, like callouts on a technical drawing, with short notes inside.",
+        "ru": "Две-три небольшие прямоугольные метки с тонкими линиями-выносками, ведущими к названию, как на техническом чертеже, с короткими пометками внутри."
+      }
+    }
+  ]
+}

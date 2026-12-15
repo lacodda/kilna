@@ -1,0 +1,66 @@
+{
+  "id": "analog-proofs",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "registration-marks",
+      "type": "dressing",
+      "label": {
+        "en": "Registration marks",
+        "ru": "Метки приводки"
+      },
+      "family": "analog-proofs",
+      "description": "Add crosshair registration targets and crop marks at the four corners outside a thin trim line, printed in black press ink[, with a small slug line \"{micro.0}\" in the bottom margin], all kept at the frame edges and clear of the main subject.",
+      "when": "For print-shop, proof and zine-like songs about process and machinery.",
+      "explanation": {
+        "en": "The cover gets printer's crosshairs and crop marks at the corners, plus a small slug line in the bottom margin if a phrase is given.",
+        "ru": "В углах обложки появляются типографские прицелы и метки обреза, а при заданной фразе - мелкая служебная строка в нижнем поле."
+      }
+    },
+    {
+      "key": "colour-control-strip",
+      "type": "dressing",
+      "label": {
+        "en": "Colour control bar",
+        "ru": "Шкала цветов"
+      },
+      "family": "analog-proofs",
+      "description": "Add a narrow strip of small printed colour patches (cyan, magenta, yellow, black and greys) along one edge in flat press ink[, with a small job number \"{num}\" in crisp monospace beside it], kept to the margin and never covering the main subject.",
+      "when": "For technical, print-culture and lo-fi songs where the cover may look like an unfinished proof.",
+      "explanation": {
+        "en": "A narrow bar of printed colour test patches runs along one edge, with a small job number next to it when set.",
+        "ru": "Вдоль одного края идёт узкая шкала печатных цветных пятен, а рядом - небольшой номер заказа, если он задан."
+      }
+    },
+    {
+      "key": "film-rebate-border",
+      "type": "dressing",
+      "label": {
+        "en": "Film edge",
+        "ru": "Край плёнки"
+      },
+      "family": "analog-proofs",
+      "description": "Border the picture like a contact-sheet negative: a black film rebate with evenly spaced sprocket holes along the edges[ and small frame numbers \"{num}\" in crisp pale print], keeping the border outside the main subject.",
+      "when": "For nostalgic, cinematic and memory songs; covers that should feel like a developed roll.",
+      "explanation": {
+        "en": "The picture is edged by a black film strip with sprocket holes, and small frame numbers appear along it when given.",
+        "ru": "Картинку обрамляет чёрная киноплёнка с перфорацией, а вдоль неё стоят небольшие номера кадров, если они заданы."
+      }
+    },
+    {
+      "key": "instant-print-border",
+      "type": "dressing",
+      "label": {
+        "en": "Instant print",
+        "ru": "Моментальный снимок"
+      },
+      "family": "analog-proofs",
+      "description": "Frame the picture with a thick white instant-photo border of matte card stock, wider at the bottom[, with a short caption \"{micro.0}\" handwritten in marker on the bottom strip], the border staying outside the main subject.",
+      "when": "For warm, personal, summer and snapshot songs about people and moments.",
+      "explanation": {
+        "en": "The cover looks like an instant photo: a thick white border, wider below, with a marker caption on it when a phrase is set.",
+        "ru": "Обложка выглядит как моментальный снимок: толстая белая рамка, снизу шире, и подпись маркером, если задана фраза."
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "id": "editorial-surfaces",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "bg-graph-paper",
+      "type": "background",
+      "label": {
+        "en": "Graph paper",
+        "ru": "Миллиметровка"
+      },
+      "family": "editorial-surfaces",
+      "description": "BACKGROUND: pale graph paper (#F2F0E6) with a fine printed grid of pale green lines (#B9D3B0) at even intervals, one even tone from edge to edge and a matte paper tooth; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For technical, nerdy and sketchbook covers; goes with dark ink and one bright accent.",
+      "colours": [
+        "#F2F0E6",
+        "#B9D3B0"
+      ],
+      "explanation": {
+        "en": "Pale graph paper with a fine printed pale green grid, even from edge to edge, with a matte paper tooth.",
+        "ru": "Светлая миллиметровая бумага с тонкой печатной бледно-зелёной сеткой, ровная от края до края, матовая фактура бумаги."
+      }
+    },
+    {
+      "key": "bg-blueprint",
+      "type": "background",
+      "label": {
+        "en": "Blueprint",
+        "ru": "Синька"
+      },
+      "family": "editorial-surfaces",
+      "description": "BACKGROUND: deep blueprint paper in cyanotype blue (#1B3F7A) with a faint white grid of thin lines (#DCE8F5), slightly uneven chalky ink coverage and a matte paper tooth; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For engineered, architectural and plan-like covers; goes with white ink and yellow accents.",
+      "colours": [
+        "#1B3F7A",
+        "#DCE8F5"
+      ],
+      "explanation": {
+        "en": "Deep cyanotype blue blueprint paper with a faint white grid of thin lines and slightly uneven chalky coverage.",
+        "ru": "Глубокая синяя бумага чертежа цвета цианотипии с бледной сеткой из тонких белых линий и слегка неровной меловой заливкой."
+      }
+    },
+    {
+      "key": "bg-ledger",
+      "type": "background",
+      "label": {
+        "en": "Ledger paper",
+        "ru": "Бухгалтерская книга"
+      },
+      "family": "editorial-surfaces",
+      "description": "BACKGROUND: ruled ledger paper in warm cream (#F0E8D2) with pale blue horizontal lines (#A9C4DA) and one vertical red margin rule (#C0392B), a matte aged paper tooth with faint fibres; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For bookkeeping, memory and old-world songs; goes with dark ink and muted accents.",
+      "colours": [
+        "#F0E8D2",
+        "#A9C4DA",
+        "#C0392B"
+      ],
+      "explanation": {
+        "en": "Cream ledger paper ruled with pale blue lines and one red vertical margin rule, matte and faintly aged.",
+        "ru": "Кремовая бухгалтерская бумага в бледно-голубую линейку с одной красной вертикальной линией поля, матовая и слегка состаренная."
+      }
+    },
+    {
+      "key": "bg-coated-gloss",
+      "type": "background",
+      "label": {
+        "en": "Glossy magazine stock",
+        "ru": "Мелованная бумага"
+      },
+      "family": "editorial-surfaces",
+      "description": "BACKGROUND: smooth coated glossy magazine paper in bright white (#F7F7F5) with a soft reflected sheen that rolls across the surface in one broad highlight, one even tone and no visible fibre; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For fashion, pop and magazine-style covers; goes with bold ink and saturated accents.",
+      "colours": [
+        "#F7F7F5"
+      ],
+      "explanation": {
+        "en": "Smooth bright white coated magazine paper with a soft reflected sheen rolling across it in one broad highlight.",
+        "ru": "Гладкая ярко-белая мелованная журнальная бумага с мягким отражённым блеском, который одним широким бликом скользит по поверхности."
+      }
+    },
+    {
+      "key": "bg-tracing-paper",
+      "type": "background",
+      "label": {
+        "en": "Tracing paper",
+        "ru": "Калька"
+      },
+      "family": "editorial-surfaces",
+      "description": "BACKGROUND: translucent milky tracing paper in soft off-white (#ECEAE4) with faint visible fibres, gentle cloudy variations in opacity and delicate crinkled edges, matte and slightly papery; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For delicate, draft-like and quiet covers; goes with fine dark ink and pastel accents.",
+      "colours": [
+        "#ECEAE4"
+      ],
+      "explanation": {
+        "en": "Translucent milky tracing paper with faint fibres, gentle cloudy shifts in opacity and softly crinkled edges.",
+        "ru": "Полупрозрачная молочная калька с едва заметными волокнами, мягкими облачными переходами плотности и слегка смятыми краями."
+      }
+    }
+  ]
+}

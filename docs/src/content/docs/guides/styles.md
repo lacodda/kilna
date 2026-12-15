@@ -211,7 +211,10 @@ neo-editorial faces, kinetic and distorted, tactile craft, HUD and tech
 spec, Cyrillic heritage, experimental layouts and a Japanese brush with no
 seal - each drawn on its card in a face the window ships, which a test
 holds packs to as well as the set. A lettering a pack brings needs a title
-on the picture (`title:present`). The picture packs set their contracts: a monochrome style brings `color:mono`, a
+on the picture (`title:present`). Since v0.211 there are fifty-six: eleven
+more, under *Dressing, grounds and accents*, bring twenty-three dressings
+that read the same slots as the set's own, seventeen grounds and fourteen
+accents, each naming its colours in hex. The picture packs set their contracts: a monochrome style brings `color:mono`, a
 place needs `scenery:yes`, a look needs a person shown to the bust. Whoever
 keeps a registry of their own runs `node tools/style-registry.mjs` after
 editing a pack: it writes each pack's digest, count and date into
