@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { Meta } from '@/lib/api/types'
-import { useFieldDraft } from '@/components/ui/field-draft'
+import { useFieldDraft, type CommitAnswer } from '@/components/ui/field-draft'
 import { Textarea } from '@/components/ui/textarea'
 
 /** A stored value as the text a box shows; nothing for none. */
@@ -25,7 +25,8 @@ export function MetaParagraph({
 }: {
   label: string
   value: Meta[string]
-  onCommit: (text: string) => void
+  /** The save; a promise is waited on, and a failed one keeps the words. */
+  onCommit: (text: string) => CommitAnswer
 }) {
   const { t } = useTranslation()
   const draft = useFieldDraft(textOf(value) ?? '', onCommit, { multiline: true })

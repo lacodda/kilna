@@ -106,6 +106,39 @@ describe('a cell', () => {
       },
     ])
   })
+
+  // v0.218 (8864 p.1): the cell waits on its save, and a failed one keeps
+  // the words typed rather than the scene's old first line.
+  it('keeps a first line whose save failed, and Enter tries it again', async () => {
+    let refusing = 1
+    backend.answer('update_scene', ({ id, patch }) => {
+      if (refusing > 0) {
+        refusing -= 1
+        throw new Error('the disk is full')
+      }
+      return { ...workspace.scenes.find((scene) => scene.id === id)!, ...(patch as ScenePatch) }
+    })
+    const { client } = await openBoard()
+    const [cell] = screen.getAllByRole('textbox', { name: en.scenes.description })
+
+    fireEvent.focus(cell!)
+    fireEvent.change(cell!, { target: { value: 'A paper lantern is lit.' } })
+    fireEvent.blur(cell!)
+
+    await waitFor(() => expect(cell).toHaveAttribute('data-failed'))
+    expect(cell).toHaveValue('A paper lantern is lit.')
+
+    fireEvent.focus(cell!)
+    fireEvent.keyDown(cell!, { key: 'Enter' })
+    fireEvent.blur(cell!)
+    await settled(client)
+
+    expect(backend.argsOf('update_scene').map((args) => args.patch)).toEqual([
+      { description: 'A paper lantern is lit.' },
+      { description: 'A paper lantern is lit.' },
+    ])
+    await waitFor(() => expect(cell).not.toHaveAttribute('data-failed'))
+  })
 })
 
 describe("a row's menu", () => {

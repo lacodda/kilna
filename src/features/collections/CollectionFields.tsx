@@ -6,8 +6,9 @@ import { WorkFields } from '@/features/work/tabs/overview/WorkFields'
 
 interface Props {
   collection: Collection
-  /** One field changed: its key, and its value - `null` for none. */
-  onChange: (key: string, value: Meta[string]) => void
+  /** One field changed: its key, and its value - `null` for none. The save,
+   *  for a field to wait on: a failed one keeps what was typed. */
+  onChange: (key: string, value: Meta[string]) => Promise<void>
 }
 
 /**

@@ -17,8 +17,9 @@ interface Props {
   /** The profile's fields of the work's kind, in the order written. */
   fields: readonly MetaField[]
   meta: Meta
-  /** One field changed: its key, and its value - empty for none. */
-  onChange: (key: string, value: Meta[string]) => void
+  /** One field changed: its key, and its value - empty for none. The save,
+   *  for a box to wait on: a failed one keeps what was typed. */
+  onChange: (key: string, value: Meta[string]) => Promise<void>
   /** The work they are of: a field a bank is bound to offers it the bank's
    *  items. Absent for a collection's fields, which name none. */
   workId?: string
@@ -78,6 +79,9 @@ export function WorkFields({
           <InlineMeta
             {...props}
             meta={field}
+            // Straight to the save rather than through the form's change,
+            // which answers nothing: the box waits on it (v0.218).
+            save={(next) => onChange(field.key, next)}
             bankOf={workId !== undefined && namesBankItem(config, field) ? workId : undefined}
             inline={inline}
             onNumber={onNumber === undefined ? undefined : () => onNumber(field.key)}
@@ -94,7 +98,10 @@ export function WorkFields({
       value={value}
       onValueChange={(next) => {
         const edit = editedField(value, next)
-        if (edit !== undefined) onChange(edit.key, (edit.value ?? null) as Meta[string])
+        // A list or a switch keeps no typed words to hold: its failure is
+        // the toast's to say, and nothing waits on it.
+        if (edit !== undefined)
+          onChange(edit.key, (edit.value ?? null) as Meta[string]).catch(() => undefined)
       }}
       words={words}
       custom={custom}
@@ -107,7 +114,7 @@ export function WorkFields({
 function InlineMeta({
   field,
   value,
-  onValueChange,
+  save,
   meta,
   bankOf,
   inline,
@@ -115,6 +122,8 @@ function InlineMeta({
   numbering,
 }: SchemaCustomProps & {
   meta: MetaField
+  /** Write the field's value - `null` for none - and answer once written. */
+  save: (value: Meta[string]) => Promise<void>
   /** The work to offer the bank's items to, when the field names one. */
   bankOf?: string
   inline: boolean
@@ -149,7 +158,8 @@ function InlineMeta({
         placeholder="—"
         codec={numberCodec}
         value={number ?? null}
-        onCommit={(next) => onValueChange(next ?? undefined)}
+        // "120" for 120.0 is no change, and writes nothing.
+        onCommit={(next) => (next === (number ?? null) ? false : save(next))}
         className={cn(beside)}
       />
     )
@@ -163,7 +173,7 @@ function InlineMeta({
         placeholder={t('fields.monthPlaceholder')}
         codec={monthCodec}
         value={text}
-        onCommit={(next) => onValueChange(next ?? undefined)}
+        onCommit={(next) => (next === (text ?? null) ? false : save(next))}
         className={cn(beside)}
       />
     )
@@ -175,7 +185,9 @@ function InlineMeta({
         field={meta.key}
         label={field.label}
         value={text}
-        onCommit={(next) => onValueChange(next ?? undefined)}
+        onCommit={(next) => {
+          save(next).catch(() => undefined)
+        }}
         className={cn(beside)}
       />
     )
@@ -185,7 +197,10 @@ function InlineMeta({
       label={field.label}
       placeholder="—"
       value={text}
-      onCommit={(next) => onValueChange(next === null || next === '' ? undefined : next)}
+      onCommit={(next) => {
+        const value = next === '' ? null : next
+        return value === (text ?? null) ? false : save(value)
+      }}
       className={cn(beside)}
     />
   )

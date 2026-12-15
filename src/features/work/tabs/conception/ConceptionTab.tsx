@@ -115,7 +115,7 @@ function ConceptionHead({ work }: Props) {
 function IdeaPanel({ work }: Props) {
   const { t } = useTranslation()
   const { config } = useProfile()
-  const { setField } = useWorkEdit(work)
+  const { saveField } = useWorkEdit(work)
   const field = ideaFieldOf(config, work.kind)
   const refine = refineActionOf(config, work.kind)
   if (field === undefined && refine === undefined) return null
@@ -136,7 +136,7 @@ function IdeaPanel({ work }: Props) {
         <MetaParagraph
           label={sayLabel(field.label)}
           value={work.meta[field.key] ?? null}
-          onCommit={(text) => setField(field.key, text)}
+          onCommit={(text) => saveField(field.key, text)}
         />
       )}
       <p className="text-xs text-faint">{t('conception.refineHint')}</p>

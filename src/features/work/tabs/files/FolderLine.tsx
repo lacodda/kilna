@@ -172,7 +172,7 @@ function Ordinal({ work }: { work: Work }) {
           if (next === null || !Number.isInteger(next) || next < 1 || next === work.ordinal) {
             return false
           }
-          renumber.mutate(next)
+          return renumber.mutateAsync(next).then(() => {})
         }}
       />
     </span>

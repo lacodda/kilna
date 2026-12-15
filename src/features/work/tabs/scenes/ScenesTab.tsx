@@ -307,12 +307,14 @@ export function ScenesTab({ work }: Props) {
                   open={opened.has(scene.id)}
                   onToggle={() => toggleOpen(scene.id)}
                   saving={edits.patch.isPending && edits.patch.variables?.id === scene.id}
-                  onPatch={(changes) => edits.patch.mutate({ id: scene.id, changes })}
+                  onPatch={(changes) =>
+                    edits.patch.mutateAsync({ id: scene.id, changes }).then(() => {})
+                  }
                   onViewFrame={(frame) =>
                     setViewing({ sceneId: scene.id, number: scene.position, frame })
                   }
                   onMoveTo={(position) =>
-                    edits.renumber.mutate(orderMoving(all, scene.id, position))
+                    edits.renumber.mutateAsync(orderMoving(all, scene.id, position)).then(() => {})
                   }
                   total={all.length}
                   moving={moving}

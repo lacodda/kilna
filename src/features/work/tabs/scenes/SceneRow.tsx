@@ -38,10 +38,11 @@ interface Props {
   open: boolean
   onToggle: () => void
   saving: boolean
-  onPatch: (changes: ScenePatch) => void
+  /** The saves, for the boxes to wait on: a failed one keeps what was typed. */
+  onPatch: (changes: ScenePatch) => Promise<void>
   onViewFrame: (frame: SceneFrame) => void
   /** Put this scene at that number, the rest closing up behind it. */
-  onMoveTo: (position: number) => void
+  onMoveTo: (position: number) => Promise<void>
   /** How many scenes the board has, so a number past the end is refused
    * here rather than silently understood as the end. */
   total: number
@@ -96,7 +97,7 @@ export function SceneRow({
       return false
     }
     if (wanted === scene.position) return false
-    onMoveTo(wanted)
+    return onMoveTo(wanted)
   }
 
   const timecode =
@@ -104,13 +105,13 @@ export function SceneRow({
       // The same moment typed another way ("0:5") is not a change, and the
       // box goes back to the stored spelling of it.
       if (seconds === stored) return false
-      onPatch({ [field]: seconds })
+      return onPatch({ [field]: seconds })
     }
 
   const section = (text: string | null) => {
     const trimmed = (text ?? '').trim()
     if (trimmed === (scene.section ?? '')) return false
-    onPatch({ section: trimmed === '' ? null : trimmed })
+    return onPatch({ section: trimmed === '' ? null : trimmed })
   }
 
   // The cell holds the description's first line, and only that line travels
@@ -118,9 +119,13 @@ export function SceneRow({
   const headline = (text: string | null) => {
     const next = withHeadline(scene.description, text ?? '')
     if (next === scene.description) return false
-    onPatch({ description: next })
+    return onPatch({ description: next })
   }
   const more = linesAfterHeadline(scene.description)
+  // A pick keeps no typed words to hold: its failure is the toast's to say.
+  const pick = (changes: ScenePatch) => {
+    onPatch(changes).catch(() => undefined)
+  }
 
   const readiness = readinessOf(scene, vocabulary.scene_blocks, frames)
   const chosen = chosenFrame(frames)
@@ -227,7 +232,7 @@ export function SceneRow({
             aria-label={t('scenes.shotType')}
             value={scene.shot_type ?? ''}
             placeholder={t('scenes.noShot')}
-            onChange={(value) => onPatch({ shot_type: value === '' ? null : value })}
+            onChange={(value) => pick({ shot_type: value === '' ? null : value })}
             options={vocabulary.shot_types.map((shot) => ({
               value: shot.key,
               label: sayLabel(shot.label),
@@ -248,7 +253,7 @@ export function SceneRow({
             aria-label={t('scenes.layer')}
             value={scene.layer ?? ''}
             placeholder={t('scenes.noLayer')}
-            onChange={(value) => onPatch({ layer: value === '' ? null : value })}
+            onChange={(value) => pick({ layer: value === '' ? null : value })}
             options={vocabulary.layers.map((layer) => ({
               value: layer.key,
               label: sayLabel(layer.label),

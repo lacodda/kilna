@@ -215,8 +215,10 @@ export function CutsTab({ work }: Props) {
                 splice={splice}
                 onOpen={() => void navigate(`/works/${track.source_id}/overview`)}
                 onPlace={place}
-                onEdit={(id, starts_at, ends_at) => edit.mutate({ id, starts_at, ends_at })}
-                onRename={(id, label) => rename.mutate({ id, label })}
+                onEdit={(id, starts_at, ends_at) =>
+                  edit.mutateAsync({ id, starts_at, ends_at }).then(() => {})
+                }
+                onRename={(id, label) => rename.mutateAsync({ id, label }).then(() => {})}
                 onRemove={(id) => remove.mutate(id)}
                 onReorder={(ids) => reorder.mutate(ids)}
                 offered={partsOf(track.source_id)}
@@ -297,8 +299,9 @@ function DonorTrack({
   splice: Cut[]
   onOpen: () => void
   onPlace: (id: string, stretch: Stretch) => void
-  onEdit: (id: string, starts_at: number, ends_at: number) => void
-  onRename: (id: string, label: string | null) => void
+  // The saves, for the fields to wait on: a failed one keeps what was typed.
+  onEdit: (id: string, starts_at: number, ends_at: number) => Promise<void>
+  onRename: (id: string, label: string | null) => Promise<void>
   onRemove: (id: string) => void
   onReorder: (ids: string[]) => void
   /** What is offered for this video to be cut from (v0.103). */
@@ -450,7 +453,7 @@ function Span({
 }: {
   label: string
   value: number
-  onCommit: (seconds: number) => void
+  onCommit: (seconds: number) => Promise<void>
   disabled: boolean
 }) {
   return (
@@ -465,7 +468,7 @@ function Span({
         // one is not an end either. Either way the field goes back to what is
         // stored, which is the one value that is certainly true.
         if (seconds === null || seconds === value) return false
-        onCommit(seconds)
+        return onCommit(seconds)
       }}
       disabled={disabled}
     />
@@ -485,7 +488,7 @@ function Label({
   disabled,
 }: {
   value: string | null
-  onCommit: (label: string | null) => void
+  onCommit: (label: string | null) => Promise<void>
   disabled: boolean
 }) {
   const { t } = useTranslation()
@@ -503,7 +506,7 @@ function Label({
         // them apart would only let one of them hide. Only spaces around the
         // same name is no change, and the box goes back to it.
         if (trimmed === (value ?? '')) return false
-        onCommit(trimmed === '' ? null : trimmed)
+        return onCommit(trimmed === '' ? null : trimmed)
       }}
       disabled={disabled}
     />
