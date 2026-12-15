@@ -1862,6 +1862,48 @@
               "en": "Trends",
               "ru": "Тренды"
             }
+          },
+          {
+            "key": "photo-studio",
+            "label": {
+              "en": "Photo studio",
+              "ru": "Фотостудия"
+            }
+          },
+          {
+            "key": "monochrome",
+            "label": {
+              "en": "Black and white",
+              "ru": "Чёрно-белое"
+            }
+          },
+          {
+            "key": "graphic-trends",
+            "label": {
+              "en": "Design trends and posters",
+              "ru": "Тренды дизайна и постеры"
+            }
+          },
+          {
+            "key": "dark-scifi",
+            "label": {
+              "en": "Dark sci-fi and mystic",
+              "ru": "Тёмная фантастика и мистика"
+            }
+          },
+          {
+            "key": "release-cover-formats",
+            "label": {
+              "en": "Cover formats",
+              "ru": "Форматы обложек"
+            }
+          },
+          {
+            "key": "animation-era",
+            "label": {
+              "en": "Animation and painting",
+              "ru": "Анимация и живопись"
+            }
           }
         ]
       },
@@ -1938,6 +1980,13 @@
             "was": [
               "digital"
             ]
+          },
+          {
+            "key": "neo-editorial",
+            "label": {
+              "en": "Neo-editorial",
+              "ru": "Нео-эдиториал"
+            }
           }
         ],
         "form": "lettering"
@@ -6062,6 +6111,277 @@
       ]
     },
     {
+      "key": "editorial-fashion",
+      "type": "image-style",
+      "label": {
+        "en": "Editorial medium format",
+        "ru": "Эдиториал на среднем формате"
+      },
+      "family": "photo-studio",
+      "description": "STYLE: a medium-format editorial studio photograph on 120 colour negative film with an 80mm lens: authentic skin micro-texture and pores (zero plastic airbrushing), crisp weave of wool and denim, soft diffused key light with gentle falloff into dark neutral shadows, calm desaturated natural colour. Avoid HDR oversharpening, glossy beauty retouching, neon glow, or painterly illustration.",
+      "when": "A grounded, adult portrait for a calm song.",
+      "colours": [
+        "#C9B8A6",
+        "#6E6259",
+        "#2B2724"
+      ]
+    },
+    {
+      "key": "direct-flash-night",
+      "type": "image-style",
+      "label": {
+        "en": "Direct flash at night",
+        "ru": "Прямая вспышка ночью"
+      },
+      "family": "photo-studio",
+      "description": "STYLE: a candid night photograph shot on a compact 35mm camera with direct on-camera flash: harsh frontal light that flattens every form, glossy specular hot spots on skin and surfaces, a hard dark flash shadow cast close behind, the background dropping into near-black, slightly saturated party colour on consumer colour negative film, visible grain and a little flash falloff at the corners. Avoid soft studio light, cinematic colour grading, painterly rendering or HDR clarity.",
+      "when": "A party, a confession at 3 a.m., a snapshot.",
+      "colours": [
+        "#F2E6D8",
+        "#B23A48",
+        "#0B0B0E"
+      ]
+    },
+    {
+      "key": "medium-format-portrait",
+      "type": "image-style",
+      "label": {
+        "en": "Medium format portrait",
+        "ru": "Среднеформатный портрет"
+      },
+      "family": "photo-studio",
+      "description": "STYLE: a medium-format photograph on 6x7 colour negative film with a fast portrait lens wide open: very shallow depth of field, one tack-sharp plane of focus, creamy smooth falloff into a soft background, gentle north-window light wrapping slowly into shadow, fine even film grain and true natural colour with soft, honest skin tones. Avoid wide-angle distortion, heavy filters, glossy beauty smoothing or HDR oversharpening.",
+      "when": "A close, honest face.",
+      "colours": [
+        "#D8C3A5",
+        "#8A7967",
+        "#3A332D"
+      ]
+    },
+    {
+      "key": "shutter-drag",
+      "type": "image-style",
+      "family": "photo-studio",
+      "label": {
+        "en": "Shutter drag",
+        "ru": "Протяжка затвора"
+      },
+      "description": "STYLE: a night photograph made with a dragged shutter and rear-curtain flash on 35mm colour negative film: the flash freezes a crisp core while the slow shutter smears ambient light into long streaks and ghosted trails, warm tungsten and cold neon casts mixing at the edges, visible film grain, slight halation around every light source, deep inky shadows. Avoid clean daylight sharpness, HDR clarity, painterly brushwork or synthetic CGI motion blur.",
+      "when": "Restless night songs about motion, clubs and the city.",
+      "colours": [
+        "#1A1622",
+        "#E8A23C",
+        "#3FB8C9"
+      ]
+    },
+    {
+      "key": "moriyama-street",
+      "type": "image-style",
+      "label": {
+        "en": "Pushed street film",
+        "ru": "Уличная плёнка с пуш-проявкой"
+      },
+      "family": "monochrome",
+      "description": "STYLE: raw monochrome 35mm black-and-white street photograph shot on pushed ISO 3200 film with silver-gelatin darkroom contrast: coarse organic silver grain, crushed ink-black shadows swallowing background clutter, chalk-white blown highlights under direct compact flash, slight motion blur and candid asymmetrical framing, zero grey digital smoothness. Strictly black-and-white; no colour tint, no sepia, no CGI polish.",
+      "when": "A raw night, a city, a song without comfort.",
+      "colours": [
+        "#0B0B0B",
+        "#5A5A5A",
+        "#EDEDED"
+      ],
+      "provides": [
+        "color:mono"
+      ]
+    },
+    {
+      "key": "silver-gelatin",
+      "type": "image-style",
+      "label": {
+        "en": "Silver gelatin print",
+        "ru": "Серебряно-желатиновый отпечаток"
+      },
+      "family": "monochrome",
+      "description": "STYLE: a fine-art silver gelatin darkroom print on fibre paper: long smooth tonal range from deep velvet blacks to soft paper whites, fine even grain, gentle edge burning and a faint warm paper base. Strictly monochrome; no colour, no harsh digital contrast, no HDR.",
+      "when": "A quiet, timeless portrait or still life.",
+      "colours": [
+        "#141210",
+        "#7D7A74",
+        "#F1EEE7"
+      ],
+      "provides": [
+        "color:mono"
+      ]
+    },
+    {
+      "key": "lith-print",
+      "type": "image-style",
+      "label": {
+        "en": "Lith print",
+        "ru": "Лит-печать"
+      },
+      "family": "monochrome",
+      "description": "STYLE: a lith darkroom print: grainy infectious-developer blacks with sharp contrast, soft creamy highlights and slightly peppery shadow texture, a subtle warm-brown tone in the midtones only. Black-and-white with a faint chemical warmth; no colour objects, no clean digital gradients.",
+      "when": "For melancholy with a handmade, chemical feel.",
+      "colours": [
+        "#1A1310",
+        "#8C6F5A",
+        "#EFE4D3"
+      ],
+      "provides": [
+        "color:mono"
+      ]
+    },
+    {
+      "key": "acid-graphics",
+      "type": "image-style",
+      "family": "graphic-trends",
+      "label": {
+        "en": "Acid graphics",
+        "ru": "Кислотная графика"
+      },
+      "description": "STYLE: an acid graphic design poster built from vector shapes and scanned textures: liquid chrome-like gradients cut by hard black outlines, distorted grids and warped wireframe meshes, tiny stars and crosshairs as ornament, high-contrast acid lime, ultraviolet and black on a raw grey ground, overprinted risograph grain and slight photocopy noise. Avoid soft painterly brushwork, photoreal rendering, pastel softness or retro vaporwave nostalgia.",
+      "when": "Electronic, club and experimental tracks that want an edge.",
+      "colours": [
+        "#C6FF1A",
+        "#6B2BFF",
+        "#141414",
+        "#9A9A96"
+      ]
+    },
+    {
+      "key": "swiss-modernism-cover",
+      "type": "image-style",
+      "family": "graphic-trends",
+      "label": {
+        "en": "Swiss modernist cover",
+        "ru": "Швейцарский модернизм"
+      },
+      "description": "STYLE: a Swiss International Style record sleeve printed in flat offset inks on smooth matte stock: a strict modular grid, bold geometric shapes and a high-contrast black-and-white photograph set in flush rectangular blocks, generous empty space, two flat spot colours of signal red and black on off-white, fine paper grain and crisp ink edges. Avoid ornament, gradients, painterly texture, 3D rendering or busy collage.",
+      "when": "Cool, cerebral or minimal music; a cover that should look designed.",
+      "colours": [
+        "#E3271B",
+        "#111111",
+        "#F2EFE8"
+      ]
+    },
+    {
+      "key": "indie-scrapbook",
+      "type": "image-style",
+      "family": "graphic-trends",
+      "label": {
+        "en": "Indie scrapbook",
+        "ru": "Инди-скрапбук"
+      },
+      "description": "STYLE: an indie scrapbook collage assembled by hand and scanned flat: torn magazine paper, faded instant photos, washi tape and staples, pressed flowers, pencil and ballpoint doodles, uneven glue shadows and curling paper edges, warm scanner light with a soft vignette, palette of faded denim blue, mustard, dusty pink and cream. Avoid glossy digital compositing, clean vector shapes, 3D rendering or neon saturation.",
+      "when": "Bedroom pop, diaries and songs about one summer.",
+      "colours": [
+        "#5B7FA6",
+        "#D9A83A",
+        "#D8A3A8",
+        "#F3EBDC"
+      ]
+    },
+    {
+      "key": "cosmic-brutalism",
+      "type": "image-style",
+      "family": "dark-scifi",
+      "label": {
+        "en": "Cosmic brutalism",
+        "ru": "Космический брутализм"
+      },
+      "description": "STYLE: a brutalist science-fiction matte painting: monolithic raw-concrete megastructures with board-formed texture and stained weathering under an alien sky, a sense of tiny human scale against vast slabs, cold volumetric haze, one hard light source raking across the concrete, muted slate grey, bone and rust with a sickly teal glow, fine film grain. Avoid glossy spaceship chrome, neon cyberpunk signage, cartoon outlines or bright fantasy colour.",
+      "when": "Cold, monumental or dystopian songs; post-rock and dark ambient.",
+      "colours": [
+        "#5E636B",
+        "#D8D2C4",
+        "#8A4B2E",
+        "#4FA3A0"
+      ]
+    },
+    {
+      "key": "retro-cassette-futurism",
+      "type": "image-style",
+      "family": "dark-scifi",
+      "label": {
+        "en": "Cassette futurism",
+        "ru": "Кассетный футуризм"
+      },
+      "description": "STYLE: cassette futurism photographed on worn 35mm film: chunky beige and graphite hardware, CRT monitors with green phosphor glow, ribbed plastic panels, toggle switches, coiled cables and tape reels, dim practical fluorescent and monitor light, warm halation, dust and scratches across the frame, palette of putty beige, olive drab, amber and phosphor green. Avoid sleek modern minimalism, touchscreen glass, holograms or clean CGI rendering.",
+      "when": "Synthwave without the neon, analogue electronics, retro sci-fi.",
+      "colours": [
+        "#CFC3A6",
+        "#5C6238",
+        "#E09A2B",
+        "#39D46A"
+      ]
+    },
+    {
+      "key": "contact-sheet-proofs",
+      "type": "image-style",
+      "family": "release-cover-formats",
+      "label": {
+        "en": "Contact sheet",
+        "ru": "Контактный лист"
+      },
+      "description": "STYLE: a darkroom contact sheet printed from 35mm negative strips onto glossy silver-gelatin paper: a grid of small consecutive frames with black film-rebate borders and sprocket holes, one frame circled in red grease pencil, crop marks, fine organic grain and slightly uneven exposure from strip to strip. Black-and-white apart from the one red mark. Avoid digital collage borders, clean vector frames, colour film tints or glossy 3D polish.",
+      "when": "A documentary feel: a live record, a band portrait, a diary of a tour.",
+      "colours": [
+        "#141414",
+        "#F2F0EA",
+        "#D7262E"
+      ]
+    },
+    {
+      "key": "festival-film-poster",
+      "type": "image-style",
+      "family": "release-cover-formats",
+      "label": {
+        "en": "Festival film poster",
+        "ru": "Фестивальный киноплакат"
+      },
+      "description": "STYLE: an independent festival film one-sheet: a single restrained cinematic photograph shot on 35mm in soft natural light with a muted, slightly desaturated grade, generous calm negative space of flat colour around it, fine film grain, the matte paper finish of a printed poster, palette of muted sage, bone and one deep accent. Avoid blockbuster montage, glossy teal-and-orange grading, lens-flare spectacle or busy collage.",
+      "when": "Quiet, cinematic songs; a single that should look like a film.",
+      "colours": [
+        "#8E9C86",
+        "#E6E0D2",
+        "#2E2A27"
+      ]
+    },
+    {
+      "key": "hand-drawn-cel-70s",
+      "type": "image-style",
+      "family": "animation-era",
+      "label": {
+        "en": "Seventies hand-drawn cel",
+        "ru": "Рисованный цел 70-х"
+      },
+      "description": "STYLE: a frame of 1970s hand-drawn cel animation: hand-inked xerox lines with slight wobble and broken edges, flat opaque cel paint with no gradients, lush watercolour and gouache painted backgrounds with visible brush texture, gentle film grain, dust specks and a little gate weave, warm faded colour of ochre, olive, burnt orange and teal. Avoid modern digital vector lines, 3D CGI, glossy anime highlights or HD sharpness.",
+      "when": "Nostalgic, folk or psychedelic songs; a fairy tale told warmly.",
+      "colours": [
+        "#C98E2B",
+        "#6E7442",
+        "#C2552B",
+        "#2F7F7A"
+      ]
+    },
+    {
+      "key": "theatrical-anime-flare",
+      "type": "image-style",
+      "family": "animation-era",
+      "label": {
+        "en": "Theatrical anime",
+        "ru": "Театральное аниме"
+      },
+      "description": "STYLE: theatrical cel-shaded digital anime illustration in a high-budget feature-film finish: razor-clean variable-width dark brown-ink lineart with no muddy sketch lines, multi-tone painted backgrounds with luminous cumulus clouds and power lines, subtle anamorphic blue-amber lens halation, painted specular rim highlights along hair and cheekbones, soft bloom around bright windows, deep teal-slate shadow washes against warm tungsten practicals. Avoid 3D plastic CGI rendering, airbrushed Western comic shading, chibi proportions or flat vector fills.",
+      "when": "Bittersweet, youthful songs; summer, longing, the last train home.",
+      "colours": [
+        "#2E5E73",
+        "#F2B25C",
+        "#9CC9E8",
+        "#F4EFE6"
+      ]
+    },
+    {
       "key": "dry-brush",
       "type": "typography",
       "family": "hand-brush",
@@ -7215,6 +7535,51 @@
         "#EFEBE3"
       ],
       "sample": "font-family: 'Yeseva One'; color: #121114"
+    },
+    {
+      "key": "swiss-micro-tracked",
+      "type": "typography",
+      "family": "neo-editorial",
+      "label": {
+        "en": "Swiss micro tracking",
+        "ru": "Швейцарская разрядка"
+      },
+      "description": "TYPOGRAPHY: small neutral neo-grotesk capitals in medium weight with very wide tracking, set flush on a strict baseline like a gallery caption scaled up, flat ink with razor-clean vector edges[, in {ink}]; generous air around the line, every letter crisp and legible at thumbnail size, with no outlines, shadows, effects or extra words.",
+      "when": "Quiet, minimal or ambient releases; the picture leads, the title whispers.",
+      "colours": [
+        "#EFEBE3"
+      ],
+      "sample": "font-family: 'Oswald'; letter-spacing: .5em"
+    },
+    {
+      "key": "hero-monogram-giant",
+      "type": "typography",
+      "family": "neo-editorial",
+      "label": {
+        "en": "Giant monogram",
+        "ru": "Гигантская монограмма"
+      },
+      "description": "TYPOGRAPHY: an editorial magazine lockup pairing one monumental high-contrast Didone display initial with the remaining letters set smaller in tightly tracked ultra-clean uppercase grotesk aligned along its baseline[, in {ink}]; razor-sharp vector edges, every letter readable, zero drop shadow, zero decorative flourishes.",
+      "when": "A one-word title with a strong first letter; fashion, pop, a confident single.",
+      "colours": [
+        "#EFEBE3"
+      ],
+      "sample": "font-family: 'Yeseva One'; letter-spacing: -.01em"
+    },
+    {
+      "key": "serif-grotesk-clash",
+      "type": "typography",
+      "family": "neo-editorial",
+      "label": {
+        "en": "Serif and grotesk clash",
+        "ru": "Антиква против гротеска"
+      },
+      "description": "TYPOGRAPHY: a deliberate clash of two faces within the title: words alternating between a refined high-contrast italic serif and a heavy condensed grotesk, set tight in mixed sizes on one shared baseline, flat ink with crisp vector edges[, in {ink}]; the contrast reads as intentional, every letter legible at thumbnail size, with no outlines, shadows or extra words.",
+      "when": "Titles of two or more words with tension in them; art pop and indie.",
+      "colours": [
+        "#EFEBE3"
+      ],
+      "sample": "font-family: 'Old Standard TT'; transform: skewX(-8deg)"
     },
     {
       "key": "clean",
