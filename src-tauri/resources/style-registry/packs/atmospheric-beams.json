@@ -1,0 +1,72 @@
+{
+  "id": "atmospheric-beams",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "shafts-through-leaves",
+      "type": "lighting",
+      "label": {
+        "en": "Light shafts",
+        "ru": "Лучи сквозь листву"
+      },
+      "family": "atmospheric-beams",
+      "description": "LIGHTING: strong sun shafts slanting down through a canopy in hazy air, visible beams with soft glowing edges, warm gold against cooler shaded depth, drifting particles lit inside each ray and gentle falloff into green-tinted shade; no flat overcast light and no hard clipped glare.",
+      "when": "A forest, a clearing, a hopeful or sacred moment outdoors.",
+      "colours": [
+        "#F5E3A0",
+        "#7DA06B",
+        "#1C2A1E"
+      ],
+      "explanation": {
+        "en": "Slanting sun beams you can actually see in hazy air, gold against cool shade, with glowing specks drifting inside each ray.",
+        "ru": "Косые солнечные лучи, видимые в дымке: золото на фоне прохладной тени, в каждом луче парят светящиеся пылинки."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "spotlight-in-haze",
+      "type": "lighting",
+      "label": {
+        "en": "Spotlight in haze",
+        "ru": "Прожектор в дыму"
+      },
+      "family": "atmospheric-beams",
+      "description": "LIGHTING: one hard stage spotlight from above cutting a clean visible cone through thick smoke, a bright pool on the subject with crisp edges, dark all around, fine haze glowing along the beam and falling off sharply into black; no fill light and no ambient glow.",
+      "when": "A performance, a solo, a dramatic reveal on a dark stage.",
+      "colours": [
+        "#F2F2EA",
+        "#8A94A8",
+        "#08090E"
+      ],
+      "explanation": {
+        "en": "One hard overhead spotlight carves a visible cone through smoke. The subject sits in a bright pool and the surroundings go black.",
+        "ru": "Один жёсткий прожектор сверху прорезывает дым видимым конусом. Герой в ярком круге света, всё вокруг уходит в черноту."
+      }
+    },
+    {
+      "key": "dusty-beams",
+      "type": "lighting",
+      "label": {
+        "en": "Dusty beams",
+        "ru": "Лучи в пыли"
+      },
+      "family": "atmospheric-beams",
+      "description": "LIGHTING: narrow beams of bright daylight slipping through small gaps into a dark dusty interior, each beam sharp-edged and glowing, floating motes caught in the rays, warm pale shafts against deep brown-black shadow and sharp falloff away from the beams; no general fill light and no even exposure.",
+      "when": "Abandoned places, secrets, memory and a slow, hushed track.",
+      "colours": [
+        "#F0D8A0",
+        "#7A5C3A",
+        "#0F0B08"
+      ],
+      "explanation": {
+        "en": "Thin sharp beams of daylight pierce a dark dusty space, with motes floating in each ray and deep shadow between.",
+        "ru": "Тонкие резкие лучи дня пронзают тёмное пыльное пространство, в каждом луче плавают пылинки, а между ними густая тень."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    }
+  ]
+}

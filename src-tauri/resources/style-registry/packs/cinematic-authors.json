@@ -1,0 +1,72 @@
+{
+  "id": "cinematic-authors",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "storybook-pastels",
+      "type": "grading",
+      "label": {
+        "en": "Storybook pastels",
+        "ru": "Пастельная сказка"
+      },
+      "family": "cinematic-authors",
+      "description": "GRADING: soft storybook pastels, pink, mint and mustard in balanced harmony, gentle low contrast, clean bright whites, airy lifted shadows and smooth tidy colour with almost no grain; no dark crushed blacks, no harsh saturation and no gritty texture.",
+      "when": "A whimsical, tender or nostalgic song, a children's tale.",
+      "colours": [
+        "#F6B8C8",
+        "#BFE3CF",
+        "#E2B94B"
+      ],
+      "explanation": {
+        "en": "Softens the palette into pink, mint and mustard pastels with clean whites and gentle contrast, for a tidy fairytale mood.",
+        "ru": "Смягчает палитру до розовых, мятных и горчичных пастельных тонов с чистыми белыми и мягким контрастом: сказочное настроение."
+      }
+    },
+    {
+      "key": "humid-neon",
+      "type": "grading",
+      "label": {
+        "en": "Humid neon",
+        "ru": "Влажный неон"
+      },
+      "family": "cinematic-authors",
+      "description": "GRADING: humid neon grade, saturated smeared greens and reds bleeding into each other, a warm damp murk in the mid-tones, glowing highlights with soft bloom, deep green-black shadows and heavy visible grain; no clean neutral colour and no dry crisp finish.",
+      "when": "Night streets, longing, a sultry or nostalgic city song.",
+      "colours": [
+        "#2FE08A",
+        "#E8344A",
+        "#0C1F18"
+      ],
+      "explanation": {
+        "en": "Smears saturated green and red together with heavy grain and glowing highlights, giving a damp, sticky, nostalgic night feel.",
+        "ru": "Размазывает насыщенные зелёный и красный друг в друга, добавляя крупное зерно и светящиеся блики: влажное, липкое ночное настроение."
+      },
+      "provides": [
+        "color:vivid"
+      ]
+    },
+    {
+      "key": "noir-black-and-white",
+      "type": "grading",
+      "label": {
+        "en": "Noir black and white",
+        "ru": "Нуар чёрно-белый"
+      },
+      "family": "cinematic-authors",
+      "description": "GRADING: strictly black and white, hard high contrast, deep inky blacks swallowing the shadows, bright silver highlights and a narrow band of mid-greys, crisp tonal separation with fine grain; no colour, no tint and no soft lifted blacks.",
+      "when": "Crime, a dark confession, a smoky late-night song.",
+      "colours": [
+        "#E6E6E6",
+        "#7A7A7A",
+        "#050505"
+      ],
+      "explanation": {
+        "en": "Makes the picture strictly black and white with hard contrast, inky blacks and bright silver highlights, for a stark noir mood.",
+        "ru": "Делает кадр строго чёрно-белым с жёстким контрастом, чернильными чёрными и яркими серебристыми светами: суровое нуарное настроение."
+      },
+      "provides": [
+        "color:mono"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "glass-optics-layers",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "through-wet-glass",
+      "type": "optics",
+      "label": {
+        "en": "Through wet glass",
+        "ru": "Сквозь мокрое стекло"
+      },
+      "family": "glass-optics-layers",
+      "description": "OPTICS: photographed through a cool dark windowpane dotted with fine condensation droplets and thin rain streaks in the immediate foreground slightly out of focus, framing the clear interior subject beyond the glass barrier; no fogged-over subject, no sharp focus on the droplets and no wide-angle distortion.",
+      "when": "Rain, longing, a lonely scene seen from outside.",
+      "colours": [
+        "#8FA3B5",
+        "#3C4C5C",
+        "#10161D"
+      ],
+      "explanation": {
+        "en": "Puts a rainy, beaded window between the viewer and the subject, with soft droplets up front and a clear view beyond.",
+        "ru": "Между зрителем и героем окажется мокрое окно с каплями и струйками дождя, размытыми на переднем плане, а за ним всё чётко."
+      }
+    },
+    {
+      "key": "through-a-prism",
+      "type": "optics",
+      "label": {
+        "en": "Through a prism",
+        "ru": "Сквозь призму"
+      },
+      "family": "glass-optics-layers",
+      "description": "OPTICS: a glass prism held at the edge of the lens, rainbow fractures of spectral colour streaking in from one side, a doubled ghost of the subject offset along that edge, the rest of the frame left clear and sharp; no full-frame kaleidoscope and no blur over the centre.",
+      "when": "Dreamy, psychedelic or shimmering songs about light and wonder.",
+      "colours": [
+        "#F06FB0",
+        "#6FE0F0",
+        "#2A2250"
+      ],
+      "explanation": {
+        "en": "Adds rainbow streaks and a faint doubled ghost along one edge, while the centre of the picture stays clear.",
+        "ru": "С одного края появятся радужные лучи и слабый двойник изображения, а центр кадра останется чистым и резким."
+      }
+    },
+    {
+      "key": "through-frosted-glass",
+      "type": "optics",
+      "label": {
+        "en": "Through frosted glass",
+        "ru": "Сквозь матовое стекло"
+      },
+      "family": "glass-optics-layers",
+      "description": "OPTICS: photographed through a partly frosted pane, a soft milky diffusion veiling much of the frame and swallowing fine detail, with one clear patch where the subject shows through sharply, faint grain of the glass surface and smooth gradual transitions between hazy and clear; no uniform blur and no fully clear view.",
+      "when": "Secrets, privacy, a half-hidden figure or a muted memory.",
+      "colours": [
+        "#E6EEF0",
+        "#A9BCC4",
+        "#46565E"
+      ],
+      "explanation": {
+        "en": "Veils most of the picture in milky frosted haze and leaves one clear spot where the subject can be seen.",
+        "ru": "Большая часть кадра скроется за молочной матовой дымкой, и лишь в одном чистом месте будет отчётливо виден герой."
+      }
+    },
+    {
+      "key": "foreground-blur",
+      "type": "optics",
+      "label": {
+        "en": "Foreground blur",
+        "ru": "Размытый передний план"
+      },
+      "family": "glass-optics-layers",
+      "description": "OPTICS: shot through leaves or a fence held close to the lens, soft out-of-focus shapes drifting across the edges and corners of the frame, large creamy blurred bars and blobs framing the sharp subject in the middle, shallow depth of field; no sharp foreground objects and no blur on the subject.",
+      "when": "A secret watched from afar, a voyeuristic or intimate scene.",
+      "colours": [
+        "#6E8F4E",
+        "#C9D6A0",
+        "#1B2A18"
+      ],
+      "explanation": {
+        "en": "Frames the sharp subject with big soft blurred shapes at the edges, as if peering through leaves or a fence.",
+        "ru": "По краям кадра появятся крупные мягкие размытые силуэты, будто смотришь сквозь листву или забор, а сам герой останется чётким."
+      }
+    },
+    {
+      "key": "window-reflection",
+      "type": "optics",
+      "label": {
+        "en": "Window reflection",
+        "ru": "Отражение в стекле"
+      },
+      "family": "glass-optics-layers",
+      "description": "OPTICS: shot through a shop or car window, a faint transparent reflection of the street laid over the scene, ghostly shapes of lamps and windows mingling with the subject, slight glass sheen and a soft loss of contrast where the reflection is strongest; no opaque reflection, no mirror-clear view and no legible signs.",
+      "when": "City loneliness, a ride at night, a double-exposed urban mood.",
+      "colours": [
+        "#B7C4CC",
+        "#6A7C88",
+        "#242B33"
+      ],
+      "explanation": {
+        "en": "Lays a faint ghostly reflection of the street over the subject, as if seen through a shop or car window.",
+        "ru": "Поверх героя ляжет слабое призрачное отражение улицы, будто смотришь через витрину или окно машины."
+      }
+    }
+  ]
+}

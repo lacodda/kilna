@@ -1,0 +1,89 @@
+{
+  "id": "print-filters",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "cross-process-grade",
+      "type": "grading",
+      "label": {
+        "en": "Cross-processed",
+        "ru": "Кросс-процесс"
+      },
+      "family": "print-filters",
+      "description": "GRADING: cross-processed look, yellow-green pushed into the highlights and cyan into the shadows, strongly saturated colour with unnatural shifts, high contrast with crushed darks, slightly blown bright areas and visible grain; no natural skin tones and no gentle muted palette.",
+      "when": "Street, summer chaos, a lo-fi or indie picture.",
+      "colours": [
+        "#C9D63A",
+        "#2FB8B0",
+        "#142226"
+      ],
+      "explanation": {
+        "en": "Shifts colour in a wild, unnatural way: acid yellow-green highlights, cyan shadows, strong saturation and punchy contrast.",
+        "ru": "Сдвигает цвета резко и неестественно: кислотно-жёлтые блики, голубые тени, сильная насыщенность и жёсткий контраст."
+      },
+      "provides": [
+        "color:vivid"
+      ]
+    },
+    {
+      "key": "sepia-toned",
+      "type": "grading",
+      "label": {
+        "en": "Sepia toning",
+        "ru": "Тонирование сепией"
+      },
+      "family": "print-filters",
+      "description": "GRADING: toned monochrome print, a single warm brown sepia tone over a black-and-white image, soft aged highlights the colour of old paper, mid-browns blending into deep umber blacks, gentle contrast and a faint grain; no true colour, no cool tones and no clean white.",
+      "when": "History, an old letter, a vintage or nostalgic song.",
+      "colours": [
+        "#E3CDA3",
+        "#8A5E3B",
+        "#2B1D14"
+      ],
+      "explanation": {
+        "en": "Tints a black-and-white picture in warm brown with creamy aged highlights, like an old toned print.",
+        "ru": "Окрашивает чёрно-белый кадр в тёплый коричневый с кремовыми состаренными светами, как старый тонированный отпечаток."
+      }
+    },
+    {
+      "key": "cyanotype",
+      "type": "grading",
+      "label": {
+        "en": "Cyanotype",
+        "ru": "Цианотипия"
+      },
+      "family": "print-filters",
+      "description": "GRADING: cyanotype print, the picture reduced to deep blue tones only, from rich dark ink-blue shadows through mid-blues to pale paper-white highlights, soft chalky contrast and a faint paper grain; no other hue, no warm colour and no true black.",
+      "when": "Botanical, dreamy or old-science pictures, a quiet ambient song.",
+      "colours": [
+        "#E8F0F5",
+        "#1F4E8C",
+        "#0B1E3A"
+      ],
+      "explanation": {
+        "en": "Reduces everything to deep blue on pale paper white, like a classic blueprint-style photographic print with soft chalky contrast.",
+        "ru": "Сводит всё к глубокому синему на бледно-белой бумаге, как классический синий фотоотпечаток с мягким меловым контрастом."
+      }
+    },
+    {
+      "key": "riso-duotone",
+      "type": "grading",
+      "label": {
+        "en": "Risograph duotone",
+        "ru": "Ризограф-дуотон"
+      },
+      "family": "print-filters",
+      "description": "GRADING: flat two-ink duotone, only hot pink and bright blue, overlapping into a deeper violet where they meet, solid grainy halftone texture, slightly misregistered layers and bare paper-white highlights; no third colour, no smooth gradients and no photographic realism.",
+      "when": "Zines, indie pop, a playful print-style cover.",
+      "colours": [
+        "#FF5C9A",
+        "#2F5BFF",
+        "#F4EFE6"
+      ],
+      "explanation": {
+        "en": "Limits the picture to two flat inks, pink and blue, with grainy texture and slightly shifted layers like a hand-printed poster.",
+        "ru": "Ограничивает кадр двумя плоскими красками, розовой и синей, с зернистой текстурой и слегка сдвинутыми слоями, как на печатном плакате."
+      }
+    }
+  ]
+}

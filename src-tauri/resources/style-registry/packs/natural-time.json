@@ -1,0 +1,69 @@
+{
+  "id": "natural-time",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "overcast-day",
+      "type": "lighting",
+      "label": {
+        "en": "Overcast day",
+        "ru": "Пасмурный день"
+      },
+      "family": "natural-time",
+      "description": "LIGHTING: soft shadowless overcast skylight, a vast even diffusion from the whole sky above, neutral grey-white and quiet, forms read by gentle tonal change rather than shadow, a flat calm luminosity with no bright spot anywhere; very low contrast, without direct sun, cast shadows or glowing highlights.",
+      "when": "A calm, restrained picture outdoors on a plain grey day.",
+      "colours": [
+        "#C9CDD0",
+        "#8E9499",
+        "#4A5055"
+      ],
+      "explanation": {
+        "en": "Even, shadowless skylight from the whole sky: nothing glows, nothing is cast, and the picture stays quiet, soft and low in contrast.",
+        "ru": "Ровный рассеянный свет всего неба: без теней и бликов, картинка выходит тихой, мягкой и малоконтрастной."
+      }
+    },
+    {
+      "key": "first-light",
+      "type": "lighting",
+      "label": {
+        "en": "First light",
+        "ru": "Первый свет"
+      },
+      "family": "natural-time",
+      "description": "LIGHTING: cool blue pre-dawn light, dim and wide from a sky not yet lit, turning faintly pink low on the horizon side, shadows barely formed and very low contrast, a still hushed air with a thin cold haze; no direct sun, no warm glare and no hard shadow edges.",
+      "when": "A quiet morning before sunrise, a waking, a slow opening verse.",
+      "colours": [
+        "#6F8FBF",
+        "#E3A7B8",
+        "#1E2840"
+      ],
+      "explanation": {
+        "en": "Cold blue light before sunrise, with a faint pink glow on the horizon side. Shadows barely form, contrast stays very low, the mood is hushed.",
+        "ru": "Холодный синий свет перед рассветом с едва розовой полосой у горизонта. Тени почти не видны, контраст очень низкий, настроение тихое."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "moonlight",
+      "type": "lighting",
+      "label": {
+        "en": "Moonlight",
+        "ru": "Лунный свет"
+      },
+      "family": "natural-time",
+      "description": "LIGHTING: cold silver-blue moonlight falling from high to one side, soft-edged deep shadows, a dark night around with only the lit planes glowing pale, slow gentle falloff into blue-black and a faint chill in the air; no warm lamp light and no daylight fill.",
+      "when": "Night, a lullaby, a lonely or dreamlike song.",
+      "colours": [
+        "#A9BCD6",
+        "#4F6A94",
+        "#0A1020"
+      ],
+      "explanation": {
+        "en": "Cold silver-blue light from a high moon on one side. Deep soft shadows, a dark night, and only the lit surfaces glow pale.",
+        "ru": "Холодный серебристо-синий свет высокой луны сбоку. Глубокие мягкие тени, тёмная ночь, бледно светятся только освещённые плоскости."
+      }
+    }
+  ]
+}
