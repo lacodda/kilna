@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.199.0] - 2026-12-15
+
+### Bug Fixes
+- Draw the checks bar's chevron in an ink, and open the register in its test
+
+### Features
+- Give the text its room on Versions, and stop cutting labels
+
 ## [0.198.0] - 2026-12-15
 
 ### Features
