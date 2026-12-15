@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.203.0] - 2026-12-15
+
+### Features
+- Fill boards, register, lab, cover board and storyboard
+- Give a portable copy links of its own
+- Give Poetry and Newsletter words of their own
+- Edit who reads the canon and how cards are tied
+- Carry the cover and the frame in a parcel
+
+### Testing
+- Write the frontend fixtures of the reworded crafts again
+
 ## [0.202.0] - 2026-12-15
 
 ### Features
