@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.204.0] - 2026-12-15
+
+### Bug Fixes
+- Keep the names that tell rows apart readable
+- Open a new work in the editor of its first version
+- Give the change chip and the row star room of their own
+- Open the work from the name on a decision card
+- Lower the card header over the overview
+- Take the welcome through to the first work
+
 ## [0.203.0] - 2026-12-15
 
 ### Features
