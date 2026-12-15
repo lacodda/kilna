@@ -1,0 +1,66 @@
+{
+  "id": "living-light",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "fluorescent-flicker",
+      "type": "motion-world",
+      "label": {
+        "en": "Rare fluorescent flicker",
+        "ru": "Редкое мигание ламп"
+      },
+      "family": "living-light",
+      "description": "MOTION: a fluorescent tube stutters off and on in a quick double flicker once every few seconds, then holds steady at full brightness until the next stutter, while everything the tube does not light holds still.",
+      "when": "A flickering tube on a ceiling or wall, something cheap and uneasy.",
+      "explanation": {
+        "en": "A fluorescent tube stutters off and on briefly every few seconds, then burns steadily again, while the rest of the picture stays calm.",
+        "ru": "Лампа дневного света коротко моргает раз в несколько секунд и снова горит ровно, а остальная картинка остаётся спокойной."
+      }
+    },
+    {
+      "key": "neon-hum-pulse",
+      "type": "motion-world",
+      "label": {
+        "en": "Neon hum",
+        "ru": "Гудящий неон"
+      },
+      "family": "living-light",
+      "description": "MOTION: a neon glow pulses very softly brighter and dimmer at a slow even rhythm, never going fully dark, each swell returning smoothly to where it began, while everything the glow does not light holds still.",
+      "when": "A late bar, a motel sign, a slow song with a steady pulse.",
+      "explanation": {
+        "en": "A neon sign breathes gently, a little brighter and a little dimmer at a slow rhythm, and never goes out.",
+        "ru": "Неоновая вывеска мягко дышит: чуть ярче, чуть тусклее в медленном ритме, и никогда не гаснет."
+      }
+    },
+    {
+      "key": "candle-tremor",
+      "type": "motion-world",
+      "label": {
+        "en": "Candle tremor",
+        "ru": "Дрожание свечи"
+      },
+      "family": "living-light",
+      "description": "MOTION: candle flames tremble and lean slightly in small gentle motions, their glow wavering softly on nearby surfaces at a continuous even pace throughout the loop, while everything the flames do not touch holds still.",
+      "when": "A vigil, a quiet confession, an intimate slow song.",
+      "explanation": {
+        "en": "Candle flames tremble and lean a little, and their glow wavers on nearby surfaces without pause, while the rest stays still.",
+        "ru": "Огоньки свечей дрожат и чуть клонятся, а их свет непрерывно колеблется на соседних поверхностях, всё остальное неподвижно."
+      }
+    },
+    {
+      "key": "projector-shimmer",
+      "type": "motion-world",
+      "label": {
+        "en": "Projector beam",
+        "ru": "Луч проектора"
+      },
+      "family": "living-light",
+      "description": "MOTION: the beam of a film projector shimmers in the air, its glow flickering faintly at a steady frame rhythm with fine specks drifting through it, while everything outside the beam holds still.",
+      "when": "Old film, memory, a nostalgic song about the past.",
+      "explanation": {
+        "en": "The beam of a film projector shimmers in the air and flickers faintly at a steady frame rhythm, with tiny specks floating in it.",
+        "ru": "Луч кинопроектора мерцает в воздухе и слабо подрагивает в ровном кадровом ритме, а в нём плывут мелкие пылинки."
+      }
+    }
+  ]
+}

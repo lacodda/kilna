@@ -1,0 +1,66 @@
+{
+  "id": "machines-and-city",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "vinyl-spin",
+      "type": "motion-world",
+      "label": {
+        "en": "Turning record",
+        "ru": "Вращающаяся пластинка"
+      },
+      "family": "machines-and-city",
+      "description": "MOTION: a vinyl record turns on its turntable at a constant slow speed, the sheen sliding round its grooves in a smooth continuous circle that repeats without a visible jump, while everything the record does not touch holds still.",
+      "when": "A song about music itself, an old record, a warm lo-fi mood.",
+      "explanation": {
+        "en": "A vinyl record turns on a turntable at a constant speed, with a sheen sliding round the grooves, while everything else stays still.",
+        "ru": "Виниловая пластинка вращается на проигрывателе с постоянной скоростью, по бороздкам скользит блик, всё остальное неподвижно."
+      }
+    },
+    {
+      "key": "pendulum-swing",
+      "type": "motion-world",
+      "label": {
+        "en": "Pendulum clock",
+        "ru": "Маятник часов"
+      },
+      "family": "machines-and-city",
+      "description": "MOTION: the pendulum of a clock swings in an even slow arc, once to each side over the loop, passing its lowest point at a steady rhythm so the loop repeats without a visible jump, while the clock case and everything else holds still.",
+      "when": "Time passing, waiting, a song counting down to something.",
+      "explanation": {
+        "en": "A clock pendulum swings in an even slow arc, once each way with every beat, while the clock and everything else stays still.",
+        "ru": "Маятник часов качается ровной медленной дугой, по разу в каждую сторону на каждый такт, а всё остальное неподвижно."
+      }
+    },
+    {
+      "key": "crt-scanlines",
+      "type": "motion-world",
+      "label": {
+        "en": "CRT scanlines",
+        "ru": "Строки кинескопа"
+      },
+      "family": "machines-and-city",
+      "description": "MOTION: faint scanlines and a soft rolling bar crawl slowly down the screen at a steady pace, one bar leaving as the next enters so the loop repeats without a visible jump, while everything the screen does not carry holds still.",
+      "when": "Old screens, a retro or lonely night, a song about signal and noise.",
+      "explanation": {
+        "en": "Faint scanlines and a soft bar crawl slowly down an old tube screen at a steady pace, while everything else stays still.",
+        "ru": "Тонкие строки и мягкая полоса медленно ползут вниз по экрану старого кинескопа в ровном темпе, всё остальное неподвижно."
+      }
+    },
+    {
+      "key": "traffic-bokeh",
+      "type": "motion-world",
+      "label": {
+        "en": "Passing traffic lights",
+        "ru": "Огни проезжающих машин"
+      },
+      "family": "machines-and-city",
+      "description": "MOTION: soft out-of-focus headlights and taillights slide past in the background every few seconds, drifting evenly across the frame and leaving it, while everything the passing lights do not touch holds still.",
+      "when": "A city at night, a long drive home, a restless urban song.",
+      "explanation": {
+        "en": "Soft blurred headlights and taillights slide past in the background every few seconds, while the foreground stays still.",
+        "ru": "Мягкие расплывчатые фары и задние огни скользят мимо на заднем плане раз в несколько секунд, передний план неподвижен."
+      }
+    }
+  ]
+}

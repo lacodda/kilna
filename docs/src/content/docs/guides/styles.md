@@ -224,7 +224,11 @@ v0.213 there are eighty-two: sixteen lights, twenty optics and eleven grades,
 the light under *Angles and light* and the lens and the grade under *Optics
 and grading*, where the film stocks now stand too. Projected light and
 shooting through glass came from what the catalogue filed as layering, which
-the built frame has done since v0.135. The picture packs set their contracts: a monochrome style brings `color:mono`, a
+the built frame has done since v0.135. Since v0.215 there are ninety-three:
+eight motion packs bring thirty-one movements - the air and the wind, a hand
+and what it holds, the face, living light, water, machines and camera
+reveals - and every move of *Camera moves* now says it moves the camera, so a
+loop whose camera holds still leaves it out and says why. The picture packs set their contracts: a monochrome style brings `color:mono`, a
 place needs `scenery:yes`, a look needs a person shown to the bust. Whoever
 keeps a registry of their own runs `node tools/style-registry.mjs` after
 editing a pack: it writes each pack's digest, count and date into

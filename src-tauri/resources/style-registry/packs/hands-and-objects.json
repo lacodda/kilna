@@ -1,0 +1,82 @@
+{
+  "id": "hands-and-objects",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "umbrella-grip-rain",
+      "type": "motion-subject",
+      "label": {
+        "en": "Umbrella in the rain",
+        "ru": "Зонт под дождём"
+      },
+      "family": "hands-and-objects",
+      "description": "MOTION: the hand on the umbrella handle shifts its grip slightly once per loop and settles back to where it began while rain runs off the canopy in steady thin streams, and the body stays still.",
+      "when": "A rainy walk, a figure under an umbrella, a quiet city song.",
+      "explanation": {
+        "en": "The hand on the umbrella handle shifts its grip a little once and returns, as rain runs off the canopy, and the body stays still.",
+        "ru": "Рука на ручке зонта один раз слегка меняет хват и возвращается, пока дождь стекает с купола, а тело остаётся неподвижным."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:waist"
+      ]
+    },
+    {
+      "key": "page-corner-flutter",
+      "type": "motion-subject",
+      "label": {
+        "en": "Page corner flutter",
+        "ru": "Трепет страницы"
+      },
+      "family": "hands-and-objects",
+      "description": "MOTION: the corner of the page held in the hands lifts and flutters in a faint draught every few seconds, then settles back flat, while the hands, the reader and everything else stay still.",
+      "when": "A reader, a letter, a library, a thoughtful and intimate song.",
+      "explanation": {
+        "en": "The corner of a page in the hands lifts and flutters in a faint draught every few seconds, then lies flat again.",
+        "ru": "Уголок страницы в руках приподнимается и трепещет от слабого сквозняка каждые несколько секунд, а потом снова ложится ровно."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:waist"
+      ]
+    },
+    {
+      "key": "fingers-tapping-slow",
+      "type": "motion-subject",
+      "label": {
+        "en": "Slow tapping fingers",
+        "ru": "Медленный стук пальцами"
+      },
+      "family": "hands-and-objects",
+      "description": "MOTION: fingers tap slowly on a table or a knee in an even unhurried rhythm, one small soft tap after another, while the wrist, arm and the rest of the body stay calm.",
+      "when": "Waiting, nerves held back, a slow song with a steady pulse.",
+      "explanation": {
+        "en": "Fingers tap slowly on a table or a knee in an even, unhurried rhythm, a quiet sign of waiting, while the body stays calm.",
+        "ru": "Пальцы медленно постукивают по столу или колену ровным неспешным ритмом, тихий знак ожидания, а тело остаётся спокойным."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:waist"
+      ]
+    },
+    {
+      "key": "cigarette-ash-ember",
+      "type": "motion-subject",
+      "label": {
+        "en": "Cigarette ember",
+        "ru": "Тлеющая сигарета"
+      },
+      "family": "hands-and-objects",
+      "description": "MOTION: the ember of the cigarette held low glows slowly brighter and dimmer at an even pace while a thin thread of smoke rises, and the hand and body stay still.",
+      "when": "A night, a doorway, a worn-out verse after something has ended.",
+      "explanation": {
+        "en": "The ember of a cigarette held low slowly glows brighter and dimmer while a thin thread of smoke rises, and the hand stays still.",
+        "ru": "Огонёк опущенной сигареты медленно разгорается и тускнеет, тонкая нить дыма поднимается вверх, а рука остаётся неподвижной."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    }
+  ]
+}

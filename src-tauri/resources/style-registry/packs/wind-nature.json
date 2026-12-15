@@ -1,0 +1,72 @@
+{
+  "id": "wind-nature",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "grass-waves",
+      "type": "motion-atmosphere",
+      "label": {
+        "en": "Waves in the grass",
+        "ru": "Волны по траве"
+      },
+      "family": "wind-nature",
+      "description": "MOTION: wind runs through the tall grass in slow broad waves that travel across the field every few seconds, each blade bending and springing back, while everything the wind does not touch holds still.",
+      "when": "A field, an open summer, a wide calm landscape behind a singer.",
+      "explanation": {
+        "en": "Slow waves of wind roll through the tall grass and cross the field every few seconds, and the blades bend and spring back.",
+        "ru": "Ветер пробегает по высокой траве медленными широкими волнами каждые несколько секунд, и стебли наклоняются и выпрямляются."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "leaves-falling",
+      "type": "motion-atmosphere",
+      "label": {
+        "en": "Falling leaves",
+        "ru": "Падающие листья"
+      },
+      "family": "wind-nature",
+      "description": "MOTION: a few dry leaves fall and turn slowly through the air at an unhurried pace, one every few seconds, each drifting on its own gentle path and leaving the frame, while everything the leaves do not touch holds still.",
+      "when": "Autumn, a farewell, a song about time passing.",
+      "explanation": {
+        "en": "A few dry leaves come down one at a time, turning slowly on their own paths, and the rest of the scene does not move.",
+        "ru": "Несколько сухих листьев опускаются по одному, медленно кружась каждый по своей дорожке, а остальная сцена не двигается."
+      }
+    },
+    {
+      "key": "branches-swaying",
+      "type": "motion-atmosphere",
+      "label": {
+        "en": "Swaying branches",
+        "ru": "Качающиеся ветви"
+      },
+      "family": "wind-nature",
+      "description": "MOTION: branches and their leaves sway gently in a light steady wind, moving together in slow soft arcs and returning to rest, while the trunk and everything else holds still.",
+      "when": "A park, a garden, a forest edge, a soft and easy verse.",
+      "explanation": {
+        "en": "Branches and leaves sway gently in a light wind, in slow arcs that return to rest, while the trunk and the ground stay still.",
+        "ru": "Ветви и листья мягко качаются на лёгком ветру, медленно уходя в сторону и возвращаясь, а ствол и земля остаются неподвижными."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "eaves-drips",
+      "type": "motion-atmosphere",
+      "label": {
+        "en": "Drips from the eaves",
+        "ru": "Капли с карниза"
+      },
+      "family": "wind-nature",
+      "description": "MOTION: single drops gather and fall from the eaves edge at a slow irregular rhythm, each swelling, letting go and dropping straight down, while everything the drops do not touch holds still.",
+      "when": "The quiet after rain, a doorway, a gentle and lonely verse.",
+      "explanation": {
+        "en": "Single drops gather on the edge of the eaves or an umbrella and fall one by one at a slow, uneven rhythm after the rain.",
+        "ru": "Отдельные капли собираются на краю карниза или зонта и падают одна за другой в медленном неровном ритме после дождя."
+      }
+    }
+  ]
+}

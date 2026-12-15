@@ -1,0 +1,90 @@
+{
+  "id": "camera-reveals",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "pull-back-reveal",
+      "type": "motion-camera",
+      "label": {
+        "en": "Pull-back reveal",
+        "ru": "Отъезд с раскрытием"
+      },
+      "family": "camera-reveals",
+      "description": "MOTION: the camera pulls slowly straight back from the subject at a constant speed, revealing more of the place over the whole loop, with no pan or tilt and without any shake.",
+      "when": "A loneliness that grows, an ending, a verse that opens into a chorus.",
+      "explanation": {
+        "en": "The camera pulls slowly straight back at a constant speed, so more of the place slowly comes into view around the subject.",
+        "ru": "Камера медленно и ровно отъезжает назад по прямой, и вокруг героя постепенно открывается всё больше места."
+      },
+      "provides": [
+        "camera:moving"
+      ],
+      "conflicts": [
+        "camera:static"
+      ]
+    },
+    {
+      "key": "tilt-up-reveal",
+      "type": "motion-camera",
+      "label": {
+        "en": "Tilt-up reveal",
+        "ru": "Раскрытие вверх"
+      },
+      "family": "camera-reveals",
+      "description": "MOTION: the camera tilts slowly up from the ground to the subject once over the loop at an even pace, easing at both ends, with no pan, no zoom and never any shake or roll.",
+      "when": "An entrance, a rising feeling, a figure shown from the ground up.",
+      "explanation": {
+        "en": "The camera tilts slowly upward from the ground to the subject once, smoothly easing at both ends, with no sideways movement.",
+        "ru": "Камера медленно наклоняется вверх от земли к герою один раз, плавно начиная и заканчивая движение, без боковых смещений."
+      },
+      "provides": [
+        "camera:moving"
+      ],
+      "conflicts": [
+        "camera:static"
+      ]
+    },
+    {
+      "key": "dolly-zoom",
+      "type": "motion-camera",
+      "label": {
+        "en": "Dolly zoom",
+        "ru": "Наезд с зумом"
+      },
+      "family": "camera-reveals",
+      "description": "MOTION: the camera dollies in while zooming out at a matching pace, once over the loop, so the subject holds its size and the background stretches, with no pan or tilt and never any shake.",
+      "when": "A shock, a realisation, the floor dropping away under a quiet scene.",
+      "explanation": {
+        "en": "The camera moves in while zooming out, so the subject keeps its size and the background stretches once over the loop.",
+        "ru": "Камера наезжает и одновременно отдаляет зум, поэтому герой сохраняет размер, а фон растягивается, один раз за цикл."
+      },
+      "provides": [
+        "camera:moving"
+      ],
+      "conflicts": [
+        "camera:static"
+      ]
+    },
+    {
+      "key": "top-down-drift",
+      "type": "motion-camera",
+      "label": {
+        "en": "Top-down drift",
+        "ru": "Дрейф сверху"
+      },
+      "family": "camera-reveals",
+      "description": "MOTION: the camera looks straight down from above and drifts slowly across the scene at a constant pace, with no tilt, no zoom and no shake or roll throughout the loop.",
+      "when": "A table, a map, a bird's-eye view, a calm observing song.",
+      "explanation": {
+        "en": "The camera looks straight down from above and drifts slowly across the scene at a constant pace, with no turning or zooming.",
+        "ru": "Камера смотрит строго сверху вниз и медленно, с постоянной скоростью плывёт над сценой, без поворотов и зума."
+      },
+      "provides": [
+        "camera:moving"
+      ],
+      "conflicts": [
+        "camera:static"
+      ]
+    }
+  ]
+}

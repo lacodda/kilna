@@ -1,6 +1,6 @@
 {
   "id": "camera-moves",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "slow-push",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "The camera glides slowly closer to the subject in a straight line, smooth at both ends, building weight and attention.",
         "ru": "Камера плавно подъезжает к герою по прямой, мягко начиная и мягко останавливаясь, и нарастает ощущение важности."
-      }
+      },
+      "provides": [
+        "camera:moving"
+      ],
+      "conflicts": [
+        "camera:static"
+      ]
     },
     {
       "key": "handheld-drift",
@@ -30,7 +36,13 @@
       "explanation": {
         "en": "The camera sways slightly as if held in hands, giving a documentary, lived-in feel instead of a mounted shot.",
         "ru": "Камера слегка покачивается, как в руках оператора, и кадр выглядит живым и документальным, а не снятым со штатива."
-      }
+      },
+      "provides": [
+        "camera:moving"
+      ],
+      "conflicts": [
+        "camera:static"
+      ]
     },
     {
       "key": "crane-rise",
@@ -45,7 +57,13 @@
       "explanation": {
         "en": "The camera lifts slowly from the ground up and away, easing at both ends, and the whole scene opens below it.",
         "ru": "Камера медленно поднимается от земли вверх и прочь, плавно начиная и заканчивая, и сцена раскрывается внизу."
-      }
+      },
+      "provides": [
+        "camera:moving"
+      ],
+      "conflicts": [
+        "camera:static"
+      ]
     },
     {
       "key": "whip-pan",
@@ -60,7 +78,13 @@
       "explanation": {
         "en": "A very fast sideways turn of the camera that smears the frame into blur, like a cut hidden inside a movement.",
         "ru": "Очень быстрый поворот камеры в сторону, при котором кадр смазывается, как будто склейка спрятана внутри движения."
-      }
+      },
+      "provides": [
+        "camera:moving"
+      ],
+      "conflicts": [
+        "camera:static"
+      ]
     },
     {
       "key": "orbit",
@@ -75,7 +99,13 @@
       "explanation": {
         "en": "The camera circles the subject at eye height and the same distance, so the background slowly turns behind them.",
         "ru": "Камера кружит вокруг героя на уровне глаз на одном расстоянии, и фон медленно поворачивается позади него."
-      }
+      },
+      "provides": [
+        "camera:moving"
+      ],
+      "conflicts": [
+        "camera:static"
+      ]
     }
   ]
 }

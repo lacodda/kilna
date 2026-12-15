@@ -1,0 +1,69 @@
+{
+  "id": "water-in-motion",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "sea-swell",
+      "type": "motion-world",
+      "label": {
+        "en": "Distant swell",
+        "ru": "Далёкая зыбь"
+      },
+      "family": "water-in-motion",
+      "description": "MOTION: a slow distant sea swell lifts and lowers the line of the water in long even waves, each rise and fall taking several seconds and repeating at a steady rhythm, while everything above the water holds still.",
+      "when": "An open horizon, longing, a wide and unhurried song.",
+      "explanation": {
+        "en": "Far out on the sea, long slow waves lift and lower the water line in an even rhythm, while everything else stays still.",
+        "ru": "Вдали по морю идут длинные медленные волны, поднимая и опуская линию воды в ровном ритме, всё остальное неподвижно."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "condensation-wipe",
+      "type": "motion-world",
+      "label": {
+        "en": "Wiped condensation",
+        "ru": "Стёртый конденсат"
+      },
+      "family": "water-in-motion",
+      "description": "MOTION: condensation slowly fogs back over a clear patch wiped through the window, its edges creeping inward at an even slow pace and easing open again before the loop ends, while everything beyond the glass holds still.",
+      "when": "A cold morning, a held breath, someone who wiped the glass to look out.",
+      "explanation": {
+        "en": "Mist slowly creeps back over a clear patch wiped on a window, once during the loop, then the patch returns to where it began.",
+        "ru": "Запотевшее стекло медленно затягивается обратно над протёртым пятном, один раз за цикл, а затем пятно возвращается к исходному виду."
+      }
+    },
+    {
+      "key": "caustics-on-wall",
+      "type": "motion-world",
+      "label": {
+        "en": "Water light on a wall",
+        "ru": "Блики воды на стене"
+      },
+      "family": "water-in-motion",
+      "description": "MOTION: rippling reflections of water dance slowly across the wall, their bright wavering lines folding and drifting at an even gentle pace throughout the loop, while everything the reflections do not touch holds still.",
+      "when": "A pool, a canal, a summer memory, a calm and dreamy song.",
+      "explanation": {
+        "en": "Rippling water reflections dance slowly across a wall or ceiling, folding and drifting without pause, while everything else stays still.",
+        "ru": "Рябые отражения воды медленно танцуют по стене или потолку, складываясь и плывя без остановки, всё остальное неподвижно."
+      }
+    },
+    {
+      "key": "bubbles-rising",
+      "type": "motion-world",
+      "label": {
+        "en": "Rising bubbles",
+        "ru": "Поднимающиеся пузырьки"
+      },
+      "family": "water-in-motion",
+      "description": "MOTION: small bubbles rise steadily in thin lines through the water, each line continuing without a break at an even pace throughout the loop, while everything the bubbles do not touch holds still.",
+      "when": "Underwater, a glass of something cold, a floating and weightless song.",
+      "explanation": {
+        "en": "Small bubbles rise through water or a glass in thin steady lines that never break, while the rest of the picture stays still.",
+        "ru": "Мелкие пузырьки поднимаются в воде или в стакане тонкими ровными нитями, не прерываясь, а остальная картинка неподвижна."
+      }
+    }
+  ]
+}
