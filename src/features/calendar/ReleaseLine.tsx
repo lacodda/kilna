@@ -37,6 +37,10 @@ interface Props {
   onOpen: () => void
   /** Drawn as the thing under the pointer rather than as a line on a day. */
   carried?: boolean
+  /** The title as a narrow day shows it: the start it shares with another
+   *  title of the month folded away (v0.204). The hover and the preview say
+   *  it whole. Absent, the title whole. */
+  shown?: string
 }
 
 /**
@@ -63,7 +67,16 @@ interface Props {
  * The same line everywhere a release is drawn on the calendar: the month, the
  * week, the agenda, and the copy that travels under the pointer.
  */
-export function ReleaseLine({ slot, date, now, dragging, onGrab, onOpen, carried = false }: Props) {
+export function ReleaseLine({
+  slot,
+  date,
+  now,
+  dragging,
+  onGrab,
+  onOpen,
+  carried = false,
+  shown,
+}: Props) {
   const covers = useCovers()
   const { t, i18n } = useTranslation()
   const profile = useProfile()
@@ -173,7 +186,7 @@ export function ReleaseLine({ slot, date, now, dragging, onGrab, onOpen, carried
         </>
       }
     >
-      {slot.work_title}
+      {shown ?? slot.work_title}
     </BigCalendarItem>
   )
 

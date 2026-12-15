@@ -122,10 +122,13 @@ function FindingRow({
             </span>
           )}
         </span>
-        <span className="flex min-w-0 items-center gap-1.5 pl-3.5 text-xs text-dim">
+        {/* The other work's title is all that tells two rows of one word
+            apart: it takes the line, and the day goes under it when it must
+            (v0.204) - truncated beside the day it read "Мет…". */}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 pl-3.5 text-xs text-dim">
           <Link
             to={`/works/${finding.neighbour_id}`}
-            className="truncate text-text no-underline hover:underline"
+            className="min-w-0 text-text no-underline [overflow-wrap:anywhere] hover:underline"
           >
             {finding.neighbour_title}
           </Link>

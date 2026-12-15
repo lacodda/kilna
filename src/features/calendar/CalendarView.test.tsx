@@ -276,6 +276,19 @@ describe('the calendar', () => {
     expect(screen.getByText(en.toast.releaseMoved)).toBeInTheDocument()
   })
 
+  // Walk of 15.12 (v0.204): "Кофе с при…" stood on three releases in a row.
+  it('tells apart on the month the releases whose titles begin alike', async () => {
+    const clip = workspace.releases.find((one) => one.id === IDS.youtube)!
+    clip.scheduled_at = '2026-09-24'
+    const { client } = renderApp('/calendar')
+    await settled(client)
+    const main = await screen.findByRole('main')
+    const audio = await within(main).findByText('Paper… — audio', { exact: true })
+    expect(within(main).getByText('Paper… (clip)', { exact: true })).toBeVisible()
+    // The hover still says the title whole.
+    expect(audio.closest('button')!.getAttribute('title')).toContain('Paper Lanterns — audio')
+  })
+
   it("wears its song's mark on the chip and says it in the chip's card", async () => {
     backend.answer('repeat_marks', () => [
       {
