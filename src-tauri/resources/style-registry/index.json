@@ -1476,6 +1476,60 @@
       "brick_count": 3,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/cinematic-authors.json"
+    },
+    {
+      "id": "grid-geometry",
+      "version": "1.0.0",
+      "digest": "b3c18905466d6626077028b31c44f5ebd3f5d8534ea1c3a13e4da0a93e41a9cc",
+      "title": {
+        "en": "Grids and thirds",
+        "ru": "Сетки и трети"
+      },
+      "description": {
+        "en": "Six frames that put the hero on a line of the grid: a third, a half or a corner, with the title in the space left over.",
+        "ru": "Шесть кадров, ставящих героя на линию сетки: на треть, на половину или в угол, а надпись - в оставшееся место."
+      },
+      "half": "picture",
+      "category": "composition",
+      "brick_count": 6,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/grid-geometry.json"
+    },
+    {
+      "id": "dramatic-symmetry",
+      "version": "1.0.0",
+      "digest": "ad967645af0a18196005e21cda10939bc8e1304df7ad7a91db405db6e37740d7",
+      "title": {
+        "en": "Symmetry and drama",
+        "ru": "Симметрия и драма"
+      },
+      "description": {
+        "en": "Four frames of force: the hero dead centre, a title behind the face, the eyes across the frame and a rising diagonal.",
+        "ru": "Четыре кадра напора: герой точно в центре, надпись за лицом, глаза во весь кадр и восходящая диагональ."
+      },
+      "half": "picture",
+      "category": "composition",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/dramatic-symmetry.json"
+    },
+    {
+      "id": "poster-framing",
+      "version": "1.0.0",
+      "digest": "21efc2a8b7542af13c581c04fc20bad419cb1782676bd4528a9284b2c0f43320",
+      "title": {
+        "en": "Poster frames",
+        "ru": "Афишные кадры"
+      },
+      "description": {
+        "en": "Six frames of a poster: a full-width headline, a banner along the bottom, scattered letters, a figure between two lines, a head over the edge and a title in front.",
+        "ru": "Шесть афишных кадров: заголовок во всю ширину, плашка снизу, рассыпанные буквы, фигура между двумя строками, голова за кромкой и надпись перед героем."
+      },
+      "half": "picture",
+      "category": "composition",
+      "brick_count": 6,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/poster-framing.json"
     }
   ]
 }

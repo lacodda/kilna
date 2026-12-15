@@ -116,6 +116,9 @@ pub struct LayoutOption {
 pub struct Preset {
     pub id: String,
     pub name: String,
+    /// The name in each language, for a frame a pack shipped (v0.214);
+    /// none for one the owner saved or renamed.
+    pub label: Option<Label>,
     pub favorite: bool,
 }
 
@@ -1032,6 +1035,7 @@ fn layouts(
                 preset: Some(Preset {
                     id: brick.id,
                     name: brick.name,
+                    label: brick.label,
                     favorite: brick.favorite,
                 }),
             }),
@@ -2069,6 +2073,38 @@ mod tests {
         assert!(
             matches!(refused, Err(crate::error::Error::Refused(ref r)) if r.code == "cover.colourNotHex"),
             "{refused:?}"
+        );
+    }
+
+    /// A frame a pack ships stands beside the layouts as a saved one does,
+    /// named in every language the pack names it in (v0.214).
+    #[test]
+    fn a_frame_a_pack_ships_is_offered_beside_the_layouts() {
+        let stage = stage();
+        let snapshot = crate::packs::snapshot_in_tree();
+        let registry = crate::packs::Registry::new(&snapshot, &crate::packs::NoCache);
+        let done = crate::packs::install_from(
+            &stage.conn,
+            &registry,
+            &crate::packs::Source::Builtin,
+            "dramatic-symmetry",
+            None,
+        )
+        .unwrap();
+        assert_eq!(done.added, 4);
+        let seen = view(&stage.conn, &stage.clip.id, None).unwrap();
+        assert_eq!(seen.layouts.len(), 12);
+        let centre = seen
+            .layouts
+            .iter()
+            .filter_map(|option| option.preset.as_ref())
+            .find(|preset| preset.name == "Dead centre")
+            .expect("the pack's frame is offered");
+        assert!(
+            matches!(&centre.label, Some(Label::PerLocale(words))
+                if words.get("ru").is_some_and(|word| !word.is_empty() && word != "Dead centre")),
+            "{:?}",
+            centre.label
         );
     }
 

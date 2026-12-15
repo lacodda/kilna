@@ -377,6 +377,14 @@ pub struct StyleBrickPatch {
     pub favorite: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub contract: Option<Contract>,
+    /// The frame, for a brick of a type made of frames (v0.214): a pack's
+    /// newer frame is given to a brick nobody changed, as its words are.
+    #[serde(
+        default,
+        deserialize_with = "crate::reversal::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub framing: Option<Option<crate::cover::Framing>>,
     /// The fingerprint of the set entry the brick now matches - written by
     /// "restore as in the set", so a restored brick reads untouched again.
     /// Travels in the log like any field; the window never sends it.
@@ -670,6 +678,17 @@ pub fn update_at(
     }
     if let Some(next) = patch.set_digest {
         set(&mut assignments, &mut values, "set_digest", Box::new(next));
+    }
+    if let Some(next) = patch.framing {
+        // A frame is held only by a brick whose type is made of frames.
+        if next.is_some()
+            && config.style_type(&type_key).map(|kind| kind.form)
+                != Some(crate::profile::config::StyleForm::Framing)
+        {
+            return Err(Error::refused("style.framingOfOtherForm").param("type", type_key.clone()));
+        }
+        let text = next.as_ref().map(serde_json::to_string).transpose()?;
+        set(&mut assignments, &mut values, "framing", Box::new(text));
     }
     if let Some(next) = patch.favorite {
         set(&mut assignments, &mut values, "favorite", Box::new(next));

@@ -31,6 +31,7 @@ import { Input } from '@/components/ui/input'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Spinner } from '@/components/ui/spinner'
 import { BrickDiff } from '@/features/styles/BrickDiff'
+import { SchemeView } from '@/features/cover/SchemeView'
 
 const HALVES = ['picture', 'motion', 'sound'] as const
 
@@ -300,7 +301,7 @@ function Opened({
  * pack's words, and given the pack's words back (v0.175).
  */
 function BrickRow({
-  one: { brick, standing, mine },
+  one: { brick, standing, mine, scheme },
   busy,
   onInstall,
 }: {
@@ -324,6 +325,10 @@ function BrickRow({
   return (
     <li className="flex flex-col gap-2 rounded-md border border-line p-2.5">
       <div className="flex items-start gap-3">
+        {/* A frame is shown as the constructor draws a layout (v0.214). */}
+        {scheme !== null && (
+          <SchemeView scheme={scheme} label={sayLabel(brick.label)} className="w-16 shrink-0" />
+        )}
         <div className="min-w-0 flex-1">
           <p className="text-sm">{sayLabel(brick.label)}</p>
           <p className="font-mono text-xs text-dim">{brick.description}</p>

@@ -441,7 +441,7 @@ describe('the title and the ground', () => {
           {
             framing: { ...FRAMED },
             scheme: SCHEME,
-            preset: { id: 'brick-preset', name: 'Pier at night', favorite: false },
+            preset: { id: 'brick-preset', name: 'Pier at night', label: null, favorite: false },
           },
         ],
       }),
@@ -453,6 +453,31 @@ describe('the title and the ground', () => {
       'true',
     )
     expect(screen.queryByRole('button', { name: en.cover.framing.savePreset })).toBeNull()
+  })
+
+  it('names a frame a pack shipped in the language of the window', async () => {
+    framed()
+    backend.answer('cover_view', () =>
+      builtView({
+        layouts: [
+          ...builtView().layouts,
+          {
+            framing: { ...FRAMED, size: 'large' },
+            scheme: SCHEME,
+            preset: {
+              id: 'brick-pack-frame',
+              name: 'stored name',
+              label: { en: 'Dead centre', ru: 'Russian name' },
+              favorite: false,
+            },
+          },
+        ],
+      }),
+    )
+    await openCover(IDS.audio)
+
+    expect(await screen.findByRole('button', { name: 'Dead centre' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'stored name' })).toBeNull()
   })
 
   it('takes a neighbour’s cover from the shortlist', async () => {
