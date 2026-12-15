@@ -1,0 +1,66 @@
+{
+  "id": "vinyl-edition",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "obi-strip-side",
+      "type": "dressing",
+      "label": {
+        "en": "OBI strip",
+        "ru": "Оби-полоса"
+      },
+      "family": "vinyl-edition",
+      "description": "Dressing framing element: a narrow vertical Japanese-edition OBI paper sash hugging one outer edge of the frame cleanly without covering the main subject[, carrying a tiny stacked label \"{brand}\" at the top][, serial index \"{num}\" in crisp monospace][ and compact caption \"{micro.0}\" vertically inside the band]. Flat matte paper print ink, tidy hairline border.",
+      "when": "For a record-sleeve look on covers of singles and albums with a Japanese-edition feel, such as city pop or ambient.",
+      "explanation": {
+        "en": "A narrow paper sash along one edge of the cover, with a small label, a serial number and a short vertical caption in flat print ink.",
+        "ru": "Узкая бумажная лента-оби вдоль одного края обложки: маленькая метка, серийный номер и короткая вертикальная подпись плоской печатной краской."
+      }
+    },
+    {
+      "key": "hype-sticker-shrinkwrap",
+      "type": "dressing",
+      "label": {
+        "en": "Hype sticker",
+        "ru": "Стикер на плёнке"
+      },
+      "family": "vinyl-edition",
+      "description": "Add a round printed sticker on glossy shrink-wrap over the cover[, carrying a short line \"{micro.0}\" in bold sans print], placed near a corner or beside the title, with a soft glare streak across the wrap, keeping clear of the main subject.",
+      "when": "For pop, club or reissue covers that should look like a freshly bought record still sealed in shrink-wrap.",
+      "explanation": {
+        "en": "A round sticker with a short line sits on glossy shrink-wrap, with a soft streak of glare across the cover, as on a sealed new record.",
+        "ru": "Круглый стикер с короткой фразой на глянцевой плёнке поверх обложки и мягкий блик по плёнке - как на новой запечатанной пластинке."
+      }
+    },
+    {
+      "key": "catalogue-number-corner",
+      "type": "dressing",
+      "label": {
+        "en": "Catalogue number",
+        "ru": "Каталожный номер"
+      },
+      "family": "vinyl-edition",
+      "description": "Add a tiny label code block in a top corner, set in crisp monospace in the same ink as the title[, a label name \"{brand}\"][ and a catalogue number \"{num}\"], like a record label catalogue mark, small and flat, clear of the frame edge and never covering the main subject.",
+      "when": "For album and single covers that should feel like a proper record release, from indie to jazz and techno.",
+      "explanation": {
+        "en": "A tiny block of label code in one top corner, a label name and a catalogue number in small monospace, like on a record sleeve.",
+        "ru": "Крошечный блок с кодом лейбла в верхнем углу: название лейбла и каталожный номер мелким моноширинным шрифтом, как на конверте пластинки."
+      }
+    },
+    {
+      "key": "shop-price-sticker",
+      "type": "dressing",
+      "label": {
+        "en": "Shop price sticker",
+        "ru": "Ценник магазина"
+      },
+      "family": "vinyl-edition",
+      "description": "Add a small peeling price sticker of a second-hand record shop in a lower corner, a slightly curled adhesive label of matte paper[ with a handwritten price \"{num}\" in marker ink], pressed flat near the frame edge and never covering the main subject.",
+      "when": "For nostalgic, lo-fi or crate-digging covers that should look like a used record found in a shop.",
+      "explanation": {
+        "en": "A small curled paper price sticker in a lower corner, with a handwritten price in marker, like on a record from a second-hand shop.",
+        "ru": "Небольшой отклеивающийся ценник букинистического магазина в нижнем углу, с ценой от руки маркером - как на пластинке с барахолки."
+      }
+    }
+  ]
+}

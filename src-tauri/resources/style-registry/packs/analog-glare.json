@@ -1,0 +1,83 @@
+{
+  "id": "analog-glare",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "bg-light-leak",
+      "type": "background",
+      "label": {
+        "en": "Light leak",
+        "ru": "Засветка"
+      },
+      "family": "analog-glare",
+      "description": "BACKGROUND: dark film-stock black (#0F0D0C) with a warm orange-red light leak (#E8541E) bleeding in from one edge as a soft glow that fades quickly into the dark, fine film grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For nostalgic, analogue and road songs; goes with cream ink and warm accents.",
+      "colours": [
+        "#0F0D0C",
+        "#E8541E"
+      ],
+      "explanation": {
+        "en": "A near-black film ground with a warm orange-red light leak glowing in from one edge and fading into the dark.",
+        "ru": "Почти чёрный плёночный фон, в который с одного края просачивается тёплая оранжево-красная засветка и растворяется во тьме."
+      }
+    },
+    {
+      "key": "bg-film-burn",
+      "type": "background",
+      "label": {
+        "en": "Film burn",
+        "ru": "Прожжённая плёнка"
+      },
+      "family": "analog-glare",
+      "description": "BACKGROUND: overexposed film emulsion burning from deep amber (#D9822B) through hot orange (#F2A33A) to blown-out white (#FFF4DC) toward one side, soft blotchy edges and visible film grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For hot, nostalgic and burnt-out songs; goes with dark ink and black lettering.",
+      "colours": [
+        "#D9822B",
+        "#F2A33A",
+        "#FFF4DC"
+      ],
+      "explanation": {
+        "en": "An overexposed film ground that burns from amber through orange to blown-out white at one side, with blotchy edges and grain.",
+        "ru": "Переэкспонированная плёнка, которая с одной стороны выгорает от янтарного через оранжевый к пересвеченному белому, пятнистые края и зерно."
+      }
+    },
+    {
+      "key": "bg-xerox-black",
+      "type": "background",
+      "label": {
+        "en": "Photocopy black",
+        "ru": "Ксерокс-чёрный"
+      },
+      "family": "analog-glare",
+      "description": "BACKGROUND: photocopied black ground (#1A1A1A) with uneven toner noise, faint horizontal streaks and scattered grey speckle (#5A5A5A), a rough dry texture like a worn copy; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For punk, zine and underground songs; goes with white ink and one loud accent.",
+      "colours": [
+        "#1A1A1A",
+        "#5A5A5A"
+      ],
+      "explanation": {
+        "en": "A black photocopy ground, uneven and noisy, with toner streaks and grey speckle like a worn copy.",
+        "ru": "Чёрный фон ксерокопии, неровный и шумный, с полосами тонера и серой крапчатостью, как у затёртой копии."
+      }
+    },
+    {
+      "key": "bg-scanner-glow",
+      "type": "background",
+      "label": {
+        "en": "Scanner glow",
+        "ru": "Свет сканера"
+      },
+      "family": "analog-glare",
+      "description": "BACKGROUND: matte black of an open flatbed scanner lid (#0B0C0F) crossed by one soft cold streak of pale cyan light (#8FE3F0) that fades smoothly into the dark on both sides, with a faint dust grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For digital, cold and night songs; goes with white ink and cyan or magenta accents.",
+      "colours": [
+        "#0B0C0F",
+        "#8FE3F0"
+      ],
+      "explanation": {
+        "en": "A matte black scanner-lid ground crossed by one soft cold streak of pale cyan light, with a faint dust grain.",
+        "ru": "Матовый чёрный фон крышки сканера, который пересекает одна мягкая холодная полоса бледно-голубого света, с лёгкой пылевой зернистостью."
+      }
+    }
+  ]
+}

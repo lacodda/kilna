@@ -1,0 +1,150 @@
+{
+  "id": "light-materials",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "accent-neon-tube",
+      "type": "accent",
+      "label": {
+        "en": "Neon tube",
+        "ru": "Неоновая трубка"
+      },
+      "family": "light-materials",
+      "description": "ACCENT: hot pink-red (#FF3B5C) as glowing neon gas in a bent glass tube with a soft halo, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For club, night-city and heartbreak songs; on black, indigo and deep plum grounds.",
+      "colours": [
+        "#FF3B5C"
+      ],
+      "explanation": {
+        "en": "Hot pink-red neon tube glow appears only as small highlights, light rims and key details, with a soft halo.",
+        "ru": "Горячий розово-красный неон в стеклянной трубке появляется только в бликах, световых кромках и мелких деталях, с мягким ореолом."
+      }
+    },
+    {
+      "key": "accent-phosphor-green",
+      "type": "accent",
+      "label": {
+        "en": "Phosphor green",
+        "ru": "Зелёный люминофор"
+      },
+      "family": "light-materials",
+      "description": "ACCENT: phosphor green (#39FF88) as green CRT phosphor glow with faint scanline bloom, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For cyber, machine and late-night songs; on black, charcoal and midnight grounds.",
+      "colours": [
+        "#39FF88"
+      ],
+      "explanation": {
+        "en": "Green phosphor glow like an old monitor, kept to small highlights, light rims and tiny details on the cover.",
+        "ru": "Зелёное свечение люминофора, как у старого монитора, только в мелких бликах, кромках и деталях обложки."
+      }
+    },
+    {
+      "key": "accent-laser-red",
+      "type": "accent",
+      "label": {
+        "en": "Laser red",
+        "ru": "Лазерный красный"
+      },
+      "family": "light-materials",
+      "description": "ACCENT: laser red (#FF1A2B) as a thin coherent beam of pinpoint brightness with a tiny bloom, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For tense, electronic and surveillance songs; on black, smoke and dark navy grounds.",
+      "colours": [
+        "#FF1A2B"
+      ],
+      "explanation": {
+        "en": "A thin pinpoint laser red used for sharp small highlights, light rims and key details only.",
+        "ru": "Тонкий точечный лазерный красный - только резкие мелкие блики, световые кромки и ключевые детали."
+      }
+    },
+    {
+      "key": "accent-uv-violet",
+      "type": "accent",
+      "label": {
+        "en": "Blacklight violet",
+        "ru": "Ультрафиолет"
+      },
+      "family": "light-materials",
+      "description": "ACCENT: blacklight violet (#7B2CFF) as ultraviolet blacklight fluorescence with a faint powdery glow, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For rave, mystical and nocturnal songs; on black, charcoal and deep teal grounds.",
+      "colours": [
+        "#7B2CFF"
+      ],
+      "explanation": {
+        "en": "Fluorescent blacklight violet glow, limited to small highlights, light rims and key details.",
+        "ru": "Флуоресцентное фиолетовое свечение ультрафиолета - только в мелких бликах, кромках и ключевых деталях."
+      }
+    },
+    {
+      "key": "accent-led-ice",
+      "type": "accent",
+      "label": {
+        "en": "Ice LED",
+        "ru": "Ледяной светодиод"
+      },
+      "family": "light-materials",
+      "description": "ACCENT: ice blue (#BFE9FF) as cold blue-white LED light with a crisp clean edge, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For cold, futuristic and lonely songs; on black, navy and charcoal grounds.",
+      "colours": [
+        "#BFE9FF"
+      ],
+      "explanation": {
+        "en": "Cold blue-white LED light appears only in small crisp highlights, light rims and key details.",
+        "ru": "Холодный сине-белый свет светодиода - только в чётких мелких бликах, кромках и ключевых деталях."
+      }
+    },
+    {
+      "key": "accent-sodium-amber",
+      "type": "accent",
+      "label": {
+        "en": "Sodium amber",
+        "ru": "Натриевый янтарь"
+      },
+      "family": "light-materials",
+      "description": "ACCENT: sodium amber (#FFA63A) as sodium-vapour street lamp light with a warm hazy glow, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For night-road, city and nostalgic songs; on black, navy and dark brown grounds.",
+      "colours": [
+        "#FFA63A"
+      ],
+      "explanation": {
+        "en": "Warm sodium street-lamp amber kept to small highlights, light rims and key details.",
+        "ru": "Тёплый янтарный свет натриевого уличного фонаря - только в мелких бликах, кромках и ключевых деталях."
+      }
+    },
+    {
+      "key": "accent-molten-glow",
+      "type": "accent",
+      "label": {
+        "en": "Molten metal",
+        "ru": "Расплав"
+      },
+      "family": "light-materials",
+      "description": "ACCENT: molten orange (#FF6A1A) as the orange glow of molten metal with a bright core and soft heat haze, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For heavy, industrial and fiery songs; on black, charcoal and oxblood grounds.",
+      "colours": [
+        "#FF6A1A"
+      ],
+      "explanation": {
+        "en": "Orange molten metal glow, used only for small highlights, light rims and key details.",
+        "ru": "Оранжевое свечение расплавленного металла - только в мелких бликах, световых кромках и деталях."
+      }
+    },
+    {
+      "key": "accent-bioluminescent",
+      "type": "accent",
+      "label": {
+        "en": "Bioluminescence",
+        "ru": "Биолюминесценция"
+      },
+      "family": "light-materials",
+      "description": "ACCENT: cyan-green (#2FF2C0) as cool bioluminescent glow with a soft watery halo, used only for highlights, light rims and small key details, never flooding the background.",
+      "when": "For deep-sea, dreamy and mysterious songs; on black, midnight and deep teal grounds.",
+      "colours": [
+        "#2FF2C0"
+      ],
+      "explanation": {
+        "en": "Cool cyan-green bioluminescent glow appears only as small highlights, light rims and key details.",
+        "ru": "Холодное сине-зелёное биолюминесцентное свечение - только мелкие блики, световые кромки и ключевые детали."
+      }
+    }
+  ]
+}

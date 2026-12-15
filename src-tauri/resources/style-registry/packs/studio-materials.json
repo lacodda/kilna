@@ -1,0 +1,153 @@
+{
+  "id": "studio-materials",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "bg-cyclorama-dark",
+      "type": "background",
+      "label": {
+        "en": "Dark cyclorama",
+        "ru": "Тёмная циклорама"
+      },
+      "family": "studio-materials",
+      "description": "BACKGROUND: deep matte charcoal cyclorama backdrop (#141519) with a seamless curved floor-to-wall gradient and a gentle central studio vignette, subtle velvety micro-grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For moody studio covers; goes with light, chrome or neon lettering and glossy subjects.",
+      "colours": [
+        "#141519"
+      ],
+      "explanation": {
+        "en": "A seamless dark charcoal studio backdrop with a soft curve and a gentle central glow, finely grained and velvety, without any visible room.",
+        "ru": "Бесшовный тёмно-угольный студийный фон с мягким изгибом и лёгким центральным свечением, тонкое бархатистое зерно, комнаты не видно."
+      }
+    },
+    {
+      "key": "bg-cyclorama-white",
+      "type": "background",
+      "label": {
+        "en": "White cyclorama",
+        "ru": "Белая циклорама"
+      },
+      "family": "studio-materials",
+      "description": "BACKGROUND: seamless white studio cyclorama (#F4F4F2) in soft even light, with a faint curve where floor meets wall and a barely visible shadow gradient, smooth matte finish; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For clean product-like covers; goes with dark ink and saturated accents.",
+      "colours": [
+        "#F4F4F2"
+      ],
+      "explanation": {
+        "en": "A seamless white studio backdrop lit softly and evenly, with only a faint curve and a hint of shadow where floor meets wall.",
+        "ru": "Бесшовный белый студийный фон с мягким ровным светом, лишь слабый изгиб и намёк на тень там, где пол переходит в стену."
+      }
+    },
+    {
+      "key": "bg-linen-backdrop",
+      "type": "background",
+      "label": {
+        "en": "Linen backdrop",
+        "ru": "Льняной фон"
+      },
+      "family": "studio-materials",
+      "description": "BACKGROUND: flat stretched natural linen cloth in warm flax beige (#CDBFA6) with a clearly visible woven thread texture and small slubs, one even tone from edge to edge and a soft matte sheen; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For warm, handmade and acoustic covers; goes with dark ink and muted accents.",
+      "colours": [
+        "#CDBFA6"
+      ],
+      "explanation": {
+        "en": "A flat stretched natural linen cloth in warm flax beige, its woven threads and small slubs clearly visible, one even tone.",
+        "ru": "Ровно натянутое натуральное льняное полотно тёплого бежевого цвета, хорошо видны переплетение нитей и мелкие узелки, один ровный тон."
+      }
+    },
+    {
+      "key": "bg-brushed-aluminium",
+      "type": "background",
+      "label": {
+        "en": "Brushed aluminium",
+        "ru": "Шлифованный алюминий"
+      },
+      "family": "studio-materials",
+      "description": "BACKGROUND: flat brushed aluminium sheet in cool silver grey (#B9BEC4) with fine directional grain running in one direction and a soft broad sheen that brightens gently toward the centre; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For technical, cold and industrial covers; goes with black ink and electric accents.",
+      "colours": [
+        "#B9BEC4"
+      ],
+      "explanation": {
+        "en": "A flat sheet of brushed aluminium in cool silver grey, with fine grain in one direction and a soft sheen brightening toward the centre.",
+        "ru": "Ровный лист шлифованного алюминия холодного серебристо-серого цвета, тонкая направленная фактура и мягкий блеск, светлеющий к центру."
+      }
+    },
+    {
+      "key": "bg-terrazzo",
+      "type": "background",
+      "label": {
+        "en": "Terrazzo",
+        "ru": "Терраццо"
+      },
+      "family": "studio-materials",
+      "description": "BACKGROUND: flat polished terrazzo slab with small irregular chips of stone in terracotta (#C46A4A), dark green (#2F4A3E) and black scattered evenly across a pale cement ground (#E3DDD2), smooth glossy finish; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For playful, retro and design-minded covers; goes with black ink and one bold accent.",
+      "colours": [
+        "#C46A4A",
+        "#2F4A3E",
+        "#E3DDD2"
+      ],
+      "explanation": {
+        "en": "A flat polished terrazzo slab: small chips of terracotta, green and black stone scattered evenly over a pale cement ground.",
+        "ru": "Ровная полированная плита терраццо: мелкие осколки терракотового, зелёного и чёрного камня равномерно рассыпаны по светлому цементному основанию."
+      }
+    },
+    {
+      "key": "bg-velvet",
+      "type": "background",
+      "label": {
+        "en": "Velvet",
+        "ru": "Бархат"
+      },
+      "family": "studio-materials",
+      "description": "BACKGROUND: flat deep velvet fabric in dark bottle green (#12302A) with a short soft pile, a gentle nap sheen that catches light unevenly, and a soft darkening falloff toward the edges; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For rich, nocturnal and theatrical covers; goes with gold, cream and neon accents.",
+      "colours": [
+        "#12302A"
+      ],
+      "explanation": {
+        "en": "Flat deep bottle green velvet with a soft pile and a gentle nap sheen, darker toward the edges.",
+        "ru": "Ровный глубокий бархат цвета тёмного бутылочного стекла, мягкий ворс и нежный блеск ворса, к краям темнее."
+      }
+    },
+    {
+      "key": "bg-cork",
+      "type": "background",
+      "label": {
+        "en": "Cork board",
+        "ru": "Пробка"
+      },
+      "family": "studio-materials",
+      "description": "BACKGROUND: flat cork board surface in warm tan brown (#B58B5A) with dense granular texture, small darker flecks and pale pores, one even tone from edge to edge and a dry matte finish; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For homemade, pinned-up and notebook-like covers; goes with dark ink and bright accents.",
+      "colours": [
+        "#B58B5A"
+      ],
+      "explanation": {
+        "en": "A flat cork board surface in warm tan brown, dense and granular, with small darker flecks and pores.",
+        "ru": "Ровная поверхность пробковой доски тёплого коричневого цвета, плотная и зернистая, с мелкими тёмными вкраплениями и порами."
+      }
+    },
+    {
+      "key": "bg-marble",
+      "type": "background",
+      "label": {
+        "en": "Marble",
+        "ru": "Мрамор"
+      },
+      "family": "studio-materials",
+      "description": "BACKGROUND: flat white marble slab (#F1F0EE) with soft grey veins (#9A9CA1) drifting diagonally across it, a smooth polished surface and a soft sheen; strictly no scenery, horizon, room corners, furniture or props.",
+      "when": "For elegant, classical and luxury covers; goes with black or gold lettering.",
+      "colours": [
+        "#F1F0EE",
+        "#9A9CA1"
+      ],
+      "explanation": {
+        "en": "A flat polished white marble slab with soft grey veins drifting across it diagonally.",
+        "ru": "Ровная полированная плита белого мрамора с мягкими серыми прожилками, идущими по диагонали."
+      }
+    }
+  ]
+}

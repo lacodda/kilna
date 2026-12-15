@@ -1,0 +1,66 @@
+{
+  "id": "clean-variants",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "hairline-frame",
+      "type": "dressing",
+      "label": {
+        "en": "Hairline frame",
+        "ru": "Тонкая рамка"
+      },
+      "family": "clean-variants",
+      "description": "Frame the picture with one thin hairline rule inset evenly from all four edges, printed in the same letterpress ink as the title[, broken by a small gap that holds the tiny line \"{brand}\" in crisp small caps], keeping the frame clear of the main subject and adding nothing else.",
+      "when": "For quiet, refined covers that need a little order and a clean edge around the whole picture.",
+      "explanation": {
+        "en": "A single hairline border runs around the cover in the title ink, with your name small in a gap of the line if one is set.",
+        "ru": "Тонкая линия-рамка по всему периметру обложки тем же цветом, что и название; если задано имя, оно мелко стоит в разрыве линии."
+      }
+    },
+    {
+      "key": "signature-corner",
+      "type": "dressing",
+      "label": {
+        "en": "Signature",
+        "ru": "Подпись"
+      },
+      "family": "clean-variants",
+      "description": "Add only a small handwritten signature[ reading \"{brand}\"] in fine dark pen in a lower corner, close to the frame edge, loose and unhurried, with no other mark added and nothing covering the main subject.",
+      "when": "If the cover should feel personal and finished like a print, with no lettering beyond the title.",
+      "explanation": {
+        "en": "Only a tiny pen signature appears in a lower corner of the cover; everything else stays clean.",
+        "ru": "В нижнем углу обложки появляется только маленькая подпись пером; всё остальное остаётся чистым."
+      }
+    },
+    {
+      "key": "title-underline-rule",
+      "type": "dressing",
+      "label": {
+        "en": "Rule under the title",
+        "ru": "Линейка под названием"
+      },
+      "family": "clean-variants",
+      "description": "Set one short thin rule under the title in the same ink as the title[ and one small line \"{micro.0}\" in fine letter-spaced print beneath it], nothing else added, clear of the frame edge and never covering the main subject.",
+      "when": "When the title carries the cover and one quiet line of support is enough.",
+      "explanation": {
+        "en": "A short rule sits under the title, and one small line of text under the rule when a phrase is given.",
+        "ru": "Короткая линейка под названием и, если задана фраза, одна мелкая строка под ней. Больше ничего."
+      }
+    },
+    {
+      "key": "edition-numeral",
+      "type": "dressing",
+      "label": {
+        "en": "Edition number",
+        "ru": "Номер выпуска"
+      },
+      "family": "clean-variants",
+      "description": "Add only a small edition mark in one top corner[, printed as \"No. {num}\" in crisp letterpress in the same ink as the title], set tight to the frame edge and never covering the main subject.",
+      "when": "For series, volumes and numbered releases where the cover should stay otherwise empty.",
+      "explanation": {
+        "en": "One small edition number sits in a top corner in the title ink, and the rest of the cover stays free of extra marks.",
+        "ru": "В верхнем углу стоит небольшой номер выпуска тем же цветом, что и название; остальная обложка свободна от лишних знаков."
+      }
+    }
+  ]
+}

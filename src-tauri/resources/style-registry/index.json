@@ -810,6 +810,204 @@
       "brick_count": 3,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/japanese-brush.json"
+    },
+    {
+      "id": "vinyl-edition",
+      "version": "1.0.0",
+      "digest": "cb189c44e06310f165e8664c18640fae76e24be86cf340b4f83c3ea0d18842eb",
+      "title": {
+        "en": "Vinyl edition",
+        "ru": "Виниловое издание"
+      },
+      "description": {
+        "en": "Four things a record in a shop carries: a side OBI strip, a hype sticker on the shrink-wrap, a catalogue number and a second-hand price sticker.",
+        "ru": "Четыре приметы пластинки в магазине: оби-полоса сбоку, стикер на плёнке, каталожный номер и ценник секонд-хенда."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/vinyl-edition.json"
+    },
+    {
+      "id": "telemetry-hud",
+      "version": "1.0.0",
+      "digest": "b9740ff85a8e7756887e0a7cbcae6675015807472cd5fbe40bc5a7e50f42454c",
+      "title": {
+        "en": "Telemetry and HUD",
+        "ru": "Телеметрия и интерфейс"
+      },
+      "description": {
+        "en": "Four instrument overlays kept to the edges: viewfinder brackets, a line of coordinates, a scale ruler and callout tags.",
+        "ru": "Четыре приборные накладки по краям кадра: рамка видоискателя, строка координат, мерная линейка и выноски."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/telemetry-hud.json"
+    },
+    {
+      "id": "poster-ephemera",
+      "version": "1.0.0",
+      "digest": "41a7a1cce56c69de35c2afd0480a81d22cbfc8abfdc399857600a92cafb4867c",
+      "title": {
+        "en": "Poster ephemera",
+        "ru": "Афишные мелочи"
+      },
+      "description": {
+        "en": "Four traces of paper on a wall: a ticket stub, taped corners, a flyer strip and torn poster edges.",
+        "ru": "Четыре следа бумаги на стене: корешок билета, скотч по углам, полоса афиши и рваные края старых афиш."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/poster-ephemera.json"
+    },
+    {
+      "id": "clean-variants",
+      "version": "1.0.0",
+      "digest": "56ef219abbe068b5aa50f7df135885e947af2717c8398bba1c57eeaea2b3574b",
+      "title": {
+        "en": "Clean variants",
+        "ru": "Чистые варианты"
+      },
+      "description": {
+        "en": "Four quiet alternatives to Clean: a hairline frame, a signature, a rule under the title and an edition number.",
+        "ru": "Четыре тихие альтернативы «Чисто»: тонкая рамка, подпись, линейка под названием и номер выпуска."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/clean-variants.json"
+    },
+    {
+      "id": "analog-proofs",
+      "version": "1.0.0",
+      "digest": "75162e9a24c2dd60612280f6b0680c9c5dde4f0f54742ff3860e12be8baf6ffc",
+      "title": {
+        "en": "Analog proofs",
+        "ru": "Аналоговые оттиски"
+      },
+      "description": {
+        "en": "Four marks of print and film: registration marks, a colour control bar, a film edge and an instant print border.",
+        "ru": "Четыре приметы печати и плёнки: метки приводки, шкала цветов, край негатива и рамка моментального снимка."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/analog-proofs.json"
+    },
+    {
+      "id": "book-exhibition",
+      "version": "1.0.0",
+      "digest": "03757cc028be75935a63bc85eeaef5e204bd55e849ba9219fd4ad223491b65be",
+      "title": {
+        "en": "Book and exhibition",
+        "ru": "Книга и выставка"
+      },
+      "description": {
+        "en": "Three bookish and gallery dressings: an exhibition band, a library card and a colophon.",
+        "ru": "Три книжные и выставочные обвязки: выставочная полоса, библиотечный формуляр и выходные данные."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/book-exhibition.json"
+    },
+    {
+      "id": "studio-materials",
+      "version": "1.0.0",
+      "digest": "878355616242be2ea44c58d52e0338aa82c094d4368628242d9a024c44b64002",
+      "title": {
+        "en": "Studio materials",
+        "ru": "Студийные материалы"
+      },
+      "description": {
+        "en": "Eight studio grounds: dark and white cycloramas, linen, brushed aluminium, terrazzo, velvet, cork and marble.",
+        "ru": "Восемь студийных фонов: тёмная и белая циклорамы, лён, шлифованный алюминий, терраццо, бархат, пробка и мрамор."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 8,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/studio-materials.json"
+    },
+    {
+      "id": "analog-glare",
+      "version": "1.0.0",
+      "digest": "5460b661e85af7be4da47e5d38303726b8458a513e8615016915c69413be003a",
+      "title": {
+        "en": "Analog glare",
+        "ru": "Аналоговые засветки"
+      },
+      "description": {
+        "en": "Four grounds of light gone wrong: a light leak, a film burn, photocopy black and the glow of a scanner.",
+        "ru": "Четыре фона из случайного света: засветка, прожжённая плёнка, ксерокс-чёрный и свет сканера."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/analog-glare.json"
+    },
+    {
+      "id": "editorial-surfaces",
+      "version": "1.0.0",
+      "digest": "f77103f201cf2bd8d3b429571836df1be333d4871c6c73bdf52c02f640d8766c",
+      "title": {
+        "en": "Editorial surfaces",
+        "ru": "Редакционные поверхности"
+      },
+      "description": {
+        "en": "Five working papers: graph paper, blueprint, ledger, glossy magazine stock and tracing paper.",
+        "ru": "Пять рабочих бумаг: миллиметровка, синька, бухгалтерская книга, мелованная бумага и калька."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/editorial-surfaces.json"
+    },
+    {
+      "id": "light-materials",
+      "version": "1.0.0",
+      "digest": "f2338581a58c4f66cfbbbe8f956c344340521a4eac98f84dd5899fc1c6c0e056",
+      "title": {
+        "en": "Light materials",
+        "ru": "Световые материалы"
+      },
+      "description": {
+        "en": "Eight accents made of light: neon tube, phosphor green, laser red, blacklight violet, ice LED, sodium amber, molten metal and bioluminescence.",
+        "ru": "Восемь акцентов из света: неоновая трубка, зелёный люминофор, лазерный красный, ультрафиолет, ледяной светодиод, натриевый янтарь, расплав и биолюминесценция."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 8,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/light-materials.json"
+    },
+    {
+      "id": "editorial-inks",
+      "version": "1.0.0",
+      "digest": "5cb7e4e343e2a96576b4d209429e46be890e9e6d23a0321566018bded9b5da41",
+      "title": {
+        "en": "Editorial inks",
+        "ru": "Типографские краски"
+      },
+      "description": {
+        "en": "Six accents of ink: risograph pink and blue, stamp-pad red, highlighter yellow, fountain pen indigo and letterpress vermilion.",
+        "ru": "Шесть акцентов из краски: розовый и синий ризограф, штемпельный красный, жёлтый маркер, чернильный индиго и типографская киноварь."
+      },
+      "half": "picture",
+      "category": "dressing-ground",
+      "brick_count": 6,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/editorial-inks.json"
     }
   ]
 }
