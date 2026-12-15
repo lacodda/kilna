@@ -31,12 +31,16 @@ export function useDictionaryColours(form: StyleForm): StyleBrick[] {
 }
 
 /** A colour of the dictionary as a cover keeps it, the way the backend
- * copies one an idea names (`Swatch::of_brick`). */
+ * copies one an idea names (`Swatch::of_brick`): with an accent's own words
+ * of what it is made of (v0.207), which the prompt says while they name the
+ * colour. */
 export function swatchOf(brick: StyleBrick): CoverSwatch {
+  const material = brick.description?.trim().match(/^ACCENT:\s*([\s\S]*\S)/)?.[1]
   return {
     name: brick.name,
     color: brick.colours[0] ?? '',
     stops: brick.colours.length > 1 ? [...brick.colours] : [],
+    ...(material === undefined ? {} : { material }),
   }
 }
 

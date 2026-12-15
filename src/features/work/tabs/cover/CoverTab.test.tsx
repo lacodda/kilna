@@ -208,10 +208,12 @@ describe('the constructor', () => {
     )
 
     await waitFor(() => expect(sent()).toHaveLength(1))
+    // With its own words of what it is (v0.207), for the prompt to say.
     expect(sent()[0]?.accent).toEqual({
       name: 'Sunset gradient',
       color: '#FF5F6D',
       stops: ['#FF5F6D', '#FFC371'],
+      material: 'a gradient from coral (#FF5F6D) to amber (#FFC371).',
     })
   })
 

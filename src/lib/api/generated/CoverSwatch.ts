@@ -18,4 +18,12 @@ color: string,
  * A gradient's colours in their order, from an accent of the dictionary
  * (v0.90.3). Empty, or one colour, for a flat accent.
  */
-stops: Array<string>, };
+stops: Array<string>, 
+/**
+ * What the colour is made of, from an accent of the dictionary whose
+ * description says it (v0.207): "tactile fluorescent risograph pink
+ * pigment (#FF48B0), applied strictly to secondary details". Copied with
+ * the name and the colours, and said in their place only while it names
+ * the colours the swatch holds - see [`Swatch::accent_line`].
+ */
+material?: string, };

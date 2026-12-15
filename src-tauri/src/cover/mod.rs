@@ -326,6 +326,14 @@ pub struct Swatch {
     /// A gradient's colours in their order, from an accent of the dictionary
     /// (v0.90.3). Empty, or one colour, for a flat accent.
     pub stops: Vec<String>,
+    /// What the colour is made of, from an accent of the dictionary whose
+    /// description says it (v0.207): "tactile fluorescent risograph pink
+    /// pigment (#FF48B0), applied strictly to secondary details". Copied with
+    /// the name and the colours, and said in their place only while it names
+    /// the colours the swatch holds - see [`Swatch::accent_line`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub material: Option<String>,
 }
 
 impl Swatch {
@@ -341,7 +349,33 @@ impl Swatch {
             } else {
                 Vec::new()
             },
+            material: brick
+                .description
+                .as_deref()
+                .and_then(|words| words.trim().strip_prefix("ACCENT:"))
+                .map(str::trim)
+                .filter(|words| !words.is_empty())
+                .map(str::to_owned),
         })
+    }
+
+    /// The accent as its own words say it (v0.207): `ACCENT:` and what the
+    /// colour is made of and where it stops - when those words name every
+    /// colour this swatch holds. A colour changed since the words were
+    /// written would be said wrong, so the words then give way to the plain
+    /// sentence about the colour.
+    pub fn accent_line(&self) -> Option<String> {
+        let words = self.material.as_deref()?;
+        let upper = words.to_uppercase();
+        let colours: Vec<&String> = if self.stops.len() > 1 {
+            self.stops.iter().collect()
+        } else {
+            vec![&self.color]
+        };
+        colours
+            .iter()
+            .all(|colour| !colour.is_empty() && upper.contains(&colour.to_uppercase()))
+            .then(|| format!("ACCENT: {}", words.trim()))
     }
 
     /// As a prompt says it: "hot pink (#FF2E63)", "Sunset (a gradient of
@@ -697,6 +731,46 @@ mod tests {
         assert_eq!(cover.typography, "the title in white");
         assert!(!cover.is_built());
         assert!(cover.holds_anything());
+    }
+
+    /// An accent of the dictionary hands the cover its words with its name
+    /// and colours (v0.207); a colour whose words are not an accent's - a
+    /// ground's - hands none.
+    #[test]
+    fn an_accent_of_the_dictionary_brings_what_it_is_made_of() {
+        let (conn, profile_id) = crate::fixtures::workspace();
+        let make = |name: &str, description: &str| {
+            crate::style_brick::create(
+                &conn,
+                &profile_id,
+                crate::style_brick::NewStyleBrick {
+                    type_key: "accent".into(),
+                    name: name.into(),
+                    description: Some(description.into()),
+                    colours: Some(vec!["#FF48B0".into()]),
+                    ..Default::default()
+                },
+            )
+            .unwrap()
+        };
+        let riso = Swatch::of_brick(&make(
+            "Riso pink",
+            "ACCENT:  riso pink pigment (#FF48B0), strictly small details. ",
+        ))
+        .unwrap();
+        assert_eq!(
+            riso.material.as_deref(),
+            Some("riso pink pigment (#FF48B0), strictly small details.")
+        );
+        assert_eq!(
+            riso.accent_line().as_deref(),
+            Some("ACCENT: riso pink pigment (#FF48B0), strictly small details.")
+        );
+        let plain = Swatch::of_brick(&make("Plain pink", "A pink.")).unwrap();
+        assert_eq!(plain.material, None);
+        assert_eq!(plain.accent_line(), None);
+        let stored = serde_json::to_value(&plain).unwrap();
+        assert!(stored.get("material").is_none(), "nothing written for none");
     }
 
     #[test]

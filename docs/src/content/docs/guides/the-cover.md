@@ -232,6 +232,14 @@ dictionary may be a gradient - *Sunset gradient*, *Gold foil*, *Chrome* - and
 the prompt then names every stop in order. A colour typed by hand is one
 colour.
 
+Since v0.207 an accent of the dictionary also brings its own words of what
+it is made of and where it stops - *ACCENT: tactile fluorescent risograph
+pink pigment (#FF48B0), applied strictly to secondary key details* - and the
+prompt says them as the accent's line. The cover keeps those words with the
+name and colours it copied; if they no longer name the colour the cover holds,
+the prompt says the plain sentence below instead, never a colour the picture
+does not have.
+
 The accent is a colour - *used for highlights, light edges and key accents* -
 unless **A flat disc of the accent behind the subject** is switched on, which
 asks for the circle and draws it in the scheme. Off by default: five of the

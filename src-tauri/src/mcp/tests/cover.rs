@@ -279,7 +279,7 @@ fn every_part_an_idea_decides_has_its_name_in_propose_cover() {
         accent: Some(Swatch {
             name: "teal".into(),
             color: "#1E9E95".into(),
-            stops: Vec::new(),
+            ..Swatch::default()
         }),
         lettering: Lettering {
             captions: BTreeMap::from([("tagline".into(), vec!["by the sea".into()])]),
