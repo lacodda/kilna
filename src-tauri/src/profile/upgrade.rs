@@ -214,6 +214,10 @@ pub(super) const UPGRADE: &[Step] = &[
         carry: retirements_lifted,
     },
     Step {
+        name: "the families the line refiled its styles under",
+        carry: families_refiled,
+    },
+    Step {
         name: "style types, with their hint, glyph, form, families and retirement",
         carry: style_types,
     },
@@ -1289,6 +1293,56 @@ pub(super) fn compositions(config: &mut ProfileConfig, shipped: &ProfileConfig) 
             config.compose.push(composition.clone());
             changed = true;
         }
+    }
+    changed
+}
+
+/// The families the line refiled its styles under (v0.205): a stored type
+/// still holding families the shipped one has retired gets their heirs in
+/// one block where the first of them stood, in the order they ship, each
+/// switched off only where every family it takes over was, and the retired
+/// ones go. Before [`style_types`], which would otherwise add the heirs at
+/// the end and leave the retired families standing, empty: their styles
+/// are refiled in the database as the set is seeded
+/// (`style_set::refile`). A family the owner made keeps its place, and so
+/// does one the owner relabelled - unless the line has retired its key.
+pub(super) fn families_refiled(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
+    let mut changed = false;
+    for style in &mut config.style_types {
+        let Some(shipped_style) = shipped.style_types.iter().find(|s| s.key == style.key) else {
+            continue;
+        };
+        let retired = shipped_style.retired_families();
+        let Some(at) = style
+            .families
+            .iter()
+            .position(|family| retired.contains(family.key.as_str()))
+        else {
+            continue;
+        };
+        let heirs: Vec<config::StyleFamily> = shipped_style
+            .families
+            .iter()
+            .filter(|heir| !style.families.iter().any(|f| f.key == heir.key))
+            .filter_map(|heir| {
+                let before: Vec<&config::StyleFamily> = style
+                    .families
+                    .iter()
+                    .filter(|f| heir.was.contains(&f.key))
+                    .collect();
+                (!before.is_empty()).then(|| config::StyleFamily {
+                    off: before.iter().all(|f| f.off),
+                    ..heir.clone()
+                })
+            })
+            .collect();
+        for (offset, heir) in heirs.into_iter().enumerate() {
+            style.families.insert(at + offset, heir);
+        }
+        style
+            .families
+            .retain(|family| !retired.contains(family.key.as_str()));
+        changed = true;
     }
     changed
 }

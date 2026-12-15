@@ -526,14 +526,9 @@ fn a_family_shipped_later_reaches_a_type_that_already_files() {
         .unwrap();
     image.families.truncate(5);
     image.families[1].label = Label::from("Old masters");
-    image.families.insert(
-        0,
-        config::StyleFamily {
-            off: false,
-            key: "mine".into(),
-            label: Label::from("Mine"),
-        },
-    );
+    image
+        .families
+        .insert(0, config::StyleFamily::new("mine", Label::from("Mine")));
 
     assert!(style_types(&mut old, &shipped));
 
@@ -544,6 +539,79 @@ fn a_family_shipped_later_reaches_a_type_that_already_files() {
     assert_eq!(keys, expected);
     assert_eq!(families[2].label, Label::from("Old masters"));
     assert!(!style_types(&mut old, &shipped), "once is enough");
+}
+
+/// A Studio copy that files its lettering as the line did before v0.205:
+/// a family of the owner's first, one switched off that its heir takes over
+/// alone, and one switched off beside one left on that share an heir. The
+/// heirs stand in one block where the first retired family stood, in the
+/// order they ship; an heir is off only where everything it takes over was.
+#[test]
+fn the_families_the_line_refiled_are_replaced_by_their_heirs() {
+    let shipped = builtin()
+        .unwrap()
+        .into_iter()
+        .find(|profile| profile.key == "music")
+        .unwrap()
+        .config;
+    let lettering = shipped.style_type("typography").unwrap();
+    let mut old = shipped.clone();
+    let stored = old
+        .style_types
+        .iter_mut()
+        .find(|style| style.key == "typography")
+        .unwrap();
+    stored.families = std::iter::once(config::StyleFamily::new("mine", Label::from("Mine")))
+        .chain(lettering.families.iter().flat_map(|heir| {
+            heir.was
+                .iter()
+                .map(|old| config::StyleFamily::new(old.clone(), Label::from(old.as_str())))
+        }))
+        .collect();
+    for family in &mut stored.families {
+        family.off = ["tattoo", "hand"].contains(&family.key.as_str());
+    }
+
+    assert!(families_refiled(&mut old, &shipped));
+
+    let families = &old.style_type("typography").unwrap().families;
+    let keys: Vec<&str> = families.iter().map(|f| f.key.as_str()).collect();
+    let mut expected = vec!["mine"];
+    expected.extend(lettering.families.iter().map(|f| f.key.as_str()));
+    assert_eq!(keys, expected);
+    let off = |key: &str| families.iter().find(|f| f.key == key).unwrap().off;
+    let heir = |old: &str| lettering.heir_of(old).unwrap().key.clone();
+    assert!(off(&heir("tattoo")), "everything it takes over was off");
+    assert!(!off(&heir("world")), "half of what it takes over was on");
+    assert_eq!(heir("hand"), heir("world"));
+    assert!(!families_refiled(&mut old, &shipped), "once is enough");
+}
+
+/// Every family the line retired from a type is named once, under the
+/// family that took it over, and none of them is a family of the type still.
+#[test]
+fn a_retired_family_has_one_heir() {
+    for profile in builtin().unwrap() {
+        for style in &profile.config.style_types {
+            let named: Vec<&String> = style.families.iter().flat_map(|f| f.was.iter()).collect();
+            let unique: std::collections::BTreeSet<&&String> = named.iter().collect();
+            assert_eq!(
+                unique.len(),
+                named.len(),
+                "{} {}: a retired family has two heirs",
+                profile.key,
+                style.key
+            );
+            for old in named {
+                assert!(
+                    !style.families.iter().any(|f| f.key == *old),
+                    "{} {}: `{old}` is retired and still a family",
+                    profile.key,
+                    style.key
+                );
+            }
+        }
+    }
 }
 
 #[test]

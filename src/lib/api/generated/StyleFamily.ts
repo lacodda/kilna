@@ -10,4 +10,14 @@ export type StyleFamily = { key: string, label: Label,
  * their own status, but none of them is offered to a picker, a
  * composer or an assistant choosing styles until it is on again.
  */
-off?: boolean, };
+off?: boolean, 
+/**
+ * The line's families this one is heir to (v0.205): when the line
+ * refiled its set under the catalogue's families, a stored copy still
+ * holding them has them replaced by this one - switched off only where
+ * every one of them was - and a style of the owner's still filed under
+ * one is filed here. A style of the set goes wherever its entry stands.
+ * Each family the line retired is listed once, under the family that
+ * took most of its styles. Empty for a family the line never refiled.
+ */
+was?: Array<string>, };

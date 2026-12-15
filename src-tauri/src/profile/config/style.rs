@@ -54,6 +54,24 @@ pub struct StyleType {
 }
 
 impl StyleType {
+    /// The keys of families the line retired from this type: named as what a
+    /// family of it is heir to, and no longer families of it themselves.
+    pub fn retired_families(&self) -> BTreeSet<&str> {
+        self.families
+            .iter()
+            .flat_map(|family| family.was.iter().map(String::as_str))
+            .filter(|old| !self.families.iter().any(|family| family.key == *old))
+            .collect()
+    }
+
+    /// The family a style still filed under the retired `old` goes to: the
+    /// one that names it as what it is heir to.
+    pub fn heir_of(&self, old: &str) -> Option<&StyleFamily> {
+        self.families
+            .iter()
+            .find(|family| family.was.iter().any(|was| was == old))
+    }
+
     pub fn new(key: &str, label: &str) -> Self {
         Self {
             key: key.to_owned(),
@@ -137,6 +155,28 @@ pub struct StyleFamily {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub off: bool,
+    /// The line's families this one is heir to (v0.205): when the line
+    /// refiled its set under the catalogue's families, a stored copy still
+    /// holding them has them replaced by this one - switched off only where
+    /// every one of them was - and a style of the owner's still filed under
+    /// one is filed here. A style of the set goes wherever its entry stands.
+    /// Each family the line retired is listed once, under the family that
+    /// took most of its styles. Empty for a family the line never refiled.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub was: Vec<String>,
+}
+
+impl StyleFamily {
+    /// A family of `key` the owner made: nothing to be heir to.
+    pub fn new(key: impl Into<String>, label: Label) -> Self {
+        Self {
+            key: key.into(),
+            label,
+            off: false,
+            was: Vec::new(),
+        }
+    }
 }
 
 /// A text a role is written out of the dictionary (v0.94): a song's style

@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::origin::{self, Given, Verdict};
-use crate::profile::config::{Label, Lens, SectionShape};
+use crate::profile::config::{Label, Lens, ProfileConfig, SectionShape};
 use crate::style_brick::{self, Content, StyleBrick, StyleBrickPatch};
 use crate::time::now;
 
@@ -112,24 +112,106 @@ pub struct Seeded {
 /// Seed every shipped profile's set into the workspace's copy of it.
 pub fn seed(conn: &Connection) -> Result<()> {
     for profile in crate::profile::builtin()? {
-        if profile.style_set.is_empty() {
-            continue;
-        }
-        let seeded = seed_profile(conn, &profile.key, &profile.style_set)?;
-        if seeded.added + seeded.rewritten > 0 || !seeded.clashes.is_empty() {
+        seed_one(conn, &profile)?;
+        // After the set: a style nobody touched is renewed whole, family and
+        // all, and reads untouched again; what is left in a retired family
+        // is the owner's words or the owner's own style.
+        let refiled = refile(conn, &profile.key, &profile.config, &profile.style_set)?;
+        if refiled > 0 {
             crate::log::info(
                 "style",
                 &format!(
-                    "the `{}` set: {} added, {} rewritten, {} left for a name the owner took",
-                    profile.key,
-                    seeded.added,
-                    seeded.rewritten,
-                    seeded.clashes.len()
+                    "the `{}` set: {refiled} styles refiled under the families that took over",
+                    profile.key
                 ),
             );
         }
     }
     Ok(())
+}
+
+/// Seed one shipped profile's set, saying what it did.
+fn seed_one(conn: &Connection, profile: &crate::profile::BuiltinProfile) -> Result<()> {
+    if profile.style_set.is_empty() {
+        return Ok(());
+    }
+    let seeded = seed_profile(conn, &profile.key, &profile.style_set)?;
+    if seeded.added + seeded.rewritten > 0 || !seeded.clashes.is_empty() {
+        crate::log::info(
+            "style",
+            &format!(
+                "the `{}` set: {} added, {} rewritten, {} left for a name the owner took",
+                profile.key,
+                seeded.added,
+                seeded.rewritten,
+                seeded.clashes.len()
+            ),
+        );
+    }
+    Ok(())
+}
+
+/// Refile the styles of the profile keyed `profile_key` still filed under a
+/// family the line retired (v0.205): one of the set under the family its
+/// entry stands in now, one of the owner's under the retired family's heir.
+/// Their words stay whatever they are - a family is where a style sits, not
+/// what it says - and so does when they were last changed: no person moved
+/// them. Says how many moved.
+pub fn refile(
+    conn: &Connection,
+    profile_key: &str,
+    shipped: &ProfileConfig,
+    set: &[SetBrick],
+) -> Result<usize> {
+    let Some(profile_id): Option<String> = conn
+        .query_row(
+            "SELECT id FROM profile WHERE key = ?1",
+            params![profile_key],
+            |row| row.get(0),
+        )
+        .optional()?
+    else {
+        return Ok(0);
+    };
+    let filed: std::collections::HashMap<String, &str> = set
+        .iter()
+        .filter_map(|entry| {
+            let family = entry.family.as_deref()?;
+            Some((entry.id(profile_key), family))
+        })
+        .collect();
+    let mut moved = 0;
+    for style in &shipped.style_types {
+        let retired = style.retired_families();
+        if retired.is_empty() {
+            continue;
+        }
+        let mut stmt = conn.prepare(
+            "SELECT id, family FROM style_brick
+             WHERE profile_id = ?1 AND type_key = ?2 AND family IS NOT NULL",
+        )?;
+        let bricks: Vec<(String, String)> = stmt
+            .query_map(params![profile_id, style.key], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        for (id, family) in bricks {
+            if !retired.contains(family.as_str()) {
+                continue;
+            }
+            let to = match filed.get(&id) {
+                Some(entry) if style.families.iter().any(|f| f.key == *entry) => Some(*entry),
+                _ => style.heir_of(&family).map(|heir| heir.key.as_str()),
+            };
+            if let Some(to) = to {
+                moved += conn.execute(
+                    "UPDATE style_brick SET family = ?2 WHERE id = ?1",
+                    params![id, to],
+                )?;
+            }
+        }
+    }
+    Ok(moved)
 }
 
 /// Seed `set` into the profile keyed `profile_key`, if the workspace has it.
@@ -907,6 +989,134 @@ mod tests {
         assert_eq!(
             seed_profile(&conn, "music", &set).unwrap(),
             Seeded::default()
+        );
+    }
+
+    /// The line refiles its set under other families (v0.205). A copy that
+    /// holds the set as it was filed before: a style nobody touched moves
+    /// with its new words, one the owner reworded moves and keeps the words,
+    /// one of the owner's own goes to the heir of its family, and one in a
+    /// family the line never had stays where it is.
+    #[test]
+    fn a_style_left_in_a_retired_family_goes_where_the_line_files_it_now() {
+        let (conn, _) = fixtures::workspace();
+        let music = crate::profile::builtin()
+            .unwrap()
+            .into_iter()
+            .find(|profile| profile.key == "music")
+            .unwrap();
+        let typography = music.config.style_type("typography").unwrap();
+        // Filed as the line filed it before: under the first family each
+        // heir took over.
+        let before: Vec<SetBrick> = music
+            .style_set
+            .iter()
+            .cloned()
+            .map(|mut entry| {
+                if entry.type_key == "typography" {
+                    let heir = typography
+                        .families
+                        .iter()
+                        .find(|f| Some(&f.key) == entry.family.as_ref())
+                        .unwrap();
+                    entry.family = heir.was.first().cloned();
+                }
+                entry
+            })
+            .collect();
+        // One the line moved across: filed under `hand` then, under the
+        // heir of `tattoo` now - the set says where, not the heir.
+        let mut before = before;
+        let shipped_vyaz = music
+            .style_set
+            .iter()
+            .find(|entry| entry.key == "vyaz")
+            .unwrap();
+        assert_ne!(
+            typography.heir_of("hand").map(|heir| &heir.key),
+            shipped_vyaz.family.as_ref()
+        );
+        let across = before.iter_mut().find(|entry| entry.key == "vyaz").unwrap();
+        across.family = Some("hand".into());
+        seed_profile(&conn, "music", &before).unwrap();
+        let entry = |key: &str| {
+            music
+                .style_set
+                .iter()
+                .find(|entry| entry.key == key)
+                .unwrap()
+        };
+        let family_of = |id: &str| style_brick::get(&conn, id).unwrap().unwrap().family;
+
+        let reworded = entry("vyaz").id("music");
+        crate::actions::style::update(
+            &conn,
+            &reworded,
+            style_brick::StyleBrickPatch {
+                description: Some(Some("My own vyaz.".into())),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let mine = |name: &str, family: &str| {
+            let made = crate::actions::style::create(
+                &conn,
+                style_brick::NewStyleBrick {
+                    type_key: "typography".into(),
+                    name: name.into(),
+                    description: Some("Mine.".into()),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            conn.execute(
+                "UPDATE style_brick SET family = ?2 WHERE id = ?1",
+                params![made.id, family],
+            )
+            .unwrap();
+            made.id
+        };
+        let own = mine("Tattoo of my own", "tattoo");
+        let odd = mine("Of a family of mine", "mine");
+
+        let seeded = seed_profile(&conn, "music", &music.style_set).unwrap();
+        assert!(seeded.rewritten > 0, "{seeded:?}");
+        assert_eq!(
+            refile(&conn, "music", &music.config, &music.style_set).unwrap(),
+            2,
+            "the reworded style and the owner's own"
+        );
+
+        let untouched = entry("dry-brush");
+        assert_eq!(family_of(&untouched.id("music")), untouched.family);
+        assert_eq!(family_of(&reworded), entry("vyaz").family);
+        assert_eq!(
+            style_brick::get(&conn, &reworded)
+                .unwrap()
+                .unwrap()
+                .description
+                .as_deref(),
+            Some("My own vyaz."),
+            "the words stay the owner's"
+        );
+        assert_eq!(
+            family_of(&own).as_deref(),
+            Some(typography.heir_of("tattoo").unwrap().key.as_str())
+        );
+        assert_eq!(family_of(&odd).as_deref(), Some("mine"));
+        let retired = typography.retired_families();
+        let left: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM style_brick WHERE type_key = 'typography' AND family = ?1",
+                params![retired.iter().next().unwrap()],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(left, 0);
+        assert_eq!(
+            refile(&conn, "music", &music.config, &music.style_set).unwrap(),
+            0,
+            "once is enough"
         );
     }
 
