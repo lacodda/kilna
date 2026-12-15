@@ -5,6 +5,7 @@ import { Providers } from '@/app/Providers'
 import { BankField } from '@/components/BankField'
 import { createQueryClient } from '@/lib/query/client'
 import { mockBackend, type Backend } from '@/test/backend'
+import { typeInto } from '@/test/typing'
 
 /*
  * A work's field that names an item of the bank (v0.179, FR-20 20.2): the
@@ -68,10 +69,6 @@ function enter(): HTMLInputElement {
 
 const offered = async () => (await screen.findAllByRole('option')).map((one) => one.textContent)
 
-/** Typed the way a browser types: with the event a key gives. */
-const type = (box: HTMLInputElement, value: string) =>
-  fireEvent.input(box, { target: { value }, inputType: 'insertText' })
-
 describe('a field that names an item of the bank', () => {
   it('asks for the items once it is entered, and says why one is not free', async () => {
     draw()
@@ -101,7 +98,7 @@ describe('a field that names an item of the bank', () => {
     draw()
     const box = enter()
     await offered()
-    type(box, 'drum')
+    typeInto(box, 'drum')
     expect(await offered()).toEqual(['JoikSapmi · voice · drum'])
   })
 
@@ -109,7 +106,7 @@ describe('a field that names an item of the bank', () => {
     const { stored } = draw('Fado')
     const box = enter()
     await offered()
-    type(box, 'Throat singing')
+    typeInto(box, 'Throat singing')
     await vi.waitFor(() => expect(screen.queryAllByRole('option')).toHaveLength(0))
     // The list closing must not take the words with it: it is let go of a
     // moment after its last item is.
@@ -120,7 +117,7 @@ describe('a field that names an item of the bank', () => {
 
     stored('Throat singing')
     fireEvent.focus(box)
-    type(box, 'Something else')
+    typeInto(box, 'Something else')
     fireEvent.keyDown(box, { key: 'Escape' })
     expect(box).toHaveValue('Throat singing')
     fireEvent.blur(box)
@@ -128,7 +125,7 @@ describe('a field that names an item of the bank', () => {
 
     // Emptied, the field is empty rather than an empty word.
     fireEvent.focus(box)
-    type(box, '')
+    typeInto(box, '')
     fireEvent.blur(box)
     expect(kept).toEqual(['Throat singing', null])
   })

@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { mockBackend } from '@/test/backend'
 import { noScrollerInAnother } from '@/test/regions'
 import { renderApp, settled } from '@/test/render'
+import { typeInto } from '@/test/typing'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
@@ -83,7 +84,7 @@ describe('the palette', () => {
     const box = await palette()
     const field = within(box).getByRole('combobox')
     // Typed, as a hand types it: the highlight follows typing, not a value set.
-    fireEvent.input(field, { target: { value: en.nav.trash }, inputType: 'insertText' })
+    typeInto(field, en.nav.trash)
 
     const first = await within(box).findByRole('option', { name: new RegExp(en.nav.trash) })
     await waitFor(() => expect(first).toHaveAttribute('data-highlighted'))
@@ -113,7 +114,7 @@ describe('the palette', () => {
     await open('/dashboard')
     const box = await palette()
     const field = within(box).getByRole('combobox')
-    fireEvent.input(field, { target: { value: 'Paper Lanterns' }, inputType: 'insertText' })
+    typeInto(field, 'Paper Lanterns')
 
     const first = await within(box).findByRole('option', { name: /Paper Lanterns/ })
     await waitFor(() => expect(first).toHaveAttribute('data-highlighted'))
