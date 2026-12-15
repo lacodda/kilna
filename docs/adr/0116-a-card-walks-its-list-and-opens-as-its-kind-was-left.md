@@ -51,6 +51,10 @@ dozen songs in a row, each to fix one thing. Four things got in the way:
   folding gives back. They open again when that box is back at its top, or
   when another tab opens. The name, the actions, the player and the tabs
   stay. The fold is eased, and instant under reduced motion.
+- **A tab of text opens folded (v0.199).** On Versions the header starts
+  folded and is not opened by the text being at its top, which it is every
+  time it opens; a button beside the name opens it. At 1200 by 800 the first
+  line of a song stood at 452 pixels before this.
 - **A first-visit hint is said once.** Shown, it is counted as seen: it stays
   for this visit and is gone on the next.
 

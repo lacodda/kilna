@@ -20,12 +20,12 @@ export interface Bar {
  */
 export function MiniBars({ bars }: { bars: readonly Bar[] }) {
   return (
-    <ul className="flex flex-col gap-1">
+    // One grid for every row, the names' column as wide as the longest name
+    // needs (v0.199): at five rems each it read "Rhythm and pro…" beside a
+    // bar with room to give.
+    <ul className="grid grid-cols-[minmax(0,max-content)_minmax(3rem,1fr)_1.5rem] gap-x-2 gap-y-1">
       {bars.map((bar) => (
-        <li
-          key={bar.key}
-          className="grid grid-cols-[minmax(0,5rem)_minmax(0,1fr)_1.5rem] items-center gap-2 text-xs"
-        >
+        <li key={bar.key} className="col-span-3 grid grid-cols-subgrid items-center text-xs">
           <span className="truncate text-faint" title={bar.label}>
             {bar.label}
           </span>

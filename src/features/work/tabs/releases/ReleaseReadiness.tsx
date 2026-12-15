@@ -27,6 +27,10 @@ const TONE: Record<Urgency, 'soft' | 'warn' | 'bad'> = {
  * room for a page and a gauge, a row of the work's own list has room to say
  * what is missing - and it is read by someone who can go and fill the gap
  * from the checklist under it. Two ticks it went out, one tick it is ready.
+ *
+ * What is missing is counted, not listed (v0.199): the checklist under the
+ * row names each gap as a button, and a chip saying the same four names over
+ * it was cut to "Missing: Plot, covers, Tit…" - the list twice, once broken.
  */
 export function ReleaseReadiness({ release, today }: Props) {
   const { t } = useTranslation()
@@ -55,8 +59,12 @@ export function ReleaseReadiness({ release, today }: Props) {
   const daysLeft = release.scheduled_at === null ? null : daysBetween(today, release.scheduled_at)
 
   return (
-    <Badge variant={TONE[urgency(daysLeft)]} className="max-w-64 min-w-0 shrink" title={list}>
-      <span className="truncate">{t('calendar.notReadyHint', { list })}</span>
+    <Badge
+      variant={TONE[urgency(daysLeft)]}
+      className="shrink-0"
+      title={t('calendar.notReadyHint', { list })}
+    >
+      {t('calendar.notReadyCount', { count: gaps.length })}
     </Badge>
   )
 }

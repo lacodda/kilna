@@ -199,6 +199,34 @@ describe('the header of a card read down', () => {
     expect(folded()).toBe(false)
   })
 
+  it('opens folded over a text, and comes back by its own button, not the top (v0.199)', async () => {
+    const { client, container } = renderApp(`/works/${IDS.song}/versions`)
+    await settled(client)
+    await screen.findByRole('heading', { level: 1 })
+    const folded = () => container.querySelector('header [data-folded]') !== null
+    expect(folded()).toBe(true)
+
+    // A text is at its top every time it opens: the top is no reason to
+    // bring the header back.
+    const box = container.querySelector<HTMLElement>('[data-tab-body] div')!
+    box.scrollTop = 0
+    fireEvent.scroll(box)
+    expect(folded()).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: en.card.showDetails }))
+    expect(folded()).toBe(false)
+    expect(screen.queryByRole('button', { name: en.card.showDetails })).toBeNull()
+
+    // Another tab opens as tabs open: unfolded.
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: en.card.tabs })).getByRole('link', {
+        name: /^Overview/,
+      }),
+    )
+    await settled(client)
+    expect(folded()).toBe(false)
+  })
+
   it('stays open over a tab too short to read down', async () => {
     const { client, container } = renderApp(`/works/${IDS.song}/overview`)
     await settled(client)

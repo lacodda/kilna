@@ -96,6 +96,9 @@ async function openStyle() {
 describe('a style prompt', () => {
   it('is read against the dictionary, by its work and role', async () => {
     const main = await openStyle()
+    fireEvent.click(
+      await within(main).findByRole('button', { name: new RegExp(`^${en.phrases.inText}`) }),
+    )
     await waitFor(() =>
       expect(backend.argsOf('check_text')).toContainEqual(
         expect.objectContaining({ text: STYLE, workId: IDS.song, role: 'style' }),

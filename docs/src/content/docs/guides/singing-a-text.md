@@ -21,8 +21,11 @@ prompt, a plot or a review is not checked. See `sung` in
 
 ## The stresses strip
 
-Under a sung version's toolbar, **Stresses** lists what the singer could get
-wrong, in the order it stands in the text:
+Under a sung version's toolbar, one line of checks counts what each found -
+*Stresses 13*, *In the register 31*. They wait closed so the text starts near
+the top; press one to open its chips, and the ones you keep open stay open
+the next time. **Stresses** lists what the singer could get wrong, in the
+order it stands in the text:
 
 - **needs ё** - written with *е* where the word has *ё*: *еще*, *ждет*,
   *звезд*. One click writes the ё.

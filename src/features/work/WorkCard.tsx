@@ -76,8 +76,9 @@ export function WorkCard({ workId, tab, onDeleted, onUndone }: Props) {
   // the work holds, which keeps a tab its kind no longer names (`factsOf`).
   const counts = useQuery(queries.cardCounts(workId))
 
-  // The header folds while the tab is read down, and opens at its top.
-  const [folded, foldBy] = useFolding(tab ?? '')
+  // The header folds while the tab is read down, and opens at its top - or,
+  // on a tab of text, opens folded.
+  const [folded, foldBy, unfold] = useFolding(tab ?? '')
 
   // The tab shown is the one the next work of this kind opens on (v0.196).
   // Only a tab the address keeps: a wrong one is corrected before it is
@@ -182,6 +183,7 @@ export function WorkCard({ workId, tab, onDeleted, onUndone }: Props) {
         <div className="flex min-h-0 flex-1 flex-col">
           <CardHeader
             folded={folded}
+            onUnfold={unfold}
             work={current}
             tabs={tabsOf(
               factsOf(
@@ -217,6 +219,14 @@ export function WorkCard({ workId, tab, onDeleted, onUndone }: Props) {
 /** How far a tab is scrolled before the header folds. */
 const FOLD_AT = 48
 /**
+ * The tabs read for their text, which open with the header folded (v0.199):
+ * at 1200 by 800 a song's first line stood at 452 pixels, below the middle of
+ * the window, under the cover, the chips and the fields. On them the header
+ * comes back by its own button, not by the text reaching its top - a text is
+ * at its top every time it is opened.
+ */
+const READ_FOLDED: ReadonlySet<string> = new Set(['versions'])
+/**
  * What a box must have left to scroll for the header to fold over it: more
  * than folding gives back, or the box would come back to its top as the
  * header folded, and open it again.
@@ -228,15 +238,18 @@ const FOLD_ROOM = 240
  * name, the chips and the tabs took 270 pixels of the 800, and every tab read
  * in what was left. Folded once the open tab is scrolled down - any box in it,
  * read in the capture phase since a scroll does not bubble - and open again
- * when that box is back at its top, or another tab is opened.
+ * when that box is back at its top, or another tab is opened. A tab of text
+ * (`READ_FOLDED`) opens folded and stays so until the header is opened by
+ * hand; scrolling down folds it again.
  */
-function useFolding(tab: string): [boolean, (node: HTMLElement | null) => void] {
+function useFolding(tab: string): [boolean, (node: HTMLElement | null) => void, () => void] {
+  const reading = READ_FOLDED.has(tab)
   const [node, setNode] = useState<HTMLElement | null>(null)
-  const [folded, setFolded] = useState(false)
+  const [folded, setFolded] = useState(reading)
   const [foldedOn, setFoldedOn] = useState(tab)
   if (foldedOn !== tab) {
     setFoldedOn(tab)
-    setFolded(false)
+    setFolded(reading)
   }
   useEffect(() => {
     if (node === null) return
@@ -249,12 +262,12 @@ function useFolding(tab: string): [boolean, (node: HTMLElement | null) => void] 
       if (tops.get(box) === top) return
       tops.set(box, top)
       if (top > FOLD_AT && box.scrollHeight - box.clientHeight > FOLD_ROOM) setFolded(true)
-      else if (top <= 2) setFolded(false)
+      else if (top <= 2 && !reading) setFolded(false)
     }
     node.addEventListener('scroll', onScroll, { capture: true, passive: true })
     return () => node.removeEventListener('scroll', onScroll, { capture: true })
-  }, [node])
-  return [folded, setNode]
+  }, [node, reading])
+  return [folded, setNode, () => setFolded(false)]
 }
 
 /** The card's own shape while it loads: the header's band and title, then a

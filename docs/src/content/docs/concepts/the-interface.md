@@ -218,7 +218,8 @@ open tab takes the rest of the window and scrolls inside itself — a long
 version otherwise leaves you reading with no idea whose words they are.
 Reading down a tab folds the cover, the chips and the fields away, leaving
 the name, the actions, the player and the tabs; back at the top of the tab
-they open again.
+they open again. **Versions** opens with them folded, so a text starts in the
+upper third of the window; the arrow beside the name brings them back.
 The name comes first and the craft's numbers under it: BPM and key are
 reference you consult, not what you identify the card by. The fields there are
 read-only, and long ones are cut short with the whole value a hover away — you

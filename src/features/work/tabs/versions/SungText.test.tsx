@@ -98,6 +98,13 @@ async function openLyric() {
   return main
 }
 
+/** Opens the stresses under the bar of checks, where they wait closed. */
+async function openStresses(main: HTMLElement) {
+  fireEvent.click(
+    await within(main).findByRole('button', { name: new RegExp(`^${en.versions.stress.title}`) }),
+  )
+}
+
 /** The body of every revision the panel minted, in order. */
 const minted = () =>
   backend.argsOf('create_version').map((args) => (args.version as NewVersion).body)
@@ -121,8 +128,24 @@ describe('a sung text', () => {
     )
   })
 
+  it('waits behind its count on one line, and stays open once opened (v0.199)', async () => {
+    const main = await openLyric()
+    const bar = await within(main).findByRole('button', {
+      name: new RegExp(`^${en.versions.stress.title}\\s*2`),
+    })
+    // Closed: the count says what there is, and the chips take no lines.
+    expect(bar).toHaveAttribute('aria-expanded', 'false')
+    expect(within(main).queryByRole('button', { name: /еще/ })).toBeNull()
+
+    fireEvent.click(bar)
+    expect(bar).toHaveAttribute('aria-expanded', 'true')
+    expect(within(main).getByRole('button', { name: /еще/ })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('kilna.versions.checks') ?? '[]')).toEqual(['stress'])
+  })
+
   it('folds the homographs into one chip, after the rest', async () => {
     const main = await openLyric()
+    await openStresses(main)
     const group = await within(main).findByRole('button', {
       name: en.versions.stress.homographs.replace('{{count}}', '1'),
     })
@@ -137,6 +160,7 @@ describe('a sung text', () => {
 
   it('lists a homograph, and the reading chosen is written over that word', async () => {
     const main = await openLyric()
+    await openStresses(main)
     fireEvent.click(
       await within(main).findByRole('button', {
         name: en.versions.stress.homographs.replace('{{count}}', '1'),
@@ -157,6 +181,7 @@ describe('a sung text', () => {
 
   it('applies every answer with nothing to choose, and leaves the homograph', async () => {
     const main = await openLyric()
+    await openStresses(main)
     fireEvent.click(
       await within(main).findByRole('button', {
         name: en.versions.stress.applyAll.replace('{{count}}', '1'),

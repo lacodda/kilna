@@ -80,6 +80,24 @@ describe('the collections screen', () => {
     ])
   })
 
+  it('keeps its buttons to one row, the rarer ones under More (v0.199)', async () => {
+    const { client } = renderApp(`/collections/${IDS.collection}`)
+    await screen.findByRole('listitem', { name: 'Harbour Lights' })
+    await settled(client)
+    const main = screen.getByRole('main')
+
+    // The quota check, the matcher and the studio's pack are one press
+    // further, and still all there.
+    expect(within(main).queryByRole('button', { name: en.quota.checkCollection })).toBeNull()
+    fireEvent.click(within(main).getByRole('button', { name: en.collections.more }))
+    const menu = await screen.findByRole('menu')
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual([en.quota.checkCollection, en.matcher.open, en.studio.open])
+  })
+
   it('takes a work out by writing the list without it', async () => {
     const { client } = renderApp(`/collections/${IDS.collection}`)
     const out = await screen.findByRole('button', {

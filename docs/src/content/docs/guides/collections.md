@@ -78,9 +78,12 @@ the toast offers to undo it, and **Ctrl+Z** does the same. Undoing puts every
 work back exactly where it stood - a work taken from another album goes back
 to that album, at its old place.
 
-At the foot, **Add a work** finds one by name, and **Show in the catalogue**
-opens the catalogue narrowed to this collection. **Delete collection**, in the
-menu at the top, sends it to the [trash](/kilna/guides/the-trash/); its works
+The foot is one row: **Add a work** finds one by name, **Write with the
+assistant** drafts the month, a plugin's batch command runs over the works, and
+**More** holds **Check quotas**, **Sort files…** and **Put out by hand…**. The
+menu at the top holds **Show in the catalogue**, which opens the catalogue
+narrowed to this collection, and **Delete collection**, which sends it to the
+[trash](/kilna/guides/the-trash/); its works
 stay where they are, in no collection, and come back into it if you restore
 it.
 
