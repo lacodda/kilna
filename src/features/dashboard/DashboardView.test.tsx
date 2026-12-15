@@ -61,6 +61,20 @@ describe('the dashboard', () => {
     ).toBeTruthy()
   })
 
+  // Walk of 15.12 (v0.204): a press on a card's name left /dashboard.
+  it("goes where a decision's button goes from its name too", async () => {
+    const { client } = renderApp('/dashboard')
+    await settled(client)
+    const move = await screen.findByRole('button', { name: en.dashboard.move.schedule })
+    const card = move.closest('[data-goes]') as HTMLElement
+    const name = within(card).getByRole('heading', { level: 3 })
+    fireEvent.click(within(name).getByRole('button'))
+    await settled(client)
+    expect(
+      await screen.findByRole('link', { name: new RegExp(en.card.tab.overview), current: 'page' }),
+    ).toBeTruthy()
+  })
+
   it('puts a complaint away with "Heard it", from the list and from a card', async () => {
     const { client } = renderApp('/dashboard')
     await settled(client)
