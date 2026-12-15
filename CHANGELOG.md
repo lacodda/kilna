@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.205.0] - 2026-12-15
+
+### Bug Fixes
+- Let a long version name take a third line
+
+### Features
+- File every type the way the style catalogue does
+- Offer the contract's tags in one press
+
+### Testing
+- Hold every shipped description to the catalogue standard
+
 ## [0.204.0] - 2026-12-15
 
 ### Bug Fixes
