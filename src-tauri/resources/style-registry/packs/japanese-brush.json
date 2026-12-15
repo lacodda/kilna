@@ -1,0 +1,72 @@
+{
+  "id": "japanese-brush",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "japanese-brush-bold",
+      "type": "typography",
+      "label": {
+        "en": "Japanese brush, bold",
+        "ru": "Японская кисть, жирная"
+      },
+      "family": "japanese-brush",
+      "description": "TYPOGRAPHY: heavy decisive letters of the title painted in a few broad sumi brush strokes with a loaded flat brush, strong thick-to-thin pressure, ragged dry-bristle edges and slight ink spatter near the stems[, in {ink}]; the letters stay legible at thumbnail size, with no red stamp, no extra words and no added characters.",
+      "when": "For dramatic, martial or intense songs that suit a strong, confident ink-brush title.",
+      "colours": [
+        "#EFE8D8"
+      ],
+      "sample": "font-family: 'Comforter Brush'; font-size: 2.2em; color: #101010; letter-spacing: 0.03em; text-shadow: 1px 1px 0 #222, -1px 0 0 #333",
+      "explanation": {
+        "en": "Thick, decisive sumi-ink brush strokes form the letters, with rough dry edges and a bit of spatter, giving a forceful hand-painted title.",
+        "ru": "Крупные уверенные мазки туши образуют буквы с шероховатым сухим краем и редкими брызгами: получается мощное название, написанное кистью от руки."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "japanese-brush-flowing",
+      "type": "typography",
+      "label": {
+        "en": "Japanese brush, flowing",
+        "ru": "Японская кисть, текучая"
+      },
+      "family": "japanese-brush",
+      "description": "TYPOGRAPHY: flowing cursive letters of the title written in one continuous brush rhythm, thin hairline entries swelling into thick strokes and tapering out again, letters joined by slender connecting lines at a gentle rising slope[, in {ink}]; the title stays readable at thumbnail size, with no stamp, no extra words and no added glyphs.",
+      "when": "If the song is calm, lyrical or wistful and the title should flow like one gesture of the brush.",
+      "colours": [
+        "#F0EADB"
+      ],
+      "sample": "font-family: 'Marck Script'; font-size: 2.3em; color: #151515; transform: rotate(-4deg); letter-spacing: 0.02em; text-shadow: 0 0 1px #000",
+      "explanation": {
+        "en": "The title is written as one fluid brush line, thin where it enters and thick at the swells, with letters joined in a graceful rising rhythm.",
+        "ru": "Название написано одной текучей линией кисти: тонкой на входе и плотной в нажиме; буквы связаны и плавно поднимаются единым ритмом."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "japanese-brush-wet",
+      "type": "typography",
+      "label": {
+        "en": "Japanese brush, wet ink",
+        "ru": "Японская кисть, мокрая тушь"
+      },
+      "family": "japanese-brush",
+      "description": "TYPOGRAPHY: medium-weight brush-written letters in wet sumi ink soaking into absorbent rice paper, soft feathered edges that bleed outward[, in {ink}], small pools of darker ink where strokes start and stop; the letters stay legible at thumbnail size, with no stamp, no extra words and no added glyphs.",
+      "when": "When a misty, rainy or melancholic song needs a title that looks soaked into the paper.",
+      "colours": [
+        "#EDE6D6"
+      ],
+      "sample": "font-family: 'Rubik Wet Paint'; font-size: 2em; color: #1A1A22; letter-spacing: 0.04em; filter: blur(0.4px); text-shadow: 0 0 6px rgba(26,26,34,0.5)",
+      "explanation": {
+        "en": "Brush letters in wet ink soak into the paper, with soft feathered edges and darker pools at the stroke ends, like a title written in the rain.",
+        "ru": "Кисть оставляет буквы мокрой тушью, впитывающейся в бумагу: края мягко расплываются, а на концах мазков темнеют лужицы, будто название написано под дождём."
+      },
+      "needs": [
+        "title:present"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "neo-editorial",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "brutalist-condensed",
+      "type": "typography",
+      "label": {
+        "en": "Brutalist condensed",
+        "ru": "Бруталистский узкий"
+      },
+      "family": "neo-editorial",
+      "description": "TYPOGRAPHY: very tall ultra-condensed heavy grotesk capitals packed edge to edge with almost no gap between letters, cut like raw poured concrete[, in {ink}], flat blunt terminals, rough chipped edges and a dead-straight baseline; the letters stay legible at thumbnail size, with no extra words or ornaments.",
+      "when": "For harsh industrial, techno or hardcore covers that need a raw, monumental title block.",
+      "colours": [
+        "#D9D6CF"
+      ],
+      "sample": "font-family: 'Fira Sans Extra Condensed'; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; transform: scaleY(1.5); font-size: 1.5em; color: #1A1A1A",
+      "explanation": {
+        "en": "Very tall, heavy, tightly packed capitals that look like poured concrete: blunt, raw and monumental, with a title that fills the frame in a strict line.",
+        "ru": "Очень высокие тяжёлые буквы, сжатые почти вплотную, как отлитые из бетона: грубый, монументальный заголовок ровной строкой во всю ширину."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "italic-razor-serif",
+      "type": "typography",
+      "label": {
+        "en": "Razor italic serif",
+        "ru": "Острый курсив с засечками"
+      },
+      "family": "neo-editorial",
+      "description": "TYPOGRAPHY: high-contrast italic serif lettering in mixed case with razor-thin hairlines and blade-sharp wedge serifs, fashion editorial elegance[, in {ink}], with slightly loose tracking and a gentle slant; fine crisp edges, the letters stay legible at thumbnail size, with no extra words or flourishes.",
+      "when": "If the cover is a fashion-magazine style portrait, a pop or art-pop single or any sleek elegant release.",
+      "colours": [
+        "#F2EEE8"
+      ],
+      "sample": "font-family: 'Old Standard TT'; font-weight: 700; font-style: italic; letter-spacing: 0.04em; font-size: 1.4em; color: #14110F",
+      "explanation": {
+        "en": "Elegant slanted serif letters with hairline-thin strokes and sharp blade-like tips, like a glossy fashion magazine headline, light, refined and cutting.",
+        "ru": "Изящные наклонные буквы с засечками, волосяными линиями и острыми, как лезвие, кончиками - заголовок в духе глянцевого журнала мод, лёгкий и точный."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "vertical-spine-label",
+      "type": "typography",
+      "label": {
+        "en": "Vertical spine label",
+        "ru": "Надпись на корешке"
+      },
+      "family": "neo-editorial",
+      "description": "TYPOGRAPHY: small widely tracked uppercase grotesk letters running vertically along one edge like a book spine or vinyl sleeve edge, rotated ninety degrees and read from top to bottom, printed in flat ink[, in {ink}] with a fine hairline rule beside them; the letters stay legible at thumbnail size, with no extra words or numbers.",
+      "when": "When the cover should feel like a minimalist record sleeve or book spine with a quiet, archival title.",
+      "colours": [
+        "#E8E1D2"
+      ],
+      "sample": "font-family: 'Oswald'; font-weight: 700; writing-mode: vertical-rl; text-transform: uppercase; letter-spacing: .2em; font-size: 10px; padding: 0 6px; border-left: 2px solid currentColor",
+      "explanation": {
+        "en": "A small, widely spaced uppercase title running up the side like the spine of a book or record, calm, minimal and precise.",
+        "ru": "Небольшой разреженный заголовок прописными буквами идёт вдоль края, как надпись на корешке книги или пластинки: спокойно, минималистично и точно."
+      },
+      "needs": [
+        "title:present"
+      ]
+    }
+  ]
+}

@@ -1562,6 +1562,31 @@ mod tests {
                 }
             }
         }
+
+        // The packs of the snapshot too (v0.210): a lettering a pack
+        // installs is drawn with a face the window ships, and has a sample.
+        let packs = crate::packs::snapshot_in_tree().join("packs");
+        for file in std::fs::read_dir(&packs).unwrap() {
+            let path = file.unwrap().path();
+            let pack: serde_json::Value =
+                serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            for brick in pack["bricks"].as_array().unwrap() {
+                let at = format!("{} {}", path.display(), brick["key"]);
+                let sample = brick["sample"].as_str();
+                if brick["type"] == "typography" {
+                    assert!(sample.is_some(), "{at} is a lettering with no sample");
+                }
+                let Some(sample) = sample else { continue };
+                let families = quoted_after(sample, "font-family:");
+                assert!(!families.is_empty(), "{at} names no typeface");
+                for family in families {
+                    assert!(
+                        declared.contains(&family),
+                        "{at} is drawn with '{family}', which the window does not ship"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

@@ -1,0 +1,138 @@
+{
+  "id": "editorial-experimental",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "orbital-circular-type",
+      "type": "typography",
+      "label": {
+        "en": "Orbital type",
+        "ru": "Буквы по орбите"
+      },
+      "family": "editorial-experimental",
+      "description": "TYPOGRAPHY: light uppercase geometric sans letters in thin crisp strokes[, in {ink}], spaced at perfectly even intervals along a wide circular orbit with each baseline turned toward the centre, the ring slightly tilted into an ellipse; hairline sheen on the stems; the letters stay legible at thumbnail size, with no extra words or ornaments.",
+      "when": "For space-themed, ambient or electronic songs whose cover needs a title circling the artwork like a planet's path.",
+      "colours": [
+        "#0B1020"
+      ],
+      "sample": "font-family: 'Comfortaa'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5em; transform: rotate(-6deg) scaleY(0.8); color: #E8EEF8; text-shadow: 0 0 8px #6FA8FF",
+      "explanation": {
+        "en": "The title is set in thin spaced capitals running around a tilted ring, like a planet on its orbit, with every letter evenly spaced and still easy to read.",
+        "ru": "Название идёт тонкими разреженными заглавными по наклонному кольцу, словно планета по орбите; буквы расставлены ровно и остаются хорошо читаемыми."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "hollow-solid-overlap",
+      "type": "typography",
+      "label": {
+        "en": "Hollow and solid",
+        "ru": "Контур и заливка внахлёст"
+      },
+      "family": "editorial-experimental",
+      "description": "TYPOGRAPHY: heavy wide uppercase grotesk set twice, one copy as a hollow outline in a thin even line and one as a solid fill[, in {ink}], the outline shifted a few pixels up and to the right so the two overlap; the stacked word stays readable at thumbnail size, with no extra words, no gradients and no shadows.",
+      "when": "If the song is bold, modern and graphic and the cover wants an editorial poster-style title.",
+      "colours": [
+        "#F1EBDD"
+      ],
+      "sample": "font-family: 'Dela Gothic One'; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px #1B1B1B; text-shadow: 4px 4px 0 #E4572E",
+      "explanation": {
+        "en": "The title appears twice, a solid heavy fill and a thin hollow outline nudged aside, overlapping into a crisp graphic double-image that reads at a glance.",
+        "ru": "Название набрано дважды: плотная жирная заливка и тонкий пустой контур со сдвигом. Они накладываются друг на друга, и слово хорошо читается даже в маленьком размере."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "mirrored-refraction-type",
+      "type": "typography",
+      "label": {
+        "en": "Mirrored refraction",
+        "ru": "Зеркальное преломление"
+      },
+      "family": "editorial-experimental",
+      "description": "TYPOGRAPHY: clean medium-weight uppercase sans letters with a smooth polished finish[, in {ink}], each followed by a mirrored copy beneath the baseline that fades downward and is bent by soft horizontal refraction ripples like water or thick glass; the top row stays sharp and legible, with no extra words and no distortion of the upright letters.",
+      "when": "When a dreamy, watery or glassy song needs a title that seems to float above its own reflection.",
+      "colours": [
+        "#0A1A2B"
+      ],
+      "sample": "font-family: 'Oswald'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #EAF6FF; padding-bottom: 4px; text-shadow: 0 6px 2px rgba(120,190,255,0.55), 0 12px 4px rgba(120,190,255,0.25)",
+      "explanation": {
+        "en": "Crisp capitals stand on a mirrored echo of themselves, which wobbles and fades with water-like ripples, so the title looks like it floats over glass.",
+        "ru": "Чёткие заглавные стоят над собственным зеркальным отражением, которое дрожит и тает водяной рябью, будто название парит над стеклом или водой."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "led-dot-matrix",
+      "type": "typography",
+      "label": {
+        "en": "LED dot matrix",
+        "ru": "Светодиодная матрица"
+      },
+      "family": "editorial-experimental",
+      "description": "TYPOGRAPHY: blocky uppercase letters built from a regular grid of small round LED dots in a mechanical display panel, lit dots glowing[, in {ink}] with a soft halo while the unlit dots stay faint and dark, even spacing between characters; the title stays legible at thumbnail size, with no extra words, no scrolling marks and no pictures.",
+      "when": "For synthwave, retro-tech or night-city songs where the title should glow like a station display board.",
+      "colours": [
+        "#0C0806"
+      ],
+      "sample": "font-family: 'JetBrains Mono'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; color: #FF8A1F; text-shadow: 0 0 6px #FF6A00, 0 0 14px #FF6A00; background: radial-gradient(#3A1A08 1px, transparent 1.5px) 0 0/5px 5px; padding: 4px 8px",
+      "explanation": {
+        "en": "The title is drawn from a grid of round LED dots: lit ones glow, unlit ones stay faint, like a departure board or a scoreboard at night.",
+        "ru": "Название собрано из сетки круглых светодиодов: горящие светятся, погасшие едва видны, как на ночном табло вокзала или стадиона."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "diagonal-ribbon-banner",
+      "type": "typography",
+      "label": {
+        "en": "Diagonal ribbon",
+        "ru": "Диагональная лента"
+      },
+      "family": "editorial-experimental",
+      "description": "TYPOGRAPHY: bold condensed uppercase letters printed on a flat matte ribbon band that crosses the picture on a steep diagonal, the letters[, in {ink}] centred along the band at even tracking and following its angle; fine stitched edges on the band; the title stays readable at thumbnail size, with no extra words.",
+      "when": "If the cover wants a lively banner feel, with the title laid across the picture like a sash.",
+      "colours": [
+        "#EFE6D2"
+      ],
+      "sample": "font-family: 'Fira Sans Extra Condensed'; font-weight: 900; text-transform: uppercase; letter-spacing: 0.14em; color: #FFF6E0; background: #B82E24; padding: 4px 18px; transform: rotate(-9deg); border: 2px dashed #FFD9A0",
+      "explanation": {
+        "en": "The title sits on a flat ribbon band that cuts across the cover at a steep angle, in strong condensed capitals that follow the slope of the band.",
+        "ru": "Название лежит на плоской ленте, которая резко пересекает обложку по диагонали; плотные узкие заглавные идут вдоль её наклона."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "edge-bleed-split-word",
+      "type": "typography",
+      "label": {
+        "en": "Word split at the edge",
+        "ru": "Слово, разрезанное краем"
+      },
+      "family": "editorial-experimental",
+      "description": "TYPOGRAPHY: gigantic ultra-bold uppercase grotesk letters[, in {ink}] scaled so large that the word bleeds off one edge of the frame and is trimmed by it, tight negative tracking and flat edges; enough of every letter remains visible that the word stays readable and legible at thumbnail size, with no extra words and no outlines.",
+      "when": "For loud, confident songs where the title should feel too big for the cover and still be understood.",
+      "colours": [
+        "#F4F1EA"
+      ],
+      "sample": "font-family: 'Russo One'; text-transform: uppercase; font-size: 2.2em; line-height: .8; letter-spacing: -.06em; color: #111111; transform: translateX(22%)",
+      "explanation": {
+        "en": "Enormous heavy capitals run past the edge of the frame so the word is cut by the border, yet enough of each letter stays to read it.",
+        "ru": "Огромные тяжёлые заглавные уходят за край кадра, и слово обрезано рамкой, но от каждой буквы остаётся достаточно, чтобы его прочесть."
+      },
+      "needs": [
+        "title:present"
+      ]
+    }
+  ]
+}
