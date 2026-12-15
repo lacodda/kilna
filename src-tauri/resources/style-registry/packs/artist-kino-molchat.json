@@ -1,6 +1,6 @@
 {
   "id": "artist-kino-molchat",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "chorused-mid-focused-bassline",
@@ -11,10 +11,10 @@
       },
       "family": "artist-kino-molchat",
       "description": "chorused mid-focused bassline",
-      "when": "When the bass should be the hook.",
+      "when": "When the bass should be the hook, carrying the memorable melody instead of only supporting the chords.",
       "explanation": {
-        "en": "A melodic bass with chorus, carrying the tune in the middle of the mix.",
-        "ru": "Мелодичный бас с хорусом, ведущий мелодию в середине микса."
+        "en": "A melodic bass guitar with a shimmering chorus effect and a rounded, midrange tone - it plays a clear tune that sits in the middle of the mix, not just in the low end.",
+        "ru": "Мелодичная бас-гитара с мерцающим эффектом хоруса и округлым средним тембром - играет ясную мелодию, которая живёт в середине микса, а не только в низу."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-kino-molchat",
       "description": "crisp 80s drum machine",
-      "when": "For a cold, motorik pulse.",
+      "when": "For a cold, motorik pulse, chosen instead of a warm, loose live drummer.",
       "explanation": {
-        "en": "A dry, tight programmed beat of the early drum machines.",
-        "ru": "Сухой плотный бит ранних драм-машин."
+        "en": "A dry, tight, clean programmed beat with a clipped snare, sharp hi-hats and a simple steady kick, like early drum machines - it sounds cold, exact and slightly robotic.",
+        "ru": "Сухой плотный чистый программный бит с отрывистой малой, резкими хэтами и простой ровной бочкой, как у ранних драм-машин - звучит холодно, точно и слегка роботизированно."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-kino-molchat",
       "description": "jangly chorus electric guitar with tape delay",
-      "when": "For the melody that answers the voice.",
+      "when": "For the melody that answers the voice, chosen instead of heavy, distorted chords.",
       "explanation": {
-        "en": "Bright clean guitar shimmering with chorus and echo.",
-        "ru": "Яркая чистая гитара, мерцающая хорусом и эхом."
+        "en": "A bright, clean electric guitar with a bell-like ring, shimmered by chorus and bounced by a tape echo - it plays light, flowing lines that sparkle above the bass and drums.",
+        "ru": "Яркая чистая электрогитара с колокольным звоном, мерцающая от хоруса и отражённая ленточным эхом - играет лёгкие текучие линии, которые искрятся над басом и барабанами."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-kino-molchat",
       "description": "monotone baritone vocal in the low register",
-      "when": "When the words matter more than the singing.",
+      "when": "When the words matter more than the singing, and big melodic leaps would only distract.",
       "explanation": {
-        "en": "A low voice that stays on few notes, calm and distant.",
-        "ru": "Низкий голос на немногих нотах, спокойный и отстранённый."
+        "en": "A low male voice that stays on just a few close notes with a flat, calm, detached delivery - it sounds more spoken than sung, cool and emotionally restrained.",
+        "ru": "Низкий мужской голос, держащийся на нескольких близких нотах с ровной спокойной отстранённой подачей - звучит скорее говорком, чем пением, прохладно и эмоционально сдержанно."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-kino-molchat",
       "description": "analog cassette warmth",
-      "when": "For a home-recorded, nostalgic finish.",
+      "when": "For a home-recorded, nostalgic finish, instead of a crisp, clean digital master.",
       "explanation": {
-        "en": "The soft saturation and hiss of a cassette recording.",
-        "ru": "Мягкое насыщение и шип кассетной записи."
+        "en": "The soft saturation, gentle high-end roll-off, hiss and slight wobble of a recording made on cassette tape - it makes everything sound warm, slightly blurred and aged.",
+        "ru": "Мягкое насыщение, плавный спад верхов, шип и лёгкое плавание записи на кассетной ленте - всё звучит тепло, чуть размыто и как будто состарено."
       }
     }
   ]

@@ -1108,6 +1108,23 @@ mod tests {
         }
     }
 
+    /// Whether `name` stands in `text` as words of its own: "moderate" does
+    /// not name Moderat (v0.208).
+    fn names_a_word(text: &str, name: &str) -> bool {
+        text.match_indices(name).any(|(at, _)| {
+            let before = text[..at].chars().next_back();
+            let after = text[at + name.len()..].chars().next();
+            !before.is_some_and(char::is_alphanumeric) && !after.is_some_and(char::is_alphanumeric)
+        })
+    }
+
+    #[test]
+    fn a_name_is_found_as_a_word_and_not_inside_one() {
+        assert!(names_a_word("in the style of moderat, cold", "moderat"));
+        assert!(!names_a_word("a moderate wide-angle lens", "moderat"));
+        assert!(!names_a_word("unmoderat", "moderat"));
+    }
+
     /// A pack "in the spirit of" an artist names the artist in its title
     /// only (FR-06, the catalogue 2.2): the words a generator reads are
     /// production tags, never a person's name.
@@ -1143,7 +1160,7 @@ mod tests {
                 let said = brick.description.to_lowercase();
                 for name in &names {
                     assert!(
-                        !said.contains(name.as_str()),
+                        !names_a_word(&said, name),
                         "{}: {} names {name}: {}",
                         entry.id,
                         brick.key,

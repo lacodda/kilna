@@ -1,6 +1,6 @@
 {
   "id": "artist-shortparis-auktyon",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "avant-garde-post-punk-cabaret",
@@ -11,10 +11,10 @@
       },
       "family": "artist-shortparis-auktyon",
       "description": "avant-garde post-punk cabaret",
-      "when": "For a song that is a performance.",
+      "when": "For a song that is a performance, when a straight rock arrangement would not carry the theatre.",
       "explanation": {
-        "en": "Strange, theatrical rock between a stage play and a riot.",
-        "ru": "Странный театральный рок между спектаклем и бунтом."
+        "en": "Angular, dark post-punk with the staging of a cabaret show: stiff rhythms, strange chords, shouting and sudden swerves that feel like a stage play turning into a riot.",
+        "ru": "Угловатый мрачный постпанк с постановкой кабаре-шоу: жёсткие ритмы, странные аккорды, крики и внезапные повороты, как будто спектакль превращается в бунт."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-shortparis-auktyon",
       "description": "theatrical falsetto declamation",
-      "when": "When the singer plays a character.",
+      "when": "When the singer plays a character, instead of delivering the lyric in a natural, relaxed voice.",
       "explanation": {
-        "en": "A high voice half-singing, half-proclaiming words.",
-        "ru": "Высокий голос, наполовину поющий, наполовину провозглашающий."
+        "en": "A high, strained voice that half sings and half proclaims the words, stretching vowels and stressing syllables like an actor on stage - dramatic, odd and exposed.",
+        "ru": "Высокий напряжённый голос, который наполовину поёт, наполовину провозглашает слова, растягивая гласные и выделяя слоги, как актёр на сцене - драматичный, странный и открытый."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-shortparis-auktyon",
       "description": "dissonant brass and jagged guitar",
-      "when": "For deliberate chaos.",
+      "when": "For deliberate chaos, when a smooth horn section or a tidy, melodic guitar would calm the mix.",
       "explanation": {
-        "en": "Clashing horns and sharp, angular guitar.",
-        "ru": "Сталкивающиеся духовые и резкая угловатая гитара."
+        "en": "Trumpets and trombones blaring in clashing intervals against a sharp, angular guitar that stabs and scrapes - harsh, loud and deliberately unbalanced.",
+        "ru": "Трубы и тромбоны, трубящие в сталкивающихся интервалах против резкой угловатой гитары, которая колет и скребёт - жёсткий, громкий и намеренно неуравновешенный звук."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-shortparis-auktyon",
       "description": "lurching irregular rhythms",
-      "when": "For unease in the body.",
+      "when": "For unease in the body, when a steady four-on-the-floor or a plain rock beat would feel too safe.",
       "explanation": {
-        "en": "Beats that stumble and change step.",
-        "ru": "Ритмы, которые спотыкаются и меняют шаг."
+        "en": "Drums and bass that stumble, drop beats and change step without warning, so the pulse lurches forward and the listener cannot settle into a regular count.",
+        "ru": "Барабаны и бас, которые спотыкаются, роняют доли и без предупреждения меняют шаг, так что пульс шатается вперёд и слушатель не может втянуться в ровный счёт."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-shortparis-auktyon",
       "description": "absurd tension",
-      "when": "For a grotesque story.",
+      "when": "For a grotesque story, when pure horror or pure comedy would flatten the strange mixture of both.",
       "explanation": {
-        "en": "Funny and frightening at the same time.",
-        "ru": "Смешно и страшно одновременно."
+        "en": "A mood that is comic and menacing together: bright, silly touches next to harsh, uneasy sounds, so the listener cannot tell whether to laugh or to run.",
+        "ru": "Настроение, одновременно комичное и угрожающее: яркие нелепые штрихи рядом с резкими тревожными звуками, так что слушатель не понимает, смеяться ему или бежать."
       }
     }
   ]

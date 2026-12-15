@@ -11701,10 +11701,10 @@
       "family": "rock",
       "description": "alt-rock 90s",
       "explanation": {
-        "en": "Nineties alternative rock: quiet-loud dynamics and honest, unglossy guitar drive that favours feeling over polish.",
-        "ru": "Альтернативный рок 90-х: динамика «тихо-громко» и честный негладкий гитарный драйв, где чувство важнее лоска."
+        "en": "Nineties alternative rock: guitars that swing from a muted, brooding verse to a loud, fuzzy chorus, recorded raw, so the song feels honest rather than polished.",
+        "ru": "Альтернативный рок 90-х: гитары переходят от приглушённого, мрачноватого куплета к громкому гудящему припеву, записаны сыро, поэтому песня звучит честно, а не отполированно."
       },
-      "when": "As the backbone of a guitar song with a loud chorus."
+      "when": "When the song rests on a guitar riff and a chorus that explodes after a hushed verse, rather than on a glossy arrangement."
     },
     {
       "key": "sound-lo-fi-grunge",
@@ -11716,10 +11716,10 @@
       "family": "rock",
       "description": "lo-fi grunge",
       "explanation": {
-        "en": "Grunge recorded roughly: gritty guitars, dirty texture and a deliberately anti-heroic attitude.",
-        "ru": "Грунж с грубой записью: шершавые гитары, грязноватая фактура и намеренный антипафос."
+        "en": "Grunge recorded cheaply and roughly: gritty, hissing guitars, muddy drums and a slouching, anti-heroic attitude that keeps the track small, dirty and close.",
+        "ru": "Гранж, записанный дёшево и грубо: шершавые шипящие гитары, мутные барабаны и сутулый антигероический настрой, из-за которого трек звучит тесно, грязно и близко."
       },
-      "when": "When the track should feel scruffy and unpolished rather than big."
+      "when": "When the track should feel scruffy, like a basement tape, rather than big, loud and stadium-ready."
     },
     {
       "key": "sound-post-punk",
@@ -11731,10 +11731,10 @@
       "family": "rock",
       "description": "post-punk",
       "explanation": {
-        "en": "Dry, nervous guitars over a cold rhythm, with angular and slightly gothic tension.",
-        "ru": "Сухие нервные гитары поверх холодного ритма, угловатость и лёгкая готическая напряжённость."
+        "en": "Dry, jittery guitars with thin, ringing chords over a driving bass and a cold, mechanical beat; the sound is angular, shadowy and tense, with little warmth.",
+        "ru": "Сухие нервные гитары с тонкими звенящими аккордами поверх упругого баса и холодного механического бита; звучание угловатое, сумрачное и напряжённое, почти без тепла."
       },
-      "when": "For tense, detached songs that move forward without warmth."
+      "when": "For tense, detached songs that keep moving forward and never melt into a warm, comforting chorus."
     },
     {
       "key": "sound-post-rock",
@@ -11746,10 +11746,10 @@
       "family": "rock",
       "description": "post-rock",
       "explanation": {
-        "en": "Instrumental-leaning rock built on slow crescendos, delayed guitar motifs and long dynamic arcs instead of verses and choruses.",
-        "ru": "Рок с уклоном в инструментал: медленные нарастания, гитарные мотивы с задержкой и длинные дуги вместо куплетов и припевов."
+        "en": "Mostly instrumental rock where echoing guitar motifs repeat and slowly swell over steady drums, building long waves of volume instead of verses and choruses.",
+        "ru": "Преимущественно инструментальный рок: гитарные мотивы с эхом повторяются и медленно разрастаются над ровными барабанами, строя длинные волны громкости вместо куплетов и припевов."
       },
-      "when": "When the song is a journey rather than a hook."
+      "when": "When the song is a long journey with a slow climax rather than a short hook the listener can sing."
     },
     {
       "key": "sound-indie-rock",
@@ -11761,10 +11761,10 @@
       "family": "rock",
       "description": "indie rock",
       "explanation": {
-        "en": "Guitar rock with a home-made, personal feel: melodic, slightly off-centre and free of stadium gloss.",
-        "ru": "Гитарный рок с домашним личным звучанием: мелодичный, чуть неровный, без стадионного глянца."
+        "en": "Guitar rock with a home-made, personal feel: clean-to-crunchy guitars, a loose live rhythm section and a slightly rough, unpolished mix without stadium gloss.",
+        "ru": "Гитарный рок с домашним личным звучанием: от чистых гитар до лёгкого хруста, живая слегка неровная ритм-секция и неотшлифованное сведение без стадионного глянца."
       },
-      "when": "As a neutral, melodic guitar base for personal songs."
+      "when": "If you need a neutral, melodic guitar base for a personal song without pulling it toward any one subgenre."
     },
     {
       "key": "sound-dream-pop",
@@ -11776,10 +11776,10 @@
       "family": "dream",
       "description": "dream pop",
       "explanation": {
-        "en": "Blurred, reverberant and dreamy pop; softer and more floating than grunge.",
-        "ru": "Размытый, реверберированный, мечтательный поп - мягче и воздушнее грунжа."
+        "en": "Blurred, reverberant pop: soft shimmering guitars and synth pads, a faint, floating voice and slow, gentle rhythm that feels like half-remembered sleep.",
+        "ru": "Размытый, насыщенный реверберацией поп: мягкие мерцающие гитары и синтезаторные пэды, невесомый голос и неторопливый нежный ритм, как смутно припоминаемый сон."
       },
-      "when": "When the song should drift rather than hit."
+      "when": "When the song should drift and glow instead of hit, and softness matters more than a heavy, grungy punch."
     },
     {
       "key": "sound-shoegaze",
@@ -11791,10 +11791,10 @@
       "family": "dream",
       "description": "shoegaze",
       "explanation": {
-        "en": "A wall of effected guitars in a haze, with the vocal sitting inside the sound and an ethereal glow.",
-        "ru": "Стена гитар с эффектами в дымке, вокал растворён внутри звука, эфирное свечение."
+        "en": "A wall of heavily effected guitars in a thick haze, with the vocal buried inside the sound rather than on top of it, giving an ethereal, glowing noise.",
+        "ru": "Стена густо обработанных гитар в плотной дымке, вокал утоплен внутри звука, а не лежит поверх него, - получается эфирный светящийся шум."
       },
-      "when": "For songs that should wash over the listener."
+      "when": "For songs that should wash over the listener like a wave, where the words matter less than the feeling."
     },
     {
       "key": "sound-ethereal-wave",
@@ -11806,10 +11806,10 @@
       "family": "dream",
       "description": "ethereal wave",
       "explanation": {
-        "en": "Ghostly, otherworldly and gothic-beautiful: reverbed voices and slow, hollow textures.",
-        "ru": "Призрачное, неземное и готически красивое звучание: голоса в реверберации и медленные полые фактуры."
+        "en": "Ghostly, otherworldly and gothic-beautiful: wide reverbed voices float over slow, hollow textures and soft, distant drums, so the track sounds airy, cold and fragile.",
+        "ru": "Призрачное, неземное, готически красивое звучание: широкие голоса в реверберации парят над медленными полыми фактурами и мягкими далёкими барабанами, трек получается воздушным, холодным и хрупким."
       },
-      "when": "For fragile, spectral ballads."
+      "when": "For fragile, spectral ballads where the voice should sound like it is coming from a vast empty hall."
     },
     {
       "key": "sound-slowcore",
@@ -11821,10 +11821,10 @@
       "family": "dream",
       "description": "slowcore",
       "explanation": {
-        "en": "Very slow, sparse music with quiet intensity and a lot of air between the notes.",
-        "ru": "Очень медленная разреженная музыка с тихой интенсивностью и большим количеством воздуха между нотами."
+        "en": "Very slow, sparse music: soft, plain guitars, brushed drums and a quiet voice with long gaps, so tension grows from restraint and a lot of air between the notes.",
+        "ru": "Очень медленная разреженная музыка: мягкие простые гитары, шуршащие барабанные щётки и тихий голос с долгими паузами, напряжение рождается из сдержанности и воздуха между нотами."
       },
-      "when": "When restraint and silence should carry the weight."
+      "when": "When restraint and silence should carry the weight, and a loud climax would spoil the mood."
     },
     {
       "key": "sound-trip-hop",
@@ -11836,10 +11836,10 @@
       "family": "electronic",
       "description": "trip-hop",
       "explanation": {
-        "en": "Slow, heavy sampled beats with deep bass, smoky atmosphere and a nocturnal, cinematic mood.",
-        "ru": "Медленные тяжёлые сэмплированные биты, глубокий бас, дымная ночная кинематографичная атмосфера."
+        "en": "Slow, heavy sampled beats with dusty drums, deep bass and scratchy vinyl texture; a smoky, nocturnal and cinematic mood that leaves room for a languid voice.",
+        "ru": "Медленные тяжёлые сэмплированные биты с пыльными барабанами, глубоким басом и шорохом винила; дымное, ночное, кинематографичное настроение, оставляющее место для ленивого голоса."
       },
-      "when": "For brooding songs built on a groove and a low end."
+      "when": "For brooding night songs built on a lazy groove and a deep low end rather than on guitars."
     },
     {
       "key": "sound-big-beat",
@@ -11851,10 +11851,10 @@
       "family": "electronic",
       "description": "big beat",
       "explanation": {
-        "en": "Fat, over-compressed breakbeats with a gunshot snare and rock attitude, usually around 120-140 BPM.",
-        "ru": "Жирные пережатые брейки со снэйром-«выстрелом» и рок-характером, обычно 120-140 ударов в минуту."
+        "en": "Fat, over-compressed breakbeats with a gunshot snare, fuzzy bass and rock attitude, usually around 120-140 BPM; it sounds loud, sweaty and built for the dance floor.",
+        "ru": "Жирные пережатые брейки со малым барабаном-«выстрелом», фузз-басом и рок-характером, обычно 120-140 BPM; звучит громко, потно и рассчитано на танцпол."
       },
-      "when": "When drums should be the loud centrepiece with rock swagger."
+      "when": "When the drums should be the loud centrepiece of the track and the energy should have a rock swagger."
     },
     {
       "key": "sound-jungle",
@@ -11866,10 +11866,10 @@
       "family": "electronic",
       "description": "jungle",
       "explanation": {
-        "en": "Fast chopped breakbeats at roughly 160-175 BPM with deep sub bass; nervous, rolling and dark.",
-        "ru": "Быстрые рубленые брейки примерно 160-175 BPM и глубокий саб-бас: нервно, катится вперёд, тёмно."
+        "en": "Fast chopped breakbeats at roughly 160-175 BPM over deep sub bass; the rhythm is nervous, rolling and dark, and the low end feels heavy under the quick drums.",
+        "ru": "Быстрые рубленые брейки примерно 160-175 BPM над глубоким саб-басом: ритм нервный, катящийся и тёмный, а низ ощущается тяжёлым под частой дробью барабанов."
       },
-      "when": "For urgent, rushing energy with a heavy low end."
+      "when": "For urgent, rushing energy with a heavy low end, when a straight four-on-the-floor beat feels too tidy."
     },
     {
       "key": "sound-drum-and-bass",
@@ -11881,10 +11881,10 @@
       "family": "electronic",
       "description": "drum and bass",
       "explanation": {
-        "en": "A fast two-step beat around 170-176 BPM with rolling bass; driving, clean and energetic.",
-        "ru": "Быстрый двухшаговый бит около 170-176 BPM и катящийся бас: ровный, чистый, энергичный."
+        "en": "A fast two-step beat around 170-176 BPM with crisp snares and a rolling, clean bass line; the groove is driving, spacious and energetic.",
+        "ru": "Быстрый двухшаговый бит около 170-176 BPM с чёткими малыми барабанами и катящейся чистой басовой линией; грув напористый, просторный и энергичный."
       },
-      "when": "When the track should run at speed under slower melodies."
+      "when": "When the track should run at speed underneath slower, calmer melodies, instead of the rougher chopped feel of jungle."
     },
     {
       "key": "sound-industrial",
@@ -11896,10 +11896,10 @@
       "family": "electronic",
       "description": "industrial",
       "explanation": {
-        "en": "Mechanical, metallic and distorted: machine rhythms, clanging percussion and a cold, factory-floor menace.",
-        "ru": "Механическое, металлическое, искажённое звучание: машинные ритмы, лязгающая перкуссия и холодная заводская угроза."
+        "en": "Mechanical, metallic and distorted: rigid machine rhythms, clanging percussion and harsh noise layers give the track a cold, factory-floor menace and a hard edge.",
+        "ru": "Механическое, металлическое, искажённое звучание: жёсткие машинные ритмы, лязгающая перкуссия и резкие шумовые слои придают треку холодную заводскую угрозу и жёсткую грань."
       },
-      "when": "For harsh, cold and confrontational tracks."
+      "when": "For harsh, cold and confrontational tracks where the sound should feel like machinery rather than a band."
     },
     {
       "key": "sound-indie-folk",
@@ -11911,10 +11911,10 @@
       "family": "folk",
       "description": "indie folk",
       "explanation": {
-        "en": "Warmer, acoustic and closer to a confessional song, with fingerpicked strings and a natural voice.",
-        "ru": "Более тёплый акустический вариант, ближе к песне-исповеди: перебор струн и естественный голос."
+        "en": "Warm, acoustic and close to a confessional song: fingerpicked strings, a soft room sound and a natural, unprocessed voice that sits right in front of you.",
+        "ru": "Тёплое акустическое звучание, близкое к песне-исповеди: перебор струн, мягкий звук комнаты и естественный необработанный голос, который звучит прямо перед слушателем."
       },
-      "when": "When the song should feel intimate and unplugged."
+      "when": "When the song should feel intimate and unplugged, as if played in a small room, instead of band-driven."
     },
     {
       "key": "sound-chamber-pop",
@@ -11926,10 +11926,10 @@
       "family": "folk",
       "description": "chamber pop",
       "explanation": {
-        "en": "Pop songs dressed in chamber orchestration, where strings and winds carry the arrangement.",
-        "ru": "Поп-песни в камерной оркестровке: струнные и духовые несут аранжировку."
+        "en": "Pop songs dressed in chamber orchestration: strings, winds and soft piano carry the arrangement, so the song sounds delicate, polished and gently dramatic.",
+        "ru": "Поп-песни в камерной оркестровке: струнные, духовые и мягкое пианино несут аранжировку, песня звучит нежно, отточенно и сдержанно драматично."
       },
-      "when": "For songs that need a delicate, orchestral frame."
+      "when": "For songs that need a delicate orchestral frame, instead of a drum-and-guitar band sound."
     },
     {
       "key": "sound-baroque-pop",
@@ -11941,10 +11941,10 @@
       "family": "folk",
       "description": "baroque pop",
       "explanation": {
-        "en": "Pop with harpsichord-like keys, strings and a vintage, theatrical sense of drama.",
-        "ru": "Поп с клавесинными клавишами, струнными и винтажной театральной драматургией."
+        "en": "Pop with harpsichord-like keys, flowing strings and playful counter-melodies; the vintage, theatrical arrangement feels ornate and a little dramatic, like a costume piece.",
+        "ru": "Поп с клавесинными клавишами, плавными струнными и игривыми контрмелодиями; винтажная театральная аранжировка звучит узорчато и слегка драматично, как костюмная постановка."
       },
-      "when": "When the arrangement should feel ornate and old-fashioned."
+      "when": "When the arrangement should feel ornate and old-fashioned, with decoration in every bar rather than plain chords."
     },
     {
       "key": "sound-art-pop",
@@ -11956,10 +11956,10 @@
       "family": "pop",
       "description": "art pop",
       "explanation": {
-        "en": "Pop with freedom of form, unusual arrangements and a clear authorial signature.",
-        "ru": "Поп со свободной формой, нестандартными аранжировками и ясным авторским почерком."
+        "en": "Pop with freedom of form: unusual arrangements, unexpected instrument choices and shifting textures around an accessible melody, all marked by a clear authorial signature.",
+        "ru": "Поп со свободной формой: нестандартные аранжировки, неожиданный выбор инструментов и меняющиеся фактуры вокруг доступной мелодии, всё это с ясным авторским почерком."
       },
-      "when": "When the song should bend the rules of pop."
+      "when": "When the song should bend the rules of pop and surprise the listener, while still keeping a melody to hold on to."
     },
     {
       "key": "sound-synth-pop",
@@ -11971,10 +11971,10 @@
       "family": "pop",
       "description": "synth-pop",
       "explanation": {
-        "en": "Pop driven by synthesizers, with clean hooks, an electronic pulse and a polished, sometimes wistful sheen.",
-        "ru": "Поп на синтезаторах: чистые хуки, электронный пульс и отполированный, порой грустный блеск."
+        "en": "Pop driven by synthesizers: clean hooks, an electronic pulse and a polished, sometimes wistful sheen, with synth lines doing the work guitars would do elsewhere.",
+        "ru": "Поп на синтезаторах: чистые хуки, электронный пульс и отполированный, порой грустный блеск; синтезаторные линии делают то, что в другом звучании делали бы гитары."
       },
-      "when": "For melodic songs led by electronic sounds."
+      "when": "For melodic songs led by electronic sounds, when you want a clean, neat sheen instead of guitar grit."
     },
     {
       "key": "sound-bedroom-pop",
@@ -11986,10 +11986,10 @@
       "family": "pop",
       "description": "bedroom pop",
       "explanation": {
-        "en": "Home-recorded, soft and intimate pop with a lo-fi charm and a close, casual voice.",
-        "ru": "Домашний мягкий и интимный поп с лоу-фай обаянием и близким непринуждённым голосом."
+        "en": "Home-recorded, soft and intimate pop: a laptop-made beat, mellow guitar or keys, lo-fi charm and a close, casual voice that feels like a private confession.",
+        "ru": "Домашний мягкий и интимный поп: бит, собранный на ноутбуке, мягкие гитара или клавиши, лоу-фай обаяние и близкий непринуждённый голос, похожий на личное признание."
       },
-      "when": "For small, personal songs that sound made at home."
+      "when": "For small, personal songs that should sound made in a bedroom, not in an expensive studio."
     },
     {
       "key": "sound-russian-indie-rock",
@@ -12001,10 +12001,10 @@
       "family": "scene",
       "description": "russian indie rock",
       "explanation": {
-        "en": "Guitar indie aesthetics with a Russian-language vocal and a sincere, unforced register.",
-        "ru": "Гитарная инди-эстетика с русскоязычным вокалом и искренним негромким регистром."
+        "en": "Guitar indie aesthetics with a Russian-language vocal: sincere, unforced singing, plain chords and lyrics sitting forward in the mix as the main story.",
+        "ru": "Гитарная инди-эстетика с русскоязычным вокалом: искреннее негромкое пение, простые аккорды и текст, вынесенный в миксе вперёд как главный рассказ."
       },
-      "when": "When the vocal should carry a Russian-language indie feel."
+      "when": "When the vocal should carry a Russian-language indie feel, with words that sound spoken from the heart."
     },
     {
       "key": "sound-britpop",
@@ -12016,10 +12016,10 @@
       "family": "scene",
       "description": "britpop",
       "explanation": {
-        "en": "Bright, melodic British guitar pop with big sing-along choruses and a cheeky, working-class swagger.",
-        "ru": "Яркий мелодичный британский гитарный поп с большими припевами для подпевания и дерзкой уличной уверенностью."
+        "en": "Bright, melodic British guitar pop with jangly chords, big sing-along choruses and a cheeky, street-smart swagger in the singing and the drums.",
+        "ru": "Яркий мелодичный британский гитарный поп с звенящими аккордами, большими припевами для подпевания и дерзкой уличной уверенностью в пении и барабанах."
       },
-      "when": "For catchy, anthemic guitar songs."
+      "when": "For catchy, anthemic guitar songs that a crowd could shout back, with a bit of attitude."
     },
     {
       "key": "sound-french-chanson",
@@ -12031,10 +12031,10 @@
       "family": "scene",
       "description": "french chanson",
       "explanation": {
-        "en": "Sung storytelling in a French tradition, with an expressive voice, accordion or piano and a theatrical, wistful tone.",
-        "ru": "Песенный рассказ во французской традиции: выразительный голос, аккордеон или пианино, театральная задумчивость."
+        "en": "Sung storytelling in a French tradition: an expressive, close voice leads over accordion or piano, with a theatrical, wistful tone and a clear focus on the words.",
+        "ru": "Песенный рассказ во французской традиции: выразительный близкий голос ведёт поверх аккордеона или пианино, тон театральный и задумчивый, главное внимание отдано слову."
       },
-      "when": "When the song should feel like a smoky cafe story."
+      "when": "When the song should feel like a story told in a smoky cafe, with the singer as narrator."
     },
     {
       "key": "sound-nordic-folk",
@@ -12046,10 +12046,10 @@
       "family": "scene",
       "description": "nordic folk",
       "explanation": {
-        "en": "Folk from the north: sparse, ritualistic and cold, with droning strings and open landscapes.",
-        "ru": "Фолк севера: разреженный, ритуальный и холодный, с гудящими струнами и открытыми просторами."
+        "en": "Folk from the north: sparse, ritualistic and cold, with droning strings, deep hand drums and a wide, open sound that feels like a frozen landscape.",
+        "ru": "Фолк севера: разреженный, ритуальный и холодный, с гудящими струнами, глубокими ручными барабанами и широким открытым звуком, похожим на застывший пейзаж."
       },
-      "when": "For austere, wintry, landscape-like songs."
+      "when": "For austere, wintry, landscape-like songs where emptiness and space matter more than a catchy hook."
     },
     {
       "key": "sound-latin-alternative",
@@ -12061,10 +12061,10 @@
       "family": "scene",
       "description": "latin alternative",
       "explanation": {
-        "en": "Alternative music with Latin rhythms, nylon-string guitars and a warm, rhythmic pulse.",
-        "ru": "Альтернативная музыка с латиноамериканскими ритмами, нейлоновыми гитарами и тёплым ритмичным пульсом."
+        "en": "Alternative music with Latin rhythms: nylon-string guitars, light percussion and a warm, rhythmic pulse give indie songwriting a sunnier, more danceable body.",
+        "ru": "Альтернативная музыка с латиноамериканскими ритмами: нейлоновые гитары, лёгкая перкуссия и тёплый ритмичный пульс придают инди-песне более солнечное и танцевальное тело."
       },
-      "when": "When an indie song needs a warmer, more rhythmic accent."
+      "when": "When an indie song needs a warmer, more rhythmic accent, rather than a straight rock drum beat."
     },
     {
       "key": "sound-j-rock",
@@ -12076,10 +12076,10 @@
       "family": "scene",
       "description": "j-rock",
       "explanation": {
-        "en": "Japanese rock with tight, melodic guitar arrangements, dramatic chord changes and energetic, pop-leaning choruses.",
-        "ru": "Японский рок: собранные мелодичные гитарные аранжировки, драматичные смены аккордов и энергичные припевы с поп-уклоном."
+        "en": "Japanese rock with tight, melodic guitar arrangements, dramatic chord changes and energetic, pop-leaning choruses; the sound is crisp, bright and carefully layered.",
+        "ru": "Японский рок: собранные мелодичные гитарные аранжировки, драматичные смены аккордов и энергичные припевы с поп-уклоном; звук чёткий, яркий и тщательно наслоённый."
       },
-      "when": "For bright, dramatic guitar songs with a strong melodic hook."
+      "when": "For bright, dramatic guitar songs with a strong melodic hook and a big, emotional lift in the chorus."
     },
     {
       "key": "sound-celtic-folk",
@@ -12091,10 +12091,10 @@
       "family": "scene",
       "description": "celtic folk",
       "explanation": {
-        "en": "Folk with Celtic modal melodies, fiddle-like lines and a lilting, dance-like pulse.",
-        "ru": "Фолк с кельтскими ладовыми мелодиями, скрипичными линиями и пружинистым танцевальным пульсом."
+        "en": "Folk with Celtic modal melodies, fiddle-like lines, light whistles and a lilting, dance-like pulse that sounds old, earthy and gently melancholy.",
+        "ru": "Фолк с кельтскими ладовыми мелодиями, скрипичными линиями, лёгкими свирелями и пружинистым танцевальным пульсом; звучит старинно, землисто и слегка меланхолично."
       },
-      "when": "When the melody should sound ancient and wistful."
+      "when": "When the melody should sound ancient and wistful, like a tune handed down through generations."
     },
     {
       "key": "sound-jungle-grunge",
@@ -12106,10 +12106,10 @@
       "family": "hybrid",
       "description": "jungle grunge",
       "explanation": {
-        "en": "Grunge guitars played in half-time over a fast chopped jungle break; dark, feverish and heavy.",
-        "ru": "Гранжевые гитары вполовину темпа поверх быстрого рубленого джангл-брейка: тёмно, лихорадочно, тяжело."
+        "en": "Grunge guitars played in half-time over a fast chopped jungle break and deep sub bass; the mix is dark, feverish and heavy, with slow riffs over frantic drums.",
+        "ru": "Гранжевые гитары вполовину темпа поверх быстрого рубленого джангл-брейка и глубокого саб-баса; микс тёмный, лихорадочный и тяжёлый: медленные риффы над неистовыми барабанами."
       },
-      "when": "As the opening tag when the drums should lead and the guitars slow down."
+      "when": "For the opening tag when the drums should lead and the guitars should slow down and hang back."
     },
     {
       "key": "sound-big-beat-punk",
@@ -12121,10 +12121,10 @@
       "family": "hybrid",
       "description": "big beat punk",
       "explanation": {
-        "en": "A fat big beat break with looped punk guitar and a shouted hook; swaggering and menacing.",
-        "ru": "Жирный биг-бит-брейк с зацикленной панк-гитарой и выкрикнутым хуком: наглость и угроза."
+        "en": "A fat big beat break with a looped punk guitar riff and a shouted hook; the sound is compressed, swaggering and menacing, with the drums right in your face.",
+        "ru": "Жирный биг-бит-брейк с зацикленным панк-риффом и выкрикнутым хуком; звук пережатый, наглый и угрожающий, барабаны бьют прямо в лицо."
       },
-      "when": "When the break should hit like a rave and the vocal should sing like a punk song."
+      "when": "When the break should hit like a rave and the vocal should still sing like a punk song."
     },
     {
       "key": "sound-breakbeat-rock",
@@ -12136,10 +12136,10 @@
       "family": "hybrid",
       "description": "breakbeat rock",
       "explanation": {
-        "en": "Rock built over rolling breakbeats, with riffs that loop like samples and a relentless build.",
-        "ru": "Рок на катящихся брейках: риффы зациклены, как сэмплы, и нагнетание не отпускает."
+        "en": "Rock built over rolling breakbeats, with guitar riffs that loop like samples and a relentless build; the drums sound sliced and busy while the guitars stay locked in.",
+        "ru": "Рок на катящихся брейкбитах: гитарные риффы зациклены, как сэмплы, а нагнетание не отпускает; барабаны звучат рубленно и суетливо, гитары же держатся на одном месте."
       },
-      "when": "For frantic, hypnotic tracks where the riff behaves like a loop."
+      "when": "For frantic, hypnotic tracks where the riff behaves like a loop and the drums never sit still."
     },
     {
       "key": "sound-drum-gaze",
@@ -12151,10 +12151,10 @@
       "family": "hybrid",
       "description": "drum-gaze",
       "explanation": {
-        "en": "Shoegaze guitars hanging in long chords over a fast chopped break, so the song stays slow while the break runs.",
-        "ru": "Шугейз-гитары длинными аккордами над быстрым рубленым брейком: песня остаётся медленной, пока брейк бежит."
+        "en": "Shoegaze guitars hanging in long, hazy chords over a fast chopped break, so the song feels slow and wistful on top while the drums keep racing below.",
+        "ru": "Шугейз-гитары висят длинными туманными аккордами над быстрым рубленым брейком, поэтому песня сверху кажется медленной и грустной, а барабаны внизу продолжают нестись."
       },
-      "when": "For sad, slow songs with something anxious running underneath."
+      "when": "For sad, slow songs with something anxious running underneath, like a calm face over a racing pulse."
     },
     {
       "key": "sound-grungegaze",
@@ -12166,10 +12166,10 @@
       "family": "hybrid",
       "description": "grungegaze",
       "explanation": {
-        "en": "Soft grunge melodies drowned in shoegaze haze: bending droning riffs, fuzz swells and heavy half-time drums.",
-        "ru": "Мелодии мягкого грунжа, утопленные в шугейз-дымке: гнущиеся гудящие риффы, волны фузза и тяжёлые барабаны в половинном темпе."
+        "en": "Soft grunge melodies drowned in shoegaze haze: bending, droning riffs, swelling fuzz and heavy half-time drums, warm and sleepy until the loud peaks arrive.",
+        "ru": "Мелодии мягкого гранжа, утопленные в шугейз-дымке: гнущиеся гудящие риффы, нарастающий фузз и тяжёлые барабаны в половинном темпе, тепло и сонно, пока не придут громкие пики."
       },
-      "when": "For warm, sleepy heaviness with quiet haze and sudden fuzz peaks."
+      "when": "For warm, sleepy heaviness with quiet haze and sudden fuzz peaks, rather than a sharp, aggressive attack."
     },
     {
       "key": "sound-nu-gaze",
@@ -12181,10 +12181,10 @@
       "family": "hybrid",
       "description": "nu-gaze",
       "explanation": {
-        "en": "Shoegaze haze over nu-metal weight: downtuned groove riffs, a hip-hop beat on a live kit and whispers snapping into screams.",
-        "ru": "Шугейз-дымка поверх ню-метал-тяжести: гитары в низком строе, хип-хоп-грув на живых барабанах, шёпот, срывающийся в крик."
+        "en": "Shoegaze haze over nu-metal weight: downtuned groove riffs, a hip-hop beat on a live kit and a voice that whispers and then snaps into screams.",
+        "ru": "Шугейз-дымка поверх ню-метал-тяжести: гитары в низком строе, хип-хоп-бит на живых барабанах и голос, который шепчет, а затем срывается в крик."
       },
-      "when": "When the song should be heavy and beautiful at once."
+      "when": "When the song should be heavy and beautiful at once, with soft hazy verses and a bruising low-tuned punch."
     },
     {
       "key": "sound-breakcore-punk",
@@ -12196,10 +12196,10 @@
       "family": "hybrid",
       "description": "breakcore punk",
       "explanation": {
-        "en": "Shredded breakcore edits under a wall of overdriven punk guitars; feral, clipped and riotous.",
-        "ru": "Рубленые брейккор-нарезки под стеной перегруженных панк-гитар: дико, пережато, мятежно."
+        "en": "Shredded breakcore edits under a wall of overdriven punk guitars; the drums are chopped into frantic fragments and the mix is feral, clipped and riotous.",
+        "ru": "Рубленые брейккор-нарезки под сплошной стеной перегруженных панк-гитар; барабаны раскрошены на неистовые обрывки, а микс дикий, пережатый и мятежный."
       },
-      "when": "For short, furious tracks where nothing is polished."
+      "when": "For short, furious tracks where nothing is polished and the chaos itself is the point."
     },
     {
       "key": "sound-halftime-grunge",
@@ -12211,10 +12211,10 @@
       "family": "hybrid",
       "description": "halftime grunge",
       "explanation": {
-        "en": "Sludgy downtuned fuzz guitars dragging behind a half-time drum and bass groove; crushing and slow.",
-        "ru": "Вязкие фузз-гитары в низком строе, тянущиеся за халфтайм-драм-н-бейсом: давяще и медленно."
+        "en": "Sludgy downtuned fuzz guitars dragging behind a half-time drum and bass groove; the sound is crushing, thick and slow, with a bass that you feel more than hear.",
+        "ru": "Вязкие фузз-гитары в низком строе тянутся за халфтайм-грувом драм-н-бейса; звук давящий, густой и медленный, а бас скорее чувствуется, чем слышится."
       },
-      "when": "When the weight should feel enormous but the pulse stays slow."
+      "when": "When the weight should feel enormous but the pulse stays slow, heavy and unhurried."
     },
     {
       "key": "sound-female-vocal",
@@ -12226,10 +12226,10 @@
       },
       "description": "female vocal",
       "explanation": {
-        "en": "A female lead voice as the base of the track, around which the rest of the arrangement is built.",
-        "ru": "Женский ведущий голос как основа трека, вокруг которого строится остальная аранжировка."
+        "en": "A female lead voice placed at the centre of the mix as the base of the track, with the rest of the arrangement built around its melody and tone.",
+        "ru": "Женский ведущий голос, поставленный в центр микса как основа трека: остальная аранжировка выстраивается вокруг его мелодии и тембра."
       },
-      "when": "As the starting point of almost any song with a female lead."
+      "when": "For the starting point of almost any song with a female lead, before you add finer tags for her tone and manner."
     },
     {
       "key": "sound-male-vocal",
@@ -12241,10 +12241,10 @@
       },
       "description": "male vocal",
       "explanation": {
-        "en": "A male lead voice as the base of the track, around which the rest of the arrangement is built.",
-        "ru": "Мужской ведущий голос как основа трека, вокруг которого строится остальная аранжировка."
+        "en": "A male lead voice placed at the centre of the mix as the base of the track, with the rest of the arrangement built around its melody and tone.",
+        "ru": "Мужской ведущий голос, поставленный в центр микса как основа трека: остальная аранжировка выстраивается вокруг его мелодии и тембра."
       },
-      "when": "As the starting point of a song with a male lead."
+      "when": "For the starting point of a song with a male lead, before you add finer tags for his tone and manner."
     },
     {
       "key": "sound-constant-female-backing-vocals",
@@ -12256,10 +12256,10 @@
       },
       "description": "constant female backing vocals",
       "explanation": {
-        "en": "Dense backing vocals throughout the song; instantly recognisable, but they fill up the air.",
-        "ru": "Плотные подпевки на протяжении всей песни: узнаваемо, но они забивают воздух."
+        "en": "Dense female backing vocals sung throughout the song, doubling and echoing the lead; they are instantly recognisable and sound lush, but they fill up the air.",
+        "ru": "Плотные женские подпевки на протяжении всей песни, дублирующие и отражающие ведущий голос; они узнаваемы и звучат пышно, но заполняют воздух."
       },
-      "when": "When the voice should feel like a choir around the lead."
+      "when": "When the lead voice should feel surrounded, like a small choir following her through every section."
     },
     {
       "key": "sound-intimate-close-mic-female-vocal",
@@ -12271,10 +12271,10 @@
       },
       "description": "intimate close-mic female vocal",
       "explanation": {
-        "en": "A voice recorded very close, almost whispered into the ear, with the breath audible.",
-        "ru": "Голос, записанный совсем близко, почти шёпотом в ухо, со слышимым дыханием."
+        "en": "A female voice recorded very close to the microphone, almost whispered into the ear, with the breath and small mouth sounds audible; it feels private and warm.",
+        "ru": "Женский голос, записанный совсем близко к микрофону, почти шёпотом в ухо, со слышимым дыханием и мелкими звуками рта; звучит доверительно и тепло."
       },
-      "when": "Verses that should feel close and confessional."
+      "when": "For verses that should feel close and confessional, as if she is sitting next to the listener."
     },
     {
       "key": "sound-breathy-whisper-vocal",
@@ -12286,10 +12286,10 @@
       },
       "description": "breathy whisper vocal",
       "explanation": {
-        "en": "A breathy, whispered delivery that sounds fragile and exposed.",
-        "ru": "Придыхательная шепчущая подача: хрупко и беззащитно."
+        "en": "A breathy, whispered delivery with more air than tone; the voice sounds fragile and exposed, and it sits quietly at the front of a sparse mix.",
+        "ru": "Придыхательная шепчущая подача, где воздуха больше, чем тона; голос звучит хрупко и беззащитно и тихо стоит на переднем плане негустого микса."
       },
-      "when": "When vulnerability matters more than power."
+      "when": "When vulnerability matters more than power, and the lead should sound as if it could break at any moment."
     },
     {
       "key": "sound-double-tracked-vocal",
@@ -12301,10 +12301,10 @@
       },
       "description": "double-tracked vocal",
       "explanation": {
-        "en": "The same vocal recorded twice and layered, for a thicker, more confident sound without a choir.",
-        "ru": "Один и тот же вокал, записанный дважды и наложенный: плотнее и увереннее без хора."
+        "en": "The same vocal line recorded twice and layered, so tiny differences in timing and pitch thicken the sound, making it fuller and more confident without a choir.",
+        "ru": "Одна и та же вокальная партия, записанная дважды и наложенная: крошечные расхождения во времени и высоте уплотняют звук, делая его полнее и увереннее без хора."
       },
-      "when": "When the lead needs weight but no backing singers."
+      "when": "When the lead needs weight and presence, but you do not want separate backing singers."
     },
     {
       "key": "sound-layered-vocal-harmonies",
@@ -12316,10 +12316,10 @@
       },
       "description": "layered vocal harmonies",
       "explanation": {
-        "en": "Stacked harmony lines instead of unison backing, giving a wider and more musical vocal space.",
-        "ru": "Многоголосые гармонии вместо унисонных подпевок: объёмнее и музыкальнее."
+        "en": "Stacked harmony lines instead of unison backing, with several voices moving in thirds and fifths; the vocal space becomes wider, richer and more musical.",
+        "ru": "Наслоённые гармонические линии вместо унисонных подпевок: несколько голосов идут терциями и квинтами, и вокальное пространство становится шире, богаче и музыкальнее."
       },
-      "when": "For choruses that should bloom."
+      "when": "For choruses that should bloom and open up, rather than repeat one plain line."
     },
     {
       "key": "sound-sparse-backing-vocals",
@@ -12331,10 +12331,10 @@
       },
       "description": "sparse backing vocals",
       "explanation": {
-        "en": "Backing vocals only in the chorus, which leaves the verses open and uncluttered.",
-        "ru": "Подпевки только в припеве, куплеты остаются свободными."
+        "en": "Backing vocals that appear only in the chorus, adding a soft lift there while the verses stay open, uncluttered and carried by the lead voice alone.",
+        "ru": "Подпевки, которые появляются только в припеве и мягко его приподнимают, а куплеты остаются открытыми, не загромождёнными и держатся на одном ведущем голосе."
       },
-      "when": "When the verses need space and the chorus needs a lift."
+      "when": "When the verses need space and the chorus needs a lift, without a constant crowd of voices."
     },
     {
       "key": "sound-spoken-word-verses",
@@ -12346,10 +12346,10 @@
       },
       "description": "spoken word verses",
       "explanation": {
-        "en": "Verses delivered as near-speech, in contrast with a sung chorus.",
-        "ru": "Куплеты почти речью, в контраст распевному припеву."
+        "en": "Verses delivered as near-speech, with a flat, talking rhythm and little melody, which contrasts with a sung, melodic chorus and makes the words easy to follow.",
+        "ru": "Куплеты почти речью, с ровным разговорным ритмом и малой мелодией, в контраст с распевным мелодичным припевом; слова при этом легко разобрать."
       },
-      "when": "When the verses should read like a story."
+      "when": "When the verses should read like a story or a monologue, with the melody saved for the chorus."
     },
     {
       "key": "sound-belted-emotional-chorus",
@@ -12361,10 +12361,10 @@
       },
       "description": "belted emotional chorus",
       "explanation": {
-        "en": "A chorus sung at full voice, nearly breaking, which contrasts strongly with quiet verses.",
-        "ru": "Припев полным голосом, на грани срыва, - резкий контраст с тихими куплетами."
+        "en": "A chorus sung at full voice, nearly breaking, with strain and raw power in the top notes; it contrasts strongly with quiet, restrained verses before it.",
+        "ru": "Припев, спетый полным голосом, на грани срыва, с напряжением и сырой мощью на верхних нотах; он резко контрастирует с тихими сдержанными куплетами перед ним."
       },
-      "when": "For a payoff after hushed verses."
+      "when": "For a payoff after hushed verses, when the song needs one big emotional release."
     },
     {
       "key": "sound-wordless-vocal",
@@ -12376,10 +12376,10 @@
       },
       "description": "wordless vocal",
       "explanation": {
-        "en": "Sung syllables such as ah and oo with no lyrics, used as a coloured instrument.",
-        "ru": "Распевы на слогах вроде «а» и «у» без слов, как инструмент-краска."
+        "en": "Sung syllables such as ah and oo with no lyrics; the voice behaves like a soft coloured instrument, floating over the arrangement and adding atmosphere without meaning.",
+        "ru": "Распевы на слогах вроде «а» и «у» без слов; голос работает как мягкий окрашивающий инструмент, парит над аранжировкой и создаёт атмосферу без смысла."
       },
-      "when": "When a melody should be carried by voice without lyrics."
+      "when": "When a melody should be carried by the voice without lyrics, in an intro, a bridge or an outro."
     },
     {
       "key": "sound-vocal-chops",
@@ -12391,10 +12391,10 @@
       },
       "description": "vocal chops",
       "explanation": {
-        "en": "Sliced vocal samples used as rhythmic texture, a classic trip-hop habit.",
-        "ru": "Нарезанные вокальные сэмплы как ритмическая текстура, классический приём трип-хопа."
+        "en": "Sliced and re-pitched vocal samples used as rhythmic texture, stuttering and echoing around the beat so the voice becomes part of the groove.",
+        "ru": "Нарезанные и перетонированные вокальные сэмплы как ритмическая текстура: они заикаются и отзываются эхом вокруг бита, и голос становится частью грува."
       },
-      "when": "To add a ghostly rhythmic layer around the lead."
+      "when": "For a ghostly rhythmic layer around the lead, when plain backing vocals would feel too human and too smooth."
     },
     {
       "key": "sound-deadpan-flat-delivery",
@@ -12406,10 +12406,10 @@
       },
       "description": "deadpan flat delivery",
       "explanation": {
-        "en": "A deliberately emotionless delivery that heightens the feeling of detachment.",
-        "ru": "Намеренно бесстрастная подача, усиливающая ощущение отстранённости."
+        "en": "A deliberately emotionless delivery, flat in pitch and dry in tone, where the lack of feeling heightens the sense of detachment and quiet irony.",
+        "ru": "Намеренно бесстрастная подача, ровная по высоте и сухая по тону, где отсутствие чувства усиливает ощущение отстранённости и тихой иронии."
       },
-      "when": "For cold, ironic or numb songs."
+      "when": "For cold, ironic or numb songs, where a passionate, emotional singer would break the effect."
     },
     {
       "key": "sound-no-backing-vocals",
@@ -12421,10 +12421,10 @@
       },
       "description": "no backing vocals",
       "explanation": {
-        "en": "A solo lead vocal with nothing around it, giving maximum exposure.",
-        "ru": "Только ведущий голос, ничего вокруг: максимальная обнажённость."
+        "en": "A solo lead vocal with nothing around it: no doubles, no harmonies, no choir, so the voice stands bare in the mix with maximum exposure.",
+        "ru": "Только ведущий голос и ничего вокруг: ни дублей, ни гармоний, ни хора, поэтому голос стоит в миксе обнажённо и виден насквозь."
       },
-      "when": "When the song should feel bare and personal."
+      "when": "When the song should feel bare and personal, and any extra voices would only dilute it."
     },
     {
       "key": "sound-detached-baritone-vocal",
@@ -12436,10 +12436,10 @@
       },
       "description": "detached baritone vocal",
       "explanation": {
-        "en": "A low male voice with no vibrato, flat and observational in tone.",
-        "ru": "Низкий мужской голос без вибрато, ровный и наблюдающий."
+        "en": "A low male voice with no vibrato, flat and observational in tone, sitting steady and dark in the middle of the mix without pushing for emotion.",
+        "ru": "Низкий мужской голос без вибрато, ровный и наблюдающий по тону, он стоит в середине микса устойчиво и темно и не нажимает на эмоцию."
       },
-      "when": "For cold, nocturnal post-punk songs."
+      "when": "For cold, nocturnal post-punk songs, when the singer should sound like a calm witness rather than a hero."
     },
     {
       "key": "sound-raspy-conversational-vocal",
@@ -12451,10 +12451,10 @@
       },
       "description": "raspy conversational vocal",
       "explanation": {
-        "en": "A slightly hoarse voice that sings as if talking, with irony and warmth.",
-        "ru": "Слегка хрипловатый голос, поющий как будто в разговоре, с иронией и теплом."
+        "en": "A slightly hoarse voice that sings as if talking, with relaxed phrasing, small breaks and a gravelly edge that carries irony and warmth at once.",
+        "ru": "Слегка хрипловатый голос, поющий как будто в разговоре, со свободной фразировкой, небольшими срывами и шершавой гранью, где ирония и теплота звучат вместе."
       },
-      "when": "For wry, down-to-earth storytelling."
+      "when": "For wry, down-to-earth storytelling, when a polished, powerful singer would sound too grand."
     },
     {
       "key": "sound-snarled-punk-vocal",
@@ -12466,10 +12466,10 @@
       },
       "description": "snarled punk vocal",
       "explanation": {
-        "en": "A sneering, shouted vocal with no vibrato and a hard attack.",
-        "ru": "Насмешливый выкрикиваемый вокал без вибрато и с жёсткой атакой."
+        "en": "A sneering, shouted vocal with no vibrato and a hard attack on every line; the voice sounds raw, nasal and aggressive, pushed right to the front.",
+        "ru": "Насмешливый выкрикиваемый вокал без вибрато и с жёсткой атакой на каждой строке; голос звучит сыро, гнусаво и агрессивно, выдвинутый прямо вперёд."
       },
-      "when": "When the delivery should be confrontational."
+      "when": "When the delivery should be confrontational, like someone shouting at the listener instead of singing to them."
     },
     {
       "key": "sound-chanted-mantra-hook",
@@ -12481,10 +12481,10 @@
       },
       "description": "chanted mantra hook",
       "explanation": {
-        "en": "One short phrase chanted again and again like a mantra instead of a melodic chorus.",
-        "ru": "Одна короткая фраза, повторяемая как мантра, вместо мелодичного припева."
+        "en": "One short phrase chanted again and again like a mantra, flat and rhythmic, in place of a melodic chorus; the repetition builds a hypnotic, insistent pressure.",
+        "ru": "Одна короткая фраза, которую повторяют как мантру, ровно и ритмично, вместо мелодичного припева; повторение создаёт гипнотическое настойчивое давление."
       },
-      "when": "For hypnotic, aggressive repetition over a break."
+      "when": "For hypnotic, aggressive repetition over a break, when a melodic chorus would release too much tension."
     },
     {
       "key": "sound-pitched-up-vocal-double",
@@ -12496,10 +12496,10 @@
       },
       "description": "pitched-up vocal double",
       "explanation": {
-        "en": "A second copy of the vocal pitched upward and layered under the lead, adding a glassy, digital edge.",
-        "ru": "Копия вокала с повышенным питчем под основным голосом: стеклянный цифровой оттенок."
+        "en": "A second copy of the vocal, shifted upward in pitch and tucked under the lead, which adds a thin, glassy, digital shimmer and makes the voice sound brighter and slightly unreal.",
+        "ru": "Копия вокала, поднятая по высоте и спрятанная под основным голосом: добавляет тонкий стеклянный цифровой блеск, и голос звучит ярче и слегка нереально."
       },
-      "when": "For modern, bedroom-style vocals."
+      "when": "For modern, bedroom-made pop vocals that should feel bright, processed and a little unreal instead of natural."
     },
     {
       "key": "sound-long-slow-vocal-notes",
@@ -12511,10 +12511,10 @@
       },
       "description": "long slow vocal notes",
       "explanation": {
-        "en": "A close vocal singing sustained notes at half the pace of the music beneath it.",
-        "ru": "Близкий голос, тянущий долгие ноты вдвое медленнее музыки под ним."
+        "en": "A close-miked voice holding long sustained notes at half the speed of the music below it, so it floats calmly and steadily above the busy rhythm.",
+        "ru": "Близко записанный голос тянет долгие ноты вдвое медленнее музыки под ним и спокойно, ровно парит над суетливым ритмом."
       },
-      "when": "When the voice should stay calm above a fast beat."
+      "when": "When the voice should stay calm and hypnotic above a fast beat instead of chasing its rhythm."
     },
     {
       "key": "sound-breakbeat",
@@ -12526,10 +12526,10 @@
       "family": "breaks",
       "description": "breakbeat",
       "explanation": {
-        "en": "A chopped, syncopated drum break with nervous, uneven energy; it works at roughly 90-180 BPM depending on style.",
-        "ru": "Рубленый синкопированный барабанный брейк: нервная неровная энергия, звучит примерно от 90 до 180 BPM в зависимости от стиля."
+        "en": "A chopped, syncopated drum break with nervous, uneven energy that stumbles forward instead of marching; it works at roughly 90-180 BPM depending on style.",
+        "ru": "Рубленый синкопированный барабанный брейк с нервной неровной энергией: он спотыкается и рвётся вперёд, а не марширует; работает примерно от 90 до 180 BPM в зависимости от стиля."
       },
-      "when": "When the beat should be broken and restless rather than straight."
+      "when": "When the beat should feel broken and restless rather than a straight, square rock or dance pulse."
     },
     {
       "key": "sound-loose-funky-soul-breakbeat",
@@ -12541,10 +12541,10 @@
       "family": "breaks",
       "description": "loose funky soul breakbeat",
       "explanation": {
-        "en": "A swaying soul-style break with shuffling hi-hats and a lazy kick, at around 96-118 BPM.",
-        "ru": "Покачивающийся брейк в соул-духе с шаркающим хэтом и ленивой бочкой, около 96-118 BPM."
+        "en": "A swaying soul-style break with shuffling hi-hats, a lazy kick and a relaxed, slightly late snare, sitting around 96-118 BPM with a warm, head-nodding feel.",
+        "ru": "Покачивающийся брейк в соул-духе с шаркающим хэтом, ленивой бочкой и чуть запаздывающим малым барабаном, около 96-118 BPM: тёплый, расслабленный, под него кивают головой."
       },
-      "when": "For a groove that sways instead of hitting."
+      "when": "For a groove that sways and breathes instead of hitting hard, such as a warm, laid-back verse."
     },
     {
       "key": "sound-fat-compressed-breakbeat",
@@ -12556,10 +12556,10 @@
       "family": "breaks",
       "description": "fat compressed breakbeat",
       "explanation": {
-        "en": "A big, heavily compressed break with a gunshot snare, at around 120-140 BPM.",
-        "ru": "Большой сильно сжатый брейк со снэйром-«выстрелом», около 120-140 BPM."
+        "en": "A big, heavily compressed break with a thick kick and a gunshot snare that hits like a wall, at around 120-140 BPM.",
+        "ru": "Большой сильно сжатый брейк с плотной бочкой и малым барабаном-«выстрелом», который бьёт сплошной стеной, около 120-140 BPM, и давит весь микс вперёд."
       },
-      "when": "When the drums should sound huge and aggressive."
+      "when": "When the drums should sound huge and aggressive, pushing the whole mix forward rather than sitting politely underneath."
     },
     {
       "key": "sound-chopped-amen-break",
@@ -12571,10 +12571,10 @@
       "family": "breaks",
       "description": "chopped amen break",
       "explanation": {
-        "en": "A sliced classic break with the snare scattering across the toms, at roughly 160-175 BPM.",
-        "ru": "Нарезанный классический брейк, где снэйр рассыпается по томам, примерно 160-175 BPM."
+        "en": "A sliced classic break where the snare scatters across the toms in rapid, dry fills, at roughly 160-175 BPM, giving a sharp, restless, tumbling drive.",
+        "ru": "Нарезанный классический брейк, где малый барабан рассыпается по томам быстрыми сухими пассажами, примерно 160-175 BPM: острый, беспокойный, кувыркающийся драйв."
       },
-      "when": "For fast, nervous jungle energy."
+      "when": "For fast, nervous jungle energy where the drums themselves are the main hook of the track."
     },
     {
       "key": "sound-rolling-two-step-drum-and-bass-beat",
@@ -12586,10 +12586,10 @@
       "family": "breaks",
       "description": "rolling two-step drum and bass beat",
       "explanation": {
-        "en": "An even two-step pattern at about 170-176 BPM that keeps rolling forward without pause.",
-        "ru": "Ровный двухшаговый рисунок около 170-176 BPM, который непрерывно катится вперёд."
+        "en": "An even two-step pattern at about 170-176 BPM with a clean kick and snare that keeps rolling forward without pause, light on top and steady underneath.",
+        "ru": "Ровный двухшаговый рисунок около 170-176 BPM с чистой бочкой и малым барабаном, который непрерывно катится вперёд: лёгкий сверху и устойчивый внизу."
       },
-      "when": "For driving speed with a clean, steady pulse."
+      "when": "For driving speed with a clean, steady pulse, chosen instead of a busier, chopped break."
     },
     {
       "key": "sound-halftime-drum-and-bass",
@@ -12601,10 +12601,10 @@
       "family": "breaks",
       "description": "halftime drum and bass",
       "explanation": {
-        "en": "A drum and bass pattern at about 170-176 BPM that feels like 85-88, with the snare on the three and hats at double speed.",
-        "ru": "Драм-н-бейс около 170 BPM с ощущением 85: снэйр на третьей доле, хэты вдвое быстрее."
+        "en": "A drum and bass pattern at about 170-176 BPM that feels like 85-88, with the snare on the three and hats running at double speed over a heavy, slow weight.",
+        "ru": "Драм-н-бейс около 170-176 BPM, ощущаемый как 85-88: малый барабан на третьей доле, хэты вдвое быстрее, тяжёлая медленная опора снизу."
       },
-      "when": "When the beat should feel heavy and slow but busy on top."
+      "when": "When the beat should feel heavy and slow but stay busy and tense on top, without the usual rush."
     },
     {
       "key": "sound-breakcore",
@@ -12616,10 +12616,10 @@
       "family": "breaks",
       "description": "breakcore",
       "explanation": {
-        "en": "Shredded, frantic breaks at roughly 180-250 BPM, clipped, chaotic and violent.",
-        "ru": "Рубленые лихорадочные брейки от 180 до 250 BPM, пережатые и хаотичные."
+        "en": "Shredded, frantic breaks at roughly 180-250 BPM, clipped, chaotic and violent, where the drums are cut into shards faster than the ear can follow.",
+        "ru": "Растерзанные лихорадочные брейки от 180 до 250 BPM, пережатые, хаотичные и яростные: барабаны нарезаны в осколки быстрее, чем успевает следить слух."
       },
-      "when": "For chaos and speed in a short, violent burst."
+      "when": "For chaos and speed in a short, violent burst, chosen instead of a steady, danceable break."
     },
     {
       "key": "sound-industrial-breakbeat",
@@ -12631,10 +12631,10 @@
       "family": "breaks",
       "description": "industrial breakbeat",
       "explanation": {
-        "en": "A metallic, gated break at around 100-140 BPM with a cold, mechanical edge.",
-        "ru": "Металлический гейтованный брейк около 100-140 BPM с холодным механическим оттенком."
+        "en": "A metallic, gated break at around 100-140 BPM with a cold, mechanical edge, hard clanging snares and a dry, shut-off tail after every hit.",
+        "ru": "Металлический брейк с гейтом около 100-140 BPM, холодный и механический: лязгающие малые барабаны и сухой обрезанный хвост после каждого удара."
       },
-      "when": "When the drums should sound like a factory."
+      "when": "When the drums should sound like a factory floor, cold and heavy, rather than a human playing a kit."
     },
     {
       "key": "sound-breakbeat-hardcore",
@@ -12646,10 +12646,10 @@
       "family": "breaks",
       "description": "breakbeat hardcore",
       "explanation": {
-        "en": "Early-nineties rave break at about 140-150 BPM with pitched-up samples, piano stabs and hoover synths.",
-        "ru": "Рейв-брейк начала 90-х около 140-150 BPM с ускоренными сэмплами, пианино-стабами и хувер-синтом."
+        "en": "An early-nineties rave break at about 140-150 BPM with pitched-up samples, piano stabs and hoover synths, bright, rushing and joyfully overloaded.",
+        "ru": "Рейв-брейк начала 90-х около 140-150 BPM с ускоренными сэмплами, ударами пианино и хувер-синтезатором: яркий, стремительный, радостно перегруженный звук."
       },
-      "when": "For euphoric, nostalgic warehouse energy."
+      "when": "For euphoric, nostalgic warehouse energy, chosen instead of a smoother, darker modern break."
     },
     {
       "key": "sound-live-drummer-playing-breakbeat-patterns-by-hand",
@@ -12661,10 +12661,10 @@
       "family": "breaks",
       "description": "live drummer playing breakbeat patterns by hand",
       "explanation": {
-        "en": "A drummer plays break patterns by hand with ghost notes and open hats, at any tempo, with no sampler involved.",
-        "ru": "Барабанщик играет брейки руками: гоуст-ноты, открытый хэт, любой темп, без сэмплера."
+        "en": "A drummer plays break patterns by hand, with ghost notes, open hats and small human timing slips, at any tempo, with no sampler involved.",
+        "ru": "Барабанщик играет брейк-рисунки руками: гоуст-ноты, открытый хэт, небольшие живые сбои тайминга, в любом темпе и совсем без сэмплера."
       },
-      "when": "When the song should sound like a band in a room."
+      "when": "When the song should sound like a band in a room, with a breakbeat feel but no sampled loop."
     },
     {
       "key": "sound-shuffling-2-step-garage-beat",
@@ -12676,10 +12676,10 @@
       "family": "breaks",
       "description": "shuffling 2-step garage beat",
       "explanation": {
-        "en": "A skipping garage rhythm with crisp rimshots at about 130-140 BPM; swaying and nocturnal.",
-        "ru": "Подскакивающий гэридж-ритм с чёткими римшотами около 130-140 BPM: качает и звучит ночью."
+        "en": "A skipping garage rhythm with crisp rimshots and a shuffled kick at about 130-140 BPM, swaying, nocturnal and light on its feet.",
+        "ru": "Подскакивающий гэридж-ритм с чёткими римшотами и сдвинутой бочкой около 130-140 BPM: он качает, звучит ночью и держится на лёгких ногах."
       },
-      "when": "For cold guitars on a bouncy urban shuffle."
+      "when": "For cold guitars or moody vocals over a bouncy urban shuffle that stays relaxed rather than pounding."
     },
     {
       "key": "sound-punchy-drums",
@@ -12691,10 +12691,10 @@
       "family": "kit",
       "description": "punchy drums",
       "explanation": {
-        "en": "Clear, hard-hitting drums with rock drive and a tight attack.",
-        "ru": "Чёткие, бьющие барабаны с рок-драйвом и собранной атакой."
+        "en": "Clear, hard-hitting drums with rock drive and a tight, quick attack, where kick and snare cut through the mix and the room stays short.",
+        "ru": "Чёткие бьющие барабаны с рок-драйвом и собранной быстрой атакой: бочка и малый барабан прорезают микс, а помещение звучит коротко."
       },
-      "when": "When the band should hit with confidence."
+      "when": "When the band should hit with confidence and the chorus needs a firm, forward backbone."
     },
     {
       "key": "sound-brushed-drums",
@@ -12706,10 +12706,10 @@
       "family": "kit",
       "description": "brushed drums",
       "explanation": {
-        "en": "Brushes on snare and cymbals instead of sticks, giving a soft, jazz-like intimacy.",
-        "ru": "Щётки по малому барабану и тарелкам вместо палок: мягкость и камерность в духе джаза."
+        "en": "Brushes on snare and cymbals instead of sticks give a soft, whispering swish with almost no attack, a quiet, jazz-like intimacy under the voice.",
+        "ru": "Щётки по малому барабану и тарелкам вместо палок дают мягкий шелестящий звук почти без атаки: тихую камерную близость в духе джаза под голосом."
       },
-      "when": "For quiet, chamber-sized songs."
+      "when": "For quiet, chamber-sized songs where ordinary stick drums would feel too loud and too heavy."
     },
     {
       "key": "sound-loose-live-drum-kit",
@@ -12721,10 +12721,10 @@
       "family": "kit",
       "description": "loose live drum kit",
       "explanation": {
-        "en": "A real drum kit with a human, slightly drifting timing that feels played rather than gridded.",
-        "ru": "Живая ударная установка с человеческим, слегка плывущим таймингом."
+        "en": "A real drum kit with human, slightly drifting timing and an open room sound, feeling played by hands rather than snapped to a grid.",
+        "ru": "Живая ударная установка с человеческим, слегка плывущим таймингом и открытым звуком комнаты: ощущение, что играют руками, а не по сетке."
       },
-      "when": "When the feel should be organic, not rigid."
+      "when": "When the feel should be organic and a little ragged, not rigid, tight or machine-perfect."
     },
     {
       "key": "sound-half-time-drums",
@@ -12736,10 +12736,10 @@
       "family": "kit",
       "description": "half-time drums",
       "explanation": {
-        "en": "The backbeat falls half as often, so the groove feels bigger, heavier and slower.",
-        "ru": "Бэкбит падает вдвое реже: грув ощущается больше, тяжелее и медленнее."
+        "en": "The backbeat falls half as often, on the third beat instead of the second and fourth, so the groove feels bigger, heavier and slower at the same tempo.",
+        "ru": "Бэкбит падает вдвое реже, на третью долю вместо второй и четвёртой, и грув при том же темпе ощущается больше, тяжелее и медленнее."
       },
-      "when": "When the track should feel massive without speeding up."
+      "when": "When the track should feel massive and weighty without actually slowing down or losing its energy."
     },
     {
       "key": "sound-shuffle-groove",
@@ -12751,10 +12751,10 @@
       "family": "kit",
       "description": "shuffle groove",
       "explanation": {
-        "en": "A swung, rocking triplet feel with a lively, bouncing pulse.",
-        "ru": "Свинговая качающаяся триольная доля с живым подскоком."
+        "en": "A swung, rocking triplet feel where every beat is split unevenly, giving the drums a lively, bouncing pulse that leans forward.",
+        "ru": "Свинговая качающаяся триольная доля, где каждый удар делится неровно: у барабанов живой подскакивающий пульс с наклоном вперёд и теплом."
       },
-      "when": "For a warm, dancing swing."
+      "when": "For a warm, dancing swing in a song that would feel stiff with straight, even eighth notes."
     },
     {
       "key": "sound-tom-heavy-tribal-groove",
@@ -12766,10 +12766,10 @@
       "family": "kit",
       "description": "tom-heavy tribal groove",
       "explanation": {
-        "en": "Booming toms in a ritual pattern that builds steadily and sounds primal.",
-        "ru": "Гулкие томы в ритуальном рисунке с постоянным нарастанием."
+        "en": "Booming toms in a ritual pattern that builds steadily, low and resonant, with few cymbals, so the beat sounds primal and communal.",
+        "ru": "Гулкие томы в ритуальном рисунке, который неуклонно нарастает: низкий резонирующий звук, мало тарелок, ритм звучит первобытно и общинно."
       },
-      "when": "For a primal, building pulse."
+      "when": "For a primal, building pulse that drives toward a climax, chosen instead of a standard kick and snare beat."
     },
     {
       "key": "sound-motorik-krautrock-beat",
@@ -12781,10 +12781,10 @@
       "family": "kit",
       "description": "motorik krautrock beat",
       "explanation": {
-        "en": "A steady hypnotic 4/4 drive that pushes forward without swinging, like a train.",
-        "ru": "Ровный гипнотический ритм 4/4, который двигает вперёд, не раскачивая."
+        "en": "A steady, hypnotic 4/4 drive with a flat snare and tireless hats that pushes forward without swinging, like a train on a straight track.",
+        "ru": "Ровный гипнотический ритм 4/4 с плоским малым барабаном и неутомимым хэтом, который двигает вперёд без качания, как поезд по прямому пути."
       },
-      "when": "For propulsive, trance-like songs on the road."
+      "when": "For propulsive, trance-like songs about the road or motion, where repetition matters more than fills."
     },
     {
       "key": "sound-hip-hop-groove-played-on-a-live-kit",
@@ -12796,10 +12796,10 @@
       "family": "kit",
       "description": "hip-hop groove played on a live kit",
       "explanation": {
-        "en": "A syncopated hip-hop beat with a late kick and a fat, dry snare, played by a real drummer.",
-        "ru": "Синкопированный хип-хоп-бит с запаздывающей бочкой и жирным сухим снэйром в исполнении живого барабанщика."
+        "en": "A syncopated hip-hop beat with a late, lazy kick and a fat, dry snare, played by a real drummer so it breathes and slightly pushes and pulls.",
+        "ru": "Синкопированный хип-хоп-бит с запаздывающей ленивой бочкой и жирным сухим малым барабаном в исполнении живого барабанщика: ритм дышит и слегка плывёт."
       },
-      "when": "For heavy, nodding grooves with a human feel."
+      "when": "For heavy, nodding grooves with a human feel, chosen instead of a sampled or programmed hip-hop loop."
     },
     {
       "key": "sound-galloping-toms",
@@ -12811,10 +12811,10 @@
       "family": "kit",
       "description": "galloping toms",
       "explanation": {
-        "en": "A fast, running pattern across the toms, close in spirit to a chopped break and full of urgency.",
-        "ru": "Быстрый бегущий рисунок по томам, по духу близкий к рубленому брейку."
+        "en": "A fast, running pattern across the toms, close in spirit to a chopped break, full of urgency and forward tumbling motion.",
+        "ru": "Быстрый бегущий рисунок по томам, по духу близкий к рубленому брейку: он полон напряжения и кувыркающегося движения вперёд."
       },
-      "when": "For urgent, chase-like energy."
+      "when": "For urgent, chase-like energy in a tense section, using the toms instead of the snare to carry it."
     },
     {
       "key": "sound-tight-drum-machine",
@@ -12826,10 +12826,10 @@
       "family": "machine",
       "description": "tight drum machine",
       "explanation": {
-        "en": "A dry, mechanical rhythm box that keeps cold, exact timing with no human drift.",
-        "ru": "Сухой механический ритм-бокс с холодной точностью и без человеческого плавания."
+        "en": "A dry, mechanical rhythm box with short, clipped sounds that keeps cold, exact timing with no human drift or room ambience.",
+        "ru": "Сухой механический ритм-бокс с короткими обрубленными звуками, который держит холодный точный тайминг, без человеческого плавания и без звука комнаты."
       },
-      "when": "When the beat should feel cold and exact."
+      "when": "When the beat should feel cold, exact and emotionless, as a contrast to a warm, trembling voice."
     },
     {
       "key": "sound-trip-hop-downtempo-beat",
@@ -12841,10 +12841,10 @@
       "family": "machine",
       "description": "trip-hop downtempo beat",
       "explanation": {
-        "en": "A slow, grounded, head-nodding beat with a lazy swing and a heavy snare.",
-        "ru": "Медленный приземлённый бит, под который кивает голова, с ленивым свингом и тяжёлым снэйром."
+        "en": "A slow, grounded, head-nodding beat with a lazy swing, a deep kick and a heavy, dusty snare that leaves a lot of space.",
+        "ru": "Медленный приземлённый бит, под который кивает голова, с ленивым свингом, глубокой бочкой и тяжёлым пыльным малым барабаном; оставляет много пространства."
       },
-      "when": "For moody, nodding grooves at a slow pace."
+      "when": "For moody, nodding grooves at a slow pace, where the beat should brood rather than dance."
     },
     {
       "key": "sound-boom-bap-drums",
@@ -12856,10 +12856,10 @@
       "family": "machine",
       "description": "boom-bap drums",
       "explanation": {
-        "en": "Sampled hip-hop drums with dusty grit that swing differently from trip-hop.",
-        "ru": "Сэмплированные хип-хоп-барабаны с пыльной шероховатостью, качающие иначе, чем трип-хоп."
+        "en": "Sampled hip-hop drums with dusty grit, a hard knocking kick and a cracking snare, swinging differently from the slower, murkier trip-hop.",
+        "ru": "Сэмплированные хип-хоп-барабаны с пыльной шероховатостью, жёсткой стучащей бочкой и трескучим малым барабаном, качающие иначе, чем более медленный и мутный трип-хоп."
       },
-      "when": "When the groove should feel crate-dug and gritty."
+      "when": "When the groove should feel crate-dug and gritty, like an old record, with a hard head-nod."
     },
     {
       "key": "sound-four-on-the-floor-soft-kick",
@@ -12871,10 +12871,10 @@
       "family": "machine",
       "description": "four-on-the-floor soft kick",
       "explanation": {
-        "en": "An even, gentle kick on every beat for a fluid, lightly driving pulse.",
-        "ru": "Ровная мягкая бочка на каждую долю: текучий, слегка подталкивающий пульс."
+        "en": "An even, gentle kick on every beat, round and low rather than punching, for a fluid, lightly driving pulse that never pushes hard.",
+        "ru": "Ровная мягкая бочка на каждую долю, круглая и низкая, без жёсткого удара: текучий, слегка подталкивающий пульс, который не давит."
       },
-      "when": "For a smooth forward pull without aggression."
+      "when": "For a smooth forward pull without aggression, as a gentle alternative to a hard club kick."
     },
     {
       "key": "sound-808-drums",
@@ -12886,10 +12886,10 @@
       "family": "machine",
       "description": "808 drums",
       "explanation": {
-        "en": "Classic drum machine sounds with a booming kick, snappy clap and ticking hi-hats.",
-        "ru": "Классические звуки драм-машины: гулкая бочка, звонкий клэп и тикающие хэты."
+        "en": "Classic drum machine sounds with a booming, long-tailed kick, a snappy clap and ticking hi-hats, spare and heavy in the low end.",
+        "ru": "Классические звуки драм-машины: гулкая бочка с длинным хвостом, звонкий клэп и тикающие хэты, скупо и тяжело в низах."
       },
-      "when": "For modern, bass-heavy rhythms."
+      "when": "For modern, bass-heavy rhythms where the low end carries the beat and the rest stays sparse."
     },
     {
       "key": "sound-programmed-drums",
@@ -12901,10 +12901,10 @@
       "family": "machine",
       "description": "programmed drums",
       "explanation": {
-        "en": "Drums built in software, steady and often with sudden glitchy bursts at transitions.",
-        "ru": "Барабаны, собранные в программе: ровные, нередко с внезапными глитч-вспышками на переходах."
+        "en": "Drums built in software, steady and exact, often with sudden glitchy bursts and fills at transitions that no human hand would play.",
+        "ru": "Барабаны, собранные в программе: ровные и точные, нередко с внезапными глитч-вспышками и переходами, которых не сыграла бы живая рука."
       },
-      "when": "For bedroom-made, digital rhythms."
+      "when": "For bedroom-made, digital rhythms where precision and small electronic surprises matter more than a live feel."
     },
     {
       "key": "sound-sparse-percussion",
@@ -12916,10 +12916,10 @@
       "family": "sparse",
       "description": "sparse percussion",
       "explanation": {
-        "en": "Almost no drums, only occasional accents, which creates air and fragility.",
-        "ru": "Почти без барабанов, только акценты: воздух и хрупкость."
+        "en": "Almost no drums, only occasional soft accents here and there, which creates air, fragility and a sense of waiting between the hits.",
+        "ru": "Почти без барабанов, только редкие мягкие акценты то тут, то там: воздух, хрупкость и ощущение ожидания между ударами."
       },
-      "when": "When silence should be part of the groove."
+      "when": "When silence should be part of the groove and the song needs room to breathe."
     },
     {
       "key": "sound-no-drums",
@@ -12931,10 +12931,10 @@
       "family": "sparse",
       "description": "no drums",
       "explanation": {
-        "en": "No percussion at all, so the song becomes a ballad, a drift or an ambient wash.",
-        "ru": "Совсем без ударных: песня становится балладой, дрейфом или эмбиент-потоком."
+        "en": "No percussion at all, so the song loses its pulse and becomes a ballad, a slow drift or an ambient wash carried by harmony and voice.",
+        "ru": "Совсем без ударных: песня теряет пульс и становится балладой, медленным дрейфом или эмбиент-потоком, который держат гармония и голос."
       },
-      "when": "For floating, rhythm-free songs."
+      "when": "For floating, rhythm-free songs, chosen instead of even a very quiet beat."
     },
     {
       "key": "sound-syncopated-rhythm",
@@ -12946,10 +12946,10 @@
       "family": "sparse",
       "description": "syncopated rhythm",
       "explanation": {
-        "en": "Off-beat accents make the rhythm stumble in a way that catches the ear.",
-        "ru": "Смещённые акценты заставляют ритм «спотыкаться», и это цепляет слух."
+        "en": "Off-beat accents make the rhythm stumble in a way that catches the ear, pushing weight onto unexpected places in the bar.",
+        "ru": "Смещённые акценты заставляют ритм «спотыкаться», и это цепляет слух: вес переносится на неожиданные, непривычные места в такте, и слушатель ловит неровность."
       },
-      "when": "When the beat needs a hook of its own."
+      "when": "When the beat needs a hook of its own and a plain, even pulse would sound flat."
     },
     {
       "key": "sound-clean-reverb-electric-guitar",
@@ -12961,10 +12961,10 @@
       "family": "guitar",
       "description": "clean reverb electric guitar",
       "explanation": {
-        "en": "An undistorted electric guitar bathed in reverb, giving spacious, sad and slightly distant lines.",
-        "ru": "Электрогитара без дисторшна в реверберации: простор, грусть и лёгкая дистанция."
+        "en": "An undistorted electric guitar bathed in reverb, giving spacious, sad, slightly distant lines that trail off into the room behind the voice.",
+        "ru": "Электрогитара без дисторшна, залитая ревербератором: просторные грустные линии с лёгкой дистанцией, которые тают в пространстве за голосом, не мешая ему."
       },
-      "when": "When the guitar should shimmer rather than crunch."
+      "when": "When the guitar should shimmer and echo rather than crunch, leaving the vocal in front."
     },
     {
       "key": "sound-jangly-guitar",
@@ -12976,10 +12976,10 @@
       "family": "guitar",
       "description": "jangly guitar",
       "explanation": {
-        "en": "A bright, chiming strummed or arpeggiated guitar in the classic indie style.",
-        "ru": "Яркая звенящая гитара с боем или арпеджио в духе классического инди."
+        "en": "A bright, chiming guitar, strummed or arpeggiated, with a ringing treble and a light touch, in the classic indie style.",
+        "ru": "Яркая звенящая гитара с боем или арпеджио, с певучим верхом и лёгкой подачей, в духе классического инди-звука, не добавляя ни тяжести, ни грязи."
       },
-      "when": "For light, bright rhythm parts."
+      "when": "For light, bright rhythm parts that lift a verse without adding weight or distortion."
     },
     {
       "key": "sound-fingerpicked-acoustic-guitar",
@@ -12991,10 +12991,10 @@
       "family": "guitar",
       "description": "fingerpicked acoustic guitar",
       "explanation": {
-        "en": "An acoustic guitar picked note by note, which sounds warm and confessional.",
-        "ru": "Акустическая гитара, играемая перебором: тепло и исповедальность."
+        "en": "An acoustic guitar picked note by note with the fingers, close and woody, which sounds warm, human and confessional.",
+        "ru": "Акустическая гитара, которую играют пальцами, перебором по нотам: звук близкий и деревянный, тёплый, живой и исповедальный, как разговор вполголоса."
       },
-      "when": "For intimate songs with the guitar leading."
+      "when": "For intimate songs with the guitar leading, chosen instead of a strummed, band-style acoustic."
     },
     {
       "key": "sound-tremolo-guitar",
@@ -13006,10 +13006,10 @@
       "family": "guitar",
       "description": "tremolo guitar",
       "explanation": {
-        "en": "A guitar with rapidly pulsing volume that sounds anxious and cinematic.",
-        "ru": "Гитара с быстро пульсирующей громкостью: тревожно и кинематографично."
+        "en": "A guitar with rapidly pulsing volume that makes each note shiver, sounding anxious, cinematic and slightly haunted, like a flickering light.",
+        "ru": "Гитара с быстро пульсирующей громкостью, от которой каждая нота дрожит: звучит тревожно, кинематографично и немного призрачно, как мерцающий свет."
       },
-      "when": "For suspense or a slow tremolo-picked climb."
+      "when": "For suspense, or a slow tremolo-picked climb that builds tension under a sparse vocal."
     },
     {
       "key": "sound-fuzzy-distorted-guitar",
@@ -13021,10 +13021,10 @@
       "family": "guitar",
       "description": "fuzzy distorted guitar",
       "explanation": {
-        "en": "A heavily overdriven guitar with fuzzy edges, giving dirty grunge drive.",
-        "ru": "Сильно перегруженная гитара с фузз-кромкой и грязным грунжевым драйвом."
+        "en": "A heavily overdriven guitar with fuzzy, ragged edges and thick low-mids, giving dirty grunge drive and a wall of noise.",
+        "ru": "Сильно перегруженная гитара с фузз-кромкой, рваными краями и плотной серединой: грязный гранжевый драйв и сплошная стена шума, под которой тонет глянец."
       },
-      "when": "When guitars should be loud and dirty."
+      "when": "When guitars should be loud and dirty, burying polish under noise instead of staying clean."
     },
     {
       "key": "sound-wah-wah-guitar",
@@ -13036,10 +13036,10 @@
       "family": "guitar",
       "description": "wah-wah guitar",
       "explanation": {
-        "en": "A guitar scratching out sixteenth notes through a wah pedal, funky and rhythmic.",
-        "ru": "Гитара со скребущими шестнадцатыми через вау-педаль: фанково и ритмично."
+        "en": "A guitar scratching out sixteenth notes through a wah pedal, funky and rhythmic, with a vowel-like quack that moves in the groove.",
+        "ru": "Гитара со скребущими шестнадцатыми через вау-педаль: фанково и ритмично, с гласным «крякающим» призвуком, который движется вместе с грувом."
       },
-      "when": "For groovy, swaying rhythm guitar."
+      "when": "For groovy, swaying rhythm guitar that should work with the drums like a percussion part."
     },
     {
       "key": "sound-chorused-clean-guitar",
@@ -13051,10 +13051,10 @@
       "family": "guitar",
       "description": "chorused clean guitar",
       "explanation": {
-        "en": "A clean guitar with chorus that doubles the tone into a soft, glassy shimmer.",
-        "ru": "Чистая гитара с хорусом, который удваивает тон в мягкое стеклянное мерцание."
+        "en": "A clean guitar with chorus that doubles the tone into a soft, glassy shimmer and gently widens it across the stereo field.",
+        "ru": "Чистая гитара с хорусом, который удваивает тон в мягкое стеклянное мерцание и плавно расширяет его по стереопанораме, делая звук широким."
       },
-      "when": "For glassy, repeating figures."
+      "when": "For glassy, repeating figures and arpeggios that should sound wide, soft and dreamlike."
     },
     {
       "key": "sound-downtuned-guitar",
@@ -13066,10 +13066,10 @@
       "family": "guitar",
       "description": "downtuned guitar",
       "explanation": {
-        "en": "A guitar tuned below standard pitch for heavy, thick, low riffs.",
-        "ru": "Гитара в строе ниже стандартного: тяжёлые плотные низкие риффы."
+        "en": "A guitar tuned below standard pitch, which sounds thick, dark and loose-stringed, with heavy low riffs that rumble under the mix.",
+        "ru": "Гитара в строе ниже стандартного: густой тёмный звук с провисающими струнами и тяжёлые низкие риффы, гудящие под всем миксом."
       },
-      "when": "For heavy, chugging weight."
+      "when": "For heavy, chugging weight where an ordinary guitar would sound too thin and bright."
     },
     {
       "key": "sound-bowed-guitar",
@@ -13081,10 +13081,10 @@
       "family": "guitar",
       "description": "bowed guitar",
       "explanation": {
-        "en": "A guitar played with a bow or an ebow, producing endless drone-like sustained notes.",
-        "ru": "Гитара, играемая смычком или ибоу, с бесконечными дроновыми нотами."
+        "en": "A guitar played with a bow, producing endless drone-like sustained notes that swell in and fade like a string pad.",
+        "ru": "Гитара, на которой играют смычком: бесконечные тянущиеся ноты, похожие на дрон, нарастают и гаснут, как струнный пэд."
       },
-      "when": "For long, singing sustained lines."
+      "when": "For long, singing sustained lines that fill a slow section without any picked attack."
     },
     {
       "key": "sound-prominent-slow-felt-piano",
@@ -13096,10 +13096,10 @@
       "family": "keys",
       "description": "prominent slow felt piano",
       "explanation": {
-        "en": "A muted felt piano playing slowly in the foreground, soft and melancholic.",
-        "ru": "Приглушённое войлочное пианино, медленно играющее на переднем плане: мягко и меланхолично."
+        "en": "A muted felt piano playing slowly in the foreground, soft and melancholic, with the hammer sound and room noise audible.",
+        "ru": "Приглушённое войлочное пианино, медленно играющее на переднем плане: мягко и меланхолично, слышны стук молоточков и лёгкий шум комнаты."
       },
-      "when": "When the piano should lead the song softly."
+      "when": "When the piano should lead the song softly, as the main voice beside the singer."
     },
     {
       "key": "sound-piano",
@@ -13111,10 +13111,10 @@
       "family": "keys",
       "description": "piano",
       "explanation": {
-        "en": "A regular acoustic piano used as a steady harmonic support for the song.",
-        "ru": "Обычное акустическое фортепиано как ровная гармоническая опора песни."
+        "en": "A regular acoustic piano with a full, natural tone used as a steady harmonic support, filling the middle of the arrangement.",
+        "ru": "Обычное акустическое фортепиано с полным естественным тоном как ровная гармоническая опора песни: заполняет середину аранжировки и ничем не выделяется."
       },
-      "when": "As a plain harmonic anchor."
+      "when": "When the keys should simply hold the harmony as a plain anchor, with no special colour or era."
     },
     {
       "key": "sound-rhodes-electric-piano",
@@ -13126,10 +13126,10 @@
       "family": "keys",
       "description": "Rhodes electric piano",
       "explanation": {
-        "en": "A warm, bell-like electric piano that gives retro comfort with a soul feel.",
-        "ru": "Тёплое колокольчатое электропиано: ретро-уют и соул."
+        "en": "A warm, bell-like electric piano with a soft tine attack and gentle sustain, giving retro comfort with a soul feel.",
+        "ru": "Тёплое колокольчатое электропиано с мягкой атакой и негромким, ровно затухающим сустейном: ретро-уют, мягкость и соул-оттенок в звуке, ближе к домашней комнате, чем к залу."
       },
-      "when": "For cosy, vintage warmth."
+      "when": "For cosy, vintage warmth, chosen instead of an acoustic piano that would sound plainer and brighter."
     },
     {
       "key": "sound-warm-organ",
@@ -13141,10 +13141,10 @@
       "family": "keys",
       "description": "warm organ",
       "explanation": {
-        "en": "A soft organ that answers the voice with long, glowing notes in the background.",
-        "ru": "Мягкий орган, отвечающий голосу долгими светящимися нотами на заднем плане."
+        "en": "A soft organ that answers the voice with long, glowing notes far in the background, warm, rounded and slightly breathy, filling gaps between phrases.",
+        "ru": "Мягкий орган, отвечающий голосу долгими светящимися нотами далеко на заднем плане: тёплый, округлый, слегка дышащий, заполняет паузы между фразами."
       },
-      "when": "For gentle counter-melodies."
+      "when": "For gentle counter-melodies that fill the gaps between vocal phrases without taking over."
     },
     {
       "key": "sound-rave-piano-stabs",
@@ -13156,10 +13156,10 @@
       "family": "keys",
       "description": "rave piano stabs",
       "explanation": {
-        "en": "Short piano chord hits in classic rave style, usually landing on the offbeat.",
-        "ru": "Короткие аккордовые удары пианино в духе рейва, обычно на слабую долю."
+        "en": "Short piano chord hits in classic rave style, bright and hard, usually landing on the offbeat with a punchy, bouncing feel.",
+        "ru": "Короткие аккордовые удары пианино в духе рейва, яркие и жёсткие, обычно на слабую долю: звучат упруго и подпрыгивающе."
       },
-      "when": "To add a nostalgic dance accent."
+      "when": "For a nostalgic dance accent that punctuates the groove, especially over a four-on-the-floor or break rhythm."
     },
     {
       "key": "sound-glitchy-synthesizer",
@@ -13171,10 +13171,10 @@
       "family": "synth",
       "description": "glitchy synthesizer",
       "explanation": {
-        "en": "A synth that stutters and cuts out, adding digital nervousness and texture.",
-        "ru": "Синтезатор, заикающийся и обрывающийся: цифровая нервность и фактура."
+        "en": "A synth that stutters and cuts out mid-note, adding digital nervousness, broken texture and sudden gaps to the arrangement.",
+        "ru": "Синтезатор, который заикается и обрывается на полуноте: цифровая нервность, ломаная фактура и внезапные провалы в звуке аранжировки, которые не дают слуху расслабиться."
       },
-      "when": "For a restless electronic layer."
+      "when": "For a restless electronic layer that keeps the listener slightly off balance."
     },
     {
       "key": "sound-warm-analog-synth-pad",
@@ -13186,10 +13186,10 @@
       "family": "synth",
       "description": "warm analog synth pad",
       "explanation": {
-        "en": "A soft sustained synth cushion that sounds nostalgic and enveloping.",
-        "ru": "Мягкая тянущаяся синтезаторная подушка: ностальгия и обволакивание."
+        "en": "A soft sustained synth cushion with a slow attack and gently wobbling pitch that sounds nostalgic and enveloping.",
+        "ru": "Мягкая тянущаяся синтезаторная подушка с медленной атакой и чуть плавающим строем: звучит ностальгично, тепло и обволакивающе, как плед под голосом."
       },
-      "when": "When the background should feel soft."
+      "when": "When the background should feel soft and warm, like a blanket under the vocal."
     },
     {
       "key": "sound-cold-synth-pad",
@@ -13201,10 +13201,10 @@
       "family": "synth",
       "description": "cold synth pad",
       "explanation": {
-        "en": "A distant, icy pad that evokes detachment and open space.",
-        "ru": "Далёкий ледяной пэд, дающий отстранённость и ощущение космоса."
+        "en": "A distant, icy pad with thin upper harmonics and little warmth, which evokes detachment, empty night and open space.",
+        "ru": "Далёкий ледяной пэд с тонкими верхними гармониками и почти без тепла: рождает отстранённость, пустую ночь и ощущение простора."
       },
-      "when": "For chilly, wide backdrops."
+      "when": "For chilly, wide backdrops, chosen instead of a warm pad when the song should feel lonely."
     },
     {
       "key": "sound-hoover-synth",
@@ -13216,10 +13216,10 @@
       "family": "synth",
       "description": "hoover synth",
       "explanation": {
-        "en": "A buzzing, swooping rave synth sound from early nineties hardcore.",
-        "ru": "Гудящий, пикирующий рейв-синтезатор из хардкора начала 90-х."
+        "en": "A buzzing, swooping rave synth sound from early nineties hardcore, thick and detuned, sliding down like a falling siren.",
+        "ru": "Гудящий пикирующий рейв-синтезатор из хардкора начала 90-х: плотный, расстроенный, скользит вниз, как падающая сирена, и режет микс одним резким жестом."
       },
-      "when": "For one sharp rave accent."
+      "when": "For one sharp rave accent, used as a short hit or a drop rather than a constant layer."
     },
     {
       "key": "sound-chiptune-synth",
@@ -13231,10 +13231,10 @@
       "family": "synth",
       "description": "chiptune synth",
       "explanation": {
-        "en": "A bitcrushed, video-game-like synth riff with a hard digital edge.",
-        "ru": "Битовый синтезаторный рифф в духе видеоигр с жёсткой цифровой кромкой."
+        "en": "A bitcrushed, video-game-like synth riff with square-wave tone and a hard digital edge, bright, thin and playfully harsh.",
+        "ru": "Синтезаторный рифф в духе видеоигр с урезанной разрядностью и прямоугольной волной, с жёсткой цифровой кромкой: яркий, тонкий и игриво резкий."
       },
-      "when": "For abrasive, playful electronic leads."
+      "when": "For abrasive, playful electronic leads that should sound like an old game console."
     },
     {
       "key": "sound-mellotron-strings",
@@ -13246,10 +13246,10 @@
       "family": "orchestra",
       "description": "Mellotron strings",
       "explanation": {
-        "en": "Vintage tape-based strings that sound ghostly and balance the old with the new.",
-        "ru": "Винтажные плёночные струнные: призрачный звук, соединяющий старое и новое."
+        "en": "Vintage tape-based strings with a wobbly, slightly worn tone that sound ghostly and blend old warmth with a modern track.",
+        "ru": "Винтажные плёночные струнные с плывущим, слегка изношенным тембром: призрачный звук, который соединяет старое тепло с современным треком, оставляя лёгкую шероховатость."
       },
-      "when": "For a haunting, retro string layer."
+      "when": "For a haunting, retro string layer, chosen instead of a polished, realistic string section."
     },
     {
       "key": "sound-string-section",
@@ -13261,10 +13261,10 @@
       "family": "orchestra",
       "description": "string section",
       "explanation": {
-        "en": "Live strings that add drama and a cinematic sweep to the arrangement.",
-        "ru": "Живые струнные, добавляющие аранжировке драму и кинематографичный размах."
+        "en": "Live strings playing together, rich and full, that add drama and a cinematic sweep to the arrangement and lift big moments.",
+        "ru": "Живые струнные, играющие вместе, насыщенно и полно: добавляют аранжировке драму и кинематографичный размах и поднимают самые крупные моменты."
       },
-      "when": "For swelling emotional moments."
+      "when": "For swelling emotional moments where the song should open up from an intimate verse into a grand chorus."
     },
     {
       "key": "sound-solo-cello",
@@ -13276,10 +13276,10 @@
       "family": "orchestra",
       "description": "solo cello",
       "explanation": {
-        "en": "A single cello with a deep, human, longing tone, like a second voice.",
-        "ru": "Одна виолончель с глубоким, почти человеческим тоскливым тембром."
+        "en": "A single cello with a deep, human, longing tone and audible bow, sounding like a second voice beside the singer.",
+        "ru": "Одна виолончель с глубоким, почти человеческим тоскливым тембром и слышимым смычком: звучит как второй голос рядом с певцом."
       },
-      "when": "When the melody needs a deep, voice-like line."
+      "when": "When the melody needs a deep, voice-like line that answers the singer instead of a full string section."
     },
     {
       "key": "sound-muted-trumpet",
@@ -13291,10 +13291,10 @@
       "family": "orchestra",
       "description": "muted trumpet",
       "explanation": {
-        "en": "A trumpet with a mute inserted, giving a lonely, noir colour.",
-        "ru": "Труба с сурдиной: одинокая нуарная краска."
+        "en": "A trumpet with a mute in the bell: a thin, slightly nasal, close-sounding tone with a dry edge. It adds a lonely, smoky, late-night colour and answers the vocal between lines.",
+        "ru": "Труба с сурдиной в раструбе: тонкий, слегка гнусавый, близкий звук с сухим краем. Добавляет одинокую дымную ночную краску и отвечает вокалу в паузах между строками."
       },
-      "when": "For a late-night accent between phrases."
+      "when": "For a late-night ballad that needs one lonely instrumental voice answering the singer, rather than a full horn section."
     },
     {
       "key": "sound-brass-section",
@@ -13306,10 +13306,10 @@
       "family": "orchestra",
       "description": "brass section",
       "explanation": {
-        "en": "A group of horns that swells late in the song for a sombre, grand lift.",
-        "ru": "Группа медных духовых, нарастающая в конце песни для мрачного величественного подъёма."
+        "en": "A group of trumpets, trombones and horns playing together: broad, warm and weighty. It swells late in the song and lifts the final chorus with a sombre, grand sweep.",
+        "ru": "Группа труб, тромбонов и валторн, играющих вместе: широкий, тёплый и весомый звук. Нарастает ближе к концу песни и поднимает последний припев мрачным величественным размахом."
       },
-      "when": "For a late, grand swell."
+      "when": "For a song that needs a grand, solemn climax in its last third, instead of one more layer of guitars."
     },
     {
       "key": "sound-flute",
@@ -13321,10 +13321,10 @@
       "family": "orchestra",
       "description": "flute",
       "explanation": {
-        "en": "A breathy flute fragment, often with an eastern or pastoral flavour.",
-        "ru": "Воздушный флейтовый фрагмент, часто с восточным или пасторальным оттенком."
+        "en": "A breathy, airy flute line with a soft attack and audible air in the tone. It floats above the beat with an eastern or pastoral flavour and gives the arrangement a light, lyrical voice.",
+        "ru": "Воздушная флейтовая партия с мягкой атакой и слышимым дыханием в тоне. Парит над ритмом с восточным или пасторальным оттенком и даёт аранжировке лёгкий лирический голос."
       },
-      "when": "To add a short lyrical colour between loops."
+      "when": "For a short lyrical moment between repeating loops, when a human breath should interrupt the machine-like pulse."
     },
     {
       "key": "sound-vibraphone",
@@ -13336,10 +13336,10 @@
       "family": "colour",
       "description": "vibraphone",
       "explanation": {
-        "en": "A shimmering metallic bell tone that sounds cool and dreamlike.",
-        "ru": "Мерцающий металлический звон: прохладно и сновидчески."
+        "en": "Soft mallet-struck metal bars with a long, wavering, bell-like ring and a slow tremolo. It sounds cool, glassy and dreamlike, floating on top of the harmony without pushing it forward.",
+        "ru": "Металлические пластины, мягко ударяемые мягкими палочками, с долгим дрожащим колокольным звоном и медленным тремоло. Звучит прохладно, стеклянно и сновидчески, парит над гармонией и не толкает её вперёд."
       },
-      "when": "For a cool, sleepy shimmer."
+      "when": "For a cool, sleepy late-night mood where a shimmer is needed instead of a piano or a guitar."
     },
     {
       "key": "sound-music-box",
@@ -13351,10 +13351,10 @@
       "family": "colour",
       "description": "music box",
       "explanation": {
-        "en": "A tinkling toy-like melody that sounds childlike, fragile and a bit eerie.",
-        "ru": "Звенящая игрушечная мелодия: детская, хрупкая и немного жуткая."
+        "en": "A small tinkling mechanical melody of plucked metal teeth, thin and slightly out of tune. It sounds childlike, fragile and a bit eerie, and sits high in the mix like a distant memory.",
+        "ru": "Маленькая звенящая механическая мелодия из щипаемых металлических язычков, тонкая и слегка расстроенная. Звучит по-детски, хрупко и немного жутко, высоко в миксе, словно далёкое воспоминание."
       },
-      "when": "For fragile, unsettling lullaby moments."
+      "when": "For a lullaby-like passage that should feel fragile and unsettling, when an ordinary piano would be too warm and safe."
     },
     {
       "key": "sound-hammered-dulcimer",
@@ -13366,10 +13366,10 @@
       "family": "colour",
       "description": "hammered dulcimer",
       "explanation": {
-        "en": "A struck-string instrument with a folk-like, shimmering cascade of notes.",
-        "ru": "Ударно-струнный инструмент с фолковым мерцающим переливом нот."
+        "en": "A trapezoid string instrument struck with light hammers: bright, ringing notes that run into each other in a shimmering cascade. It gives the arrangement a folk, open-air sparkle without the weight of a guitar.",
+        "ru": "Трапециевидный струнный инструмент, по которому бьют лёгкими молоточками: яркие звенящие ноты переливаются одна в другую мерцающим каскадом. Даёт аранжировке народный сверкающий оттенок без тяжести гитары."
       },
-      "when": "For a sparkling folk texture."
+      "when": "For a folk-leaning song that needs a sparkling, cascading texture in place of strummed guitar or plain piano."
     },
     {
       "key": "sound-harmonium",
@@ -13381,10 +13381,10 @@
       "family": "colour",
       "description": "harmonium",
       "explanation": {
-        "en": "A reed organ with a wistful, courtyard-like warmth and a gentle breathing drone.",
-        "ru": "Язычковый орган с тоскливой «дворовой» теплотой и мягким дышащим гулом."
+        "en": "A small reed organ with a nasal, breathing tone and a soft, steady drone that swells with each pump of air. It sounds wistful and homely, like a courtyard song, and fills the middle of the mix gently.",
+        "ru": "Небольшой язычковый орган с гнусавым дышащим тоном и мягким ровным гулом, который набухает с каждым вдохом меха. Звучит тоскливо и по-домашнему, как дворовая песня, и мягко заполняет середину микса."
       },
-      "when": "For humble, aching accompaniment."
+      "when": "For a humble, aching accompaniment under a plain voice, when a polished synth pad would feel too slick."
     },
     {
       "key": "sound-kalimba",
@@ -13396,10 +13396,10 @@
       "family": "colour",
       "description": "kalimba",
       "explanation": {
-        "en": "A thumb piano with soft, plucked, music-box-like tones.",
-        "ru": "Ручное пианино с мягкими щипковыми звуками, похожими на шкатулку."
+        "en": "A thumb piano: short, soft plucked metal tines with a round wooden resonance and a quick decay. It sounds gentle and music-box-like, and adds a small, tender melodic accent without crowding the vocal.",
+        "ru": "Ручное пианино: короткие мягкие щипки металлических язычков с круглым деревянным резонансом и быстрым затуханием. Звучит нежно, как шкатулка, и добавляет маленький трогательный мелодический акцент, не заслоняя вокал."
       },
-      "when": "For a gentle, tender melodic accent."
+      "when": "For a tender song that needs a small, soft melodic accent instead of a bright bell or a piano line."
     },
     {
       "key": "sound-sitar-like-drone",
@@ -13411,10 +13411,10 @@
       "family": "colour",
       "description": "sitar-like drone",
       "explanation": {
-        "en": "A droning, raga-style string layer that hovers beneath the whole track.",
-        "ru": "Гудящий слой струн в духе раги, парящий под всем треком."
+        "en": "A buzzing, resonant string drone with a bright metallic edge, like sympathetic strings ringing in a raga. It hovers beneath the whole track as a sustained bed and gives it a hypnotic, swirling feel.",
+        "ru": "Гудящий резонансный струнный бурдон с яркой металлической кромкой, как сочувственные струны в раге. Парит под всем треком ровной подкладкой и придаёт ему гипнотическое кружащееся ощущение."
       },
-      "when": "For psychedelic, swirling backgrounds."
+      "when": "For a psychedelic, swirling background that should hold one pitch steady while the rest of the track drifts above it."
     },
     {
       "key": "sound-deep-sub-bass",
@@ -13426,10 +13426,10 @@
       },
       "description": "deep sub bass",
       "explanation": {
-        "en": "Very low synth bass you feel more than hear, adding weight and a trip-hop foundation.",
-        "ru": "Очень низкий синтезаторный бас, который скорее ощущаешь, чем слышишь: вес и трип-хоп-фундамент."
+        "en": "A very low, smooth synth bass, mostly sine-like, that you feel in the chest more than you hear. It sits under everything as a heavy, slow-moving foundation and gives a trip-hop weight to quiet verses.",
+        "ru": "Очень низкий гладкий синтезаторный бас, почти синусоидальный, который чувствуешь грудью, а не слышишь. Лежит под всем тяжёлым медленным фундаментом и придаёт тихим куплетам трип-хоповый вес."
       },
-      "when": "When the low end should be a floor."
+      "when": "When the low end should act as a floor under a sparse track rather than as a melodic bass line."
     },
     {
       "key": "sound-warm-round-bass-guitar",
@@ -13441,10 +13441,10 @@
       },
       "description": "warm round bass guitar",
       "explanation": {
-        "en": "A rounded, valve-style bass guitar with organic warmth and a melodic feel.",
-        "ru": "Округлая ламповая бас-гитара с органичным теплом и мелодичностью."
+        "en": "A bass guitar with a rounded, soft-edged tone, like a valve amp and flatwound strings, with a gentle sustain. It sounds organic and melodic, and walks along under the chords instead of just marking the root.",
+        "ru": "Бас-гитара с округлым мягким тоном, как у лампового усилителя и струн с гладкой обмоткой, и мягким сустейном. Звучит органично и мелодично, идёт под аккордами, а не просто отмечает основной тон."
       },
-      "when": "For natural, melodic low end."
+      "when": "For a natural, melodic low end in a band-style song, when a synth bass would sound too cold and mechanical."
     },
     {
       "key": "sound-upright-bass",
@@ -13456,10 +13456,10 @@
       },
       "description": "upright bass",
       "explanation": {
-        "en": "An acoustic double bass with a woody, jazz-like tone and a chamber feel.",
-        "ru": "Акустический контрабас с деревянным джазовым тоном и камерным характером."
+        "en": "An acoustic double bass played with the fingers: a woody, round thump with a soft attack, audible string noise and a short ring. It sounds intimate, jazz-leaning and chamber-like, and gives the low end an organic, human swing.",
+        "ru": "Акустический контрабас, на котором играют пальцами: деревянный округлый удар с мягкой атакой, слышимым шумом струн и коротким звоном. Звучит камерно и по-джазовому, придаёт низу органичное человеческое качание."
       },
-      "when": "For chamber and jazz-leaning arrangements."
+      "when": "For a chamber or jazz-leaning arrangement, when an electric or synth bass would break the acoustic room feel."
     },
     {
       "key": "sound-fuzzy-bass",
@@ -13471,10 +13471,10 @@
       },
       "description": "fuzzy bass",
       "explanation": {
-        "en": "A heavily overdriven bass that adds dirt and a grunge growl.",
-        "ru": "Сильно перегруженный бас, добавляющий грязи и грунжевого рыка."
+        "en": "A bass pushed into heavy overdrive, with a thick, buzzing, torn-speaker texture and a rough upper edge. It adds dirt and a grungy growl, and makes the low end sound aggressive and gritty rather than clean.",
+        "ru": "Бас, загнанный в сильную перегрузку, с густой жужжащей фактурой рвущегося динамика и грубой верхней кромкой. Добавляет грязи и гранжевого рыка, делает низ агрессивным и шершавым, а не чистым."
       },
-      "when": "When the bass should growl."
+      "when": "When the bass should growl and carry the grit of the song instead of staying clean and polite underneath."
     },
     {
       "key": "sound-dub-bass",
@@ -13486,10 +13486,10 @@
       },
       "description": "dub bass",
       "explanation": {
-        "en": "A long, resonant bass full of space and echo, stretching each note out.",
-        "ru": "Длинный гулкий бас, полный пространства и эха, растягивающий каждую ноту."
+        "en": "A long, deep, resonant bass with slow notes that ring out into echo and reverb. The space around each note is part of the sound, so the low end feels stretched, heavy and wide.",
+        "ru": "Длинный глубокий гулкий бас с медленными нотами, которые тянутся в эхо и реверберацию. Пространство вокруг каждой ноты становится частью звука, поэтому низ кажется растянутым, тяжёлым и широким."
       },
-      "when": "For stretched, spacious low end."
+      "when": "For a slow, spacious track in which the low end should breathe and echo instead of driving the rhythm."
     },
     {
       "key": "sound-minimal-bass",
@@ -13501,10 +13501,10 @@
       },
       "description": "minimal bass",
       "explanation": {
-        "en": "A sparse bass on a single repeating note, hypnotic and static.",
-        "ru": "Скупой бас на одной повторяющейся ноте: гипноз и статика."
+        "en": "A sparse bass that repeats one note with almost no variation, plain and dry, with little movement in tone or rhythm. It sounds hypnotic and static, and leaves plenty of room for the voice and the other parts.",
+        "ru": "Скупой бас, который повторяет одну ноту почти без вариаций, простой и сухой, с минимумом движения в тембре и ритме. Звучит гипнотично и статично и оставляет много места голосу и остальным партиям."
       },
-      "when": "For trance-like stillness."
+      "when": "For a trance-like, static song where a moving bass line would distract from the repeating pulse."
     },
     {
       "key": "sound-no-bass",
@@ -13516,10 +13516,10 @@
       },
       "description": "no bass",
       "explanation": {
-        "en": "No low end at all, which makes everything light, transparent and eerily empty.",
-        "ru": "Совсем без низа: всё становится лёгким, прозрачным и тревожно пустым."
+        "en": "The low end is removed entirely, so nothing sits under the mids. The mix becomes light, thin and transparent, and the voice and high parts feel exposed, floating and eerily empty.",
+        "ru": "Низ убран полностью, и под средними частотами ничего нет. Микс становится лёгким, тонким и прозрачным, а голос и верхние партии кажутся обнажёнными, парящими и тревожно пустыми."
       },
-      "when": "When the track should feel weightless."
+      "when": "When the track should feel weightless and exposed, with no foundation under the voice at all."
     },
     {
       "key": "sound-reese-bass",
@@ -13531,10 +13531,10 @@
       },
       "description": "reese bass",
       "explanation": {
-        "en": "A thick, phasing drum and bass bass tone, often doubled with a guitar.",
-        "ru": "Густой фазирующий бас из драм-н-бейса, нередко в унисон с гитарой."
+        "en": "A thick, detuned synth bass made of layered saw waves that slowly phase against each other, with a dark, growling, moving surface. It is the classic drum and bass low end and often doubles a guitar line.",
+        "ru": "Густой расстроенный синтезаторный бас из наложенных пилообразных волн, которые медленно фазируют друг против друга, с тёмной рычащей подвижной поверхностью. Классический низ драм-н-бейса, часто дублирует партию гитары."
       },
-      "when": "For a growling bass in the fast styles."
+      "when": "For a growling, menacing bass line in fast breakbeat and drum and bass styles, instead of a plain sub."
     },
     {
       "key": "sound-acid-303-bassline",
@@ -13546,10 +13546,10 @@
       },
       "description": "acid 303 bassline",
       "explanation": {
-        "en": "A squelching, resonant synth line with a sweeping filter that opens toward the chorus.",
-        "ru": "Квакающая резонансная синтезаторная линия с плавающим фильтром, открывающимся к припеву."
+        "en": "A squelching, resonant monophonic synth line with a sweeping low-pass filter, sliding between notes. Its filter opens gradually toward the chorus, so the line grows sharper, more acidic and more tense.",
+        "ru": "Квакающая резонансная монофоническая синтезаторная линия с плавающим фильтром низких частот и скольжением между нотами. Фильтр постепенно открывается к припеву, и линия становится резче, кислотнее и напряжённее."
       },
-      "when": "For a funky, tense bass layer."
+      "when": "For a funky, tense bass layer in a dance-leaning song, when the bass should wriggle and build instead of sitting still."
     },
     {
       "key": "sound-fuzz-bass-with-an-octave-pedal",
@@ -13561,10 +13561,10 @@
       },
       "description": "fuzz bass with an octave pedal",
       "explanation": {
-        "en": "A bass with fuzz and an octave pedal that carries the main riff in place of the guitar.",
-        "ru": "Бас с фуззом и октавером, который ведёт главный рифф вместо гитары."
+        "en": "A bass run through fuzz and an octave pedal, giving a thick, buzzing tone with a deeper doubled note below it. It carries the main riff in place of the guitar and makes the low end sound huge and gritty.",
+        "ru": "Бас, пропущенный через фузз и октавер: густой жужжащий тон с более глубокой удвоенной нотой снизу. Ведёт главный рифф вместо гитары и делает низ огромным и шершавым."
       },
-      "when": "When the bass, not the guitar, should be the riff."
+      "when": "When the bass, not the guitar, should carry the riff and the song needs a heavy, gritty low-end hook."
     },
     {
       "key": "sound-melancholic",
@@ -13576,10 +13576,10 @@
       },
       "description": "melancholic",
       "explanation": {
-        "en": "A bright sadness that sits at the centre of the sound and colours every part.",
-        "ru": "Светлая грусть, лежащая в центре звучания и окрашивающая каждую партию."
+        "en": "A soft, bright sadness that shapes the whole sound: slow harmonies, gentle dynamics and a restrained, wistful delivery. It colours every part without turning dark or heavy.",
+        "ru": "Мягкая светлая грусть, которая определяет всё звучание: медленные гармонии, ровная динамика и сдержанная тоскливая подача. Окрашивает каждую партию, не становясь мрачной или тяжёлой."
       },
-      "when": "As the basic emotional colour of a quiet song."
+      "when": "For the basic emotional colour of a quiet song, when it should feel sad but never heavy or hopeless."
     },
     {
       "key": "sound-cold-atmosphere",
@@ -13591,10 +13591,10 @@
       },
       "description": "cold atmosphere",
       "explanation": {
-        "en": "Chill, distance and a wintry feel running through the whole sound.",
-        "ru": "Холод, дистанция и зимнее ощущение, пронизывающие весь звук."
+        "en": "A chill that runs through the whole sound: sparse, distant, slightly pale tones with plenty of empty space and little warmth in the low mids. It feels wintry and detached, and holds the listener at a distance.",
+        "ru": "Холод, пронизывающий весь звук: скупые, далёкие, чуть бледные тембры с большим количеством пустоты и малым теплом в низкой середине. Ощущается зимним и отстранённым и держит слушателя на расстоянии."
       },
-      "when": "When the song should keep the listener at arm's length."
+      "when": "When the song should keep the listener at arm's length, with a wintry, distant feel instead of cosy warmth."
     },
     {
       "key": "sound-nostalgic",
@@ -13606,10 +13606,10 @@
       },
       "description": "nostalgic",
       "explanation": {
-        "en": "A feeling of something that was and has passed, seen from a distance.",
-        "ru": "Ощущение того, что было и прошло, увиденное издалека."
+        "en": "A feeling of something that has passed, seen from a distance: soft, slightly faded tones and slow, familiar harmonies. It makes the music sound like a memory being looked at rather than lived.",
+        "ru": "Ощущение чего-то ушедшего, увиденного издалека: мягкие, слегка выцветшие тембры и медленные узнаваемые гармонии. Музыка звучит как воспоминание, на которое смотрят со стороны, а не как проживаемая сейчас."
       },
-      "when": "For memories and looking back."
+      "when": "For a song about memories and looking back, when the past should feel dear but already out of reach."
     },
     {
       "key": "sound-emotional-detachment",
@@ -13621,10 +13621,10 @@
       },
       "description": "emotional detachment",
       "explanation": {
-        "en": "Feeling kept at a distance, without outbursts or visible effort.",
-        "ru": "Чувство держится на расстоянии, без всплесков и видимого усилия."
+        "en": "A restrained, flat delivery in which feeling is held at a distance, with no outbursts and no visible effort. The vocal and arrangement stay level and cool, which makes the emotion feel buried.",
+        "ru": "Сдержанная ровная подача, в которой чувство держится на расстоянии, без всплесков и видимого усилия. Вокал и аранжировка остаются ровными и прохладными, и эмоция кажется спрятанной глубоко внутри."
       },
-      "when": "For numb or ironic songs."
+      "when": "For a numb or ironic song, when the narrator should seem unmoved instead of pouring out feeling."
     },
     {
       "key": "sound-surreal",
@@ -13636,10 +13636,10 @@
       },
       "description": "surreal",
       "explanation": {
-        "en": "A distorted, dream-like version of reality where details feel slightly wrong.",
-        "ru": "Искажённая сновидческая версия реальности, где детали чуть-чуть не на месте."
+        "en": "A dream-like, distorted version of reality where details feel slightly wrong: odd sounds, strange pitch shifts and unexpected turns in the arrangement. It makes the song world feel familiar yet off-balance.",
+        "ru": "Искажённая сновидческая версия реальности, где детали чуть-чуть не на месте: странные звуки, необычные сдвиги высоты и неожиданные повороты аранжировки. Мир песни кажется знакомым, но выбитым из равновесия."
       },
-      "when": "When the world of the song should feel off."
+      "when": "When the world of the song should feel off and dreamlike, instead of realistic and grounded in everyday detail."
     },
     {
       "key": "sound-bittersweet",
@@ -13651,10 +13651,10 @@
       },
       "description": "bittersweet",
       "explanation": {
-        "en": "Sadness mixed with warmth, which feels softer than pure cold.",
-        "ru": "Грусть с теплом, которая ощущается мягче чистого холода."
+        "en": "Sadness mixed with warmth: gentle major-minor colours and a soft, human delivery that feel gentler than pure cold sorrow. It lets the listener smile and ache in the same moment.",
+        "ru": "Грусть, смешанная с теплом: мягкие мажорно-минорные краски и нежная человеческая подача, которые ощущаются мягче чистой холодной скорби. Позволяет слушателю улыбаться и болеть в один и тот же момент."
       },
-      "when": "For endings with some kindness in them."
+      "when": "For endings and farewells with some kindness in them, when pure sorrow would feel too harsh."
     },
     {
       "key": "sound-wistful-longing",
@@ -13666,10 +13666,10 @@
       },
       "description": "wistful longing",
       "explanation": {
-        "en": "A yearning for something out of reach, gentle but persistent.",
-        "ru": "Тоска по недостижимому, нежная, но настойчивая."
+        "en": "A gentle but persistent yearning for something out of reach: slow, reaching melodies and unresolved harmonies, delivered softly. It sounds like wanting without complaint, and keeps a quiet tension that never quite settles.",
+        "ru": "Нежная, но настойчивая тоска по недостижимому: медленные тянущиеся мелодии и неразрешённые гармонии, поданные тихо. Звучит как желание без жалоб и хранит тихое напряжение, которое так и не успокаивается."
       },
-      "when": "For songs about distance and wanting."
+      "when": "For songs about distance and wanting, when the feeling should reach out but never be fulfilled."
     },
     {
       "key": "sound-eerie",
@@ -13681,10 +13681,10 @@
       },
       "description": "eerie",
       "explanation": {
-        "en": "Spectral, uncanny and goosebump-inducing, a ghostly unease that never needs to be loud.",
-        "ru": "Призрачное, жутковатое, вызывающее мурашки, но без громкости."
+        "en": "A spectral, uncanny mood: thin, hollow tones, faint high resonances and slow, ghostly movement that raise goosebumps. The unease never needs to be loud, and it lingers in the quiet gaps.",
+        "ru": "Призрачное, жутковатое настроение: тонкие пустотелые тембры, слабые высокие резонансы и медленное привидное движение, от которого мурашки. Тревоге не нужна громкость, она живёт в тихих промежутках."
       },
-      "when": "When a little dread should creep in."
+      "when": "When a little dread should creep into the song quietly, instead of arriving as a loud, obvious scare."
     },
     {
       "key": "sound-hopeful-melancholy",
@@ -13696,10 +13696,10 @@
       },
       "description": "hopeful melancholy",
       "explanation": {
-        "en": "Sadness with a glint of hope in it, leaving the door slightly open.",
-        "ru": "Грусть с проблеском надежды, оставляющая дверь приоткрытой."
+        "en": "A sadness with a glint of hope in it: minor harmonies that lean toward light and a delivery that stays soft but lifts at the edges. It leaves the door slightly open at the end.",
+        "ru": "Грусть с проблеском надежды: минорные гармонии, которые тянутся к свету, и подача, остающаяся мягкой, но приподнимающаяся к краям. К концу оставляет дверь приоткрытой."
       },
-      "when": "For brighter endings."
+      "when": "For a sad song with a brighter ending, when the listener should leave with a small light rather than a closed door."
     },
     {
       "key": "sound-numb",
@@ -13711,10 +13711,10 @@
       },
       "description": "numb",
       "explanation": {
-        "en": "A dissociative, unfocused mood, as if everything is heard through cotton wool.",
-        "ru": "Диссоциативное расфокусированное состояние, как будто всё слышно сквозь вату."
+        "en": "A dissociative, unfocused mood: dulled highs, blurred edges and flat, slow delivery, as if everything is heard through cotton wool. It sounds emotionally switched off, with feeling present but out of reach.",
+        "ru": "Диссоциативное расфокусированное состояние: притуплённые верха, размытые края и ровная медленная подача, как будто всё слышно сквозь вату. Звучит эмоционально выключенно: чувство есть, но недоступно."
       },
-      "when": "For shock, exhaustion or emptiness."
+      "when": "For songs about shock, exhaustion or emptiness, when the narrator is too drained to react to what is happening."
     },
     {
       "key": "sound-tender-intimate",
@@ -13726,10 +13726,10 @@
       },
       "description": "tender intimate",
       "explanation": {
-        "en": "A gentle, close and trusting mood, as if spoken to one person.",
-        "ru": "Нежное, близкое и доверительное настроение, как будто обращённое к одному человеку."
+        "en": "A gentle, close and trusting mood: quiet dynamics, soft tones and a voice that feels spoken to one person at a short distance. It lowers the volume of the world and makes the song feel private.",
+        "ru": "Нежное, близкое и доверительное настроение: тихая динамика, мягкие тембры и голос, который звучит как обращение к одному человеку с малого расстояния. Приглушает мир и делает песню личной."
       },
-      "when": "For quiet love songs and confessions."
+      "when": "For quiet love songs and confessions, when the song should feel like a private conversation instead of a performance."
     },
     {
       "key": "sound-anxious-tension",
@@ -13741,10 +13741,10 @@
       },
       "description": "anxious tension",
       "explanation": {
-        "en": "A sense that something is about to happen, kept just short of release.",
-        "ru": "Ощущение, что вот-вот что-то случится, удерживаемое на грани разрядки."
+        "en": "A sense that something is about to happen: tight, repetitive figures, rising pitch and restless rhythm that is held just short of release. It keeps the listener on edge without ever exploding.",
+        "ru": "Ощущение, что вот-вот что-то случится: напряжённые повторяющиеся фигуры, поднимающаяся высота и беспокойный ритм, удерживаемый на грани разрядки. Держит слушателя в напряжении и ни разу не взрывается."
       },
-      "when": "For nervous, building songs."
+      "when": "For a nervous, building song that should keep promising a release without delivering it too early."
     },
     {
       "key": "sound-warm-comforting",
@@ -13756,10 +13756,10 @@
       },
       "description": "warm comforting",
       "explanation": {
-        "en": "A warm, embracing mood that contrasts with cold sounds around it.",
-        "ru": "Тёплое обнимающее настроение, контрастирующее с холодными звуками вокруг."
+        "en": "A warm, embracing mood: soft, rounded tones, gentle dynamics and a kind, steady delivery. It contrasts with cold sounds around it and makes the song feel like a hand on the shoulder.",
+        "ru": "Тёплое обнимающее настроение: мягкие округлые тембры, ровная динамика и добрая спокойная подача. Контрастирует с холодными звуками вокруг и делает песню похожей на руку на плече."
       },
-      "when": "When the song should comfort."
+      "when": "When the song should comfort the listener, especially after a colder or more tense section."
     },
     {
       "key": "sound-dreamlike-hazy",
@@ -13771,10 +13771,10 @@
       },
       "description": "dreamlike hazy",
       "explanation": {
-        "en": "A blurred, soft-focus feeling like the edge of sleep.",
-        "ru": "Размытое мягкофокусное ощущение, как на грани сна."
+        "en": "A blurred, soft-focus feeling like the edge of sleep: smeared textures, floating harmonies and softened attacks, with edges that melt into each other. It makes the song drift instead of march.",
+        "ru": "Размытое мягкофокусное ощущение, как на грани сна: смазанные фактуры, плывущие гармонии и смягчённые атаки, края которых растворяются друг в друге. Песня дрейфует, а не марширует."
       },
-      "when": "For floating, indistinct songs."
+      "when": "For floating, indistinct songs where clear outlines would break the sense of half-sleep."
     },
     {
       "key": "sound-quiet-desperation",
@@ -13786,10 +13786,10 @@
       },
       "description": "quiet desperation",
       "explanation": {
-        "en": "Restrained pain that is held back rather than shouted.",
-        "ru": "Сдержанная боль, которую держат в себе, а не выкрикивают."
+        "en": "Restrained pain that is held back rather than shouted: low dynamics, a tight, close voice and sparse, slow accompaniment. The strain is felt under the surface, and it makes the song heavier because it stays quiet.",
+        "ru": "Сдержанная боль, которую держат в себе, а не выкрикивают: тихая динамика, сжатый близкий голос и скупой медленный аккомпанемент. Напряжение чувствуется под поверхностью, и песня тяжелеет именно оттого, что остаётся тихой."
       },
-      "when": "For aching songs that never raise their voice."
+      "when": "For aching songs that never raise their voice, even at the peak of the pain."
     },
     {
       "key": "sound-cinematic",
@@ -13801,10 +13801,10 @@
       },
       "description": "cinematic",
       "explanation": {
-        "en": "A wide, story-like feel, like a soundtrack to an unwritten film.",
-        "ru": "Широкое повествовательное звучание, как саундтрек к ненаписанному фильму."
+        "en": "A wide, story-like feel with broad stereo space, slow-building dynamics and large, scene-setting textures, like a soundtrack to an unwritten film. It makes the song sound bigger than a single room.",
+        "ru": "Широкое повествовательное звучание с просторной стереокартиной, медленно нарастающей динамикой и крупными фактурами, задающими сцену, как саундтрек к ненаписанному фильму. Песня звучит больше, чем одна комната."
       },
-      "when": "For expansive, scene-setting songs."
+      "when": "For expansive, scene-setting songs, when the track should paint a landscape instead of a single close portrait."
     },
     {
       "key": "sound-menacing",
@@ -13816,10 +13816,10 @@
       },
       "description": "menacing",
       "explanation": {
-        "en": "A heavy, threatening mood with a swaggering edge.",
-        "ru": "Тяжёлое, угрожающее настроение с оттенком наглости."
+        "en": "A heavy, threatening mood with a swaggering edge: low, slow, stomping rhythm, dark tones and a confident, growling delivery. It sounds like something big moving closer and not in a hurry.",
+        "ru": "Тяжёлое угрожающее настроение с наглым оттенком: низкий, медленный, топающий ритм, тёмные тембры и уверенная рычащая подача. Звучит как приближение чего-то огромного, которое никуда не спешит."
       },
-      "when": "For aggressive, stomping tracks."
+      "when": "For an aggressive, stomping track that should threaten through weight and swagger instead of speed."
     },
     {
       "key": "sound-euphoric",
@@ -13831,10 +13831,10 @@
       },
       "description": "euphoric",
       "explanation": {
-        "en": "A rush of joy and release, often tinged with sadness underneath.",
-        "ru": "Прилив радости и освобождения, нередко с грустью под поверхностью."
+        "en": "A rush of joy and release: bright, wide, rising harmonies and lifting dynamics that peak in an open, soaring chorus. Often a trace of sadness sits underneath, which makes the brightness feel almost painful.",
+        "ru": "Прилив радости и освобождения: яркие, широкие, поднимающиеся гармонии и вырастающая динамика, достигающая пика в открытом парящем припеве. Под поверхностью часто лежит след грусти, от которого яркость кажется почти болезненной."
       },
-      "when": "For soaring, almost painful brightness."
+      "when": "For soaring, almost painful brightness, when the chorus should feel like release after long tension."
     },
     {
       "key": "sound-defiant",
@@ -13846,10 +13846,10 @@
       },
       "description": "defiant",
       "explanation": {
-        "en": "A stubborn, confrontational mood that apologises for nothing.",
-        "ru": "Упрямое, дерзкое настроение, которое ни за что не извиняется."
+        "en": "A stubborn, confrontational mood: firm rhythm, raised dynamics and a direct, unapologetic delivery with some bite in it. It sounds like standing your ground and refusing to soften.",
+        "ru": "Упрямое, дерзкое настроение: твёрдый ритм, повышенная динамика и прямая подача без извинений, с зубастой ноткой. Звучит как стояние на своём и отказ смягчаться."
       },
-      "when": "For protest and attitude."
+      "when": "For protest and attitude, when the narrator should push back instead of pleading or retreating."
     },
     {
       "key": "sound-mournful",
@@ -13861,10 +13861,10 @@
       },
       "description": "mournful",
       "explanation": {
-        "en": "A slow, grieving, gliding sorrow that moves like a lament.",
-        "ru": "Медленная скорбь, плавное горевание, движущееся как плач."
+        "en": "A slow, grieving sorrow that moves like a lament: long, sinking melodic lines, low and soft tones and an unhurried pace. It sounds like grief given time and space, solemn without being theatrical.",
+        "ru": "Медленная скорбь, плавное горевание, движущееся как плач: долгие опускающиеся мелодические линии, низкие мягкие тембры и неспешный ход. Звучит как горе, которому дали время и место, торжественно, но не театрально."
       },
-      "when": "For laments and farewells."
+      "when": "For laments and farewells, when the song should mourn slowly instead of breaking into a dramatic climax."
     },
     {
       "key": "sound-vinyl-crackle",
@@ -13876,10 +13876,10 @@
       },
       "description": "vinyl crackle",
       "explanation": {
-        "en": "Surface noise of an old record that adds vintage warmth and a sense of age.",
-        "ru": "Поверхностный шум старой пластинки, добавляющий винтажное тепло и ощущение возраста."
+        "en": "The surface noise of an old record: soft pops, dust and a faint hiss that run constantly beneath the music. It adds vintage warmth and a sense of age, and makes the track feel played from a worn disc.",
+        "ru": "Поверхностный шум старой пластинки: мягкие щелчки, пыль и слабое шипение, постоянно идущие под музыкой. Добавляет винтажное тепло и ощущение возраста, будто трек играет с затёртого диска."
       },
-      "when": "To make the track sound like an old recording."
+      "when": "For a track that should sound like an old record from a dusty shelf, instead of a clean modern master."
     },
     {
       "key": "sound-lo-fi",
@@ -13891,10 +13891,10 @@
       },
       "description": "lo-fi",
       "explanation": {
-        "en": "General low-fidelity grime that tones down polish and gloss across the mix.",
-        "ru": "Общая лоу-фай-шероховатость, приглушающая лоск и глянец по всему миксу."
+        "en": "A general low-fidelity grime: rolled-off highs, soft or uneven low end, light noise and small flaws left in. It tones down polish and gloss across the mix and gives it a lived-in, homemade feel.",
+        "ru": "Общая лоу-фай-шероховатость: срезанные верха, мягкий или неровный низ, лёгкий шум и оставленные мелкие огрехи. Приглушает лоск и глянец всего микса и придаёт ему обжитое домашнее ощущение."
       },
-      "when": "When imperfection is part of the charm."
+      "when": "When imperfection is part of the charm and a slick, spotless master would spoil the mood."
     },
     {
       "key": "sound-no-live-recording",
@@ -13906,10 +13906,10 @@
       },
       "description": "no live recording",
       "explanation": {
-        "en": "A studio-made sound rather than a live-in-the-room or concert performance.",
-        "ru": "Студийное звучание, а не живая запись в комнате или на концерте."
+        "en": "A clean studio-made sound with a controlled, dry space and no crowd, stage or room ambience around it. It stays close and precise, rather than sounding like a concert or a band playing together in a hall.",
+        "ru": "Чистое студийное звучание с контролируемым сухим пространством, без публики, сцены и атмосферы зала вокруг. Звук остаётся близким и точным, а не похожим на концерт или группу, играющую вместе в зале."
       },
-      "when": "To avoid crowd noise and live ambience."
+      "when": "For a track that must avoid crowd noise and live-room ambience, when the track should sound like a finished studio record."
     },
     {
       "key": "sound-balanced-radio-friendly-indie-production",
@@ -13921,10 +13921,10 @@
       },
       "description": "balanced radio-friendly indie production",
       "explanation": {
-        "en": "A clean, even mix that stays tidy, balanced and approachable.",
-        "ru": "Чистый ровный микс: аккуратный, сбалансированный и доступный."
+        "en": "A clean, even mix in which vocals, guitars and drums each sit in their own place, with mild compression and smooth highs. It sounds tidy, balanced and approachable, ready for playback anywhere.",
+        "ru": "Чистый ровный микс, где вокал, гитары и барабаны занимают каждый своё место, с умеренной компрессией и гладкими верхами. Звучит аккуратно, сбалансированно и доступно, готов к воспроизведению где угодно."
       },
-      "when": "When the result should sound finished and polished."
+      "when": "When the result should sound finished and polished, ready for radio, instead of rough or experimental."
     },
     {
       "key": "sound-tape-saturation",
@@ -13936,10 +13936,10 @@
       },
       "description": "tape saturation",
       "explanation": {
-        "en": "Soft compression and hiss of magnetic tape, giving organic warmth and glue.",
-        "ru": "Мягкое сжатие и шорох магнитной ленты: органичное тепло и склейка микса."
+        "en": "The soft compression, mild distortion and faint hiss of magnetic tape, rounding off peaks and thickening the low mids. It gives the mix organic warmth and glue, so separate parts feel like one performance.",
+        "ru": "Мягкое сжатие, лёгкое искажение и слабое шипение магнитной ленты, которые скругляют пики и уплотняют низкую середину. Даёт миксу органичное тепло и склейку, и отдельные партии воспринимаются как одно исполнение."
       },
-      "when": "To glue the mix together and warm it up."
+      "when": "For gluing the mix together and warming it up, when digital parts sound too separate and too clean."
     },
     {
       "key": "sound-cassette-warble",
@@ -13951,10 +13951,10 @@
       },
       "description": "cassette warble",
       "explanation": {
-        "en": "The wobbling pitch of a worn cassette, which sounds unstable and nostalgic.",
-        "ru": "Плавающий питч изношенной кассеты: нестабильность и ностальгия."
+        "en": "The wobbling pitch of a worn cassette, with slow drifts, small flutters and slightly dull highs. It sounds unstable and nostalgic, as if the music is slipping slightly each time it plays.",
+        "ru": "Плавающая высота тона изношенной кассеты: медленные уходы, мелкое дрожание и слегка тусклые верха. Звучит нестабильно и ностальгически, будто музыка каждый раз слегка соскальзывает."
       },
-      "when": "For a degraded, remembered sound."
+      "when": "For a degraded, remembered sound, when the track should seem copied many times from an old tape."
     },
     {
       "key": "sound-heavy-reverb",
@@ -13966,10 +13966,10 @@
       },
       "description": "heavy reverb",
       "explanation": {
-        "en": "Large reverb that spreads sound into a big, lonely space.",
-        "ru": "Большая реверберация, растягивающая звук в огромное одинокое пространство."
+        "en": "Large, long reverb that spreads every sound into a big, lonely space, with tails that linger and wash over the following notes. It pushes the voice and instruments back and makes the room feel vast.",
+        "ru": "Большая длинная реверберация, которая растягивает каждый звук в огромное одинокое пространство, а её хвосты тянутся и накрывают следующие ноты. Отодвигает голос и инструменты назад и делает помещение необъятным."
       },
-      "when": "When the room should feel huge and empty."
+      "when": "When the room should feel huge and empty, like a cathedral or a hall with nobody in it."
     },
     {
       "key": "sound-spring-reverb",
@@ -13981,10 +13981,10 @@
       },
       "description": "spring reverb",
       "explanation": {
-        "en": "A slightly tinny, vintage reverb that comes from a spring tank.",
-        "ru": "Чуть жестяная винтажная реверберация пружинного ревербератора."
+        "en": "A slightly tinny, splashy reverb from a spring tank, with a short bouncy decay and a characteristic metallic drip on loud notes. It gives guitars and drums a vintage, sun-faded character.",
+        "ru": "Слегка жестяная плещущая реверберация из пружинного ревербератора, с коротким упругим затуханием и характерной металлической капелью на громких нотах. Придаёт гитарам и барабанам винтажный выгоревший характер."
       },
-      "when": "For retro, surf-tinged guitars."
+      "when": "For retro, surf-tinged guitars, when a smooth modern hall or plate reverb would sound too polished."
     },
     {
       "key": "sound-tape-delay",
@@ -13996,10 +13996,10 @@
       },
       "description": "tape delay",
       "explanation": {
-        "en": "Echo made on tape that gives hypnotic depth and softly smearing repeats.",
-        "ru": "Эхо с ленты, дающее гипнотическую глубину и мягко размазанные повторы."
+        "en": "Echo made on tape: repeats that grow darker and softer with each pass and wobble slightly in time and pitch. It gives hypnotic depth and softly smearing trails behind voice and guitar.",
+        "ru": "Эхо, сделанное на ленте: повторы с каждым проходом становятся темнее и мягче и слегка плавают по времени и высоте. Даёт гипнотическую глубину и мягко размазанные следы за голосом и гитарой."
       },
-      "when": "For depth that smears gently."
+      "when": "For depth that smears gently into the background, when a clean digital echo would sound too exact."
     },
     {
       "key": "sound-sidechained-pumping",
@@ -14011,10 +14011,10 @@
       },
       "description": "sidechained pumping",
       "explanation": {
-        "en": "Compression that ducks and releases in time with the beat, creating a pulse.",
-        "ru": "Компрессия, проседающая и возвращающаяся в такт, создаёт пульсацию."
+        "en": "Compression that ducks the pads and bass on every kick and lets them swell back between hits, so the whole mix seems to breathe in time with the beat. It creates a steady, rhythmic pulse.",
+        "ru": "Компрессия, которая на каждой бочке прижимает пэды и бас и даёт им вернуться между ударами, так что весь микс будто дышит в такт. Создаёт ровную ритмичную пульсацию."
       },
-      "when": "For breathing electronic movement."
+      "when": "For breathing electronic movement in a dance-leaning track, when sustained synths should feel locked to the kick."
     },
     {
       "key": "sound-bit-crushed-textures",
@@ -14026,10 +14026,10 @@
       },
       "description": "bit-crushed textures",
       "explanation": {
-        "en": "Digital crumbling and degradation of the sound, like a damaged file.",
-        "ru": "Цифровая крошка и разрушение звука, как у повреждённого файла."
+        "en": "Digital crumbling and degradation of the sound: reduced resolution, grainy, stair-stepped highs and jagged edges, like a damaged or low-quality file. It adds harsh, glitchy grit to otherwise smooth parts.",
+        "ru": "Цифровая крошка и разрушение звука: сниженное разрешение, зернистые ступенчатые верха и рваные края, как у повреждённого или плохого файла. Добавляет резкую глитчевую шероховатость обычно гладким партиям."
       },
-      "when": "To add digital damage."
+      "when": "For adding digital damage and brittle grit, when analog tape warmth would feel too soft."
     },
     {
       "key": "sound-field-recording-ambience",
@@ -14041,10 +14041,10 @@
       },
       "description": "field recording ambience",
       "explanation": {
-        "en": "Real recorded ambience such as rain, street or a room, for realism and intimacy.",
-        "ru": "Реальные записи среды - дождь, улица, комната - для реализма и близости."
+        "en": "Real recorded ambience such as rain, street noise or a room's air, placed quietly beneath the music. It adds realism and intimacy and anchors the track in a concrete, physical place.",
+        "ru": "Реальные записи среды, например дождь, шум улицы или воздух комнаты, тихо подложенные под музыку. Добавляют реализма и близости и привязывают трек к конкретному физическому месту."
       },
-      "when": "To ground the track in a place."
+      "when": "For grounding the track in a real place, when pure synthetic space would feel placeless."
     },
     {
       "key": "sound-analog-warmth",
@@ -14056,10 +14056,10 @@
       },
       "description": "analog warmth",
       "explanation": {
-        "en": "The rounded warmth of valve and tape gear across the whole mix.",
-        "ru": "Округлое тепло ламповой и ленточной техники во всём миксе."
+        "en": "The rounded warmth of valve and tape gear across the whole mix: softened highs, fuller low mids and mild natural saturation. It makes the sound feel less exact and more human, like a room with a heater.",
+        "ru": "Округлое тепло ламповой и ленточной техники во всём миксе: смягчённые верха, более полные низкие средние и лёгкое естественное насыщение. Звук становится менее точным и более человеческим, как в комнате с обогревателем."
       },
-      "when": "For a soft, human sound."
+      "when": "For a soft, human sound, when a bright, clinical digital finish would feel cold."
     },
     {
       "key": "sound-distant-muffled-mix",
@@ -14071,10 +14071,10 @@
       },
       "description": "distant muffled mix",
       "explanation": {
-        "en": "A dull sound as if heard through a wall, which feels detached.",
-        "ru": "Глухой звук, как будто из-за стены, ощущается отстранённо."
+        "en": "A dull sound with rolled-off highs and low clarity, as if heard through a wall or from another room. The voice and instruments seem far away, which feels detached and slightly secretive.",
+        "ru": "Глухой звук со срезанными верхами и низкой чёткостью, как будто слышимый через стену или из другой комнаты. Голос и инструменты кажутся далёкими, что ощущается отстранённо и слегка таинственно."
       },
-      "when": "When the song should feel far away."
+      "when": "When the song should feel far away, as if overheard from behind a closed door."
     },
     {
       "key": "sound-airy-spacious-mix",
@@ -14086,10 +14086,10 @@
       },
       "description": "airy spacious mix",
       "explanation": {
-        "en": "An open mix with plenty of air and space between the parts.",
-        "ru": "Открытый микс с большим количеством воздуха и пространства между партиями."
+        "en": "An open mix with generous air around every part: sparse layers, soft high frequencies and long breathing room, so instruments float apart instead of crowding each other.",
+        "ru": "Открытый микс с щедрым воздухом вокруг каждой партии: негустые слои, мягкие верха и долгие паузы, так что инструменты парят отдельно друг от друга, а не теснятся."
       },
-      "when": "For light, expansive tracks."
+      "when": "For light, expansive songs that should feel weightless and wide, chosen instead of a dense, close, compressed mix."
     },
     {
       "key": "sound-raw-unpolished",
@@ -14101,10 +14101,10 @@
       },
       "description": "raw unpolished",
       "explanation": {
-        "en": "A deliberately rough, demo-like sound with the edges left in.",
-        "ru": "Намеренно грубое звучание в духе демо, с оставленными шероховатостями."
+        "en": "A deliberately rough, demo-like sound: uneven levels, audible room and finger noise, unfixed edges left in the take - it feels immediate and human rather than finished.",
+        "ru": "Намеренно грубое звучание в духе демо: неровные уровни, слышимая комната и шумы пальцев, необработанные края оставлены в дубле - звучит живо и по-человечески, а не вылизанно."
       },
-      "when": "To keep the performance unfiltered."
+      "when": "When the song's rough honesty matters more than polish and the performance should sound unfiltered, not corrected."
     },
     {
       "key": "sound-dense-wall-of-sound",
@@ -14116,10 +14116,10 @@
       },
       "description": "dense wall of sound",
       "explanation": {
-        "en": "Thick layers filling the whole spectrum, creating shoegaze-like catharsis.",
-        "ru": "Плотные слои, заполняющие весь спектр: шугейз-катарсис."
+        "en": "Thick layers of guitars, synths and reverb fill the whole frequency range at once, merging into one huge wash with a shoegaze-like catharsis that swallows the details.",
+        "ru": "Плотные слои гитар, синтезаторов и ревербератора заполняют весь частотный диапазон сразу и сливаются в одну огромную волну с шугейз-катарсисом, поглощающую детали."
       },
-      "when": "For overwhelming, immersive moments."
+      "when": "For overwhelming, immersive peaks where the listener should be submerged, instead of a clear, separated mix of distinct parts."
     },
     {
       "key": "sound-sustained-wall-of-fuzz-guitars",
@@ -14131,10 +14131,10 @@
       },
       "description": "sustained wall of fuzz guitars",
       "explanation": {
-        "en": "Long held fuzz guitars that hum like a drone instead of playing a riff.",
-        "ru": "Длинные протяжённые фузз-гитары, которые гудят, как дрон, вместо риффа."
+        "en": "Several fuzz guitars hold long, unbroken notes that blur into a humming drone; the sound is thick and buzzing, and it works as a backdrop instead of a riff.",
+        "ru": "Несколько фузз-гитар тянут долгие непрерывные ноты, сливающиеся в гудящий дрон; звук густой и жужжащий, он работает как фон, а не как рифф."
       },
-      "when": "When guitars should be atmosphere rather than melody."
+      "when": "When guitars should build atmosphere and pressure under the vocal rather than carry a melody or play a riff."
     },
     {
       "key": "sound-digital-clipping",
@@ -14146,10 +14146,10 @@
       },
       "description": "digital clipping",
       "explanation": {
-        "en": "Hard-clipped peaks used as colour, making the sound loud and crushed.",
-        "ru": "Жёстко обрезанные пики как краска: громкий и пережатый звук."
+        "en": "Peaks are hard-clipped on purpose and used as colour: the sound turns harsh, loud and flattened, with a brittle digital edge that analog saturation does not give.",
+        "ru": "Пики намеренно жёстко обрезаны и используются как краска: звук становится резким, громким и сплющенным, с ломкой цифровой кромкой, которой не даёт аналоговое насыщение."
       },
-      "when": "For a crushed, overloaded sound."
+      "when": "For aggressive, overloaded tracks that should feel crushed and digital, chosen instead of warm tape or tube saturation."
     },
     {
       "key": "sound-dry-live-room-sound",
@@ -14161,10 +14161,10 @@
       },
       "description": "dry live-room sound",
       "explanation": {
-        "en": "A close, unreverbed room sound of a band playing together.",
-        "ru": "Близкий звук комнаты без реверберации, где группа играет вместе."
+        "en": "A close, dry sound of a band playing together in one room with almost no reverb - instruments bleed slightly into each other and feel present and physical.",
+        "ru": "Близкий сухой звук группы, играющей вместе в одной комнате, почти без реверберации: инструменты чуть перетекают друг в друга и звучат осязаемо и рядом."
       },
-      "when": "For a played, not programmed feel."
+      "when": "For songs that should feel played by real people in a room, not programmed, layered or washed in reverb."
     },
     {
       "key": "sound-long-feedback-tails",
@@ -14176,10 +14176,10 @@
       },
       "description": "long feedback tails",
       "explanation": {
-        "en": "Guitar feedback ringing out and slowly decaying in the gaps between the phrases.",
-        "ru": "Гитарная обратная связь, звенящая между фразами."
+        "en": "Guitar feedback keeps ringing after the notes stop and slowly decays in the gaps between phrases, adding a high, singing, slightly unstable tone to the silence.",
+        "ru": "Гитарная обратная связь продолжает звенеть после окончания нот и медленно затухает в паузах между фразами, добавляя тишине высокий поющий и слегка неустойчивый тон."
       },
-      "when": "To fill pauses with tension."
+      "when": "When you want to fill the pauses between vocal lines with tension, instead of leaving them silent or cutting the guitars off cleanly."
     },
     {
       "key": "sound-backwards-tape-guitars",
@@ -14191,10 +14191,10 @@
       },
       "description": "backwards tape guitars",
       "explanation": {
-        "en": "Guitar parts reversed like a tape played backwards, swirling and psychedelic.",
-        "ru": "Гитарные партии, проигранные в обратном направлении: завихрения и психоделия."
+        "en": "Guitar parts played in reverse, so each note swells up from nothing and ends abruptly, giving a swirling, woozy, psychedelic wash behind the song.",
+        "ru": "Гитарные партии, проигранные задом наперёд: каждая нота вырастает из тишины и обрывается резко, создавая завихряющийся, зыбкий психоделический фон позади песни."
       },
-      "when": "For a woozy, psychedelic wash."
+      "when": "For a woozy, dreamlike passage that needs strange motion in the background, instead of straight forward-playing guitars."
     },
     {
       "key": "sound-slow-tempo",
@@ -14206,10 +14206,10 @@
       },
       "description": "slow tempo",
       "explanation": {
-        "en": "A slow pace that is the base for patient, heavy-hearted songs.",
-        "ru": "Медленный темп - основа неторопливых песен с тяжестью на сердце."
+        "en": "A slow pulse that gives every chord and word time to settle - the song feels patient, heavy and unhurried, and the listener has room to breathe between phrases.",
+        "ru": "Медленный пульс, дающий каждому аккорду и слову время осесть: песня звучит терпеливо, тяжело и неторопливо, и у слушателя есть место, чтобы дышать между фразами."
       },
-      "when": "When the song should take its time."
+      "when": "When the song should take its time and let sadness or weight build, instead of pushing forward with energy."
     },
     {
       "key": "sound-mid-tempo",
@@ -14221,10 +14221,10 @@
       },
       "description": "mid tempo",
       "explanation": {
-        "en": "A moderate pace that adds drive against a constant slowness.",
-        "ru": "Умеренный темп, добавляющий драйва после вечной медлительности."
+        "en": "A medium pace, neither slow nor fast, that gives the groove steady forward motion - after a long stretch of slowness it adds drive without feeling rushed.",
+        "ru": "Средний шаг, ни медленный, ни быстрый, придаёт ритму ровное движение вперёд: после долгой медлительности он добавляет драйва, но не торопит песню."
       },
-      "when": "To lift the energy a notch without rushing."
+      "when": "When you want to lift the energy a notch for a verse or chorus without rushing into a fast, danceable song."
     },
     {
       "key": "sound-ballad-tempo",
@@ -14236,10 +14236,10 @@
       },
       "description": "ballad tempo",
       "explanation": {
-        "en": "A very slow, ballad-like pace that leaves room for every note.",
-        "ru": "Совсем медленный балладный темп, оставляющий место каждой ноте."
+        "en": "A very slow, ballad-like pace with wide spaces between beats, so each note and syllable can ring out and the mood turns tender, exposed and heavy.",
+        "ru": "Совсем медленный балладный темп с широкими промежутками между ударами: каждая нота и слог успевают прозвучать, а настроение становится нежным, беззащитным и тяжёлым."
       },
-      "when": "For tender or grieving songs."
+      "when": "For tender, grieving or confessional songs, chosen instead of a steady mid-tempo groove that would hide the emotion."
     },
     {
       "key": "sound-building-tempo",
@@ -14251,10 +14251,10 @@
       },
       "description": "building tempo",
       "explanation": {
-        "en": "The pace speeds up gradually as the song goes on.",
-        "ru": "Темп постепенно ускоряется по ходу песни."
+        "en": "The pace speeds up gradually as the song goes on, so the groove tightens and the pulse quickens, creating growing urgency from the first verse to the end.",
+        "ru": "Темп постепенно ускоряется по ходу песни: ритм собирается, пульс учащается, и от первого куплета до конца растёт ощущение спешки и неотвратимости."
       },
-      "when": "For rising urgency."
+      "when": "For songs about rising urgency or panic, chosen instead of a fixed tempo that stays flat from start to finish."
     },
     {
       "key": "sound-downtempo",
@@ -14266,10 +14266,10 @@
       },
       "description": "downtempo",
       "explanation": {
-        "en": "A relaxed, unhurried pulse with a laid-back feel.",
-        "ru": "Расслабленный неспешный пульс с непринуждённым ощущением."
+        "en": "A relaxed, unhurried pulse with a laid-back, slightly sleepy feel - soft drums and a loose groove that invite lounging rather than dancing.",
+        "ru": "Расслабленный неспешный пульс с ленивым, чуть сонным ощущением: мягкие барабаны и свободный грув приглашают скорее раскинуться в кресле, чем танцевать."
       },
-      "when": "For smoky, lounging moods."
+      "when": "For smoky, lounging, late-night moods that need a groove but no push, instead of an upbeat dance tempo."
     },
     {
       "key": "sound-uptempo",
@@ -14281,10 +14281,10 @@
       },
       "description": "uptempo",
       "explanation": {
-        "en": "A fast, energetic pace that pushes the song forward.",
-        "ru": "Быстрый энергичный темп, подталкивающий песню вперёд."
+        "en": "A fast, energetic pace with a bright, forward-leaning pulse that pushes the song ahead and makes the drums, bass and rhythm guitars feel urgent and lively.",
+        "ru": "Быстрый энергичный темп с яркой пульсацией, наклонённой вперёд: он подталкивает песню, а барабаны, бас и ритм-гитары звучат живо и настойчиво."
       },
-      "when": "For driving, danceable songs."
+      "when": "For driving, danceable songs that should keep the listener moving, instead of a slow or medium pace."
     },
     {
       "key": "sound-double-time-feel",
@@ -14296,10 +14296,10 @@
       },
       "description": "double-time feel",
       "explanation": {
-        "en": "The rhythm runs twice as fast while the harmony and melody stay slow.",
-        "ru": "Ритм бежит вдвое быстрее, пока гармония и мелодия остаются медленными."
+        "en": "The drums run twice as fast, with busy hats and snare, while the harmony and melody stay slow - a restless beat underneath calm, drawn-out chords.",
+        "ru": "Барабаны бегут вдвое быстрее, с частыми хэтами и малым барабаном, а гармония и мелодия остаются медленными: беспокойный бит под спокойными протяжными аккордами."
       },
-      "when": "When a slow song should have a restless beat underneath."
+      "when": "When a slow, sad song should have a restless, nervous beat underneath without changing its melody or chords."
     },
     {
       "key": "sound-half-time-feel",
@@ -14311,10 +14311,10 @@
       },
       "description": "half-time feel",
       "explanation": {
-        "en": "The tempo feels half as fast, which makes everything heavier and wider.",
-        "ru": "Темп ощущается вдвое медленнее, и всё становится тяжелее и шире."
+        "en": "The beat feels half as fast: the snare lands late and heavy, and the whole groove becomes wider, slower and more crushing without changing the underlying tempo.",
+        "ru": "Бит ощущается вдвое медленнее: малый барабан падает поздно и тяжело, и весь грув становится шире, тягучее и давит сильнее, хотя темп в основе не меняется."
       },
-      "when": "For slow, crushing weight."
+      "when": "For slow, crushing weight in a heavy song, instead of a regular backbeat that keeps the track light."
     },
     {
       "key": "sound-quiet-loud-dynamics",
@@ -14326,10 +14326,10 @@
       },
       "description": "quiet-loud dynamics",
       "explanation": {
-        "en": "Quiet verses open into a loud chorus, the classic alt-rock contrast.",
-        "ru": "Тихие куплеты раскрываются в громкий припев - классический контраст альт-рока."
+        "en": "Quiet, restrained verses open suddenly into a loud, full chorus with distorted guitars and crashing drums - a sharp contrast between whisper and roar.",
+        "ru": "Тихие сдержанные куплеты внезапно раскрываются в громкий плотный припев с дисторшном и грохочущими барабанами - резкий контраст между шёпотом и рёвом."
       },
-      "when": "For classic alt-rock contrast."
+      "when": "For songs where the chorus should hit like a release, instead of one steady loudness through the whole track."
     },
     {
       "key": "sound-slow-build-to-cathartic-peak",
@@ -14341,10 +14341,10 @@
       },
       "description": "slow build to cathartic peak",
       "explanation": {
-        "en": "Gradual intensification toward a climax late in the song.",
-        "ru": "Постепенное усиление к кульминации ближе к концу песни."
+        "en": "Intensity grows step by step - more instruments, louder drums, a higher vocal - toward a big climax late in the song that feels like a release.",
+        "ru": "Напряжение растёт шаг за шагом - больше инструментов, громче барабаны, выше вокал - к большой кульминации ближе к концу песни, которая ощущается как разрядка."
       },
-      "when": "For songs that should release at the end."
+      "when": "For songs that should hold back and release only at the end, instead of peaking in the first chorus."
     },
     {
       "key": "sound-stripped-intro-to-full-outro",
@@ -14356,10 +14356,10 @@
       },
       "description": "stripped intro to full outro",
       "explanation": {
-        "en": "A bare start that grows into a full, dense ending.",
-        "ru": "Голый старт, перерастающий в плотный финал."
+        "en": "The song opens bare, with one or two quiet parts, then layers join until the ending is full and dense - the sound grows from a sketch into a wall.",
+        "ru": "Песня начинается голой, с одной-двумя тихими партиями, затем слои добавляются, пока финал не становится полным и плотным: звук вырастает из наброска в стену."
       },
-      "when": "To give a sense of arrival."
+      "when": "When you want a sense of arrival, where the ending should feel bigger than the beginning, not a repeat of it."
     },
     {
       "key": "sound-sudden-drop-to-silence",
@@ -14371,10 +14371,10 @@
       },
       "description": "sudden drop to silence",
       "explanation": {
-        "en": "A sudden stop that creates drama and leaves a gap.",
-        "ru": "Резкая остановка, создающая драму и пустоту."
+        "en": "Everything stops at once, leaving a hard, empty gap with no tail or fade, so the silence itself becomes loud and the next entrance feels dramatic.",
+        "ru": "Всё останавливается разом, оставляя резкую пустую паузу без хвоста и затухания, так что сама тишина становится громкой, а следующее вступление звучит драматично."
       },
-      "when": "For a shock before the final section."
+      "when": "For a shock before the final section, chosen instead of a smooth fade or a gradual transition."
     },
     {
       "key": "sound-sparse-verse-and-dense-chorus",
@@ -14386,10 +14386,10 @@
       },
       "description": "sparse verse and dense chorus",
       "explanation": {
-        "en": "Thin verses followed by a thick chorus that feels like a lift.",
-        "ru": "Тонкие куплеты и густой припев, ощущающийся как подъём."
+        "en": "Verses are thin, with few instruments and plenty of space, then the chorus arrives thick and layered, so the change in density feels like a physical lift.",
+        "ru": "Куплеты тонкие, с малым числом инструментов и множеством пространства, а затем приходит густой многослойный припев, и смена плотности ощущается как физический подъём."
       },
-      "when": "To lift the chorus."
+      "when": "When you want the chorus to feel bigger by contrast, instead of keeping the same fullness in every section."
     },
     {
       "key": "sound-one-take-intimate-feel",
@@ -14401,10 +14401,10 @@
       },
       "description": "one-take intimate feel",
       "explanation": {
-        "en": "A cohesive, live-take intimacy, as if recorded in one go.",
-        "ru": "Цельность и близость живого дубля, как будто записано за один раз."
+        "en": "A cohesive, live-take intimacy, as if the band recorded everything in one go: small timing drifts, close mics and a shared breath instead of edited perfection.",
+        "ru": "Цельная близость живого дубля, как будто группа записала всё за один раз: небольшие сдвиги по времени, близкие микрофоны и общее дыхание вместо отредактированного совершенства."
       },
-      "when": "For a played-together vibe."
+      "when": "For a played-together, confessional vibe, chosen instead of a layered, edited, overdubbed studio production."
     },
     {
       "key": "sound-repetitive-hypnotic-loop",
@@ -14416,10 +14416,10 @@
       },
       "description": "repetitive hypnotic loop",
       "explanation": {
-        "en": "A repeating loop that builds trance and tension through repetition.",
-        "ru": "Повторяющаяся петля, нагнетающая транс и напряжение повтором."
+        "en": "A short pattern repeats with little change, building trance and tension through repetition - the groove circles in place and slowly pulls the listener under.",
+        "ru": "Короткий рисунок повторяется почти без изменений, нагнетая транс и напряжение повтором: грув кружит на месте и постепенно затягивает слушателя."
       },
-      "when": "For a mesmerising, circling groove."
+      "when": "For a mesmerising, circling groove that should hypnotise, instead of a song that develops through new sections."
     },
     {
       "key": "sound-outro-instrumental-jam",
@@ -14431,10 +14431,10 @@
       },
       "description": "outro instrumental jam",
       "explanation": {
-        "en": "A long instrumental ending where the band keeps playing after the vocal ends.",
-        "ru": "Длинное инструментальное завершение, где группа играет дальше после конца вокала."
+        "en": "A long instrumental ending where the band keeps playing after the vocal ends, trading loose, improvised lines over the groove and slowly drifting away.",
+        "ru": "Длинный инструментальный финал, где группа продолжает играть после окончания вокала, обмениваясь свободными импровизированными линиями поверх грува и постепенно растворяясь."
       },
-      "when": "When the song should drift into a jam."
+      "when": "When the song should drift into a jam and fade out instead of ending cleanly on the last chorus."
     },
     {
       "key": "sound-build-and-collapse-structure",
@@ -14446,10 +14446,10 @@
       },
       "description": "build-and-collapse structure",
       "explanation": {
-        "en": "Tension rises, then everything cuts out and returns twice as strong.",
-        "ru": "Напряжение растёт, затем всё обрывается и возвращается вдвое сильнее."
+        "en": "Tension rises through growing layers and drum rolls, then everything cuts out at once and returns twice as strong - the collapse works as the payoff, like a rave drop.",
+        "ru": "Напряжение растёт через нарастающие слои и барабанные дроби, затем всё разом обрывается и возвращается вдвое сильнее: срыв работает как кульминация, подобно рейв-дропу."
       },
-      "when": "For rave-like arrangements without a regular chorus."
+      "when": "For rave-like arrangements without a regular chorus, where the release comes from a collapse and a return."
     },
     {
       "key": "sound-break-fading-in-late",
@@ -14461,10 +14461,10 @@
       },
       "description": "break fading in late",
       "explanation": {
-        "en": "The drums stay out at first, then arrive slowly from far away.",
-        "ru": "Барабаны сначала отсутствуют, а затем медленно проступают издалека."
+        "en": "The drums stay out at first, then a break slowly arrives from far away, getting louder and closer until the song finally gains a pulse.",
+        "ru": "Барабанов сначала нет, потом издалека медленно проступает брейк, становясь громче и ближе, пока песня наконец не обретает пульс."
       },
-      "when": "For slow songs that gradually gain a pulse."
+      "when": "For slow, floating songs that should gradually gain a pulse, instead of starting with the drums from the first bar."
     },
     {
       "key": "sound-final-chorus-switching-to-double-time",
@@ -14476,10 +14476,10 @@
       },
       "description": "final chorus switching to double-time",
       "explanation": {
-        "en": "The last chorus doubles its rhythm under the same melody.",
-        "ru": "Последний припев удваивает ритм под той же мелодией."
+        "en": "The last chorus doubles its rhythm - faster hats, snare and bass - under the same melody, so the finale rushes forward with new energy.",
+        "ru": "Последний припев удваивает ритм - чаще хэты, малый барабан и бас - под той же мелодией, и финал рвётся вперёд с новой энергией."
       },
-      "when": "For a finale that rushes forward."
+      "when": "For a finale that rushes forward, instead of repeating the last chorus at the same pace as the others."
     },
     {
       "key": "sound-straight-beat-verses-with-a-breakbeat-chorus",
@@ -14491,10 +14491,10 @@
       },
       "description": "straight-beat verses with a breakbeat chorus",
       "explanation": {
-        "en": "Verses use a plain beat while the chorus switches to a chopped break.",
-        "ru": "Куплеты идут на ровном бите, а припев переходит на рубленый брейк."
+        "en": "Verses sit on a plain, even beat, then the chorus switches to a chopped, syncopated break, so the form of the song comes from the change of drum pattern.",
+        "ru": "Куплеты стоят на простом ровном бите, а в припеве барабаны переходят на рубленый синкопированный брейк, поэтому форма песни рождается из смены рисунка ударных."
       },
-      "when": "When the form should come from contrast between beats."
+      "when": "When the form should come from contrast between beats, not from changes in melody or arrangement."
     },
     {
       "key": "sound-chopped-breakbeat-instead-of-a-rock-beat",
@@ -14506,10 +14506,10 @@
       },
       "description": "chopped breakbeat instead of a rock beat",
       "explanation": {
-        "en": "Forces the drums to play a chopped break rather than a standard rock beat.",
-        "ru": "Заставляет барабаны играть рубленый брейк вместо обычного рок-бита."
+        "en": "Forces the drums to play a chopped, syncopated break with sliced snare hits and shuffling hats, rather than a standard backbeat rock pattern.",
+        "ru": "Заставляет барабаны играть рубленый синкопированный брейк с нарезанными ударами малого барабана и шаркающими хэтами, а не стандартный рок-рисунок с бэкбитом."
       },
-      "when": "When the drums keep collapsing into a plain rock beat."
+      "when": "When the drums keep collapsing into a plain rock beat and the break you asked for disappears."
     },
     {
       "key": "sound-half-time-guitar-over-the-break",
@@ -14521,10 +14521,10 @@
       },
       "description": "half-time guitar over the break",
       "explanation": {
-        "en": "The guitar plays long, heavy chords at half the pace of the break.",
-        "ru": "Гитара играет длинные тяжёлые аккорды вдвое медленнее брейка."
+        "en": "The guitar plays long, heavy chords at half the pace of the break, so slow weight sits on top of fast, busy drums and the two layers contrast.",
+        "ru": "Гитара играет длинные тяжёлые аккорды вдвое медленнее брейка, так что медленная тяжесть лежит поверх быстрых, суетливых барабанов, а два слоя контрастируют."
       },
-      "when": "When guitar and break fight for the lead."
+      "when": "When guitar and break fight for the lead and the track needs a clear split of roles."
     },
     {
       "key": "sound-real-distorted-guitars-stay-in-front",
@@ -14536,10 +14536,10 @@
       },
       "description": "real distorted guitars stay in front",
       "explanation": {
-        "en": "Keeps live-sounding distorted guitars at the front of the mix.",
-        "ru": "Держит живые гитары с дисторшном на переднем плане микса."
+        "en": "Keeps live-sounding distorted guitars at the front of the mix, loud, thick and physical, so synths and programmed drums sit behind them instead of taking over.",
+        "ru": "Держит живые гитары с дисторшном на переднем плане микса - громкими, густыми и телесными, так что синтезаторы и программные барабаны остаются позади и не перехватывают песню."
       },
-      "when": "When the guitars slip into the background."
+      "when": "When the guitars slip into the background and electronic parts start leading the track."
     },
     {
       "key": "sound-everything-in-the-red",
@@ -14551,10 +14551,10 @@
       },
       "description": "everything in the red",
       "explanation": {
-        "en": "Pushes the whole mix into hard, loud saturation.",
-        "ru": "Загоняет весь микс в жёсткое громкое насыщение."
+        "en": "Pushes the whole mix into hard, loud saturation, with levels running hot so drums, guitars and vocal all gain a thick, overdriven, compressed edge.",
+        "ru": "Загоняет весь микс в жёсткое громкое насыщение: уровни идут горячо, и барабаны, гитары и вокал обретают густую, перегруженную, сжатую кромку."
       },
-      "when": "To make the result loud and aggressive."
+      "when": "When you want the result loud and aggressive, chosen instead of a clean, balanced mix with headroom."
     },
     {
       "key": "sound-everything-clipping",
@@ -14566,10 +14566,10 @@
       },
       "description": "everything clipping",
       "explanation": {
-        "en": "Pushes every channel to clip for a crushed, riotous sound.",
-        "ru": "Каждый канал уходит в клиппинг: пережатый мятежный звук."
+        "en": "Pushes every channel to clip, so peaks are flattened and the whole track sounds crushed, noisy and riotous, with harsh, buzzing edges.",
+        "ru": "Каждый канал уходит в клиппинг, пики сплющиваются, и весь трек звучит пережатым, шумным и мятежным, с резкими жужжащими краями."
       },
-      "when": "For noisy, abrasive results."
+      "when": "For noisy, abrasive results where harshness is the point, instead of a controlled, saturated but clean loudness."
     },
     {
       "key": "sound-dusty-vinyl-sampled-break",
@@ -14581,10 +14581,10 @@
       },
       "description": "dusty vinyl-sampled break",
       "explanation": {
-        "en": "A crackly, slightly detuned sampled break with the grit of an old sampler.",
-        "ru": "Потрескивающий слегка расстроенный сэмплированный брейк с шероховатостью старого семплера."
+        "en": "A crackly, slightly detuned break sampled from an old record, with surface noise, dull highs and the gritty, lo-fi grain of a vintage sampler.",
+        "ru": "Потрескивающий слегка расстроенный брейк, сэмплированный со старой пластинки, с шумом поверхности, приглушёнными верхами и шероховатым лоу-фай зерном старого сэмплера."
       },
-      "when": "For a worn, sampled feel."
+      "when": "For a worn, sampled feel with dusty character, chosen instead of a crisp, modern, studio-recorded drum kit."
     },
     {
       "key": "sound-breakbeat-run-through-a-fuzz-pedal",
@@ -14596,10 +14596,10 @@
       },
       "description": "breakbeat run through a fuzz pedal",
       "explanation": {
-        "en": "The drums are distorted through a fuzz pedal until they clip.",
-        "ru": "Барабаны пропущены через фузз-педаль до клиппинга."
+        "en": "The drums are pushed through a fuzz pedal until they clip, so the break turns buzzing, fat and filthy, with snare and cymbals smeared into noise.",
+        "ru": "Барабаны пропущены через фузз-педаль до клиппинга, и брейк становится жужжащим, жирным и грязным, а малый барабан и тарелки размазываются в шум."
       },
-      "when": "To make the break filthy."
+      "when": "When you want the break dirty and aggressive, instead of leaving it as a clean, tight drum loop."
     },
     {
       "key": "sound-break-played-in-a-big-live-room",
@@ -14611,10 +14611,10 @@
       },
       "description": "break played in a big live room",
       "explanation": {
-        "en": "Drums recorded in a large room with roaring mics and heavy compression.",
-        "ru": "Барабаны, записанные в большой комнате с гудящими микрофонами и сильной компрессией."
+        "en": "Drums recorded in a large room with distant, roaring mics and heavy compression, so the break sounds huge, loose and thundering, with the room itself acting as an instrument.",
+        "ru": "Барабаны, записанные в большой комнате с дальними гудящими микрофонами и сильной компрессией: брейк звучит огромным, свободным и громовым, а сама комната работает как инструмент."
       },
-      "when": "For huge, roomy drums."
+      "when": "For huge, roomy drums that fill the whole space, instead of a tight, dry, close-miked kit."
     },
     {
       "key": "sound-gated-reverb-on-the-break-snare",
@@ -14626,10 +14626,10 @@
       },
       "description": "gated reverb on the break snare",
       "explanation": {
-        "en": "A huge cannon-like snare with a reverb tail cut off abruptly.",
-        "ru": "Огромный пушечный снэйр с резко обрезанным хвостом реверберации."
+        "en": "A huge, cannon-like snare with a big reverb tail cut off abruptly by a gate, giving an explosive hit followed by a sudden hard silence.",
+        "ru": "Огромный пушечный малый барабан с мощным хвостом реверберации, резко обрезанным гейтом: взрывной удар, а следом сразу жёсткая и пустая тишина."
       },
-      "when": "For an eighties thunder snare."
+      "when": "For an eighties thunder snare that dominates the beat, instead of a dry or naturally decaying snare."
     },
     {
       "key": "sound-pitched-up-break-with-fast-chipmunk-snares",
@@ -14641,10 +14641,10 @@
       },
       "description": "pitched-up break with fast chipmunk snares",
       "explanation": {
-        "en": "A sped-up break with high, quick snares and early nineties rave energy.",
-        "ru": "Ускоренный брейк с высокими быстрыми снэйрами и рейв-энергией начала 90-х."
+        "en": "A sped-up break with high, quick, squeaky snares and the bright, hyperactive energy of early nineties rave, pushing the track into a euphoric rush.",
+        "ru": "Ускоренный брейк с высокими, быстрыми, писклявыми ударами малого барабана и яркой гиперактивной энергией рейва начала 90-х, бросающий трек в эйфорический порыв."
       },
-      "when": "For a euphoric rush."
+      "when": "For a euphoric, hyperactive rush, chosen instead of a heavy, slowed or steady rock drum pattern."
     },
     {
       "key": "sound-slow-enormous-pitched-down-break",
@@ -14656,10 +14656,10 @@
       },
       "description": "slow enormous pitched-down break",
       "explanation": {
-        "en": "A slowed-down break where every hit lands like a door slamming.",
-        "ru": "Замедленный брейк, где каждый удар звучит как хлопок двери."
+        "en": "A slowed-down break pitched low, so each hit lands heavy and booming like a door slamming, and the drums become a dark, crushing mass.",
+        "ru": "Замедленный брейк с пониженным тоном: каждый удар падает тяжело и гулко, как хлопок двери, а барабаны превращаются в тёмную давящую массу."
       },
-      "when": "For crushing weight."
+      "when": "For crushing weight and menace, chosen instead of fast, bright, energetic breakbeats."
     },
     {
       "key": "sound-stuttered-snare-rolls-before-every-chorus",
@@ -14671,10 +14671,10 @@
       },
       "description": "stuttered snare rolls before every chorus",
       "explanation": {
-        "en": "Snare rolls build up into each chorus and mark its entrance.",
-        "ru": "Снэйр-роллы подводят к каждому припеву и отмечают его вход."
+        "en": "Short, stuttering snare rolls build up before each chorus, speeding up and rising in intensity, and mark the entrance like a drumroll announcing the section.",
+        "ru": "Короткие заикающиеся дроби малого барабана нарастают перед каждым припевом, ускоряясь и усиливаясь, и отмечают вход, как барабанная дробь, объявляющая секцию."
       },
-      "when": "To mark chorus entrances clearly."
+      "when": "When you want chorus entrances marked clearly, so the listener feels the section change coming."
     },
     {
       "key": "sound-reversed-snare-rising-into-each-section",
@@ -14686,10 +14686,10 @@
       },
       "description": "reversed snare rising into each section",
       "explanation": {
-        "en": "A backwards snare swells into each new section like a ramp.",
-        "ru": "Обращённый снэйр нарастает перед каждой новой секцией, как рампа."
+        "en": "A reversed snare swells up from silence into each new section like a ramp, getting louder and brighter until it lands on the downbeat.",
+        "ru": "Обращённый малый барабан вырастает из тишины перед каждой новой секцией, как рампа, становясь громче и ярче, пока не упадёт на сильную долю."
       },
-      "when": "For smooth, lifting transitions."
+      "when": "For smooth, lifting transitions between sections, instead of a hard cut or a drum fill."
     },
     {
       "key": "sound-tape-stop-at-the-end-of-the-bridge",
@@ -14701,10 +14701,10 @@
       },
       "description": "tape stop at the end of the bridge",
       "explanation": {
-        "en": "The sound slows to a halt like a tape machine being switched off.",
-        "ru": "Звук замедляется до остановки, как у выключаемого магнитофона."
+        "en": "The whole sound slows and drops in pitch until it stops, like a tape machine being switched off, leaving a dizzy, deflating gap at the end of the bridge.",
+        "ru": "Весь звук замедляется и опускается по тону до остановки, как у выключаемого магнитофона, оставляя головокружительную, опадающую пустоту в конце бриджа."
       },
-      "when": "For a dramatic pivot between sections."
+      "when": "For a dramatic pivot between sections, chosen instead of a plain pause or a drum fill before the final chorus."
     },
     {
       "key": "sound-break-filtered-thin-in-the-intro",
@@ -14716,10 +14716,10 @@
       },
       "description": "break filtered thin in the intro",
       "explanation": {
-        "en": "The break starts filtered and thin, then opens to full width when the guitars enter.",
-        "ru": "Брейк начинается тонким через фильтр и раскрывается на полную ширину со входом гитар."
+        "en": "The break starts muffled and thin through a filter, like drums heard through a wall, then opens to full width and weight when the guitars enter.",
+        "ru": "Брейк начинается глухим и тонким через фильтр, как барабаны за стеной, а со входом гитар раскрывается на полную ширину и вес."
       },
-      "when": "For a gradual reveal of the drums."
+      "when": "For a gradual reveal of the drums, instead of full-bandwidth drums from the first bar."
     },
     {
       "key": "sound-drums-drop-out-for-two-bars-before-the-last-chorus",
@@ -14731,10 +14731,10 @@
       },
       "description": "drums drop out for two bars before the last chorus",
       "explanation": {
-        "en": "The drums vanish for two bars, then return with the full band.",
-        "ru": "Барабаны пропадают на два такта, потом возвращаются вместе со всей группой."
+        "en": "The drums vanish for two bars before the last chorus, leaving guitars and vocal exposed, then return with the full band for a bigger impact.",
+        "ru": "Барабаны пропадают на два такта перед последним припевом, оставляя гитары и вокал обнажёнными, и возвращаются вместе со всей группой, давая более сильный удар."
       },
-      "when": "For a big return in the last chorus."
+      "when": "For a big return in the last chorus, chosen instead of keeping the drums playing straight through."
     },
     {
       "key": "sound-chopped-amen-drum-break-alone-for-eight-bars",
@@ -14746,10 +14746,10 @@
       },
       "description": "chopped amen drum break alone for eight bars",
       "explanation": {
-        "en": "A break-only solo section in the middle, with guitars feeding back underneath.",
-        "ru": "Соло одного брейка в середине, с гитарной обратной связью под ним."
+        "en": "A break-only section in the middle, where a chopped, rapid drum break plays alone for eight bars with guitars feeding back faintly underneath.",
+        "ru": "Секция одного брейка в середине: рубленый быстрый барабанный брейк играет один восемь тактов, а под ним слабо фонит гитарная обратная связь."
       },
-      "when": "For a drum showcase in the middle."
+      "when": "For a drum showcase in the middle of the song that gives the guitars and vocal a rest."
     },
     {
       "key": "sound-reese-bass-doubled-by-a-downtuned-distorted-guitar",
@@ -14761,10 +14761,10 @@
       },
       "description": "reese bass doubled by a downtuned distorted guitar",
       "explanation": {
-        "en": "Bass and guitar play one riff together, so two instruments sound as one.",
-        "ru": "Бас и гитара играют один рифф вместе, и два инструмента звучат как один."
+        "en": "A growling, detuned reese bass plays the same riff as a low, distorted guitar, so two instruments fuse into one heavy, buzzing, wide sound.",
+        "ru": "Рычащий расстроенный риис-бас играет тот же рифф, что и низкая гитара с дисторшном, и два инструмента сплавляются в один тяжёлый, жужжащий, широкий звук."
       },
-      "when": "To fuse bass and guitar into one weight."
+      "when": "When you want to fuse bass and guitar into one weight, instead of letting them play separate parts and thin each other out."
     },
     {
       "key": "sound-one-hoover-synth-stab-answering-the-guitar-riff",
@@ -14776,10 +14776,10 @@
       },
       "description": "one hoover synth stab answering the guitar riff",
       "explanation": {
-        "en": "A single hoover hit replies to the guitar riff and adds one rave colour.",
-        "ru": "Одиночный хувер-удар отвечает на гитарный рифф и добавляет одну рейв-краску."
+        "en": "A single hoover synth hit, a harsh, swooping rave sound, answers the guitar riff once per phrase and adds one small flash of rave colour.",
+        "ru": "Одиночный удар хувер-синта, резкий скользящий рейв-звук, отвечает на гитарный рифф раз за фразу и добавляет одну небольшую вспышку рейв-краски."
       },
-      "when": "For one rave colour only, not a full rave."
+      "when": "For one rave colour only, not a full rave, when the track must stay a guitar song."
     },
     {
       "key": "sound-rave-siren-rising-through-the-build",
@@ -14791,10 +14791,10 @@
       },
       "description": "rave siren rising through the build",
       "explanation": {
-        "en": "A siren climbs through the build and is cut dead at the downbeat.",
-        "ru": "Сирена поднимается в нарастании и обрывается на сильной доле."
+        "en": "A siren climbs steadily in pitch through the build-up and is cut dead on the downbeat, creating rising tension followed by a sharp silence.",
+        "ru": "Сирена неуклонно поднимается по тону в нарастании и обрывается на сильной доле: напряжение растёт, а затем наступает резкая тишина."
       },
-      "when": "For tension before a hit."
+      "when": "For tension before a hit, when a build needs an audible climb that ends in a sudden stop."
     },
     {
       "key": "sound-noise-guitar-bursts-between-phrases",
@@ -14806,10 +14806,10 @@
       },
       "description": "noise guitar bursts between phrases",
       "explanation": {
-        "en": "Short bursts of guitar noise fill the gaps between vocal phrases.",
-        "ru": "Короткие вспышки гитарного шума заполняют паузы между вокальными фразами."
+        "en": "Short bursts of guitar noise - squeals, scrapes and feedback - fill the gaps between vocal phrases, adding grit and unrest while the voice rests.",
+        "ru": "Короткие вспышки гитарного шума - визги, скрежет и фидбэк - заполняют паузы между вокальными фразами, добавляя шероховатость и тревогу, пока голос отдыхает."
       },
-      "when": "To fill gaps with grit."
+      "when": "When you want to fill gaps between vocal lines with grit, instead of leaving them empty or filling them with melodic guitar."
     },
     {
       "key": "sound-palm-muted-guitar-stabs-locked-to-the-kick-pattern",
@@ -14821,10 +14821,10 @@
       },
       "description": "palm-muted guitar stabs locked to the kick pattern",
       "explanation": {
-        "en": "Guitar stabs hit the same pattern as the kick, so riff and break become one figure.",
-        "ru": "Гитарные удары повторяют рисунок бочки, и рифф с брейком становятся одной фигурой."
+        "en": "Short, dry, palm-muted guitar stabs hit exactly the same pattern as the kick drum, so the riff and the break lock together into one tight rhythmic figure.",
+        "ru": "Короткие сухие приглушённые ладонью гитарные удары повторяют рисунок бочки точь-в-точь, и рифф с брейком смыкаются в одну плотную ритмическую фигуру."
       },
-      "when": "To tie riff and break into one figure."
+      "when": "When you want to tie riff and break into one figure, when guitar and drums feel like two separate layers."
     },
     {
       "key": "sound-the-break-supplies-all-the-motion",
@@ -14836,10 +14836,10 @@
       },
       "description": "the break supplies all the motion",
       "explanation": {
-        "en": "Guitars hold long notes while the break provides every bit of movement.",
-        "ru": "Гитары держат долгие ноты, а все движение даёт брейк."
+        "en": "Guitars hold long, sustained notes while the break provides every bit of rhythmic movement, so a still wall of sound hovers over restless, busy drums.",
+        "ru": "Гитары держат долгие протяжные ноты, а всё ритмическое движение даёт брейк, так что неподвижная стена звука парит над беспокойными, суетливыми барабанами."
       },
-      "when": "For a wall of guitars hovering over busy drums."
+      "when": "For a wall of guitars hovering over busy drums, instead of guitars that chug and move along with the beat."
     },
     {
       "key": "sound-no-drop-and-no-build-up",
@@ -14851,10 +14851,10 @@
       },
       "description": "no drop and no build-up",
       "explanation": {
-        "en": "Prevents EDM-style build-ups and drops from appearing in the arrangement.",
-        "ru": "Не даёт появиться нарастаниям и дропам в духе EDM."
+        "en": "Prevents EDM-style build-ups and drops from appearing in the arrangement, so the song keeps a steady, organic flow without risers, snare builds or sudden bass explosions.",
+        "ru": "Не даёт появиться нарастаниям и дропам в духе EDM, так что песня сохраняет ровное органичное течение без подъёмов, нагнетающих дробей и внезапных басовых взрывов."
       },
-      "when": "When the track keeps turning into a dance track."
+      "when": "When the track keeps turning into a dance track and you want it to stay a song."
     },
     {
       "key": "sound-soft-distant-break-running-at-double-time",
@@ -14866,10 +14866,10 @@
       },
       "description": "soft distant break running at double time",
       "explanation": {
-        "en": "A quiet break runs at double speed far in the back, like rain on glass.",
-        "ru": "Тихий брейк идёт вдвое быстрее далеко на заднем плане, как дождь по стеклу."
+        "en": "A quiet break runs at double speed far in the back of the mix, soft and washed out, like rain on glass, giving a faint pulse under a slow song.",
+        "ru": "Тихий брейк идёт вдвое быстрее далеко на заднем плане микса, мягкий и размытый, как дождь по стеклу, и даёт слабый пульс под медленной песней."
       },
-      "when": "For slow sad songs that need a quiet pulse."
+      "when": "For slow sad songs that need a quiet pulse, without the drums ever pushing forward in front."
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "artist-m83-kavinsky",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "cinematic-synthwave",
@@ -11,10 +11,10 @@
       },
       "family": "artist-m83-kavinsky",
       "description": "cinematic synthwave",
-      "when": "For a night drive with the windows down.",
+      "when": "For a night drive with the windows down, chosen instead of a small, lo-fi retro synth sketch.",
       "explanation": {
-        "en": "Big, emotional retro electronic music like a film score.",
-        "ru": "Большая эмоциональная ретро-электроника, как саундтрек."
+        "en": "Wide, glowing synth pads, driving arpeggios and big drums built into long, rising, emotional crescendos - it sounds like the score of a film and feels nostalgic and vast.",
+        "ru": "Широкие светящиеся синтезаторные пэды, гонящие арпеджио и большие барабаны, выстроенные в долгие нарастающие эмоциональные кульминации - звучит как музыка к фильму, ностальгично и масштабно."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-m83-kavinsky",
       "description": "soaring retro synth pads and arpeggios",
-      "when": "When the track should lift off.",
+      "when": "When the track should lift off, instead of staying low and dark all the way through the chorus.",
       "explanation": {
-        "en": "Wide warm chords and sparkling arpeggiated lines.",
-        "ru": "Широкие тёплые аккорды и искрящиеся арпеджио."
+        "en": "Broad, warm analog-style chords that swell and hold, with sparkling, rapid arpeggios running through them - they open the mix upward and give it a bright, floating lift.",
+        "ru": "Широкие тёплые аккорды в аналоговом духе, которые нарастают и держатся, а сквозь них бегут искрящиеся быстрые арпеджио - раскрывают микс вверх и дают ему яркий парящий подъём."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-m83-kavinsky",
       "description": "driving four-on-the-floor with big snares",
-      "when": "For forward motion.",
+      "when": "For forward motion, chosen instead of a loose, swung or half-time groove.",
       "explanation": {
-        "en": "A steady dance kick with huge reverberant snares.",
-        "ru": "Ровная танцевальная бочка с огромными гулкими малыми."
+        "en": "A steady kick on every beat with huge snares drenched in reverb on the backbeat - the pulse is danceable and forward-leaning, and the snares add an epic, stadium-sized crack.",
+        "ru": "Ровная бочка на каждую долю и огромные малые, утопленные в ревербераторе, на слабых долях - пульс танцевальный и устремлённый вперёд, а малые добавляют эпичный, стадионный хлопок."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-m83-kavinsky",
       "description": "distant reverb-drenched vocal",
-      "when": "When the voice is a memory, not a speaker.",
+      "when": "When the voice is a memory, not a speaker, and clear lyrics would break the spell.",
       "explanation": {
-        "en": "A voice far back in the mix, swimming in echo.",
-        "ru": "Голос далеко в миксе, плывущий в эхе."
+        "en": "A voice set far back in the mix and soaked in long reverb and echo, so the words blur into a wash - it sounds dreamy and remote, like something heard from another room.",
+        "ru": "Голос, отодвинутый далеко вглубь микса и пропитанный долгим ревербератором и эхом, так что слова расплываются - звучит мечтательно и отдалённо, как из соседней комнаты."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-m83-kavinsky",
       "description": "nostalgic euphoria",
-      "when": "For a bittersweet high.",
+      "when": "For a bittersweet high, when the chorus should feel happy and sad together.",
       "explanation": {
-        "en": "Joy for something already gone.",
-        "ru": "Радость о том, что уже ушло."
+        "en": "Bright, rising, wide-open sound with glowing synths and a sweeping tune that sounds joyful but tinged with wistfulness - the high of a happy memory that cannot be returned to.",
+        "ru": "Яркое нарастающее распахнутое звучание со светящимися синтезаторами и широкой мелодией, радостное, но с оттенком грусти - подъём от счастливого воспоминания, в которое не вернуться."
       }
     }
   ]

@@ -1,6 +1,6 @@
 {
   "id": "artist-radiohead",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "art-rock-with-electronic-glitches",
@@ -11,10 +11,10 @@
       },
       "family": "artist-radiohead",
       "description": "art rock with electronic glitches",
-      "when": "For a song that refuses to be simple.",
+      "when": "For a song that refuses to be simple, when plain guitar rock would feel too predictable.",
       "explanation": {
-        "en": "Guitar rock crossed with broken electronic textures.",
-        "ru": "Гитарный рок, скрещённый с ломаной электроникой."
+        "en": "Guitar, bass and drums played with an art-school ear and broken by clicks, stutters and processed electronic textures - familiar rock that keeps falling slightly out of shape.",
+        "ru": "Гитара, бас и барабаны, сыгранные с оглядкой на искусство и прерываемые щелчками, заиканиями и обработанными электронными текстурами - знакомый рок, который то и дело слегка теряет форму."
       }
     },
     {
@@ -26,10 +26,10 @@
       },
       "family": "artist-radiohead",
       "description": "layered clean guitar arpeggios in odd patterns",
-      "when": "When the harmony should feel restless.",
+      "when": "When the harmony should feel restless and unresolved, instead of settling into a steady strummed pattern.",
       "explanation": {
-        "en": "Interlocking guitar figures that do not resolve where expected.",
-        "ru": "Переплетённые гитарные фигуры, разрешающиеся не там, где ждёшь."
+        "en": "Several clean, bright guitar arpeggios interlocking in uneven groupings, so the notes shimmer and circle without landing where the ear expects.",
+        "ru": "Несколько чистых ярких гитарных арпеджио, переплетающихся в неровных группировках, так что ноты мерцают и кружат, не приземляясь там, где их ждёт слух."
       }
     },
     {
@@ -41,10 +41,10 @@
       },
       "family": "artist-radiohead",
       "description": "falsetto-leaning plaintive male vocal",
-      "when": "For fragile, searching lines.",
+      "when": "For fragile, searching lines, when a confident chest-voice baritone would sound too certain.",
       "explanation": {
-        "en": "A high, aching male voice slipping into falsetto.",
-        "ru": "Высокий щемящий мужской голос, срывающийся в фальцет."
+        "en": "A high, thin, aching male voice that keeps slipping up into falsetto, sung softly with a slight crack - fragile, searching and a little lost.",
+        "ru": "Высокий тонкий щемящий мужской голос, то и дело соскальзывающий в фальцет, спетый тихо и с лёгким надломом - хрупкий, ищущий и немного потерянный."
       }
     },
     {
@@ -56,10 +56,10 @@
       },
       "family": "artist-radiohead",
       "description": "skittering programmed drums",
-      "when": "For anxiety in the rhythm.",
+      "when": "For anxiety in the rhythm, when a steady live drum kit would calm the track down too much.",
       "explanation": {
-        "en": "Fast, nervous electronic percussion patterns.",
-        "ru": "Быстрые нервные электронные ударные."
+        "en": "Fast, nervous electronic drum patterns with tiny hi-hat ticks, broken snares and shifting accents - the rhythm twitches and never settles into a plain groove.",
+        "ru": "Быстрые нервные электронные барабанные рисунки с мелкими щелчками хай-хэта, рваным малым барабаном и смещающимися акцентами - ритм подёргивается и не складывается в ровный грув."
       }
     },
     {
@@ -71,10 +71,10 @@
       },
       "family": "artist-radiohead",
       "description": "anxious beauty",
-      "when": "When beauty should not feel safe.",
+      "when": "When beauty should not feel safe, and the song needs prettiness together with a quiet sense of dread.",
       "explanation": {
-        "en": "Lovely and unsettled at once.",
-        "ru": "Красиво и тревожно одновременно."
+        "en": "A mood where gentle, lovely sounds are shadowed by tension: soft melody and warm harmony, but with a nervous undercurrent that never quite lets the listener relax.",
+        "ru": "Настроение, в котором нежные красивые звуки омрачены напряжением: мягкая мелодия и тёплая гармония, но с нервной подкладкой, которая не даёт слушателю расслабиться."
       }
     }
   ]
