@@ -58,7 +58,8 @@ On a new machine kilna makes a space so the window has somewhere to stand,
 and welcomes you into it (v0.129): whether Claude Code is on the machine -
 the assistant waits without it, nothing else does - then what the space is
 made of, its name, colour and mark, and **Start with a demo**; then your
-first work, by its title, opened on its card - or **Look around first**. A
+first work, by its title and its kind - the space's first unless you pick
+another - opened on its card, or **Look around first**. A
 Studio stays the space kilna made; any other kind is a new space, and the
 untouched first one goes. **Later** puts the welcome off to the next start.
 

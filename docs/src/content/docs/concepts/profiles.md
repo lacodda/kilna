@@ -17,8 +17,8 @@ code. The reasoning is in full in
 
 ## The built-ins
 
-kilna ships with four crafts and an empty profile, each a JSON document rather
-than code:
+kilna ships with seven crafts and an empty profile, each a JSON document
+rather than code:
 
 - **Studio** — songs with lyrics and style kept as separate version roles,
   judged on hook, lyrics, emotion, production, originality and visual
@@ -36,6 +36,18 @@ than code:
 - **Blog** — posts, newsletter issues and guides with a draft and an angle
   kept separately, judged on hook, usefulness, clarity, angle and
   shareability, shipped as site publishes, newsletter sends or syndication.
+- **Poetry** — poems, translations and reading sets kept as drafts with the
+  image they grew from, judged on image, sound, compression, the turn and
+  voice, taken to journals, online and to readings. Its boards prepare a poem
+  by its ways in - where it comes in, where it turns, what it closes on.
+- **Newsletter** — issues, special editions and sequence emails written from
+  a brief, judged on the subject line, the lead, value, voice and length,
+  sent, kept in a web archive and teased on social. Its boards prepare an
+  issue by its takes - the story or number that carries one, and what the
+  reader is left with.
+- **Music Channel** — a channel of tracks made with a generator, published
+  on a rhythm: each track one card from its sketch to its release, the
+  months gathered into packs.
 - **Empty** — one kind of work with a text, the statuses the automation keeps
   up to date and one way out. The starting point for a craft kilna does not
   ship: everything else is named in **Settings → Profile**.
