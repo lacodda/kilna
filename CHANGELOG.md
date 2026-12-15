@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.206.0] - 2026-12-15
+
+### Features
+- Write the core image styles and lettering to the standard
+- Bring the core part of the picture packs into the set
+
 ## [0.205.0] - 2026-12-15
 
 ### Bug Fixes
