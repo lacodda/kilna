@@ -113,7 +113,7 @@ function ghostOf(mark: CloudMark, transfer: Transfer | undefined): FileEntry {
  * (no ffmpeg in the core, 2026-09-11). It can: the asset protocol answers
  * the window's origin, so a frame drawn on a canvas may be read back.
  */
-export async function previewOf(path: string): Promise<CloudPreview | null> {
+async function previewOf(path: string): Promise<CloudPreview | null> {
   const kind = mediaKindOf(path)
   if (kind !== 'picture' && kind !== 'clip') return null
   try {
