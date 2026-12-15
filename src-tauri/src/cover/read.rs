@@ -1287,7 +1287,7 @@ fn movements_of(
     frame: &crate::work::frame::Frame,
     tags: &mut BTreeSet<String>,
     problems: &mut Vec<Problem>,
-) -> Result<Vec<String>> {
+) -> Result<crate::work::frame::Movements> {
     if frame.still_camera {
         tags.insert("camera:static".to_owned());
     }
@@ -1306,6 +1306,7 @@ fn movements_of(
     let chosen: Vec<(&str, &StyleBrick)> = found.iter().map(|brick| ("motion", brick)).collect();
     let kept = judge(tags, &chosen, problems);
     let mut out = Vec::new();
+    let mut camera_moves = false;
     for (brick, kept) in found.iter().zip(kept) {
         if !kept {
             continue;
@@ -1318,9 +1319,17 @@ fn movements_of(
         }
         if let Some(text) = &brick.description {
             out.push(text.clone());
+            camera_moves |= brick
+                .contract
+                .provides
+                .iter()
+                .any(|tag| tag == "camera:moving");
         }
     }
-    Ok(out)
+    Ok(crate::work::frame::Movements {
+        said: out,
+        camera_moves,
+    })
 }
 
 /// A scene's frame, built: what the drawer shows and copies.
@@ -1531,7 +1540,7 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
     };
     let mut tags = resolved.tags.clone();
     let movements = movements_of(conn, &config, &shot, &mut tags, &mut resolved.problems)?;
-    let loop_ = (!movements.is_empty()).then(|| shot.prompts_with(&movements).loop_);
+    let loop_ = (!movements.said.is_empty()).then(|| shot.prompts_with(&movements).loop_);
     Ok(SceneFrameView {
         loop_,
         still: Some(built.picture),
@@ -2074,6 +2083,101 @@ mod tests {
             matches!(refused, Err(crate::error::Error::Refused(ref r)) if r.code == "cover.colourNotHex"),
             "{refused:?}"
         );
+    }
+
+    /// The catalogue's canonical loop (§3.5) - a blink, hair in the wind,
+    /// rain and a locked tripod - as the shipped styles write it: each
+    /// movement once, in the order picked, the camera held and told so. A
+    /// camera that moves in a dolly zoom is not then told not to zoom
+    /// (v0.215).
+    #[test]
+    fn the_catalogue_s_loop_is_written_from_the_shipped_styles() {
+        let stage = stage();
+        let snapshot = crate::packs::snapshot_in_tree();
+        let registry = crate::packs::Registry::new(&snapshot, &crate::packs::NoCache);
+        for pack in ["subject-micro", "precipitation", "camera-reveals"] {
+            crate::packs::install_from(
+                &stage.conn,
+                &registry,
+                &crate::packs::Source::Builtin,
+                pack,
+                None,
+            )
+            .unwrap();
+        }
+        let bricks = crate::style_brick::list(
+            &stage.conn,
+            &stage.profile_id,
+            &crate::style_brick::StyleBrickFilter::default(),
+        )
+        .unwrap();
+        let by_key = |key: &str| {
+            bricks
+                .iter()
+                .find(|brick| brick.set_key.as_deref() == Some(key))
+                .unwrap_or_else(|| panic!("{key} is not in the space"))
+                .id
+                .clone()
+        };
+        let loop_of = |picked: &[&str], still_camera: bool| {
+            let audio = fixtures::work(&stage.conn, &stage.profile_id, "audio", "Canonical loop");
+            crate::work::update(
+                &stage.conn,
+                &audio.id,
+                WorkPatch {
+                    cover: Some(cover_of(&stage)),
+                    frame: Some(crate::work::frame::Frame {
+                        motion_bricks: picked.iter().map(|key| by_key(key)).collect(),
+                        still_camera,
+                        ..Default::default()
+                    }),
+                    ..WorkPatch::default()
+                },
+            )
+            .unwrap();
+            let frame = frame_view(&stage.conn, &audio.id).unwrap();
+            assert!(
+                !frame.problems.iter().any(|problem| matches!(
+                    problem,
+                    Problem::ContractConflict { .. }
+                        | Problem::ContractUnmet { .. }
+                        | Problem::TooManyMovements { .. }
+                )),
+                "{:?}",
+                frame.problems
+            );
+            frame.prompts.loop_
+        };
+
+        let looped = loop_of(
+            &[
+                "blink-natural-periodic",
+                "hair-strands-wind-gusts",
+                "rain-steady-streaks",
+                "locked-tripod",
+            ],
+            true,
+        );
+        assert!(
+            looped.starts_with("LOOP (6 s): the subject blinks once naturally"),
+            "{looped}"
+        );
+        let at = |words: &str| {
+            looped
+                .find(words)
+                .unwrap_or_else(|| panic!("{words} is not in: {looped}"))
+        };
+        assert!(at("blinks") < at("strands of hair"), "{looped}");
+        assert!(at("strands of hair") < at("rain streaks"), "{looped}");
+        assert!(at("rain streaks") < at("static tripod"), "{looped}");
+        assert!(at("The camera does not move at all.") > at("static tripod"));
+        assert!(at("Seamless loop") > at("static tripod"));
+        assert!(looped.contains("no zoom"), "{looped}");
+        assert_eq!(looped.matches("LOOP").count(), 1, "{looped}");
+
+        let zoomed = loop_of(&["dolly-zoom"], false);
+        assert!(zoomed.contains("zooming out"), "{zoomed}");
+        assert!(!zoomed.contains("no zoom"), "{zoomed}");
     }
 
     /// A frame a pack ships stands beside the layouts as a saved one does,
