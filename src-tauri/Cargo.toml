@@ -50,7 +50,11 @@ tauri-plugin-single-instance = { version = "2.5", features = ["deep-link"] }
 tempfile = "3"
 # Generates src/lib/api/generated/ from the Rust types that cross IPC, so the
 # wire shape has one source instead of a hand-kept TypeScript twin (ADR 0003).
-ts-rs = { version = "12", features = ["serde-json-impl"] }
+# The binding of a field read through `deserialize_with` or a type read
+# `from` another is its own shape, so ts-rs has nothing to warn of there; a
+# serde attribute that would change what is written is refused by
+# `tests/bindings.rs` instead.
+ts-rs = { version = "12", features = ["serde-json-impl", "no-serde-warnings"] }
 # The language pack's dictionaries - the stress of three million Russian word
 # forms, the frequency of their stems - are finite-state maps read where they
 # lie in the binary, with no loading and no second copy in memory (ADR 0053).

@@ -561,3 +561,56 @@ fn every_type_a_command_names_is_generated() {
          Derive `ts_rs::TS` on each, add it to `export_all`, and bless."
     );
 }
+
+/// The serde attributes that make a type write something other than its
+/// fields: a binding generated from the fields would then lie about the
+/// wire. ts-rs warned of every serde attribute it does not read - most of
+/// them only change how a value is read (`deserialize_with`, `from`), which
+/// the binding rightly ignores - and the warnings for those buried any
+/// that mattered, so they are off (`no-serde-warnings`) and this test
+/// refuses the ones that matter instead, wherever they are written.
+const WRITES_PAST_THE_FIELDS: [&str; 4] = ["serialize_with", "into", "remote", "getter"];
+
+#[test]
+fn no_type_writes_past_the_shape_its_binding_says() {
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let files: Vec<(PathBuf, String)> = read_tree(&src)
+        .into_iter()
+        .filter(|(path, _)| path.extension().is_some_and(|ext| ext == "rs"))
+        .collect();
+    let mut attributes = 0;
+    let mut found = Vec::new();
+    for (path, text) in &files {
+        for (at, _) in text.match_indices("#[serde(") {
+            let end = text[at..]
+                .find(")]")
+                .map_or(text.len(), |offset| at + offset);
+            attributes += 1;
+            let keys = text[at + "#[serde(".len()..end]
+                .split(',')
+                .filter_map(|part| part.split('=').next())
+                .map(str::trim);
+            for key in keys {
+                if WRITES_PAST_THE_FIELDS.contains(&key) {
+                    let line = text[..at].lines().count() + 1;
+                    found.push(format!(
+                        "src/{}:{line} `{key}`",
+                        path.to_string_lossy().replace('\\', "/")
+                    ));
+                }
+            }
+        }
+    }
+    // The scan's watchdog: the crate writes hundreds of serde attributes.
+    assert!(
+        files.len() >= 100 && attributes >= 200,
+        "read only {} files and {attributes} serde attributes under src/",
+        files.len()
+    );
+    assert!(
+        found.is_empty(),
+        "these serde attributes change what a type writes, which its binding \
+         would not show - give the type `#[ts(as = ...)]` or `#[ts(type = ...)]` \
+         and widen this test, or write the type another way: {found:#?}"
+    );
+}
