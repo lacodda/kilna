@@ -1001,8 +1001,6 @@ mod tests {
             },
         )
         .unwrap();
-        // Same-instant chats order by nothing useful; make the second later.
-        std::thread::sleep(std::time::Duration::from_millis(1100));
         let newer = create(
             &conn,
             &profile_id,
@@ -1013,6 +1011,19 @@ mod tests {
             },
         )
         .unwrap();
+        // Both used long ago, the older an hour before the newer: set, not
+        // slept for, so a rename that counted as use would lift the older
+        // past the newer by months.
+        for (id, at) in [
+            (&older.id, "2026-01-01T09:00:00.000Z"),
+            (&newer.id, "2026-01-01T10:00:00.000Z"),
+        ] {
+            conn.execute(
+                "UPDATE chat SET created_at = ?2, updated_at = ?2 WHERE id = ?1",
+                params![id, at],
+            )
+            .unwrap();
+        }
 
         rename(&conn, &older.id, Some("Named")).unwrap();
 
@@ -1073,13 +1084,22 @@ mod tests {
         .unwrap();
 
         mark_waiting(&conn, &chat.id).unwrap();
-        let first = get(&conn, &chat.id).unwrap().unwrap().waiting_since;
-        std::thread::sleep(std::time::Duration::from_millis(1100));
+        // The first question was asked an hour ago: set, not slept for.
+        let first = "2026-01-01T09:00:00.000Z";
+        conn.execute(
+            "UPDATE chat SET waiting_since = ?2 WHERE id = ?1",
+            params![chat.id, first],
+        )
+        .unwrap();
         mark_waiting(&conn, &chat.id).unwrap();
 
         assert_eq!(
-            get(&conn, &chat.id).unwrap().unwrap().waiting_since,
-            first,
+            get(&conn, &chat.id)
+                .unwrap()
+                .unwrap()
+                .waiting_since
+                .as_deref(),
+            Some(first),
             "a second question must not make an old one look new"
         );
     }
@@ -1133,8 +1153,14 @@ mod tests {
         .unwrap();
 
         mark_waiting(&conn, &older.id).unwrap();
-        std::thread::sleep(std::time::Duration::from_millis(1100));
         mark_waiting(&conn, &newer.id).unwrap();
+        // The first question was asked an hour before the second: set, not
+        // slept for.
+        conn.execute(
+            "UPDATE chat SET waiting_since = '2026-01-01T09:00:00.000Z' WHERE id = ?1",
+            params![older.id],
+        )
+        .unwrap();
         // Touching the newer chat makes it the most recently used, which is the
         // order `summaries` would give. The question's age is what matters.
         append(&conn, &newer.id, USER, "poke", Map::new()).unwrap();
