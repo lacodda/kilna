@@ -143,7 +143,9 @@ export function ProfileEditor() {
       {part === 'canon' && (
         <CanonEditor
           kinds={config.note_kinds ?? []}
+          relationKinds={config.relation_kinds ?? []}
           onChange={(note_kinds) => patch({ note_kinds })}
+          onRelationKinds={(relation_kinds) => patch({ relation_kinds })}
           problemsAt={problemsAt}
         />
       )}
