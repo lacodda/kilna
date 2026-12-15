@@ -102,7 +102,7 @@ function BackLink() {
       to={back.to}
       onClick={back.onClick}
       aria-label={back.label === '' ? undefined : t('nav.backTo', { place: back.label })}
-      className="absolute top-2.25 left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-md bg-black/35 px-2.5 py-0.75 text-sm text-white/90 no-underline backdrop-blur-sm transition-colors hover:bg-black/50 hover:text-white/100"
+      className="absolute top-1.75 left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-md bg-black/35 px-2.5 py-0.75 text-sm text-white/90 no-underline backdrop-blur-sm transition-colors hover:bg-black/50 hover:text-white/100"
     >
       <ArrowLeft aria-hidden className="size-3.5 shrink-0" />
       <span className="truncate">{back.label}</span>
@@ -122,11 +122,15 @@ export function CardHeader({ work, tabs, counts, onDelete, folded = false, onUnf
       {/* The cover: what tells one card from another at a glance, before a
           word is read. The way back sits on it because that is the one place
           on the card that carries nothing else. A picture of the work carried
-          from the Files tab is let go on it to become the cover (v0.189). */}
+          from the Files tab is let go on it to become the cover (v0.189).
+          A band of 40 px (v0.204): at 56 the header ended a quarter of the
+          way down a window of 800, with three labels nearer a third, and the
+          Overview it heads began below it. The way back is what sets its
+          height now. */}
       <div
         data-folded={folded ? '' : undefined}
         inert={folded}
-        className={cn('relative overflow-hidden', folded ? 'h-0' : 'h-14', easing)}
+        className={cn('relative overflow-hidden', folded ? 'h-0' : 'h-10', easing)}
         style={coverStyle(work.id, cover)}
         {...{ [COVER_DROP]: work.id }}
       >
@@ -713,7 +717,7 @@ function MetaStrip({ work }: { work: Work }) {
   if (filled.length === 0) return null
 
   return (
-    <div className="mt-2.5 flex flex-wrap gap-5.5">
+    <div className="mt-2 flex flex-wrap gap-x-5.5 gap-y-1.5">
       {filled.map(({ field, text }) => {
         return (
           // Each field is capped in width and truncated. A craft writes what it
