@@ -1,6 +1,6 @@
 {
   "id": "light-and-angle",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "low-angle-hero",
@@ -10,11 +10,11 @@
         "ru": "Нижний ракурс"
       },
       "family": "light-and-angle",
-      "description": "low camera angle looking up at the subject, sky behind, the subject towers over the frame",
-      "when": "For strength, defiance, a subject bigger than the viewer.",
+      "description": "ANGLE: a low camera at knee height looking up roughly 30 degrees, with a moderate wide-angle lens that stretches height and adds scale, lending strength and quiet monumentality without fisheye barrel distortion.",
+      "when": "For strength, defiance, or a subject that should feel bigger than the viewer.",
       "explanation": {
-        "en": "The camera below the eyes, looking up.",
-        "ru": "Камера ниже глаз, снизу вверх."
+        "en": "The camera sits low and looks up, so everything in front of it gains height, scale and authority.",
+        "ru": "Камера стоит низко и смотрит снизу вверх, поэтому всё перед ней становится выше, крупнее и значительнее."
       }
     },
     {
@@ -25,11 +25,11 @@
         "ru": "Строго сверху"
       },
       "family": "light-and-angle",
-      "description": "top-down overhead view, flat lay composition, objects arranged on a surface, even light",
-      "when": "For objects, a table, a still life of what the song is about.",
+      "description": "ANGLE: a camera placed straight above looking down at exactly 90 degrees, a flat plan view with a normal lens and no perspective convergence, parallel lines staying parallel, without any tilt or keystone distortion.",
+      "when": "For objects, a table, or a still life of what the song is about.",
       "explanation": {
-        "en": "The camera looking straight down.",
-        "ru": "Камера смотрит строго вниз."
+        "en": "The camera hangs directly overhead and looks straight down, giving a flat, map-like view with no perspective.",
+        "ru": "Камера висит прямо над сценой и смотрит строго вниз, давая плоский картографический вид без перспективы."
       }
     },
     {
@@ -40,41 +40,41 @@
         "ru": "Заваленный горизонт"
       },
       "family": "light-and-angle",
-      "description": "dutch angle, horizon tilted about fifteen degrees, unsettled off-balance composition",
-      "when": "For unease and tension.",
+      "description": "ANGLE: a camera rotated about fifteen degrees around its lens axis so the horizon runs at a slant, at standing eye height with a normal lens, creating unease without extreme wide-angle distortion.",
+      "when": "For unease, tension or a world slightly out of balance.",
       "explanation": {
-        "en": "The horizon deliberately not level.",
-        "ru": "Горизонт нарочно не ровный."
+        "en": "The camera is rolled to one side so the horizon runs at a slant, which feels off-balance and uneasy.",
+        "ru": "Камера наклонена набок, горизонт идёт по диагонали, и кадр кажется неустойчивым и тревожным."
       }
     },
     {
       "key": "rim-silhouette",
-      "type": "angle",
+      "type": "lighting",
       "label": {
         "en": "Rim light silhouette",
         "ru": "Силуэт в контровом свете"
       },
       "family": "light-and-angle",
-      "description": "subject backlit by a strong light behind, bright rim around the outline, face in shadow, silhouette",
+      "description": "LIGHTING: a strong light source directly behind the subject, hard and bright, tracing a thin glowing rim along the whole outline while the front falls into deep shadow and the subject stays a dark shape; crisp falloff without front fill.",
       "when": "For mystery, anonymity, a figure rather than a face.",
       "explanation": {
-        "en": "Light from behind draws only the outline.",
-        "ru": "Свет сзади рисует только контур."
+        "en": "Strong light from behind draws a bright line around the outline while the front stays dark, so we see a shape, not a face.",
+        "ru": "Сильный свет сзади рисует яркую линию вдоль контура, а передняя часть остаётся тёмной: виден силуэт, а не лицо."
       }
     },
     {
       "key": "window-side-light",
-      "type": "angle",
+      "type": "lighting",
       "label": {
         "en": "Window side light",
         "ru": "Боковой свет из окна"
       },
       "family": "light-and-angle",
-      "description": "soft directional light from a single window to one side, half the face in gentle shadow, quiet interior",
-      "when": "For intimacy and stillness.",
+      "description": "LIGHTING: a single narrow window beam of daylight at a steep side angle, a defined patch of cool neutral light striking one half of the subject while the other half sinks into deep shadow and the room beyond stays dark; high contrast, without soft fill.",
+      "when": "For intimacy, stillness, or a quiet painterly interior moment.",
       "explanation": {
-        "en": "One soft source from the side.",
-        "ru": "Один мягкий источник сбоку."
+        "en": "One narrow beam of daylight from the side lights half the scene and leaves the rest in deep shadow, quiet and dramatic.",
+        "ru": "Один узкий луч дневного света сбоку освещает половину сцены, а остальное тонет в глубокой тени: тихо и драматично."
       }
     }
   ]

@@ -1,6 +1,6 @@
 {
   "id": "film-photo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "warm-portrait-stock",
@@ -10,11 +10,11 @@
         "ru": "Тёплая портретная плёнка"
       },
       "family": "film-photo",
-      "description": "shot on warm colour negative portrait film, soft pastel skin tones, gentle highlight rolloff, fine grain, slightly lifted shadows",
-      "when": "For a person in natural light that should feel close and kind.",
+      "description": "STYLE: a photograph on warm colour negative portrait film, scanned with a gentle lab finish: soft pastel skin tones, creamy highlight rolloff that never clips, fine even organic grain, slightly lifted shadows and a faint peach-amber cast, forgiving low-contrast tonality with natural halation around bright edges, palette of apricot, cream, soft rose and muted sage. Avoid HDR crispness, digital over-sharpening, teal-orange grading or plastic skin retouching.",
+      "when": "For a person in natural light that should feel close, kind and unhurried.",
       "explanation": {
-        "en": "Colour negative film made for faces: warm, soft, forgiving.",
-        "ru": "Цветная негативная плёнка для лиц: тёплая, мягкая, прощающая."
+        "en": "Warm colour negative film made for faces: soft pastel skin, gentle highlights and fine grain, forgiving and kind.",
+        "ru": "Тёплая цветная негативная плёнка, созданная для лиц: мягкие пастельные тона кожи, нежные света и мелкое зерно."
       }
     },
     {
@@ -25,11 +25,11 @@
         "ru": "Жёсткое ч/б зерно"
       },
       "family": "film-photo",
-      "description": "high-contrast black and white film pushed two stops, coarse visible grain, deep blacks, gritty street-photo texture",
-      "when": "For a raw, urgent picture; not for a gentle song.",
+      "description": "STYLE: a black-and-white photograph on film pushed two stops and printed on hard silver-gelatin paper: coarse visible clumped grain, deep ink-black shadows, bright chalky highlights, steep contrast with few midtones, gritty documentary texture and slight vignetting from an old lens. Strictly black-and-white monochrome; no colour tint, no sepia, no smooth digital greys, no soft-focus glow.",
+      "when": "For a raw, urgent picture, when the song is tense or defiant rather than gentle.",
       "explanation": {
-        "en": "Black-and-white film developed for more contrast than it was made for.",
-        "ru": "Чёрно-белая плёнка, проявленная контрастнее, чем рассчитана."
+        "en": "Black-and-white film developed harder than it was made for: coarse grain, deep blacks, gritty street-photo contrast.",
+        "ru": "Чёрно-белая плёнка, проявленная жёстче, чем рассчитана: крупное зерно, глубокие чёрные и резкий контраст уличной съёмки."
       }
     },
     {
@@ -40,11 +40,11 @@
         "ru": "Просроченная плёнка"
       },
       "family": "film-photo",
-      "description": "expired colour film, shifted colours toward magenta and teal, uneven density, light leaks at the edge of the frame, soft focus",
-      "when": "For memory, nostalgia, a picture that seems found in a drawer.",
+      "description": "STYLE: a photograph on expired colour negative film stored too long: colours drifting toward magenta and teal, uneven density with blotchy patches, soft low-resolution focus, coarse faded grain, orange-red light leaks bleeding in from the edges of the frame, lifted milky blacks and weak contrast, palette of dusty magenta, murky teal and faded amber. Avoid clean modern colour, digital sharpness, vector-like gradients or deliberate neon filters.",
+      "when": "For memory and nostalgia, a picture that seems found in a drawer.",
       "explanation": {
-        "en": "Old film past its date: colours drift and edges glow.",
-        "ru": "Старая плёнка после срока: цвета плывут, края засвечены."
+        "en": "Old colour film gone off: shifted magenta and teal colours, uneven density, soft focus and light leaks at the edges.",
+        "ru": "Просроченная цветная плёнка: цвета уходят в пурпур и бирюзу, плотность неровная, фокус мягкий, по краям засветы."
       }
     },
     {
@@ -55,11 +55,11 @@
         "ru": "Кросс-процесс"
       },
       "family": "film-photo",
-      "description": "cross-processed slide film, strong yellow-green highlights, cyan shadows, punchy contrast, oversaturated",
-      "when": "For an electric, summer, slightly wrong picture.",
+      "description": "STYLE: a photograph on slide film cross-processed in negative chemistry: harsh yellow-green highlights, cyan-blue shadows, punchy steep contrast, oversaturated colour with crossed curves, visible grain and slight vignetting, glowing halation on bright areas, palette of acid lemon, grass green, cyan and warm orange. Avoid natural skin balance, soft pastel grading, HDR smoothness or clean digital sensor look.",
+      "when": "For an electric, sunny, slightly wrong summer picture.",
       "explanation": {
-        "en": "Slide film developed in the chemistry for negatives.",
-        "ru": "Слайдовая плёнка, проявленная в химии для негатива."
+        "en": "Slide film developed in the wrong chemistry: yellow-green highlights, cyan shadows, punchy and oversaturated colour.",
+        "ru": "Слайдовая плёнка, проявленная не в тех реактивах: жёлто-зелёные света, голубые тени, яркие перенасыщенные цвета."
       }
     },
     {
@@ -70,11 +70,11 @@
         "ru": "Насыщенные слайдовые красные"
       },
       "family": "film-photo",
-      "description": "vintage colour slide film, deep saturated reds and blues, crisp detail, dark rich shadows, mid-century colour palette",
-      "when": "For a bold, classic, colourful picture.",
+      "description": "STYLE: a photograph on vintage colour reversal slide film projected or scanned directly: deep saturated reds and cobalt blues, crisp fine detail, dark rich shadows with dense black, clean fine grain, glowing transparent colour from backlit emulsion, mid-century palette of lacquer red, ultramarine, mustard and cream. Avoid faded pastel tones, lifted blacks, muddy digital grading or heavy grain and light leaks.",
+      "when": "For a bold, classic, colourful picture with a mid-century glow.",
       "explanation": {
-        "en": "Colour reversal film known for its reds.",
-        "ru": "Обращаемая плёнка, известная своими красными."
+        "en": "Vintage colour slide film: deep saturated reds and blues, crisp detail and dark rich shadows, like a mid-century transparency.",
+        "ru": "Старинная цветная слайдовая плёнка: глубокие насыщенные красные и синие, чёткие детали и тёмные плотные тени."
       }
     }
   ]

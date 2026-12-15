@@ -1,6 +1,6 @@
 {
   "id": "precipitation",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "rain-steady-streaks",
@@ -10,7 +10,7 @@
         "ru": "Дождь в глубину"
       },
       "family": "precipitation",
-      "description": "MOTION: steady diagonal rain streaks fall at an even natural pace across foreground, mid-ground and background planes, tiny crisp splashes where drops strike dark pavement and roof edges, puddles rippling softly; the subject and the scene stay still.",
+      "description": "MOTION: steady diagonal rain streaks fall at an even natural pace across the foreground, middle and background planes, with tiny crisp splashes where drops strike dark pavement and roof edges and puddles rippling softly, while everything the rain does not touch holds still.",
       "when": "Any rainy night picture that must breathe."
     },
     {
@@ -21,7 +21,7 @@
         "ru": "Ливень"
       },
       "family": "precipitation",
-      "description": "MOTION: a heavy downpour moving in dense sheets that sweep across the frame every few seconds, water running off edges in thin streams; everything solid in the frame stays completely still.",
+      "description": "MOTION: a heavy downpour moves in dense sheets that sweep across the frame every few seconds, water running off edges in thin streams, while everything solid the water does not run over holds completely still.",
       "when": "A storm, a breakdown, a climax."
     },
     {
@@ -32,8 +32,12 @@
         "ru": "Снег в трёх планах"
       },
       "family": "precipitation",
-      "description": "MOTION: snow falls slowly in three depth planes - large soft flakes near the lens, medium flakes around the subject, fine dust far away - each at its own speed; nothing else in the frame moves.",
-      "when": "Winter, silence, a fairy tale."
+      "description": "MOTION: snow falls slowly and steadily in three depth planes, large soft flakes near the lens, medium flakes around the subject and fine dust far away, each plane at its own constant speed throughout, while everything the snow does not touch holds still.",
+      "when": "For winter, silence, a fairy tale.",
+      "explanation": {
+        "en": "Snow drifts down in three layers of depth, big flakes close, medium ones in the middle, fine dust far away, each at its own speed.",
+        "ru": "Снег медленно падает тремя слоями глубины: крупные хлопья близко, средние в середине, мелкая пыль вдали, у каждого слоя своя скорость."
+      }
     },
     {
       "key": "ash-embers-drift",
@@ -43,7 +47,7 @@
         "ru": "Пепел и угольки"
       },
       "family": "precipitation",
-      "description": "MOTION: grey ash flakes and a few glowing orange embers drift slowly upward and sideways on warm air, flickering faintly; the rest of the frame holds still.",
+      "description": "MOTION: grey ash flakes and a few glowing orange embers drift slowly upward and sideways on warm air, flickering faintly as they rise, while everything the ash does not touch holds still.",
       "when": "After a fire, a war, an ending."
     }
   ]

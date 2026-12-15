@@ -1,6 +1,6 @@
 {
   "id": "film-stocks",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "cinestill-800t",
@@ -10,7 +10,7 @@
         "ru": "Вольфрамовая ночная плёнка"
       },
       "family": "film-stocks",
-      "description": "GRADING: tungsten-balanced night film emulation: cool cyan-slate shadows, honest natural skin warmth, a gentle red halation blooming around bright lights, smooth rolled-off highlights.",
+      "description": "GRADING: tungsten-balanced night film emulation: cool cyan-slate shadows, honest natural skin warmth, a gentle red halation blooming around bright lights, smooth rolled-off highlights; no teal-and-orange push and no crushed blacks.",
       "when": "Night streets, neon, a film still.",
       "colours": [
         "#1F3A4A",
@@ -48,7 +48,7 @@
         "ru": "Тёплая портретная плёнка"
       },
       "family": "film-stocks",
-      "description": "GRADING: warm portrait colour-negative look: soft contrast, creamy skin tones, gentle pastel greens and blues, slightly lifted shadows and fine grain.",
+      "description": "GRADING: warm portrait colour-negative look: soft contrast, creamy skin tones, gentle pastel greens and blues, slightly lifted shadows and fine grain; no harsh contrast and no oversaturated colour.",
       "when": "People, warmth, a gentle story.",
       "colours": [
         "#E2C2A0",
@@ -64,7 +64,7 @@
         "ru": "Классический слайд"
       },
       "family": "film-stocks",
-      "description": "GRADING: classic slide film: deep saturated reds and blues, dense shadows, crisp contrast and a slightly warm mid-century tone.",
+      "description": "GRADING: classic slide film: deep saturated reds and blues, dense shadows, crisp contrast and a slightly warm mid-century tone; no faded pastels and no lifted milky blacks.",
       "when": "Nostalgia, the sixties, a holiday postcard.",
       "colours": [
         "#B32E25",
@@ -80,7 +80,7 @@
         "ru": "Яркая пейзажная плёнка"
       },
       "family": "film-stocks",
-      "description": "GRADING: vivid landscape slide film: punchy saturated greens and blues, strong contrast, deep skies and luminous colour.",
+      "description": "GRADING: vivid landscape slide film: punchy saturated greens and blues, strong contrast, deep skies and luminous colour; no muddy greys and no soft pastel wash.",
       "when": "Nature, a big open space, joy.",
       "colours": [
         "#2E7D32",

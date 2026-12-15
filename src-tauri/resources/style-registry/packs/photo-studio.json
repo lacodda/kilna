@@ -1,6 +1,6 @@
 {
   "id": "photo-studio",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "polaroid-sx70",
@@ -10,13 +10,17 @@
         "ru": "Моментальная плёнка"
       },
       "family": "photo-studio",
-      "description": "STYLE: an instant-film photograph: soft dreamy focus, washed pastel colours with a slight cyan-green cast, gently lifted blacks, a little chemical unevenness at the edges. Avoid crisp digital sharpness, HDR, or modern colour grading.",
-      "when": "Summer, a memory, a love that is over.",
+      "description": "STYLE: an instant-film photograph with a dreamy soft lens: washed pastel colours with a slight cyan-green cast, gently lifted milky blacks, low contrast, fine chemical grain, unevenly developed patches and faint streaks near the edges, gentle bloom on highlights, palette of cream, sage, faded teal and warm sand. Avoid crisp digital sharpness, HDR, saturated modern grading or hard flash contrast.",
+      "when": "For summer, a memory, a love that is over.",
       "colours": [
         "#E8D9C0",
         "#9BB7B0",
         "#5C6B73"
-      ]
+      ],
+      "explanation": {
+        "en": "An instant-film photograph: soft dreamy focus, washed pastel colours with a cyan-green cast and uneven chemistry at the edges.",
+        "ru": "Снимок на моментальную плёнку: мягкий мечтательный фокус, блёклые пастельные цвета с зеленоватым оттенком и неровная химия по краям."
+      }
     },
     {
       "key": "macro-still-life",
@@ -26,8 +30,8 @@
         "ru": "Макро-натюрморт"
       },
       "family": "photo-studio",
-      "description": "STYLE: a macro still-life photograph: one small object filling the frame, razor-thin plane of focus, everything else melting into soft bokeh, controlled side light revealing surface texture. Avoid busy backgrounds, people, or illustration.",
-      "when": "When one object tells the song.",
+      "description": "STYLE: a macro studio still-life photograph with a macro lens: razor-thin plane of focus, everything beyond melting into soft creamy bokeh, controlled low side light revealing fine surface texture and tiny specular highlights, clean shallow depth, subtle natural grain, muted earthy palette of umber, antique brass and warm bone. Avoid busy backgrounds, deep-focus sharpness everywhere, illustration, painterly smoothing or harsh flash.",
+      "when": "When one small object carries the whole song.",
       "colours": [
         "#2E2A24",
         "#A68A64",
@@ -35,7 +39,11 @@
       ],
       "needs": [
         "crop:max:head"
-      ]
+      ],
+      "explanation": {
+        "en": "A macro still-life photograph: razor-thin focus, melting soft background and side light that shows every surface detail.",
+        "ru": "Макро-натюрморт: предельно тонкая зона резкости, мягко тающий фон и боковой свет, подчёркивающий фактуру поверхности."
+      }
     },
     {
       "key": "wet-plate-collodion",
@@ -45,8 +53,8 @@
         "ru": "Мокрый коллодион"
       },
       "family": "photo-studio",
-      "description": "STYLE: a wet-plate collodion tintype: silvery metallic tones on dark plate, swirling chemical flow marks and pour edges, very shallow focus with ghostly falloff, long-exposure stillness. Monochrome silver only; no modern colour, no crisp digital grain.",
-      "when": "For the past, the dead, a ghost story.",
+      "description": "STYLE: a wet-plate collodion tintype on a blackened metal plate: silvery metallic tones against deep dark brown-black, swirling chemical flow marks and uneven pour edges, dust specks and oxidised spots, very shallow focus with ghostly falloff, long-exposure stillness with soft blur, mirror-like sheen on the highlights. Strictly monochrome silver; no modern colour, no crisp digital grain, no clean sharp detail, no warm sepia tint.",
+      "when": "For the past, the dead or a ghost story.",
       "colours": [
         "#1B1A17",
         "#7C766B",
@@ -54,7 +62,11 @@
       ],
       "provides": [
         "color:mono"
-      ]
+      ],
+      "explanation": {
+        "en": "A wet-plate tintype: silvery tones on dark metal, swirling chemical marks and ghostly soft focus, in silver monochrome.",
+        "ru": "Тинтайп мокрым коллодием: серебристые тона на тёмной пластине, разводы реактивов и призрачный мягкий фокус, только серебро."
+      }
     }
   ]
 }
