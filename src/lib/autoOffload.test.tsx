@@ -63,8 +63,8 @@ function space(automatic: boolean) {
 }
 
 /** The look the window waits a minute for, when it has put one off. */
-const minuteOf = (timers: ReturnType<typeof vi.spyOn>) =>
-  timers.mock.calls.find(([, ms]) => ms === 60_000)?.[0] as (() => void) | undefined
+const minuteOf = (timers: { mock: { calls: unknown[][] } }) =>
+  timers.mock.calls.find((call) => call[1] === 60_000)?.[0] as (() => void) | undefined
 
 describe('the rules kept by themselves (v0.201)', () => {
   it('frees what the rules name a minute after the window opens', async () => {
