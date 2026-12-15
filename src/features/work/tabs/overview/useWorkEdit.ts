@@ -64,13 +64,20 @@ export function useWorkEdit(work: Work) {
     },
   })
 
-  /** Write one field; nothing, an empty word or `undefined`, empties it. */
-  const setField = (key: string, value: Meta[string]) => {
+  /** Write one field, and answer once it is written - a field that waits
+   *  on it keeps what was typed when it fails. Nothing, an empty word or
+   *  `undefined`, empties it. */
+  const saveField = (key: string, value: Meta[string]): Promise<void> => {
     const empty = value === '' || value === undefined || value === null
-    patch.mutate({ meta: { [key]: empty ? null : value } })
+    return patch.mutateAsync({ meta: { [key]: empty ? null : value } }).then(() => {})
   }
 
-  return { patch, setField }
+  /** The same, for a hand that does not wait: its failure is the toast's. */
+  const setField = (key: string, value: Meta[string]) => {
+    saveField(key, value).catch(() => undefined)
+  }
+
+  return { patch, saveField, setField }
 }
 
 /** The fields after a patch, the way the backend merges them. */

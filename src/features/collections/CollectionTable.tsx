@@ -153,7 +153,7 @@ function Row({ id, day, columns }: { id: string; day: string | null; columns: Me
           value={data.title}
           onCommit={(title) => {
             if (title === null || title.trim() === '') return false
-            patch.mutate({ title: title.trim() })
+            return patch.mutateAsync({ title: title.trim() }).then(() => {})
           }}
         />
       </TableCell>
@@ -202,7 +202,7 @@ function Row({ id, day, columns }: { id: string; day: string | null; columns: Me
           <Cell
             work={data}
             field={field}
-            onChange={(value) => patch.mutate({ meta: { [field.key]: value } })}
+            onChange={(value) => patch.mutateAsync({ meta: { [field.key]: value } }).then(() => {})}
           />
         </TableCell>
       ))}
@@ -219,11 +219,17 @@ function Cell({
 }: {
   work: Work
   field: MetaField
-  onChange: (value: string | number | null) => void
+  // The save, for a field to wait on: a failed one keeps what was typed.
+  onChange: (value: string | number | null) => Promise<void>
 }) {
   const { t } = useTranslation()
   const { config } = useProfile()
   const label = `${sayLabel(field.label)} · ${work.title}`
+  // A list or a bank keeps no typed words to hold: its failure is the
+  // toast's to say, and nothing waits on it.
+  const pick = (value: string | null) => {
+    onChange(value).catch(() => undefined)
+  }
   if ((field.kinds ?? []).length > 0 && !(field.kinds ?? []).includes(work.kind)) return null
   const stored = work.meta[field.key]
   // The bank's items, where they are written (v0.179): the table is where a
@@ -236,7 +242,7 @@ function Cell({
         label={label}
         labelHidden
         value={typeof stored === 'string' ? stored : null}
-        onCommit={onChange}
+        onCommit={pick}
       />
     )
   }
@@ -245,7 +251,7 @@ function Cell({
       return (
         <Select
           value={typeof stored === 'string' ? stored : ''}
-          onChange={(next) => onChange(next === '' ? null : next)}
+          onChange={(next) => pick(next === '' ? null : next)}
           options={(field.options ?? []).map((option) => ({
             value: option.key,
             label: sayLabel(option.label),

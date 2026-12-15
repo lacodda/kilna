@@ -15,12 +15,15 @@ import en from '@/i18n/locales/en.json'
 
 let workspace: Studio
 let written: WorkPatch[]
+/** How many writes the backend turns down before it takes one. */
+let refusing: number
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
   workspace = studio()
   written = []
+  refusing = 0
 })
 
 afterEach(() => {
@@ -52,6 +55,10 @@ async function openFields(workId: string, kind: string) {
     // emptying one - so the reads after the write see it.
     update_work: ({ id, patch }) => {
       const change = patch as WorkPatch
+      if (refusing > 0) {
+        refusing -= 1
+        throw new Error('the disk is full')
+      }
       written.push(change)
       const index = workspace.works.findIndex((w) => w.id === id)
       const work = workspace.works[index]!
@@ -209,5 +216,31 @@ describe('the emotional arc', () => {
         meta: { emotional_arc: [{ section: 'Verse', emotion: '', intensity: 5 }] },
       }),
     )
+  })
+
+  // v0.218 (8864 p.1): a failed save keeps what was typed, says so on the
+  // box, and the next Enter tries the same words again - the overview's
+  // boxes once put the old value back and the reader typed it all again.
+  it('keeps a number whose save failed, and Enter tries it again', async () => {
+    const widget = await openFields(IDS.song, 'Song')
+    const bpm = within(widget).getByRole('textbox', { name: 'BPM' })
+    refusing = 1
+
+    fireEvent.focus(bpm)
+    fireEvent.change(bpm, { target: { value: '104' } })
+    fireEvent.keyDown(bpm, { key: 'Enter' })
+    fireEvent.blur(bpm)
+
+    await waitFor(() => expect(bpm).toHaveAttribute('data-failed'))
+    expect(bpm).toHaveValue('104')
+    expect(written).toEqual([])
+
+    fireEvent.focus(bpm)
+    fireEvent.keyDown(bpm, { key: 'Enter' })
+    fireEvent.blur(bpm)
+
+    await waitFor(() => expect(written).toEqual([{ meta: { bpm: 104 } }]))
+    await waitFor(() => expect(bpm).not.toHaveAttribute('data-failed'))
+    expect(bpm).toHaveValue('104')
   })
 })

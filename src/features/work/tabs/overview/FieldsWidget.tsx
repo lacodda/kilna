@@ -32,7 +32,7 @@ export function FieldsWidget({ work }: { work: Work }) {
   const { t } = useTranslation()
   const profile = useProfile()
   const { presentation } = useLook()
-  const { patch, setField } = useWorkEdit(work)
+  const { patch, saveField } = useWorkEdit(work)
   const saveStatus = useSaveStatus(patch.isPending, patch.isError)
   // The next code of a numbered field (ADR 0059). The work's folder may be
   // named after it, so the folder is asked again.
@@ -73,7 +73,7 @@ export function FieldsWidget({ work }: { work: Work }) {
           fields={short}
           meta={work.meta}
           workId={work.id}
-          onChange={setField}
+          onChange={saveField}
           inline={line}
           onNumber={(key) => number.mutate(key)}
           numbering={number.isPending}

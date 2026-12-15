@@ -185,7 +185,8 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
             // nobody can find again.
             onCommit={(title) => {
               if (title === null || title.trim() === '') return false
-              if (title.trim() !== collection.title) edit.mutate({ title: title.trim() })
+              if (title.trim() !== collection.title)
+                return edit.mutateAsync({ title: title.trim() }).then(() => {})
             }}
             className="min-w-0 flex-1 [&_input]:text-base [&_input]:font-semibold"
           />
@@ -273,7 +274,8 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
               placeholder={t('collections.targetNone')}
               onCommit={(size) => {
                 if (size !== null && (!Number.isInteger(size) || size < 1)) return false
-                if (size !== collection.target_size) edit.mutate({ target_size: size })
+                if (size !== collection.target_size)
+                  return edit.mutateAsync({ target_size: size }).then(() => {})
               }}
               className="w-20"
             />
@@ -368,13 +370,14 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
         placeholder={t('collections.descriptionNone')}
         onCommit={(text) => {
           const next = text === null || text.trim() === '' ? null : text.trim()
-          if (next !== collection.description) edit.mutate({ description: next })
+          if (next !== collection.description)
+            return edit.mutateAsync({ description: next }).then(() => {})
         }}
       />
 
       <CollectionFields
         collection={collection}
-        onChange={(key, value) => edit.mutate({ meta: { [key]: value } })}
+        onChange={(key, value) => edit.mutateAsync({ meta: { [key]: value } }).then(() => {})}
       />
 
       <section className="flex flex-col gap-1.5">
