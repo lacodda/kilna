@@ -604,6 +604,7 @@
     "unscored": "Ещё не оценено — в очереди идёт последним.",
     "ready": "Готов к выходу",
     "notReadyHint": "Не хватает: {{list}}",
+    "notReadyCount": "Не хватает: {{count}}",
     "missingScore": "оценки",
     "preview": {
       "taken": "{{title}} уже стоит на этом дне",
@@ -2998,6 +2999,7 @@
       "build": "Сборка"
     },
     "tabs": "Вкладки карточки",
+    "showDetails": "Показать подробности карточки",
     "tabsBack": "К предыдущим вкладкам",
     "tabsMore": "К следующим вкладкам",
     "neighbours": {
@@ -6243,6 +6245,7 @@
     "showInCatalogue": "Показать в каталоге",
     "delete": "Удалить коллекцию",
     "addWork": "Добавить произведение",
+    "more": "Ещё",
     "held_one": "{{count}} произведение",
     "held_few": "{{count}} произведения",
     "held_many": "{{count}} произведений",
@@ -6327,6 +6330,7 @@
     "explainN_many": "{{label}} {{count}} фраз",
     "explainN_other": "{{label}} {{count}} фразы",
     "dictionary": "Словарь",
+    "inText": "Фразы",
     "search": "Поиск на любом языке",
     "insert": "Вставить у каретки",
     "addTitle": "Фраза для словаря",

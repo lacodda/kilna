@@ -49,6 +49,7 @@ import { StatusDot } from '@/components/ui/status-dot'
 import { CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
 import { ReadingText } from '@/features/work/tabs/versions/ReadingText'
 import { StressStrip } from '@/features/work/tabs/versions/StressStrip'
+import { ChecksBar, type Check } from '@/features/work/tabs/versions/ChecksBar'
 import { DictionaryPanel } from '@/features/work/tabs/versions/DictionaryPanel'
 import { PhraseStrip } from '@/features/work/tabs/versions/PhraseStrip'
 import { PhraseTip } from '@/features/work/tabs/versions/PhraseTip'
@@ -383,6 +384,68 @@ export function BodyPane({
       </div>
     )
 
+  // What the register says of this text, read or written: the spent terms it
+  // takes, strictest first. What the dictionary says of a text written out
+  // of it (v0.94). What a sung text says about its stresses: the words the
+  // singer may get wrong, each with its answers. And while it is written,
+  // the words it leans on. A check that found nothing is not offered.
+  const checks: Check[] = []
+  if (check !== undefined && check.terms.length > 0) {
+    checks.push({
+      key: 'register',
+      label: t('register.inText'),
+      count: check.terms.length,
+      body: <RegisterStrip check={check} />,
+    })
+  }
+  if (
+    composition !== null &&
+    check !== undefined &&
+    check.phrases.length + check.unknown.length > 0
+  ) {
+    checks.push({
+      key: 'phrases',
+      label: t('phrases.inText'),
+      count: check.phrases.length + check.unknown.length,
+      body: <PhraseStrip check={check} composition={composition} />,
+    })
+  }
+  if (singing && check !== undefined && check.stress.length > 0) {
+    checks.push({
+      key: 'stress',
+      label: t('versions.stress.title'),
+      count: check.stress.length,
+      body: (
+        <StressStrip
+          notes={check.stress}
+          onAnswer={answerNotes}
+          onAnswerAll={answerEvery}
+          onFind={find}
+          returnTo={box}
+        />
+      ),
+    })
+  }
+  if (reading === 'edit' && check !== undefined && check.repeats.length > 0) {
+    checks.push({
+      key: 'repeats',
+      label: t('versions.repeats'),
+      count: check.repeats.length,
+      body: (
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line px-3 py-1.5 text-xs text-dim">
+          {check.repeats.map((group, index) => (
+            <span
+              key={group.stem}
+              className={cn('rounded-sm px-1.5 py-px', `repeat-${index % REPEAT_TINTS}`)}
+            >
+              {group.word} ×{group.count}
+            </span>
+          ))}
+        </div>
+      ),
+    })
+  }
+
   const modes: { mode: Reading; icon: typeof Eye; label: string }[] = [
     { mode: 'view', icon: Eye, label: t('versions.view') },
     { mode: 'edit', icon: PenLine, label: t('versions.edit') },
@@ -398,9 +461,10 @@ export function BodyPane({
     >
       {/* Who and when take what the buttons leave, down to a floor; below it
           the buttons wrap under them, flush right, rather than being cut off
-          at the pane's edge. */}
+          at the pane's edge. The floor is low (v0.199): the name truncates
+          before the buttons leave their row. */}
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 border-b border-line px-2.5 py-1.5">
-        <div className="flex min-w-0 grow basis-40 items-center gap-2">
+        <div className="flex min-w-0 grow basis-24 items-center gap-2">
           {who}
           <SaveState
             savingLabel={t('save.saving')}
@@ -532,44 +596,9 @@ export function BodyPane({
         </Button>
       </div>
 
-      {/* What the register says of this text, read or written: the spent
-          terms it takes, strictest first. */}
-      {check !== undefined && check.terms.length > 0 && <RegisterStrip check={check} />}
-
-      {/* What the dictionary says of a text written out of it (v0.94): the
-          phrases it knows, and the tags to explain. */}
-      {composition !== null && check !== undefined && (
-        <PhraseStrip check={check} composition={composition} />
-      )}
-
-      {/* What a sung text says about its stresses, read or written: the
-          words the singer may get wrong, each with its answers. */}
-      {singing && check !== undefined && check.stress.length > 0 && (
-        <StressStrip
-          notes={check.stress}
-          onAnswer={answerNotes}
-          onAnswerAll={answerEvery}
-          onFind={find}
-          returnTo={box}
-        />
-      )}
-
-      {/* The words this text leans on, while it is being written. Nothing is
-          drawn when there are none: a strip saying "no repeats" would be a
-          strip taking the room the text wants. */}
-      {reading === 'edit' && check !== undefined && check.repeats.length > 0 && (
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line px-3 py-1.5 text-xs text-dim">
-          <span className="mr-1 font-medium">{t('versions.repeats')}</span>
-          {check.repeats.map((group, index) => (
-            <span
-              key={group.stem}
-              className={cn('rounded-sm px-1.5 py-px', `repeat-${index % REPEAT_TINTS}`)}
-            >
-              {group.word} ×{group.count}
-            </span>
-          ))}
-        </div>
-      )}
+      {/* What the checks found, on one line: each opened by a press, the
+          choice kept (v0.199). */}
+      <ChecksBar checks={checks} />
 
       {/* One scroller for both columns, so the two texts move together. The
           dictionary stands outside it, scrolling on its own. */}
@@ -662,7 +691,6 @@ function RegisterStrip({ check }: { check: TextCheck }) {
 
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line px-3 py-1.5 text-xs text-dim">
-      <span className="mr-1 font-medium">{t('register.inText')}</span>
       {check.terms.map((hit) => {
         const works = uses.get(hit.term_id)
         return (

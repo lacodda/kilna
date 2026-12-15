@@ -270,6 +270,34 @@ describe('the Versions tab', () => {
     expect(within(main).queryByRole('button', { name: en.versions.setMain })).toBeNull()
   })
 
+  it('narrows the list to names while a review stands beside the text (v0.199)', async () => {
+    const workspace = studio()
+    workspace.versions.push({
+      id: 'v-lanterns-review',
+      work_id: IDS.song,
+      trial_id: null,
+      role: 'review',
+      revision: 2,
+      label: null,
+      meta: {},
+      parent_version_id: null,
+      created_at: NOW,
+      body: 'The chorus lands; the verse wanders.',
+    })
+    mockBackend(answersFor(workspace))
+    const { main } = await openVersions()
+    expect(await within(main).findByText('The chorus lands; the verse wanders.')).toBeVisible()
+
+    // Three columns in one tab: the rows keep their names and give up the
+    // compare buttons, so the text keeps the most of the width.
+    expect(within(main).queryAllByRole('button', { name: en.versions.compare })).toEqual([])
+
+    fireEvent.click(within(main).getByRole('button', { name: en.versions.commentaryBeside }))
+    expect(
+      within(main).getAllByRole('button', { name: en.versions.compare }).length,
+    ).toBeGreaterThan(0)
+  })
+
   it('offers the invitation, not a form, in a role of commentary with nothing in it', async () => {
     const { main } = await openVersions()
     const lanes = within(main).getByRole('group', { name: en.versions.lanes })

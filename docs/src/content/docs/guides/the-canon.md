@@ -194,7 +194,7 @@ passport's **Quotas** section, each a rule a machine can measure:
 
 **Check** beside the section measures the whole space; **Check the month's
 quotas** in the calendar's menu measures the month on screen, and **Check
-quotas** under a collection its works. A month holds the works with a day in
+quotas** under a collection's **More** its works. A month holds the works with a day in
 it and, since v0.179, the ones with no day yet whose collection is that
 month's. Each breach names the rule, the work
 - or the works together - what was measured and what the rule wants. A

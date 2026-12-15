@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { Link } from 'react-router'
 import { save } from '@tauri-apps/plugin-dialog'
-import { ArrowLeft, Pencil, Star } from 'lucide-react'
+import { ArrowLeft, ChevronDown, Pencil, Star } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { FolderMove, MetaField, ProfileConfig, Work } from '@/lib/api/types'
 import { exportParcel, parcelFileName, workMarkdown, writeTextFile } from '@/lib/api/data'
@@ -69,6 +69,8 @@ interface Props {
    * and the fields fold away, and the name, the actions and the tabs stand.
    */
   folded?: boolean
+  /** Open a folded header by hand: a tab of text opens with it folded. */
+  onUnfold?: () => void
 }
 
 /**
@@ -107,7 +109,8 @@ function BackLink() {
   )
 }
 
-export function CardHeader({ work, tabs, counts, onDelete, folded = false }: Props) {
+export function CardHeader({ work, tabs, counts, onDelete, folded = false, onUnfold }: Props) {
+  const { t } = useTranslation()
   const cover = useCovers().get(work.id)
   // Folding is a height, so it can be eased; not under reduced motion.
   const easing =
@@ -143,6 +146,19 @@ export function CardHeader({ work, tabs, counts, onDelete, folded = false }: Pro
               for, not what tells you whose card this is. The way to the
               next work of the list stands before them (v0.196). */}
           <span className="ml-auto flex items-center gap-2">
+            {/* What folded away is one press from coming back (v0.199): a
+                tab of text opens with the header folded. */}
+            {folded && onUnfold !== undefined && (
+              <Button
+                variant="icon"
+                size="icon-sm"
+                title={t('card.showDetails')}
+                aria-label={t('card.showDetails')}
+                onClick={onUnfold}
+              >
+                <ChevronDown aria-hidden />
+              </Button>
+            )}
             <Neighbours workId={work.id} />
             <HeaderActions work={work} onDelete={onDelete} />
           </span>

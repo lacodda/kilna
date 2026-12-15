@@ -342,7 +342,9 @@ there and the glyph on what is not. A gap is a button to where it is closed -
 a field to its box right below, a version to the Versions tab, the score to
 the Score tab, the cover to the Cover tab (to Files for a kind that builds no
 cover of its own). The dashboard's cards for releases that are close and not
-ready open on the same tab.
+ready open on the same tab. The release's own row counts the gaps -
+*Missing: 2* - and leaves naming them to the checklist under it; a pointer
+resting on the count reads the names.
 
 **The colour belongs to the deadline, not to the gap.** The same missing
 style prompt is a quiet grey note in the queue or a month out, amber inside a

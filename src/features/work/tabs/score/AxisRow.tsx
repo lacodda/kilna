@@ -57,12 +57,13 @@ export function AxisRow({ axis, value, onChange, threshold, trend }: Props) {
           </span>
         </b>
         {/* The question the axis asks, in the open. It used to be a tooltip,
-            which is the same as not being there - but wrapping it made a
-            six-axis card taller than the screen, and scoring is a judgement
-            you make by looking at all the axes at once. One line, with the
-            whole of it on hover. */}
+            which is the same as not being there - but wrapping it whole made
+            a six-axis card taller than the screen, and scoring is a judgement
+            you make by looking at all the axes at once. Two lines at most
+            (v0.199: one line kept 192 pixels of a question that wanted up to
+            570), with the whole of it on hover. */}
         {description !== '' && (
-          <span className="block truncate text-xs text-faint" title={description}>
+          <span className="line-clamp-2 text-xs text-faint" title={description}>
             {description}
           </span>
         )}
@@ -80,12 +81,13 @@ export function AxisRow({ axis, value, onChange, threshold, trend }: Props) {
         />
 
         {/* What the mark under consideration means, when the craft has said.
-            The line keeps its row whether or not it has anything to say.
+            The lines keep their room - two of them since v0.199, so a long
+            reason is read whole - whether or not there is anything to say.
             Appearing on hover pushed the axes below out from under the
             pointer, the hover ended, the line went, the axes came back under
             the pointer - a strobe. */}
         <span
-          className="block h-4 truncate text-xs leading-4 text-dim"
+          className="line-clamp-2 h-8 text-xs leading-4 text-dim"
           title={rubric === undefined ? undefined : sayLabel(rubric.label)}
         >
           {rubric === undefined ? (
@@ -145,7 +147,7 @@ export function AxisGrid({ empty, children }: { empty: boolean; children: ReactN
   }
 
   return (
-    <div className="grid items-center gap-x-3 gap-y-2.5 sm:grid-cols-[minmax(10rem,12rem)_minmax(0,1fr)_auto]">
+    <div className="grid items-center gap-x-3 gap-y-2.5 sm:grid-cols-[minmax(10rem,16rem)_minmax(0,1fr)_auto]">
       {children}
     </div>
   )

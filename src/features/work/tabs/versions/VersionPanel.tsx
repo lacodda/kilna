@@ -213,6 +213,10 @@ export function VersionPanel({ workId }: Props) {
   // What was written about the open revision, and - in a lane of commentary -
   // the revision a review is about. See `lib/commentary`.
   const comments = commentaryOn(all, roles, openSummary)
+  // A review standing beside the text (v0.199): the list steps back first,
+  // and the text keeps the larger share of what is left - beside a review it
+  // had 320 pixels of 1200, its buttons in three rows.
+  const beside = comments.length > 0 && besideShown && openSummary !== null
   const subject = commentaryLane ? subjectOf(all, roles, openSummary) : null
 
   // The version beside the open one, when one was picked. A pick that no
@@ -408,6 +412,7 @@ export function VersionPanel({ workId }: Props) {
               />
             }
             commentary={commentaryLane}
+            narrow={beside}
             scores={scores}
             openId={openId}
             comparedId={againstId}
@@ -628,26 +633,36 @@ export function VersionPanel({ workId }: Props) {
     // the column. The one on the stage is drawn there instead, through a
     // portal that keeps its state here.
     <div className="flex min-h-0 min-w-0 flex-1 gap-2.5">
-      {staged === 'text' ? <Stage onClose={() => setStaged(null)}>{textPane}</Stage> : textPane}
-      {comments.length > 0 && besideShown && openSummary !== null && (
-        <Commentary
-          workId={workId}
-          roles={roles}
-          comments={comments}
-          revision={openSummary.revision}
-          staged={staged === 'comment'}
-          onStage={(on) => setStaged(on ? 'comment' : null)}
-        />
+      <div className="flex min-h-0 min-w-0 flex-[5] flex-col">
+        {staged === 'text' ? <Stage onClose={() => setStaged(null)}>{textPane}</Stage> : textPane}
+      </div>
+      {beside && (
+        <div className="flex min-h-0 min-w-0 flex-[3] flex-col">
+          <Commentary
+            workId={workId}
+            roles={roles}
+            comments={comments}
+            revision={openSummary.revision}
+            staged={staged === 'comment'}
+            onStage={(on) => setStaged(on ? 'comment' : null)}
+          />
+        </div>
       )}
     </div>
   )
 
   // The list keeps its width at every window width, as in the mockup: a list
   // stacked above the text on a narrow window was a second layout for the
-  // same tab.
+  // same tab. With commentary beside the text it gives way first (v0.199),
+  // down to the rail's width: three columns left the text 320 pixels of 1200.
   return (
     <>
-      <ListDetail open={showForm || openSummary !== null} list={list} detail={detail} />
+      <ListDetail
+        open={showForm || openSummary !== null}
+        width={beside ? 'rail' : 'list'}
+        list={list}
+        detail={detail}
+      />
       {composing && composition !== undefined && (
         <ComposeDialog
           open

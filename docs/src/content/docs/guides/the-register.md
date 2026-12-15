@@ -90,13 +90,14 @@ it is written is checked for the lyric's terms alone.
 
 ## In every text
 
-Under a version's toolbar a strip lists the terms of the register this text
-takes — *тень ×3* — banned first, and each term is marked where it stands:
+Under a version's toolbar, **In the register** counts the terms of the
+register this text takes; open it to list them — *тень ×3* — banned first. Each
+term is marked in the text where it stands, open or not:
 a banned term with a wavy line, a limited one underlined, a rare one dotted.
 The number after a term is how many works carry it across the workspace.
 Click a term to open it in the register.
 
-The strip is there whether you are reading or writing. While you write, the
+The count is there whether you are reading or writing. While you write, the
 [repeated words](/kilna/guides/writing-a-version/#repeated-words) are tinted
 as well, and both marks can sit on one word.
 

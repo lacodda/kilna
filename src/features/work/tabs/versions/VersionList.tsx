@@ -44,6 +44,10 @@ interface Props {
    *  neither a draft nor commentary - a style prompt (v0.100.3). */
   onMakeMain?: (id: string) => void
   onDelete: (id: string) => void
+  /** The list has stepped back for a review beside the text (v0.199): the
+   *  rows keep the name and the marks, and comparing is left to the text's
+   *  own control. */
+  narrow?: boolean
   /** Start a new draft from this version's body. */
   onDeriveFrom: (id: string) => void
 }
@@ -76,6 +80,7 @@ export function VersionList({
   onMakeCurrent,
   onMakeMain,
   onDelete,
+  narrow = false,
   onDeriveFrom,
 }: Props) {
   const { t } = useTranslation()
@@ -221,22 +226,12 @@ export function VersionList({
               // is narrow, and a line that truncates loses its tail, so the
               // date of a named version comes last.
               description={
+                // The marks lead the second line rather than ending the
+                // first (v0.199): beside the name they took its width, and a
+                // narrow list read "1…" for the current version's name.
                 <span className="font-mono">
-                  {change !== null && (
-                    <>
-                      <span className="text-good">+{change.added}</span>{' '}
-                      <span className="text-bad">−{change.removed}</span>
-                      {' · '}
-                    </>
-                  )}
-                  {size}
-                  {version.label !== null && ` · ${day}`}
-                </span>
-              }
-              end={
-                <>
                   {(version.is_current || version.is_main) && (
-                    <span className="rounded bg-accent-soft px-1 text-2xs font-semibold uppercase tracking-caption text-accent-2">
+                    <span className="mr-1.5 rounded bg-accent-soft px-1 text-2xs font-semibold uppercase tracking-caption text-accent-2">
                       {t(version.is_current ? 'versions.current' : 'versions.main')}
                     </span>
                   )}
@@ -247,13 +242,22 @@ export function VersionList({
                       other meant remembering a revision number across a tab. */}
                   {score !== undefined && (
                     <span
-                      className="rounded bg-soft px-1 font-mono text-2xs font-semibold text-text"
+                      className="mr-1.5 rounded bg-soft px-1 text-2xs font-semibold text-text"
                       title={t('versions.scored', { score })}
                     >
                       {score}
                     </span>
                   )}
-                </>
+                  {change !== null && (
+                    <>
+                      <span className="text-good">+{change.added}</span>{' '}
+                      <span className="text-bad">−{change.removed}</span>
+                      {' · '}
+                    </>
+                  )}
+                  {size}
+                  {version.label !== null && ` · ${day}`}
+                </span>
               }
             >
               {/* The revision's number is at the start already; an unnamed
@@ -269,7 +273,7 @@ export function VersionList({
                 in a row - while the others change what the history holds, and a
                 row that carried all four of them left no width for the name of
                 the version. */}
-            {!isOpen && (
+            {!isOpen && !narrow && (
               <Button
                 variant={isCompared ? 'soft' : 'icon'}
                 size="icon-sm"

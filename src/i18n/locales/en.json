@@ -541,6 +541,7 @@
     "unscored": "Not scored yet, so it sorts last in the queue.",
     "ready": "Ready to go out",
     "notReadyHint": "Missing: {{list}}",
+    "notReadyCount": "Missing: {{count}}",
     "missingScore": "a score",
     "preview": {
       "taken": "{{title}} is already on this day",
@@ -2728,6 +2729,7 @@
       "build": "Build"
     },
     "tabs": "The card's tabs",
+    "showDetails": "Show the card's details",
     "tabsBack": "Earlier tabs",
     "tabsMore": "More tabs",
     "neighbours": {
@@ -5854,6 +5856,7 @@
     "showInCatalogue": "Show in the catalogue",
     "delete": "Delete collection",
     "addWork": "Add a work",
+    "more": "More",
     "held_one": "{{count}} work",
     "held_other": "{{count}} works",
     "goalTitle": "Goal",
@@ -5924,6 +5927,7 @@
     "explainN_one": "{{label}} {{count}} phrase",
     "explainN_other": "{{label}} {{count}} phrases",
     "dictionary": "Dictionary",
+    "inText": "Phrases",
     "search": "Search in any language",
     "insert": "Put it in at the caret",
     "addTitle": "A phrase for the dictionary",

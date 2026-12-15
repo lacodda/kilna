@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ListChecks, ListFilter, Plus, Sparkles, X } from 'lucide-react'
+import { ChevronDown, Plus, Sparkles, X } from 'lucide-react'
 import { createChat, startRun } from '@/lib/api/assistant'
 import { deleteCollection, updateCollection } from '@/lib/api/collections'
 import type { Collection, CollectionPatch, ScoredWork } from '@/lib/api/types'
@@ -22,6 +22,7 @@ import { labelOf, say as sayLabel, useProfile, vocabularyOf } from '@/lib/usePro
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { InlineField, numberCodec } from '@/components/ui/inline-field'
 import { Progress } from '@/components/ui/progress'
@@ -214,19 +215,15 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
           />
         </>
       }
+      // One row of buttons (v0.199): the two that make something, the
+      // plugins' batch, and the rest under "More" - seven buttons wrapped
+      // into two rows took the height the list of works is read in. Showing
+      // the works in the catalogue is in the head's menu.
       foot={
         <>
           <Button size="sm" onClick={() => setPicking(true)} disabled={add.isPending}>
             <Plus aria-hidden />
             {t('collections.addWork')}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={showInCatalogue}>
-            <ListFilter aria-hidden />
-            {t('collections.showInCatalogue')}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => setChecking(true)}>
-            <ListChecks aria-hidden />
-            {t('quota.checkCollection')}
           </Button>
           {order.length > 0 && (
             <Button
@@ -241,12 +238,17 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
           )}
           {/* A plugin's batch command over the collection's works (v0.155). */}
           <BulkPlugins workIds={order} inBar={false} />
-          <Button size="sm" variant="ghost" onClick={() => setSorting(true)}>
-            {t('matcher.open')}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => setPublishing(true)}>
-            {t('studio.open')}
-          </Button>
+          <Menu>
+            <MenuTrigger render={<Button size="sm" variant="ghost" />}>
+              {t('collections.more')}
+              <ChevronDown aria-hidden />
+            </MenuTrigger>
+            <MenuPopup align="start" side="top">
+              <MenuItem onClick={() => setChecking(true)}>{t('quota.checkCollection')}</MenuItem>
+              <MenuItem onClick={() => setSorting(true)}>{t('matcher.open')}</MenuItem>
+              <MenuItem onClick={() => setPublishing(true)}>{t('studio.open')}</MenuItem>
+            </MenuPopup>
+          </Menu>
           <span className="ml-auto font-mono text-xs text-faint">
             {t('collections.held', { count: progress.held })}
           </span>
@@ -258,6 +260,8 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-3">
         <section className="flex flex-col gap-2 rounded-lg border border-line p-3">
           <h2 className="caption">{t('collections.goalTitle')}</h2>
+          {/* The size and the day on one line (v0.199): stacked, the goal
+              took 196 pixels beside a verdict of one line. */}
           <div className="flex flex-wrap items-end gap-3">
             <InlineField
               label={t('collections.target')}
@@ -268,7 +272,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
                 if (size !== null && (!Number.isInteger(size) || size < 1)) return false
                 if (size !== collection.target_size) edit.mutate({ target_size: size })
               }}
-              className="w-28"
+              className="w-20"
             />
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="caption">{t('collections.due')}</span>
@@ -280,7 +284,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
                   }}
                   placeholder={t('collections.dueNone')}
                   aria-label={t('collections.due')}
-                  className="w-36"
+                  className="w-32"
                 />
                 {collection.due_on !== null && (
                   <Button

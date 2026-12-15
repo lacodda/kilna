@@ -92,6 +92,20 @@ describe('the checklist of a release', () => {
     ])
   })
 
+  it('counts the gaps on its row and leaves naming them to the list (v0.199)', async () => {
+    workspaceWith(UNREADY)
+    const { main } = await overviewOf(IDS.video)
+
+    // The row says how many; the names are the checklist's, and the chip's
+    // title for a pointer that stops on it.
+    const chip = within(main).getByText(en.calendar.notReadyCount.replace('{{count}}', '2'))
+    expect(chip).toHaveAttribute(
+      'title',
+      en.calendar.notReadyHint.replace('{{list}}', 'a cover, Description'),
+    )
+    expect(within(main).queryByText(/^Missing: .*,/)).toBeNull()
+  })
+
   it('takes a field to its box, and the cover to the tab it is made on', async () => {
     workspaceWith(UNREADY)
     const { client, main } = await overviewOf(IDS.video)

@@ -195,7 +195,7 @@ A style already chosen when its set is switched off stays chosen - the
 choice is yours until you make another - and is said where it is used: the
 cover, the frame and a scene's frame say that it is of a set switched off,
 and still put it in the prompt; a phrase of it in a style text is marked in
-the strip of known phrases.
+the list of known phrases, which **Phrases** over the text opens.
 
 A card has two controls of its own over its top. The **star** marks a
 favorite: favorites come first in every picker, right after the channel's
