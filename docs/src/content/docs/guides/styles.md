@@ -183,6 +183,20 @@ keeps a registry of their own runs `node tools/style-registry.mjs` after
 editing a pack: it writes each pack's digest, count and date into
 `index.json` (`--check` says what is out of date).
 
+**The standard a description is written to.** Since v0.205 every style kilna
+ships - the starter set and each pack of the snapshot - is read against the
+standard of the style catalogue: an image style names its medium, light and
+grain at length and says what it must not turn into; a layer of the picture
+starts with the name of its layer (`LIGHTING:`, `MOTION:`); lettering keeps
+the `[, in {ink}]` slot and stays legible; a ground says what is not there;
+an accent gives its colour as `#RRGGBB`; the dressing holds each caption in
+brackets; a movement says how often it comes and what stays still; a sound is
+production tags with its explanation in both languages and when to reach for
+it, naming no artist. Every style that misses a point is listed under it in
+`src-tauri/tests/golden/style-standard.txt`, so a change that makes the
+shipped words better or worse shows as a diff of that list in the commit
+that makes it.
+
 ## Sets, stars and the switch
 
 Every style kilna ships is filed under a **set** - since v0.132 the
