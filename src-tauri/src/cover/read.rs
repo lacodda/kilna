@@ -1754,7 +1754,7 @@ mod tests {
         assert!(
             view.prompts
                 .picture
-                .contains("STYLE: neo-traditional tattoo art"),
+                .contains("STYLE: neo-traditional tattoo flash"),
             "still in the prompt"
         );
     }
@@ -1806,14 +1806,14 @@ mod tests {
         );
         for part in [
             "FRAME: a wide 16:9 cover.",
-            "STYLE: neo-traditional tattoo art",
+            "STYLE: neo-traditional tattoo flash",
             "HERO: a small woman with a red scarf.",
             "SCENE: she waits at the end of a pier.",
             "PALETTE: Ink black (#0E0D10) sets the picture's main colours and mood",
             "DETAIL: a small black cat hides somewhere.",
             "CHANNEL MARK: a cat head with a tear in its eye, hidden somewhere in the picture, small.",
             "TITLE: the words \"Northern Light\", spelled exactly, set huge across the full width of the top of the frame, behind the hero's head",
-            "dry-brush hand lettering with rough bristle texture, fast strokes and ink splatter, in off-white.",
+            "scattered ink splatter around the edges, in off-white; strokes stay confident",
             "Accent colour: hot pink (#FF2E63), used for highlights",
         ] {
             assert!(picture.contains(part), "`{part}` in: {picture}");
@@ -2492,7 +2492,7 @@ mod tests {
         let built = scene_view(&stage.conn, &scene.id).unwrap();
         let still = built.still.unwrap();
         assert!(
-            still.contains("STYLE: neo-traditional tattoo art"),
+            still.contains("STYLE: neo-traditional tattoo flash"),
             "the clip's style: {still}"
         );
         assert!(
@@ -2568,7 +2568,7 @@ mod tests {
             "{still}"
         );
         assert!(
-            still.contains("STYLE: neo-traditional tattoo art"),
+            still.contains("STYLE: neo-traditional tattoo flash"),
             "the clip's style"
         );
         assert!(

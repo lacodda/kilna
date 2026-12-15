@@ -4049,7 +4049,7 @@
         "ru": "Нео-трад"
       },
       "family": "tattoo",
-      "description": "STYLE: neo-traditional tattoo art rendered as a highly detailed digital painting, like a premium tattoo flash. Bold black ink outlines with varied line weight, rich painterly shading with soft gradients and fine hatching, glossy highlights, jewel-tone colours (deep violet, magenta, teal, warm gold) against deep blacks.",
+      "description": "STYLE: neo-traditional tattoo flash painted in layered digital ink on pale skin-toned paper: bold black outlines with deliberate swelling and tapering line weight, painterly gradient shading built from fine hatching, crisp glossy white highlight dashes, saturated jewel-tone fills of deep violet, magenta, teal and warm gold set against dense solid blacks, clean ornamental filler motifs such as roses, daggers and serpents. Avoid photoreal skin rendering, 3D plastic CGI gloss, soft airbrushed blur or watercolour bleeding.",
       "when": "Heroic or tender songs with one strong central figure; works on light and paper grounds.",
       "colours": [
         "#5B2A86",
@@ -4066,7 +4066,7 @@
         "ru": "Ч/б реализм"
       },
       "family": "tattoo",
-      "description": "STYLE: photorealistic black-and-grey tattoo art, like a masterpiece by a top realism tattoo artist. Smooth grey-wash gradients, deep velvety blacks, crisp white highlights, fine stippling, sculptural lighting, realistic proportions, no cartoon features. Only ONE accent colour in the whole image, used sparingly.[ The one accent colour is {accent}.]",
+      "description": "STYLE: photorealistic black-and-grey tattoo realism worked as needle-and-wash on skin: smooth diluted grey-wash gradients, deep velvety solid blacks, crisp scalpel-white highlights left as bare skin, fine stippled transitions and sculptural single-source lighting that models form like carved stone. Neutral graphite greys and ink black with a tendency to cool tone, used with only one sparing accent. [ The one accent colour is {accent}.] Avoid cartoon outlines, flat colour fills, sepia tint or glossy digital airbrush sheen.",
       "when": "Serious, weighty songs; when the face must carry the feeling.",
       "colours": [
         "#121114",
@@ -4082,7 +4082,7 @@
         "ru": "Трэш-полька"
       },
       "family": "tattoo",
-      "description": "STYLE: trash polka tattoo art: a realistic black-and-grey collage combined with bold red brush strokes, smears and splatters, thick red bars and circles, torn geometric shapes, abstract marks that look like torn newspaper print (no readable words), rough ink textures. Strictly black, grey and signal red. Aggressive, graphic, avant-garde.",
+      "description": "STYLE: trash polka tattoo collage on skin: a realistic black-and-grey photographic fragment fused with bold red brush strokes, smears and splatters, thick red bars and circles, torn geometric shapes, abstract torn-newsprint marks in coarse halftone, rough dry ink texture and scratchy pen scrawl, hard graphic contrast. Strictly black, grey, off-white and one signal red. Avoid soft pastel colour, clean vector shapes, glossy 3D rendering or tidy symmetrical ornament.",
       "when": "Loud, angry or fractured songs; collage-like lyrics; paper and cream grounds.",
       "colours": [
         "#121114",
@@ -4098,7 +4098,7 @@
         "ru": "Олд-скул"
       },
       "family": "tattoo",
-      "description": "STYLE: American traditional (old-school) tattoo flash: bold black outlines, a limited solid palette of red, yellow, green and black, simple confident shading, classic motifs like swallows, roses, anchors, daggers and ribbon banners woven into the scene.",
+      "description": "STYLE: American traditional old-school tattoo flash in hand-inked style: heavy uniform black outlines of constant weight, a limited solid palette of saturated red, mustard yellow, kelly green and black, simple confident whip shading and flat packed colour with no gradients, slightly worn pigment on aged flash-sheet paper, classic motifs like swallows, roses and daggers as a light hint. Avoid painterly gradients, photorealistic shading, 3D gloss or thin delicate linework.",
       "when": "Songs about loyalty, the road, the sea, a keepsake; cream and kraft grounds.",
       "colours": [
         "#C8352E",
@@ -4115,7 +4115,7 @@
         "ru": "Ирэдзуми"
       },
       "family": "tattoo",
-      "description": "STYLE: traditional Japanese irezumi tattoo art and ukiyo-e woodblock print: bold confident outlines, flat traditional colours (vermilion, indigo, ochre, jade green) with subtle gradients, stylized waves, swirling clouds, wind bars and falling leaves woven around the hero. Strong graphic poster composition.",
+      "description": "STYLE: traditional Japanese irezumi tattoo art in the manner of an Edo ukiyo-e woodblock print: bold confident keyblock outlines, flat mineral colours of vermilion, indigo, ochre and jade green with soft bokashi gradients, stylized rolling waves, swirling clouds, wind bars and falling leaves, subtle washi paper fibre and slight block registration drift. Avoid Western painterly shading, photoreal skin, neon colour, 3D rendering or tapering Art Nouveau curves.",
       "when": "Songs of water, wind, fate and struggle; strong movement around the hero.",
       "colours": [
         "#C8352E",
@@ -4132,7 +4132,7 @@
         "ru": "Орнаментальный блэкворк"
       },
       "family": "tattoo",
-      "description": "STYLE: ornamental blackwork tattoo: solid black fills, dotwork stippling, a geometric mandala ring and lace filigree around the hero, bold negative space, pure black ink with one small touch of accent colour.[ The one accent colour is {accent}.]",
+      "description": "STYLE: ornamental blackwork tattoo in pure ink on skin: solid saturated black fills, meticulous dotwork stippling, fine-needle linework of mandala rings and lace filigree, bold negative space left as bare skin, slight ink pooling at line starts, no tonal gradient. Black ink with one small touch of accent. [ The one accent colour is {accent}.] No colour beyond the single accent, no grey wash, no tint, no photoreal shading or glossy rendering.",
       "when": "Ritual, cyclical or meditative songs; light grounds.",
       "colours": [
         "#121114",
@@ -4150,7 +4150,7 @@
         "ru": "Гравюра"
       },
       "family": "classic",
-      "description": "STYLE: fine-line engraving and etching, like Gustave Doré's book illustrations or Albrecht Dürer's woodcuts, reinterpreted as blackwork tattoo art. Dense cross-hatching, stippling and contour lines in pure black ink, dramatic chiaroscuro. One flat block of accent colour behind the hero; everything else is black ink.[ The one accent colour is {accent}.]",
+      "description": "STYLE: fine-line copperplate engraving and etching reinterpreted as blackwork tattoo: dense cross-hatching, stippling and swelling contour lines cut in pure black ink, dramatic chiaroscuro from hatch density, crisp burin-sharp line ends on off-white ground, with one flat block of accent colour behind the figure. [ The one accent colour is {accent}.] No colour beyond the single accent block, no grey wash, no tint, no soft gradients or digital airbrushing.",
       "when": "Epic, mythic or literary songs; paper, cream and kraft grounds.",
       "colours": [
         "#121114",
@@ -4169,7 +4169,7 @@
         "ru": "Тёмное масло"
       },
       "family": "classic",
-      "description": "STYLE: dark fantasy oil painting with baroque chiaroscuro, like an old master painting of a mythological scene: thick visible brushstrokes, rich glazes, one dramatic light source, deep shadows, gilded highlights, museum-quality realism.",
+      "description": "STYLE: dark fantasy oil painting on primed canvas in a baroque tenebrist manner: thick visible impasto brushstrokes, translucent layered glazes, fine craquelure in varnish, one dramatic candle-like light source raking across form, deep umber shadows swallowing the edges, gilded warm highlights. Palette of burnt umber, raw sienna, lead white, deep crimson and tarnished gold. Avoid glossy digital concept-art polish, airbrushed smoothness, neon colour or flat cel shading.",
       "when": "Grave, tragic or sacred songs; dark grounds.",
       "colours": [
         "#1A1410",
@@ -4186,7 +4186,7 @@
         "ru": "Витраж"
       },
       "family": "classic",
-      "description": "STYLE: Gothic stained-glass window: the scene is built from glowing pieces of coloured glass (ruby, cobalt, emerald, amber) joined by thick black lead lines, backlit with luminous light, with fine painted details on the glass.",
+      "description": "STYLE: Gothic stained-glass window made of cut pieces of coloured pot-metal glass held by thick black lead cames: ruby, cobalt, emerald and amber panes with uneven bubbly translucency, fine grisaille paint detailing on the glass, strong backlight glowing through the panes and casting soft coloured bloom, flat leaded zones with no perspective depth. Avoid soft gradients across a pane, photoreal 3D rendering, thin outlines instead of lead, or opaque paint fills.",
       "when": "Songs of faith, hope and light through darkness.",
       "colours": [
         "#9B1B30",
@@ -4203,7 +4203,7 @@
         "ru": "Модерн"
       },
       "family": "classic",
-      "description": "STYLE: Art Nouveau poster in the manner of Alphonse Mucha: elegant flowing outlines, a large ornamental circular halo behind the hero, decorative floral borders, muted gold, sage, dusty rose and cream, soft flat shading.",
+      "description": "STYLE: Art Nouveau lithographic poster printed in several flat stone-drawn colour passes on cream paper: elegant flowing whiplash outlines of even brown-black weight, a large ornamental circular halo, decorative floral borders, soft flat tonal shading, subtle paper grain and slight registration offset. Palette of muted gold, sage, dusty rose and cream. Avoid hard digital gradients, glossy 3D rendering, neon colour or heavy black comic outlines.",
       "when": "Gentle, romantic or seasonal songs; one graceful figure.",
       "colours": [
         "#A7B59B",
@@ -4220,7 +4220,7 @@
         "ru": "Золотая мозаика"
       },
       "family": "classic",
-      "description": "STYLE: Gustav Klimt golden period: realistic, delicately painted faces and hands surrounded by flat decorative gold-leaf mosaics, spirals, eye motifs and geometric patterns, shimmering metallic gold with small jewel-coloured accents.",
+      "description": "STYLE: Vienna Secession golden-period painting in oil with real gold leaf on canvas: delicately modelled soft faces and hands surrounded by flat decorative gold-leaf mosaics, spirals, eye motifs and geometric patterns of tiny square tesserae, crackled shimmering metallic gold catching raking light, small jewel-coloured enamel accents of turquoise, ruby and emerald. Avoid glossy digital gradients, 3D metallic rendering, comic outlines or photoreal depth of field.",
       "when": "Love songs, intimacy, two figures close together.",
       "colours": [
         "#C9A227",
@@ -4236,7 +4236,7 @@
         "ru": "Лаковая миниатюра"
       },
       "family": "classic",
-      "description": "STYLE: Russian lacquer miniature painting: a glossy pitch-black lacquer ground, extremely fine tempera brushwork, elongated elegant figures, a flowing folk-tale landscape, ornate gold-leaf filigree and hair-thin gold highlights, rich vermilion, emerald and ochre.",
+      "description": "STYLE: Russian lacquer miniature painted in egg tempera on a glossy pitch-black lacquered papier-mache ground: extremely fine sable-brush strokes, elongated elegant figures, a flowing folk-tale landscape, ornate gold-leaf filigree and hair-thin gold highlights, mirror-like varnish sheen with tiny dust-free depth. Palette of vermilion, emerald and ochre glowing from the black. Avoid photoreal rendering, thick impasto, soft airbrushed gradients or pale paper grounds.",
       "when": "Fairy-tale, folk or story songs; a whole little world in one picture.",
       "colours": [
         "#0B0A0A",
@@ -4253,7 +4253,7 @@
         "ru": "Лубок"
       },
       "family": "classic",
-      "description": "STYLE: Russian lubok folk print: a naive hand-carved woodcut with bold black lines, hand-coloured in flat patches of red, yellow and green that slightly miss the outlines, decorative borders, playful storytelling composition.",
+      "description": "STYLE: Russian lubok folk print: a naive hand-carved woodcut printed in bold uneven black lines on coarse grey paper, hand-coloured afterwards in flat patches of red, yellow and green that slightly miss the outlines, wobbly carved contours, rough ink coverage with paper showing through, decorative borders, no tonal gradation. Avoid refined digital linework, smooth gradients, photoreal shading or precise vector fills.",
       "when": "Ironic, playful or folk songs; a story told in one frame.",
       "colours": [
         "#C8352E",
@@ -4270,7 +4270,7 @@
         "ru": "Ксилография"
       },
       "family": "classic",
-      "description": "STYLE: medieval woodcut and linocut relief print: bold gouged lines, rough black ink, carved texture, strong black-and-white shapes with one flat spot colour.[ The one accent colour is {accent}.]",
+      "description": "STYLE: medieval woodcut and linocut relief print inked by hand on rough paper: bold gouged lines, uneven black ink with speckled voids, visible carved chisel texture and wood grain, strong black-and-white shapes with one flat spot colour printed slightly off register. [ The one accent colour is {accent}.] No colour beyond the single spot colour, no grey tones, no tint, no smooth digital gradients or fine pen hatching.",
       "when": "Raw, earthy or old-sounding songs; cream and kraft grounds.",
       "colours": [
         "#121114",
@@ -4289,7 +4289,7 @@
         "ru": "Рукописная миниатюра"
       },
       "family": "classic",
-      "description": "STYLE: a modern take on an illuminated manuscript: an ornate border, heraldic crests, gargoyles and griffins as marginalia, gold leaf with chrome accents, distressed parchment and halftone texture, one accent colour.[ The one accent colour is {accent}.]",
+      "description": "STYLE: a modern take on an illuminated manuscript painted in gouache on distressed vellum: an ornate border, heraldic crests, gargoyles and griffins as marginalia, burnished gold leaf with chrome accents, fine pen contour lines, stained parchment with halftone texture and ink foxing, one accent colour. [ The one accent colour is {accent}.] Avoid glossy 3D rendering, soft digital gradients, plain white paper or photoreal depth of field.",
       "when": "Songs as legends or chronicles; a title that wants to be a heading on a page.",
       "colours": [
         "#E8DCC4",
@@ -4306,7 +4306,7 @@
         "ru": "Стрит-граффити"
       },
       "family": "street",
-      "description": "STYLE: streetwear graphic poster art mixing a detailed painted illustration with graffiti: spray-paint mist and drips, stencil shapes, marker scribbles, sticker-bomb doodles (small crowns, stars, X marks), halftone dots, grunge textures. Black and white with two loud spot colours.[ The one accent colour is {accent}.]",
+      "description": "STYLE: streetwear graphic art mixing a detailed painted illustration with graffiti on a concrete-like wall: spray-paint mist and drips, hard stencil edges, marker scribbles, sticker-bomb doodles of small crowns, stars and X marks, coarse halftone dots, grunge scuffs and worn paper layers. Black and white with two loud spot colours. [ The one accent colour is {accent}.] Avoid clean vector shapes, soft watercolour washes, glossy 3D rendering or tidy gallery polish.",
       "when": "Young, loud, city songs; concrete and mustard grounds.",
       "colours": [
         "#121114",
@@ -4323,7 +4323,7 @@
         "ru": "Мрамор и граффити"
       },
       "family": "street",
-      "description": "STYLE: gritty streetwear poster art: the hero rendered as a highly detailed greyscale classical marble sculpture (cracked marble, chiselled curls) combined with modern streetwear details, grunge halftone textures, torn paper, bold red spray-paint graffiti tags and splatters, cream dry-brush strokes. Palette: greyscale, off-white and signal red.",
+      "description": "STYLE: gritty streetwear art: a highly detailed greyscale classical marble sculpture look with cracked veined stone and chiselled curls, set against grunge halftone textures, torn paper, bold red spray-paint tags and splatters with overspray mist and drips, cream dry-brush strokes. Palette of greyscale, off-white and signal red. Avoid soft pastel colour, clean vector fills, glossy plastic CGI rendering or polished museum lighting.",
       "when": "Songs where the old meets the street; pride, rigour, a fall. A popular look - use it for a reason.",
       "colours": [
         "#8F8C97",
@@ -4339,7 +4339,7 @@
         "ru": "Аниме-постер"
       },
       "family": "street",
-      "description": "STYLE: hype anime streetwear poster: sharp manga ink linework with cel shading, an explosive composition, neon hot pink, electric teal and orange on black, graffiti drips, floating debris and geometric shards, HUD crosshairs and small interface marks.",
+      "description": "STYLE: hype anime streetwear art in cel-shaded digital ink: sharp variable-width manga linework, hard two-tone cel shading, explosive speed lines, graffiti drips, floating debris and geometric shards, thin HUD crosshairs, glowing rim light on black. Palette of neon hot pink, electric teal and orange. Avoid soft painterly shading, 3D plastic CGI rendering, photoreal textures or muted pastel colour.",
       "when": "Fast, energetic, fighting songs; dark grounds.",
       "colours": [
         "#121114",
@@ -4356,7 +4356,7 @@
         "ru": "Зин-ксерокс"
       },
       "family": "street",
-      "description": "STYLE: punk zine collage: black-and-white photocopied cut-outs, halftone photos, torn paper, tape and staples, xerox noise and streaks, hand-scrawled marks, one spot colour.[ The one accent colour is {accent}.]",
+      "description": "STYLE: punk zine collage made on a photocopier: black-and-white xerox cut-outs, coarse halftone photographs, torn paper edges, tape and staples, toner noise and streaks, hand-scrawled pen marks, high-contrast crushed blacks on cheap off-white stock, one spot colour. [ The one accent colour is {accent}.] No colour beyond the single spot colour, no grey digital smoothness, no tint, no glossy polish or clean vector shapes.",
       "when": "Protest, DIY and underground songs; newsprint grounds.",
       "colours": [
         "#121114",
@@ -4375,7 +4375,7 @@
         "ru": "Поп-арт комикс"
       },
       "family": "street",
-      "description": "STYLE: 1960s pop-art comic panel: bold black outlines, Ben-Day dot shading, flat primary colours (red, yellow, cyan), dramatic comic-book lighting.",
+      "description": "STYLE: 1960s pop-art comic panel mass-printed on newsprint: bold uniform black outlines, Ben-Day dot shading in visible coarse halftone, flat primary colours of red, yellow and cyan with slight offset misregistration, hard-edged comic-book light with no soft gradients, faint paper yellowing. Avoid airbrushed gradients, painterly brushwork, 3D CGI rendering or muted naturalistic colour.",
       "when": "Ironic or bright songs; a single loud moment.",
       "colours": [
         "#E23B2E",
@@ -4392,7 +4392,7 @@
         "ru": "Глитч-плакат"
       },
       "family": "digital",
-      "description": "STYLE: glitch-art cyber poster: a highly detailed monochrome render of the hero distorted by digital glitches (horizontal pixel displacement, RGB channel split, scan lines, corrupted pixel blocks), thin HUD frames, crosshairs, barcodes and tiny interface marks around it. Mostly black, white and grey with one electric accent.[ The one accent colour is {accent}.]",
+      "description": "STYLE: glitch-art cyber render of a highly detailed monochrome image distorted by digital faults: horizontal pixel displacement, RGB channel split, scan lines, corrupted pixel blocks, datamosh smearing, thin HUD frames and crosshairs, cold CRT phosphor glow. Mostly black, white and grey with one electric accent. [ The one accent colour is {accent}.] Avoid clean undistorted rendering, warm film grain, painterly brushwork or full-colour rainbow noise.",
       "when": "Songs about control, memory, a broken signal; dark or concrete grounds.",
       "colours": [
         "#121114",
@@ -4409,7 +4409,7 @@
         "ru": "Тепловизор"
       },
       "family": "digital",
-      "description": "STYLE: thermal-imaging camera picture: the whole scene rendered in a false-colour heat palette (deep blue and violet for cold, magenta and orange for warm, white-hot for the hottest points), soft heat glow, tiny temperature readouts and a crosshair.",
+      "description": "STYLE: thermal-imaging camera capture on a low-resolution infrared sensor: the whole scene in a false-colour heat palette, deep blue and violet for cold, magenta and orange for warm, white-hot for the hottest points, soft blooming heat glow, blocky sensor pixels, faint banding and noise, a thin crosshair reticle. Avoid natural colour photography, painterly texture, sharp optical detail, cartoon outlines or smooth studio lighting.",
       "when": "Songs of fever, closeness, being watched; night scenes.",
       "colours": [
         "#1B1464",
@@ -4426,7 +4426,7 @@
         "ru": "Чертёж"
       },
       "family": "digital",
-      "description": "STYLE: technical blueprint: precise white line drawing on deep cyanotype blue, cross-sections, exploded views, dimension lines, a grid and small handwritten annotations, like an engineering drawing.",
+      "description": "STYLE: technical blueprint cyanotype drawing: precise thin white line work on deep Prussian blue paper, cross-sections, exploded views, dimension lines, a faint drafting grid, fine technical-pen consistency, slightly uneven chemical coating with paper crease and light fading at the edges. Palette of cyan blue and chalk white only. Avoid colour fills, soft shading, photoreal rendering, painterly brushwork or sketchy loose lines.",
       "when": "Songs about plans, machines, how a thing is made or taken apart.",
       "colours": [
         "#1F3F8F",
@@ -4441,7 +4441,7 @@
         "ru": "1-бит"
       },
       "family": "digital",
-      "description": "STYLE: 1-bit dithered pixel art: the scene rendered with only two colours, black and one accent, using ordered dithering patterns for shading, crisp visible pixels, like a vintage computer screen.[ The one accent colour is {accent}.]",
+      "description": "STYLE: 1-bit dithered pixel art on a vintage computer screen: only two colours, black and one accent, ordered Bayer dithering patterns for all shading, crisp hard-edged visible square pixels, slight CRT scan-line softness and phosphor glow, no anti-aliasing. [ The one accent colour is {accent}.] No third colour, no grey tones, no smooth gradients, no anti-aliased vector curves or photoreal rendering.",
       "when": "Nostalgic, lonely or digital songs; small scenes.",
       "colours": [
         "#121114",
@@ -4459,7 +4459,7 @@
         "ru": "Хром Y2K"
       },
       "family": "digital",
-      "description": "STYLE: Y2K liquid chrome and cyber-sigilism: glossy mirror-chrome surfaces with iridescent reflections, sharp thorny symmetrical chrome line ornaments, sleek futuristic forms, one accent glow.[ The one accent colour is {accent}.]",
+      "description": "STYLE: Y2K liquid chrome and cyber-sigilism: glossy mirror-chrome surfaces with iridescent reflections, ray-traced specular rims, sharp thorny symmetrical chrome line ornaments, sleek futuristic forms on dark ground, smoky soft bloom around the metal, one accent glow. [ The one accent colour is {accent}.] Avoid matte flat colour, hand-drawn brushwork, vintage film grain or soft pastel gradients.",
       "when": "Cold, glossy, future songs. Overused - pick it only when the song is about surfaces.",
       "colours": [
         "#0B0B10",
@@ -4475,7 +4475,7 @@
         "ru": "Камера наблюдения"
       },
       "family": "digital",
-      "description": "STYLE: a CCTV security-camera still: face-recognition bounding boxes, a crosshair reticle, a REC timestamp overlay, scan lines, monochrome grain with infrared red accents and small monospace system labels.",
+      "description": "STYLE: a CCTV security-camera still from a cheap low-resolution sensor: face-recognition bounding boxes, a crosshair reticle, interlaced scan lines, monochrome compression grain with infrared red accents, wide-angle lens distortion, blown-out hot highlights and murky crushed shadows. Avoid cinematic colour grading, sharp studio lighting, painterly texture, clean high-resolution detail or cartoon rendering.",
       "when": "Songs about being watched, a crime, a night street, a stranger.",
       "colours": [
         "#2A292E",
@@ -4491,7 +4491,7 @@
         "ru": "Конструктивизм"
       },
       "family": "era",
-      "description": "STYLE: 1920s Soviet constructivist photomontage poster: black-and-white halftone photo cut-outs, a bold diagonal composition, geometric blocks of red and black, circles and arrows, paper collage edges, slight print misregistration. Palette: red, black and cream only.",
+      "description": "STYLE: 1920s constructivist photomontage printed in letterpress on rough paper: black-and-white coarse halftone photo cut-outs, bold diagonal geometry, flat blocks of red and black, circles and arrows, paper collage edges with cut shadows, slight print misregistration and worn ink. Palette of red, black and cream only. Avoid gradients, glossy digital polish, soft painterly shading, 3D rendering or extra colours.",
       "when": "Songs as a call or a manifesto; crowds, labour, the future.",
       "colours": [
         "#D7262E",
@@ -4507,7 +4507,7 @@
         "ru": "Космоплакат 60-х"
       },
       "family": "era",
-      "description": "STYLE: 1960s space-age poster: bold flat shapes, heroic diagonals, stylized rockets, stars and orbits, a limited palette of red, cream, teal and dark blue, subtle print texture.",
+      "description": "STYLE: 1960s space-age poster printed in flat silkscreen passes: bold flat shapes, heroic diagonals, stylized rockets, stars and orbits, crisp hard edges with no outlines, a limited palette of red, cream, teal and dark blue, subtle print texture and slight ink misregistration on matte paper. Avoid airbrushed gradients, photoreal rendering, glossy 3D CGI or neon colour.",
       "when": "Songs of flight, distance, dreams and old futures.",
       "colours": [
         "#C8352E",
@@ -4524,7 +4524,7 @@
         "ru": "Ар-деко"
       },
       "family": "era",
-      "description": "STYLE: 1930s Art Deco travel poster: streamlined geometric forms, airbrushed gradients, a dramatic low-angle perspective, elegant symmetry, bold flat colours.",
+      "description": "STYLE: 1930s Art Deco travel poster printed by stone lithography on matte paper: streamlined geometric forms, smooth airbrushed gradients, crisp hard-edged stylized shapes, elegant symmetry, bold flat colours of teal, ochre, cream and deep red with metallic gold accents, fine paper grain and slight ink wear. Avoid photoreal rendering, rough brushwork, comic outlines, grunge texture or modern glossy 3D gradients.",
       "when": "Songs of cities, trains, departures and glamour.",
       "colours": [
         "#16203A",
@@ -4541,7 +4541,7 @@
         "ru": "Блэк-метал"
       },
       "family": "era",
-      "description": "STYLE: stark black-and-white dark-art drawing in pencil and ink, like a black-metal album cover: hard contrast, dense hatching, gothic atmosphere, pure black and white with a single touch of accent colour.[ The one accent colour is {accent}.]",
+      "description": "STYLE: stark dark-art drawing in graphite pencil and india ink on rough cartridge paper: hard contrast, dense cross-hatching, scratchy nib lines, smudged charcoal-like shadows and paper tooth, gothic atmosphere from heavy black masses against bare white, pure black and white with a single touch of accent colour. [ The one accent colour is {accent}.] No colour beyond the single accent, no tint, no grey digital gradients, no clean vector lines or glossy rendering.",
       "when": "Dark, heavy, winter or funeral songs; ink-black grounds.",
       "colours": [
         "#121114",
@@ -4559,7 +4559,7 @@
         "ru": "Манга-хоррор"
       },
       "family": "era",
-      "description": "STYLE: black-and-white horror manga: meticulous ink linework, screentone shading, unsettling spirals and textures, uncanny expressions, deep blacks, one accent colour.[ The one accent colour is {accent}.]",
+      "description": "STYLE: black-and-white horror manga inked on smooth white bristol board: meticulous dip-pen and brush linework with hairline cross-hatching, mechanical screentone dot shading, obsessive spiral and organic textures, uncanny wide-eyed expressions, deep solid ink blacks with razor-sharp edges, stark flat chiaroscuro in ink black, paper white and screen grey.[ The one accent colour is {accent}.] No colour tint beyond that single accent, no soft digital gradients, no painterly rendering, no glossy 3D shading.",
       "when": "Uncanny, obsessive or nightmare songs.",
       "colours": [
         "#121114",
@@ -4578,7 +4578,7 @@
         "ru": "Аниме 90-х"
       },
       "family": "era",
-      "description": "STYLE: 1990s anime cel: hand-painted cel shading, OVA film grain and VHS softness, dramatic poster composition in the spirit of late-90s science-fiction anime films.[ The one accent colour is {accent}.]",
+      "description": "STYLE: 1990s anime cel animation: hand-painted acrylic cels with crisp dark-ink outlines and hard two-tone cel shading over airbrushed painted backgrounds, slightly soft VHS-transfer bloom, fine OVA film grain, subtle chromatic fringing and halation around bright lights, a muted palette of magenta, teal, amber and deep violet typical of late-90s science-fiction films.[ The one accent colour is {accent}.] Avoid modern clean digital gradients, 3D CGI rendering, glossy vector fills or ultra-sharp HD smoothness.",
       "when": "Melancholic, nostalgic or sci-fi songs; sunsets and cities.",
       "colours": [
         "#2B1B5A",
@@ -4595,7 +4595,7 @@
         "ru": "Палп 50-х"
       },
       "family": "era",
-      "description": "STYLE: 1950s pulp science-fiction magazine cover art: painted gouache illustration, dramatic poses, rayguns-and-rockets era optimism, bold saturated colours, slightly yellowed paper and print texture.",
+      "description": "STYLE: 1950s pulp science-fiction magazine cover painted in opaque gouache and oil on illustration board: bold dry brushwork with crisp hard-edged forms, heroic dynamic modelling, saturated cadmium red, rocket orange, turquoise and mustard yellow, offset print texture with coarse halftone dots, slightly yellowed newsprint tone, scuffed edges and faint fold creases, flat theatrical light. Avoid modern digital painting gloss, photorealistic rendering, neon glow or clean vector fills.",
       "when": "Adventure, danger and wonder songs; a title that wants to shout.",
       "colours": [
         "#F2C21B",
@@ -4612,7 +4612,7 @@
         "ru": "Укиё-э"
       },
       "family": "japan",
-      "description": "STYLE: Edo-period ukiyo-e woodblock print in the manner of Hokusai and Hiroshige: crisp carved key lines, flat areas of colour printed from separate blocks, soft bokashi gradients in the sky and the water, Prussian blue, vermilion and pale ochre on warm washi paper with visible fibres and a slight registration shift. Stylized waves, slanting rain lines, distant mountains and a high horizon.",
+      "description": "STYLE: Edo-period ukiyo-e woodblock print on warm washi paper with visible fibres: crisp carved key-block lines, flat areas of colour printed from separate blocks with a slight registration shift, soft bokashi gradients in sky and water, subtle embossed paper grain, flat even light, Prussian blue, vermilion and pale ochre with ink black, stylised wave and rain-line conventions, flattened space. Avoid photographic depth, airbrushed gradients, glossy digital finish or western perspective shading.",
       "when": "Songs of journeys, weather and the sea; a small figure in a big landscape; cream and paper grounds.",
       "colours": [
         "#24406E",
@@ -4629,7 +4629,7 @@
         "ru": "Син-ханга"
       },
       "family": "japan",
-      "description": "STYLE: 1920s Japanese shin-hanga woodblock print in the manner of Kawase Hasui: a quiet scene of snow, rain or dusk, soft layered gradients, glowing lanterns and lit windows, deep indigo night skies, wood grain showing through the colour, poetic stillness.",
+      "description": "STYLE: 1920s Japanese shin-hanga woodblock print on thick washi paper: fine carved key-block lines, many overprinted soft layered gradients, delicate bokashi dusk skies, glowing lantern and window light against deep indigo night, wood grain showing through the colour, subtle embossed paper texture, a muted palette of Prussian blue, indigo, warm amber and grey-rose, poetic stillness. Avoid flat vector fills, hard digital outlines, photographic realism or garish saturation.",
       "when": "Nocturnes, rain, snow and longing; evening and winter songs; midnight and cream grounds.",
       "colours": [
         "#1E2A4A",
@@ -4646,7 +4646,7 @@
         "ru": "Суми-э"
       },
       "family": "japan",
-      "description": "STYLE: Japanese sumi-e ink painting: black sumi ink on white rice paper, a few confident brushstrokes, wet washes bleeding into the fibres, dry-brush edges, vast empty space, the hero suggested rather than drawn. One small red seal stamp in a corner and no other colour.",
+      "description": "STYLE: Japanese sumi-e ink painting: black sumi ink on thin white rice paper, a few confident brushstrokes of varied pressure, wet washes bleeding into the fibres, dry-brush edges with broken streaks, vast unpainted paper left empty, ink tones from soot black to pale grey, flat even light. One small red seal stamp in a corner and no other colour. Avoid digital brush smoothness, uniform line width, colour washes or airbrushed gradients.",
       "when": "Sparse, meditative or grieving songs; when silence says more; paper grounds.",
       "colours": [
         "#121114",
@@ -4663,7 +4663,7 @@
         "ru": "Ринпа, золотая ширма"
       },
       "family": "japan",
-      "description": "STYLE: Rinpa-school folding screen in the manner of Ogata Korin: a flat burnished gold-leaf ground, bold simplified irises, waves, plum branches and wind spirits, mineral green and ultramarine laid flat, rhythmic decorative repetition, the faint seams of the screen's panels visible.",
+      "description": "STYLE: Rinpa-school folding screen painting: a flat burnished gold-leaf ground with faint square leaf seams and the vertical creases of panel hinges, mineral pigments of malachite green and azurite ultramarine laid flat in bold simplified shapes, pooled wet-pigment blots, rhythmic decorative repetition of irises, waves and plum branches, soft diffuse reflective glow of the gold. Avoid realistic shading, glossy 3D metal rendering, thin outlines or photographic depth.",
       "when": "Festive, seasonal or ceremonial songs; luxury, nature, wind; dark and ink grounds bring out the gold.",
       "colours": [
         "#C9A227",
@@ -4680,7 +4680,7 @@
         "ru": "Свиток эмаки"
       },
       "family": "japan",
-      "description": "STYLE: Heian-era emaki narrative hand scroll in the yamato-e manner: a bird's-eye view into rooms with the roofs blown away, figures with simple line-and-hook faces, drifting bands of golden cloud dividing the scenes, soft mineral pigments on aged paper, the story unrolling from right to left.",
+      "description": "STYLE: Heian-era yamato-e emaki hand scroll: soft mineral pigments of malachite, azurite and cinnabar with chalk-white highlights on aged paper, fine thin ink lines with simple line-and-hook faces, flat colour areas, drifting bands of gold-flecked cloud, roofs removed in a flattened oblique perspective, subtle stains, foxing and fibre texture, even soft light. Avoid cast shadows, western perspective, digital gradients or glossy polish.",
       "when": "Story songs, court intrigue, love letters; several moments in one picture; cream grounds.",
       "colours": [
         "#D9B44A",
@@ -4697,7 +4697,7 @@
         "ru": "Свиток ёкаев"
       },
       "family": "japan",
-      "description": "STYLE: Edo-period yokai picture scroll, a night parade of a hundred demons: ink outlines with pale washes of colour, mischievous spirits, household objects come alive, long-necked ghosts and fox fires, playful and eerie at once, aged paper with stains and creases.",
+      "description": "STYLE: Edo-period yokai picture scroll painted in sumi ink and pale mineral washes on aged paper: fluid brush outlines of varying weight, loosely filled translucent colour, playful yet eerie creatures, fox-fire glow rendered as a faint orange wash, foxing stains, creases and soft fibre texture, pale ochre, faded vermilion, grey-green and indigo. Avoid slick digital horror rendering, 3D CGI creatures, heavy shadows or saturated modern colour.",
       "when": "Folk-horror, night and trickster songs; spirits, dreams, superstitions; cream and kraft grounds.",
       "colours": [
         "#2A2440",
@@ -4714,7 +4714,7 @@
         "ru": "Афиша Сёва"
       },
       "family": "japan",
-      "description": "STYLE: 1960s Japanese film poster of the Showa era: painted monster-movie or gangster-film key art, dramatic perspective, an explosive composition, saturated red and yellow with deep shadows, vintage offset printing with halftone dots, slight fading and paper creases.",
+      "description": "STYLE: 1960s Japanese Showa-era film poster painted in opaque gouache and airbrush on board, then lithographed: dramatic foreshortened perspective, hard painterly rim light with deep black shadows, saturated vermilion and yellow with inky teal, coarse offset halftone dots, slight mis-registration, fading, fold creases and paper tooth. Avoid glossy digital compositing, photographic realism, smooth modern gradients or clean vector shapes.",
       "when": "Big, cinematic, catastrophic or tough songs; a hero against a giant; mustard and paper grounds.",
       "colours": [
         "#D7262E",
@@ -4731,7 +4731,7 @@
         "ru": "Сити-поп"
       },
       "family": "japan",
-      "description": "STYLE: 1980s Japanese city-pop record sleeve illustration: clean airbrushed flat colour, a swimming pool, palm trees, a convertible or a seaside hotel under a cloudless sky, crisp hard shadows of a summer afternoon, pastel blue, pink and white, a glossy print finish, deliberately empty and nostalgic.",
+      "description": "STYLE: 1980s Japanese city-pop record sleeve illustration in airbrushed acrylic: clean flat colour fields with smooth airbrush gradients, masking-tape-sharp edges, crisp hard shadows of a summer afternoon, pastel sky blue, pink, white and aqua, a glossy offset print finish with fine halftone, deliberately empty and nostalgic calm, resort pool and palm motifs at most as a hint. Avoid gritty film grain, painterly brushstrokes, neon cyberpunk glow or vaporwave glitch.",
       "when": "Summer, nostalgia, night drives and light love songs; dusty rose and lavender grounds.",
       "colours": [
         "#4FB3E8",
@@ -4748,7 +4748,7 @@
         "ru": "Аниме-пейзаж"
       },
       "family": "japan",
-      "description": "STYLE: a hand-painted background of a classic Japanese animated feature: lush watercolour and gouache landscapes, towering cumulus clouds, meadows and old houses, soft afternoon light, a small cel-shaded hero with clean outlines against the painterly world, warm and tender.",
+      "description": "STYLE: hand-painted animation background in watercolour and gouache on thick paper: lush layered landscapes with soft wet-edged washes, towering volumetric cumulus clouds, dry-brush grass and tiled roofs, soft warm afternoon light with gentle atmospheric haze, delicate paper tooth, sky blue, leaf green, warm cream and ochre, any figure kept in clean thin cel outlines. Avoid 3D CGI, hard digital gradients, airbrushed gloss or heavy black outlines on the scenery.",
       "when": "Gentle, nostalgic, childhood and summer songs; sage and cream grounds.",
       "colours": [
         "#6FA8DC",
@@ -4765,7 +4765,7 @@
         "ru": "Шань-шуй"
       },
       "family": "china",
-      "description": "STYLE: Chinese shan shui ink landscape on silk: towering misty mountains, waterfalls, pines clinging to cliffs, tiny travellers and a pavilion, layered ink washes from deep black to pale grey, texture strokes on the rocks, soft blue-green mineral tints, generous empty mist, a tall hanging-scroll composition with one red seal.",
+      "description": "STYLE: Chinese shan shui ink landscape painting on aged silk: layered ink washes from deep black to pale grey, texture strokes on the rocks, dry-brush pine needles, generous empty mist left as bare silk, soft azurite blue-green mineral tints, one small red seal, silk weave faintly visible, flat diffuse light. Avoid photographic depth, hard digital gradients, saturated colour or western chiaroscuro landscape shading.",
       "when": "Epic, philosophical or wandering songs; a small person and a great world; paper and cream grounds.",
       "colours": [
         "#2B2B2B",
@@ -4782,7 +4782,7 @@
         "ru": "Гунби"
       },
       "family": "china",
-      "description": "STYLE: Chinese gongbi fine-brush painting on aged silk: meticulous hair-thin outlines, layer upon layer of translucent mineral colour, peonies, cranes and golden pheasants, figures in flowing robes, delicate and precise, a warm silk-toned ground with faint craquelure.",
+      "description": "STYLE: Chinese gongbi fine-brush painting on aged silk: meticulous hair-thin ink outlines, layer upon layer of translucent mineral colour built up in thin washes, silk weave visible, faint craquelure, even soft light without cast shadows, peony pink, malachite green, cinnabar red and gold on a warm silk tone. Avoid bold impasto brushwork, airbrushed gradients, 3D rendering or western chiaroscuro.",
       "when": "Tender, courtly, love and beauty songs; one graceful figure among flowers; cream and dusty rose grounds.",
       "colours": [
         "#C2414B",
@@ -4799,7 +4799,7 @@
         "ru": "Цзяньчжи"
       },
       "family": "china",
-      "description": "STYLE: Chinese jianzhi paper-cut: the whole scene cut from a single sheet of red paper, lace-like symmetrical patterns, crescent and sawtooth cuts, flowers, fish, birds and clouds interlocking with the hero, crisp edges casting a slight shadow on the ground behind.",
+      "description": "STYLE: Chinese jianzhi paper-cut made from a single sheet of red paper: lace-like symmetrical knife-cut patterns, crescent and sawtooth cuts, crisp edges, interlocking negative space, a slight soft shadow cast on the ground behind the sheet, flat saturated vermilion paper with fine fibre texture, even light, cut flowers, fish and clouds as motifs. No painted shading, ink outlines, gradients or 3D rendering.",
       "when": "Festive, folk and good-luck songs; family, spring, the new year; paper and cream grounds.",
       "colours": [
         "#C8102E",
@@ -4814,7 +4814,7 @@
         "ru": "Няньхуа"
       },
       "family": "china",
-      "description": "STYLE: Chinese nianhua New Year woodblock print: bold black key lines, flat bright colours (peach pink, emerald, yellow, vermilion) printed slightly off register, chubby lucky children, door guardians, carp and lotus, a symmetrical festive composition with an ornate border.",
+      "description": "STYLE: Chinese nianhua New Year woodblock print on thin rice paper: bold black carved key lines, flat bright colours of peach pink, emerald, yellow and vermilion printed slightly off register, hand-coloured touches, visible wood grain, soft ink bleed, ornate folk border patterning with carp and lotus motifs. Avoid smooth gradients, photographic shading, digital vector polish or a muted fine-art palette.",
       "when": "Joyful, folk or ironic songs about luck and wishes; mustard and paper grounds.",
       "colours": [
         "#E23B5A",
@@ -4831,7 +4831,7 @@
         "ru": "Сине-белый фарфор"
       },
       "family": "china",
-      "description": "STYLE: Ming blue-and-white porcelain painting: the scene painted in cobalt underglaze on glossy white porcelain, washes from deep to pale blue, scrolling lotus borders and cloud collars, fine lines slightly blurred by the glaze, a subtle curved sheen as if painted on a vase.",
+      "description": "STYLE: Ming blue-and-white porcelain painting: cobalt underglaze brushwork on glossy white porcelain, washes from deep indigo-blue to pale sky blue, fine lines softly blurred by the glaze, scrolling lotus and cloud-collar ornament bands, tiny pinholes and crackle in the glaze, a curved specular sheen as if on a vase, cool soft studio light. Avoid any colour beyond blue and white, flat digital fills, matte paper texture or photographic realism.",
       "when": "Cool, delicate, fragile songs; memory and inheritance; paper and cobalt grounds.",
       "colours": [
         "#1F3F8F",
@@ -4847,7 +4847,7 @@
         "ru": "Фрески Дуньхуана"
       },
       "family": "china",
-      "description": "STYLE: Dunhuang cave mural: flying celestial dancers with long ribbons, malachite green, lapis blue and ochre-red mineral pigments, faded and flaking plaster, darkened outlines, halos and floating flowers, weightless flight on an ancient wall.",
+      "description": "STYLE: Dunhuang cave mural painted in mineral pigment on mud plaster: malachite green, lapis blue, cinnabar red and ochre, flowing darkened iron-red outlines, oxidised lead-white gone grey, faded and flaking plaster, cracks and soot-dimmed colour, a matte chalky surface, weightless ribbons and floating flowers, dim lamplit glow. Avoid glossy digital painting, clean crisp edges, photographic realism or neon colour.",
       "when": "Songs of flight, freedom, dance and the sacred; terracotta and cream grounds.",
       "colours": [
         "#3E8C7A",
@@ -4864,7 +4864,7 @@
         "ru": "Шанхайский плакат 30-х"
       },
       "family": "china",
-      "description": "STYLE: 1930s Shanghai calendar poster: a soft rubbed-charcoal and watercolour portrait, glamorous figures in qipao, Art Deco ornaments and frames, gentle pastel tones and rosy cheeks, a slightly faded commercial lithograph.",
+      "description": "STYLE: 1930s Shanghai calendar poster in rubbed-charcoal-and-watercolour technique: soft smudged charcoal modelling blended under thin translucent watercolour, gentle pastel rose, jade and powder blue, rosy cheeks, Art Deco ornament and frames, a slightly faded commercial chromolithograph with fine dot screen on yellowed paper, soft frontal light. Avoid hard digital outlines, photographic realism, harsh contrast or glossy CGI skin.",
       "when": "Glamour, jazz, nostalgia and city romance songs; cream and dusty rose grounds.",
       "colours": [
         "#D98A8A",
@@ -4881,7 +4881,7 @@
         "ru": "Уся"
       },
       "family": "china",
-      "description": "STYLE: modern wuxia digital painting in the guofeng manner: a swordsman or a wandering heroine in flowing robes mid-leap, bamboo forests, rain and mist, dynamic ink splashes blended with painterly realism, desaturated jade and ink-black with one vivid red.",
+      "description": "STYLE: modern guofeng wuxia digital painting: loose gestural ink splashes and wet-edged washes blended with soft painterly realism, rain and mist as depth haze, flowing fabric motion with trailing brush streaks, desaturated jade green and ink black with one vivid red, subtle rice-paper grain texture, cold diffuse light. Avoid 3D game rendering, glossy plastic skin, neon fantasy glow or western comic shading.",
       "when": "Duel, loyalty, exile and honour songs; fast movement; concrete and paper grounds.",
       "colours": [
         "#1C1E1D",
@@ -4898,7 +4898,7 @@
         "ru": "Теневой театр"
       },
       "family": "china",
-      "description": "STYLE: Chinese piying shadow-puppet theatre: flat jointed figures cut from translucent dyed leather, intricate perforated patterns, rich red, green and amber glowing through a backlit paper screen, thin control rods, warm lamp light around the edges.",
+      "description": "STYLE: Chinese piying shadow-puppet theatre: flat jointed figures cut from translucent dyed donkey-hide leather with intricate perforated patterns, rich red, green and amber glowing through a backlit paper screen, fine control rods, dark silhouetted edges, warm lamplight halation and soft translucent glow, fibrous screen texture. Avoid volumetric 3D shading, outlined cartoon fills, photographic realism or cool daylight.",
       "when": "Fairy tales, legends and stories told at night; ink and oxblood grounds.",
       "colours": [
         "#B3202E",
@@ -4915,7 +4915,7 @@
         "ru": "Могольская миниатюра"
       },
       "family": "india",
-      "description": "STYLE: Mughal court miniature painting: opaque watercolour and gold on burnished paper, exquisitely fine detail, figures in profile, palace terraces, gardens and hunting scenes in flattened perspective, an ornamental border of gold flowers on a coloured margin.",
+      "description": "STYLE: Mughal court miniature painting: opaque watercolour and gold on burnished paper, exquisitely fine single-hair-brush detail, flattened perspective, delicate stippled modelling, even light with no cast shadows, jewel tones of lapis blue, vermilion and malachite with real gold-leaf highlights, a gold floral border on a coloured margin, subtle paper burnish. Avoid western perspective shading, thick impasto, digital gradients or photographic realism.",
       "when": "Royal, romantic or story songs; a whole court in one picture; cream grounds.",
       "colours": [
         "#2E5E3E",
@@ -4932,7 +4932,7 @@
         "ru": "Пахари"
       },
       "family": "india",
-      "description": "STYLE: Pahari (Kangra) miniature painting: lyrical lovers in a moonlit landscape, delicate graceful figures, soft rolling hills, flowering trees, lightning in monsoon clouds, cool greens and pale blues with touches of rose and gold, a red frame border.",
+      "description": "STYLE: Pahari Kangra miniature painting in opaque watercolour on burnished handmade paper: very fine lyrical lines, soft delicate modelling, rolling hills and flowering trees in flat colour fields, cool greens and pale blues with touches of rose and gold, a gentle moonlit glow with lightning-lit clouds, a plain red border, subtle paper burnish. Avoid heavy shadows, thick impasto, photographic realism or saturated digital colour.",
       "when": "Love, waiting and monsoon songs; tender and longing; sage and cream grounds.",
       "colours": [
         "#6F9C6A",
@@ -4949,7 +4949,7 @@
         "ru": "Мадхубани"
       },
       "family": "india",
-      "description": "STYLE: Madhubani (Mithila) folk painting: double black outlines filled with fine parallel hatching, every gap packed with pattern, fish, peacocks, suns and trees of life, stylized figures with large eyes in profile, bright natural colours (turmeric yellow, red, indigo, green) on handmade paper, a patterned border.",
+      "description": "STYLE: Madhubani Mithila folk painting on handmade paper: double black outlines filled with fine parallel hatching and dotted patterns, every gap packed with ornament, stylised profile figures with large eyes, natural pigments of turmeric yellow, red, indigo and green, flat colour without shading, a slightly uneven hand-drawn line, patterned border, rough paper tooth. Avoid smooth gradients, 3D shading, photographic realism or empty plain areas.",
       "when": "Festive, family, fertility and folk songs; mustard and paper grounds.",
       "colours": [
         "#E2A31B",
@@ -4966,7 +4966,7 @@
         "ru": "Каламкари"
       },
       "family": "india",
-      "description": "STYLE: Kalamkari hand-painted textile: pen-drawn black outlines on cotton, natural dyes of madder red, indigo and myrobalan yellow slightly bleeding into the cloth, dense floral borders, a tree of life and storytelling panels, the weave of the fabric visible.",
+      "description": "STYLE: Kalamkari hand-painted textile on cotton cloth: slightly irregular pen-drawn black outlines made with a bamboo kalam, natural dyes of madder red, indigo and myrobalan yellow bleeding gently into the cloth, dense floral ornament, visible woven cotton texture, mordant-dyed matte colour, flat even light. Avoid smooth digital gradients, glossy surfaces, western shading or crisp vector lines.",
       "when": "Epic, storytelling and earthy songs; kraft and cream grounds.",
       "colours": [
         "#8E2B1E",
@@ -4983,7 +4983,7 @@
         "ru": "Гонд"
       },
       "family": "india",
-      "description": "STYLE: Gond tribal painting: animals, birds and trees built from dense patterns of dots, dashes and fine lines, bold flat silhouettes filled with intricate texture, vivid colours on a plain ground, a living spirit in every leaf.",
+      "description": "STYLE: Gond tribal painting in poster colour on handmade paper: bold flat silhouettes filled with dense patterns of dots, dashes and fine parallel lines, rhythmic hand-drawn marks, vivid saturated red, yellow, blue and green against a plain ground, a matte surface with slight paper tooth, flat shadowless light. Avoid gradients, 3D shading, photographic realism or sleek vector precision.",
       "when": "Songs of nature, animals, the forest and the soul of things; paper and terracotta grounds.",
       "colours": [
         "#E07A1F",
@@ -5000,7 +5000,7 @@
         "ru": "Паттачитра"
       },
       "family": "india",
-      "description": "STYLE: Pattachitra scroll painting from Odisha: crisp outlines on cloth, figures with large almond eyes, bold red, yellow and white on black, elaborate floral borders framing the scene, a lacquered finish with fine crackle.",
+      "description": "STYLE: Pattachitra scroll painting from Odisha on treated cloth: crisp brush outlines in black, large almond-shaped eyes, flat colour fields of red, yellow and white on black, mineral and lamp-black pigments, elaborate floral borders, a lacquered gum finish with fine crackle, stiffened cloth texture, flat even light. Avoid soft digital gradients, western shading, photographic realism or thin sketchy lines.",
       "when": "Myth, legend and dance songs; ink and oxblood grounds.",
       "colours": [
         "#C8352E",
@@ -5017,7 +5017,7 @@
         "ru": "Танджор"
       },
       "family": "india",
-      "description": "STYLE: Tanjore (Thanjavur) painting: rich flat colours, a figure framed by an arched ornamental niche, raised gesso relief covered in gold foil, embedded glass gems glinting, deep red and green, the look of a dark wooden frame.",
+      "description": "STYLE: Tanjore Thanjavur painting on a wooden panel: rich flat opaque colour, raised gesso relief covered in gold foil, embedded glass gems and cut stones glinting, deep red and green with gold highlights, an arched ornamental niche, the look of a dark wooden frame, warm glowing reflective light. Avoid matte flat finish, thin watercolour washes, digital gradients or photographic realism.",
       "when": "Solemn, ceremonial or grand songs; one central figure; oxblood and ink grounds.",
       "colours": [
         "#9B1B30",
@@ -5034,7 +5034,7 @@
         "ru": "Болливуд-афиша"
       },
       "family": "india",
-      "description": "STYLE: hand-painted 1970s Bollywood film poster: a montage of huge emotional faces and small action scenes, painted in bold saturated gouache, hot pink, orange, turquoise and yellow, dramatic rim light, rough painted edges and slight print wear.",
+      "description": "STYLE: hand-painted 1970s Bollywood film poster in bold opaque gouache and oil on board: huge emotional painted faces beside small action vignettes, hot pink, orange, turquoise and yellow, dramatic painted rim light, airbrushed glow, rough brushy edges, slight offset print wear and paper creases. Avoid photographic collage, clean digital gradients, 3D rendering or a muted palette.",
       "when": "Melodrama, passion and over-the-top songs; a love triangle or a revenge; mustard and acid grounds.",
       "colours": [
         "#E5397E",
@@ -5051,7 +5051,7 @@
         "ru": "Трак-арт"
       },
       "family": "india",
-      "description": "STYLE: South Asian truck art: every surface covered in hand-painted ornament, peacocks, eyes, flowers and little landscapes, glossy enamel paint in blazing colours, reflective mirror and chrome trims, scalloped borders, chains and tassels, joyful excess.",
+      "description": "STYLE: South Asian truck art: hand-painted glossy enamel on steel panels, ornate patterns of peacocks, eyes, flowers and miniature landscapes, blazing saturated red, yellow, green and turquoise, thick confident sign-painter brushwork, reflective mirror and chrome trims, scalloped borders, chains and tassels, hard specular highlights, joyful excess. Avoid matte paper textures, minimalist design, digital vector fills or a muted palette.",
       "when": "Road, celebration, luck and loud joyful songs; signal red and mustard grounds.",
       "colours": [
         "#E23B2E",
@@ -5068,7 +5068,7 @@
         "ru": "Персидская миниатюра"
       },
       "family": "orient",
-      "description": "STYLE: Persian manuscript miniature of the Safavid school: a jewel-like scene seen from above and from the front at once, tiled palaces, flowering gardens and golden skies, slender figures in turbans and patterned robes, lapis blue, turquoise, vermilion and gold, panels of illumination in the margins, opaque watercolour on burnished paper.",
+      "description": "STYLE: Safavid Persian manuscript miniature in opaque watercolour and gouache on burnished, lightly sized paper: hair-fine brush contours, flat jewel-bright colour fields, tilted tiered space with no cast shadows, gold leaf and gold-dust skies, intricate tilework and floral patterning, illuminated margin panels, a smooth polished surface with faint pigment crackle. Palette of lapis blue, turquoise, vermilion and burnished gold. Avoid linear perspective, soft digital gradients, airbrushed glow or photographic lighting.",
       "when": "Fairy tales, poems of love and longing, wise old stories; cream and midnight grounds.",
       "colours": [
         "#1F3F8F",
@@ -5085,7 +5085,7 @@
         "ru": "Тысяча и одна ночь"
       },
       "family": "orient",
-      "description": "STYLE: golden-age fairy-tale illustration of the Arabian Nights in the manner of Edmund Dulac: a luminous night of deep blue and violet, glowing lamps, domes and minarets, flying carpets, a genie in smoke, rich jewel colours and gold, delicate watercolour with a soft glow, intricately patterned fabrics.",
+      "description": "STYLE: golden-age gift-book watercolour and gouache illustration on cream paper: delicate pen contours washed with translucent glazes, soft glowing lamplight bleeding into deep night skies, rich jewel colour, fine gold highlights, intricately patterned textiles drawn stroke by stroke, a faint tipped-in colour-plate printing grain. Palette of ultramarine, violet, emerald, ruby red and gold. Avoid glossy 3D rendering, harsh digital lighting, comic-book inking or flat vector shapes.",
       "when": "Magic, wishes, treasure and night-time tales; midnight and ink grounds.",
       "colours": [
         "#1B2457",
@@ -5102,7 +5102,7 @@
         "ru": "Османская миниатюра"
       },
       "family": "orient",
-      "description": "STYLE: Ottoman court miniature of the sixteenth-century workshops: flat bright colours, crowds and processions arranged in clear rows, tents, ships and city walls in map-like perspective, little stylized trees, gold outlines, plain coloured backgrounds without shadows.",
+      "description": "STYLE: sixteenth-century Ottoman court miniature in opaque gouache and gold on burnished paper: flat, bright, unshaded colour fields, firm fine ink outlines in gold and black, map-like tilted space with figures stacked in clear rows, stylized little trees, plain coloured grounds with no cast shadow, a smooth polished surface with faint pigment crackle. Palette of vermilion, cobalt, emerald, saffron and gold. Avoid linear perspective, soft gradients, volumetric shading or photographic lighting.",
       "when": "Songs about crowds, journeys, sieges and festivities; a story of many people; cream grounds.",
       "colours": [
         "#C8352E",
@@ -5119,7 +5119,7 @@
         "ru": "Изник"
       },
       "family": "orient",
-      "description": "STYLE: Iznik ceramic tile painting: cobalt blue, turquoise and raised tomato red with emerald green on a brilliant white glaze, stylized tulips, carnations, hyacinths and saz leaves, symmetrical scrolling arabesques, the glossy surface and slight crazing of fired tiles.",
+      "description": "STYLE: Iznik fritware tile painting, underglaze pigment on a brilliant white slip beneath a clear glossy glaze: confident hand-brushed outlines, flat fields of colour, tomato red slightly raised in relief, fine black contour lines, slight pooling and pinholes in the glaze, hairline crazing across fired tiles, rhythmic mirrored scrolling repeats. Palette of cobalt blue, turquoise, tomato red and emerald green. Avoid digital gradients, photographic shadows, metallic foil effects or smooth vector perfection.",
       "when": "Bright, spring, garden and love songs; paper and cobalt grounds.",
       "colours": [
         "#1F3F8F",
@@ -5136,7 +5136,7 @@
         "ru": "Мавританский орнамент"
       },
       "family": "orient",
-      "description": "STYLE: Moorish geometric ornament of the Alhambra: endlessly interlacing star patterns in zellige mosaic tile, carved stucco honeycomb vaults, horseshoe arches framing the hero, cool courtyard light and reflections in water, emerald, ochre, cobalt and white.",
+      "description": "STYLE: Moorish zellige mosaic and carved stucco, hand-chipped glazed ceramic tiles set into interlocking star lattices: crisp hairline grout joints, slight irregularity in every cut piece, glossy enamel glaze catching soft courtyard light, shallow carved plaster relief with honeycomb shadow, mirrored geometric repeats. Palette of emerald, cobalt, ochre, terracotta and white. Avoid digital gradients, photoreal 3D rendering, perfect vector tessellation or painterly brushwork.",
       "when": "Songs of palaces, gardens, the geometry of fate, quiet splendour; terracotta and cream grounds.",
       "colours": [
         "#1E7F5A",
@@ -5153,7 +5153,7 @@
         "ru": "Персидский ковёр"
       },
       "family": "orient",
-      "description": "STYLE: the scene woven into a Persian carpet: a central medallion, borders within borders, stylized flowers, birds and vines knotted in wool, madder red, indigo and ivory with saffron, visible knots and a soft pile, a fringe at the edges.",
+      "description": "STYLE: hand-knotted Persian wool carpet seen as woven textile: every shape built from tiny visible knots in a soft pile, stepped, slightly serrated edges to curves, wool with a gentle sheen and abrash colour variation, flat dense ornament with no shadows, worn fringe and selvedge at the borders. Palette of madder red, indigo and ivory with saffron. Avoid smooth painted fills, photographic depth of field, digital gradients or glossy vector shapes.",
       "when": "Songs of home, heritage and patterns that repeat; oxblood and cream grounds.",
       "colours": [
         "#8E1B22",
@@ -5170,7 +5170,7 @@
         "ru": "Сюзане"
       },
       "family": "orient",
-      "description": "STYLE: Central Asian suzani embroidery: big round sun and moon medallions, pomegranates, tulips and vines stitched in silk on unbleached cotton, chain-stitch texture, crimson, plum, saffron and green, slightly irregular hand-drawn shapes.",
+      "description": "STYLE: Central Asian suzani needlework, silk thread in couched and chain stitch on unbleached handwoven cotton: visible stitch direction and thread sheen, puckered fabric between dense embroidered shapes, slightly irregular hand-drawn contours, flat colour with no shading, the natural warm cream of raw cotton left showing. Palette of crimson, plum, saffron and leaf green. Avoid smooth digital fills, printed-fabric patterns, photographic lighting or glossy vector shapes.",
       "when": "Warm, folk, wedding and dowry songs; Silk Road tales; cream and kraft grounds.",
       "colours": [
         "#A3202E",
@@ -5187,7 +5187,7 @@
         "ru": "Каджарский портрет"
       },
       "family": "orient",
-      "description": "STYLE: Qajar-era Persian oil painting: languid figures with almond eyes and joined brows, rich brocades, pearls and roses, flat decorative backgrounds with arched windows, deep reds, black and gold, a slightly naive royal portrait.",
+      "description": "STYLE: nineteenth-century Qajar court oil painting on canvas: thin, smooth, enamel-like paint layers, dark delicate contours, flat decorative backgrounds with almost no cast shadow, minutely rendered brocade, jewels and pearls, slightly naive stiff modelling, a warm varnish with fine craquelure. Palette of deep madder red, black, gold and cream flesh tones. Avoid photoreal skin rendering, dramatic chiaroscuro, loose impasto brushwork or digital airbrush gloss.",
       "when": "Love, beauty, vanity and portrait songs; oxblood and ink grounds.",
       "colours": [
         "#7A1220",
@@ -5204,7 +5204,7 @@
         "ru": "Сказка Билибина"
       },
       "family": "folk",
-      "description": "STYLE: Russian fairy-tale book illustration in the manner of Ivan Bilibin: clean black contour lines, flat watercolour fills, intricate folk-ornament borders framing the scene, carved wooden towers, birch forests, firebirds and bogatyrs, patterned kaftans and kokoshniks, stylized trees and clouds.",
+      "description": "STYLE: Russian fairy-tale book illustration in ink and watercolour on cream paper: firm, even black pen contours, flat transparent watercolour fills with no cast shadows, dense folk-ornament borders, carved wood and birch bark patterns, stylized clouds and trees drawn as decorative shapes, a slight tipped-in lithograph grain. Palette of vermilion, cobalt, forest green and ochre. Avoid soft airbrush shading, photoreal depth, 3D rendering or thick digital painterly gradients.",
       "when": "Russian fairy tales, epics and folk-story songs; cream and paper grounds.",
       "colours": [
         "#B3202E",
@@ -5221,7 +5221,7 @@
         "ru": "Хохлома"
       },
       "family": "folk",
-      "description": "STYLE: Russian Khokhloma painting on lacquered wood: swirling grasses, rowan berries, strawberries and curling leaves in scarlet and gold on glossy black, fine brush flourishes, the warm metallic gleam of gold under lacquer.",
+      "description": "STYLE: Russian Khokhloma painting on turned wood, silvery tin powder rubbed in and fired under amber oil varnish to give the look of gold: swift, confident brush strokes with tapering curls, thick and thin lines, flat fields of scarlet and black, a deep glossy lacquer surface with warm metallic gleam and tiny pooled highlights. Palette of cinnabar red, lamp black and warm gold. Avoid cool silver tones, digital gradients, flat matte fills or photoreal shadow.",
       "when": "Folk, feast and bright songs with a dark heart; ink and oxblood grounds.",
       "colours": [
         "#121114",
@@ -5238,7 +5238,7 @@
         "ru": "Гжель"
       },
       "family": "folk",
-      "description": "STYLE: Russian Gzhel porcelain painting: cobalt blue on white, bold single brushstrokes that shade from deep to pale within one stroke, big blue roses, scrolls and little scenes, a glossy glaze.",
+      "description": "STYLE: Russian Gzhel underglaze porcelain painting: cobalt oxide brushed onto white clay and fired beneath a clear glaze, each single brush stroke loaded so it shades from deep ink-blue at the belly to pale sky-blue at the tip, a milky glossy porcelain surface with faint pooling in the glaze, fine hairline outlines. Palette strictly cobalt blue on white. Avoid added colours, digital gradients, outline-and-fill vector shapes or photoreal shadow.",
       "when": "Cold, clear, winter or tender songs; paper grounds.",
       "colours": [
         "#1E3FA0",
@@ -5254,7 +5254,7 @@
         "ru": "Петриковская роспись"
       },
       "family": "folk",
-      "description": "STYLE: Ukrainian Petrykivka decorative painting: lush fantastic flowers, berries, wheat ears and firebirds painted with single curling brushstrokes and fingertip dots, bright red, orange, yellow and green on white or black, rhythmic and joyful.",
+      "description": "STYLE: Ukrainian Petrykivka decorative painting in tempera and gouache on a flat ground: each petal and leaf laid with a single pressed and curling brush stroke from a soft cat-hair brush, fingertip dots for berries, rhythmic repeating forms, saturated opaque colour with slight stroke ridges, a matte surface lightly finished with varnish. Palette of vivid red, orange, yellow and green against white or black. Avoid fine pen outlines, airbrush shading, photoreal depth or digital gradients.",
       "when": "Spring, love and gardens; joyful folk songs; paper and ink grounds.",
       "colours": [
         "#D7262E",
@@ -5271,7 +5271,7 @@
         "ru": "Польская вырезанка"
       },
       "family": "folk",
-      "description": "STYLE: Polish wycinanki paper-cut in the Lowicz manner: layered cut-outs of bright coloured paper, symmetrical roosters, flowers and leaves, colour stacked on colour, crisp scissor edges, a flat and joyful folk composition.",
+      "description": "STYLE: Polish Lowicz wycinanki paper-cut: layered sheets of coloured paper cut with sheep shears, folded so forms mirror exactly, shapes glued colour stacked on colour over a contrasting sheet, crisp scissor edges with tiny nicks, matte paper tooth and soft fibre texture, no outlines and no shading. Palette of bright magenta, green, orange, blue and yellow. Avoid brush painting, drop shadows, glossy digital vector fills or photographic lighting.",
       "when": "Folk-dance, village and celebration songs; ink and paper grounds.",
       "colours": [
         "#D7262E",
@@ -5288,7 +5288,7 @@
         "ru": "Скандинавская резьба"
       },
       "family": "folk",
-      "description": "STYLE: Viking-age Norse ornament in the Urnes and Ringerike manner: gripping beasts and serpents interlaced in long ribbon-like curves, carved in weathered wood and runestone, faded red and black pigment in the grooves, tight knotwork borders, an iron and amber accent.",
+      "description": "STYLE: Viking-age Urnes and Ringerike ornament carved in weathered oak and runestone: shallow chiselled grooves, long ribbon-like curves of interlaced beasts and serpents tapering to thin tendrils, worn edges and cracks, faded red and black pigment left in the grooves, wood grain and lichen-grey stone texture, flat raking light on the carved relief. Palette of faded red, soot black, iron grey and amber. Avoid polished metal 3D rendering, fantasy-game gloss, digital gradients or painterly brushwork.",
       "when": "Saga, war, sea and northern songs; concrete and kraft grounds.",
       "colours": [
         "#4A3B2C",
@@ -5305,7 +5305,7 @@
         "ru": "Кельтская книжность"
       },
       "family": "folk",
-      "description": "STYLE: Insular Celtic illumination in the manner of the Book of Kells: endless knotwork, spirals and triskeles, interlaced beasts biting their own tails, stylized figures with large almond eyes and patterned robes, verdigris, orpiment yellow, lapis and red lead on calfskin vellum.",
+      "description": "STYLE: Insular Celtic manuscript illumination in pigment and ink on calfskin vellum: even hair-fine ruled and compass-drawn lines, endless knotwork, spirals and interlaced beasts filled with flat opaque colour, slight fold and pore texture of the vellum, tiny red-lead dot outlines, a faint warm patina with rubbed edges. Palette of verdigris, orpiment yellow, lapis blue and red lead. Avoid gradient shading, glossy digital metallics, photoreal depth or loose painterly brushwork.",
       "when": "Mystic, pagan, sea-crossing and old-island songs; cream grounds.",
       "colours": [
         "#2E7D6B",
@@ -5322,7 +5322,7 @@
         "ru": "Азулежу"
       },
       "family": "folk",
-      "description": "STYLE: Portuguese azulejo tile panel: the scene painted in cobalt blue on glossy white tin-glazed tiles, the grid of square tiles with slightly uneven joints, baroque scroll frames around it, softly crackled glaze, a few chipped corners.",
+      "description": "STYLE: Portuguese azulejo tin-glazed ceramic tile panel painted in cobalt oxide on glossy white: soft hand-brushed blue washes with darker fine contours, a grid of square tiles with slightly uneven joints, baroque scroll and shell frames, softly crackled glaze, chipped corners and gentle wear on the surface. Palette strictly cobalt blue on white glaze. Avoid added colours, digital gradients, photoreal lighting or smooth vector perfection.",
       "when": "Sea, city, saudade and memory songs; cobalt and paper grounds.",
       "colours": [
         "#1F4FA0",
@@ -5338,7 +5338,7 @@
         "ru": "Вышивка отоми"
       },
       "family": "folk",
-      "description": "STYLE: Mexican Tenango (Otomi) embroidery: flat silhouettes of deer, roosters, rabbits, flowers and fantastic creatures in dense satin stitch on white cotton, one or several vivid colours (magenta, turquoise, orange), a naive symmetrical composition, the thread texture visible.",
+      "description": "STYLE: Mexican Tenango (Otomi) embroidery in dense satin stitch and fine outline stitch on white cotton: flat silhouettes of animals, flowers and fantastic creatures filled with visible thread direction and sheen, naive hand-drawn shapes mirrored loosely, slight puckering of the cloth, no shading, one to three vivid thread colours. Palette of magenta, turquoise and orange. Avoid painted brushwork, printed-fabric patterns, glossy digital gradients or photographic depth.",
       "when": "Joyful, animal, fertile and folk songs; paper grounds.",
       "colours": [
         "#D6246E",
@@ -5355,7 +5355,7 @@
         "ru": "Калавера"
       },
       "family": "folk",
-      "description": "STYLE: Mexican calavera print in the manner of José Guadalupe Posada: dancing, elegantly dressed skeletons, bold black relief-etching lines, cross-hatched shading, a broadside on cheap paper, with marigold orange and magenta paper-banner accents.",
+      "description": "STYLE: Mexican broadside relief print on cheap newsprint: bold, wiry black lines cut in metal or etched plate, cross-hatched and stippled shading, slightly uneven ink coverage, paper fibre and foxing, visible plate edge pressure, flat hand-applied marigold orange and magenta tints misregistered over the black linework. Avoid smooth digital inking, soft airbrush gradients, glossy 3D rendering or full-colour photographic painting.",
       "when": "Songs that laugh at death, carnival and satire; paper and mustard grounds.",
       "colours": [
         "#121114",
@@ -5372,7 +5372,7 @@
         "ru": "Алебрихе"
       },
       "family": "folk",
-      "description": "STYLE: Oaxacan alebrije: a fantastic hybrid creature, part jaguar, part bird, part dragon, carved from wood and painted in neon patterns - dots, stripes, zigzags and flames in hot pink, lime, turquoise and orange, glossy and wildly detailed.",
+      "description": "STYLE: Oaxacan alebrije folk sculpture, carved copal wood painted in acrylic and enamel: tiny precise dots, stripes, zigzags and flame patterns laid with fine brushes over smooth coloured fields, glossy lacquered finish with specular highlights, visible knife-cut facets under the paint, wildly dense surface ornament. Palette of neon pink, lime, turquoise, orange and violet. Avoid muted naturalistic colour, photoreal fur or skin, plastic CGI sheen or soft airbrushed gradients.",
       "when": "Dream, spirit-guide and wild-imagination songs; ink and midnight grounds.",
       "colours": [
         "#FF2E8A",
@@ -5389,7 +5389,7 @@
         "ru": "Ндебеле"
       },
       "family": "folk",
-      "description": "STYLE: South African Ndebele house painting: bold geometric patterns outlined in thick black, flat fields of bright blue, red, yellow and green on white, stepped shapes, chevrons and stylized architecture framing the hero, hand-painted with a slight wobble.",
+      "description": "STYLE: South African Ndebele house painting in matte acrylic and gouache on plastered walls: thick even black outlines laid by hand with a slightly wobbling edge, flat saturated fields of colour with no shading, stepped shapes, chevrons and strict geometric repeats, a chalky whitewashed ground with fine plaster texture. Palette of cobalt blue, red, yellow and green. Avoid gradients, soft shadows, perfect ruler-straight vector lines or photoreal depth.",
       "when": "Bright, proud and rhythmic songs; home, ancestry, identity; paper grounds.",
       "colours": [
         "#121114",
@@ -5406,7 +5406,7 @@
         "ru": "Тингатинга"
       },
       "family": "folk",
-      "description": "STYLE: Tanzanian Tingatinga painting: glossy enamel paint on board, animals and birds with exaggerated shapes and big eyes, dense decorative dots and stripes, saturated colours on a one-colour background, playful and naive.",
+      "description": "STYLE: Tanzanian Tingatinga painting in glossy bicycle enamel on square masonite board: thick flat saturated paint, exaggerated naive animal shapes with big round eyes, dense decorative dots and stripes laid with a small brush, one solid colour for the ground, small brush wobble and enamel ridges, slightly glossy chipped surface. Palette of acid yellow, turquoise, scarlet and mustard. Avoid soft shading, photoreal fur, airbrush gradients or fine pen outlining.",
       "when": "Animal, children's and joyful songs; acid and mustard grounds.",
       "colours": [
         "#F2C21B",
@@ -5423,7 +5423,7 @@
         "ru": "Минхва"
       },
       "family": "folk",
-      "description": "STYLE: Korean minhwa folk painting: a grinning tiger and magpies under a pine, peonies and cranes, bookshelves in odd perspective, soft earthy mineral colours, humorous naive drawing on aged mulberry paper.",
+      "description": "STYLE: Korean minhwa folk painting in mineral pigments and ink on aged mulberry paper (hanji): loose confident brush outlines, soft flat earthy colour washes with uneven density, humorous naive drawing, deliberately odd flattened perspective, visible paper fibres, a warm yellowed patina and slight foxing. Palette of ochre, celadon green, faded indigo, rust red and ink black. Avoid photoreal depth, heavy shading, digital gradients or crisp vector outlines.",
       "when": "Humorous, lucky and folk songs; wishes, protection, play; cream grounds.",
       "colours": [
         "#D9822B",
@@ -5440,7 +5440,7 @@
         "ru": "Ваянг"
       },
       "family": "folk",
-      "description": "STYLE: Javanese wayang kulit shadow puppets: elongated stylized figures with long noses and thin arms, intricately perforated buffalo-hide filigree painted gold, red and black, standing against a glowing screen beside a leaf-shaped tree of life.",
+      "description": "STYLE: Javanese wayang kulit shadow puppet in perforated and chiselled buffalo hide: elongated stylized figures with filigree openwork cut with fine tools, thin applied gold leaf and red and black pigment, lit from behind so the screen glows and cut holes throw tiny speckled light, hide grain and translucent amber edges. Palette of gold, deep red, black and warm lamp amber. Avoid 3D volumetric shading, naturalistic anatomy, digital gradients or frontal photographic lighting.",
       "when": "Epic, myth and night-tale songs; ink and midnight grounds.",
       "colours": [
         "#D4A537",
@@ -5457,7 +5457,7 @@
         "ru": "Тайская золотая роспись"
       },
       "family": "folk",
-      "description": "STYLE: Thai lai thai painting: graceful figures with curling fingers and flame-like crowns, flowing gold-leaf patterns of flames and vines, deep red and black grounds, zigzag mountain motifs, delicate gold outlines.",
+      "description": "STYLE: Thai lai thai gold-and-lacquer mural painting: delicate flowing patterns laid in gold leaf and fine gold line on a dark lacquered ground, pigment applied flat with hair-fine contours, curling flame and vine forms, a slightly rubbed gleaming surface with tiny cracks, soft lamp-glow on the gold. Palette of gold leaf, deep cinnabar red and lacquer black. Avoid photoreal modelling, cast shadows, plastic metallic CGI or soft airbrushed gradients.",
       "when": "Epic, ceremonial and dreamlike songs; oxblood and ink grounds.",
       "colours": [
         "#8E1B22",
@@ -5474,7 +5474,7 @@
         "ru": "Египетская роспись"
       },
       "family": "ancient",
-      "description": "STYLE: Ancient Egyptian tomb wall painting: figures in strict profile with frontal eyes and shoulders, flat mineral colours (Egyptian blue, ochre, malachite green, carbon black) on plastered limestone, registers of scenes separated by bands, lotus, papyrus and sacred animals, fine cracks and faded areas, ornamental bands of hieroglyph-like signs that read as nothing.",
+      "description": "STYLE: Ancient Egyptian tomb wall painting in tempera and gum-bound mineral pigments on fine gypsum plaster over limestone: flat unshaded colour fields, firm fine black contour lines, strict profile-and-frontal drawing flattened into stacked horizontal registers, fine cracks, flaking plaster and faded patches, a warm dry matte surface. Palette of Egyptian blue, ochre, malachite green, red earth and carbon black. Avoid perspective depth, soft gradients, glossy digital sheen or photoreal lighting.",
       "when": "Songs of eternity, death, power and rite; terracotta and cream grounds.",
       "colours": [
         "#1F5FA8",
@@ -5491,7 +5491,7 @@
         "ru": "Греческая ваза"
       },
       "family": "ancient",
-      "description": "STYLE: Ancient Greek red-figure vase painting: the figures left in the warm orange of the terracotta, fine black glaze lines for muscles and drapery, a gleaming black background, a meander border above and below, the slight curve of the vase's body.",
+      "description": "STYLE: Attic red-figure vase painting in fired slip and glaze on terracotta: figures reserved in the warm orange of the clay, fine raised black glaze lines for muscles and drapery, a gleaming black glaze ground with slight brown firing variation, meander borders, the gentle curve and small chips and abrasions of the pot. Palette of terracotta orange and glossy black with sparing white. Avoid soft shading, photoreal skin, extra colours, perspective depth or digital gradients.",
       "when": "Myth, heroes, wine and tragedy songs; ink and terracotta grounds.",
       "colours": [
         "#C8622E",
@@ -5507,7 +5507,7 @@
         "ru": "Помпейская фреска"
       },
       "family": "ancient",
-      "description": "STYLE: Roman Pompeian fresco: a scene on a wall of deep Pompeian red and black panels, painted columns and garlands, soft painterly figures, cracked and flaking plaster, faded edges, the warm patina of two thousand years.",
+      "description": "STYLE: Roman Pompeian wall fresco, pigment applied on wet lime plaster and burnished smooth: soft painterly modelling with loose visible brushwork, deep cinnabar red and black wall panels, painted architectural columns and garlands, cracked and flaking plaster, faded edges, salt bloom and the warm patina of two thousand years. Palette of Pompeian red, black, ochre yellow and muted green. Avoid glossy digital finish, crisp vector edges, modern saturation or photographic sharpness.",
       "when": "Feast, desire, ruin and last-days songs; oxblood grounds.",
       "colours": [
         "#9B2D20",
@@ -5524,7 +5524,7 @@
         "ru": "Римская мозаика"
       },
       "family": "ancient",
-      "description": "STYLE: Roman floor mosaic: the scene built from small square stone tesserae in ochre, terracotta, black, cream and muted green, visible grout lines, guilloche and wave borders, slightly worn and uneven, figures with outlined shapes.",
+      "description": "STYLE: Roman floor mosaic of small square stone and glass tesserae set in lime mortar: each piece slightly irregular and hand-cut, andamento lines following contours, visible grout joints, guilloche and wave borders built in the same pieces, worn and uneven surface with chipped and missing tiles, dull stone sheen. Palette of ochre, terracotta, black, cream and muted green. Avoid smooth painted gradients, photoreal depth, soft shadows or perfect pixel-grid digital uniformity.",
       "when": "Games, gods, the arena and ancient-world songs; cream and terracotta grounds.",
       "colours": [
         "#B8563A",
@@ -5541,7 +5541,7 @@
         "ru": "Наскальная живопись"
       },
       "family": "ancient",
-      "description": "STYLE: Palaeolithic cave painting: animals and hunters drawn in red ochre, charcoal and yellow earth on rough limestone, blown-pigment hand stencils, figures following the bulges of the rock, flickering firelight.",
+      "description": "STYLE: Palaeolithic cave painting in red ochre, charcoal and yellow earth on rough limestone: smeared and blown pigment, broad finger and moss-pad strokes, outlines that follow the bulges and cracks of the rock, spray-stencilled hand prints, a calcite sheen and chalky grain, lit by a flickering firelight glow with deep surrounding dark. Palette of red ochre, charcoal black and yellow earth. Avoid clean digital lines, brush-perfect modelling, photoreal fur or modern colour saturation.",
       "when": "Primal, ancestral, hunt and fire songs; kraft and terracotta grounds.",
       "colours": [
         "#A0442A",
@@ -5558,7 +5558,7 @@
         "ru": "Кодекс майя"
       },
       "family": "ancient",
-      "description": "STYLE: Maya codex painting on bark paper: figures in profile with elaborate feathered headdresses, thick red outlines, flat turquoise, ochre and black, ornamental glyph-like blocks that read as nothing, folding-screen page edges, a stucco-coated paper texture.",
+      "description": "STYLE: Maya codex painting on bark paper coated with white lime stucco: confident thick red-brown outlines, flat fields of colour with no shading, figures in rigid profile, folding-screen page creases, a slightly cracked, chalky stucco surface with abraded edges and faded patches. Palette of Maya blue turquoise, ochre, cinnabar red and carbon black. Avoid soft gradients, perspective depth, photoreal modelling or glossy digital sheen.",
       "when": "Ritual, time, prophecy and sun songs; cream and terracotta grounds.",
       "colours": [
         "#B3202E",
@@ -5575,7 +5575,7 @@
         "ru": "Скифское золото"
       },
       "family": "ancient",
-      "description": "STYLE: Scythian animal-style goldwork: stags, griffins and panthers curled into tight twisting forms, hammered and chased gold relief with granulation, glowing against dark leather and felt, the weight and shine of ancient treasure.",
+      "description": "STYLE: Scythian animal-style goldwork in hammered and chased gold relief on a dark leather and felt backing: curled, twisting beasts such as stags, griffins and panthers worked with repousse modelling, incised contour lines and fine granulation beads, tiny tool marks and soft wear on the raised edges, warm specular glints rolling over the curves, deep shadow in the recesses, burnished yellow gold against oxblood, ink black and dull bronze green. Avoid cartoon gold gradients, plastic 3D jewellery rendering, smooth airbrushed metal or flat vector fills.",
       "when": "Steppe, nomad, warrior and treasure songs; ink and oxblood grounds.",
       "colours": [
         "#D4A537",
@@ -5591,7 +5591,7 @@
         "ru": "Пластилин"
       },
       "family": "trend",
-      "description": "STYLE: stop-motion claymation: every figure and object sculpted from plasticine, visible fingerprints and tool marks, soft rounded forms, slightly imperfect proportions, a miniature handmade set lit with warm studio lights and soft shadows, shallow depth of field.",
+      "description": "STYLE: stop-motion claymation with every form hand-sculpted from plasticine over a wire armature on a miniature handmade set: soft rounded volumes, visible fingerprints, thumb dents and tool marks, slightly lopsided proportions, a waxy matte surface with tiny dust specks and seams, warm tungsten studio light with soft contact shadows, saturated but chalky modelling-clay colours in mustard, tomato red, teal and cream. Avoid glossy 3D CGI rendering, smooth digital subsurface skin, hard vector outlines or photoreal surfaces.",
       "when": "Funny, tender, childlike or absurd songs; light grounds.",
       "colours": [
         "#F28C28",
@@ -5608,7 +5608,7 @@
         "ru": "Валяние"
       },
       "family": "trend",
-      "description": "STYLE: needle-felted and knitted miniature: figures made of fuzzy wool with stray fibres, knitted stitches on clothes and landscapes, button eyes, a cosy handmade diorama in soft daylight, a macro photograph with shallow depth of field.",
+      "description": "STYLE: needle-felted and knitted miniature crafted from fuzzy carded wool: dense felted volumes with stray fibres catching the light, visible knit stitches on small garments and landscapes, button and bead details, yarn and embroidery thread seams, a handmade tabletop diorama in soft diffuse daylight with gentle wool-soft shadows, muted sage, cream, dusty rose and faded denim blue. Avoid smooth plastic 3D rendering, glossy vinyl surfaces, flat vector fills or airbrushed digital painting.",
       "when": "Cosy, warm, winter and childhood songs; sage, cream and dusty rose grounds.",
       "colours": [
         "#D9A9A1",
@@ -5625,7 +5625,7 @@
         "ru": "Бумажная диорама"
       },
       "family": "trend",
-      "description": "STYLE: layered paper-cut shadow box: the scene built from many layers of cut paper stacked in depth, each layer a shade lighter towards the back, soft shadows between the layers, light glowing from behind, crisp handmade edges.",
+      "description": "STYLE: layered paper-cut shadow box built from many sheets of cut cardstock stacked in real depth, each layer a shade lighter towards the back, crisp hand-cut edges with a slight bevel and visible paper fibre, soft cast shadows between layers, warm light glowing from behind the last sheet, matte flat colour with only the slightest tooth, palette of midnight blue, lavender, indigo and pale gold. Avoid glossy 3D CGI rendering, painted brush texture, photographic blur or flat vector gradients.",
       "when": "Dreamy, fairy-tale and night songs; depth, distance, layers of memory; midnight and lavender grounds.",
       "colours": [
         "#1B2457",
@@ -5642,7 +5642,7 @@
         "ru": "Ризограф"
       },
       "family": "trend",
-      "description": "STYLE: risograph print: two or three bright spot inks (fluorescent pink, blue, yellow) overprinted with visible misregistration, grainy halftones, slightly uneven ink coverage and paper speckle, bold simplified shapes.",
+      "description": "STYLE: risograph print on uncoated cream paper with two or three overprinted spot inks in fluorescent pink, cornflower blue and sunflower yellow: visible misregistration between plates, coarse stochastic grain and grainy halftone dots, uneven ink coverage with pinholes and banding, multiply-blended overlaps that create third colours, paper speckle and fibre, bold simplified cut shapes with no gradients or smooth blends. Avoid clean vector gradients, glossy digital shading, photographic realism or soft airbrushing.",
       "when": "Indie, zine-like and lightly ironic songs; paper and newsprint grounds.",
       "colours": [
         "#FF48B0",
@@ -5659,7 +5659,7 @@
         "ru": "Двойная экспозиция"
       },
       "family": "trend",
-      "description": "STYLE: double-exposure photograph: the silhouette of the hero filled with a second image - a forest, a city, a stormy sea - the two blended in soft monochrome with one tint, clean empty space around the silhouette, film grain.[ The one accent colour is {accent}.]",
+      "description": "STYLE: in-camera double-exposure photograph on fine-grain black-and-white film: one silhouette filled by a second image - forest, city or stormy sea - blended with additive density so highlights glow through and shadows merge, soft monochrome with a single cool tint, visible film grain, gentle halation at bright edges, clean pale surroundings, low-contrast silky midtones.[ The one accent colour is {accent}.] Avoid hard-edged Photoshop masking, 3D CGI rendering, oversaturated multicolour blends or heavy digital vignette.",
       "when": "Inner-world, memory and identity songs; paper and concrete grounds.",
       "colours": [
         "#2A292E",
@@ -5676,7 +5676,7 @@
         "ru": "Плёнка 35 мм"
       },
       "family": "trend",
-      "description": "STYLE: candid 35 mm film photograph: warm natural colours of a portrait film stock, soft daylight, real film grain, slight halation around the highlights, imperfect framing, an honest snapshot with shallow depth of field and no date stamp.",
+      "description": "STYLE: candid 35 mm colour negative film photograph on a portrait-type stock, shot with a compact lens: warm natural skin and sky tones, lifted shadows, gentle halation around bright highlights, visible organic film grain, slight vignetting and soft edge falloff, soft window or open-shade daylight, honest imperfect snapshot rendering in muted amber, faded green and cool teal shadows. Avoid HDR digital sharpness, plastic skin smoothing, heavy teal-and-orange grading, flash glare or date stamps.",
       "when": "Honest, everyday, youth and friendship songs; any grounds.",
       "colours": [
         "#D9A26B",
@@ -5693,7 +5693,7 @@
         "ru": "Фрутигер-аэро"
       },
       "family": "trend",
-      "description": "STYLE: Frutiger Aero, the glossy optimism of the late 2000s: glassy bubbles, aqua water and bright green grass, blue skies with white clouds, translucent rounded shapes, lens flares, fish and butterflies, clean and shiny.",
+      "description": "STYLE: Frutiger Aero glossy late-2000s digital illustration with a stock-photo gloss: translucent glassy bubbles with bright specular rims, aqua water droplets, saturated lawn green, sky blue with soft white clouds, rounded glossy gel shapes, soft lens flares and sparkles, clean gradients with crisp reflections, fish and butterflies as light hints, palette of aqua, grass green, sky blue and white. Avoid flat matte minimalism, dark grunge grading, hand-drawn line texture or muted film grain.",
       "when": "Optimistic, nostalgic-tech and summer songs; cobalt and sage grounds.",
       "colours": [
         "#2FA8E0",
@@ -5710,7 +5710,7 @@
         "ru": "Лоу-поли PS1"
       },
       "family": "trend",
-      "description": "STYLE: late-1990s console 3D graphics: low-polygon models, blurry low-resolution textures that warp and jitter, snapping vertices, a foggy draw distance, dithered colour and a CRT haze, eerie and nostalgic.",
+      "description": "STYLE: late-1990s console 3D graphics as rendered by a first-generation PlayStation: low-polygon flat-shaded and Gouraud-shaded models, blurry 128-pixel textures with affine warping, wobbling snapping vertices, short foggy draw distance, ordered colour dithering, a low-resolution CRT scanline haze and slight colour bleed, murky muted greens, greys and sickly purples. Avoid smooth high-polygon rendering, ray-traced reflections, modern HD textures or clean anti-aliased edges.",
       "when": "Lonely, uncanny, nostalgic and game-like songs; asphalt and midnight grounds.",
       "colours": [
         "#3B4A5A",
@@ -5727,7 +5727,7 @@
         "ru": "Дримкор"
       },
       "family": "trend",
-      "description": "STYLE: dreamcore liminal photograph: an empty familiar place - a pool, a corridor, a playground, a field at dusk - in hazy pastel light, soft focus and blown highlights, one slightly wrong detail, nostalgic and uncanny like a half-remembered dream.",
+      "description": "STYLE: dreamcore liminal photograph in the look of a low-quality early-2000s digital camera or scanned snapshot: hazy pastel light, soft focus, blown highlights and bloom, faint chromatic fringing, noisy compressed shadows, washed-out colour with a dreamy glow, one subtly wrong detail, palette of lavender, pale peach, faded pool-blue and dusty rose. Avoid sharp HDR clarity, gritty horror grading, heavy 3D CGI polish or saturated neon colour.",
       "when": "Dream, nostalgia, anxiety and memory songs; lavender and dusty rose grounds.",
       "colours": [
         "#B7A8D6",
@@ -5744,7 +5744,7 @@
         "ru": "Надувной 3D"
       },
       "family": "trend",
-      "description": "STYLE: inflated 3D render: every form puffy and balloon-like, glossy soft plastic or vinyl, rounded seams, bright candy colours, soft studio light with gentle reflections, playful and tactile.",
+      "description": "STYLE: inflated 3D render in which every form looks blown up like a balloon: puffy soft volumes with taut seams and pinched creases, glossy vinyl and soft plastic surfaces, subsurface glow, smooth specular highlights and rounded reflections, bright candy colours in bubblegum pink, lime, sky blue and sunny yellow, soft diffuse studio light with gentle contact shadows. Avoid sharp hard-surface modelling, gritty realism, flat vector fills or hand-drawn line texture.",
       "when": "Playful, pop and light songs; one object or one word as the hero; acid and dusty rose grounds.",
       "colours": [
         "#FF7AB6",
@@ -5761,7 +5761,7 @@
         "ru": "Сюрреалистичный коллаж"
       },
       "family": "trend",
-      "description": "STYLE: surreal vintage collage: cut-outs from old engravings and photographs combined against scale - a giant hand, a moon in a teacup, a head opened like a box - clean scissor edges, aged paper tones with one flat modern block of colour, soft shadows under the cut-outs.",
+      "description": "STYLE: surreal vintage cut-and-paste collage made from scissor-cut fragments of old engravings and halftone photographs glued onto aged paper: crisp clean cut edges, yellowed foxed paper tone, fine engraved hatching and coarse halftone dots, small soft drop shadows under each piece, impossible shifts of scale, one flat modern block of saturated colour, palette of sepia, cream and bone with a single bright accent. Avoid smooth digital compositing, photoreal blending, 3D CGI rendering or gradient glows.",
       "when": "Absurd, ironic and dreamlike songs; paper and cream grounds.",
       "colours": [
         "#E8DCC4",
@@ -5778,7 +5778,7 @@
         "ru": "Баухаус"
       },
       "family": "era",
-      "description": "STYLE: 1920s Bauhaus poster: the hero reduced to circles, squares and triangles, primary red, yellow and blue with black on off-white, a strict asymmetric balance, thick bars and lines, flat colour, a subtle letterpress texture.",
+      "description": "STYLE: 1920s Bauhaus printed poster: geometry reduced to circles, squares and triangles, flat opaque primary red, yellow and blue with black on off-white paper, thick bars and rules, strict asymmetric balance, subtle letterpress ink texture with slight paper tooth and mild misregistration, no gradients or shading. Avoid glossy 3D rendering, soft airbrushed gradients, ornamental decoration, photographic realism or hand-painted brush texture.",
       "when": "Rational, constructive and rhythmic songs; paper grounds.",
       "colours": [
         "#D7262E",
@@ -5795,7 +5795,7 @@
         "ru": "Польская школа плаката"
       },
       "family": "era",
-      "description": "STYLE: 1960s Polish School of Posters: a single bold painted metaphor - a face made of a landscape, a bird turned into a hand - loose expressive brushwork and collage, unexpected flat colour, a hand-painted feel, surreal wit, generous empty space.",
+      "description": "STYLE: 1960s Polish School poster painted by hand in gouache and torn-paper collage on rough paper: loose expressive brushwork with dry-brush edges, rough cut shapes, unexpected flat colour fields, a single surreal visual metaphor, visible paper grain and screen-print ink texture, deliberate imperfection, restrained palette of mustard, brick red, deep blue and black. Avoid slick digital polish, photographic realism, 3D CGI rendering or busy decorative filler.",
       "when": "Theatrical, metaphorical and bittersweet songs; one strong idea; any grounds.",
       "colours": [
         "#D7262E",
@@ -5812,7 +5812,7 @@
         "ru": "Психоделический плакат"
       },
       "family": "era",
-      "description": "STYLE: 1960s psychedelic concert poster: swirling melting forms, vibrating complementary colours (orange on blue, magenta on green), Art Nouveau curves stretched to the limit, op-art patterns, a hand-drawn silkscreen look.",
+      "description": "STYLE: 1960s psychedelic concert poster hand-drawn and printed by silkscreen on uncoated stock: swirling melting forms with thick wavy outlines, vibrating complementary colours such as orange on blue and magenta on green, Art Nouveau curves stretched to the limit, op-art patterns, slightly uneven ink layers, registration drift and paper grain, saturated acid palette. Avoid smooth 3D CGI rendering, muted corporate colour, photographic realism or clean airbrushed gradients.",
       "when": "Trip, love, festival and altered-state songs; acid and lavender grounds.",
       "colours": [
         "#FF8A00",
@@ -5829,7 +5829,7 @@
         "ru": "Советская мозаика"
       },
       "family": "era",
-      "description": "STYLE: 1960s-70s Soviet modernist mosaic panel: monumental stylized cosmonauts, scientists and workers built from smalt and stone tesserae, bold geometric planes, glinting gold and deep blue, the sunlit concrete wall of a public building.",
+      "description": "STYLE: 1960s-70s Soviet modernist monumental mosaic panel built from hand-set smalt and stone tesserae: stylized heroic figures in bold geometric planes, visible grout lines between uneven tiles, glints of gold smalt against deep cobalt blue, brick red and white, sunlit specular sparkle on the glass facets, rough concrete wall behind. Avoid smooth digital gradients, photographic realism, glossy 3D CGI rendering or painted brush texture.",
       "when": "Space, labour and the future that did not come; grand and nostalgic songs; concrete grounds.",
       "colours": [
         "#1F3F8F",
@@ -5846,7 +5846,7 @@
         "ru": "Плакат нацпарков"
       },
       "family": "era",
-      "description": "STYLE: 1930s national-park silkscreen poster: big simple shapes of mountains, lakes and forests, a few flat colours layered with soft gradients, warm sunset tones, strong silhouettes, crisp screen-printed edges.",
+      "description": "STYLE: 1930s national-park silkscreen poster printed in a few flat opaque inks on slightly textured paper: big simplified landforms with crisp screen-printed edges, soft stepped gradients made by overprinting, strong dark silhouettes, warm sunset tones in burnt orange, ochre, forest green and deep teal, light ink grain, mild misregistration and paper tooth. Avoid photographic detail, smooth digital airbrushing, 3D CGI rendering or fussy line-art ornament.",
       "when": "Road, nature, freedom and journey songs; cream and sage grounds.",
       "colours": [
         "#E07A1F",
@@ -5863,7 +5863,7 @@
         "ru": "Синтвейв"
       },
       "family": "era",
-      "description": "STYLE: 1980s synthwave and outrun: a chrome-and-neon night, a glowing striped sun sinking behind a magenta wireframe grid, palm silhouettes, a sports car or a lone figure, a purple-to-orange sky, scan lines and VHS glow.",
+      "description": "STYLE: 1980s synthwave and outrun digital illustration with the glow of an airbrushed album cover: chrome and neon night, a glowing striped sun sinking behind a magenta wireframe grid, palm silhouettes, a purple-to-orange gradient sky, soft bloom, scan lines and a faint VHS tape haze, palette of hot magenta, electric cyan, violet and orange. Avoid photoreal realism, muted natural colour, hand-painted brush texture or grim dystopian grime.",
       "when": "Night-drive, nostalgia and retro-future songs; midnight and ink grounds.",
       "colours": [
         "#FF2E8A",
@@ -5880,7 +5880,7 @@
         "ru": "Вейпорвейв"
       },
       "family": "era",
-      "description": "STYLE: vaporwave collage: classical marble busts, early-internet windows and gradients, checkerboard floors, palm trees and dolphins, pastel pink and teal, low-resolution 3D, glitched old operating-system dialogs, ironic and dreamy.",
+      "description": "STYLE: vaporwave digital collage with a deliberately low-resolution early-internet look: classical white marble busts, chunky operating-system window frames, pastel gradients, checkerboard floors, low-polygon 3D elements, glitch artefacts and JPEG compression blocks, soft CRT bloom, palette of pastel pink, teal, lavender and pale violet. Avoid photoreal sharpness, gritty film grain, hand-painted brush texture or dark horror grading.",
       "when": "Ironic, melancholic, consumer and internet-age songs; dusty rose and lavender grounds.",
       "colours": [
         "#FF9ED8",
@@ -5897,7 +5897,7 @@
         "ru": "Мемфис"
       },
       "family": "era",
-      "description": "STYLE: 1980s Memphis design: playful clashing geometry, squiggles, confetti dots, zigzags and terrazzo, bold primaries and pastels, flat shapes with black outlines and hard shadows.",
+      "description": "STYLE: 1980s Memphis design graphic in flat opaque screen-printed colour: clashing geometry, squiggles, confetti dots, zigzags and terrazzo speckle, bold primaries with pastel pink, mint and lilac, thick black outlines, hard offset drop shadows, laminate-like matte surfaces with slight halftone grain. Avoid soft gradients, glossy 3D CGI rendering, photographic realism or restrained minimalist neutrals.",
       "when": "Party, playful and ironic pop songs; acid and dusty rose grounds.",
       "colours": [
         "#FF5FA2",
@@ -5914,7 +5914,7 @@
         "ru": "Нуар"
       },
       "family": "era",
-      "description": "STYLE: 1940s film-noir still: high-contrast black and white, hard key light through venetian blinds, long shadows, cigarette smoke, rain-slick streets, a figure in a fedora or a silk dress, grainy film.",
+      "description": "STYLE: 1940s film-noir still shot on black-and-white sheet film with a hard tungsten key light: high-contrast silver-gelatin tonality, crushed ink-black shadows, light cut into stripes by venetian blinds, long raking shadows, drifting smoke, rain-slick glints, visible organic film grain and slight halation. No colour of any kind, no sepia tint, no digital smoothness or modern HDR clarity; strictly black-and-white.",
       "when": "Crime, betrayal, night and fatal-love songs; ink and asphalt grounds.",
       "colours": [
         "#0E0D10",
@@ -5933,7 +5933,7 @@
         "ru": "Советская мультипликация"
       },
       "family": "era",
-      "description": "STYLE: 1970s Soviet animated film: hand-painted cels with soft gouache backgrounds, gentle round characters, cut-out paper textures, a muted warm palette, slight film grain and dust, tender and a little melancholic.",
+      "description": "STYLE: 1970s Soviet hand-painted cel animation: soft gouache and watercolour backgrounds with visible brush grain, gentle rounded characters with thin ink outlines, cut-out paper layers with torn-edge textures, muted warm palette of ochre, sage green, dusty blue and cream, slight film grain, dust specks and soft flicker. Avoid glossy 3D CGI rendering, razor-sharp digital vector lines, anime cel shading or saturated neon colour.",
       "when": "Childhood, kindness, winter and fairy-tale songs; cream and sage grounds.",
       "colours": [
         "#D98A5A",
@@ -5950,7 +5950,7 @@
         "ru": "Ренессансная фреска"
       },
       "family": "classic",
-      "description": "STYLE: Italian Renaissance fresco: calm idealized figures in ultramarine and rose robes, soft sfumato modelling, an architectural perspective with arches and a distant landscape, matte lime-plaster texture, gentle fading and fine cracks.",
+      "description": "STYLE: Italian Renaissance buon fresco painted in mineral pigments into wet lime plaster: matte chalky surface, soft sfumato modelling without hard contours, gentle atmospheric perspective, visible giornata seams, fine craquelure cracks, salt bloom and gentle fading, ultramarine, rose madder, terra verde and ochre palette in even diffused light. Avoid glossy oil varnish, smooth digital airbrushing, hard outlines or 3D CGI rendering.",
       "when": "Solemn, harmonious and timeless songs; cream grounds.",
       "colours": [
         "#2E4A8F",
@@ -5967,7 +5967,7 @@
         "ru": "Средневековый гобелен"
       },
       "family": "classic",
-      "description": "STYLE: medieval millefleur tapestry: figures and animals on a deep red or blue ground strewn with countless tiny flowers, woven wool and silk with visible threads, flattened perspective, faded natural dyes.",
+      "description": "STYLE: medieval millefleur tapestry woven in wool and silk on a deep red or blue ground: countless tiny scattered flower sprigs, visible warp and weft threads, slightly stepped woven edges, flattened perspective with no cast shadows, faded natural dyes in madder red, woad blue, weld yellow and moss green, soft worn nap with a dusty matte sheen. Avoid smooth digital gradients, photographic realism, glossy surfaces or painterly brush texture.",
       "when": "Legends, courtly love and hunts; mysteries with a unicorn in them; oxblood and midnight grounds.",
       "colours": [
         "#8E1B22",
@@ -5984,7 +5984,7 @@
         "ru": "Прерафаэлиты"
       },
       "family": "classic",
-      "description": "STYLE: Pre-Raphaelite oil painting: a romantic figure with flowing auburn hair in a medieval dress, jewel-bright colours, botanical precision in every flower and leaf, luminous skin, a dreamy literary moment from an old legend or a play.",
+      "description": "STYLE: Pre-Raphaelite oil painting on a white-primed panel with wet-white-ground luminosity: thin transparent glazes, jewel-bright saturated colour in emerald, ruby, cobalt and gold, botanical precision in each leaf and petal, fine small-brush detail with no visible broad strokes, luminous skin, rich textile folds, clear even light. Avoid dim muddy chiaroscuro, loose impressionist brushwork, glossy 3D CGI rendering or smooth airbrushed digital painting.",
       "when": "Tragic love, poetry and literary ballads; sage and oxblood grounds.",
       "colours": [
         "#2E5E3E",
@@ -6001,7 +6001,7 @@
         "ru": "Романтизм"
       },
       "family": "classic",
-      "description": "STYLE: Romantic sublime oil painting in the manner of Caspar David Friedrich and Ivan Aivazovsky: a lone figure seen from behind before an immense sea, fog or mountains, a dramatic luminous sky, storm or moonlight, deep atmospheric perspective.",
+      "description": "STYLE: Romantic sublime oil painting with thin atmospheric glazes over a dark ground: immense luminous skies, soft layered fog, stormy or moonlit light breaking through cloud, deep atmospheric perspective with cool distances, fine canvas weave and subtle craquelure, palette of slate blue, umber, storm grey and molten amber. Avoid flat vector fills, glossy 3D CGI rendering, neon colour or hard cartoon outlines.",
       "when": "Solitude, awe, storm and destiny songs; midnight and concrete grounds.",
       "colours": [
         "#2B3A55",
@@ -6018,7 +6018,7 @@
         "ru": "Ванитас"
       },
       "family": "classic",
-      "description": "STYLE: Dutch Golden Age vanitas still life: a dark background and a single raking light, a skull, a snuffed candle, an hourglass, wilting flowers, a half-peeled lemon and a silver goblet, hyperreal oil textures, deep browns and blacks with glowing highlights.",
+      "description": "STYLE: Dutch Golden Age vanitas oil painting on dark panel, fine-glazed hyperreal textures: a single raking light with deep chiaroscuro, glowing highlights on glass and metal, wilting petals and peeled citrus rendered in precise glazes, a fine web of craquelure and varnish yellowing, palette of deep brown, black, bone white and old gold. Avoid bright flat colour, glossy 3D CGI rendering, loose sketchy brushwork or modern digital sharpness.",
       "when": "Songs about time, transience and death; ink and olive grounds.",
       "colours": [
         "#1A1410",
@@ -6035,7 +6035,7 @@
         "ru": "Рококо"
       },
       "family": "classic",
-      "description": "STYLE: Rococo painting in the manner of Fragonard: frothy pastel pinks, baby blues and creams, airy feathery brushwork, swings, gardens and silk gowns, gilded shell-shaped frames and flowers, flirtatious and light.",
+      "description": "STYLE: Rococo oil painting with airy feathery brushwork: frothy pastel pinks, baby blues and cream, thin translucent glazes over a warm light ground, soft blended edges, sparkling dashes of impasto highlight on silk, gilded shell-shaped scrollwork, fine canvas weave and slight craquelure, warm hazy golden light. Avoid dark Baroque chiaroscuro, hard outlines, glossy 3D CGI rendering or saturated modern colour.",
       "when": "Flirtation, frivolity and ironic-luxury songs; dusty rose and lavender grounds.",
       "colours": [
         "#F2C6C2",
@@ -6052,7 +6052,7 @@
         "ru": "Книжная сказка"
       },
       "family": "classic",
-      "description": "STYLE: golden-age fairy-tale book illustration in the manner of Arthur Rackham: sepia ink lines with muted watercolour washes, gnarled trees with faces, goblins and fairies, twisting roots and mist, a slightly sinister enchantment.",
+      "description": "STYLE: golden-age fairy-tale book illustration drawn in sepia pen and ink with fine crosshatching over muted transparent watercolour washes on cream paper: gnarled twisting lines, delicate scratchy contour work, tinted translucent colour kept low in saturation, soft mist built from layered washes, visible paper tooth and light foxing, palette of sepia, moss green, ochre and slate. Avoid flat vector fills, glossy 3D CGI rendering, cel shading or bright saturated colour.",
       "when": "Fairy tales, forests and lullabies with a shadow in them; cream and kraft grounds.",
       "colours": [
         "#6B5A3E",
@@ -6069,7 +6069,7 @@
         "en": "Dry brush",
         "ru": "Сухая кисть"
       },
-      "description": "TYPOGRAPHY: huge dry-brush hand lettering with rough bristle texture, fast strokes and ink splatter[, in {ink}].",
+      "description": "TYPOGRAPHY: huge hand-lettered capitals in heavy dry-brush strokes, fast and uneven, with rough bristle drag leaving broken streaks inside the letters and scattered ink splatter around the edges[, in {ink}]; strokes stay confident and every letter legible at thumbnail size, without clean vector edges or digital gloss.",
       "when": "Loud, fast songs; one or two words.",
       "colours": [
         "#EFEBE3"
@@ -6084,7 +6084,7 @@
         "en": "Drip graffiti",
         "ru": "Граффити с потёками"
       },
-      "description": "TYPOGRAPHY: a bold graffiti piece in spray paint with long paint drips, outlined in black[, filled with {accent}].",
+      "description": "TYPOGRAPHY: bold graffiti throw-up capitals, fat and rounded with slightly uneven edges, painted in spray paint with soft overspray mist[, in {ink}][, filled with {accent}], a thick black outline and long paint drips running down from the letters; keep every letter legible, without 3D bevels or glossy shadows.",
       "when": "Street and protest songs.",
       "colours": [
         "#EFEBE3"
@@ -6099,7 +6099,7 @@
         "en": "Metal halo",
         "ru": "Метал-нимб"
       },
-      "description": "TYPOGRAPHY: a symmetrical black-metal band logo: spiky, thorny, interlocking letters with vertical-axis symmetry, fanning out like a halo or crown behind the hero[, in {ink}]; the letters stay recognizable.",
+      "description": "TYPOGRAPHY: a symmetrical black-metal band logo of tall, thorny, interlocking letters with sharp spikes and branching tendrils mirrored on a vertical axis, fanning outward like a crown, drawn in solid ink with crisp edges[, in {ink}]; the letters stay recognisable and readable at thumbnail size, with no extra words or random glyphs.",
       "when": "Heavy, dark songs; a hero in the centre.",
       "colours": [
         "#121114"
@@ -6114,7 +6114,7 @@
         "en": "Blackletter",
         "ru": "Готика"
       },
-      "description": "TYPOGRAPHY: bold tattoo-style blackletter (Old English) letters adapted to Cyrillic, sharp and ornate[, in {ink}].",
+      "description": "TYPOGRAPHY: bold tattoo-style Old English blackletter capitals that also work for Cyrillic, with heavy broken strokes, sharp diamond terminals, high contrast and ornate hairline flourishes[, in {ink}]; keep every letter legible and unbent, without blur, distressed noise or extra characters.",
       "when": "Tattoo styles, legends, old-sounding titles.",
       "colours": [
         "#EFEBE3"
@@ -6129,7 +6129,7 @@
         "en": "Old Russian vyaz",
         "ru": "Вязь"
       },
-      "description": "TYPOGRAPHY: an ornate Old Russian \"vyaz\" ligature lettering crossed with a black-metal band logo: tall interlocking letters with thorny spikes and symmetrical flourishes[, in {ink}].",
+      "description": "TYPOGRAPHY: ornate Old Russian vyaz ligature lettering crossed with a black-metal logo, tall condensed Cyrillic letters tied into interlocking ligatures with thorny spikes and symmetrical flourishes, hard-edged solid strokes[, in {ink}]; the letters stay recognisable and readable at thumbnail size, with no random glyphs.",
       "when": "Folk, epic or dark Russian titles.",
       "colours": [
         "#EFEBE3"
@@ -6144,7 +6144,7 @@
         "en": "Roman capitals",
         "ru": "Римская антиква"
       },
-      "description": "TYPOGRAPHY: classical Roman inscription capitals, widely letter-spaced, monumental and thin, as if carved into marble[, in {ink}].",
+      "description": "TYPOGRAPHY: classical Roman inscriptional capitals, thin and monumental with sharp triangular serifs and high stroke contrast, very widely letter-spaced, appearing carved into polished marble with crisp chiselled edges and fine stone grain[, in {ink}]; every letter stays clearly legible, without 3D bevels, decoration or extra words.",
       "when": "Grave, classical or mythic songs; short titles.",
       "colours": [
         "#EFEBE3"
@@ -6159,7 +6159,7 @@
         "en": "Quill calligraphy",
         "ru": "Перо летописца"
       },
-      "description": "TYPOGRAPHY: flowing ink calligraphy written with a goose quill, like a medieval chronicle, with ink blots and a red drop cap.",
+      "description": "TYPOGRAPHY: flowing medieval chronicle calligraphy written with a goose quill, slanted pointed-pen letterforms with thick-thin contrast and looping ascenders[, in {ink}], with a few natural ink blots, slight ink bleed into parchment and one red drop cap; every letter stays legible, without digital font polish or extra words.",
       "when": "Chronicles, letters, confessions.",
       "colours": [
         "#EFEBE3"
@@ -6174,7 +6174,7 @@
         "en": "Paper tag",
         "ru": "Бирка с печатью"
       },
-      "description": "TYPOGRAPHY: written vertically in elegant brush calligraphy on a narrow paper tag hanging on a string, with a small square red seal at the bottom.",
+      "description": "TYPOGRAPHY: elegant vertical brush calligraphy in a single column of tapering strokes with wet ink edges and fine dry-brush tails[, in {ink}], written on a narrow paper tag hanging on a string, with a small square red seal below; the characters stay readable and unbent, with no extra words.",
       "when": "Quiet, literary or East-leaning songs.",
       "colours": [
         "#EFEBE3"
@@ -6189,7 +6189,7 @@
         "en": "Rubber stamp",
         "ru": "Штамп"
       },
-      "description": "TYPOGRAPHY: bold rubber-stamp and stencil lettering, slightly misprinted, in red ink inside a double-bordered rectangle like an official stamp.",
+      "description": "TYPOGRAPHY: bold stencil-cut capitals in heavy condensed grotesk, printed like an official rubber stamp with uneven ink pressure, slight misregistration and speckled ink gaps[, in {ink}], enclosed in a double-bordered rectangle; the letters stay legible at thumbnail size, with no extra words or random glyphs.",
       "when": "Songs about rules, refusal, bureaucracy, a verdict.",
       "colours": [
         "#EFEBE3"
@@ -6204,7 +6204,7 @@
         "en": "Redacted",
         "ru": "Цензура"
       },
-      "description": "TYPOGRAPHY: typewriter letters on a censored document: a few letters are covered by thick black redaction bars while the title stays readable, with a small red \"CLASSIFIED\" mark nearby.",
+      "description": "TYPOGRAPHY: monospace typewriter capitals with slightly uneven strikes and faint ink bleed, typed between thick black redaction bars that blot out the lines above and below the title but never its own letters[, in {ink}]; the title stays fully readable at thumbnail size, with no extra words or random glyphs.",
       "when": "Songs about secrets, silence and what may not be said.",
       "colours": [
         "#EFEBE3"
@@ -6219,7 +6219,7 @@
         "en": "Burning letters",
         "ru": "Горящие буквы"
       },
-      "description": "TYPOGRAPHY: letters cut out of old paper that is burning: charred black edges, glowing orange embers and thin smoke, as if the title is on fire.",
+      "description": "TYPOGRAPHY: bold sans capitals cut out of old yellowed paper that is burning, with charred black crumbling edges, glowing orange embers along the cut and thin wisps of smoke[, in {ink}]; the letters stay legible and whole at thumbnail size, without cartoon flames or melted shapes.",
       "when": "Songs of loss, anger, burnt bridges.",
       "colours": [
         "#EFEBE3"
@@ -6234,7 +6234,7 @@
         "en": "Ransom note",
         "ru": "Вырезанные буквы"
       },
-      "description": "TYPOGRAPHY: a ransom-note collage: each letter cut out of a different newspaper or magazine, mixed fonts, colours and sizes, glued slightly crooked.",
+      "description": "TYPOGRAPHY: ransom-note collage lettering, each letter cut from a different newspaper or magazine in mixed typefaces, colours and sizes, glued slightly crooked with torn paper edges, tape and print halftone texture[, in {ink}]; the title stays legible in a clear reading order, without clean digital type or extra words.",
       "when": "Zine and collage styles; threatening or ironic titles.",
       "colours": [
         "#EFEBE3"
@@ -6249,7 +6249,7 @@
         "en": "Constructivist blocks",
         "ru": "Конструктивизм"
       },
-      "description": "TYPOGRAPHY: heavy geometric block letters set on a steep diagonal, red and black, cut into by circles and bars, like a 1920s Soviet poster.",
+      "description": "TYPOGRAPHY: heavy geometric block capitals in an extra-bold constructivist grotesk, set on a steep diagonal baseline with flat solid red and black fills, cut into by circles and bars, like a 1920s Soviet poster with rough print grain[, in {ink}]; keep every letter legible, without gradients or 3D bevels.",
       "when": "Calls, slogans, crowds.",
       "colours": [
         "#EFEBE3"
@@ -6264,7 +6264,7 @@
         "en": "Glitch",
         "ru": "Глитч"
       },
-      "description": "TYPOGRAPHY: a massive distressed sans-serif title broken by horizontal glitch displacement, scan lines and an RGB split[, in {ink}][ with a {accent} echo].",
+      "description": "TYPOGRAPHY: massive distressed bold sans-serif capitals broken by horizontal glitch displacement slices, fine scan lines and an RGB channel split[, in {ink}][ with a {accent} echo]; the letters stay readable at thumbnail size, without melted glyphs, extra characters or smooth clean edges.",
       "when": "Digital styles; songs about a broken signal.",
       "colours": [
         "#EFEBE3"
@@ -6279,7 +6279,7 @@
         "en": "Pixel",
         "ru": "Пиксель"
       },
-      "description": "TYPOGRAPHY: chunky pixel-font letters (8-bit bitmap) with crisp square pixels[, in {ink}][, one pixel glowing {accent}].",
+      "description": "TYPOGRAPHY: chunky 8-bit bitmap pixel-font capitals built from crisp square pixels on a strict grid with hard stair-stepped edges and no anti-aliasing[, in {ink}][, one pixel glowing {accent}]; every letter stays legible at thumbnail size, without smooth curves or blur.",
       "when": "1-bit and game-like styles.",
       "colours": [
         "#EFEBE3"
@@ -6294,7 +6294,7 @@
         "en": "Liquid chrome",
         "ru": "Жидкий хром"
       },
-      "description": "TYPOGRAPHY: glossy liquid-chrome 3D letters with mirror reflections and sharp highlights, Y2K style.",
+      "description": "TYPOGRAPHY: glossy Y2K liquid-chrome 3D letters, inflated and rounded in bold wide sans forms, polished mirror metal with sharp white highlights and warped reflections[, in {ink}]; keep every letter correctly spelled and legible, without melted shapes, extra characters or muddy reflections.",
       "when": "Chrome and future styles; dark grounds.",
       "colours": [
         "#121114"
@@ -6309,7 +6309,7 @@
         "en": "Cyber-sigilism",
         "ru": "Кибер-сигилизм"
       },
-      "description": "TYPOGRAPHY: cyber-sigilism lettering: thin sharp chrome lines with thorny spikes and flowing tribal curves, symmetrical.",
+      "description": "TYPOGRAPHY: cyber-sigilism lettering of thin razor-sharp chrome lines forming thorny spikes and flowing tribal curves, mirrored symmetrically, with glossy metallic highlights on hairline strokes[, in {ink}]; the letters stay recognisable and readable at thumbnail size, with no extra glyphs or heavy blobs.",
       "when": "Chrome, tattoo and dark-future styles.",
       "colours": [
         "#121114"
@@ -6324,7 +6324,7 @@
         "en": "Neon sign",
         "ru": "Неон"
       },
-      "description": "TYPOGRAPHY: a glowing neon-tube sign with a soft halo, mounted on thin metal brackets[, in {accent}].",
+      "description": "TYPOGRAPHY: single-stroke rounded neon tube lettering[, in {ink}], the glass tube lit[, in {accent}] with a soft halo and gentle bloom, mounted on thin metal brackets with small dark tube joints; the letters stay crisp and legible at thumbnail size, without warped or doubled glyphs.",
       "when": "Night, bar and city songs; dark grounds.",
       "colours": [
         "#121114"
@@ -6339,7 +6339,7 @@
         "en": "Circus marquee",
         "ru": "Цирковая афиша"
       },
-      "description": "TYPOGRAPHY: a circus marquee sign: bold slab-serif letters framed with glowing light bulbs, gold on deep red.",
+      "description": "TYPOGRAPHY: circus marquee sign lettering in bold slab-serif capitals[, in {ink}], framed with rows of glowing round light bulbs, a warm gold metallic sheen and a deep red painted backing; the letters stay legible at thumbnail size, with no extra words or random glyphs.",
       "when": "Showy, ironic or carnival songs.",
       "colours": [
         "#EFEBE3"
@@ -6354,7 +6354,7 @@
         "en": "Tattoo banner",
         "ru": "Тату-лента"
       },
-      "description": "TYPOGRAPHY: an old-school tattoo banner ribbon with the title in bold script lettering, the ribbon folded at both ends.",
+      "description": "TYPOGRAPHY: old-school tattoo banner ribbon carrying the title in bold flowing script capitals with thick-thin strokes and small flourishes[, in {ink}], the ribbon folded back at both ends with clean heavy outlines; the letters stay legible at thumbnail size, without shading gradients or extra words.",
       "when": "Old-school tattoo styles; a name or a date.",
       "colours": [
         "#EFEBE3"
@@ -6369,7 +6369,7 @@
         "en": "Varsity",
         "ru": "Варсити"
       },
-      "description": "TYPOGRAPHY: varsity college letters: bold slab letters with a double outline, slightly arched, like on a sports jersey, with a black outline[, in {accent}].",
+      "description": "TYPOGRAPHY: varsity college lettering, bold slab-serif capitals[, in {ink}], slightly arched like on a sports jersey, with stitched twill embroidery texture, a thick black outline and a second offset outline[, in {accent}]; every letter stays legible, without 3D bevels or glossy shadows.",
       "when": "Young, team or pride songs.",
       "colours": [
         "#EFEBE3"
@@ -6384,7 +6384,7 @@
         "en": "Melting",
         "ru": "Плавящиеся"
       },
-      "description": "TYPOGRAPHY: melting liquid letters dripping like wax or paint and pooling at the bottom[, in {ink}].",
+      "description": "TYPOGRAPHY: bold rounded liquid letters melting like warm wax or wet paint, with thick drips sliding down and small puddles pooling beneath[, in {ink}], glossy wet highlights; the letters stay legible and recognisable at thumbnail size, without dissolving into abstract blobs or extra characters.",
       "when": "Heat, decay, dream songs.",
       "colours": [
         "#EFEBE3"
@@ -6399,7 +6399,7 @@
         "en": "Extended grotesk",
         "ru": "Растянутый гротеск"
       },
-      "description": "TYPOGRAPHY: an ultra-wide extended grotesk set edge to edge, massive and tight, brutalist Swiss poster style[, in {ink}].",
+      "description": "TYPOGRAPHY: ultra-wide extended grotesk capitals, massive and very tightly tracked, heavy weight with flat uniform strokes and razor-clean edges in brutalist Swiss poster manner[, in {ink}]; every letter stays crisp and readable, without outlines, shadows, effects or decorative additions.",
       "when": "Modern, cold or architectural songs; one short word.",
       "colours": [
         "#EFEBE3"
@@ -6414,7 +6414,7 @@
         "en": "Marker scrawl",
         "ru": "Маркер от руки"
       },
-      "description": "TYPOGRAPHY: fast hand-written marker lettering, slightly messy, like a note scrawled across a poster[, in {ink}].",
+      "description": "TYPOGRAPHY: fast hand-written marker lettering in loose uneven capitals, slightly messy and slanted, with streaky felt-tip ink, double-pass overlaps and ink saturation at stroke ends[, in {ink}]; the words stay legible, without neat font regularity or extra scribbles.",
       "when": "Personal, diary-like songs.",
       "colours": [
         "#EFEBE3"
@@ -6429,7 +6429,7 @@
         "en": "Stencil",
         "ru": "Трафарет"
       },
-      "description": "TYPOGRAPHY: industrial spray-painted stencil letters with bridges and overspray[, in {ink}].",
+      "description": "TYPOGRAPHY: industrial stencil capitals in bold condensed grotesk, spray-painted with crisp bridges breaking the closed counters, soft overspray mist at the edges and slight uneven paint density[, in {ink}]; keep letterforms legible and unbent, without 3D bevels or glossy shadows.",
       "when": "Street, army or factory songs.",
       "colours": [
         "#EFEBE3"
@@ -6444,7 +6444,7 @@
         "en": "Comic boom",
         "ru": "Комикс-бум"
       },
-      "description": "TYPOGRAPHY: 3D comic-book sound-effect lettering bursting out of a jagged speech burst, thick black outline and drop shadow, yellow and red.",
+      "description": "TYPOGRAPHY: 3D comic-book sound-effect lettering, fat jagged capitals bursting from a spiky speech burst with a thick black outline, bold drop shadow and halftone dots[, in {ink}], plus yellow and red fills; the letters stay legible, without melted shapes or extra words.",
       "when": "Pop-art styles; one loud word.",
       "colours": [
         "#EFEBE3"
@@ -6459,7 +6459,7 @@
         "en": "Folk lettering",
         "ru": "Лубочная"
       },
-      "description": "TYPOGRAPHY: hand-painted Russian folk lettering: naive capitals in red and black with small ornaments between the words.",
+      "description": "TYPOGRAPHY: hand-painted Russian folk lettering, naive uneven capitals that work for Cyrillic, painted in flat red and black gouache with slightly wobbly strokes[, in {ink}] and small floral ornaments between the words; every letter stays legible, without polished digital finish.",
       "when": "Folk print styles; playful titles.",
       "colours": [
         "#EFEBE3"
@@ -6474,7 +6474,7 @@
         "en": "Stacked word",
         "ru": "Слово стопкой"
       },
-      "description": "TYPOGRAPHY: the title repeated in 4-6 stacked rows of tight condensed capitals, cropped by the frame edges, every next row fainter[, in {ink}].",
+      "description": "TYPOGRAPHY: the title repeated in four to six stacked rows of tight condensed uppercase grotesk, each row fainter than the last, flat ink with crisp edges and minimal line spacing[, in {ink}]; the first row stays fully legible and every row is spelled identically, without distortion or extra words.",
       "when": "Obsessive, repetitive songs; a one-word title.",
       "colours": [
         "#EFEBE3"
@@ -6489,7 +6489,7 @@
         "en": "Calligraffiti",
         "ru": "Каллиграффити"
       },
-      "description": "TYPOGRAPHY: a flowing calligraffiti ribbon: the title written in fast calligraphic graffiti strokes that spiral around the hero like a ribbon[, in {ink}][ with {accent} highlights].",
+      "description": "TYPOGRAPHY: flowing calligraffiti, fast calligraphic graffiti strokes with thick-thin pen contrast and long looping connecting swashes that sweep like a ribbon[, in {ink}][ with {accent} highlights], with light spray speckle; the letters stay recognisable and readable at thumbnail size, without tangling into illegibility or extra glyphs.",
       "when": "Movement, dance, wind songs.",
       "colours": [
         "#EFEBE3"
@@ -6504,7 +6504,7 @@
         "en": "Chicano script",
         "ru": "Чикано-скрипт"
       },
-      "description": "TYPOGRAPHY: Chicano tattoo script lettering: an elegant blackletter-inspired cursive with long swashes and fine hairlines[, in {ink}].",
+      "description": "TYPOGRAPHY: Chicano tattoo script, an elegant blackletter-inspired cursive with long swashes, fine hairlines and strong thick-thin contrast, drawn in smooth confident inked strokes[, in {ink}]; every letter stays legible and recognisable, without rough texture, 3D effects or extra flourishes.",
       "when": "Tattoo styles; a name, a place, a vow.",
       "colours": [
         "#EFEBE3"
@@ -6519,7 +6519,7 @@
         "en": "Captions only",
         "ru": "Только подписи"
       },
-      "description": "TYPOGRAPHY: do not add a big title; only small labels.",
+      "description": "TYPOGRAPHY: no large title at all, only a few small discreet caption labels in light neutral grotesk uppercase with wide tracking and crisp flat ink[, in {ink}], kept small, quiet and legible so the picture speaks alone; no headline, no extra words, no random glyphs.",
       "when": "When the picture must speak alone.",
       "colours": [
         "#EFEBE3"
@@ -6534,7 +6534,7 @@
         "en": "Japanese brush",
         "ru": "Японская кисть"
       },
-      "description": "TYPOGRAPHY: bold Japanese brush calligraphy shaped to the title's own letters: thick sumi-ink strokes with dry-brush tails and splashes, written in one breath, with a small square red seal stamp beside it[, in {ink}].",
+      "description": "TYPOGRAPHY: bold Japanese brush calligraphy shaped to the title's own letters, thick sumi-ink strokes written in one breath with dry-brush tails, bristle drag and small ink splashes[, in {ink}], with a small square red seal stamp beside it; the letters stay legible and readable at thumbnail size, without clean vector edges.",
       "when": "Sumi-e, ukiyo-e and other Eastern styles; one or two words.",
       "colours": [
         "#F4F1EA"
@@ -6549,7 +6549,7 @@
         "en": "Manga sound effect",
         "ru": "Манга-звук"
       },
-      "description": "TYPOGRAPHY: hand-drawn manga sound-effect lettering: jagged heavy letters bursting outwards with speed lines, a white fill with a thick black outline over screentone dots, slanted for impact[, with a {accent} shadow].",
+      "description": "TYPOGRAPHY: hand-drawn manga sound-effect lettering, jagged heavy slanted letters[, in {ink}] with a thick black outline over screentone dots, bursting outward with speed lines[, with a {accent} shadow]; the letters stay legible at thumbnail size, without soft gradients or extra words.",
       "when": "Anime, manga and fight styles; one loud word.",
       "colours": [
         "#D9D6CE"
@@ -6564,7 +6564,7 @@
         "en": "Meiji label",
         "ru": "Этикетка Мэйдзи"
       },
-      "description": "TYPOGRAPHY: lettering of a Meiji-era Japanese label or matchbox: antique high-contrast serif letters in a neat cartouche between thin double rules, printed in vermilion and indigo on yellowed paper.",
+      "description": "TYPOGRAPHY: lettering of a Meiji-era Japanese label or matchbox, antique high-contrast serif capitals with fine hairlines inside a neat cartouche between thin double rules[, in {ink}], printed in letterpress vermilion and indigo on yellowed paper with slight misregistration; the letters stay legible, without modern gloss or extra words.",
       "when": "Old-Japan, nostalgic and shop-sign styles; short titles.",
       "colours": [
         "#EFE4C8"
@@ -6579,7 +6579,7 @@
         "en": "Chinese brush",
         "ru": "Китайская кисть"
       },
-      "description": "TYPOGRAPHY: Chinese regular-script brush calligraphy shaped to the title's own letters: balanced firm strokes with pressed starts and lifted ends, black ink soaking into rice paper, one or two red seal stamps beside the title[, in {ink}].",
+      "description": "TYPOGRAPHY: Chinese regular-script brush calligraphy shaped to the title's own letters, balanced firm strokes with pressed starts and lifted ends, black ink soaking softly into rice paper[, in {ink}], with one or two red seal stamps beside the title; the letters stay legible and readable at thumbnail size, without messy splashes.",
       "when": "Shan shui, gongbi and porcelain styles; calm, wise titles.",
       "colours": [
         "#F2EDE0"
@@ -6594,7 +6594,7 @@
         "en": "Spring couplet",
         "ru": "Чуньлянь"
       },
-      "description": "TYPOGRAPHY: gold calligraphy on a long strip of red paper like a Chinese spring couplet: shimmering gold-foil letters, a paper-cut ornament border, festive and symmetrical.",
+      "description": "TYPOGRAPHY: calligraphy on a long strip of red paper like a Chinese spring couplet, bold brush letters in shimmering gold foil with a metallic sheen[, in {ink}], a paper-cut ornament border, festive and symmetrical; keep the letters legible at thumbnail size, without extra words or random glyphs.",
       "when": "Festive, lucky and new-year songs; paper-cut and New Year print styles.",
       "colours": [
         "#B3202E"
@@ -6609,7 +6609,7 @@
         "en": "Seal stamp",
         "ru": "Печать"
       },
-      "description": "TYPOGRAPHY: the title carved into a square red seal stamp in an archaic seal-script manner: white letters cut into a solid vermilion square with chipped edges, stamped slightly unevenly with the ink's texture.",
+      "description": "TYPOGRAPHY: the title carved into a square red seal stamp in an archaic seal-script manner, white angular letters[, in {ink}] cut into a solid vermilion square with chipped edges, stamped slightly unevenly with mottled ink texture; the letters stay legible and recognisable, without extra characters or smooth digital finish.",
       "when": "Eastern styles; a signature, a name or a short title; light grounds.",
       "colours": [
         "#F2EDE0"
@@ -6624,7 +6624,7 @@
         "en": "Bollywood title",
         "ru": "Болливуд-титр"
       },
-      "description": "TYPOGRAPHY: a hand-painted Bollywood film title: fat swashy 3D letters with a gradient fill from yellow to orange, a thick dark outline and a long drop shadow, sparkles and flourishes around them.",
+      "description": "TYPOGRAPHY: hand-painted Bollywood film title, fat swashy 3D letters with a gradient fill from yellow to orange[, in {ink}], a thick dark outline, long drop shadow, and sparkles and flourishes around them; the letters stay legible at thumbnail size, without melted shapes or extra words.",
       "when": "Bollywood and truck-art styles; melodrama and joy.",
       "colours": [
         "#EFEBE3"
@@ -6639,7 +6639,7 @@
         "en": "Headline bar",
         "ru": "Строка-широрекха"
       },
-      "description": "TYPOGRAPHY: letters hanging from one continuous thick headline bar in the manner of Devanagari script, with curling tails and a calm rhythm, in saffron and deep red[, in {ink}].",
+      "description": "TYPOGRAPHY: bold brush-painted letters[, in {ink}] hanging from one continuous thick headline bar in the manner of Devanagari script, with curling tails and a calm rhythm, in saffron and deep red; the letters stay legible and readable, without breaking the bar or adding extra words.",
       "when": "Indian styles; short, warm, sung titles.",
       "colours": [
         "#F4EEDF"
@@ -6654,7 +6654,7 @@
         "en": "Arabesque",
         "ru": "Арабеска"
       },
-      "description": "TYPOGRAPHY: lettering inspired by Arabic calligraphy: flowing horizontal strokes, tall elegant verticals and sweeping curves, gold on deep blue, set inside an ornate pointed arch with arabesque scrolls[, in {ink}].",
+      "description": "TYPOGRAPHY: calligraphic display lettering in the Arabic manner, with flowing horizontal strokes, tall slender verticals and sweeping curved terminals, written with a reed pen in smooth burnished gold ink with fine arabesque scroll ornaments[, in {ink}]; keep every letter legible and unbent at thumbnail size, with no pseudo-script gibberish or extra glyphs.",
       "when": "Eastern-tale, Persian and Moorish styles; magic and night titles.",
       "colours": [
         "#16203A"
@@ -6669,7 +6669,7 @@
         "en": "Storybook gilt",
         "ru": "Сказочная позолота"
       },
-      "description": "TYPOGRAPHY: an old storybook title of the Arabian Nights: elegant high-contrast serif letters in burnished gold leaf, swirling flourishes, tiny stars and crescent moons between the words, a soft glow.",
+      "description": "TYPOGRAPHY: elegant high-contrast serif capitals, finely tracked, covered in burnished gold leaf with a soft warm glow[, in {ink}], swirling hairline flourishes and tiny stars and crescent moons between the words; every letter stays readable at thumbnail size, without 3D bevels, glossy plastic or extra words.",
       "when": "Eastern tales, fairy tales and night songs; midnight and ink grounds.",
       "colours": [
         "#2B1B5A"
@@ -6684,7 +6684,7 @@
         "en": "Jewelled letters",
         "ru": "Самоцветы"
       },
-      "description": "TYPOGRAPHY: letters made of faceted gemstones - ruby, emerald, sapphire - set in gold claws and glinting with light, like treasure from a magic cave.",
+      "description": "TYPOGRAPHY: bold rounded sans capitals built from faceted gemstones - ruby, emerald and sapphire - each set in polished gold claws with crisp glints of light on the cut facets[, in {ink}]; letters stay clearly legible and evenly spaced, with no melted shapes, misspelled letters or random extra characters.",
       "when": "Treasure, wealth and wishes; Eastern-tale and Indian styles.",
       "colours": [
         "#121114"
@@ -6699,7 +6699,7 @@
         "en": "Church ustav",
         "ru": "Церковный устав"
       },
-      "description": "TYPOGRAPHY: Old Church Slavonic ustav letters, upright and solemn, in black iron-gall ink with a large cinnabar-red initial and small titlo marks above, as in a medieval Slavic manuscript[, in {ink}].",
+      "description": "TYPOGRAPHY: Old Church Slavonic ustav letters, upright, wide and solemn, with heavy vertical strokes and square terminals, pen-written in black iron-gall ink with one large cinnabar-red initial and small titlo marks above[, in {ink}], as on aged manuscript parchment; letters stay legible for Cyrillic, with no modern fonts or extra glyphs.",
       "when": "Old-Russian, sacred and chronicle songs; cream and paper grounds.",
       "colours": [
         "#EFE4C8"
@@ -6714,7 +6714,7 @@
         "en": "Insular uncial",
         "ru": "Унциал"
       },
-      "description": "TYPOGRAPHY: Insular uncial letters as in an Irish gospel book: rounded capitals with wedge-shaped serifs, a large knotwork initial ringed with red dots, dark ink on vellum[, in {ink}].",
+      "description": "TYPOGRAPHY: Insular uncial capitals as in an Irish gospel book, rounded and wide with wedge-shaped serifs, drawn in dark ink on vellum with a slight pen-edge texture, one large knotwork initial ringed with red dots[, in {ink}]; the letters stay recognisable and legible despite the ornament, with no extra symbols or modern type.",
       "when": "Celtic, Norse and mystic styles; old-island titles.",
       "colours": [
         "#E8DCC4"
@@ -6729,7 +6729,7 @@
         "en": "Cartouche",
         "ru": "Картуш"
       },
-      "description": "TYPOGRAPHY: the title carved inside an ancient Egyptian cartouche: an elongated oval ring with a bar at one end, letters cut into sandstone and painted in Egyptian blue and ochre, a weathered surface.",
+      "description": "TYPOGRAPHY: sturdy square-cut capitals[, in {ink}] carved into sandstone inside an elongated oval ring with a bar at one end, the cuts filled with Egyptian blue and ochre pigment over a weathered, pitted surface; keep every letter legible and unbent, with no invented hieroglyphs or extra words.",
       "when": "Egyptian and ancient styles; names and titles of power.",
       "colours": [
         "#E3C892"
@@ -6744,7 +6744,7 @@
         "en": "Runic carving",
         "ru": "Рунная резьба"
       },
-      "description": "TYPOGRAPHY: angular rune-like letters made of straight cuts only, carved into weathered wood or stone with red pigment rubbed into the grooves, set along a serpent band[, in {ink}].",
+      "description": "TYPOGRAPHY: angular rune-like capitals made of straight cuts only, with no curves, carved into weathered wood or stone[, in {ink}], red pigment rubbed into the grooves and a faint interlaced serpent band; strokes stay crisp, the letters remain legible at thumbnail size, with no real-rune gibberish or soft edges.",
       "when": "Norse, saga and northern styles.",
       "colours": [
         "#4A3B2C"
@@ -6759,7 +6759,7 @@
         "en": "Mexican sign painting",
         "ru": "Мексиканская вывеска"
       },
-      "description": "TYPOGRAPHY: hand-painted Mexican rotulo sign lettering: plump brush-script letters with bright shading and a contrasting outline, little stars and flourishes, painted on a wall in sunny colours.",
+      "description": "TYPOGRAPHY: hand-painted Mexican rotulo sign lettering in plump brush-script letters with swelling strokes, bright inner shading and a contrasting outline, painted in sunny enamel[, in {ink}] with small stars and flourishes; slightly uneven brush texture, every letter readable at thumbnail size, with no photographic wall or extra words.",
       "when": "Mexican folk, calavera and alebrije styles; joyful street titles.",
       "colours": [
         "#F2C21B"
@@ -6774,7 +6774,7 @@
         "en": "Art Deco letters",
         "ru": "Буквы ар-деко"
       },
-      "description": "TYPOGRAPHY: Art Deco lettering: tall geometric capitals of thin and thick strokes, sunburst lines and stepped ornaments, in gold metal leaf.",
+      "description": "TYPOGRAPHY: Art Deco display capitals, tall and geometric with sharp thin-and-thick stroke contrast, sunburst lines and stepped ornaments, laid in gold metal leaf with crisp polished edges[, in {ink}]; every letter stays legible, with no chrome bevels, garbled glyphs or extra words.",
       "when": "Art Deco, Shanghai and glamour styles; cities and nights.",
       "colours": [
         "#16203A"
@@ -6789,7 +6789,7 @@
         "en": "Victorian playbill",
         "ru": "Викторианская афиша"
       },
-      "description": "TYPOGRAPHY: a Victorian playbill: the title in big condensed wood-type capitals between rules and ornaments, mixed with smaller ornate typefaces, letterpress ink on aged paper[, in {ink}].",
+      "description": "TYPOGRAPHY: Victorian playbill lettering in big condensed wood-type capitals, heavy and tightly packed, between thin rules and small ornaments, mixed with smaller ornate faces, letterpress ink with uneven impression and speckle[, in {ink}]; keep the main letters legible and unbent, with no clean digital edges or extra words.",
       "when": "Theatre, circus, crime and old-city songs; paper and cream grounds.",
       "colours": [
         "#EFE4C8"
@@ -6804,7 +6804,7 @@
         "en": "Copperplate script",
         "ru": "Копперплейт"
       },
-      "description": "TYPOGRAPHY: elegant copperplate script written with a pointed nib: hairline upstrokes, swelling downstrokes, long looping flourishes, sepia ink on fine paper[, in {ink}].",
+      "description": "TYPOGRAPHY: elegant copperplate script written with a pointed nib, with hairline upstrokes, swelling downstrokes, slanted joined letters and long looping flourishes, in sepia ink with slight bleed[, in {ink}]; the letters stay legible at thumbnail size, with no blotches over the letters and no extra words.",
       "when": "Letters, vows, romance and old-world songs; cream and dusty rose grounds.",
       "colours": [
         "#F4EEDF"
@@ -6819,7 +6819,7 @@
         "en": "Bauhaus letters",
         "ru": "Буквы Баухауса"
       },
-      "description": "TYPOGRAPHY: Bauhaus geometric lettering in lower case only: letters built from circles and straight lines, set with thick bars and a red circle, in primary colours[, in {ink}].",
+      "description": "TYPOGRAPHY: Bauhaus geometric lettering in lower case only, letters built from perfect circles and straight lines with thick uniform bars and one red circle accent, flat primary colours[, in {ink}]; crisp vector edges, every letter readable at thumbnail size, with no serifs, shadows or extra decoration.",
       "when": "Bauhaus, constructive and modern styles.",
       "colours": [
         "#EFEBE3"
@@ -6834,7 +6834,7 @@
         "en": "Sixties modernism",
         "ru": "Оттепель"
       },
-      "description": "TYPOGRAPHY: lettering of the 1960s Soviet thaw: clean rounded sans-serif letters as on a cinema, a cafe sign or a space-exhibition stand, with a light outline and a small star or orbit[, in {ink}].",
+      "description": "TYPOGRAPHY: 1960s Soviet thaw lettering in clean rounded sans-serif letters of medium weight and open spacing, as on a cinema, cafe sign or space-exhibition stand, with a light outline and a small star or orbit mark[, in {ink}]; flat enamel-sign finish, every letter legible and unbent, with no 3D bevels or glossy shadows.",
       "when": "Space-age, Soviet mosaic and nostalgic styles.",
       "colours": [
         "#E8DCC4"
@@ -6849,7 +6849,7 @@
         "en": "Fashion Didone",
         "ru": "Глянцевая антиква"
       },
-      "description": "TYPOGRAPHY: a fashion-magazine masthead: huge high-contrast Didone capitals with hairline serifs, tightly set and partly hidden behind the hero's head[, in {ink}].",
+      "description": "TYPOGRAPHY: fashion-magazine masthead lettering in huge high-contrast Didone capitals with hairline serifs and heavy vertical stems, tightly tracked and set solid like a glossy cover title[, in {ink}]; razor-sharp vector edges, every letter readable, with no drop shadow and no decorative flourishes.",
       "when": "Glamour, beauty and editorial songs; light grounds.",
       "colours": [
         "#EFEBE3"
@@ -6864,7 +6864,7 @@
         "en": "Groovy 70s",
         "ru": "Грув 70-х"
       },
-      "description": "TYPOGRAPHY: groovy 1970s lettering: fat rounded bouncing letters echoed by two or three outline stripes in orange, mustard and brown, slightly wavy.",
+      "description": "TYPOGRAPHY: groovy 1970s lettering in fat rounded bouncing letters with a slight wave, echoed by two or three parallel outline stripes in orange, mustard and brown, flat screen-print colour[, in {ink}]; every letter stays legible at thumbnail size, with no 3D bevels, glossy shine or extra words.",
       "when": "Funk, disco, sun and good-mood songs; mustard and cream grounds.",
       "colours": [
         "#F2E3C6"
@@ -6879,7 +6879,7 @@
         "en": "Psychedelic letters",
         "ru": "Психоделические буквы"
       },
-      "description": "TYPOGRAPHY: 1960s psychedelic poster lettering: wobbly swelling letters stretched to fill the shape they sit in while staying readable, in vibrating complementary colours[, in {ink}][ against {accent}].",
+      "description": "TYPOGRAPHY: 1960s psychedelic poster lettering with wobbly swelling letters stretched to fill the shape they sit in, flowing smoothly into each other, in vibrating complementary colours[, in {ink}][ against {accent}]; the letters stay completely readable at thumbnail size, with no extra glyphs or illegible tangles.",
       "when": "Psychedelic, festival and trip songs.",
       "colours": [
         "#2446C4"
@@ -6894,7 +6894,7 @@
         "en": "Inflated letters",
         "ru": "Надувные буквы"
       },
-      "description": "TYPOGRAPHY: puffy inflated 3D letters like balloons or vinyl toys, glossy highlights, soft rounded seams, candy colours[, in {ink}].",
+      "description": "TYPOGRAPHY: puffy inflated 3D letters like balloons or vinyl toys, rounded and swollen with glossy highlights, soft pinched seams and candy colours[, in {ink}]; keep the word cleanly spelled and every letter legible at thumbnail size, with no melted shapes, cracks or extra characters.",
       "when": "Inflated, pop and playful styles; one short word.",
       "colours": [
         "#F7E1EC"
@@ -6909,7 +6909,7 @@
         "en": "Outrun chrome",
         "ru": "Аутран"
       },
-      "description": "TYPOGRAPHY: a 1980s outrun title: a chrome italic word with a sunset gradient from yellow to magenta and horizontal scan stripes, a glowing neon script word overlapping it, against the night.",
+      "description": "TYPOGRAPHY: 1980s outrun title lettering, a chrome italic word with a sunset gradient from yellow to magenta and horizontal scan stripes, overlapped by a glowing neon script word with soft bloom[, in {ink}]; keep both words legible and correctly spelled, with no melted letters or extra glyphs.",
       "when": "Synthwave, night-drive and retro-future styles; dark grounds.",
       "colours": [
         "#1B1464"
@@ -6924,7 +6924,7 @@
         "en": "Doodle letters",
         "ru": "Каракули"
       },
-      "description": "TYPOGRAPHY: playful letters doodled by hand with a ballpoint or a felt pen, an offset shadow, little stars, hearts and squiggles around them[, in {ink}].",
+      "description": "TYPOGRAPHY: playful letters doodled by hand with a ballpoint or felt pen, uneven wobbly strokes with visible ink pooling, an offset shadow line, little stars, hearts and squiggles around them[, in {ink}]; the letters stay clear and readable at thumbnail size, with no polished font look or extra words.",
       "when": "Childhood, school, diary and funny songs.",
       "colours": [
         "#EFEBE3"
@@ -6939,7 +6939,7 @@
         "en": "Chalkboard",
         "ru": "Мел на доске"
       },
-      "description": "TYPOGRAPHY: hand-lettered chalk on a blackboard: condensed capitals with chalk dust and smudges, small hand-drawn underlines and arrows, like a cafe menu board[, in {ink}].",
+      "description": "TYPOGRAPHY: hand-lettered condensed chalk capitals as on a blackboard cafe menu, with powdery stroke texture, chalk dust, light smudges, small hand-drawn underlines and arrows[, in {ink}]; every letter stays legible at thumbnail size, with no clean digital edges or extra words.",
       "when": "Cosy, everyday and school songs; dark grounds.",
       "colours": [
         "#2F3B33"
@@ -6954,7 +6954,7 @@
         "en": "Floral letters",
         "ru": "Цветочные буквы"
       },
-      "description": "TYPOGRAPHY: letters entwined with flowering vines, leaves and small blossoms growing out of the strokes, delicate and romantic[, in {ink}][ with {accent} flowers].",
+      "description": "TYPOGRAPHY: delicate romantic serif letters of fine linework, entwined with flowering vines, leaves and small blossoms growing out of the strokes[, in {ink}][ with {accent} flowers]; the letterforms stay recognisable and readable at thumbnail size despite the foliage, with no overgrown tangles or extra words.",
       "when": "Spring, love, garden and cottage songs; sage and dusty rose grounds.",
       "colours": [
         "#EFEBE3"
@@ -6969,7 +6969,7 @@
         "en": "Streetwear badge",
         "ru": "Стритвир-эмблема"
       },
-      "description": "TYPOGRAPHY: a streetwear badge: the title in bold condensed block capitals stacked into a compact emblem - a shield, a starburst or a rounded tab - with a thick outline, a small tagline in spaced capitals beneath, lightning bolts or stars as punctuation, printed in one ink like a screen-printed tee[, in {ink}].",
+      "description": "TYPOGRAPHY: streetwear badge lettering in bold condensed block capitals stacked into a compact emblem - a shield, starburst or rounded tab - with a thick outline and bolts or stars as punctuation[, in {ink}], printed flat in one ink with screen-print grain; every letter legible, no gradients or extra words.",
       "when": "Street, skate and loud songs; a title of two short words; tattoo and graffiti styles.",
       "colours": [
         "#EFEBE3"
@@ -6984,7 +6984,7 @@
         "en": "Kustom script",
         "ru": "Кастом-скрипт"
       },
-      "description": "TYPOGRAPHY: West Coast kustom lettering: a bold brush script with a long underline swash, shaded in chrome or two-tone grey and outlined in black, with pinstripe flourishes and a small block-letter subtitle on a ribbon, like a hot-rod or lowrider decal[, in {ink}].",
+      "description": "TYPOGRAPHY: West Coast kustom lettering in a bold brush script with a long underline swash, shaded in chrome or two-tone grey and outlined in black, with pinstripe flourishes[, in {ink}]; keep the script legible and unbent, with no melted chrome or extra words.",
       "when": "Road, cars, summer and swagger songs; Chicano and old-school styles.",
       "colours": [
         "#EFEBE3"
@@ -6999,7 +6999,7 @@
         "en": "Lucha libre poster",
         "ru": "Афиша луча либре"
       },
-      "description": "TYPOGRAPHY: Mexican wrestling poster lettering: heavy 3D block capitals with a deep extrusion and a bevel, arched over a script word, framed by banners and ornamental scrolls, loud and theatrical[, in {ink}][ with a {accent} extrusion].",
+      "description": "TYPOGRAPHY: Mexican wrestling poster lettering in heavy block capitals with a deep extrusion and bevel, arched over a script word, framed by banners and ornamental scrolls[, in {ink}][ with a {accent} extrusion]; loud and theatrical, yet every letter stays legible, with no misspelled letters or extra characters.",
       "when": "Fight, show and carnival songs; calavera and Mexican sign styles.",
       "colours": [
         "#D7262E"
@@ -7014,7 +7014,7 @@
         "en": "Signature",
         "ru": "Автограф"
       },
-      "description": "TYPOGRAPHY: a fast hand-signed signature: a monoline pen script with tall loops, one long underline swoosh crossing the name, slightly slanted and loose, with a tiny line of spaced capitals beneath like a title on a business card[, in {ink}].",
+      "description": "TYPOGRAPHY: fast hand-signed monoline pen script with tall loops, slightly slanted and loose, with one long underline swoosh crossing the name[, in {ink}]; fine pen pressure variation, the name stays legible at thumbnail size, with no extra words or heavy shadows.",
       "when": "Personal, confessional and intimate songs; a name or one word; minimal and photographic styles.",
       "colours": [
         "#EFEBE3"
@@ -7029,7 +7029,7 @@
         "en": "DJ logo",
         "ru": "Логотип диджея"
       },
-      "description": "TYPOGRAPHY: an electronic-music logotype: geometric capitals cut by sharp diagonals, letters sharing strokes and missing their bars, a slash through the name, set wide and clean, white on black[, in {ink}].",
+      "description": "TYPOGRAPHY: electronic-music logotype in wide clean geometric capitals cut by sharp diagonals, letters sharing strokes and missing their crossbars, a slash through the name, flat vector finish[, in {ink}]; despite the cuts every letter stays recognisable and readable, with no glow, bevels or random glyphs.",
       "when": "Electronic, club and dark-future songs; a name or one word.",
       "colours": [
         "#121114"
@@ -7044,7 +7044,7 @@
         "en": "Tattoo lockup",
         "ru": "Тату-композиция"
       },
-      "description": "TYPOGRAPHY: a hand-drawn tattoo lettering piece: two to four words of ornate blackletter and script locked together into one shape - a block, a diamond or an arch - letters interlocking, long hairline swashes and curls filling every gap, sharp spurs, a heavy black fill with a thin white inline[, in {ink}].",
+      "description": "TYPOGRAPHY: hand-drawn tattoo lettering of ornate blackletter and script locked into one shape - a block, diamond or arch - letters interlocking, hairline swashes and curls filling every gap, sharp spurs, a heavy black fill with a thin white inline[, in {ink}]; the words stay legible, with no random glyphs or soft shading.",
       "when": "Mottos, vows and defiant songs; a short phrase; tattoo and Chicano styles.",
       "colours": [
         "#EFEBE3"
@@ -7059,7 +7059,7 @@
         "en": "Sticker script",
         "ru": "Стикер-скрипт"
       },
-      "description": "TYPOGRAPHY: a bold slanted brush script with a fat white outline and a hard offset shadow, like a die-cut streetwear sticker, a swoosh under the word and a few paint dots around it[, in {ink}].",
+      "description": "TYPOGRAPHY: bold slanted brush script with a fat white outline and a hard offset shadow, like a die-cut streetwear sticker, a swoosh under the word and a few paint dots around it[, in {ink}]; flat vinyl look, every letter legible at thumbnail size, with no extra words or soft blur.",
       "when": "Young, bright, street and sport songs; one or two words.",
       "colours": [
         "#EFEBE3"
@@ -7074,7 +7074,7 @@
         "en": "Drift decal",
         "ru": "Дрифт-наклейка"
       },
-      "description": "TYPOGRAPHY: a motorsport decal: heavy italic letters slanted forward with speed cuts sliced through them, racing stripes and a small chequered flag, a cut-vinyl look in one or two colours like on a drift car's windscreen[, in {ink}].",
+      "description": "TYPOGRAPHY: motorsport decal lettering in heavy italic letters slanted forward with speed cuts sliced through them, racing stripes and a small chequered flag, a cut-vinyl look in one or two flat colours[, in {ink}]; edges crisp, letters stay readable despite the cuts, with no chrome, glow or extra words.",
       "when": "Speed, cars, night-city and adrenaline songs.",
       "colours": [
         "#EFEBE3"
@@ -7089,7 +7089,7 @@
         "en": "Gradient brush lettering",
         "ru": "Градиентная кисть"
       },
-      "description": "TYPOGRAPHY: modern brush-pen calligraphy with thick downstrokes and thin upstrokes, filled with a smooth colour gradient, a soft 3D drop shadow and a few loose flourishes[ - the gradient runs into {accent}].",
+      "description": "TYPOGRAPHY: modern brush-pen calligraphy with thick downstrokes and thin upstrokes and a few loose flourishes, filled with a smooth colour gradient and a soft 3D drop shadow[, in {ink}][ - the gradient runs into {accent}]; keep every letter legible, with no banding, muddy blends or extra words.",
       "when": "Bright, warm, pop and summer songs; one word or a name.",
       "colours": [
         "#F4F1EA"
@@ -7104,7 +7104,7 @@
         "en": "Freestyle calligraphy",
         "ru": "Фристайл-каллиграфия"
       },
-      "description": "TYPOGRAPHY: dramatic freestyle calligraphy: tall gothic-cursive letters written with a broad nib, hairline strokes sweeping far above and below the line, crossing loops, a small four-point sparkle, white on black[, in {ink}].",
+      "description": "TYPOGRAPHY: dramatic freestyle calligraphy in tall gothic-cursive letters written with a broad nib, hairline strokes sweeping far above and below the line, crossing loops and a small four-point sparkle[, in {ink}]; the letters stay readable at thumbnail size despite the loops, with no garbled glyphs or extra words.",
       "when": "Grand, nocturnal and fateful songs; a short phrase in a tall frame.",
       "colours": [
         "#121114"
@@ -7119,7 +7119,7 @@
         "en": "Neo-tribal letters",
         "ru": "Нео-трайбл"
       },
-      "description": "TYPOGRAPHY: neo-tribal display lettering of the 2020s: sharp blade-like letters with stretched spikes and flowing tribal curves, tilted serifs, small stars and sparkles around, in glossy black or chrome[, in {ink}].",
+      "description": "TYPOGRAPHY: neo-tribal display lettering with sharp blade-like letters, stretched spikes, flowing tribal curves and tilted serifs, small stars and sparkles around, in glossy black or chrome[, in {ink}]; the letters stay recognisable and legible despite the spikes, with no melted forms or extra words.",
       "when": "Dark-pop, rave and cyber songs; one word; chrome and tattoo styles.",
       "colours": [
         "#EFEBE3"
@@ -7134,7 +7134,7 @@
         "en": "Merch lettering",
         "ru": "Мерч-леттеринг"
       },
-      "description": "TYPOGRAPHY: indie band merch lettering: chunky custom display letters drawn by hand - bubbly, melting or spiky - printed in cream ink on a black tee, with tiny stars and squiggles around and a screen-print texture[, in {ink}].",
+      "description": "TYPOGRAPHY: indie band merch lettering in chunky hand-drawn custom display letters - bubbly, melting or spiky - printed in cream ink with a worn screen-print texture and tiny stars and squiggles around[, in {ink}]; every letter stays legible at thumbnail size, with no clean digital finish or extra words.",
       "when": "Indie, emo, garage and lo-fi songs; one or two words.",
       "colours": [
         "#121114"
@@ -7149,7 +7149,7 @@
         "en": "Neo-gothic",
         "ru": "Нео-готика"
       },
-      "description": "TYPOGRAPHY: a modern gothic display face: sharp blackletter crossed with sci-fi cuts, horn-like spikes and hairline extensions, tall and symmetrical, in hot pink or white on a dark grunge poster[, in {ink}].",
+      "description": "TYPOGRAPHY: modern gothic display face, sharp blackletter crossed with sci-fi cuts, horn-like spikes and hairline extensions, tall and symmetrical, with a faint grunge print texture[, in {ink}]; the letters stay legible despite the spikes, with no medieval ornament or extra words.",
       "when": "Dark, ritual and nightlife songs; posters with a skull or a beast.",
       "colours": [
         "#121114"
@@ -7164,7 +7164,7 @@
         "en": "Blade calligraphy",
         "ru": "Каллиграфия-клинок"
       },
-      "description": "TYPOGRAPHY: aggressive broad-brush calligraphy: letters built from fast strokes that end in blade-sharp points, dry-brush streaks and ink spikes flying off them, white on black, strokes cutting across each other[, in {ink}].",
+      "description": "TYPOGRAPHY: aggressive broad-brush calligraphy built from fast strokes ending in blade-sharp points, dry-brush streaks and ink spikes flying off them, strokes cutting across each other[, in {ink}]; the letters stay readable at thumbnail size, with no clean vector edges or extra words.",
       "when": "Fight, anger and street-poetry songs; one word.",
       "colours": [
         "#121114"
@@ -7179,7 +7179,7 @@
         "en": "Running brush logotype",
         "ru": "Каллиграфический логотип"
       },
-      "description": "TYPOGRAPHY: a logotype in fast running-script brush calligraphy in the East Asian manner: heavy wet strokes with streaks of flying white where the brush runs dry, one sweeping flourish, a small Latin signature written across it and a tiny red seal[, in {ink}].",
+      "description": "TYPOGRAPHY: fast running-script brush logotype in the East Asian manner, heavy wet strokes with streaks of flying white where the brush runs dry, one sweeping flourish and a tiny red seal[, in {ink}]; keep the letters legible, with no pseudo-characters or extra words.",
       "when": "Martial, wuxia and other Eastern styles; a name or a two-word title.",
       "colours": [
         "#121114"
@@ -7194,7 +7194,7 @@
         "en": "Letter wreath",
         "ru": "Венок из букв"
       },
-      "description": "TYPOGRAPHY: the title written around a circle like a wreath or a halo: sharp calligraphic letters radiating outwards, their spikes pointing out, a small flame or symbol in the empty middle[, in {ink}].",
+      "description": "TYPOGRAPHY: sharp calligraphic letters written around a circle like a wreath or halo, radiating outwards with spikes pointing out, a small flame or symbol in the empty middle[, in {ink}]; the letters stay legible and evenly spaced round the ring, with no warped unreadable text or extra words.",
       "when": "Ritual, rebirth and cyclic songs; a hero or an object in the centre.",
       "colours": [
         "#2A292E"
@@ -7209,7 +7209,7 @@
         "en": "Swash stack",
         "ru": "Колонна с росчерками"
       },
-      "description": "TYPOGRAPHY: a vintage stacked lockup: words set in a narrow column of heavy high-contrast letters with ball terminals and long curling swashes tucked into each other, a small numero and a tagline beneath[, in {ink}].",
+      "description": "TYPOGRAPHY: vintage stacked lockup of words in a narrow column of heavy high-contrast letters with ball terminals and long curling swashes tucked into each other[, in {ink}]; letterpress ink texture, every letter readable, with no extra words or glossy effects.",
       "when": "Bar, sea, old-city and story songs; a title of three words.",
       "colours": [
         "#EFEBE3"
