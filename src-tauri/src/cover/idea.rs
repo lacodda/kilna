@@ -1208,7 +1208,7 @@ fn accent_of(raw: &str, name: Option<&str>, names: &Names) -> Option<Swatch> {
         return Some(Swatch {
             name,
             color: raw.to_uppercase(),
-            stops: Vec::new(),
+            ..Swatch::default()
         });
     }
     names
@@ -1218,7 +1218,7 @@ fn accent_of(raw: &str, name: Option<&str>, names: &Names) -> Option<Swatch> {
         .map(|colour| Swatch {
             name: colour.name.clone(),
             color: colour.color.clone(),
-            stops: Vec::new(),
+            ..Swatch::default()
         })
         .or_else(|| {
             names

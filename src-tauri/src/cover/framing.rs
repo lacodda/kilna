@@ -1207,6 +1207,9 @@ pub struct Said<'a> {
     pub room_for_title: bool,
     /// The accent, as a prompt says it.
     pub accent: Option<&'a str>,
+    /// The accent in its own words, what it is made of and where it stops
+    /// (v0.207): said instead of the plain sentence about the colour.
+    pub accent_line: Option<&'a str>,
     /// The accent is a disc behind the subject rather than a colour.
     pub disc: bool,
 }
@@ -1241,8 +1244,13 @@ impl Framing {
         out.push(self.layout.composition(subject, said.lettering));
         if let Some(accent) = said.accent {
             out.push(if !said.disc {
-                format!(
-                    "Accent colour: {accent}, used for highlights, light edges and key accents."
+                said.accent_line.map_or_else(
+                    || {
+                        format!(
+                            "Accent colour: {accent}, used for highlights, light edges and key accents."
+                        )
+                    },
+                    str::to_owned,
                 )
             } else if subject == Subject::None {
                 format!("A large flat circle in {accent} sits in the background.")
@@ -1737,6 +1745,7 @@ mod tests {
                 lettering: room_for_title,
                 room_for_title,
                 accent: None,
+                accent_line: None,
                 disc: false,
             })
         };

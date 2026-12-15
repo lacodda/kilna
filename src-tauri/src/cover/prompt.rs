@@ -146,16 +146,22 @@ pub fn build(cover: &Cover, target: Target, shape: Shape, parts: &Ingredients) -
     // first says nothing of it unless the cover asks for the room.
     let words = lettering && (!parts.title.trim().is_empty() || parts.dressing.is_some());
     let accent = cover.accent.as_ref().map(super::Swatch::said);
+    let accent_line = cover.accent.as_ref().and_then(super::Swatch::accent_line);
     match &cover.framing {
         Some(framing) => picture.push(framing.paragraph(&Said {
             subject: parts.subject,
             lettering: words,
             room_for_title: words && (!cover.lettering.apart || cover.lettering.reserve),
             accent: accent.as_deref(),
+            accent_line: accent_line.as_deref(),
             disc: cover.staging.disc,
         })),
         // No frame to say it in: the accent is still the picture's colour.
-        None => picture.extend(accent.as_deref().map(accent_sentence)),
+        None => picture.extend(
+            accent_line
+                .clone()
+                .or_else(|| accent.as_deref().map(accent_sentence)),
+        ),
     }
     picture.extend(parts.style.as_deref().map(fill));
     picture.extend(
@@ -721,6 +727,59 @@ mod tests {
         );
         assert!(picture.contains("Accent colour: hot pink (#FF2E63)"));
         assert!(!picture.contains("circle"), "{picture}");
+    }
+
+    /// An accent of the dictionary says what it is made of and where it
+    /// stops (v0.207) - in a frame and without one - while its words name
+    /// the colours it holds; changed since, the plain sentence comes back.
+    #[test]
+    fn an_accent_in_its_own_words_is_said_while_they_name_its_colour() {
+        let riso = Swatch {
+            name: "risograph pink".into(),
+            color: "#FF48B0".into(),
+            material: Some(
+                "tactile fluorescent risograph pink pigment (#ff48b0), applied strictly to small details".into(),
+            ),
+            ..Swatch::default()
+        };
+        let own = "ACCENT: tactile fluorescent risograph pink pigment (#ff48b0), applied strictly to small details";
+        for framed in [built(), Cover::default()] {
+            let cover = Cover {
+                accent: Some(riso.clone()),
+                ..framed
+            };
+            let picture = build(&cover, Target::Cover, wide(), &parts()).picture;
+            assert!(picture.contains(own), "{picture}");
+            assert!(!picture.contains("Accent colour:"), "said once: {picture}");
+        }
+
+        let recoloured = Cover {
+            accent: Some(Swatch {
+                color: "#00A0E0".into(),
+                ..riso.clone()
+            }),
+            ..built()
+        };
+        let picture = build(&recoloured, Target::Cover, wide(), &parts()).picture;
+        assert!(!picture.contains("ACCENT:"), "{picture}");
+        assert!(picture.contains("Accent colour: risograph pink (#00A0E0)"));
+
+        let gradient = Swatch {
+            name: "dusk".into(),
+            color: "#FA8072".into(),
+            stops: vec!["#FA8072".into(), "#7A5CFF".into()],
+            material: Some("a soft glow from #FA8072 into #7A5CFF, kept to the rims".into()),
+        };
+        assert!(gradient.accent_line().is_some());
+        let half = Swatch {
+            material: Some("a soft glow of #FA8072, kept to the rims".into()),
+            ..gradient
+        };
+        assert_eq!(
+            half.accent_line(),
+            None,
+            "every stop is named or none is said"
+        );
     }
 
     #[test]
