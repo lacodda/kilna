@@ -282,15 +282,17 @@ pub fn paste_frame(
     })
 }
 
-/// Take a frame off a scene, and the copy the workspace made with it.
-///
-/// Not the trash, for the reason ADR 0027 gives: a row restored beside bytes
-/// that are gone is a broken picture, not an undo.
+/// Take a frame off a scene: into the trash with its file, as a file taken
+/// off a work goes (v0.114). The bytes stay while the entry is there, so an
+/// undo or a restore puts the picture back where it stood among the others,
+/// chosen if it was - ADR 0027's broken picture was a row restored beside
+/// bytes already gone, which the trash no longer lets happen (v0.219).
+/// Before, a frame went for good. Already gone is what was asked for.
 pub fn detach_frame(conn: &Connection, id: &str) -> Result<()> {
-    gesture(conn, "scene.detachFrame", |act| {
-        act.param("id", id);
-        scene_frame::detach(act, id)
-    })
+    let Some(frame) = scene_frame::get(conn, id)? else {
+        return Ok(());
+    };
+    super::trash::discard(conn, crate::trash::Entity::File, &frame.asset_id).map(|_| ())
 }
 
 /// Cut the video from this frame — and from no other of its kind on the

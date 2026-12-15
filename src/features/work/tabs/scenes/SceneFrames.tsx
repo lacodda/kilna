@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
 import { open } from '@tauri-apps/plugin-dialog'
 import { Check, ImagePlus, Maximize2, Trash2 } from 'lucide-react'
 import { fileSrc } from '@/lib/api/assets'
@@ -14,6 +15,7 @@ import {
 import type { SceneFrame } from '@/lib/api/types'
 import i18n from '@/i18n'
 import { CLIPS, PICTURES } from '@/lib/media'
+import { announceEdited } from '@/lib/edited'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
@@ -69,6 +71,7 @@ export function SceneFrames({ workId, sceneId, number, kind, frames, onOpen }: P
   const word = (key: string, values?: Record<string, unknown>) =>
     t(isVideo ? `scenes.video.${key}` : `scenes.${key}`, values ?? {})
   const region = useRef<HTMLDivElement>(null)
+  const client = useQueryClient()
 
   // What every gesture on this strip changes: its own frames.
   const REFRESHED = [keys.sceneFramesFor(workId)] as const
@@ -96,9 +99,16 @@ export function SceneFrames({ workId, sceneId, number, kind, frames, onOpen }: P
     refresh: REFRESHED,
   })
 
+  // Into the trash, with the file (v0.219): the toast offers it back.
   const remove = useAppMutation({
     mutationFn: (id: string) => detachSceneFrame(id),
     refresh: REFRESHED,
+    onSuccess: () =>
+      announceEdited({
+        client,
+        message: word('frameRemoved', { number }),
+        refresh: [keys.deletions],
+      }),
   })
 
   // The whole order of this kind travels, as the board's does: the backend

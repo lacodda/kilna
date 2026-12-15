@@ -664,6 +664,149 @@ mod tests {
         assert!(!stored.exists(), "and the bytes are gone with the row");
     }
 
+    /// Three stills on a scene, the middle one chosen: what the trash tests
+    /// take off and put back.
+    fn three_stills(
+        conn: &Connection,
+        media: &std::path::Path,
+        scene_id: &str,
+    ) -> (SceneFrame, SceneFrame, SceneFrame) {
+        let source = tempfile::tempdir().unwrap();
+        let mut stills = ["a.png", "b.png", "c.png"].map(|name| {
+            attach(
+                conn,
+                media,
+                scene_id,
+                FRAME,
+                &fixtures::file(source.path(), name),
+            )
+            .unwrap()
+        });
+        stills[1] = select(conn, &stills[1].id).unwrap();
+        let [a, b, c] = stills;
+        (a, b, c)
+    }
+
+    /// The scene's stills as (file name, chosen), in their order.
+    fn stills_of(conn: &Connection, scene_id: &str) -> Vec<(String, bool)> {
+        for_scene(conn, scene_id)
+            .unwrap()
+            .into_iter()
+            .map(|frame| (frame.original_name.unwrap_or_default(), frame.is_selected))
+            .collect()
+    }
+
+    /// A frame taken off waits in the trash with its file, and an undo puts
+    /// it back where it stood among the others, chosen as it was (v0.219,
+    /// 8039 p.3) - before, it went for good.
+    #[test]
+    fn a_frame_taken_off_waits_in_the_trash_and_comes_back_where_it_stood() {
+        let (conn, profile_id, media) = workspace();
+        let (_, scene_id) = a_scene(&conn, &profile_id);
+        let (_, b, _) = three_stills(&conn, media.path(), &scene_id);
+        let bytes = std::path::PathBuf::from(&b.path);
+
+        crate::actions::scene::detach_frame(&conn, &b.id).unwrap();
+        assert_eq!(
+            stills_of(&conn, &scene_id),
+            [("a.png".into(), false), ("c.png".into(), false)]
+        );
+        assert!(bytes.is_file(), "the file waits with the entry");
+        let entry = crate::trash::list(&conn, &profile_id)
+            .unwrap()
+            .into_iter()
+            .find(|entry| entry.entity_id == b.asset_id)
+            .expect("the frame's file is in the trash");
+        assert_eq!(entry.label, "b.png");
+
+        let offer = crate::undo::last(&conn).unwrap().expect("offered");
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        assert_eq!(
+            stills_of(&conn, &scene_id),
+            [
+                ("a.png".into(), false),
+                ("b.png".into(), true),
+                ("c.png".into(), false)
+            ]
+        );
+    }
+
+    /// One chosen since stays chosen: the frame put back is a candidate.
+    #[test]
+    fn a_frame_put_back_after_another_was_chosen_is_a_candidate() {
+        let (conn, profile_id, media) = workspace();
+        let (_, scene_id) = a_scene(&conn, &profile_id);
+        let (a, b, _) = three_stills(&conn, media.path(), &scene_id);
+
+        crate::actions::scene::detach_frame(&conn, &b.id).unwrap();
+        select(&conn, &a.id).unwrap();
+        let entry = crate::trash::list(&conn, &profile_id).unwrap().remove(0);
+        crate::trash::restore(&conn, &entry.id).unwrap();
+
+        assert_eq!(
+            stills_of(&conn, &scene_id),
+            [
+                ("a.png".into(), true),
+                ("b.png".into(), false),
+                ("c.png".into(), false)
+            ]
+        );
+    }
+
+    /// A scene thrown away comes back with its frames, and so does a work
+    /// with its scenes' - the schema's cascade took the rows, and a restore
+    /// lost them until v0.219.
+    #[test]
+    fn a_scene_and_a_work_restored_have_their_frames_again() {
+        use crate::trash::Entity;
+        let (conn, profile_id, media) = workspace();
+        let (work_id, scene_id) = a_scene(&conn, &profile_id);
+        three_stills(&conn, media.path(), &scene_id);
+        let all = stills_of(&conn, &scene_id);
+
+        for (entity, id) in [(Entity::Scene, &scene_id), (Entity::Work, &work_id)] {
+            crate::actions::trash::discard(&conn, entity, id).unwrap();
+            assert!(for_scene(&conn, &scene_id).unwrap().is_empty());
+            let entry = crate::trash::list(&conn, &profile_id).unwrap().remove(0);
+            crate::trash::restore(&conn, &entry.id).unwrap();
+            assert_eq!(stills_of(&conn, &scene_id), all, "{entity:?}");
+        }
+    }
+
+    /// A frame put back while its scene is in the trash goes with the scene,
+    /// and comes back when the scene does.
+    #[test]
+    fn a_frame_whose_scene_is_gone_comes_back_with_the_scene() {
+        use crate::trash::Entity;
+        let (conn, profile_id, media) = workspace();
+        let (_, scene_id) = a_scene(&conn, &profile_id);
+        let (_, b, _) = three_stills(&conn, media.path(), &scene_id);
+        crate::actions::scene::detach_frame(&conn, &b.id).unwrap();
+        let file = crate::trash::list(&conn, &profile_id).unwrap().remove(0);
+        crate::actions::trash::discard(&conn, Entity::Scene, &scene_id).unwrap();
+
+        crate::trash::restore(&conn, &file.id).unwrap();
+        assert!(
+            crate::asset::get(&conn, &b.asset_id).unwrap().is_some(),
+            "the file is back"
+        );
+        let scene = crate::trash::list(&conn, &profile_id)
+            .unwrap()
+            .into_iter()
+            .find(|entry| entry.entity == Entity::Scene)
+            .expect("the scene waits");
+        crate::trash::restore(&conn, &scene.id).unwrap();
+
+        assert_eq!(
+            stills_of(&conn, &scene_id),
+            [
+                ("a.png".into(), false),
+                ("b.png".into(), true),
+                ("c.png".into(), false)
+            ]
+        );
+    }
+
     /// Deleting the scene takes its frames; deleting the asset takes the
     /// frame that pointed at it. Neither leaves a frame pointing at nothing.
     #[test]

@@ -225,6 +225,30 @@ describe('who a scene is about', () => {
 })
 
 describe("a scene's pictures", () => {
+  // v0.219 (8039 p.3): a picture taken off goes to the trash with its file,
+  // and the toast offers it back - it used to go for good, with no undo.
+  it('go to the trash when removed, and the toast offers them back', async () => {
+    backend.answer('detach_scene_frame', () => null)
+    backend.answer('last_undoable', () => ({
+      operationId: 'op-frame',
+      action: 'undo.entity.discard',
+      params: { name: 'f-first.png' },
+      also: 0,
+    }))
+    const { container } = await openBoard()
+    await unfold(1)
+
+    const detail = container.querySelector<HTMLElement>(`[data-scene-detail="${IDS.sceneOpen}"]`)!
+    const [first] = within(detail).getAllByRole('button', { name: en.scenes.removeFrame })
+    fireEvent.click(first!)
+
+    expect(
+      await screen.findByText(en.scenes.frameRemoved.replace('{{number}}', '1')),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: en.toast.undo })).toBeInTheDocument()
+    expect(backend.argsOf('detach_scene_frame')).toEqual([{ id: 'f-first' }])
+  })
+
   it('are put in order from the keyboard, the whole order travelling', async () => {
     const { client, container } = await openBoard()
     await unfold(1)

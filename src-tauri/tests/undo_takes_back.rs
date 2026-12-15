@@ -625,7 +625,7 @@ fn an_irreversible_operation_is_not_offered() {
 fn every_operation_is_undoable_or_says_why_not() {
     // The reason is not read by the code — it is read by whoever runs into this
     // test after adding a kind, which is exactly when it needs to exist.
-    const NOT_UNDOABLE: [(&str, &str); 21] = [
+    const NOT_UNDOABLE: [(&str, &str); 20] = [
         (
             "style.attachReference",
             "it carries a file into the workspace, as `asset.attach` does, and \
@@ -697,12 +697,7 @@ fn every_operation_is_undoable_or_says_why_not() {
         (
             "scene.attachFrame",
             "it carries a file into the workspace, as `asset.attach` does, and \
-             taking it back is `detach_scene_frame`, which removes the bytes too",
-        ),
-        (
-            "scene.detachFrame",
-            "the picture is gone with the row; putting the row back beside a \
-             file that no longer exists is the broken frame the deletion avoided",
+             taking it back is `detach_scene_frame`, which puts it in the trash",
         ),
     ];
 

@@ -321,6 +321,13 @@ fn cascade(entity: Entity) -> &'static [Capture] {
                 table: "board_card",
                 key: "work_id",
             },
+            // The frames of its scenes, after the scenes and the files they
+            // join: the cascade took them down with the scenes, and a work
+            // restored lost them (v0.219).
+            Capture {
+                table: "scene_frame",
+                key: "scene_id IN (SELECT id FROM scene WHERE work_id = ?)",
+            },
             // The terms of the register that named it. The schema's cascade
             // takes the rows down with the work; captured so a song restored
             // carries its images again.
@@ -405,6 +412,13 @@ fn cascade(entity: Entity) -> &'static [Capture] {
                 table: "scene_note",
                 key: "scene_id",
             },
+            // Its frames: the schema's cascade takes the rows down with the
+            // scene, and their files stay among the work's - captured so a
+            // scene restored has its pictures and clips again (v0.219).
+            Capture {
+                table: "scene_frame",
+                key: "scene_id",
+            },
         ],
         // A term and the works named as carrying it: a meaning is known by
         // them, so they come back with it.
@@ -451,11 +465,19 @@ fn cascade(entity: Entity) -> &'static [Capture] {
             key: "id",
         }],
         // A file by itself: the row that names it. The bytes stay where
-        // they are until the entry is purged (`forget_files`).
-        Entity::File => &[Capture {
-            table: "asset",
-            key: "id",
-        }],
+        // they are until the entry is purged (`forget_files`). A frame of a
+        // scene is a file too, and its place on the scene - which and where
+        // among the others, chosen or not - comes back with it (v0.219).
+        Entity::File => &[
+            Capture {
+                table: "asset",
+                key: "id",
+            },
+            Capture {
+                table: "scene_frame",
+                key: "asset_id",
+            },
+        ],
         // A trial and the takes it was judged by: they are what it is
         // remembered by, as a brick's pictures are.
         Entity::Trial => &[
@@ -792,7 +814,31 @@ fn restore_in(tx: &Connection, deletion_id: &str) -> Result<()> {
                 )?;
                 continue;
             }
+            // And for a frame: a scene's place for a file. A frame put back
+            // while its scene is still in the trash goes with the scene, and
+            // one whose file is goes with the file (v0.219).
+            if capture.table == "scene_frame"
+                && !(alive(tx, "scene", row.get("scene_id"))?
+                    && alive(tx, "asset", row.get("asset_id"))?)
+            {
+                hand_over(
+                    tx,
+                    "scene_frame",
+                    row,
+                    [("scene_id", "scene"), ("asset_id", "asset")],
+                )?;
+                continue;
+            }
             let mut row = row.clone();
+            // A frame chosen when it went, while another of its kind was
+            // chosen since: the scene keeps the one chosen now, and this one
+            // comes back a candidate (v0.219).
+            if capture.table == "scene_frame"
+                && row.get("is_selected").and_then(Value::as_i64) == Some(1)
+                && chosen_since(tx, &row)?
+            {
+                row.insert("is_selected".into(), Value::from(0));
+            }
             for (table, column, target) in SOFT {
                 if table != capture.table {
                     continue;
@@ -948,6 +994,25 @@ fn relation_can_return(conn: &Connection, row: &Map<String, Value>) -> Result<bo
 
 /// Whether the row a trashed row names is there to be named. `table` comes
 /// from the fixed checks above, never from input.
+/// Whether the scene of a frame being put back has a frame of its kind
+/// chosen now.
+fn chosen_since(conn: &Connection, frame: &Map<String, Value>) -> Result<bool> {
+    let (Some(scene), Some(kind)) = (
+        frame.get("scene_id").and_then(Value::as_str),
+        frame.get("kind").and_then(Value::as_str),
+    ) else {
+        return Ok(false);
+    };
+    Ok(conn
+        .query_row(
+            "SELECT 1 FROM scene_frame WHERE scene_id = ?1 AND kind = ?2 AND is_selected = 1",
+            params![scene, kind],
+            |_| Ok(true),
+        )
+        .optional()?
+        .unwrap_or(false))
+}
+
 fn alive(conn: &Connection, table: &str, id: Option<&Value>) -> Result<bool> {
     let Some(id) = id.and_then(Value::as_str) else {
         return Ok(false);
@@ -1227,6 +1292,16 @@ fn forget_files(conn: &Connection, paths: Vec<String>) {
             }
         }
     });
+}
+
+/// Whether the trash holds the entry `id`.
+pub fn entry_exists(conn: &Connection, id: &str) -> Result<bool> {
+    Ok(conn
+        .query_row("SELECT 1 FROM deletion WHERE id = ?1", params![id], |_| {
+            Ok(true)
+        })
+        .optional()?
+        .unwrap_or(false))
 }
 
 /// Everything in a profile's trash, newest first.

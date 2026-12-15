@@ -1287,6 +1287,7 @@
     "previousScene": "Previous scene",
     "nextScene": "Next scene",
     "frameAdded": "Picture added to scene {{number}}.",
+    "frameRemoved": "Picture removed from scene {{number}}.",
     "framePasted": "Pasted picture added to scene {{number}}.",
     "frameNotAnImage": "That is not a picture — frames are PNG, JPEG, WebP, GIF or AVIF.",
     "readinessHint": "A scene is filled in when it has a description and every prompt block.",
@@ -1321,6 +1322,7 @@
       "removeFrame": "Remove this clip",
       "moveFrame": "Drag to reorder the clips. Alt with an arrow does it from the keyboard.",
       "frameAdded": "Clip added to scene {{number}}.",
+      "frameRemoved": "Clip removed from scene {{number}}.",
       "framePasted": "Pasted clip added to scene {{number}}."
     },
     "montage": {

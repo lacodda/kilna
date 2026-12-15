@@ -166,10 +166,17 @@ arrows — and the ← and → keys — walk from scene to scene rather than bet
 the candidates of one scene: at that size what you are checking is whether
 the story reads. Scenes with no frame yet are skipped. Escape closes.
 
-**Removing one** takes the picture out of the workspace with it. Like
-detaching any file, it is not undoable: a row put back beside bytes that are
-gone is a broken picture, not an undo. A picture shared with a copy of the
-board stays on disk until the last board using it lets go.
+**Removing one** puts it in the trash with its file, as a file taken off a
+work goes (v0.219; before, it went for good). The toast offers the undo, and
+the trash keeps it under the work's name: put back, it stands where it stood
+among the others, chosen if it was - unless another was chosen since, which
+stays chosen. A picture removed while its scene is in the trash comes back
+with the scene. Its file leaves the disk only when the entry is deleted for
+good, and a picture shared with a copy of the board stays until the last
+board using it lets go.
+
+A scene thrown away keeps its pictures and clips, and so does a work its
+scenes': restored, they are on the scenes again (v0.219).
 
 ## Video
 
