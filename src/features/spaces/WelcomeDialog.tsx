@@ -5,10 +5,10 @@ import { useNavigate } from 'react-router'
 import { assistantStatus } from '@/lib/api/assistant'
 import { seedDemo, welcomeSpace } from '@/lib/api/spaces'
 import { createWork } from '@/lib/api/works'
-import { getWorkspace } from '@/lib/api/workspace'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
+import { say as sayLabel } from '@/lib/useProfile'
 import { Dialog } from '@/components/AppDialog'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -211,16 +211,17 @@ function Shape({
   )
 }
 
-/** The first work, by hand: a title, in the space's first kind. */
+/** The first work, by hand: a title, and its kind - the space's first,
+ *  unless another is picked (v0.203): a podcast may start from its show
+ *  notes, a studio from a clip. */
 function First({ onMade }: { onMade: (id: string) => void }) {
   const { t } = useTranslation()
   const [title, setTitle] = useState('')
+  const kinds = useQuery(queries.workspace()).data?.profile?.config.work_kinds ?? []
+  const [picked, setPicked] = useState<string | null>(null)
+  const kind = picked ?? kinds[0]?.key
   const make = useAppMutation({
-    mutationFn: async () => {
-      const workspace = await getWorkspace()
-      const kind = workspace.profile?.config.work_kinds[0]?.key ?? 'song'
-      return createWork({ kind, title: title.trim() })
-    },
+    mutationFn: () => createWork({ kind: kind ?? 'song', title: title.trim() }),
     failure: 'welcome.failed',
     onSuccess: (work) => onMade(work.id),
   })
@@ -230,7 +231,7 @@ function First({ onMade }: { onMade: (id: string) => void }) {
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault()
-        if (title.trim() !== '' && !make.isPending) make.mutate()
+        if (title.trim() !== '' && kind !== undefined && !make.isPending) make.mutate()
       }}
     >
       <Field label={t('welcome.first.titleLabel')}>
@@ -241,6 +242,24 @@ function First({ onMade }: { onMade: (id: string) => void }) {
           maxLength={200}
         />
       </Field>
+      {kinds.length > 1 && kind !== undefined && (
+        <FieldGroup label={t('works.kind')} help={t('welcome.first.kindHint')}>
+          <ChipGroup
+            aria-label={t('works.kind')}
+            value={[kind]}
+            onValueChange={(next) => {
+              const chosen = next.find((entry) => entry !== kind)
+              if (chosen !== undefined) setPicked(chosen)
+            }}
+          >
+            {kinds.map((entry) => (
+              <Chip key={entry.key} value={entry.key}>
+                {sayLabel(entry.label) || entry.key}
+              </Chip>
+            ))}
+          </ChipGroup>
+        </FieldGroup>
+      )}
     </form>
   )
 }

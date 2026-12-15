@@ -96,9 +96,33 @@ describe('the welcome', () => {
     fireEvent.click(within(first).getByRole('button', { name: en.welcome.first.make }))
     await waitFor(() =>
       expect(backend.argsOf('create_work')[0]).toMatchObject({
-        work: { title: 'Harbour lights' },
+        work: { title: 'Harbour lights', kind: 'song' },
       }),
     )
     expect(backend.argsOf('seed_demo')).toEqual([])
+  })
+
+  // 8105 (v0.203): the first work need not be of the space's first kind.
+  it('makes the first work of the kind picked', async () => {
+    welcomed(true)
+    const dialog = await welcome()
+    fireEvent.click(within(dialog).getByRole('button', { name: en.welcome.next }))
+    const shape = await screen.findByRole('dialog', { name: en.welcome.space.title })
+    fireEvent.click(within(shape).getByRole('button', { name: en.welcome.space.make }))
+
+    const first = await screen.findByRole('dialog', { name: en.welcome.first.title })
+    const kinds = within(first).getAllByRole('group', { name: en.works.kind }).at(-1)!
+    expect(within(kinds).getByRole('button', { name: 'Song', pressed: true })).toBeVisible()
+    fireEvent.click(within(kinds).getByRole('button', { name: 'Video' }))
+    expect(within(kinds).getByRole('button', { name: 'Video', pressed: true })).toBeVisible()
+    fireEvent.change(within(first).getByRole('textbox', { name: en.welcome.first.titleLabel }), {
+      target: { value: 'Harbour lights' },
+    })
+    fireEvent.click(within(first).getByRole('button', { name: en.welcome.first.make }))
+    await waitFor(() =>
+      expect(backend.argsOf('create_work')[0]).toMatchObject({
+        work: { title: 'Harbour lights', kind: 'video' },
+      }),
+    )
   })
 })

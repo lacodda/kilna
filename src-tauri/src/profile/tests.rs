@@ -3744,3 +3744,50 @@ fn an_older_channel_gains_the_fields_of_a_months_pack() {
             .all(|kind| kind.key != "month_pack")
     );
 }
+
+/// 8105 (v0.203): Poetry and Newsletter were made from Blog's shape, and
+/// their texts kept Blog's words - a poem to be laid out "in short
+/// paragraphs, a heading where the reader would want one", "a issue", a
+/// reply the poet would "poem themselves". Each speaks of its own craft.
+#[test]
+fn poetry_and_newsletter_speak_of_their_own_works() {
+    let shipped = builtin().unwrap();
+    let texts = |key: &str| {
+        let profile = shipped.iter().find(|one| one.key == key).unwrap();
+        serde_json::to_string(&profile.config).unwrap()
+    };
+    let poetry = texts("poetry");
+    for blog in [
+        "a heading where the reader would want one",
+        "poem it themselves",
+        "Every guide to this",
+        "The example through it",
+    ] {
+        assert!(!poetry.contains(blog), "Poetry still says {blog:?}");
+    }
+    let newsletter = texts("newsletter");
+    for borrowed in [
+        "issue it themselves",
+        "such as scripture",
+        "an image for a line",
+        "Every guide to this",
+        "a brass lantern",
+    ] {
+        assert!(
+            !newsletter.contains(borrowed),
+            "Newsletter still says {borrowed:?}"
+        );
+    }
+
+    // "A issue": an article left as it was when another craft's word was put
+    // in its place - in any shipped profile.
+    let article = regex::Regex::new(
+        r"\b[Aa] (issue|episode|essay|experiment|interview|audio|album|update)\b",
+    )
+    .unwrap();
+    for profile in &shipped {
+        let said = serde_json::to_string(&profile.config).unwrap();
+        let found: Vec<&str> = article.find_iter(&said).map(|m| m.as_str()).collect();
+        assert!(found.is_empty(), "{}: {found:?}", profile.key);
+    }
+}

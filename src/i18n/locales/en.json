@@ -6512,7 +6512,8 @@
       "titleLabel": "Title",
       "placeholder": "A working title is fine",
       "make": "Make it and open it",
-      "skip": "Look around first"
+      "skip": "Look around first",
+      "kindHint": "It decides the work's fields, its score and what can be made of it; the space's first kind is where most works start."
     }
   },
   "coach": {
