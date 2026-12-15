@@ -1,0 +1,126 @@
+{
+  "id": "historical-literary",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "victorian-mourning",
+      "type": "look",
+      "label": {
+        "en": "Victorian mourning",
+        "ru": "Викторианский траур"
+      },
+      "family": "historical-literary",
+      "description": "LOOK: a dark mourning outfit of black crape and dull silk from the 1880s, a high stiff collar, rows of small jet buttons, long fitted sleeves, a sombre veil or a black silk cravat, black gloves, hair pinned severely back; sober formal grief styling, zero bright colours, modern zips or glossy trim.",
+      "when": "Funeral laments, gothic ballads and literary songs of loss and sorrow.",
+      "colours": [
+        "#141416",
+        "#4A4650",
+        "#8C8794"
+      ],
+      "explanation": {
+        "en": "Dresses the hero in black crape, jet buttons and a high collar of the 1880s, giving a solemn, grief-stricken period feel.",
+        "ru": "Одевает героя в чёрный креп, агатовые пуговицы и высокий воротник 1880-х: образ становится строгим, траурным и старинным."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    },
+    {
+      "key": "jazz-age-beaded",
+      "type": "look",
+      "label": {
+        "en": "Jazz Age beading",
+        "ru": "Бисер эпохи джаза"
+      },
+      "family": "historical-literary",
+      "description": "LOOK: a 1920s dropped-waist dress covered in fine glass beads and fringe, long strands of pearls, a beaded headband over sleek finger waves, or a sharp three-piece suit with a watch chain and a pocket square, slicked parting, dark lips; glamorous period styling, zero modern sequins or stretch fabrics.",
+      "when": "Swing, speakeasy and decadent party songs with champagne and fading glamour.",
+      "colours": [
+        "#1C2B2A",
+        "#C9A66B",
+        "#E8DDC7"
+      ],
+      "explanation": {
+        "en": "Adds a 1920s beaded dress with pearls and finger waves, or a sharp suit, for glittering, decadent party glamour.",
+        "ru": "Добавляет бисерное платье 1920-х с жемчугом и волнами или строгий костюм-тройку: образ блестящий, праздничный и немного декадентский."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    },
+    {
+      "key": "aviator-1930s",
+      "type": "look",
+      "label": {
+        "en": "1930s aviator",
+        "ru": "Авиатор 1930-х"
+      },
+      "family": "historical-literary",
+      "description": "LOOK: a scuffed brown leather flight jacket with a thick shearling collar and knit cuffs, a snug leather helmet with round goggles pushed up on the forehead, a long cream silk scarf trailing at the neck, canvas trousers; adventurous period styling, zero modern nylon, bright patches or tactical gear.",
+      "when": "Adventure, wanderlust and daring songs of flight, distance and early-century courage.",
+      "colours": [
+        "#6B4A32",
+        "#D9C9A8",
+        "#4A5A45"
+      ],
+      "explanation": {
+        "en": "Puts the hero in a shearling-collared leather flight jacket, helmet, goggles and silk scarf for a daring pioneer feel.",
+        "ru": "Надевает на героя кожаную лётную куртку с меховым воротником, шлем, очки и шёлковый шарф: образ смелого пилота-первопроходца."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    },
+    {
+      "key": "embroidered-folk-shirt",
+      "type": "look",
+      "label": {
+        "en": "Embroidered folk shirt",
+        "ru": "Вышитая рубаха"
+      },
+      "family": "historical-literary",
+      "description": "LOOK: a loose white linen folk shirt with dense red cross-stitch embroidery along the collar, placket and cuffs, gathered sleeves, a hand-woven striped belt tied at the waist, plain dark trousers or skirt, a simple braid or a bare head; honest rural festive styling, zero printed fabric or factory-made lace.",
+      "when": "Folk, village and ancestral songs about roots, rituals, harvest and home.",
+      "colours": [
+        "#F0EADB",
+        "#B3262E",
+        "#2F2C2A"
+      ],
+      "explanation": {
+        "en": "Dresses the hero in white linen with red cross-stitch and a woven belt, giving a rooted, festive folk character.",
+        "ru": "Одевает героя в белую льняную рубаху с красной вышивкой и тканым поясом: образ получает народный, праздничный и родной характер."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    },
+    {
+      "key": "sixties-poet-turtleneck",
+      "type": "look",
+      "label": {
+        "en": "Sixties poet",
+        "ru": "Поэт шестидесятых"
+      },
+      "family": "historical-literary",
+      "description": "LOOK: a fitted black turtleneck under a worn grey tweed jacket with leather elbow patches, slim dark trousers, round wire-framed glasses, a rumpled paperback tucked in a pocket, hair slightly shaggy; bookish coffee-house styling of the 1960s, zero bright colours, logos or sporty fabrics.",
+      "when": "Intimate poetic songs, jazz-tinged folk and thoughtful stories of writers and dreamers.",
+      "colours": [
+        "#17181A",
+        "#7A6F63",
+        "#C2B8A6"
+      ],
+      "explanation": {
+        "en": "Gives the hero a black turtleneck, tweed jacket and round glasses, for a thoughtful, bookish, 1960s intellectual feel.",
+        "ru": "Даёт герою чёрную водолазку, твидовый пиджак и круглые очки: образ задумчивый, книжный, в духе интеллектуалов шестидесятых."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    }
+  ]
+}

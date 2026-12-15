@@ -4078,7 +4078,8 @@
       "fonts": "Шрифты",
       "angles-light": "Ракурсы и свет",
       "composition": "Компоновка",
-      "dressing-ground": "Обвязка, фоны и акценты"
+      "dressing-ground": "Обвязка, фоны и акценты",
+      "people-places": "Облик, места и позы"
     },
     "bricks_one": "один стиль",
     "bricks_few": "{{count}} стиля",

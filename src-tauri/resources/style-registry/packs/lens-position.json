@@ -1,0 +1,66 @@
+{
+  "id": "lens-position",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "worms-eye",
+      "type": "angle",
+      "label": {
+        "en": "Worm's-eye view",
+        "ru": "С земли"
+      },
+      "family": "lens-position",
+      "description": "ANGLE: a camera placed on the ground looking almost straight up at roughly 70 degrees, a wide 24mm lens exaggerating height so verticals converge steeply overhead and the subject towers above the frame, giving a dramatic, overwhelming scale; no fisheye curvature, no tilted horizon, zero warped stretching at the edges.",
+      "when": "Songs of awe, rising power and towering figures seen from far below.",
+      "colours": [
+        "#2C3A4A",
+        "#7D93A8",
+        "#D3DDE6"
+      ],
+      "explanation": {
+        "en": "Puts the camera on the ground looking steeply up through a wide lens, so the scene towers and verticals lean inward. Dramatic, overwhelming scale.",
+        "ru": "Камера лежит на земле и смотрит почти вертикально вверх через широкий угол: всё вытягивается ввысь, вертикали сходятся. Эффект грандиозного, подавляющего масштаба."
+      }
+    },
+    {
+      "key": "waist-level-camera",
+      "type": "angle",
+      "label": {
+        "en": "From the waist",
+        "ru": "С пояса"
+      },
+      "family": "lens-position",
+      "description": "ANGLE: a camera held at waist height looking slightly up, about 10 degrees, with a short 80mm telephoto lens at a modest distance, like an old waist-level viewfinder, so the subject rises gently above the lens with soft, respectful proportions; no extreme upward distortion, no tilted horizon, without wide-angle stretch.",
+      "when": "Gentle, nostalgic songs about memory, family and quiet admiration.",
+      "colours": [
+        "#4A4038",
+        "#9A8672",
+        "#D9CBB8"
+      ],
+      "explanation": {
+        "en": "Lowers the camera to the waist with a slight upward look and a mild telephoto, so the subject stands gently tall and proportions stay natural, like an old family snapshot.",
+        "ru": "Камера на уровне пояса смотрит чуть снизу вверх через мягкий телеобъектив: герой слегка возвышается, пропорции остаются естественными, как на старом домашнем снимке."
+      }
+    },
+    {
+      "key": "side-on-profile",
+      "type": "angle",
+      "label": {
+        "en": "Side-on",
+        "ru": "Строго сбоку"
+      },
+      "family": "lens-position",
+      "description": "ANGLE: a level camera at the subject's own height placed at exactly 90 degrees to its facing direction, a flat side-on view through an 85mm lens, with no tilt and compressed, undistorted depth so the silhouette reads cleanly as a profile; no wide-angle distortion, no three-quarter turn, without any converging verticals.",
+      "when": "Songs of walking, passing time and a calm, detached gaze.",
+      "colours": [
+        "#3F454D",
+        "#8D959E",
+        "#CFD3D6"
+      ],
+      "explanation": {
+        "en": "Places the camera exactly beside the subject at its own height, giving a flat, clean profile with little depth distortion. Calm, graphic and observational.",
+        "ru": "Камера стоит точно сбоку на высоте героя, кадр получается плоским и чистым, как профиль, почти без искажений глубины. Спокойно, графично, со стороны."
+      }
+    }
+  ]
+}

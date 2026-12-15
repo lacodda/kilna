@@ -214,7 +214,13 @@ holds packs to as well as the set. A lettering a pack brings needs a title
 on the picture (`title:present`). Since v0.211 there are fifty-six: eleven
 more, under *Dressing, grounds and accents*, bring twenty-three dressings
 that read the same slots as the set's own, seventeen grounds and fourteen
-accents, each naming its colours in hex. The picture packs set their contracts: a monochrome style brings `color:mono`, a
+accents, each naming its colours in hex. Since v0.212 there are sixty-nine:
+thirteen more fill the families the set opened in v0.207 and add industrial
+places, lens and distance, and poses in motion - fifteen looks, nineteen
+places, thirteen angles and thirteen poses, under *Looks, places and poses*
+beside the stage looks and the city at night. A place never says there is
+no one in it, only no crowds: the person on the cover stands in it. The
+picture packs set their contracts: a monochrome style brings `color:mono`, a
 place needs `scenery:yes`, a look needs a person shown to the bust. Whoever
 keeps a registry of their own runs `node tools/style-registry.mjs` after
 editing a pack: it writes each pack's digest, count and date into

@@ -464,7 +464,7 @@
         "ru": "Пять мест ночного города: мокрый переулок, пустая платформа, крыша, прачечная и низ эстакады."
       },
       "half": "picture",
-      "category": "angles-light",
+      "category": "people-places",
       "brick_count": 5,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/city-night.json"
@@ -500,7 +500,7 @@
         "ru": "Четыре образа для героя: нуарный тренч, оверсайз-костюм, сценический пиджак в пайетках и потёртая косуха."
       },
       "half": "picture",
-      "category": "genres",
+      "category": "people-places",
       "brick_count": 4,
       "updated_at": "2026-11-18",
       "manifest_url": "packs/stage-editorial.json"
@@ -1008,6 +1008,240 @@
       "brick_count": 6,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/editorial-inks.json"
+    },
+    {
+      "id": "casual-daily",
+      "version": "1.0.0",
+      "digest": "82522efced395d646ed7beb93aa6f6545fa7d7e555a546a100827368184fa726",
+      "title": {
+        "en": "Everyday",
+        "ru": "Повседневное"
+      },
+      "description": {
+        "en": "Five everyday looks: a linen summer shirt, a yellow raincoat, a retro track jacket, flannel workwear and a winter puffer.",
+        "ru": "Пять повседневных образов: летняя льняная рубашка, жёлтый дождевик, олимпийка, фланелевая рабочая одежда и зимний пуховик."
+      },
+      "half": "picture",
+      "category": "people-places",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/casual-daily.json"
+    },
+    {
+      "id": "historical-literary",
+      "version": "1.0.0",
+      "digest": "413d8d2659b6598a485002d0e90eb6f7a4c65b40ec4024a1c08fd8e3efd68073",
+      "title": {
+        "en": "Historical and literary",
+        "ru": "Историческое и литературное"
+      },
+      "description": {
+        "en": "Five looks of past eras: Victorian mourning, Jazz Age beading, a 1930s aviator, an embroidered folk shirt and a sixties poet.",
+        "ru": "Пять образов прошлых эпох: викторианский траур, бисер эпохи джаза, авиатор 1930-х, вышитая рубаха и поэт шестидесятых."
+      },
+      "half": "picture",
+      "category": "people-places",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/historical-literary.json"
+    },
+    {
+      "id": "sci-fi-subculture",
+      "version": "1.0.0",
+      "digest": "d982565ba947c464e28b7d89dc5e03f3e892c355aa6f0d2050d3e58147fe2496",
+      "title": {
+        "en": "Sci-fi and subcultures",
+        "ru": "Фантастика и субкультуры"
+      },
+      "description": {
+        "en": "Five looks of subcultures and the future: goth velvet and lace, tartan and safety pins, a retro spacesuit, a chrome visor and a Y2K rave outfit.",
+        "ru": "Пять образов субкультур и будущего: готический бархат с кружевом, шотландка с булавками, ретро-скафандр, хромированный визор и рейв-образ Y2K."
+      },
+      "half": "picture",
+      "category": "people-places",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/sci-fi-subculture.json"
+    },
+    {
+      "id": "interiors-intimate",
+      "version": "1.0.0",
+      "digest": "c1fed8c7ace328da614955e8ab95f5a76a119c4976a782bac9d56edd033b67f4",
+      "title": {
+        "en": "Intimate interiors",
+        "ru": "Камерные интерьеры"
+      },
+      "description": {
+        "en": "Five places: bedroom with a rainy window, artist's studio, late bar booth, apartment stairwell and tiled bathroom.",
+        "ru": "Пять мест: спальня с дождливым окном, мастерская художника, бар поздно вечером, подъезд и ванная в кафеле."
+      },
+      "half": "picture",
+      "category": "people-places",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/interiors-intimate.json"
+    },
+    {
+      "id": "nature-liminal",
+      "version": "1.0.0",
+      "digest": "18aa9e1e1d3d9368f0f1a4e027f3e5d146f684f99b2a61b6f177e8c2d08cba60",
+      "title": {
+        "en": "Liminal nature",
+        "ru": "Пограничная природа"
+      },
+      "description": {
+        "en": "Four places: salt flat, reed marsh at dawn, mountain pass in cloud and field in summer heat.",
+        "ru": "Четыре места: солончак, камыши на рассвете, перевал в облаках и поле в летний зной."
+      },
+      "half": "picture",
+      "category": "people-places",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/nature-liminal.json"
+    },
+    {
+      "id": "industrial-scifi",
+      "version": "1.0.0",
+      "digest": "ef7257517acf0115186e8ef8b2ed2d1d3cc76d7432772bcbfbb8c7a5881204cc",
+      "title": {
+        "en": "Industrial and sci-fi",
+        "ru": "Индустриальное и фантастическое"
+      },
+      "description": {
+        "en": "Six places: abandoned factory hall, server room, cooling towers, space station module, shipyard cranes and concrete bunker.",
+        "ru": "Шесть мест: заброшенный цех, серверная, градирни, модуль космической станции, портовые краны и бетонный бункер."
+      },
+      "half": "picture",
+      "category": "people-places",
+      "brick_count": 6,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/industrial-scifi.json"
+    },
+    {
+      "id": "historical-transit",
+      "version": "1.0.0",
+      "digest": "a489caaece210fc1d300509878a00f23964eb2b67f3478a9a6d75dab29f0c792",
+      "title": {
+        "en": "Transit and past eras",
+        "ru": "Дорога и прошлые эпохи"
+      },
+      "description": {
+        "en": "Four places: rural bus stop, steam-era station, roadside motel and ferry deck in fog.",
+        "ru": "Четыре места: остановка у дороги, вокзал эпохи пара, придорожный мотель и палуба парома в тумане."
+      },
+      "half": "picture",
+      "category": "people-places",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/historical-transit.json"
+    },
+    {
+      "id": "lens-position",
+      "version": "1.0.0",
+      "digest": "baecce055ae71a11cb2fcc354d0333fbe04c1d98de9a7fb59c817be005672d43",
+      "title": {
+        "en": "Camera position",
+        "ru": "Положение камеры"
+      },
+      "description": {
+        "en": "Three angles: worm's-eye view, from the waist and side-on.",
+        "ru": "Три ракурса: с земли, с пояса и строго сбоку."
+      },
+      "half": "picture",
+      "category": "angles-light",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/lens-position.json"
+    },
+    {
+      "id": "framing-optics",
+      "version": "1.0.0",
+      "digest": "82624aa7fc296d732681ab393e5f5bb63a021f50c541168c9305ffe90bdd2757",
+      "title": {
+        "en": "Lens and distance",
+        "ru": "Объектив и дистанция"
+      },
+      "description": {
+        "en": "Six angles: long lens compression, close wide angle, macro detail, tiny in a vast frame, dead-on frontal and low along the ground.",
+        "ru": "Шесть ракурсов: сжатие длиннофокусником, широкий угол вплотную, макро, крошечный в огромном кадре, строго в лоб и над самой землёй."
+      },
+      "half": "picture",
+      "category": "angles-light",
+      "brick_count": 6,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/framing-optics.json"
+    },
+    {
+      "id": "cinematic-pov",
+      "version": "1.0.0",
+      "digest": "7dd11dc0d1c7baff9388d2794d78f75b7fe3c226dc3ce5a67b88916d2085d0d5",
+      "title": {
+        "en": "Cinematic point of view",
+        "ru": "Кинематографичная точка зрения"
+      },
+      "description": {
+        "en": "Four angles: first-person view, security camera, from the passenger seat and drone height.",
+        "ru": "Четыре ракурса: от первого лица, камера наблюдения, с пассажирского сиденья и с высоты дрона."
+      },
+      "half": "picture",
+      "category": "angles-light",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/cinematic-pov.json"
+    },
+    {
+      "id": "still-intimate",
+      "version": "1.0.0",
+      "digest": "44eef75042de77af4d10c92cc04c2f84caf295a426c12f69c5649ee18674062e",
+      "title": {
+        "en": "Stillness",
+        "ru": "Покой"
+      },
+      "description": {
+        "en": "Three poses: knees drawn up, lying on the back and leaning on a wall.",
+        "ru": "Три позы: колени к груди, лёжа на спине и прислонившись к стене."
+      },
+      "half": "picture",
+      "category": "people-places",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/still-intimate.json"
+    },
+    {
+      "id": "hands-gesture",
+      "version": "1.0.0",
+      "digest": "01ebf10c340f4513e5c212ce363ec2d37c2db1da8904e6729ba82f414bf8de8c",
+      "title": {
+        "en": "Hands and gesture",
+        "ru": "Руки и жест"
+      },
+      "description": {
+        "en": "Four poses: hand toward the light, hands in pockets, holding something small and arms crossed.",
+        "ru": "Четыре позы: рука к свету, руки в карманах, в руках что-то маленькое и руки скрещены."
+      },
+      "half": "picture",
+      "category": "people-places",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/hands-gesture.json"
+    },
+    {
+      "id": "motion-energy",
+      "version": "1.0.0",
+      "digest": "701cbe578ce8f1acde7793d17e1c768c967f0ce963880ef58982030115b27045",
+      "title": {
+        "en": "Motion and energy",
+        "ru": "Движение и энергия"
+      },
+      "description": {
+        "en": "Six poses in motion: mid-stride, running, mid-jump, spinning, head thrown back and dancing with arms wide.",
+        "ru": "Шесть поз в движении: на ходу, бег, в прыжке, кружение, запрокинутая голова и танец с раскинутыми руками."
+      },
+      "half": "picture",
+      "category": "people-places",
+      "brick_count": 6,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/motion-energy.json"
     }
   ]
 }

@@ -1,0 +1,98 @@
+{
+  "id": "nature-liminal",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "salt-flat-mirror",
+      "type": "environment",
+      "label": {
+        "en": "Salt flat",
+        "ru": "Солончак"
+      },
+      "family": "nature-liminal",
+      "description": "ENVIRONMENT: a vast salt flat covered by a thin sheet of still water, cracked white crust at the edges, the pale sky mirrored perfectly to a razor-sharp horizon, faint hexagonal salt ridges in the near ground and thin cold air; boundless empty symmetry, no crowds, vehicles or structures.",
+      "when": "Dreamlike, weightless songs about infinity, emptiness and floating between worlds.",
+      "colours": [
+        "#7C93A8",
+        "#C5D3DE",
+        "#F2F3F0"
+      ],
+      "explanation": {
+        "en": "A flat white plain with a thin film of water that mirrors the sky. It creates vast symmetry, silence and a dreamlike sense of floating.",
+        "ru": "Белая равнина с тонким слоем воды, отражающим небо. Создаёт огромную симметрию, тишину и сновидческое ощущение невесомости."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "reed-marsh-dawn",
+      "type": "environment",
+      "label": {
+        "en": "Reed marsh at dawn",
+        "ru": "Камыши на рассвете"
+      },
+      "family": "nature-liminal",
+      "description": "ENVIRONMENT: a still marsh at dawn, tall reeds and bent seed heads in the near ground, dark glassy water with drifting low mist, clumps of wet grass, a pale pink-grey sky and a distant dim tree line; hushed layered depth, no boats, paths or birds.",
+      "when": "Gentle, misty songs about waking, waiting and quiet new beginnings.",
+      "colours": [
+        "#33403F",
+        "#7F9390",
+        "#D8C9C0"
+      ],
+      "explanation": {
+        "en": "Reeds standing in dark still water as mist lifts at first light. It adds soft layers, hush and a slow, patient, early-morning calm.",
+        "ru": "Камыши в тёмной неподвижной воде, над ней поднимается туман в первом свете. Добавляет мягкие слои, тишину и неспешное утреннее спокойствие."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "mountain-pass-cloud",
+      "type": "environment",
+      "label": {
+        "en": "Mountain pass in cloud",
+        "ru": "Перевал в облаках"
+      },
+      "family": "nature-liminal",
+      "description": "ENVIRONMENT: a high rocky mountain pass swallowed by drifting cloud, loose grey scree slopes, sparse wind-flattened grass and lichen-covered boulders, a faint narrow ridge dissolving into mist and thin cold damp air; remote layered height, no trails, buildings or snow.",
+      "when": "Epic, lonely songs about journeys, endurance and crossing a threshold.",
+      "colours": [
+        "#47525A",
+        "#8E9BA3",
+        "#CBD1D1"
+      ],
+      "explanation": {
+        "en": "A bare mountain pass half hidden in moving cloud. It brings cold height, rough stone and a remote, windswept sense of a long crossing.",
+        "ru": "Голый горный перевал, наполовину скрытый движущимся облаком. Приносит холодную высоту, грубый камень и ощущение долгого, продуваемого ветром пути."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "summer-field-heat",
+      "type": "environment",
+      "label": {
+        "en": "Field in summer heat",
+        "ru": "Поле в летний зной"
+      },
+      "family": "nature-liminal",
+      "description": "ENVIRONMENT: a wide field of dry golden grass in midday summer heat, seed heads bending in a faint breeze, shimmering haze lifting off the ground, a few dusty wildflowers and a far dark tree line under a bleached sky; open dry airy depth, no crop rows, fences or buildings.",
+      "when": "Warm, drowsy songs about summer, nostalgia, long afternoons and idle youth.",
+      "colours": [
+        "#8A6B33",
+        "#D6B968",
+        "#EFE3BF"
+      ],
+      "explanation": {
+        "en": "Dry golden grass shimmering in the midday heat. It gives the picture an open, sun-baked, drowsy mood with a hazy, faded edge.",
+        "ru": "Сухая золотая трава дрожит в полуденном зное. Придаёт кадру открытое, прожаренное, сонное настроение с выцветшей дымкой по краям."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "id": "interiors-intimate",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "rainy-window-bedroom",
+      "type": "environment",
+      "label": {
+        "en": "Bedroom with a rainy window",
+        "ru": "Спальня с дождливым окном"
+      },
+      "family": "interiors-intimate",
+      "description": "ENVIRONMENT: a small bedroom in grey daylight, a rumpled bed with creased linen and a heavy blanket, a tall window streaked with running raindrops and a blurred wet street beyond, worn floorboards, a bedside shelf of books, cool damp air and soft muted depth; no crowds, clutter or legible signs.",
+      "when": "Quiet, wistful songs about mornings after, loneliness and slow rainy days.",
+      "colours": [
+        "#3B424A",
+        "#9AA4AB",
+        "#D9DCDB"
+      ],
+      "explanation": {
+        "en": "A hushed bedroom with rain running down the glass and soft grey daylight. It makes the picture intimate, damp and calm, with a lived-in, melancholy mood.",
+        "ru": "Тихая спальня, дождь стекает по стеклу, мягкий серый дневной свет. Кадр становится камерным, сырым и спокойным, с обжитой, чуть грустной атмосферой."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "artist-studio",
+      "type": "environment",
+      "label": {
+        "en": "Artist's studio",
+        "ru": "Мастерская художника"
+      },
+      "family": "interiors-intimate",
+      "description": "ENVIRONMENT: a cluttered painter's studio, tall canvases leaning against bare plaster walls, a floor spattered with dried paint, jars of brushes on a battered table, a stained easel, and a large skylight pouring cool even daylight into dusty air; creative disorder in layered depth, no crowds or legible text.",
+      "when": "Songs about craft, obsession, creative struggle and restless inspiration.",
+      "colours": [
+        "#4A3F36",
+        "#B7623A",
+        "#E8E1D4"
+      ],
+      "explanation": {
+        "en": "A paint-stained working studio under a skylight. It fills the frame with canvases, brushes and dusty daylight, giving a creative, messy and honest feel.",
+        "ru": "Рабочая мастерская под световым окном, всё в пятнах краски. Кадр наполняется холстами, кистями и пыльным дневным светом - творческий, живой беспорядок."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "late-bar-booth",
+      "type": "environment",
+      "label": {
+        "en": "Late bar booth",
+        "ru": "Бар поздно вечером"
+      },
+      "family": "interiors-intimate",
+      "description": "ENVIRONMENT: a dim bar booth late at night, a cracked worn leather bench and a scarred wooden table, empty glasses with dried rings, amber lamps glowing on dark panelled walls, a blurred bar counter in the far depth and stale smoky air; no crowds or legible signs.",
+      "when": "Last-call ballads, regret, confessions and smoky late-night blues.",
+      "colours": [
+        "#1F1512",
+        "#8A4B25",
+        "#D8A24A"
+      ],
+      "explanation": {
+        "en": "A shadowy bar booth after hours, lit by amber lamps. It adds warm gloom, worn leather and a sense of someone who stayed too long.",
+        "ru": "Тёмная кабинка бара после закрытия, янтарные лампы. Добавляет тёплый сумрак, потёртую кожу и ощущение, что кто-то засиделся слишком долго."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "apartment-stairwell",
+      "type": "environment",
+      "label": {
+        "en": "Apartment stairwell",
+        "ru": "Подъезд"
+      },
+      "family": "interiors-intimate",
+      "description": "ENVIRONMENT: an old apartment block stairwell, peeling painted walls with a darker lower band, worn concrete steps and a scuffed metal banister, a row of identical doors, a tall dusty window on the landing and cool stale air; narrow vertical depth, no crowds or legible numbers.",
+      "when": "Songs of everyday life, memory, neighbours, youth and things left behind.",
+      "colours": [
+        "#4B5A52",
+        "#A7B0A3",
+        "#D6D3C0"
+      ],
+      "explanation": {
+        "en": "A shabby stairwell with worn steps and a window on the landing. It gives the picture a cool, vertical, ordinary-life feel full of memory.",
+        "ru": "Обшарпанный подъезд, стёртые ступени, окно на площадке. Кадр получает прохладную вертикаль и будничную, наполненную памятью атмосферу."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "tiled-bathroom",
+      "type": "environment",
+      "label": {
+        "en": "Tiled bathroom",
+        "ru": "Ванная в кафеле"
+      },
+      "family": "interiors-intimate",
+      "description": "ENVIRONMENT: a small old bathroom, glossy cream tiles with darkened grout, a deep clawfoot tub with chipped enamel, a steamed mirror above a stained sink, a bare hanging bulb and drifting warm steam on the damp air; cramped enclosed depth, no crowds, toiletries clutter or legible labels.",
+      "when": "Private, tender or anxious songs about solitude, washing away and quiet breakdowns.",
+      "colours": [
+        "#3E4A47",
+        "#B9C7BE",
+        "#EDE6D2"
+      ],
+      "explanation": {
+        "en": "A cramped tiled bathroom full of steam, with a bare bulb and an old tub. It makes the picture private, humid and slightly claustrophobic.",
+        "ru": "Тесная кафельная ванная, полная пара, с голой лампой и старой ванной. Кадр становится приватным, влажным и слегка душным."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    }
+  ]
+}

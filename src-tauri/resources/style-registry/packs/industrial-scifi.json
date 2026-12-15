@@ -1,0 +1,144 @@
+{
+  "id": "industrial-scifi",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "abandoned-factory-hall",
+      "type": "environment",
+      "label": {
+        "en": "Abandoned factory hall",
+        "ru": "Заброшенный цех"
+      },
+      "family": "industrial-scifi",
+      "description": "ENVIRONMENT: a huge abandoned factory hall, shattered skylights high overhead, rusted gantries and dangling chains, a cracked concrete floor with shallow puddles, peeling paint on iron columns, weeds in the seams and dusty cold air; vast echoing depth, no machinery in use, crowds or legible signs.",
+      "when": "Heavy, decaying songs about the end of eras, ruins and industrial memory.",
+      "colours": [
+        "#2E3532",
+        "#7B6A55",
+        "#B9B2A0"
+      ],
+      "explanation": {
+        "en": "A vast ruined factory hall with broken skylights and rusted gantries. It brings scale, decay and echoing emptiness to the picture.",
+        "ru": "Огромный разрушенный цех с выбитыми окнами в крыше и ржавыми балками. Даёт масштаб, распад и гулкую пустоту."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "server-room",
+      "type": "environment",
+      "label": {
+        "en": "Server room",
+        "ru": "Серверная"
+      },
+      "family": "industrial-scifi",
+      "description": "ENVIRONMENT: a cold aisle between tall server racks, tiny status lights blinking in rows, a raised perforated floor, overhead cable trays and bundled wires, brushed metal doors and dry chilled air; strict repeating perspective receding into darkness, no crowds, screens with text or legible labels.",
+      "when": "Cold, cybernetic songs about data, surveillance, machines and digital isolation.",
+      "colours": [
+        "#0F1A24",
+        "#3F6A86",
+        "#9FC5D9"
+      ],
+      "explanation": {
+        "en": "A chilled aisle of server racks with rows of small lights. It makes the picture sterile, repetitive and technological, with deep symmetrical perspective.",
+        "ru": "Холодный проход между серверными стойками с рядами огоньков. Кадр становится стерильным, повторяющимся и технологичным, с глубокой симметричной перспективой."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "cooling-towers",
+      "type": "environment",
+      "label": {
+        "en": "Cooling towers",
+        "ru": "Градирни"
+      },
+      "family": "industrial-scifi",
+      "description": "ENVIRONMENT: the base of giant curved concrete cooling towers rising out of frame, weathered streaked walls, thick steam drifting from their rims into a flat sky, a chain-link fence and bare gravel ground in the near depth, damp heavy air; monumental industrial scale, no crowds, vehicles or legible markings.",
+      "when": "Bleak, monumental songs about industry, working towns and quiet dread.",
+      "colours": [
+        "#4A4F52",
+        "#9DA3A5",
+        "#DADBD6"
+      ],
+      "explanation": {
+        "en": "Giant concrete towers breathing steam above a fenced yard. It adds monumental scale, grey air and a bleak, quiet industrial weight.",
+        "ru": "Гигантские бетонные башни выпускают пар над огороженным двором. Добавляет монументальный масштаб, серый воздух и мрачную тихую индустриальную тяжесть."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "space-station-module",
+      "type": "environment",
+      "label": {
+        "en": "Space station module",
+        "ru": "Модуль космической станции"
+      },
+      "family": "industrial-scifi",
+      "description": "ENVIRONMENT: a cramped orbital station module, padded cream wall panels, metal handrails, velcro strips and tied cable bundles, a small round window showing the curved blue planet and black space, recycled stale air; tight weightless depth, no crowds, floating clutter or legible labels.",
+      "when": "Weightless, lonely songs about space, distance and isolation far from home.",
+      "colours": [
+        "#2A3340",
+        "#8D9AA8",
+        "#E4E2D8"
+      ],
+      "explanation": {
+        "en": "A tight padded module with handrails and a round window onto the planet. It gives the picture a weightless, isolated, technical feel.",
+        "ru": "Тесный мягкий модуль с поручнями и круглым иллюминатором на планету. Придаёт кадру невесомое, изолированное, техническое ощущение."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "shipyard-cranes",
+      "type": "environment",
+      "label": {
+        "en": "Shipyard cranes",
+        "ru": "Портовые краны"
+      },
+      "family": "industrial-scifi",
+      "description": "ENVIRONMENT: a shipyard at dusk, tall steel gantry cranes against a fading sky, a half-built hull of riveted plates on blocks, a wet stone quay with rope coils and bollards, dark water and low harbour haze; heavy industrial perspective, no crowds, ships under way or legible lettering.",
+      "when": "Songs of labour, departure, the sea and quiet industrial evenings.",
+      "colours": [
+        "#26303A",
+        "#6D7E8C",
+        "#C98F5B"
+      ],
+      "explanation": {
+        "en": "A dusk shipyard with towering cranes and a half-built hull on a wet quay. It adds heavy steel, harbour haze and working-town gravity.",
+        "ru": "Верфь в сумерках с высокими кранами и недостроенным корпусом на мокрой набережной. Добавляет тяжёлую сталь, дымку над гаванью и рабочую суровость."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "concrete-bunker",
+      "type": "environment",
+      "label": {
+        "en": "Concrete bunker",
+        "ru": "Бетонный бункер"
+      },
+      "family": "industrial-scifi",
+      "description": "ENVIRONMENT: a raw concrete bunker corridor, board-marked walls stained by seepage, a heavy riveted steel door at the far end, caged bulb lamps on the ceiling, pipes and conduit along one side and cold stale air; claustrophobic receding depth, no crowds, signage or furniture.",
+      "when": "Tense, oppressive songs about confinement, secrets, siege and waiting underground.",
+      "colours": [
+        "#2B2D2E",
+        "#6F7370",
+        "#B5B09A"
+      ],
+      "explanation": {
+        "en": "A bare concrete corridor ending in a heavy steel door, lit by caged lamps. It makes the picture tense, cold and claustrophobic.",
+        "ru": "Голый бетонный коридор с тяжёлой стальной дверью в конце, лампы в проволочных плафонах. Кадр становится напряжённым, холодным и давящим."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    }
+  ]
+}
