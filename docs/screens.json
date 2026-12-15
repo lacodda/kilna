@@ -121,6 +121,123 @@
           "wait": "Drafts"
         }
       ]
+    },
+    {
+      "name": "notes",
+      "alt": "The notes of a demo space on the shelf of phrases: lines worth keeping, each a row of its own",
+      "steps": [
+        {
+          "open": "/notes?kind=phrase"
+        },
+        {
+          "wait": "the ones that stayed lit"
+        }
+      ]
+    },
+    {
+      "name": "canon",
+      "alt": "The canon of a demo space: a card of the songs' theme, with what is known of it by section and the place it is tied to",
+      "steps": [
+        {
+          "open": "/canon"
+        },
+        {
+          "click": "Light that stays"
+        },
+        {
+          "wait": "Paper lanterns, a lit window seen from a train, a kettle's red dot."
+        }
+      ]
+    },
+    {
+      "name": "styles",
+      "alt": "The dictionary of styles, showing the space's own: a picture's style, a lettering and a light, each of its type",
+      "steps": [
+        {
+          "open": "/styles"
+        },
+        {
+          "click": "Your own"
+        },
+        {
+          "wait": "Soft gouache"
+        }
+      ]
+    },
+    {
+      "name": "lab",
+      "alt": "An experiment in the lab: one picture tried three ways, one trial kept, one dropped and one still to judge",
+      "steps": [
+        {
+          "open": "/catalogue"
+        },
+        {
+          "click": "Lantern light, three ways"
+        },
+        {
+          "click": {
+            "text": "Trials",
+            "in": "a[href*=\"/works/\"]"
+          }
+        },
+        {
+          "wait": "linocut"
+        }
+      ]
+    },
+    {
+      "name": "cover",
+      "alt": "The Cover tab of a clip on its board of ideas: the person's own idea starred, and two of the assistant's beside it",
+      "steps": [
+        {
+          "open": "/catalogue"
+        },
+        {
+          "click": "Paper Lanterns (video)"
+        },
+        {
+          "click": {
+            "text": "Cover",
+            "in": "a[href*=\"/works/\"]"
+          }
+        },
+        {
+          "wait": "Two missing"
+        }
+      ]
+    },
+    {
+      "name": "scenes",
+      "alt": "The Scenes tab of a clip: its storyboard, one row per scene with its seconds, its section and its kind of shot",
+      "steps": [
+        {
+          "open": "/catalogue"
+        },
+        {
+          "click": "Paper Lanterns (video)"
+        },
+        {
+          "click": {
+            "text": "Scenes",
+            "in": "a[href*=\"/works/\"]"
+          }
+        },
+        {
+          "wait": "Kind of shot"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "alt": "The Profile section of a space's settings: the craft open, with the kinds of work it makes, its kinds of collection and its flags",
+      "steps": [
+        {
+          "open": "/settings/profile"
+        },
+        {
+          "wait": "Work kinds"
+        }
+      ]
     }
   ]
 }

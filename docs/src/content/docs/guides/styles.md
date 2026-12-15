@@ -3,6 +3,8 @@ title: Styles
 description: One dictionary of the parts a picture prompt is built from — a look, a character, a place — each of a type that says what it contributes.
 ---
 
+![The dictionary of styles, showing the space's own: a picture's style, a lettering and a light, each of its type](/kilna/screens/styles.png)
+
 A picture prompt is not one idea. It is a render recipe, plus a character,
 plus a place, plus the lettering, plus the angle the camera is at — and each
 of those outlives the picture it was first written for. The same character

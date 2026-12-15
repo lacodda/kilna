@@ -3,6 +3,8 @@ title: The lab
 description: Experiments with a board of trials - each tried out, heard, kept or dropped - and what a kept one becomes, a song's style or a phrase of the dictionary.
 ---
 
+![An experiment in the lab: one picture tried three ways, one trial kept, one dropped and one still to judge](/kilna/screens/lab.png)
+
 Some things are found by trying: a sound for a song, the opening of a
 chapter, a headline. You write a dozen candidates, run them somewhere outside
 kilna, listen, keep two and drop ten - and the two end up in a song. The lab

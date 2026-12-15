@@ -3,6 +3,8 @@ title: The cover
 description: Building a publication's cover from parts - the idea, the hero, a built frame, the styles, the channel's mark and details - starting from a board of ideas, and the prompt written from them.
 ---
 
+![The Cover tab of a clip on its board of ideas: the person's own idea starred, and two of the assistant's beside it](/kilna/screens/cover.png)
+
 A clip, an audio release and a short go out under a picture, and the picture
 is drawn by a generator from a prompt. The **Cover** tab builds that prompt
 from parts instead of having you write it whole: what the cover says, who is

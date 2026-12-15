@@ -3,6 +3,8 @@ title: Profile document
 description: Every field of a profile configuration, with its type, illustrated from the Music profile.
 ---
 
+![The Profile section of a space's settings: the craft open, with the kinds of work it makes, its kinds of collection and its flags](/kilna/screens/settings.png)
+
 A profile is a JSON document with a `key`, a `name`, a `description`, and a
 `config` object holding everything that shapes the craft. This page documents
 every field of `config`, using the built-in **Studio** profile
