@@ -228,7 +228,12 @@ the built frame has done since v0.135. Since v0.215 there are ninety-three:
 eight motion packs bring thirty-one movements - the air and the wind, a hand
 and what it holds, the face, living light, water, machines and camera
 reveals - and every move of *Camera moves* now says it moves the camera, so a
-loop whose camera holds still leaves it out and says why. The picture packs set their contracts: a monochrome style brings `color:mono`, a
+loop whose camera holds still leaves it out and says why. Since v0.216 there
+are one hundred and eleven: eighteen sound packs bring ninety styles of the
+catalogue's categories - ten packs of genres, and eight under *Voice, rhythm
+and form*: duets and choirs, vocal effects, voices of a story, odd meters,
+shades of mood, the feel of time, the dramaturgy of a song and arrangement
+tricks. The picture packs set their contracts: a monochrome style brings `color:mono`, a
 place needs `scenery:yes`, a look needs a person shown to the bust. Whoever
 keeps a registry of their own runs `node tools/style-registry.mjs` after
 editing a pack: it writes each pack's digest, count and date into

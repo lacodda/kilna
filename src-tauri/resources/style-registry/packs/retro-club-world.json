@@ -1,0 +1,81 @@
+{
+  "id": "retro-club-world",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "italo-disco",
+      "type": "genre",
+      "label": {
+        "en": "Italo disco",
+        "ru": "Итало-диско"
+      },
+      "family": "retro-club-world",
+      "description": "italo disco, arpeggiated synth bass, bright melodies, vocoder hints, 80s club",
+      "when": "For a glossy, romantic dance track with a neon-lit feel, rather than a raw or heavy club sound.",
+      "explanation": {
+        "en": "Eighties European dance pop: a rolling arpeggiated synth bass, sparkling melodic leads and a touch of vocoder over a steady drum machine, bright, romantic and a little kitsch.",
+        "ru": "Европейский танцевальный поп восьмидесятых: бегущий арпеджио-бас на синтезаторе, искрящиеся мелодии и лёгкий вокодер над ровной драм-машиной, ярко, романтично и чуть кичево."
+      }
+    },
+    {
+      "key": "eurodance",
+      "type": "genre",
+      "label": {
+        "en": "Eurodance",
+        "ru": "Евроданс"
+      },
+      "family": "retro-club-world",
+      "description": "90s eurodance, pumping kick, big synth riff, female hook, rap verse",
+      "when": "When the song should be an unashamedly catchy club anthem with a shouted hook, instead of a moody groove.",
+      "explanation": {
+        "en": "Nineties dance-floor pop: a pumping four-on-the-floor kick, a huge synth riff, a sung female hook and a rapped verse, loud, bright, catchy and made to be sung along.",
+        "ru": "Танцевальный поп девяностых: качающая бочка на каждую долю, огромный синтезаторный рифф, женский поющий хук и читаемый куплет, громко, ярко, цепко и легко подпевать."
+      }
+    },
+    {
+      "key": "french-house",
+      "type": "genre",
+      "label": {
+        "en": "French house",
+        "ru": "Френч-хаус"
+      },
+      "family": "retro-club-world",
+      "description": "french house, filtered disco samples, side-chained groove, funky bass",
+      "when": "For a pulsing, sunny dance track that loops a disco sample, chosen instead of a dark techno pulse.",
+      "explanation": {
+        "en": "Filtered, looped disco samples pumped by heavy side-chain compression over a funky bass and a straight kick, so the groove breathes, sweeps and feels warm, glossy and hypnotic.",
+        "ru": "Фильтрованные зацикленные диско-сэмплы, накачанные сильной сайдчейн-компрессией, поверх фанкового баса и ровной бочки: грув дышит, плывёт и звучит тепло, глянцево и гипнотично."
+      }
+    },
+    {
+      "key": "balearic-beat",
+      "type": "genre",
+      "label": {
+        "en": "Balearic beat",
+        "ru": "Балеарик-бит"
+      },
+      "family": "retro-club-world",
+      "description": "balearic beat, sunlit guitar, slow house groove, warm pads",
+      "when": "When the song should feel like a sunset by the sea, with a relaxed dance pulse instead of a peak-hour drive.",
+      "explanation": {
+        "en": "A laid-back, sun-soaked dance sound: bright clean guitar licks and warm pads float over a slow house groove with soft percussion, easy, open and gently euphoric.",
+        "ru": "Расслабленное залитое солнцем танцевальное звучание: яркие чистые гитарные фразы и тёплые пэды плывут над медленным хаус-грувом с мягкой перкуссией, легко, открыто и тихо-эйфорично."
+      }
+    },
+    {
+      "key": "disco-funk",
+      "type": "genre",
+      "label": {
+        "en": "Disco funk",
+        "ru": "Диско-фанк"
+      },
+      "family": "retro-club-world",
+      "description": "disco funk, live four-on-the-floor, slap bass, strings and horns",
+      "when": "For a warm, danceable song played by a real band, with a full arrangement rather than a programmed beat.",
+      "explanation": {
+        "en": "A live-band dance groove: a steady four-on-the-floor kick, popping slap bass, chicken-scratch guitar, lush strings and punchy horn stabs, joyful, full and made to move to.",
+        "ru": "Танцевальный грув живой группы: ровная бочка на каждую долю, хлопающий слэп-бас, скребущая ритм-гитара, пышные струнные и резкие удары духовых, радостно, полно и хочется двигаться."
+      }
+    }
+  ]
+}

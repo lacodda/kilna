@@ -1,0 +1,81 @@
+{
+  "id": "russian-story-stage",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "bard-song",
+      "type": "genre",
+      "label": {
+        "en": "Bard song",
+        "ru": "Авторская песня"
+      },
+      "family": "russian-story-stage",
+      "description": "russian bard song, solo acoustic guitar, intimate storytelling vocal, words first",
+      "when": "When the story matters more than the arrangement and one voice with one guitar should carry every line.",
+      "explanation": {
+        "en": "A Russian author-song tradition: a single steel-string guitar with plain chords under a close, talking vocal, so every word is clear and the song feels told across a kitchen table.",
+        "ru": "Русская авторская песня: одна гитара с простыми аккордами под близким, почти разговорным голосом, каждое слово разборчиво, и песня звучит как рассказ за кухонным столом."
+      }
+    },
+    {
+      "key": "city-romance",
+      "type": "genre",
+      "label": {
+        "en": "City romance",
+        "ru": "Городской романс"
+      },
+      "family": "russian-story-stage",
+      "description": "russian city romance, guitar and piano, sentimental waltz, heartfelt sung delivery",
+      "when": "For a sentimental song about love and parting that should sound like an old courtyard ballad, not a rock number.",
+      "explanation": {
+        "en": "A sentimental urban ballad in waltz time: strummed guitar and soft piano accompany a voice sung with open heartache, with an old-fashioned, wistful and slightly theatrical feel.",
+        "ru": "Сентиментальная городская баллада в вальсовом ритме: гитарный перебор и мягкое пианино сопровождают голос, поющий с открытой сердечной болью, звучит старомодно, грустно и чуть театрально."
+      }
+    },
+    {
+      "key": "russian-folk-rock",
+      "type": "genre",
+      "label": {
+        "en": "Russian folk rock",
+        "ru": "Русский фолк-рок"
+      },
+      "family": "russian-story-stage",
+      "description": "russian folk rock, balalaika or accordion, electric band, chanted chorus",
+      "when": "When a rock song should carry folk colour and a shouted-together chorus rather than a polished pop hook.",
+      "explanation": {
+        "en": "Rock band energy with folk instruments on top: a bright balalaika or wheezing accordion doubles the riffs, while the chorus is chanted by many voices like a village song.",
+        "ru": "Энергия рок-группы с народными инструментами сверху: яркая балалайка или сиплый аккордеон дублируют риффы, а припев скандируют хором голосов, как деревенскую песню."
+      }
+    },
+    {
+      "key": "doomer-wave",
+      "type": "genre",
+      "label": {
+        "en": "Doomer wave",
+        "ru": "Думер-вейв"
+      },
+      "family": "russian-story-stage",
+      "description": "russian doomer post-punk, bleak drum machine, gloomy chorus guitar, monotone vocal",
+      "when": "For bleak, deadpan songs about grey blocks and empty evenings, when warmth or hope would ring false.",
+      "explanation": {
+        "en": "Grey, hopeless post-punk: a cold drum machine ticks under a thin, chorus-washed guitar and a flat, monotone voice, so the song sounds tired, empty and darkly ironic.",
+        "ru": "Серый безнадёжный пост-панк: холодная драм-машина тикает под тонкой гитарой с хорусом и ровным монотонным голосом, песня звучит устало, пусто и мрачно-иронично."
+      }
+    },
+    {
+      "key": "stage-rock-ballad",
+      "type": "genre",
+      "label": {
+        "en": "Stage rock ballad",
+        "ru": "Театральная рок-баллада"
+      },
+      "family": "russian-story-stage",
+      "description": "theatrical rock ballad, piano and strings, rising chorus, dramatic vocal",
+      "when": "When the song should feel like the big number of a stage show, with a chorus that climbs to a peak.",
+      "explanation": {
+        "en": "A dramatic ballad built for the stage: piano opens it, strings and band join, and the chorus rises step by step to a big, emotional peak sung with full theatrical conviction.",
+        "ru": "Драматичная баллада, созданная для сцены: начинается с пианино, затем вступают струнные и группа, а припев ступень за ступенью растёт к большой эмоциональной вершине с театральной убеждённостью."
+      }
+    }
+  ]
+}

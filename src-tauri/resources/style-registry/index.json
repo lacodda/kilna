@@ -1674,6 +1674,330 @@
       "brick_count": 4,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/camera-reveals.json"
+    },
+    {
+      "id": "darkwave-synth",
+      "version": "1.0.0",
+      "digest": "0539aca3dfdcc5363b4685cd943c007bbb35154722151742198340d19fc649ec",
+      "title": {
+        "en": "Darkwave and synth",
+        "ru": "Дарквейв и синти"
+      },
+      "description": {
+        "en": "Five cold synth genres: darkwave, coldwave, minimal synth, synth goth and witch house.",
+        "ru": "Пять холодных синтезаторных жанров: дарквейв, колдвейв, минимал-синт, синти-гот и витч-хаус."
+      },
+      "half": "sound",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/darkwave-synth.json"
+    },
+    {
+      "id": "ambient-cinema",
+      "version": "1.0.0",
+      "digest": "2268ec82dc6d0ec278c4997f5d742266f27da22423a9a0a4baabe55e7ef5418a",
+      "title": {
+        "en": "Ambient and score",
+        "ru": "Эмбиент и кино"
+      },
+      "description": {
+        "en": "Five slow, wide sounds for a picture: dark ambient, a cinematic score, drone, space ambient and ambient dub.",
+        "ru": "Пять медленных широких звучаний для картинки: дарк-эмбиент, киномузыка, дроун, космический эмбиент и эмбиент-даб."
+      },
+      "half": "sound",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/ambient-cinema.json"
+    },
+    {
+      "id": "bass-hyper-uk",
+      "version": "1.0.0",
+      "digest": "4a8352f92c2c27368e61f91ec5881176a8644b3a38d2e09351c24662e3fcef71",
+      "title": {
+        "en": "UK bass and hyperpop",
+        "ru": "Британский бас и гиперпоп"
+      },
+      "description": {
+        "en": "Five bass-heavy club genres: UK garage, deep dubstep, grime, UK bass and hyperpop.",
+        "ru": "Пять басовых клубных жанров: UK garage, глубокий дабстеп, грайм, UK bass и гиперпоп."
+      },
+      "half": "sound",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/bass-hyper-uk.json"
+    },
+    {
+      "id": "hiphop-phonk",
+      "version": "1.0.0",
+      "digest": "262173cf5167d4cc2042fd05701d714e4e74738a4d4b92d87d1b8a0a8606bebe",
+      "title": {
+        "en": "Hip-hop and phonk",
+        "ru": "Хип-хоп и фонк"
+      },
+      "description": {
+        "en": "Five sides of rap: phonk, drift phonk, boom-bap, cloud rap and dark trap.",
+        "ru": "Пять сторон рэпа: фонк, дрифт-фонк, бум-бэп, клауд-рэп и мрачный трэп."
+      },
+      "half": "sound",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/hiphop-phonk.json"
+    },
+    {
+      "id": "heavy-alt",
+      "version": "1.0.0",
+      "digest": "808cc368a479445f7f92a2554d167de7516e622aec6194fb4fd95406cfa6ceb4",
+      "title": {
+        "en": "Heavy alternative",
+        "ru": "Тяжёлая альтернатива"
+      },
+      "description": {
+        "en": "Five heavy guitar genres: post-metal, sludge doom, blackgaze, stoner rock and noise rock.",
+        "ru": "Пять тяжёлых гитарных жанров: пост-метал, сладж-дум, блэкгейз, стоунер-рок и нойз-рок."
+      },
+      "half": "sound",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/heavy-alt.json"
+    },
+    {
+      "id": "jazz-cabaret",
+      "version": "1.0.0",
+      "digest": "09c83851aea12cb0646d7c3c2eb72ed55dfaefa81fc8b84f58464bc37cc9950d",
+      "title": {
+        "en": "Jazz and cabaret",
+        "ru": "Джаз и кабаре"
+      },
+      "description": {
+        "en": "Five smoky, theatrical sounds: dark cabaret, noir jazz, nu-jazz, gypsy swing and bossa lounge.",
+        "ru": "Пять дымных театральных звучаний: тёмное кабаре, нуар-джаз, ню-джаз, цыганский свинг и босса-лаунж."
+      },
+      "half": "sound",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/jazz-cabaret.json"
+    },
+    {
+      "id": "russian-story-stage",
+      "version": "1.0.0",
+      "digest": "1c8ea6064bd5c60db67b9188439b4e42d445349addf89960fd43438cddd679c4",
+      "title": {
+        "en": "Russian song and stage",
+        "ru": "Русская песня и сцена"
+      },
+      "description": {
+        "en": "Five Russian-language traditions where the words lead: bard song, city romance, folk rock, doomer wave and a stage ballad.",
+        "ru": "Пять русскоязычных традиций, где ведут слова: авторская песня, городской романс, фолк-рок, думер-вейв и сценическая баллада."
+      },
+      "half": "sound",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/russian-story-stage.json"
+    },
+    {
+      "id": "retro-club-world",
+      "version": "1.0.0",
+      "digest": "722f75ca29c370a56bb8724a5b854155659642e762c2ea81f74d7e243112e2a8",
+      "title": {
+        "en": "Retro club",
+        "ru": "Ретро-клуб"
+      },
+      "description": {
+        "en": "Five dance floors of the past: italo disco, eurodance, French house, balearic beat and disco funk.",
+        "ru": "Пять танцполов прошлого: итало-диско, евроданс, французский хаус, балеарик и диско-фанк."
+      },
+      "half": "sound",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/retro-club-world.json"
+    },
+    {
+      "id": "duet-choir",
+      "version": "1.0.0",
+      "digest": "16b0b03db2e5000bf3b4b3bc2ea4d133f1096b28e7d46f0d3bf0e2e57c79f944",
+      "title": {
+        "en": "Duets and choirs",
+        "ru": "Дуэты и хоры"
+      },
+      "description": {
+        "en": "Five ways for more than one voice to sing: a duet, call and response, a gospel choir, a chamber choir and gang vocals.",
+        "ru": "Пять способов спеть больше чем одним голосом: дуэт, перекличка, госпел-хор, камерный хор и хоровые выкрики."
+      },
+      "half": "sound",
+      "category": "voice-and-form",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/duet-choir.json"
+    },
+    {
+      "id": "vocal-fx-filter",
+      "version": "1.0.0",
+      "digest": "8bce1f4e247bbefaf4bfd3dc51289cdddc5833bd69a7557d50044ebcf82b6c97",
+      "title": {
+        "en": "Vocal effects",
+        "ru": "Эффекты голоса"
+      },
+      "description": {
+        "en": "Five treatments of a voice: a telephone filter, a vocoder, hard pitch correction, a megaphone and reverse reverb.",
+        "ru": "Пять обработок голоса: телефонный фильтр, вокодер, жёсткая коррекция высоты, мегафон и обратная реверберация."
+      },
+      "half": "sound",
+      "category": "voice-and-form",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/vocal-fx-filter.json"
+    },
+    {
+      "id": "vocal-theatrical-narrative",
+      "version": "1.0.0",
+      "digest": "27fdc4f8683297ea08382408bfbb3f5bf9fc656f7c5a7e616a38ee1dd4cd86a1",
+      "title": {
+        "en": "Voices of a story",
+        "ru": "Голоса истории"
+      },
+      "description": {
+        "en": "Five voices for a song that tells a story: a narrator, an operatic soprano, a half-sung recitative, characters in dialogue and a crooner.",
+        "ru": "Пять голосов для песни-истории: рассказчик, оперное сопрано, полупетый речитатив, персонажи в диалоге и крунер."
+      },
+      "half": "sound",
+      "category": "voice-and-form",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/vocal-theatrical-narrative.json"
+    },
+    {
+      "id": "odd-meter",
+      "version": "1.0.0",
+      "digest": "67b7f732dc511ba9ccb107b07b0bf369cd7275937b550e41943d917756f7ccf4",
+      "title": {
+        "en": "Odd meters",
+        "ru": "Нечётные размеры"
+      },
+      "description": {
+        "en": "Five grooves off the four: 7/8, 5/4, three over four, a shifting meter and a swaying 6/8.",
+        "ru": "Пять грувов вне четырёх четвертей: 7/8, 5/4, три на четыре, сменный размер и качающийся 6/8."
+      },
+      "half": "sound",
+      "category": "voice-and-form",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/odd-meter.json"
+    },
+    {
+      "id": "club-modern",
+      "version": "1.0.0",
+      "digest": "ce8740693328e0fb41a58bcc29d06aa1f26460627f3de4b3c8a013eba36fc24a",
+      "title": {
+        "en": "Modern club",
+        "ru": "Современный клуб"
+      },
+      "description": {
+        "en": "Five dance floors of today: melodic techno, afro house, deep house, hard techno and amapiano.",
+        "ru": "Пять сегодняшних танцполов: мелодик-техно, афро-хаус, дип-хаус, хард-техно и амапиано."
+      },
+      "half": "sound",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/club-modern.json"
+    },
+    {
+      "id": "retro-electronic-world",
+      "version": "1.0.0",
+      "digest": "46243f46aea4c7e4605122dda43a6c1619e48b5577a9060f3b7c7c1f1e66f0ba",
+      "title": {
+        "en": "Retro electronic",
+        "ru": "Ретро-электроника"
+      },
+      "description": {
+        "en": "Five electronic sounds of the past: kosmische, electro funk, acid house, chillwave and vaporwave.",
+        "ru": "Пять электронных звучаний прошлого: космише, электро-фанк, эсид-хаус, чилвейв и вейпорвейв."
+      },
+      "half": "sound",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/retro-electronic-world.json"
+    },
+    {
+      "id": "atmospheric-shades",
+      "version": "1.0.0",
+      "digest": "7c05f78228e3a051bfbea91475676b8333fe6ac6b0c241ec51bb5e77ff1673ae",
+      "title": {
+        "en": "Shades of mood",
+        "ru": "Оттенки настроения"
+      },
+      "description": {
+        "en": "Five moods the core set lacks: sacred awe, sunlit serenity, feverish unease, cold grandeur and quiet resolve.",
+        "ru": "Пять настроений, которых нет в ядре: священный трепет, солнечная безмятежность, лихорадочная тревога, холодное величие и тихая решимость."
+      },
+      "half": "sound",
+      "category": "voice-and-form",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/atmospheric-shades.json"
+    },
+    {
+      "id": "tempo-feel",
+      "version": "1.0.0",
+      "digest": "d791b34d4793b6175c4747c58d5e09163833c740215819bded77fb6638ae2934",
+      "title": {
+        "en": "Feel of time",
+        "ru": "Ощущение времени"
+      },
+      "description": {
+        "en": "Five ways to sit in time: rubato, laid back, pushing ahead, a slow crawl and a march.",
+        "ru": "Пять способов стоять во времени: рубато, с оттяжкой, с подгоном, медленное ползение и марш."
+      },
+      "half": "sound",
+      "category": "voice-and-form",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/tempo-feel.json"
+    },
+    {
+      "id": "dramaturgy",
+      "version": "1.0.0",
+      "digest": "bf6e06e0c04a172d52157cb3e65ceb01e495304f2c91b4fcb1af88db01923d26",
+      "title": {
+        "en": "Song dramaturgy",
+        "ru": "Драматургия песни"
+      },
+      "description": {
+        "en": "Five shapes a song can take: a false ending, a key change, an a cappella ending, a through-composed story and a spoken bridge.",
+        "ru": "Пять форм песни: ложный финал, модуляция, финал а капелла, сквозная форма и проговорённый бридж."
+      },
+      "half": "sound",
+      "category": "voice-and-form",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/dramaturgy.json"
+    },
+    {
+      "id": "arrangement-tricks",
+      "version": "1.0.0",
+      "digest": "19e41624f17db82e91e5cc7e6757f32c63aaa9341261335a66b99a71ff73b128",
+      "title": {
+        "en": "Arrangement tricks",
+        "ru": "Приёмы аранжировки"
+      },
+      "description": {
+        "en": "Five arrangement moves: strings saved for the last chorus, a bridge on one instrument, a counter-melody, a guitar answering the voice and a riff in unison.",
+        "ru": "Пять приёмов аранжировки: струнные только в последнем припеве, бридж на одном инструменте, контрмелодия, гитара в ответ голосу и рифф в унисон."
+      },
+      "half": "sound",
+      "category": "voice-and-form",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/arrangement-tricks.json"
     }
   ]
 }

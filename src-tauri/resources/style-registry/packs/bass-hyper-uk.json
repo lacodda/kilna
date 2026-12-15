@@ -1,0 +1,81 @@
+{
+  "id": "bass-hyper-uk",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "uk-garage",
+      "type": "genre",
+      "label": {
+        "en": "UK garage",
+        "ru": "UK garage"
+      },
+      "family": "bass-hyper-uk",
+      "description": "UK garage, swung 2-step drums, chopped pitched vocals, warm sub bass",
+      "when": "For a late-night, bouncing groove with chopped voices, when a straight four-on-the-floor pulse would feel too stiff.",
+      "explanation": {
+        "en": "Skipping, swung two-step drums with chopped, pitched-up vocal snippets over a warm, rounded sub bass, giving a light, nocturnal and quietly danceable bounce.",
+        "ru": "Подскакивающие свинговые двухшаговые барабаны с рублеными поднятыми по высоте вокальными обрывками поверх тёплого округлого саб-баса: лёгкий ночной ритм, под который тихо танцуется."
+      }
+    },
+    {
+      "key": "deep-dubstep",
+      "type": "genre",
+      "label": {
+        "en": "Deep dubstep",
+        "ru": "Дип-дабстеп"
+      },
+      "family": "bass-hyper-uk",
+      "description": "early deep dubstep, half-step drums at 140, wobbling sub bass, dub space",
+      "when": "When weight and space matter more than drops, with a slow half-step pulse and a bass you feel in the chest.",
+      "explanation": {
+        "en": "Sparse half-step drums at about 140 BPM leave room for a slow, wobbling sub bass and dub-style echo, so the sound is dark, heavy and wide open.",
+        "ru": "Разреженные халфстеп-барабаны около 140 BPM оставляют место медленному качающемуся саб-басу и даб-эхо: звучание тёмное, тяжёлое и широко открытое."
+      }
+    },
+    {
+      "key": "grime",
+      "type": "genre",
+      "label": {
+        "en": "Grime",
+        "ru": "Грайм"
+      },
+      "family": "bass-hyper-uk",
+      "description": "grime, cold square-wave synths at 140, sparse hard beat, rapid vocal",
+      "when": "For tense, cold urban energy with a clipped beat, when a rolling bassy groove would be too warm.",
+      "explanation": {
+        "en": "Icy square-wave synth lines at about 140 BPM over a sparse, hard-hitting beat with plenty of gaps, leaving space for a fast, rhythmic and confrontational voice.",
+        "ru": "Ледяные синтезаторные линии с прямоугольной волной около 140 BPM поверх скупого жёсткого бита с множеством пауз: остаётся место быстрому ритмичному и напористому голосу."
+      }
+    },
+    {
+      "key": "hyperpop",
+      "type": "genre",
+      "label": {
+        "en": "Hyperpop",
+        "ru": "Гиперпоп"
+      },
+      "family": "bass-hyper-uk",
+      "description": "hyperpop, pitched glossy vocals, distorted 808s, maximal bright synths, glitches",
+      "when": "When a pop song should be exaggerated, shiny and overloaded, rather than natural, tasteful or restrained.",
+      "explanation": {
+        "en": "Pop pushed to the limit: glossy, pitch-shifted vocals, blown-out 808 bass, piles of bright synths and sudden glitches, so everything sounds loud, artificial and thrilling.",
+        "ru": "Поп, доведённый до предела: глянцевые вокалы со сдвигом высоты, перегруженный бас 808, груды ярких синтезаторов и внезапные глитчи: всё звучит громко, искусственно и захватывающе."
+      }
+    },
+    {
+      "key": "uk-bass",
+      "type": "genre",
+      "label": {
+        "en": "UK bass",
+        "ru": "UK bass"
+      },
+      "family": "bass-hyper-uk",
+      "description": "UK bass, rolling percussion, wobbly mid bass, chopped vocal hooks",
+      "when": "For a club-leaning track with a moving, rubbery low end and cut-up vocal hooks, instead of a slow half-step pulse.",
+      "explanation": {
+        "en": "Busy rolling percussion under a wobbling, rubbery mid bass, with short chopped vocal hooks that repeat, so the track feels fluid, bouncy and made for the club.",
+        "ru": "Суетливая катящаяся перкуссия под качающимся резиновым средним басом и короткими рублеными вокальными хуками, которые повторяются: трек звучит текуче, упруго и создан для клуба."
+      }
+    }
+  ]
+}

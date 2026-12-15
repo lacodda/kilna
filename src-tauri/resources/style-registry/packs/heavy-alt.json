@@ -1,0 +1,81 @@
+{
+  "id": "heavy-alt",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "post-metal",
+      "type": "genre",
+      "label": {
+        "en": "Post-metal",
+        "ru": "Пост-метал"
+      },
+      "family": "heavy-alt",
+      "description": "post-metal, slow crushing riffs, clean atmospheric passages, long build",
+      "when": "For a long, patient piece that swings between crushing weight and quiet, open space, rather than short verses and choruses.",
+      "explanation": {
+        "en": "Slow, crushing guitar riffs that bloom into clean, atmospheric passages and back again, building across many minutes into a huge, patient and cathartic climax.",
+        "ru": "Медленные сокрушительные гитарные риффы, которые раскрываются в чистые атмосферные фрагменты и снова возвращаются, нарастая многими минутами до огромной терпеливой кульминации-катарсиса."
+      }
+    },
+    {
+      "key": "sludge-doom",
+      "type": "genre",
+      "label": {
+        "en": "Sludge doom",
+        "ru": "Сладж-дум"
+      },
+      "family": "heavy-alt",
+      "description": "sludge doom, down-tuned slow riffs, thick fuzz, howled vocal",
+      "when": "When the song should crawl and weigh a ton, with thick fuzz and a ragged scream instead of speed.",
+      "explanation": {
+        "en": "Very slow, downtuned riffs smothered in thick fuzz and dragged across heavy drums, with a ragged, howled voice, so everything sounds crushing, filthy and bleak.",
+        "ru": "Очень медленные риффы в низком строе, укутанные густым фаззом, на тяжёлых барабанах, с рваным воющим голосом: всё звучит давяще, грязно и беспросветно."
+      }
+    },
+    {
+      "key": "blackgaze",
+      "type": "genre",
+      "label": {
+        "en": "Blackgaze",
+        "ru": "Блэкгейз"
+      },
+      "family": "heavy-alt",
+      "description": "blackgaze, tremolo-picked guitars in a shimmering wall, blast beats, distant shrieked vocal",
+      "when": "For a song that is fast and furious yet beautiful, with a glowing guitar haze instead of a cold, thin attack.",
+      "explanation": {
+        "en": "Tremolo-picked guitars blur into a shimmering, glowing wall over blast beats, while a shrieked voice sits far back, making the noise sound both violent and radiant.",
+        "ru": "Гитары с тремоло-пикингом сливаются в мерцающую светящуюся стену над бластбитом, а визжащий голос стоит далеко позади: шум звучит одновременно яростно и сияюще."
+      }
+    },
+    {
+      "key": "stoner-rock",
+      "type": "genre",
+      "label": {
+        "en": "Stoner rock",
+        "ru": "Стоунер-рок"
+      },
+      "family": "heavy-alt",
+      "description": "stoner rock, fuzzy groovy riffs, warm bass, laid-back heavy swing",
+      "when": "When the heaviness should roll and sway in a relaxed way, rather than hit hard, fast or aggressively.",
+      "explanation": {
+        "en": "Fuzzy, groove-heavy riffs over a warm, round bass and a loose, swinging drum feel, so the music is thick and heavy but relaxed, rolling like a slow wave.",
+        "ru": "Фаззовые риффы с упором на грув над тёплым округлым басом и свободным качающимся ритмом барабанов: музыка густая и тяжёлая, но расслабленная, катится как медленная волна."
+      }
+    },
+    {
+      "key": "noise-rock",
+      "type": "genre",
+      "label": {
+        "en": "Noise rock",
+        "ru": "Нойз-рок"
+      },
+      "family": "heavy-alt",
+      "description": "noise rock, abrasive guitars, pounding bass, shouted vocal, feedback",
+      "when": "For a harsh, confrontational song where abrasion and feedback matter more than melody or polish.",
+      "explanation": {
+        "en": "Abrasive, scraping guitars and a pounding bass over blunt drums, with a shouted voice and bursts of feedback, so the sound is grating, tense and physically loud.",
+        "ru": "Резкие скребущие гитары и бьющий бас над грубыми барабанами, выкрикиваемый голос и всплески обратной связи: звук режет слух, напряжён и физически громок."
+      }
+    }
+  ]
+}

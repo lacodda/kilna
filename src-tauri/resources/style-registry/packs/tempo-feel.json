@@ -1,0 +1,81 @@
+{
+  "id": "tempo-feel",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "rubato",
+      "type": "tempo",
+      "label": {
+        "en": "Free rubato",
+        "ru": "Свободное рубато"
+      },
+      "family": "tempo-feel",
+      "description": "free rubato tempo, no fixed pulse",
+      "when": "For a tender, speech-like song that should breathe with the singer, rather than lock to a metronome or a steady beat.",
+      "explanation": {
+        "en": "The pulse stretches and bends with the voice, speeding up and slowing down by feel, so there is no fixed beat to count. The song feels free, expressive and improvised, like a live confession.",
+        "ru": "Пульс растягивается и гнётся вслед за голосом, ускоряясь и замедляясь по ощущению, так что считать фиксированную долю нельзя. Песня звучит свободно, выразительно и как будто импровизированно."
+      }
+    },
+    {
+      "key": "laid-back-pocket",
+      "type": "tempo",
+      "label": {
+        "en": "Laid back",
+        "ru": "С оттяжкой"
+      },
+      "family": "tempo-feel",
+      "description": "laid-back feel, just behind the beat",
+      "when": "For a relaxed, lazy swagger where the band hangs back, rather than a tight, on-the-grid pulse that feels sharp.",
+      "explanation": {
+        "en": "The players sit just behind the beat, so snare and phrases land a hair late. The groove feels unhurried, cool and slightly sleepy, with a lazy, rolling swagger.",
+        "ru": "Музыканты играют чуть позади доли, и малый барабан с фразами падают с едва заметным опозданием. Грув кажется неспешным, прохладным и слегка сонным, с ленивой раскачивающейся уверенностью."
+      }
+    },
+    {
+      "key": "pushing-ahead",
+      "type": "tempo",
+      "label": {
+        "en": "Pushing ahead",
+        "ru": "С подгоном"
+      },
+      "family": "tempo-feel",
+      "description": "pushing feel, just ahead of the beat",
+      "when": "For nervous, eager urgency that leans forward, instead of a calm, centred or lagging pulse.",
+      "explanation": {
+        "en": "The players sit just ahead of the beat, nudging each hit a hair early. The groove feels eager, tense and forward-leaning, as if the song is always about to run away.",
+        "ru": "Музыканты играют чуть впереди доли, подталкивая каждый удар с едва заметным опережением. Грув кажется нетерпеливым, напряжённым и наклонённым вперёд, словно песня вот-вот убежит."
+      }
+    },
+    {
+      "key": "crawl-tempo",
+      "type": "tempo",
+      "label": {
+        "en": "Crawling tempo",
+        "ru": "Ползущий темп"
+      },
+      "family": "tempo-feel",
+      "description": "very slow crawling tempo, around 60 BPM",
+      "when": "For heavy, funereal or trance-like songs that should barely move, rather than a normal slow ballad pace.",
+      "explanation": {
+        "en": "A very slow pace of about 60 BPM, where each beat stretches out like a long step. The song feels heavy, hushed and almost still, with huge gaps in which sound rings and fades.",
+        "ru": "Очень медленный шаг около 60 ударов в минуту, где каждая доля растягивается, как долгий шаг. Песня звучит тяжело, приглушённо и почти неподвижно, с огромными промежутками, в которых звук звенит и гаснет."
+      }
+    },
+    {
+      "key": "marching-tempo",
+      "type": "tempo",
+      "label": {
+        "en": "Marching tempo",
+        "ru": "Маршевый темп"
+      },
+      "family": "tempo-feel",
+      "description": "steady marching tempo",
+      "when": "For determined, procession-like songs with a steady stride, rather than a swaying, loose or free-flowing pulse.",
+      "explanation": {
+        "en": "A firm, even stride at a walking pace, with accents on the beat like footsteps. The song feels purposeful, disciplined and processional, moving forward without swing or hurry.",
+        "ru": "Твёрдый ровный шаг в темпе ходьбы с акцентами на долю, как поступь. Песня звучит целеустремлённо, дисциплинированно и торжественно, двигаясь вперёд без свинга и спешки."
+      }
+    }
+  ]
+}

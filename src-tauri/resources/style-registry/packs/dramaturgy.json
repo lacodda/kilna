@@ -1,0 +1,81 @@
+{
+  "id": "dramaturgy",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "false-ending",
+      "type": "dynamics",
+      "label": {
+        "en": "False ending",
+        "ru": "Ложный финал"
+      },
+      "family": "dramaturgy",
+      "description": "false ending, silence, then the song returns",
+      "when": "For a surprise near the end, when the song should seem to finish and then come back for one more round.",
+      "explanation": {
+        "en": "The song seems to finish on a last chord and drops into a short silence, then the band comes back for one more round. The return catches the listener off guard.",
+        "ru": "Песня будто завершается последним аккордом и проваливается в короткую тишину, а затем группа возвращается ещё на один круг. Возвращение застаёт слушателя врасплох."
+      }
+    },
+    {
+      "key": "key-change-lift",
+      "type": "dynamics",
+      "label": {
+        "en": "Key change",
+        "ru": "Модуляция в финале"
+      },
+      "family": "dramaturgy",
+      "description": "key change lifting the final chorus",
+      "when": "For a final chorus that must feel higher and bigger, when repeating it in the same key would sound flat.",
+      "explanation": {
+        "en": "Before the last chorus the whole song steps up to a higher key, usually by a semitone or a tone, so the same melody suddenly sounds brighter, more urgent and more triumphant.",
+        "ru": "Перед последним припевом вся песня поднимается в более высокую тональность, обычно на полтона или тон, и та же мелодия вдруг звучит ярче, настойчивее и триумфальнее."
+      }
+    },
+    {
+      "key": "a-cappella-ending",
+      "type": "dynamics",
+      "label": {
+        "en": "A cappella ending",
+        "ru": "Финал а капелла"
+      },
+      "family": "dramaturgy",
+      "description": "instruments drop away, a cappella last line",
+      "when": "For a bare, exposed last line, when the song should close on the human voice instead of fading with the band.",
+      "explanation": {
+        "en": "All instruments fall away at the end and the singer delivers the final line alone, with no accompaniment. The sudden bareness feels intimate, fragile and final.",
+        "ru": "В конце все инструменты уходят, и певец исполняет последнюю строку один, без сопровождения. Внезапная обнажённость звучит интимно, хрупко и окончательно."
+      }
+    },
+    {
+      "key": "through-composed",
+      "type": "dynamics",
+      "label": {
+        "en": "Through-composed form",
+        "ru": "Сквозная форма"
+      },
+      "family": "dramaturgy",
+      "description": "through-composed form, no repeating chorus, the story moves forward",
+      "when": "For a story song that should keep unfolding, rather than return to a repeating chorus after each verse.",
+      "explanation": {
+        "en": "Every section brings new music and new words, with no chorus coming back, so the arrangement follows the story and keeps moving forward. The song feels like one long unfolding scene.",
+        "ru": "Каждая часть приносит новую музыку и новые слова, припев не возвращается, и аранжировка следует за сюжетом, всё время двигаясь вперёд. Песня звучит как одна длинная разворачивающаяся сцена."
+      }
+    },
+    {
+      "key": "spoken-bridge-climax",
+      "type": "dynamics",
+      "label": {
+        "en": "Spoken bridge",
+        "ru": "Проговорённый бридж"
+      },
+      "family": "dramaturgy",
+      "description": "spoken bridge leading into the loudest final chorus",
+      "when": "For a dramatic turn late in the song, when a quiet spoken confession should explode into the biggest chorus.",
+      "explanation": {
+        "en": "The bridge drops the melody and the voice speaks the words over a thin backing, building pressure until the last chorus arrives as the loudest, fullest moment of the song.",
+        "ru": "В бридже пропадает мелодия, голос произносит слова поверх скупой подложки и копит давление, пока последний припев не приходит самым громким и плотным моментом песни."
+      }
+    }
+  ]
+}

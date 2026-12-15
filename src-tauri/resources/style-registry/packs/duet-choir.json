@@ -1,0 +1,81 @@
+{
+  "id": "duet-choir",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "male-female-duet",
+      "type": "vocal",
+      "label": {
+        "en": "Male and female duet",
+        "ru": "Мужской и женский дуэт"
+      },
+      "family": "duet-choir",
+      "description": "male and female duet, trading lines, joined harmonies on the chorus",
+      "when": "When the song is a conversation between two people and both voices should share the lead.",
+      "explanation": {
+        "en": "A man and a woman trade verse lines like a dialogue, then join in close harmony on the chorus, so the song sounds shared, answered and warmly personal.",
+        "ru": "Мужчина и женщина перебрасываются строками куплета, как в диалоге, а в припеве сходятся в тесной гармонии, и песня звучит общей, отвеченной и тепло личной."
+      }
+    },
+    {
+      "key": "call-and-response",
+      "type": "vocal",
+      "label": {
+        "en": "Call and response",
+        "ru": "Перекличка"
+      },
+      "family": "duet-choir",
+      "description": "lead vocal line answered by group voices, call and response",
+      "when": "For songs with a communal, live feel, when one voice should be echoed by a crowd instead of a solo line.",
+      "explanation": {
+        "en": "The lead sings a line and a group of voices answers it, back and forth through the verse, so the vocal sounds like a gathering of people rather than a single singer.",
+        "ru": "Солист поёт строку, а группа голосов отвечает ей, и так по очереди весь куплет, поэтому вокал звучит как собрание людей, а не как один певец."
+      }
+    },
+    {
+      "key": "gospel-choir",
+      "type": "vocal",
+      "label": {
+        "en": "Gospel choir",
+        "ru": "Госпел-хор"
+      },
+      "family": "duet-choir",
+      "description": "gospel choir backing, big warm harmonies, handclaps",
+      "when": "When the chorus should lift like a revival meeting, with a big human choir under the lead voice.",
+      "explanation": {
+        "en": "A full gospel choir behind the lead: big, warm, stacked harmonies that swell and soar, with handclaps marking the beat, giving the song a joyful, uplifting and spiritual lift.",
+        "ru": "Полный госпел-хор за спиной солиста: большие тёплые наслоённые гармонии то набухают, то взмывают, а хлопки отмечают ритм, и песня получает радостный, вдохновляющий духовный подъём."
+      }
+    },
+    {
+      "key": "chamber-choir",
+      "type": "vocal",
+      "label": {
+        "en": "Chamber choir",
+        "ru": "Камерный хор"
+      },
+      "family": "duet-choir",
+      "description": "small chamber choir, clean close harmonies, reverent tone",
+      "when": "For solemn, quiet moments that need a few pure voices, not a big loud crowd or a gospel swell.",
+      "explanation": {
+        "en": "A small group of trained voices singing clean, close harmonies with a pure tone and long held notes, which sounds hushed, reverent and spacious, like a choir in a stone room.",
+        "ru": "Небольшая группа поставленных голосов поёт чистые тесные гармонии с ясным тоном и долгими выдержанными нотами, звучит тихо, благоговейно и просторно, как хор в каменном зале."
+      }
+    },
+    {
+      "key": "gang-vocals",
+      "type": "vocal",
+      "label": {
+        "en": "Gang vocals",
+        "ru": "Хоровые выкрики"
+      },
+      "family": "duet-choir",
+      "description": "gang vocals, shouted together, hook doubled by the crowd",
+      "when": "When the hook should be yelled by a bunch of friends in unison, rather than sung by one clean voice.",
+      "explanation": {
+        "en": "Several rough voices shout the hook together in unison, loose and loud, like friends in a pub or a crowd at a gig, which makes the chorus feel big, raw and easy to join.",
+        "ru": "Несколько грубоватых голосов выкрикивают хук в унисон, вольно и громко, как друзья в пабе или толпа на концерте, и припев звучит большим, сырым, к нему легко присоединиться."
+      }
+    }
+  ]
+}
