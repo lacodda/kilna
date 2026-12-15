@@ -472,23 +472,26 @@ export function BodyPane({
             status={editing.status}
             className="shrink-0"
           />
-          {/* How far this text moved from the one it is compared with by
-              default - the count the margin marks - and the way to see it
-              side by side. */}
-          {previous !== null && since.counts !== null && (
-            <Button
-              variant="ghost"
-              size="xs"
-              className="shrink-0 font-mono"
-              title={t('versions.sinceHint', { name: previous.label })}
-              onClick={previous.onCompare}
-            >
-              <span className="text-good">+{since.counts.added}</span>
-              <span className="text-bad">−{since.counts.removed}</span>
-              <span className="text-faint">{t('versions.since', { name: previous.label })}</span>
-            </Button>
-          )}
         </div>
+        {/* How far this text moved from the one it is compared with by
+            default - the count the margin marks - and the way to see it side
+            by side. An item of the row itself rather than of who and when
+            (v0.204): inside them it kept its width in a box allowed to be
+            narrower, and at 1200 px it ran into "Compare with v3" beside it,
+            its own words cut to "+0 −0 s…". Here the row wraps before it. */}
+        {previous !== null && since.counts !== null && (
+          <Button
+            variant="ghost"
+            size="xs"
+            className="shrink-0 font-mono"
+            title={t('versions.sinceHint', { name: previous.label })}
+            onClick={previous.onCompare}
+          >
+            <span className="text-good">+{since.counts.added}</span>
+            <span className="text-bad">−{since.counts.removed}</span>
+            <span className="text-faint">{t('versions.since', { name: previous.label })}</span>
+          </Button>
+        )}
         {tools}
         <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-line" />
         {modes.map(({ mode, icon: Icon, label: name }) => (

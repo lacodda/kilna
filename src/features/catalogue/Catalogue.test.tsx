@@ -153,6 +153,10 @@ describe('the catalogue', () => {
     const menu = en.catalogue.rowMenu.replace('{{title}}', 'Harbour Lights')
     const end = within(row).getByRole('button', { name: menu }).closest('td')
     expect(star.closest('td')).toBe(end)
+    // As large a target as the menu (v0.204): a star of 20 px four pixels from
+    // it was a miss away from the menu.
+    const sizeOf = (button: HTMLElement) => button.className.match(/\bsize-\d+\b/)?.[0]
+    expect(sizeOf(star)).toBe(sizeOf(within(row).getByRole('button', { name: menu })))
 
     await act(async () => {
       fireEvent.click(star)
