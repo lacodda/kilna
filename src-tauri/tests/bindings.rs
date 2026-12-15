@@ -205,6 +205,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::naming::ExampleFile,
         kilna_lib::actions::asset::Twin,
         kilna_lib::folder::TextFile,
+        kilna_lib::media_facts::MediaFacts,
         kilna_lib::folder::FolderMove,
         kilna_lib::folder::relocate::MediaMoveRequest,
         kilna_lib::folder::relocate::MediaMovePlan,

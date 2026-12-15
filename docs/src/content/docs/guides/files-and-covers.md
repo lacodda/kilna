@@ -21,6 +21,11 @@ once: a picture, a sound, a clip, a text, subtitles, a PDF, an archive (only
 pictures until v0.121). A tab with nothing attached draws the place to drop
 the first ones. The one thing that has to be a picture is a cover.
 
+A picture on the clipboard comes in with **Ctrl+V** while the tab is open
+(v0.202): a frame copied from a generator's page, a screenshot. It comes in
+as a dropped file does, asked about when the space already has it. A paste
+into the search box stays the box's.
+
 Files dropped on a work's row in the [catalogue](/kilna/guides/the-catalogue/)
 are attached to that work (v0.172): the row under the pointer is lit while
 they are held over it. A drop anywhere else on the window lands nowhere, so a
@@ -62,6 +67,9 @@ bar arranges the list, remembered on this machine:
   **Elsewhere on the disk**, for a file recorded where it lay outside both.
 - **Sort by** name, date changed, size or type, and the arrow beside it
   turns the order round.
+- **Find by name** - the box at the end of the bar shows only the files
+  whose name, or the folder they lie in, has what is typed, in any case
+  (v0.202): `take`, `clip/v1`. **Esc** in the box clears it.
 - **Large icons, tiles, list, table** - the table has the type, where the
   file lies, its role, the size and when it last changed beside each name. It
   is one table, the groups as rows across it (v0.172), and a heading sorts
@@ -91,13 +99,23 @@ to another program):
   and an enlarged picture is dragged about with the mouse (v0.172); **Fit**
   and **100%** go back;
 - **a clip** - played with its sound and its own controls, the whole screen
-  among them, at the speed you pick;
+  among them, at the speed you pick. Under it, the size of its picture, how
+  long it runs and how it is encoded: `1920×1080 · 2:05 · H.264 · AAC`
+  (v0.202). **Make this frame the cover** beside them stops the clip and
+  makes the frame it shows the work's cover - see [The cover](#the-cover);
 - **a text** - a lyric, subtitles, notes, a table (`txt`, `md`, `srt`, `vtt`,
   `lrc`, `json`, `csv`, `log`, `yaml`) - to read, with **Copy the text**. The
   first 512 kB of a longer one, and the viewer says so;
 - **a PDF** - in the window's own reader;
 - **anything else** - what is known of it: its name, kind, size, when it
-  changed and where it lies.
+  changed and where it lies, and for a clip the window cannot play, or a
+  sound, how long it runs, its picture, how it is encoded and its sound -
+  `48 kHz · stereo · 24-bit`.
+
+kilna reads a clip's and a sound's facts from the file's own header - MP4
+and QuickTime, WAV, FLAC and MP3 - and runs no other program for them. For a
+clip in another container, the viewer says what the window learnt by opening
+it: its picture's size and its length.
 
 A sound is not looked at: it plays in the [player on the card](#the-player),
 and the file that is playing is marked among the rest.
@@ -142,6 +160,30 @@ the path** for any file, and as it fits the file:
   file goes to your system's recycle bin and comes back from there - kilna's
   own undo does not reach a file on disk; what kilna recorded of it goes to
   kilna's trash.
+
+### Carrying a file
+
+Any file of the tab is carried by pressing it and moving with the button
+held (v0.202; only a picture, and only onto the cover, before):
+
+- **onto the cover** at the top of the card - a picture the work can wear is
+  worn, as **Make it the cover** does;
+- **onto a folder** - while the tab is gathered **By folder**, each folder's
+  group takes a file let go on it, and says so while one is held over it. The
+  file moves into that folder as **Into a folder…** does, and **Undo** moves
+  it back. The top of the work's folder takes one too. A file the cloud holds
+  stays where it is;
+- **out of the window** - past kilna's edge the carry becomes your system's
+  own drag. Let go over a folder of the file manager, an editor's timeline
+  or a chat, and that program takes a copy; kilna's file stays where it
+  lies. A program lying over kilna's window is reached by going past kilna's
+  edge first.
+
+Chosen files are carried together: press one of them and they all go, their
+number on the picture under the pointer. **Esc** stops a carry, and a press
+that does not move is a click.
+
+See [ADR 0119](https://github.com/lacodda/kilna/blob/main/docs/adr/0119-a-file-is-carried-in-the-window-and-dragged-out-past-its-edge.md).
 
 ### Several files at once
 
@@ -200,6 +242,11 @@ under them picks a picture from anywhere, attached as the cover in one
 step. A picture is also **carried onto the cover**: pressed on the Files tab
 and let go on the cover at the top of the card. A picture open in the viewer
 has **Make it the cover** beside **Show where it lies**.
+
+**A frame of a clip** is a cover too (v0.202): stop the clip in the viewer
+on the moment and press **Make this frame the cover**. The frame comes in at
+the clip's own size as a new picture of the work - `take-2-frame-1-23.jpg`,
+the clip's name and the moment - and the work wears it.
 
 Choosing a second cover changes the cover, and the one it replaced stays as
 a candidate rather than disappearing behind your back (v0.189; until then a

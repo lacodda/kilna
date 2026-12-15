@@ -128,3 +128,15 @@ fn pictures_are_marked_as_candidates_and_let_go_on_undo() {
     assert!(loose.is_file(), "the file stays where it lay");
     assert_eq!(at.named("kept.jpg").roles, [FileRole::Candidate]);
 }
+
+/// A file carried onto the top of the list goes to the top of the work's
+/// folder (v0.202): an empty folder is the work's own.
+#[test]
+fn a_file_moves_up_to_the_top_of_the_works_folder() {
+    let at = place();
+    let deep = at.lay("old/takes/take.mov", b"one");
+    let moved = crate::actions::file::move_into(&at.conn, &at.work.id, &[text(&deep)], "").unwrap();
+    assert_eq!(moved, 1);
+    assert!(!deep.exists());
+    assert!(at.folder.join("take.mov").is_file());
+}

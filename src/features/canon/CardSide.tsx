@@ -22,7 +22,7 @@ import { CanonProposals } from '@/features/canon/CanonProposals'
 import { SeenDialog } from '@/features/canon/SeenDialog'
 import { MiniGraph } from '@/features/canon/MiniGraph'
 import { RelationDialog } from '@/features/canon/RelationDialog'
-import { pictureIn, readPicture, type PastedPicture } from '@/features/styles/pastedPicture'
+import { pictureIn, readPicture, type PastedPicture } from '@/lib/pastedPicture'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 interface Props {

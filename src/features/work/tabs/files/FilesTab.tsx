@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { open } from '@tauri-apps/plugin-dialog'
@@ -8,6 +8,7 @@ import {
   CloudDownload,
   CloudUpload,
   CopyMinus,
+  File as FileIcon,
   FolderInput,
   FolderOpen,
   Image as ImageIcon,
@@ -56,6 +57,7 @@ import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { pictureIn, readPicture } from '@/lib/pastedPicture'
 import { say } from '@/lib/toast'
 import { PICTURES } from '@/lib/media'
 import { cn } from '@/lib/utils'
@@ -71,7 +73,7 @@ import { Frame } from '@/components/ui/frame'
 import { Scroll } from '@/components/Scroll'
 import { MediaPreview } from '@/components/MediaPreview'
 import { usePlayer } from '@/features/work/player'
-import { carryJustEnded, pressPicture, useCarry } from '@/features/work/coverCarry'
+import { carryJustEnded, pressFile, useCarry } from '@/features/work/coverCarry'
 import type { RowAction } from '@/components/RowMenu'
 import { useBringing } from '@/components/useBringing'
 import { NamingDialog } from '@/features/work/tabs/files/NamingDialog'
@@ -155,7 +157,13 @@ export function FilesTab({ work }: Props) {
     () => withCloud((files.data?.files ?? []).map(entryOfWorkFile), cloud, transfers),
     [files.data, cloud, transfers],
   )
-  const groups = arrange(entries, look)
+  // What the files' names are searched for (v0.202): a name or the folder
+  // inside the work's it lies in. Another work starts with none.
+  const [searched, setSearched] = useState({ work: work.id, query: '' })
+  if (searched.work !== work.id) setSearched({ work: work.id, query: '' })
+  const query = searched.query
+  const matching = useMemo(() => entries.filter((entry) => named(entry, query)), [entries, query])
+  const groups = arrange(matching, look)
   const shown = groups.flatMap((group) => group.entries)
   const worn = entries.find((entry) => entry.roles.includes('cover'))
 
@@ -417,7 +425,7 @@ export function FilesTab({ work }: Props) {
       setMoving(false)
       announceEdited({
         client,
-        message: t('files.select.moved', { count, folder: into }),
+        message: t('files.select.moved', { count, folder: into === '' ? t('folder.top') : into }),
         refresh: [...settled, ...refresh.finishedFile(work.id), keys.journal],
       })
     },
@@ -506,14 +514,35 @@ export function FilesTab({ work }: Props) {
     attach.mutate({ sources, asset: { work_id: work.id } }),
   )
 
+  // A picture pasted while the tab is open is the work's (v0.202): a frame
+  // copied from a generator's page or a screenshot comes in with no trip
+  // through the disk, the way a dropped file does - asked about when the
+  // space has it already. A paste into a box is the box's.
+  const bringPasted = attach.mutate
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      if (isTypingTarget(event.target)) return
+      const file = pictureIn(event)
+      if (file === undefined) return
+      event.preventDefault()
+      readPicture(file).then(
+        ({ bytes, name }) =>
+          bringPasted({ bytes: new Uint8Array(bytes), name, asset: { work_id: work.id } }),
+        (cause: unknown) => say.failedTo(t('files.attachFailed'), cause),
+      )
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  }, [bringPasted, work.id, t])
+
   const counts = useMemo(() => {
     const counted = Object.fromEntries(CATEGORIES.map((one) => [one, 0])) as Record<
       FileCategory,
       number
     >
-    for (const entry of entries) counted[entry.category] += 1
+    for (const entry of matching) counted[entry.category] += 1
     return counted
-  }, [entries])
+  }, [matching])
 
   const movable = canMove(folder)
   const wearable = (entry: FileEntry) =>
@@ -533,6 +562,13 @@ export function FilesTab({ work }: Props) {
   // files of the choice it fits, the way each file's own menu offers it.
   const here = (entry: FileEntry) =>
     entry.lies === 'folder' && entry.missing !== true && !isGhost(entry)
+  // A file the cloud has a copy of stays where it is: its copy there keeps
+  // the place it went up from.
+  const canMoveOne = (entry: FileEntry) =>
+    folder?.state === 'found' &&
+    here(entry) &&
+    entry.cloud === undefined &&
+    !isPending(entry.transfer)
   const batch: Batch = {
     send: chosen.filter(
       (entry) =>
@@ -544,18 +580,29 @@ export function FilesTab({ work }: Props) {
           (entry) => here(entry) && entry.category === 'image' && entry.asset === undefined,
         )
       : [],
-    // A file the cloud has a copy of stays where it is: its copy there keeps
-    // the place it went up from.
-    move:
-      folder?.state === 'found'
-        ? chosen.filter(
-            (entry) => here(entry) && entry.cloud === undefined && !isPending(entry.transfer),
-          )
-        : [],
+    move: chosen.filter(canMoveOne),
     bin: chosen.filter((entry) => here(entry) && entry.relative !== undefined),
   }
   const batchBusy =
     send.isPending || markChosen.isPending || moveChosen.isPending || binChosen.isPending
+
+  // What goes out of the window with a file pressed (v0.202): every file
+  // chosen with it that is on the disk, or the file alone.
+  const carriedOut = (entry: FileEntry): string[] =>
+    picked.keys.has(entry.key)
+      ? chosen.filter((one) => one.missing !== true && !isGhost(one)).map((one) => one.path)
+      : [entry.path]
+
+  // A file carried onto a folder of the work's (v0.202) moves into it, with
+  // the files chosen with it that can move; a file already there stays.
+  const movedWith = (entry: FileEntry): ((into: string) => void) | undefined => {
+    const moving = (picked.keys.has(entry.key) ? chosen : [entry]).filter(canMoveOne)
+    if (moving.length === 0) return undefined
+    return (into) => {
+      const sent = moving.filter((one) => one.place !== into)
+      if (sent.length > 0) moveChosen.mutate({ sent, into })
+    }
+  }
 
   // A file the work had already, looked at where it lies in the list.
   const showThere = ({ path }: AlreadyThere) => {
@@ -899,7 +946,13 @@ export function FilesTab({ work }: Props) {
                 />
               </div>
             ) : (
-              <FilesToolbar look={look} onChange={arrangeAs} counts={counts} />
+              <FilesToolbar
+                look={look}
+                onChange={arrangeAs}
+                counts={counts}
+                query={query}
+                onQuery={(next) => setSearched({ work: work.id, query: next })}
+              />
             ))}
         </div>
       }
@@ -918,7 +971,11 @@ export function FilesTab({ work }: Props) {
             onPick={() => void pick()}
           />
         ) : groups.length === 0 ? (
-          <Said>{t('files.noneOfThese')}</Said>
+          <Said>
+            {query.trim() === ''
+              ? t('files.noneOfThese')
+              : t('files.noneNamed', { query: query.trim() })}
+          </Said>
         ) : (
           <div onKeyDown={onChoiceKeys}>
             <FileEntries
@@ -937,17 +994,22 @@ export function FilesTab({ work }: Props) {
               playing={player?.selected}
               whereOf={whereOf}
               actions={actionsOf}
-              onPress={
-                covered
-                  ? (entry, event) =>
-                      pressPicture(event, {
-                        workId: work.id,
-                        name: entry.name,
-                        path: entry.path,
-                        wear: () => wear.mutate(entry),
-                      })
-                  : undefined
-              }
+              onPress={(entry, event) => {
+                const out = carriedOut(entry)
+                pressFile(event, {
+                  carried: {
+                    workId: work.id,
+                    name: entry.name,
+                    path: entry.path,
+                    picture: entry.category === 'image',
+                    count: out.length,
+                    // Only a picture that can be the cover is let go on it.
+                    wear: wearable(entry) ? () => wear.mutate(entry) : undefined,
+                    into: movedWith(entry),
+                  },
+                  out,
+                })
+              }}
             />
           </div>
         )}
@@ -974,6 +1036,14 @@ export function FilesTab({ work }: Props) {
         onChange={setViewing}
         onOpenOutside={gestures.openOutside}
         onReveal={gestures.reveal}
+        // A frame of a clip becomes the cover as a picture brought in does:
+        // a new file of the work, worn, and asked about if the space has it.
+        onFrame={
+          covered
+            ? (_entry, { bytes, name }) =>
+                attach.mutate({ bytes, name, asset: { work_id: work.id, kind: COVER } })
+            : undefined
+        }
         extra={(entry) =>
           wearable(entry) ? (
             <Button disabled={wear.isPending} onClick={() => wear.mutate(entry)}>
@@ -1118,6 +1188,14 @@ export function FilesTab({ work }: Props) {
   )
 }
 
+/** Whether a file's name, or the folder it lies in, has what was searched
+ *  for in it, in any case (v0.202). */
+function named(entry: FileEntry, query: string): boolean {
+  const sought = query.trim().toLocaleLowerCase()
+  if (sought === '') return true
+  return `${entry.place}/${entry.name}`.toLocaleLowerCase().includes(sought)
+}
+
 /** The files chosen, and the one a Shift press runs from. */
 interface Picked {
   work: string
@@ -1172,19 +1250,32 @@ function parentOf(path: string): string {
  * saying where to let it go.
  */
 function CarriedPicture({ workId }: { workId: string }) {
-  const { carried, x, y, over } = useCarry()
+  const { carried, x, y, over, folder } = useCarry()
   if (carried?.workId !== workId) return null
   return (
     <div
       aria-hidden
       className={cn(
         'pointer-events-none fixed [z-index:var(--z-modal)] flex h-20 w-20 flex-col overflow-hidden rounded-md border bg-raise shadow-lift',
-        over ? 'border-accent' : 'border-line',
+        over || folder !== null ? 'border-accent' : 'border-line',
       )}
       style={{ left: x + 14, top: y + 14 }}
     >
-      <MediaPreview path={carried.path} alt="" className="min-h-0 w-full flex-1 object-cover" />
-      <p className="truncate px-1.5 py-0.5 text-2xs">{carried.name}</p>
+      {carried.picture ? (
+        <MediaPreview path={carried.path} alt="" className="min-h-0 w-full flex-1 object-cover" />
+      ) : (
+        <span className="flex min-h-0 flex-1 items-center justify-center text-faint">
+          <FileIcon className="size-7" />
+        </span>
+      )}
+      <p className="flex items-center gap-1 px-1.5 py-0.5 text-2xs">
+        <span className="min-w-0 truncate">{carried.name}</span>
+        {carried.count > 1 && (
+          <span className="ml-auto shrink-0 rounded-full bg-accent px-1 font-mono text-on-accent">
+            {carried.count}
+          </span>
+        )}
+      </p>
     </div>
   )
 }

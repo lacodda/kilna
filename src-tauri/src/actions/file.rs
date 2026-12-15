@@ -231,8 +231,9 @@ pub fn rename_by_template(
 
 /// Move files of a work's folder into a folder inside it (v0.201, task
 /// 3208): `into` is steps inside the work's folder, `/` between them, made
-/// when it is not there. Answers with how many moved; a file already there
-/// is passed over.
+/// when it is not there, and empty for the work's folder itself - where a
+/// file carried onto the top of the list goes (v0.202). Answers with how
+/// many moved; a file already there is passed over.
 ///
 /// One gesture and one undo, with the undo naming by the template has: the
 /// rows follow the files, and the finished file the work was said to be is
@@ -254,9 +255,14 @@ pub fn move_into(conn: &Connection, work_id: &str, paths: &[String], into: &str)
     else {
         return Err(Error::refused("asset.noFolder"));
     };
-    let into = folder::inside(into)?;
+    let into = if into.trim().is_empty() {
+        String::new()
+    } else {
+        folder::inside(into)?
+    };
     let target = into
         .split('/')
+        .filter(|step| !step.is_empty())
         .fold(dir.clone(), |path, step| path.join(step));
     let root = folder::root(conn, &work.profile_id)?.map(PathBuf::from);
     let mut plan: Vec<(PathBuf, PathBuf)> = Vec::new();

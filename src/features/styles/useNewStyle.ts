@@ -6,7 +6,7 @@ import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { untitledName } from '@/lib/styleDraft'
 import { say } from '@/lib/toast'
-import type { PastedPicture } from '@/features/styles/pastedPicture'
+import type { PastedPicture } from '@/lib/pastedPicture'
 
 /** What a new style is made from: nothing yet, files on disk, or a paste. */
 type Source = { paths: string[] } | { pasted: PastedPicture } | null

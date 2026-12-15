@@ -14,6 +14,7 @@ import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
+import { dragOut } from '@/lib/dragOut'
 
 /*
  * The Files tab, as one list (v0.189): what lies in the work's folder on
@@ -24,6 +25,12 @@ import en from '@/i18n/locales/en.json'
  */
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+// A frame is drawn by the window's own video; jsdom has none to draw.
+vi.mock('@/lib/videoFrame', () => ({
+  frameOf: vi.fn(() =>
+    Promise.resolve({ bytes: new Uint8Array([9, 9]), name: 'take-2-frame-0-12.jpg' }),
+  ),
+}))
 
 /** What the window hears of files held over it and dropped on it - by the
  *  one listener dowel's `windowDrop` puts up for every zone. */
@@ -143,6 +150,16 @@ function answers() {
       return folder
     },
     read_text_file: () => ({ text: 'First line of the notes.', truncated: false, size: 24 }),
+    read_media_facts: () => ({
+      duration_ms: 125_400,
+      video: 'H.264',
+      audio: 'AAC',
+      width: 1920,
+      height: 1080,
+      sample_rate: 48_000,
+      channels: 2,
+      bits: null,
+    }),
     rename_asset: ({ id, label }: Record<string, unknown>) => {
       files = files.map((one) =>
         one.asset !== undefined && one.asset.id === id
@@ -155,6 +172,18 @@ function answers() {
     trash_folder_file: () => folder,
     move_asset_to_folder: ({ id }: Record<string, unknown>) =>
       files.find((one) => one.asset?.id === id)!.asset!,
+    paste_asset: ({ name }: Record<string, unknown>) => {
+      const asset: Asset = {
+        ...RECORD,
+        id: `a-${String(name)}`,
+        kind: 'attachment',
+        path: `C:/ws/media/a-${String(name)}`,
+        original_name: String(name),
+        size_bytes: 3,
+      }
+      files = [...files, kept(asset)]
+      return asset
+    },
     attach_asset: ({ source }: Record<string, unknown>) => {
       const name = String(source).split('/').pop()!
       const asset: Asset = {
@@ -571,6 +600,11 @@ describe("a work's folder on disk", () => {
     // clip, and after it the text, read by the backend.
     fireEvent.click(within(viewer).getByRole('button', { name: en.viewer.next }))
     const clip = await screen.findByRole('dialog', { name: 'take-2.mp4' })
+    // Under it, what its header says: its picture, how long, how encoded.
+    expect(await within(clip).findByText(/1920×1080 · 2:05 · H\.264 · AAC/)).toBeVisible()
+    expect(backend.argsOf('read_media_facts')).toEqual([
+      { path: `${FOLDER}\\clip\\v1\\take-2.mp4` },
+    ])
     fireEvent.click(within(clip).getByRole('button', { name: en.viewer.next }))
     const text = await screen.findByRole('dialog', { name: 'notes.md' })
     expect(await within(text).findByText('First line of the notes.')).toBeVisible()
@@ -1231,5 +1265,200 @@ describe('files chosen together (v0.201)', () => {
     const [{ request }] = backend.argsOf('cloud_send') as [{ request: CloudSend }]
     expect(request.paths).toEqual([`${FOLDER}\\c.md`])
     expect(request.free).toBe(false)
+  })
+})
+
+describe('finding a file by its name (v0.202)', () => {
+  it('shows the files whose name or folder has the words, and says when none has', async () => {
+    folder = FOUND
+    files = SONG_FILES()
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('notes.md')
+    await settled(client)
+
+    const search = screen.getByRole('searchbox', { name: en.files.search })
+    // The list itself: the finished file is named in the folder's line too.
+    const list = () => within(screen.getByLabelText(en.card.tab.files))
+    fireEvent.change(search, { target: { value: 'MIX' } })
+    expect(list().getByText('mix-final.wav')).toBeVisible()
+    expect(list().queryByText('notes.md')).toBeNull()
+
+    // A folder's name finds what lies in it.
+    fireEvent.change(search, { target: { value: 'clip/' } })
+    expect(list().getByText('take-2.mp4')).toBeVisible()
+    expect(list().queryByText('mix-final.wav')).toBeNull()
+
+    fireEvent.change(search, { target: { value: 'lanterns' } })
+    expect(screen.getByText(en.files.noneNamed.replace('{{query}}', 'lanterns'))).toBeVisible()
+    fireEvent.keyDown(search, { key: 'Escape' })
+    expect(list().getByText('notes.md')).toBeVisible()
+  })
+})
+
+describe('what a clip says of itself (v0.202)', () => {
+  it('lists the length, the encoding and the sound of a clip the window cannot draw', async () => {
+    folder = FOUND
+    files = [onDisk('clip/raw.mkv')]
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('raw.mkv')
+    await settled(client)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: en.files.menu.viewNamed.replace('{{name}}', 'raw.mkv') }),
+    )
+    const viewer = await screen.findByRole('dialog', { name: 'raw.mkv' })
+    const row = (label: string) =>
+      within(viewer).getByText(label, { selector: 'dt' }).nextElementSibling?.textContent
+    await within(viewer).findByText(en.viewer.length, { selector: 'dt' })
+    expect(row(en.viewer.length)).toBe('2:05')
+    expect(row(en.viewer.frame)).toBe('1920×1080')
+    expect(row(en.viewer.encoding)).toBe('H.264 · AAC')
+    expect(row(en.viewer.sound)).toBe('48 kHz · stereo')
+  })
+})
+
+describe('a picture pasted into the tab (v0.202)', () => {
+  /** A clipboard's picture, pasted with Ctrl+V where `target` is. */
+  function paste(file: File, target: EventTarget = window) {
+    const event = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(event, 'clipboardData', { value: { files: [file] } })
+    target.dispatchEvent(event)
+    return event
+  }
+
+  it("comes in as the work's file, and a paste into a box stays the box's", async () => {
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('lanterns-cover.png')
+    await settled(client)
+
+    const frame = new File([new Uint8Array([1, 2, 3])], 'frame.png', { type: 'image/png' })
+    const search = screen.getByRole('searchbox', { name: en.files.search })
+    expect(paste(frame, search).defaultPrevented).toBe(false)
+    // Text is the box's business, whatever the window is open on.
+    expect(paste(new File(['words'], 'words.txt', { type: 'text/plain' })).defaultPrevented).toBe(
+      false,
+    )
+
+    expect(paste(frame).defaultPrevented).toBe(true)
+    await waitFor(() => expect(backend.argsOf('paste_asset')).toHaveLength(1))
+    expect(backend.argsOf('paste_asset')[0]).toEqual({
+      bytes: [1, 2, 3],
+      name: 'frame.png',
+      asset: { work_id: IDS.video },
+      twin: null,
+    })
+    expect(
+      await screen.findByText(en.files.attached.replace('{{name}}', 'frame.png')),
+    ).toBeVisible()
+  })
+})
+
+describe('a cover from a frame of a clip (v0.202)', () => {
+  it('makes the frame the clip is stopped at the cover, as a new file of the work', async () => {
+    folder = FOUND
+    files = SONG_FILES()
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('take-2.mp4')
+    await settled(client)
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: en.files.menu.viewNamed.replace('{{name}}', 'take-2.mp4'),
+      }),
+    )
+    const viewer = await screen.findByRole('dialog', { name: 'take-2.mp4' })
+    const button = within(viewer).getByRole('button', { name: en.viewer.frameCover })
+    // Taken only once the clip is known to have a picture.
+    await waitFor(() => expect(button).toBeEnabled())
+    fireEvent.click(button)
+
+    await waitFor(() => expect(backend.argsOf('paste_asset')).toHaveLength(1))
+    expect(backend.argsOf('paste_asset')[0]).toEqual({
+      bytes: [9, 9],
+      name: 'take-2-frame-0-12.jpg',
+      asset: { work_id: IDS.video, kind: 'cover' },
+      twin: null,
+    })
+    expect(await screen.findByText(en.files.menu.coverSet)).toBeVisible()
+  })
+})
+
+describe('a file carried onto a folder (v0.202)', () => {
+  it('moves into the folder it is let go on', async () => {
+    folder = FOUND
+    files = SONG_FILES()
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('notes.md')
+    await settled(client)
+    const bar = screen.getByRole('toolbar', { name: en.files.arrange })
+    fireEvent.click(within(bar).getByRole('radio', { name: en.files.groupBy.place }))
+
+    // The folder's group is where a carried file lands.
+    const clip = screen.getByRole('heading', { name: 'clip/v1 · 1' }).closest('section')!
+    expect(clip).toHaveAttribute('data-folder-drop', 'clip/v1')
+    const drawn = document.elementFromPoint
+    document.elementFromPoint = () => clip
+    try {
+      const at = (type: string, x: number) =>
+        window.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: 10 }))
+      const sound = screen.getByRole('button', {
+        name: en.player.play.replace('{{name}}', 'mix-rough.wav'),
+      })
+      fireEvent.pointerDown(sound, {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 10,
+        clientY: 10,
+      })
+      act(() => at('pointermove', 60))
+      expect(within(clip).getByText(en.files.carry.moveHere)).toBeVisible()
+      act(() => at('pointerup', 60))
+    } finally {
+      document.elementFromPoint = drawn
+    }
+    await waitFor(() =>
+      expect(backend.argsOf('move_work_files')).toEqual([
+        {
+          workId: IDS.video,
+          paths: [`${FOLDER}\\audio-release\\v1\\mix-rough.wav`],
+          into: 'clip/v1',
+        },
+      ]),
+    )
+  })
+})
+
+describe('files carried out of the window (v0.202)', () => {
+  it('are not taken back in while they are on their way out', async () => {
+    let finish: (dropped: boolean) => void = () => {}
+    backend = mockBackend({
+      ...answers(),
+      drag_files_out: () =>
+        new Promise<boolean>((resolve) => {
+          finish = resolve
+        }),
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('lanterns-cover.png')
+    await settled(client)
+
+    let going: Promise<void> = Promise.resolve()
+    act(() => {
+      going = dragOut([`${FOLDER}\\notes.md`])
+    })
+    await waitFor(() => expect(backend.argsOf('drag_files_out')).toHaveLength(1))
+    // Held over kilna by a slip of the hand: its own file, not a new one.
+    act(() => drop({ payload: { type: 'over', paths: [], position: AT } }))
+    expect(screen.queryAllByText(en.files.dropHere)).toHaveLength(0)
+    act(() => drop({ payload: { type: 'drop', paths: [`${FOLDER}\\notes.md`], position: AT } }))
+    await act(async () => {
+      finish(true)
+      await going
+    })
+    expect(backend.argsOf('attach_asset')).toEqual([])
+
+    // Once it is out, a file dropped on the window comes in as ever.
+    act(() => drop({ payload: { type: 'drop', paths: ['D:/in/take.mov'], position: AT } }))
+    await waitFor(() => expect(backend.argsOf('attach_asset')).toHaveLength(1))
   })
 })

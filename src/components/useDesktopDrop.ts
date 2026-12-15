@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState, type RefObject } from 'react'
 import type { DesktopDropEvent } from '@/components/ui/file-drop'
 import { windowDrop } from '@/components/ui/window-drop'
 import { landsOn } from '@/lib/drop'
+import { isDraggingOut } from '@/lib/dragOut'
 
 /** Where a drop is taken: on one element's box, or anywhere in the window. */
 export type DropTarget = RefObject<HTMLElement | null> | 'window'
@@ -48,6 +49,14 @@ export function useDesktopDrop(
   // inline changes on every render, and subscribing again each time would
   // lose the events that land while one listener is taken down.
   const hear = useEffectEvent((event: DesktopDropEvent) => {
+    // The window's own files on their way out of it (v0.202) are not a
+    // drop: held over it, they light nothing, and let go on it, they are
+    // taken in nowhere.
+    if (isDraggingOut() && event.type !== 'leave') {
+      setOver(false)
+      onHover?.(null)
+      return
+    }
     if (event.type === 'leave') {
       setOver(false)
       onHover?.(null)
