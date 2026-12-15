@@ -206,7 +206,12 @@ Since v0.209 there are thirty-eight: design trends, dark science fiction,
 cover formats and animation bring the rest of the families every space has
 the first of, and a herbarium and scientific atlas, metaphysical spaces,
 ceramics, glass and textile, and sculpture and 3D materials open their own.
-The picture packs set their contracts: a monochrome style brings `color:mono`, a
+Since v0.210 there are forty-five: seven lettering packs - three more
+neo-editorial faces, kinetic and distorted, tactile craft, HUD and tech
+spec, Cyrillic heritage, experimental layouts and a Japanese brush with no
+seal - each drawn on its card in a face the window ships, which a test
+holds packs to as well as the set. A lettering a pack brings needs a title
+on the picture (`title:present`). The picture packs set their contracts: a monochrome style brings `color:mono`, a
 place needs `scenery:yes`, a look needs a person shown to the bust. Whoever
 keeps a registry of their own runs `node tools/style-registry.mjs` after
 editing a pack: it writes each pack's digest, count and date into

@@ -1,0 +1,160 @@
+{
+  "id": "hud-tech-spec",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "tech-spec-monospace",
+      "type": "typography",
+      "label": {
+        "en": "Tech spec mono",
+        "ru": "Техпаспорт моноширинный"
+      },
+      "family": "hud-tech-spec",
+      "description": "TYPOGRAPHY: monospace technical capitals set like an equipment spec sheet, light uniform weight, wide even tracking and perfect alignment to an invisible grid, with thin hairline rules above and below the title[, in {ink}]; edges are precise and flat, and the letters stay legible at thumbnail size, with no extra words, no numbers and no codes.",
+      "when": "For an electronic, instrumental or concept cover that should feel engineered and exact.",
+      "colours": [
+        "#E6EAEE"
+      ],
+      "sample": "font-family: 'JetBrains Mono'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3em; color: #1E2A36; border-top: 1px solid #1E2A36; border-bottom: 1px solid #1E2A36; padding: 4px 8px",
+      "explanation": {
+        "en": "Evenly spaced monospace capitals aligned to a grid, framed by thin hairlines, like a heading on a technical data sheet.",
+        "ru": "Равномерно разрежённые моноширинные заглавные буквы по сетке в рамке тонких линий, как заголовок технического паспорта."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "vhs-camcorder-osd",
+      "type": "typography",
+      "label": {
+        "en": "Camcorder overlay",
+        "ru": "Экранные надписи видеокамеры"
+      },
+      "family": "hud-tech-spec",
+      "description": "TYPOGRAPHY: blocky white on-screen-display capitals of an old camcorder overlaid on the picture, uniform stroke, squared corners, a thin dark edge around each letter[, in {ink}]; slight scanline wobble and soft video bleed touch the edges, and the letters stay legible at thumbnail size, with no extra words and no symbols besides the title.",
+      "when": "When the track has a nostalgic home-video or 90s feel and the cover should look like a camcorder frame.",
+      "colours": [
+        "#2A3340"
+      ],
+      "sample": "font-family: 'Pixelify Sans'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #FFFFFF; text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 1px 0 2px rgba(255,0,0,0.4)",
+      "explanation": {
+        "en": "Blocky white capitals like the on-screen text of an old camcorder, with a dark outline and a faint video wobble.",
+        "ru": "Угловатые белые буквы, как экранные надписи старой видеокамеры: тёмный контур и лёгкая дрожь видеосигнала."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "terminal-amber-mono",
+      "type": "typography",
+      "label": {
+        "en": "Amber terminal",
+        "ru": "Янтарный терминал"
+      },
+      "family": "hud-tech-spec",
+      "description": "TYPOGRAPHY: amber monospace terminal characters in lowercase, each glyph on a fixed cell with a block-cursor feel and faint phosphor smear behind the strokes[, in {ink}]; a warm bloom glows around the letters on black, and the letters stay readable at thumbnail size, with no extra words, no prompts and no code lines.",
+      "when": "For a synthwave, hacker or sci-fi track whose cover should glow like an old computer screen.",
+      "colours": [
+        "#0A0600"
+      ],
+      "sample": "font-family: 'JetBrains Mono'; font-weight: 700; text-transform: lowercase; letter-spacing: 0.12em; color: #FFB000; text-shadow: 0 0 3px #FFB000, 0 0 10px rgba(255,140,0,0.7), 0 0 20px rgba(255,120,0,0.4)",
+      "explanation": {
+        "en": "Amber lowercase letters on fixed terminal cells, glowing warmly on black like an old phosphor monitor, with soft smear behind the strokes.",
+        "ru": "Янтарные строчные буквы в ячейках терминала тепло светятся на чёрном, как старый люминофорный монитор, с мягким шлейфом за штрихами."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "micro-barcode-header",
+      "type": "typography",
+      "label": {
+        "en": "Barcode header",
+        "ru": "Шапка со штрихкодом"
+      },
+      "family": "hud-tech-spec",
+      "description": "TYPOGRAPHY: compact technical title in small-caps monospaced sans with wide even tracking, set flat on one baseline beside a thin barcode-like band of vertical bars and fine hairline rules, printed crisp and flat on a label[, in {ink}]; the letters stay legible at thumbnail size, with no extra words or numbers.",
+      "when": "For a precise electronic or ambient track whose cover wants the cold look of a product label.",
+      "colours": [
+        "#EEF0EC"
+      ],
+      "sample": "font-family: 'JetBrains Mono'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; font-size: 22px; border-bottom: 3px double currentColor; border-right: 14px solid currentColor; padding: 4px 10px 4px 0",
+      "explanation": {
+        "en": "A small tracked-out monospaced title with a barcode-like band and hairline rules beside it, like a technical label. Only the title is lettered.",
+        "ru": "Небольшой моноширинный заголовок с широким просветом, рядом тонкая полоса из штрихов и линейки, как на технической этикетке. Набрано только название."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "blueprint-draft-caps",
+      "type": "typography",
+      "label": {
+        "en": "Draftsman capitals",
+        "ru": "Чертёжные прописные"
+      },
+      "family": "hud-tech-spec",
+      "description": "TYPOGRAPHY: hand-lettered engineering drafting capitals, single-weight upright strokes of uniform width with open round forms and slightly uneven joins, drawn with a technical pen[, in {ink}] along faint pencil guide lines at an even height; the letters stay readable at thumbnail size, with no extra words, dimensions or numbers.",
+      "when": "If the song is analytical or instrumental and the cover should feel like an engineer's working drawing.",
+      "colours": [
+        "#1C4C8C"
+      ],
+      "sample": "font-family: 'Neucha'; text-transform: uppercase; letter-spacing: 0.1em; color: #E8F1FF; font-size: 26px; border-top: 1px solid #7FA8E0; border-bottom: 1px solid #7FA8E0; padding: 4px 8px",
+      "explanation": {
+        "en": "Even, upright hand-drawn drafting capitals made with a technical pen on faint guide lines, like a title on a blueprint sheet.",
+        "ru": "Ровные прямые чертёжные прописные, нарисованные рапидографом по тонким направляющим линиям, как подпись на синьке."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "pixel-subpixel-mini",
+      "type": "typography",
+      "label": {
+        "en": "Subpixel pixel type",
+        "ru": "Пиксельный субпиксельный шрифт"
+      },
+      "family": "hud-tech-spec",
+      "description": "TYPOGRAPHY: tiny bitmap pixel letters in a blocky uppercase grid, scaled up so every square pixel shows thin red, green and blue subpixel stripes[, in {ink}] with a faint screen-door texture and crisp stepped edges; the letters stay legible at thumbnail size, with no extra words or numbers.",
+      "when": "When a retro-digital or chiptune cover should look like a magnified display.",
+      "colours": [
+        "#0B0B10"
+      ],
+      "sample": "font-family: 'Pixelify Sans'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 26px; color: #F2F2F2; text-shadow: 2px 0 #FF2A2A, 0 0 #2AFF4A, -2px 0 #2A4AFF",
+      "explanation": {
+        "en": "Chunky pixel capitals magnified until each pixel shows red, green and blue stripes, like a close look at an old screen.",
+        "ru": "Крупные пиксельные прописные, увеличенные так, что в каждом пикселе видны красная, зелёная и синяя полоски, как на старом экране."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "liquid-mercury-3d",
+      "type": "typography",
+      "label": {
+        "en": "Liquid mercury",
+        "ru": "Жидкая ртуть"
+      },
+      "family": "hud-tech-spec",
+      "description": "TYPOGRAPHY: heavy rounded three-dimensional letters poured from liquid mercury, bulging smooth forms with swollen soft corners and no sharp edges, in mirror-polished metal[, in {ink}], with sky and horizon reflections rolling across each curve and tight even spacing; the letters stay readable at thumbnail size, with no extra words.",
+      "when": "For a glossy futuristic or synth track whose cover needs a liquid metal title.",
+      "colours": [
+        "#14171C"
+      ],
+      "sample": "font-family: 'Russo One'; letter-spacing: 0.04em; font-size: 28px; color: transparent; background-image: linear-gradient(#FFF,#8E99A8 48%,#2B313B 50%,#C9D2DE); -webkit-background-clip: text; background-clip: text",
+      "explanation": {
+        "en": "Fat, rounded letters that look poured from mercury, with mirror reflections sliding over every bulge. The title stays easy to read.",
+        "ru": "Пухлые округлые буквы, будто отлитые из жидкой ртути, с зеркальными бликами на каждом изгибе. Название читается легко."
+      },
+      "needs": [
+        "title:present"
+      ]
+    }
+  ]
+}

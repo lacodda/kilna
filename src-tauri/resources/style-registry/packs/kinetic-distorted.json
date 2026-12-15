@@ -1,0 +1,138 @@
+{
+  "id": "kinetic-distorted",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "kinetic-stretch-echo",
+      "type": "typography",
+      "label": {
+        "en": "Stretch and echo",
+        "ru": "Растяжение и эхо"
+      },
+      "family": "kinetic-distorted",
+      "description": "TYPOGRAPHY: bold wide sans-serif letters stretched horizontally and leaning forward with speed, trailed by several fading echo copies of the same word behind them in decreasing opacity[, in {ink}], giving a sense of fast motion; crisp leading edge, the letters stay legible at thumbnail size, with no extra words.",
+      "when": "For fast drum and bass, racing, phonk or any high-speed track that needs a title in motion.",
+      "colours": [
+        "#101522"
+      ],
+      "sample": "font-family: 'Russo One'; transform: skewX(-12deg) scaleX(1.25); letter-spacing: 0.04em; font-size: 1.3em; color: #FFFFFF; text-shadow: -6px 0 0 rgba(255,255,255,0.55), -12px 0 0 rgba(255,255,255,0.3), -18px 0 0 rgba(255,255,255,0.12)",
+      "explanation": {
+        "en": "Wide, forward-leaning letters with a trail of fading copies behind them, as if the title is rushing across the cover at speed.",
+        "ru": "Широкие, наклонённые вперёд буквы с шлейфом затухающих копий позади: кажется, что заголовок стремительно мчится по обложке."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "crt-phosphor-type",
+      "type": "typography",
+      "label": {
+        "en": "CRT phosphor",
+        "ru": "Люминофор ЭЛТ"
+      },
+      "family": "kinetic-distorted",
+      "description": "TYPOGRAPHY: crisp monospace display lettering rendered like glowing amber or white phosphor on an aged curved CRT screen, traversed by ultra-fine horizontal scanlines with delicate RGB subpixel fringing and soft cathode bloom[, in {ink}], staying completely readable at thumbnail size, with no extra words.",
+      "when": "If the song is synthwave, cyberpunk, hacker or retro-computer themed and the title should glow like an old monitor.",
+      "colours": [
+        "#0A0F0A"
+      ],
+      "sample": "font-family: 'JetBrains Mono'; font-weight: 700; color: #FFB000; letter-spacing: 0.08em; text-shadow: 0 0 6px #FFB000, 0 0 14px rgba(255,176,0,0.5), 2px 0 0 rgba(255,0,0,0.3), -2px 0 0 rgba(0,160,255,0.3); font-size: 1.2em",
+      "explanation": {
+        "en": "Sharp monospace letters glowing like amber phosphor on an old tube monitor, with fine scanlines, faint colour fringes and a soft halo.",
+        "ru": "Чёткие моноширинные буквы светятся, как янтарный люминофор старого кинескопа: тонкие строки развёртки, слабая цветная кайма и мягкое свечение."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "frosted-glass-type",
+      "type": "typography",
+      "label": {
+        "en": "Frosted glass",
+        "ru": "Матовое стекло"
+      },
+      "family": "kinetic-distorted",
+      "description": "TYPOGRAPHY: thick rounded sans-serif letters made as frosted translucent glass panels that blur whatever lies behind them, with soft bright edge highlights, a faint inner glow and thin pale rims[, in {ink}], evenly spaced on a straight baseline; the letters stay legible at thumbnail size, with no extra words.",
+      "when": "When the cover is dreamy, ambient or modern pop and the title should float like a pane of glass.",
+      "colours": [
+        "#3B5B8C"
+      ],
+      "sample": "font-family: 'Comfortaa'; font-weight: 700; font-size: 1.4em; color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); padding: 4px 14px; border: 1px solid rgba(255,255,255,0.5); border-radius: 14px; text-shadow: 0 1px 0 #FFF",
+      "explanation": {
+        "en": "Soft rounded letters that look like frosted glass panels: translucent, blurring the picture behind them, with light glowing edges.",
+        "ru": "Мягкие округлые буквы, как панели матового стекла: полупрозрачные, размывают картинку за собой, с тонкой светящейся кромкой."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "acid-warp-grid",
+      "type": "typography",
+      "label": {
+        "en": "Acid warp grid",
+        "ru": "Кислотная деформация сетки"
+      },
+      "family": "kinetic-distorted",
+      "description": "TYPOGRAPHY: heavy rounded display letters bent and bulged along a distorted mesh grid, liquid acid-graphics warping that swells the middle of the word and pinches its ends, glossy smooth fills[, in {ink}] with visible faint grid lines through them; the letters stay readable at thumbnail size, with no extra words.",
+      "when": "For rave, acid house, hyperpop or glitch-pop covers where the title should bend like liquid graphics.",
+      "colours": [
+        "#1B0A33"
+      ],
+      "sample": "font-family: 'Dela Gothic One'; font-size: 1.2em; color: #C6FF00; transform: perspective(200px) rotateX(18deg) skewX(-8deg) scaleX(1.1); text-shadow: 0 2px 0 #FF00AA, 0 0 10px rgba(198,255,0,0.6); letter-spacing: 0.02em",
+      "explanation": {
+        "en": "Chunky letters warped on a bending grid, bulging in the middle and pinched at the ends, like liquid acid graphics but still easy to read.",
+        "ru": "Массивные буквы, изогнутые по искривлённой сетке: посередине вздуты, по краям сжаты, как жидкая кислотная графика, но всё ещё читаются."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "scanned-xerox-blur",
+      "type": "typography",
+      "label": {
+        "en": "Xerox scan blur",
+        "ru": "Смазанный ксерокс"
+      },
+      "family": "kinetic-distorted",
+      "description": "TYPOGRAPHY: coarse photocopy lettering in bold grotesk capitals dragged across the scanner glass mid-scan, with smeared horizontal streaks, doubled ghost edges, speckled toner noise and broken dropouts[, in {ink}]; the letters stay readable at thumbnail size, with no extra words, marks or borders.",
+      "when": "If the release is punk, zine-style, lo-fi or underground and the title should look photocopied and smeared.",
+      "colours": [
+        "#E9E7E0"
+      ],
+      "sample": "font-family: 'Oswald'; font-weight: 700; text-transform: uppercase; font-size: 1.4em; color: #1C1C1C; letter-spacing: 0.03em; text-shadow: 6px 0 4px rgba(0,0,0,0.45), 12px 0 8px rgba(0,0,0,0.25), -2px 0 0 rgba(0,0,0,0.4); filter: blur(0.6px)",
+      "explanation": {
+        "en": "Bold black capitals smeared sideways as if the page moved on a copier glass, with streaks, ghost edges and toner speckle.",
+        "ru": "Жирные чёрные заглавные буквы, размазанные в сторону, будто лист сдвинули на стекле копира: полосы, двойные контуры и крупинки тонера."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "split-spliced-type",
+      "type": "typography",
+      "label": {
+        "en": "Split and spliced",
+        "ru": "Разрезанные буквы"
+      },
+      "family": "kinetic-distorted",
+      "description": "TYPOGRAPHY: bold geometric sans-serif capitals sliced horizontally into thin bands, each band shifted sideways by a different small amount like spliced film strips, with hairline gaps between slices[, in {ink}]; clean sharp cuts, the letters stay legible at thumbnail size, with no extra words or glitch noise.",
+      "when": "When the cover is experimental, electronic or cinematic and the title should look cut and re-joined like film.",
+      "colours": [
+        "#0F172A"
+      ],
+      "sample": "font-family: 'Russo One'; text-transform: uppercase; font-size: 1.4em; color: #F5F5F5; letter-spacing: 0.05em; text-shadow: 3px 0 0 rgba(255,80,80,0.5), -3px 0 0 rgba(80,160,255,0.5); transform: skewX(-6deg)",
+      "explanation": {
+        "en": "Bold capitals cut into thin horizontal strips, each slid a little to the side like spliced film, with clean narrow gaps between them.",
+        "ru": "Жирные заглавные буквы, нарезанные тонкими горизонтальными полосами; каждая полоса слегка сдвинута вбок, как склеенная киноплёнка, между ними узкие щели."
+      },
+      "needs": [
+        "title:present"
+      ]
+    }
+  ]
+}

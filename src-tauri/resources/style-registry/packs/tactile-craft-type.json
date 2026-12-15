@@ -1,0 +1,160 @@
+{
+  "id": "tactile-craft-type",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "embossed-foil-press",
+      "type": "typography",
+      "label": {
+        "en": "Embossed foil",
+        "ru": "Тиснение фольгой"
+      },
+      "family": "tactile-craft-type",
+      "description": "TYPOGRAPHY: hot-foil stamped lettering in bold upright serif capitals with generous tracking, pressed into thick card as a blind-embossed relief with crisp bevelled edges and a metallic foil sheen[, in {ink}]; fine fibre texture shows around the impression, and the letters stay legible at thumbnail size, with no extra words, no marks and no ornaments.",
+      "when": "For a refined, premium cover of a ballad or an acoustic album that should feel like a luxury printed object.",
+      "colours": [
+        "#E8E0D0"
+      ],
+      "sample": "font-family: 'Old Standard TT'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #C9A24A; text-shadow: -1px -1px 0 #F5E3A8, 1px 1px 1px #5A4310, 2px 3px 3px rgba(0,0,0,0.35)",
+      "explanation": {
+        "en": "The title is foil-stamped into thick card: shiny metallic capitals with a pressed, embossed relief and soft shadow in the edges.",
+        "ru": "Название оттиснуто фольгой на плотном картоне: блестящие металлические заглавные буквы с выпуклым рельефом и мягкой тенью по краям."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "embossed-label-tape",
+      "type": "typography",
+      "label": {
+        "en": "Embossed label tape",
+        "ru": "Лента-этикетка с тиснением"
+      },
+      "family": "tactile-craft-type",
+      "description": "TYPOGRAPHY: raised white characters punched into a glossy strip of plastic label-maker tape, blocky rounded capitals with even spacing and a slightly crooked baseline, the title broken across short tape pieces[, in {ink}]; tiny dents and glare show along the tape, and the letters stay readable at thumbnail size, with no extra words or symbols.",
+      "when": "If the song is quirky, DIY or lo-fi and the cover should look like a home-labelled object.",
+      "colours": [
+        "#C9CED6"
+      ],
+      "sample": "font-family: 'Russo One'; text-transform: uppercase; letter-spacing: 0.18em; color: #FFFFFF; background: #1B1B1F; padding: 4px 12px; transform: rotate(-2deg); text-shadow: 1px 1px 0 #000, -1px -1px 0 #555; border-radius: 3px",
+      "explanation": {
+        "en": "Chunky white capitals embossed on strips of glossy label tape, a little crooked, with each piece of tape carrying part of the title.",
+        "ru": "Крупные белые буквы выдавлены на полосках глянцевой ленты-этикетки, слегка вкривь, а каждая полоска несёт часть названия."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "torn-masking-tape",
+      "type": "typography",
+      "label": {
+        "en": "Masking tape letters",
+        "ru": "Буквы из малярного скотча"
+      },
+      "family": "tactile-craft-type",
+      "description": "TYPOGRAPHY: hand-built block capitals assembled from torn strips of crinkled beige masking tape stuck on the surface, ragged fibrous ends, irregular stroke widths and slightly tilted letters of uneven size[, in {ink}]; creases catch the light and small gaps show between strips, while the letters stay legible at thumbnail size, with no extra words.",
+      "when": "When the track is raw, handmade or underground and the cover wants a makeshift look.",
+      "colours": [
+        "#3A3A3E"
+      ],
+      "sample": "font-family: 'Oswald'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #EFE2BC; background: #D8C792; padding: 2px 10px; transform: rotate(-3deg) skewX(-4deg); text-shadow: 1px 1px 0 #B5A26B; border-left: 3px dotted #B5A26B",
+      "explanation": {
+        "en": "Rough capitals built from torn pieces of crumpled masking tape, with ragged ends, uneven strokes and a hand-made, makeshift feel.",
+        "ru": "Грубые заглавные буквы, собранные из рваных кусков мятого малярного скотча: неровные края, разная толщина штрихов и самодельный вид."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "stencil-crate-industrial",
+      "type": "typography",
+      "label": {
+        "en": "Crate stencil",
+        "ru": "Трафарет на ящике"
+      },
+      "family": "tactile-craft-type",
+      "description": "TYPOGRAPHY: utilitarian industrial stencil lettering set in bold condensed grotesk with crisp spray-bridge cutouts inside closed counters, slight overspray mist halo around sharp ink edges and minor paint density variations across characters[, in {ink}]; keep letterforms legible and unbent without 3D bevels or glossy shadows.",
+      "when": "For an industrial, gritty or cargo-themed cover where the title should look sprayed on a shipping crate.",
+      "colours": [
+        "#C8A877"
+      ],
+      "sample": "font-family: 'Fira Sans Extra Condensed'; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: #1F1F1F; text-shadow: 0 0 2px rgba(0,0,0,0.5), 0 0 6px rgba(0,0,0,0.25); border-top: 2px solid #1F1F1F; padding: 2px 6px",
+      "explanation": {
+        "en": "Bold condensed stencil capitals sprayed on a wooden crate: clean bridges in the letters, a faint mist of paint and uneven ink density.",
+        "ru": "Жирные узкие трафаретные буквы, нанесённые краской из баллона на ящик: чёткие перемычки, лёгкая дымка распыления и неровная плотность краски."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "typewriter-ribbon-worn",
+      "type": "typography",
+      "label": {
+        "en": "Worn typewriter",
+        "ru": "Стёртая машинописная лента"
+      },
+      "family": "tactile-craft-type",
+      "description": "TYPOGRAPHY: typewriter lettering struck through a worn ribbon in slab-serif capitals, uneven ink density from letter to letter, slight vertical misalignment, filled counters and faint ghost impressions[, in {ink}]; tiny paper dents and ink specks surround each key strike, and the letters stay readable at thumbnail size, with no extra words or corrections.",
+      "when": "When the song tells a story, a letter or a memory and the cover should feel typed on old paper.",
+      "colours": [
+        "#EDE6D3"
+      ],
+      "sample": "font-family: 'Kelly Slab'; text-transform: uppercase; letter-spacing: 0.12em; color: #2B2B2B; text-shadow: 0.5px 0 0 rgba(0,0,0,0.6), 1px 1px 2px rgba(0,0,0,0.35); filter: blur(0.3px); padding: 2px 4px",
+      "explanation": {
+        "en": "The title looks typed on an old machine: slab letters with patchy ink, slightly jumping baseline, filled-in loops and faint double strikes.",
+        "ru": "Название будто напечатано на старой машинке: брусковые буквы с неровной краской, прыгающей строкой, заплывшими петлями и слабым двойным оттиском."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "wax-carved-relief",
+      "type": "typography",
+      "label": {
+        "en": "Carved wax relief",
+        "ru": "Резной воск"
+      },
+      "family": "tactile-craft-type",
+      "description": "TYPOGRAPHY: letters carved into a slab of pale wax or soft stone, wide simple capitals with smooth rounded cuts, softly bevelled walls and a warm translucent depth inside each groove[, in {ink}]; light scatters gently under the surface, tool marks stay faint, and the letters stay legible at thumbnail size, with no extra words and no cracks across the title.",
+      "when": "For a calm, ancient or meditative track whose cover should look carved by hand and softly lit.",
+      "colours": [
+        "#C9A66B"
+      ],
+      "sample": "font-family: 'Forum'; text-transform: uppercase; letter-spacing: 0.16em; color: #D9B77A; text-shadow: 1px 1px 1px #FFF3D6, -1px -1px 2px #8A6A2E, 0 0 8px rgba(255,220,150,0.5)",
+      "explanation": {
+        "en": "Letters cut into a block of wax or soft stone: smooth rounded grooves with warm, glowing depth and gently sloped edges.",
+        "ru": "Буквы вырезаны в плитке воска или мягкого камня: гладкие округлые борозды, тёплая светящаяся глубина и плавно скошенные края."
+      },
+      "needs": [
+        "title:present"
+      ]
+    },
+    {
+      "key": "neon-wire-handbent",
+      "type": "typography",
+      "label": {
+        "en": "Hand-bent neon",
+        "ru": "Гнутый неон"
+      },
+      "family": "tactile-craft-type",
+      "description": "TYPOGRAPHY: lowercase cursive title bent by hand from a single continuous glass neon tube, one unbroken line with looped joins, small mounting clips and dark cable ends visible behind the glass[, in {ink}]; the tube glows with a soft halo and a bright core, and the letters stay legible at thumbnail size, with no extra words or arrows.",
+      "when": "If the song is a late-night, romantic or retro city track and the cover needs a glowing sign.",
+      "colours": [
+        "#0B0714"
+      ],
+      "sample": "font-family: 'Pacifico'; text-transform: none; letter-spacing: 0.04em; color: #FFF4F8; text-shadow: 0 0 4px #FF4FA3, 0 0 10px #FF2D95, 0 0 22px #FF2D95, 0 0 40px #C2185B",
+      "explanation": {
+        "en": "A looping cursive title made of one hand-bent glass tube, with a bright core, soft glow and small clips holding it to the wall.",
+        "ru": "Курсивное название из одной гнутой стеклянной трубки: яркая сердцевина, мягкое свечение и маленькие крепёжные скобы."
+      },
+      "needs": [
+        "title:present"
+      ]
+    }
+  ]
+}

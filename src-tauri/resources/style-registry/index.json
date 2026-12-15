@@ -684,6 +684,132 @@
       "brick_count": 4,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/animation-era.json"
+    },
+    {
+      "id": "neo-editorial",
+      "version": "1.0.0",
+      "digest": "27c876b2953d89a1bc1b74fca1afe8415a57eed729edf154319d99de494e1afd",
+      "title": {
+        "en": "Neo-editorial",
+        "ru": "Нео-эдиториал"
+      },
+      "description": {
+        "en": "Three more magazine letterings beside the three every space has: brutalist condensed capitals, a razor italic serif and a title set along the spine.",
+        "ru": "Ещё три журнальных начертания к трём, что есть в каждом пространстве: бруталистские узкие прописные, острый курсив с засечками и название вдоль корешка."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/neo-editorial.json"
+    },
+    {
+      "id": "kinetic-distorted",
+      "version": "1.0.0",
+      "digest": "0cda8622c36d06699d16d9472b263e4050ccec60533030a044b6e8fcc5011996",
+      "title": {
+        "en": "Kinetic and distorted",
+        "ru": "Кинетика и искажения"
+      },
+      "description": {
+        "en": "Six letterings in motion or under glass: stretched echoes, CRT phosphor, frosted glass, an acid warp, a dragged photocopy and spliced bands.",
+        "ru": "Шесть начертаний в движении или под стеклом: растяжение с эхом, люминофор ЭЛТ, матовое стекло, кислотная деформация, смазанный ксерокс и разрезанные полосы."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 6,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/kinetic-distorted.json"
+    },
+    {
+      "id": "tactile-craft-type",
+      "version": "1.0.0",
+      "digest": "5053a27a287aa017aaf37b05e3ffa748c1f2b64eb414b141977999c23073019c",
+      "title": {
+        "en": "Tactile craft lettering",
+        "ru": "Осязаемые буквы"
+      },
+      "description": {
+        "en": "Seven titles made by hand from something you could touch: foil embossing, label tape, masking tape, a crate stencil, a worn typewriter ribbon, carved wax and bent neon.",
+        "ru": "Семь названий, сделанных руками из того, что можно потрогать: тиснение фольгой, лента-этикетка, малярный скотч, трафарет на ящике, стёртая машинописная лента, резной воск и гнутый неон."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 7,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/tactile-craft-type.json"
+    },
+    {
+      "id": "hud-tech-spec",
+      "version": "1.0.0",
+      "digest": "06588180387f2e5e8fa86a5c2381375b1ce33fe54bbd300a0b9471fd00fdff4b",
+      "title": {
+        "en": "HUD and tech spec",
+        "ru": "Интерфейс и техпаспорт"
+      },
+      "description": {
+        "en": "Seven letterings of screens and drawings: a spec sheet, a camcorder overlay, an amber terminal, a barcode header, draftsman capitals, subpixel type and liquid mercury.",
+        "ru": "Семь начертаний экранов и чертежей: техпаспорт, надписи видеокамеры, янтарный терминал, шапка со штрихкодом, чертёжные прописные, субпиксельный шрифт и жидкая ртуть."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 7,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/hud-tech-spec.json"
+    },
+    {
+      "id": "cyrillic-heritage",
+      "version": "1.0.0",
+      "digest": "8a733c7c7576f66aa31d90f582228ec2df489e138b2e4a90157d173008661981",
+      "title": {
+        "en": "Cyrillic heritage",
+        "ru": "Наследие кириллицы"
+      },
+      "description": {
+        "en": "Five Cyrillic letterings of the last century: a sci-fi magazine masthead, a record label sans, a constructivist stencil, a bookstore neon and Art Nouveau of the 1910s.",
+        "ru": "Пять кириллических начертаний прошлого века: шапка научно-фантастического журнала, гротеск пластинки, конструктивистский трафарет, неон книжного магазина и модерн 1910-х."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/cyrillic-heritage.json"
+    },
+    {
+      "id": "editorial-experimental",
+      "version": "1.0.0",
+      "digest": "d8fd9985cb9b8794bed314ee4ce3dcfa7effb23f3d52362ff6ac39608d6d3559",
+      "title": {
+        "en": "Experimental layouts",
+        "ru": "Экспериментальная вёрстка"
+      },
+      "description": {
+        "en": "Six ways to set a title against the rules: around an orbit, hollow over solid, mirrored and refracted, in LED dots, on a diagonal ribbon and cut by the frame.",
+        "ru": "Шесть способов поставить название против правил: по орбите, контур поверх заливки, в зеркальном преломлении, светодиодными точками, на диагональной ленте и разрезанным краем кадра."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 6,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/editorial-experimental.json"
+    },
+    {
+      "id": "japanese-brush",
+      "version": "1.0.0",
+      "digest": "bc84466bd42f6ea079e751a1ee96077ab678c867756bb690e1021cd6c20c8b73",
+      "title": {
+        "en": "Japanese brush",
+        "ru": "Японская кисть"
+      },
+      "description": {
+        "en": "Three Japanese brush letterings - bold, flowing and in wet ink - with the title alone: no red seal and no extra characters.",
+        "ru": "Три начертания японской кистью - жирное, текучее и мокрой тушью - только с названием: без красной печати и лишних иероглифов."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/japanese-brush.json"
     }
   ]
 }
