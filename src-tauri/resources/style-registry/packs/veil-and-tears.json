@@ -1,0 +1,63 @@
+{
+  "id": "veil-and-tears",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "veil-sheer-billow",
+      "type": "motion-subject",
+      "label": {
+        "en": "Billowing veil",
+        "ru": "Вздымающаяся вуаль"
+      },
+      "family": "veil-and-tears",
+      "description": "MOTION: a sheer veil over the head billows slowly in a soft breeze and settles back, repeating at a gentle even pace throughout the loop, while the face beneath it stays calm.",
+      "when": "A bride, a mourner, a ghost, a dreamlike and solemn song.",
+      "explanation": {
+        "en": "A sheer veil over the head slowly lifts in a soft breeze and settles back, again and again, while the face beneath stays calm.",
+        "ru": "Тонкая вуаль на голове медленно вздымается от лёгкого ветра и опадает, снова и снова, а лицо под ней остаётся спокойным."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:head"
+      ]
+    },
+    {
+      "key": "single-tear",
+      "type": "motion-subject",
+      "label": {
+        "en": "A single tear",
+        "ru": "Одна слеза"
+      },
+      "family": "veil-and-tears",
+      "description": "MOTION: one tear gathers at the lower lid and runs slowly down the cheek once over the whole loop, fading near the jaw so the loop repeats cleanly, while the face and eyes stay otherwise still.",
+      "when": "The emotional peak of a sad song, a quiet grief, a farewell.",
+      "explanation": {
+        "en": "One tear forms and runs slowly down the cheek once, fading near the jaw, while the face and eyes are otherwise unmoving.",
+        "ru": "Одна слеза набегает и медленно скатывается по щеке один раз, исчезая у подбородка, а лицо и глаза остаются неподвижными."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:head"
+      ]
+    },
+    {
+      "key": "lips-murmur",
+      "type": "motion-subject",
+      "label": {
+        "en": "Silent murmur",
+        "ru": "Беззвучный шёпот"
+      },
+      "family": "veil-and-tears",
+      "description": "MOTION: the lips move softly as if murmuring words under the breath, in small steady movements at an even pace throughout the loop, while the rest of the face and head stay calm.",
+      "when": "A prayer, a secret, a whispered line or a close intimate verse.",
+      "explanation": {
+        "en": "The lips move softly as if whispering to themselves, small and steady, while the rest of the face and head stay calm.",
+        "ru": "Губы мягко шевелятся, будто шепчут что-то про себя, мелко и ровно, а остальное лицо и голова остаются спокойными."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:head"
+      ]
+    }
+  ]
+}

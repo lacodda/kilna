@@ -75,8 +75,8 @@
     },
     {
       "id": "camera-moves",
-      "version": "1.1.0",
-      "digest": "1920202fc2f68e44b55625d6f1504f429647acd571b2bba8aeb2822d43b033d4",
+      "version": "1.2.0",
+      "digest": "f60b0282eae751c4e2704a6393b9b396a037b7bc9eb395cd8a9998188747a91f",
       "title": {
         "en": "Camera moves",
         "ru": "Движения камеры"
@@ -1530,6 +1530,150 @@
       "brick_count": 6,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/poster-framing.json"
+    },
+    {
+      "id": "air-mist",
+      "version": "1.0.0",
+      "digest": "665502825f8ea1686460ced0a9ece574b4043db625d1bc080ef207f583d16ecb",
+      "title": {
+        "en": "Air and mist",
+        "ru": "Воздух и дымка"
+      },
+      "description": {
+        "en": "Four movements of the air itself: rising steam, curling smoke, heat haze and sea spray.",
+        "ru": "Четыре движения самого воздуха: поднимающийся пар, вьющийся дым, марево и морская взвесь."
+      },
+      "half": "picture",
+      "category": "frame-animation",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/air-mist.json"
+    },
+    {
+      "id": "wind-nature",
+      "version": "1.0.0",
+      "digest": "d2960c7cd28dca7e02d1cd7eec815c3de33ffebddfe633ed580e37beefadb2d5",
+      "title": {
+        "en": "Wind and nature",
+        "ru": "Ветер и природа"
+      },
+      "description": {
+        "en": "Four things the weather moves: waves in the grass, falling leaves, swaying branches and drips from the eaves.",
+        "ru": "Четыре вещи, которые двигает погода: волны по траве, падающие листья, качающиеся ветви и капли с карниза."
+      },
+      "half": "picture",
+      "category": "frame-animation",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/wind-nature.json"
+    },
+    {
+      "id": "hands-and-objects",
+      "version": "1.0.0",
+      "digest": "bac238416a91942116cbdb6999d308fc91bfbe7ae72e8fb3532c732cb3c84e14",
+      "title": {
+        "en": "Hands and things",
+        "ru": "Руки и вещи"
+      },
+      "description": {
+        "en": "Four small movements of a hand and what it holds: an umbrella in the rain, a page, tapping fingers and a cigarette.",
+        "ru": "Четыре мелких движения руки и того, что она держит: зонт под дождём, страница, стук пальцами и сигарета."
+      },
+      "half": "picture",
+      "category": "frame-animation",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/hands-and-objects.json"
+    },
+    {
+      "id": "veil-and-tears",
+      "version": "1.0.0",
+      "digest": "a6e93209e2c5f02e99be85b625650f603963921194da41881c3d05d83f8a8b62",
+      "title": {
+        "en": "Veil, tear and lips",
+        "ru": "Вуаль, слеза и губы"
+      },
+      "description": {
+        "en": "Three movements close to the face: a billowing veil, a single tear and lips murmuring under the breath.",
+        "ru": "Три движения у самого лица: вздымающаяся вуаль, одна слеза и губы, шепчущие беззвучно."
+      },
+      "half": "picture",
+      "category": "frame-animation",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/veil-and-tears.json"
+    },
+    {
+      "id": "living-light",
+      "version": "1.0.0",
+      "digest": "436e7c6f7d477d2677abeabfe4902fddb0ee45ff77498c88474efd66ed24e9f3",
+      "title": {
+        "en": "Living light",
+        "ru": "Живой свет"
+      },
+      "description": {
+        "en": "Four lights that move: a fluorescent tube that stutters, a neon hum, a trembling candle and a projector beam.",
+        "ru": "Четыре живых света: мигающая лампа дневного света, гудящий неон, дрожащая свеча и луч проектора."
+      },
+      "half": "picture",
+      "category": "frame-animation",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/living-light.json"
+    },
+    {
+      "id": "water-in-motion",
+      "version": "1.0.0",
+      "digest": "b930c76c6549541404ab1eff2f8c3ac202fd8d79b96ad0eac5a15c6becf2a8d1",
+      "title": {
+        "en": "Water in motion",
+        "ru": "Вода в движении"
+      },
+      "description": {
+        "en": "Four movements of water: a distant swell, a wiped window fogging over, water light on a wall and rising bubbles.",
+        "ru": "Четыре движения воды: далёкая зыбь, запотевающее стекло, блики воды на стене и поднимающиеся пузырьки."
+      },
+      "half": "picture",
+      "category": "frame-animation",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/water-in-motion.json"
+    },
+    {
+      "id": "machines-and-city",
+      "version": "1.0.0",
+      "digest": "93d9bee448dba5b910eb8b83374122fa977ee9feadb3d84dd76f658942e4287c",
+      "title": {
+        "en": "Machines and the city",
+        "ru": "Механизмы и город"
+      },
+      "description": {
+        "en": "Four steady mechanical movements: a turning record, a pendulum, the scanlines of a screen and traffic passing behind.",
+        "ru": "Четыре ровных механических движения: вращающаяся пластинка, маятник, строки кинескопа и машины на заднем плане."
+      },
+      "half": "picture",
+      "category": "frame-animation",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/machines-and-city.json"
+    },
+    {
+      "id": "camera-reveals",
+      "version": "1.0.0",
+      "digest": "ad293a4b8800a9642e407961c9f540bea933715ce059f0f36b0a5915b9cab946",
+      "title": {
+        "en": "Camera reveals",
+        "ru": "Раскрытия камерой"
+      },
+      "description": {
+        "en": "Four camera movements that show more than the first frame: a pull-back, a tilt up, a dolly zoom and a drift from above.",
+        "ru": "Четыре движения камеры, показывающих больше первого кадра: отъезд, подъём, наезд с зумом и дрейф сверху."
+      },
+      "half": "picture",
+      "category": "frame-animation",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/camera-reveals.json"
     }
   ]
 }

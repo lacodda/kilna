@@ -1,0 +1,66 @@
+{
+  "id": "air-mist",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "steam-rising",
+      "type": "motion-atmosphere",
+      "label": {
+        "en": "Rising steam",
+        "ru": "Поднимающийся пар"
+      },
+      "family": "air-mist",
+      "description": "MOTION: white steam rises slowly and steadily from its source, curling and thinning as it climbs and fading out well before the top of the frame, with new wisps forming at an even pace throughout the loop, while everything the steam does not touch holds still.",
+      "when": "A hot drink, a cold morning, a quiet kitchen or a wet street.",
+      "explanation": {
+        "en": "White steam curls up slowly from a vent, a cup or the ground, thinning as it climbs, while everything else in the picture stays put.",
+        "ru": "Белый пар медленно поднимается от трубы, чашки или земли, завивается и тает на высоте, а всё остальное в кадре остаётся неподвижным."
+      }
+    },
+    {
+      "key": "smoke-curling",
+      "type": "motion-atmosphere",
+      "label": {
+        "en": "Curling smoke",
+        "ru": "Вьющийся дым"
+      },
+      "family": "air-mist",
+      "description": "MOTION: a thin ribbon of smoke curls slowly upward in the still air, folding into soft loops and fading away as it rises, with fresh smoke replacing it at an even gentle pace throughout the loop, while everything the smoke does not touch holds still.",
+      "when": "A lonely room, a late night, a song about waiting or regret.",
+      "explanation": {
+        "en": "A thin ribbon of smoke rises in a calm room, folds into soft loops and melts away, and nothing else in the picture moves.",
+        "ru": "Тонкая лента дыма поднимается в неподвижном воздухе, складывается в мягкие петли и растворяется, а остальное в кадре замирает."
+      }
+    },
+    {
+      "key": "heat-haze",
+      "type": "motion-atmosphere",
+      "label": {
+        "en": "Heat haze",
+        "ru": "Марево"
+      },
+      "family": "air-mist",
+      "description": "MOTION: heat haze shimmers low over the hot ground, the far background wavering gently in slow soft ripples that continue at an even pace throughout the loop, while everything the haze does not distort holds still.",
+      "when": "A hot road, a summer afternoon, a long horizon and a dreamy song.",
+      "explanation": {
+        "en": "The air above hot ground shimmers and the distant background wavers gently, like a mirage, while the near scene stays steady.",
+        "ru": "Воздух над раскалённой землёй дрожит, и дальний фон мягко колеблется, как марево, а ближний план остаётся спокойным."
+      }
+    },
+    {
+      "key": "sea-spray-mist",
+      "type": "motion-atmosphere",
+      "label": {
+        "en": "Sea spray",
+        "ru": "Морская взвесь"
+      },
+      "family": "air-mist",
+      "description": "MOTION: fine salt spray and mist drift in from the breaking water, swelling every few seconds and thinning out again in a slow rhythm, while everything the spray does not touch holds still.",
+      "when": "A shore, a storm that has passed, a song with salt and distance in it.",
+      "explanation": {
+        "en": "Fine spray and mist drift in from the surf, thicken every few seconds and thin out again, so the air by the sea feels alive.",
+        "ru": "Мелкая водяная взвесь и дымка летят от прибоя, каждые несколько секунд густеют и снова редеют, и морской воздух кажется живым."
+      }
+    }
+  ]
+}
