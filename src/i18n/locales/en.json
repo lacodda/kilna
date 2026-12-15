@@ -4692,6 +4692,7 @@
     "droppedTrial": "trial {{n}}: {{part}} “{{value}}”",
     "idea": "Idea {{n}}",
     "avoid": "Avoid: {{avoid}}",
+    "noMark": "no mark",
     "droppedIdea": "idea {{n}}: {{part}} “{{value}}”",
     "digNext": "Where to dig next: {{directions}}",
     "leftOutBoard": "Left out, not on the board:",
@@ -5626,6 +5627,7 @@
     "filter": "Show",
     "filters": {
       "all": "All",
+      "latest": "Last proposal",
       "star": "Shortlist",
       "mine": "Mine",
       "sibling": "From neighbours",

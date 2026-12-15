@@ -24,8 +24,9 @@ export const IDEAS_ON_MAKE = 3
 export type BoardCard =
   { kind: 'idea'; card: IdeaCard } | { kind: 'sibling'; sibling: SiblingCover }
 
-/** The board's filters, in the mockup's order. */
-export const BOARD_FILTERS = ['all', 'star', 'mine', 'sibling', 'rejected'] as const
+/** The board's filters, in the mockup's order - and, after "all", the ideas
+ *  the last proposal brought (v0.200). */
+export const BOARD_FILTERS = ['all', 'latest', 'star', 'mine', 'sibling', 'rejected'] as const
 export type BoardFilter = (typeof BOARD_FILTERS)[number]
 
 /**
@@ -38,14 +39,31 @@ export function cardsOf(board: CoverBoard): BoardCard[] {
   return [...ideas, ...siblings]
 }
 
+/**
+ * The proposal the newest ideas came with (v0.200): the one an acceptance
+ * put on the board last, read from the cards newest first. Three new ideas
+ * were lost among five to twenty already there, found again by their names.
+ */
+export function latestProposal(cards: readonly BoardCard[]): string | null {
+  for (const card of cards) {
+    if (card.kind === 'idea' && card.card.idea.proposal_message_id !== null) {
+      return card.card.idea.proposal_message_id
+    }
+  }
+  return null
+}
+
 /** Whether a card shows under a filter. A turned-down idea stays under "all",
- *  dimmed: the board is where it was judged, and it is still an example. */
-export function shows(card: BoardCard, filter: BoardFilter): boolean {
+ *  dimmed: the board is where it was judged, and it is still an example.
+ *  `latest` is the proposal the newest ideas came with (`latestProposal`). */
+export function shows(card: BoardCard, filter: BoardFilter, latest: string | null): boolean {
   if (card.kind === 'sibling') return filter === 'all' || filter === 'sibling'
-  const { source, verdict } = card.card.idea
+  const { source, verdict, proposal_message_id } = card.card.idea
   switch (filter) {
     case 'all':
       return true
+    case 'latest':
+      return latest !== null && proposal_message_id === latest
     case 'star':
       return verdict === 'star'
     case 'mine':
@@ -59,9 +77,10 @@ export function shows(card: BoardCard, filter: BoardFilter): boolean {
 
 /** How many cards each filter shows. */
 export function counts(cards: readonly BoardCard[]): Record<BoardFilter, number> {
-  const out = { all: 0, star: 0, mine: 0, sibling: 0, rejected: 0 }
+  const latest = latestProposal(cards)
+  const out = { all: 0, latest: 0, star: 0, mine: 0, sibling: 0, rejected: 0 }
   for (const card of cards) {
-    for (const filter of BOARD_FILTERS) if (shows(card, filter)) out[filter] += 1
+    for (const filter of BOARD_FILTERS) if (shows(card, filter, latest)) out[filter] += 1
   }
   return out
 }

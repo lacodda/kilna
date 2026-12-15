@@ -896,7 +896,8 @@ pub fn render_ideas(
         } else {
             idea.headline.clone()
         };
-        out.push_str(&format!("**{headline}**"));
+        let star = if idea.starred { "★ " } else { "" };
+        out.push_str(&format!("{star}**{headline}**"));
         if !idea.angle.is_empty() {
             out.push_str(&format!(" · _{}_", idea.angle));
         }
@@ -943,6 +944,9 @@ pub fn render_ideas(
         }
         if let Some(accent) = &idea.concept.accent {
             parts.push(accent.said());
+        }
+        if idea.concept.mark.place == crate::cover::MarkPlace::None {
+            parts.push(speech.say("proposalBody.noMark"));
         }
         if !parts.is_empty() {
             out.push_str(&format!("\n{}\n", parts.join(" · ")));

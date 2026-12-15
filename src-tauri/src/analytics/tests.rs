@@ -144,44 +144,6 @@ xxxxxxxxxxx,Dawn,1200,40
     assert_eq!(row.views, Some(1200.0));
 }
 
-/// A release of `kind` watched `views` times, its work made from `song`.
-fn watched(conn: &Connection, profile_id: &str, song: &str, door: (&str, &str), views: f64) {
-    let (kind, release_kind) = door;
-    let title = format!("{song} {kind} {release_kind}");
-    let work = fixtures::work(conn, profile_id, kind, &title);
-    let source = conn
-        .query_row("SELECT id FROM work WHERE title = ?1", [song], |row| {
-            row.get::<_, String>(0)
-        })
-        .unwrap();
-    crate::link::create(
-        conn,
-        profile_id,
-        crate::link::NewLink {
-            work_id: work.id.clone(),
-            source_id: source,
-            role: None,
-            source_version_id: None,
-        },
-    )
-    .unwrap();
-    let made = fixtures::release(conn, &work.id, release_kind, None);
-    let numbers = BTreeMap::from([("views".to_owned(), views)]);
-    crate::actions::release::update(
-        conn,
-        &made.id,
-        crate::release::ReleasePatch {
-            meta: Some(with_numbers(
-                &made.meta,
-                &numbers,
-                "2026-11-19T10:00:00.000Z",
-            )),
-            ..Default::default()
-        },
-    )
-    .unwrap();
-}
-
 #[test]
 fn a_later_reading_keeps_the_ones_before_it() {
     let read = |meta: &Map<String, Value>, views: f64, at: &str| {
@@ -253,8 +215,8 @@ fn what_worked_is_measured_against_the_usual_of_each_door() {
         ("Midnight", 100.0, 1000.0),
         ("Rain", 90.0, 900.0),
     ] {
-        watched(&conn, &profile_id, song, clip, clip_views);
-        watched(&conn, &profile_id, song, short, short_views);
+        fixtures::watched(&conn, &profile_id, song, clip, clip_views);
+        fixtures::watched(&conn, &profile_id, song, short, short_views);
     }
 
     let config = crate::profile::config_for(&conn, &profile_id).unwrap();

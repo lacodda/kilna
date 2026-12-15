@@ -85,7 +85,16 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
         ),
         _ => None,
     };
-    let mut answer = json!({ "releases": releases, "closed": closed, "work_plans": plans });
+    // What did better than the usual of its door (v0.200, wish 9724): the
+    // dashboard's "What worked", for an agent planning the next month. Each
+    // value says how many works it rests on, so two is weighed as two.
+    let worked = crate::analytics::what_worked(conn, config, &profile.id)?;
+    let mut answer = json!({
+        "releases": releases,
+        "closed": closed,
+        "work_plans": plans,
+        "what_worked": worked,
+    });
     if let Some(wanted) = wanted {
         let neighbours = session
             .space

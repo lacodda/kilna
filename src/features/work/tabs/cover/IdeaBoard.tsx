@@ -20,6 +20,7 @@ import {
   counts,
   IDEAS_ON_MAKE,
   ideasOnMake,
+  latestProposal,
   requestOf,
   shows,
   type BoardCard,
@@ -68,7 +69,8 @@ export function IdeaBoard({ work, board, onTaken }: Props) {
 
   const cards = cardsOf(board)
   const tally = counts(cards)
-  const shown = cards.filter((card) => shows(card, filter))
+  const latest = latestProposal(cards)
+  const shown = cards.filter((card) => shows(card, filter, latest))
   const hasWords = words.trim() !== ''
   const withAi = ideas.action !== undefined
   const request = requestOf(withAi ? count : 0, words, withAi && refine)
@@ -230,7 +232,8 @@ export function IdeaBoard({ work, board, onTaken }: Props) {
             if (picked !== undefined) setFilter(picked as BoardFilter)
           }}
         >
-          {BOARD_FILTERS.map((one) => (
+          {/* The last proposal's ideas, once a proposal has brought any. */}
+          {BOARD_FILTERS.filter((one) => one !== 'latest' || tally.latest > 0).map((one) => (
             <Chip key={one} value={one}>
               {t(`ideas.filters.${one}`)}
               <span className="font-mono text-2xs">{tally[one]}</span>

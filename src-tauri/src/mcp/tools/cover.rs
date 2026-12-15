@@ -35,6 +35,11 @@ pub(super) fn cover(call: &Call) -> Result<String> {
                 "angle": card.idea.angle,
                 "headline": card.idea.headline,
                 "from": card.from_title,
+                // The variant, or `none` for an idea of no mark (v0.200) -
+                // what `propose_cover` takes back.
+                "mark": idea_mark(&card.idea.concept.mark),
+                // The proposal it came with; the ideas of one share it.
+                "proposal": card.idea.proposal_message_id,
                 "concept": card.idea.concept,
             })
         })
@@ -60,6 +65,16 @@ pub(super) fn cover(call: &Call) -> Result<String> {
         "siblings": siblings,
         "choices": crate::cover::idea::choices_sheet(conn, &found)?,
     }))
+}
+
+/// An idea's mark as `propose_cover` names it: a variant, `none`, or nothing
+/// said.
+fn idea_mark(mark: &crate::cover::MarkChoice) -> Value {
+    if mark.place == crate::cover::MarkPlace::None {
+        json!("none")
+    } else {
+        json!(mark.variant)
+    }
 }
 
 /// `propose_cover`: ideas for the cover of a publication.

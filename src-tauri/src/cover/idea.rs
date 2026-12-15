@@ -28,7 +28,9 @@ use super::framing::{
     Colours, Column, Crop, Depth, Drawing, Framing, Layout, Place, Row, Scheme, Size, Subject,
 };
 use super::read::{Channel, MarkOption};
-use super::{Background, Cover, Ground, Hero, Lettering, MarkChoice, Swatch, TitleColour};
+use super::{
+    Background, Cover, Ground, Hero, Lettering, MarkChoice, MarkPlace, Swatch, TitleColour,
+};
 use crate::asset::Asset;
 use crate::error::{Error, Result};
 use crate::minted::Minted;
@@ -116,6 +118,10 @@ pub struct CoverIdea {
     pub headline: String,
     pub concept: Cover,
     pub verdict: Option<Verdict>,
+    /// The proposal it came on the board with - the chat message that
+    /// carried it (v0.200). The ideas one acceptance put on the board share
+    /// it; the person's own have none.
+    pub proposal_message_id: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -135,6 +141,8 @@ pub struct NewIdea {
     pub concept: Cover,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub verdict: Option<Verdict>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proposal_message_id: Option<String>,
 }
 
 /// What may change about an idea; `None` leaves a part alone, and
@@ -156,7 +164,8 @@ pub struct IdeaPatch {
 }
 
 const SELECT: &str = "SELECT id, profile_id, work_id, source, from_work_id, angle, headline, \
-                      concept, verdict, created_at, updated_at FROM cover_idea";
+                      concept, verdict, created_at, updated_at, proposal_message_id \
+                      FROM cover_idea";
 
 fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<CoverIdea> {
     let source: String = row.get(3)?;
@@ -177,6 +186,7 @@ fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<CoverIdea> {
         verdict: verdict.as_deref().and_then(Verdict::parse),
         created_at: row.get(9)?,
         updated_at: row.get(10)?,
+        proposal_message_id: row.get(11)?,
     })
 }
 
@@ -221,8 +231,8 @@ pub fn create_minted(
 
     conn.execute(
         "INSERT INTO cover_idea (id, profile_id, work_id, source, from_work_id, angle, headline,
-                                 concept, verdict, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10)",
+                                 concept, verdict, created_at, updated_at, proposal_message_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10, ?11)",
         params![
             minted.id(),
             profile_id,
@@ -234,6 +244,7 @@ pub fn create_minted(
             serde_json::to_string(&new.concept)?,
             new.verdict.map(Verdict::as_str),
             minted.at(),
+            new.proposal_message_id,
         ],
     )?;
     get(conn, minted.id())?.ok_or_else(|| Error::Internal("the idea vanished after insert".into()))
@@ -286,7 +297,9 @@ pub fn update_at(conn: &Connection, id: &str, patch: IdeaPatch, at: &str) -> Res
 ///
 /// An idea decides the picture: its idea and scene and what the scene keeps
 /// out, the hero, the built frame, the four bricks, the accent, which variant
-/// of the mark, the captions - each as the idea has it, an absent one absent. What belongs to
+/// of the mark, the captions and the title's colour (v0.200: an idea's colour
+/// was read from an agent and lost on the way into the constructor) - each as
+/// the idea has it, an absent one absent. What belongs to
 /// the publication stays: the lettered title and whether it goes apart,
 /// where and how the mark goes, the switches of the channel's details, the
 /// person's own words and the prompt as it was last copied.
@@ -310,14 +323,30 @@ pub fn taken_into(cover: &Cover, idea: &Cover) -> Cover {
         framing: idea.framing,
         bricks: idea.bricks.clone(),
         accent: idea.accent.clone(),
-        mark: MarkChoice {
-            variant: idea.mark.variant.clone(),
-            ..cover.mark.clone()
-        },
+        mark: mark_taken(&cover.mark, &idea.mark),
         lettering: Lettering {
             captions: idea.lettering.captions.clone(),
+            colour: idea.lettering.colour.clone(),
             ..cover.lettering.clone()
         },
+        ..cover.clone()
+    }
+}
+
+/// The publication's mark once an idea is taken in. The idea decides the
+/// variant, and whether there is a mark at all (v0.200): an idea of no mark
+/// takes it off, and an idea naming a variant puts back a mark the
+/// publication had taken off - in its corner, the place a mark starts in.
+/// Where it sits and how it is put on stay the publication's.
+fn mark_taken(cover: &MarkChoice, idea: &MarkChoice) -> MarkChoice {
+    let place = match (idea.place, idea.variant.is_some()) {
+        (MarkPlace::None, _) => MarkPlace::None,
+        (_, true) if cover.place == MarkPlace::None => MarkPlace::default(),
+        _ => cover.place,
+    };
+    MarkChoice {
+        variant: idea.variant.clone(),
+        place,
         ..cover.clone()
     }
 }
@@ -611,6 +640,7 @@ pub fn from_sibling(conn: &Connection, work_id: &str, sibling_id: &str) -> Resul
         headline: sibling.title,
         concept: decided(&fitted(&sibling.cover, shape)),
         verdict: None,
+        proposal_message_id: None,
     })
 }
 
@@ -672,6 +702,11 @@ pub struct Packaged {
     #[serde(default)]
     pub headline: String,
     pub concept: Cover,
+    /// Put on the board already starred (v0.200): the assistant marks the
+    /// ideas it stands behind, the same mark the person's star is.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub starred: bool,
 }
 
 /// A part of an answer's idea left out because the workspace has nothing by
@@ -1088,10 +1123,17 @@ pub fn read(
             }
         }
 
+        // `none` is a cover with no mark (v0.200), the constructor's place
+        // "none"; left out, the publication's own mark stays as it is.
         if let Some(named) = text(object, "mark") {
-            match names.mark(&named) {
-                Some(mark) => concept.mark.variant = Some(mark.id.clone()),
-                None => leave("mark", &named),
+            if same(&named, "none") {
+                concept.mark.variant = None;
+                concept.mark.place = MarkPlace::None;
+            } else {
+                match names.mark(&named) {
+                    Some(mark) => concept.mark.variant = Some(mark.id.clone()),
+                    None => leave("mark", &named),
+                }
             }
         }
 
@@ -1121,6 +1163,11 @@ pub fn read(
             angle: text(object, "angle").unwrap_or_default(),
             headline: text(object, "headline").unwrap_or_default(),
             concept,
+            // Only an agent's: a run of the window answers the board, and the
+            // board's stars are the person's to give - as on a conception's
+            // boards (`board::answer`).
+            starred: request.is_none()
+                && object.get("starred").and_then(Value::as_bool) == Some(true),
         });
     }
 
@@ -1737,6 +1784,53 @@ mod tests {
         assert_eq!(taken.picture, "own words");
     }
 
+    /// Whether there is a mark is the idea's to say (v0.200): an idea of no
+    /// mark takes it off, one naming a variant puts back a mark the
+    /// publication had taken off, and one saying nothing leaves the place as
+    /// the publication keeps it.
+    #[test]
+    fn an_idea_says_whether_there_is_a_mark() {
+        use super::super::MarkPlace;
+        let marked = Cover {
+            mark: MarkChoice {
+                variant: Some("old-variant".into()),
+                place: MarkPlace::Hidden,
+                ..MarkChoice::default()
+            },
+            ..built()
+        };
+        let none = Cover {
+            mark: MarkChoice {
+                variant: None,
+                place: MarkPlace::None,
+                ..MarkChoice::default()
+            },
+            ..built()
+        };
+        let taken = taken_into(&marked, &none);
+        assert_eq!(taken.mark.place, MarkPlace::None);
+        assert_eq!(taken.mark.variant, None);
+
+        let unmarked = taken;
+        let taken = taken_into(&unmarked, &built());
+        assert_eq!(taken.mark.variant.as_deref(), Some("variant"));
+        assert_eq!(
+            taken.mark.place,
+            MarkPlace::Corner,
+            "a variant named puts the mark back where a mark starts"
+        );
+
+        let silent = Cover {
+            mark: MarkChoice::default(),
+            ..built()
+        };
+        assert_eq!(
+            taken_into(&marked, &silent).mark.place,
+            MarkPlace::Hidden,
+            "an idea that names no variant leaves where the mark sits"
+        );
+    }
+
     /// An idea of words alone changes only the words of the idea.
     #[test]
     fn an_idea_of_words_changes_only_the_idea() {
@@ -1924,6 +2018,8 @@ mod tests {
                 "ground": "glossy",
                 "title_colour": "#ff0000",
                 "layers": { "lighting": optics.id, "grading": "No such grade" },
+                "mark": "None",
+                "starred": true,
             },
         ]});
         let read = read(&conn, &profile_id, &config, &raw, None).unwrap();
@@ -1948,7 +2044,14 @@ mod tests {
         );
         assert_eq!(concept.bricks.optics.as_deref(), Some(optics.id.as_str()));
 
+        // No mark is a choice, not a variant missing (v0.200); a star is
+        // carried to the board.
+        assert!(!first.starred);
+        assert!(read.ideas[1].starred);
+        assert_eq!(first.concept.mark.place, super::super::MarkPlace::Corner);
         let second = &read.ideas[1].concept;
+        assert_eq!(second.mark.place, super::super::MarkPlace::None);
+        assert_eq!(second.mark.variant, None);
         assert_eq!(second.staging.subject, None);
         assert_eq!(second.staging.ground, Ground::Palette);
         assert!(matches!(&second.lettering.colour, TitleColour::Colour(c) if c.color == "#FF0000"));
@@ -1962,6 +2065,7 @@ mod tests {
         for part in ["subject", "ground", "lighting", "grading"] {
             assert!(dropped.contains(&part), "{part} in {dropped:?}");
         }
+        assert!(!dropped.contains(&"mark"), "none is a mark's answer");
 
         let work = fixtures::video(&conn, &profile_id, "Tide");
         let sheet = choices_sheet(&conn, &work).unwrap();

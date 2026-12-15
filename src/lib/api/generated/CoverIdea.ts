@@ -22,4 +22,10 @@ angle: string,
 /**
  * What the card is called.
  */
-headline: string, concept: Cover, verdict: IdeaVerdict | null, created_at: string, updated_at: string, };
+headline: string, concept: Cover, verdict: IdeaVerdict | null, 
+/**
+ * The proposal it came on the board with - the chat message that
+ * carried it (v0.200). The ideas one acceptance put on the board share
+ * it; the person's own have none.
+ */
+proposal_message_id: string | null, created_at: string, updated_at: string, };

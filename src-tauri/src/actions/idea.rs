@@ -52,6 +52,7 @@ pub fn add_own(conn: &Connection, work_id: &str, words: &str) -> Result<CoverIde
                 ..crate::cover::Cover::default()
             },
             verdict: None,
+            proposal_message_id: None,
         },
     )
 }
