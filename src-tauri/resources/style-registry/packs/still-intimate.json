@@ -1,0 +1,78 @@
+{
+  "id": "still-intimate",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "knees-drawn-up",
+      "type": "pose",
+      "label": {
+        "en": "Knees drawn up",
+        "ru": "Колени к груди"
+      },
+      "family": "still-intimate",
+      "description": "POSE: seated low with both knees drawn up to the chest, arms wrapped around the shins and fingers loosely linked, chin resting on the knees, back rounded, head tilted slightly to one side, gaze drifting past the viewer, tension held in the folded shoulders; no stiff mannequin posture or broken limbs.",
+      "when": "Quiet, fragile songs of solitude, comfort and thoughts turned inward.",
+      "colours": [
+        "#4A4543",
+        "#9C8F86",
+        "#D9CFC4"
+      ],
+      "explanation": {
+        "en": "A small, closed-in seated figure hugging the knees with the chin resting on them: it makes the picture protective, tender and withdrawn.",
+        "ru": "Фигура сидит, обхватив колени руками и опустив на них подбородок: кадр получается защитным, нежным и замкнутым, с ощущением хрупкости."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:waist"
+      ]
+    },
+    {
+      "key": "lying-on-back",
+      "type": "pose",
+      "label": {
+        "en": "Lying on the back",
+        "ru": "Лёжа на спине"
+      },
+      "family": "still-intimate",
+      "description": "POSE: lying flat on the back with the spine long and relaxed, arms loose and slightly open at the sides, palms turned up, legs resting easy, head turned neutral and gaze lifted straight upward, breath slow, weight fully released; no rigid corpse-like stiffness or twisted anatomy.",
+      "when": "Dreamy, drifting songs of rest, stargazing and quiet surrender.",
+      "colours": [
+        "#3C3A3D",
+        "#8B8186",
+        "#D3C8C0"
+      ],
+      "explanation": {
+        "en": "The figure lies on the back with loose arms and an upward gaze: the picture feels open, dreamy and weightless, seen as if from above.",
+        "ru": "Фигура лежит на спине, руки раскинуты свободно, взгляд устремлён вверх: кадр получается открытым, мечтательным и почти невесомым."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:waist"
+      ]
+    },
+    {
+      "key": "leaning-on-wall",
+      "type": "pose",
+      "label": {
+        "en": "Leaning on a wall",
+        "ru": "Прислонившись к стене"
+      },
+      "family": "still-intimate",
+      "description": "POSE: a shoulder or the upper back leaning against a flat vertical surface, one foot crossed over the other, hips relaxed, weight fully settled and carried by the support, head tipped slightly toward it, arms loose or folded low, gaze unhurried; no stiff straight-up stance or floating limbs.",
+      "when": "Waiting, idle and street-corner songs with a calm, unhurried mood.",
+      "colours": [
+        "#46423F",
+        "#8F877E",
+        "#CFC6B9"
+      ],
+      "explanation": {
+        "en": "The figure leans on a vertical surface with crossed feet and settled weight: it adds ease, patience and a casual feeling of waiting.",
+        "ru": "Фигура опирается плечом или спиной о вертикальную поверхность, ноги скрещены, вес отдан опоре: кадр получает расслабленность и ощущение ожидания."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:waist"
+      ]
+    }
+  ]
+}

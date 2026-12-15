@@ -1,0 +1,150 @@
+{
+  "id": "motion-energy",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "mid-stride",
+      "type": "pose",
+      "label": {
+        "en": "Mid-stride",
+        "ru": "На ходу"
+      },
+      "family": "motion-energy",
+      "description": "POSE: walking mid-stride with one foot lifting off the ground and the other planted, the opposite arm swinging forward in natural counter-rhythm, torso upright and slightly leaning ahead, head level, gaze on the way ahead, loose easy tension; no frozen march or crossed legs.",
+      "when": "Journey, wandering and everyday songs of moving steadily forward.",
+      "colours": [
+        "#4B4540",
+        "#9A8C7C",
+        "#DCD0BE"
+      ],
+      "explanation": {
+        "en": "The figure is caught mid-step with swinging arms and a forward gaze: it adds steady motion, purpose and a feeling of being on the way.",
+        "ru": "Фигура застигнута на шаге: одна нога поднята, руки свободно качаются, взгляд вперёд. Кадр получает ровное движение и ощущение пути."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:full"
+      ]
+    },
+    {
+      "key": "running",
+      "type": "pose",
+      "label": {
+        "en": "Running",
+        "ru": "Бег"
+      },
+      "family": "motion-energy",
+      "description": "POSE: running hard with the body leaning far forward, arms pumping bent at the elbows, one foot driving off the ground and the other knee high, head forward, jaw set and eyes locked ahead, tension surging through the legs; no stiff jog, no sprawled limbs and no broken anatomy.",
+      "when": "Urgent, driving and escape songs; a hero racing toward or away from something.",
+      "colours": [
+        "#2A2D33",
+        "#7E5C4E",
+        "#E0B58A"
+      ],
+      "explanation": {
+        "en": "A hard forward run with pumping arms and one foot airborne: the picture feels urgent, breathless and full of momentum.",
+        "ru": "Резкий бег с сильным наклоном вперёд, согнутыми руками и одной ногой в воздухе: кадр становится стремительным, напряжённым и полным импульса."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:full"
+      ]
+    },
+    {
+      "key": "mid-jump",
+      "type": "pose",
+      "label": {
+        "en": "Mid-jump",
+        "ru": "В прыжке"
+      },
+      "family": "motion-energy",
+      "description": "POSE: caught high in the air mid-jump with the knees bent and tucked, arms thrown up and open, back slightly arched, head lifted and eyes bright, both feet clear of the ground, tension released at the peak of the leap; no awkward crouch, no twisted limbs and no stiff drop.",
+      "when": "Joyful, explosive and liberating songs; a leap of freedom or triumph.",
+      "colours": [
+        "#2F3B52",
+        "#6F9BC4",
+        "#F0E2BE"
+      ],
+      "explanation": {
+        "en": "The figure hangs in the air at the peak of a jump with arms thrown up: the picture feels joyful, free and suspended in time.",
+        "ru": "Фигура застыла в воздухе в пике прыжка, руки подняты вверх: кадр получается радостным, свободным и словно остановленным во времени."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:full"
+      ]
+    },
+    {
+      "key": "spinning",
+      "type": "pose",
+      "label": {
+        "en": "Spinning",
+        "ru": "Кружение"
+      },
+      "family": "motion-energy",
+      "description": "POSE: spinning on the spot on the balls of the feet, arms flung out to the sides, torso twisting with the turn, head whipped round and eyes soft with joy, hair swept outward by the motion, tension flowing through the extended arms; no stiff pivot or tangled limbs.",
+      "when": "Whirling, giddy and carefree songs of dance, joy and losing track of time.",
+      "colours": [
+        "#33344A",
+        "#8F73A3",
+        "#EBC9A0"
+      ],
+      "explanation": {
+        "en": "A turning figure with arms flung wide and hair swept outward: the picture gains circular motion, dizzy joy and a feeling of release.",
+        "ru": "Фигура кружится на месте с раскинутыми руками, волосы разлетаются по кругу: кадр получает вихревое движение, головокружительную радость и свободу."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:waist"
+      ]
+    },
+    {
+      "key": "head-thrown-back",
+      "type": "pose",
+      "label": {
+        "en": "Head thrown back",
+        "ru": "Голова запрокинута"
+      },
+      "family": "motion-energy",
+      "description": "POSE: head thrown fully back with the throat open and the chin pointing up, eyes closed, mouth loose in laughter or release, shoulders dropped and chest lifted, arms hanging loose or slightly open, tension let go through the neck; no strained neck or theatrical grimace.",
+      "when": "Cathartic, laughing and ecstatic songs of release, relief and abandon.",
+      "colours": [
+        "#4A3C3A",
+        "#B08C78",
+        "#F0D9C2"
+      ],
+      "explanation": {
+        "en": "Head tipped far back with an open throat and closed eyes: the picture feels like a burst of laughter, relief and total release.",
+        "ru": "Голова запрокинута, горло открыто, глаза закрыты: кадр ощущается как взрыв смеха, облегчения и полного освобождения."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    },
+    {
+      "key": "dancing-arms-wide",
+      "type": "pose",
+      "label": {
+        "en": "Dancing, arms wide",
+        "ru": "Танец, руки в стороны"
+      },
+      "family": "motion-energy",
+      "description": "POSE: dancing freely with both arms flung wide at different heights, torso twisting from the waist, hips swaying, one knee lifted, head tipped back or to the side, eyes half closed, hair swinging with the beat, loose energy across the whole body; no stiff choreography or tangled limbs.",
+      "when": "Euphoric dance, festival and celebration songs full of movement and abandon.",
+      "colours": [
+        "#3A2E4A",
+        "#B05C84",
+        "#F2C98A"
+      ],
+      "explanation": {
+        "en": "A free dancing body with arms flung wide and a twisting torso: the picture becomes energetic, rhythmic and joyfully uninhibited.",
+        "ru": "Свободно танцующее тело с раскинутыми руками и скрученным корпусом: кадр становится энергичным, ритмичным и по-настоящему раскованным."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:waist"
+      ]
+    }
+  ]
+}

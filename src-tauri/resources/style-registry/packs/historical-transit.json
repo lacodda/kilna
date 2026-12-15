@@ -1,0 +1,98 @@
+{
+  "id": "historical-transit",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "rural-bus-stop",
+      "type": "environment",
+      "label": {
+        "en": "Rural bus stop",
+        "ru": "Остановка у дороги"
+      },
+      "family": "historical-transit",
+      "description": "ENVIRONMENT: a lonely concrete bus shelter beside an empty country road, cracked tarmac with faded verge, flat fields of tall grass, a lone utility pole and a wide pale overcast sky; windblown stillness and open distance, no vehicles, crowds or legible timetables.",
+      "when": "Songs of waiting, small-town boredom, distance and leaving.",
+      "colours": [
+        "#6B7468",
+        "#A9B2A6",
+        "#DCDCD2"
+      ],
+      "explanation": {
+        "en": "A bare concrete shelter on an empty road under a wide sky. It adds stillness, distance and the patient boredom of waiting.",
+        "ru": "Голая бетонная остановка у пустой дороги под широким небом. Добавляет неподвижность, даль и терпеливую скуку ожидания."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "steam-station-platform",
+      "type": "environment",
+      "label": {
+        "en": "Steam-era station",
+        "ru": "Вокзал эпохи пара"
+      },
+      "family": "historical-transit",
+      "description": "ENVIRONMENT: a steam-era railway station, a soot-darkened iron and glass roof with riveted arches, a long worn platform of stone slabs, wooden benches and lamp posts, thick white steam and smoke curling through hazy shafts of light; grand layered depth, no trains in motion, crowds or legible boards.",
+      "when": "Nostalgic songs of journeys, farewells, old times and travellers parting.",
+      "colours": [
+        "#2D2A28",
+        "#7A6C60",
+        "#CFC6B4"
+      ],
+      "explanation": {
+        "en": "A smoky iron-and-glass station hall from the age of steam. It brings soot, drifting steam and a grand nostalgic sense of departure.",
+        "ru": "Дымный вокзал из железа и стекла времён паровозов. Приносит копоть, клубы пара и величественное ностальгическое чувство отъезда."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "roadside-motel",
+      "type": "environment",
+      "label": {
+        "en": "Roadside motel",
+        "ru": "Придорожный мотель"
+      },
+      "family": "historical-transit",
+      "description": "ENVIRONMENT: a mid-century roadside motel at night, a single low row of numberless doors under a flat roof, a cracked empty car park with oil stains, buzzing amber bulbs, a dark highway and desert-dry air beyond; lonely wide depth, no crowds, cars or legible sign.",
+      "when": "Road-trip noir, lonely wanderers, fugitives and midnight stopovers.",
+      "colours": [
+        "#1B2230",
+        "#B0583A",
+        "#E2B76A"
+      ],
+      "explanation": {
+        "en": "A row of motel doors under a few amber bulbs, with an empty lot and dark highway. It adds road-weary loneliness and quiet suspense.",
+        "ru": "Ряд дверей мотеля под несколькими янтарными лампочками, пустая стоянка и тёмное шоссе. Добавляет дорожную усталость, одиночество и тихое напряжение."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    },
+    {
+      "key": "ferry-deck-fog",
+      "type": "environment",
+      "label": {
+        "en": "Ferry deck in fog",
+        "ru": "Палуба парома в тумане"
+      },
+      "family": "historical-transit",
+      "description": "ENVIRONMENT: the open deck of a ferry in thick fog, wet steel railings beaded with droplets, faded orange lifebuoys on hooks, slick painted planking and coiled ropes, flat grey water fading into pale nothing and cold salty air; muffled shrinking depth, no crowds, other vessels or legible names.",
+      "when": "Songs of crossing, uncertainty, farewell and drifting between places.",
+      "colours": [
+        "#4F5D66",
+        "#9FAEB5",
+        "#DDE2E0"
+      ],
+      "explanation": {
+        "en": "A wet ferry deck swallowed by fog, with rails, lifebuoys and grey water. It makes the picture muffled, cold and suspended between two shores.",
+        "ru": "Мокрая палуба парома, поглощённая туманом: леера, спасательные круги и серая вода. Кадр становится приглушённым, холодным и зависшим между берегами."
+      },
+      "needs": [
+        "scenery:yes"
+      ]
+    }
+  ]
+}

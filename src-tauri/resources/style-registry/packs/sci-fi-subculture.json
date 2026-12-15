@@ -1,0 +1,126 @@
+{
+  "id": "sci-fi-subculture",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "goth-velvet-lace",
+      "type": "look",
+      "label": {
+        "en": "Goth velvet and lace",
+        "ru": "Готика: бархат и кружево"
+      },
+      "family": "sci-fi-subculture",
+      "description": "LOOK: a black crushed-velvet coat or dress with high lace cuffs and a sheer lace collar, layers of fine silver chains and rings, heavy dark eyeliner, deep plum lips, pale matte make-up, long straight black hair; moody romantic styling, zero bright colours, plastic costume trim or modern logos.",
+      "when": "Dark romantic, post-punk and gothic songs of night, longing and beautiful melancholy.",
+      "colours": [
+        "#0E0B12",
+        "#4B2A45",
+        "#B8B4C0"
+      ],
+      "explanation": {
+        "en": "Drapes the hero in black velvet and lace with silver jewellery, dark lips and pale make-up, for a brooding romantic mood.",
+        "ru": "Облачает героя в чёрный бархат и кружево, серебряные украшения, тёмные губы и бледный макияж: образ мрачно-романтичный."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    },
+    {
+      "key": "punk-tartan-pins",
+      "type": "look",
+      "label": {
+        "en": "Tartan and safety pins",
+        "ru": "Шотландка и булавки"
+      },
+      "family": "sci-fi-subculture",
+      "description": "LOOK: ripped red and black tartan trousers or skirt held with safety pins, a battered black jacket hand-painted with abstract slashes and no readable words, a torn mesh or plain shirt, chunky studded belt, spiked dyed hair, smudged eyeliner; raw do-it-yourself styling, zero clean tailoring or legible slogans.",
+      "when": "Loud, rebellious punk and garage songs about defiance, boredom and breaking rules.",
+      "colours": [
+        "#A3202A",
+        "#161517",
+        "#C8C3B8"
+      ],
+      "explanation": {
+        "en": "Dresses the hero in torn tartan, safety pins and a hand-painted jacket with spiked hair, for a raw, defiant attitude.",
+        "ru": "Одевает героя в рваную шотландку, булавки и разрисованную куртку, с ирокезом из шипов: образ получается дерзким и бунтарским."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    },
+    {
+      "key": "retro-spacesuit",
+      "type": "look",
+      "label": {
+        "en": "Retro spacesuit",
+        "ru": "Ретро-скафандр"
+      },
+      "family": "sci-fi-subculture",
+      "description": "LOOK: a bulky white pressure suit in the spirit of the 1960s with ribbed flexible joints, a metal ring collar at the neck, heavy zips, padded gloves and boots, the plain helmet held off the head, flattened hair, no visible patches; cramped heroic space-age styling, zero modern glossy touchscreens or bright mission badges.",
+      "when": "Space-race, cosmic and dreamy sci-fi songs of journeys, loneliness and distant worlds.",
+      "colours": [
+        "#E7E8E6",
+        "#8A94A0",
+        "#D6772B"
+      ],
+      "explanation": {
+        "en": "Puts the hero in a bulky white vintage pressure suit with ring collar and the helmet off, for a space-age explorer feel.",
+        "ru": "Облачает героя в громоздкий белый скафандр старого образца с кольцевым воротом и снятым шлемом: образ космического первопроходца."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    },
+    {
+      "key": "chrome-visor",
+      "type": "look",
+      "label": {
+        "en": "Chrome visor",
+        "ru": "Хромированный визор"
+      },
+      "family": "sci-fi-subculture",
+      "description": "LOOK: a wraparound mirrored chrome visor covering the eyes, a sleek close-fitting dark outfit with a high collar and thin synthetic sheen, slim fingerless gloves, a polished metal ear cuff, hair swept back or shaved short; cold cyber styling, zero neon glow strips, visible circuitry or brand logos.",
+      "when": "Synthwave, industrial and cyber songs about machines, anonymity and the digital night.",
+      "colours": [
+        "#0E1013",
+        "#9AA3AD",
+        "#D8DEE3"
+      ],
+      "explanation": {
+        "en": "Hides the eyes behind a mirrored chrome visor over a sleek dark outfit, giving a cold, anonymous cyber look.",
+        "ru": "Скрывает глаза за зеркальным хромированным визором поверх тёмного облегающего костюма: образ холодный, безликий и киберпанковый."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    },
+    {
+      "key": "y2k-rave",
+      "type": "look",
+      "label": {
+        "en": "Y2K rave outfit",
+        "ru": "Рейв-образ Y2K"
+      },
+      "family": "sci-fi-subculture",
+      "description": "LOOK: an iridescent vinyl top and low-slung trousers shimmering pink to green, a sheer mesh long-sleeve layer, tiny tinted rectangular sunglasses, chunky plastic bead necklaces and bracelets, glossy lip colour, glittery hair clips and thin braids; playful early-2000s club styling, zero matte earth tones or real brand logos.",
+      "when": "Bright dance, hyperpop and club songs full of nostalgia for the early internet years.",
+      "colours": [
+        "#E86BC4",
+        "#5BD6C5",
+        "#2B2450"
+      ],
+      "explanation": {
+        "en": "Dresses the hero in iridescent vinyl, mesh, tiny tinted shades and plastic beads, for a playful early-2000s party look.",
+        "ru": "Одевает героя в переливающийся винил, сетку, крошечные тонированные очки и пластиковые бусы: игривый клубный образ начала 2000-х."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    }
+  ]
+}

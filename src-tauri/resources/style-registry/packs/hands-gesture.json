@@ -1,0 +1,102 @@
+{
+  "id": "hands-gesture",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "hand-toward-light",
+      "type": "pose",
+      "label": {
+        "en": "Hand toward the light",
+        "ru": "Рука к свету"
+      },
+      "family": "hands-gesture",
+      "description": "POSE: one arm lifted high and reaching upward, the open hand spread with fingers apart and palm turned up, the other arm hanging loose, head tilted back to follow the hand, gaze fixed above, tension running along the stretched arm; no clenched fist or bent-back fingers.",
+      "when": "Hopeful, yearning and uplifting songs of reaching for something better.",
+      "colours": [
+        "#3A3F4A",
+        "#8A94A6",
+        "#E4DCCB"
+      ],
+      "explanation": {
+        "en": "One open hand reaches up and the head follows it: the picture reads as hope, longing and a lift toward something just out of reach.",
+        "ru": "Одна рука с раскрытой ладонью тянется вверх, голова следует за ней: кадр читается как надежда, тоска и порыв к недостижимому."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:waist"
+      ]
+    },
+    {
+      "key": "hands-in-pockets",
+      "type": "pose",
+      "label": {
+        "en": "Hands in pockets",
+        "ru": "Руки в карманах"
+      },
+      "family": "hands-gesture",
+      "description": "POSE: both hands pushed deep into side pockets, shoulders slightly raised and rolled forward, weight on one leg with the other knee softly bent, head level or dipped a little, gaze direct yet casual, tension held in the shoulders; no stiff straight arms or crossed anatomy.",
+      "when": "Cool, understated songs of indifference, swagger and easy confidence.",
+      "colours": [
+        "#2F3135",
+        "#6E7378",
+        "#B8B2A8"
+      ],
+      "explanation": {
+        "en": "Hands tucked into pockets with raised shoulders and shifted weight: it gives the figure a casual, cool and slightly guarded ease.",
+        "ru": "Руки глубоко в карманах, плечи слегка приподняты, вес на одной ноге: фигура получает небрежную, холодноватую и чуть закрытую непринуждённость."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:waist"
+      ]
+    },
+    {
+      "key": "holding-something-small",
+      "type": "pose",
+      "label": {
+        "en": "Holding something small",
+        "ru": "В руках что-то маленькое"
+      },
+      "family": "hands-gesture",
+      "description": "POSE: both hands cupped together close to the chest, fingers curled gently around a small unseen thing, elbows tucked in, head bowed with the gaze lowered onto it, shoulders softly rounded, tension held in the careful fingers; no clenched grip or hidden hands.",
+      "when": "Tender songs about a keepsake, a fragile hope or a secret kept close.",
+      "colours": [
+        "#3F3A38",
+        "#97877B",
+        "#DACDBF"
+      ],
+      "explanation": {
+        "en": "Cupped hands hold something small against the chest while the gaze drops to it: the picture turns tender, careful and private.",
+        "ru": "Ладони сложены у груди и бережно держат что-то маленькое, взгляд опущен на него: кадр становится нежным, осторожным и очень личным."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    },
+    {
+      "key": "arms-crossed",
+      "type": "pose",
+      "label": {
+        "en": "Arms crossed",
+        "ru": "Руки скрещены"
+      },
+      "family": "hands-gesture",
+      "description": "POSE: arms crossed firmly over the chest with the hands tucked at the elbows, shoulders squared and level, weight planted evenly, chin held level, a guarded steady gaze straight ahead, tension held across the forearms; no slouch, no raised fists and no distorted limbs.",
+      "when": "Defiant, wary and self-protective songs; a hero holding their ground.",
+      "colours": [
+        "#2E2F33",
+        "#767A80",
+        "#C3BDB3"
+      ],
+      "explanation": {
+        "en": "Folded arms, level chin and a steady stare: the figure looks guarded, firm and unmoved, as if refusing to give ground.",
+        "ru": "Скрещённые на груди руки, ровный подбородок и твёрдый взгляд: фигура выглядит закрытой, непреклонной и не готовой отступить."
+      },
+      "needs": [
+        "subject:person",
+        "crop:min:bust"
+      ]
+    }
+  ]
+}
