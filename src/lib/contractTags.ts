@@ -59,3 +59,40 @@ export function firstProblem(tags: readonly string[]): { tag: string; problem: T
   }
   return null
 }
+
+/**
+ * The tags the picture itself says (v0.205), as `cover::read::picture_tags`
+ * writes them - who it is of, how much of them shows, whether its ground is
+ * a scene or flat, whether a title is lettered and where it stands - with a
+ * crop said the way a need reads it, as the least or the most that shows.
+ * What a style needs or cannot sit beside is mostly one of these; what it
+ * gives is never what the picture already says.
+ */
+export const PICTURE_TAGS: readonly string[] = [
+  'subject:person',
+  'subject:object',
+  'subject:none',
+  'crop:min:head',
+  'crop:min:bust',
+  'crop:min:waist',
+  'crop:min:full',
+  'crop:max:detail',
+  'crop:max:head',
+  'crop:max:bust',
+  'scenery:yes',
+  'scenery:flat',
+  'title:present',
+  'depth:front',
+  'depth:middle',
+  'depth:back',
+]
+
+/** What the other styles give, in order and once each: the words a contract
+ *  meets them in (v0.205). A tag nobody gives is met by nothing, so a need
+ *  spelled a little apart from one given - `colour:mono` beside `color:mono`
+ *  - never holds. */
+export function givenByOthers(
+  contracts: readonly ({ provides?: readonly string[] } | null | undefined)[],
+): string[] {
+  return [...new Set(contracts.flatMap((one) => normalTags(one?.provides ?? [])))].sort()
+}

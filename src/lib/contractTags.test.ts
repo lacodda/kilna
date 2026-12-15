@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { NAMESPACES, firstProblem, normalTags, tagProblem } from './contractTags'
+import {
+  NAMESPACES,
+  PICTURE_TAGS,
+  firstProblem,
+  givenByOthers,
+  normalTags,
+  tagProblem,
+} from './contractTags'
 
 /* The same tags `cover::contract`'s test holds good and bad. */
 describe('a tag of a contract', () => {
@@ -37,5 +44,22 @@ describe('a tag of a contract', () => {
   it('names the namespaces the picture itself speaks, each one a tag can hold', () => {
     expect(NAMESPACES).toEqual(['subject', 'crop', 'scenery', 'title', 'camera', 'color', 'depth'])
     for (const space of NAMESPACES) expect(tagProblem(`${space}:full`)).toBeNull()
+  })
+})
+
+describe('what the other styles give (v0.205)', () => {
+  it('is said once each, in order, in the words a contract keeps', () => {
+    expect(
+      givenByOthers([
+        { provides: ['color:mono', ' Camera:Static '] },
+        null,
+        {},
+        { provides: ['color:mono', 'mood:rain'] },
+      ]),
+    ).toEqual(['camera:static', 'color:mono', 'mood:rain'])
+  })
+
+  it('offers nothing of the picture a well-formed contract could not hold', () => {
+    expect(PICTURE_TAGS.filter((tag) => tagProblem(tag) !== null)).toEqual([])
   })
 })

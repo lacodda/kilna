@@ -1982,6 +1982,9 @@
       "conflicts": "Cannot sit beside",
       "placeholder": "namespace:value, then Enter",
       "remove": "Remove {{tag}}",
+      "fromPicture": "The picture says:",
+      "fromStyles": "Other styles give:",
+      "add": "Add {{tag}}",
       "problem": {
         "shape": "“{{tag}}” is not a tag: write namespace:value in lower-case letters, digits and dashes. The contract keeps its last words until it is one.",
         "crop": "“{{tag}}” is no crop: a crop is detail, head, bust, waist or full, as crop:X, crop:min:X or crop:max:X."

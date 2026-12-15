@@ -1,13 +1,14 @@
 import { BrickToggles } from '@/features/styles/BrickToggles'
 import { useExplainPhrases } from '@/features/styles/useExplainPhrases'
 import { halfOfType, halvesOf } from '@/lib/phrases'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye, GitCompare, RotateCcw, Sparkles, Trash2, X } from 'lucide-react'
 import { deleteStyleBrick, restoreStyleBrick, startStyleTask } from '@/lib/api/styles'
 import type { StyleBrick, StyleBrickStatus, StyleType } from '@/lib/api/types'
 import { wordsOfBrick, wordsOfShipped } from '@/lib/brickWords'
+import { givenByOthers } from '@/lib/contractTags'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -89,6 +90,12 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
       bricks
         .filter((one) => one.type_key === typeKey && one.id !== brick.id)
         .flatMap((one) => [one.name, styleName(one)]),
+    [bricks, brick.id],
+  )
+  // What the other styles of the space give, for the contract's boxes to
+  // offer in their words (v0.205).
+  const given = useMemo(
+    () => givenByOthers(bricks.filter((one) => one.id !== brick.id).map((one) => one.contract)),
     [bricks, brick.id],
   )
   const holdKey = useCallback(
@@ -527,7 +534,11 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
         {/* What it needs, gives and cannot sit beside in a picture (v0.175):
             a phrase is no picture, and has none. */}
         {form_ !== 'phrase' && (
-          <ContractField value={form.contract} onChange={(contract) => edit({ contract }, true)} />
+          <ContractField
+            value={form.contract}
+            onChange={(contract) => edit({ contract }, true)}
+            given={given}
+          />
         )}
 
         <Field label={t('styles.hint')} help={t('styles.hintHint')}>
