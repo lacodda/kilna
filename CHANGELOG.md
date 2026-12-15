@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.201.0] - 2026-12-15
+
+### Features
+- Free the disk by rules, and work on several files at once
+
+### Refactoring
+- Keep the one-file preview inside its module
+
+### Testing
+- Type the timer calls the offload test reads
+
 ## [0.200.0] - 2026-12-15
 
 ### Bug Fixes
