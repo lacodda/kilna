@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.202.0] - 2026-12-15
+
+### Features
+- Carry files out and between folders, find and paste them
+
+### Testing
+- Skip the window Tauri hands a command
+
 ## [0.201.0] - 2026-12-15
 
 ### Features
