@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.200.0] - 2026-12-15
+
+### Bug Fixes
+- Keep the palette's list while a query is being answered
+
+### Features
+- Let an agent say no mark, star an idea and read what worked
+
 ## [0.199.0] - 2026-12-15
 
 ### Bug Fixes
