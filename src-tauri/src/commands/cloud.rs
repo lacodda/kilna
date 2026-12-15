@@ -23,6 +23,7 @@ use crate::cloud::carry::{self, Following};
 use crate::cloud::marks::{self, WorkCloud};
 use crate::cloud::queue::{self, Direction, Transfer};
 use crate::cloud::stock::{self, Stock};
+use crate::cloud::storage::{self, FileStorage};
 use crate::cloud::{files_under, place_of, record};
 use crate::error::{Error, Result};
 use crate::folder;
@@ -52,6 +53,13 @@ static NUDGE: (Mutex<bool>, Condvar) = (Mutex::new(false), Condvar::new());
 /// How long the runner rests when nothing waits, before it looks again by
 /// itself.
 const REST: Duration = Duration::from_secs(60);
+
+/// How often the runner looks for releases whose files must come back
+/// before they go out (v0.201, task 3207).
+const DUE_EVERY: Duration = Duration::from_secs(10 * 60);
+
+/// The space the runner last looked at for releases due, and when.
+static DUE_LOOKED: Mutex<Option<(PathBuf, Instant)>> = Mutex::new(None);
 
 /// Whether a transfer is under way: what keeps the window from closing
 /// without a word.
@@ -131,6 +139,9 @@ fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
             *woken = Some(space.clone());
         }
         let profile_id = active(&conn)?;
+        if ask_due(&state, &conn, &space, &profile_id) {
+            told(app);
+        }
         let Some(transfer) = queue::next(&conn, &profile_id)? else {
             return Ok(false);
         };
@@ -217,6 +228,36 @@ fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
     drop(conn);
     told(app);
     Ok(true)
+}
+
+/// Ask the cloud for the files of releases about to go out, once the space
+/// is opened and every [`DUE_EVERY`] after. Whether anything was asked for.
+/// A failure is said in the log and tried again next time: it must not stop
+/// the queue.
+fn ask_due(state: &AppState, conn: &rusqlite::Connection, space: &Path, profile_id: &str) -> bool {
+    let Ok(mut looked) = DUE_LOOKED.lock() else {
+        return false;
+    };
+    if looked
+        .as_ref()
+        .is_some_and(|(at, when)| at == space && when.elapsed() < DUE_EVERY)
+    {
+        return false;
+    }
+    *looked = Some((space.to_path_buf(), Instant::now()));
+    drop(looked);
+    let at = crate::time::now();
+    let asked = (|| -> Result<Vec<String>> {
+        let config = crate::profile::config_for(conn, profile_id)?;
+        crate::cloud::due::ask(conn, &config, profile_id, &state.media_dir()?, &at, &at)
+    })();
+    match asked {
+        Ok(asked) => !asked.is_empty(),
+        Err(cause) => {
+            crate::log::warn("cloud", &format!("could not ask for releases due: {cause}"));
+            false
+        }
+    }
 }
 
 /// The space's plugin, ready to keep files - or why it cannot: a plugin
@@ -566,6 +607,21 @@ pub fn cloud_take_stock(
     drop(conn);
     told(&app);
     Ok(stock)
+}
+
+/// What the open space's files take, on the disk and in the cloud, and what
+/// its rules would free now (v0.201, tasks 3205 and 3206). On a connection
+/// of its own: every work's folder is read, and the commands go on meanwhile.
+#[tauri::command(async)]
+pub fn storage_summary(state: State<'_, AppState>) -> Result<FileStorage> {
+    let media = state.media_dir()?;
+    let conn = state
+        .alongside()
+        .open()
+        .ok_or_else(|| Error::refused("storage.unreadable"))?;
+    let profile_id = active(&conn)?;
+    let config = crate::profile::config_for(&conn, &profile_id)?;
+    storage::read(&conn, &config, &profile_id, &media, &crate::time::now())
 }
 
 /// The transfers of the open space, in the order they go, the one in hand

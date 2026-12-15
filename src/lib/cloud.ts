@@ -1,5 +1,6 @@
 import { fileSrc } from '@/lib/api/assets'
-import type { CloudMark, CloudPreview, Transfer, WorkCloud } from '@/lib/api/types'
+import { cloudSend } from '@/lib/api/cloud'
+import type { CloudAsked, CloudMark, CloudPreview, Transfer, WorkCloud } from '@/lib/api/types'
 import { categoryOf, type FileEntry } from '@/lib/fileList'
 import { extensionOf, mediaKindOf } from '@/lib/media'
 
@@ -15,6 +16,11 @@ const PREVIEW_SIDE = 400
 
 /** How long a picture is waited for before the file is freed without one. */
 const PATIENCE = 15_000
+
+/** How many pictures are drawn at once when many files are freed together
+ *  (v0.201): every clip opened decodes a frame, and forty at once stall the
+ *  window. */
+const DRAWN_TOGETHER = 4
 
 /** A path as one place: the same file however its separators run, and in
  *  any case on Windows, whose disks do not tell `A` from `a`. */
@@ -185,4 +191,27 @@ async function drawn(
     canvas.toBlob(resolve, 'image/jpeg', 0.82),
   )
   return blob === null ? null : new Uint8Array(await blob.arrayBuffer())
+}
+
+/** The pictures of many files, drawn a few at a time (v0.201); a file the
+ *  window cannot draw has none. */
+export async function previewsOf(paths: readonly string[]): Promise<CloudPreview[]> {
+  const drawn: CloudPreview[] = []
+  let next = 0
+  const draw = async () => {
+    for (let path = paths[next++]; path !== undefined; path = paths[next++]) {
+      const preview = await previewOf(path)
+      if (preview !== null) drawn.push(preview)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(DRAWN_TOGETHER, paths.length) }, draw))
+  return drawn
+}
+
+/** Send files to the cloud and free their places once they are there, each
+ *  with the picture it is drawn by from then on (v0.201): what a selection
+ *  and the space's rules free. */
+export async function freeFiles(paths: readonly string[], language: string): Promise<CloudAsked> {
+  const previews = await previewsOf(paths)
+  return cloudSend({ paths: [...paths], free: true, previews, language })
 }

@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core'
 import type {
   CloudAsked,
   CloudSend,
+  FileStorage,
   Stock,
   StorageOffer,
   Transfer,
@@ -45,3 +46,6 @@ export const cloudTransfers = () => invoke<Transfer[]>('cloud_transfers')
 export const cloudCancel = (id: string) => invoke<void>('cloud_cancel', { id })
 /** Every failed transfer waits again; answers how many. */
 export const cloudRetry = () => invoke<number>('cloud_retry')
+/** What the space's files take on the disk and in the cloud, and what its
+ *  rules would free now (v0.201). Every work's folder is read: seconds. */
+export const storageSummary = () => invoke<FileStorage>('storage_summary')

@@ -204,6 +204,18 @@ pub fn rename_work_file(
     crate::actions::file::rename(&state.conn(), &work_id, &path, &name)
 }
 
+/// Move files of a work's folder into a folder inside it, made when it is
+/// not there (v0.201): one gesture, one undo. Answers with how many moved.
+#[tauri::command(async)]
+pub fn move_work_files(
+    state: State<'_, AppState>,
+    work_id: String,
+    paths: Vec<String>,
+    into: String,
+) -> Result<usize> {
+    crate::actions::file::move_into(&state.conn(), &work_id, &paths, &into)
+}
+
 /// The files of a work's folder a missing file of it may be now: called
 /// what it was, a copy's ` (2)` given or taken away (v0.189).
 #[tauri::command(async)]

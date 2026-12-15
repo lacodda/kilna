@@ -81,6 +81,18 @@ pub fn choose_cover_file(
     actions::asset::choose_cover_file(&state.conn(), &media, &work_id, &path)
 }
 
+/// Record pictures of a work's folder as candidates for its cover, where
+/// they lie (v0.201): one gesture, one undo. Answers with how many.
+#[tauri::command]
+pub fn mark_candidates(
+    state: State<'_, AppState>,
+    work_id: String,
+    paths: Vec<String>,
+) -> Result<usize> {
+    let media = state.media_dir()?;
+    actions::asset::mark_candidates(&state.conn(), &media, &work_id, &paths)
+}
+
 /// Point a record whose file went missing at the file it is now (v0.189).
 #[tauri::command]
 pub fn relink_asset(state: State<'_, AppState>, id: String, path: String) -> Result<Asset> {

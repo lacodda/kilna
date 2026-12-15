@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { open } from '@tauri-apps/plugin-dialog'
@@ -21,14 +21,15 @@ import {
   chooseCover,
   chooseCoverFile,
   detachAsset,
+  markCandidates,
   moveAssetToFolder,
   relinkAsset,
   renameAsset,
 } from '@/lib/api/assets'
-import { renameWorkFile, trashFolderFile } from '@/lib/api/folders'
+import { moveWorkFiles, renameWorkFile, trashFolderFile } from '@/lib/api/folders'
 import { cloudCancel, cloudFetch, cloudRetry, cloudSend } from '@/lib/api/cloud'
 import i18n from '@/i18n'
-import { isGhost, isPending, previewOf, withCloud } from '@/lib/cloud'
+import { isGhost, isPending, previewsOf, withCloud } from '@/lib/cloud'
 import { formatBytes } from '@/lib/format'
 import type { Asset, Work, WorkFolder } from '@/lib/api/types'
 import { updateWork } from '@/lib/api/works'
@@ -74,7 +75,9 @@ import { carryJustEnded, pressPicture, useCarry } from '@/features/work/coverCar
 import type { RowAction } from '@/components/RowMenu'
 import { useBringing } from '@/components/useBringing'
 import { NamingDialog } from '@/features/work/tabs/files/NamingDialog'
-import { FileEntries } from '@/features/work/tabs/files/FileEntries'
+import { FileEntries, type Choosing } from '@/features/work/tabs/files/FileEntries'
+import { SelectionBar, type Batch } from '@/features/work/tabs/files/FileSelection'
+import { isTypingTarget } from '@/components/ui/shortcut'
 import { CoverPicker, FindFile } from '@/features/work/tabs/files/FileDialogs'
 import { FileViewer } from '@/features/work/tabs/files/FileViewer'
 import { FilesToolbar } from '@/features/work/tabs/files/FilesToolbar'
@@ -153,7 +156,51 @@ export function FilesTab({ work }: Props) {
     [files.data, cloud, transfers],
   )
   const groups = arrange(entries, look)
+  const shown = groups.flatMap((group) => group.entries)
   const worn = entries.find((entry) => entry.roles.includes('cover'))
+
+  // The files chosen to do something to all at once (v0.201), by key, and
+  // the one a Shift press runs from. Another work starts with none; a file
+  // the filter hides is not acted on, chosen or not.
+  const [picked, setPicked] = useState<Picked>({ work: work.id, keys: NONE, anchor: null })
+  if (picked.work !== work.id) setPicked({ work: work.id, keys: NONE, anchor: null })
+  const chosen = shown.filter((entry) => picked.keys.has(entry.key))
+  const clearChoice = () => setPicked({ work: work.id, keys: NONE, anchor: null })
+  const choose = (entry: FileEntry, how: Choosing) => {
+    const next = new Set(picked.keys)
+    const from = shown.findIndex((one) => one.key === picked.anchor)
+    const to = shown.findIndex((one) => one.key === entry.key)
+    if (how === 'range' && from !== -1 && to !== -1) {
+      const [low, high] = from < to ? [from, to] : [to, from]
+      // The anchor's own state decides the run, as in the catalogue: from a
+      // chosen file it chooses, from one let go of it lets go.
+      const adding = picked.anchor !== null && picked.keys.has(picked.anchor)
+      for (const one of shown.slice(low, high + 1)) {
+        if (adding) next.add(one.key)
+        else next.delete(one.key)
+      }
+      setPicked({ ...picked, keys: next })
+      return
+    }
+    if (!next.delete(entry.key)) next.add(entry.key)
+    setPicked({ work: work.id, keys: next, anchor: entry.key })
+  }
+  // Ctrl+A chooses every file shown, Escape lets them go - by the key's
+  // place, so a Russian layout's Ф is the same A (v0.201).
+  const onChoiceKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
+    if (isTypingTarget(event.target)) return
+    const command = event.ctrlKey || event.metaKey
+    if (event.code === 'KeyA' && command && !event.altKey && !event.shiftKey) {
+      event.preventDefault()
+      setPicked({ work: work.id, keys: new Set(shown.map((one) => one.key)), anchor: null })
+    } else if (event.key === 'Escape' && picked.keys.size > 0) {
+      event.preventDefault()
+      clearChoice()
+    }
+  }
+  const [moving, setMoving] = useState(false)
+  const [binningChosen, setBinningChosen] = useState(false)
   const pictures = entries.filter(
     (entry) => entry.category === 'image' && entry.missing !== true && !isGhost(entry),
   )
@@ -294,11 +341,7 @@ export function FilesTab({ work }: Props) {
   // there - with the picture it is known by from then on, drawn here.
   const send = useAppMutation({
     mutationFn: async ({ sent, free }: { sent: FileEntry[]; free: boolean }) => {
-      const previews = free
-        ? (await Promise.all(sent.map((entry) => previewOf(entry.path)))).flatMap((preview) =>
-            preview === null ? [] : [preview],
-          )
-        : []
+      const previews = free ? await previewsOf(sent.map((entry) => entry.path)) : []
       return cloudSend({
         paths: sent.map((entry) => entry.path),
         free,
@@ -338,6 +381,68 @@ export function FilesTab({ work }: Props) {
     mutationFn: cloudRetry,
     failure: 'cloud.retryFailed',
     refresh: [keys.cloudTransfers],
+  })
+
+  // Pictures of the folder chosen together, recorded where they lie as
+  // candidates for the cover (v0.201): one undo lets them go.
+  const markChosen = useAppMutation({
+    mutationFn: (sent: FileEntry[]) =>
+      markCandidates(
+        work.id,
+        sent.map((entry) => entry.path),
+      ),
+    failure: 'files.select.candidatesFailed',
+    onSuccess: (count) => {
+      clearChoice()
+      announceEdited({
+        client,
+        message: t('files.select.marked', { count }),
+        refresh: [...settled, keys.journal],
+      })
+    },
+  })
+
+  // Files chosen together, moved into a folder inside the work's (v0.201):
+  // made when it is not there, and one undo takes them all back.
+  const moveChosen = useAppMutation({
+    mutationFn: ({ sent, into }: { sent: FileEntry[]; into: string }) =>
+      moveWorkFiles(
+        work.id,
+        sent.map((entry) => entry.path),
+        into,
+      ),
+    failure: 'files.select.moveFailed',
+    onSuccess: (count, { into }) => {
+      clearChoice()
+      setMoving(false)
+      announceEdited({
+        client,
+        message: t('files.select.moved', { count, folder: into }),
+        refresh: [...settled, ...refresh.finishedFile(work.id), keys.journal],
+      })
+    },
+  })
+
+  // Files chosen together, to the system's recycle bin one after another:
+  // what went before a failure stays gone, and the list says so.
+  const binChosen = useAppMutation({
+    mutationFn: async (sent: FileEntry[]) => {
+      try {
+        for (const entry of sent) await trashFolderFile(work.id, entry.relative ?? '')
+      } catch (cause) {
+        setBinningChosen(false)
+        for (const key of settled) void client.invalidateQueries({ queryKey: key })
+        throw cause
+      }
+      return sent.length
+    },
+    failure: 'files.menu.toBinFailed',
+    refresh: [...settled, ...refresh.finishedFile(work.id)],
+    onSuccess: (count) => {
+      setBinningChosen(false)
+      clearChoice()
+      say.ok(t('files.select.binned', { count }))
+    },
   })
 
   // A file whose record lost it, found again (v0.189).
@@ -423,6 +528,34 @@ export function FilesTab({ work }: Props) {
     !isGhost(entry) &&
     (entry.category === 'video' || entry.category === 'audio') &&
     !entry.roles.includes('finished')
+
+  // What the files chosen together can have done to them: each gesture the
+  // files of the choice it fits, the way each file's own menu offers it.
+  const here = (entry: FileEntry) =>
+    entry.lies === 'folder' && entry.missing !== true && !isGhost(entry)
+  const batch: Batch = {
+    send: chosen.filter(
+      (entry) =>
+        cloud?.on === true && here(entry) && !isPending(entry.transfer) && entry.cloud !== 'up',
+    ),
+    free: chosen.filter((entry) => canFree(entry, cloud?.on === true)),
+    candidates: covered
+      ? chosen.filter(
+          (entry) => here(entry) && entry.category === 'image' && entry.asset === undefined,
+        )
+      : [],
+    // A file the cloud has a copy of stays where it is: its copy there keeps
+    // the place it went up from.
+    move:
+      folder?.state === 'found'
+        ? chosen.filter(
+            (entry) => here(entry) && entry.cloud === undefined && !isPending(entry.transfer),
+          )
+        : [],
+    bin: chosen.filter((entry) => here(entry) && entry.relative !== undefined),
+  }
+  const batchBusy =
+    send.isPending || markChosen.isPending || moveChosen.isPending || binChosen.isPending
 
   // A file the work had already, looked at where it lies in the list.
   const showThere = ({ path }: AlreadyThere) => {
@@ -738,7 +871,36 @@ export function FilesTab({ work }: Props) {
             fetching={files.isFetching}
             onRefresh={() => void files.refetch()}
           />
-          {!empty && <FilesToolbar look={look} onChange={arrangeAs} counts={counts} />}
+          {!empty &&
+            (chosen.length > 0 ? (
+              <div className="w-full" onKeyDown={onChoiceKeys}>
+                <SelectionBar
+                  chosen={chosen}
+                  shown={shown.length}
+                  batch={batch}
+                  busy={batchBusy}
+                  onAll={() =>
+                    setPicked({
+                      work: work.id,
+                      keys: new Set(shown.map((one) => one.key)),
+                      anchor: null,
+                    })
+                  }
+                  onClear={clearChoice}
+                  onSend={() =>
+                    send.mutate({ sent: batch.send, free: false }, { onSuccess: clearChoice })
+                  }
+                  onFree={() =>
+                    send.mutate({ sent: batch.free, free: true }, { onSuccess: clearChoice })
+                  }
+                  onCandidates={() => markChosen.mutate(batch.candidates)}
+                  onMove={() => setMoving(true)}
+                  onBin={() => setBinningChosen(true)}
+                />
+              </div>
+            ) : (
+              <FilesToolbar look={look} onChange={arrangeAs} counts={counts} />
+            ))}
         </div>
       }
     >
@@ -758,32 +920,36 @@ export function FilesTab({ work }: Props) {
         ) : groups.length === 0 ? (
           <Said>{t('files.noneOfThese')}</Said>
         ) : (
-          <FileEntries
-            groups={groups}
-            view={look.view}
-            sort={look}
-            onSort={(sorted) => arrangeAs({ ...look, ...sorted })}
-            pathHeadings
-            headingOf={headingOf}
-            headingAction={headingAction}
-            onOpen={openEntry}
-            openLabel={openLabel}
-            menu={menuOf}
-            playing={player?.selected}
-            whereOf={whereOf}
-            actions={actionsOf}
-            onPress={
-              covered
-                ? (entry, event) =>
-                    pressPicture(event, {
-                      workId: work.id,
-                      name: entry.name,
-                      path: entry.path,
-                      wear: () => wear.mutate(entry),
-                    })
-                : undefined
-            }
-          />
+          <div onKeyDown={onChoiceKeys}>
+            <FileEntries
+              groups={groups}
+              selected={picked.keys}
+              onSelect={choose}
+              view={look.view}
+              sort={look}
+              onSort={(sorted) => arrangeAs({ ...look, ...sorted })}
+              pathHeadings
+              headingOf={headingOf}
+              headingAction={headingAction}
+              onOpen={openEntry}
+              openLabel={openLabel}
+              menu={menuOf}
+              playing={player?.selected}
+              whereOf={whereOf}
+              actions={actionsOf}
+              onPress={
+                covered
+                  ? (entry, event) =>
+                      pressPicture(event, {
+                        workId: work.id,
+                        name: entry.name,
+                        path: entry.path,
+                        wear: () => wear.mutate(entry),
+                      })
+                  : undefined
+              }
+            />
+          </div>
         )}
         {files.data?.truncated === true && (
           <Said>
@@ -907,6 +1073,31 @@ export function FilesTab({ work }: Props) {
         onConfirm={() => send.mutate({ sent: freeable, free: true })}
       />
 
+      <PromptDialog
+        open={moving}
+        onOpenChange={setMoving}
+        title={t('files.select.moveTitle', { count: batch.move.length })}
+        label={t('files.select.moveLabel')}
+        description={t('files.select.moveBody')}
+        initialValue=""
+        confirmLabel={t('files.select.moveConfirm')}
+        onSubmit={(into) => {
+          if (into.trim() !== '') moveChosen.mutate({ sent: batch.move, into: into.trim() })
+        }}
+      />
+
+      {/* Asked, as for one file: they leave the folder for the system's
+          recycle bin, which kilna's own undo does not reach. */}
+      <ConfirmAction
+        open={binningChosen}
+        onOpenChange={setBinningChosen}
+        title={t('files.select.binTitle', { count: batch.bin.length })}
+        description={t('files.select.binBody', { count: batch.bin.length })}
+        actionLabel={t('files.menu.toBinConfirm')}
+        pending={binChosen.isPending}
+        onConfirm={() => binChosen.mutate(batch.bin)}
+      />
+
       {/* Asked, because it leaves the folder: to the system's recycle bin,
           where it can be brought back from - kilna's own undo does not
           reach a file on disk. */}
@@ -926,6 +1117,16 @@ export function FilesTab({ work }: Props) {
     </Frame>
   )
 }
+
+/** The files chosen, and the one a Shift press runs from. */
+interface Picked {
+  work: string
+  keys: ReadonlySet<string>
+  anchor: string | null
+}
+
+/** No file chosen. */
+const NONE: ReadonlySet<string> = new Set()
 
 /**
  * Whether a file's place on the disk can be freed: a file of the work's

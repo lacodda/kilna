@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import type { ProfileConfig } from '@/lib/api/types'
+import type { CloudSend, FileStorage, ProfileConfig } from '@/lib/api/types'
 import { keepProfileDraft } from '@/lib/profileDraft'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
@@ -236,6 +236,8 @@ describe("the space's cloud (v0.193)", () => {
       plugin: 'kilna-plugin-mega',
       folder: '/kilna/Dawn Chorus',
       freed: 'delete',
+      rules: [],
+      automatic: false,
     })
   })
 
@@ -244,7 +246,13 @@ describe("the space's cloud (v0.193)", () => {
       ...workspace.profile.config,
       files: {
         ...filesConfig(),
-        cloud: { plugin: 'kilna-plugin-mega', folder: '/kilna/Dawn Chorus', freed: 'recycleBin' },
+        cloud: {
+          plugin: 'kilna-plugin-mega',
+          folder: '/kilna/Dawn Chorus',
+          freed: 'recycleBin',
+          rules: [],
+          automatic: false,
+        },
       },
     }
     backend = mockBackend({
@@ -295,5 +303,137 @@ describe("the space's cloud (v0.193)", () => {
       }),
     )
     await waitFor(() => expect(backend.argsOf('cloud_retry')).toHaveLength(1))
+  })
+})
+
+describe('what the files take, and what leaves the disk (v0.201)', () => {
+  const PLACE = {
+    plugin: 'kilna-plugin-mega',
+    folder: '/kilna/Dawn Chorus',
+    freed: 'recycleBin' as const,
+  }
+  const tally = (files: number, bytes: number) => ({ files, bytes })
+  const STORAGE: FileStorage = {
+    root: true,
+    here: tally(40, 9_000_000_000),
+    up: tally(12, 2_000_000_000),
+    only_there: tally(5, 1_000_000_000),
+    heaviest: [
+      {
+        work_id: 'w-harbour',
+        title: 'Harbour lights',
+        kind: 'video',
+        here: tally(10, 4_000_000_000),
+        only_there: tally(2, 500_000_000),
+      },
+    ],
+    offload: {
+      works: [
+        {
+          work_id: 'w-harbour',
+          title: 'Harbour lights',
+          kind: 'video',
+          files: [
+            {
+              path: 'D:\\media\\h\\raw\\take-1.wav',
+              relative: 'raw/take-1.wav',
+              size: 3_000_000_000,
+              up: false,
+            },
+            {
+              path: 'D:\\media\\h\\raw\\take-2.wav',
+              relative: 'raw/take-2.wav',
+              size: 1_000_000_000,
+              up: true,
+            },
+          ],
+        },
+      ],
+      total: tally(2, 4_000_000_000),
+      to_send: tally(1, 3_000_000_000),
+    },
+    disk: { free: 50_000_000_000, total: 500_000_000_000 },
+  }
+
+  const withCloud = (
+    rules: ProfileConfig['files'] extends infer F
+      ? F extends { cloud: { rules: infer R } }
+        ? R
+        : never
+      : never,
+  ) => {
+    workspace.profile.config = {
+      ...workspace.profile.config,
+      files: { ...filesConfig(), cloud: { ...PLACE, rules, automatic: false } },
+    }
+  }
+
+  it('adds a rule for the raw folder, says it in words, and saves it with the profile', async () => {
+    await open()
+    const cloud = screen.getByRole('region', { name: en.cloudSettings.title })
+    const automatic = within(cloud).getByRole('checkbox', { name: en.storage.rules.automatic })
+    expect(automatic, 'nothing to keep by itself without a rule').toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+
+    fireEvent.click(within(cloud).getByRole('button', { name: en.storage.rules.add }))
+    const rules = within(cloud).getByRole('list', { name: en.storage.rules.title })
+    expect(rules).toHaveTextContent(
+      en.storage.rules.said_other
+        .replace('{{which}}', en.storage.rules.anyStatus)
+        .replace('{{count}}', '30')
+        .replace('{{where}}', 'raw'),
+    )
+    fireEvent.click(within(rules).getByRole('checkbox', { name: 'Released' }))
+    fireEvent.click(automatic)
+
+    const files = await save()
+    expect(files.cloud?.rules).toEqual([
+      { statuses: ['released'], after_days: 30, folders: ['raw'] },
+    ])
+    expect(files.cloud?.automatic).toBe(true)
+  })
+
+  it('says what the files take, the heaviest works, and frees what the rules name on a press', async () => {
+    withCloud([{ statuses: ['released'], after_days: 30, folders: ['raw'] }])
+    backend = mockBackend({
+      ...answersFor(workspace),
+      storage_summary: () => STORAGE,
+      cloud_send: () => ({ count: 2, bytes: 4_000_000_000, skipped: [] }),
+    })
+    await open()
+    const storage = screen.getByRole('region', { name: en.storage.title })
+    const figures = await within(storage).findByLabelText(en.storage.figures)
+    expect(figures).toHaveTextContent(en.storage.tally.here)
+    expect(figures).toHaveTextContent('40 files')
+    expect(within(storage).getByRole('link', { name: 'Harbour lights' })).toHaveAttribute(
+      'href',
+      '/works/w-harbour/files',
+    )
+    expect(within(storage).getByRole('status')).toHaveTextContent(/1 work/)
+
+    fireEvent.click(within(storage).getByRole('button', { name: en.storage.showWhat }))
+    const what = within(storage).getByRole('list', { name: en.storage.what })
+    expect(within(what).getByText('raw/take-1.wav')).toBeVisible()
+    expect(within(what).getByText(en.storage.upAlready)).toBeVisible()
+
+    fireEvent.click(within(storage).getByRole('button', { name: /^Free .* now$/ }))
+    await waitFor(() => expect(backend.argsOf('cloud_send')).toHaveLength(1))
+    const [{ request }] = backend.argsOf('cloud_send') as [{ request: CloudSend }]
+    expect(request.paths).toEqual([
+      'D:\\media\\h\\raw\\take-1.wav',
+      'D:\\media\\h\\raw\\take-2.wav',
+    ])
+    expect(request.free).toBe(true)
+  })
+
+  it('frees nothing while the space has no rule, and says where one is added', async () => {
+    withCloud([])
+    backend = mockBackend({ ...answersFor(workspace), storage_summary: () => STORAGE })
+    await open()
+    const storage = screen.getByRole('region', { name: en.storage.title })
+    expect(await within(storage).findByText(en.storage.noRules)).toBeVisible()
+    expect(within(storage).queryByRole('button', { name: /^Free .* now$/ })).toBeNull()
   })
 })

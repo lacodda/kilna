@@ -213,6 +213,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::cloud::marks::WorkCloud,
         kilna_lib::cloud::queue::Transfer,
         kilna_lib::cloud::stock::Stock,
+        kilna_lib::cloud::storage::FileStorage,
         kilna_lib::commands::cloud::StorageOffer,
         kilna_lib::commands::cloud::CloudSend,
         kilna_lib::commands::cloud::CloudAsked,

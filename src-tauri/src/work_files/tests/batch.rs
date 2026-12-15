@@ -1,0 +1,130 @@
+//! Several files of a work at once (v0.201, task 3208): moved into a folder
+//! inside the work's, or marked as candidates for its cover - each one
+//! gesture, taken back by one undo.
+
+use super::*;
+
+fn text(path: &Path) -> String {
+    path.to_string_lossy().into_owned()
+}
+
+/// Files move into a folder inside the work's, made for them: their rows
+/// follow, and so does the finished file the work was said to be. One undo
+/// puts them all back.
+#[test]
+fn files_move_into_a_folder_with_their_rows_and_come_back_on_undo() {
+    let at = place();
+    let still = at.lay("still.png", b"one");
+    let take = at.lay("take.mov", b"two");
+    let finished = at.lay("final.mp4", b"three");
+    let record = at.attach(&still, asset::CANDIDATE);
+    crate::actions::work::update(
+        &at.conn,
+        &at.work.id,
+        crate::work::WorkPatch {
+            file: Some(Some("final.mp4".into())),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+
+    let moved = crate::actions::file::move_into(
+        &at.conn,
+        &at.work.id,
+        &[text(&still), text(&take), text(&finished)],
+        "old/takes",
+    )
+    .unwrap();
+
+    assert_eq!(moved, 3);
+    let into = at.folder.join("old").join("takes");
+    assert!(!still.exists() && !take.exists() && !finished.exists());
+    assert!(into.join("still.png").is_file() && into.join("take.mov").is_file());
+    let row = crate::asset::get(&at.conn, &record.id).unwrap().unwrap();
+    assert!(folder::same_place(
+        Path::new(&row.path),
+        &into.join("still.png")
+    ));
+    let work = crate::work::get(&at.conn, &at.work.id).unwrap().unwrap();
+    assert_eq!(work.file.as_deref(), Some("old/takes/final.mp4"));
+
+    let offer = crate::undo::last(&at.conn).unwrap().expect("offered");
+    assert_eq!(offer.action, "undo.file.moveAll");
+    crate::undo::undo(&at.conn, &offer.operation_id).unwrap();
+    assert!(still.is_file() && take.is_file() && finished.is_file());
+    let row = crate::asset::get(&at.conn, &record.id).unwrap().unwrap();
+    assert!(folder::same_place(Path::new(&row.path), &still));
+    let work = crate::work::get(&at.conn, &at.work.id).unwrap().unwrap();
+    assert_eq!(work.file.as_deref(), Some("final.mp4"));
+}
+
+/// A move is refused whole - nothing moves - when a name is taken where the
+/// files go, when the folder climbs out of the work's, and when the cloud
+/// holds one of the files at the place it has.
+#[test]
+fn a_move_is_refused_whole_rather_than_done_in_part() {
+    let at = place();
+    let first = at.lay("a.png", b"one");
+    let second = at.lay("b.png", b"two");
+    at.lay("old/b.png", b"there already");
+
+    let code = |into: &str| {
+        crate::actions::file::move_into(&at.conn, &at.work.id, &[text(&first), text(&second)], into)
+            .unwrap_err()
+            .refusal()
+            .map(|refusal| refusal.code.to_owned())
+    };
+    assert_eq!(code("old").as_deref(), Some("folder.nameTaken"));
+    assert_eq!(code("../elsewhere").as_deref(), Some("folder.fileOutside"));
+    assert!(first.is_file() && second.is_file());
+
+    let root = folder::root(&at.conn, &at.profile_id).unwrap().unwrap();
+    let placed = crate::cloud::place_of(Path::new(&root), "/", &first).unwrap();
+    let stand = crate::file_index::stand_of(&first).unwrap();
+    crate::cloud::record::up(
+        &at.conn,
+        &at.profile_id,
+        &placed,
+        stand,
+        "2030-01-01T00:00:00.000Z",
+    )
+    .unwrap();
+    assert_eq!(code("new").as_deref(), Some("cloud.movedUp"));
+    assert!(first.is_file() && second.is_file());
+    assert!(!at.folder.join("new").join("b.png").exists());
+}
+
+/// Pictures of the folder are marked as candidates where they lie; one
+/// recorded already and a file that is no picture are passed over. The
+/// undo lets the records go and leaves every file.
+#[test]
+fn pictures_are_marked_as_candidates_and_let_go_on_undo() {
+    let at = place();
+    let loose = at.lay("loose.png", b"one");
+    let kept = at.lay("kept.jpg", b"two");
+    let words = at.lay("notes.txt", b"three");
+    at.attach(&kept, asset::CANDIDATE);
+
+    let marked = crate::actions::asset::mark_candidates(
+        &at.conn,
+        &at.media,
+        &at.work.id,
+        &[text(&loose), text(&kept), text(&words)],
+    )
+    .unwrap();
+
+    assert_eq!(marked, 1);
+    assert_eq!(at.named("loose.png").roles, [FileRole::Candidate]);
+    assert!(at.named("notes.txt").roles.is_empty());
+    assert!(folder::same_place(
+        Path::new(&at.named("loose.png").path),
+        &loose
+    ));
+
+    let offer = crate::undo::last(&at.conn).unwrap().expect("offered");
+    assert_eq!(offer.action, "undo.asset.markCandidates");
+    crate::undo::undo(&at.conn, &offer.operation_id).unwrap();
+    assert!(at.named("loose.png").roles.is_empty());
+    assert!(loose.is_file(), "the file stays where it lay");
+    assert_eq!(at.named("kept.jpg").roles, [FileRole::Candidate]);
+}

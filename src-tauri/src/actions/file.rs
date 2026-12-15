@@ -229,6 +229,120 @@ pub fn rename_by_template(
     })
 }
 
+/// Move files of a work's folder into a folder inside it (v0.201, task
+/// 3208): `into` is steps inside the work's folder, `/` between them, made
+/// when it is not there. Answers with how many moved; a file already there
+/// is passed over.
+///
+/// One gesture and one undo, with the undo naming by the template has: the
+/// rows follow the files, and the finished file the work was said to be is
+/// chosen again where it went, in the same unit. Every file is checked
+/// before one moves - it is there, in the work's folder, and nothing has
+/// its name where it goes - and the disk is written last.
+///
+/// A file the space's cloud holds is refused, and so the whole move: its
+/// copy there keeps the steps it went up at, and the file moved would show
+/// as only in the cloud at its old place and as never sent at its new one.
+pub fn move_into(conn: &Connection, work_id: &str, paths: &[String], into: &str) -> Result<usize> {
+    let work = crate::work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
+    let config = crate::profile::config_for(conn, &work.profile_id)?;
+    let located = folder::locate(conn, &config, &work)?;
+    let Some(dir) = (located.state == FolderState::Found)
+        .then_some(located.path)
+        .flatten()
+        .map(PathBuf::from)
+    else {
+        return Err(Error::refused("asset.noFolder"));
+    };
+    let into = folder::inside(into)?;
+    let target = into
+        .split('/')
+        .fold(dir.clone(), |path, step| path.join(step));
+    let root = folder::root(conn, &work.profile_id)?.map(PathBuf::from);
+    let mut plan: Vec<(PathBuf, PathBuf)> = Vec::new();
+    let mut names = std::collections::HashSet::new();
+    for path in paths {
+        let from = PathBuf::from(path);
+        if !from.is_file() {
+            return Err(Error::refused("folder.fileMissing").param("path", path.clone()));
+        }
+        if !folder::lies_under(&from, &dir) {
+            return Err(Error::refused("folder.fileOutside").param("path", path.clone()));
+        }
+        if from
+            .parent()
+            .is_some_and(|parent| folder::same_place(parent, &target))
+        {
+            continue;
+        }
+        let name = from
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let to = target.join(&name);
+        if to.exists() || !names.insert(name.to_lowercase()) {
+            return Err(Error::refused("folder.nameTaken").param("name", name));
+        }
+        if let Some(root) = root.as_deref()
+            && let Some(placed) = crate::cloud::place_of(root, "/", &from)
+            && crate::cloud::record::get(conn, &work.profile_id, &placed.key)?.is_some()
+        {
+            return Err(Error::refused("cloud.movedUp").param("name", name));
+        }
+        plan.push((from, to));
+    }
+    if plan.is_empty() {
+        return Ok(0);
+    }
+    std::fs::create_dir_all(&target).map_err(|cause| {
+        Error::refused("folder.createFailed")
+            .param("path", target.to_string_lossy().into_owned())
+            .param("cause", cause.to_string())
+    })?;
+
+    crate::db::unit::atomically(conn, |conn| {
+        let chosen = work.file.as_deref().and_then(|chosen| {
+            plan.iter().find_map(|(from, to)| {
+                (crate::work_files::relative_in(from, &dir).as_deref() == Some(chosen))
+                    .then(|| crate::work_files::relative_in(to, &dir))
+                    .flatten()
+            })
+        });
+        if let Some(after) = chosen {
+            super::work::update(
+                conn,
+                &work.id,
+                crate::work::WorkPatch {
+                    file: Some(Some(after)),
+                    ..Default::default()
+                },
+            )?;
+        }
+        gesture(conn, "file.moveAll", |act| {
+            act.param("workId", work_id);
+            act.param("title", work.title.clone());
+            act.param("count", plan.len());
+            act.param("into", into.clone());
+            let mut moved = Vec::new();
+            for (from, to) in &plan {
+                let repointed = asset::repoint_file_recorded(act, from, to)?;
+                moved.push(Renamed {
+                    from: from.to_string_lossy().into_owned(),
+                    to: to.to_string_lossy().into_owned(),
+                    repointed,
+                });
+            }
+            act.json("renamed", &moved)?;
+            let moves: Vec<(&str, &str)> = moved
+                .iter()
+                .map(|one| (one.from.as_str(), one.to.as_str()))
+                .collect();
+            rename_each(&moves)?;
+            Ok(moved.len())
+        })
+    })
+}
+
 /// Give files named by the template their names back, and point their rows
 /// at them again: the undo of [`rename_by_template`]. Refused, with nothing
 /// moved, when a file is not where the rename put it or its old name is

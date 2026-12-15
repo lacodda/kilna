@@ -1584,7 +1584,39 @@
         "file": "file"
       }
     },
-    "alreadyInSpace": "The space already has this file: {{name}}."
+    "alreadyInSpace": "The space already has this file: {{name}}.",
+    "select": {
+      "one": "Choose {{name}}",
+      "bar": "What to do with the files chosen",
+      "count_one": "{{count}} chosen · {{size}}",
+      "count_other": "{{count}} chosen · {{size}}",
+      "all": "Choose all {{count}}",
+      "send": "To the cloud",
+      "free": "Free the disk",
+      "candidates": "Cover candidates",
+      "move": "Into a folder…",
+      "bin": "To the recycle bin",
+      "some": "{{action}} ({{count}})",
+      "clear": "Let go",
+      "clearKeys": "Esc. Ctrl+A chooses every file shown; Ctrl or Shift with a click chooses one more or a run.",
+      "candidatesFailed": "Could not mark the pictures",
+      "marked_one": "{{count}} picture marked as a cover candidate",
+      "marked_other": "{{count}} pictures marked as cover candidates",
+      "moveFailed": "Could not move the files",
+      "moved_one": "{{count}} file moved into {{folder}}",
+      "moved_other": "{{count}} files moved into {{folder}}",
+      "moveTitle_one": "Move {{count}} file into a folder",
+      "moveTitle_other": "Move {{count}} files into a folder",
+      "moveLabel": "Folder inside the work’s",
+      "moveBody": "Made when it is not there: old/takes is two steps down. A file the cloud has a copy of stays where it is. One undo puts them all back.",
+      "moveConfirm": "Move",
+      "binned_one": "{{count}} file went to the recycle bin",
+      "binned_other": "{{count}} files went to the recycle bin",
+      "binTitle_one": "Put {{count}} file in the recycle bin?",
+      "binTitle_other": "Put {{count}} files in the recycle bin?",
+      "binBody_one": "The file leaves the folder for the system’s recycle bin, and can be brought back from there. Undo in kilna does not bring it back.",
+      "binBody_other": "The files leave the folder for the system’s recycle bin, and can be brought back from there. Undo in kilna does not bring them back."
+    }
   },
   "viewer": {
     "previous": "The file before",
@@ -2892,7 +2924,9 @@
     "file.rename": "renaming a file",
     "file.merge": "cleaning up duplicates",
     "file.renameAll": "naming files by the template",
-    "media.move": "moving the media folder"
+    "media.move": "moving the media folder",
+    "file.moveAll": "moving files into a folder",
+    "asset.markCandidates": "marking pictures as cover candidates"
   },
   "stage": {
     "label": "Stage",
@@ -4667,7 +4701,11 @@
       "notHere": "“{{path}}” did not come back whole.",
       "notFreed": "“{{path}}” is in the cloud, but its space could not be freed: {{cause}}",
       "noPlace": "The space keeps its files in no cloud. Choose a storage plugin and a folder in Settings, under Files.",
-      "notStorage": "The plugin “{{plugin}}” keeps no files: choose a storage plugin, such as kilna-plugin-mega."
+      "notStorage": "The plugin “{{plugin}}” keeps no files: choose a storage plugin, such as kilna-plugin-mega.",
+      "movedUp": "“{{name}}” is in the cloud: its copy there keeps the place it went up from, so it stays where it is. Choose the files the cloud has no copy of."
+    },
+    "storage": {
+      "unreadable": "The space could not be read for what its files take. Try again in a moment."
     }
   },
   "proposalBody": {
@@ -7290,5 +7328,63 @@
     },
     "freeing": "then freed",
     "progress": "How far {{name}} has gone"
+  },
+  "storage": {
+    "title": "Storage",
+    "hint": "What the space’s files take on this disk and in the cloud, the works that take the most, and what the cloud’s rules would free now. Read from the rules saved.",
+    "reading": "Reading the folders…",
+    "readAgain": "Read again",
+    "readHint": "Every work’s folder is read: on a large space, seconds.",
+    "failed": "Could not read what the files take.",
+    "noRoot": "The space has no media folder on this machine: there is nothing to read.",
+    "figures": "What the files take",
+    "tally": {
+      "here": "On this disk",
+      "up": "Of them, in the cloud too",
+      "onlyThere": "Only in the cloud",
+      "disk": "The disk"
+    },
+    "files_one": "{{count}} file · {{size}}",
+    "files_other": "{{count}} files · {{size}}",
+    "disk": "{{free}} free of {{total}}",
+    "heaviest": "The works that take the most",
+    "alsoThere": "+ {{size}} only in the cloud",
+    "noRules": "Add a rule under Cloud, and save the profile: what it would free is said here.",
+    "nothingToFree": "The rules free nothing now: no file of a work they name has stood long enough.",
+    "proposal_one": "The rules would free {{size}} of {{count}} work - {{send}} of it to send first.",
+    "proposal_other": "The rules would free {{size}} of {{count}} works - {{send}} of it to send first.",
+    "showWhat": "Show which files",
+    "hideWhat": "Hide the files",
+    "freeNow": "Free {{size}} now",
+    "freedRecycled": "Each file leaves the disk once the cloud holds it whole, and goes to the recycle bin; a picture of it stays in the work’s Files.",
+    "freedDeleted": "Each file leaves the disk once the cloud holds it whole, and is deleted; a picture of it stays in the work’s Files.",
+    "what": "The files the rules would free",
+    "upAlready": "in the cloud already",
+    "moreFiles_one": "and {{count}} more",
+    "moreFiles_other": "and {{count}} more",
+    "freeFailed": "Could not free the files",
+    "freeing_one": "{{count}} file goes to the cloud and leaves the disk ({{size}})",
+    "freeing_other": "{{count}} files go to the cloud and leave the disk ({{size}})",
+    "freeingHint": "One file at a time, in the background. The queue is under Settings - Files - Cloud.",
+    "auto_one": "By the rules: {{count}} file goes to the cloud and leaves the disk ({{size}})",
+    "auto_other": "By the rules: {{count}} files go to the cloud and leave the disk ({{size}})",
+    "autoFailed": "Could not free the files the rules name",
+    "rules": {
+      "title": "Rules: what leaves the disk",
+      "hint": "A rule names works by their status and how long ago they went out - or, never out, last changed - and the folders inside them whose files go. A work with a release still to go keeps every file, and no work gives up the cover it wears.",
+      "remove": "Remove the rule",
+      "statuses": "Works with the status (none ticked: any)",
+      "after": "At least",
+      "days": "days after going out",
+      "folders": "Folders whose files go",
+      "foldersPlaceholder": "raw, v* - empty: every file",
+      "folderRemove": "Remove {{tag}}",
+      "add": "Add a rule",
+      "automatic": "Free what the rules name by themselves, while kilna is open",
+      "anyStatus": "Any status",
+      "everyFolder": "every file",
+      "said_one": "{{which}}, {{count}} day after going out: {{where}}",
+      "said_other": "{{which}}, {{count}} days after going out: {{where}}"
+    }
   }
 }

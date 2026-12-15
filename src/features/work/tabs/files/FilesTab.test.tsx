@@ -1091,3 +1091,145 @@ describe("the space's cloud (v0.193)", () => {
     expect(screen.queryByRole('menuitem', { name: en.cloud.menu.send })).toBeNull()
   })
 })
+
+describe('files chosen together (v0.201)', () => {
+  const boxOf = (name: string) =>
+    screen.getByRole('checkbox', { name: en.files.select.one.replace('{{name}}', name) })
+  const bar = () => screen.getByRole('toolbar', { name: en.files.select.bar })
+
+  async function open3() {
+    folder = FOUND
+    files = [onDisk('a.png'), onDisk('b.png'), onDisk('c.md'), onDisk('d.md')]
+    backend = mockBackend({ ...answers(), work_cloud: () => ({ on: true, marks: [] }) })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('d.md')
+    await settled(client)
+    // One view, so the order shown is the order of the files.
+    fireEvent.click(screen.getByRole('radio', { name: en.files.view.list }))
+    return client
+  }
+
+  it('chooses by the box, Ctrl and Shift, and stands a bar in for the toolbar', async () => {
+    await open3()
+    expect(screen.queryByRole('toolbar', { name: en.files.select.bar })).toBeNull()
+
+    fireEvent.click(boxOf('a.png'))
+    expect(bar()).toHaveTextContent(
+      en.files.select.count_one.replace('{{count}}', '1').replace('{{size}}', ''),
+    )
+    // The arrangement gives way to the choice while it lasts.
+    expect(screen.queryByRole('toolbar', { name: en.files.arrange })).toBeNull()
+
+    // Shift runs from the last one chosen to this one, the files between
+    // it and this one with it, and opens nothing.
+    fireEvent.click(screen.getByRole('button', { name: /c\.md/ }), { shiftKey: true })
+    for (const name of ['a.png', 'b.png', 'c.md']) expect(boxOf(name)).toBeChecked()
+    expect(boxOf('d.md')).not.toBeChecked()
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    // Ctrl with a press chooses one more, and lets go of one chosen.
+    fireEvent.click(screen.getByRole('button', { name: /d\.md/ }), { ctrlKey: true })
+    fireEvent.click(screen.getByRole('button', { name: /b\.png/ }), { ctrlKey: true })
+    expect(boxOf('d.md')).toBeChecked()
+    expect(boxOf('b.png')).not.toBeChecked()
+
+    fireEvent.click(within(bar()).getByRole('button', { name: en.files.select.clear }))
+    expect(screen.queryByRole('toolbar', { name: en.files.select.bar })).toBeNull()
+    expect(screen.getByRole('toolbar', { name: en.files.arrange })).toBeVisible()
+  })
+
+  it('chooses every file shown by Ctrl+A on any layout, and lets go by Escape', async () => {
+    await open3()
+    const list = screen.getByRole('button', { name: /a\.png/ })
+    list.focus()
+    // A Russian layout: the key is the Cyrillic letter, its place is A.
+    fireEvent.keyDown(list, { key: 'ф', code: 'KeyA', ctrlKey: true })
+    for (const name of ['a.png', 'b.png', 'c.md', 'd.md']) expect(boxOf(name)).toBeChecked()
+    expect(bar()).toHaveTextContent(
+      en.files.select.count_other.replace('{{count}}', '4').replace('{{size}}', ''),
+    )
+    fireEvent.keyDown(list, { key: 'Escape', code: 'Escape' })
+    expect(screen.queryByRole('toolbar', { name: en.files.select.bar })).toBeNull()
+  })
+
+  it('moves the files chosen into a folder, and marks the pictures among them as candidates', async () => {
+    await open3()
+    for (const name of ['a.png', 'b.png', 'c.md']) fireEvent.click(boxOf(name))
+
+    // Two of the three are pictures: the gesture says how many it takes.
+    fireEvent.click(
+      within(bar()).getByRole('button', {
+        name: en.files.select.some
+          .replace('{{action}}', en.files.select.candidates)
+          .replace('{{count}}', '2'),
+      }),
+    )
+    await waitFor(() =>
+      expect(backend.argsOf('mark_candidates')).toEqual([
+        { workId: IDS.video, paths: [`${FOLDER}\\a.png`, `${FOLDER}\\b.png`] },
+      ]),
+    )
+    await waitFor(() =>
+      expect(screen.queryByRole('toolbar', { name: en.files.select.bar })).toBeNull(),
+    )
+
+    for (const name of ['a.png', 'c.md']) fireEvent.click(boxOf(name))
+    fireEvent.click(within(bar()).getByRole('button', { name: en.files.select.move }))
+    const asked = await screen.findByRole('dialog')
+    fireEvent.change(within(asked).getByRole('textbox'), { target: { value: ' old/takes ' } })
+    fireEvent.click(within(asked).getByRole('button', { name: en.files.select.moveConfirm }))
+    await waitFor(() =>
+      expect(backend.argsOf('move_work_files')).toEqual([
+        {
+          workId: IDS.video,
+          paths: [`${FOLDER}\\a.png`, `${FOLDER}\\c.md`],
+          into: 'old/takes',
+        },
+      ]),
+    )
+  })
+
+  it('sends the files chosen to the cloud, and keeps a file there already out of it', async () => {
+    folder = FOUND
+    files = [onDisk('a.png'), onDisk('c.md')]
+    backend = mockBackend({
+      ...answers(),
+      work_cloud: () => ({
+        on: true,
+        marks: [
+          {
+            path: `${FOLDER}\\a.png`,
+            relative: 'a.png',
+            size: 1024,
+            standing: 'up',
+          },
+        ],
+      }),
+      cloud_send: () => ({ count: 1, bytes: 1024, skipped: [] }),
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('c.md')
+    await settled(client)
+    for (const name of ['a.png', 'c.md']) fireEvent.click(boxOf(name))
+
+    // In the cloud already, a.png is not sent again, and cannot be moved.
+    expect(
+      within(bar()).getByRole('button', {
+        name: en.files.select.some
+          .replace('{{action}}', en.files.select.move)
+          .replace('{{count}}', '1'),
+      }),
+    ).toBeVisible()
+    fireEvent.click(
+      within(bar()).getByRole('button', {
+        name: en.files.select.some
+          .replace('{{action}}', en.files.select.send)
+          .replace('{{count}}', '1'),
+      }),
+    )
+    await waitFor(() => expect(backend.argsOf('cloud_send')).toHaveLength(1))
+    const [{ request }] = backend.argsOf('cloud_send') as [{ request: CloudSend }]
+    expect(request.paths).toEqual([`${FOLDER}\\c.md`])
+    expect(request.free).toBe(false)
+  })
+})

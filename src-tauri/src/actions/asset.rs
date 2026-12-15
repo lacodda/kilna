@@ -382,6 +382,76 @@ pub fn choose_cover_file(
     })
 }
 
+/// Record pictures lying in a work's folder as candidates for its cover
+/// (v0.201, task 3208): where they lie, never copied, in one gesture whose
+/// undo lets the records go and leaves the files. A picture recorded
+/// already, and a file that is no picture, are passed over. Answers with
+/// how many were marked.
+pub fn mark_candidates(
+    conn: &Connection,
+    media: &Path,
+    work_id: &str,
+    paths: &[String],
+) -> Result<usize> {
+    let work = crate::work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
+    let config = crate::profile::config_for(conn, &work.profile_id)?;
+    let located = crate::folder::locate(conn, &config, &work)?;
+    let Some(dir) = (located.state == crate::folder::FolderState::Found)
+        .then_some(located.path)
+        .flatten()
+        .map(std::path::PathBuf::from)
+    else {
+        return Err(Error::refused("asset.noFolder"));
+    };
+    let recorded: Vec<String> = asset::for_work(conn, work_id)?
+        .into_iter()
+        .map(|record| record.path)
+        .collect();
+    let mut chosen = Vec::new();
+    for path in paths {
+        let source = Path::new(path);
+        if !crate::folder::lies_under(source, &dir) {
+            return Err(Error::refused("folder.fileOutside").param("path", path.clone()));
+        }
+        let picture = source.is_file()
+            && crate::media_kind::by_name(&source.to_string_lossy())
+                == crate::media_kind::MediaKind::Image;
+        let known = recorded
+            .iter()
+            .any(|one| crate::folder::same_place(Path::new(one), source));
+        if picture && !known && !chosen.contains(path) {
+            chosen.push(path.clone());
+        }
+    }
+    if chosen.is_empty() {
+        return Ok(0);
+    }
+    gesture(conn, "asset.markCandidates", |act| {
+        act.param("workId", work_id);
+        act.param("title", act.title_of(work_id));
+        act.param("count", chosen.len());
+        let mut attached = Vec::new();
+        for path in &chosen {
+            let minted = act.mint();
+            let record = asset::attach_minted(
+                act,
+                act.profile_id(),
+                media,
+                Path::new(path),
+                NewAsset {
+                    work_id: Some(work_id.to_owned()),
+                    kind: Some(asset::CANDIDATE.to_owned()),
+                    ..NewAsset::default()
+                },
+                minted,
+            )?;
+            attached.push(record.id);
+        }
+        act.json("attached", &attached)?;
+        Ok(attached.len())
+    })
+}
+
 /// Point a record whose file is not there any more at the file it is now
 /// (v0.189): a take renamed outside kilna, a copy's ` (2)` tidied away. The
 /// bytes are not touched, and the place it named travels as `from`, so an

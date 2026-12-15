@@ -1213,6 +1213,18 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     work_cloud: () => ({ on: false, marks: [] }),
     cloud_transfers: () => [],
     cloud_storages: () => [],
+    // What a space's files take (v0.201): nothing, until a test says.
+    storage_summary: () => ({
+      root: true,
+      here: { files: 0, bytes: 0 },
+      up: { files: 0, bytes: 0 },
+      only_there: { files: 0, bytes: 0 },
+      heaviest: [],
+      offload: { works: [], total: { files: 0, bytes: 0 }, to_send: { files: 0, bytes: 0 } },
+      disk: null,
+    }),
+    move_work_files: ({ paths }) => (paths as string[]).length,
+    mark_candidates: ({ paths }) => (paths as string[]).length,
     name_example: ({ naming, file }) => {
       const { template } = naming as Naming
       const { title, kind, role, original } = file as ExampleFile
@@ -1545,7 +1557,7 @@ export function filesConfig(): FilesConfig {
     },
     naming: { by_template: true, template: '{title} - {role} {n}', strip_tails: true },
     duplicates: { scope: 'work', action: 'skip' },
-    cloud: { folder: '', freed: 'recycleBin' },
+    cloud: { folder: '', freed: 'recycleBin', rules: [], automatic: false },
   }
 }
 

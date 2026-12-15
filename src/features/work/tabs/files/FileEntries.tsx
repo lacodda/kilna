@@ -1,5 +1,7 @@
 import {
   cloneElement,
+  useRef,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactElement,
   type ReactNode,
@@ -39,6 +41,7 @@ import { humanError } from '@/lib/errors'
 import { formatBytes, formatMoment } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Table,
   TableBody,
@@ -84,7 +87,16 @@ interface Props {
   headingAction?: (group: FileGroup) => ReactNode
   /** A press on a picture's tile, for carrying it onto the cover. */
   onPress?: (entry: FileEntry, event: ReactPointerEvent) => void
+  /** The files chosen to do something to all at once, by key (v0.201). */
+  selected?: ReadonlySet<string>
+  /** A file chosen or let go of: by its box, or by a press with Ctrl held -
+   *  one more - or Shift - the run from the last one chosen. Without it the
+   *  files are opened only, and no box is drawn. */
+  onSelect?: (entry: FileEntry, how: Choosing) => void
 }
+
+/** How a file is chosen: it alone changes, or the run up to it does. */
+export type Choosing = 'toggle' | 'range'
 
 const CATEGORY_ICON: Record<FileCategory, typeof File> = {
   image: ImageIcon,
@@ -116,8 +128,10 @@ export function FileEntries({
   whereOf,
   headingAction,
   onPress,
+  selected,
+  onSelect,
 }: Props) {
-  const one = { onOpen, openLabel, actions, menu, playing, whereOf, onPress }
+  const one = { onOpen, openLabel, actions, menu, playing, whereOf, onPress, selected, onSelect }
   // The table is one, with the groups as rows of it (v0.172): a table of its
   // own per group could not be sorted by its headings, and its columns lined
   // up from one group to the next only by being given fixed widths.
@@ -180,10 +194,67 @@ export function FileEntries({
 
 type One = Pick<
   Props,
-  'onOpen' | 'openLabel' | 'actions' | 'menu' | 'playing' | 'whereOf' | 'onPress'
+  | 'onOpen'
+  | 'openLabel'
+  | 'actions'
+  | 'menu'
+  | 'playing'
+  | 'whereOf'
+  | 'onPress'
+  | 'selected'
+  | 'onSelect'
 > & {
   entry: FileEntry
 }
+
+/** A press on a file: with Ctrl held it is chosen or let go of, with Shift
+ *  the run up to it is; else it is opened (v0.201). */
+function press(
+  entry: FileEntry,
+  event: ReactMouseEvent,
+  onOpen: Props['onOpen'],
+  onSelect: Props['onSelect'],
+) {
+  if (onSelect !== undefined && (event.ctrlKey || event.metaKey || event.shiftKey)) {
+    event.preventDefault()
+    onSelect(entry, event.shiftKey ? 'range' : 'toggle')
+    return
+  }
+  onOpen(entry)
+}
+
+/**
+ * The box a file is chosen by (v0.201). The change carries no modifier, so
+ * the press does: the box hands it over before it changes, and a tick by
+ * the keyboard, which has no press, is one file.
+ */
+function ChooseBox({
+  entry,
+  selected,
+  onSelect,
+  className,
+}: Pick<One, 'entry' | 'selected' | 'onSelect'> & { className?: string }) {
+  const { t } = useTranslation()
+  const extending = useRef(false)
+  if (onSelect === undefined) return null
+  return (
+    <Checkbox
+      checked={selected?.has(entry.key) ?? false}
+      aria-label={t('files.select.one', { name: entry.name })}
+      className={className}
+      onClick={(event) => {
+        extending.current = event.shiftKey
+      }}
+      onCheckedChange={() => {
+        onSelect(entry, extending.current ? 'range' : 'toggle')
+        extending.current = false
+      }}
+    />
+  )
+}
+
+/** The mark of a chosen file. */
+const CHOSEN = 'bg-accent-soft ring-1 ring-accent ring-inset'
 
 /** Whether a group of files gathered by place is a folder on disk - and its
  *  heading a path - rather than the space's copies or the rest. */
@@ -237,11 +308,16 @@ function EntryTile({
   playing,
   whereOf,
   onPress,
+  selected,
+  onSelect,
 }: One & { large: boolean }) {
   const { t } = useTranslation()
   const where = whereOf?.(entry)
   const missing = entry.missing === true
   const ghost = isGhost(entry)
+  const chosen = selected?.has(entry.key) === true
+  // While any file is chosen every box stands, so the next is a press away.
+  const choosing = (selected?.size ?? 0) > 0
   return (
     <Held
       entry={entry}
@@ -252,6 +328,7 @@ function EntryTile({
             'group relative overflow-hidden ring-in rounded-md border bg-raise',
             missing || ghost ? 'border-dashed border-line-2' : 'border-line',
             playing === entry.path && PLAYING,
+            chosen && CHOSEN,
           )}
         />
       }
@@ -266,7 +343,7 @@ function EntryTile({
         )}
         title={openLabel(entry)}
         aria-label={openLabel(entry)}
-        onClick={() => onOpen(entry)}
+        onClick={(event) => press(entry, event, onOpen, onSelect)}
         onPointerDown={
           onPress !== undefined && entry.category === 'image' && !missing && !ghost
             ? (event) => onPress(entry, event)
@@ -323,7 +400,17 @@ function EntryTile({
           </span>
         )}
       </p>
-      <span className="absolute top-1.5 left-1.5 flex gap-1">
+      <span className="absolute top-1.5 left-1.5 flex items-center gap-1">
+        {onSelect !== undefined && (
+          <span
+            className={cn(
+              'flex rounded-xs bg-raise/85 p-0.5 shadow-lift',
+              !choosing && 'opacity-0 group-hover:opacity-100 focus-within:opacity-100',
+            )}
+          >
+            <ChooseBox entry={entry} selected={selected} onSelect={onSelect} />
+          </span>
+        )}
         {entry.roles.map((role) => (
           <RoleBadge key={role} role={role} scene={entry.scene} />
         ))}
@@ -346,8 +433,19 @@ function EntryTile({
 
 /** A file as a line of a list: its kind, its name, what it is, where it
  *  lies, its size. */
-function EntryRow({ entry, onOpen, openLabel, actions, menu, playing, whereOf }: One) {
+function EntryRow({
+  entry,
+  onOpen,
+  openLabel,
+  actions,
+  menu,
+  playing,
+  whereOf,
+  selected,
+  onSelect,
+}: One) {
   const Icon = entry.missing === true ? FileX : CATEGORY_ICON[entry.category]
+  const choosing = (selected?.size ?? 0) > 0
   return (
     <Held
       entry={entry}
@@ -357,16 +455,37 @@ function EntryRow({ entry, onOpen, openLabel, actions, menu, playing, whereOf }:
           className={cn(
             'group flex min-w-0 items-center gap-2 rounded-md px-1.5 py-0.5 hover:bg-soft',
             playing === entry.path && PLAYING,
+            selected?.has(entry.key) === true && CHOSEN,
           )}
         />
       }
     >
-      <Icon aria-hidden className="size-3.5 shrink-0 text-faint" />
+      {onSelect === undefined ? (
+        <Icon aria-hidden className="size-3.5 shrink-0 text-faint" />
+      ) : (
+        // The box stands where the kind is drawn, and takes its place while
+        // the row is pointed at or anything is chosen: the row keeps its width.
+        <span className="relative flex size-4 shrink-0 items-center justify-center">
+          <Icon
+            aria-hidden
+            className={cn(
+              'size-3.5 text-faint',
+              choosing ? 'hidden' : 'group-hover:hidden group-focus-within:hidden',
+            )}
+          />
+          <ChooseBox
+            entry={entry}
+            selected={selected}
+            onSelect={onSelect}
+            className={cn(!choosing && 'hidden group-hover:flex group-focus-within:flex')}
+          />
+        </span>
+      )}
       <Button
         variant="link"
         className="min-w-0 justify-start truncate text-sm text-text"
         title={openLabel(entry)}
-        onClick={() => onOpen(entry)}
+        onClick={(event) => press(entry, event, onOpen, onSelect)}
       >
         <span
           className={cn(
@@ -426,8 +545,12 @@ function EntryTable({
   playing,
   whereOf,
   headingAction,
+  selected,
+  onSelect,
 }: Pick<
   Props,
+  | 'selected'
+  | 'onSelect'
   | 'groups'
   | 'headingOf'
   | 'pathHeadings'
@@ -519,16 +642,44 @@ function EntryTable({
                 key={entry.key}
                 entry={entry}
                 menu={menu}
-                render={<TableRow className="group" selected={playing === entry.path} />}
+                render={
+                  <TableRow
+                    className={cn('group', selected?.has(entry.key) === true && CHOSEN)}
+                    selected={playing === entry.path}
+                  />
+                }
               >
                 <TableCell className="min-w-0">
                   <span className="flex min-w-0 items-center gap-2">
-                    <Icon aria-hidden className="size-3.5 shrink-0 text-faint" />
+                    {onSelect === undefined ? (
+                      <Icon aria-hidden className="size-3.5 shrink-0 text-faint" />
+                    ) : (
+                      <span className="relative flex size-4 shrink-0 items-center justify-center">
+                        <Icon
+                          aria-hidden
+                          className={cn(
+                            'size-3.5 text-faint',
+                            (selected?.size ?? 0) > 0
+                              ? 'hidden'
+                              : 'group-hover:hidden group-focus-within:hidden',
+                          )}
+                        />
+                        <ChooseBox
+                          entry={entry}
+                          selected={selected}
+                          onSelect={onSelect}
+                          className={cn(
+                            (selected?.size ?? 0) === 0 &&
+                              'hidden group-hover:flex group-focus-within:flex',
+                          )}
+                        />
+                      </span>
+                    )}
                     <Button
                       variant="link"
                       className="min-w-0 justify-start truncate text-sm text-text"
                       title={openLabel(entry)}
-                      onClick={() => onOpen(entry)}
+                      onClick={(event) => press(entry, event, onOpen, onSelect)}
                     >
                       <span
                         className={cn(

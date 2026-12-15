@@ -6,6 +6,7 @@ import { listen } from '@tauri-apps/api/event'
 import { TrayIcon } from '@tauri-apps/api/tray'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { setTrayWords } from '@/lib/api/shell'
+import { useAutoOffload } from '@/lib/autoOffload'
 import { badgeDisc, badgedIcon, trayLine } from '@/lib/badge'
 import { useDueSweep } from '@/lib/dueSweep'
 import { today } from '@/lib/month'
@@ -38,6 +39,7 @@ export function Outside() {
   useDaySweep()
   useGoingOut()
   useNoticeClicks()
+  useAutoOffload()
   return null
 }
 

@@ -198,6 +198,8 @@ pub fn reversible(kind: &str) -> bool {
             | "asset.relink"
             | "file.rename"
             | "file.renameAll"
+            | "file.moveAll"
+            | "asset.markCandidates"
             | "media.move"
             | "file.merge"
             | "term.create"
@@ -657,6 +659,19 @@ pub(crate) fn reverse(
         // folder recorded for the choice (v0.189) is not recorded any more -
         // its file, the person's, stays where it lies - unless a scene has
         // taken it as material since.
+        // Pictures marked as candidates are let go of as records; the files
+        // stay where they lie, as they lay before.
+        "asset.markCandidates" => {
+            let attached: Vec<String> = from_params(params, "attached")?;
+            apply(conn, |tx| {
+                for id in &attached {
+                    if crate::scene_frame::scene_of(tx, id)?.is_none() {
+                        crate::asset::delete(tx, id)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
         "asset.chooseCover" => {
             let before: Vec<(String, String)> = from_params(params, "before")?;
             let attached: Option<String> = params
@@ -724,7 +739,7 @@ pub(crate) fn reverse(
         }
         // Files named by the template get the names they had, and their
         // rows follow them back.
-        "file.renameAll" => {
+        "file.renameAll" | "file.moveAll" => {
             let renamed: Vec<crate::actions::file::Renamed> = from_params(params, "renamed")?;
             apply(conn, |tx| {
                 crate::actions::file::rename_all_back(tx, &renamed)
