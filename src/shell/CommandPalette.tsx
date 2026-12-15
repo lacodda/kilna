@@ -204,7 +204,14 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
     >
       {/* As tall as the window allows (v0.197): at 24rem an 800-pixel window
           showed seven of twenty-nine results, the rest behind a scroll. */}
-      <CommandPalettePopup size="tall" aria-label={t('search.title')}>
+      {/* As tall as the window leaves under it (v0.197): the list is what the
+          palette is opened for. The registry's sizes stop at `lg`, so the
+          height is said here rather than in its copy. */}
+      <CommandPalettePopup
+        size="lg"
+        className="max-h-[min(44rem,var(--available-height))]"
+        aria-label={t('search.title')}
+      >
         <CommandPaletteInput
           value={query}
           onChange={(event) => setQuery(event.target.value)}
