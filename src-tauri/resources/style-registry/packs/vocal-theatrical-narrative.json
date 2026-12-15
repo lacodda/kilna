@@ -1,0 +1,81 @@
+{
+  "id": "vocal-theatrical-narrative",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "narrator-voice",
+      "type": "vocal",
+      "label": {
+        "en": "Narrator voice",
+        "ru": "Голос рассказчика"
+      },
+      "family": "vocal-theatrical-narrative",
+      "description": "low narrating voice, storytelling over the music, calm and close",
+      "when": "When the lyric reads as a told story, and a steady narrator should lead instead of a melodic singer.",
+      "explanation": {
+        "en": "A low, calm voice that tells the story over the music in a near-spoken, even tone, close to the microphone, so the words stay clear and the song feels like a spoken tale.",
+        "ru": "Низкий спокойный голос рассказывает историю поверх музыки почти речью, ровным тоном и близко к микрофону, слова остаются ясными, а песня звучит как устный рассказ."
+      }
+    },
+    {
+      "key": "operatic-soprano",
+      "type": "vocal",
+      "label": {
+        "en": "Operatic soprano",
+        "ru": "Оперное сопрано"
+      },
+      "family": "vocal-theatrical-narrative",
+      "description": "operatic soprano soaring over the band, high powerful vibrato",
+      "when": "For a grand, dramatic moment where a trained female voice should rise above the band and fill the room.",
+      "explanation": {
+        "en": "A trained soprano sings in a high, powerful, vibrato-rich voice that soars above the band, bringing a grand and dramatic, almost heavenly weight to the melody.",
+        "ru": "Поставленное сопрано поёт высоким, мощным голосом с насыщенным вибрато, который парит над группой и придаёт мелодии величественный, драматичный и почти небесный вес."
+      }
+    },
+    {
+      "key": "half-sung-recitative",
+      "type": "vocal",
+      "label": {
+        "en": "Half-sung recitative",
+        "ru": "Полупетый речитатив"
+      },
+      "family": "vocal-theatrical-narrative",
+      "description": "half-sung half-spoken recitative verses, rhythmic speech, sung chorus",
+      "when": "When the verses should drift between talking and singing, with the words moving in rhythm but not in full melody.",
+      "explanation": {
+        "en": "Verses placed between speech and song: the words follow a loose rhythm and a rough melodic contour without holding long notes, so the delivery feels natural, narrative and close.",
+        "ru": "Куплеты на границе речи и пения: слова идут в свободном ритме с лёгким мелодическим контуром без долгих нот, поэтому подача звучит естественно, повествовательно и близко."
+      }
+    },
+    {
+      "key": "character-voices",
+      "type": "vocal",
+      "label": {
+        "en": "Character voices",
+        "ru": "Голоса персонажей"
+      },
+      "family": "vocal-theatrical-narrative",
+      "description": "two voices acting as different characters, spoken dialogue and sung exchanges",
+      "when": "For a story song where two distinct people should speak in turn, as in a short scene on a stage.",
+      "explanation": {
+        "en": "Two singers play two different characters, each with its own tone and attitude, answering each other in a dialogue, so the song sounds like a small scene with acting.",
+        "ru": "Два исполнителя играют двух разных персонажей, у каждого свой тон и характер, и они отвечают друг другу в диалоге, поэтому песня звучит как маленькая сцена с игрой."
+      }
+    },
+    {
+      "key": "crooner-baritone",
+      "type": "vocal",
+      "label": {
+        "en": "Crooner baritone",
+        "ru": "Баритон-крунер"
+      },
+      "family": "vocal-theatrical-narrative",
+      "description": "old-time crooner baritone, smooth and warm, relaxed phrasing",
+      "when": "When the lead should sound smooth, warm and old-fashioned, like a late-night singer with a gentle microphone.",
+      "explanation": {
+        "en": "A smooth, warm baritone in the old crooning style: relaxed phrasing, soft attack and a rich, round tone sung close to the microphone, easy, polished and romantic.",
+        "ru": "Гладкий тёплый баритон в старой манере крунеров: расслабленная фразировка, мягкая атака и богатый округлый тон у самого микрофона, легко, отточенно и романтично."
+      }
+    }
+  ]
+}

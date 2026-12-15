@@ -1,0 +1,81 @@
+{
+  "id": "ambient-cinema",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "dark-ambient",
+      "type": "genre",
+      "label": {
+        "en": "Dark ambient",
+        "ru": "Дарк-эмбиент"
+      },
+      "family": "ambient-cinema",
+      "description": "dark ambient, low drones, distant metallic textures, no beat",
+      "when": "For a dread-filled soundscape with no rhythm at all, when a beat would only break the spell of the dark.",
+      "explanation": {
+        "en": "A beatless soundscape of deep drones and faint, far-off metallic scrapes that sound like a huge empty space, slow, heavy and quietly threatening.",
+        "ru": "Безритмичный звуковой пейзаж из глубоких дронов и слабых далёких металлических скрежетов, похожий на огромное пустое пространство: медленный, тяжёлый и тихо угрожающий."
+      }
+    },
+    {
+      "key": "cinematic-score",
+      "type": "genre",
+      "label": {
+        "en": "Cinematic score",
+        "ru": "Киномузыка"
+      },
+      "family": "ambient-cinema",
+      "description": "cinematic score ambient, slow string and brass swells, big low percussion hits",
+      "when": "When the track should sound like the underscore of a big scene, with slow orchestral weight instead of a song form.",
+      "explanation": {
+        "en": "Slow, wide orchestral ambience: strings and brass swell and fade like film underscore, punctuated by huge, low percussion hits that land with weight and space.",
+        "ru": "Медленная широкая оркестровая атмосфера: струнные и медные нарастают и тают, как музыка к фильму, а огромные низкие удары перкуссии падают с весом и пространством."
+      }
+    },
+    {
+      "key": "drone-ambient",
+      "type": "genre",
+      "label": {
+        "en": "Drone ambient",
+        "ru": "Дроун-эмбиент"
+      },
+      "family": "ambient-cinema",
+      "description": "long sustained drone, slowly shifting harmonics, no rhythm",
+      "when": "For meditative stillness where one unbroken tone should slowly change colour instead of moving through chords or beats.",
+      "explanation": {
+        "en": "One long, unbroken tone whose overtones slowly shift and bloom over many minutes, with no rhythm and no melody, so time seems to stretch and stand still.",
+        "ru": "Один длинный непрерывный тон, обертоны которого медленно сдвигаются и раскрываются на протяжении минут, без ритма и мелодии: время словно растягивается и замирает."
+      }
+    },
+    {
+      "key": "space-ambient",
+      "type": "genre",
+      "label": {
+        "en": "Space ambient",
+        "ru": "Космический эмбиент"
+      },
+      "family": "ambient-cinema",
+      "description": "spacious synth ambient, slow evolving pads, sparkling high textures, weightless",
+      "when": "When the song should feel like floating in open space, bright and calm, rather than dark and heavy.",
+      "explanation": {
+        "en": "Wide, calm synth ambience with slowly evolving pads and sparkling high textures that twinkle far above, so the music feels weightless, clear and endlessly open.",
+        "ru": "Широкий спокойный синтезаторный эмбиент с медленно меняющимися пэдами и искрящимися высокими фактурами, мерцающими где-то вверху: музыка звучит невесомо, чисто и бесконечно открыто."
+      }
+    },
+    {
+      "key": "ambient-dub",
+      "type": "genre",
+      "label": {
+        "en": "Ambient dub",
+        "ru": "Эмбиент-даб"
+      },
+      "family": "ambient-cinema",
+      "description": "ambient dub, echoing chords, deep dub bass, slow spacious drums",
+      "when": "For a slow, hazy groove where echo and low end do the work, rather than a plain beatless wash.",
+      "explanation": {
+        "en": "Chords that dissolve into long echoes over a deep, round dub bass and slow, spacious drums, so the track sways gently inside a big, smoky space.",
+        "ru": "Аккорды растворяются в длинных эхо над глубоким округлым даб-басом и медленными просторными барабанами: трек мягко покачивается внутри большого дымного пространства."
+      }
+    }
+  ]
+}

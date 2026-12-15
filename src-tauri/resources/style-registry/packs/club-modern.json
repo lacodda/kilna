@@ -1,0 +1,81 @@
+{
+  "id": "club-modern",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "melodic-techno",
+      "type": "genre",
+      "label": {
+        "en": "Melodic techno",
+        "ru": "Мелодик-техно"
+      },
+      "family": "club-modern",
+      "description": "melodic techno, pounding kick, emotional synth arpeggios, long evolving builds",
+      "when": "When the song should drive steadily on the dance floor while keeping an emotional, singing melody, rather than a stripped, purely functional beat.",
+      "explanation": {
+        "en": "A pounding four-on-the-floor kick under bright, aching arpeggios and a deep bass, so layers are added slowly, so tension and emotion swell over long, patient builds toward a euphoric release.",
+        "ru": "Мощная бочка на каждую долю под яркими щемящими арпеджио и глубоким басом - слои добавляются медленно, и напряжение с эмоцией нарастают долгими терпеливыми подъёмами к эйфорической разрядке."
+      }
+    },
+    {
+      "key": "afro-house",
+      "type": "genre",
+      "label": {
+        "en": "Afro house",
+        "ru": "Афро-хаус"
+      },
+      "family": "club-modern",
+      "description": "afro house, rolling congas, chanted hooks, deep warm bassline",
+      "when": "For warm, communal dance songs driven by layered percussion and chants, rather than by a polished synth lead.",
+      "explanation": {
+        "en": "A deep house groove with rolling congas, shakers and hand drums, chanted call-and-response hooks and a warm, round bassline, so it feels earthy, hypnotic and made for dancing in a crowd.",
+        "ru": "Глубокий хаус-грув с катящимися конгами, шейкерами и ручными барабанами, скандируемыми хуками в форме зова и ответа и тёплым округлым басом - звучит землисто, гипнотично и рассчитано на танцы в толпе."
+      }
+    },
+    {
+      "key": "deep-house",
+      "type": "genre",
+      "label": {
+        "en": "Deep house",
+        "ru": "Дип-хаус"
+      },
+      "family": "club-modern",
+      "description": "deep house, warm jazzy chords, soft four-on-the-floor kick, smooth rounded bass",
+      "when": "When the song should glide along a soft, steady pulse late at night, rather than hit hard like a peak-hour club track.",
+      "explanation": {
+        "en": "A gentle four-on-the-floor kick with warm, jazzy chords, a smooth rounded bass and light hats, so the groove stays relaxed, velvety and spacious, inviting a slow sway more than a jump.",
+        "ru": "Мягкая бочка на каждую долю, тёплые джазовые аккорды, гладкий округлый бас и лёгкие хэты - грув остаётся расслабленным, бархатным и просторным и зовёт скорее к плавному покачиванию, чем к прыжкам."
+      }
+    },
+    {
+      "key": "hard-techno",
+      "type": "genre",
+      "label": {
+        "en": "Hard techno",
+        "ru": "Хард-техно"
+      },
+      "family": "club-modern",
+      "description": "hard techno, fast distorted kicks, relentless rave energy, dark warehouse atmosphere",
+      "when": "For relentless, punishing energy in a dark warehouse setting, rather than a warm, melodic club groove with room to breathe.",
+      "explanation": {
+        "en": "Fast, heavily distorted kicks at a driving tempo with rumbling off-beat bass, metallic hats and harsh noise, so the track is cold, dark and relentless, with almost no melodic relief.",
+        "ru": "Быстрые сильно перегруженные бочки в гонящем темпе, гудящий бас на слабых долях, металлические хэты и резкий шум - трек холодный, тёмный и беспощадный, почти без мелодической передышки."
+      }
+    },
+    {
+      "key": "amapiano",
+      "type": "genre",
+      "label": {
+        "en": "Amapiano",
+        "ru": "Амапиано"
+      },
+      "family": "club-modern",
+      "description": "amapiano, log drum bass, jazzy piano chords, shuffled percussion, laid-back groove",
+      "when": "For a smooth, sunlit groove with jazzy keys and a bouncing low end, when a hard four-on-the-floor pulse would feel too stiff.",
+      "explanation": {
+        "en": "A laid-back house sound built on a deep, percussive log-drum bass, jazzy piano chords and shuffled shakers at a relaxed tempo, so the groove feels sunny, loose and gently bouncing.",
+        "ru": "Расслабленный хаус на глубоком ударном басе лог-драма, джазовых аккордах пианино и шаффл-шейкерах в неспешном темпе - грув кажется солнечным, свободным и мягко подпрыгивающим."
+      }
+    }
+  ]
+}

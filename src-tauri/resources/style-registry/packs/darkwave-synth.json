@@ -1,0 +1,81 @@
+{
+  "id": "darkwave-synth",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "darkwave",
+      "type": "genre",
+      "label": {
+        "en": "Darkwave",
+        "ru": "Дарквейв"
+      },
+      "family": "darkwave-synth",
+      "description": "gloomy synth-driven darkwave, cold analog pads, deep baritone vocal, gothic atmosphere",
+      "when": "When the song should feel nocturnal and gothic, led by synthesizers and a low voice rather than guitars.",
+      "explanation": {
+        "en": "Gloomy electronic music built on cold synth pads and steady sequences, with a deep, solemn voice and a gothic, nocturnal feel that stays dark but melodic.",
+        "ru": "Мрачная электронная музыка на холодных синтезаторных пэдах и ровных секвенциях, с глубоким торжественным голосом и готической ночной атмосферой: тёмно, но мелодично."
+      }
+    },
+    {
+      "key": "coldwave",
+      "type": "genre",
+      "label": {
+        "en": "Coldwave",
+        "ru": "Колдвейв"
+      },
+      "family": "darkwave-synth",
+      "description": "french coldwave, thin ringing guitars, cheap drum machine, distant cold synth",
+      "when": "For bleak, brittle songs where a tinny drum machine and thin guitars should sound more detached than warm or lush.",
+      "explanation": {
+        "en": "Brittle, minimal wave with thin ringing guitar lines, a cheap-sounding drum machine and a faint cold synth far in the back, so the song sounds bare and detached.",
+        "ru": "Хрупкая минималистичная волна с тонкими звенящими гитарными линиями, дешёвой на слух драм-машиной и далёким холодным синтезатором на заднем плане: звучание голое и отстранённое."
+      }
+    },
+    {
+      "key": "minimal-synth",
+      "type": "genre",
+      "label": {
+        "en": "Minimal synth",
+        "ru": "Минимал-синт"
+      },
+      "family": "darkwave-synth",
+      "description": "minimal synth, a few analog sequences, bare drum machine, home-recorded feel",
+      "when": "When the track should be nearly empty and handmade, built from a couple of machines instead of a full arrangement.",
+      "explanation": {
+        "en": "Almost nothing but a few looping analog sequences and a bare drum machine, recorded at home, so the song feels small, lonely and handmade with lots of empty space.",
+        "ru": "Почти ничего, кроме нескольких зацикленных аналоговых секвенций и голой драм-машины, записанных дома: песня звучит маленькой, одинокой и самодельной, с множеством пустого места."
+      }
+    },
+    {
+      "key": "synth-goth",
+      "type": "genre",
+      "label": {
+        "en": "Synth goth",
+        "ru": "Синти-гот"
+      },
+      "family": "darkwave-synth",
+      "description": "gothic rock with synths, chorus guitar, tom-heavy drum machine, dramatic vocal",
+      "when": "For theatrical, dark rock songs that need both a band feel and a layer of synthesizers over a tribal drum pulse.",
+      "explanation": {
+        "en": "Gothic rock where shimmering chorus guitars meet synthesizers over a drum machine that leans on booming toms, with a dramatic, sweeping voice on top.",
+        "ru": "Готик-рок, где мерцающие гитары с хорусом встречаются с синтезаторами поверх драм-машины с упором на гулкие томы, а сверху звучит драматичный размашистый голос."
+      }
+    },
+    {
+      "key": "witch-house",
+      "type": "genre",
+      "label": {
+        "en": "Witch house",
+        "ru": "Витч-хаус"
+      },
+      "family": "darkwave-synth",
+      "description": "slow occult electronic, pitched-down vocals, heavy reverb, trap hats, eerie choirs",
+      "when": "When the song should feel ritualistic and ghostly, with slowed voices and drifting space rather than a clean dance pulse.",
+      "explanation": {
+        "en": "Slow, occult-sounding electronic music with pitched-down, smeared voices, heavy reverb, skittering trap hi-hats and eerie choirs that make the track feel like a dark ritual.",
+        "ru": "Медленная оккультная электроника с опущенными по высоте размазанными голосами, тяжёлой реверберацией, трещащими трэп-хэтами и жутковатыми хорами: трек звучит как тёмный ритуал."
+      }
+    }
+  ]
+}

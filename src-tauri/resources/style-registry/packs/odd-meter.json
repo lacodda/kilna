@@ -1,0 +1,81 @@
+{
+  "id": "odd-meter",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "seven-eight",
+      "type": "groove",
+      "label": {
+        "en": "Groove in 7/8",
+        "ru": "Размер 7/8"
+      },
+      "family": "odd-meter",
+      "description": "drums in 7/8, limping but driving, steady kick and snare accents",
+      "when": "For songs that should lurch forward with an uneven stride, when a plain four-beat rock pulse would feel too square.",
+      "explanation": {
+        "en": "A drum pattern in seven beats to the bar, grouped unevenly, so the rhythm limps and pushes forward at once, with firm kick and snare accents that keep the stride locked in.",
+        "ru": "Барабанный рисунок на семь долей в такте с неровной группировкой: ритм хромает и одновременно прёт вперёд, а чёткие акценты бочки и малого барабана держат шаг."
+      }
+    },
+    {
+      "key": "five-four",
+      "type": "groove",
+      "label": {
+        "en": "Groove in 5/4",
+        "ru": "Размер 5/4"
+      },
+      "family": "odd-meter",
+      "description": "drums in 5/4, rolling and uneven, relaxed kick and snare",
+      "when": "When the beat should roll with a slightly off-balance lilt, chosen instead of a regular four-count backbeat.",
+      "explanation": {
+        "en": "A drum pattern with five beats to the bar, which rolls forward with a gently uneven lilt, so the listener feels a rolling sway that is never quite regular, yet remains relaxed.",
+        "ru": "Барабанный рисунок на пять долей в такте: он катится вперёд с мягкой неровной качкой, и слушатель чувствует покачивание, которое никогда не бывает полностью правильным, но остаётся спокойным."
+      }
+    },
+    {
+      "key": "three-over-four",
+      "type": "groove",
+      "label": {
+        "en": "Three over four",
+        "ru": "Три на четыре"
+      },
+      "family": "odd-meter",
+      "description": "polyrhythm of three over four, crossing hi-hat and kick patterns",
+      "when": "For a hypnotic, interlocking pulse where two layers of drums should pull against each other without ever resolving.",
+      "explanation": {
+        "en": "Two rhythm layers run against each other, one in groups of three and one in groups of four, so the drums interlock, cross and drift apart before landing together on the downbeat.",
+        "ru": "Два ритмических слоя идут навстречу друг другу, один группами по три, другой по четыре, поэтому барабаны сцепляются, перекрещиваются и расходятся, а затем сходятся вместе на сильной доле."
+      }
+    },
+    {
+      "key": "shifting-meter",
+      "type": "groove",
+      "label": {
+        "en": "Shifting meter",
+        "ru": "Меняющийся размер"
+      },
+      "family": "odd-meter",
+      "description": "meter shifting between sections, drums switching time signature",
+      "when": "When the sections of the song should each have their own count, so the rhythm keeps surprising the listener.",
+      "explanation": {
+        "en": "The drums change time signature from one section to the next, for example from four beats to five or seven, so the rhythm keeps shifting under the song and never settles.",
+        "ru": "Барабаны меняют размер от части к части, например с четырёх долей на пять или семь, и ритм всё время сдвигается под песней, так и не успокаиваясь."
+      }
+    },
+    {
+      "key": "six-eight-sway",
+      "type": "groove",
+      "label": {
+        "en": "Swaying 6/8",
+        "ru": "Качающийся 6/8"
+      },
+      "family": "odd-meter",
+      "description": "swaying 6/8 waltz-like feel, soft kick, rolling toms, gentle brushed snare",
+      "when": "For a rocking, lullaby-like pulse that leans and sways, instead of a straight four-beat drive.",
+      "explanation": {
+        "en": "A gentle six-eight rhythm that rocks from side to side, with a soft kick, rolling toms and a light brushed snare, giving a waltz-like, swaying and slightly nostalgic motion.",
+        "ru": "Нежный ритм шесть восьмых, который качается из стороны в сторону, с мягкой бочкой, перекатывающимися томами и лёгким малым барабаном щётками, дающий вальсовое, покачивающееся и чуть ностальгическое движение."
+      }
+    }
+  ]
+}

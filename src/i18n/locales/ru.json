@@ -4080,7 +4080,8 @@
       "composition": "Компоновка",
       "dressing-ground": "Обвязка, фоны и акценты",
       "people-places": "Облик, места и позы",
-      "optics-grading": "Оптика и цветокоррекция"
+      "optics-grading": "Оптика и цветокоррекция",
+      "voice-and-form": "Голос, ритм и форма"
     },
     "bricks_one": "один стиль",
     "bricks_few": "{{count}} стиля",

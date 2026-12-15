@@ -1,0 +1,81 @@
+{
+  "id": "vocal-fx-filter",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "telephone-filter",
+      "type": "vocal",
+      "label": {
+        "en": "Telephone filter",
+        "ru": "Телефонный фильтр"
+      },
+      "family": "vocal-fx-filter",
+      "description": "vocal through a thin telephone band-pass filter, lo-fi, narrow mids",
+      "when": "For an intro or a bridge that should sound like a voice on an old phone line, instead of a full lead.",
+      "explanation": {
+        "en": "The voice is squeezed through a narrow band-pass filter, with no lows and no highs, so it sounds thin, boxy and distant, like a call from far away on an old line.",
+        "ru": "Голос пропущен через узкий полосовой фильтр, без низов и без верхов, поэтому звучит тонко, коробчато и далеко, как звонок издалека по старой линии."
+      }
+    },
+    {
+      "key": "vocoder-lead",
+      "type": "vocal",
+      "label": {
+        "en": "Vocoder lead",
+        "ru": "Вокодер"
+      },
+      "family": "vocal-fx-filter",
+      "description": "robotic vocoder lead vocal, synthetic harmonic voice",
+      "when": "When the lead should sound like a machine singing, chosen instead of a natural, human, breathing voice.",
+      "explanation": {
+        "en": "A lead voice run through a vocoder so it turns into robotic, harmonised synth tones that still carry the words, giving a cold, futuristic and slightly playful machine character.",
+        "ru": "Ведущий голос пропущен через вокодер и превращается в роботизированные гармонизированные синтезаторные тона, которые всё же несут слова, получается холодный, футуристичный и чуть игривый машинный характер."
+      }
+    },
+    {
+      "key": "hard-autotune",
+      "type": "vocal",
+      "label": {
+        "en": "Hard auto-tune",
+        "ru": "Жёсткий автотюн"
+      },
+      "family": "vocal-fx-filter",
+      "description": "hard pitch-corrected vocal, audible stepping, glassy auto-tune",
+      "when": "For a modern, digital lead where the pitch correction should be heard on purpose, not hidden to sound natural.",
+      "explanation": {
+        "en": "Pitch correction set to its hardest, so each note snaps to the grid with audible stepping and a glassy, warbling edge, giving the voice a bright, artificial and emotionally exposed shine.",
+        "ru": "Коррекция высоты выставлена на максимум: каждая нота щёлкает по сетке с слышимыми ступеньками и стеклянным дрожащим краем, и голос получает яркий, искусственный и эмоционально открытый блеск."
+      }
+    },
+    {
+      "key": "megaphone-vocal",
+      "type": "vocal",
+      "label": {
+        "en": "Megaphone vocal",
+        "ru": "Голос в мегафон"
+      },
+      "family": "vocal-fx-filter",
+      "description": "distorted megaphone lead vocal, harsh midrange, lo-fi shout",
+      "when": "When the vocal should sound like it is shouted through a cheap horn on a street, rather than clean and close.",
+      "explanation": {
+        "en": "The lead voice is squashed and distorted as if sung through a megaphone: nasal, harsh and honky in the midrange with no depth, which sounds urgent, rough and rebellious.",
+        "ru": "Ведущий голос сплющен и искажён, будто поёт в мегафон: гнусавый, резкий и гудящий в середине и без глубины, что звучит срочно, грубо и бунтарски."
+      }
+    },
+    {
+      "key": "reverse-reverb-vocal",
+      "type": "vocal",
+      "label": {
+        "en": "Reverse reverb vocal",
+        "ru": "Вокал с обратным ревербом"
+      },
+      "family": "vocal-fx-filter",
+      "description": "vocal with reverse reverb swelling into each phrase, ghostly pre-echo",
+      "when": "For a dreamy, ghostly lead where every line should seem to rise out of the air before it is sung.",
+      "explanation": {
+        "en": "A vocal where the reverb is played backwards, so a soft wash swells up just before each phrase begins and then drops away, adding a ghostly, floating and slightly uneasy glow.",
+        "ru": "Вокал с реверберацией, проигранной задом наперёд: мягкая волна нарастает прямо перед каждой фразой и затем исчезает, добавляя призрачное, парящее и слегка тревожное свечение."
+      }
+    }
+  ]
+}

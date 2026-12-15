@@ -1,0 +1,81 @@
+{
+  "id": "atmospheric-shades",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "sacred-awe",
+      "type": "mood",
+      "label": {
+        "en": "Sacred awe",
+        "ru": "Священный трепет"
+      },
+      "family": "atmospheric-shades",
+      "description": "sacred awe",
+      "when": "For hymn-like songs that should feel vast and reverent, when everyday warmth or drama would shrink the moment.",
+      "explanation": {
+        "en": "A hushed, reverent wonder: slow, wide harmonies, long reverb and a sense of looking up at something enormous. The sound feels solemn and luminous, never loud for its own sake.",
+        "ru": "Притихшее благоговейное удивление: медленные широкие гармонии, долгая реверберация и ощущение, будто смотришь снизу вверх на что-то огромное. Звучит торжественно и светло, а громкость не самоцель."
+      }
+    },
+    {
+      "key": "sunlit-serenity",
+      "type": "mood",
+      "label": {
+        "en": "Sunlit serenity",
+        "ru": "Солнечный покой"
+      },
+      "family": "atmospheric-shades",
+      "description": "sunlit serenity",
+      "when": "For a calm, bright song of contentment, when plain cheerfulness would be too busy and shadowed calm too heavy.",
+      "explanation": {
+        "en": "A warm, unhurried calm like an afternoon in the sun: open major harmonies, soft tones and an easy, gentle pace. It feels clear, content and relaxed, with no shadow in the corners.",
+        "ru": "Тёплое неспешное спокойствие, как день на солнце: открытые мажорные гармонии, мягкие тембры и лёгкий, нежный шаг. Звучит ясно, умиротворённо и расслабленно, без теней по углам."
+      }
+    },
+    {
+      "key": "feverish-unease",
+      "type": "mood",
+      "label": {
+        "en": "Feverish unease",
+        "ru": "Лихорадочная тревога"
+      },
+      "family": "atmospheric-shades",
+      "description": "feverish unease",
+      "when": "For a restless, sweaty song of fear or obsession, rather than a still, quiet dread that keeps its distance.",
+      "explanation": {
+        "en": "A hot, jittery agitation: tight repeating figures, uneven rhythm and sharp, buzzing tones that never settle. It sounds like a racing pulse and a sleepless night, close and overheated.",
+        "ru": "Горячее дёрганое возбуждение: плотные повторяющиеся фигуры, неровный ритм и острые жужжащие тембры, которые не успокаиваются. Звучит как бешеный пульс и бессонная ночь, душно и близко."
+      }
+    },
+    {
+      "key": "cold-grandeur",
+      "type": "mood",
+      "label": {
+        "en": "Cold grandeur",
+        "ru": "Холодное величие"
+      },
+      "family": "atmospheric-shades",
+      "description": "cold grandeur",
+      "when": "For vast, majestic songs that impress rather than comfort, like a frozen landscape seen from far above.",
+      "explanation": {
+        "en": "Majestic and icy: huge, slow chords, wide spaces and pale, clear tones with little warmth. It sounds monumental and distant, awe-inspiring without ever reaching out to the listener.",
+        "ru": "Величественное и ледяное: огромные медленные аккорды, широкие пространства и бледные чистые тембры почти без тепла. Звучит монументально и отстранённо, внушает трепет и не тянется к слушателю."
+      }
+    },
+    {
+      "key": "quiet-resolve",
+      "type": "mood",
+      "label": {
+        "en": "Quiet resolve",
+        "ru": "Тихая решимость"
+      },
+      "family": "atmospheric-shades",
+      "description": "quiet resolve",
+      "when": "For a song about steady determination after a hard time, when a loud, defiant mood would overplay it.",
+      "explanation": {
+        "en": "A calm, firm strength: steady rhythm, grounded low tones and a level, unshaken delivery that grows more certain as it goes. It sounds like making up one's mind without raising a voice.",
+        "ru": "Спокойная твёрдая сила: ровный ритм, устойчивые низкие тембры и ровная непоколебимая подача, которая к концу звучит всё увереннее. Звучит как принятое решение, о котором не нужно кричать."
+      }
+    }
+  ]
+}

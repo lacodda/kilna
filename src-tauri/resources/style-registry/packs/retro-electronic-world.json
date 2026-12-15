@@ -1,0 +1,81 @@
+{
+  "id": "retro-electronic-world",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "kosmische",
+      "type": "genre",
+      "label": {
+        "en": "Kosmische",
+        "ru": "Космише"
+      },
+      "family": "retro-electronic-world",
+      "description": "kosmische electronic music, long analog sequences, motorik pulse, cosmic drift",
+      "when": "For drifting, endless, space-like songs where a hypnotic pulse matters more than verses and a hook.",
+      "explanation": {
+        "en": "Long, slowly shifting analog synth sequences over a steady motorik pulse, with floating pads and no hurry to resolve, so the music feels weightless, hypnotic and like a drift through deep space.",
+        "ru": "Длинные медленно меняющиеся аналоговые секвенции над ровным моторик-пульсом, плывущие пэды и никакой спешки с разрешением - музыка звучит невесомо, гипнотично, как дрейф сквозь глубокий космос."
+      }
+    },
+    {
+      "key": "electro-funk",
+      "type": "genre",
+      "label": {
+        "en": "Electro funk",
+        "ru": "Электро-фанк"
+      },
+      "family": "retro-electronic-world",
+      "description": "80s electro funk, robotic drum machine, talk box, bouncing synth bass",
+      "when": "When the song should groove with robotic precision and playful funk, rather than the organic feel of a live band.",
+      "explanation": {
+        "en": "Eighties funk made by machines: a snappy robotic drum machine, a bouncing synth bass, vocoder or talk-box voices and bright synth stabs, all tight, playful and a little futuristic.",
+        "ru": "Фанк восьмидесятых, сделанный машинами: чёткая роботизированная драм-машина, подпрыгивающий синтезаторный бас, вокодер или токбокс и яркие синтезаторные удары - всё собранное, игривое и слегка футуристичное."
+      }
+    },
+    {
+      "key": "acid-house",
+      "type": "genre",
+      "label": {
+        "en": "Acid house",
+        "ru": "Эйсид-хаус"
+      },
+      "family": "retro-electronic-world",
+      "description": "acid house, squelching 303 bassline, raw drum machine, warehouse feel",
+      "when": "For a hypnotic, raw dance track where a twisting synth line is the hook, rather than a smooth, polished house groove.",
+      "explanation": {
+        "en": "A squelching, resonant bassline that twists as its filter opens, over a raw, steady drum machine, so the sound is stripped, repetitive and sweaty, like a long night in a warehouse.",
+        "ru": "Хлюпающая резонансная басовая линия, которая извивается по мере открытия фильтра, над сырой ровной драм-машиной - звук голый, повторяющийся и потный, как долгая ночь на складе."
+      }
+    },
+    {
+      "key": "chillwave",
+      "type": "genre",
+      "label": {
+        "en": "Chillwave",
+        "ru": "Чиллвейв"
+      },
+      "family": "retro-electronic-world",
+      "description": "chillwave, washed-out synths, hazy lo-fi warmth, soft beat",
+      "when": "For a hazy, sun-faded memory of summer, when a crisp, modern electronic beat would feel too sharp and present.",
+      "explanation": {
+        "en": "Washed-out, softly blurred synths and a gentle, low-key beat wrapped in lo-fi warmth and reverb, so it sounds nostalgic, sleepy and slightly faded, like a half-remembered summer on old tape.",
+        "ru": "Размытые мягкие синтезаторы и неторопливый негромкий бит в лоу-фай тепле и реверберации - звучит ностальгично, сонно и слегка выцветше, как полузабытое лето на старой плёнке."
+      }
+    },
+    {
+      "key": "vaporwave-sound",
+      "type": "genre",
+      "label": {
+        "en": "Vaporwave",
+        "ru": "Вейпорвейв"
+      },
+      "family": "retro-electronic-world",
+      "description": "vaporwave, slowed smooth samples, glossy pads, dreamy and uncanny",
+      "when": "For an uncanny, dreamy and slightly ironic mood, when the song should sound like a faded advertisement from a lost era.",
+      "explanation": {
+        "en": "Slowed, pitched-down samples of smooth music, glossy pads and a soft, sluggish beat with heavy reverb, so the sound is dreamy, plastic and a little uncanny, like an empty shopping mall at night.",
+        "ru": "Замедленные сэмплы гладкой музыки с пониженным тоном, глянцевые пэды и мягкий вялый бит с тяжёлой реверберацией - звук мечтательный, пластиковый и чуть жутковатый, как пустой торговый центр ночью."
+      }
+    }
+  ]
+}
