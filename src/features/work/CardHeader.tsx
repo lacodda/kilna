@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { Link } from 'react-router'
@@ -346,29 +346,43 @@ function Title({ work }: { work: Work }) {
   const [moving, setMoving] = useState<{ before: string; moves: FolderMove[] } | null>(null)
 
   const rename = useAppMutation({
-    // The title it had goes along, so the folders it named can be found.
-    mutationFn: ({ next }: { next: string; before: string }) =>
-      updateWork(work.id, { title: next }),
+    mutationFn: (next: string) => updateWork(work.id, { title: next }),
     failure: 'toast.workSaveFailed',
-    onSuccess: (updated, { before }) => {
+    onSuccess: (updated) => {
       client.setQueryData(keys.work(work.id), updated)
       announceEdited({
         client,
         message: t('toast.workRenamed'),
         refresh: [...refresh.words, keys.journal],
       })
-      // A folder named by the title (a kind's template that reads {title},
-      // or a made work's that reads {origin.title}) would stay under the old
-      // one: offered to move with it (v0.172). Asked rather than done - the
-      // folder is the person's, on their disk, and kilna's undo does not
-      // reach it. A look that fails offers nothing: the rename stands.
-      void workFolderMoves(work.id, before)
-        .then((moves) => {
-          if (moves.length > 0) setMoving({ before, moves })
-        })
-        .catch(() => undefined)
     },
   })
+
+  // A folder named by the title (a kind's template that reads {title}, or a
+  // made work's that reads {origin.title}) would stay under the old one:
+  // offered to move with it (v0.172). Asked rather than done - the folder is
+  // the person's, on their disk, and kilna's undo does not reach it. So the
+  // look follows the title however it changed - renamed here, an undo of a
+  // rename, a plugin's - and an undone rename offers the folder back
+  // (v0.218); before, the folder stayed under the name taken back. A look
+  // that fails offers nothing: the title stands.
+  const seen = useRef({ id: work.id, title: work.title })
+  useEffect(() => {
+    const before = seen.current
+    seen.current = { id: work.id, title: work.title }
+    if (before.id !== work.id || before.title === work.title) return
+    let current = true
+    workFolderMoves(work.id, before.title)
+      .then((moves) => {
+        // An offer for a title since changed again is no offer: it would
+        // move the folder to a name the work no longer has.
+        if (current) setMoving(moves.length > 0 ? { before: before.title, moves } : null)
+      })
+      .catch(() => undefined)
+    return () => {
+      current = false
+    }
+  }, [work.id, work.title])
 
   const move = useAppMutation({
     mutationFn: (before: string) => moveWorkFolders(work.id, before),
@@ -395,7 +409,7 @@ function Title({ work }: { work: Work }) {
     // An empty box or an unchanged name is a cancel, not an error: nothing was
     // asked for, so nothing is said about it.
     if (next === '' || next === work.title) return
-    rename.mutate({ next, before: work.title })
+    rename.mutate(next)
   }
 
   // The tick only after the clipboard confirms — the rule from v0.28: telling

@@ -27,10 +27,12 @@ beforeEach(() => {
   written = []
   backend = mockBackend({
     ...answersFor(workspace),
+    // Kept, as the backend keeps it: a read after the write sees it.
     update_work: ({ id, patch }) => {
       written.push(patch as WorkPatch)
-      const work = workspace.works.find((w) => w.id === id)!
-      return { ...work, ...(patch as Partial<Work>) }
+      const index = workspace.works.findIndex((w) => w.id === id)
+      workspace.works[index] = { ...workspace.works[index]!, ...(patch as Partial<Work>) }
+      return workspace.works[index]
     },
   })
 })
@@ -351,5 +353,56 @@ describe('a rename, followed', () => {
     expect(backend.argsOf('move_work_folders')).toEqual([
       { workId: IDS.song, oldTitle: 'Paper Lanterns' },
     ])
+  })
+
+  // v0.218 (8864 p.3): an undo of the rename gives the title back, and the
+  // folder that followed the rename is offered back with it - kilna's undo
+  // does not reach the disk, so it asks, as the rename did.
+  it('offers the folder back when the rename is undone', async () => {
+    const folder = (from: string, to: string) => ({
+      work_id: IDS.song,
+      title: to,
+      from: `D:\\media\\${from}`,
+      to: `D:\\media\\${to}`,
+      file: false,
+    })
+    const moves = ({ oldTitle }: { oldTitle?: unknown }) =>
+      oldTitle === 'Paper Lanterns'
+        ? [folder('Paper Lanterns', 'Paper Boats')]
+        : [folder('Paper Boats', 'Paper Lanterns')]
+    backend.answer('work_folder_moves', moves)
+    backend.answer('move_work_folders', moves)
+    backend.answer('last_undoable', () => ({
+      operationId: 'op-rename',
+      action: 'undo.work.update',
+      params: { title: 'Paper Boats' },
+      also: 0,
+    }))
+    backend.answer('undo_last', () => {
+      workspace.works.find((work) => work.id === IDS.song)!.title = 'Paper Lanterns'
+      return { operationId: 'op-rename', action: 'undo.work.update', params: {}, also: 0 }
+    })
+    const offered = () =>
+      screen.findByRole('dialog', { name: en.folder.moveTitle_one.replace('{{count}}', '1') })
+    const header = await openCard(IDS.song)
+
+    fireEvent.click(within(header).getByRole('button', { name: en.work.rename }))
+    const box = within(header).getByRole('textbox', { name: en.work.title })
+    fireEvent.change(box, { target: { value: 'Paper Boats' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    fireEvent.click(within(await offered()).getByRole('button', { name: en.folder.moveConfirm }))
+    await screen.findByText(en.folder.moved_one)
+
+    // The toast's own undo, as a hand takes it back.
+    fireEvent.click(await screen.findByRole('button', { name: en.toast.undo }))
+
+    await screen.findByRole('heading', { level: 1, name: /^Paper Lanterns/ })
+    fireEvent.click(within(await offered()).getByRole('button', { name: en.folder.moveConfirm }))
+    await waitFor(() =>
+      expect(backend.argsOf('move_work_folders')).toEqual([
+        { workId: IDS.song, oldTitle: 'Paper Lanterns' },
+        { workId: IDS.song, oldTitle: 'Paper Boats' },
+      ]),
+    )
   })
 })
