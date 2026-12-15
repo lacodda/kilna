@@ -1,5 +1,5 @@
 # The style standard (catalogue §3) on every style kilna ships.
-# 39 of 702 styles miss 60 points.
+# 37 of 715 styles miss 58 points.
 
 angle.prefix 5
   pack light-and-angle: low-angle-hero
@@ -15,7 +15,7 @@ image-style.exclusion 5
   pack film-photo: cross-processed
   pack film-photo: slide-reds
 
-image-style.exhaustive 18
+image-style.exhaustive 16
   pack film-photo: warm-portrait-stock
   pack film-photo: hard-mono-grain
   pack film-photo: expired-film
@@ -24,8 +24,6 @@ image-style.exhaustive 18
   pack monochrome: xray-radiograph
   pack monochrome: halftone-newsprint
   pack monochrome: cyanotype-botanical
-  pack photo-studio: direct-flash-night
-  pack photo-studio: medium-format-portrait
   pack photo-studio: polaroid-sx70
   pack photo-studio: macro-still-life
   pack photo-studio: wet-plate-collodion

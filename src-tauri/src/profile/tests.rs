@@ -576,8 +576,16 @@ fn the_families_the_line_refiled_are_replaced_by_their_heirs() {
 
     let families = &old.style_type("typography").unwrap().families;
     let keys: Vec<&str> = families.iter().map(|f| f.key.as_str()).collect();
+    // The heirs only: a family the line added beside them, with nothing to
+    // take over, arrives by the step that brings new families.
     let mut expected = vec!["mine"];
-    expected.extend(lettering.families.iter().map(|f| f.key.as_str()));
+    expected.extend(
+        lettering
+            .families
+            .iter()
+            .filter(|f| !f.was.is_empty())
+            .map(|f| f.key.as_str()),
+    );
     assert_eq!(keys, expected);
     let off = |key: &str| families.iter().find(|f| f.key == key).unwrap().off;
     let heir = |old: &str| lettering.heir_of(old).unwrap().key.clone();

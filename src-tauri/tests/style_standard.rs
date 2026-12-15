@@ -33,6 +33,8 @@ struct Style {
     source: String,
     key: String,
     type_key: String,
+    /// The English name.
+    name: String,
     description: String,
     when: Option<String>,
     explanation: Option<Value>,
@@ -55,6 +57,11 @@ fn styles_of(source: String, list: &Value) -> Vec<Style> {
             source: source.clone(),
             key: entry["key"].as_str().unwrap().to_owned(),
             type_key: entry["type"].as_str().unwrap().to_owned(),
+            name: entry["label"]["en"]
+                .as_str()
+                .or_else(|| entry["label"].as_str())
+                .unwrap_or_default()
+                .to_owned(),
             description: entry["description"].as_str().unwrap_or_default().to_owned(),
             when: entry["when"].as_str().map(str::to_owned),
             explanation: entry.get("explanation").cloned(),
@@ -322,6 +329,7 @@ fn the_catalogues_samples_meet_the_standard() {
         source: "catalogue".into(),
         key: "sample".into(),
         type_key: type_key.into(),
+        name: "Sample".into(),
         description: description.into(),
         when: Some("When the song is a quiet story told close.".into()),
         explanation: Some(
@@ -373,4 +381,26 @@ fn the_catalogues_samples_meet_the_standard() {
     assert_eq!(misses(&named), ["artist"]);
     let bare = sample("dressing", "Add the number {num} in a corner.");
     assert_eq!(misses(&bare), ["bareSlot"]);
+}
+
+/// A pack brings what the set has not (v0.206): the set took the first
+/// styles of some packs, and a pack that still carried one would meet the
+/// set's style of the same name and leave it out unsaid.
+#[test]
+fn a_pack_never_repeats_a_style_of_the_set() {
+    let styles = shipped();
+    let core: Vec<&Style> = styles
+        .iter()
+        .filter(|s| s.source.starts_with("core "))
+        .collect();
+    let mut repeated = Vec::new();
+    for style in styles.iter().filter(|s| s.source.starts_with("pack ")) {
+        if core.iter().any(|one| {
+            one.type_key == style.type_key
+                && (one.key == style.key || one.name.eq_ignore_ascii_case(&style.name))
+        }) {
+            repeated.push(format!("{}: {}", style.source, style.key));
+        }
+    }
+    assert_eq!(repeated, Vec::<String>::new());
 }

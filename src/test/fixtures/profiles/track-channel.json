@@ -1293,6 +1293,48 @@
               "en": "Trends",
               "ru": "Тренды"
             }
+          },
+          {
+            "key": "photo-studio",
+            "label": {
+              "en": "Photo studio",
+              "ru": "Фотостудия"
+            }
+          },
+          {
+            "key": "monochrome",
+            "label": {
+              "en": "Black and white",
+              "ru": "Чёрно-белое"
+            }
+          },
+          {
+            "key": "graphic-trends",
+            "label": {
+              "en": "Design trends and posters",
+              "ru": "Тренды дизайна и постеры"
+            }
+          },
+          {
+            "key": "dark-scifi",
+            "label": {
+              "en": "Dark sci-fi and mystic",
+              "ru": "Тёмная фантастика и мистика"
+            }
+          },
+          {
+            "key": "release-cover-formats",
+            "label": {
+              "en": "Cover formats",
+              "ru": "Форматы обложек"
+            }
+          },
+          {
+            "key": "animation-era",
+            "label": {
+              "en": "Animation and painting",
+              "ru": "Анимация и живопись"
+            }
           }
         ],
         "hint": {
@@ -1369,6 +1411,13 @@
             "was": [
               "digital"
             ]
+          },
+          {
+            "key": "neo-editorial",
+            "label": {
+              "en": "Neo-editorial",
+              "ru": "Нео-эдиториал"
+            }
           }
         ],
         "form": "lettering",

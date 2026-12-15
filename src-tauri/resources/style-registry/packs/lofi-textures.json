@@ -1,13 +1,13 @@
 {
   "id": "lofi-textures",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "vinyl-crackle",
       "type": "texture",
       "label": {
-        "en": "Vinyl crackle",
-        "ru": "Треск винила"
+        "en": "Vinyl dust under the mix",
+        "ru": "Пыль винила под миксом"
       },
       "family": "lofi-textures",
       "description": "soft vinyl crackle and dust noise under the mix",

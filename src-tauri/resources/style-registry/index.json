@@ -39,8 +39,8 @@
     },
     {
       "id": "lofi-textures",
-      "version": "1.0.0",
-      "digest": "7b0df50c3fce1154bb9cbdaee5e8a1aa11263c8fdef4656433e81361241b68bd",
+      "version": "1.1.0",
+      "digest": "7e82b537a3848e905756b4f7047920a31a63b493f601122290837b024bc2951f",
       "title": {
         "en": "Lo-fi textures",
         "ru": "Лоу-фай фактуры"
@@ -52,7 +52,7 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-11-18",
+      "updated_at": "2026-12-15",
       "manifest_url": "packs/lofi-textures.json"
     },
     {
@@ -381,38 +381,38 @@
     },
     {
       "id": "monochrome",
-      "version": "1.0.0",
-      "digest": "632fa7e0b7e8182614533096e8a814113b261ea8d1015859f44081ed096f7148",
+      "version": "1.1.0",
+      "digest": "a31a24fc2bb872255881d51f642798c5b3065b87645dfcc24fbe91a351fbf516",
       "title": {
         "en": "Black and white",
         "ru": "Чёрно-белое"
       },
       "description": {
-        "en": "Eight monochrome looks, from pushed street film to cyanotype: every one keeps colour out, so an accent becomes the only colour.",
-        "ru": "Восемь монохромных техник - от вытянутой уличной плёнки до цианотипии: цвет не пускает ни одна, и акцент становится единственным цветом."
+        "en": "Five more monochrome techniques beside the ones every space has, from charcoal to cyanotype: every one keeps colour out, so an accent becomes the only colour.",
+        "ru": "Ещё пять монохромных техник к тем, что есть в каждом пространстве, - от угля до цианотипии: цвет не пускает ни одна, и акцент становится единственным цветом."
       },
       "half": "picture",
       "category": "photo-trends",
-      "brick_count": 8,
-      "updated_at": "2026-11-18",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
       "manifest_url": "packs/monochrome.json"
     },
     {
       "id": "photo-studio",
-      "version": "1.0.0",
-      "digest": "2453d1f5f14952c4c091c22f27782b7e9b8160e95dfa735ca253add02f7e9b7b",
+      "version": "1.1.0",
+      "digest": "878c531c29582bb5fa3123ad5de0c2f5c689a23f9d518b9cbd1135417f620447",
       "title": {
         "en": "Photo studio",
         "ru": "Фотостудия"
       },
       "description": {
-        "en": "Six photographic looks of camera and light, from medium-format editorial to wet-plate collodion.",
-        "ru": "Шесть фотографических решений камеры и света - от среднеформатного эдиториала до мокрого коллодиона."
+        "en": "Three more photographic looks of camera and light beside the ones every space has: instant film, macro still life and wet-plate collodion.",
+        "ru": "Ещё три фотографических решения камеры и света к тем, что есть в каждом пространстве: моментальная плёнка, макро-натюрморт и мокрый коллодион."
       },
       "half": "picture",
       "category": "photo-trends",
-      "brick_count": 6,
-      "updated_at": "2026-11-18",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
       "manifest_url": "packs/photo-studio.json"
     },
     {
