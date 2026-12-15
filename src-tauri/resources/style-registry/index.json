@@ -482,7 +482,7 @@
         "ru": "Пять цветокоррекций настоящих плёнок: вольфрамовая ночь, чёрно-белая, тёплая портретная, классический слайд и яркий пейзаж."
       },
       "half": "picture",
-      "category": "photo-trends",
+      "category": "optics-grading",
       "brick_count": 5,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/film-stocks.json"
@@ -1242,6 +1242,240 @@
       "brick_count": 6,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/motion-energy.json"
+    },
+    {
+      "id": "natural-time",
+      "version": "1.0.0",
+      "digest": "95ad9dc40dddc6589a6402747fa246ca51a38f5c3b0706d6d2bbe37990b66c45",
+      "title": {
+        "en": "Times of day",
+        "ru": "Время суток"
+      },
+      "description": {
+        "en": "Three natural lights: an overcast day, first light before dawn and moonlight.",
+        "ru": "Три естественных света: пасмурный день, первый свет перед рассветом и лунный свет."
+      },
+      "half": "picture",
+      "category": "angles-light",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/natural-time.json"
+    },
+    {
+      "id": "artificial-practical",
+      "version": "1.0.0",
+      "digest": "2dca26d47c36cbb5ae137a8e8d7509453b90386104a384f7060a987fa60c4672",
+      "title": {
+        "en": "Lamps in the scene",
+        "ru": "Лампы в кадре"
+      },
+      "description": {
+        "en": "Three lights from things in the scene: fluorescent tubes overhead, candlelight and the glow of a screen.",
+        "ru": "Три света от того, что есть в кадре: лампы дневного света, свечи и свет экрана."
+      },
+      "half": "picture",
+      "category": "angles-light",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/artificial-practical.json"
+    },
+    {
+      "id": "atmospheric-beams",
+      "version": "1.0.0",
+      "digest": "46e11ff9824e568568641a53a4bee62ed5eb3f802456c7d88e863cc0a362428a",
+      "title": {
+        "en": "Beams and haze",
+        "ru": "Лучи и дымка"
+      },
+      "description": {
+        "en": "Three lights you can see in the air: shafts through leaves, a spotlight in haze and dusty beams.",
+        "ru": "Три света, видимых в воздухе: лучи сквозь листву, прожектор в дыму и лучи в пыли."
+      },
+      "half": "picture",
+      "category": "angles-light",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/atmospheric-beams.json"
+    },
+    {
+      "id": "poetic-contrasts",
+      "version": "1.0.0",
+      "digest": "7e9940f09ce7996c1b560f1e8dd55e2759a7940daef30f587230b8fe2261d0ea",
+      "title": {
+        "en": "Poetic contrasts",
+        "ru": "Поэтические контрасты"
+      },
+      "description": {
+        "en": "Three lights that set two things against each other: warm against cold, light from below and fire in the dark.",
+        "ru": "Три света, сталкивающие противоположности: тёплое против холодного, свет снизу и огонь в темноте."
+      },
+      "half": "picture",
+      "category": "angles-light",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/poetic-contrasts.json"
+    },
+    {
+      "id": "light-projectors",
+      "version": "1.0.0",
+      "digest": "70b2d901757ab54f1fcc074f163deed3a92c3a597febe7b5906193ddeb2f57c0",
+      "title": {
+        "en": "Projected light",
+        "ru": "Проекции света"
+      },
+      "description": {
+        "en": "Four patterns light throws across the picture: blind shadows, leaf shadows, a projected pattern and water caustics.",
+        "ru": "Четыре узора, которые свет бросает на картинку: тени жалюзи, тени листвы, проекция узора и блики воды."
+      },
+      "half": "picture",
+      "category": "angles-light",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/light-projectors.json"
+    },
+    {
+      "id": "cinema-glass",
+      "version": "1.0.0",
+      "digest": "ef4413ca98441f6293307a2bac326c463b28741ab221ebd3a716eb3dc95f27e7",
+      "title": {
+        "en": "Cinema glass",
+        "ru": "Кинооптика"
+      },
+      "description": {
+        "en": "Four lenses and filters of the cinema: anamorphic glass, a vintage soft lens, a split diopter and a mist filter.",
+        "ru": "Четыре объектива и фильтра кино: анаморфот, мягкая винтажная оптика, сплит-диоптрий и туманный фильтр."
+      },
+      "half": "picture",
+      "category": "optics-grading",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/cinema-glass.json"
+    },
+    {
+      "id": "film-artifacts",
+      "version": "1.0.0",
+      "digest": "c328155e127b06df6c1ce620d6524c801d43b2586ff736b3127686511f31f691",
+      "title": {
+        "en": "Film artifacts",
+        "ru": "Следы плёнки"
+      },
+      "description": {
+        "en": "Four marks film leaves on a picture: halation and grain, a light leak, dust and scratches and a double exposure.",
+        "ru": "Четыре следа, которые плёнка оставляет на снимке: ореол и зерно, засветка края, пыль с царапинами и двойная экспозиция."
+      },
+      "half": "picture",
+      "category": "optics-grading",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/film-artifacts.json"
+    },
+    {
+      "id": "lofi-signal",
+      "version": "1.0.0",
+      "digest": "25aa0ef5c4a11d2e2ac3f7e8be57800568f45ee28deee322837fff4f83511f2b",
+      "title": {
+        "en": "Lo-fi signal",
+        "ru": "Слабый сигнал"
+      },
+      "description": {
+        "en": "Four poor captures: a VHS camcorder, an old webcam, a picture filmed off a CRT and a phone pushed to digital zoom.",
+        "ru": "Четыре бедных записи: кассетная видеокамера, старая веб-камера, снимок с экрана ЭЛТ и телефон на цифровом зуме."
+      },
+      "half": "picture",
+      "category": "optics-grading",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/lofi-signal.json"
+    },
+    {
+      "id": "experimental-capture",
+      "version": "1.0.0",
+      "digest": "259ed7869f6def5e478fcd3a009c73ddad169a4f205342473ec9f08543d9156b",
+      "title": {
+        "en": "Experimental capture",
+        "ru": "Экспериментальная съёмка"
+      },
+      "description": {
+        "en": "Three unusual ways to take a picture: a pinhole, a long exposure and infrared.",
+        "ru": "Три необычных способа снять картинку: камера-обскура, длинная выдержка и инфракрасная съёмка."
+      },
+      "half": "picture",
+      "category": "optics-grading",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/experimental-capture.json"
+    },
+    {
+      "id": "glass-optics-layers",
+      "version": "1.0.0",
+      "digest": "35a0e1d8262fed8830bb514de3eaf7ac9468260974a21c10859831aeed50ad64",
+      "title": {
+        "en": "Through glass",
+        "ru": "Сквозь стекло"
+      },
+      "description": {
+        "en": "Five things between the camera and the subject: wet glass, a prism, frosted glass, a blurred foreground and a window reflection.",
+        "ru": "Пять слоёв между камерой и героем: мокрое стекло, призма, матовое стекло, размытый передний план и отражение в витрине."
+      },
+      "half": "picture",
+      "category": "optics-grading",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/glass-optics-layers.json"
+    },
+    {
+      "id": "cinema-luts",
+      "version": "1.0.0",
+      "digest": "3d87d827d47a0ac2e40302ffde806d3389018afe9719410365dad3b18db1820d",
+      "title": {
+        "en": "Cinema grades",
+        "ru": "Кинокоррекция"
+      },
+      "description": {
+        "en": "Four colour treatments of the cinema: day for night, a sickly green, dusty earth tones and cold steel blue.",
+        "ru": "Четыре киношных цветокоррекции: день за ночь, болезненный зелёный, пыльные земляные тона и холодная сталь."
+      },
+      "half": "picture",
+      "category": "optics-grading",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/cinema-luts.json"
+    },
+    {
+      "id": "print-filters",
+      "version": "1.0.0",
+      "digest": "aa7744c07d863a1cfe0938abf0f672720a9ac3e565bd59f8f9f3b8818c47f584",
+      "title": {
+        "en": "Print processes",
+        "ru": "Печатные процессы"
+      },
+      "description": {
+        "en": "Four looks of the darkroom and the press: cross-processing, sepia toning, a cyanotype and a risograph duotone.",
+        "ru": "Четыре вида лаборатории и печати: кросс-процесс, тонирование сепией, цианотипия и ризограф-дуотон."
+      },
+      "half": "picture",
+      "category": "optics-grading",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/print-filters.json"
+    },
+    {
+      "id": "cinematic-authors",
+      "version": "1.0.0",
+      "digest": "6186d02c2dfcaf48a88f7d585023b5bd6a1710e3e0d90febc8018ce2ce354533",
+      "title": {
+        "en": "Auteur looks",
+        "ru": "Авторское кино"
+      },
+      "description": {
+        "en": "Three looks of auteur cinema, named for what they do, not for whose they are: storybook pastels, humid neon and noir black and white.",
+        "ru": "Три вида авторского кино, названные по тому, что они делают, а не по автору: пастельная сказка, влажный неон и чёрно-белый нуар."
+      },
+      "half": "picture",
+      "category": "optics-grading",
+      "brick_count": 3,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/cinematic-authors.json"
     }
   ]
 }

@@ -1,0 +1,66 @@
+{
+  "id": "experimental-capture",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "pinhole",
+      "type": "optics",
+      "label": {
+        "en": "Pinhole",
+        "ru": "Камера-обскура"
+      },
+      "family": "experimental-capture",
+      "description": "OPTICS: a pinhole camera with no lens, softness everywhere and no truly sharp plane, very deep but gently blurry focus from near to far, a strong dark vignette closing in around a round bright centre, faint dreamy glow and soft blooming edges; no crisp detail and no shallow-focus bokeh.",
+      "when": "A hazy dream, early memory, a handmade or ghostly picture.",
+      "colours": [
+        "#D8D2C6",
+        "#8A857C",
+        "#1C1B1A"
+      ],
+      "explanation": {
+        "en": "Everything turns softly blurred at the same depth, with dark corners pulling the eye to a glowing centre like a homemade camera.",
+        "ru": "Всё в кадре станет мягким и чуть размытым на любой глубине, а тёмные углы будут вести взгляд к светлому центру, как у самодельной камеры."
+      }
+    },
+    {
+      "key": "long-exposure",
+      "type": "optics",
+      "label": {
+        "en": "Long exposure",
+        "ru": "Длинная выдержка"
+      },
+      "family": "experimental-capture",
+      "description": "OPTICS: a long exposure on a locked-off tripod, moving lights drawn out into smooth glowing trails, moving figures and water softened into ghostly blur, anything still held perfectly sharp, silky motion against crisp stillness; no frozen motion and no handheld shake.",
+      "when": "City nights, traffic, rivers, a song about time passing.",
+      "colours": [
+        "#F2E6B8",
+        "#5E7AA8",
+        "#15182B"
+      ],
+      "explanation": {
+        "en": "Lets moving things melt into light trails and soft ghosts while everything standing still stays razor sharp.",
+        "ru": "Движущиеся огни растянутся в светящиеся полосы, а люди и вода станут призрачно размытыми; неподвижное останется чётким."
+      }
+    },
+    {
+      "key": "infrared",
+      "type": "optics",
+      "label": {
+        "en": "Infrared",
+        "ru": "Инфракрасная съёмка"
+      },
+      "family": "experimental-capture",
+      "description": "OPTICS: infrared capture, foliage and grass glowing pale and milky white, skies rendered dark and heavy, skin turning smooth, pale and porcelain-like, a soft ethereal bloom around bright leaves and a strange dreamlike tonal inversion of the natural world; no ordinary natural foliage tones and no harsh skin texture.",
+      "when": "A surreal landscape, a ghostly dreamlike song, the unreal in nature.",
+      "colours": [
+        "#F4EFE8",
+        "#C9606B",
+        "#1B1420"
+      ],
+      "explanation": {
+        "en": "Turns plants white and skies dark, smooths skin to porcelain and gives the world a strange dreamlike inverted feel.",
+        "ru": "Растения станут белёсыми, небо тёмным, кожа гладкой, как фарфор, а весь мир получит странный, словно вывернутый, сновидческий вид."
+      }
+    }
+  ]
+}

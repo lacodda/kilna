@@ -219,8 +219,12 @@ thirteen more fill the families the set opened in v0.207 and add industrial
 places, lens and distance, and poses in motion - fifteen looks, nineteen
 places, thirteen angles and thirteen poses, under *Looks, places and poses*
 beside the stage looks and the city at night. A place never says there is
-no one in it, only no crowds: the person on the cover stands in it. The
-picture packs set their contracts: a monochrome style brings `color:mono`, a
+no one in it, only no crowds: the person on the cover stands in it. Since
+v0.213 there are eighty-two: sixteen lights, twenty optics and eleven grades,
+the light under *Angles and light* and the lens and the grade under *Optics
+and grading*, where the film stocks now stand too. Projected light and
+shooting through glass came from what the catalogue filed as layering, which
+the built frame has done since v0.135. The picture packs set their contracts: a monochrome style brings `color:mono`, a
 place needs `scenery:yes`, a look needs a person shown to the bust. Whoever
 keeps a registry of their own runs `node tools/style-registry.mjs` after
 editing a pack: it writes each pack's digest, count and date into

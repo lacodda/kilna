@@ -1,0 +1,86 @@
+{
+  "id": "cinema-luts",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "day-for-night",
+      "type": "grading",
+      "label": {
+        "en": "Day for night",
+        "ru": "День за ночь"
+      },
+      "family": "cinema-luts",
+      "description": "GRADING: day-for-night treatment, the whole picture pulled down to a deep blue underexposure, bright areas darkened to dim silver-blue, highlights held pale and cool like moonlit surfaces, shadows dense and inky, colour muted and low in saturation, soft smooth grain; no warm daylight tones and no bright white skies.",
+      "when": "Night scenes, a lonely drive, a dreamlike midnight song.",
+      "colours": [
+        "#1B2A4A",
+        "#5F7FA8",
+        "#0A0F1C"
+      ],
+      "explanation": {
+        "en": "Turns the picture into a deep blue night: underexposed, dim silvery highlights, dense shadows and muted colour, as if daytime were darkened.",
+        "ru": "Превращает кадр в глубокую синюю ночь: недодержка, тусклые серебристые блики, плотные тени и приглушённые цвета, будто день затемнили."
+      }
+    },
+    {
+      "key": "sickly-green",
+      "type": "grading",
+      "label": {
+        "en": "Sickly green",
+        "ru": "Болезненный зелёный"
+      },
+      "family": "cinema-luts",
+      "description": "GRADING: sickly green cast washed over the entire picture, colour drained to a low desaturated level, skin turning cold and pallid, mid-tones tinted bilious, blacks slightly lifted and murky, highlights dull and flat, light grain; no healthy warm skin and no clean neutral whites.",
+      "when": "Horror, illness, a queasy or paranoid song.",
+      "colours": [
+        "#8FA56B",
+        "#5A6B4A",
+        "#1F261C"
+      ],
+      "explanation": {
+        "en": "Washes everything in a cold, unhealthy green with drained colour and pale skin, giving the picture a sick, uneasy mood.",
+        "ru": "Заливает всё холодным болезненным зелёным, выцветшим цветом и бледной кожей: кадр выглядит нездоровым и тревожным."
+      }
+    },
+    {
+      "key": "dusty-earth",
+      "type": "grading",
+      "label": {
+        "en": "Dusty earth tones",
+        "ru": "Пыльные земляные тона"
+      },
+      "family": "cinema-luts",
+      "description": "GRADING: dusty earth tones, warm desaturated ochre and brown across the mid-tones, a soft dry haze lifting the blacks, blues muted to grey-slate, highlights creamy and slightly sun-baked, gentle contrast and fine dry grain; no vivid saturated colour and no cold clean blues.",
+      "when": "Deserts, dust roads, a sun-worn country or folk song.",
+      "colours": [
+        "#C29A5B",
+        "#8A6A45",
+        "#3A2E24"
+      ],
+      "explanation": {
+        "en": "Gives an arid, sun-baked palette of dusty ochre and brown with muted blues and a soft dry haze over the whole picture.",
+        "ru": "Даёт сухую выжженную палитру пыльной охры и коричневого, приглушённые синие и мягкую сухую дымку по всему кадру."
+      }
+    },
+    {
+      "key": "cold-steel",
+      "type": "grading",
+      "label": {
+        "en": "Cold steel blue",
+        "ru": "Холодная сталь"
+      },
+      "family": "cinema-luts",
+      "description": "GRADING: cold steel-blue grade, colour desaturated to a restrained grey-blue, firm contrast with deep clean blacks, highlights crisp and slightly icy, skin pale and cool, fine tight grain; no warm tones, no saturated colour and no soft lifted shadows.",
+      "when": "Cold cities, machines, a distant or austere song.",
+      "colours": [
+        "#7C93A8",
+        "#C5D0DA",
+        "#1A222B"
+      ],
+      "explanation": {
+        "en": "Pulls colour down to a grey-blue steel tone with firm contrast and cold, pale skin, for a hard and detached feel.",
+        "ru": "Приглушает цвет до серо-голубой стали с жёстким контрастом и холодной бледной кожей: ощущение твёрдое и отстранённое."
+      }
+    }
+  ]
+}

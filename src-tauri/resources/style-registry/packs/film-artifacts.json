@@ -1,0 +1,86 @@
+{
+  "id": "film-artifacts",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "halation-and-grain",
+      "type": "optics",
+      "label": {
+        "en": "Halation and grain",
+        "ru": "Ореол и зерно"
+      },
+      "family": "film-artifacts",
+      "description": "OPTICS: red-orange halation glowing around bright edges where light bleeds through the film base, with visible organic film grain across the frame, slightly soft edge detail and a tactile analogue texture; no clean digital sharpness and no smooth noiseless surfaces.",
+      "when": "A gritty night, a rock song, anything that should feel shot on film.",
+      "colours": [
+        "#E5603A",
+        "#8A5A48",
+        "#1C1412"
+      ],
+      "explanation": {
+        "en": "Red-orange glow around bright edges and coarse organic grain, so the picture feels shot on real film.",
+        "ru": "Красно-оранжевый ореол вокруг ярких краёв и заметное органичное зерно: картинка выглядит снятой на настоящую плёнку."
+      }
+    },
+    {
+      "key": "edge-light-leak",
+      "type": "optics",
+      "label": {
+        "en": "Edge light leak",
+        "ru": "Засветка края"
+      },
+      "family": "film-artifacts",
+      "description": "OPTICS: a warm light leak burning in from one edge of the frame, a soft glowing wash of orange and red bleeding inward over the picture and fading toward the centre, as if the camera back let light in; no leak across the whole frame and no hard geometric shapes.",
+      "when": "A road trip, a summer memory, a lo-fi or indie cover.",
+      "colours": [
+        "#FF8A3D",
+        "#E5484D",
+        "#2A1A18"
+      ],
+      "explanation": {
+        "en": "A warm orange glow burns in from one edge, as if light had leaked into the camera.",
+        "ru": "Тёплое оранжевое свечение врезается в кадр с одного края, как будто в камеру попал посторонний свет."
+      }
+    },
+    {
+      "key": "dust-and-scratches",
+      "type": "optics",
+      "label": {
+        "en": "Dust and scratches",
+        "ru": "Пыль и царапины"
+      },
+      "family": "film-artifacts",
+      "description": "OPTICS: the look of an old worn film print, fine dust specks and hairs, thin vertical scratches running through the frame, a slight flicker and gentle gate weave in the edges; no clean pristine image and no heavy damage hiding the subject.",
+      "when": "Old footage, a silent-film mood, a nostalgic archive picture.",
+      "colours": [
+        "#CFC8B8",
+        "#8B857A",
+        "#2C2B28"
+      ],
+      "explanation": {
+        "en": "The wear of an old film print: dust specks, thin vertical scratches and a slight unsteady flicker.",
+        "ru": "Следы старой киноплёнки: пылинки, тонкие вертикальные царапины и лёгкое неровное мерцание кадра по краям."
+      }
+    },
+    {
+      "key": "in-camera-double-exposure",
+      "type": "optics",
+      "label": {
+        "en": "Double exposure",
+        "ru": "Двойная экспозиция"
+      },
+      "family": "film-artifacts",
+      "description": "OPTICS: a double exposure on one frame, a second image faintly overlapping the first and showing through its darker areas, translucent layers merging at the edges with soft blending; no hard collage cut-outs and no second image overpowering the first.",
+      "when": "Dreams, memory, a song about two selves or two places.",
+      "colours": [
+        "#9DB4C0",
+        "#E8D8C0",
+        "#2E3440"
+      ],
+      "explanation": {
+        "en": "Two images laid over each other on one frame, the second faintly showing through the first.",
+        "ru": "Два изображения наложены на одном кадре, и второе слабо просвечивает сквозь первое, как во сне."
+      }
+    }
+  ]
+}

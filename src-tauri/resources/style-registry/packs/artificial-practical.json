@@ -1,0 +1,69 @@
+{
+  "id": "artificial-practical",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "fluorescent-overhead",
+      "type": "lighting",
+      "label": {
+        "en": "Fluorescent overhead",
+        "ru": "Лампы дневного света"
+      },
+      "family": "artificial-practical",
+      "description": "LIGHTING: flat greenish-white fluorescent tubes directly overhead, a cold even top light with dull shadows pooling under brows and chins, no warmth anywhere, faint harsh sheen on shiny surfaces and a sterile institutional mood; no warm glow, no side light and no soft falloff.",
+      "when": "A bleak, sterile or uneasy picture; waiting rooms and late shifts.",
+      "colours": [
+        "#D6E3D3",
+        "#8FA896",
+        "#3A4540"
+      ],
+      "explanation": {
+        "en": "Flat greenish-white light from tubes right overhead. Dull shadows under brows and chins, no warmth, a cold and slightly sickly mood.",
+        "ru": "Плоский зеленовато-белый свет ламп прямо сверху. Тусклые тени под бровями и подбородком, ни капли тепла, холодное и чуть болезненное настроение."
+      }
+    },
+    {
+      "key": "candlelight",
+      "type": "lighting",
+      "label": {
+        "en": "Candlelight",
+        "ru": "Свет свечей"
+      },
+      "family": "artificial-practical",
+      "description": "LIGHTING: a few small candle flames close by, warm low light flickering softly, a golden pool around the flames with quick falloff into deep darkness, gentle moving shadows and a faint amber glow on nearby planes; no cool fill, no daylight and no even exposure.",
+      "when": "Intimate, quiet, tender or ritual songs.",
+      "colours": [
+        "#F2B45C",
+        "#A8601C",
+        "#1A0F08"
+      ],
+      "explanation": {
+        "en": "A few close candle flames: warm low light, a small golden pool and a fast fall into darkness. Soft flickering shadows, very intimate.",
+        "ru": "Несколько свечей рядом: тёплый приглушённый свет, небольшое золотое пятно и быстрый уход в темноту. Мягкие дрожащие тени, очень камерно."
+      }
+    },
+    {
+      "key": "screen-light",
+      "type": "lighting",
+      "label": {
+        "en": "Screen glow",
+        "ru": "Свет экрана"
+      },
+      "family": "artificial-practical",
+      "description": "LIGHTING: cold bluish light of a phone or monitor from below and in front, lighting only the face and hands, a pale soft glow with quick falloff, shadows rising above the eyes and the rest sinking into darkness; no warm light, no room fill and no overhead source.",
+      "when": "Late-night loneliness, scrolling, online and lonely songs.",
+      "colours": [
+        "#9FC4F0",
+        "#3E6FB0",
+        "#0A1018"
+      ],
+      "explanation": {
+        "en": "Cold bluish screen light from below and in front. Only the face and hands are lit, and everything else drops into darkness.",
+        "ru": "Холодный голубоватый свет экрана снизу и спереди. Освещены только лицо и руки, всё остальное тонет в темноте."
+      },
+      "needs": [
+        "subject:person"
+      ]
+    }
+  ]
+}

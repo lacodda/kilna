@@ -1,0 +1,86 @@
+{
+  "id": "light-projectors",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "blind-shadows",
+      "type": "lighting",
+      "label": {
+        "en": "Blind shadows",
+        "ru": "Тени жалюзи"
+      },
+      "family": "light-projectors",
+      "description": "LIGHTING: hard low sunlight through slatted blinds, parallel stripes of bright light and dark shadow laid across everything, crisp edges, warm light bands and cool shadow bands, slight dust glow in the beams and no softness at the stripe borders; no even light and no diffuse fill.",
+      "when": "Noir, suspense, a detective mood, a restless afternoon.",
+      "colours": [
+        "#F2D8A8",
+        "#7A6A5A",
+        "#14100E"
+      ],
+      "explanation": {
+        "en": "Hard sun through slatted blinds lays parallel stripes of light and shadow across everything. Crisp, tense and graphic.",
+        "ru": "Жёсткое солнце сквозь жалюзи кладёт на всё параллельные полосы света и тени. Чёткий, напряжённый, графичный свет."
+      }
+    },
+    {
+      "key": "leaf-shadows",
+      "type": "lighting",
+      "label": {
+        "en": "Leaf shadows",
+        "ru": "Тени листвы"
+      },
+      "family": "light-projectors",
+      "description": "LIGHTING: dappled sunlight through foliage, soft shifting patches of warm light and cool leaf-shaped shadow scattered across the subject and ground, gentle edges, a lively mottled rhythm and a calm summer warmth; no flat even light and no hard stripes.",
+      "when": "A summer afternoon, a walk, a light and carefree song.",
+      "colours": [
+        "#F0E0A0",
+        "#6E9A58",
+        "#1E3020"
+      ],
+      "explanation": {
+        "en": "Sun filtered through leaves scatters soft moving patches of light and shadow over everything. Lively, warm and relaxed.",
+        "ru": "Солнце, прошедшее сквозь листву, рассыпает по кадру мягкие движущиеся пятна света и тени. Живо, тепло и спокойно."
+      }
+    },
+    {
+      "key": "projected-pattern",
+      "type": "lighting",
+      "label": {
+        "en": "Projected pattern",
+        "ru": "Проекция узора"
+      },
+      "family": "light-projectors",
+      "description": "LIGHTING: a projector throwing a soft abstract pattern of light, drifting bands and gentle mottled shapes, across the subject and the surfaces behind, glowing in transparent colour with blurred edges, the dark unlit areas staying deep; no readable words, no recognisable pictures and no even exposure.",
+      "when": "Dreamy, psychedelic or clubby songs and a hazy digital mood.",
+      "colours": [
+        "#7A5CFF",
+        "#FF6AA0",
+        "#120C24"
+      ],
+      "explanation": {
+        "en": "A soft abstract pattern of coloured light, with no words or images, drifts over the subject and the surfaces behind it.",
+        "ru": "Мягкий абстрактный узор цветного света, без слов и картинок, скользит по герою и поверхностям позади."
+      }
+    },
+    {
+      "key": "water-caustics",
+      "type": "lighting",
+      "label": {
+        "en": "Water caustics",
+        "ru": "Блики воды"
+      },
+      "family": "light-projectors",
+      "description": "LIGHTING: rippling caustic light reflected from water, wavering bright lines and net-like patterns dancing across every surface, cool blue-green sparkle with white-gold crests, slow shimmering movement and soft falloff into shade; no static even light and no hard flat shadows.",
+      "when": "Summer, pools, the sea, a shimmering light song.",
+      "colours": [
+        "#BDF0E8",
+        "#2E9AA8",
+        "#0C2A38"
+      ],
+      "explanation": {
+        "en": "Light reflected off rippling water throws wavering bright lines across everything. Cool, shimmering and alive.",
+        "ru": "Свет, отражённый от ряби на воде, бросает на всё дрожащие яркие линии. Прохладно, переливчато и живо."
+      }
+    }
+  ]
+}

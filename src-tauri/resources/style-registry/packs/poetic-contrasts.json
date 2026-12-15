@@ -1,0 +1,66 @@
+{
+  "id": "poetic-contrasts",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "warm-against-cold",
+      "type": "lighting",
+      "label": {
+        "en": "Warm against cold",
+        "ru": "Тёплое против холодного"
+      },
+      "family": "poetic-contrasts",
+      "description": "LIGHTING: a warm tungsten lamp key from one side against a cold blue window fill from the other, the two colours meeting softly across the middle of the face, amber shadows on one side and steel-blue on the other, moderate falloff; no single colour wash and no flat frontal light.",
+      "when": "Two moods in one picture; love, doubt, a quiet argument.",
+      "colours": [
+        "#F0A860",
+        "#4A78B8",
+        "#1A1C28"
+      ],
+      "explanation": {
+        "en": "A warm lamp on one side and a cold blue window on the other, meeting in the middle of the face. Two temperatures, one picture.",
+        "ru": "Тёплая лампа с одной стороны и холодное синее окно с другой, свет сходится на лице. Две температуры в одном кадре."
+      }
+    },
+    {
+      "key": "light-from-below",
+      "type": "lighting",
+      "label": {
+        "en": "Light from below",
+        "ru": "Свет снизу"
+      },
+      "family": "poetic-contrasts",
+      "description": "LIGHTING: a single source low and in front pointing upward, hard-edged light climbing the face and form, uncanny upward shadows under brow and nose, a dark ceiling-side beyond and sharp falloff above the lit planes; no top light, no soft fill and no natural daylight.",
+      "when": "A ghost story, a threat, a campfire tale or a horror verse.",
+      "colours": [
+        "#E8D8B8",
+        "#8A6E50",
+        "#0C0A0C"
+      ],
+      "explanation": {
+        "en": "One low light shining upward. Shadows fall the wrong way, climbing over brow and nose, and the picture turns uncanny and tense.",
+        "ru": "Один низкий источник светит вверх. Тени ложатся не так, как привычно, поднимаясь по лбу и носу, и кадр становится жутковатым."
+      }
+    },
+    {
+      "key": "fire-in-the-dark",
+      "type": "lighting",
+      "label": {
+        "en": "Fire in the dark",
+        "ru": "Огонь в темноте"
+      },
+      "family": "poetic-contrasts",
+      "description": "LIGHTING: flickering firelight from a low open fire, warm orange glowing on the near side with unsteady moving shadows, deep blue night beyond, embers drifting in the air and rapid falloff from hot orange into cold darkness; no steady lamp light and no daylight.",
+      "when": "Camp nights, warmth against the cold, folk and storytelling songs.",
+      "colours": [
+        "#F08030",
+        "#C03A14",
+        "#0A1430"
+      ],
+      "explanation": {
+        "en": "Flickering orange firelight on the near side, deep blue night beyond, sparks in the air and unsteady shadows that dance.",
+        "ru": "Мерцающий оранжевый свет костра с ближней стороны, за ним глубокая синяя ночь, в воздухе искры, а тени пляшут."
+      }
+    }
+  ]
+}

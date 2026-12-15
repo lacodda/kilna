@@ -4079,7 +4079,8 @@
       "angles-light": "Ракурсы и свет",
       "composition": "Компоновка",
       "dressing-ground": "Обвязка, фоны и акценты",
-      "people-places": "Облик, места и позы"
+      "people-places": "Облик, места и позы",
+      "optics-grading": "Оптика и цветокоррекция"
     },
     "bricks_one": "один стиль",
     "bricks_few": "{{count}} стиля",
