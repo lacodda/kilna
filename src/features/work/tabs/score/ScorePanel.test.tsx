@@ -128,6 +128,60 @@ describe('the score tab', () => {
     ])
   })
 
+  it('keeps a score half given across Overview and back, until it is recorded or discarded (v0.198)', async () => {
+    const { client, main } = await open()
+    fireEvent.click(within(main).getByRole('button', { name: en.score.new }))
+    fireEvent.keyDown(within(main).getByRole('slider', { name: 'Hook' }), { key: 'End' })
+    fireEvent.change(within(main).getByRole('textbox', { name: en.score.note }), {
+      target: { value: 'The bridge sags' },
+    })
+    expect(within(main).getByText(en.score.kept)).toBeInTheDocument()
+
+    // Away to Overview and back by the tab, as a hand goes: a new entry, not Back.
+    const tabs = screen.getByRole('navigation', { name: en.card.tabs })
+    fireEvent.click(within(tabs).getByRole('link', { name: /^Overview/ }))
+    await settled(client)
+    fireEvent.click(within(tabs).getByRole('link', { name: /^Score/ }))
+    await settled(client)
+
+    // The scales come back as they were left, open rather than under a reading.
+    const back = await screen.findByRole('main')
+    expect(await within(back).findByRole('slider', { name: 'Hook' })).toHaveAttribute(
+      'aria-valuenow',
+      '10',
+    )
+    expect(within(back).getByRole('textbox', { name: en.score.note })).toHaveValue(
+      'The bridge sags',
+    )
+
+    // Discarded, it is gone, and the next visit starts on empty scales.
+    fireEvent.click(within(back).getByRole('button', { name: en.score.discard }))
+    expect(within(back).getByRole('slider', { name: 'Hook' })).not.toHaveAttribute('aria-valuenow')
+    expect(within(back).queryByText(en.score.kept)).toBeNull()
+    fireEvent.click(within(tabs).getByRole('link', { name: /^Overview/ }))
+    await settled(client)
+    fireEvent.click(within(tabs).getByRole('link', { name: /^Score/ }))
+    await settled(client)
+    // Nothing kept: the tab opens on the verdict that stands.
+    expect(
+      await within(await screen.findByRole('main')).findByText('The chorus carries it.'),
+    ).toBeInTheDocument()
+  })
+
+  it('forgets the kept marks once the score is recorded (v0.198)', async () => {
+    const { client, main } = await open()
+    fireEvent.click(within(main).getByRole('button', { name: en.score.new }))
+    fireEvent.keyDown(within(main).getByRole('slider', { name: 'Hook' }), { key: 'End' })
+    await act(async () => {
+      fireEvent.click(within(main).getByRole('button', { name: en.score.save }))
+    })
+    await settled(client)
+
+    expect(Object.keys(localStorage).filter((key) => key.includes('#score'))).toEqual([])
+    fireEvent.click(within(main).getByRole('button', { name: en.score.new }))
+    expect(within(main).getByRole('slider', { name: 'Hook' })).not.toHaveAttribute('aria-valuenow')
+  })
+
   it('judges blind on empty scales, and a peek keeps the marks already set', async () => {
     const { main } = await open()
 

@@ -54,3 +54,53 @@ export function clearDraftsFor(workId: string): void {
     // Same reasoning as above.
   }
 }
+
+/**
+ * A score being given and not yet recorded (v0.198): the marks on the
+ * scales, the reason, and the draft picked to judge.
+ *
+ * Kept the way unsaved version text is, for the same reason: marking five
+ * axes of seven, looking something up on Overview and coming back to empty
+ * scales is the judging done twice. It sits in the work's own slots, so the
+ * work deleted for good takes it along (`clearDraftsFor`).
+ */
+export interface ScoreDraft {
+  axes: Record<string, number>
+  note: string
+  /** The version picked to judge; empty for the default. */
+  version: string
+}
+
+/** Not a role: a profile's role keys are identifiers, and this is not one. */
+const SCORE = '#score'
+
+export function readScoreDraft(workId: string): ScoreDraft | undefined {
+  const raw = readDraft(workId, SCORE)
+  if (raw === '') return undefined
+  try {
+    const parsed = JSON.parse(raw) as Partial<ScoreDraft>
+    const axes: Record<string, number> = {}
+    for (const [key, value] of Object.entries(parsed.axes ?? {})) {
+      if (typeof value === 'number' && Number.isFinite(value)) axes[key] = value
+    }
+    return {
+      axes,
+      note: typeof parsed.note === 'string' ? parsed.note : '',
+      version: typeof parsed.version === 'string' ? parsed.version : '',
+    }
+  } catch {
+    // A slot written by something else reads as no draft, not as a crash.
+    return undefined
+  }
+}
+
+/** Keeps the draft; one with nothing in it is no draft, and goes. */
+export function writeScoreDraft(workId: string, draft: ScoreDraft): void {
+  const empty =
+    Object.keys(draft.axes).length === 0 && draft.note.trim() === '' && draft.version === ''
+  writeDraft(workId, SCORE, empty ? '' : JSON.stringify(draft))
+}
+
+export function clearScoreDraft(workId: string): void {
+  writeDraft(workId, SCORE, '')
+}

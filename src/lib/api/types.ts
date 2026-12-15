@@ -503,6 +503,7 @@ export type { FileState } from './generated/FileState'
 export type { Undoable } from './generated/Undoable'
 export type { Entity as DeletedEntity } from './generated/Entity'
 export type { Deletion } from './generated/Deletion'
+export type { DeletionName } from './generated/DeletionName'
 
 // The journal.
 export type { Level as JournalLevel } from './generated/Level'
@@ -511,6 +512,7 @@ export type { Entry as JournalEntry } from './generated/Entry'
 // Search.
 export type { HitKind } from './generated/HitKind'
 export type { Hit } from './generated/Hit'
+export type { HitAbout } from './generated/HitAbout'
 
 // The assistant: chats, runs, proposals.
 export type { Availability } from './generated/Availability'

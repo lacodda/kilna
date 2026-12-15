@@ -7,6 +7,7 @@ import { coverStyle } from '@/lib/cover'
 import { cardKindsOf } from '@/lib/canon'
 import { hrefOfHit } from '@/lib/hits'
 import { useProfile } from '@/lib/useProfile'
+import { hitWords } from '@/lib/keysInWords'
 import { useCovers } from '@/lib/useCovers'
 import { useDebounced } from '@/lib/useDebounced'
 import { queries } from '@/lib/query/queries'
@@ -133,7 +134,8 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
               work_id: entry.id,
               work_title: entry.title,
               title: entry.title,
-              detail: '',
+              // Kept by its name alone: what kind it is is not remembered.
+              about: { type: 'work', kind: '', status: '' },
               rank: recent.length - at,
             }),
           ),
@@ -191,6 +193,14 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
       // second time against the same query, by label alone - and drop every
       // hit that matched on a body it cannot see.
       filter={null}
+      // What was typed has an answer at the top, lit, and Enter opens it
+      // (v0.198): the footer promised "Enter to open" and Enter closed the
+      // palette with nothing opened until an arrow had lit a row first.
+      autoHighlight
+      // The query is the palette's own, so the highlight knows when it
+      // changed: a value set on the field alone went past it.
+      inputValue={query}
+      onInputValueChange={(next: string) => setQuery(next)}
       open
       onOpenChange={(next) => {
         if (!next) onOpenChange(false)
@@ -213,8 +223,6 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
         aria-label={t('search.title')}
       >
         <CommandPaletteInput
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
           placeholder={t('search.placeholder')}
           aria-label={t('search.title')}
           hint="Escape"
@@ -270,8 +278,11 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   )
 }
 
-/** A thing found: its work's cover, what it is, and where it came from. */
+/** A thing found: its work's cover, what it is, and where it came from - in
+ *  the profile's words, not its keys (v0.198). */
 function HitRow({ hit, cover }: { hit: Hit; cover: string | undefined }) {
+  const { t } = useTranslation()
+  const { config } = useProfile()
   return (
     <CommandPaletteRow
       icon={
@@ -281,7 +292,7 @@ function HitRow({ hit, cover }: { hit: Hit; cover: string | undefined }) {
           style={coverStyle(hit.work_id ?? hit.entity_id, hit.work_id === null ? undefined : cover)}
         />
       }
-      hint={hit.detail}
+      hint={hitWords(hit.about, config, t)}
     >
       <span className="block truncate text-sm">{hit.title}</span>
       {/* Which work it came from matters most for a hit that is a line of

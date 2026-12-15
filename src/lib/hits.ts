@@ -20,7 +20,8 @@ const TAB_FOR: Record<Exclude<HitKind, 'note' | 'comment' | 'fact' | 'work'>, st
  */
 export function hrefOfHit(hit: Hit, cardKinds: readonly string[] = []): string {
   if (hit.kind === 'fact') return `/canon/${hit.card_id ?? ''}`
-  if (hit.kind === 'note' && cardKinds.includes(hit.detail)) return `/canon/${hit.entity_id}`
+  if (hit.about.type === 'note' && cardKinds.includes(hit.about.kind))
+    return `/canon/${hit.entity_id}`
   if (hit.kind === 'note') return `/notes/${hit.entity_id}`
   if (hit.kind === 'comment') return `/comments/${hit.entity_id}`
   // A work found by its title opens as any work opens (v0.196): on the tab

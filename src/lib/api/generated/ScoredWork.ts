@@ -15,8 +15,11 @@ tier: string | null,
  */
 tier_pinned: boolean, scored_at: string | null, 
 /**
- * True when the work has changed since it was last scored — the score
- * describes an older draft.
+ * True when the text has moved on since it was last scored - a version
+ * written, or a draft rewritten, after it - so the score describes an
+ * older draft. A status, a tag or a name changing is not the text moving
+ * (v0.198): keeping a score restates the work, and the score read "out of
+ * date" the moment it was kept.
  */
 stale: boolean, 
 /**

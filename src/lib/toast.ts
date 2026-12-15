@@ -64,4 +64,37 @@ export const say = {
    */
   withAction: (message: string, label: string, onAct: () => void) =>
     toastManager.add({ title: message, actionProps: { children: label, onClick: onAct } }),
+
+  /**
+   * Something under way, said the moment it starts (v0.198), and what is to
+   * follow it on a second line. Stays until `settle` says what came of it, in
+   * the same place: a second of silence after a click reads as the click
+   * having missed, and a toast that only arrives at the end says too late
+   * what was started in the background.
+   */
+  pending: (message: string, description?: string): string =>
+    toastManager.add({ type: 'loading', title: message, description, timeout: 0 }),
+
+  /** What came of a `pending` toast, said where it stood. */
+  settle: (
+    id: string,
+    outcome: {
+      type: 'success' | 'warning' | 'error'
+      title: string
+      description?: string
+      /** A way on from what came of it: back where the gesture started. */
+      action?: { label: string; onAct: () => void }
+    },
+  ) =>
+    toastManager.update(id, {
+      type: outcome.type,
+      title: outcome.title,
+      description: outcome.description,
+      // Long enough to read two lines and reach the button.
+      timeout: outcome.action === undefined ? 5000 : 10000,
+      actionProps:
+        outcome.action === undefined
+          ? undefined
+          : { children: outcome.action.label, onClick: outcome.action.onAct },
+    }),
 }

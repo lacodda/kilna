@@ -78,6 +78,21 @@ describe('the rail', () => {
 })
 
 describe('the palette', () => {
+  it('lights the first answer to what was typed, and Enter opens it (v0.198)', async () => {
+    await open('/dashboard')
+    const box = await palette()
+    const field = within(box).getByRole('combobox')
+    // Typed, as a hand types it: the highlight follows typing, not a value set.
+    fireEvent.input(field, { target: { value: en.nav.trash }, inputType: 'insertText' })
+
+    const first = await within(box).findByRole('option', { name: new RegExp(en.nav.trash) })
+    await waitFor(() => expect(first).toHaveAttribute('data-highlighted'))
+    fireEvent.keyDown(field, { key: 'Enter' })
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: en.search.title })).toBeNull())
+    expect(await screen.findByText(en.trash.hint)).toBeInTheDocument()
+  })
+
   it('says by what a work was found when its title does not hold the word (v0.197)', async () => {
     mockBackend({
       ...answersFor(studio()),
@@ -88,7 +103,7 @@ describe('the palette', () => {
           work_id: IDS.song,
           work_title: 'Paper Lanterns',
           title: 'Paper Lanterns',
-          detail: 'song · draft',
+          about: { type: 'work', kind: 'song', status: 'draft' },
           rank: 0,
           excerpt: '…lanterns over a winter harbour…',
         },
@@ -98,7 +113,7 @@ describe('the palette', () => {
           work_id: IDS.video,
           work_title: 'Winter harbour',
           title: 'Winter harbour',
-          detail: 'video · draft',
+          about: { type: 'work', kind: 'video', status: 'draft' },
           rank: 1,
         },
       ],

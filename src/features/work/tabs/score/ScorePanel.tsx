@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Score } from '@/lib/api/types'
 import { deleteScore } from '@/lib/api/scores'
 import { useBlindJudging } from '@/lib/blindJudging'
+import { readScoreDraft } from '@/lib/drafts'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -43,11 +44,12 @@ export function ScorePanel({ workId }: Props) {
   const { blind, setBlind, setRevealed, hiding } = useBlindJudging()
   // Which score is open on the right: one picked by hand, a new one being
   // given (`NEW`), or - when nothing is picked - the newest, which is the
-  // verdict that stands.
-  const [picked, setPicked] = useState<string | null>(null)
-  // Bumped by "New score", so pressing it again starts over on empty scales
-  // rather than leaving the half-given one in place.
-  const [fresh, setFresh] = useState(0)
+  // verdict that stands. A score left half given opens again where it was
+  // left (v0.198): the marks are kept, and a reading over them would hide
+  // that they are.
+  const [picked, setPicked] = useState<string | null>(() =>
+    readScoreDraft(workId) === undefined ? null : NEW,
+  )
 
   const history = useQuery(queries.scoreHistory(workId))
   const versions = useQuery(queries.versions(workId))
@@ -117,10 +119,9 @@ export function ScorePanel({ workId }: Props) {
     return draft.label === null ? name : `${name} · ${draft.label}`
   }
 
-  const startNew = () => {
-    setPicked(NEW)
-    setFresh((count) => count + 1)
-  }
+  // The scales, with whatever is kept on them: starting over is the form's
+  // own "Discard", one gesture with one meaning.
+  const startNew = () => setPicked(NEW)
 
   const detail = history.isPending ? (
     // Neither a reading nor a form until the history says which is due: an
@@ -144,7 +145,6 @@ export function ScorePanel({ workId }: Props) {
     />
   ) : (
     <ScoreForm
-      key={fresh}
       workId={workId}
       trail={trail}
       trend={trend}

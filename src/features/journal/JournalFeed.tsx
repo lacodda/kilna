@@ -9,11 +9,12 @@ import { formatStamp } from '@/lib/format'
 import { journalLook, needsALook, type JournalTone } from '@/lib/journalLook'
 import { sayNeed } from '@/lib/readiness'
 import { useProfile } from '@/lib/useProfile'
+import { wordedParams } from '@/lib/keysInWords'
 import type { Tab } from '@/features/work/tabs'
 
 /** A `{{name}}` i18next left standing because the entry carried no such value,
  *  together with the quotes around it. */
-const UNFILLED = /\s*[«"']?\{\{\s*[\w.]+\s*\}\}[»"']?\s*/g
+const UNFILLED = /\s*[«"'“]?\{\{\s*[\w.]+\s*\}\}[»"'”]?\s*/g
 
 /**
  * The sentence for an entry, built now rather than stored.
@@ -38,10 +39,14 @@ const UNFILLED = /\s*[«"']?\{\{\s*[\w.]+\s*\}\}[»"']?\s*/g
  * words the chip says them in - a role and a field by the profile's names,
  * which is why the profile is asked for. A line written before the needs
  * rode with it says what it always said.
+ *
+ * The keys a line keeps - a status, a role, a door, a tier - are said in the
+ * profile's words, and a day as a date (v0.198, `lib/keysInWords`): the history
+ * read "is released now - it was scheduled" beside a card saying "Released".
  */
 export function sentence(entry: JournalEntry, t: TFunction, config: ProfileConfig): string {
   const key = `journal.${entry.action}`
-  const said = t(key, entry.params)
+  const said = t(key, wordedParams(entry, config))
   if (said === key) return entry.action
 
   // Replace and compare, rather than `test` and then replace: a global regex
