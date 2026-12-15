@@ -383,8 +383,10 @@ pub const STAND_MARKER: &str = "demo-stand";
 
 /// A demo stand (v0.130, FR-16): an application folder holding one space of
 /// every shipped craft, each filled with its demo - made from nothing, or
-/// wiped and made again. Refused for a folder that holds spaces and was not
-/// made a stand: nothing a person wrote is ever wiped by a flag.
+/// wiped and made again, its log and any copy kept beside it with it
+/// (v0.203): a stand made again starts as a stand made the first time.
+/// Refused for a folder that holds spaces and was not made a stand: nothing
+/// a person wrote is ever wiped by a flag.
 pub fn stand(app_dir: &std::path::Path) -> Result<Vec<(String, DemoReport)>> {
     let marker = app_dir.join(STAND_MARKER);
     let spaces = app_dir.join(crate::space::SPACES_DIR);
@@ -396,10 +398,15 @@ pub fn stand(app_dir: &std::path::Path) -> Result<Vec<(String, DemoReport)>> {
     if holds && !marker.is_file() {
         return Err(Error::refused("demo.notAStand").param("path", app_dir.display().to_string()));
     }
-    if spaces.is_dir() {
-        std::fs::remove_dir_all(&spaces).map_err(|cause| {
+    let kept = [
+        spaces,
+        app_dir.join(crate::log::DIRECTORY),
+        app_dir.join(crate::exchange::backup::KEPT_DIR),
+    ];
+    for dir in kept.iter().filter(|dir| dir.is_dir()) {
+        std::fs::remove_dir_all(dir).map_err(|cause| {
             Error::refused("file.notWritten")
-                .param("path", spaces.display().to_string())
+                .param("path", dir.display().to_string())
                 .param("cause", cause.to_string())
         })?;
     }

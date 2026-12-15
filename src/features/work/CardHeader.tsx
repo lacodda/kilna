@@ -26,6 +26,7 @@ import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { announceEdited } from '@/lib/edited'
 import { wordOf } from '@/lib/overview'
+import { workLink } from '@/lib/wikilink'
 import { say } from '@/lib/toast'
 import {
   fieldsFor,
@@ -590,6 +591,9 @@ function HeaderActions({ work, onDelete }: { work: Work; onDelete: () => void })
   // Downloads is this work's track, or its cover.
   const arm = useArmReceiver()
 
+  // The space the link names, and the scheme it is written in (v0.203).
+  const current = useQuery(queries.currentSpace())
+
   // The tick only after the clipboard confirms — the rule from v0.28: telling
   // someone a copy succeeded when it did not is worse than saying nothing.
   const copy = (value: string) => {
@@ -649,10 +653,16 @@ function HeaderActions({ work, onDelete }: { work: Work; onDelete: () => void })
         {
           key: 'link',
           label: t('work.copyLink'),
-          // The address of the card inside the app: routing is real (ADR 0006),
-          // so this is a link that opens the work rather than a note of where
-          // it lives.
-          onSelect: () => copy(`kilna://works/${work.id}`),
+          // The address of the card: routing is real (ADR 0006), so this is
+          // a link that opens the work rather than a note of where it lives -
+          // from a note, a message or a browser, as it names the space
+          // (v0.203). Until the space is read, the in-app form a body follows.
+          onSelect: () =>
+            copy(
+              current.data === undefined
+                ? `kilna://work/${work.id}`
+                : workLink(current.data.link_scheme, current.data.space.name, work.id),
+            ),
         },
         { key: 'markdown', label: t('work.saveMarkdown'), onSelect: () => void saveMarkdown() },
         { key: 'markdownCopy', label: t('work.copyMarkdown'), onSelect: () => void copyMarkdown() },

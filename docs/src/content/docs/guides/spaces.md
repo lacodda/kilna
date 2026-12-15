@@ -143,6 +143,9 @@ its name, with spaces and letters beyond ASCII percent-encoded as a link needs
 them: `kilna://Night%20Shift/work/3f2c…`. Following one opens the space if it
 is not open, and the work in it. The installer registers the scheme.
 
+**Copy link** in a work's menu gives exactly such a link, its space named.
+Pasted into a note in kilna it leads to the work as well.
+
 ## Portable kilna
 
 A file named `kilna.portable` beside `kilna.exe` makes that copy portable: its
@@ -155,9 +158,20 @@ the same data brings the open window forward; a portable copy, or a copy
 started with `--workspace <dir>`, is an instance of its own and runs beside
 the installed kilna - with its own window state and its own webview storage.
 
+**Its own links** (since v0.203, Windows). A portable copy has no installer
+to register `kilna://`, and the installed kilna does not hold its spaces: as
+it starts, the copy registers a scheme of its own for the current user -
+`kilna-copy` and ten letters of its folder, the same at every start - and
+**Copy link** writes its links in it, so a link it gave opens the copy. The
+installed kilna's `kilna://` is never touched. Moved to another folder - or
+its drive given another letter - the copy registers a new scheme, and the
+links it gave before lead nowhere. On macOS and Linux a portable copy still
+writes `kilna://` links, which open the installed kilna. See [ADR 0120](https://github.com/lacodda/kilna/blob/main/docs/adr/0120-a-portable-copy-writes-its-links-in-a-scheme-of-its-own.md).
+
 **A demo stand.** `kilna --demo-all` (with `--workspace <dir>` for a folder
 other than the copy's own) makes a stand: one space of every shipped craft,
-each filled with its demo; run again, it wipes the stand and makes it anew.
+each filled with its demo; run again, it wipes the stand - its log and any
+kept copy with it - and makes it anew.
 It refuses a folder that holds spaces and was not made a stand by it - a
 file `demo-stand` marks one. `kilna --seed-demo` fills one space with its
 demo while it holds no works - `--space <name>` says which, and has to when there

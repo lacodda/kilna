@@ -107,13 +107,20 @@ pub fn run() {
 /// the window's state and the webview's storage are the copy's own, and the
 /// installed kilna and a portable copy run side by side.
 pub fn instance_identifier(base: &str, folder: &std::path::Path) -> String {
+    format!("{base}.{}", copy_mark(folder))
+}
+
+/// What marks a copy of kilna on another folder of data: `copy` and ten hex
+/// digits of the folder, the same at every start on it. Its identifier and
+/// the scheme of its links (v0.203) both carry it.
+pub fn copy_mark(folder: &std::path::Path) -> String {
     let said = folder
         .canonicalize()
         .unwrap_or_else(|_| folder.to_path_buf())
         .display()
         .to_string()
         .to_lowercase();
-    format!("{base}.copy{}", &origin::fingerprint(&said)[..10])
+    format!("copy{}", &origin::fingerprint(&said)[..10])
 }
 
 /// The event the window hears something to open by: a `space.kilna` double-
@@ -140,10 +147,12 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
     {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             tray::show_main(app);
-            // A link arrives through the deep-link plugin, which the single
-            // instance hands it to; a space's file arrives here.
+            // A link in the scheme the installer registered arrives through
+            // the deep-link plugin, which the single instance hands it to; a
+            // space's file, and a link in a portable copy's own scheme -
+            // which the plugin does not know - arrive here.
             if let Some(target) = commands::spaces::target_in(&args)
-                && commands::spaces::parse_link(&target).is_none()
+                && !commands::spaces::delivered_by_plugin(&target)
             {
                 use tauri::Emitter;
                 let _ = app.emit(OPEN_EVENT, target);
@@ -152,7 +161,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
     }
     builder
         // `kilna://<space>/work/<id>` opens a work from anywhere a link can
-        // be followed (#15); the scheme is registered by the installer.
+        // be followed (#15); the scheme is registered by the installer, and a
+        // portable copy's own by the copy as it starts (v0.203).
         .plugin(tauri_plugin_deep_link::init())
         // Needed by the data screen to pick a directory or a file.
         .plugin(tauri_plugin_dialog::init())
@@ -201,6 +211,23 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
                     && let Ok(Some(urls)) = app.deep_link().get_current()
                 {
                     link = urls.first().map(ToString::to_string);
+                }
+                // A portable copy has no installer to register the scheme
+                // its links are written in: it does so itself, once per
+                // folder it runs from, in the user's own part of the
+                // registry. The installed kilna's `kilna` is never touched.
+                #[cfg(windows)]
+                if space::portable_dir().is_some() {
+                    let scheme = commands::spaces::link_scheme();
+                    if !app.deep_link().is_registered(&scheme).unwrap_or(false) {
+                        match app.deep_link().register(&scheme) {
+                            Ok(()) => log::info("link", &format!("{scheme}:// opens this copy")),
+                            Err(cause) => log::error(
+                                "link",
+                                &format!("could not register {scheme}://: {cause}"),
+                            ),
+                        }
+                    }
                 }
                 let handle = app.handle().clone();
                 app.deep_link().on_open_url(move |event| {

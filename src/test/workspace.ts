@@ -1111,7 +1111,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     }),
     // One space, open, made of the studio: what a machine has after the move
     // into spaces, its name already given (ADR 0077).
-    current_space: () => ({ space: SPACE, held_by: null, portable: false }),
+    current_space: () => ({ space: SPACE, held_by: null, portable: false, link_scheme: 'kilna' }),
     list_spaces: () => [SPACE],
     list_space_types: () => [],
     // The draft of a profile is asked about as it is edited; what is wrong

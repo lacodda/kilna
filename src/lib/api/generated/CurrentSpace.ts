@@ -13,4 +13,9 @@ held_by: Holder | null,
 /**
  * This copy of kilna keeps its data beside its executable.
  */
-portable: boolean, };
+portable: boolean, 
+/**
+ * The scheme this copy's links are written in: `kilna`, or a portable
+ * copy's own (v0.203).
+ */
+link_scheme: string, };
