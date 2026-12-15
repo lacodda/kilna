@@ -1417,17 +1417,36 @@ mod tests {
                     ),
                     // A movement is said in words: what moves, how, and what
                     // stays still - a frame that moves everywhere is noise.
+                    // Still as far as the movement reaches (v0.207): a blink
+                    // keeps the face calm, not the breathing chosen beside
+                    // it; a camera says what it never does.
                     StyleForm::Motion => {
                         assert!(entry.colours.is_empty(), "{at} is a movement with colours");
                         assert!(
                             entry.description.starts_with("MOTION:"),
                             "{at} does not say it is a movement"
                         );
-                        assert!(
-                            ["still", "locked", "nothing else", "not move"]
+                        let text = entry.description.to_lowercase();
+                        let holds = if entry.type_key == "motion-camera" {
+                            ["no ", "never", "zero", "without"]
                                 .iter()
-                                .any(|word| entry.description.contains(word)),
+                                .any(|word| text.contains(word))
+                                && ["pan", "tilt", "zoom"]
+                                    .iter()
+                                    .any(|word| text.contains(word))
+                        } else {
+                            ["still", "calm", "static", "motionless", "everything else"]
+                                .iter()
+                                .any(|word| text.contains(word))
+                        };
+                        assert!(
+                            holds,
                             "{at} does not say what stays still: {}",
+                            entry.description
+                        );
+                        assert!(
+                            !text.trim_end_matches('.').contains(['.', ';']),
+                            "{at} is more than one clause of the loop: {}",
                             entry.description
                         );
                     }

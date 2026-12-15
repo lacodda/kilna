@@ -86,11 +86,12 @@ not a style: it lives on the **Channel** card of the
 ## The starter set
 
 A new workspace does not open on an empty dictionary. Studio ships three
-hundred and twenty-two styles for pictures - image styles in eighteen families,
+hundred and fifty-one styles for pictures - image styles in eighteen families,
 typography with live samples, dressings, backgrounds and accents, flat and
-in gradients - and two hundred and twelve phrases of sound, with names in
-English and Russian and descriptions in English, the language a prompt is
-written in. The
+in gradients, looks, places, camera angles and poses, the light, the lens and
+the grade - twenty movements for a frame that moves, and two hundred and
+twelve phrases of sound, with names in English and Russian and descriptions
+in English, the language a prompt is written in. The
 families run from tattoo and the old masters through the street, the digital
 and the eras to Japan, China, India, Eastern tales, world folk, antiquity
 and what is in fashion now; since v0.206 also the photo studio, black and
@@ -99,9 +100,22 @@ the first styles of the packs of those names, which bring the rest. Every
 image style names its medium, its grain, its light and its palette, and ends
 on what it must not turn into; every lettering keeps its letters legible.
 
+Since v0.207 the rest of the set is written to the same standard. An accent
+says what its colour is made of and where it stops - the words the prompt
+then says for it, see [the cover](/kilna/guides/the-cover/); a ground says
+its surface and its grain and that nothing stands on it; a dressing says
+where it sits and that it never covers the subject, printed in the title's
+ink. The light, the lens and the grade each do their own job and never set
+the picture's colours. A movement is one clause of the frame's loop: how it
+moves, how often, and what holds still as far as it reaches - a rain keeps
+still what it does not touch, never the subject a blink is chosen for. And
+the first looks, places, camera angles and poses arrive, each asking for what
+it needs: a look or a pose a person in the frame, a place a scene around it.
+
 Every other type is filed the way the style catalogue files it: lettering
 in six families, the dressing in three, grounds in four, accents in three,
-and each type of sound in its own. Since v0.205 a family the line merges or
+looks, places, angles and poses in the families their packs fill, and each
+type of sound in its own. Since v0.205 a family the line merges or
 renames is replaced in a workspace that already has it: its successor
 stands where it stood - switched off if everything it takes over was - and
 the styles filed under it move there, the owner's own included, with their

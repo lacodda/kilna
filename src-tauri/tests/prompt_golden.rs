@@ -440,17 +440,37 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
 }
 
 /// A loop built of the movements the contracts let in, then the person's own
-/// words for what moves (v0.134).
+/// words for what moves (v0.134) - the movements as the line ships them
+/// (v0.207), so the page shows the loop a person gets: each movement keeps
+/// still only what it touches, and a rain never freezes the blink beside it.
 #[test]
 fn a_loop_of_movements_reads_as_it_was_agreed_to() {
+    let shipped: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("profiles/music.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let movement = |key: &str| -> String {
+        shipped["style_set"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|brick| brick["key"] == key)
+            .and_then(|brick| brick["description"].as_str())
+            .unwrap_or_else(|| panic!("the set ships {key}"))
+            .to_owned()
+    };
     let frame = kilna_lib::work::frame::Frame {
         motion: "a curtain stirs".into(),
         seconds: 8,
         ..Default::default()
     };
     let prompts = frame.prompts_with(&[
-        "MOTION: steady rain falling straight down in thin streaks; the subject and the background stay completely still.".into(),
-        "MOTION: the subject blinks once every four to five seconds; the head, the body and the background do not move at all.".into(),
+        movement("rain-steady"),
+        movement("blink"),
+        movement("locked-tripod"),
     ]);
     // Beside the pictures, not among them: blessing the pictures rewrites
     // their folder whole.
