@@ -309,7 +309,9 @@ the negative. The loop's block is written for you from the settings - *LOOP
 (6 s): the beam turns. The camera does not move at all. Seamless loop: …* -
 because a still camera and a seamless join are instructions a model reads,
 not a mood it guesses from the picture. Each setting says its sentence and
-nothing else does. See
+nothing else does. A loop whose camera moves - a movement that says
+`camera:moving` - is not told *no zoom* since v0.215: a dolly zoom is made of
+one. See
 [ADR 0046](https://github.com/lacodda/kilna/blob/main/docs/adr/0046-a-frame-is-a-still-and-a-loop-written-from-its-settings.md).
 
 ## Where the file goes

@@ -21,6 +21,15 @@ pub const DEFAULT_SECONDS: u32 = 6;
 /// a scene, and a generator follows none of them well.
 pub const MOST_MOVEMENTS: usize = 5;
 
+/// The movements a loop is written from: their descriptions, in the order
+/// they were picked, and whether one of them moves the camera.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Movements {
+    pub said: Vec<String>,
+    /// A movement the contracts let in provides `camera:moving` (v0.215).
+    pub camera_moves: bool,
+}
+
 /// The lengths a loop may run, in seconds. A generator makes clips of a few
 /// seconds; a turn shorter than two reads as a stutter and one longer than
 /// twenty is a scene, not a loop.
@@ -229,7 +238,7 @@ impl Frame {
     /// named to move still breathes: an empty motion is the light, barely,
     /// rather than a sentence with a hole in it.
     pub fn prompts(&self) -> FramePrompts {
-        self.prompts_with(&[])
+        self.prompts_with(&Movements::default())
     }
 
     /// The cover a frame built from `cover` is drawn from: the cover with
@@ -260,8 +269,9 @@ impl Frame {
     /// The frame as three blocks, the loop written from `movements` - the
     /// descriptions of the movements the contracts let in, in their order -
     /// and then the person's own words for what moves.
-    pub fn prompts_with(&self, movements: &[String]) -> FramePrompts {
+    pub fn prompts_with(&self, movements: &Movements) -> FramePrompts {
         let mut said: Vec<String> = movements
+            .said
             .iter()
             .map(|text| {
                 let text = text.trim();
@@ -289,9 +299,15 @@ impl Frame {
                     .to_owned(),
             );
         }
+        // A camera that moves may be made of a zoom - a dolly zoom is one -
+        // and a loop that forbade it would contradict its own movement.
         sentences.push(
-            "Keep every other element of the picture still; no cuts, no zoom, no new objects."
-                .to_owned(),
+            if movements.camera_moves {
+                "Keep every other element of the picture still; no cuts, no new objects."
+            } else {
+                "Keep every other element of the picture still; no cuts, no zoom, no new objects."
+            }
+            .to_owned(),
         );
         FramePrompts {
             still: self.still.trim().to_owned(),
@@ -342,10 +358,14 @@ mod tests {
             seconds: 8,
             ..Frame::default()
         };
-        let prompts = frame.prompts_with(&[
-            "MOTION: steady rain falls straight down; the rest of the frame stays still.".into(),
-            "MOTION: the subject blinks once every five seconds.".into(),
-        ]);
+        let prompts = frame.prompts_with(&Movements {
+            said: vec![
+                "MOTION: steady rain falls straight down; the rest of the frame stays still."
+                    .into(),
+                "MOTION: the subject blinks once every five seconds.".into(),
+            ],
+            camera_moves: false,
+        });
         assert!(
             prompts.loop_.starts_with(
                 "LOOP (8 s): steady rain falls straight down; the rest of the frame stays still; the subject blinks once every five seconds; a curtain stirs."
@@ -372,6 +392,31 @@ mod tests {
         assert!(!prompts.loop_.contains("camera does not move"));
         assert!(!prompts.loop_.contains("Seamless"));
         assert!(prompts.loop_.contains("rain on the glass"));
+    }
+
+    /// A loop whose camera moves is not told to keep from zooming: a dolly
+    /// zoom is made of one (v0.215). A loop whose camera holds still is.
+    #[test]
+    fn a_moving_camera_is_not_forbidden_its_zoom() {
+        let frame = Frame {
+            still_camera: false,
+            ..Frame::default()
+        };
+        let moving = frame.prompts_with(&Movements {
+            said: vec!["MOTION: the camera dollies in while zooming out.".into()],
+            camera_moves: true,
+        });
+        assert!(!moving.loop_.contains("no zoom"), "{}", moving.loop_);
+        assert!(
+            moving.loop_.contains("no cuts, no new objects"),
+            "{}",
+            moving.loop_
+        );
+        let held = frame.prompts_with(&Movements {
+            said: vec!["MOTION: rain falls.".into()],
+            camera_moves: false,
+        });
+        assert!(held.loop_.contains("no zoom"), "{}", held.loop_);
     }
 
     #[test]
