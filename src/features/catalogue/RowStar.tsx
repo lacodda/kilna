@@ -16,7 +16,9 @@ export function RowStar({ row }: { row: ScoredWork }) {
   return (
     <Button
       variant="icon"
-      size="icon-xs"
+      // The menu's size beside it (v0.204): a target of 20 px four pixels
+      // from another was a miss away from it.
+      size="icon-sm"
       aria-pressed={on}
       title={t(on ? 'work.unstar' : 'work.star')}
       aria-label={t(on ? 'work.unstar' : 'work.star')}

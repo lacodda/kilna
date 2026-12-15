@@ -98,9 +98,12 @@ export const COLUMN_SPECS: Record<ColumnId, ColumnSpec> = {
 }
 
 /** The two cells that are not columns: the tick and the row menu. Sized once
- * the layout is fixed, to what their classes give them before. */
+ * the layout is fixed, to what their classes give them before. The menu's
+ * cell holds the star too (v0.197): two buttons of 28 px with 8 between them
+ * and its padding (v0.204). At 40 px it held a star of 20 px four pixels from
+ * the menu, both spilling out of a cell too narrow for them. */
 export const SELECT_WIDTH = 36
-export const MENU_WIDTH = 40
+export const MENU_WIDTH = 72
 
 /*
  * What stays while the table slides under it.

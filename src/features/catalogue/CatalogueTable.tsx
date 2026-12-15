@@ -415,7 +415,7 @@ export function CatalogueTable({
                     />
                   )
                 })}
-                <TableHeader className={cn('w-16', STUCK_HEADING, 'right-0')} />
+                <TableHeader className={cn('w-18', STUCK_HEADING, 'right-0')} />
               </tr>
             </TableHead>
             {/* Nothing matched, and the headings stay above the gap.
@@ -549,7 +549,7 @@ export function CatalogueTable({
                               two other purposes - the tick picks, the end
                               acts - and its middle opens the work. */}
                           <TableCell className={cn('px-1 text-right', STUCK_RIGHT_MENU)}>
-                            <span className="inline-flex items-center gap-1">
+                            <span className="inline-flex items-center gap-2">
                               <RowStar row={row} />
                               <RowMenu
                                 label={t('catalogue.rowMenu', { title: row.title })}
