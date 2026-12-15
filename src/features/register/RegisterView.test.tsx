@@ -185,11 +185,14 @@ describe('the register under a version', () => {
     await settled(client)
     const main = await screen.findByRole('main')
 
-    const chip = await within(main).findByTitle(/lantern: ×1 here, in 7 works/)
-    expect(chip).toHaveTextContent('×1')
+    // Marked in the text while the list of them is closed (v0.199): a closed
+    // check loses the place of nothing.
     await waitFor(() => {
       expect(within(main).getByText('Lanterns').closest('mark')).toHaveClass('term-ban')
     })
+    fireEvent.click(within(main).getByRole('button', { name: new RegExp(en.register.inText) }))
+    const chip = await within(main).findByTitle(/lantern: ×1 here, in 7 works/)
+    expect(chip).toHaveTextContent('×1')
 
     fireEvent.click(chip)
     await settled(client)

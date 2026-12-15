@@ -77,7 +77,7 @@ export function ChecksBar({ checks }: { checks: readonly Check[] }) {
               <span className="font-mono text-faint tabular-nums">{check.count}</span>
               <ChevronDown
                 aria-hidden
-                className={cn('size-3 opacity-70 transition-transform', shown && 'rotate-180')}
+                className={cn('size-3 text-faint transition-transform', shown && 'rotate-180')}
               />
             </Button>
           )
