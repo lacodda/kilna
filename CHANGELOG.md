@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.198.0] - 2026-12-15
+
+### Features
+- Keep a half-given score, and say the record's keys in words
+
 ## [0.197.0] - 2026-12-15
 
 ### Bug Fixes
