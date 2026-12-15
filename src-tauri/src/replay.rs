@@ -891,17 +891,30 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
         "entity.discard" => {
             let entity = trash::Entity::parse(&required(params, "entity")?)?;
             let id = required(params, "entityId")?;
+            // A file - a work's, a scene's frame - came with bytes the log
+            // does not carry, so it was never made again; taking it off
+            // again has nothing to take (see `asset.attach` above).
+            if entity == trash::Entity::File && crate::asset::get(conn, &id)?.is_none() {
+                return Ok(true);
+            }
             trash::discard_minted(conn, entity, &id, minted(params)?)?;
         }
 
+        // An entry a discard passed over above - a file never made again -
+        // is not there to restore or delete for good; any other entry is,
+        // under the id the discard was minted with.
         "trash.restore" => {
             let id = required(params, "id")?;
-            trash::restore(conn, &id)?;
+            if trash::entry_exists(conn, &id)? {
+                trash::restore(conn, &id)?;
+            }
         }
 
         "trash.purge" => {
             let id = required(params, "id")?;
-            trash::purge(conn, &id)?;
+            if trash::entry_exists(conn, &id)? {
+                trash::purge(conn, &id)?;
+            }
         }
 
         "trash.empty" => {
