@@ -66,7 +66,19 @@ export function DecisionCard({ decision, onSelect, onDismiss, dismissing = false
       />
 
       <div className="flex min-w-0 flex-col gap-1.5 px-3 pt-2 pb-3">
-        <h3 className="truncate text-sm font-semibold">{decision.title}</h3>
+        {/* The name goes where the button goes (v0.204): it is what a card is
+            read by and what a hand reaches for first, and a press on it left
+            the dashboard standing. */}
+        <h3 className="min-w-0 text-sm font-semibold">
+          <Button
+            variant="link"
+            className="max-w-full justify-start font-semibold text-text"
+            title={decision.title}
+            onClick={() => onSelect(decision.workId, decision.tab)}
+          >
+            <span className="truncate">{decision.title}</span>
+          </Button>
+        </h3>
         <p className="text-sm leading-relaxed text-dim">{reason}</p>
         <div className="flex flex-wrap items-center gap-1.5">
           {decision.kind === 'release' && (
