@@ -1316,17 +1316,27 @@ mod tests {
         let (conn, profile_id) = fixtures::workspace();
         let chat_id = chat(&conn, &profile_id);
 
-        let first = record(&conn, &chat_id, "done");
-        // Same-instant runs are ordered by id, so make the second one later.
-        std::thread::sleep(std::time::Duration::from_millis(1100));
-        let second = record(&conn, &chat_id, "done");
+        // Written in the other order than they ran, so the moment decides
+        // and not the order of the rows: set, not slept for.
+        let ran_later = record(&conn, &chat_id, "done");
+        let ran_earlier = record(&conn, &chat_id, "done");
+        for (id, at) in [
+            (&ran_later, "2026-01-01T09:00:00.000Z"),
+            (&ran_earlier, "2026-01-01T08:00:00.000Z"),
+        ] {
+            conn.execute(
+                "UPDATE chat_run SET started_at = ?2 WHERE id = ?1",
+                params![id, at],
+            )
+            .unwrap();
+        }
 
         let ids: Vec<_> = list(&conn, &chat_id)
             .unwrap()
             .into_iter()
             .map(|run| run.id)
             .collect();
-        assert_eq!(ids, vec![second, first]);
+        assert_eq!(ids, vec![ran_later, ran_earlier]);
     }
 
     #[test]
