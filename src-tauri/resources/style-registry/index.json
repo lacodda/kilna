@@ -540,6 +540,150 @@
       "brick_count": 4,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/subject-micro.json"
+    },
+    {
+      "id": "graphic-trends",
+      "version": "1.0.0",
+      "digest": "a98a3e97db9aa8cae25f4a153bdcd18314d8e6ffa00142846c6d0d0c23d29708",
+      "title": {
+        "en": "Design trends and posters",
+        "ru": "Тренды дизайна и постеры"
+      },
+      "description": {
+        "en": "Five more design-led looks beside the three every space has: a brutalist poster, mixed media over a photograph, glass refraction, liminal weirdcore and neo-illustrative anime.",
+        "ru": "Ещё пять дизайнерских приёмов к трём, что есть в каждом пространстве: бруталистский плакат, смешанная техника поверх фото, преломление в стекле, лиминальный вирдкор и нео-иллюстративное аниме."
+      },
+      "half": "picture",
+      "category": "photo-trends",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/graphic-trends.json"
+    },
+    {
+      "id": "dark-scifi",
+      "version": "1.0.0",
+      "digest": "c0421beb6841e512131b4f2485c3bafa9410e92157c90ad3726b0f0760c2898f",
+      "title": {
+        "en": "Dark sci-fi and mystic",
+        "ru": "Тёмная фантастика и мистика"
+      },
+      "description": {
+        "en": "Five more dark worlds beside the two every space has: a laser-scan point cloud, a rainy neon city, dark fantasy card art, airbrushed biomechanics and a degraded horror tape.",
+        "ru": "Ещё пять тёмных миров к двум, что есть в каждом пространстве: облако точек лазерного скана, неоновый город под дождём, тёмное фэнтези карточного арта, биомеханика аэрографом и испорченная хоррор-кассета."
+      },
+      "half": "picture",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/dark-scifi.json"
+    },
+    {
+      "id": "botanical-atlas",
+      "version": "1.0.0",
+      "digest": "2dafdf134b2b7f1183595893b0e681b9bfe6fb74331a1112951a19685c827388",
+      "title": {
+        "en": "Herbarium and scientific atlas",
+        "ru": "Гербарий и научный атлас"
+      },
+      "description": {
+        "en": "Five plates of the old scientific book: a botanical lithograph, a herbarium sheet, an anatomical copperplate, a portolan chart and a mineral plate.",
+        "ru": "Пять таблиц старой научной книги: ботаническая литография, гербарный лист, анатомическая гравюра на меди, портулан и таблица минералов."
+      },
+      "half": "picture",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/botanical-atlas.json"
+    },
+    {
+      "id": "metaphysical-space",
+      "version": "1.0.0",
+      "digest": "c5b5196bb9f23c470c28f8c422d8891a2e735c2082fa20bfcafe60a473ecb5f2",
+      "title": {
+        "en": "Metaphysics and architecture",
+        "ru": "Метафизика и архитектура"
+      },
+      "description": {
+        "en": "Five strange spaces: metaphysical arcades, impossible stairs, a brutalist ruin under the moon, a monolith and a ziggurat in mist.",
+        "ru": "Пять странных пространств: метафизические аркады, невозможные лестницы, бруталистские руины под луной, монолит и зиккурат в тумане."
+      },
+      "half": "picture",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/metaphysical-space.json"
+    },
+    {
+      "id": "textile-craft-luxury",
+      "version": "1.0.0",
+      "digest": "ab61a65dab629cab94bc325b0a1133dc3699bb12f020d39e35a90f19d32a8a1e",
+      "title": {
+        "en": "Ceramics, glass and textile",
+        "ru": "Керамика, стекло и текстиль"
+      },
+      "description": {
+        "en": "Five crafts to make the picture in: silk batik, jacquard knit, raku ceramic, chased copper and fused glass.",
+        "ru": "Пять ремёсел, в которых сделана картинка: батик на шёлке, жаккардовая вязка, керамика раку, чеканка по меди и фьюзинг."
+      },
+      "half": "picture",
+      "category": "genres",
+      "brick_count": 5,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/textile-craft-luxury.json"
+    },
+    {
+      "id": "release-cover-formats",
+      "version": "1.0.0",
+      "digest": "4cfdb50576fc43af1dc164d4c3477870a802d959cd4b3a54dbffbe8d4e8abf97",
+      "title": {
+        "en": "Cover formats",
+        "ru": "Форматы обложек"
+      },
+      "description": {
+        "en": "Two more release formats beside the two every space has: a cassette J-card and an austere ethereal record sleeve.",
+        "ru": "Ещё два формата релиза к двум, что есть в каждом пространстве: вкладыш кассеты и строгий эфирный конверт пластинки."
+      },
+      "half": "picture",
+      "category": "photo-trends",
+      "brick_count": 2,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/release-cover-formats.json"
+    },
+    {
+      "id": "sculpture-material",
+      "version": "1.0.0",
+      "digest": "54ce103f360698ab879cc63f6594d99e365db81ed31dbe60a417c802aa0a6846",
+      "title": {
+        "en": "Sculpture and 3D materials",
+        "ru": "Скульптура и 3D-материалы"
+      },
+      "description": {
+        "en": "Seven materials to sculpt the picture in: ferrofluid and mercury, kintsugi porcelain, amigurumi, origami, an architectural maquette, embroidery, ice and resin.",
+        "ru": "Семь материалов, из которых вылеплена картинка: феррожидкость и ртуть, фарфор кинцуги, амигуруми, оригами, архитектурный макет, вышивка, лёд и смола."
+      },
+      "half": "picture",
+      "category": "genres",
+      "brick_count": 7,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/sculpture-material.json"
+    },
+    {
+      "id": "animation-era",
+      "version": "1.0.0",
+      "digest": "318fe4deb77be2f94ff251ef762a3e5e704047ad120f49fdbdd25e32adcdab15",
+      "title": {
+        "en": "Animation and painting",
+        "ru": "Анимация и живопись"
+      },
+      "description": {
+        "en": "Four more ways to draw and paint beside the two every space has: comic-book animation, painterly watercolour, palette-knife impasto and silhouette animation.",
+        "ru": "Ещё четыре способа рисовать и писать к двум, что есть в каждом пространстве: комиксная анимация, живописная акварель, пастозная живопись мастихином и силуэтная анимация."
+      },
+      "half": "picture",
+      "category": "genres",
+      "brick_count": 4,
+      "updated_at": "2026-12-15",
+      "manifest_url": "packs/animation-era.json"
     }
   ]
 }

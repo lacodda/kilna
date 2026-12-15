@@ -1,0 +1,111 @@
+{
+  "id": "textile-craft-luxury",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "silk-batik-bleed",
+      "type": "image-style",
+      "label": {
+        "en": "Silk batik",
+        "ru": "Батик на шёлке"
+      },
+      "family": "textile-craft-luxury",
+      "description": "STYLE: wax-resist batik dye on stretched habotai silk: molten beeswax lines drawn with a tjanting pen, then translucent dye washed over, so colour blooms and bleeds softly against the wax edges. Fine crackle veins of darker dye run through the waxed areas, silk weave shows as a faint sheen, and the dyed fabric glows as if lit from behind. Saturated indigo, madder red, turmeric yellow and deep teal. Avoid digital gradients, airbrushed smoothness, hard vector outlines or flat printed patterns.",
+      "when": "For a dreamy, flowing song with warm texture, where colour should melt and drift like dye in water.",
+      "colours": [
+        "#1F3A93",
+        "#B5384A",
+        "#E3A72F",
+        "#0F7C7A"
+      ],
+      "explanation": {
+        "en": "A picture like dyed silk: soft colour edges that bleed into each other, thin crackle veins from the wax, and a glowing fabric look.",
+        "ru": "Картинка как крашеный шёлк: мягкие края цвета перетекают друг в друга, по воску бегут тонкие трещинки, а ткань будто светится изнутри."
+      }
+    },
+    {
+      "key": "jacquard-knit-macro",
+      "type": "image-style",
+      "label": {
+        "en": "Jacquard knit",
+        "ru": "Жаккардовая вязка"
+      },
+      "family": "textile-craft-luxury",
+      "description": "STYLE: a jacquard knitted fabric photographed in macro: every stitch is a tiny V-shaped loop of plied wool yarn, the image built from two to four flat yarn colours in a stranded colourwork pattern, with stepped pixel-like edges where colour changes. Soft wool fuzz and stray fibres catch the light, the ribbing puckers slightly, and shallow depth of field blurs the far rows. Cream, brick red, forest green and navy. Avoid smooth gradients, printed fabric flatness, photographic detail inside the knit or glossy synthetic sheen.",
+      "when": "If the song is cozy, nostalgic and homemade, like a winter evening by the fire.",
+      "colours": [
+        "#F1E6D0",
+        "#A23B2C",
+        "#2F5D3A",
+        "#1D2A4D"
+      ],
+      "explanation": {
+        "en": "The whole picture looks knitted: visible woolly stitches, stepped pattern edges, fuzzy fibres and only a few yarn colours.",
+        "ru": "Вся картинка выглядит связанной: видны шерстяные петли, ступенчатые края узора, пушистые ворсинки и всего несколько цветов пряжи."
+      }
+    },
+    {
+      "key": "raku-iridescent-ceramic",
+      "type": "image-style",
+      "label": {
+        "en": "Raku ceramic",
+        "ru": "Керамика раку"
+      },
+      "family": "textile-craft-luxury",
+      "description": "STYLE: raku-fired stoneware with a crackled glaze, pulled red-hot from the kiln and smothered in sawdust: a network of fine craquelure lines stained smoky carbon black, unglazed clay burnished matte, and a copper lustre that flashes iridescent pink, green and violet across the glaze. Surfaces are uneven, hand-formed and slightly glossy where glaze pooled. Soft diffuse studio light. Smoky black, oxidised copper, bone white and ember orange. Avoid uniform factory glaze, plastic gloss, smooth digital gradients or perfect symmetry.",
+      "when": "When a song is earthy, ritual and slightly dark, with a shimmer of fire and smoke in it.",
+      "colours": [
+        "#16110F",
+        "#B8672E",
+        "#3E8E7E",
+        "#E9E1D3"
+      ],
+      "explanation": {
+        "en": "Looks like hand-fired raku pottery: a web of black crackle lines, smoky patches and a shimmering copper glaze that flashes pink and green.",
+        "ru": "Похоже на глиняную вещь раку: сеть чёрных трещинок, дымные пятна и переливающаяся медная глазурь с розовыми и зелёными вспышками."
+      }
+    },
+    {
+      "key": "embossed-copper-chase",
+      "type": "image-style",
+      "label": {
+        "en": "Chased copper",
+        "ru": "Чеканка по меди"
+      },
+      "family": "textile-craft-luxury",
+      "description": "STYLE: repousse and chased sheet copper relief: forms hammered up from behind and refined from the front with chasing punches, leaving tool marks, dimpled background texture and crisp raised ridges. Green-brown verdigris patina settles in the recesses while the high points are burnished to warm metallic highlights, with specular glints on every hammered facet. Raking side light. Burnt orange, rose copper, dark brown and verdigris green. Avoid flat paint imitation, chrome mirror finish, smooth plastic bevels or clean 3D render surfaces.",
+      "when": "For a heavy, forged and old-world song, where the cover should feel hammered by hand out of metal.",
+      "colours": [
+        "#B86A3C",
+        "#E39A62",
+        "#4A2E22",
+        "#4F8A73"
+      ],
+      "explanation": {
+        "en": "A picture hammered out of copper: raised relief, tool marks, dark green patina in the hollows and warm shining highlights.",
+        "ru": "Картинка, выбитая из меди: рельеф, следы чекана, тёмная зелёная патина во впадинах и тёплые блики на выпуклостях."
+      }
+    },
+    {
+      "key": "stained-fusing-glass",
+      "type": "image-style",
+      "label": {
+        "en": "Fused glass",
+        "ru": "Фьюзинг"
+      },
+      "family": "textile-craft-luxury",
+      "description": "STYLE: kiln-fused art glass panel: cut sheets and frit of coloured glass stacked and melted together until the edges round off and fuse smooth. Translucent colours overlap into new tones, trapped air bubbles hang as tiny silver spheres, and fine devitrification haze and thin dark seams mark where pieces met. Light passes through the panel, glowing from behind with soft glassy refraction and bright specular edges. Ruby red, cobalt, amber and emerald. Avoid opaque paint, lead-came cartoon outlines, plastic gloss or flat vector colour blocks.",
+      "when": "If the song is luminous, hopeful or sacred, and the cover should glow like colour held up to a window.",
+      "colours": [
+        "#B3202F",
+        "#1F4CA8",
+        "#E8A21C",
+        "#14875A"
+      ],
+      "explanation": {
+        "en": "Looks like a panel of melted glass: smooth fused pieces, overlapping see-through colours, small bubbles and a glow from behind.",
+        "ru": "Похоже на панно из сплавленного стекла: гладкие стыки, просвечивающие друг через друга цвета, мелкие пузырьки и свечение изнутри."
+      }
+    }
+  ]
+}
