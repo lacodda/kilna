@@ -83,6 +83,9 @@ jiff = { version = "1.0.1", default-features = false, features = ["std", "tzdb-b
 # expression a person writes on the passport (v0.151, FR-20 20.2). Already in
 # the lock file through other crates; named here for that one use.
 regex = "1.13"
+# How much room the disk under the media folder has left (v0.201), asked of
+# the system without unsafe code of our own.
+fs4 = { version = "0.13", default-features = false, features = ["sync"] }
 
 [target.'cfg(windows)'.dependencies]
 # The flags a plugin is started with, kept beside its job object.

@@ -19,6 +19,7 @@ import { Progress } from '@/components/ui/progress'
 import { Radio, RadioGroup } from '@/components/ui/radio-group'
 import { Section } from '@/features/cover/Section'
 import { Choice, Row } from '@/features/settings/FieldRow'
+import { OffloadRules } from '@/features/settings/StorageSection'
 
 /** How many transfers the queue lists before it counts the rest. */
 const LISTED = 20
@@ -34,9 +35,12 @@ const NONE = ''
  */
 export function CloudSection({
   cloud,
+  raw,
   onChange,
 }: {
   cloud: CloudConfig | undefined
+  /** The space's folder for raw files: what a new rule frees. */
+  raw: string
   onChange: (cloud: CloudConfig) => void
 }) {
   const { t } = useTranslation()
@@ -130,6 +134,8 @@ export function CloudSection({
           </Radio>
         ))}
       </RadioGroup>
+      <p className="pt-2 text-xs text-dim">{t('storage.rules.title')}</p>
+      <OffloadRules cloud={cloud} raw={raw} onChange={change} />
 
       <div className="flex flex-col gap-2 pt-2">
         {ready ? (

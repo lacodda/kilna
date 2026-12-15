@@ -8,10 +8,12 @@
 //! test's own.
 
 pub mod carry;
+pub mod due;
 pub mod marks;
 pub mod queue;
 pub mod record;
 pub mod stock;
+pub mod storage;
 
 #[cfg(test)]
 mod tests;

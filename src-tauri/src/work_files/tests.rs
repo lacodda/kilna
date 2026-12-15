@@ -487,4 +487,5 @@ fn a_missing_file_is_found_again_and_taken_back() {
     assert!(folder::same_place(Path::new(&row.path), &take));
 }
 
+mod batch;
 mod rules;

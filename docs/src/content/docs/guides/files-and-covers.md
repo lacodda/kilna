@@ -143,6 +143,31 @@ the path** for any file, and as it fits the file:
   own undo does not reach a file on disk; what kilna recorded of it goes to
   kilna's trash.
 
+### Several files at once
+
+Files are chosen to do something to all of them together (v0.201): by the box
+that stands on a file when the pointer is over it, by a click with **Ctrl**
+held - one more, or one less - and with **Shift** held - every file from the
+last one chosen to this one. **Ctrl+A** chooses every file the tab shows, on
+any keyboard layout; **Esc** lets them go. A file a filter hides is not acted
+on, chosen or not.
+
+While files are chosen, a bar stands where the arranging was: how many and
+what they take, and what can be done to them. A gesture that fits only some
+of them says how many it takes.
+
+- **To the cloud** and **Free the disk** - as a file's menu does it, for each
+  file it fits.
+- **Cover candidates** - the pictures of the folder nothing records yet are
+  recorded as candidates for the cover, where they lie. **Undo** lets the
+  records go and leaves the files.
+- **Into a folder…** - the files move into a folder inside the work's,
+  `old/takes` two steps down, made when it is not there. What kilna records
+  of them follows, and so does the choice of the finished file. **Undo**
+  moves them all back. A file the cloud holds stays where it is: its copy
+  there keeps the place it went up from.
+- **To the recycle bin** - after asking, as for one file.
+
 ## Duplicates
 
 **Find duplicates** on the Files tab looks for files of the work that hold
@@ -518,6 +543,38 @@ in grey, with a cloud on it. A click brings it back to where it was. A file
 the cloud holds that nothing on the disk has is drawn the same way.
 
 See [ADR 0113](https://github.com/lacodda/kilna/blob/main/docs/adr/0113-a-cloud-is-a-plugin-and-a-file-leaves-the-disk-only-once-it-is-there.md).
+
+### Rules for what leaves the disk
+
+**Settings → Files → Cloud** also keeps the space's rules (v0.201). A rule
+names works by their status - none ticked is any - and by how long ago they
+went out, and the folders inside them whose files go: `raw` frees the raw
+takes, `v*` every folder whose name starts with a `v`, and no folder at all
+frees every file. A work goes out when it, or anything made from it, is
+released; a work never out counts from when it last changed. A new rule
+frees the space's raw folder thirty days after going out.
+
+Two things no rule frees: the files of a work with a release still to go, and
+the cover a work wears.
+
+**Settings → Files → Storage** says what the space's files take - on this
+disk, in the cloud as well, only in the cloud - and how much the disk has
+free; the works that take the most, each a way to its Files tab; and what the
+rules would free now, and how much of it goes up first. **Show which files**
+lists them, and **Free … now** sends them and frees their places, one at a
+time in the background, each kept by its picture. The figures are read when
+the section first opens and on **Read again**: reading them opens every
+work's folder.
+
+With **Free what the rules name by themselves** ticked, kilna does that on
+its own while the window is open: a minute after it opens, and every six
+hours after. The window is needed for the pictures a freed file is kept by.
+
+A file freed comes back by itself before it is needed: three days before a
+release is booked, kilna brings back the work's cover and its finished file
+if only the cloud holds them, and the newer copy is the one it keeps.
+
+See [ADR 0118](https://github.com/lacodda/kilna/blob/main/docs/adr/0118-rules-free-the-disk-and-a-booked-release-brings-its-files-back.md).
 
 ### Moving the folders to a new layout
 

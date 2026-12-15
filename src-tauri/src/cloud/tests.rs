@@ -488,3 +488,5 @@ fn taking_stock_marks_what_is_there_without_sending_it() {
     );
     assert_eq!(place.standing("Gone.wav"), None);
 }
+
+mod storage;

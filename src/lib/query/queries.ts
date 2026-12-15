@@ -4,7 +4,7 @@ import { queryOptions } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import { whatWorked } from '@/lib/api/analytics'
 import { listReleaseAssets, listWorkAssets, listCovers } from '@/lib/api/assets'
-import { cloudStorages, cloudTransfers, workCloud } from '@/lib/api/cloud'
+import { cloudStorages, cloudTransfers, storageSummary, workCloud } from '@/lib/api/cloud'
 import {
   filesConfigDefault,
   mediaDirectory,
@@ -251,6 +251,13 @@ export const queries = {
     }),
   cloudTransfers: () => queryOptions({ queryKey: keys.cloudTransfers, queryFn: cloudTransfers }),
   cloudStorages: () => queryOptions({ queryKey: keys.cloudStorages, queryFn: cloudStorages }),
+  fileStorage: () =>
+    queryOptions({
+      queryKey: keys.fileStorage,
+      queryFn: storageSummary,
+      refetchOnWindowFocus: false,
+      staleTime: Infinity,
+    }),
   files: (workId: string) =>
     queryOptions({
       queryKey: keys.filesFor(workId),

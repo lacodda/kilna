@@ -33,6 +33,10 @@ export const chooseCover = (id: string) => invoke<Asset>('choose_cover', { id })
  *  lies, never copied. */
 export const chooseCoverFile = (workId: string, path: string) =>
   invoke<Asset>('choose_cover_file', { workId, path })
+/** Record pictures of a work's folder as candidates for its cover, where
+ *  they lie (v0.201); answers how many. One undo lets them go. */
+export const markCandidates = (workId: string, paths: string[]) =>
+  invoke<number>('mark_candidates', { workId, paths })
 /** Point a record whose file went missing at the file it is now. */
 export const relinkAsset = (id: string, path: string) => invoke<Asset>('relink_asset', { id, path })
 /**

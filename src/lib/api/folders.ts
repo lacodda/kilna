@@ -56,6 +56,10 @@ export const workFiles = (workId: string) => invoke<WorkFiles>('work_files', { w
     follow it, and an undo gives the name back. */
 export const renameWorkFile = (workId: string, path: string, name: string) =>
   invoke<string>('rename_work_file', { workId, path, name })
+/** Move files of a work's folder into a folder inside it, made when it is
+ *  not there (v0.201); answers how many moved. One undo takes them back. */
+export const moveWorkFiles = (workId: string, paths: string[], into: string) =>
+  invoke<number>('move_work_files', { workId, paths, into })
 /** The files of a work's folder a missing file of it may be now. */
 export const foundAgain = (workId: string, assetId: string) =>
   invoke<FolderFile[]>('found_again', { workId, assetId })

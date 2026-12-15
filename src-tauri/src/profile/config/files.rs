@@ -65,6 +65,58 @@ pub struct CloudConfig {
     /// The space's folder in the cloud, from the top: `/Channels/Dusk`.
     pub folder: String,
     pub freed: Freed,
+    /// What goes to the cloud to free the disk, by the works it is of
+    /// (v0.201): Settings - Files says what they would free now.
+    pub rules: Vec<OffloadRule>,
+    /// Whether the rules free what they name by themselves, while the
+    /// window is open, rather than on a press.
+    pub automatic: bool,
+}
+
+/// Which files of which works go to the cloud and leave the disk (v0.201):
+/// "released more than 30 days ago: raw, drawn, v*". A file is freed when
+/// any rule names it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(default)]
+#[ts(rename = "OffloadRule")]
+pub struct OffloadRule {
+    /// The work's statuses, by key. None names any status.
+    pub statuses: Vec<String>,
+    /// How many days have passed since the work last went out - itself, or
+    /// anything made from it - or, never out, since it last changed.
+    pub after_days: u32,
+    /// The folders inside the work's folder whose files go, by name: `raw`,
+    /// `v*` - `*` any run of letters, `?` one, as for hidden names. None
+    /// names every file of the folder, the ones at its top too.
+    pub folders: Vec<String>,
+}
+
+impl OffloadRule {
+    /// Whether the rule names a work of `status` that went out, or last
+    /// changed, `days` ago.
+    pub fn names(&self, status: &str, days: i64) -> bool {
+        (self.statuses.is_empty() || self.statuses.iter().any(|one| one == status))
+            && days >= i64::from(self.after_days)
+    }
+
+    /// Whether the rule takes the file at `relative` inside its work's
+    /// folder, `/` between the steps: by the folder it lies in at the top of
+    /// the work's, or any file when the rule names no folder.
+    pub fn takes(&self, relative: &str) -> bool {
+        let masks: Vec<String> = self
+            .folders
+            .iter()
+            .map(|mask| mask.trim().trim_end_matches(['/', '\\']).to_owned())
+            .filter(|mask| !mask.is_empty())
+            .collect();
+        if masks.is_empty() {
+            return true;
+        }
+        match relative.split_once('/') {
+            Some((first, _)) => is_hidden(first, &masks),
+            None => false,
+        }
+    }
 }
 
 impl CloudConfig {

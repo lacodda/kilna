@@ -164,6 +164,8 @@ const PAST_THE_LOG: &[&str] = &[
     "file.rename",
     "file.merge",
     "file.renameAll",
+    "file.moveAll",
+    "asset.markCandidates",
 ];
 
 /// Bring derived statuses back in line, the way the command that recorded this

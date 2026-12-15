@@ -80,6 +80,19 @@ deleting has made since the beginning: nothing asks you to confirm beforehand,
 and one click takes it back afterwards. The keystroke is for when the line has
 gone and you have moved on.
 
+## In a work's Files tab
+
+| Keys | What it does |
+| --- | --- |
+| `Ctrl`+click / `⌘`+click | Choose one more file, or let one go |
+| `Shift`+click | Choose every file from the last one chosen to this one |
+| `Ctrl+A` / `⌘A` | Choose every file the tab shows, on any keyboard layout |
+| `Esc` | Let the chosen files go |
+
+A plain click still opens the file. What can be done to the files chosen
+stands in a bar over the list - see
+[Several files at once](/kilna/guides/files-and-covers/#several-files-at-once).
+
 ## While you are typing
 
 A shortcut must never cost you a sentence:

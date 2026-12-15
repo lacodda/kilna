@@ -146,6 +146,11 @@ export const keys = {
   cloudTransfers: ['cloudTransfers'] as const,
   /** The storage plugins on this machine. */
   cloudStorages: ['cloudStorages'] as const,
+  /** What the space's files take, and what its rules would free (v0.201).
+   *  Not under the assets: read again on asking, not on every transfer -
+   *  reading it reads every work's folder. Not the upkeep's `storage`,
+   *  which is what kilna's own files take. */
+  fileStorage: ['fileStorage'] as const,
   /** A work's files as one list (v0.189): its records and its folder's
    *  files. Under the work's assets, so what refreshes its records
    *  refreshes the list. */
