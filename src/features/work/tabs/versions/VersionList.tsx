@@ -263,9 +263,11 @@ export function VersionList({
               {/* The revision's number is at the start already; an unnamed
                   one is told apart by when it was written. A name is what
                   tells two rewrites apart, and they begin alike - "Rewrite:
-                  …, …" - so it takes a second line rather than losing its
-                  tail (v0.204): the row's one line truncates. */}
-              <span className="line-clamp-2 whitespace-normal [overflow-wrap:anywhere]">
+                  …, …" - so it wraps rather than losing its tail (v0.204):
+                  the row's one line truncates. Up to three lines (v0.205):
+                  two cut a name of 300 px in a 175 px column, as words
+                  wrap short of the edge. */}
+              <span className="line-clamp-3 whitespace-normal [overflow-wrap:anywhere]">
                 {version.label ?? day}
               </span>
             </RowButton>
