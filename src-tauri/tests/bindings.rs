@@ -342,7 +342,9 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::upkeep::Storage,
         kilna_lib::upkeep::Compacted,
         kilna_lib::upkeep::Examination,
+        kilna_lib::upkeep::SetAside,
         kilna_lib::commands::upkeep::HistoryKeeping,
+        kilna_lib::commands::upkeep::Restored,
         // plugins.rs
         kilna_lib::plugin::manifest::Plugin,
         kilna_lib::plugin::manifest::Target,

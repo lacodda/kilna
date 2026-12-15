@@ -136,7 +136,7 @@ pub struct KeptBackup {
 
 /// A moment as a file name holds it: to the second, without the colons a
 /// Windows file name cannot have.
-fn stamp(moment: &str) -> String {
+pub(crate) fn stamp(moment: &str) -> String {
     moment
         .chars()
         .map(|c| if c == ':' { '-' } else { c })

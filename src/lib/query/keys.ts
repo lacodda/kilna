@@ -363,6 +363,9 @@ export const keys = {
   // Looking after the open space (v0.114).
   keptBackups: ['keptBackups'] as const,
   storage: ['storage'] as const,
+  /** The last examination of the space: asked for by a press, or by a
+   *  restore that left the files and the records apart (v0.220). */
+  examination: ['examination'] as const,
   historyKeeping: ['historyKeeping'] as const,
   mcpRegistration: ['mcpRegistration'] as const,
   /** What bringing works in would do, by what was handed over. Never

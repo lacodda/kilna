@@ -11,7 +11,7 @@ use crate::error::{Error, Result};
 use crate::exchange::backup::{self, KeptBackup};
 use crate::space;
 use crate::state::AppState;
-use crate::upkeep::{self, Compacted, Examination, Storage};
+use crate::upkeep::{self, Compacted, Examination, SetAside, Storage};
 
 /// The copies kilna keeps of the open space, newest first: one a day, and
 /// one before each upgrade and each restore.
@@ -26,15 +26,38 @@ pub fn kept_backups(state: State<'_, AppState>) -> Result<Vec<KeptBackup>> {
 ///
 /// Refused while anything is going, as opening another space is: a run would
 /// finish into a workspace that is no longer the one it began in.
+///
+/// The copy holds the database only, so its records and the files on disk
+/// may not agree (8039 p.2): files attached since are named by nothing, and
+/// files deleted for good since are named and gone. How many of each comes
+/// back with the path, for the window to offer the examination (v0.220).
 #[tauri::command(async)]
-pub fn restore_backup(state: State<'_, AppState>, path: String) -> Result<String> {
+pub fn restore_backup(state: State<'_, AppState>, path: String) -> Result<Restored> {
     super::spaces::nothing_going(&state)?;
     let aside = state.restore(std::path::Path::new(&path))?;
     crate::log::info(
         "backup",
         &format!("restored {path}; what stood before is {}", aside.display()),
     );
-    Ok(aside.display().to_string())
+    let media = state.media_dir()?;
+    let files = upkeep::look_at_files(&state.conn(), &media)?;
+    Ok(Restored {
+        before: aside.display().to_string(),
+        lost: files.lost.len(),
+        stray: files.stray.len(),
+    })
+}
+
+/// A backup put back: where what stood before was kept, and how far the
+/// space's files and its records part.
+#[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct Restored {
+    pub before: String,
+    /// Records whose file is not on disk.
+    pub lost: usize,
+    /// Files of the space no record names.
+    pub stray: usize,
 }
 
 /// How much room the open space takes, by what takes it.
@@ -49,9 +72,7 @@ pub fn storage_report(state: State<'_, AppState>) -> Result<Storage> {
 /// No row changes.
 #[tauri::command(async)]
 pub fn compact_workspace(state: State<'_, AppState>) -> Result<Compacted> {
-    if state.held_by().is_some() {
-        return Err(Error::refused("space.readOnly"));
-    }
+    writable(&state)?;
     let database = state.path();
     upkeep::compact(&state.conn(), &database)
 }
@@ -63,6 +84,45 @@ pub fn compact_workspace(state: State<'_, AppState>) -> Result<Compacted> {
 pub fn examine_workspace(state: State<'_, AppState>) -> Result<Examination> {
     let media = state.media_dir()?;
     upkeep::examine(&state.conn(), &media)
+}
+
+/// Set the files no record names aside, into a folder beside the space's
+/// own (v0.220). Nothing is deleted.
+#[tauri::command(async)]
+pub fn set_aside_strays(state: State<'_, AppState>) -> Result<SetAside> {
+    writable(&state)?;
+    let media = state.media_dir()?;
+    upkeep::set_aside(&state.conn(), &media, std::time::SystemTime::now())
+}
+
+/// Return the files set aside that a record names again; how many.
+#[tauri::command(async)]
+pub fn put_back_set_aside(state: State<'_, AppState>) -> Result<usize> {
+    writable(&state)?;
+    let media = state.media_dir()?;
+    upkeep::put_back(&state.conn(), &media)
+}
+
+/// Give a lost copy kilna kept its bytes again, from a file the person has.
+#[tauri::command(async)]
+pub fn hand_back_file(state: State<'_, AppState>, asset_id: String, path: String) -> Result<()> {
+    writable(&state)?;
+    let media = state.media_dir()?;
+    upkeep::hand_back(
+        &state.conn(),
+        &media,
+        &asset_id,
+        std::path::Path::new(&path),
+    )
+}
+
+/// Files are moved only in a space this window may write: one held by
+/// another kilna is read here, not kept.
+fn writable(state: &AppState) -> Result<()> {
+    if state.held_by().is_some() {
+        return Err(Error::refused("space.readOnly"));
+    }
+    Ok(())
 }
 
 /// How long the open space keeps the read lines of its history, and where

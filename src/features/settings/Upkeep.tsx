@@ -1,9 +1,19 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
 import { open } from '@tauri-apps/plugin-dialog'
-import { compactWorkspace, examineWorkspace, restoreBackup, setHistoryDays } from '@/lib/api/upkeep'
-import type { Examination, Found, KeptBackup } from '@/lib/api/types'
+import { revealItemInDir } from '@tauri-apps/plugin-opener'
+import {
+  compactWorkspace,
+  examineWorkspace,
+  handBackFile,
+  putBackSetAside,
+  restoreBackup,
+  setAsideStrays,
+  setHistoryDays,
+} from '@/lib/api/upkeep'
+import type { Found, KeptBackup, Lost, LostFile } from '@/lib/api/types'
 import { sayReason } from '@/lib/errors'
 import { formatBytes, formatStamp } from '@/lib/format'
 import { nameOf } from '@/lib/media'
@@ -44,11 +54,21 @@ export function KeptBackups() {
   const restore = useAppMutation({
     mutationFn: (path: string) => restoreBackup(path),
     failure: 'data.restoreFailed',
-    onSuccess: (aside) => {
+    onSuccess: (restored) => {
       setChosen(null)
-      // Every row the window holds is of the space that is gone.
+      // Every row the window holds is of the space that is gone, the last
+      // examination's with them. Reset, not removed: a removed query leaves
+      // the field on screen holding the old one, deaf to the next.
+      void client.resetQueries({ queryKey: keys.examination })
       void client.invalidateQueries()
-      say.ok(t('data.restored', { path: aside }))
+      say.ok(t('data.restored', { path: restored.before }))
+      // The copy is the database only (8039 p.2): files attached since it
+      // was made are named by nothing, files deleted for good since are
+      // named and gone. Said, and the examination below opened on them.
+      if (restored.lost > 0 || restored.stray > 0) {
+        say.warn(t('data.restoredApart', { lost: restored.lost, stray: restored.stray }))
+        void client.fetchQuery(queries.examination())
+      }
     },
   })
 
@@ -152,6 +172,14 @@ export function StorageField() {
           [t('data.sizeDatabase'), size.databaseBytes],
           [t('data.sizeMedia', { count: size.mediaFiles }), size.mediaBytes],
           [t('data.sizeBackups', { count: size.backups }), size.backupsBytes],
+          ...(size.asideFiles > 0
+            ? [
+                [t('data.sizeAside', { count: size.asideFiles }), size.asideBytes] as [
+                  string,
+                  number,
+                ],
+              ]
+            : []),
         ]
 
   return (
@@ -165,6 +193,16 @@ export function StorageField() {
             </div>
           ))}
         </dl>
+      )}
+      {size !== undefined && size.asideFiles > 0 && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="self-start"
+          onClick={() => reveal(size.asideFolder)}
+        >
+          {t('data.showFolder')}
+        </Button>
       )}
       {size !== undefined && (
         <p className="text-sm text-dim">
@@ -202,15 +240,25 @@ export function DuplicatesField() {
   )
 }
 
+/** Show a place in the system's file manager, saying so if it cannot. */
+const reveal = (path: string) => {
+  revealItemInDir(path).catch((cause: unknown) => say.failed(cause))
+}
+
 /**
  * An examination of the space: what the database says of itself, what the
  * disk says of the files, and whether the plugins and the assistant's CLI
- * can be reached. It only looks; what to do about a lost file is said, not
- * done.
+ * can be reached. It looks first; what it offers to do about a file is the
+ * person's to press (v0.220): files nothing names are set aside beside the
+ * space, never deleted, and a lost one is put back from there, handed back
+ * from wherever the person has it, or found in its work's folder.
  */
 export function ExamineField() {
   const { t } = useTranslation()
-  const [found, setFound] = useState<Examination | null>(null)
+  const client = useQueryClient()
+  // Held where a restore can open it too (v0.220).
+  const examination = useQuery(queries.examination())
+  const found = examination.data ?? null
   // Asked when the examination is: both are already answered for their own
   // screens, and a second way of asking would be a second answer.
   const plugins = useQuery({ ...queries.plugins(), enabled: found !== null })
@@ -219,7 +267,35 @@ export function ExamineField() {
   const examine = useAppMutation({
     mutationFn: examineWorkspace,
     failure: 'data.examineFailed',
-    onSuccess: setFound,
+    onSuccess: (data) => client.setQueryData(keys.examination, data),
+  })
+  const again = () => examine.mutate()
+
+  const setAside = useAppMutation({
+    mutationFn: setAsideStrays,
+    failure: 'data.setAsideFailed',
+    refresh: [keys.storage],
+    onSuccess: (done) => {
+      if (done.count > 0)
+        say.withAction(
+          t('data.setAsideDone', { count: done.count, size: formatBytes(done.bytes) }),
+          t('data.showFolder'),
+          () => reveal(done.folder),
+        )
+      if (done.left > 0) say.warn(t('data.setAsideLeft', { count: done.left }))
+      again()
+    },
+  })
+
+  const putBack = useAppMutation({
+    mutationFn: putBackSetAside,
+    failure: 'data.putBackFailed',
+    refresh: [keys.storage],
+    onSuccess: (count) => {
+      say.ok(t('data.putBackDone', { count }))
+      again()
+      refreshPictures(client)
+    },
   })
 
   const unusable = (plugins.data ?? []).filter((plugin) => !plugin.usable)
@@ -235,7 +311,7 @@ export function ExamineField() {
 
   return (
     <FieldGroup label={t('data.examine')} help={t('data.examineHint')}>
-      <Button className="self-start" disabled={examine.isPending} onClick={() => examine.mutate()}>
+      <Button className="self-start" disabled={examine.isPending} onClick={again}>
         {t('data.examineAction')}
       </Button>
 
@@ -248,7 +324,14 @@ export function ExamineField() {
           {found.dangling > 0 && (
             <Finding title={t('data.examined.dangling', { count: found.dangling })} names={[]} />
           )}
-          <Files title="data.examined.lost" found={found.lost} />
+          {found.lost.count > 0 && (
+            <LostFiles
+              lost={found.lost}
+              putting={putBack.isPending}
+              onPutBack={() => putBack.mutate()}
+              onFound={again}
+            />
+          )}
           <Files title="data.examined.ownerless" found={found.ownerless} />
           {found.stray.count > 0 && (
             <Finding
@@ -258,6 +341,16 @@ export function ExamineField() {
               })}
               names={found.stray.names}
               more={found.stray.count - found.stray.names.length}
+              action={
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={setAside.isPending}
+                  onClick={() => setAside.mutate()}
+                >
+                  {t('data.examined.setAside')}
+                </Button>
+              }
             />
           )}
           {unusable.length > 0 && (
@@ -282,6 +375,100 @@ export function ExamineField() {
   )
 }
 
+/** A file is back on disk: every picture drawn from a record is read again. */
+function refreshPictures(client: QueryClient) {
+  void client.invalidateQueries()
+}
+
+/**
+ * The files records name that are not on disk, each with where to look:
+ * among the files set aside, put back all at once; a copy kilna kept, handed
+ * back from a file the person points at; a file of a work's folder, in that
+ * work's files, where a renamed one is found again (v0.189).
+ */
+function LostFiles({
+  lost,
+  putting,
+  onPutBack,
+  onFound,
+}: {
+  lost: Lost
+  putting: boolean
+  onPutBack: () => void
+  onFound: () => void
+}) {
+  const { t } = useTranslation()
+  const client = useQueryClient()
+  const navigate = useNavigate()
+
+  const handBack = useAppMutation({
+    mutationFn: ({ file, path }: { file: LostFile; path: string }) =>
+      handBackFile(file.assetId, path),
+    failure: 'data.handBackFailed',
+    onSuccess: (_, { file }) => {
+      say.ok(t('data.handedBack', { name: file.name }))
+      onFound()
+      refreshPictures(client)
+    },
+  })
+
+  const find = async (file: LostFile) => {
+    try {
+      const path = await open({ title: t('data.examined.findTitle', { name: file.name }) })
+      if (typeof path === 'string') handBack.mutate({ file, path })
+    } catch (cause) {
+      say.failed(cause)
+    }
+  }
+
+  return (
+    <li>
+      <p className="text-warn">{t('data.examined.lost', { count: lost.count })}</p>
+      {lost.aside > 0 && (
+        <Button size="sm" className="mt-1" disabled={putting} onClick={onPutBack}>
+          {t('data.examined.putBack', { count: lost.aside })}
+        </Button>
+      )}
+      <ul className="mt-0.5 flex flex-col gap-0.5 pl-4 text-xs">
+        {lost.files.map((file) => (
+          <li key={file.assetId} className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 font-mono break-all text-dim">
+              {file.workTitle === null ? file.name : `${file.name} · ${file.workTitle}`}
+            </span>
+            {file.aside ? (
+              <span className="text-dim">{t('data.examined.foundAside')}</span>
+            ) : file.held ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={handBack.isPending}
+                onClick={() => void find(file)}
+              >
+                {t('data.examined.find')}
+              </Button>
+            ) : (
+              file.workId !== null && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => void navigate(`/works/${file.workId ?? ''}/files`)}
+                >
+                  {t('data.examined.openWork')}
+                </Button>
+              )
+            )}
+          </li>
+        ))}
+        {lost.count > lost.files.length && (
+          <li className="text-dim">
+            {t('data.examined.more', { count: lost.count - lost.files.length })}
+          </li>
+        )}
+      </ul>
+    </li>
+  )
+}
+
 /** Files of one kind the examination found, when it found any. */
 function Files({ title, found }: { title: string; found: Found }) {
   const { t } = useTranslation()
@@ -295,12 +482,23 @@ function Files({ title, found }: { title: string; found: Found }) {
   )
 }
 
-/** One thing found: what it is, and the names it has. */
-function Finding({ title, names, more = 0 }: { title: string; names: string[]; more?: number }) {
+/** One thing found: what it is, the names it has, and what to do about it. */
+function Finding({
+  title,
+  names,
+  more = 0,
+  action,
+}: {
+  title: string
+  names: string[]
+  more?: number
+  action?: React.ReactNode
+}) {
   const { t } = useTranslation()
   return (
     <li>
       <p className="text-warn">{title}</p>
+      {action !== undefined && <div className="mt-1">{action}</div>}
       {names.length > 0 && (
         <ul className="mt-0.5 flex flex-col gap-0.5 pl-4 font-mono text-xs break-all text-dim">
           {names.map((name) => (
