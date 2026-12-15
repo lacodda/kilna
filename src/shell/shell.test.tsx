@@ -93,6 +93,35 @@ describe('the palette', () => {
     expect(await screen.findByText(en.trash.hint)).toBeInTheDocument()
   })
 
+  it('lights a work found by the search, which answers after the typing settles (v0.201)', async () => {
+    // Found by the search, not among the actions: the list stood empty while
+    // the search was asked, and the highlight went out with it (live, 0.198).
+    mockBackend({
+      ...answersFor(studio()),
+      search: () => [
+        {
+          kind: 'work',
+          entity_id: IDS.song,
+          work_id: IDS.song,
+          work_title: 'Paper Lanterns',
+          title: 'Paper Lanterns',
+          about: { type: 'work', kind: 'song', status: 'draft' },
+          rank: 0,
+        },
+      ],
+    })
+    await open('/dashboard')
+    const box = await palette()
+    const field = within(box).getByRole('combobox')
+    fireEvent.input(field, { target: { value: 'Paper Lanterns' }, inputType: 'insertText' })
+
+    const first = await within(box).findByRole('option', { name: /Paper Lanterns/ })
+    await waitFor(() => expect(first).toHaveAttribute('data-highlighted'))
+    fireEvent.keyDown(field, { key: 'Enter' })
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: en.search.title })).toBeNull())
+  })
+
   it('says by what a work was found when its title does not hold the word (v0.197)', async () => {
     mockBackend({
       ...answersFor(studio()),
