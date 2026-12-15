@@ -5,11 +5,12 @@
 //! A picture's style names its medium and says what it must not turn into; a
 //! layer of the picture starts with the name of its layer; lettering keeps
 //! the ink slot and stays readable; a ground says what is not there; an
-//! accent gives its colour as #RRGGBB - the prompt itself says where an
-//! accent goes; the dressing, which carries on from the title, holds each
-//! caption in brackets, so one nobody fills drops out with its phrase; a
-//! movement says how often and what holds still; a sound is production tags
-//! with what it does in the mix, when to reach for it, and no artist's name.
+//! accent gives its colour as #RRGGBB and says where it stops - since
+//! v0.207 its words are the prompt's accent line; the dressing, which
+//! carries on from the title, holds each caption in brackets, so one nobody
+//! fills drops out with its phrase; a movement says how often and what holds
+//! still; a sound is production tags with what it does in the mix, when to
+//! reach for it, and no artist's name.
 //!
 //! The report is kept in `tests/golden/style-standard.txt`: every style
 //! that misses a point, under the point it misses. It is not yet a gate
@@ -209,6 +210,9 @@ fn misses(style: &Style) -> Vec<&'static str> {
         "accent" => {
             if !has(r"#[0-9A-Fa-f]{6}\b") {
                 missed.push("hex");
+            }
+            if !has(r"(?i)\b(strictly|only|without|never|not|no)\b") {
+                missed.push("boundary");
             }
         }
         "dressing" => {

@@ -1,5 +1,5 @@
 # The style standard (catalogue §3) on every style kilna ships.
-# 37 of 715 styles miss 58 points.
+# 27 of 729 styles miss 47 points.
 
 angle.prefix 5
   pack light-and-angle: low-angle-hero
@@ -40,13 +40,10 @@ image-style.prefix 5
   pack film-photo: cross-processed
   pack film-photo: slide-reds
 
-motion-atmosphere.stillness 2
-  core music: dust-motes
+motion-atmosphere.stillness 1
   pack precipitation: snow-three-planes
 
-motion-camera.periodicity 4
-  core music: locked-tripod
-  core music: rack-focus
+motion-camera.periodicity 2
   pack camera-moves: handheld-drift
   pack camera-moves: whip-pan
 
@@ -64,23 +61,7 @@ motion-camera.prefix 5
   pack camera-moves: whip-pan
   pack camera-moves: orbit
 
-motion-camera.stillness 4
-  core music: slow-push-in
+motion-camera.stillness 3
   pack camera-moves: slow-push
   pack camera-moves: handheld-drift
   pack camera-moves: whip-pan
-
-motion-subject.periodicity 2
-  core music: hair-sway
-  core music: cloth-ripple
-
-motion-subject.stillness 2
-  core music: blink
-  core music: cloth-ripple
-
-motion-world.periodicity 1
-  core music: rain-on-glass
-
-motion-world.stillness 2
-  core music: screen-glow
-  core music: gears-turning
