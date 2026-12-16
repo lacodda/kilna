@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.214.0] - 2026-12-16
+
+### Features
+- Let a pack ship composition frames
+
 ## [0.213.0] - 2026-12-16
 
 ### Features
