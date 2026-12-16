@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.215.0] - 2026-12-16
+
+### Bug Fixes
+- Let a loop whose camera moves keep its zoom
+
+### Features
+- Add eight motion packs
+
+### Testing
+- Pass the golden loop its movements in the new shape
+
 ## [0.214.0] - 2026-12-16
 
 ### Features
