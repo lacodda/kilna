@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.209.0] - 2026-12-16
+
+### Features
+- Add eight picture packs from the style catalogue
+
 ## [0.208.0] - 2026-12-16
 
 ### Features
