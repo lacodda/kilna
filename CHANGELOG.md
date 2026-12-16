@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.210.0] - 2026-12-16
+
+### Features
+- Add seven lettering packs drawn in the shipped faces
+- Take the owner's words for the Japanese brush pack
+
 ## [0.209.0] - 2026-12-16
 
 ### Features
