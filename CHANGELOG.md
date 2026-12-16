@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.211.0] - 2026-12-16
+
+### Features
+- Add dressing, ground and accent packs
+
 ## [0.210.0] - 2026-12-16
 
 ### Features
