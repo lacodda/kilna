@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.212.0] - 2026-12-16
+
+### Features
+- Add look, place, angle and pose packs
+
 ## [0.211.0] - 2026-12-16
 
 ### Features
