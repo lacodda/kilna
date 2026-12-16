@@ -45,6 +45,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: dtolnay/rust-toolchain@stable
+      # cargo-deny as its released binary rather than the action's image: the
+      # image is built from Docker Hub on every run, and runners that could
+      # not log in there turned the audit red with nothing wrong in the
+      # dependencies (v0.213). The command is the one the action ran.
+      - uses: taiki-e/install-action@v2
         with:
-          manifest-path: src-tauri/Cargo.toml
+          tool: cargo-deny
+      - name: Advisories, licenses, bans and sources
+        run: cargo deny --log-level warn --manifest-path src-tauri/Cargo.toml --all-features check
