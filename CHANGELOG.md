@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.207.0] - 2026-12-16
+
+### Features
+- Say an accent in the words its style gives it
+- Write the rest of the core set to the standard
+
 ## [0.206.0] - 2026-12-15
 
 ### Features
