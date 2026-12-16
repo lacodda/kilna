@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.208.0] - 2026-12-16
+
+### Features
+- Explain every phrase of sound the way the catalogue does
+- Hold every shipped style to the standard as a gate
+
 ## [0.207.0] - 2026-12-16
 
 ### Features
