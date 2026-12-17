@@ -1,5 +1,6 @@
 import {
   cloneElement,
+  useEffect,
   useRef,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -36,7 +37,7 @@ import type {
   SortBy,
 } from '@/lib/fileList'
 import { fileSrc } from '@/lib/api/assets'
-import { isGhost } from '@/lib/cloud'
+import { isGhost, mayHavePicture, watchForPicture } from '@/lib/cloud'
 import { humanError } from '@/lib/errors'
 import { formatBytes, formatMoment } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -399,7 +400,8 @@ function EntryTile({
           </span>
         ) : ghost ? (
           // Only in the cloud: the picture kept of it when its place was
-          // freed, in grey, or its kind - and the way back is the click.
+          // freed, or the one its cloud keeps (v0.221), in grey - or its
+          // kind. The click opens it, with the way back beside it.
           entry.preview !== undefined ? (
             <img
               src={fileSrc(entry.preview)}
@@ -410,10 +412,7 @@ function EntryTile({
               decoding="async"
             />
           ) : (
-            <span className="flex flex-col items-center gap-1.5 font-mono text-xs tracking-caption text-faint uppercase">
-              <Cloud aria-hidden className="size-7" />
-              {entry.ending}
-            </span>
+            <CloudKind entry={entry} />
           )
         ) : entry.category === 'audio' ? (
           // A sound has nothing to look at: the way to hear it, and its kind.
@@ -468,6 +467,28 @@ function EntryTile({
         </span>
       )}
     </Held>
+  )
+}
+
+/** A file only the cloud holds, drawn by its kind until its picture comes:
+ *  the picture is asked for first while the tile is on the screen
+ *  (v0.221). */
+function CloudKind({ entry }: { entry: FileEntry }) {
+  const shown = useRef<HTMLSpanElement>(null)
+  const wants = mayHavePicture(entry)
+  useEffect(() => {
+    const element = shown.current
+    if (!wants || element === null) return
+    return watchForPicture(element, entry.path)
+  }, [wants, entry.path])
+  return (
+    <span
+      ref={shown}
+      className="flex flex-col items-center gap-1.5 font-mono text-xs tracking-caption text-faint uppercase"
+    >
+      <Cloud aria-hidden className="size-7" />
+      {entry.ending}
+    </span>
   )
 }
 

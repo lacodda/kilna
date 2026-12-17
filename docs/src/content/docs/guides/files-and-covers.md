@@ -591,10 +591,21 @@ for the whole work, all but the cover it wears.
 
 A freed file keeps its place in the tab, by a picture kilna takes of it
 before it leaves - a still is drawn small, a video by a frame a second in -
-in grey, with a cloud on it. A click brings it back to where it was. A file
-the cloud holds that nothing on the disk has is drawn the same way.
+in grey, with a cloud on it. A file the cloud holds that nothing on the disk
+has is drawn the same way, by the picture its cloud keeps of it (v0.221),
+when its plugin offers one - MEGA keeps one of every picture and video sent
+by its own apps. kilna asks for those pictures in the background, the tiles
+on the screen first, and brings no file down to draw them; a sound or a text
+stays drawn by its kind.
 
-See [ADR 0113](https://github.com/lacodda/kilna/blob/main/docs/adr/0113-a-cloud-is-a-plugin-and-a-file-leaves-the-disk-only-once-it-is-there.md).
+A click on a file only in the cloud opens it in the viewer, as any file: the
+large picture its cloud keeps, with **Download** beside it, which brings the
+file back to where it was. The arrows page on through the folder, the files
+on the disk and in the cloud alike. The download button on the tile, and the
+file's menu, bring it back without opening it.
+
+See [ADR 0113](https://github.com/lacodda/kilna/blob/main/docs/adr/0113-a-cloud-is-a-plugin-and-a-file-leaves-the-disk-only-once-it-is-there.md)
+and [ADR 0122](https://github.com/lacodda/kilna/blob/main/docs/adr/0122-a-file-only-the-cloud-holds-is-drawn-by-the-picture-its-cloud-keeps.md).
 
 ### Rules for what leaves the disk
 

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { open } from '@tauri-apps/plugin-dialog'
 import type {
@@ -968,7 +968,7 @@ describe("the space's cloud (v0.193)", () => {
     preview,
   })
 
-  it('marks a file the cloud holds, and draws one only there where it was, to bring back', async () => {
+  it('marks a file the cloud holds, and draws one only there where it was, to look at', async () => {
     folder = FOUND
     files = [onDisk('still.png'), onDisk('notes.md')]
     backend = mockBackend({
@@ -980,6 +980,7 @@ describe("the space's cloud (v0.193)", () => {
           held('clip/v1/take-2.mp4', 'onlyThere', 'C:/ws/media/cloud/0a1b.jpg'),
         ],
       }),
+      cloud_picture: () => 'C:/ws/media/cloud/large/0a1b.jpg',
       cloud_fetch: () => ({ count: 1, bytes: 1024, skipped: [] }),
     })
     const { client } = renderApp(`/works/${IDS.video}/files`)
@@ -996,12 +997,28 @@ describe("the space's cloud (v0.193)", () => {
     )
     expect(headings()).toContain(`${en.files.category.video} · 1`)
 
-    // A click brings it back, rather than opening what is not there.
+    // A click opens it in the viewer, by the large picture its cloud keeps,
+    // rather than bringing a clip down to see what it is (v0.221).
     fireEvent.click(
       within(ghost).getByRole('button', {
-        name: en.cloud.fetchNamed.replace('{{name}}', 'take-2.mp4'),
+        name: en.cloud.viewNamed.replace('{{name}}', 'take-2.mp4'),
       }),
     )
+    const viewer = await screen.findByRole('dialog', { name: 'take-2.mp4' })
+    await waitFor(() =>
+      expect(within(viewer).getByRole('img', { name: 'take-2.mp4' })).toHaveAttribute(
+        'src',
+        expect.stringContaining('large'),
+      ),
+    )
+    expect(backend.argsOf('cloud_picture')).toEqual([
+      { path: `${FOLDER}\\clip\\v1\\take-2.mp4`, language: 'en' },
+    ])
+    expect(backend.argsOf('cloud_fetch')).toEqual([])
+    expect(within(viewer).queryByRole('button', { name: en.folder.reveal })).toBeNull()
+
+    // Download beside it brings it back.
+    fireEvent.click(within(viewer).getByRole('button', { name: en.cloud.download }))
     await waitFor(() =>
       expect(backend.argsOf('cloud_fetch')).toEqual([
         { paths: [`${FOLDER}\\clip\\v1\\take-2.mp4`], language: 'en' },
@@ -1009,9 +1026,106 @@ describe("the space's cloud (v0.193)", () => {
     )
   })
 
+  it('brings a file only in the cloud back from its tile without opening it', async () => {
+    folder = FOUND
+    files = []
+    backend = mockBackend({
+      ...answers(),
+      work_cloud: () => ({
+        on: true,
+        marks: [held('take-2.mp4', 'onlyThere', 'C:/ws/media/cloud/0a1b.jpg')],
+      }),
+      cloud_fetch: () => ({ count: 1, bytes: 1024, skipped: [] }),
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('take-2.mp4')
+    await settled(client)
+
+    fireEvent.click(within(tileOf('take-2.mp4')).getByRole('button', { name: en.cloud.menu.fetch }))
+
+    await waitFor(() =>
+      expect(backend.argsOf('cloud_fetch')).toEqual([
+        { paths: [`${FOLDER}\\take-2.mp4`], language: 'en' },
+      ]),
+    )
+    expect(screen.queryByRole('dialog', { name: 'take-2.mp4' })).toBeNull()
+  })
+
+  it('says so when the cloud keeps no picture of a file, and asks it nothing of a text', async () => {
+    folder = FOUND
+    files = []
+    backend = mockBackend({
+      ...answers(),
+      work_cloud: () => ({ on: true, marks: [held('notes.md', 'onlyThere')] }),
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('notes.md')
+    await settled(client)
+
+    fireEvent.click(
+      within(tileOf('notes.md')).getByRole('button', {
+        name: en.cloud.viewNamed.replace('{{name}}', 'notes.md'),
+      }),
+    )
+    const viewer = await screen.findByRole('dialog', { name: 'notes.md' })
+    expect(within(viewer).getByText(en.viewer.cloudNoPicture)).toBeVisible()
+    expect(within(viewer).getByRole('button', { name: en.cloud.download })).toBeEnabled()
+    expect(backend.argsOf('cloud_picture')).toEqual([])
+    expect(backend.argsOf('cloud_pictures_first')).toEqual([])
+  })
+
+  it('asks the cloud first for the pictures of the tiles on the screen', async () => {
+    // Every tile watched is on the screen at once.
+    class Seeing {
+      private readonly told: IntersectionObserverCallback
+      constructor(told: IntersectionObserverCallback) {
+        this.told = told
+      }
+      observe(target: Element) {
+        queueMicrotask(() =>
+          this.told(
+            [{ target, isIntersecting: true } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          ),
+        )
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', Seeing)
+    onTestFinished(() => void vi.unstubAllGlobals())
+    folder = FOUND
+    files = []
+    backend = mockBackend({
+      ...answers(),
+      work_cloud: () => ({
+        on: true,
+        marks: [
+          held('v1/scenes/raven.png', 'onlyThere'),
+          held('v1/video/hd/take.mp4', 'onlyThere'),
+          held('v1/scenes/kept.png', 'onlyThere', 'C:/ws/media/cloud/0a1b.jpg'),
+          held('mix/take.wav', 'onlyThere'),
+        ],
+      }),
+      cloud_pictures_first: () => null,
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('raven.png')
+    await settled(client)
+
+    // In one call, gathered: the picture and the video still without a
+    // picture - not the one that has its own, nor a sound.
+    await waitFor(() => expect(backend.argsOf('cloud_pictures_first')).toHaveLength(1))
+    const [asked] = backend.argsOf('cloud_pictures_first')
+    expect([...(asked?.paths as string[])].sort()).toEqual([
+      `${FOLDER}\\v1\\scenes\\raven.png`,
+      `${FOLDER}\\v1\\video\\hd\\take.mp4`,
+    ])
+  })
+
   it('draws the files only the cloud holds when the folder has none left', async () => {
     // A work freed whole: nothing on the disk, everything in the cloud. The
-    // tab is not empty - the files are there to bring back.
+    // tab is not empty - the files are there to look at and bring back.
     folder = FOUND
     files = []
     backend = mockBackend({
@@ -1033,7 +1147,7 @@ describe("the space's cloud (v0.193)", () => {
     for (const name of ['still.png', 'notes.md']) {
       expect(
         within(tileOf(name)).getByRole('button', {
-          name: en.cloud.fetchNamed.replace('{{name}}', name),
+          name: en.cloud.viewNamed.replace('{{name}}', name),
         }),
       ).toBeVisible()
     }
