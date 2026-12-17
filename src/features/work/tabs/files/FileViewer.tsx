@@ -504,7 +504,7 @@ function InCloud({ entry }: { entry: FileEntry }) {
         src={fileSrc(small)}
         alt={entry.name}
         draggable={false}
-        className="max-h-full max-w-full object-contain opacity-60 grayscale"
+        className="max-h-full max-w-full object-contain grayscale"
       />
     )
   } else if (waiting) {
