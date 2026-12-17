@@ -265,6 +265,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             // Files on their way to the space's cloud and back go one at a
             // time, whatever the window shows (v0.193, ADR 0113).
             commands::cloud::start(app.handle());
+            commands::cloud_pictures::start(app.handle());
             // A click on a notification brings the window back; what it then
             // opens is the page's, which hears the same click.
             {
@@ -623,6 +624,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::cloud::storage_summary,
             commands::cloud::cloud_cancel,
             commands::cloud::cloud_retry,
+            commands::cloud_pictures::cloud_pictures_first,
+            commands::cloud_pictures::cloud_picture,
             commands::folders::work_folder,
             commands::folders::open_work_folder,
             commands::folders::read_text_file,

@@ -414,6 +414,39 @@ transfer may also be cut short by kilna itself stopping, with no `cancel`
 after it: the next `put` or `get` of the same file is the time to clear what
 the last one left.
 
+**A plugin may offer more than the six, and says what in its manifest**
+(v0.221):
+
+```jsonc
+"storage": { "service": "MEGA", "offers": ["picture"] }
+```
+
+kilna asks only what `offers` names; a plugin that names nothing is asked the
+six and no more.
+
+`picture` brings the picture the service keeps of a file, without the file:
+a small one for the file's tile, a large one when the file is opened.
+
+```jsonc
+{ "command": "picture", "target": "storage",
+  "subject": { "remote": "/Channels/Dusk/v1/scenes/raven.png", "size": "thumb", "local": "C:\\…\\media\\cloud\\3f2a….jpg.part" } }
+```
+
+`size` is `thumb` - MEGA's is a square of 200 px - or `preview`, up to
+1000 px on the longer side. Write the picture to `local` and name it in
+`files`:
+
+```jsonc
+{ "files": ["C:\\…\\media\\cloud\\3f2a….jpg.part"] }
+```
+
+A file the service keeps no picture of - a sound, a text, a file sent without
+one - is answered with no file, `{}`, and that is no failure: kilna writes it
+down and does not ask again. A failure is for what may go right next time: no
+session, no connection. kilna takes the picture only once it reads it at
+`local` as a JPEG, PNG or WebP. It asks for one picture at a time, about the
+pictures and videos only the cloud holds, the ones on the screen first.
+
 ## How metadata is merged
 
 Whatever a plugin returns under `meta` is merged into the subject's existing

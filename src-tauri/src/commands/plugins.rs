@@ -197,8 +197,9 @@ pub(super) struct Ready {
     limit: std::time::Duration,
     /// The plugin and its version, as what it heard is credited.
     heard_by: String,
-    /// Whether it keeps files: a storage plugin (v0.193, ADR 0113).
-    pub(super) storage: bool,
+    /// What it says of the cloud it keeps files in: a storage plugin
+    /// (v0.193, ADR 0113), and what it offers beyond the six commands.
+    pub(super) storage: Option<plugin::manifest::Storage>,
 }
 
 /// The plugin named, ready to run `command` - or why it cannot be.
@@ -233,7 +234,7 @@ pub(super) fn ready(state: &AppState, executable: &str, command: &str) -> Result
     let storage = found
         .manifest
         .as_ref()
-        .is_some_and(|manifest| manifest.storage.is_some());
+        .and_then(|manifest| manifest.storage.clone());
     Ok(Ready {
         executable: found.executable,
         path: std::path::PathBuf::from(found.path),

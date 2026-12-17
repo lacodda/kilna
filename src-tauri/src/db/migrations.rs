@@ -438,6 +438,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0070_cover_idea_proposal.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 71,
+        name: "cloud_picture",
+        sql: include_str!("../../migrations/0071_cloud_picture.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

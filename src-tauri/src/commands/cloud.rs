@@ -217,7 +217,14 @@ fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
         )
     });
     match finished {
-        Ok(_) => queue::done(&conn, &id)?,
+        Ok(_) => {
+            queue::done(&conn, &id)?;
+            // A file freed with no picture drawn - a clip the window could
+            // not open - may be drawn by the one its cloud keeps (v0.221).
+            if job.transfer.free && taken.preview.is_none() {
+                super::cloud_pictures::refresh();
+            }
+        }
         // Asked for no longer: its row is gone already.
         Err(error)
             if error
@@ -262,9 +269,13 @@ fn ask_due(state: &AppState, conn: &rusqlite::Connection, space: &Path, profile_
 
 /// The space's plugin, ready to keep files - or why it cannot: a plugin
 /// that says nothing of a storage is asked nothing of one.
-fn keeper(state: &AppState, plugin: &str, command: &str) -> Result<super::plugins::Ready> {
+pub(super) fn keeper(
+    state: &AppState,
+    plugin: &str,
+    command: &str,
+) -> Result<super::plugins::Ready> {
     let ready = super::plugins::ready(state, plugin, command)?;
-    if !ready.storage {
+    if ready.storage.is_none() {
         return Err(Error::refused("cloud.notStorage").param("plugin", plugin));
     }
     Ok(ready)
@@ -406,7 +417,7 @@ pub struct CloudAsked {
 }
 
 /// The space's root and cloud folder, or why files cannot go.
-fn placed_space(conn: &rusqlite::Connection) -> Result<(String, PathBuf, String)> {
+pub(super) fn placed_space(conn: &rusqlite::Connection) -> Result<(String, PathBuf, String)> {
     let profile_id = active(conn)?;
     let config = crate::profile::config_for(conn, &profile_id)?;
     let (_, folder) = config
@@ -595,17 +606,21 @@ pub fn cloud_take_stock(
             on_progress: &mut |_| {},
         },
     )?;
+    let media = state.media_dir()?;
     let conn = state.conn();
     let stock = stock::take(
         &conn,
         &profile_id,
         &root,
+        &media,
         &folder,
         &entries,
         &crate::time::now(),
     )?;
     drop(conn);
     told(&app);
+    // What is only there now may be drawn by its picture (v0.221).
+    super::cloud_pictures::refresh();
     Ok(stock)
 }
 

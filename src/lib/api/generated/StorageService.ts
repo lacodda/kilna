@@ -7,4 +7,9 @@ export type StorageService = {
 /**
  * The service, as the window names it: `MEGA`.
  */
-service: string, };
+service: string, 
+/**
+ * The storage commands it answers beyond the six every storage plugin
+ * answers (v0.221): `picture`. kilna asks only for what is named here.
+ */
+offers?: Array<string>, };

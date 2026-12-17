@@ -10,6 +10,7 @@
 pub mod carry;
 pub mod due;
 pub mod marks;
+pub mod pictures;
 pub mod queue;
 pub mod record;
 pub mod stock;

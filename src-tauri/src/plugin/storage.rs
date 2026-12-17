@@ -5,7 +5,9 @@
 //! `get` move one file, `list` reads every file and folder under a folder,
 //! `stat` reads one, `remove` deletes one, `cancel` calls off a transfer
 //! kilna stopped. Each answers with `entries` - the cloud as it stands after
-//! the command.
+//! the command. A plugin may offer more, and names it in its manifest:
+//! `picture` writes the picture the service keeps of a file, without the
+//! file, and answers with it in `files` (v0.221).
 //!
 //! Nothing it says is taken on its word: a file sent is sent when the entry
 //! it answers with has the size of the file, and a file fetched when the file
@@ -24,7 +26,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use unicode_normalization::UnicodeNormalization;
 
-use super::{Run, invoke_raw};
+use super::{Outcome, Run, invoke_raw};
 use crate::error::{Error, Result};
 
 /// One thing a cloud holds: a file with its size, or a folder.
@@ -88,8 +90,54 @@ const ASKING: Duration = Duration::from_secs(600);
 /// How long the `cancel` after a stopped transfer may take.
 const CALLING_OFF: Duration = Duration::from_secs(60);
 
+/// The storage command that brings a file's picture without the file, for a
+/// plugin that offers it (v0.221).
+pub const PICTURE: &str = "picture";
+
+/// Which picture of a file is asked for (v0.221).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Picture {
+    /// A small one, for a tile: MEGA's is a square of 200 px.
+    Thumb,
+    /// One to look at: MEGA's is up to 1000 px on its longer side.
+    Preview,
+}
+
+/// Whether `bytes` begin as a picture the window draws: a JPEG, a PNG or a
+/// WebP.
+fn is_picture(bytes: &[u8]) -> bool {
+    bytes.starts_with(&[0xFF, 0xD8, 0xFF])
+        || bytes.starts_with(b"\x89PNG\r\n\x1a\n")
+        || (bytes.len() >= 12 && bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP")
+}
+
+/// The first bytes of a file, enough to tell a picture by.
+fn head_of(path: &Path) -> Option<Vec<u8>> {
+    use std::io::Read;
+    let mut head = Vec::with_capacity(12);
+    std::fs::File::open(path)
+        .ok()?
+        .take(12)
+        .read_to_end(&mut head)
+        .ok()?;
+    Some(head)
+}
+
+/// Where a picture is written before it is taken: beside its place, so a
+/// picture there already stays until the new one is read and found whole.
+fn landing_of(local: &Path) -> std::path::PathBuf {
+    let mut name = local.file_name().unwrap_or_default().to_owned();
+    name.push(".part");
+    local.with_file_name(name)
+}
+
 impl Keeper<'_> {
     fn call(&self, command: &str, subject: Value, run: Run<'_>) -> Result<Vec<Entry>> {
+        Ok(self.outcome(command, subject, run)?.entries)
+    }
+
+    fn outcome(&self, command: &str, subject: Value, run: Run<'_>) -> Result<Outcome> {
         let call = Call {
             command,
             target: "storage",
@@ -97,8 +145,7 @@ impl Keeper<'_> {
             settings: self.settings,
             language: self.language,
         };
-        let outcome = invoke_raw(self.path, &serde_json::to_vec(&call)?, run)?;
-        Ok(outcome.entries)
+        invoke_raw(self.path, &serde_json::to_vec(&call)?, run)
     }
 
     /// A call that moves a file: one stopped before it is done is called off
@@ -200,6 +247,43 @@ impl Keeper<'_> {
     pub fn remove(&self, remote: &str, run: Run<'_>) -> Result<()> {
         self.call("remove", json!({ "remote": remote_path(remote) }), run)?;
         Ok(())
+    }
+
+    /// Write the picture the cloud keeps of `remote` to `local`, without the
+    /// file itself (v0.221) - only of a plugin that offers [`PICTURE`].
+    /// Whether there is one: a file the service keeps no picture of, a
+    /// sound or a text, is answered with no file, and that is no failure.
+    ///
+    /// The plugin writes beside `local`, and its picture takes `local` only
+    /// once kilna has read it there as a picture the window draws: a name
+    /// in the answer with nothing at it, or something that is no picture,
+    /// is refused, and a picture kept at `local` before stays.
+    pub fn picture(&self, remote: &str, size: Picture, local: &Path, run: Run<'_>) -> Result<bool> {
+        let landing = landing_of(local);
+        let _ = std::fs::remove_file(&landing);
+        let outcome = self.outcome(
+            PICTURE,
+            json!({ "remote": remote_path(remote), "size": size, "local": landing }),
+            run,
+        );
+        let taken = outcome.and_then(|outcome| {
+            let named = outcome
+                .files
+                .iter()
+                .any(|file| crate::folder::same_place(Path::new(file), &landing));
+            if !named {
+                return Ok(false);
+            }
+            if !head_of(&landing).is_some_and(|head| is_picture(&head)) {
+                return Err(Error::refused("cloud.noPicture").param("path", remote_path(remote)));
+            }
+            std::fs::rename(&landing, local)?;
+            Ok(true)
+        });
+        if !matches!(taken, Ok(true)) {
+            let _ = std::fs::remove_file(&landing);
+        }
+        taken
     }
 }
 
@@ -421,6 +505,170 @@ mod tests {
         );
         let short_i = "/\u{0438}\u{0306}";
         assert_eq!(remote_path(short_i), "/\u{0439}");
+    }
+
+    /// A storage plugin asked for a picture: it writes down what it was
+    /// handed, copies `drawn` - when there is one - to where kilna asked,
+    /// and answers with `reply`.
+    fn picturing(
+        dir: &Path,
+        drawn: Option<&Path>,
+        landing: &Path,
+        reply: &str,
+    ) -> (PathBuf, PathBuf) {
+        let handed = dir.join("handed.json");
+        let answer = dir.join("reply.json");
+        std::fs::write(&answer, reply).unwrap();
+        #[cfg(windows)]
+        let path = {
+            let path = dir.join("kilna-plugin-cloud.cmd");
+            let copy = drawn.map_or_else(String::new, |drawn| {
+                format!(
+                    "copy /y \"{}\" \"{}\" >nul\r\n",
+                    drawn.display(),
+                    landing.display()
+                )
+            });
+            std::fs::write(
+                &path,
+                format!(
+                    "@echo off\r\nfindstr \"^\" > \"{}\"\r\n{copy}type \"{}\"\r\n",
+                    handed.display(),
+                    answer.display()
+                ),
+            )
+            .unwrap();
+            path
+        };
+        #[cfg(not(windows))]
+        let path = {
+            use std::os::unix::fs::PermissionsExt;
+            let path = dir.join("kilna-plugin-cloud");
+            let copy = drawn.map_or_else(String::new, |drawn| {
+                format!("cp '{}' '{}'\n", drawn.display(), landing.display())
+            });
+            std::fs::write(
+                &path,
+                format!(
+                    "#!/bin/sh\ncat > '{}'\n{copy}cat '{}'\n",
+                    handed.display(),
+                    answer.display()
+                ),
+            )
+            .unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+            path
+        };
+        (path, handed)
+    }
+
+    /// Ask for the thumbnail of a picture, kept at a place where a picture
+    /// of it lies already; the plugin draws `drawn` and says `files`.
+    fn picture_with(drawn: Option<&[u8]>, named: bool) -> (Result<bool>, Value, Vec<u8>, bool) {
+        let dir = tempfile::tempdir().unwrap();
+        let local = dir.path().join("cloud").join("raven.jpg");
+        std::fs::create_dir_all(local.parent().unwrap()).unwrap();
+        std::fs::write(&local, b"\xFF\xD8\xFF the picture before").unwrap();
+        let landing = landing_of(&local);
+        let source = drawn.map(|bytes| {
+            let source = dir.path().join("drawn.bin");
+            std::fs::write(&source, bytes).unwrap();
+            source
+        });
+        let reply = if named {
+            json!({ "files": [landing] }).to_string()
+        } else {
+            "{}".to_owned()
+        };
+        let (path, handed) = picturing(dir.path(), source.as_deref(), &landing, &reply);
+        let settings = Map::new();
+        let keeper = Keeper {
+            path: &path,
+            settings: &settings,
+            language: None,
+        };
+        let cancel = AtomicBool::new(false);
+        let got = keeper.picture(
+            "/Channels/Dawn Chorus/v1/scenes/raven.png",
+            Picture::Thumb,
+            &local,
+            Run {
+                limit: Duration::from_secs(30),
+                cancel: &cancel,
+                on_progress: &mut |_| {},
+            },
+        );
+        let handed = serde_json::from_str(std::fs::read_to_string(handed).unwrap().trim()).unwrap();
+        (
+            got,
+            handed,
+            std::fs::read(&local).unwrap(),
+            landing.exists(),
+        )
+    }
+
+    #[test]
+    fn a_picture_the_cloud_keeps_takes_its_place() {
+        let jpeg = b"\xFF\xD8\xFF\xE0 a raven";
+        let (got, handed, kept, left) = picture_with(Some(jpeg), true);
+
+        assert!(got.unwrap());
+        assert_eq!(kept, jpeg);
+        assert!(!left, "the picture stays under kilna's working name");
+        assert_eq!(handed["command"], "picture");
+        assert_eq!(handed["target"], "storage");
+        assert_eq!(
+            handed["subject"]["remote"],
+            "/Channels/Dawn Chorus/v1/scenes/raven.png"
+        );
+        assert_eq!(handed["subject"]["size"], "thumb");
+        assert!(
+            handed["subject"]["local"]
+                .as_str()
+                .unwrap()
+                .ends_with("raven.jpg.part")
+        );
+    }
+
+    /// A file the service keeps no picture of is no failure, and the
+    /// picture kept before stays.
+    #[test]
+    fn a_file_without_a_picture_is_answered_with_none() {
+        let (got, _, kept, left) = picture_with(None, false);
+
+        assert!(!got.unwrap());
+        assert_eq!(kept, b"\xFF\xD8\xFF the picture before");
+        assert!(!left);
+    }
+
+    /// A picture is taken only as one the window draws, read where the
+    /// plugin says it wrote it - never on its word.
+    #[test]
+    fn a_picture_named_but_not_drawn_is_refused() {
+        let (text, _, kept, left) = picture_with(Some(b"Failed to get thumbnail"), true);
+        assert_eq!(
+            text.unwrap_err().refusal().map(|r| r.code),
+            Some("cloud.noPicture")
+        );
+        assert_eq!(kept, b"\xFF\xD8\xFF the picture before");
+        assert!(!left, "what is no picture is taken away");
+
+        let (nothing, _, kept, _) = picture_with(None, true);
+        assert_eq!(
+            nothing.unwrap_err().refusal().map(|r| r.code),
+            Some("cloud.noPicture")
+        );
+        assert_eq!(kept, b"\xFF\xD8\xFF the picture before");
+    }
+
+    #[test]
+    fn a_picture_is_told_by_its_first_bytes() {
+        assert!(is_picture(b"\xFF\xD8\xFF\xE0"));
+        assert!(is_picture(b"\x89PNG\r\n\x1a\n...."));
+        assert!(is_picture(b"RIFF\x10\0\0\0WEBPVP8 "));
+        assert!(!is_picture(b"RIFF\x10\0\0\0WAVEfmt "));
+        assert!(!is_picture(b"<html>"));
+        assert!(!is_picture(b""));
     }
 
     #[test]
