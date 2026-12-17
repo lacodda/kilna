@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.219.0] - 2026-12-17
+
+### Features
+- Send a removed frame to the trash, and keep frames there
+
 ## [0.218.0] - 2026-12-17
 
 ### Features
