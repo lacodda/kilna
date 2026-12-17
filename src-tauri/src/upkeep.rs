@@ -664,7 +664,14 @@ mod tests {
 
         assert_eq!((done.count, done.bytes, done.left), (1, 5, 1));
         let folder = PathBuf::from(&done.folder);
-        assert!(folder.starts_with(dir.path().join(ASIDE_DIR)), "{folder:?}");
+        // By the real paths: on macOS the temporary directory is reached
+        // through a link (/var is /private/var), and the database names it
+        // by where it really is.
+        let beside = std::fs::canonicalize(dir.path().join(ASIDE_DIR)).unwrap();
+        assert!(
+            std::fs::canonicalize(&folder).unwrap().starts_with(&beside),
+            "{folder:?}"
+        );
         assert!(folder.join("old.bin").is_file());
         assert!(!media.join("old.bin").exists());
         assert!(media.join("new.bin").is_file(), "the one on its way stays");
