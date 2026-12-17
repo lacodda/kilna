@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { CloudDownload, CloudUpload, RotateCcw, X } from 'lucide-react'
 import { cloudCancel, cloudRetry, cloudSendEverything, cloudTakeStock } from '@/lib/api/cloud'
-import type { CloudConfig, Freed, Stock, Transfer } from '@/lib/api/types'
+import type { CloudConfig, CopiesConfig, Freed, Stock, Transfer } from '@/lib/api/types'
 import i18n from '@/i18n'
 import { humanError } from '@/lib/errors'
 import { formatBytes } from '@/lib/format'
@@ -136,6 +136,7 @@ export function CloudSection({
       </RadioGroup>
       <p className="pt-2 text-xs text-dim">{t('storage.rules.title')}</p>
       <OffloadRules cloud={cloud} raw={raw} onChange={change} />
+      <CopiesKept copies={cloud.copies} onChange={(copies) => change({ copies })} />
 
       <div className="flex flex-col gap-2 pt-2">
         {ready ? (
@@ -166,6 +167,58 @@ export function CloudSection({
         {ready && <CloudQueue />}
       </div>
     </Section>
+  )
+}
+
+/** How many days the cloud may keep a copy, offered; 0 keeps every one. */
+const COPY_DAYS = [7, 30, 90, 365, 0]
+
+/**
+ * How the space's copies are kept once it has a cloud (v0.222, ADR 0123):
+ * how many of the newest stay on this disk, and how long the cloud keeps
+ * the rest. The newest few stay in the cloud whatever their age.
+ */
+function CopiesKept({
+  copies,
+  onChange,
+}: {
+  copies: CopiesConfig
+  onChange: (copies: CopiesConfig) => void
+}) {
+  const { t } = useTranslation()
+  const days = COPY_DAYS.includes(copies.days) ? COPY_DAYS : [...COPY_DAYS, copies.days]
+  return (
+    <>
+      <p className="pt-2 text-xs text-dim">{t('cloudSettings.copies')}</p>
+      <Row label={t('cloudSettings.copiesOnDisk')}>
+        <Select
+          aria-label={t('cloudSettings.copiesOnDisk')}
+          className="w-72"
+          value={String(copies.onDisk)}
+          options={[1, 2, 3].map((count) => ({
+            value: String(count),
+            label: t('cloudSettings.copiesOnDiskCount', { count }),
+          }))}
+          onChange={(next) => onChange({ ...copies, onDisk: Number(next) })}
+        />
+      </Row>
+      <Row label={t('cloudSettings.copiesDays')}>
+        <Select
+          aria-label={t('cloudSettings.copiesDays')}
+          className="w-72"
+          value={String(copies.days)}
+          options={days.map((count) => ({
+            value: String(count),
+            label:
+              count === 0
+                ? t('cloudSettings.copiesDaysAll')
+                : t('cloudSettings.copiesDaysCount', { count }),
+          }))}
+          onChange={(next) => onChange({ ...copies, days: Number(next) })}
+        />
+      </Row>
+      <p className="text-xs text-dim">{t('cloudSettings.copiesHint')}</p>
+    </>
   )
 }
 

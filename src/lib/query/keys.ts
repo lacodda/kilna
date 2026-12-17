@@ -364,7 +364,10 @@ export const keys = {
   workspacePath: ['workspacePath'] as const,
   logPath: ['logPath'] as const,
   // Looking after the open space (v0.114).
-  keptBackups: ['keptBackups'] as const,
+  /** The space's copies, on the disk and in its cloud (v0.222). */
+  spaceCopies: ['spaceCopies'] as const,
+  /** The same, with the cloud asked again. */
+  spaceCopiesListed: ['spaceCopies', 'listed'] as const,
   storage: ['storage'] as const,
   /** The last examination of the space: asked for by a press, or by a
    *  restore that left the files and the records apart (v0.220). */

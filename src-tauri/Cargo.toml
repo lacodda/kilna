@@ -70,6 +70,9 @@ tauri-plugin-deep-link = "2.6"
 # files in one `.kilna.zip` (v0.113). Deflate only - the one method every
 # unpacker reads.
 zip = { version = "9.6.1", default-features = false, features = ["deflate"] }
+# A space's copies are squeezed before they go to its cloud (v0.222):
+# about eight times smaller in under a second, measured on a real space.
+zstd = "0.13"
 # The system's recycle bin: where a file of a work's folder goes when a person
 # throws it away in the Files tab - never deleted outright (FR-14).
 trash = "5"

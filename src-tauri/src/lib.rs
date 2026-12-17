@@ -266,6 +266,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             // time, whatever the window shows (v0.193, ADR 0113).
             commands::cloud::start(app.handle());
             commands::cloud_pictures::start(app.handle());
+            commands::cloud_copies::start(app.handle());
             // A click on a notification brings the window back; what it then
             // opens is the page's, which hears the same click.
             {
@@ -720,8 +721,11 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::data::backup_workspace,
             commands::data::suggested_backup_name,
             commands::data::import_legacy,
-            commands::upkeep::kept_backups,
             commands::upkeep::restore_backup,
+            commands::cloud_copies::space_copies,
+            commands::cloud_copies::space_copies_listed,
+            commands::cloud_copies::restore_cloud_copy,
+            commands::cloud_copies::space_copies_retry,
             commands::upkeep::storage_report,
             commands::upkeep::compact_workspace,
             commands::upkeep::examine_workspace,

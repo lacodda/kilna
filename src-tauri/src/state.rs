@@ -218,6 +218,7 @@ impl AppState {
         db::migrations::apply(&mut connection)?;
         crate::device::ensure(&connection)?;
         prepare(&mut connection, &kind, &folder, Role::Window)?;
+        rotate_copies(&connection, &folder);
         drop(connection);
         // What was read of the space that is gone is not a reading of this one.
         *self
@@ -509,8 +510,31 @@ pub fn open_space(folder: &Folder, role: Role) -> Result<(Connection, Option<Hol
             }
             let mut conn = db::open(&folder.database())?;
             prepare(&mut conn, &manifest.kind, folder, role)?;
+            if role == Role::Window {
+                rotate_copies(&conn, folder);
+            }
             Ok((conn, None))
         }
+    }
+}
+
+/// Let go of the oldest copies of a space without a cloud (v0.222, ADR
+/// 0123). A space with one keeps every copy until its cloud has shown it
+/// whole: the cloud's runner lets them go. Said and passed over when it
+/// fails - a copy too many is no reason to keep a space shut.
+fn rotate_copies(conn: &Connection, folder: &Folder) {
+    let clouded = profile::active(conn)
+        .ok()
+        .flatten()
+        .and_then(|active| profile::config_for(conn, &active.id).ok())
+        .is_some_and(|config| config.files().cloud.place().is_some());
+    if clouded {
+        return;
+    }
+    match crate::exchange::backup::rotate(folder.path()) {
+        Ok(0) => {}
+        Ok(gone) => crate::log::info("backup", &format!("let {gone} old copies go")),
+        Err(cause) => crate::log::warn("backup", &format!("could not let old copies go: {cause}")),
     }
 }
 

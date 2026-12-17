@@ -656,6 +656,10 @@ export type { CoverGround } from './generated/CoverGround'
 
 // Looking after a space.
 export type { KeptBackup } from './generated/KeptBackup'
+export type { CopiesConfig } from './generated/CopiesConfig'
+export type { CopyGoing } from './generated/CopyGoing'
+export type { SpaceCopies } from './generated/SpaceCopies'
+export type { SpaceCopy } from './generated/SpaceCopy'
 export type { Storage } from './generated/Storage'
 export type { Compacted } from './generated/Compacted'
 export type { Examination } from './generated/Examination'

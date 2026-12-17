@@ -3,6 +3,7 @@ import { listen } from '@tauri-apps/api/event'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { Activity, Batch, Run, RunEmission, TaskQueue, Transfer } from '@/lib/api/types'
 import { CLOUD_CHANGED, CLOUD_PICTURED, CLOUD_PROGRESS, type CloudProgress } from '@/lib/api/cloud'
+import { COPIES_CHANGED } from '@/lib/api/upkeep'
 import { keys } from '@/lib/query/keys'
 import { withEvent } from '@/lib/runs'
 import { movesTaskList } from '@/lib/tasks'
@@ -95,6 +96,12 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
           queryKey[0] === 'assets' && queryKey[1] === 'folder' && queryKey[3] === 'cloud',
       })
     })
+    // A copy of the space went to its cloud, or moved, or left the disk
+    // (v0.222): the list of copies is read again, and the room they take.
+    const copies = listen(COPIES_CHANGED, () => {
+      void client.invalidateQueries({ queryKey: keys.spaceCopies, exact: true })
+      void client.invalidateQueries({ queryKey: keys.storage })
+    })
     // How far the file in hand is, kept on its transfer.
     const carrying = listen<CloudProgress>(CLOUD_PROGRESS, ({ payload }) => {
       client.setQueryData<Transfer[]>(keys.cloudTransfers, (previous) =>
@@ -104,6 +111,7 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
     return () => {
       void cloud.then((unlisten) => unlisten())
       void pictured.then((unlisten) => unlisten())
+      void copies.then((unlisten) => unlisten())
       void carrying.then((unlisten) => unlisten())
       void runs.then((unlisten) => unlisten())
       void queue.then((unlisten) => unlisten())

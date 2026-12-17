@@ -230,6 +230,19 @@ describe("the space's cloud (v0.193)", () => {
     )
     // What is typed is not where files go until it is saved.
     expect(within(cloud).getByText(en.cloudSettings.saveFirst)).toBeVisible()
+    // The space's own copies (v0.222): one on this disk, a quarter in the
+    // cloud.
+    const choose = async (field: string, name: string) => {
+      fireEvent.click(within(cloud).getByRole('combobox', { name: field }))
+      const option = await screen.findByRole('option', { name })
+      fireEvent.pointerDown(option, { pointerType: 'mouse' })
+      fireEvent.click(option)
+    }
+    await choose(en.cloudSettings.copiesOnDisk, en.cloudSettings.copiesOnDiskCount_one)
+    await choose(
+      en.cloudSettings.copiesDays,
+      en.cloudSettings.copiesDaysCount_other.replace('{{count}}', '90'),
+    )
 
     const files = await save()
     expect(files.cloud).toEqual({
@@ -238,6 +251,7 @@ describe("the space's cloud (v0.193)", () => {
       freed: 'delete',
       rules: [],
       automatic: false,
+      copies: { onDisk: 1, days: 90 },
     })
   })
 
@@ -252,6 +266,7 @@ describe("the space's cloud (v0.193)", () => {
           freed: 'recycleBin',
           rules: [],
           automatic: false,
+          copies: { onDisk: 2, days: 30 },
         },
       },
     }
@@ -311,6 +326,7 @@ describe('what the files take, and what leaves the disk (v0.201)', () => {
     plugin: 'kilna-plugin-mega',
     folder: '/kilna/Dawn Chorus',
     freed: 'recycleBin' as const,
+    copies: { onDisk: 2, days: 30 },
   }
   const tally = (files: number, bytes: number) => ({ files, bytes })
   const STORAGE: FileStorage = {

@@ -497,5 +497,6 @@ fn taking_stock_marks_what_is_there_without_sending_it() {
     assert!(!kept.exists(), "the picture of a file gone stays behind");
 }
 
+mod copies;
 mod pictures;
 mod storage;

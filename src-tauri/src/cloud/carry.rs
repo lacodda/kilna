@@ -75,7 +75,8 @@ pub struct Following<'a> {
 }
 
 impl Following<'_> {
-    fn run(&mut self, limit: std::time::Duration) -> Run<'_> {
+    /// One call to the cloud, followed this way, within `limit`.
+    pub fn run(&mut self, limit: std::time::Duration) -> Run<'_> {
         Run {
             limit,
             cancel: self.cancel,

@@ -15,6 +15,7 @@ pub mod assistant;
 pub mod boards;
 pub mod canon;
 pub mod cloud;
+pub mod cloud_copies;
 pub mod cloud_pictures;
 pub mod collections;
 pub mod comments;

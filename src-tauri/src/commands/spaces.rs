@@ -115,6 +115,8 @@ pub fn open_space(app: AppHandle, state: State<'_, AppState>, id: String) -> Res
     if id != state.space_id() {
         nothing_going(&state)?;
         state.switch(&id)?;
+        // The copy taken as it opened goes to its cloud (v0.222).
+        super::cloud_copies::nudge();
         grant(&app, &state);
     }
     current(&state)
@@ -305,6 +307,8 @@ pub fn open_target(app: AppHandle, state: State<'_, AppState>, target: String) -
     if id != state.space_id() {
         nothing_going(&state)?;
         state.switch(&id)?;
+        // The copy taken as it opened goes to its cloud (v0.222).
+        super::cloud_copies::nudge();
         grant(&app, &state);
     }
     Ok(Opened {
