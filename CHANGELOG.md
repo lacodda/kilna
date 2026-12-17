@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.217.0] - 2026-12-17
+
+### Build
+- Quiet ts-rs on read-only serde attributes, refuse the rest
+
+### Testing
+- Set the moments an ordering needs instead of sleeping
+- Share the frame combination walk out over threads
+- Type into a palette as a hand does and hold Enter in the picker
+
 ## [0.216.0] - 2026-12-17
 
 ### Features
