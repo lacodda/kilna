@@ -433,6 +433,7 @@ pub fn space_copies_listed(state: State<'_, AppState>) -> Result<SpaceCopies> {
         let cancel = AtomicBool::new(false);
         let mut nothing = |_: Progress| {};
         let space = state.folder().path().to_path_buf();
+        let asked_at = crate::time::now();
         let listed = copies::listed(
             &keeper,
             &space,
@@ -442,7 +443,7 @@ pub fn space_copies_listed(state: State<'_, AppState>) -> Result<SpaceCopies> {
                 on_progress: &mut nothing,
             },
         )?;
-        copies::reconcile(&space, &listed)?;
+        copies::reconcile(&space, &listed, &asked_at)?;
     }
     copies_now(&state)
 }
