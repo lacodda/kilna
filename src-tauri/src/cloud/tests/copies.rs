@@ -271,7 +271,7 @@ fn a_copy_only_the_cloud_holds_comes_back_whole_and_known_again() {
     let listed =
         quietly(|following| copies::listed(&cloud, space.path(), FOLDER, following)).unwrap();
     assert_eq!(listed.len(), 2);
-    copies::reconcile(space.path(), &listed).unwrap();
+    copies::reconcile(space.path(), &listed, AT).unwrap();
     let there = copies::sent(space.path())
         .into_iter()
         .find(|one| one.name == "daily-2026-11-01T08-00-00.db")
@@ -305,10 +305,30 @@ fn a_copy_of_the_folder_taken_with_the_space_open_goes_up_whole() {
             std::fs::copy(&from, folder.join(name)).unwrap();
         }
     }
+    let held = |folder: &Path| {
+        let mut names: Vec<(String, u64)> = std::fs::read_dir(folder)
+            .unwrap()
+            .map(|one| one.unwrap())
+            .map(|one| {
+                (
+                    one.file_name().to_string_lossy().into_owned(),
+                    one.metadata().unwrap().len(),
+                )
+            })
+            .collect();
+        names.sort();
+        names
+    };
+    let before = held(&folder);
+    assert!(
+        backup::kept(space.path()).unwrap()[0].logs_writes(),
+        "the rehearsal needs a log with writes in it: {before:?}"
+    );
     let cloud = FolderCloud::new();
     let sent = space.send_all(&cloud);
 
     assert_eq!(sent.len(), 1);
+    assert_eq!(held(&folder), before, "the copy was opened in place");
     let copied = backup::kept(space.path()).unwrap().remove(0);
     // In the cloud by the moment of its file, as kilna names a copy taken
     // outside it.
@@ -333,6 +353,120 @@ fn a_copy_of_the_folder_taken_with_the_space_open_goes_up_whole() {
     assert_eq!(listed.len(), 1);
     assert_eq!(listed[0].kind, backup::BackupKind::Outside);
     assert_eq!(listed[0].made_at, copied.made_at);
+}
+
+/// Found live (v0.222): the window read the cloud's list while the runner
+/// wrote a copy down, and the list's write undid the runner's - the copy
+/// went up again, and was listed twice.
+#[test]
+fn a_list_read_while_copies_go_up_forgets_none_of_them() {
+    let space = space(&[1]);
+    let folder = space.path().join(KEPT_DIR).join("before-a-script");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::copy(space.path().join("kilna.db"), folder.join("kilna.db")).unwrap();
+    let cloud = FolderCloud::new();
+    let all = backup::kept(space.path()).unwrap();
+    let outside = all.iter().find(|one| one.folder).unwrap();
+    let daily = all.iter().find(|one| !one.folder).unwrap();
+
+    // The folder's copy goes up; the list is read, and taken without the
+    // record - as a list read before the runner wrote it down is.
+    quietly(|following| copies::send(&cloud, space.path(), FOLDER, outside, following, AT))
+        .unwrap();
+    let written = std::fs::read(space.path().join(KEPT_DIR).join("cloud.json")).unwrap();
+    std::fs::remove_file(space.path().join(KEPT_DIR).join("cloud.json")).unwrap();
+    let asked_at = "2026-11-20T09:00:01.000Z";
+    let stale =
+        quietly(|following| copies::listed(&cloud, space.path(), FOLDER, following)).unwrap();
+    assert!(stale[0].name.starts_with("outside-"), "{stale:?}");
+    // The runner's record lands, and the next copy goes up after the list.
+    std::fs::write(space.path().join(KEPT_DIR).join("cloud.json"), written).unwrap();
+    quietly(|following| {
+        copies::send(
+            &cloud,
+            space.path(),
+            FOLDER,
+            daily,
+            following,
+            "2026-11-20T09:00:05.000Z",
+        )
+    })
+    .unwrap();
+
+    copies::reconcile(space.path(), &stale, asked_at).unwrap();
+
+    let known = copies::sent(space.path());
+    let mut names: Vec<&str> = known.iter().map(|one| one.name.as_str()).collect();
+    names.sort_unstable();
+    assert_eq!(names, ["before-a-script", "daily-2026-11-01T08-00-00.db"]);
+    assert!(copies::unsent(space.path()).unwrap().is_empty());
+    assert_eq!(cloud.sent.get(), 2, "a copy went up twice");
+
+    // A record by the cloud's name alone gives way to the copy's own.
+    std::fs::remove_file(space.path().join(KEPT_DIR).join("cloud.json")).unwrap();
+    copies::reconcile(space.path(), &stale, asked_at).unwrap();
+    for copy in copies::unsent(space.path()).unwrap() {
+        quietly(|following| copies::send(&cloud, space.path(), FOLDER, &copy, following, AT))
+            .unwrap();
+    }
+    let known = copies::sent(space.path());
+    assert_eq!(known.len(), 2, "{known:?}");
+    assert!(known.iter().any(|one| one.name == "before-a-script"));
+    assert_eq!(cloud.sent.get(), 2, "the cloud held them already");
+}
+
+/// Found live (v0.222): a copy read by SQLite gets an index and an empty
+/// log beside it, and was taken for another copy - sent again, or failed
+/// as changed while it went up. A reading leaves it the copy it was.
+#[test]
+fn a_copy_read_since_it_went_up_is_the_copy_that_went() {
+    let space = space(&[1]);
+    let cloud = FolderCloud::new();
+    space.send_all(&cloud);
+    let copy = backup::kept(space.path()).unwrap().remove(0);
+    backup::check(Path::new(&copy.path)).unwrap();
+    assert!(
+        backup::kept(space.path()).unwrap()[0].has_log(),
+        "the reading left nothing"
+    );
+
+    assert!(copies::unsent(space.path()).unwrap().is_empty());
+    let gone = quietly(|following| copies::trim(&cloud, space.path(), 0, following)).unwrap();
+    assert_eq!(gone, [copy.name]);
+    assert_eq!(
+        std::fs::read_dir(space.path().join(KEPT_DIR))
+            .unwrap()
+            .count(),
+        2,
+        "cloud.json and .cloud"
+    );
+}
+
+/// A copy brought back from the cloud lands without the files its check
+/// left, and is known as the copy in the cloud.
+#[test]
+fn a_copy_brought_back_lands_clean_and_known() {
+    let space = space(&[1, 2]);
+    let cloud = FolderCloud::new();
+    space.send_all(&cloud);
+    quietly(|following| copies::trim(&cloud, space.path(), 1, following)).unwrap();
+    let there = copies::sent(space.path())
+        .into_iter()
+        .find(|one| one.name == "daily-2026-11-01T08-00-00.db")
+        .unwrap();
+
+    let brought =
+        quietly(|following| copies::fetch(&cloud, space.path(), &there, following)).unwrap();
+
+    let mut beside = brought.clone().into_os_string();
+    beside.push("-shm");
+    assert!(!Path::new(&beside).exists(), "the check's index came along");
+    assert!(
+        copies::unsent(space.path()).unwrap().is_empty(),
+        "taken for another copy"
+    );
+    let work = space.path().join(KEPT_DIR).join(".cloud");
+    assert_eq!(std::fs::read_dir(work).unwrap().count(), 0);
 }
 
 #[test]

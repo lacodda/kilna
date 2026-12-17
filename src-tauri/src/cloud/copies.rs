@@ -102,6 +102,17 @@ struct SentFile {
     copies: Vec<Sent>,
 }
 
+/// One writer of what went up at a time: the runner writes down a copy it
+/// sent while the window may be taking the cloud's list for the truth, and
+/// a write read before the other's lands would undo it.
+static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn writing() -> std::sync::MutexGuard<'static, ()> {
+    WRITING
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 fn sent_path(folder: &Path) -> PathBuf {
     folder.join(KEPT_DIR).join(SENT_FILE)
 }
@@ -146,22 +157,36 @@ pub fn unsent(folder: &Path) -> Result<Vec<KeptBackup>> {
         .collect())
 }
 
-/// Squeeze a copy into the work folder, ready to go up. A copy with a log
-/// beside it - one taken with the space open, outside kilna - is read
-/// through SQLite first, which alone reads it whole.
+/// Squeeze a copy into the work folder, ready to go up. A copy whose log
+/// holds writes - one taken with the space open, outside kilna - is read
+/// through SQLite first, which alone reads it whole: from files of its own
+/// in the work folder, never in place, as a reading leaves files beside
+/// what it reads and the copy would no longer be the one sent.
 fn squeeze(folder: &Path, copy: &KeptBackup, name: &str) -> Result<PathBuf> {
     let work = folder.join(KEPT_DIR).join(WORK_DIR);
     std::fs::create_dir_all(&work)?;
     let squeezed = work.join(name);
     let part = with_suffix(&squeezed, ".part");
     let snapshot = work.join(format!("{}.whole", copy.name));
-    let source = if copy.folder || copy.has_log() {
+    let source = if copy.logs_writes() {
         let _ = std::fs::remove_file(&snapshot);
-        let reading = rusqlite::Connection::open_with_flags(
-            &copy.path,
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_URI,
-        )?;
-        backup::write_database(&reading, &snapshot)?;
+        let aside = work.join(format!("{}.aside", copy.name));
+        let taken = (|| -> Result<()> {
+            let _ = std::fs::remove_dir_all(&aside);
+            std::fs::create_dir_all(&aside)?;
+            let database = aside.join("kilna.db");
+            std::fs::copy(&copy.path, &database)?;
+            std::fs::copy(
+                with_suffix(Path::new(&copy.path), "-wal"),
+                with_suffix(&database, "-wal"),
+            )?;
+            // Read and written: SQLite takes the log in as it opens.
+            let reading = rusqlite::Connection::open(&database)?;
+            backup::write_database(&reading, &snapshot)?;
+            Ok(())
+        })();
+        let _ = std::fs::remove_dir_all(&aside);
+        taken?;
         snapshot.clone()
     } else {
         PathBuf::from(&copy.path)
@@ -240,8 +265,11 @@ pub fn send(
     })();
     let _ = std::fs::remove_file(&squeezed);
     let sent = sent?;
+    let _writing = writing();
     let mut known = self::sent(space);
-    known.retain(|one| one.name != sent.name);
+    // One record a copy, and one a place in the cloud: a list read without
+    // this machine's record names the copy by its cloud name.
+    known.retain(|one| one.name != sent.name && one.remote != sent.remote);
     known.push(sent.clone());
     write_sent(space, known)?;
     Ok(sent)
@@ -336,8 +364,34 @@ pub fn listed(
 /// Take what the cloud's listing shows as what it holds: a copy sent from
 /// another machine, or before the space was put back, is known again, and
 /// one the cloud no longer has is forgotten.
-pub fn reconcile(space: &Path, listed: &[Sent]) -> Result<()> {
-    write_sent(space, listed.to_vec())
+///
+/// The runner may write a copy down while the list is read: what is written
+/// by then is read again here, a copy the list holds keeps this machine's
+/// record of it, and one written down since the list was asked for -
+/// `since` - stays, as the list may have been read before it went up.
+pub fn reconcile(space: &Path, listed: &[Sent], since: &str) -> Result<()> {
+    let _writing = writing();
+    let now = sent(space);
+    let mut known: Vec<Sent> = listed
+        .iter()
+        .map(|there| {
+            now.iter()
+                .find(|one| one.remote == there.remote)
+                .map_or_else(
+                    || there.clone(),
+                    |one| Sent {
+                        remote_bytes: there.remote_bytes,
+                        ..one.clone()
+                    },
+                )
+        })
+        .collect();
+    for one in now {
+        if one.sent_at.as_str() >= since && !known.iter().any(|it| it.remote == one.remote) {
+            known.push(one);
+        }
+    }
+    write_sent(space, known)
 }
 
 /// Let go of the copies the cloud has kept longer than `days` (0 keeps
@@ -358,6 +412,7 @@ pub fn prune(
     let Some(until) = day_before(today, days) else {
         return Ok(Vec::new());
     };
+    let asked_at = crate::time::now();
     let there = listed(cloud, space, folder, following)?;
     let mut gone = Vec::new();
     for old in there.iter().skip(CLOUD_KEEPS_AT_LEAST) {
@@ -372,7 +427,7 @@ pub fn prune(
         .into_iter()
         .filter(|one| !gone.contains(&one.remote))
         .collect();
-    reconcile(space, &left)?;
+    reconcile(space, &left, &asked_at)?;
     Ok(gone)
 }
 
@@ -413,11 +468,19 @@ pub fn fetch(
         return Err(Error::refused("cloud.notHere").param("path", copy.remote.clone()));
     }
     std::fs::rename(&part, &squeezed)?;
-    let into = free_name(space, &copy.name);
+    // Unsqueezed and checked in the work folder: the reading a check is
+    // leaves its files there, and the copy lands among the others clean.
+    let landed = work.join(format!("{}.landed", copy.name));
+    let traces = [with_suffix(&landed, "-wal"), with_suffix(&landed, "-shm")];
+    let clear = || {
+        for one in &traces {
+            let _ = std::fs::remove_file(one);
+        }
+    };
     let unsqueezing = (|| -> std::io::Result<()> {
         let from = BufReader::new(std::fs::File::open(&squeezed)?);
         let mut decoder = zstd::stream::Decoder::new(from)?;
-        let part = with_suffix(&into, ".part");
+        let part = with_suffix(&landed, ".part");
         let mut to = BufWriter::new(std::fs::File::create(&part)?);
         let mut buffer = vec![0_u8; 1 << 16];
         loop {
@@ -429,16 +492,24 @@ pub fn fetch(
         }
         to.flush()?;
         drop(to);
-        std::fs::rename(&part, &into)
+        std::fs::rename(&part, &landed)
     })();
     let _ = std::fs::remove_file(&squeezed);
     if let Err(cause) = unsqueezing {
-        let _ = std::fs::remove_file(with_suffix(&into, ".part"));
+        let _ = std::fs::remove_file(with_suffix(&landed, ".part"));
         return Err(cause.into());
     }
-    if let Err(error) = backup::check(&into) {
-        let _ = std::fs::remove_file(&into);
+    let checked = backup::check(&landed);
+    // What the check left is empty: the copy went up whole, its log in it.
+    clear();
+    if let Err(error) = checked {
+        let _ = std::fs::remove_file(&landed);
         return Err(error);
+    }
+    let into = free_name(space, &copy.name);
+    if let Err(cause) = std::fs::rename(&landed, &into) {
+        let _ = std::fs::remove_file(&landed);
+        return Err(cause.into());
     }
     Ok(into)
 }

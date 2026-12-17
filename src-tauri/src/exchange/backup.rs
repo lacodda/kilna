@@ -174,11 +174,19 @@ impl KeptBackup {
     }
 
     /// Whether SQLite keeps a log or an index beside its database: a copy
-    /// taken while the space was open, which only SQLite can read whole.
+    /// taken while the space was open, or one opened since.
     pub fn has_log(&self) -> bool {
         beside(Path::new(&self.path))
             .iter()
             .any(|one| one.is_file())
+    }
+
+    /// Whether the log beside it holds writes the database does not: a copy
+    /// taken with the space open, which only SQLite reads whole. An empty
+    /// log, and the index, are what any reading of it leaves.
+    pub fn logs_writes(&self) -> bool {
+        let [log, _] = beside(Path::new(&self.path));
+        std::fs::metadata(log).is_ok_and(|meta| meta.len() > 0)
     }
 }
 
@@ -191,10 +199,13 @@ fn beside(database: &Path) -> [PathBuf; 2] {
     })
 }
 
-/// How many bytes a database takes with the files beside it.
+/// How many bytes a database holds with its log: what tells one copy from
+/// another. The index beside them is left out - any reading of a database
+/// may write one, and the copy is no other for it.
 fn weight(database: &Path) -> u64 {
-    std::iter::once(database.to_path_buf())
-        .chain(beside(database))
+    let [log, _] = beside(database);
+    [database.to_path_buf(), log]
+        .iter()
         .filter_map(|one| std::fs::metadata(one).ok())
         .map(|meta| meta.len())
         .sum()
