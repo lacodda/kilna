@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.218.0] - 2026-12-17
+
+### Features
+- Keep what was typed when a save fails, everywhere
+- Offer a work's folder back when its rename is undone
+
 ## [0.217.0] - 2026-12-17
 
 ### Build
