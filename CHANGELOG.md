@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.221.0] - 2026-12-17
+
+### Bug Fixes
+- Draw the cloud's stand-in picture in grey, not faded
+
+### Features
+- Ask a storage plugin for the pictures of files only there
+- Draw files only the cloud holds by the cloud's picture
+
 ## [0.220.0] - 2026-12-17
 
 ### Features
