@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.223.0] - 2026-12-17
+
+### Bug Fixes
+- Never open a copy in place, keep each cloud record once
+
 ## [0.222.0] - 2026-12-17
 
 ### Features
