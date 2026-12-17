@@ -447,6 +447,85 @@ session, no connection. kilna takes the picture only once it reads it at
 `local` as a JPEG, PNG or WebP. It asks for one picture at a time, about the
 pictures and videos only the cloud holds, the ones on the screen first.
 
+## Putting releases out
+
+A publishing plugin - by convention `kilna-plugin-<platform>`, such as
+`kilna-plugin-youtube` - puts a release out on its platform (v0.224). It says
+so in its manifest, beside or instead of its commands:
+
+```jsonc
+"publish": { "service": "YouTube", "offers": ["sign_in", "check"] }
+```
+
+kilna never names a platform. A door of the profile - a kind of release, such
+as a clip's video or a short - names the plugin it goes out through, in
+Settings - Profile, under "Goes out through". A release of that door then
+has a "Put out on YouTube…" button, which shows what goes before it goes.
+
+kilna asks through the ordinary [`run`](#running-a-command-run), with
+`"target": "publish"`:
+
+| `command` | `subject`    | What the plugin does                                                 |
+| --------- | ------------ | -------------------------------------------------------------------- |
+| `publish` | the step     | Puts the release out, and says where it went                         |
+| `sign_in` | `{}`         | Signs a person in to the platform for the open space, in a browser    |
+| `check`   | `{}`         | Says which account the open space is signed in as, and that it works |
+
+`sign_in` and `check` are asked only when `offers` names them. The step is the
+release as the outgoing tool shows it to an agent: the `release` with its
+`meta`, `work_title`, the `file` the door takes, the chosen `cover`, the
+`fields` with what each holds, the `door_links` a link of it looks like, and
+the moment it goes out - `date`, `time` and `time_zone` as the person set
+them, and `at`, the same moment as an instant in UTC, with summer time
+already counted. A release with no day has no `at`: put it out now.
+
+```jsonc
+{ "command": "publish", "target": "publish",
+  "subject": { "release": { "id": "…", "meta": {} }, "work_title": "Dusk", "file": "C:\\…\\dusk.mp4",
+               "at": "2027-02-02T21:00:00Z", "fields": [{ "key": "title", "value": "Dusk" }] },
+  "folders": { "machine": "C:\\…\\plugin-data\\kilna-plugin-youtube",
+               "space": "C:\\…\\plugin-data\\kilna-plugin-youtube\\spaces\\studio" } }
+```
+
+**Keep a space's sign-in in its own folder.** Every call is handed two folders
+of yours on this machine: `machine`, for what you keep for every space - an
+allowance the platform counts over all of them - and `space`, for what you
+keep for the open space alone - its sign-in. Two spaces are two channels: a
+token kept anywhere else puts one space's releases on another's channel.
+Neither folder is in the space's folder, which is copied and moved; both stay
+on this machine.
+
+`publish` answers with where the release went, under `released`:
+
+```jsonc
+{ "released": { "url": "https://youtu.be/abc123", "out_on": "2027-02-02" },
+  "meta": { "video": "abc123" } }
+```
+
+`out_on` is the day it is out; leave it out for a release booked to go out
+later - kilna keeps the link, and marks the release out when its moment
+comes. What you return under `meta` is kept under your plugin's name in the
+release's `meta`, and handed back on the next run: the place to remember what
+the platform does not say when asked. The link, the mark and your `meta` are
+one edit, which one undo takes back - the record, not the upload.
+
+**A release that went out stays out.** A link the release cannot take - it is
+not one of `door_links`, or the person opened another space while it went -
+is not lost: kilna keeps your `meta`, shows the link and why, and the person
+keeps it by hand. Say a failure with `error` only when nothing went out.
+
+`sign_in` and `check` answer with the account, in your own words, under
+`account` - none for a space not signed in:
+
+```jsonc
+{ "account": "Dusk (@dusk)" }
+```
+
+A `publish` is allowed ten minutes, a quarter of a megabyte a second of its
+file, and ten minutes more for the platform to take the file in. A `sign_in`
+is allowed ten minutes, a `check` two. Say how far along you are on stderr,
+as any command does; the bar in the release's dialog fills from it.
+
 ## How metadata is merged
 
 Whatever a plugin returns under `meta` is merged into the subject's existing

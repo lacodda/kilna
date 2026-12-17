@@ -81,4 +81,12 @@ links?: Array<string>,
  * video platform. Absent is what the kind's `file` rule names, and a
  * kind with no such rule hands over no file: a post is its text.
  */
-takes?: DoorFile | null, };
+takes?: DoorFile | null, 
+/**
+ * The plugin a release of this kind goes out through (v0.224, ADR
+ * 0124): the executable of a publishing plugin, `kilna-plugin-youtube`.
+ * kilna never names a platform (ADR 0001): the door names the plugin,
+ * and the plugin the platform. Absent is a place the person puts out by
+ * hand.
+ */
+publisher?: string, };

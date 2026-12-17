@@ -39,8 +39,9 @@ pub struct ReleaseFact {
 }
 
 /// What a recorded fact did to its release.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
+#[ts(rename = "RecordedAs")]
 pub enum Done {
     /// Marked out on its day, with its link.
     Out,
@@ -74,6 +75,9 @@ pub struct RefusedFact {
     pub release: String,
     /// Why, in English: what an agent reads.
     pub reason: String,
+    /// Why, as the window says it in its own language (v0.224).
+    #[serde(skip)]
+    pub cause: crate::error::Reason,
 }
 
 /// What a call recorded, and what it left.
@@ -115,6 +119,7 @@ pub fn releases(
                     index,
                     release: fact.release_id.clone(),
                     reason: cause.to_string(),
+                    cause: cause.reason(),
                 }),
                 Err(cause) => return Err(cause),
             }

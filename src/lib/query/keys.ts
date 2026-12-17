@@ -85,6 +85,8 @@ export const keys = {
   // list: the boxes refetch as they are typed into, and pulling the whole
   // list each time would redraw every row around them.
   releaseFields: (releaseId: string) => ['releases', 'fields', releaseId] as const,
+  /** What a release would be handed to its plugin as (v0.224). */
+  releaseStep: (releaseId: string) => ['releases', 'step', releaseId] as const,
   // The files of one release, under the releases' prefix rather than the
   // work's files: they are not on the work's Files tab, and a release deleted
   // or brought back takes its files with it.

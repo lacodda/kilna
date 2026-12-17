@@ -1,0 +1,23 @@
+import { invoke } from '@tauri-apps/api/core'
+import i18n from '@/i18n'
+import type { PublishPreview, Published, PublisherAccount } from '@/lib/api/types'
+
+// Releases put out through the plugin their door names (v0.224, ADR 0124).
+
+/** What a release would be handed to its plugin as, or why it cannot go. */
+export const releaseStep = (release: string, today: string) =>
+  invoke<PublishPreview>('release_step', { release, today })
+
+/** Put a release out through its door's plugin. `run` names the run, so its
+ *  progress can be told from another's and it can be stopped. */
+export const publishRelease = (release: string, today: string, run: string) =>
+  invoke<Published>('publish_release', { release, today, run, language: i18n.language })
+
+/** Which account the open space is signed in as on a plugin's platform. */
+export const checkPublisher = (executable: string, run: string) =>
+  invoke<PublisherAccount>('check_publisher', { executable, run, language: i18n.language })
+
+/** Sign in to a plugin's platform for the open space: the plugin opens the
+ *  platform's page in a browser and waits for the person. */
+export const signInPublisher = (executable: string, run: string) =>
+  invoke<PublisherAccount>('sign_in_publisher', { executable, run, language: i18n.language })

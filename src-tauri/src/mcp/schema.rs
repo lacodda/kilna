@@ -321,8 +321,9 @@ pub(super) fn tools() -> Vec<Value> {
              usual hour for its kind and day), `time_zone`, `offset`, `at` - the moment as an \
              instant in UTC - `takes` (what its place is handed: `video` or `audio`), `file` \
              (the work's finished file by its kind's rule, or one attached), `cover` (the \
-             chosen cover), `folder` and `fields` (every field it goes out under, with its \
-             value and limit). `skipped`: the releases of the span that are out already \
+             chosen cover), `folder`, `fields` (every field it goes out under, with its \
+             value and limit) and `publisher` (v0.224: the plugin its door goes out \
+             through, when one puts it out rather than a person). `skipped`: the releases of the span that are out already \
              (`released`) or lack what their place is handed (`noVideo`, `noAudio`), each with \
              its work, `release_id`, `release_kind`, `date` and its door's `links`. A span \
              is `from`..`to`, both inside, or a `month`; without either, 31 days from today \

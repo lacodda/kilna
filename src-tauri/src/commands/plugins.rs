@@ -189,7 +189,7 @@ fn length_for(
 /// A plugin found, on and able to run one of its commands, with what every
 /// run of it is handed besides its subject.
 pub(super) struct Ready {
-    executable: String,
+    pub(super) executable: String,
     pub(super) path: std::path::PathBuf,
     /// What was set for it, the defaults of the rest, and its secrets.
     pub(super) settings: Map<String, Value>,
@@ -200,6 +200,9 @@ pub(super) struct Ready {
     /// What it says of the cloud it keeps files in: a storage plugin
     /// (v0.193, ADR 0113), and what it offers beyond the six commands.
     pub(super) storage: Option<plugin::manifest::Storage>,
+    /// What it says of the platform it puts releases out on (v0.224, ADR
+    /// 0124), and what it offers beyond `publish`.
+    pub(super) publish: Option<plugin::manifest::Publish>,
 }
 
 /// The plugin named, ready to run `command` - or why it cannot be.
@@ -235,6 +238,10 @@ pub(super) fn ready(state: &AppState, executable: &str, command: &str) -> Result
         .manifest
         .as_ref()
         .and_then(|manifest| manifest.storage.clone());
+    let publish = found
+        .manifest
+        .as_ref()
+        .and_then(|manifest| manifest.publish.clone());
     Ok(Ready {
         executable: found.executable,
         path: std::path::PathBuf::from(found.path),
@@ -242,6 +249,7 @@ pub(super) fn ready(state: &AppState, executable: &str, command: &str) -> Result
         limit,
         heard_by,
         storage,
+        publish,
     })
 }
 
@@ -253,6 +261,24 @@ fn followed(
     run: &str,
     ready: &Ready,
     invocation: &plugin::Invocation<'_>,
+) -> Result<Outcome> {
+    followed_raw(
+        app,
+        run,
+        &ready.path,
+        ready.limit,
+        &serde_json::to_vec(invocation)?,
+    )
+}
+
+/// Run one call already written, followed as [`followed`] runs an
+/// invocation: a publishing command (v0.224), whose shape is its own.
+pub(super) fn followed_raw(
+    app: &AppHandle,
+    run: &str,
+    path: &std::path::Path,
+    limit: std::time::Duration,
+    payload: &[u8],
 ) -> Result<Outcome> {
     let cancel = Arc::new(AtomicBool::new(false));
     if let Ok(mut running) = RUNNING.lock() {
@@ -268,11 +294,11 @@ fn followed(
             },
         );
     };
-    let outcome = plugin::invoke(
-        &ready.path,
-        invocation,
+    let outcome = plugin::invoke_raw(
+        path,
+        payload,
         plugin::Run {
-            limit: ready.limit,
+            limit,
             cancel: &cancel,
             on_progress: &mut on_progress,
         },
@@ -441,7 +467,7 @@ fn this_month() -> String {
 
 /// Count what a run said it spent; a file that cannot be written loses the
 /// count, never the run.
-fn count_quota(state: &AppState, executable: &str, spent: Option<&plugin::PluginQuota>) {
+pub(super) fn count_quota(state: &AppState, executable: &str, spent: Option<&plugin::PluginQuota>) {
     if let Some(spent) = spent {
         let _ = plugin::settings::count_quota(state.app_dir(), executable, &this_month(), spent);
     }
