@@ -80,10 +80,36 @@ changed by an upgrade and stay where they are. A copy that could not be taken
 **Settings → Data → Copies kilna keeps** lists them, newest first, with their
 size.
 
+Any other database in `backups` - a `.db` by a name of its own, or a folder
+holding a `kilna.db`, as a tool copies a space before it changes it - is
+listed as **taken outside kilna**, dated by its file, and the newest three of
+those are kept. A copy goes with the `-wal` and `-shm` files beside it, and a
+folder goes whole. The oldest copies are let go of when the space opens.
+
+### Copies in the cloud
+
+A space with a cloud (**Settings → Files → Cloud**) sends each copy there, in
+the background, as soon as it is taken: squeezed with zstd - about a fifth of
+its size - into `.kilna/backups/` of the cloud folder, a corner of the space's
+own that taking stock of the cloud passes over. The disk keeps only the
+newest copies, one to three as **Kept on this disk** says; an older one
+leaves it once the cloud, asked again just before, shows it whole. A copy the
+cloud does not hold, or a cloud kilna cannot reach, keeps it on the disk.
+**Kept in the cloud** says how long the cloud keeps the rest; the newest three
+stay whatever their age.
+
+The list in **Settings → Data** holds both, each copy saying whether it is
+here and in the cloud, only in the cloud, or on its way. What went up is
+written in `backups/cloud.json`, beside the copies.
+
+To use a copy from the cloud without kilna, download it and unsqueeze it:
+`zstd -d daily-….db.zst` gives the database.
+
 ## Restore
 
 **Put back…** beside a kept copy, or **Put back a backup from a file…**,
-restores it from inside, without a restart. The file is checked first - that
+restores it from inside, without a restart. A copy only the cloud holds is
+brought down first, into `backups`. The file is checked first - that
 it is a kilna workspace, that this build can open it, that SQLite finds it
 whole - and refused untouched otherwise. Then what is here now is kept as a
 copy of its own, the backup's rows take the place of the open database's

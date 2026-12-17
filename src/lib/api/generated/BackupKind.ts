@@ -3,4 +3,4 @@
 /**
  * Why kilna took a backup by itself.
  */
-export type BackupKind = "daily" | "beforeUpgrade" | "beforeRestore";
+export type BackupKind = "daily" | "beforeUpgrade" | "beforeRestore" | "outside";

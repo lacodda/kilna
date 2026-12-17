@@ -52,6 +52,7 @@ function space(automatic: boolean) {
         freed: 'recycleBin',
         rules: [RULE],
         automatic,
+        copies: { onDisk: 2, days: 30 },
       },
     },
   }

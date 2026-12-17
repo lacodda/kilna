@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
+import { RotateCcw } from 'lucide-react'
 import { open } from '@tauri-apps/plugin-dialog'
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
 import {
@@ -10,11 +12,14 @@ import {
   handBackFile,
   putBackSetAside,
   restoreBackup,
+  restoreCloudCopy,
+  retrySpaceCopies,
   setAsideStrays,
   setHistoryDays,
 } from '@/lib/api/upkeep'
-import type { Found, KeptBackup, Lost, LostFile } from '@/lib/api/types'
-import { sayReason } from '@/lib/errors'
+import type { Found, Lost, LostFile, SpaceCopy } from '@/lib/api/types'
+import i18n from '@/i18n'
+import { humanError, sayReason } from '@/lib/errors'
 import { formatBytes, formatStamp } from '@/lib/format'
 import { nameOf } from '@/lib/media'
 import { keys } from '@/lib/query/keys'
@@ -26,6 +31,7 @@ import { ConfirmAction } from '@/components/ConfirmAction'
 import { DuplicatesDialog } from '@/components/DuplicatesDialog'
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
+import { Progress } from '@/components/ui/progress'
 
 /*
  * Looking after the open space (v0.114): the copies kilna keeps of it and
@@ -34,8 +40,10 @@ import { FieldGroup } from '@/components/ui/field'
  * component so the section stays a list of what is there.
  */
 
-/** A backup to put back: one kilna kept, or a file the person picked. */
-type Chosen = { path: string; kept: KeptBackup | null }
+/** A backup to put back: one on the disk, one only the space's cloud
+ *  holds, or a file the person picked. */
+type Chosen =
+  { from: 'disk'; path: string; copy: SpaceCopy | null } | { from: 'cloud'; copy: SpaceCopy }
 
 /**
  * The copies kilna keeps by itself, and putting a backup back.
@@ -44,15 +52,29 @@ type Chosen = { path: string; kept: KeptBackup | null }
  * It is a button now: the database is restored through SQLite into the open
  * file, what stood before is kept first, and the window reads everything
  * again. The steps stay under it, for a space that will not open.
+ *
+ * A space with a cloud sends its copies there (v0.222, ADR 0123) and keeps
+ * only the newest few on the disk: one list holds both, each copy saying
+ * where it is, and one only the cloud holds is brought back to be put back.
  */
 export function KeptBackups() {
   const { t } = useTranslation()
   const client = useQueryClient()
-  const kept = useQuery(queries.keptBackups())
+  const kept = useQuery(queries.spaceCopies())
+  const clouded = kept.data?.cloud === true
+  // The cloud's own list, read once in a while: what another machine sent,
+  // or what this one sent before the space was put back.
+  const listed = useQuery({ ...queries.spaceCopiesListed(), enabled: clouded })
+  useEffect(() => {
+    if (listed.data !== undefined) client.setQueryData(keys.spaceCopies, listed.data)
+  }, [client, listed.data])
   const [chosen, setChosen] = useState<Chosen | null>(null)
 
   const restore = useAppMutation({
-    mutationFn: (path: string) => restoreBackup(path),
+    mutationFn: (chosen: Chosen) =>
+      chosen.from === 'cloud'
+        ? restoreCloudCopy(chosen.copy.name, i18n.language)
+        : restoreBackup(chosen.path),
     failure: 'data.restoreFailed',
     onSuccess: (restored) => {
       setChosen(null)
@@ -71,6 +93,10 @@ export function KeptBackups() {
       }
     },
   })
+  const retry = useAppMutation({
+    mutationFn: retrySpaceCopies,
+    refresh: [keys.spaceCopies],
+  })
 
   const pick = async () => {
     try {
@@ -78,42 +104,77 @@ export function KeptBackups() {
         title: t('data.restoreFileTitle'),
         filters: [{ name: 'kilna', extensions: ['db'] }],
       })
-      if (typeof path === 'string') setChosen({ path, kept: null })
+      if (typeof path === 'string') setChosen({ from: 'disk', path, copy: null })
     } catch (cause) {
       say.failed(cause)
     }
   }
 
-  const copies = kept.data ?? []
+  const copies = kept.data?.copies ?? []
+  const held = kept.data?.held
+  const failed = copies.some((copy) => copy.going === 'failed')
 
   return (
-    <FieldGroup label={t('data.backups')} help={t('data.backupsHint')}>
+    <FieldGroup
+      label={t('data.backups')}
+      help={clouded ? t('data.backupsCloudHint') : t('data.backupsHint')}
+    >
       {kept.data !== undefined && copies.length === 0 && (
         <p className="text-sm text-dim">{t('data.backupsNone')}</p>
+      )}
+      {held !== undefined && held !== null && (
+        <p className="text-xs text-warn">{t('data.copiesHeld', { reason: humanError(held) })}</p>
       )}
       {copies.length > 0 && (
         <ul className="flex flex-col rounded-md border border-line">
           {copies.map((copy) => (
             <li
-              key={copy.path}
+              key={copy.name}
               className="flex items-center gap-2 border-b border-line px-2.5 py-1.5 last:border-b-0"
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-text">{formatStamp(copy.madeAt)}</span>
                 <span className="block truncate text-xs text-dim">
                   {t(BACKUP_KIND_KEYS[copy.kind])} · {formatBytes(copy.bytes)}
+                  {clouded && <> · {whereCopy(copy, t)}</>}
                 </span>
               </span>
-              <Button size="sm" onClick={() => setChosen({ path: copy.path, kept: copy })}>
+              {copy.going === 'sending' && (
+                <Progress
+                  size="sm"
+                  className="w-20"
+                  label={t('data.copySending', { when: formatStamp(copy.madeAt) })}
+                  value={copy.share === undefined ? null : copy.share * 100}
+                />
+              )}
+              <Button
+                size="sm"
+                aria-label={t('data.restoreNamed', { when: formatStamp(copy.madeAt) })}
+                onClick={() =>
+                  setChosen(
+                    copy.path === undefined
+                      ? { from: 'cloud', copy }
+                      : { from: 'disk', path: copy.path, copy },
+                  )
+                }
+              >
                 {t('data.restoreThis')}
               </Button>
             </li>
           ))}
         </ul>
       )}
-      <Button className="self-start" onClick={() => void pick()}>
-        {t('data.restoreFile')}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button className="self-start" onClick={() => void pick()}>
+          {t('data.restoreFile')}
+        </Button>
+        {failed && (
+          <Button variant="ghost" disabled={retry.isPending} onClick={() => retry.mutate()}>
+            <RotateCcw aria-hidden />
+            {t('data.copiesRetry')}
+          </Button>
+        )}
+      </div>
 
       <ConfirmAction
         open={chosen !== null}
@@ -124,25 +185,45 @@ export function KeptBackups() {
         description={
           chosen === null
             ? ''
-            : chosen.kept === null
-              ? t('data.restoreFileBody', { name: nameOf(chosen.path) })
-              : t('data.restoreBody', { when: formatStamp(chosen.kept.madeAt) })
+            : chosen.from === 'cloud'
+              ? t('data.restoreCloudBody', { when: formatStamp(chosen.copy.madeAt) })
+              : chosen.copy === null
+                ? t('data.restoreFileBody', { name: nameOf(chosen.path) })
+                : t('data.restoreBody', { when: formatStamp(chosen.copy.madeAt) })
         }
-        actionLabel={t('data.restoreConfirm')}
+        actionLabel={
+          chosen?.from === 'cloud' ? t('data.restoreCloudConfirm') : t('data.restoreConfirm')
+        }
         pending={restore.isPending}
         onConfirm={() => {
-          if (chosen !== null) restore.mutate(chosen.path)
+          if (chosen !== null) restore.mutate(chosen)
         }}
       />
     </FieldGroup>
   )
 }
 
+/** Where a copy of a space with a cloud is: the disk, the cloud, both, or
+ *  on its way. */
+function whereCopy(copy: SpaceCopy, t: TFunction): string {
+  switch (copy.going) {
+    case 'sending':
+      return t('data.copyWhere.sending')
+    case 'failed':
+      return t('data.copyWhere.failed')
+    case 'waiting':
+      return t('data.copyWhere.waiting')
+    case undefined:
+      return copy.path === undefined ? t('data.copyWhere.cloud') : t('data.copyWhere.both')
+  }
+}
+
 /** A word per kind of copy, written out so a new kind is a type error here. */
-const BACKUP_KIND_KEYS: Record<KeptBackup['kind'], string> = {
+const BACKUP_KIND_KEYS: Record<SpaceCopy['kind'], string> = {
   daily: 'data.backupKind.daily',
   beforeUpgrade: 'data.backupKind.beforeUpgrade',
   beforeRestore: 'data.backupKind.beforeRestore',
+  outside: 'data.backupKind.outside',
 }
 
 /** How much room the space takes, and giving back what the database holds

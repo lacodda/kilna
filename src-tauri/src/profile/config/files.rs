@@ -71,6 +71,45 @@ pub struct CloudConfig {
     /// Whether the rules free what they name by themselves, while the
     /// window is open, rather than on a press.
     pub automatic: bool,
+    /// The space's own copies in the cloud (v0.222, ADR 0123): how many
+    /// stay on the disk, and how long the cloud keeps the rest.
+    pub copies: CopiesConfig,
+}
+
+/// How a space with a cloud keeps its copies (v0.222, ADR 0123): the
+/// newest few on the disk, the rest only in the cloud, for a while.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CopiesConfig {
+    /// How many of the newest copies stay on the disk: one to three. The
+    /// rest leave it once the cloud has shown them whole.
+    pub on_disk: u8,
+    /// How many days the cloud keeps a copy; 0 keeps every one. The newest
+    /// few stay whatever their age.
+    pub days: u32,
+}
+
+impl Default for CopiesConfig {
+    fn default() -> Self {
+        Self {
+            on_disk: Self::ON_DISK,
+            days: Self::DAYS,
+        }
+    }
+}
+
+impl CopiesConfig {
+    /// Two on the disk: the one a day starts from, and the one before it,
+    /// should that be the one wanted - one more than the fewest the person
+    /// may ask for.
+    pub const ON_DISK: u8 = 2;
+    /// A month: about 1.3 GB of a large space's copies, squeezed.
+    pub const DAYS: u32 = 30;
+
+    /// How many stay on the disk, as asked, within one to three.
+    pub fn kept_on_disk(self) -> usize {
+        usize::from(self.on_disk.clamp(1, 3))
+    }
 }
 
 /// Which files of which works go to the cloud and leave the disk (v0.201):

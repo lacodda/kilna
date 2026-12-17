@@ -4,8 +4,25 @@ import type { BackupKind } from "./BackupKind";
 /**
  * One backup kilna keeps of a space.
  */
-export type KeptBackup = { path: string, name: string, kind: BackupKind, 
+export type KeptBackup = { 
+/**
+ * The database: the file, or the one inside a copy that is a folder.
+ */
+path: string, 
+/**
+ * The file's name, or the folder's.
+ */
+name: string, kind: BackupKind, 
 /**
  * When it was taken, as every stored moment is written.
  */
-madeAt: string, bytes: number, };
+madeAt: string, 
+/**
+ * The database and the two files SQLite keeps beside it.
+ */
+bytes: number, 
+/**
+ * A copy of the space's folder, taken outside kilna: the database sits
+ * in it, with its log.
+ */
+folder?: boolean, };

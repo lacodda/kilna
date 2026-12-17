@@ -85,13 +85,20 @@ pub fn suggested_name(timestamp: &str) -> String {
 /// The folder of a space its own backups are kept in, beside the database.
 pub const KEPT_DIR: &str = "backups";
 
-/// How many of each kind are kept; the oldest beyond that go.
+/// How many of each kind are kept on a space without a cloud; the oldest
+/// beyond that go. A space with a cloud keeps the newest few of all kinds
+/// together and the rest only in the cloud (v0.222, ADR 0123).
 const KEEP_DAILY: usize = 7;
 const KEEP_BEFORE_UPGRADE: usize = 3;
 const KEEP_BEFORE_RESTORE: usize = 3;
+const KEEP_OUTSIDE: usize = 3;
+
+/// The file a copy that is a folder holds the database in: a copy taken
+/// outside kilna, of the space's folder as it stood.
+const FOLDER_DATABASE: &str = "kilna.db";
 
 /// Why kilna took a backup by itself.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub enum BackupKind {
     /// The first time the space is opened on a day.
@@ -100,14 +107,20 @@ pub enum BackupKind {
     BeforeUpgrade,
     /// Before a backup was put back over it.
     BeforeRestore,
+    /// Taken outside kilna - by a script, an assistant, a person - before
+    /// the space was changed from outside (v0.222). A tool names one
+    /// `outside-<moment>.db`; any other database in the folder, and any
+    /// folder in it that holds a space's database, is one too.
+    Outside,
 }
 
 impl BackupKind {
-    fn prefix(self) -> &'static str {
+    pub(crate) fn prefix(self) -> &'static str {
         match self {
             Self::Daily => "daily-",
             Self::BeforeUpgrade => "before-upgrade-",
             Self::BeforeRestore => "before-restore-",
+            Self::Outside => "outside-",
         }
     }
 
@@ -116,22 +129,99 @@ impl BackupKind {
             Self::Daily => KEEP_DAILY,
             Self::BeforeUpgrade => KEEP_BEFORE_UPGRADE,
             Self::BeforeRestore => KEEP_BEFORE_RESTORE,
+            Self::Outside => KEEP_OUTSIDE,
         }
     }
 
-    const ALL: [Self; 3] = [Self::Daily, Self::BeforeUpgrade, Self::BeforeRestore];
+    const ALL: [Self; 4] = [
+        Self::Daily,
+        Self::BeforeUpgrade,
+        Self::BeforeRestore,
+        Self::Outside,
+    ];
 }
 
 /// One backup kilna keeps of a space.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub struct KeptBackup {
+    /// The database: the file, or the one inside a copy that is a folder.
     pub path: String,
+    /// The file's name, or the folder's.
     pub name: String,
     pub kind: BackupKind,
     /// When it was taken, as every stored moment is written.
     pub made_at: String,
+    /// The database and the two files SQLite keeps beside it.
     pub bytes: u64,
+    /// A copy of the space's folder, taken outside kilna: the database sits
+    /// in it, with its log.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub folder: bool,
+}
+
+impl KeptBackup {
+    /// Where the copy lies whole: the file, or its folder.
+    pub fn place(&self) -> PathBuf {
+        let path = Path::new(&self.path);
+        if self.folder {
+            path.parent()
+                .map_or_else(|| path.to_path_buf(), Path::to_path_buf)
+        } else {
+            path.to_path_buf()
+        }
+    }
+
+    /// Whether SQLite keeps a log or an index beside its database: a copy
+    /// taken while the space was open, which only SQLite can read whole.
+    pub fn has_log(&self) -> bool {
+        beside(Path::new(&self.path))
+            .iter()
+            .any(|one| one.is_file())
+    }
+}
+
+/// The two files SQLite may keep beside a database.
+fn beside(database: &Path) -> [PathBuf; 2] {
+    ["-wal", "-shm"].map(|suffix| {
+        let mut name = database.as_os_str().to_owned();
+        name.push(suffix);
+        PathBuf::from(name)
+    })
+}
+
+/// How many bytes a database takes with the files beside it.
+fn weight(database: &Path) -> u64 {
+    std::iter::once(database.to_path_buf())
+        .chain(beside(database))
+        .filter_map(|one| std::fs::metadata(one).ok())
+        .map(|meta| meta.len())
+        .sum()
+}
+
+/// A moment as a copy's file says it, read from when the file was written:
+/// for a copy whose name holds none.
+fn written_at(path: &Path) -> Option<String> {
+    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+    let format =
+        time::macros::format_description!("[year]-[month]-[day]T[hour]:[minute]:[second]Z");
+    time::OffsetDateTime::from(modified).format(&format).ok()
+}
+
+/// Let a copy go from the disk: the file and what SQLite keeps beside it, or
+/// the folder.
+pub fn remove(copy: &KeptBackup) -> std::io::Result<()> {
+    if copy.folder {
+        return std::fs::remove_dir_all(copy.place());
+    }
+    std::fs::remove_file(&copy.path)?;
+    for one in beside(Path::new(&copy.path)) {
+        if one.is_file() {
+            std::fs::remove_file(one)?;
+        }
+    }
+    Ok(())
 }
 
 /// A moment as a file name holds it: to the second, without the colons a
@@ -150,7 +240,35 @@ fn moment(stamp: &str) -> String {
     format!("{day}{}Z", time.replace('-', ":"))
 }
 
-/// The backups kilna keeps of the space in `folder`, newest first.
+/// What kind a copy's name says it is, and the moment it holds: `None` for
+/// a name kilna did not give, which is a copy taken outside it.
+pub fn named(name: &str) -> Option<(BackupKind, String)> {
+    let stem = name.strip_suffix(".db")?;
+    let (kind, taken) = BackupKind::ALL
+        .into_iter()
+        .find_map(|kind| stem.strip_prefix(kind.prefix()).map(|rest| (kind, rest)))?;
+    // A second copy of one second carries a count after its stamp, and an
+    // upgrade's name says the schema it was taken at before it.
+    let taken = taken.split('~').next().unwrap_or(taken);
+    let taken = &taken[taken.len().saturating_sub(19)..];
+    is_stamp(taken).then(|| (kind, moment(taken)))
+}
+
+/// Whether `text` is a moment as a file name holds it: `2026-12-17T00-12-10`.
+fn is_stamp(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    bytes.len() == 19
+        && bytes.iter().enumerate().all(|(at, byte)| match at {
+            4 | 7 | 13 | 16 => *byte == b'-',
+            10 => *byte == b'T',
+            _ => byte.is_ascii_digit(),
+        })
+}
+
+/// The backups kept of the space in `folder`, newest first: the ones kilna
+/// took, and the ones taken outside it beside them (v0.222) - a database by
+/// another name, or a folder holding one. What starts with a dot is kilna's
+/// own work, not a copy.
 pub fn kept(folder: &Path) -> Result<Vec<KeptBackup>> {
     let dir = folder.join(KEPT_DIR);
     if !dir.is_dir() {
@@ -160,25 +278,35 @@ pub fn kept(folder: &Path) -> Result<Vec<KeptBackup>> {
     for entry in std::fs::read_dir(&dir)? {
         let entry = entry?;
         let name = entry.file_name().to_string_lossy().into_owned();
-        let Some(stem) = name.strip_suffix(".db") else {
+        if name.starts_with('.') {
+            continue;
+        }
+        let path = entry.path();
+        let (database, folder) = if path.is_dir() {
+            let database = path.join(FOLDER_DATABASE);
+            if !database.is_file() {
+                continue;
+            }
+            (database, true)
+        } else if name.ends_with(".db") {
+            (path, false)
+        } else {
             continue;
         };
-        let Some((kind, taken)) = BackupKind::ALL
-            .into_iter()
-            .find_map(|kind| stem.strip_prefix(kind.prefix()).map(|rest| (kind, rest)))
-        else {
-            continue;
+        let (kind, made_at) = match named(&name).filter(|_| !folder) {
+            Some(said) => said,
+            None => match written_at(&database) {
+                Some(at) => (BackupKind::Outside, at),
+                None => continue,
+            },
         };
-        // A second copy of one second carries a count after its stamp, and
-        // an upgrade's name says the schema it was taken at before it.
-        let taken = taken.split('~').next().unwrap_or(taken);
-        let taken = &taken[taken.len().saturating_sub(19)..];
         found.push(KeptBackup {
-            path: entry.path().display().to_string(),
-            made_at: moment(taken),
-            name: name.clone(),
+            bytes: weight(&database),
+            path: database.display().to_string(),
+            made_at,
+            name,
             kind,
-            bytes: entry.metadata().map_or(0, |meta| meta.len()),
+            folder,
         });
     }
     found.sort_by(|a, b| (&b.made_at, &b.name).cmp(&(&a.made_at, &a.name)));
@@ -203,17 +331,27 @@ fn free_path(folder: &Path, stem: &str) -> PathBuf {
     path
 }
 
-/// Let go of the oldest backups of each kind beyond what is kept.
-fn rotate(folder: &Path) -> Result<()> {
+/// Let go of the oldest backups of each kind beyond what a space without a
+/// cloud keeps.
+///
+/// Not for a space with a cloud (v0.222, ADR 0123): there a copy leaves the
+/// disk only once the cloud has shown it whole, and that is the cloud's
+/// runner to do. Called when a space opens, where whether it has a cloud is
+/// known - not as a copy is taken, before the space is read.
+pub fn rotate(folder: &Path) -> Result<usize> {
     let all = kept(folder)?;
+    let mut gone = 0;
     for kind in BackupKind::ALL {
         for old in all.iter().filter(|one| one.kind == kind).skip(kind.keeps()) {
-            if let Err(cause) = std::fs::remove_file(&old.path) {
-                crate::log::warn("backup", &format!("could not remove {}: {cause}", old.name));
+            match remove(old) {
+                Ok(()) => gone += 1,
+                Err(cause) => {
+                    crate::log::warn("backup", &format!("could not remove {}: {cause}", old.name));
+                }
             }
         }
     }
-    Ok(())
+    Ok(gone)
 }
 
 /// Take a backup of a space before it is opened, when one is due: before a
@@ -257,9 +395,7 @@ pub fn before_open(folder: &Path, database: &Path, now: &str) -> Result<Option<P
         }
         format!("{}{}", BackupKind::Daily.prefix(), stamp(now))
     };
-    let written = write_database(&source, &free_path(folder, &stem))?;
-    rotate(folder)?;
-    Ok(Some(written))
+    write_database(&source, &free_path(folder, &stem)).map(Some)
 }
 
 /// What a file has to be for kilna to put it back over a space.
@@ -343,7 +479,6 @@ pub fn restore(
         }
         copy_dir(&files, media)?;
     }
-    rotate(folder)?;
     Ok(aside)
 }
 
@@ -616,10 +751,13 @@ mod kept_tests {
         assert_eq!(titles(&copy), ["Harbour lights"]);
         drop(copy);
 
-        // Nine more days: seven are kept, the newest ones.
+        // Nine more days, and the space opened without a cloud: seven are
+        // kept, the newest ones. Taking a copy lets none go by itself.
         for n in 2..=10 {
             before_open(dir.path(), &database, &day(n)).unwrap();
         }
+        assert_eq!(kept(dir.path()).unwrap().len(), 10);
+        assert_eq!(rotate(dir.path()).unwrap(), 3);
         let dailies = kept(dir.path()).unwrap();
         assert_eq!(dailies.len(), KEEP_DAILY);
         assert_eq!(dailies[0].made_at, "2026-11-10T08:00:00Z");
@@ -716,5 +854,94 @@ mod kept_tests {
             kept(dir.path()).unwrap().is_empty(),
             "something was kept aside for a refusal"
         );
+    }
+
+    /// Copies taken outside kilna are copies too (v0.222): a database by a
+    /// name kilna did not give, one named as a tool should name it, and a
+    /// copy of the space's folder with its log - listed by when they were
+    /// written, and kept to the newest three of them.
+    #[test]
+    fn copies_taken_outside_kilna_are_listed_and_kept_to_a_few() {
+        let (conn, profile_id, dir) = fixtures::workspace_on_disk();
+        fixtures::song(&conn, &profile_id, "Harbour lights");
+        let database = dir.path().join("kilna.db");
+        let backups = dir.path().join(KEPT_DIR);
+        before_open(dir.path(), &database, &day(1)).unwrap();
+
+        // A tool's copy, named as kilna reads it.
+        write_database(&conn, &backups.join("outside-2026-11-02T08-00-00.db")).unwrap();
+        // A copy of the folder, taken with the space open: its log beside.
+        let folder = backups.join("before-a-script-20261103");
+        std::fs::create_dir_all(&folder).unwrap();
+        write_database(&conn, &folder.join("kilna.db")).unwrap();
+        std::fs::write(folder.join("kilna.db-wal"), vec![0_u8; 4096]).unwrap();
+        // A database by a name of its own.
+        write_database(&conn, &backups.join("shorts-before.db")).unwrap();
+        // kilna's own work in the folder, and what is no database.
+        std::fs::create_dir_all(backups.join(".cloud")).unwrap();
+        std::fs::write(backups.join(".cloud").join("x.db"), b"").unwrap();
+        std::fs::write(backups.join("notes.txt"), b"not a copy").unwrap();
+        std::fs::create_dir_all(backups.join("empty-folder")).unwrap();
+
+        let all = kept(dir.path()).unwrap();
+        let names: Vec<&str> = all.iter().map(|one| one.name.as_str()).collect();
+        assert_eq!(all.len(), 4, "{names:?}");
+        let outside: Vec<&KeptBackup> = all
+            .iter()
+            .filter(|one| one.kind == BackupKind::Outside)
+            .collect();
+        assert_eq!(outside.len(), 3, "{names:?}");
+        let tool = all
+            .iter()
+            .find(|one| one.name == "outside-2026-11-02T08-00-00.db")
+            .unwrap();
+        assert_eq!(tool.made_at, "2026-11-02T08:00:00Z");
+        let copied = all.iter().find(|one| one.folder).unwrap();
+        assert_eq!(copied.name, "before-a-script-20261103");
+        assert!(copied.path.ends_with("kilna.db"));
+        assert!(copied.has_log());
+        assert!(
+            copied.bytes >= std::fs::metadata(&copied.path).unwrap().len() + 4096,
+            "the log counts"
+        );
+        // Written just now: a moment of the file, not of its name.
+        assert!(copied.made_at.starts_with("20") && copied.made_at.ends_with('Z'));
+        assert_eq!(copied.made_at.len(), "2026-11-03T08:00:00Z".len());
+
+        // A fourth one outside: the oldest goes, folder and all.
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+        write_database(&conn, &backups.join("claude-before-2.db")).unwrap();
+        // The tool's copy is named for November: the oldest of the four.
+        assert_eq!(rotate(dir.path()).unwrap(), 1);
+        assert!(!backups.join("outside-2026-11-02T08-00-00.db").exists());
+        assert_eq!(
+            kept(dir.path())
+                .unwrap()
+                .iter()
+                .filter(|one| one.kind == BackupKind::Outside)
+                .count(),
+            KEEP_OUTSIDE
+        );
+    }
+
+    /// A copy lets go of the files SQLite keeps beside it with it, and a
+    /// folder goes whole.
+    #[test]
+    fn a_copy_goes_with_its_log() {
+        let dir = tempfile::tempdir().unwrap();
+        let backups = dir.path().join(KEPT_DIR);
+        std::fs::create_dir_all(&backups).unwrap();
+        let file = backups.join("daily-2026-11-01T08-00-00.db");
+        std::fs::write(&file, b"a").unwrap();
+        std::fs::write(backups.join("daily-2026-11-01T08-00-00.db-wal"), b"b").unwrap();
+        std::fs::write(backups.join("daily-2026-11-01T08-00-00.db-shm"), b"c").unwrap();
+        let folder = backups.join("copied");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("kilna.db"), b"d").unwrap();
+
+        for copy in kept(dir.path()).unwrap() {
+            remove(&copy).unwrap();
+        }
+        assert_eq!(std::fs::read_dir(&backups).unwrap().count(), 0);
     }
 }

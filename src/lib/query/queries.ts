@@ -68,7 +68,13 @@ import {
 } from '@/lib/api/cuts'
 import { canExportPackage, logPath, surveyIntake, workspacePath } from '@/lib/api/data'
 import { dismissedFindings, listFocusNotes } from '@/lib/api/focus'
-import { examineWorkspace, historyKeeping, keptBackups, storageReport } from '@/lib/api/upkeep'
+import {
+  examineWorkspace,
+  historyKeeping,
+  spaceCopies,
+  spaceCopiesListed,
+  storageReport,
+} from '@/lib/api/upkeep'
 import { listJournal, sinceVisit, unreadJournal } from '@/lib/api/journal'
 import { listLinks, listPublications, resolveLinks } from '@/lib/api/links'
 import { listLines, listNotes, listShelves, listTags } from '@/lib/api/notes'
@@ -620,8 +626,17 @@ export const queries = {
   logPath: () => queryOptions({ queryKey: keys.logPath, queryFn: logPath }),
   // Read from the disk each time the screen opens: a copy is taken at start,
   // and a size moves with everything that is written.
-  keptBackups: () =>
-    queryOptions({ queryKey: keys.keptBackups, queryFn: keptBackups, staleTime: 0 }),
+  spaceCopies: () =>
+    queryOptions({ queryKey: keys.spaceCopies, queryFn: spaceCopies, staleTime: 0 }),
+  /** The cloud's folder of copies, read once in a while: a listing is a
+   *  call to the cloud, and what this machine sends it knows already. */
+  spaceCopiesListed: () =>
+    queryOptions({
+      queryKey: keys.spaceCopiesListed,
+      queryFn: spaceCopiesListed,
+      staleTime: 5 * 60_000,
+      retry: false,
+    }),
   storage: () => queryOptions({ queryKey: keys.storage, queryFn: storageReport, staleTime: 0 }),
   /** Read on a press, not on sight: an examination reads the whole database
    *  file. Never stale by itself - what changes it says so. */

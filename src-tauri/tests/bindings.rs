@@ -345,6 +345,9 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::upkeep::SetAside,
         kilna_lib::commands::upkeep::HistoryKeeping,
         kilna_lib::commands::upkeep::Restored,
+        kilna_lib::commands::cloud_copies::SpaceCopies,
+        kilna_lib::commands::cloud_copies::SpaceCopy,
+        kilna_lib::commands::cloud_copies::CopyGoing,
         // plugins.rs
         kilna_lib::plugin::manifest::Plugin,
         kilna_lib::plugin::manifest::Target,

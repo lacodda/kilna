@@ -55,6 +55,10 @@ pub fn take(
         let Some(written) = remote.strip_prefix(&below) else {
             continue;
         };
+        // The space's own corner - its copies - is no file of a work's.
+        if super::copies::is_own(written) {
+            continue;
+        }
         let size = entry.size.unwrap_or(0);
         let placed = Placed {
             key: key_of(written),

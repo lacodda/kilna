@@ -313,7 +313,8 @@
     "backupKind": {
       "daily": "Daily",
       "beforeUpgrade": "Before an upgrade",
-      "beforeRestore": "Before a restore"
+      "beforeRestore": "Before a restore",
+      "outside": "Taken outside kilna"
     },
     "restoreThis": "Put back…",
     "restoreFile": "Put back a backup from a file…",
@@ -372,7 +373,21 @@
     "handBackFailed": "Could not hand the file back",
     "showFolder": "Show the folder",
     "sizeAside": "Set aside: {{count}}",
-    "restoredApart": "The copy and the files on disk part: {{lost}} its records name are not on disk, {{stray}} on disk it does not name. The examination below says which, and what to do."
+    "restoredApart": "The copy and the files on disk part: {{lost}} its records name are not on disk, {{stray}} on disk it does not name. The examination below says which, and what to do.",
+    "backupsCloudHint": "kilna keeps a copy of this space's database by itself: the first time it is opened on a day, before a newer kilna changes its shape, and before a backup is put back. Each goes to the space's cloud, squeezed, and only the newest stay on this disk - a copy leaves it once the cloud holds it whole. The files of the space are not in them.",
+    "restoreNamed": "Put back the copy of {{when}}",
+    "restoreCloudBody": "The copy of {{when}} is only in the cloud: kilna brings it back first and checks it, then the space becomes what it was then. What is here now is kept first, as a copy of its own, so this can be taken back the same way.",
+    "restoreCloudConfirm": "Bring it back and put it back",
+    "copySending": "The copy of {{when}} going to the cloud",
+    "copiesHeld": "The copies wait on this disk: {{reason}}",
+    "copiesRetry": "Send the copies again",
+    "copyWhere": {
+      "both": "here and in the cloud",
+      "cloud": "only in the cloud",
+      "waiting": "waits to go to the cloud",
+      "sending": "going to the cloud",
+      "failed": "did not go to the cloud, tried again in a while"
+    }
   },
   "dashboard": {
     "decisions": "Needs a decision",
@@ -7396,7 +7411,16 @@
       "failed": "failed"
     },
     "freeing": "then freed",
-    "progress": "How far {{name}} has gone"
+    "progress": "How far {{name}} has gone",
+    "copies": "The space's own copies",
+    "copiesOnDisk": "Kept on this disk",
+    "copiesOnDiskCount_one": "The newest copy",
+    "copiesOnDiskCount_other": "The newest {{count}} copies",
+    "copiesDays": "Kept in the cloud",
+    "copiesDaysCount_one": "For {{count}} day",
+    "copiesDaysCount_other": "For {{count}} days",
+    "copiesDaysAll": "Every copy, always",
+    "copiesHint": "Copies of the space's database go to the cloud folder's .kilna/backups, squeezed - about a fifth of their size. The rest leave this disk once the cloud holds them whole; the newest three stay in the cloud whatever their age."
   },
   "storage": {
     "title": "Storage",

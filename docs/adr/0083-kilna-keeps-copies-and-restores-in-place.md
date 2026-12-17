@@ -1,7 +1,9 @@
 # 0083 — kilna keeps copies of a space and restores one in place
 
 Date: 2026-11-17
-Status: Accepted
+Status: Accepted; amended by ADR 0123 - every database in `backups` is a copy,
+and a space with a cloud keeps only the newest few on the disk, the rest in
+its cloud
 
 ## Context
 

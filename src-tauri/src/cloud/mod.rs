@@ -8,6 +8,7 @@
 //! test's own.
 
 pub mod carry;
+pub mod copies;
 pub mod due;
 pub mod marks;
 pub mod pictures;

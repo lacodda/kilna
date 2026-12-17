@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import type { Examination } from '@/lib/api/types'
+import type { Examination, SpaceCopies, SpaceCopy } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, studio } from '@/test/workspace'
@@ -15,6 +15,9 @@ import en from '@/i18n/locales/en.json'
  */
 
 let backend: Backend
+
+/** The button that puts a listed copy back: named by the copy's moment. */
+const PUT_BACK = new RegExp(`^${en.data.restoreNamed.replace('{{when}}', '')}`)
 
 const found: Examination = {
   damage: [],
@@ -84,7 +87,7 @@ describe('looking after the space', () => {
   it('puts back the copy that was pointed at, once it is agreed', async () => {
     await openData()
 
-    fireEvent.click(await screen.findByRole('button', { name: en.data.restoreThis }))
+    fireEvent.click(await screen.findByRole('button', { name: PUT_BACK }))
     // Asked first: nothing is sent by the press that opens the question.
     const question = await screen.findByRole('alertdialog')
     expect(backend.argsOf('restore_backup')).toHaveLength(0)
@@ -151,7 +154,7 @@ describe('looking after the space', () => {
     }))
     await openData()
 
-    fireEvent.click(await screen.findByRole('button', { name: en.data.restoreThis }))
+    fireEvent.click(await screen.findByRole('button', { name: PUT_BACK }))
     const question = await screen.findByRole('alertdialog')
     fireEvent.click(within(question).getByRole('button', { name: en.data.restoreConfirm }))
 
@@ -166,10 +169,92 @@ describe('looking after the space', () => {
     expect(backend.argsOf('examine_workspace')).toHaveLength(1)
   })
 
+  // v0.222 (ADR 0123): a space with a cloud lists its copies there and
+  // here as one, and one only the cloud holds is brought back to be put back.
+  describe('with a cloud', () => {
+    const copy = (name: string, madeAt: string, more: Partial<SpaceCopy>): SpaceCopy => ({
+      name,
+      kind: 'daily',
+      madeAt,
+      bytes: 2_400_000,
+      inCloud: false,
+      ...more,
+    })
+    const COPIES: SpaceCopies = {
+      cloud: true,
+      copies: [
+        copy('daily-2026-09-19T08-00-00.db', '2026-09-19T08:00:00Z', {
+          path: 'C:/workspace/backups/daily-2026-09-19T08-00-00.db',
+          going: 'sending',
+          share: 0.4,
+        }),
+        copy('daily-2026-09-18T08-00-00.db', '2026-09-18T08:00:00Z', {
+          path: 'C:/workspace/backups/daily-2026-09-18T08-00-00.db',
+          going: 'failed',
+          error: { kind: 'refused', code: 'cloud.notThere', message: '', params: { path: '/x' } },
+        }),
+        copy('daily-2026-09-17T08-00-00.db', '2026-09-17T08:00:00Z', {
+          path: 'C:/workspace/backups/daily-2026-09-17T08-00-00.db',
+          inCloud: true,
+        }),
+        copy('daily-2026-09-16T08-00-00.db', '2026-09-16T08:00:00Z', {
+          inCloud: true,
+          bytes: 300_000,
+        }),
+      ],
+    }
+
+    beforeEach(() => {
+      backend.answer('space_copies', () => COPIES)
+      backend.answer('space_copies_listed', () => COPIES)
+      backend.answer('restore_cloud_copy', () => ({
+        before: 'C:/workspace/backups/before-restore-2026-09-20T09-00-00.db',
+        lost: 0,
+        stray: 0,
+      }))
+      backend.answer('space_copies_retry', () => null)
+    })
+
+    it('says where each copy is, and asks the cloud for its list', async () => {
+      await openData()
+
+      expect(await screen.findByText(new RegExp(en.data.copyWhere.cloud))).toBeVisible()
+      expect(screen.getByText(new RegExp(en.data.copyWhere.both))).toBeVisible()
+      expect(screen.getByText(new RegExp(en.data.copyWhere.sending))).toBeVisible()
+      expect(screen.getByText(new RegExp(en.data.copyWhere.failed))).toBeVisible()
+      expect(screen.getByRole('progressbar')).toBeVisible()
+      await waitFor(() => expect(backend.argsOf('space_copies_listed')).toHaveLength(1))
+    })
+
+    it('brings a copy only the cloud holds back, once it is agreed', async () => {
+      await openData()
+
+      const row = (await screen.findByText(new RegExp(en.data.copyWhere.cloud))).closest('li')
+      fireEvent.click(within(row!).getByRole('button'))
+      const question = await screen.findByRole('alertdialog')
+      expect(backend.argsOf('restore_cloud_copy')).toHaveLength(0)
+
+      fireEvent.click(within(question).getByRole('button', { name: en.data.restoreCloudConfirm }))
+      await waitFor(() => expect(backend.argsOf('restore_cloud_copy')).toHaveLength(1))
+      expect(backend.argsOf('restore_cloud_copy')[0]).toEqual({
+        name: 'daily-2026-09-16T08-00-00.db',
+        language: 'en',
+      })
+      expect(backend.argsOf('restore_backup')).toHaveLength(0)
+    })
+
+    it('sends the copies that failed again on a press', async () => {
+      await openData()
+
+      fireEvent.click(await screen.findByRole('button', { name: en.data.copiesRetry }))
+      await waitFor(() => expect(backend.argsOf('space_copies_retry')).toHaveLength(1))
+    })
+  })
+
   it('leaves the examination closed after a copy that agrees with its files', async () => {
     await openData()
 
-    fireEvent.click(await screen.findByRole('button', { name: en.data.restoreThis }))
+    fireEvent.click(await screen.findByRole('button', { name: PUT_BACK }))
     const question = await screen.findByRole('alertdialog')
     fireEvent.click(within(question).getByRole('button', { name: en.data.restoreConfirm }))
 

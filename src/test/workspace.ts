@@ -1479,15 +1479,19 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     workspace_path: () => 'C:\\Users\\someone\\AppData\\Roaming\\kilna\\workspace.db',
     suggested_backup_name: () => 'kilna-2026-09-15.db',
     // Looking after the space (v0.114): one kept copy, a size, a week of history.
-    kept_backups: () => [
-      {
-        path: 'C:/workspace/backups/daily-2026-09-15T08-00-00.db',
-        name: 'daily-2026-09-15T08-00-00.db',
-        kind: 'daily',
-        madeAt: '2026-09-15T08:00:00Z',
-        bytes: 2_400_000,
-      },
-    ],
+    space_copies: () => ({
+      cloud: false,
+      copies: [
+        {
+          path: 'C:/workspace/backups/daily-2026-09-15T08-00-00.db',
+          name: 'daily-2026-09-15T08-00-00.db',
+          kind: 'daily',
+          madeAt: '2026-09-15T08:00:00Z',
+          bytes: 2_400_000,
+          inCloud: false,
+        },
+      ],
+    }),
     storage_report: () => ({
       databaseBytes: 2_400_000,
       reclaimableBytes: 0,
@@ -1560,7 +1564,13 @@ export function filesConfig(): FilesConfig {
     },
     naming: { by_template: true, template: '{title} - {role} {n}', strip_tails: true },
     duplicates: { scope: 'work', action: 'skip' },
-    cloud: { folder: '', freed: 'recycleBin', rules: [], automatic: false },
+    cloud: {
+      folder: '',
+      freed: 'recycleBin',
+      rules: [],
+      automatic: false,
+      copies: { onDisk: 2, days: 30 },
+    },
   }
 }
 

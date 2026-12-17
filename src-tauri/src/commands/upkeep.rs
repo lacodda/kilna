@@ -8,17 +8,9 @@
 use tauri::State;
 
 use crate::error::{Error, Result};
-use crate::exchange::backup::{self, KeptBackup};
 use crate::space;
 use crate::state::AppState;
 use crate::upkeep::{self, Compacted, Examination, SetAside, Storage};
-
-/// The copies kilna keeps of the open space, newest first: one a day, and
-/// one before each upgrade and each restore.
-#[tauri::command]
-pub fn kept_backups(state: State<'_, AppState>) -> Result<Vec<KeptBackup>> {
-    backup::kept(state.folder().path())
-}
 
 /// Put a backup back over the open space - one kilna kept, or a file the
 /// person took - without a restart. What stood before is kept first, and the
@@ -34,10 +26,24 @@ pub fn kept_backups(state: State<'_, AppState>) -> Result<Vec<KeptBackup>> {
 #[tauri::command(async)]
 pub fn restore_backup(state: State<'_, AppState>, path: String) -> Result<Restored> {
     super::spaces::nothing_going(&state)?;
-    let aside = state.restore(std::path::Path::new(&path))?;
+    let restored = restore_from(&state, std::path::Path::new(&path));
+    // The copy of what stood before goes to the cloud too (v0.222).
+    super::cloud_copies::nudge();
+    restored
+}
+
+/// Put the copy at `path` back over the open space, and say how far its
+/// records and the files on the disk part. The caller has made sure nothing
+/// is going.
+pub(super) fn restore_from(state: &AppState, path: &std::path::Path) -> Result<Restored> {
+    let aside = state.restore(path)?;
     crate::log::info(
         "backup",
-        &format!("restored {path}; what stood before is {}", aside.display()),
+        &format!(
+            "restored {}; what stood before is {}",
+            path.display(),
+            aside.display()
+        ),
     );
     let media = state.media_dir()?;
     let files = upkeep::look_at_files(&state.conn(), &media)?;
