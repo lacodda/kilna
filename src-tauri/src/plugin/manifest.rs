@@ -37,7 +37,8 @@ pub struct Manifest {
     pub settings: Vec<Setting>,
     /// The cloud the plugin keeps a space's files in (v0.193, ADR 0113). A
     /// plugin that names one answers the storage commands - `put`, `get`,
-    /// `list`, `stat`, `remove` - and is offered in Settings - Files.
+    /// `list`, `stat`, `remove`, `cancel`, and what it offers besides - and
+    /// is offered in Settings - Files.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub storage: Option<Storage>,
@@ -49,6 +50,18 @@ pub struct Manifest {
 pub struct Storage {
     /// The service, as the window names it: `MEGA`.
     pub service: String,
+    /// The storage commands it answers beyond the six every storage plugin
+    /// answers (v0.221): `picture`. kilna asks only for what is named here.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub offers: Vec<String>,
+}
+
+impl Storage {
+    /// Whether it answers `command` beyond the six.
+    pub fn offers(&self, command: &str) -> bool {
+        self.offers.iter().any(|offered| offered == command)
+    }
 }
 
 impl Manifest {
@@ -340,6 +353,26 @@ mod tests {
 
         assert_eq!(manifest.protocol_version, 1);
         assert!(manifest.commands.is_empty());
+    }
+
+    /// A storage plugin is asked beyond the six commands only what it
+    /// offers: one written before v0.221 offers nothing more.
+    #[test]
+    fn a_storage_plugin_names_what_it_offers_beyond_the_six() {
+        let offering: Manifest = serde_json::from_str(
+            r#"{"protocol_version":1,"name":"MEGA","version":"0.3.0",
+                "storage":{"service":"MEGA","offers":["picture"]}}"#,
+        )
+        .unwrap();
+        let older: Manifest = serde_json::from_str(
+            r#"{"protocol_version":1,"name":"MEGA","version":"0.2.0",
+                "storage":{"service":"MEGA"}}"#,
+        )
+        .unwrap();
+
+        assert!(offering.storage.as_ref().unwrap().offers("picture"));
+        assert!(!offering.storage.as_ref().unwrap().offers("move"));
+        assert!(!older.storage.as_ref().unwrap().offers("picture"));
     }
 
     #[test]

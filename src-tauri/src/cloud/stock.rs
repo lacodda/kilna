@@ -5,8 +5,8 @@
 //! disk by its steps and its size: the same on both is up, and is marked so
 //! without going up again; one the disk does not have lives only there; one
 //! of another size here is marked changed. What this machine thought was
-//! there and the listing no longer shows is forgotten - and said, when the
-//! disk does not have it either.
+//! there and the listing no longer shows is forgotten, with the pictures
+//! kept of it - and said, when the disk does not have it either.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -14,8 +14,8 @@ use std::path::Path;
 use rusqlite::Connection;
 use serde::Serialize;
 
-use super::record;
 use super::{Placed, key_of, local_of};
+use super::{pictures, record};
 use crate::error::Result;
 use crate::file_index::stand_of;
 use crate::plugin::storage::{Entry, remote_path};
@@ -35,11 +35,13 @@ pub struct Stock {
 }
 
 /// Take what the listing `entries` of the cloud folder `folder` holds, for
-/// the media folder `root`.
+/// the media folder `root`. `media` is the space's own files, where the
+/// pictures of files in the cloud are kept.
 pub fn take(
     conn: &Connection,
     profile_id: &str,
     root: &Path,
+    media: &Path,
     folder: &str,
     entries: &[Entry],
     at: &str,
@@ -80,6 +82,7 @@ pub fn take(
             continue;
         }
         record::forget(conn, profile_id, &known.key)?;
+        pictures::forget(media, &known.key);
         if stand_of(&local_of(root, &known.written)).is_none() {
             stock.lost.push(known.written);
         }

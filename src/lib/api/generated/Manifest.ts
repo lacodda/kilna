@@ -24,6 +24,7 @@ settings: Array<Setting>,
 /**
  * The cloud the plugin keeps a space's files in (v0.193, ADR 0113). A
  * plugin that names one answers the storage commands - `put`, `get`,
- * `list`, `stat`, `remove` - and is offered in Settings - Files.
+ * `list`, `stat`, `remove`, `cancel`, and what it offers besides - and
+ * is offered in Settings - Files.
  */
 storage?: StorageService, };

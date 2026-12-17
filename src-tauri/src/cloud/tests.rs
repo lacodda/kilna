@@ -465,10 +465,17 @@ fn taking_stock_marks_what_is_there_without_sending_it() {
         )
         .unwrap();
 
+    // The pictures kept of the one gone from the cloud go with its record.
+    let media = tempfile::tempdir().unwrap();
+    let kept = super::pictures::small_path(media.path(), &key_of("Gone.wav"));
+    std::fs::create_dir_all(kept.parent().unwrap()).unwrap();
+    std::fs::write(&kept, b"\xFF\xD8\xFF").unwrap();
+
     let stock = stock::take(
         &place.conn,
         &place.profile_id,
         &place.root,
+        media.path(),
         FOLDER,
         &entries,
         AT,
@@ -487,6 +494,8 @@ fn taking_stock_marks_what_is_there_without_sending_it() {
         Some(Standing::OnlyThere)
     );
     assert_eq!(place.standing("Gone.wav"), None);
+    assert!(!kept.exists(), "the picture of a file gone stays behind");
 }
 
+mod pictures;
 mod storage;

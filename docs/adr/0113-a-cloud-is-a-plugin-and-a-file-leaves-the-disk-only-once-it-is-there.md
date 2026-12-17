@@ -1,7 +1,9 @@
 # 0113 - A cloud is a plugin, and a file leaves the disk only once it is there
 
 Date: 2026-12-14
-Status: Accepted
+Status: Accepted; amended by ADR 0122 - a file only the cloud holds is drawn
+by the picture its cloud keeps, and opening it shows that picture, with
+*Download* beside it
 
 ## Context
 

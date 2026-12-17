@@ -19,12 +19,16 @@ pub struct CloudFile {
     pub modified: Option<i64>,
     /// Whether this disk has it too.
     pub here: bool,
-    /// The picture kept of it when its place was freed: a file name in the
-    /// space's own files.
+    /// The picture kept of it: drawn by the window when its place was freed,
+    /// or the thumbnail the cloud keeps of a file only there (v0.221). A
+    /// file name in the space's own files.
     pub preview: Option<String>,
+    /// When the cloud was asked for its picture (v0.221); none while it was
+    /// never asked. Asked and still without a picture: the cloud keeps none.
+    pub pictured_at: Option<String>,
 }
 
-const COLUMNS: &str = "path, written, remote, size, modified, here, preview";
+const COLUMNS: &str = "path, written, remote, size, modified, here, preview, pictured_at";
 
 fn of_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<CloudFile> {
     Ok(CloudFile {
@@ -35,6 +39,7 @@ fn of_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<CloudFile> {
         modified: row.get(4)?,
         here: row.get(5)?,
         preview: row.get(6)?,
+        pictured_at: row.get(7)?,
     })
 }
 
@@ -75,7 +80,9 @@ pub fn all(conn: &Connection, profile_id: &str) -> Result<Vec<CloudFile>> {
     Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 
-/// The file went up as it stands here, and is here too.
+/// The file went up as it stands here, and is here too. Of another size
+/// than the one known, it is another file in the cloud, and the picture
+/// kept of the one before is let go (v0.221).
 pub fn up(
     conn: &Connection,
     profile_id: &str,
@@ -87,8 +94,11 @@ pub fn up(
         "INSERT INTO cloud_file (profile_id, path, written, remote, size, modified, here, up_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7)
          ON CONFLICT (profile_id, path) DO UPDATE SET
-           written = excluded.written, remote = excluded.remote, size = excluded.size,
-           modified = excluded.modified, here = 1, up_at = excluded.up_at",
+           written = excluded.written, remote = excluded.remote,
+           preview = CASE WHEN size = excluded.size THEN preview END,
+           pictured_at = CASE WHEN size = excluded.size THEN pictured_at END,
+           size = excluded.size, modified = excluded.modified, here = 1,
+           up_at = excluded.up_at",
         params![
             profile_id,
             placed.key,
@@ -105,6 +115,10 @@ pub fn up(
 /// The cloud holds a file this machine did not send: found there. `here`
 /// when the disk has a file in its place - of another size, or it would
 /// have been taken as up.
+///
+/// A file there of another size than the one known is another file: the
+/// picture kept of the one before is let go, and the cloud is asked for
+/// its own again (v0.221).
 pub fn found(
     conn: &Connection,
     profile_id: &str,
@@ -117,8 +131,10 @@ pub fn found(
         "INSERT INTO cloud_file (profile_id, path, written, remote, size, modified, here, up_at)
          VALUES (?1, ?2, ?3, ?4, ?5, NULL, ?6, ?7)
          ON CONFLICT (profile_id, path) DO UPDATE SET
-           written = excluded.written, remote = excluded.remote, size = excluded.size,
-           modified = NULL, here = excluded.here",
+           written = excluded.written, remote = excluded.remote,
+           preview = CASE WHEN size = excluded.size THEN preview END,
+           pictured_at = CASE WHEN size = excluded.size THEN pictured_at END,
+           size = excluded.size, modified = NULL, here = excluded.here",
         params![
             profile_id,
             placed.key,
@@ -140,6 +156,35 @@ pub fn freed(conn: &Connection, profile_id: &str, key: &str, preview: Option<&st
         params![profile_id, key, preview],
     )?;
     Ok(())
+}
+
+/// The cloud was asked for its picture (v0.221): `preview` is the one it
+/// gave, kept in the space's own files, or none when it keeps none.
+pub fn pictured(
+    conn: &Connection,
+    profile_id: &str,
+    key: &str,
+    preview: Option<&str>,
+    at: &str,
+) -> Result<()> {
+    conn.execute(
+        "UPDATE cloud_file SET pictured_at = ?3, preview = COALESCE(?4, preview)
+          WHERE profile_id = ?1 AND path = ?2",
+        params![profile_id, key, at, preview],
+    )?;
+    Ok(())
+}
+
+/// Every file the cloud holds that has no picture and whose cloud was never
+/// asked for one, in the order of their steps (v0.221).
+pub fn unpictured(conn: &Connection, profile_id: &str) -> Result<Vec<CloudFile>> {
+    let mut statement = conn.prepare(&format!(
+        "SELECT {COLUMNS} FROM cloud_file
+          WHERE profile_id = ?1 AND preview IS NULL AND pictured_at IS NULL
+          ORDER BY path"
+    ))?;
+    let rows = statement.query_map(params![profile_id], of_row)?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 
 /// It came back to the disk as it stands.
