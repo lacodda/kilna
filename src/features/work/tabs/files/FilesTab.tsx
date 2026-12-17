@@ -611,13 +611,14 @@ export function FilesTab({ work }: Props) {
   }
 
   // A sound is played here, in the card's player; a file that is not there
-  // is looked for; everything else is looked at in the viewer (FR-14). A
-  // press that carried a picture onto the cover opens nothing.
+  // is looked for; everything else is looked at in the viewer (FR-14) - a
+  // file only the cloud holds too, by its cloud's picture, with the way to
+  // bring it back (v0.221). A press that carried a picture onto the cover
+  // opens nothing.
   const openEntry = (entry: FileEntry) => {
     if (carryJustEnded()) return
-    // Only in the cloud: the click brings it back, unless it is coming.
     if (isGhost(entry)) {
-      if (!isPending(entry.transfer)) bringBack.mutate(entry)
+      setViewing(entry.key)
       return
     }
     if (entry.missing === true) {
@@ -632,7 +633,7 @@ export function FilesTab({ work }: Props) {
   }
   const openLabel = (entry: FileEntry) =>
     isGhost(entry)
-      ? t('cloud.fetchNamed', { name: entry.name })
+      ? t('cloud.viewNamed', { name: entry.name })
       : entry.missing === true
         ? t('files.missing.findNamed', { name: entry.name })
         : sightOf(entry) === 'sound'
@@ -680,6 +681,7 @@ export function FilesTab({ work }: Props) {
     const asset = entry.asset
     if (isGhost(entry)) {
       return [
+        { key: 'view', label: t('files.menu.view'), onSelect: () => openEntry(entry) },
         ...cloudActions(entry),
         { key: 'path', label: t('files.menu.copyPath'), onSelect: () => gestures.copyPath(entry) },
       ]
@@ -1029,13 +1031,12 @@ export function FilesTab({ work }: Props) {
       {twinDialog}
 
       <FileViewer
-        entries={groups
-          .flatMap((group) => group.entries)
-          .filter((entry) => entry.missing !== true && !isGhost(entry))}
+        entries={groups.flatMap((group) => group.entries).filter((entry) => entry.missing !== true)}
         current={viewing}
         onChange={setViewing}
         onOpenOutside={gestures.openOutside}
         onReveal={gestures.reveal}
+        onFetch={(entry) => bringBack.mutate(entry)}
         // A frame of a clip becomes the cover as a picture brought in does:
         // a new file of the work, worn, and asked about if the space has it.
         onFrame={

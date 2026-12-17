@@ -4,7 +4,13 @@ import { queryOptions } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import { whatWorked } from '@/lib/api/analytics'
 import { listReleaseAssets, listWorkAssets, listCovers } from '@/lib/api/assets'
-import { cloudStorages, cloudTransfers, storageSummary, workCloud } from '@/lib/api/cloud'
+import {
+  cloudPicture,
+  cloudStorages,
+  cloudTransfers,
+  storageSummary,
+  workCloud,
+} from '@/lib/api/cloud'
 import {
   filesConfigDefault,
   mediaDirectory,
@@ -250,6 +256,16 @@ export const queries = {
       refetchOnWindowFocus: 'always',
     }),
   cloudTransfers: () => queryOptions({ queryKey: keys.cloudTransfers, queryFn: cloudTransfers }),
+  /** The large picture of a file only the cloud holds (v0.221): asked of
+      the cloud once, and kept - the file there is the same until the cloud
+      is read again. */
+  cloudPicture: (path: string, language: string) =>
+    queryOptions({
+      queryKey: keys.cloudPicture(path),
+      queryFn: () => cloudPicture(path, language),
+      staleTime: Infinity,
+      retry: false,
+    }),
   cloudStorages: () => queryOptions({ queryKey: keys.cloudStorages, queryFn: cloudStorages }),
   fileStorage: () =>
     queryOptions({

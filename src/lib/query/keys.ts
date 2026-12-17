@@ -144,6 +144,9 @@ export const keys = {
   workCloud: (workId: string) => ['assets', 'folder', workId, 'cloud'] as const,
   /** What waits to go to the cloud or come back, in the open space. */
   cloudTransfers: ['cloudTransfers'] as const,
+  /** The large picture of a file only the cloud holds (v0.221): not under
+   *  the assets, so a transfer does not ask the cloud for it again. */
+  cloudPicture: (path: string) => ['cloudPicture', path] as const,
   /** The storage plugins on this machine. */
   cloudStorages: ['cloudStorages'] as const,
   /** What the space's files take, and what its rules would free (v0.201).

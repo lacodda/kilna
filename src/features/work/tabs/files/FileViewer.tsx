@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ChevronLeft,
   ChevronRight,
+  CloudDownload,
   ExternalLink,
   FolderOpen,
   ImageUp,
@@ -14,6 +15,8 @@ import {
 } from 'lucide-react'
 import { fileSrc } from '@/lib/api/assets'
 import { readMediaFacts, readTextFile } from '@/lib/api/folders'
+import { ghostKeyOf, isGhost, isPending, mayHavePicture } from '@/lib/cloud'
+import { queries } from '@/lib/query/queries'
 import { frameOf, type Frame } from '@/lib/videoFrame'
 import { say } from '@/lib/toast'
 import type { MediaFacts } from '@/lib/api/types'
@@ -51,6 +54,8 @@ interface Props {
   /** Make the frame a clip is stopped at the work's cover (v0.202); left
    *  out where the work wears none. */
   onFrame?: (entry: FileEntry, frame: Frame) => void
+  /** Bring a file only the cloud holds back to its place (v0.221). */
+  onFetch?: (entry: FileEntry) => void
 }
 
 /** The steps a picture is enlarged by. */
@@ -69,6 +74,10 @@ const SPEEDS = ['0.5', '0.75', '1', '1.25', '1.5', '2'] as const
  * a row: the arrows page through the files as the tab shows them, without
  * the window being left. A sound is not here at all - it plays in the card's
  * player, where it keeps playing while the tab is looked through.
+ *
+ * A file only the cloud holds is looked at here too (v0.221, ADR 0122), by
+ * the large picture its cloud keeps, with *Download* beside it: a click on
+ * it no longer brings a clip of a gigabyte down to see what it is.
  */
 export function FileViewer({
   entries,
@@ -78,11 +87,25 @@ export function FileViewer({
   onReveal,
   extra,
   onFrame,
+  onFetch,
 }: Props) {
-  const { t } = useTranslation()
-  const entry = entries.find((one) => one.key === current)
+  const { t, i18n } = useTranslation()
+  const client = useQueryClient()
+  // A file brought back while it is looked at is the same file, now a file
+  // of the folder under a key of its own: the viewer stays on it.
+  const entry =
+    entries.find((one) => one.key === current) ??
+    (current?.startsWith('cloud:') === true
+      ? entries.find((one) => ghostKeyOf(one.path) === current)
+      : undefined)
   const before = entry === undefined ? undefined : neighbour(entries, entry.key, -1)
   const after = entry === undefined ? undefined : neighbour(entries, entry.key, 1)
+  // The next file only the cloud holds is asked for while this one is
+  // looked at: the arrows page through an archive without waiting.
+  useEffect(() => {
+    if (after === undefined || !isGhost(after) || !mayHavePicture(after)) return
+    void client.prefetchQuery(queries.cloudPicture(after.path, i18n.language))
+  }, [after, client, i18n.language])
   // The first focus is the close button's (v0.172): the dialog's own rule
   // puts it on the first control of the body, which for a picture is
   // "smaller" - a ring on a zoom button is the first thing seen of a file
@@ -153,16 +176,35 @@ export function FileViewer({
                 </span>
               }
             >
-              {extra?.(entry)}
-              <Button onClick={() => onReveal(entry)}>
-                <FolderOpen aria-hidden />
-                {t('folder.reveal')}
-              </Button>
-              {opensInSystem(entry) && (
-                <Button onClick={() => onOpenOutside(entry)}>
-                  <ExternalLink aria-hidden />
-                  {t('viewer.openOutside')}
+              {isGhost(entry) ? (
+                <Button
+                  variant="primary"
+                  disabled={onFetch === undefined || isPending(entry.transfer)}
+                  onClick={() => onFetch?.(entry)}
+                >
+                  <CloudDownload aria-hidden />
+                  {isPending(entry.transfer)
+                    ? t(
+                        entry.transfer?.state === 'running'
+                          ? 'cloud.mark.comingDown'
+                          : 'cloud.mark.waitingDown',
+                      )
+                    : t('cloud.download')}
                 </Button>
+              ) : (
+                <>
+                  {extra?.(entry)}
+                  <Button onClick={() => onReveal(entry)}>
+                    <FolderOpen aria-hidden />
+                    {t('folder.reveal')}
+                  </Button>
+                  {opensInSystem(entry) && (
+                    <Button onClick={() => onOpenOutside(entry)}>
+                      <ExternalLink aria-hidden />
+                      {t('viewer.openOutside')}
+                    </Button>
+                  )}
+                </>
               )}
             </DialogActions>
           </>
@@ -174,6 +216,7 @@ export function FileViewer({
 
 /** What is shown of one file. */
 function Sight({ entry, onFrame }: { entry: FileEntry; onFrame: Props['onFrame'] }) {
+  if (isGhost(entry)) return <InCloud entry={entry} />
   switch (sightOf(entry)) {
     case 'image':
       return <Picture entry={entry} />
@@ -418,6 +461,105 @@ function Clip({ entry, onFrame }: { entry: FileEntry; onFrame: Props['onFrame'] 
         </span>
       </div>
     </>
+  )
+}
+
+/**
+ * A file only the cloud holds (v0.221): the large picture its cloud keeps,
+ * asked for as it opens, the small one standing in until it comes. A file
+ * the cloud keeps no picture of - a sound, a text - is said in words, with
+ * what is known of it.
+ */
+function InCloud({ entry }: { entry: FileEntry }) {
+  const { t, i18n } = useTranslation()
+  const drawable = mayHavePicture(entry)
+  const large = useQuery({
+    ...queries.cloudPicture(entry.path, i18n.language),
+    enabled: drawable,
+  })
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null)
+  const picture = drawable ? large.data : null
+  const small = entry.preview
+  const waiting = drawable && large.isPending
+
+  let shown: ReactNode
+  if (typeof picture === 'string') {
+    shown = (
+      <img
+        src={fileSrc(picture)}
+        alt={entry.name}
+        draggable={false}
+        onLoad={(event) =>
+          setSize({
+            width: event.currentTarget.naturalWidth,
+            height: event.currentTarget.naturalHeight,
+          })
+        }
+        className="max-h-full max-w-full object-contain"
+      />
+    )
+  } else if ((waiting || large.isError) && small !== undefined) {
+    shown = (
+      <img
+        src={fileSrc(small)}
+        alt={entry.name}
+        draggable={false}
+        className="max-h-full max-w-full object-contain opacity-60 grayscale"
+      />
+    )
+  } else if (waiting) {
+    shown = <Skeleton className="size-full" />
+  } else {
+    shown = <NoPicture entry={entry} />
+  }
+
+  const said = waiting
+    ? t('viewer.cloudAsking')
+    : typeof picture === 'string'
+      ? [
+          t('viewer.cloudPicture'),
+          size === null ? undefined : `${String(size.width)}×${String(size.height)}`,
+        ]
+          .filter((one) => one !== undefined)
+          .join(' · ')
+      : t('viewer.cloudOnly')
+  return (
+    <>
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md bg-bg ring-in">
+        {shown}
+      </div>
+      {large.isError && (
+        <p role="alert" className="shrink-0 text-sm text-bad">
+          {humanError(large.error)}
+        </p>
+      )}
+      <Facts entry={entry} extra={said} />
+    </>
+  )
+}
+
+/** What is known of a file only the cloud holds, which it keeps no picture
+ *  of: its name, its kind, its size and where it goes when it comes back. */
+function NoPicture({ entry }: { entry: FileEntry }) {
+  const { t } = useTranslation()
+  const rows: [string, string][] = [
+    [t('files.column.name'), entry.name],
+    [t('files.column.type'), t(`files.category.${entry.category}`)],
+    [t('files.column.size'), formatBytes(entry.size)],
+    [t('viewer.path'), entry.path],
+  ]
+  return (
+    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
+      <p className="text-sm text-dim">{t('viewer.cloudNoPicture')}</p>
+      <dl className="grid max-w-full grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+        {rows.map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="text-faint">{label}</dt>
+            <dd className="selectable min-w-0 break-all">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }
 

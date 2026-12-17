@@ -1,5 +1,5 @@
 import { fileSrc } from '@/lib/api/assets'
-import { cloudSend } from '@/lib/api/cloud'
+import { cloudPicturesFirst, cloudSend } from '@/lib/api/cloud'
 import type { CloudAsked, CloudMark, CloudPreview, Transfer, WorkCloud } from '@/lib/api/types'
 import { categoryOf, type FileEntry } from '@/lib/fileList'
 import { extensionOf, mediaKindOf } from '@/lib/media'
@@ -8,7 +8,9 @@ import { extensionOf, mediaKindOf } from '@/lib/media'
  * A work's files and the space's cloud, as the Files tab draws them (v0.193,
  * ADR 0113): what the cloud holds of each file, what is on its way up or
  * back, and the files whose places on the disk were freed - drawn where they
- * were, by the picture kept of them, with the way to bring them back.
+ * were, by the picture kept of them, with the way to bring them back. Since
+ * v0.221 (ADR 0122) a file only the cloud holds that kilna never freed is
+ * drawn by the picture its cloud keeps, asked for while it is on the screen.
  */
 
 /** The longest side of the picture kept of a file whose place is freed. */
@@ -32,6 +34,77 @@ function placeKey(path: string): string {
 /** Whether a file is only in the cloud: its place on the disk is free. */
 export function isGhost(entry: FileEntry): boolean {
   return entry.cloud === 'onlyThere'
+}
+
+/** The key a file only the cloud holds is drawn under while no entry of the
+ *  work's stands for it. */
+export function ghostKeyOf(path: string): string {
+  return `cloud:${placeKey(path)}`
+}
+
+/** Whether the cloud may keep a picture of a file: a picture or a video
+ *  (v0.221). A sound or a text has none, and is drawn by its kind. */
+export function mayHavePicture(entry: FileEntry): boolean {
+  return entry.category === 'image' || entry.category === 'video'
+}
+
+/** How long the files that came onto the screen together are gathered
+ *  before the cloud is asked about them in one call. */
+const GATHER = 150
+
+const wantedFirst = new Set<string>()
+let asking: ReturnType<typeof setTimeout> | undefined
+
+/** Ask the cloud first for the small picture of the file at `path`, with the
+ *  others that came onto the screen with it (v0.221). The background asks
+ *  for every picture anyway: a failure here only loses the order. */
+function wantPicture(path: string): void {
+  wantedFirst.add(path)
+  if (asking !== undefined) return
+  asking = setTimeout(() => {
+    asking = undefined
+    const paths = [...wantedFirst]
+    wantedFirst.clear()
+    cloudPicturesFirst(paths).catch(() => undefined)
+  }, GATHER)
+}
+
+let watcher: IntersectionObserver | undefined
+const watched = new Map<Element, string>()
+
+/** Stop watching a tile: once nothing is watched, the watcher goes too, so
+ *  a tab closed leaves none behind. */
+function unwatch(element: Element) {
+  if (!watched.delete(element)) return
+  watcher?.unobserve(element)
+  if (watched.size === 0) {
+    watcher?.disconnect()
+    watcher = undefined
+  }
+}
+
+/**
+ * Watch a tile still without its picture, and ask for the picture first once
+ * the tile comes onto the screen (v0.221): a channel's archive is thousands
+ * of files, and the ones looked at should not wait behind the rest. One
+ * watcher for every tile. Answers how to stop watching.
+ */
+export function watchForPicture(element: Element, path: string): () => void {
+  if (typeof IntersectionObserver === 'undefined') {
+    wantPicture(path)
+    return () => undefined
+  }
+  watcher ??= new IntersectionObserver((seen) => {
+    for (const one of seen) {
+      if (!one.isIntersecting) continue
+      const shown = watched.get(one.target)
+      if (shown !== undefined) wantPicture(shown)
+      unwatch(one.target)
+    }
+  })
+  watched.set(element, path)
+  watcher.observe(element)
+  return () => unwatch(element)
 }
 
 /** Whether a transfer is still to happen or happening. */
@@ -87,7 +160,7 @@ function ghostOf(mark: CloudMark, transfer: Transfer | undefined): FileEntry {
   const cut = mark.relative.lastIndexOf('/')
   const name = mark.relative.slice(cut + 1)
   return {
-    key: `cloud:${placeKey(mark.path)}`,
+    key: ghostKeyOf(mark.path),
     name,
     path: mark.path,
     ending: extensionOf(name),

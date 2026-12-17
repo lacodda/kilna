@@ -1666,7 +1666,11 @@
     "bits_one": "{{count}}-bit",
     "bits_other": "{{count}}-bit",
     "frameCover": "Make this frame the cover",
-    "frameFailed": "Could not take the frame"
+    "frameFailed": "Could not take the frame",
+    "cloudAsking": "Only in the cloud · the cloud is sending its picture…",
+    "cloudPicture": "Only in the cloud · the picture the cloud keeps of it",
+    "cloudOnly": "Only in the cloud",
+    "cloudNoPicture": "This file is only in the cloud, and the cloud keeps no picture of it. What is known of it:"
   },
   "folder": {
     "heading": "On disk",
@@ -4755,6 +4759,7 @@
     "cloud": {
       "fileMissing": "There is no file at “{{path}}” to send.",
       "notThere": "The cloud does not hold “{{path}}” after all, so nothing was freed.",
+      "noPicture": "The cloud answered with no picture of “{{path}}” that can be shown.",
       "sizeDiffers": "The cloud holds “{{path}}” at {{there}} bytes and the file is {{size}}: it did not go whole.",
       "changedWhileSending": "“{{path}}” changed while it was on its way. Send it again.",
       "notKnown": "kilna knows of nothing in the cloud at “{{path}}”.",
@@ -7314,17 +7319,18 @@
     "askedFree_one": "{{count}} file goes to the cloud and leaves the disk once it is there ({{size}})",
     "askedFree_other": "{{count}} files go to the cloud and leave the disk once they are there ({{size}})",
     "askedDown": "“{{name}}” is coming back from the cloud",
-    "fetchNamed": "Bring {{name}} back from the cloud",
+    "viewNamed": "Look at {{name}}, which is in the cloud",
+    "download": "Download",
     "freeWork": "Free space",
     "freeWorkTitle_one": "Free the space of {{count}} file?",
     "freeWorkTitle_other": "Free the space of {{count}} files?",
-    "freeWorkBody_one": "{{count}} file ({{size}}) goes to the cloud and leaves the disk only once the cloud holds it whole. Its place stays here - a picture or a video as a grey still - and a click brings it back.",
-    "freeWorkBody_other": "{{count}} files ({{size}}) go to the cloud and each leaves the disk only once the cloud holds it whole. Each keeps its place here - a picture or a video as a grey still - and a click brings it back.",
+    "freeWorkBody_one": "{{count}} file ({{size}}) goes to the cloud and leaves the disk only once the cloud holds it whole. Its place stays here - a picture or a video as a grey still - and a click shows it, with the way to bring it back.",
+    "freeWorkBody_other": "{{count}} files ({{size}}) go to the cloud and each leaves the disk only once the cloud holds it whole. Each keeps its place here - a picture or a video as a grey still - and a click shows it, with the way to bring it back.",
     "freeWorkConfirm": "Free space",
     "mark": {
       "up": "In the cloud",
       "changed": "Changed since it went to the cloud",
-      "onlyThere": "Only in the cloud: click to bring it back",
+      "onlyThere": "Only in the cloud: click to look at it",
       "waitingUp": "Waiting to go to the cloud",
       "waitingDown": "Waiting to come back from the cloud",
       "goingUp": "Going to the cloud",

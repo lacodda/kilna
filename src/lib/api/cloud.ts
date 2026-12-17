@@ -19,6 +19,9 @@ import type {
 export const CLOUD_CHANGED = 'cloud:changed'
 /** The event said as the file in hand moves. */
 export const CLOUD_PROGRESS = 'cloud:progress'
+/** The event said when the cloud gave the small picture of a file only it
+ *  holds (v0.221): the tile draws it. */
+export const CLOUD_PICTURED = 'cloud:pictured'
 
 /** How far the file in hand is. */
 export interface CloudProgress {
@@ -38,6 +41,14 @@ export const cloudFetch = (paths: string[], language: string) =>
 /** Send every file under the media folder the cloud does not hold as it stands. */
 export const cloudSendEverything = (language: string) =>
   invoke<CloudAsked>('cloud_send_everything', { language })
+/** Ask the cloud for the small pictures of these files - the ones on the
+ *  screen - before the rest (v0.221). */
+export const cloudPicturesFirst = (paths: string[]) =>
+  invoke<void>('cloud_pictures_first', { paths })
+/** The large picture of a file only the cloud holds, kept in the space's
+ *  files; null when the cloud keeps none of it (v0.221). */
+export const cloudPicture = (path: string, language: string) =>
+  invoke<string | null>('cloud_picture', { path, language })
 /** Read what the cloud folder holds and take it, sending nothing. */
 export const cloudTakeStock = (language: string) => invoke<Stock>('cloud_take_stock', { language })
 /** The transfers of the open space, in the order they go. */
