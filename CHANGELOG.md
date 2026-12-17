@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.216.0] - 2026-12-17
+
+### Features
+- Add eighteen sound packs of the catalogue's categories
+
 ## [0.215.0] - 2026-12-16
 
 ### Bug Fixes
