@@ -81,6 +81,14 @@ pub struct ReleaseKind {
     /// kind with no such rule hands over no file: a post is its text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub takes: Option<DoorFile>,
+    /// The plugin a release of this kind goes out through (v0.224, ADR
+    /// 0124): the executable of a publishing plugin, `kilna-plugin-youtube`.
+    /// kilna never names a platform (ADR 0001): the door names the plugin,
+    /// and the plugin the platform. Absent is a place the person puts out by
+    /// hand.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub publisher: Option<String>,
 }
 
 /// The file a place is handed, for a door that says it itself.
@@ -457,6 +465,7 @@ impl ReleaseKind {
             requires_cover: None,
             links: Vec::new(),
             takes: None,
+            publisher: None,
         }
     }
 

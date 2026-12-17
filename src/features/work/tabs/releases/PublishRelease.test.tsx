@@ -1,0 +1,172 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import type { Plugin, Published, PublishPreview, StudioItem } from '@/lib/api/types'
+import { mockBackend, type Backend } from '@/test/backend'
+import { renderApp, settled } from '@/test/render'
+import { answersFor, IDS, NOW, studio, type Studio } from '@/test/workspace'
+import en from '@/i18n/locales/en.json'
+
+/*
+ * A release put out through the plugin its door names (v0.224, ADR 0124):
+ * the button is the door's, the platform the plugin's; what goes is shown
+ * before it goes, and where it went is kept - or, when it cannot be, left on
+ * the screen to keep by hand.
+ */
+
+const PUBLISHER: Plugin = {
+  executable: 'kilna-plugin-demo',
+  path: 'C:/plugins/kilna-plugin-demo.exe',
+  usable: true,
+  reason: null,
+  enabled: true,
+  settings: {},
+  manifest: {
+    protocol_version: 1,
+    name: 'demo',
+    version: '0.1.0',
+    description: null,
+    descriptions: {},
+    settings: [],
+    commands: [],
+    publish: { service: 'Demo', offers: ['sign_in', 'check'] },
+  },
+}
+
+let backend: Backend
+let workspace: Studio
+
+/** The step the clip's release is handed to its plugin as. */
+function stepOf(): StudioItem {
+  const release = workspace.releases.find((one) => one.id === IDS.youtube)!
+  return {
+    release,
+    work_title: 'Paper Lanterns (clip)',
+    work_kind: 'video',
+    door: 'YouTube',
+    links: ['youtube.com'],
+    door_links: ['youtube.com'],
+    date: '2027-02-02',
+    time: '18:00',
+    time_zone: 'America/Asuncion',
+    offset: '-03:00',
+    offset_now: '-03:00',
+    at: '2027-02-02T21:00:00Z',
+    takes: 'video',
+    file: 'C:/studio/works/paper-lanterns/clip.mp4',
+    cover: null,
+    folder: 'C:/studio/works/paper-lanterns',
+    fields: [
+      { key: 'title', label: 'Title', type: 'line', value: 'Paper Lanterns', has_template: true },
+    ],
+    publisher: PUBLISHER.executable,
+  } as unknown as StudioItem
+}
+
+/** A studio whose clips go out through the demo plugin, or by hand. */
+function mount(through: string | null, plugins: Plugin[] = [PUBLISHER]) {
+  workspace = studio()
+  for (const kind of workspace.profile.config.work_kinds) {
+    for (const door of kind.release_kinds ?? []) {
+      if (door.key === 'youtube') door.publisher = through ?? undefined
+    }
+  }
+  backend = mockBackend({
+    ...answersFor(workspace),
+    list_plugins: () => plugins,
+    release_step: () => ({ item: stepOf() }) satisfies PublishPreview,
+  })
+}
+
+async function opened() {
+  const { client } = renderApp(`/works/${IDS.video}`)
+  await settled(client)
+  const main = await screen.findByRole('main')
+  await within(main).findByRole('combobox', { name: en.releases.kind })
+  await settled(client)
+  return { client, main }
+}
+
+const OPEN = en.publish.open.replace('{{service}}', 'Demo')
+const GO = en.publish.go.replace('{{service}}', 'Demo')
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(NOW))
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+describe('putting a release out through its plugin', () => {
+  it('offers nothing for a door put out by hand', async () => {
+    mount(null)
+    const { main } = await opened()
+
+    expect(within(main).queryByRole('button', { name: OPEN })).toBeNull()
+  })
+
+  it('says so where the button would be when the plugin is not here', async () => {
+    mount(PUBLISHER.executable, [])
+    const { main } = await opened()
+
+    expect(within(main).getByRole('button', { name: /Put out on/ })).toBeDisabled()
+    expect(
+      within(main).getByText(en.publish.notInstalled.replace('{{plugin}}', PUBLISHER.executable)),
+    ).toBeInTheDocument()
+  })
+
+  it('shows what goes before it goes, and keeps where it went', async () => {
+    mount(PUBLISHER.executable)
+    backend.answer(
+      'publish_release',
+      () =>
+        ({
+          released: { url: 'https://youtu.be/abc123' },
+          recorded: 'linked',
+        }) satisfies Published,
+    )
+    const { client, main } = await opened()
+
+    fireEvent.click(within(main).getByRole('button', { name: OPEN }))
+    await settled(client)
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Paper Lanterns (clip)')).toBeInTheDocument()
+    expect(within(dialog).getByText('clip.mp4')).toBeInTheDocument()
+    expect(within(dialog).getByText('Paper Lanterns')).toBeInTheDocument()
+    expect(backend.argsOf('publish_release')).toEqual([])
+
+    fireEvent.click(within(dialog).getByRole('button', { name: GO }))
+    await settled(client)
+
+    const [asked] = backend.argsOf('publish_release')
+    expect(asked).toMatchObject({ release: IDS.youtube, today: NOW.slice(0, 10) })
+    expect(
+      await screen.findByText(en.publish.booked.replace('{{service}}', 'Demo')),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('leaves a link it could not keep on the screen, to keep by hand', async () => {
+    mount(PUBLISHER.executable)
+    backend.answer(
+      'publish_release',
+      () =>
+        ({
+          released: { url: 'https://youtu.be/abc123' },
+          refused: { key: 'refusal.publish.spaceChanged', params: {} },
+        }) satisfies Published,
+    )
+    const { client, main } = await opened()
+
+    fireEvent.click(within(main).getByRole('button', { name: OPEN }))
+    await settled(client)
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: GO }))
+    await settled(client)
+
+    expect(within(dialog).getByText('https://youtu.be/abc123')).toBeInTheDocument()
+    expect(within(dialog).getByText(en.refusal.publish.spaceChanged)).toBeInTheDocument()
+  })
+})

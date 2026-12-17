@@ -2389,7 +2389,12 @@
     "rhythmPlanLead": "Days ahead a planned slot reminds",
     "rhythmPlanLeadUnit": "days ahead to remind",
     "rhythmPlanWindow": "Days either side that close a planned slot",
-    "rhythmPlanWindowUnit": "days either side to close"
+    "rhythmPlanWindowUnit": "days either side to close",
+    "publishers": "Goes out through",
+    "publishersHint": "A plugin that puts a release of this door out on its platform. By hand, kilna shows what to put out and keeps the link you paste.",
+    "publisherOf": "Plugin {{door}} goes out through",
+    "byHand": "By hand",
+    "publisherMissing": "{{plugin}} (not on this machine)"
   },
   "fields": {
     "choiceNone": "Not set",
@@ -2486,7 +2491,16 @@
     "candidateStrays": "Strays from the work's length",
     "monthQuotaOf": "This month: {{used}} / {{limit}} {{unit}}",
     "monthQuotaOfName": "{{name}}: {{said}}",
-    "quotaTitle": "Plugin services this month"
+    "quotaTitle": "Plugin services this month",
+    "publish": {
+      "title": "Puts releases out on {{service}}",
+      "how": "A door of the profile goes out through it once it is chosen there. Its sign-in belongs to this space: another space signs in on its own.",
+      "signedOut": "This space is not signed in to {{service}}.",
+      "signedInAs": "This space is signed in as {{account}}.",
+      "signIn": "Sign in to {{service}}…",
+      "check": "Check",
+      "waiting": "Waiting for you to sign in to {{service}} in the browser…"
+    }
   },
   "error": {
     "database": "The workspace database refused that. Nothing was changed.",
@@ -4787,6 +4801,15 @@
     },
     "storage": {
       "unreadable": "The space could not be read for what its files take. Try again in a moment."
+    },
+    "publish": {
+      "alreadyOut": "This release is already out.",
+      "notReady": "This release cannot go out yet: {{reason}}.",
+      "noPublisher": "No plugin puts this kind of release out. Choose one in Settings → Profile, where the kind's doors are.",
+      "notAPublisher": "{{plugin}} does not put releases out.",
+      "notOffered": "{{plugin}} does not offer {{command}}.",
+      "spaceChanged": "Another space was opened while the release went out, so its link was not kept. Copy it and keep it on the release by hand.",
+      "notRecorded": "The link was not kept: {{reason}}"
     }
   },
   "proposalBody": {
@@ -7479,5 +7502,27 @@
       "said_one": "{{which}}, {{count}} day after going out: {{where}}",
       "said_other": "{{which}}, {{count}} days after going out: {{where}}"
     }
+  },
+  "publish": {
+    "open": "Put out on {{service}}…",
+    "title": "Put out on {{service}}",
+    "body": "This is what goes to {{service}}. Once it is there, its link is kept on the release, and one undo takes the record back - not the upload.",
+    "go": "Put out on {{service}}",
+    "progress": "Going to {{service}}",
+    "out": "Out on {{service}}: the link is kept and the release is marked out.",
+    "booked": "Booked on {{service}}: the link is kept, and the release is marked out when its moment comes.",
+    "notReady": "This release cannot go out yet: {{reason}}.",
+    "notInstalled": "{{plugin}} is not on this machine.",
+    "notAPublisher": "{{plugin}} does not put releases out.",
+    "cannotRun": "{{plugin}} cannot run now - see Settings → Plugins.",
+    "work": "Work",
+    "when": "Goes out",
+    "file": "File",
+    "cover": "Cover",
+    "noCover": "none chosen",
+    "saidNothing": "{{service}} finished without saying where the release went.",
+    "wentNotKept": "The release went out on {{service}}, but kilna could not keep its link.",
+    "copyLink": "Copy the link",
+    "linkCopied": "Link copied"
   }
 }

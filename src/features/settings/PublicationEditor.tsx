@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import type { DoorFile, ReleaseKind, WorkKind } from '@/lib/api/types'
+import { queries } from '@/lib/query/queries'
 import { say as sayLabel } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
 import { FieldGroup } from '@/components/ui/field'
@@ -35,6 +37,13 @@ export function PublicationEditor({
   // A door is handed a file where its works are finished as one, or where the
   // profile says which it takes.
   const handed = doors.filter((door) => kind.file != null || door.takes != null)
+
+  // A door goes out through a plugin that puts releases out on its platform
+  // (v0.224, ADR 0124): offered where this machine has one, and kept
+  // reachable where the profile names one already.
+  const plugins = useQuery(queries.plugins())
+  const publishers = (plugins.data ?? []).filter((plugin) => plugin.manifest?.publish != null)
+  const published = publishers.length > 0 ? doors : doors.filter((door) => door.publisher != null)
 
   const setDoor = (key: string, changes: Partial<ReleaseKind>) =>
     onChange({
@@ -106,6 +115,47 @@ export function PublicationEditor({
                   options={[
                     { value: 'video', label: t('editor.doorFile.video') },
                     { value: 'audio', label: t('editor.doorFile.audio') },
+                  ]}
+                />
+              </li>
+            ))}
+          </ul>
+        </FieldGroup>
+      )}
+
+      {published.length > 0 && (
+        <FieldGroup label={t('editor.publishers')} help={t('editor.publishersHint')}>
+          <ul className="flex flex-col gap-1.5">
+            {published.map((door) => (
+              <li key={door.key} className="flex items-center gap-2 text-xs text-dim">
+                <code aria-hidden className="font-mono">
+                  {door.key}
+                </code>
+                <span className="min-w-0 flex-1 truncate">{sayLabel(door.label)}</span>
+                <Select
+                  className="w-56"
+                  aria-label={t('editor.publisherOf', { door: sayLabel(door.label) })}
+                  placeholder={t('editor.byHand')}
+                  value={door.publisher ?? ''}
+                  onChange={(executable) =>
+                    setDoor(door.key, { publisher: executable === '' ? undefined : executable })
+                  }
+                  options={[
+                    ...publishers.map((plugin) => ({
+                      value: plugin.executable,
+                      label: `${plugin.manifest?.publish?.service ?? ''} · ${plugin.executable}`,
+                    })),
+                    // A plugin the profile names and this machine has not:
+                    // still the door's, and still to be taken off.
+                    ...(door.publisher != null &&
+                    !publishers.some((plugin) => plugin.executable === door.publisher)
+                      ? [
+                          {
+                            value: door.publisher,
+                            label: t('editor.publisherMissing', { plugin: door.publisher }),
+                          },
+                        ]
+                      : []),
                   ]}
                 />
               </li>

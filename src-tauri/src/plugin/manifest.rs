@@ -42,6 +42,34 @@ pub struct Manifest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub storage: Option<Storage>,
+    /// The platform the plugin puts releases out on (v0.224, ADR 0124). A
+    /// plugin that names one answers `publish`, and what it offers besides,
+    /// such as `sign_in` and `check`; a door of the profile may name it as
+    /// the plugin it goes out through.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub publish: Option<Publish>,
+}
+
+/// What a publishing plugin says of the platform it puts releases out on.
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[ts(rename = "PublishService")]
+pub struct Publish {
+    /// The platform, as the window names it: `YouTube`.
+    pub service: String,
+    /// The commands it answers beyond `publish`: `sign_in` - a person signs
+    /// in to the platform for this space - and `check` - which account the
+    /// space is signed in as, and whether the platform answers.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub offers: Vec<String>,
+}
+
+impl Publish {
+    /// Whether it answers `command` beyond `publish`.
+    pub fn offers(&self, command: &str) -> bool {
+        self.offers.iter().any(|offered| offered == command)
+    }
 }
 
 /// What a storage plugin says of the cloud it keeps files in.
@@ -344,6 +372,22 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn a_publishing_plugin_names_its_platform_and_what_it_offers() {
+        let raw = r#"{"protocol_version":1,"name":"demo","version":"0.1.0",
+            "publish":{"service":"Demo","offers":["sign_in"]}}"#;
+        let manifest: Manifest = serde_json::from_str(raw).unwrap();
+        let publish = manifest.publish.expect("it publishes");
+
+        assert_eq!(publish.service, "Demo");
+        assert!(publish.offers("sign_in"));
+        assert!(!publish.offers("check"));
+        let plain: Manifest =
+            serde_json::from_str(r#"{"protocol_version":1,"name":"demo","version":"0.1.0"}"#)
+                .unwrap();
+        assert!(plain.publish.is_none());
+    }
 
     #[test]
     fn a_manifest_parses_with_only_its_required_fields() {

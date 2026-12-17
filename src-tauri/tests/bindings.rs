@@ -352,6 +352,10 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::plugin::manifest::Plugin,
         kilna_lib::plugin::manifest::Target,
         kilna_lib::commands::plugins::PluginReply,
+        // publish.rs
+        kilna_lib::commands::publish::PublishPreview,
+        kilna_lib::commands::publish::Published,
+        kilna_lib::commands::publish::PublisherAccount,
         kilna_lib::build::BuildSources,
         kilna_lib::build::Endings,
         kilna_lib::actions::plugin::FileSubject,

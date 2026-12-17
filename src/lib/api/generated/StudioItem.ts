@@ -76,4 +76,9 @@ folder: string | null,
 /**
  * Every field of the release with what it holds.
  */
-fields: Array<Field>, };
+fields: Array<Field>, 
+/**
+ * The plugin it goes out through, as its door names it (v0.224, ADR
+ * 0124); none for a place put out by hand.
+ */
+publisher?: string, };

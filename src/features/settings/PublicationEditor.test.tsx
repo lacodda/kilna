@@ -132,6 +132,50 @@ describe('the file a door is handed', () => {
   })
 })
 
+describe('the plugin a door goes out through', () => {
+  it('is offered once a publishing plugin is here, and named in the door', async () => {
+    backend.answer('list_plugins', () => [
+      {
+        executable: 'kilna-plugin-demo',
+        path: 'C:/plugins/kilna-plugin-demo.exe',
+        usable: true,
+        reason: null,
+        enabled: true,
+        settings: {},
+        manifest: {
+          protocol_version: 1,
+          name: 'demo',
+          version: '0.1.0',
+          description: null,
+          descriptions: {},
+          settings: [],
+          commands: [],
+          publish: { service: 'Demo' },
+        },
+      },
+    ])
+    const { client } = await openProfile()
+    const youtube = await screen.findByRole('combobox', {
+      name: en.editor.publisherOf.replace('{{door}}', 'YouTube'),
+    })
+    expect(youtube).toHaveTextContent(en.editor.byHand)
+
+    fireEvent.click(youtube)
+    const demo = await screen.findByRole('option', { name: 'Demo · kilna-plugin-demo' })
+    fireEvent.pointerDown(demo, { pointerType: 'mouse' })
+    fireEvent.click(demo)
+
+    const audio = await saveAudio(client)
+    expect(door(audio, 'youtube').publisher).toBe('kilna-plugin-demo')
+    expect(door(audio, 'streaming').publisher ?? null).toBeNull()
+  })
+
+  it('is not offered where no plugin publishes', async () => {
+    await openProfile()
+    expect(screen.queryByText(en.editor.publishers)).toBeNull()
+  })
+})
+
 describe('a kind with a frame', () => {
   it('says so, and offers nothing to change it', async () => {
     await openProfile()

@@ -130,6 +130,45 @@ function block(main: HTMLElement, executable: string): HTMLElement {
 }
 
 describe('the plugins in Settings', () => {
+  it("signs the open space in to a publishing plugin's platform, and says as whom", async () => {
+    const publisher: Plugin = {
+      ...CUTTER,
+      executable: 'kilna-plugin-demo',
+      settings: {},
+      manifest: {
+        ...CUTTER.manifest!,
+        commands: [],
+        settings: [],
+        publish: { service: 'Demo', offers: ['sign_in', 'check'] },
+      },
+    }
+    backend.answer('list_plugins', () => [publisher])
+    backend.answer('sign_in_publisher', () => ({ account: 'Dawn Chorus (@dawn)' }))
+    backend.answer('check_publisher', () => ({}))
+    const { client, main } = await open()
+
+    const demo = within(block(main, publisher.executable))
+    expect(demo.getByText(en.plugins.publish.title.replace('{{service}}', 'Demo'))).toBeVisible()
+    // Nothing is asked of the platform until a button is pressed.
+    expect(backend.argsOf('check_publisher')).toEqual([])
+
+    fireEvent.click(
+      demo.getByRole('button', { name: en.plugins.publish.signIn.replace('{{service}}', 'Demo') }),
+    )
+    await settled(client)
+    expect(backend.argsOf('sign_in_publisher')[0]).toMatchObject({
+      executable: publisher.executable,
+    })
+    const signed = en.plugins.publish.signedInAs.replace('{{account}}', 'Dawn Chorus (@dawn)')
+    expect(demo.getByText(signed)).toBeVisible()
+
+    fireEvent.click(demo.getByRole('button', { name: en.plugins.publish.check }))
+    await settled(client)
+    expect(
+      demo.getByText(en.plugins.publish.signedOut.replace('{{service}}', 'Demo')),
+    ).toBeVisible()
+  })
+
   it('says what each is, where its commands stand, and why one cannot run', async () => {
     const { main } = await open()
 

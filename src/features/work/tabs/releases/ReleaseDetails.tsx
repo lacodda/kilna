@@ -11,6 +11,7 @@ import { PluginBar } from '@/features/work/PluginBar'
 import { ReleaseAssets } from '@/features/work/tabs/releases/ReleaseAssets'
 import { ReleaseFields } from '@/features/work/tabs/releases/ReleaseFields'
 import { ReleaseProposals } from '@/features/work/tabs/releases/ReleaseProposals'
+import { PublishRelease } from '@/features/work/tabs/releases/PublishRelease'
 
 interface Props {
   release: ScheduledRelease
@@ -82,6 +83,8 @@ export function ReleaseDetails({ release, refreshed }: Props) {
       {/* A plugin's commands on a release: a metric fetched, a publication
           made. What one returns lands in the fields just under them. */}
       <PluginBar target="release" id={release.id} />
+      {/* Put out through the plugin its door names (v0.224). */}
+      <PublishRelease release={release} />
       <ReleaseFields release={release} />
       {/* What the assistant or an agent proposes the fields say, under the
           fields it would change. */}

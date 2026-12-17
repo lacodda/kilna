@@ -76,6 +76,11 @@ pub struct StudioItem {
     pub folder: Option<String>,
     /// Every field of the release with what it holds.
     pub fields: Vec<crate::release_meta::Field>,
+    /// The plugin it goes out through, as its door names it (v0.224, ADR
+    /// 0124); none for a place put out by hand.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub publisher: Option<String>,
 }
 
 /// A work of the batch that has no step, and why.
@@ -289,6 +294,19 @@ fn file_of(
         .find(is))
 }
 
+/// The step the release `release_id` is put out by - or why it has none
+/// (v0.224): what a publishing plugin is handed.
+pub fn step_of(
+    conn: &Connection,
+    release_id: &str,
+    today: &str,
+) -> Result<std::result::Result<StudioItem, StudioSkip>> {
+    let missing = || crate::error::Error::not_found("release", release_id.to_owned());
+    let found = release::get(conn, release_id)?.ok_or_else(missing)?;
+    let work = crate::work::get(conn, &found.work_id)?.ok_or_else(missing)?;
+    step(conn, &work, found, today, false, false)
+}
+
 /// The pack of these works' releases: one step for each that is still to go
 /// out and has what its place is handed, in the order they go out.
 pub fn pack(conn: &Connection, work_ids: &[String], today: &str) -> Result<StudioPack> {
@@ -487,6 +505,7 @@ fn step(
         cover: crate::asset::cover_of(conn, &work.id)?.map(|asset| asset.path),
         folder: place.path.clone(),
         fields: crate::release_meta::fields(conn, &found.id)?,
+        publisher: door.and_then(|door| door.publisher.clone()),
         work_title: work.title.clone(),
         work_kind: work.kind.clone(),
         release: found,

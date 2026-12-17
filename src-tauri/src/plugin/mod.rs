@@ -1,4 +1,5 @@
 pub mod manifest;
+pub mod publish;
 pub mod settings;
 pub mod storage;
 
@@ -266,6 +267,15 @@ pub struct Outcome {
     /// and folder under the one listed.
     #[serde(default)]
     pub entries: Vec<storage::Entry>,
+    /// Where a release went out, as a publishing plugin says it (v0.224,
+    /// ADR 0124): the link the platform gave back, and the day it is out -
+    /// none for one booked to go out later.
+    #[serde(default)]
+    pub released: Option<publish::Released>,
+    /// The account a space is signed in as on a publishing plugin's
+    /// platform, in the plugin's words: `STATUS 451 (@status451)`.
+    #[serde(default)]
+    pub account: Option<String>,
 }
 
 /// One result of several a command offers to choose from.
@@ -576,6 +586,8 @@ pub(crate) fn invoke_raw(path: &Path, payload: &[u8], run: Run<'_>) -> Result<Ou
             candidates: Vec::new(),
             quota: None,
             entries: Vec::new(),
+            released: None,
+            account: None,
         });
     }
 
