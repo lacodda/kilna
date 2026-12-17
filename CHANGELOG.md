@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.222.0] - 2026-12-17
+
+### Features
+- Send a space's copies to its cloud, keep a few on disk
+
 ## [0.221.0] - 2026-12-17
 
 ### Bug Fixes
