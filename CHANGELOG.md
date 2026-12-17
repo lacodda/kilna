@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.220.0] - 2026-12-17
+
+### Features
+- Set strays aside and find lost files from the examination
+
+### Testing
+- Compare the set-aside folder by its real path
+
 ## [0.219.0] - 2026-12-17
 
 ### Features
