@@ -529,6 +529,10 @@ pub fn clone(conn: &Connection, work_id: &str, title: &str) -> Result<crate::clo
     gesture(conn, "work.clone", |act| {
         act.param("workId", work_id);
         act.param("title", title);
+        // The rows of the clone take ids drawn from the work's (v0.230): a
+        // clone logged before then minted its own, which a replay cannot
+        // make again, and says so by not carrying this.
+        act.param("ids", crate::clone::DRAWN);
         // The new work's id travels in the operation: a replay lands the
         // clone under the id everything else already names, and an undo
         // knows which work to discard.
@@ -555,6 +559,11 @@ pub fn clone(conn: &Connection, work_id: &str, title: &str) -> Result<crate::clo
 /// `fresh` is a text from outside: a work that begins here, and so starts
 /// with what every new work of its kind starts with - the kind's defaults
 /// and its code. A work carried from another space keeps the fields it has.
+///
+/// The parcel travels in the operation as it landed (v0.230), its kind's
+/// defaults and code given: a replay has the log and not the file the parcel
+/// was read from. Its files do not travel - a replay leaves them out, as it
+/// leaves out every file attached.
 pub fn bring(
     conn: &Connection,
     media: Option<&std::path::Path>,
@@ -575,12 +584,24 @@ pub fn bring(
         } else {
             parcel
         };
+        act.json("parcel", parcel)?;
         let landed = crate::exchange::parcel::land(act, act.profile_id(), media, parcel, files)?;
         act.journal(
             Record::new("work.brought")
                 .param("title", landed.title.clone())
                 .about("work", landed.id.clone()),
         );
+        // What it went out of the space it came from as, it is now here as:
+        // said as any restated work is, under the line that brought it.
+        if let Some(change) = &landed.restated {
+            act.journal(
+                Record::new("work.restated")
+                    .param("title", change.title.clone())
+                    .param("from", change.from.clone())
+                    .param("to", change.to.clone())
+                    .about("work", landed.id.clone()),
+            );
+        }
         Ok(landed)
     })
 }

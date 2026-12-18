@@ -711,6 +711,12 @@ pub struct LandedWork {
     /// hold (v0.203): a hero, a mark, a detail of the channel. Cards and
     /// facts are found by their id alone, and left out when it is not here.
     pub canon_left: usize,
+    /// The status the work took from what landed with it, when that is not
+    /// the one it left with - for the gesture to say. Landing itself writes
+    /// no history: a replay lands a parcel too.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub restated: Option<crate::work::status::Change>,
 }
 
 /// The bricks a parcel's scenes name, found in the space it lands in
@@ -947,6 +953,7 @@ pub fn land(
         missing: 0,
         bricks_left: 0,
         canon_left: 0,
+        restated: None,
     };
 
     // Versions, each role counting up, a parent before its children.
@@ -1252,7 +1259,7 @@ pub fn land(
     // Its status is a conclusion from what just landed - a release that is
     // out, a score - unless it was held by hand; drawn before the work's own
     // moment is put back, since drawing it is a write.
-    crate::actions::restate(conn, profile_id, &made.id);
+    landed.restated = crate::work::status::refresh(conn, &config, &made.id)?;
 
     // The work as it stood, last: every write above moved `updated_at`.
     conn.execute(
