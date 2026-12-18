@@ -76,9 +76,10 @@ They are taken before anything else touches the database, through SQLite's
 backup like the one you take by hand, so what a write-ahead log still holds
 is in the copy. They hold the database alone: the files of the space are not
 changed by an upgrade and stay where they are. A copy that could not be taken
+
 - a full disk - is written to the log and does not keep the space shut.
-**Settings → Data → Copies kilna keeps** lists them, newest first, with their
-size.
+  **Settings → Data → Copies kilna keeps** lists them, newest first, with their
+  size.
 
 Any other database in `backups` - a `.db` by a name of its own, or a folder
 holding a `kilna.db`, as a tool copies a space before it changes it - is
@@ -225,16 +226,24 @@ Each work's page includes:
   (scheduled or released), time of day and zone when set, and the link if one
   was recorded.
 - Notes attached to the work, with their tags - and for a phrase, its kind
-  and where it stands: *phrase used*. A note's whose-words line is written
-  after it (*- Old Joy*), and a phrase lists the shelves it stands on
-  (*· on Space, Kitchen*).
+  and where it stands: _phrase used_. A note's whose-words line is written
+  after it (_- Old Joy_), and a phrase lists the shelves it stands on
+  (_· on Space, Kitchen_).
 - Comments on the work, archived ones included: who wrote them, where and
   when, where each stands, the words quoted, and the reply under them.
 
+The front matter is YAML as a parser reads it: a number, a yes or no and a
+list are themselves (`bpm: 96`); a text is written bare, or in double quotes
+with every escape when it could be read as something else - a title that
+begins with a digit, or holds `: `; and a text of several lines is a block
+under its key.
+
 The `format` line is for a reader written against these pages: it says which
 shape the page takes, and moves when a field changes meaning or a section
-changes shape — not when a field is added. Pages written by v0.113 and later
-say `format: 8`: a work's page can be [read back](#bringing-works-in). Each
+changes shape — not when a field is added. Pages written by v0.230 and later
+say `format: 9`: the front matter is written as above, where before every
+value was quoted and a field of several lines broke the block. v0.113 to
+v0.229 wrote `format: 8`: a work's page can be [read back](#bringing-works-in). Each
 version's body stands between two comment lines, `<!-- kilna:body ... -->`
 and `<!-- kilna:end -->`, and the page ends with the work's parcel in a
 comment - a renderer shows neither. v0.106 to v0.112 wrote `format: 7`: the
@@ -254,7 +263,7 @@ v0.92 wrote `format: 2`; earlier exports carried no line, which reads as
 format 1.
 
 Notes not attached to any work are written to a separate `notes.md`, a
-phrase with its state under it and a line *on: ...* naming its shelves, and comments about no work to
+phrase with its state under it and a line _on: ..._ naming its shelves, and comments about no work to
 `comments.md`, rather than lost. The calendar's [time off](/kilna/guides/planning-a-release/#time-off)
 goes to `time-off.md`, one line per span, earliest first: its days and its
 name. The [register of repeats](/kilna/guides/the-register/)
@@ -262,13 +271,13 @@ goes to `register.md`: every term by strictness, with its forms, kind, topic
 and note, how many works carry it at the moment of the export, and for an
 image or a scene the works named for it; then every way of singing you keep,
 written → sung. A term that is not spent stays in the record for how it is
-sung and is listed under *sung*; the page has no *words* section.
+sung and is listed under _sung_; the page has no _words_ section.
 
 Every [chat](/kilna/guides/the-assistant/) goes to `chats/`, a page each: the
 chat's name, the work it is about, when it began and was last used and what
 its runs cost in the front matter, then each question and answer under its
 heading with the minute it was said - an answer you
-[starred](/kilna/guides/the-assistant/#starred-answers) marked *starred*, one
+[starred](/kilna/guides/the-assistant/#starred-answers) marked _starred_, one
 an agent sent from outside the window marked with its client - and under an
 answer what it proposed and whether that was applied, dismissed or left. The
 same page is what **Save as Markdown…** in a chat's menu writes for one chat.
@@ -287,7 +296,7 @@ itself, three ways:
 - **Save as Markdown…** writes its page to a file you choose: the page the
   export writes for it, under the name it has there.
 - **Copy as Markdown** puts the same page on the clipboard.
-- **Pack to carry…** writes a `.kilna.zip`: the work's *parcel* as
+- **Pack to carry…** writes a `.kilna.zip`: the work's _parcel_ as
   `work.json`, the same page as `work.md`, and its files under `media/`.
 
 A parcel holds what is the work's own: its fields, tags and marks, every
@@ -329,7 +338,7 @@ that plays under no picture, takes the work without it.
 ## Bringing works in
 
 **New → From files or a text…**, **Settings → Data → Bring works in…** and
-*Bring works in from files* in the palette open one dialog. Hand it files, a
+_Bring works in from files_ in the palette open one dialog. Hand it files, a
 folder, or a text pasted into its box; it lists what it found, what each is
 called and where it stands, and writes nothing until you press the button.
 
@@ -345,7 +354,8 @@ called and where it stands, and writes nothing until you press the button.
   `title` of its front matter, else a `# heading` that opens it, else the
   file's name; a pasted text is called by its first line unless you say
   otherwise. `tags` in the front matter become the work's tags; the rest of
-  a front matter is dropped.
+  a front matter is dropped. A value may be quoted, with its escapes, or a
+  block under its key, literal or folded.
 
 A folder is read by its own files - `.md`, `.markdown`, `.txt`, `.zip` - and
 not by the folders inside it: point it at an export's `works` folder, not at
@@ -356,10 +366,11 @@ its id, or for a text from outside one of the same title - and so is one you
 deleted here, even after the trash was emptied. Nothing is merged and nothing
 is rewritten, so the same folder can be brought in again after more files
 were added to it. Each work arrives whole or not at all, and one that cannot
+
 - a kind, a role or a place this space's profile does not have - says why in
-the list while the rest arrive. A carried score is weighed by the profile of
-the space it lands in, and a status this space does not name becomes the one
-a new work starts in.
+  the list while the rest arrive. A carried score is weighed by the profile of
+  the space it lands in, and a status this space does not name becomes the one
+  a new work starts in.
 
 A page written before v0.113 has no parcel and is refused: export again to
 get one that reads back. Bringing a work in is one step for **Undo**, which
@@ -374,9 +385,9 @@ for arbitrary data. Existing titles are skipped rather than duplicated.
 
 Besides the works, the import brings the predecessor's register of repeats and
 its bank of ideas when the source has them. Each term arrives with its
-strictness, topic and note; a term written with alternatives — *свеча / свечи*,
-*мыть(ся)* — arrives as a word and its forms, and one with a placeholder —
-*всего лишь X* — as a pattern. The works an image or a scene was listed in are
+strictness, topic and note; a term written with alternatives — _свеча / свечи_,
+_мыть(ся)_ — arrives as a word and its forms, and one with a placeholder —
+_всего лишь X_ — as a pattern. The works an image or a scene was listed in are
 named for it where a work of that title is here; for wording they are not
 brought, because the register reads them off the texts. The predecessor's bank of
 ideas arrives as phrases, in the state they were left in, and notes; every
@@ -397,8 +408,8 @@ skip them:
 
 - **A trace of every deletion.** Which row went, from which table, when, and
   whether it was restored since — without its contents. It survives emptying
-  the trash and is what lets the import above tell *deleted* from *never
-  here*. A [link between works](/kilna/guides/made-from/) is traced the same
+  the trash and is what lets the import above tell _deleted_ from _never
+  here_. A [link between works](/kilna/guides/made-from/) is traced the same
   way, and so is a cut — one stretch of a short's splice, taken from a donor
   video.
 - **A clock per field.** For everything you edit in place — a work, a

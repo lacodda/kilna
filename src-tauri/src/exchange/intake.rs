@@ -28,6 +28,7 @@ use serde::{Deserialize, Serialize};
 
 use super::export::{BODY_END, BODY_OPEN, PARCEL_OPEN};
 use super::parcel::{self, Parcel, ParcelStanding, Zip};
+use super::yaml;
 use crate::error::{Error, Reason, Result};
 use crate::profile::config::ProfileConfig;
 
@@ -204,8 +205,9 @@ fn body_mark(line: &str) -> Option<(&str, Option<usize>)> {
 }
 
 /// The front matter of a text as its `key: value` lines, and what follows.
-/// A value keeps no quotes; a list written under its key, an item a line,
-/// is joined with commas.
+/// A value is read as YAML writes it (v0.230): its quotes off and its
+/// escapes read, a block under its key as the lines it holds. A list
+/// written under its key, an item a line, is joined with commas.
 fn front_matter<'a, 'b>(lines: &'a [&'b str]) -> (Vec<(String, String)>, &'a [&'b str]) {
     if lines.first().map(|line| line.trim_end()) != Some("---") {
         return (Vec::new(), lines);
@@ -213,36 +215,42 @@ fn front_matter<'a, 'b>(lines: &'a [&'b str]) -> (Vec<(String, String)>, &'a [&'
     let Some(close) = lines[1..].iter().position(|line| line.trim_end() == "---") else {
         return (Vec::new(), lines);
     };
+    let inside = &lines[1..=close];
     let mut pairs: Vec<(String, String)> = Vec::new();
-    for line in &lines[1..=close] {
+    let mut at = 0;
+    while at < inside.len() {
+        let line = inside[at];
+        at += 1;
         // An item of the list the key above opened.
         if let Some(item) = line.trim_start().strip_prefix("- ") {
             if let Some((_, value)) = pairs.last_mut() {
                 if !value.is_empty() {
                     value.push(',');
                 }
-                value.push_str(unquoted(item));
+                value.push_str(&yaml::text(item));
             }
             continue;
         }
         if line.starts_with(' ') || line.starts_with('\t') {
             continue;
         }
-        if let Some((key, value)) = line.split_once(':') {
-            pairs.push((key.trim().to_owned(), unquoted(value).to_owned()));
+        let Some((key, value)) = line.split_once(':') else {
+            continue;
+        };
+        let key = yaml::text(key);
+        // A block: the lines under the key, indented or empty.
+        let end = inside[at..]
+            .iter()
+            .position(|line| !line.is_empty() && !line.starts_with(' '))
+            .map_or(inside.len(), |offset| at + offset);
+        if let Some(text) = yaml::block_text(value, &inside[at..end]) {
+            pairs.push((key, text));
+            at = end;
+            continue;
         }
+        pairs.push((key, yaml::text(value)));
     }
     (pairs, &lines[close + 2..])
-}
-
-fn unquoted(value: &str) -> &str {
-    let value = value.trim();
-    for quote in ['"', '\''] {
-        if value.len() >= 2 && value.starts_with(quote) && value.ends_with(quote) {
-            return &value[1..value.len() - 1];
-        }
-    }
-    value
 }
 
 /// A list as front matter writes one on a line: `[a, b]` or `a, b`.
@@ -252,7 +260,7 @@ fn list_of(value: &str) -> Vec<String> {
         .trim_start_matches('[')
         .trim_end_matches(']')
         .split(',')
-        .map(|item| unquoted(item).trim_start_matches('#').to_owned())
+        .map(|item| yaml::text(item).trim_start_matches('#').to_owned())
         .filter(|item| !item.is_empty())
         .collect()
 }
@@ -990,6 +998,41 @@ mod tests {
         assert_eq!(landed.cover.staging.subject, None);
         assert_eq!(landed.cover.bricks.style, None, "a lettering is no style");
         assert_eq!(landed.frame.hero, frame.hero);
+    }
+
+    /// What the export writes as YAML (format 9), the reader of a page from
+    /// outside reads back as it was: a quoted text with its escapes, a block
+    /// of several lines, a number, a list a line at a time.
+    #[test]
+    fn front_matter_reads_back_what_the_export_writes() {
+        let mut page = String::from("---\n");
+        yaml::field(&mut page, "title", "Harbour: lights \"live\" \\ 2");
+        yaml::field(&mut page, "note", "one\n\n  two\n");
+        yaml::value(&mut page, "bpm", &serde_json::json!(96));
+        page.push_str("tags:\n  - sea\n  - '#night'\n---\n\nthe body\n");
+        let lines: Vec<&str> = page.split('\n').collect();
+        let (pairs, rest) = front_matter(&lines);
+        let pairs: Vec<(&str, &str)> = pairs
+            .iter()
+            .map(|(key, value)| (key.as_str(), value.as_str()))
+            .collect();
+        assert_eq!(
+            pairs,
+            [
+                ("title", "Harbour: lights \"live\" \\ 2"),
+                ("note", "one\n\n  two\n"),
+                ("bpm", "96"),
+                ("tags", "sea,#night"),
+            ]
+        );
+        assert_eq!(rest.join("\n"), "\nthe body\n");
+
+        // And a text written by hand with its title folded under the key.
+        let text = "---\ntitle: >-\n  A long\n  name\n---\nbody\n";
+        let Page::Plain(plain) = read(text).unwrap() else {
+            panic!("a text from outside");
+        };
+        assert_eq!(plain.title.as_deref(), Some("A long name"));
     }
 
     #[test]

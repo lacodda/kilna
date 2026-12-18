@@ -230,11 +230,8 @@ mod tests {
             )),
             "{page}"
         );
-        assert!(
-            page.contains("chat: \"Shorten the second verse\""),
-            "{page}"
-        );
-        assert!(page.contains("work: \"Tide\""), "{page}");
+        assert!(page.contains("chat: Shorten the second verse\n"), "{page}");
+        assert!(page.contains("work: Tide\n"), "{page}");
         assert!(page.contains("cost_usd: 0.0125"), "{page}");
         assert!(page.contains("# Shorten the second verse\n"), "{page}");
         let first = page.find("## Question").unwrap();
