@@ -68,3 +68,10 @@ speaks better than a setting would.
   instruction rather than inventing one.
 - An agent outside the window cannot propose comments or replies; they are
   read and answered where they were pasted and opened.
+
+## Amended by ADR 0127 (v0.228)
+
+A publishing plugin may read the comments off its platform, and post an
+answer written here. "Posting is always by hand" now holds for a comment
+typed or pasted in; one a plugin read is posted on a press of its own,
+through that plugin, and kilna still never speaks on a channel by itself.

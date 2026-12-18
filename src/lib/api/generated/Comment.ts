@@ -4,4 +4,18 @@ export type Comment = { id: string, profile_id: string, channel: string, work_id
 /**
  * The day the viewer wrote it, `YYYY-MM-DD`.
  */
-commented_on: string | null, created_at: string, updated_at: string, };
+commented_on: string | null, 
+/**
+ * The plugin that read it off its platform (v0.228, ADR 0127); none for
+ * a comment typed or pasted in.
+ */
+source: string | null, 
+/**
+ * The platform's own id of its thread, as `source` read it: what a
+ * second read finds it by, and what an answer is posted under.
+ */
+remote_id: string | null, 
+/**
+ * Where it stands on the platform.
+ */
+url: string | null, created_at: string, updated_at: string, };

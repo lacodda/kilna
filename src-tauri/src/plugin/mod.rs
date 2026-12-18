@@ -287,14 +287,21 @@ pub struct Outcome {
     /// reads them (v0.226): each with its link, and the day it is out.
     #[serde(default)]
     pub links: Vec<publish::Found>,
-    /// What `links` did not link, or `numbers` did not read, and why, in
-    /// the plugin's words.
+    /// What `links` did not link, or `numbers` or `comments` did not read,
+    /// and why, in the plugin's words.
     #[serde(default)]
     pub left: Vec<publish::Left>,
     /// The numbers a publishing plugin read of the releases it was handed,
     /// as `numbers` says them (v0.227).
     #[serde(default)]
     pub numbers: Vec<publish::Reading>,
+    /// What the audience wrote under the releases a publishing plugin was
+    /// handed, as `comments` reads it (v0.228).
+    #[serde(default)]
+    pub comments: Vec<publish::Thread>,
+    /// The answer a publishing plugin's `reply` put up on its platform.
+    #[serde(default)]
+    pub posted: Option<publish::Posted>,
 }
 
 /// One result of several a command offers to choose from.

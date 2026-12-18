@@ -154,8 +154,7 @@ mod tests {
                 body: body.into(),
                 work_id: Some(work_id.into()),
                 author: None,
-                reply: None,
-                commented_on: None,
+                ..NewComment::default()
             },
             Minted::fresh(),
         )

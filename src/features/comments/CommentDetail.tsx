@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  ExternalLink,
   Eye,
   LoaderCircle,
   MessageSquareReply,
@@ -17,10 +18,11 @@ import {
   X,
 } from 'lucide-react'
 import { applyProposal, dismissProposal } from '@/lib/api/assistant'
-import { deleteComment, startCommentTask, updateComment } from '@/lib/api/comments'
+import { deleteComment, postReply, startCommentTask, updateComment } from '@/lib/api/comments'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
 import type { Comment, CommentPatch, PendingCommentProposal } from '@/lib/api/types'
 import { commentAction } from '@/lib/actions'
+import { openExternal } from '@/lib/link'
 import { standingOf } from '@/lib/comments'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -57,9 +59,11 @@ interface Props {
  * One comment, open: who wrote it where and when, what they said, and the
  * reply — typed, or drafted by the assistant in the channel's voice.
  *
- * Posting is by hand, on purpose: kilna does not speak on anyone's channel.
- * "Copy" puts the reply on the clipboard to paste where the comment is, and
- * "Mark as posted" is the person saying it went.
+ * A comment typed or pasted in is answered by hand: "Copy" puts the reply on
+ * the clipboard to paste where the comment is, and "Mark as answered" is the
+ * person saying it went. One a publishing plugin read off its platform
+ * (v0.228, ADR 0127) can be answered there from here, through that plugin,
+ * on a press of its own: kilna speaks on a channel only when told to.
  */
 export function CommentDetail({
   comment,
@@ -164,6 +168,33 @@ export function CommentDetail({
     )
   }
 
+  // The plugin that read this comment off its platform, when it is here and
+  // posts answers: the one the comment is answered through.
+  const plugins = useQuery({ ...queries.plugins(), enabled: comment.source !== null })
+  const poster =
+    comment.source === null || comment.remote_id === null
+      ? undefined
+      : plugins.data?.find(
+          (one) =>
+            one.executable === comment.source &&
+            one.usable &&
+            one.enabled &&
+            (one.manifest?.publish?.offers ?? []).includes('reply'),
+        )
+  const service = poster?.manifest?.publish?.service ?? ''
+  const post = useAppMutation({
+    mutationFn: async () => {
+      // What is typed goes up: the box as it stands, kept first.
+      if (reply !== (comment.reply ?? '')) {
+        await updateComment(comment.id, { reply: reply.trim() === '' ? null : reply })
+      }
+      return postReply(comment.id, crypto.randomUUID())
+    },
+    failure: 'comments.platform.postFailed',
+    refresh: [...refresh.comment, keys.pluginQuotas],
+    onSuccess: () => say.ok(t('comments.platform.posted', { service })),
+  })
+
   const standing = standingOf(comment)
   const busy = drafting || draft.isPending
 
@@ -198,6 +229,17 @@ export function CommentDetail({
           aria-label={t('comments.day')}
           className="w-32"
         />
+        {comment.url !== null && (
+          <Button
+            size="icon-sm"
+            variant="icon"
+            title={t('comments.platform.openThere')}
+            aria-label={t('comments.platform.openThere')}
+            onClick={() => void openExternal(comment.url ?? '')}
+          >
+            <ExternalLink aria-hidden />
+          </Button>
+        )}
         <Button
           size="icon-sm"
           variant="danger"
@@ -467,7 +509,8 @@ export function CommentDetail({
                 </Button>
                 <Button
                   size="sm"
-                  variant="primary"
+                  variant={poster === undefined ? 'primary' : undefined}
+                  disabled={post.isPending}
                   onClick={() =>
                     // One write: the reply as it stands and the word that it
                     // went, so neither overtakes the other.
@@ -480,9 +523,27 @@ export function CommentDetail({
                   }
                   title={t('comments.postedHint')}
                 >
-                  <Send aria-hidden />
+                  {poster === undefined ? <Send aria-hidden /> : <Check aria-hidden />}
                   {t('comments.markPosted')}
                 </Button>
+                {poster !== undefined && (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    disabled={reply.trim() === '' || post.isPending}
+                    onClick={() => post.mutate()}
+                    title={t('comments.platform.postHint', { service })}
+                  >
+                    {post.isPending ? (
+                      <LoaderCircle aria-hidden className="animate-spin" />
+                    ) : (
+                      <Send aria-hidden />
+                    )}
+                    {post.isPending
+                      ? t('comments.platform.posting')
+                      : t('comments.platform.post', { service })}
+                  </Button>
+                )}
               </>
             )}
             {comment.state === 'posted' && (

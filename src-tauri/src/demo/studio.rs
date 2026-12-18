@@ -545,7 +545,7 @@ fn comments(conn: &Connection, clip: &str, words: &Words) -> Result<()> {
                 work_id: Some(clip.to_owned()),
                 author: Some(comment.author.to_owned()),
                 reply: comment.reply.map(str::to_owned),
-                commented_on: None,
+                ..crate::comment::NewComment::default()
             },
         )?;
     }

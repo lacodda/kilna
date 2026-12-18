@@ -27,8 +27,7 @@ fn a_reply_comes_in_three_ways_from_the_process_to_the_comment() {
             body: "Esta canción me salvó la noche".into(),
             work_id: None,
             author: Some("@listener".into()),
-            reply: None,
-            commented_on: None,
+            ..NewComment::default()
         },
     )
     .unwrap();

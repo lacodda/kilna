@@ -1,0 +1,259 @@
+use std::collections::BTreeSet;
+
+use serde_json::json;
+
+use super::*;
+use crate::actions::record::{self, ReleaseFact};
+use crate::fixtures;
+use crate::release::{self, Release};
+
+const TODAY: &str = "2027-01-15";
+const PLUGIN: &str = "kilna-plugin-test";
+
+/// A space whose video door goes out through the test plugin.
+fn space() -> (Connection, String) {
+    let (conn, profile_id) = fixtures::workspace();
+    let mut config = crate::profile::config_for(&conn, &profile_id).unwrap();
+    for kind in &mut config.work_kinds {
+        for door in &mut kind.release_kinds {
+            if door.key == "youtube" {
+                door.publisher = Some(PLUGIN.to_owned());
+            }
+        }
+    }
+    crate::profile::update_config(&conn, &profile_id, &config).unwrap();
+    (conn, profile_id)
+}
+
+/// A video out on `day` through the plugin, its link kept.
+fn out(conn: &Connection, profile_id: &str, title: &str, day: &str) -> Release {
+    let work = fixtures::video(conn, profile_id, title);
+    let made = fixtures::release(conn, &work.id, "youtube", Some(day));
+    record::releases(
+        conn,
+        PLUGIN,
+        &[ReleaseFact {
+            release_id: made.id.clone(),
+            url: format!("https://youtu.be/{}", title.to_lowercase()),
+            out_on: Some(day.to_owned()),
+            door: None,
+        }],
+    )
+    .unwrap();
+    release::get(conn, &made.id).unwrap().unwrap()
+}
+
+fn items(conn: &Connection) -> Vec<StudioItem> {
+    through(conn, PLUGIN, TODAY)
+        .unwrap()
+        .into_iter()
+        .filter(is_counted)
+        .collect()
+}
+
+fn outcome(value: serde_json::Value) -> Outcome {
+    serde_json::from_value(value).unwrap()
+}
+
+fn operations(conn: &Connection) -> BTreeSet<String> {
+    crate::operation::all(conn)
+        .unwrap()
+        .into_iter()
+        .map(|op| op.id)
+        .collect()
+}
+
+fn read_from(conn: &Connection, profile_id: &str, remote_id: &str) -> Comment {
+    comment::by_remote(conn, profile_id, PLUGIN, remote_id)
+        .unwrap()
+        .unwrap()
+}
+
+#[test]
+fn threads_read_become_comments_under_their_release_once() {
+    let (conn, profile_id) = space();
+    let dawn = out(&conn, &profile_id, "Dawn", "2027-01-10");
+    // The person files their comments under the word they use.
+    actions::comment::create(
+        &conn,
+        NewComment {
+            channel: "youtube".into(),
+            body: "Pasted from a screenshot".into(),
+            ..NewComment::default()
+        },
+    )
+    .unwrap();
+    let items = items(&conn);
+    let said = json!({
+        "comments": [
+            { "id": "t1", "release": dawn.id, "author": "@ann", "body": "Love it",
+              "at": "2027-01-12T09:30:00Z", "url": "https://www.youtube.com/watch?v=dawn&lc=t1" },
+            { "id": "t2", "release": dawn.id, "author": "@bob", "body": "Again!",
+              "at": "2027-01-11T20:00:00Z", "reply": "  Thank you, Bob  " },
+            { "id": "t3", "release": "elsewhere", "author": "@cy", "body": "Old one",
+              "at": "not a time" },
+            { "id": "t4", "body": "   " }
+        ],
+        "message": "Read 3 comments."
+    });
+    let before = operations(&conn);
+
+    let read = heard(&conn, &items, PLUGIN, "YouTube", outcome(said.clone())).unwrap();
+
+    assert_eq!(
+        (read.new, read.answered, read.edited),
+        (3, 0, 0),
+        "no words, no comment"
+    );
+    assert_eq!(read.releases, 1);
+    assert_eq!(read.message.as_deref(), Some("Read 3 comments."));
+    let ann = read_from(&conn, &profile_id, "t1");
+    assert_eq!(
+        ann.channel, "youtube",
+        "the chip the person's own comments make"
+    );
+    assert_eq!(ann.work_id.as_deref(), Some(dawn.work_id.as_str()));
+    assert_eq!(ann.state, comment::OPEN);
+    assert_eq!(ann.commented_on.as_deref(), Some("2027-01-12"));
+    assert_eq!(ann.author.as_deref(), Some("@ann"));
+    assert_eq!(ann.source.as_deref(), Some(PLUGIN));
+    assert_eq!(
+        ann.url.as_deref(),
+        Some("https://www.youtube.com/watch?v=dawn&lc=t1")
+    );
+    let bob = read_from(&conn, &profile_id, "t2");
+    assert_eq!(bob.state, comment::POSTED, "answered there already");
+    assert_eq!(bob.reply.as_deref(), Some("Thank you, Bob"));
+    let cy = read_from(&conn, &profile_id, "t3");
+    assert_eq!(cy.work_id, None, "under a release it was not handed");
+    assert_eq!(cy.commented_on, None);
+    let gestures: BTreeSet<Option<String>> = crate::operation::all(&conn)
+        .unwrap()
+        .into_iter()
+        .filter(|op| !before.contains(&op.id))
+        .map(|op| op.gesture_id)
+        .collect();
+    assert_eq!(gestures.len(), 1, "one undo takes the read back");
+
+    let again = heard(&conn, &items, PLUGIN, "YouTube", outcome(said)).unwrap();
+    assert_eq!((again.new, again.answered, again.edited), (0, 0, 0));
+    let mine = comment::list(
+        &conn,
+        &profile_id,
+        &CommentFilter {
+            state: None,
+            ..CommentFilter::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        mine.len(),
+        4,
+        "a second read finds the first one's comments"
+    );
+}
+
+#[test]
+fn an_answer_given_there_marks_a_waiting_comment_and_an_archived_one_is_left() {
+    let (conn, profile_id) = space();
+    let dawn = out(&conn, &profile_id, "Dawn", "2027-01-10");
+    let items = items(&conn);
+    heard(
+        &conn,
+        &items,
+        PLUGIN,
+        "YouTube",
+        outcome(json!({ "comments": [
+            { "id": "t1", "release": dawn.id, "body": "First", "at": "2027-01-11T09:00:00Z" },
+            { "id": "t2", "release": dawn.id, "body": "Second", "at": "2027-01-12T09:00:00Z" },
+            { "id": "t3", "release": dawn.id, "body": "Third", "at": "2027-01-13T09:00:00Z" },
+            { "id": "t4", "release": dawn.id, "body": "Fourth", "at": "2027-01-13T10:00:00Z",
+              "reply": "Glad you liked it" }
+        ] })),
+    )
+    .unwrap();
+    let second = read_from(&conn, &profile_id, "t2");
+    actions::comment::update(
+        &conn,
+        &second.id,
+        CommentPatch {
+            state: Some(comment::ARCHIVED.to_owned()),
+            ..CommentPatch::default()
+        },
+    )
+    .unwrap();
+    let first = read_from(&conn, &profile_id, "t1");
+    actions::comment::reply(&conn, &first.id, "A draft written here").unwrap();
+
+    assert_eq!(
+        comment::read_since(&conn, &profile_id, PLUGIN)
+            .unwrap()
+            .as_deref(),
+        Some("2027-01-13")
+    );
+    assert_eq!(
+        comment::waiting_from(&conn, &profile_id, PLUGIN).unwrap(),
+        vec!["t3".to_owned(), "t1".to_owned()],
+        "the archived and the answered are not looked at again"
+    );
+
+    let read = heard(
+        &conn,
+        &items,
+        PLUGIN,
+        "YouTube",
+        outcome(json!({ "comments": [
+            { "id": "t1", "release": dawn.id, "body": "First", "reply": "Answered in the app" },
+            { "id": "t2", "release": dawn.id, "body": "Second, edited", "reply": "Hi" },
+            { "id": "t3", "release": dawn.id, "body": "Third,\n  edited" },
+            { "id": "t4", "release": dawn.id, "body": "Fourth", "reply": "Glad  you liked it\n" }
+        ] })),
+    )
+    .unwrap();
+
+    assert_eq!((read.new, read.answered, read.edited), (0, 1, 1));
+    let first = read_from(&conn, &profile_id, "t1");
+    assert_eq!(first.state, comment::POSTED);
+    assert_eq!(
+        first.reply.as_deref(),
+        Some("Answered in the app"),
+        "what was said there is what stands"
+    );
+    let second = read_from(&conn, &profile_id, "t2");
+    assert_eq!(second.state, comment::ARCHIVED);
+    assert_eq!(
+        second.body, "Second",
+        "set aside here, whatever happens there"
+    );
+    assert_eq!(read_from(&conn, &profile_id, "t3").body, "Third,\n  edited");
+    assert_eq!(
+        read_from(&conn, &profile_id, "t4").reply.as_deref(),
+        Some("Glad you liked it"),
+        "the same words in other spaces are no change"
+    );
+}
+
+#[test]
+fn a_comment_typed_in_is_not_the_plugins_to_read_again() {
+    let (conn, profile_id) = space();
+    actions::comment::create(
+        &conn,
+        NewComment {
+            channel: "YouTube".into(),
+            body: "Typed in".into(),
+            commented_on: Some("2027-01-14".into()),
+            ..NewComment::default()
+        },
+    )
+    .unwrap();
+
+    assert_eq!(
+        comment::read_since(&conn, &profile_id, PLUGIN).unwrap(),
+        None
+    );
+    assert!(
+        comment::waiting_from(&conn, &profile_id, PLUGIN)
+            .unwrap()
+            .is_empty()
+    );
+}
