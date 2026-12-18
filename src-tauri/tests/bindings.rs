@@ -542,8 +542,12 @@ fn every_type_a_command_names_is_generated() {
 
     let mut named = BTreeSet::new();
     for entry in std::fs::read_dir(&commands_dir).expect("the commands are readable") {
-        let text =
-            std::fs::read_to_string(entry.expect("an entry").path()).expect("a command file reads");
+        let path = entry.expect("an entry").path();
+        // A command's own folder holds its tests, which declare no command.
+        if path.extension().is_none_or(|extension| extension != "rs") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).expect("a command file reads");
         for (at, _) in text.match_indices("#[tauri::command") {
             let Some(open) = text[at..].find("pub fn ").map(|offset| at + offset) else {
                 continue;
