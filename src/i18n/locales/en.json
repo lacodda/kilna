@@ -4841,7 +4841,9 @@
       "notRecorded": "The link was not kept: {{reason}}",
       "readElsewhere": "Another space was opened while the plugin read, so what it read was not kept. Read it again.",
       "notPosted": "{{plugin}} did not say the answer was posted. Look under the comment before posting it again.",
-      "postedElsewhere": "The answer is posted, but another space was opened meanwhile. The next read of the comments marks it posted."
+      "postedElsewhere": "The answer is posted, but another space was opened meanwhile. The next read of the comments marks it posted.",
+      "nothingChosen": "Nothing was chosen to put up.",
+      "pinnedElsewhere": "The pinned comments went up, but another space was opened meanwhile, so what the plugin keeps of them was not kept. The next look finds them up."
     }
   },
   "proposalBody": {
@@ -7615,6 +7617,31 @@
       "kept": "Numbers kept: {{n}} of {{of}} releases.",
       "left_one": "{{count}} not read",
       "left_other": "{{count}} not read"
+    },
+    "pins": {
+      "menu": "Pinned comments on {{service}}…",
+      "title": "Pinned comments on {{service}}",
+      "body": "{{service}} looks under the videos of the releases out through it for each one's pinned comment, as the release's words say it: one not up yet, one whose words changed here, one up already. Nothing goes up until you choose. Looking spends a little of the daily allowance, putting one up more.",
+      "looking": "Looking on {{service}}",
+      "putting": "Putting up on {{service}}",
+      "none": "Nothing to put up: every pinned comment {{service}} can take now is up as written.",
+      "choose_one": "{{count}} to put up. Untick it if it should not go.",
+      "choose_other": "{{count}} to put up. Untick any that should not go.",
+      "found_one": "{{count}} is up already, as written.",
+      "found_other": "{{count}} are up already, as written.",
+      "new": "New",
+      "change": "Change",
+      "was": "There now: {{text}}",
+      "go_one": "Put up {{count}}",
+      "go_other": "Put up {{count}}",
+      "posted_one": "Posted: {{count}}. Pin it yourself: open it, and choose Pin in its menu.",
+      "posted_other": "Posted: {{count}}. Pin each yourself: open it, and choose Pin in its menu.",
+      "changed_one": "Changed in place: {{count}}. It keeps its pin.",
+      "changed_other": "Changed in place: {{count}}. Each keeps its pin.",
+      "nonePut": "Nothing went up.",
+      "open": "Open to pin",
+      "left_one": "{{count}} left, and why",
+      "left_other": "{{count}} left, and why"
     }
   }
 }

@@ -763,6 +763,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::numbers::refresh_numbers,
             commands::comments::read_comments,
             commands::comments::post_reply,
+            commands::pins::look_pins,
+            commands::pins::put_pins,
             commands::studio::studio_pack,
             commands::studio::studio_link,
             commands::studio::mark_due_releases,

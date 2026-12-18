@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { FindLinks } from '@/features/releases/FindLinks'
 import { RefreshNumbers } from '@/features/releases/RefreshNumbers'
 import { ReadComments } from '@/features/comments/ReadComments'
+import { PostPins } from '@/features/releases/PostPins'
 
 /**
  * Where a publishing plugin puts releases out, and which account the open
@@ -28,6 +29,7 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
   const [linking, setLinking] = useState(false)
   const [counting, setCounting] = useState(false)
   const [hearing, setHearing] = useState(false)
+  const [pinning, setPinning] = useState(false)
   const publish = plugin.manifest?.publish ?? null
 
   const check = useAppMutation({
@@ -70,7 +72,9 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
       {account?.message != null && account.message.trim() !== '' && (
         <p className="text-sm text-dim">{account.message}</p>
       )}
-      {['check', 'sign_in', 'links', 'numbers', 'comments'].some((one) => offers.includes(one)) && (
+      {['check', 'sign_in', 'links', 'numbers', 'comments', 'pins'].some((one) =>
+        offers.includes(one),
+      ) && (
         <div className="flex flex-wrap gap-2">
           {offers.includes('sign_in') && (
             <Button
@@ -121,6 +125,16 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
               {t('comments.platform.open', { service: publish.service })}
             </Button>
           )}
+          {offers.includes('pins') && (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={!runs || busy}
+              onClick={() => setPinning(true)}
+            >
+              {t('publish.pins.menu', { service: publish.service })}
+            </Button>
+          )}
           {signing !== null && (
             <Button
               size="sm"
@@ -163,6 +177,16 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
             offers,
           }}
           onClose={() => setHearing(false)}
+        />
+      )}
+      {pinning && (
+        <PostPins
+          publisher={{
+            executable: plugin.executable,
+            service: publish.service,
+            offers,
+          }}
+          onClose={() => setPinning(false)}
         />
       )}
       {signing !== null && (

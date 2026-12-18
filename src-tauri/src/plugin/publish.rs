@@ -39,6 +39,17 @@
 //! was answered there - and one still waiting takes the answer the channel
 //! gave it there. `reply` is handed one comment's thread and the answer
 //! written in kilna, and answers with `posted` once the platform has it.
+//! Each thread may name the channel it was written on, which kilna files it
+//! under, and say its day is `rough`: a page's reckoning (v0.229).
+//!
+//! A plugin may offer `pins` too (v0.229, ADR 0128). It is handed the
+//! releases of the open space that are out through it, and looks: each
+//! release whose pinned comment is not up there as its words now say comes
+//! back as one to `post`, to `change` or `found`, and nothing is written.
+//! kilna keeps what the plugin keeps of the found ones at once. The person
+//! ticks which go, and `pins` is handed them again under `act`: each comes
+//! back `posted` or `changed`, with what the plugin keeps of its release,
+//! which kilna keeps as one gesture.
 //!
 //! A plugin that stops because the platform's allowance is spent, or the
 //! space is not signed in, says so with `stop` beside its `error`: the
@@ -101,6 +112,13 @@ pub const HEARING: Duration = Duration::from_secs(1800);
 
 /// How long a `reply` may take: one post.
 pub const REPLYING: Duration = Duration::from_secs(120);
+
+/// The command that looks for the releases whose pinned comment is not up
+/// as written, and puts up the ones the person chose.
+pub const PINS: &str = "pins";
+
+/// How long `pins` may take: a look under every video, or a post each.
+pub const PINNING: Duration = Duration::from_secs(900);
 
 /// How long a platform may take in a file after it has its bytes: a short's
 /// own cover is set only once the platform has processed its video.
@@ -211,6 +229,44 @@ pub struct Thread {
     /// The channel's latest answer under it, when the channel gave one.
     #[serde(default)]
     pub reply: Option<String>,
+    /// The name of the channel or account it was written on there (v0.229):
+    /// the word kilna files it under, in the form the person already uses.
+    /// None files it under the platform's name.
+    #[serde(default)]
+    pub channel: Option<String>,
+    /// Its day is a reckoning - a page that says "3 weeks ago" - not the
+    /// platform's record (v0.229): a comment typed or pasted in before keeps
+    /// its own day over it.
+    #[serde(default)]
+    pub rough: bool,
+}
+
+/// A release's pinned comment, as `pins` says it (v0.229): when it looked,
+/// one `post` - the channel has no comment there - one to `change` - it has
+/// one that says something else - or one `found` saying the words already;
+/// once done, `posted` or `changed`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Pin {
+    /// The release, by its id.
+    pub release: String,
+    pub how: String,
+    /// The words it says, or will.
+    #[serde(default)]
+    pub text: String,
+    /// The channel's comment there: the one to change, or the one found or
+    /// put up - handed back as the plugin gave it.
+    #[serde(default)]
+    pub comment: Option<String>,
+    /// What the comment to change says there now.
+    #[serde(default)]
+    pub was: Option<String>,
+    /// Where it stands there.
+    #[serde(default)]
+    pub url: Option<String>,
+    /// What the plugin keeps of the release under its own name, whole: none
+    /// for one only looked at.
+    #[serde(default)]
+    pub meta: Map<String, Value>,
 }
 
 /// An answer the platform took, as `reply` says it.

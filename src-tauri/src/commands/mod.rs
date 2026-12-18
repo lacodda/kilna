@@ -31,6 +31,7 @@ pub mod matcher;
 pub mod notes;
 pub mod numbers;
 pub mod packs;
+pub mod pins;
 pub mod plugins;
 pub mod publish;
 pub mod receiver;

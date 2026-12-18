@@ -49,15 +49,15 @@ to stdout and exit successfully:
       "key": "count",
       "label": "Count words",
       "description": "Adds a word count to the work's metadata.",
-      "target": "work"
+      "target": "work",
     },
     {
       "key": "cut",
       "label": "Cut the short",
       "target": "cuts",
-      "timeout": 900
-    }
-  ]
+      "timeout": 900,
+    },
+  ],
 }
 ```
 
@@ -112,11 +112,27 @@ plugin needs no configuration file and no screen of its own:
 {
   "settings": [
     { "key": "channel", "type": "text", "label": "Channel", "default": "" },
-    { "key": "crf", "type": "number", "label": "Quality", "min": 0, "max": 51, "step": 1, "default": 20 },
+    {
+      "key": "crf",
+      "type": "number",
+      "label": "Quality",
+      "min": 0,
+      "max": 51,
+      "step": 1,
+      "default": 20,
+    },
     { "key": "hand", "type": "boolean", "label": "The pointing hand", "default": true },
-    { "key": "preset", "type": "choice", "label": "Preset", "default": "fast",
-      "options": [{ "value": "fast", "label": "Fast" }, { "value": "slow", "label": "Slow" }] }
-  ]
+    {
+      "key": "preset",
+      "type": "choice",
+      "label": "Preset",
+      "default": "fast",
+      "options": [
+        { "value": "fast", "label": "Fast" },
+        { "value": "slow", "label": "Slow" },
+      ],
+    },
+  ],
 }
 ```
 
@@ -160,9 +176,15 @@ When the user triggers a command, kilna runs the plugin again with a single
 {
   "command": "count",
   "target": "work",
-  "subject": { "id": "…", "title": "…", "kind": "song", "meta": {}, "bodies": { "lyrics": "…", "style": "…" } },
+  "subject": {
+    "id": "…",
+    "title": "…",
+    "kind": "song",
+    "meta": {},
+    "bodies": { "lyrics": "…", "style": "…" },
+  },
   "settings": { "channel": "Harbour Radio", "crf": 20 },
-  "language": "en"
+  "language": "en",
 }
 ```
 
@@ -174,20 +196,20 @@ none.
 work - for a `work`, a `cuts` or a `score` command - travels with everything a
 plugin would otherwise have to ask for back:
 
-| Field | What it holds |
-| --- | --- |
-| `bodies` | The latest version of each role, keyed by role. |
-| `ordinal` | The work's number among the works of its kind made from the same origin - the 2 of *Tide (short 2)*. `null` for a work made from nothing. |
-| `folder` | The work's [folder on disk](/kilna/guides/files-and-covers/#the-works-folder-on-disk), whole, when its kind names one - whether or not it is there yet. |
-| `file` | Its [finished file](/kilna/guides/files-and-covers/#the-finished-file): `state` (`found`, `chosen`, `chosenMissing`, `notYet`, `noRule`, `noFolder`), the kind's `rule`, the `relative` path inside the folder and the whole `path`. |
-| `shots` | The stretches it is spliced from, in order: `starts_at`, `ends_at`, `source_id`, `source_title`, and `path` - the donor's finished file, `null` when it has none, with `file_state` saying why. |
-| `donors` | What it was made from, each with `id`, `title`, `kind`, `folder` and `file`. |
-| `chain` | The titles up the chain "made from", nearest first: a short's clip, then the song. |
-| `origin` | What it is all made from - the song, for a short - as `id`, `title`, `kind`. |
-| `cover` | The picture it goes out under, a whole path, or `null`. |
-| `short` | For a `cuts` command on a work cut from another (v0.168): what it looks like and what its words are. `variant` - the key of the variant it wears; `look` - the space's [short style](/kilna/guides/the-short-style/) as that variant wears it, block by block, without its pictures; `layers` - the still layers the window drew, as PNG files in `dir`: `ground`, `header`, `blots` (each `file` with its corner `x`, `y` and how it drifts: `ax`, `ay`, `px`, `py`, `phase`, `kick`), `stamp` (`file`, `ghost`, `x`, `y`) and `sign` (`open`, `blink`); `karaoke` - `lines`, each a list of `{word, at, end}` in seconds of the recording the words were timed on, `audio` - that recording, and `offset` when the timings say it - or `null` when the short has no words. |
-| `files` | The files attached to it, oldest first (v0.148): each `kind`, its whole `path` and the `name` it arrived under - a track kept on its Files tab rather than in a folder. Before them, since v0.180, the files that only lie in its folder, of `kind` `folder`, the newest last and without what is in `candidates`: take the last one that suits. |
-| `axes` | For a `score` command only: the axes to judge along, as the work's kind names them - each with `key`, `label`, `weight`, `scale` and `kind`. |
+| Field     | What it holds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bodies`  | The latest version of each role, keyed by role.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `ordinal` | The work's number among the works of its kind made from the same origin - the 2 of _Tide (short 2)_. `null` for a work made from nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `folder`  | The work's [folder on disk](/kilna/guides/files-and-covers/#the-works-folder-on-disk), whole, when its kind names one - whether or not it is there yet.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `file`    | Its [finished file](/kilna/guides/files-and-covers/#the-finished-file): `state` (`found`, `chosen`, `chosenMissing`, `notYet`, `noRule`, `noFolder`), the kind's `rule`, the `relative` path inside the folder and the whole `path`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `shots`   | The stretches it is spliced from, in order: `starts_at`, `ends_at`, `source_id`, `source_title`, and `path` - the donor's finished file, `null` when it has none, with `file_state` saying why.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `donors`  | What it was made from, each with `id`, `title`, `kind`, `folder` and `file`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `chain`   | The titles up the chain "made from", nearest first: a short's clip, then the song.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `origin`  | What it is all made from - the song, for a short - as `id`, `title`, `kind`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `cover`   | The picture it goes out under, a whole path, or `null`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `short`   | For a `cuts` command on a work cut from another (v0.168): what it looks like and what its words are. `variant` - the key of the variant it wears; `look` - the space's [short style](/kilna/guides/the-short-style/) as that variant wears it, block by block, without its pictures; `layers` - the still layers the window drew, as PNG files in `dir`: `ground`, `header`, `blots` (each `file` with its corner `x`, `y` and how it drifts: `ax`, `ay`, `px`, `py`, `phase`, `kick`), `stamp` (`file`, `ghost`, `x`, `y`) and `sign` (`open`, `blink`); `karaoke` - `lines`, each a list of `{word, at, end}` in seconds of the recording the words were timed on, `audio` - that recording, and `offset` when the timings say it - or `null` when the short has no words. |
+| `files`   | The files attached to it, oldest first (v0.148): each `kind`, its whole `path` and the `name` it arrived under - a track kept on its Files tab rather than in a folder. Before them, since v0.180, the files that only lie in its folder, of `kind` `folder`, the newest last and without what is in `candidates`: take the last one that suits.                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `axes`    | For a `score` command only: the axes to judge along, as the work's kind names them - each with `key`, `label`, `weight`, `scale` and `kind`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 A cutter has what it needs in one call: the stretches and the file each comes
 out of, where to put what it makes, what the frame looks like with its layers
@@ -200,15 +222,15 @@ the [Tools screen](/kilna/guides/rendering-a-video/#from-files-on-disk-the-tools
 runs the simple-video plugin's `render` and `analyze_audio` this way. The
 subject is shaped as a work's, so a plugin reads it as it reads any work:
 
-| Field | What it holds |
-| --- | --- |
-| `cover` | The picture chosen, whole. |
-| `file` | The track chosen, as `{ "path": "…" }`. |
-| `meta` | What the screen set - the simple video's timeline under `simple_video`. |
-| `title` | The track's name without its ending. |
-| `files`, `donors` | Empty. |
-| `id`, `kind`, `folder` | The work the result goes into, when it goes into one: its folder, as a run on the work itself would have. |
-| `save_as` | The file the result goes into, whole, when it goes into a file rather than a work - with `folder` and `title` its folder and its name, for a plugin that does not know `save_as`. |
+| Field                  | What it holds                                                                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cover`                | The picture chosen, whole.                                                                                                                                                        |
+| `file`                 | The track chosen, as `{ "path": "…" }`.                                                                                                                                           |
+| `meta`                 | What the screen set - the simple video's timeline under `simple_video`.                                                                                                           |
+| `title`                | The track's name without its ending.                                                                                                                                              |
+| `files`, `donors`      | Empty.                                                                                                                                                                            |
+| `id`, `kind`, `folder` | The work the result goes into, when it goes into one: its folder, as a run on the work itself would have.                                                                         |
+| `save_as`              | The file the result goes into, whole, when it goes into a file rather than a work - with `folder` and `title` its folder and its name, for a plugin that does not know `save_as`. |
 
 Nothing a run on files returns under `meta` is kept: there is no row to keep
 it in. It is handed back to the window, which reads a measure from it.
@@ -219,7 +241,7 @@ exiting:
 ```jsonc
 {
   "meta": { "word_count": 214 },
-  "message": "214 words"
+  "message": "214 words",
 }
 ```
 
@@ -267,14 +289,14 @@ exiting:
   where they are until the person chooses; kilna copies the one picked.
 - `quota` — what the run spent of its service's allowance (v0.155). Optional.
   `used` and `unit` (`{ "used": 10, "left": 490, "limit": 500, "unit":
-  "credits" }`), `left` when the service says, `limit` (v0.178) when the
+"credits" }`), `left` when the service says, `limit` (v0.178) when the
   plugin knows what the plan allows in a month - from the service, or from a
   setting of its own. The window says it, and since v0.158 kilna sums `used`
   over the month on this machine and keeps the last `left`: **Settings →
-  Plugins** shows *This month: 15 credits spent, 485 left* under the plugin.
+  Plugins** shows _This month: 15 credits spent, 485 left_ under the plugin.
   A new month, or another unit, starts the count again. A `limit` is the
   plan's, not the month's: it is kept into the next month, and the count is
-  said against it - *This month: 12 / 60 downloads*, with a bar - on the
+  said against it - _This month: 12 / 60 downloads_, with a bar - on the
   dashboard and on every collection too, beside the works a batch would
   spend it on.
 - `error` — set this instead of the above to report failure without needing a
@@ -298,11 +320,11 @@ error.
 While it runs (v0.178), the batch's dialog gives every work its line:
 waiting, running with the last `progress` line the plugin wrote about it, done,
 or failed with why. The dashboard's **Running now** says the same batch as one
-line - *Render the videos · 2 of 5 · ≈1m left* - reckoning the time left from
+line - _Render the videos · 2 of 5 · ≈1m left_ - reckoning the time left from
 how long the works that ended took.
 
-The catalogue's **Media** chips - *Ready for a video*, *No audio*, *No cover*,
-*Ready to go out* - pick the works a batch is for: what holds a track and a
+The catalogue's **Media** chips - _Ready for a video_, _No audio_, _No cover_,
+_Ready to go out_ - pick the works a batch is for: what holds a track and a
 cover and no video yet is what a render makes, and what holds its video is
 ready to go out. They read what is attached to
 each work, its chosen cover and the files of its folder, and count only what
@@ -355,14 +377,14 @@ kilna asks for six commands through the ordinary [`run`](#running-a-command-run)
 each with `"target": "storage"` and a `subject` of its own. Paths in the cloud
 start with `/`, use `/` between steps and are in Unicode NFC:
 
-| `command` | `subject`                     | What the plugin does                                       |
-| --------- | ----------------------------- | ---------------------------------------------------------- |
-| `put`     | `local`, `remote`, `size`     | Sends the file at `local` to `remote`, replacing nothing   |
-| `get`     | `remote`, `local`, `size`     | Writes the file at `remote` to `local`, exactly that name  |
-| `list`    | `remote`                      | Lists everything under the folder `remote`, at every depth |
-| `stat`    | `remote`                      | Says whether `remote` is there, and its size               |
-| `remove`  | `remote`                      | Deletes `remote` - into the service's bin, if it has one   |
-| `cancel`  | `command`, `subject`          | Calls off a `put` or `get` kilna stopped, named by both    |
+| `command` | `subject`                 | What the plugin does                                       |
+| --------- | ------------------------- | ---------------------------------------------------------- |
+| `put`     | `local`, `remote`, `size` | Sends the file at `local` to `remote`, replacing nothing   |
+| `get`     | `remote`, `local`, `size` | Writes the file at `remote` to `local`, exactly that name  |
+| `list`    | `remote`                  | Lists everything under the folder `remote`, at every depth |
+| `stat`    | `remote`                  | Says whether `remote` is there, and its size               |
+| `remove`  | `remote`                  | Deletes `remote` - into the service's bin, if it has one   |
+| `cancel`  | `command`, `subject`      | Calls off a `put` or `get` kilna stopped, named by both    |
 
 Each answers on stdout as any command does, with what it found under
 `entries`:
@@ -371,8 +393,8 @@ Each answers on stdout as any command does, with what it found under
 {
   "entries": [
     { "path": "/Channels/Dusk/2026-12/take.wav", "size": 48211022 },
-    { "path": "/Channels/Dusk/2026-12", "folder": true }
-  ]
+    { "path": "/Channels/Dusk/2026-12", "folder": true },
+  ],
 }
 ```
 
@@ -391,10 +413,11 @@ the size agrees, so a download cut short never stands as the file.
 A transfer may take a long time: kilna allows ten minutes plus a quarter of a
 megabyte a second, so a stop by the clock means something is wrong, not that
 the uplink is slow. Say how far along you are on stderr as any command does
+
 - the bar on the file's tile fills from it. Transfers go one at a time, in the
-order asked, and the queue survives a restart: a plugin may be asked to send
-a file again that it already has, and should replace it only when asked to
-`remove` first.
+  order asked, and the queue survives a restart: a plugin may be asked to send
+  a file again that it already has, and should replace it only when asked to
+  `remove` first.
 
 **A stopped transfer is called off with you.** When kilna stops a `put` or a
 `get` - the person pressed Stop, or the clock ran out - it ends your process
@@ -402,8 +425,18 @@ and then runs you once more with `cancel`, handing over the command it
 stopped and that command's subject:
 
 ```jsonc
-{ "command": "cancel", "target": "storage",
-  "subject": { "command": "get", "subject": { "remote": "/Channels/Dusk/take.wav", "local": "C:\\Channels\\Dusk\\take.wav.part", "size": 48211022 } } }
+{
+  "command": "cancel",
+  "target": "storage",
+  "subject": {
+    "command": "get",
+    "subject": {
+      "remote": "/Channels/Dusk/take.wav",
+      "local": "C:\\Channels\\Dusk\\take.wav.part",
+      "size": 48211022,
+    },
+  },
+}
 ```
 
 A plugin whose transfers end with its process answers `{}`. One whose
@@ -428,8 +461,15 @@ six and no more.
 a small one for the file's tile, a large one when the file is opened.
 
 ```jsonc
-{ "command": "picture", "target": "storage",
-  "subject": { "remote": "/Channels/Dusk/v1/scenes/raven.png", "size": "thumb", "local": "C:\\…\\media\\cloud\\3f2a….jpg.part" } }
+{
+  "command": "picture",
+  "target": "storage",
+  "subject": {
+    "remote": "/Channels/Dusk/v1/scenes/raven.png",
+    "size": "thumb",
+    "local": "C:\\…\\media\\cloud\\3f2a….jpg.part",
+  },
+}
 ```
 
 `size` is `thumb` - MEGA's is a square of 200 px - or `preview`, up to
@@ -455,7 +495,7 @@ puts a release out on its platform (v0.224). It says so in its manifest,
 beside or instead of its commands:
 
 ```jsonc
-"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links", "numbers", "comments", "reply"] }
+"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links", "numbers", "comments", "reply", "pins"] }
 ```
 
 kilna never names a platform. A door of the profile - a kind of release, such
@@ -466,17 +506,18 @@ has a "Put out on YouTube…" button, which shows what goes before it goes.
 kilna asks through the ordinary [`run`](#running-a-command-run), with
 `"target": "publish"`:
 
-| `command` | `subject`    | What the plugin does                                                 |
-| --------- | ------------ | -------------------------------------------------------------------- |
-| `publish` | the step     | Puts the release out, and says where it went                         |
-| `sign_in` | `{}`         | Signs a person in to the platform for the open space, in a browser    |
-| `check`   | `{}`         | Says which account the open space is signed in as, and that it works |
-| `links`   | the releases | Finds the releases on the platform that have no link yet (v0.226)    |
-| `numbers` | the releases | Reads how the releases that are out did there (v0.227)               |
-| `comments` | the releases | Reads what the audience wrote under them (v0.228)                  |
-| `reply`   | one comment  | Posts the answer written in kilna under it (v0.228)                  |
+| `command`  | `subject`    | What the plugin does                                                 |
+| ---------- | ------------ | -------------------------------------------------------------------- |
+| `publish`  | the step     | Puts the release out, and says where it went                         |
+| `sign_in`  | `{}`         | Signs a person in to the platform for the open space, in a browser   |
+| `check`    | `{}`         | Says which account the open space is signed in as, and that it works |
+| `links`    | the releases | Finds the releases on the platform that have no link yet (v0.226)    |
+| `numbers`  | the releases | Reads how the releases that are out did there (v0.227)               |
+| `comments` | the releases | Reads what the audience wrote under them (v0.228)                    |
+| `reply`    | one comment  | Posts the answer written in kilna under it (v0.228)                  |
+| `pins`     | the releases | Looks for their pinned comments, and puts up the chosen (v0.229)     |
 
-`sign_in`, `check`, `links`, `numbers`, `comments` and `reply` are asked only when `offers` names them. The step is the
+`sign_in`, `check`, `links`, `numbers`, `comments`, `reply` and `pins` are asked only when `offers` names them. The step is the
 release as the outgoing tool shows it to an agent: the `release` with its
 `meta`, `work_title`, the `file` the door takes, the chosen `cover`, the
 `fields` with what each holds, the `door_links` a link of it looks like, and
@@ -485,11 +526,21 @@ them, and `at`, the same moment as an instant in UTC, with summer time
 already counted. A release with no day has no `at`: put it out now.
 
 ```jsonc
-{ "command": "publish", "target": "publish",
-  "subject": { "release": { "id": "…", "meta": {} }, "work_title": "Dusk", "file": "C:\\…\\dusk.mp4",
-               "at": "2027-02-02T21:00:00Z", "fields": [{ "key": "title", "value": "Dusk" }] },
-  "folders": { "machine": "C:\\…\\plugin-data\\kilna-plugin-youtube",
-               "space": "C:\\…\\plugin-data\\kilna-plugin-youtube\\spaces\\studio" } }
+{
+  "command": "publish",
+  "target": "publish",
+  "subject": {
+    "release": { "id": "…", "meta": {} },
+    "work_title": "Dusk",
+    "file": "C:\\…\\dusk.mp4",
+    "at": "2027-02-02T21:00:00Z",
+    "fields": [{ "key": "title", "value": "Dusk" }],
+  },
+  "folders": {
+    "machine": "C:\\…\\plugin-data\\kilna-plugin-youtube",
+    "space": "C:\\…\\plugin-data\\kilna-plugin-youtube\\spaces\\studio",
+  },
+}
 ```
 
 **Keep a space's sign-in in its own folder.** Every call is handed two folders
@@ -503,8 +554,10 @@ on this machine.
 `publish` answers with where the release went, under `released`:
 
 ```jsonc
-{ "released": { "url": "https://youtu.be/abc123", "out_on": "2027-02-02" },
-  "meta": { "video": "abc123" } }
+{
+  "released": { "url": "https://youtu.be/abc123", "out_on": "2027-02-02" },
+  "meta": { "video": "abc123" },
+}
 ```
 
 `out_on` is the day it is out; leave it out for a release booked to go out
@@ -545,9 +598,18 @@ under `left`, in your own words. kilna keeps nothing until the person ticks
 what is right; give `out_on` only for what is out.
 
 ```jsonc
-{ "links": [{ "release": "…", "url": "https://youtu.be/abc123", "out_on": "2026-12-03",
-              "title": "Dusk (Live)", "note": "out a day after its plan" }],
-  "left": [{ "title": "Dawn", "why": "two videos of that title, neither on its day" }] }
+{
+  "links": [
+    {
+      "release": "…",
+      "url": "https://youtu.be/abc123",
+      "out_on": "2026-12-03",
+      "title": "Dusk (Live)",
+      "note": "out a day after its plan",
+    },
+  ],
+  "left": [{ "title": "Dawn", "why": "two videos of that title, neither on its day" }],
+}
 ```
 
 `numbers` is handed `{ "releases": [...] }` too: the releases that are out
@@ -560,8 +622,10 @@ beside the earlier readings, and names your plugin as where it came from; a
 key it does not know is dropped. Say what you could not read under `left`.
 
 ```jsonc
-{ "numbers": [{ "release": "…", "values": { "views": 1520, "likes": 31, "watch_hours": 12.4 } }],
-  "left": [{ "title": "Dawn", "why": "no longer on the channel", "release": "…" }] }
+{
+  "numbers": [{ "release": "…", "values": { "views": 1520, "likes": 31, "watch_hours": 12.4 } }],
+  "left": [{ "title": "Dawn", "why": "no longer on the channel", "release": "…" }],
+}
 ```
 
 `comments` is handed `{ "releases": [...], "since": "2027-01-12", "open": ["…"] }`:
@@ -572,14 +636,29 @@ of the threads you read that still wait for an answer. Answer under
 you found again: each with its `id` on the platform, its `release` when it
 is under one you were handed, its `author`, `body` as plain text, `at` as an
 instant, its `url`, and the channel's own latest answer under it as `reply`.
-Leave out the channel's own comments. kilna keeps what you read at once: a
-thread it has not met becomes a comment - answered when it has a `reply` -
-and one still waiting takes the answer the channel gave it there.
+Name the `channel` it was written on, as the platform calls it: kilna files
+it under the word the person uses for that channel (v0.229). Say `rough`
+when its day is a reckoning - a page that says "3 weeks ago": a comment the
+person pasted in before keeps its own day over it. Leave out the channel's
+own comments. kilna keeps what you read at once: a thread it has not met
+becomes a comment - answered when it has a `reply` - and one still waiting
+takes the answer the channel gave it there.
 
 ```jsonc
-{ "comments": [{ "id": "Ugx…", "release": "…", "author": "@ann", "body": "Love it",
-                 "at": "2027-01-12T09:30:00Z", "url": "https://www.youtube.com/watch?v=abc123&lc=Ugx…",
-                 "reply": "Thank you!" }] }
+{
+  "comments": [
+    {
+      "id": "Ugx…",
+      "release": "…",
+      "author": "@ann",
+      "body": "Love it",
+      "at": "2027-01-12T09:30:00Z",
+      "url": "https://www.youtube.com/watch?v=abc123&lc=Ugx…",
+      "reply": "Thank you!",
+      "channel": "Dusk Radio",
+    },
+  ],
+}
 ```
 
 `reply` is handed `{ "comment": { "id": "Ugx…", "url": "…", "body": "…" }, "text": "…" }`:
@@ -591,11 +670,53 @@ answered. Say a failure with `error` only when nothing went up.
 { "posted": { "id": "Ugx….Ugz…", "url": "https://www.youtube.com/watch?v=abc123&lc=Ugx…" } }
 ```
 
+`pins` is asked twice (v0.229). First it is handed `{ "releases": [...] }`,
+the releases that are out through you, and looks: write nothing. Answer
+under `pins` with each release whose pinned comment is not up as its words
+now say it - `post` when the channel has no comment there, `change` when it
+has one that says something else, with that one's `comment` id and its
+words as `was` - and the ones `found` saying the words already. Read the
+words from a field your settings name. A found one carries `meta`: what you
+keep of its release, whole, as `publish` returns it, which kilna keeps
+under your name - so a later look knows the comment you put up and passes
+over a release whose words did not change. Say what you could not look at
+under `left`: a video not public yet, one on another channel.
+
+```jsonc
+{
+  "pins": [
+    { "release": "…", "how": "post", "text": "Listen loud." },
+    {
+      "release": "…",
+      "how": "change",
+      "text": "New words.",
+      "comment": "Ugy…",
+      "was": "Old words.",
+    },
+    {
+      "release": "…",
+      "how": "found",
+      "text": "Thank you.",
+      "comment": "Ugz…",
+      "meta": { "video": "abc123", "pin": { "id": "Ugz…", "text": "Thank you." } },
+    },
+  ],
+  "left": [{ "title": "Dawn", "why": "not public yet", "release": "…" }],
+}
+```
+
+Then it is handed the same releases and `act`: the ones the person chose,
+each `{ "release", "how", "comment" }` as you said them. Put each up or change
+it, and answer with it `posted` or `changed`, its `comment`, `url` and
+`meta`. kilna keeps every `meta` as one gesture. A failure that stops the
+rest - the allowance spent - goes under `left` for each one not put up, so
+what did go up is kept.
+
 A `publish` is allowed ten minutes, a quarter of a megabyte a second of its
 file, and ten minutes more for the platform to take the file in. A `sign_in`
 is allowed ten minutes, a `check` two, `links` five, `numbers` and
 `comments` thirty - time to read each release's page when the platform's
-API refuses - and a `reply` two. Say how far along you are on stderr,
+API refuses - a `reply` two, and `pins` fifteen. Say how far along you are on stderr,
 as any command does; the bar in the release's dialog fills from it.
 
 ## How metadata is merged
@@ -622,7 +743,7 @@ output is discarded. kilna keeps working while a plugin runs.
 While it runs, a plugin may write lines of JSON to **stderr**:
 
 ```jsonc
-{"progress": 0.4, "message": "cutting 2 of 3"}
+{ "progress": 0.4, "message": "cutting 2 of 3" }
 ```
 
 Both fields are optional. `progress` runs from 0 to 1 and is drawn as a bar

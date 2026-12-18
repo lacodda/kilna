@@ -12,6 +12,7 @@ import { ShiftDialog, type ShiftStart } from '@/features/calendar/ShiftDialog'
 import { TimeOffDialog, type TimeOffStart } from '@/features/calendar/TimeOffDialog'
 import type { CalendarActions } from '@/features/calendar/useCalendarActions'
 import { FindLinks } from '@/features/releases/FindLinks'
+import { PostPins } from '@/features/releases/PostPins'
 import { PublishQueue } from '@/features/releases/PublishQueue'
 import { StudioPack } from '@/features/releases/StudioPack'
 
@@ -30,6 +31,7 @@ export type CalendarDialog =
   | { kind: 'putOut'; workIds: readonly string[] }
   | { kind: 'queue'; publisher: Publisher; releases: readonly ScheduledRelease[] }
   | { kind: 'links'; publisher: Publisher }
+  | { kind: 'pins'; publisher: Publisher }
   | null
 
 interface Props {
@@ -165,6 +167,9 @@ export function CalendarDialogs({
       )}
       {dialog?.kind === 'links' && (
         <FindLinks publisher={dialog.publisher} onClose={() => close('links')(false)} />
+      )}
+      {dialog?.kind === 'pins' && (
+        <PostPins publisher={dialog.publisher} onClose={() => close('pins')(false)} />
       )}
 
       {/* Always asked, unlike the single release's button: this replaces the

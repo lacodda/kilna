@@ -54,6 +54,10 @@ pub struct ReadThread {
     pub url: Option<String>,
     /// The channel's own answer there.
     pub reply: Option<String>,
+    /// The word it is filed under: the channel it was written on.
+    pub channel: String,
+    /// Its day is a reckoning, not the platform's record.
+    pub rough: bool,
 }
 
 /// What a read of a platform's comments changed.
@@ -71,22 +75,18 @@ pub struct Heard {
     pub linked: u32,
 }
 
-/// Keep what `source` read of its platform's comments, filed under
-/// `channel`, in one unit: one undo takes the whole read back.
+/// Keep what `source` read of its platform's comments, each filed under its
+/// channel, in one unit: one undo takes the whole read back.
 ///
 /// A thread not met before becomes a comment - posted when the channel
 /// answered it there - unless one comment typed or pasted in before says
 /// its words under its work: that one is tied to it, and takes the
-/// platform's words and day. One met before takes what changed there: the
+/// platform's words, and its day unless the platform's is a reckoning and
+/// the person gave one (v0.229). One met before takes what changed there: the
 /// answer the channel gave it, words the viewer edited. A comment the
 /// person archived is left as it is: it was set aside here, whatever
 /// happens there.
-pub fn keep_threads(
-    conn: &Connection,
-    source: &str,
-    channel: &str,
-    threads: &[ReadThread],
-) -> Result<Heard> {
+pub fn keep_threads(conn: &Connection, source: &str, threads: &[ReadThread]) -> Result<Heard> {
     crate::db::unit::atomically(conn, |conn| {
         let profile_id = super::active_profile_id(conn)?;
         let mut heard = Heard::default();
@@ -114,7 +114,10 @@ pub fn keep_threads(
                     if pasted.body != thread.body {
                         patch.body = Some(thread.body.clone());
                     }
-                    if thread.day.is_some() && thread.day != pasted.commented_on {
+                    // A page's "3 weeks ago" is no better than the day the
+                    // person gave it from a screenshot.
+                    let reckoned = thread.rough && pasted.commented_on.is_some();
+                    if thread.day.is_some() && thread.day != pasted.commented_on && !reckoned {
                         patch.commented_on = Some(thread.day.clone());
                     }
                     if pasted.work_id.is_none() && thread.work_id.is_some() {
@@ -131,7 +134,7 @@ pub fn keep_threads(
                 create(
                     conn,
                     NewComment {
-                        channel: channel.to_owned(),
+                        channel: thread.channel.clone(),
                         body: thread.body.clone(),
                         work_id: thread.work_id.clone(),
                         author: thread.author.clone(),

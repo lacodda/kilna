@@ -328,3 +328,62 @@ fn a_comment_pasted_in_before_is_tied_to_its_thread_not_kept_twice() {
             .is_some()
     );
 }
+
+#[test]
+fn a_comment_is_filed_under_its_channel_and_a_reckoned_day_keeps_the_persons() {
+    let (conn, profile_id) = space();
+    let dawn = out(&conn, &profile_id, "Dawn", "2027-01-10");
+    // The person files comments under the channel's name, in their own case.
+    let pasted = actions::comment::create(
+        &conn,
+        NewComment {
+            channel: "Night Radio".into(),
+            body: "Such a warm sound in the second half".into(),
+            commented_on: Some("2027-01-03".into()),
+            ..NewComment::default()
+        },
+    )
+    .unwrap();
+    let items = items(&conn);
+
+    let read = heard(
+        &conn,
+        &items,
+        PLUGIN,
+        "YouTube",
+        outcome(json!({ "comments": [
+            { "id": "t1", "release": dawn.id, "body": "Such a warm sound in the second half",
+              "at": "2027-01-12T00:00:00Z", "channel": "night radio", "rough": true },
+            { "id": "t2", "release": dawn.id, "body": "First!",
+              "at": "2027-01-12T00:00:00Z", "channel": "NIGHT RADIO", "rough": true },
+            { "id": "t3", "release": dawn.id, "body": "No channel said", "at": "2027-01-12T00:00:00Z" },
+            { "id": "t4", "release": dawn.id, "body": "Another channel's", "channel": " Morning Show " }
+        ] })),
+    )
+    .unwrap();
+
+    assert_eq!((read.linked, read.new), (1, 3));
+    let tied = comment::get(&conn, &pasted.id).unwrap().unwrap();
+    assert_eq!(
+        tied.commented_on.as_deref(),
+        Some("2027-01-03"),
+        "a page's reckoning is no better than the person's day"
+    );
+    assert_eq!(tied.channel, "Night Radio", "the person's word stays");
+    let first = read_from(&conn, &profile_id, "t2");
+    assert_eq!(
+        first.channel, "Night Radio",
+        "the word the person files that channel's comments under"
+    );
+    assert_eq!(
+        first.commented_on.as_deref(),
+        Some("2027-01-12"),
+        "a new one takes the reckoning: there is no other"
+    );
+    assert_eq!(
+        read_from(&conn, &profile_id, "t3").channel,
+        "YouTube",
+        "the platform's name when the plugin names no channel"
+    );
+    assert_eq!(read_from(&conn, &profile_id, "t4").channel, "Morning Show");
+}

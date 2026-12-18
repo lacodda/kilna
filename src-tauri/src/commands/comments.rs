@@ -95,8 +95,7 @@ pub struct CommentsRead {
 }
 
 /// Read what the audience wrote under the open space's releases that are out
-/// through `executable`, and keep it under the channel the plugin's
-/// platform is.
+/// through `executable`, and keep it under the channel it was written on.
 ///
 /// The space is let go while the plugin runs, and the run is followed under
 /// the `run` id the window gave; what it read is kept only in the space it
@@ -160,6 +159,8 @@ fn heard(
     service: &str,
     outcome: Outcome,
 ) -> Result<CommentsRead> {
+    let profile_id = active(conn)?;
+    let mut words: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     let mut threads = Vec::new();
     for one in outcome.comments {
         if one.id.trim().is_empty() || one.body.trim().is_empty() {
@@ -190,6 +191,23 @@ fn heard(
             .and_then(|at| at.get(..10))
             .filter(|day| comment::is_day(day))
             .map(str::to_owned);
+        // Under the channel it was written on, in the word the person files
+        // that channel's comments under - the platform's name when the
+        // plugin names none.
+        let word = one
+            .channel
+            .as_deref()
+            .map(str::trim)
+            .filter(|word| !word.is_empty())
+            .unwrap_or(service);
+        let channel = match words.get(word) {
+            Some(known) => known.clone(),
+            None => {
+                let known = comment::channel_called(conn, &profile_id, word)?;
+                words.insert(word.to_owned(), known.clone());
+                known
+            }
+        };
         threads.push(ReadThread {
             remote_id: one.id.trim().to_owned(),
             work_id,
@@ -198,15 +216,16 @@ fn heard(
             day,
             url: one.url,
             reply: one.reply,
+            channel,
+            rough: one.rough,
         });
     }
-    let channel = comment::channel_called(conn, &active(conn)?, service)?;
     let Heard {
         new,
         answered,
         edited,
         linked,
-    } = actions::comment::keep_threads(conn, executable, &channel, &threads)?;
+    } = actions::comment::keep_threads(conn, executable, &threads)?;
     Ok(CommentsRead {
         releases: items.len(),
         new,

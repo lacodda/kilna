@@ -50,7 +50,7 @@ into its title field where that was empty, and was kept beside it as
 The song's last door, the audio release, came off it too. The first time a
 workspace opened on v0.86, every audio release planned on a song moved onto
 the song's **Audio** work - one already made from it, a video named after the
-song and the audio release (*"Harbour lights — audio release"*), which became
+song and the audio release (_"Harbour lights — audio release"_), which became
 an Audio work keeping its versions and releases, or a new one titled as the
 song - going out through YouTube from there, with every day, link and word it
 had. Clips named the way kilna names them and made before a link could say so
@@ -166,8 +166,8 @@ two days" on shorts alone. **Settings → Profile → Monthly goals** says what 
 month is held to: so many releases of a tier, so many of a kind of work
 ([`rhythm.monthly`](/kilna/reference/profile-document/#rhythm)). A release
 counts by the tier it carries and by the kind of its work, planned or already
-out, and the whole month is counted, the days gone by with it: *November: 2
-releases of the tier "Strong" short of the month's goal*. This month and the
+out, and the whole month is counted, the days gone by with it: _November: 2
+releases of the tier "Strong" short of the month's goal_. This month and the
 next are looked at.
 
 ### A plan from a spreadsheet
@@ -227,7 +227,7 @@ day. kilna started again opens on today.
 - **Month** asks "is that week empty". Weeks start on Monday in every
   language, and only the weeks the month touches are drawn, with the
   neighbouring days on a quieter ground at either end. A day that has no room
-  for all it holds folds the rest into a count — *3 more* — that opens the
+  for all it holds folds the rest into a count — _3 more_ — that opens the
   day in place. The month is one stop for <kbd>Tab</kbd>: the arrows walk its
   days, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> turn it, and <kbd>Tab</kbd>
   from a day goes into that day's releases.
@@ -238,8 +238,8 @@ day. kilna started again opens on today.
   at either end, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> turn a week.
 - **Agenda** is the month as a list. Each day with something on it gets a
   heading — today always does — with every release under it, and the days
-  between fold into one line that says how many: *4 days with nothing
-  planned · Sep 16 – Sep 19*. A run of [closed days](#time-off) folds into a
+  between fold into one line that says how many: _4 days with nothing
+  planned · Sep 16 – Sep 19_. A run of [closed days](#time-off) folds into a
   line of its own, by its name, so a gap the plan should fill does not read
   like days nobody meant to fill. Releases are dropped on a day's heading;
   the folded lines are for reading.
@@ -251,7 +251,7 @@ the kind of release — and its cover and stage where the day is wide enough.
 The title comes first: on a narrow day - a month on a small window - the chip
 is all title, and a gap in its readiness or a repeat is a dot in its colour;
 the glyphs come back where the day is wider.
-Hover it for the whole of it: the kind of the work as well — *Video*, *Song* —
+Hover it for the whole of it: the kind of the work as well — _Video_, _Song_ —
 once the profile has more than one, because two kinds of work may ship the
 same kind of release under the same glyph, and a video's YouTube release
 should not read as a song's audio release. The dashboard's week says the same
@@ -307,8 +307,8 @@ work" question shares - a box for the name, the kinds as chips, the stage
 beside each row - for the day it was pressed on. The work under the highlight
 is asked about before it is picked: if its song would say a rare word within
 the [guard's](/kilna/guides/the-guard-of-repeats/) window of a song out or
-booked near that day, the foot of the list says so - *Too close: пульсар — in
-"Tide", out Sep 20*. It is a warning; Enter books it all the same.
+booked near that day, the foot of the list says so - _Too close: пульсар — in
+"Tide", out Sep 20_. It is a warning; Enter books it all the same.
 
 ## Ready marks
 
@@ -329,8 +329,8 @@ not go out without a picture, and the fields it cannot go out with empty, a
 title or a description. Studio asks a clip for a cover, a title and a
 description, a streaming release for a cover and a title, and a short for a
 title alone: YouTube takes a frame of a short when nobody gives it a
-picture. What the place does not ask for is not counted: *not asked* and
-*missing* are different answers, and only the second one blocks a release.
+picture. What the place does not ask for is not counted: _not asked_ and
+_missing_ are different answers, and only the second one blocks a release.
 See [what a place needs](/kilna/reference/profile-document/#what-a-place-needs-before-it-goes-out);
 the boxes are ticked in **Settings → Profile**, under each kind's release
 kinds.
@@ -343,7 +343,7 @@ a field to its box right below, a version to the Versions tab, the score to
 the Score tab, the cover to the Cover tab (to Files for a kind that builds no
 cover of its own). The dashboard's cards for releases that are close and not
 ready open on the same tab. The release's own row counts the gaps -
-*Missing: 2* - and leaves naming them to the checklist under it; a pointer
+_Missing: 2_ - and leaves naming them to the checklist under it; a pointer
 resting on the count reads the names.
 
 **The colour belongs to the deadline, not to the gap.** The same missing
@@ -387,7 +387,7 @@ pane and its title travels beside the pointer.
 
 **A day already holding something says so** while a release hovers over it, and
 the drop goes through anyway. It is a note about what is there, not a warning
-about what will fail. A [closed day](#time-off) says so too — *Closed: Away* —
+about what will fail. A [closed day](#time-off) says so too — _Closed: Away_ —
 and takes the release all the same.
 
 **A day speaks once the pointer rests on it** (v0.111) - a sixth of a second -
@@ -430,7 +430,7 @@ clearing the date drops it, and pinning a release that holds no date is
 refused.
 
 **A week or a month at once.** The calendar's menu (**⋯** in the head) has
-**Keep every date this week** — or *this month*, in the month and the agenda —
+**Keep every date this week** — or _this month_, in the month and the agenda —
 and **Free every date** beside it. It pins every planned release of the period
 on screen in one step: the month's own days, never the neighbouring days that
 fill its weeks. A date already kept keeps the moment it was kept, what already
@@ -480,7 +480,7 @@ Every day is shown before anything is made: a floating day dashed, a day off
 and a day something already stands on struck through and passed over.
 
 **Make** then makes, as one change an undo takes back whole, a collection
-for each month - of the kind you pick, *Music channel* gives *Month pack*,
+for each month - of the kind you pick, _Music channel_ gives _Month pack_,
 meant to hold the rhythm's target; one of that title already there is used -
 and a draft of the kind you pick for each day, at the first stage with
 nothing written, [planned](#planned-slots) on its day. A draft has no folder
@@ -526,7 +526,7 @@ Each release goes out at its own place: one batch may hold a clip for
 YouTube and a track for a streaming service, and every step is headed by the
 place it is for (v0.180 - before, the walk was YouTube's alone). What the
 place is handed - the video or the track - is set under its kind in **Settings ->
-Profile**, *The file handed over*, and what its links look like is in
+Profile**, _The file handed over_, and what its links look like is in
 [the profile](/kilna/reference/profile-document/#what-a-release-goes-out-as).
 The steps come in the order the releases go out; the works left out are named
 at the end with why: no release is planned, it is already out, its video or
@@ -566,8 +566,8 @@ with a link to somewhere else, is left for you to mark.
 
 A door can go out through a plugin instead of by hand (v0.224): the
 platform's own API, under your own account and your own quota - not a robot
-at its upload form. In **Settings -> Profile**, under the kind, *Goes out
-through* names the plugin for each door. A release of that door then has
+at its upload form. In **Settings -> Profile**, under the kind, _Goes out
+through_ names the plugin for each door. A release of that door then has
 **Put out on YouTube…** in its details, which shows what goes - the work, the
 moment, the file, the cover - and sends nothing until you press. The bar
 fills as the file goes, and **Stop** stops it. What comes back is recorded as
@@ -618,6 +618,20 @@ ticked; untick what is wrong, and **Keep** records the rest as one step, which
 one undo takes back. What it could not tell apart, or found with no release,
 is listed with why.
 
+**Pinned comments on YouTube** (v0.229). The comment a release's channel pins
+under its video is written in the release's **pinned** field, with its other
+words. **Pinned comments on YouTube…**, in the same menu and in **Settings ->
+Plugins**, looks under the videos of the releases that are out, and writes
+nothing: each pinned comment not up yet is **New**, and one whose words
+changed here since is a **Change** of the channel's comment there, shown
+with what it says now. One already up as written is counted and remembered.
+Untick what should not go, and **Put up** sends the rest - each costs 50 of
+the day's units. A changed comment keeps its pin. YouTube lets no program
+pin a comment, so each new one is listed with **Open to pin**: its menu
+there has **Pin**. A video not public yet takes no comment and waits for the
+next run, and one with several of the channel's comments under it is left
+to change in Studio, since YouTube does not say which of them is pinned.
+
 ## How a release did
 
 YouTube Studio's Advanced mode exports a table of every video - views,
@@ -660,7 +674,7 @@ Once there are numbers, the dashboard has **What worked**: the genres and the
 themes whose releases were watched more than usual, best first, with how many
 works that rests on - and **Plan the next month** beside them.
 
-*Usual* is the middle release of the same place: a short is watched ten times
+_Usual_ is the middle release of the same place: a short is watched ten times
 as often as a clip, and that says nothing of either. So `×2.5` means two and a
 half times the middle one, whatever the place. A place is compared once three
 of its releases have numbers, and a value is named once two works share it; a
@@ -682,7 +696,7 @@ Some days nothing should go out on: a holiday, a fortnight away, the week of
 a move. Close them as **time off** — from the calendar's menu (**Time off…**),
 or by right-clicking a day (**Close this day…**). A span has two ends, both
 inside it, and a name the calendar shows on every day it closes; one day is a
-span whose ends meet. Spans may overlap — *New Year* inside *Away* — and both
+span whose ends meet. Spans may overlap — _New Year_ inside _Away_ — and both
 stay true.
 
 A closed day is drawn hatched, its name beside the date, and in the agenda a
@@ -691,7 +705,7 @@ run of closed days is one line by its name.
 **It closes the days to the auto-layout, not to you.** The layout never plans
 anything onto a closed day, and a plan previewed before a day was closed is
 refused when you book it. Putting a release there by hand still works: the
-day says *Closed: Away* while the release hovers over it, and takes it.
+day says _Closed: Away_ while the release hovers over it, and takes it.
 
 **Closing a day moves nothing.** When a span you save closes days something is
 already planned on, kilna says how many and offers **Move them out** — a
@@ -772,14 +786,14 @@ what you paste into it:
 
 - **Where.** Each place of a kind knows what its addresses look like (the
   door's [`links`](/kilna/reference/profile-document/) in the profile), so a
-  Spotify link on an audio release planned for YouTube picks *Streaming*,
+  Spotify link on an audio release planned for YouTube picks _Streaming_,
   and a `youtube.com/shorts/` link picks the short. The most specific
   pattern wins; when two places match equally well - a premiere and an
   upload are both a watch page - nothing is picked rather than guessed.
 - **When.** A link whose path carries its day - `/2026/10/14/the-post`,
   `/posts/2026-10-14-the-post` - fills the day it went out.
 
-Either is said under its box, *Read from the link*, and fills only a box you
+Either is said under its box, _Read from the link_, and fills only a box you
 have not picked by hand. A release whose link was written before the mark
 opens with what that link says. The place is changed **as part of the
 mark**: one undo puts back the mark, the place and the title's tail
@@ -790,7 +804,7 @@ for and can be changed. Marks are often made after the fact - days later, or
 while entering something that shipped long ago - and a mark that could only
 ever say "now" made every late one quietly wrong.
 
-**A mark can be taken back.** *It did not go out* returns the release to
+**A mark can be taken back.** _It did not go out_ returns the release to
 planned and clears the day it shipped, leaving the work's
 [status](/kilna/guides/statuses/) to follow on its own. **The link is kept**:
 an undone mark is usually a mis-click or a release pulled after the fact, and
@@ -798,11 +812,11 @@ the address it was published under is the one part worth not retyping. Clearing
 it is a separate edit.
 
 **After the day, kilna asks** (v0.97). A release whose day has passed and
-that is still planned is a [finding](/kilna/guides/the-dashboard/) - *its day
-has passed and it is not marked out* - from the day after: it went out and
+that is still planned is a [finding](/kilna/guides/the-dashboard/) - _its day
+has passed and it is not marked out_ - from the day after: it went out and
 the mark is missing, or it did not and needs another day. A release out for
-two days with no link kept for it is another - *it went out, and no link is
-kept for it*. Both open the publication's overview, where the release is
+two days with no link kept for it is another - _it went out, and no link is
+kept for it_. Both open the publication's overview, where the release is
 marked and its link written; a dismissed one comes back only when the
 complaint changes, as a passed day moved to another day that passes.
 
@@ -828,13 +842,13 @@ the place the thing is actually being published.
 
 ### A title for the audience, and its tail
 
-A publication's own name is kilna's word for it — *Harbour lights (audio)* —
+A publication's own name is kilna's word for it — _Harbour lights (audio)_ —
 and the audience never sees it: Studio's title fields read **`{origin}`**,
 the title of the song the publication is made from, even for a short cut
 from the clip.
 
 A field may keep a **tail**: write one, and the title of an audio's YouTube
-release always ends with, say, *" (audio)"*, a clip's with none. Studio ships
+release always ends with, say, _" (audio)"_, a clip's with none. Studio ships
 no tail since v0.128 - a tail is a channel's own convention - and a space
 that had one keeps it. The release keeps it whoever writes
 the rest — you typing, the template, the assistant, an agent — and takes it
@@ -844,10 +858,9 @@ title stays empty. The tail is the field's `suffix` in
 
 A tail may also say that the release **opens its song**. The audio a song
 premieres with - the first of what was made from the song to go out, or the
-one booked for the earliest day - can go out as *Harbour lights (Song premiere
-2026)*, while an audio that follows its clip keeps the plain tail. The year is the
+one booked for the earliest day - can go out as _Harbour lights (Song premiere 2026)_, while an audio that follows its clip keeps the plain tail. The year is the
 year it goes out, and the words are those of the title's language: a title in
-Cyrillic letters takes *(Премьера песни 2026)*. kilna settles it again every
+Cyrillic letters takes _(Премьера песни 2026)_. kilna settles it again every
 time the release or one of its siblings is booked, moved, made, marked out or
 taken back - book the clip a day earlier and the audio's title loses the
 premiere; move the audio into January and the year changes. A short never
@@ -868,8 +881,8 @@ now. A title is counted to 100 characters, YouTube's own limit.
 
 A description that quotes the lyric — the audio's `{donor:lyrics}` — reads it
 as the public does: the capital vowels that mark stresses for the singer are
-lowered and every respelling you keep is put back (*МарсЭль* becomes
-*Марсель*). The same goes for what the assistant or an agent proposes for a
+lowered and every respelling you keep is put back (_МарсЭль_ becomes
+_Марсель_). The same goes for what the assistant or an agent proposes for a
 field. What you type into a field yourself is left as you typed it. See
 [Singing a text](/kilna/guides/singing-a-text/).
 
@@ -904,7 +917,7 @@ them, and no two releases running are built of the same moves. It reads the
 recent ones as shapes - how each opened, how long it was, whether it said
 what the song is about, how it ended, how its pinned comment was made - and
 takes another; the habits that give a machine away (the same skeleton every
-time, *this song is about...*, a favourite line in every pinned comment, the
+time, _this song is about..._, a favourite line in every pinned comment, the
 emoji in the same place) are named so it avoids them. The title is the song's
 name alone; the tail is kilna's. When the channel's card keeps pools of moves,
 assemblies and forms of a pinned comment, the method is handed a few of each
@@ -916,7 +929,7 @@ written yet are filled** at once - you asked for them. The ones you had already
 started are not touched: what the answer says about them waits under the
 release, each field beside what you wrote, to take one at a time or all
 together, or to turn down. A proposed field is shown with the tail the place
-adds, so a title that differs from yours only by *(audio)* or its premiere is
+adds, so a title that differs from yours only by _(audio)_ or its premiere is
 not offered as a change.
 
 Running it again on a release that already has words asks for **another
@@ -975,15 +988,15 @@ can offer.
 
 **The hour** is for the places that ask for one. While the box is empty, the
 release goes out at the usual hour of its kind on its day (the
-[rhythm](#the-rhythm-and-the-auto-layout)'s *usual hours*), and the line under
-the box says which - *Goes out at its usual hour, 08:00*. Typing an hour gives
+[rhythm](#the-rhythm-and-the-auto-layout)'s _usual hours_), and the line under
+the box says which - _Goes out at its usual hour, 08:00_. Typing an hour gives
 the release one of its own, which a rule changed later leaves alone. The hour
 is said in a **zone**:
 the first time you set one it is the zone this computer is in, and the
-**Zone** box beside it - type a city, *asun*, *mosc* - says whose clock it
+**Zone** box beside it - type a city, _asun_, _mosc_ - says whose clock it
 is on: the platform's, the audience's. When the release's zone is not this
-computer's, the box says the same moment on your clock - *06:00 on your
-clock*, with the day too when the hour crosses midnight. The zone is kept
+computer's, the box says the same moment on your clock - _06:00 on your
+clock_, with the day too when the hour crosses midnight. The zone is kept
 with the release, so it still means one moment when it is read elsewhere.
 
 A day's releases are listed in the order they go out - by the hour, its own or
