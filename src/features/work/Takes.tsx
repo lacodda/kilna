@@ -133,7 +133,7 @@ function TakeRow({
     <li
       className={cn(
         'flex flex-col gap-2 rounded-md border border-line px-3 py-2',
-        kept && 'bg-sunken',
+        kept && 'bg-softer',
       )}
       aria-label={take.label}
     >
