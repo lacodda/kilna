@@ -55,6 +55,15 @@ describe('a line of the history', () => {
     ).toBe('“Harbour” is held at “Strong”: the hook')
   })
 
+  it('says what an undo took back in words, a named gesture by its name', () => {
+    expect(sentence(line('undo.done', { action: 'undo.work.update' }), t, config)).toBe(
+      'Took back an edit to a work',
+    )
+    expect(sentence(line('undo.done', { action: 'undo.gesture.keepProposal' }), t, config)).toBe(
+      "Took back keeping the assistant's proposal",
+    )
+  })
+
   it('says a day as a date, and a key the profile no longer knows as itself', () => {
     const laid = sentence(
       line('layout.applied', { count: 2, from: '2026-12-01', to: '2026-12-07' }),
