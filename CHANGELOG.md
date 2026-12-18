@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.227.0] - 2026-12-18
+
+### Features
+- Read how a release did through its plugin
+
+### Testing
+- Read only the command files, not a command's tests
+
 ## [0.226.0] - 2026-12-18
 
 ### Bug Fixes
