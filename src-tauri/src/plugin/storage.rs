@@ -378,6 +378,26 @@ mod tests {
         (path, handed)
     }
 
+    /// A storage command against a fake plugin, run again while its script
+    /// is still "Text file busy": on Unix a test spawning a process in
+    /// parallel can hold the write descriptor of a script another test has
+    /// just written, and executing it in that window answers ETXTBSY - see
+    /// `plugin::tests::discovered`. Retried on that error alone, so a real
+    /// refusal still fails the test.
+    fn unbusy<T>(mut run: impl FnMut() -> Result<T>) -> Result<T> {
+        let mut attempt = run();
+        for _ in 0..50 {
+            match &attempt {
+                Err(error) if error.to_string().contains("Text file busy") => {
+                    std::thread::sleep(Duration::from_millis(20));
+                    attempt = run();
+                }
+                _ => break,
+            }
+        }
+        attempt
+    }
+
     /// A `get` that is stopped, by hand or by the clock: what it refused
     /// with, and what the plugin was handed last.
     fn stopped_get(by_hand: bool) -> (Error, Value) {
@@ -391,8 +411,8 @@ mod tests {
         };
         let cancel = AtomicBool::new(by_hand);
         let local = dir.path().join("take.wav.part");
-        let refused = keeper
-            .get(
+        let refused = unbusy(|| {
+            keeper.get(
                 "/Channels/Dawn Chorus/take.wav",
                 &local,
                 6,
@@ -402,7 +422,8 @@ mod tests {
                     on_progress: &mut |_| {},
                 },
             )
-            .expect_err("a stopped transfer is no transfer");
+        })
+        .expect_err("a stopped transfer is no transfer");
         let last = serde_json::from_str(&std::fs::read_to_string(handed).unwrap()).unwrap();
         (refused, last)
     }
@@ -439,16 +460,18 @@ mod tests {
             language: Some("ru"),
         };
         let cancel = AtomicBool::new(false);
-        let sent = keeper.put(
-            Path::new("take.wav"),
-            "Channels/Dawn Chorus/take.wav",
-            6,
-            Run {
-                limit: Duration::from_secs(30),
-                cancel: &cancel,
-                on_progress: &mut |_| {},
-            },
-        );
+        let sent = unbusy(|| {
+            keeper.put(
+                Path::new("take.wav"),
+                "Channels/Dawn Chorus/take.wav",
+                6,
+                Run {
+                    limit: Duration::from_secs(30),
+                    cancel: &cancel,
+                    on_progress: &mut |_| {},
+                },
+            )
+        });
         (sent, std::fs::read_to_string(handed).unwrap_or_default())
     }
 
@@ -588,16 +611,18 @@ mod tests {
             language: None,
         };
         let cancel = AtomicBool::new(false);
-        let got = keeper.picture(
-            "/Channels/Dawn Chorus/v1/scenes/raven.png",
-            Picture::Thumb,
-            &local,
-            Run {
-                limit: Duration::from_secs(30),
-                cancel: &cancel,
-                on_progress: &mut |_| {},
-            },
-        );
+        let got = unbusy(|| {
+            keeper.picture(
+                "/Channels/Dawn Chorus/v1/scenes/raven.png",
+                Picture::Thumb,
+                &local,
+                Run {
+                    limit: Duration::from_secs(30),
+                    cancel: &cancel,
+                    on_progress: &mut |_| {},
+                },
+            )
+        });
         let handed = serde_json::from_str(std::fs::read_to_string(handed).unwrap().trim()).unwrap();
         (
             got,
