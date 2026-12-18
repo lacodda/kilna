@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.225.0] - 2026-12-18
+
+### Documentation
+- Put a release out through kilna-plugin-youtube
+
 ## [0.224.0] - 2026-12-18
 
 ### Features
