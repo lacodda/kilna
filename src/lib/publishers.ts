@@ -66,7 +66,7 @@ export function queueOf(
       (entry) =>
         entry.status === 'planned' &&
         entry.scheduled_at !== null &&
-        entry.scheduled_at.slice(0, 10) >= today &&
+        entry.scheduled_at >= today &&
         inPeriod(entry.scheduled_at, period) &&
         (entry.url ?? '') === '' &&
         publisherOf(config, entry) === executable,

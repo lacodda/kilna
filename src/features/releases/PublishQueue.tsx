@@ -273,7 +273,7 @@ function QueueRow({
 }) {
   const { t } = useTranslation()
   const when = [
-    release.scheduled_at === null ? null : formatWeekday(release.scheduled_at.slice(0, 10)),
+    release.scheduled_at === null ? null : formatWeekday(release.scheduled_at),
     release.scheduled_time,
   ]
     .filter((part) => part !== null)
