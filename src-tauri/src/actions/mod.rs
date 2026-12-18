@@ -45,6 +45,7 @@ pub mod scene;
 pub mod score;
 pub mod shelf;
 pub mod style;
+pub mod take;
 pub mod time_off;
 pub mod trash;
 pub mod trial;

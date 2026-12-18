@@ -25,7 +25,8 @@ const RENDERED = {
   files: ['C:/out/Mix.mp4'],
   finished: null,
   proposed_score: null,
-  candidates: [],
+  takes: [],
+  pictures: 0,
   quota: null,
 }
 

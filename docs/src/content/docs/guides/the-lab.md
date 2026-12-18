@@ -83,6 +83,12 @@ gave - **Add takes** attaches them to the trial, and the player plays them
 where the trial is judged. **What came out** is what you heard, and the
 generator's links.
 
+A generator plugin with a command for a trial is offered on its card (v0.231).
+It is handed the trial's text, what it moves, who to listen to, and the song
+version it reworks. The takes it makes wait under **Offered by plugins**, each with its
+link at the generator, until one is kept and becomes the trial's take, or
+is let go. See [Takes a generator offered](/kilna/guides/files-and-covers/#takes-a-generator-offered).
+
 ### New trials
 
 **New trial** offers:

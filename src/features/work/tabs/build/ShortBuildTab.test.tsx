@@ -79,7 +79,8 @@ beforeEach(() => {
       files: ['C:/media/shorts/s1/video/v1.mp4'],
       finished: 'C:/media/shorts/s1/video/v1.mp4',
       proposed_score: null,
-      candidates: [],
+      takes: [],
+      pictures: 0,
       quota: null,
     }),
   })

@@ -41,7 +41,15 @@ function trial(id: string, over: Partial<Trial> = {}): Trial {
 }
 
 function card(one: Trial, over: Partial<TrialCard> = {}): TrialCard {
-  return { trial: one, takes: [], harvest: [], lost_anchors: [], source: null, ...over }
+  return {
+    trial: one,
+    takes: [],
+    offered: [],
+    harvest: [],
+    lost_anchors: [],
+    source: null,
+    ...over,
+  }
 }
 
 function board(cards: TrialCard[], over: Partial<TrialBoard> = {}): TrialBoard {

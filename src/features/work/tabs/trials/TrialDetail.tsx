@@ -34,6 +34,8 @@ import { AudioPlayer } from '@/components/AudioPlayer'
 import { PhraseStrip } from '@/features/work/tabs/versions/PhraseStrip'
 import { PHRASE_MARK } from '@/lib/phrases'
 import type { LabRun } from '@/features/work/tabs/trials/useLabTask'
+import { PluginBar } from '@/features/work/PluginBar'
+import { TakeList } from '@/features/work/Takes'
 
 interface Props {
   board: TrialBoard
@@ -261,7 +263,17 @@ export function TrialDetail({
         {card.takes.length > 0 ? (
           <Takes card={card} />
         ) : (
-          <p className="text-xs text-faint">{t('trials.noTakes')}</p>
+          card.offered.length === 0 && <p className="text-xs text-faint">{t('trials.noTakes')}</p>
+        )}
+        {/* What a generator makes of the trial's text (v0.231): its takes
+            wait here, each with the link it is heard at, until one is
+            fetched in or let go. */}
+        <PluginBar target="trial" id={trial.id} />
+        {card.offered.length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            <span className="caption">{t('takes.onTrial')}</span>
+            <TakeList takes={card.offered} length={null} refresh={refresh} />
+          </div>
         )}
       </section>
 

@@ -167,21 +167,21 @@ describe('the dashboard', () => {
 
   it('counts each plugin service against its month, beside what runs (v0.178)', async () => {
     backend.answer('plugin_quotas', () => ({
-      'kilna-plugin-songs': {
-        month: '2026-09',
-        used: 12,
-        left: null,
-        limit: 60,
-        unit: 'downloads',
-      },
+      'kilna-plugin-songs': [
+        { month: '2026-09', used: 30, left: 470, limit: null, unit: 'credits' },
+        { month: '2026-09', used: 12, left: null, limit: 60, unit: 'downloads' },
+      ],
     }))
     const { client } = renderApp('/dashboard')
     await settled(client)
 
+    // A line per unit it spends in (v0.231): the songs' credits do not
+    // begin the downloads' month again.
     const quotas = await vi.waitFor(() => widget(en.plugins.quotaTitle))
-    expect(within(quotas).getByText('songs')).toBeTruthy()
+    expect(within(quotas).getAllByText('songs')).toHaveLength(2)
+    expect(within(quotas).getByText('This month: 30 credits spent, 470 left')).toBeTruthy()
     expect(within(quotas).getByText('This month: 12 / 60 downloads')).toBeTruthy()
-    expect(within(quotas).getByRole('progressbar')).toBeTruthy()
+    expect(within(quotas).getAllByRole('progressbar')).toHaveLength(1)
   })
 
   it('draws no counter while no plugin has said what it spends', async () => {

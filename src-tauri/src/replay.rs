@@ -1039,6 +1039,29 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             crate::work_plan::delete(conn, &id)?;
         }
 
+        // The takes a plugin offered (v0.231, ADR 0130), each under the id
+        // the offer gave it, at its moment.
+        "take.offer" => {
+            let profile_id = workspace_profile(conn, params)?;
+            let offered: Vec<crate::take::Offered> = from_params(params, "takes")?;
+            let at = required(params, "at")?;
+            crate::take::put_offered(conn, &profile_id, &offered, &at)?;
+        }
+
+        // Kept: the files it brought are the operations beside it in its
+        // gesture - the work's fields and its finished file, or the trial's
+        // takes - so only the mark is this one's.
+        "take.keep" => {
+            let id = required(params, "id")?;
+            let at = required(params, "at")?;
+            crate::take::mark_kept(conn, &id, &at)?;
+        }
+
+        "take.dismiss" => {
+            let id = required(params, "id")?;
+            crate::take::delete(conn, &id)?;
+        }
+
         _ => return Ok(false),
     }
 

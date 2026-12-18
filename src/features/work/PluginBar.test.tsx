@@ -54,18 +54,25 @@ const JUDGE: Plugin = {
 
 let backend: Backend
 
-function mount(target: PluginTarget, plugins: Plugin[] = [JUDGE]) {
+function mount(
+  target: PluginTarget,
+  plugins: Plugin[] = [JUDGE],
+  answers: Parameters<typeof mockBackend>[0] = {},
+) {
   backend = mockBackend({
     list_plugins: () => plugins,
     run_plugin: () => ({
       message: null,
+      meta: {},
       files: [],
       finished: null,
       proposed_score: null,
-      candidates: [],
-      length: null,
+      takes: [],
+      pictures: 0,
       quota: null,
     }),
+    work_takes: () => ({ takes: [], length: null }),
+    ...answers,
   })
   return render(
     <Providers client={createQueryClient()}>
@@ -86,7 +93,7 @@ afterEach(async () => {
 })
 
 describe('the plugin bar', () => {
-  it('offers the results a run made to choose from, and keeps only the one picked', async () => {
+  it('opens the takes a run offered, which wait on the work, and keeps only the one picked', async () => {
     const maker: Plugin = {
       ...JUDGE,
       manifest: {
@@ -104,33 +111,95 @@ describe('the plugin bar', () => {
       },
     }
     mount('work', [maker])
-    backend.answer('run_plugin', () => ({
-      message: null,
-      files: [],
-      finished: null,
-      proposed_score: null,
-      candidates: [
-        { label: 'Take 1', files: ['C:/t1.mp3'], meta: {}, seconds: 181, note: '+4 s' },
-        { label: 'Take 2', files: ['C:/t2.mp3'], meta: {}, seconds: 176, note: null },
-      ],
-      // The work's length as the backend read it (v0.178).
+    const take = (label: string, file: string, seconds: number, position: number) => ({
+      id: `take-${String(position)}`,
+      profile_id: 'p',
+      work_id: 'w1',
+      trial_id: null,
+      plugin: maker.executable,
+      command: 'make',
+      position,
+      label,
+      url: null,
+      seconds,
+      note: null,
+      files: [file],
+      meta: {},
+      fetch: null,
+      cost: null,
+      created_at: '2026-12-18T10:00:00.000Z',
+      kept_at: null,
+    })
+    const offered = [take('Take 1', 'C:/t1.mp3', 181, 0), take('Take 2', 'C:/t2.mp3', 176, 1)]
+    let waiting = false
+    backend.answer('run_plugin', () => {
+      waiting = true
+      return {
+        message: null,
+        meta: {},
+        files: [],
+        finished: null,
+        proposed_score: null,
+        takes: offered,
+        pictures: 0,
+        quota: { used: 10, left: 490, limit: null, unit: 'credits' },
+      }
+    })
+    // The work's length as the backend read it (v0.178).
+    backend.answer('work_takes', () => ({
+      takes: waiting ? offered : [],
       length: { seconds: 177, corridor: 45 },
-      quota: { used: 10, left: 490, limit: null, unit: 'credits' },
     }))
-    backend.answer('keep_plugin_candidate', () => 'C:/t2.mp3')
+    backend.answer('keep_take', () => ({
+      take: { ...offered[1], kept_at: '2026-12-18T10:01:00.000Z' },
+      files: ['C:/t2.mp3'],
+      finished: 'C:/t2.mp3',
+    }))
 
     fireEvent.click(await screen.findByRole('button', { name: 'Make takes' }))
-    const dialog = await screen.findByRole('dialog', { name: '2 results to choose from' })
+    const dialog = await screen.findByRole('dialog', { name: 'Takes offered' })
     // Each take is heard before it is kept, and held against the work's length.
-    expect(within(dialog).getByRole('button', { name: 'Play “t1.mp3”' })).toBeInTheDocument()
-    expect(within(dialog).getByText('176 s · -1 s from 2:57 · 1 file')).toBeInTheDocument()
-    const keep = within(dialog).getAllByRole('button', { name: 'Keep this one' })
+    expect(await within(dialog).findByRole('button', { name: 'Play “t1.mp3”' })).toBeInTheDocument()
+    expect(within(dialog).getByText('2:56 · -1 s from 2:57 · 1 file')).toBeInTheDocument()
+    const keep = within(dialog).getAllByRole('button', { name: 'Keep' })
     fireEvent.click(keep[1]!)
-    await waitFor(() => expect(backend.argsOf('keep_plugin_candidate')).toHaveLength(1))
-    expect(backend.argsOf('keep_plugin_candidate')[0]).toMatchObject({
-      workId: 'w1',
-      candidate: { label: 'Take 2' },
+    await waitFor(() => expect(backend.argsOf('keep_take')).toHaveLength(1))
+    expect(backend.argsOf('keep_take')[0]).toMatchObject({ id: 'take-1' })
+  })
+
+  it('says how many takes wait on the work, and opens them', async () => {
+    mount('work', [JUDGE], {
+      work_takes: () => ({
+        takes: [
+          {
+            id: 'take-0',
+            profile_id: 'p',
+            work_id: 'w1',
+            trial_id: null,
+            plugin: 'kilna-plugin-suno',
+            command: 'generate',
+            position: 0,
+            label: 'Take 1',
+            url: 'https://suno.com/song/abc',
+            seconds: 180,
+            note: null,
+            files: [],
+            meta: {},
+            fetch: { clip: 'abc' },
+            cost: { used: 1, left: null, limit: null, unit: 'downloads' },
+            created_at: '2026-12-18T10:00:00.000Z',
+            kept_at: null,
+          },
+        ],
+        length: null,
+      }),
     })
+
+    fireEvent.click(await screen.findByRole('button', { name: '1 take waiting' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Takes offered' })
+    expect(
+      await within(dialog).findByRole('button', { name: 'Fetch and keep · 1 downloads' }),
+    ).toBeInTheDocument()
   })
 
   it('offers on a release what is meant for a release, and only that', async () => {

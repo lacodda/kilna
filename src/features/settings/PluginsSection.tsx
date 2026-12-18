@@ -171,7 +171,11 @@ function PluginBlock({ plugin, folded }: { plugin: Plugin; folded: boolean }) {
       {description !== null && description !== '' && (
         <p className="text-sm text-dim">{description}</p>
       )}
-      {spent !== undefined && <p className="text-sm text-dim">{sayQuota(spent, t)}</p>}
+      {spent?.map((unit) => (
+        <p key={unit.unit} className="text-sm text-dim">
+          {sayQuota(unit, t)}
+        </p>
+      ))}
       {/* Why it cannot run, said from the key the backend names (v0.112):
           until then the sentence came built, and in English. */}
       {plugin.reason !== null && (

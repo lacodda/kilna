@@ -246,6 +246,7 @@ pub fn reversible(kind: &str) -> bool {
             | "workPlan.create"
             | "workPlan.update"
             | "workPlan.delete"
+            | "take.dismiss"
             | "release.pinRange"
             | "layout.apply"
             | "layout.shift"
@@ -1134,6 +1135,16 @@ pub(crate) fn reverse(
             apply(conn, |tx| {
                 crate::work_plan::update_at(tx, &id, patch, &at).map(|_| ())
             })?;
+        }
+        // A take let go comes back as it was, under its id and moment.
+        "take.dismiss" => {
+            let mut before: crate::take::Take = from_params(params, "before")?;
+            // In the profile as this workspace knows it: a replay's log
+            // names the workspace it came from.
+            if let Some(profile_id) = entry.profile_id.clone() {
+                before.profile_id = profile_id;
+            }
+            apply(conn, |tx| crate::take::put_back(tx, &before))?;
         }
         "workPlan.delete" => {
             let before: crate::work_plan::WorkPlan = from_params(params, "before")?;

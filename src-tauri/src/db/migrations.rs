@@ -456,6 +456,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0073_gesture_name.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 74,
+        name: "take",
+        sql: include_str!("../../migrations/0074_take.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

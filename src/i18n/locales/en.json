@@ -2459,14 +2459,6 @@
     "batch": "for many works at once",
     "quotaUsed": "Spent {{used}} {{unit}}.",
     "quotaLeft": "Spent {{used}} {{unit}}, {{left}} left.",
-    "candidateKeep": "Keep this one",
-    "candidateKept": "Kept.",
-    "candidateFailed": "The chosen result could not be kept.",
-    "candidateSeconds": "{{seconds}} s",
-    "candidatesTitle_one": "{{count}} result to choose from",
-    "candidatesTitle_other": "{{count}} results to choose from",
-    "candidateFiles_one": "{{count}} file",
-    "candidateFiles_other": "{{count}} files",
     "batchMenu": "Plugins…",
     "batchTitle": "{{label}}: {{count}} works",
     "batchParallel": "At a time",
@@ -2479,7 +2471,6 @@
     "batchRun_other": "Run on {{count}} works",
     "monthQuota": "This month: {{used}} {{unit}} spent",
     "monthQuotaLeft": "This month: {{used}} {{unit}} spent, {{left}} left",
-    "candidateCorridor": "{{delta}} from {{target}}",
     "picturesKept_one": "{{count}} picture set beside the cover.",
     "picturesKept_other": "{{count}} pictures set beside the cover.",
     "copyPath": "Copy the plugin’s path",
@@ -2487,8 +2478,6 @@
     "settingsFolded_one": "Its settings · {{count}}",
     "settingsFolded_other": "Its settings · {{count}}",
     "batchWorks": "Works of the batch",
-    "candidateFits": "Fits the work's length",
-    "candidateStrays": "Strays from the work's length",
     "monthQuotaOf": "This month: {{used}} / {{limit}} {{unit}}",
     "monthQuotaOfName": "{{name}}: {{said}}",
     "quotaTitle": "Plugin services this month",
@@ -2827,7 +2816,13 @@
     "proposal.short": "{{client}} proposed how the short “{{title}}” is dressed.",
     "proposal.shortStyle": "{{client}} proposed a short style for the space.",
     "proposal.profile_one": "{{client}} proposed {{count}} change of the profile.",
-    "proposal.profile_other": "{{client}} proposed {{count}} changes of the profile."
+    "proposal.profile_other": "{{client}} proposed {{count}} changes of the profile.",
+    "take.offered_one": "{{plugin}} offered {{count}} take for “{{title}}”.",
+    "take.offered_other": "{{plugin}} offered {{count}} takes for “{{title}}”.",
+    "take.offeredOnTrial_one": "{{plugin}} offered {{count}} take on a trial of “{{title}}”.",
+    "take.offeredOnTrial_other": "{{plugin}} offered {{count}} takes on a trial of “{{title}}”.",
+    "take.kept": "“{{label}}” from {{plugin}} kept for “{{title}}”.",
+    "take.dismissed": "“{{label}}” let go from “{{title}}”."
   },
   "card": {
     "tab": {
@@ -3040,7 +3035,8 @@
       "keepLines": "keeping lines as phrases",
       "keepThreads": "keeping the comments read from a platform",
       "addFacts": "adding facts"
-    }
+    },
+    "take.dismiss": "letting a take go"
   },
   "stage": {
     "label": "Stage",
@@ -4871,6 +4867,11 @@
       "postedElsewhere": "The answer is posted, but another space was opened meanwhile. The next read of the comments marks it posted.",
       "nothingChosen": "Nothing was chosen to put up.",
       "pinnedElsewhere": "The pinned comments went up, but another space was opened meanwhile, so what the plugin keeps of them was not kept. The next look finds them up."
+    },
+    "take": {
+      "noLabel": "A take needs a name to be offered.",
+      "keptAlready": "“{{label}}” is kept already.",
+      "nothingFetched": "“{{label}}” was not fetched: the plugin brought no file."
     }
   },
   "proposalBody": {
@@ -7670,5 +7671,31 @@
       "left_one": "{{count}} left, and why",
       "left_other": "{{count}} left, and why"
     }
+  },
+  "takes": {
+    "title": "Takes offered",
+    "waiting_one": "{{count}} take waiting",
+    "waiting_other": "{{count}} takes waiting",
+    "offered_one": "{{count}} take offered",
+    "offered_other": "{{count}} takes offered",
+    "none": "Nothing is offered.",
+    "corridor": "{{delta}} from {{target}}",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "fits": "Fits the work's length",
+    "strays": "Strays from the work's length",
+    "open": "Open {{where}}",
+    "keep": "Keep",
+    "fetchAndKeep": "Fetch and keep",
+    "fetchAndKeepFor": "Fetch and keep · {{used}} {{unit}}",
+    "fetching": "Fetching…",
+    "dismiss": "Let go",
+    "keptMark": "Kept",
+    "kept": "“{{label}}” kept.",
+    "keptFinished": "“{{label}}” kept: {{name}} is the finished file now.",
+    "dismissed": "“{{label}}” let go.",
+    "keepFailed": "The take could not be kept.",
+    "dismissFailed": "The take could not be let go.",
+    "onTrial": "Offered by plugins"
   }
 }

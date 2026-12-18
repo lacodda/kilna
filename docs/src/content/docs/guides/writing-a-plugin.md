@@ -71,7 +71,10 @@ Overview, `"release"` under a release's row in the
 `"score"` on a work's [Score tab](/kilna/guides/scoring-a-work/), where a judge
 does, and since v0.158 `"cover"` on a work's [Cover tab](/kilna/guides/the-cover/),
 where a picture generator does - see
-[Generating pictures](#generating-pictures).
+[Generating pictures](#generating-pictures). Since v0.231 `"trial"` is offered
+on a trial of an [experiment's board](/kilna/guides/the-lab/), where a
+generator makes what the trial is heard by - see
+[Takes to choose from](#takes-to-choose-from).
 
 `timeout` is how many seconds the command may run - see
 [How long a plugin may take](#how-long-a-plugin-may-take). `"batch": true`
@@ -192,6 +195,11 @@ When the user triggers a command, kilna runs the plugin again with a single
 window, and the defaults of the rest. It is empty for a plugin that declares
 none.
 
+`folders` (v0.231) names the plugin's own folders on this machine: `machine`,
+for what it keeps for every space - a sign-in, a token - and `space`, for
+what it keeps for the open space alone. Both exist by the time the plugin
+runs. A publishing plugin has been handed them since v0.224.
+
 `subject` is the row the command was invoked on, as the frontend sees it. A
 work - for a `work`, a `cuts` or a `score` command - travels with everything a
 plugin would otherwise have to ask for back:
@@ -276,17 +284,12 @@ exiting:
   ordinary score naming the plugin as its judge. Marks along none of the kind's
   axes are refused, and the refusal says which axes there are.
 - `candidates` — several results to choose from (v0.155): the takes a
-  generator made, say. Optional, and read only on a work. One object per
-  result: `label`, `files` (whole paths), `meta` (fields as above), `seconds`
-  (how long it plays) and `note` (how it strays from what was asked); all but
-  `label` optional. Nothing of them is kept until the person picks one in the
-  window; the one picked is kept as a run's answer is - its `meta` merged, its
-  first file inside the work's folder the finished one. Since v0.178 each
-  take is heard before it is picked: the window plays a candidate's sound
-  files where the plugin left them, one take at a time, and holds `seconds`
-  against the work's own `duration` field with the same ±45 s corridor the
-  matcher uses - inside it a green mark, outside a warning. Leave the files
-  where they are until the person chooses; kilna copies the one picked.
+  generator made, say. Optional, and read on a work and on a trial. One
+  object per result: `label`, `files` (whole paths), `meta` (fields as
+  above), `seconds` (how long it plays), `note` (how it strays from what was
+  asked), and since v0.231 `url`, `fetch` and `cost`; all but `label`
+  optional. They wait on the work or the trial as takes until the person
+  keeps one or lets it go - see [Takes to choose from](#takes-to-choose-from).
 - `quota` — what the run spent of its service's allowance (v0.155). Optional.
   `used` and `unit` (`{ "used": 10, "left": 490, "limit": 500, "unit":
 "credits" }`), `left` when the service says, `limit` (v0.178) when the
@@ -298,7 +301,9 @@ exiting:
   plan's, not the month's: it is kept into the next month, and the count is
   said against it - _This month: 12 / 60 downloads_, with a bar - on the
   dashboard and on every collection too, beside the works a batch would
-  spend it on.
+  spend it on. Since v0.231 each unit is counted apart: a plugin that spends
+  credits on its songs and downloads on their files has a line for each, and
+  a run in one does not begin the other's month again.
 - `error` — set this instead of the above to report failure without needing a
   non-zero exit code; kilna surfaces it as the command's error.
 
@@ -333,7 +338,62 @@ v0.177 an `.mp4`, `.mov`, `.mkv` or `.webm` with sound and no picture track
 counts as a track, read from the container's own list of tracks.
 
 A plugin need not change anything to be run in a batch: the progress lines it
-writes for a single run are what the batch shows beside its work.
+writes for a single run are what the batch shows beside its work. Since
+v0.231 the takes a run offers wait on its work, to be kept there one by one;
+a batch used to drop them.
+
+## Takes to choose from
+
+A generator that makes several takes and lets the person keep one returns
+them as `candidates` (v0.155). Since v0.231 they are not left to a dialog that
+may be closed: each is kept as a take on the work it was made for, or on the
+trial, and waits there until the person keeps it or lets it go. A take that
+cost money at its service is not lost when the window closes.
+
+```jsonc
+"candidates": [
+  {
+    "label": "Take 1",
+    "seconds": 214.6,
+    "url": "https://suno.com/song/…",
+    "fetch": { "clip": "…" },
+    "cost": { "used": 1, "unit": "downloads" },
+    "meta": { "suno_clip": "…" }
+  }
+]
+```
+
+- `url` is where the take is heard at the service. The window opens it, and a
+  trial keeps it as the link the trial was judged by.
+- `files` are the files already made, for a take that has them. The window
+  plays their sound where the plugin left them, one take at a time, and kilna
+  copies the one kept. Leave them where they are until then.
+- `fetch` says the take is only at the service. It is handed back as it was
+  given when the take is kept: kilna runs the same command again with
+  `"fetch": …` in the invocation, and the run returns the take's `files`
+  and, if it likes, `meta` and `quota`. A run with `fetch` fetches and makes
+  nothing new. One that returns no file keeps nothing. kilna does not read
+  what `fetch` holds.
+- `cost` is what fetching spends, in the shape of `quota`. The button says it
+  before it is pressed: _Fetch and keep · 1 downloads_.
+
+Each take's `seconds` is held against the work's own `duration` field with the
+±45 s corridor the matcher uses: inside it, a green mark; outside, a warning.
+
+Kept on a work, a take is kept as a run's answer is: its `meta` merged, with
+what the fetch returned over it, and its first file inside the work's folder
+becomes the finished one. Kept on a trial, its files become the trial's
+takes. Either way the take stays listed as kept. Offering and keeping are not
+undone with Ctrl+Z: what the service spent cannot be taken back. Letting a
+take go is undone.
+
+A command on `"trial"` is handed the experiment as a work's command is, and
+beside it:
+
+| Field    | What it holds                                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `trial`  | The trial: `id`, `series`, `angle` (what it moves), `body` (its text), `reference` (who to listen to), `outcome` and `verdict`.                     |
+| `source` | What it reworks, when it reworks a version of another work: that work's `id`, `title`, `kind`, `meta` and `bodies`, and the `version` reworked. |
 
 ## Generating pictures
 

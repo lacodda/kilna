@@ -218,6 +218,16 @@ pub struct Invocation<'a> {
     /// it says in this. Left out when the window named none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
+    /// What the plugin asked to be handed back to bring a take here (v0.231,
+    /// ADR 0130): set when a take offered with `fetch` is kept, and only
+    /// then - a run with it fetches rather than makes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fetch: Option<Value>,
+    /// The plugin's own folders on this machine (v0.231): what it keeps for
+    /// every space - a sign-in - and for the open space alone. Handed to a
+    /// publishing plugin since v0.224, and to every command since.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub folders: Option<publish::Folders>,
 }
 
 /// A language as a plugin is told it: the base of the tag the window gave,
@@ -323,6 +333,17 @@ pub struct PluginCandidate {
     /// How far it strays from what was asked - a length off by so many
     /// seconds - in the plugin's own words.
     pub note: Option<String>,
+    /// Where it is heard at the service (v0.231): the page of a song, which
+    /// a trial keeps as the link it was judged by.
+    pub url: Option<String>,
+    /// What the plugin wants back to bring the take's files here, for a take
+    /// that is only at the service (v0.231, ADR 0130): keeping it runs the
+    /// command again with this as `fetch`. Opaque to kilna.
+    #[ts(type = "unknown")]
+    pub fetch: Option<Value>,
+    /// What bringing it here spends, said on the button before it is
+    /// pressed: `{"used": 1, "unit": "downloads"}`.
+    pub cost: Option<PluginQuota>,
 }
 
 /// What a run spent of a service's allowance.
@@ -1199,6 +1220,8 @@ mod tests {
                 subject: json!({ "id": "r1" }),
                 settings: Map::new(),
                 language: None,
+                fetch: None,
+                folders: None,
             };
             let cancel = std::sync::atomic::AtomicBool::new(false);
             let run = || {
@@ -1287,6 +1310,8 @@ mod tests {
             subject: json!({ "id": "w1" }),
             settings: json!({ "channel": "Sea" }).as_object().unwrap().clone(),
             language: None,
+            fetch: None,
+            folders: None,
         };
 
         let sent = serde_json::to_value(&invocation).unwrap();
@@ -1316,6 +1341,8 @@ mod tests {
             subject: json!({ "id": "w1" }),
             settings: Map::new(),
             language: language_of(Some("ru-RU")),
+            fetch: None,
+            folders: None,
         };
         let sent = serde_json::to_value(&invocation).unwrap();
         assert_eq!(sent["language"], json!("ru"));

@@ -14,7 +14,7 @@ import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { PluginCandidates } from '@/features/work/PluginCandidates'
+import { TakesDialog, useWaitingTakes } from '@/features/work/Takes'
 
 interface Props {
   target: PluginTarget
@@ -46,9 +46,14 @@ function movedBy(target: PluginTarget, id: string) {
         keys.pendingProposals,
         keys.transcripts,
       ]
+    // A generator's takes wait on the work (v0.231).
     case 'work':
+      return [...refresh.version(id), ...refresh.finishedFile(id), keys.workTakes(id)]
     case 'cuts':
       return [...refresh.version(id), ...refresh.finishedFile(id)]
+    // A trial's takes wait on its board, which reads under the works.
+    case 'trial':
+      return refresh.work
     // A picture generator sets its pictures beside the cover (v0.158).
     case 'cover':
       return refresh.taken(id)
@@ -63,9 +68,10 @@ export function PluginBar({ target, id, before }: Props) {
 
   const plugins = useQuery(queries.plugins())
   const [running, setRunning] = useState<Running | null>(null)
-  // The results a run offered to choose from (v0.155), with the length they
-  // are held against (v0.178).
-  const [offered, setOffered] = useState<Pick<PluginReply, 'candidates' | 'length'> | null>(null)
+  // The takes offered on the work, open in a dialog (v0.155): after a run
+  // that offered some, or from the button that says how many wait (v0.231).
+  const [takesOpen, setTakesOpen] = useState(false)
+  const waiting = useWaitingTakes(id, target === 'work')
 
   // What a plugin writes about itself while it runs (v0.101): a share and a
   // line, on the run this bar started. Another bar's run is not this one's.
@@ -129,9 +135,7 @@ export function PluginBar({ target, id, before }: Props) {
       // Plugins report in their own words; an empty answer means "done".
       if (reply.message !== null && reply.message.trim() !== '') say.info(reply.message)
       if (target === 'cover') {
-        const pictures =
-          reply.files.length + reply.candidates.reduce((sum, one) => sum + one.files.length, 0)
-        if (pictures > 0) say.ok(t('plugins.picturesKept', { count: pictures }))
+        if (reply.pictures > 0) say.ok(t('plugins.picturesKept', { count: reply.pictures }))
       } else if (reply.finished !== null) {
         say.ok(t('plugins.madeFinished', { name: nameOf(reply.finished) }))
       } else if (reply.files.length > 0) {
@@ -150,7 +154,10 @@ export function PluginBar({ target, id, before }: Props) {
               }),
         )
       }
-      if (reply.candidates.length > 0 && target === 'work') setOffered(reply)
+      if (reply.takes.length > 0) {
+        if (target === 'work') setTakesOpen(true)
+        else say.ok(t('takes.offered', { count: reply.takes.length }))
+      }
     },
   })
 
@@ -178,7 +185,7 @@ export function PluginBar({ target, id, before }: Props) {
   const unusable =
     target === 'work' ? installed.filter((plugin) => !plugin.usable && plugin.enabled).length : 0
 
-  if (actions.length === 0 && unusable === 0) return null
+  if (actions.length === 0 && unusable === 0 && waiting === 0 && !takesOpen) return null
 
   // One line, in the head of the overview beside the profile's actions: the
   // name of the group as a caption, the commands, and a link to where the
@@ -192,14 +199,7 @@ export function PluginBar({ target, id, before }: Props) {
       className="flex min-w-0 flex-wrap items-center gap-1.5"
     >
       <span className="caption">{t('plugins.title')}</span>
-      {offered !== null && (
-        <PluginCandidates
-          workId={id}
-          candidates={offered.candidates}
-          length={offered.length}
-          onClose={() => setOffered(null)}
-        />
-      )}
+      {takesOpen && <TakesDialog workId={id} onClose={() => setTakesOpen(false)} />}
 
       {running !== null ? (
         <div className="flex min-w-60 flex-1 items-center gap-2">
@@ -246,6 +246,12 @@ export function PluginBar({ target, id, before }: Props) {
             {label}
           </Button>
         ))
+      )}
+
+      {waiting > 0 && running === null && (
+        <Button size="sm" variant="soft" onClick={() => setTakesOpen(true)}>
+          {t('takes.waiting', { count: waiting })}
+        </Button>
       )}
 
       {unusable > 0 && (

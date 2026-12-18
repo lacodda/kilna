@@ -38,11 +38,17 @@ use crate::work::{self, Work, WorkPatch, version};
 ///   it looks like and what its words are (v0.168);
 /// - `axes` - for a command on the Score tab, the axes to judge along, as the
 ///   work's kind names them (v0.108).
+///
+/// A command on a trial (v0.231) is handed the experiment as a work's command
+/// is handed it, and beside it the `trial` - its text, what it moves, who to
+/// listen to - and the `source` it reworks, when it reworks a version of
+/// another work: that work's title, kind, fields and bodies, and the version.
 pub fn subject(conn: &Connection, target: Target, id: &str) -> Result<Value> {
     match target {
         Target::Release => Ok(serde_json::to_value(
             release::get(conn, id)?.ok_or_else(|| Error::not_found("release", id))?,
         )?),
+        Target::Trial => trial_subject(conn, id),
         Target::Work | Target::Cuts | Target::Score | Target::Cover => {
             let found = work::get(conn, id)?.ok_or_else(|| Error::not_found("work", id))?;
             let config = crate::profile::config_for(conn, &found.profile_id)?;
@@ -155,6 +161,51 @@ pub fn subject(conn: &Connection, target: Target, id: &str) -> Result<Value> {
             Ok(value)
         }
     }
+}
+
+/// A trial as a command on it is handed: the experiment, the trial, and what
+/// it reworks.
+fn trial_subject(conn: &Connection, id: &str) -> Result<Value> {
+    let trial = crate::lab::trial::get(conn, id)?.ok_or_else(|| Error::not_found("trial", id))?;
+    let mut value = subject(conn, Target::Work, &trial.work_id)?;
+    let source = match trial.source_version_id.as_deref() {
+        Some(version_id) => match version::get(conn, version_id)? {
+            Some(reworked) => {
+                let whole = subject(conn, Target::Work, &reworked.work_id)?;
+                Some(json!({
+                    "id": whole["id"],
+                    "title": whole["title"],
+                    "kind": whole["kind"],
+                    "meta": whole["meta"],
+                    "bodies": whole["bodies"],
+                    "version": {
+                        "id": reworked.id,
+                        "role": reworked.role,
+                        "revision": reworked.revision,
+                        "body": reworked.body,
+                    },
+                }))
+            }
+            None => None,
+        },
+        None => None,
+    };
+    if let Some(object) = value.as_object_mut() {
+        object.insert(
+            "trial".into(),
+            json!({
+                "id": trial.id,
+                "series": trial.series,
+                "angle": trial.angle,
+                "body": trial.body,
+                "reference": trial.reference,
+                "outcome": trial.outcome,
+                "verdict": trial.verdict,
+            }),
+        );
+        object.insert("source".into(), source.unwrap_or(Value::Null));
+    }
+    Ok(value)
 }
 
 /// Files from disk a command is run on instead of a row (v0.176, FR-15):
@@ -289,6 +340,9 @@ pub fn keep(
                 },
             )?;
         }
+        // A trial has no fields of its own to merge into: what a run on it
+        // offers waits on it as takes (v0.231).
+        Target::Trial => {}
         Target::Work | Target::Cuts | Target::Score | Target::Cover => {
             // Only the plugin's own keys: a work's fields merge by key, so the
             // rest cannot be cleared and the undo takes back exactly what the

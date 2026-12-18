@@ -126,56 +126,77 @@ fn quota_file(app_dir: &std::path::Path) -> std::path::PathBuf {
     app_dir.join("plugin-quota.json")
 }
 
-/// Every plugin's spending this month, by executable. A month gone by is
-/// not this month's: a plugin that said what its service allows starts the
-/// new month from nothing against that allowance (v0.178), one that never
-/// said is not counted until it spends.
-pub fn quotas(
-    app_dir: &std::path::Path,
-    month: &str,
-) -> std::collections::BTreeMap<String, PluginMonthQuota> {
-    let kept: Map<String, Value> = std::fs::read_to_string(quota_file(app_dir))
+/// What the file keeps: by executable, by unit (v0.231). A plugin spends
+/// in more than one unit - Suno's songs in credits, its downloads in
+/// downloads - and a month counted in one must not be begun again by a run
+/// in the other. A plugin's month written before, as one object, is read as
+/// its one unit.
+type Months =
+    std::collections::BTreeMap<String, std::collections::BTreeMap<String, PluginMonthQuota>>;
+
+fn read_kept(app_dir: &std::path::Path) -> Months {
+    let raw: Map<String, Value> = std::fs::read_to_string(quota_file(app_dir))
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default();
-    kept.into_iter()
-        .filter_map(|(executable, spent)| {
-            let spent = serde_json::from_value::<PluginMonthQuota>(spent).ok()?;
-            if spent.month == month {
-                return Some((executable, spent));
-            }
-            spent.limit.map(|limit| {
-                (
-                    executable,
-                    PluginMonthQuota {
+    raw.into_iter()
+        .map(|(executable, value)| {
+            let by_unit = if value.get("month").is_some() {
+                serde_json::from_value::<PluginMonthQuota>(value)
+                    .ok()
+                    .map(|one| std::iter::once((one.unit.clone(), one)).collect())
+                    .unwrap_or_default()
+            } else {
+                serde_json::from_value(value).unwrap_or_default()
+            };
+            (executable, by_unit)
+        })
+        .collect()
+}
+
+/// Every plugin's spending this month, by executable, one count per unit in
+/// the order of the units' names. A month gone by is not this month's: a
+/// unit whose allowance the plugin said starts the new month from nothing
+/// against that allowance (v0.178), one never said is not counted until it
+/// is spent.
+pub fn quotas(
+    app_dir: &std::path::Path,
+    month: &str,
+) -> std::collections::BTreeMap<String, Vec<PluginMonthQuota>> {
+    read_kept(app_dir)
+        .into_iter()
+        .filter_map(|(executable, by_unit)| {
+            let counts: Vec<PluginMonthQuota> = by_unit
+                .into_values()
+                .filter_map(|spent| {
+                    if spent.month == month {
+                        return Some(spent);
+                    }
+                    spent.limit.map(|limit| PluginMonthQuota {
                         month: month.to_owned(),
                         used: 0.0,
                         left: None,
                         limit: Some(limit),
                         unit: spent.unit,
-                    },
-                )
-            })
+                    })
+                })
+                .collect();
+            (!counts.is_empty()).then_some((executable, counts))
         })
         .collect()
 }
 
-/// Count what a run spent into its plugin's month: a new month starts from
-/// nothing, another unit than the month's begins again in that unit.
+/// Count what a run spent into its plugin's month in its unit: a new month
+/// starts from nothing, and each unit is counted apart.
 pub fn count_quota(
     app_dir: &std::path::Path,
     executable: &str,
     month: &str,
     spent: &crate::plugin::PluginQuota,
 ) -> Result<PluginMonthQuota> {
-    let mut kept: Map<String, Value> = std::fs::read_to_string(quota_file(app_dir))
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or_default();
-    let kept_before: Option<PluginMonthQuota> = kept
-        .get(executable)
-        .and_then(|value| serde_json::from_value(value.clone()).ok())
-        .filter(|one: &PluginMonthQuota| one.unit == spent.unit);
+    let mut kept = read_kept(app_dir);
+    let units = kept.entry(executable.to_owned()).or_default();
+    let kept_before = units.get(&spent.unit).cloned();
     // What the service allows outlives the month it was said in.
     let limit = spent
         .limit
@@ -188,7 +209,7 @@ pub fn count_quota(
         limit,
         unit: spent.unit.clone(),
     };
-    kept.insert(executable.to_owned(), serde_json::to_value(&now)?);
+    units.insert(spent.unit.clone(), now.clone());
     std::fs::create_dir_all(app_dir)?;
     std::fs::write(quota_file(app_dir), serde_json::to_string_pretty(&kept)?)?;
     Ok(now)
@@ -461,7 +482,7 @@ mod tests {
             "the last word on what is left stands"
         );
 
-        assert_eq!(quotas(app.path(), "2026-11").len(), 1);
+        assert_eq!(quotas(app.path(), "2026-11")["kilna-plugin-suno"].len(), 1);
         assert!(
             quotas(app.path(), "2026-12").is_empty(),
             "last month is not this one's"
@@ -506,7 +527,7 @@ mod tests {
         assert!((now.used - 12.0).abs() < f64::EPSILON);
 
         let december = quotas(app.path(), "2026-12");
-        let fresh = &december["kilna-plugin-suno"];
+        let fresh = &december["kilna-plugin-suno"][0];
         assert!(
             fresh.used.abs() < f64::EPSILON,
             "a new month starts at nothing"
@@ -527,5 +548,66 @@ mod tests {
             "carried into the month it is spent in"
         );
         assert!((next.used - 1.0).abs() < f64::EPSILON);
+    }
+
+    /// One plugin spends in two units - a song in credits, its download in
+    /// downloads - and each is counted apart: a run in one does not begin
+    /// the other's month again (v0.231).
+    #[test]
+    fn each_unit_is_counted_apart() {
+        let app = tempfile::tempdir().unwrap();
+        let spent = |used: f64, unit: &str| crate::plugin::PluginQuota {
+            used,
+            left: None,
+            limit: (unit == "downloads").then_some(60.0),
+            unit: unit.into(),
+        };
+        for run in [
+            spent(10.0, "credits"),
+            spent(1.0, "downloads"),
+            spent(20.0, "credits"),
+        ] {
+            count_quota(app.path(), "kilna-plugin-suno", "2026-12", &run).unwrap();
+        }
+        let month = quotas(app.path(), "2026-12");
+        let counts: Vec<(String, f64, Option<f64>)> = month["kilna-plugin-suno"]
+            .iter()
+            .map(|one| (one.unit.clone(), one.used, one.limit))
+            .collect();
+        assert_eq!(
+            counts,
+            [
+                ("credits".to_owned(), 30.0, None),
+                ("downloads".to_owned(), 1.0, Some(60.0))
+            ]
+        );
+    }
+
+    /// A month kept before units were counted apart - one object per
+    /// plugin - is read as that plugin's one unit, and counted on.
+    #[test]
+    fn a_month_kept_before_units_is_read_as_its_unit() {
+        let app = tempfile::tempdir().unwrap();
+        std::fs::write(
+            quota_file(app.path()),
+            r#"{"kilna-plugin-youtube": {"month": "2026-12", "used": 1600, "left": null, "limit": 10000, "unit": "units"}}"#,
+        )
+        .unwrap();
+        let read = quotas(app.path(), "2026-12");
+        assert_eq!(read["kilna-plugin-youtube"][0].unit, "units");
+        let now = count_quota(
+            app.path(),
+            "kilna-plugin-youtube",
+            "2026-12",
+            &crate::plugin::PluginQuota {
+                used: 50.0,
+                left: None,
+                limit: None,
+                unit: "units".into(),
+            },
+        )
+        .unwrap();
+        assert!((now.used - 1650.0).abs() < f64::EPSILON);
+        assert_eq!(now.limit, Some(10000.0));
     }
 }

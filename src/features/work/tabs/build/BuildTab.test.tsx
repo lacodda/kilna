@@ -42,7 +42,8 @@ beforeEach(() => {
       files: ['C:/media/Song.mp4'],
       finished: null,
       proposed_score: null,
-      candidates: [],
+      takes: [],
+      pictures: 0,
       quota: null,
     }),
   })
@@ -123,7 +124,8 @@ describe('the Build tab', () => {
       files: [],
       finished: null,
       proposed_score: null,
-      candidates: [],
+      takes: [],
+      pictures: 0,
       quota: null,
     }))
     const { client } = renderApp(`/works/${IDS.video}/build`)
