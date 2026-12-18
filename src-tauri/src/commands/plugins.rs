@@ -147,12 +147,11 @@ pub struct PluginReply {
     pub finished: Option<String>,
     /// The message holding the score it proposed, when it proposed one.
     pub proposed_score: Option<String>,
-    /// Results to choose one from (v0.155): kept only when one is picked.
-    pub candidates: Vec<plugin::PluginCandidate>,
-    /// How long the work the takes were made for is meant to run, and the
-    /// corridor a take fits within (v0.178): when it offered takes and the
-    /// work's fields say a length.
-    pub length: Option<crate::matcher::TargetLength>,
+    /// The takes it offered to choose from (v0.155), waiting on the work or
+    /// the trial it ran on since v0.231 - until one is kept or let go.
+    pub takes: Vec<crate::take::Take>,
+    /// How many pictures a picture generator set beside the cover (v0.158).
+    pub pictures: usize,
     /// What the run spent of its service's allowance (v0.155).
     pub quota: Option<plugin::PluginQuota>,
 }
@@ -160,8 +159,8 @@ pub struct PluginReply {
 /// Let the window play the takes a run offers where they lie (v0.178): those
 /// files, and only those - a generator's takes sit in its own folder until
 /// one is kept.
-fn let_play(app: &AppHandle, candidates: &[plugin::PluginCandidate]) {
-    for file in candidates.iter().flat_map(|one| one.files.iter()) {
+pub(super) fn let_play(app: &AppHandle, takes: &[crate::take::Take]) {
+    for file in takes.iter().flat_map(|one| one.files.iter()) {
         if let Err(cause) = app.asset_protocol_scope().allow_file(file) {
             crate::log::warn(
                 "plugin",
@@ -176,9 +175,9 @@ fn let_play(app: &AppHandle, candidates: &[plugin::PluginCandidate]) {
 fn length_for(
     state: &AppState,
     work_id: &str,
-    candidates: &[plugin::PluginCandidate],
+    takes: &[crate::take::Take],
 ) -> Result<Option<crate::matcher::TargetLength>> {
-    if candidates.is_empty() {
+    if takes.is_empty() {
         return Ok(None);
     }
     Ok(crate::work::get(&state.conn(), work_id)?
@@ -343,32 +342,66 @@ pub fn run_plugin(
             subject,
             settings: ready.settings.clone(),
             language: plugin::language_of(language.as_deref()),
+            fetch: None,
+            folders: Some(plugin::publish::Folders::of(
+                state.app_dir(),
+                &ready.executable,
+                &state.space_id(),
+            )?),
         },
     )?;
 
     actions::plugin::keep(&state.conn(), target, &id, &outcome.meta)?;
     count_quota(&state, &ready.executable, outcome.quota.as_ref());
-    // A picture generator's files are the cover's to choose from (v0.158):
-    // every picture it made, its candidates' too, set beside the cover.
     let candidates = outcome.candidates;
-    let length = if target == Target::Work {
-        let_play(&app, &candidates);
-        length_for(&state, &id, &candidates)?
+    let cover_pictures: Vec<String> = if target == Target::Cover {
+        candidates
+            .iter()
+            .flat_map(|one| one.files.iter().cloned())
+            .collect()
     } else {
-        None
+        Vec::new()
+    };
+    // What a generator offered on a work or a trial waits there until one
+    // is kept (v0.231, ADR 0130): a take that cost money at its service is
+    // not left to a dialog that may be closed.
+    let takes = match target {
+        Target::Work => {
+            let takes = offer_takes(&state, &ready.executable, &command, &id, None, candidates)?;
+            let_play(&app, &takes);
+            takes
+        }
+        Target::Trial => {
+            let trial = crate::lab::trial::get(&state.conn(), &id)?
+                .ok_or_else(|| Error::not_found("trial", &id))?;
+            let takes = offer_takes(
+                &state,
+                &ready.executable,
+                &command,
+                &trial.work_id,
+                Some(&id),
+                candidates,
+            )?;
+            let_play(&app, &takes);
+            takes
+        }
+        Target::Release | Target::Cuts | Target::Score | Target::Cover => Vec::new(),
     };
     let files = if target.is_work() && target != Target::Cover {
         actions::plugin::own_names(&state.conn(), &id, outcome.files)?
     } else {
         outcome.files
     };
+    let mut pictures = 0;
     let finished = if target == Target::Cover {
+        // A picture generator's files are the cover's to choose from
+        // (v0.158): every picture it made, its candidates' too, set beside
+        // the cover.
         let media = state.media_dir()?;
-        let files = files
-            .iter()
-            .chain(candidates.iter().flat_map(|one| one.files.iter()));
-        for file in files {
-            actions::plugin::keep_picture(&state.conn(), &media, &id, file)?;
+        for file in files.iter().chain(cover_pictures.iter()) {
+            if actions::plugin::keep_picture(&state.conn(), &media, &id, file)? {
+                pictures += 1;
+            }
         }
         None
     } else if target.is_work() {
@@ -396,10 +429,27 @@ pub fn run_plugin(
         files,
         finished,
         proposed_score,
-        candidates,
-        length,
+        takes,
+        pictures,
         quota: outcome.quota,
     })
+}
+
+/// Put what a run offered on the work - or the trial of its board - it ran
+/// on, as takes waiting to be kept.
+fn offer_takes(
+    state: &AppState,
+    executable: &str,
+    command: &str,
+    work_id: &str,
+    trial_id: Option<&str>,
+    candidates: Vec<plugin::PluginCandidate>,
+) -> Result<Vec<crate::take::Take>> {
+    let news = candidates
+        .into_iter()
+        .map(|one| crate::take::NewTake::offered(work_id, trial_id, executable, command, one))
+        .collect();
+    actions::take::offer(&state.conn(), news)
 }
 
 /// Run a plugin command on files from disk rather than on a row (v0.176,
@@ -435,17 +485,33 @@ pub fn run_plugin_on_files(
             subject,
             settings: ready.settings.clone(),
             language: plugin::language_of(language.as_deref()),
+            fetch: None,
+            folders: Some(plugin::publish::Folders::of(
+                state.app_dir(),
+                &ready.executable,
+                &state.space_id(),
+            )?),
         },
     )?;
     count_quota(&state, &ready.executable, outcome.quota.as_ref());
-    let_play(&app, &outcome.candidates);
-    let (made, finished, length) = match &files.into {
+    // Takes wait on a work; a run into a file, or into nothing, has no row
+    // to keep them on, and offers none.
+    let (made, finished, takes) = match &files.into {
         Some(Destination::Work { id }) => {
             let made = actions::plugin::own_names(&state.conn(), id, outcome.files)?;
             let finished = actions::plugin::keep_files(&state.conn(), id, &made)?;
-            (made, finished, length_for(&state, id, &outcome.candidates)?)
+            let takes = offer_takes(
+                &state,
+                &ready.executable,
+                &command,
+                id,
+                None,
+                outcome.candidates,
+            )?;
+            let_play(&app, &takes);
+            (made, finished, takes)
         }
-        Some(Destination::File { .. }) | None => (outcome.files, None, None),
+        Some(Destination::File { .. }) | None => (outcome.files, None, Vec::new()),
     };
     Ok(PluginReply {
         message: outcome.message,
@@ -453,8 +519,8 @@ pub fn run_plugin_on_files(
         files: made,
         finished,
         proposed_score: None,
-        candidates: outcome.candidates,
-        length,
+        takes,
+        pictures: 0,
         quota: outcome.quota,
     })
 }
@@ -477,22 +543,96 @@ pub(super) fn count_quota(state: &AppState, executable: &str, spent: Option<&plu
 #[tauri::command]
 pub fn plugin_quotas(
     state: State<'_, AppState>,
-) -> std::collections::BTreeMap<String, plugin::settings::PluginMonthQuota> {
+) -> std::collections::BTreeMap<String, Vec<plugin::settings::PluginMonthQuota>> {
     plugin::settings::quotas(state.app_dir(), &this_month())
 }
 
-/// One of the results a command offered, picked (v0.155): its fields merged
-/// into the work's and its files kept as the run's would have been.
+/// The takes offered on a work itself, and the length they are held against.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct WorkTakes {
+    /// Oldest first, waiting and kept.
+    pub takes: Vec<crate::take::Take>,
+    /// How long the work is meant to run and the corridor a take fits within
+    /// (v0.178), when the work's fields say a length.
+    pub length: Option<crate::matcher::TargetLength>,
+}
+
+/// The takes offered on a work itself (v0.231), with the length they are
+/// held against - read once, here, so the window parses no length and keeps
+/// no corridor of its own. Their files may be played where they lie, after a
+/// restart too.
 #[tauri::command]
-pub fn keep_plugin_candidate(
+pub fn work_takes(
+    app: AppHandle,
     state: State<'_, AppState>,
     work_id: String,
-    candidate: plugin::PluginCandidate,
-) -> Result<Option<String>> {
-    let conn = state.conn();
-    actions::plugin::keep(&conn, Target::Work, &work_id, &candidate.meta)?;
-    let files = actions::plugin::own_names(&conn, &work_id, candidate.files)?;
-    actions::plugin::keep_files(&conn, &work_id, &files)
+) -> Result<WorkTakes> {
+    let takes = crate::take::for_work(&state.conn(), &work_id)?;
+    let_play(&app, &takes);
+    let length = length_for(&state, &work_id, &takes)?;
+    Ok(WorkTakes { takes, length })
+}
+
+/// Keep a take (v0.155; v0.231, ADR 0130). One that is only at its service
+/// is brought here first: its plugin is run again with what it asked to be
+/// handed back as `fetch`, followed and stopped as any run, and what that
+/// spends is counted. Then the take is kept with its files - on a work as a
+/// run's answer is kept, its first file in the folder the finished one; on a
+/// trial as the trial's takes. Nothing is kept when the fetch fails.
+#[tauri::command(async)]
+pub fn keep_take(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+    run: String,
+    language: Option<String>,
+) -> Result<actions::take::Kept> {
+    let found =
+        crate::take::get(&state.conn(), &id)?.ok_or_else(|| Error::not_found("take", &id))?;
+    if found.kept_at.is_some() {
+        return Err(Error::refused("take.keptAlready").param("label", found.label));
+    }
+    let (files, meta) = match &found.fetch {
+        None => (found.files.clone(), serde_json::Map::new()),
+        Some(fetch) => {
+            let ready = ready(&state, &found.plugin, &found.command)?;
+            let (target, subject_id) = match &found.trial_id {
+                Some(trial_id) => (Target::Trial, trial_id.clone()),
+                None => (Target::Work, found.work_id.clone()),
+            };
+            let subject = actions::plugin::subject(&state.conn(), target, &subject_id)?;
+            let outcome = followed(
+                &app,
+                &run,
+                &ready,
+                &plugin::Invocation {
+                    command: &found.command,
+                    target,
+                    subject,
+                    settings: ready.settings.clone(),
+                    language: plugin::language_of(language.as_deref()),
+                    fetch: Some(fetch.clone()),
+                    folders: Some(plugin::publish::Folders::of(
+                        state.app_dir(),
+                        &ready.executable,
+                        &state.space_id(),
+                    )?),
+                },
+            )?;
+            count_quota(&state, &ready.executable, outcome.quota.as_ref());
+            if outcome.files.is_empty() {
+                return Err(Error::refused("take.nothingFetched").param("label", found.label));
+            }
+            (outcome.files, outcome.meta)
+        }
+    };
+    actions::take::keep(&state.conn(), &state.media_dir()?, &id, files, &meta)
+}
+
+/// Let a take go (v0.231): it is no longer offered. Undone with Ctrl+Z.
+#[tauri::command]
+pub fn dismiss_take(state: State<'_, AppState>, id: String) -> Result<()> {
+    actions::take::dismiss(&state.conn(), &id)
 }
 
 /// One work of a batch, as it ended.
@@ -541,6 +681,11 @@ pub fn run_plugin_batch(
         ..
     } = ready(&state, &executable, &command)?;
     let language = plugin::language_of(language.as_deref());
+    let folders = Some(plugin::publish::Folders::of(
+        state.app_dir(),
+        &executable,
+        &state.space_id(),
+    )?);
 
     // Every subject read first, on this thread: the runs touch no database.
     // A work asked for twice is run once.
@@ -583,8 +728,8 @@ pub fn run_plugin_batch(
     std::thread::scope(|scope| {
         for _ in 0..usize::from(parallelism.clamp(1, 4)) {
             let sender = sender.clone();
-            let (queue, cancel, path, settings, command, language, followed, batch) = (
-                &queue, &cancel, &path, &settings, &command, &language, &followed, &batch,
+            let (queue, cancel, path, settings, command, language, followed, batch, folders) = (
+                &queue, &cancel, &path, &settings, &command, &language, &followed, &batch, &folders,
             );
             scope.spawn(move || {
                 loop {
@@ -609,6 +754,8 @@ pub fn run_plugin_batch(
                             subject,
                             settings: settings.clone(),
                             language: language.clone(),
+                            fetch: None,
+                            folders: folders.clone(),
                         },
                         plugin::Run {
                             limit,
@@ -629,6 +776,11 @@ pub fn run_plugin_batch(
                 actions::plugin::keep(&state.conn(), Target::Work, &id, &outcome.meta)?;
                 outcome.files = actions::plugin::own_names(&state.conn(), &id, outcome.files)?;
                 actions::plugin::keep_files(&state.conn(), &id, &outcome.files)?;
+                // A generator run over a month offers its takes on each
+                // work, to be kept there one by one (v0.231): a batch used
+                // to drop them.
+                let candidates = std::mem::take(&mut outcome.candidates);
+                offer_takes(&state, &executable, &command, &id, None, candidates)?;
                 Ok(outcome)
             });
             match kept {

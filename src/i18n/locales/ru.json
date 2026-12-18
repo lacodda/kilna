@@ -2673,18 +2673,6 @@
     "batch": "на много работ сразу",
     "quotaUsed": "Потрачено {{used}} {{unit}}.",
     "quotaLeft": "Потрачено {{used}} {{unit}}, осталось {{left}}.",
-    "candidateKeep": "Оставить этот",
-    "candidateKept": "Оставлено.",
-    "candidateFailed": "Не удалось оставить выбранный вариант.",
-    "candidateSeconds": "{{seconds}} с",
-    "candidatesTitle_one": "{{count}} вариант на выбор",
-    "candidatesTitle_few": "{{count}} варианта на выбор",
-    "candidatesTitle_many": "{{count}} вариантов на выбор",
-    "candidatesTitle_other": "{{count}} варианта на выбор",
-    "candidateFiles_one": "{{count}} файл",
-    "candidateFiles_few": "{{count}} файла",
-    "candidateFiles_many": "{{count}} файлов",
-    "candidateFiles_other": "{{count}} файла",
     "batchMenu": "Плагины…",
     "batchTitle": "{{label}}: работ {{count}}",
     "batchParallel": "Одновременно",
@@ -2699,7 +2687,6 @@
     "batchRun_other": "Запустить для {{count}} работы",
     "monthQuota": "В этом месяце потрачено {{used}} {{unit}}",
     "monthQuotaLeft": "В этом месяце потрачено {{used}} {{unit}}, осталось {{left}}",
-    "candidateCorridor": "{{delta}} от {{target}}",
     "picturesKept_one": "{{count}} картинка добавлена к вариантам обложки.",
     "picturesKept_few": "{{count}} картинки добавлены к вариантам обложки.",
     "picturesKept_many": "{{count}} картинок добавлены к вариантам обложки.",
@@ -2711,8 +2698,6 @@
     "settingsFolded_many": "Его настройки · {{count}}",
     "settingsFolded_other": "Его настройки · {{count}}",
     "batchWorks": "Работы пакета",
-    "candidateFits": "Укладывается в длину работы",
-    "candidateStrays": "Отходит от длины работы",
     "monthQuotaOf": "В этом месяце: {{used}} / {{limit}} {{unit}}",
     "monthQuotaOfName": "{{name}}: {{said}}",
     "quotaTitle": "Сервисы плагинов за месяц",
@@ -3115,7 +3100,17 @@
     "proposal.profile_one": "{{client}} предлагает {{count}} правку профиля.",
     "proposal.profile_few": "{{client}} предлагает {{count}} правки профиля.",
     "proposal.profile_many": "{{client}} предлагает {{count}} правок профиля.",
-    "proposal.profile_other": "{{client}} предлагает {{count}} правки профиля."
+    "proposal.profile_other": "{{client}} предлагает {{count}} правки профиля.",
+    "take.offered_one": "{{plugin}}: {{count}} дубль для «{{title}}».",
+    "take.offered_few": "{{plugin}}: {{count}} дубля для «{{title}}».",
+    "take.offered_many": "{{plugin}}: {{count}} дублей для «{{title}}».",
+    "take.offered_other": "{{plugin}}: {{count}} дубля для «{{title}}».",
+    "take.offeredOnTrial_one": "{{plugin}}: {{count}} дубль на пробу «{{title}}».",
+    "take.offeredOnTrial_few": "{{plugin}}: {{count}} дубля на пробу «{{title}}».",
+    "take.offeredOnTrial_many": "{{plugin}}: {{count}} дублей на пробу «{{title}}».",
+    "take.offeredOnTrial_other": "{{plugin}}: {{count}} дубля на пробу «{{title}}».",
+    "take.kept": "«{{label}}» от {{plugin}} оставлен для «{{title}}».",
+    "take.dismissed": "«{{label}}» отпущен из «{{title}}»."
   },
   "card": {
     "tab": {
@@ -3328,7 +3323,8 @@
       "keepLines": "сохранение строк как фраз",
       "keepThreads": "сохранение комментариев с площадки",
       "addFacts": "добавление фактов"
-    }
+    },
+    "take.dismiss": "отказ от дубля"
   },
   "stage": {
     "label": "Стадия",
@@ -5214,6 +5210,11 @@
       "postedElsewhere": "Ответ опубликован, но тем временем открыли другое пространство. Следующее чтение комментариев отметит его опубликованным.",
       "nothingChosen": "Ничего не выбрано для публикации.",
       "pinnedElsewhere": "Закрепы опубликованы, но тем временем открыли другое пространство, и пометки плагина не сохранились. Следующий поиск найдёт их на месте."
+    },
+    "take": {
+      "noLabel": "Дубль без имени не предлагается.",
+      "keptAlready": "«{{label}}» уже оставлен.",
+      "nothingFetched": "«{{label}}» не забран: плагин не принёс файла."
     }
   },
   "proposalBody": {
@@ -8307,5 +8308,37 @@
       "left_many": "Пропущено: {{count}} - почему",
       "left_other": "Пропущено: {{count}} - почему"
     }
+  },
+  "takes": {
+    "title": "Предложенные дубли",
+    "waiting_one": "{{count}} дубль ждёт",
+    "waiting_few": "{{count}} дубля ждут",
+    "waiting_many": "{{count}} дублей ждут",
+    "waiting_other": "{{count}} дубля ждут",
+    "offered_one": "Предложен {{count}} дубль",
+    "offered_few": "Предложено {{count}} дубля",
+    "offered_many": "Предложено {{count}} дублей",
+    "offered_other": "Предложено {{count}} дубля",
+    "none": "Ничего не предложено.",
+    "corridor": "{{delta}} от {{target}}",
+    "files_one": "{{count}} файл",
+    "files_few": "{{count}} файла",
+    "files_many": "{{count}} файлов",
+    "files_other": "{{count}} файла",
+    "fits": "Укладывается в длину работы",
+    "strays": "Отходит от длины работы",
+    "open": "Открыть {{where}}",
+    "keep": "Оставить",
+    "fetchAndKeep": "Забрать и оставить",
+    "fetchAndKeepFor": "Забрать и оставить · {{used}} {{unit}}",
+    "fetching": "Идёт загрузка…",
+    "dismiss": "Отпустить",
+    "keptMark": "Оставлен",
+    "kept": "«{{label}}» оставлен.",
+    "keptFinished": "«{{label}}» оставлен: теперь готовый файл - {{name}}.",
+    "dismissed": "«{{label}}» отпущен.",
+    "keepFailed": "Не удалось оставить дубль.",
+    "dismissFailed": "Не удалось отпустить дубль.",
+    "onTrial": "Предложено плагинами"
   }
 }

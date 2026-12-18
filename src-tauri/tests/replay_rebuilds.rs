@@ -24,7 +24,7 @@ use kilna_lib::{actions, fixtures, operation, profile, release, replay, work};
 
 /// Tables a rebuilt workspace has to match on. Everything the person's work
 /// lives in; nothing about this machine or this conversation.
-const COMPARED: [&str; 18] = [
+const COMPARED: [&str; 19] = [
     "canon_fact",
     "canon_link",
     "work",
@@ -42,6 +42,7 @@ const COMPARED: [&str; 18] = [
     "board_card",
     "time_off",
     "work_plan",
+    "take",
     "tombstone",
 ];
 
@@ -742,6 +743,115 @@ fn a_board_of_trials_rebuilds_with_its_harvest() {
     got.remove("tombstone");
     assert_eq!(got, want, "the rebuilt board is not the same board");
     assert_eq!(got["trial"].as_array().unwrap().len(), 2);
+}
+
+/// The takes a plugin offered rebuild as they were left (v0.231, ADR 0130):
+/// offered on a song and on a trial in one run each, one kept with what it
+/// writes into the song's fields, one let go and brought back with Ctrl+Z,
+/// one let go for good, and the experiment's trip to the trash and back.
+#[test]
+fn the_takes_a_plugin_offered_rebuild_as_they_were_left() {
+    use kilna_lib::lab::NewTrial;
+    use kilna_lib::plugin::{PluginCandidate, PluginQuota};
+    use kilna_lib::take::NewTake;
+    use kilna_lib::trash::Entity;
+
+    let source = workspace();
+    let media = tempfile::tempdir().unwrap();
+    let song = actions::work::create(
+        &source,
+        work::NewWork {
+            kind: "song".into(),
+            title: "Harbour lights".into(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    let experiment = actions::work::create(
+        &source,
+        work::NewWork {
+            kind: "experiment".into(),
+            title: "Style sweep".into(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    let trial = actions::trial::create(
+        &source,
+        NewTrial {
+            work_id: experiment.id.clone(),
+            body: Some("dark synthwave, 96 bpm".into()),
+            ..NewTrial::default()
+        },
+    )
+    .unwrap();
+    let candidate = |label: &str| PluginCandidate {
+        label: label.into(),
+        seconds: Some(181.5),
+        url: Some(format!("https://suno.com/song/{label}")),
+        fetch: Some(json!({ "clip": label })),
+        cost: Some(PluginQuota {
+            used: 1.0,
+            left: None,
+            limit: Some(60.0),
+            unit: "downloads".into(),
+        }),
+        meta: json!({ "suno_clip": label }).as_object().cloned().unwrap(),
+        ..PluginCandidate::default()
+    };
+    let offered = |work_id: &str, trial_id: Option<&str>, labels: [&str; 2]| {
+        labels
+            .into_iter()
+            .map(|label| {
+                NewTake::offered(
+                    work_id,
+                    trial_id,
+                    "kilna-plugin-suno",
+                    "generate",
+                    candidate(label),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let on_song = actions::take::offer(&source, offered(&song.id, None, ["a", "b"])).unwrap();
+    let on_trial = actions::take::offer(
+        &source,
+        offered(&experiment.id, Some(&trial.id), ["c", "d"]),
+    )
+    .unwrap();
+
+    actions::take::keep(
+        &source,
+        media.path(),
+        &on_song[0].id,
+        Vec::new(),
+        &Map::new(),
+    )
+    .unwrap();
+    actions::take::dismiss(&source, &on_song[1].id).unwrap();
+    let back = kilna_lib::undo::last(&source).unwrap().unwrap();
+    kilna_lib::undo::undo(&source, &back.operation_id).unwrap();
+    actions::take::dismiss(&source, &on_trial[1].id).unwrap();
+    let entry = actions::trash::discard(&source, Entity::Work, &experiment.id).unwrap();
+    actions::trash::restore(&source, &entry).unwrap();
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert!(report.unknown.is_empty(), "unknown: {:?}", report.unknown);
+    let mut want = contents(&source);
+    let mut got = contents(&rebuilt);
+    want.remove("tombstone");
+    got.remove("tombstone");
+    assert_eq!(got, want, "the rebuilt takes are not the same takes");
+    let takes = got["take"].as_array().unwrap();
+    assert_eq!(takes.len(), 3, "a, b brought back, and c: {takes:?}");
+    assert_eq!(
+        kilna_lib::work::get(&rebuilt, &song.id)
+            .unwrap()
+            .unwrap()
+            .meta["suno_clip"],
+        "a"
+    );
 }
 
 /// The main style prompt rebuilds where it was left (ADR 0069): marked, moved

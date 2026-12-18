@@ -135,6 +135,8 @@ const KIND_OF_PREFIX: Readonly<Record<string, Kind>> = {
   repeat: 'register',
   idea: 'cover',
   trial: 'lab',
+  // A take a generator offered is a file to come (v0.231).
+  take: 'file',
   card: 'conception',
   proposal: 'assistant',
   assistant: 'assistant',
@@ -257,6 +259,11 @@ const LOOKS: Readonly<Record<string, readonly [JournalTone, LucideIcon]>> = {
   'proposal.profile': ['accent', Sparkles],
   'assistant.batchStarted': ['accent', Sparkles],
   'assistant.overBudget': ['warn', Wallet],
+
+  'take.offered': ['accent', Sparkles],
+  'take.offeredOnTrial': ['accent', Sparkles],
+  'take.kept': ['accent', Paperclip],
+  'take.dismissed': ['dim', Trash2],
 
   'trash.restored': ['dim', RotateCcw],
   'undo.done': ['dim', Undo2],

@@ -315,6 +315,12 @@ fn cascade(entity: Entity) -> &'static [Capture] {
                 table: "asset",
                 key: "trial_id IN (SELECT id FROM trial WHERE work_id = ?)",
             },
+            // The takes a plugin offered on it and on its trials (v0.231),
+            // after the trials: a take names its trial.
+            Capture {
+                table: "take",
+                key: "work_id",
+            },
             // The cards on the boards of its conception, for the comments'
             // reason.
             Capture {
@@ -487,6 +493,12 @@ fn cascade(entity: Entity) -> &'static [Capture] {
             },
             Capture {
                 table: "asset",
+                key: "trial_id",
+            },
+            // And the takes a plugin offered on it, with the links it was
+            // heard at (v0.231).
+            Capture {
+                table: "take",
                 key: "trial_id",
             },
         ],

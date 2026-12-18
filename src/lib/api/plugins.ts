@@ -7,18 +7,20 @@ import type {
   FileSubject,
   JsonValue,
   Plugin,
+  KeptTake,
   PluginBatchReport,
-  PluginCandidate,
   PluginMonthQuota,
   PluginProgress,
   PluginReply,
+  WorkTakes,
 } from '@/lib/api/types'
 
 // Plugins: programs beside kilna that act on a work.
 
 /** Where a plugin's command is offered: a release, a work's head, a work's Cuts
- *  tab, its Score tab, or its Cover tab (v0.158). */
-export type PluginTarget = 'release' | 'work' | 'cuts' | 'score' | 'cover'
+ *  tab, its Score tab, its Cover tab (v0.158), or a trial of an experiment's
+ *  board (v0.231). */
+export type PluginTarget = 'release' | 'work' | 'cuts' | 'score' | 'cover' | 'trial'
 
 export const listPlugins = () => invoke<Plugin[]>('list_plugins')
 
@@ -88,9 +90,17 @@ export const onPluginProgress = (
 ): Promise<UnlistenFn> =>
   listen<PluginProgress>('plugin-progress', (event) => handler(event.payload))
 
-/** One of the results a command offered, picked and kept (v0.155). */
-export const keepPluginCandidate = (workId: string, candidate: PluginCandidate) =>
-  invoke<string | null>('keep_plugin_candidate', { workId, candidate })
+/** The takes a plugin offered on a work itself, waiting and kept, with the
+ *  length they are held against (v0.231). */
+export const workTakes = (workId: string) => invoke<WorkTakes>('work_takes', { workId })
+
+/** Keep a take (v0.155; v0.231): one only at its service is fetched first,
+ *  by its plugin, as the run `run` - followed and stopped as any run. */
+export const keepTake = (id: string, run: string) =>
+  invoke<KeptTake>('keep_take', { id, run, language: i18n.language })
+
+/** Let a take go (v0.231). Undone with Ctrl+Z. */
+export const dismissTake = (id: string) => invoke<void>('dismiss_take', { id })
 
 /** One batch command over many works at once (v0.155): up to `parallelism`
  *  runs at a time, followed as the batch `batch` (v0.178, `batches`),
@@ -111,5 +121,6 @@ export const runPluginBatch = (
     language: i18n.language,
   })
 
-/** What each plugin's service was spent this month, by executable (v0.158). */
-export const pluginQuotas = () => invoke<Record<string, PluginMonthQuota>>('plugin_quotas')
+/** What each plugin's service was spent this month, by executable, one count
+ *  per unit it spends in (v0.158; v0.231). */
+export const pluginQuotas = () => invoke<Record<string, PluginMonthQuota[]>>('plugin_quotas')

@@ -79,6 +79,7 @@ pub mod studio;
 pub mod style_brick;
 pub mod style_proposal;
 pub mod style_set;
+pub mod take;
 pub mod time;
 pub mod time_off;
 pub mod tombstone;
@@ -741,7 +742,9 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::plugins::run_plugin,
             commands::plugins::run_plugin_on_files,
             commands::plugins::cancel_plugin,
-            commands::plugins::keep_plugin_candidate,
+            commands::plugins::work_takes,
+            commands::plugins::keep_take,
+            commands::plugins::dismiss_take,
             commands::plugins::run_plugin_batch,
             commands::plugins::plugin_quotas,
             commands::receiver::receiver_settings,

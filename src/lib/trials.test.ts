@@ -36,6 +36,7 @@ function card(id: string, over: Partial<Trial> = {}): TrialCard {
       ...over,
     },
     takes: [],
+    offered: [],
     harvest: [],
     lost_anchors: [],
     source: null,

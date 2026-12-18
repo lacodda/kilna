@@ -560,6 +560,9 @@ pub struct TrialCard {
     pub trial: Trial,
     /// The takes it was judged by: the files on it, oldest first.
     pub takes: Vec<Asset>,
+    /// What a plugin offered on it (v0.231): each take with the link it is
+    /// heard at, waiting or kept, oldest first.
+    pub offered: Vec<crate::take::Take>,
     /// Where it went, once kept.
     pub harvest: Vec<Harvest>,
     /// The anchors of the experiment its text has lost.
@@ -699,6 +702,7 @@ pub fn board(conn: &Connection, work_id: &str) -> Result<TrialBoard> {
         };
         trials.push(TrialCard {
             takes: crate::asset::for_trial(conn, &trial.id)?,
+            offered: crate::take::for_trial(conn, &trial.id)?,
             harvest: harvest_of(conn, &trial.id)?,
             lost_anchors: lost_anchors(&anchors, &trial.body),
             source,

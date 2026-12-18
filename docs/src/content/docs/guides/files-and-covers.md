@@ -828,6 +828,29 @@ the short's own when the rule would not have found it.
 
 See [ADR 0070](https://github.com/lacodda/kilna/blob/main/docs/adr/0070-a-work-is-finished-as-a-file-in-its-folder.md).
 
+## Takes a generator offered
+
+A generator plugin can answer a run with several takes - two songs for one
+prompt, say - and you keep the one you want. Since v0.231 the takes wait on
+the work until you keep one or let it go. They are still there after you close
+the dialog, after a restart, and after a collection's batch. The plugin bar
+says _2 takes waiting_ and opens them again.
+
+Each take shows how long it plays against the work's own length, with a green
+mark inside ±45 s and a warning outside it. It has a player when its sound is
+here, and **Open** when it is heard at the generator's site. **Keep** copies it
+into the work's folder and makes it the finished file. A take that is only at
+the service says what bringing it here spends - **Fetch and keep · 1
+downloads** - and fetches it first. The fetch can be stopped while it runs.
+**Let go** drops a take, and Ctrl+Z brings it back. Offering and keeping are
+not undone: what the service spent cannot be taken back.
+
+The takes go to the [trash](/kilna/guides/the-trash/) with their work and come
+back with it. On an [experiment's](/kilna/guides/the-lab/) board a generator
+offers its takes on a trial instead.
+
+See [ADR 0130](https://github.com/lacodda/kilna/blob/main/docs/adr/0130-a-take-waits-where-it-was-offered.md).
+
 ## Waiting for a file
 
 A generator in the browser saves what it makes into Downloads under a name

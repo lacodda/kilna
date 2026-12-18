@@ -147,7 +147,7 @@ import {
   worksMedia,
 } from '@/lib/api/works'
 import { armedReceiver, receiverSettings } from '@/lib/api/receiver'
-import { pluginQuotas } from '@/lib/api/plugins'
+import { pluginQuotas, workTakes } from '@/lib/api/plugins'
 import {
   getWorkspace,
   mcpRegistration,
@@ -222,6 +222,8 @@ export const queries = {
     queryOptions({ queryKey: keys.coverBoard(workId), queryFn: () => coverBoard(workId) }),
   trialBoard: (workId: string) =>
     queryOptions({ queryKey: keys.trialBoard(workId), queryFn: () => trialBoard(workId) }),
+  workTakes: (workId: string) =>
+    queryOptions({ queryKey: keys.workTakes(workId), queryFn: () => workTakes(workId) }),
   boards: (workId: string) =>
     queryOptions({ queryKey: keys.boards(workId), queryFn: () => workBoards(workId) }),
   frameView: (workId: string) =>

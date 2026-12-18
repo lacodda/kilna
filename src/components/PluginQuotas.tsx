@@ -75,12 +75,16 @@ function QuotaLine({ executable, spent }: { executable: string; spent: PluginMon
  */
 export function PluginQuotas({ className }: { className?: string }) {
   const quotas = useQuery(queries.pluginQuotas())
-  const entries = Object.entries(quotas.data ?? {})
+  // A line per unit a plugin spends in (v0.231): Suno's songs in credits,
+  // its downloads in downloads.
+  const entries = Object.entries(quotas.data ?? {}).flatMap(([executable, units]) =>
+    units.map((spent) => ({ executable, spent })),
+  )
   if (entries.length === 0) return null
   return (
     <ul className={cn('flex flex-col gap-2', className)}>
-      {entries.map(([executable, spent]) => (
-        <QuotaLine key={executable} executable={executable} spent={spent} />
+      {entries.map(({ executable, spent }) => (
+        <QuotaLine key={`${executable}:${spent.unit}`} executable={executable} spent={spent} />
       ))}
     </ul>
   )
@@ -90,5 +94,5 @@ export function PluginQuotas({ className }: { className?: string }) {
  *  frame is drawn at all. */
 export function useHasQuotas(): boolean {
   const quotas = useQuery(queries.pluginQuotas())
-  return Object.keys(quotas.data ?? {}).length > 0
+  return Object.values(quotas.data ?? {}).some((units) => units.length > 0)
 }

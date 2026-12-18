@@ -625,7 +625,7 @@ fn an_irreversible_operation_is_not_offered() {
 fn every_operation_is_undoable_or_says_why_not() {
     // The reason is not read by the code — it is read by whoever runs into this
     // test after adding a kind, which is exactly when it needs to exist.
-    const NOT_UNDOABLE: [(&str, &str); 20] = [
+    const NOT_UNDOABLE: [(&str, &str); 22] = [
         (
             "style.attachReference",
             "it carries a file into the workspace, as `asset.attach` does, and \
@@ -687,6 +687,18 @@ fn every_operation_is_undoable_or_says_why_not() {
         (
             "trash.restore",
             "restoring is itself the undo of a deletion; undoing it would be a redo",
+        ),
+        (
+            "take.offer",
+            "the takes were made at the plugin's service and may have cost money \
+             there; an undo would lose kilna's record of what was paid for, not \
+             the payment (ADR 0130) - **Let go** drops a take one by one",
+        ),
+        (
+            "take.keep",
+            "keeping may have fetched the take at a price, and it carries files \
+             into the work as `asset.attach` does; a kept take's files are \
+             detached one by one (ADR 0130)",
         ),
         (
             "asset.attach",

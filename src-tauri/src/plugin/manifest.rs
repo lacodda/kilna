@@ -335,6 +335,12 @@ pub enum Target {
     /// `aspect_ratio` the cover is written for; every picture it returns, its
     /// candidates' too, is set beside the cover to choose from.
     Cover,
+    /// Offered on a trial of an experiment's board (v0.231, ADR 0130): a
+    /// generator that makes what the trial is heard by - its text sent to
+    /// Suno. Handed the experiment as a work is handed, the `trial` itself
+    /// and the `source` it reworks; the takes it offers wait on the trial,
+    /// each with the link it is heard at.
+    Trial,
 }
 
 impl Target {

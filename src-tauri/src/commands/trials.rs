@@ -15,8 +15,21 @@ use crate::work::version::Version;
 
 /// The board of an experiment, every trial with what it became.
 #[tauri::command]
-pub fn trial_board(state: State<'_, AppState>, id: String) -> Result<TrialBoard> {
-    crate::lab::trial::board(&state.conn(), &id)
+pub fn trial_board(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<TrialBoard> {
+    let board = crate::lab::trial::board(&state.conn(), &id)?;
+    // A take a plugin offered with its files made is heard where they lie
+    // (v0.231), as a work's is.
+    let offered: Vec<crate::take::Take> = board
+        .trials
+        .iter()
+        .flat_map(|card| card.offered.iter().cloned())
+        .collect();
+    super::plugins::let_play(&app, &offered);
+    Ok(board)
 }
 
 /// Put a trial on a board: empty, written from the dictionary, or anything
