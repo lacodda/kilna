@@ -2198,7 +2198,7 @@ dependencies = [
 
 [[package]]
 name = "kilna"
-version = "0.223.0"
+version = "0.224.0"
 dependencies = [
  "drag",
  "fs4",
