@@ -5,7 +5,6 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
 use crate::collection::{self, NewCollection};
-use crate::db::unit::atomically;
 use crate::error::{Error, Result};
 use crate::work::NewWork;
 use crate::work_plan::NewWorkPlan;
@@ -75,7 +74,7 @@ pub fn apply(conn: &Connection, layout: PeriodLayout) -> Result<PeriodMade> {
             }
         }
     }
-    atomically(conn, |tx| {
+    crate::db::unit::named(conn, "layOutPeriod", |tx| {
         let mut made = PeriodMade {
             collections: 0,
             works: 0,

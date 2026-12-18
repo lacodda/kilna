@@ -76,7 +76,7 @@ pub fn add_own(
         })?,
         None => &found.cards[0],
     };
-    crate::db::unit::atomically(conn, |conn| {
+    crate::db::unit::named(conn, "addOwnCard", |conn| {
         let (fields, note_id) = if card.library {
             let entry = entry_for(
                 conn,
@@ -114,7 +114,7 @@ pub fn add_own(
 /// A card proposed starred lands starred: an agent carrying over research
 /// the person already chose from (ADR 0066).
 pub fn put(conn: &Connection, work_id: &str, board_key: &str, card: Packaged) -> Result<BoardCard> {
-    crate::db::unit::atomically(conn, |conn| {
+    crate::db::unit::named(conn, "putCard", |conn| {
         let work =
             crate::work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
         let config = crate::profile::config_for(conn, &work.profile_id)?;
@@ -250,7 +250,7 @@ pub fn chip_to_phrase(conn: &Connection, card_id: &str, chip: &str) -> Result<No
     else {
         return Err(Error::refused("board.noPhrases"));
     };
-    crate::db::unit::atomically(conn, |conn| {
+    crate::db::unit::named(conn, "keepChip", |conn| {
         match crate::lines::find(conn, &card.profile_id, chip)? {
             Some(found) if found.work_id.as_deref() == Some(card.work_id.as_str()) => Ok(found),
             Some(found) if found.work_id.is_none() => super::note::update(

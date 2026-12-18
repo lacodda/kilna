@@ -99,7 +99,7 @@ pub fn split(conn: &Connection, id: &str, into: &[String]) -> Result<Vec<Term>> 
     if parts.len() < 2 {
         return Err(Error::refused("term.splitNeedsParts"));
     }
-    crate::db::unit::atomically(conn, |conn| {
+    crate::db::unit::named(conn, "splitWord", |conn| {
         let found = register::get(conn, id)?.ok_or_else(|| Error::not_found("term", id))?;
         let made = register::proposal::split(conn, &found.profile_id, &found, &parts)?;
         let mut terms = Vec::with_capacity(made.len());
@@ -123,7 +123,7 @@ pub fn merge(conn: &Connection, id: &str, into_id: &str) -> Result<Term> {
     if id == into_id {
         return Err(Error::refused("term.mergeItself"));
     }
-    crate::db::unit::atomically(conn, |conn| {
+    crate::db::unit::named(conn, "mergeWords", |conn| {
         let gone = register::get(conn, id)?.ok_or_else(|| Error::not_found("term", id))?;
         let kept =
             register::get(conn, into_id)?.ok_or_else(|| Error::not_found("term", into_id))?;

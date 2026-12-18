@@ -82,7 +82,7 @@ pub fn keep_lines(
     shelf_id: Option<&str>,
     tags: &[String],
 ) -> Result<Kept> {
-    crate::db::unit::atomically(conn, |conn| {
+    crate::db::unit::named(conn, "keepLines", |conn| {
         let profile_id = super::active_profile_id(conn)?;
         let mut notes: Vec<Note> = Vec::new();
         let mut created = 0;

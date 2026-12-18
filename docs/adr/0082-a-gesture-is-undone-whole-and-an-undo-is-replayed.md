@@ -67,3 +67,9 @@ by key as every replayed operation's is.
   bury, not when.
 - An undo logged before v0.114 carries no seed: it is replayed, but its trash
   entries get fresh ids, as they had no recorded ones to begin with.
+
+## Amended by ADR 0129 (v0.230)
+
+A gesture that names itself through `db::unit::named` is said by its name
+("keeping the assistant's proposal"), and `Undoable.whole` tells the window
+not to count its parts. An unnamed gesture is said as above.

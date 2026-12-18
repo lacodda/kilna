@@ -277,7 +277,7 @@ fn keep(
     executable: &str,
     outcome: &Outcome,
 ) -> Result<(Option<Done>, Option<Reason>)> {
-    crate::db::unit::atomically(conn, |conn| {
+    crate::db::unit::named(conn, "keepPublished", |conn| {
         if !outcome.meta.is_empty() {
             let mut own = Map::new();
             own.insert(executable.to_owned(), Value::Object(outcome.meta.clone()));

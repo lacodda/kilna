@@ -1589,6 +1589,9 @@ fn a_list_of_facts_comes_off_with_one_undo() {
 
     let offer = undo::last(&conn).unwrap().expect("the list can be undone");
     assert_eq!(offer.also, 2, "the other two go back with it");
+    // Said as what was asked for, not as the last of its facts (v0.230).
+    assert_eq!(offer.action, "undo.gesture.addFacts");
+    assert!(offer.whole, "the name already says the whole list went");
     // Each fact taken back leaves its own line, as each was added by one.
     let before = operation::count(&conn).unwrap();
     undo::undo(&conn, &offer.operation_id).unwrap();

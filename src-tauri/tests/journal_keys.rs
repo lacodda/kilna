@@ -377,6 +377,83 @@ fn every_kind_undo_offers_to_take_back_has_a_sentence() {
     );
 }
 
+/// The names gestures give themselves (v0.230): the second argument of every
+/// `unit::named(…)` call in the backend, which must be a string literal for
+/// this gate to see it.
+fn gestures_named() -> BTreeSet<String> {
+    let marker = "unit::named(";
+    let mut found = BTreeSet::new();
+    let mut computed = Vec::new();
+    for file in backend() {
+        for (at, _) in file.text.match_indices(marker) {
+            // In code, not in a comment or a string that mentions the call.
+            if file.code.as_bytes()[at] == b' ' {
+                continue;
+            }
+            let args = &file.text[at + marker.len()..];
+            let Some(comma) = args.find(',') else {
+                continue;
+            };
+            let second = args[comma + 1..].trim_start();
+            match second
+                .strip_prefix('"')
+                .and_then(|rest| rest.split_once('"'))
+            {
+                Some((name, _)) => {
+                    found.insert(name.to_owned());
+                }
+                None => computed.push(file.path.clone()),
+            }
+        }
+    }
+    assert!(
+        computed.is_empty(),
+        "a gesture's name must be a string literal, so this gate can see it: {computed:?}"
+    );
+    found
+}
+
+/// An undo of a named gesture says "Taken back: {{what}}", `what` looked up
+/// as `undo.gesture.<name>`: a name with no sentence puts the raw key on the
+/// screen, and a sentence no gesture names is dead weight in two locales.
+#[test]
+fn every_gesture_that_names_itself_has_a_sentence() {
+    let all = gestures_named();
+    assert!(
+        all.len() > 10,
+        "the scan of `unit::named` found almost nothing - it has stopped testing anything"
+    );
+    // A name that is an operation's kind is said by the kind's sentence, which
+    // undo must therefore offer.
+    let (kinds, named): (BTreeSet<String>, BTreeSet<String>) =
+        all.into_iter().partition(|name| name.contains('.'));
+    let reversible = kinds_reversible();
+    let unknown: Vec<&String> = kinds.difference(&reversible).collect();
+    assert!(
+        unknown.is_empty(),
+        "these gestures are named by a kind undo does not take back: {unknown:?}"
+    );
+    let source = std::fs::read_to_string(repo_root().join("src/i18n/locales/en.json"))
+        .expect("en.json is readable");
+    let locale: serde_json::Value = serde_json::from_str(&source).expect("en.json is valid JSON");
+    let translated: BTreeSet<String> = locale["undo"]["gesture"]
+        .as_object()
+        .expect("the locale has undo sentences for gestures")
+        .keys()
+        .cloned()
+        .collect();
+    let missing: Vec<&String> = named.difference(&translated).collect();
+    assert!(
+        missing.is_empty(),
+        "these gestures name themselves but have no sentence under undo.gesture: {missing:?}"
+    );
+    let stale: Vec<&String> = translated.difference(&named).collect();
+    assert!(
+        stale.is_empty(),
+        "en.json has undo sentences for gestures nothing names: {stale:?}"
+    );
+}
+
 /// The scanner leaves out what is only for tests, wherever it is written, and
 /// nothing that stands after it.
 #[test]

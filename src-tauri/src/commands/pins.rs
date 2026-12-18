@@ -222,7 +222,7 @@ fn kept(
         }
         pins.push((pin, item.work_title.clone()));
     }
-    let kept = crate::db::unit::atomically(conn, |conn| {
+    let kept = crate::db::unit::named(conn, "keepPins", |conn| {
         let mut kept = 0;
         for (pin, _) in pins.iter().filter(|(pin, _)| !pin.meta.is_empty()) {
             let mut own = serde_json::Map::new();

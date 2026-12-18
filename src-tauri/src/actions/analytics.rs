@@ -6,7 +6,6 @@ use std::collections::BTreeMap;
 use rusqlite::Connection;
 
 use crate::analytics::{self, AnalyticsImport};
-use crate::db::unit::atomically;
 use crate::error::Result;
 use crate::release::{self, ReleasePatch};
 
@@ -31,7 +30,7 @@ pub fn keep_readings(
     from: &str,
 ) -> Result<u32> {
     let at = crate::time::now();
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "keepReadings", |conn| {
         let mut kept = 0;
         for (id, metrics) in readings {
             if metrics.is_empty() {
