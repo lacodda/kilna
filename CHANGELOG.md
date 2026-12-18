@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.230.0] - 2026-12-18
+
+### Features
+- Say a gesture by what was asked for
+- Rebuild a cloned work and a work brought in
+- Write front matter as YAML a parser reads (format 9)
+
+### Testing
+- Count the gesture table and retry a busy storage plugin script
+
 ## [0.229.0] - 2026-12-18
 
 ### Features
