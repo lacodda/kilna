@@ -84,6 +84,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             subject: subject.clone(),
             settings: manifest.values(&plugin::settings::kept(&conn, &usable.executable)?.settings),
             language: Some("en".into()),
+            fetch: None,
+            folders: None,
         },
         plugin::Run {
             limit: command.allowance(),

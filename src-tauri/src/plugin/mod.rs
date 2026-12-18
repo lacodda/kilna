@@ -265,7 +265,8 @@ pub struct Outcome {
     pub score: Option<ProposedMarks>,
     /// Several results to choose one from (v0.155, FR-21 21.1): the takes a
     /// generator made, each with its label, its files and what it would
-    /// write. Nothing of them is kept until the person picks one.
+    /// write. They wait on the work or the trial as takes until the person
+    /// keeps one or lets it go (v0.231, ADR 0130).
     #[serde(default)]
     pub candidates: Vec<PluginCandidate>,
     /// What the run spent of the allowance the plugin's service gives, as
