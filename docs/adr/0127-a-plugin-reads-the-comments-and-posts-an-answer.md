@@ -39,13 +39,21 @@ takes an answer.
    archived is left alone. The channel is the plugin's platform, in the word
    the person already files its comments under, whatever its case.
 
-4. **A plugin may offer `reply`.** A comment it read, waiting, with an
+4. **A comment already here is tied to its thread, not kept twice.** The
+   inbox holds comments pasted from screenshots before any plugin read
+   them. A thread met for the first time takes the one comment typed or
+   pasted in whose words are its own - letters and digits alike, or a
+   screenshot's cut of them at least 24 long - under the same work or
+   none, and that comment takes the platform's words and day. Two that
+   could be it are a guess: neither is taken.
+
+5. **A plugin may offer `reply`.** A comment it read, waiting, with an
    answer written, gets a button that posts the answer there and marks the
    comment answered. Once the platform has it, it stays there: undo takes
    back the mark, not the post. A comment typed or pasted in is still
    answered by hand.
 
-5. **The pinned comment is a stage of its own (v0.229).** Posting a release's
+6. **The pinned comment is a stage of its own (v0.229).** Posting a release's
    pin once it is public, and editing it in place, needs a write during a
    read and a place per release to remember it.
 

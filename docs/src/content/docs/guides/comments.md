@@ -37,7 +37,12 @@ once:
   the day it was written and a link to it - **answered** when the channel
   already answered it there;
 - a comment still waiting here takes the answer the channel gave it there;
-- words the viewer edited there are changed here too.
+- words the viewer edited there are changed here too;
+- a comment you pasted or typed in before is found there and tied to its
+  thread rather than kept twice: the same words - or a screenshot's cut of
+  them - under the same work or none. It takes the platform's words and
+  day. When two comments here could be the same thread, neither is taken,
+  and the thread comes in on its own.
 
 A comment you archived is left as it is. The first read goes through the
 whole channel: its answered comments become the replies a draft learns the

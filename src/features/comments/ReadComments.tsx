@@ -43,7 +43,7 @@ export function ReadComments({ publisher, onClose }: Props) {
   })
 
   const done = read !== null
-  const changed = read !== null && read.new + read.answered + read.edited > 0
+  const changed = read !== null && read.new + read.answered + read.edited + read.linked > 0
   return (
     <Dialog
       open
@@ -83,6 +83,7 @@ export function ReadComments({ publisher, onClose }: Props) {
                   read.new > 0 && t('comments.platform.new', { count: read.new }),
                   read.answered > 0 && t('comments.platform.answered', { count: read.answered }),
                   read.edited > 0 && t('comments.platform.edited', { count: read.edited }),
+                  read.linked > 0 && t('comments.platform.linked', { count: read.linked }),
                 ]
                   .filter(Boolean)
                   .join(' ')}

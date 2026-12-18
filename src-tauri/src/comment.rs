@@ -107,6 +107,27 @@ pub struct CommentPatch {
         skip_serializing_if = "Option::is_none"
     )]
     pub commented_on: Option<Option<String>>,
+    /// Where it came from (v0.228): set when a read finds that a comment
+    /// pasted in before is a thread on the platform. Never sent by the
+    /// window.
+    #[serde(
+        default,
+        deserialize_with = "crate::reversal::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub source: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::reversal::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub remote_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::reversal::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub url: Option<Option<String>>,
 }
 
 /// Narrowing applied to a listing. Every field may be left out - serde
@@ -353,6 +374,21 @@ pub fn update_at(conn: &Connection, id: &str, patch: CommentPatch, at: &str) -> 
         );
     }
 
+    for (column, value) in [
+        ("source", patch.source),
+        ("remote_id", patch.remote_id),
+        ("url", patch.url),
+    ] {
+        if let Some(value) = value {
+            put(
+                &mut assignments,
+                &mut values,
+                column,
+                Box::new(optional_text(value.as_deref())),
+            );
+        }
+    }
+
     if assignments.is_empty() {
         return Ok(current);
     }
@@ -463,6 +499,55 @@ pub fn by_remote(
             read_row,
         )
         .optional()?)
+}
+
+/// The comments typed or pasted in - read off no platform - that could be
+/// the thread saying `body`, under `work_id` when it is under one: the same
+/// words, or a screenshot's cut of them, under the same work or none.
+/// Words are compared by their letters and digits alone, whatever their
+/// case, spaces and marks.
+pub fn pasted_like(
+    conn: &Connection,
+    profile_id: &str,
+    body: &str,
+    work_id: Option<&str>,
+) -> Result<Vec<Comment>> {
+    let wanted = letters_of(body);
+    if wanted.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut statement = conn.prepare(&format!(
+        "{SELECT_COMMENT} WHERE profile_id = ?1 AND source IS NULL
+            AND (?2 IS NULL OR work_id IS NULL OR work_id = ?2)"
+    ))?;
+    let rows = statement
+        .query_map(params![profile_id, work_id], read_row)?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows
+        .into_iter()
+        .filter(|one| same_or_cut(&letters_of(&one.body), &wanted))
+        .collect())
+}
+
+/// What a text says, kept to its letters and digits in lower case.
+fn letters_of(text: &str) -> String {
+    text.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+/// How long the shorter of two texts must be to be taken for a cut of the
+/// longer: a screenshot ends where "Read more" begins.
+const CUT_AT_LEAST: usize = 24;
+
+fn same_or_cut(a: &str, b: &str) -> bool {
+    let (short, long) = if a.chars().count() <= b.chars().count() {
+        (a, b)
+    } else {
+        (b, a)
+    };
+    short == long || (short.chars().count() >= CUT_AT_LEAST && long.starts_with(short))
 }
 
 /// The latest day a comment `source` read was written: where its next read

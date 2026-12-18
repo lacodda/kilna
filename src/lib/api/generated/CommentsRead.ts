@@ -23,6 +23,10 @@ answered: number,
  */
 edited: number, 
 /**
+ * Comments typed or pasted in before, found there and tied to it.
+ */
+linked: number, 
+/**
  * What it could not read, and why, in the plugin's words.
  */
 left: Array<PlatformLeft>, 

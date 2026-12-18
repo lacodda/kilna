@@ -4058,6 +4058,8 @@
       "answered_other": "{{count}} answered there meanwhile.",
       "edited_one": "{{count}} changed there.",
       "edited_other": "{{count}} changed there.",
+      "linked_one": "{{count}} already here was found there and tied to it.",
+      "linked_other": "{{count}} already here were found there and tied to them.",
       "left_one": "{{count}} not read",
       "left_other": "{{count}} not read",
       "post": "Post on {{service}}",
