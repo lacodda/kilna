@@ -8,7 +8,7 @@ score, a release, a note, a scene, a stretch of a short, a comment, a style or
 a collection moves it to the **Trash**, where it waits until you decide
 otherwise.
 
-That is why kilna never asks *are you sure*. A confirmation dialog charges a
+That is why kilna never asks _are you sure_. A confirmation dialog charges a
 click every time to protect against the rare mistake; an undo charges a click
 only when the mistake actually happened.
 
@@ -18,21 +18,22 @@ One thing you asked for is one step for **Undo**, however many things it
 made. Keeping an assistant's package - a work, its versions, its board -
 making a clip from a song, which makes the clip, its link to the song and its
 release, or settling a section of the canon: one press of `Ctrl+Z` takes all
-of it back, and the message says how many went with it. A gesture that holds
+of it back, and the message says it by what you asked for - _Taken back:
+keeping the assistant's proposal_ (v0.230). A gesture that holds
 something undo cannot take back - a file carried into the workspace - is not
 offered at all, rather than taken back by half.
 
 ## Two ways back
 
 **The message.** Every deletion announces itself in the bottom right with an
-*Undo* button. Clicking it puts the thing back immediately — and reopens what
+_Undo_ button. Clicking it puts the thing back immediately — and reopens what
 was closed, so undoing a deleted work returns you to its card.
 
 **The Trash screen.** Once the message has faded, the entry is still in
 **Trash** in the sidebar. Each row shows what it was, what kind of thing it
 was, where it came from — a version's row names the work it belonged to, and
 carries that work's cover — and the day and time it went. **Restore** on the
-row is the same action as *Undo*, available for as long as you want it.
+row is the same action as _Undo_, available for as long as you want it.
 
 A trash a few months old holds a hundred entries or more. The box at the top
 finds one by its name or by the work it came from, and the chips narrow the
@@ -96,8 +97,8 @@ there is nothing in it - one you emptied by hand while the work waited here
 (v0.172); a folder with a file anywhere in it stays. What remains is a bare
 trace —
 which row it was, when it went, and whether it came back since — with none of
-its contents. kilna keeps that trace so that *deleted here* can be told apart
-from *never here*: an [import](/kilna/reference/data/#import-from-a-predecessor)
+its contents. kilna keeps that trace so that _deleted here_ can be told apart
+from _never here_: an [import](/kilna/reference/data/#import-from-a-predecessor)
 that meets a title you threw away leaves it where it is instead of bringing
 it back, and the same record is what a future merge between two copies of a
 workspace will rely on. The trace is not shown anywhere and cannot be

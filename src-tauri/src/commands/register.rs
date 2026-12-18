@@ -168,7 +168,7 @@ pub fn keep_words(
     items: Option<Vec<String>>,
 ) -> Result<Vec<String>> {
     let conn = state.conn();
-    crate::db::unit::atomically(&conn, |conn| {
+    crate::db::unit::named(&conn, "keepWords", |conn| {
         let kept = crate::register::proposal::keep(conn, package, items.as_deref())?;
         let mut written = kept.terms;
         written.extend(kept.phrases);

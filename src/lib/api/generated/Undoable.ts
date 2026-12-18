@@ -15,7 +15,8 @@ export type Undoable = {
  */
 operationId: string, 
 /**
- * The i18n key naming it, e.g. `undo.work.update`.
+ * The i18n key naming it, e.g. `undo.work.update` - or, for a gesture
+ * that named itself, `undo.gesture.keepProposal` (v0.230).
  */
 action: string, 
 /**
@@ -27,4 +28,10 @@ params: { [key in string]: JsonValue },
  * package kept is a work, its versions and its board, and one undo
  * takes them all (v0.114).
  */
-also: number, };
+also: number, 
+/**
+ * Whether `action` names the whole gesture rather than its newest
+ * operation (v0.230): then the sentence already says what went, and
+ * "and N more" would count the parts of one thing.
+ */
+whole: boolean, };

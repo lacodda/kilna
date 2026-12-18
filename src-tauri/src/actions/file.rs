@@ -46,7 +46,7 @@ pub fn rename(conn: &Connection, work_id: &str, path: &str, name: &str) -> Resul
     };
     let from = PathBuf::from(path);
 
-    crate::db::unit::atomically(conn, |conn| {
+    crate::db::unit::named(conn, "file.rename", |conn| {
         follow_the_finished_file(conn, &work, dir.as_deref(), &from, name)?;
         rename_in_one(conn, work_id, dir.as_deref(), &from, path, name)
     })
@@ -306,7 +306,7 @@ pub fn move_into(conn: &Connection, work_id: &str, paths: &[String], into: &str)
             .param("cause", cause.to_string())
     })?;
 
-    crate::db::unit::atomically(conn, |conn| {
+    crate::db::unit::named(conn, "file.moveAll", |conn| {
         let chosen = work.file.as_deref().and_then(|chosen| {
             plan.iter().find_map(|(from, to)| {
                 (crate::work_files::relative_in(from, &dir).as_deref() == Some(chosen))

@@ -3,7 +3,7 @@
 
 use rusqlite::Connection;
 
-use super::{atomically, gesture};
+use super::gesture;
 use crate::error::{Error, Result};
 use crate::journal::Record;
 use crate::work_plan::{self, NewWorkPlan, WorkPlan, WorkPlanPatch};
@@ -95,7 +95,7 @@ pub struct Fulfilled {
 /// with its release on the slot's day. The slot goes in the same gesture:
 /// what it promised is on the calendar now, and an undo takes all of it back.
 pub fn fulfill(conn: &Connection, id: &str, kind: Option<&str>) -> Result<Fulfilled> {
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "fulfillSlot", |conn| {
         let slot = work_plan::get(conn, id)?.ok_or_else(|| Error::not_found("work plan", id))?;
         let work = crate::work::get(conn, &slot.work_id)?
             .ok_or_else(|| Error::not_found("work", &slot.work_id))?;

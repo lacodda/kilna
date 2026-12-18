@@ -36,7 +36,8 @@ use crate::operation::{self, Intent, Operation};
 pub struct Undoable {
     /// The operation that would be taken back.
     pub operation_id: String,
-    /// The i18n key naming it, e.g. `undo.work.update`.
+    /// The i18n key naming it, e.g. `undo.work.update` - or, for a gesture
+    /// that named itself, `undo.gesture.keepProposal` (v0.230).
     pub action: String,
     /// Values the sentence interpolates — usually the title of the thing.
     pub params: Map<String, Value>,
@@ -44,6 +45,10 @@ pub struct Undoable {
     /// package kept is a work, its versions and its board, and one undo
     /// takes them all (v0.114).
     pub also: usize,
+    /// Whether `action` names the whole gesture rather than its newest
+    /// operation (v0.230): then the sentence already says what went, and
+    /// "and N more" would count the parts of one thing.
+    pub whole: bool,
 }
 
 /// The last operation that can be taken back, if there is one.
@@ -75,11 +80,26 @@ pub fn last(conn: &Connection) -> Result<Option<Undoable>> {
         return Ok(None);
     }
 
+    // A gesture that named itself is said by its name: keeping a package is
+    // "keeping the assistant's proposal", not the last scene it added.
+    let named = match entry.gesture_id.as_deref() {
+        Some(gesture_id) => crate::db::unit::name_of(conn, gesture_id)?,
+        None => None,
+    };
+    let (action, params, whole) = match named {
+        // A name that is an operation's kind - `file.moveAll` - is a gesture
+        // whose whole that operation already says; its sentence is the
+        // kind's.
+        Some((name, params)) if name.contains('.') => (format!("undo.{name}"), params, true),
+        Some((name, params)) => (format!("undo.gesture.{name}"), params, true),
+        None => (format!("undo.{}", entry.kind), describing(entry), false),
+    };
     Ok(Some(Undoable {
         operation_id: entry.id.clone(),
-        action: format!("undo.{}", entry.kind),
-        params: describing(entry),
+        action,
+        params,
         also: gesture.len() - 1,
+        whole,
     }))
 }
 

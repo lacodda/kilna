@@ -87,7 +87,7 @@ pub struct Heard {
 /// person archived is left as it is: it was set aside here, whatever
 /// happens there.
 pub fn keep_threads(conn: &Connection, source: &str, threads: &[ReadThread]) -> Result<Heard> {
-    crate::db::unit::atomically(conn, |conn| {
+    crate::db::unit::named(conn, "keepThreads", |conn| {
         let profile_id = super::active_profile_id(conn)?;
         let mut heard = Heard::default();
         for thread in threads {

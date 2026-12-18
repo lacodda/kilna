@@ -115,7 +115,7 @@ pub fn add_fact(conn: &Connection, new: NewFact) -> Result<Fact> {
 /// 18.3): each its own `fact.create`, all in one unit, so they land together
 /// and one undo takes the whole list back.
 pub fn add_facts(conn: &Connection, facts: Vec<NewFact>) -> Result<Vec<Fact>> {
-    crate::db::unit::atomically(conn, |tx| {
+    crate::db::unit::named(conn, "addFacts", |tx| {
         facts.into_iter().map(|new| add_fact(tx, new)).collect()
     })
 }

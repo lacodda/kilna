@@ -9,7 +9,6 @@
 use rusqlite::Connection;
 
 use super::gesture;
-use crate::db::unit::atomically;
 use crate::error::{Error, Result};
 use crate::lab::trial::{self, NewTrial, Trial, TrialPatch, Verdict};
 use crate::link::NewLink;
@@ -183,7 +182,7 @@ pub fn harvest_phrase(conn: &Connection, id: &str, mut new: NewStyleBrick) -> Re
 /// role the lab keeps trials in is the trial's, made from the experiment -
 /// the work, its text and the link in one unit.
 pub fn harvest_work(conn: &Connection, id: &str, kind: &str, title: &str) -> Result<Work> {
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "harvestTrial", |conn| {
         let found = trial::get(conn, id)?.ok_or_else(|| Error::not_found("trial", id))?;
         if found.verdict != Some(Verdict::Keep) {
             return Err(Error::refused("trial.notKept"));
@@ -247,7 +246,7 @@ pub fn experiment_from(
     title: &str,
     series: &str,
 ) -> Result<(Work, Option<Trial>)> {
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "startExperiment", |conn| {
         let source = crate::work::get(conn, source_id)?
             .ok_or_else(|| Error::not_found("work", source_id))?;
         let config = crate::profile::config_for(conn, &source.profile_id)?;
@@ -305,7 +304,7 @@ pub fn put(
     taken: impl Fn(usize) -> bool,
 ) -> Result<Vec<String>> {
     use crate::lab::answer::Parent;
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "putTrials", |conn| {
         let mut made: Vec<Option<String>> = Vec::with_capacity(trials.len());
         for (index, packaged) in trials.into_iter().enumerate() {
             if !taken(index) {

@@ -136,7 +136,7 @@ pub fn set_fields(
 /// records what was written (`filled`), and taking the rest later does not
 /// write those twice. Returns the keys written now.
 pub fn fill_from_proposal(conn: &Connection, message_id: &str) -> Result<Vec<String>> {
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "fillRelease", |conn| {
         let message = crate::assistant::message(conn, message_id)?
             .ok_or_else(|| Error::not_found("message", message_id))?;
         if message.meta.contains_key("applied")
@@ -265,7 +265,7 @@ pub struct BatchRefusal {
 /// step - and one release failing does not take the rest with it. One journal
 /// line for the whole batch, not one per release.
 pub fn generate_fields_batch(conn: &Connection, ids: &[String]) -> Result<GeneratedBatch> {
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "writeReleaseFields", |conn| {
         let profile_id = super::active_profile_id(conn)?;
         let mut filled = 0usize;
         let mut skipped: Vec<Skipped> = Vec::new();
@@ -490,7 +490,7 @@ pub fn mark_released(
     on_day: Option<String>,
     door: Option<String>,
 ) -> Result<Release> {
-    atomically(conn, |tx| {
+    crate::db::unit::named(conn, "release.markReleased", |tx| {
         let released = mark_alone(tx, id, url, on_day, door)?;
         let day = out_on(&released);
         super::canon::use_bound_items(tx, &released.work_id, &day)?;
@@ -585,7 +585,7 @@ fn mark_alone(
 ///
 /// Each work's bank items are marked as a single mark marks them.
 pub fn mark_released_batch(conn: &Connection, ids: &[String]) -> Result<BulkOutcome> {
-    atomically(conn, |tx| {
+    crate::db::unit::named(conn, "markReleasedBatch", |tx| {
         let (outcome, out) = mark_batch(tx, ids)?;
         for (work_id, day) in out {
             super::canon::use_bound_items(tx, &work_id, &day)?;
@@ -682,7 +682,7 @@ pub fn mark_due(conn: &Connection, now: &str, today: &str) -> Result<Vec<Release
     if due.is_empty() {
         return Ok(due);
     }
-    atomically(conn, |tx| {
+    crate::db::unit::named(conn, "markDue", |tx| {
         due.iter()
             .map(|one| {
                 let day = one

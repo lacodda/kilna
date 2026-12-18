@@ -28,7 +28,6 @@ use crate::assistant::proposal::{
     BoardChange, Marks, PackagedNote, PackagedRelease, PackagedScene, Proposal, WorkPackage,
 };
 use crate::assistant::{self, Chat, apply::DISMISSED, apply::is_pending};
-use crate::db::unit::atomically;
 use crate::error::{Error, Reason, Result};
 use crate::note::NewNote;
 use crate::profile::config::ProfileConfig;
@@ -207,7 +206,7 @@ impl Outcome {
 
 /// Keep the proposal a message carries, and mark the message - as one unit.
 pub fn apply(conn: &Connection, message_id: &str, overrides: Overrides) -> Result<Outcome> {
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "keepProposal", |conn| {
         let profile_id = active_profile_id(conn)?;
         let message = assistant::message(conn, message_id)?
             .ok_or_else(|| Error::not_found("message", message_id))?;

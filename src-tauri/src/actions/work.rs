@@ -635,7 +635,7 @@ pub fn derive_as(
     door: Option<&str>,
     role: Option<&str>,
 ) -> Result<Made> {
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "deriveWork", |conn| {
         let source =
             work::get(conn, source_id)?.ok_or_else(|| Error::not_found("work", source_id))?;
         let config = crate::profile::config_for(conn, &super::active_profile_id(conn)?)?;

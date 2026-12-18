@@ -108,7 +108,7 @@ pub fn releases(
     client: &str,
     facts: &[ReleaseFact],
 ) -> Result<RecordedReleases> {
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "recordReleases", |conn| {
         let profile_id = super::active_profile_id(conn)?;
         let config = crate::profile::config_for(conn, &profile_id)?;
         let mut out = RecordedReleases::default();
@@ -274,7 +274,7 @@ fn place_of(
 /// gesture, with a line in the history. How many releases were given
 /// numbers.
 pub fn analytics(conn: &Connection, client: &str, import: &AnalyticsImport) -> Result<u32> {
-    atomically(conn, |conn| {
+    crate::db::unit::named(conn, "importNumbers", |conn| {
         let kept = super::analytics::keep(conn, import)?;
         if kept > 0 {
             let profile_id = super::active_profile_id(conn)?;
