@@ -216,6 +216,36 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             work::create_minted(conn, &profile_id, new, minted(params)?)?;
         }
 
+        // A clone makes its rows under ids drawn from the work's since
+        // v0.230; one logged before minted its own, and a replay that made
+        // new ones would look rebuilt and be wrong - so it is not replayed.
+        "work.clone" => {
+            if params.get("ids").and_then(Value::as_str) != Some(crate::clone::DRAWN) {
+                return Ok(false);
+            }
+            let source = required(params, "workId")?;
+            let title = required(params, "title")?;
+            crate::clone::clone_work_minted(conn, &source, &title, minted(params)?)?;
+        }
+
+        // A work brought in carries its parcel since v0.230, as it landed;
+        // one logged before carried only its id, and the file it came from
+        // is not the log's. Its files are left out, as every file is.
+        "work.bring" => {
+            let Some(parcel) = params.get("parcel") else {
+                return Ok(false);
+            };
+            let parcel: crate::exchange::parcel::Parcel = serde_json::from_value(parcel.clone())?;
+            let profile_id = workspace_profile(conn, params)?;
+            crate::exchange::parcel::land(
+                conn,
+                &profile_id,
+                None,
+                &parcel,
+                &mut crate::exchange::parcel::NoFiles,
+            )?;
+        }
+
         "work.update" => {
             let id = required(params, "id")?;
             let mut patch: work::WorkPatch = from_params(params, "patch")?;

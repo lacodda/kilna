@@ -1354,3 +1354,130 @@ fn a_media_folder_moved_and_back_rebuilds_its_templates() {
     assert_eq!(song_folder(&back).as_deref(), Some("{title}"));
     assert_eq!(contents(&back), contents(&source));
 }
+
+/// A copy of a board and the works brought in rebuild from the log (v0.230):
+/// the clone's rows take ids drawn from the new work's, and a brought work's
+/// parcel travels in its operation as it landed - a text from outside with
+/// the code it was given here, a work of another space with its versions.
+#[test]
+fn a_clone_and_the_works_brought_in_rebuild() {
+    use kilna_lib::exchange::parcel::{self, NoFiles, Parcel};
+    use kilna_lib::work::version::NewVersion;
+    use kilna_lib::{link, scene};
+
+    let source = workspace();
+    let song = actions::work::create(
+        &source,
+        work::NewWork {
+            kind: "song".into(),
+            title: "Harbour lights".into(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    let video = actions::work::create(
+        &source,
+        work::NewWork {
+            kind: "video".into(),
+            title: "Harbour lights (video)".into(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    actions::link::create(
+        &source,
+        link::NewLink {
+            work_id: video.id.clone(),
+            source_id: song.id.clone(),
+            role: None,
+            source_version_id: None,
+        },
+    )
+    .unwrap();
+    for description in ["a gull over the water", "the cranes go still"] {
+        actions::scene::create(
+            &source,
+            scene::NewScene {
+                work_id: video.id.clone(),
+                description: Some(description.into()),
+                ..scene::NewScene::default()
+            },
+        )
+        .unwrap();
+    }
+    let copy = actions::work::clone(&source, &video.id, "Harbour lights (2)").unwrap();
+    assert_eq!(copy.scenes, 2);
+
+    // A text from outside, which begins here and takes its kind's code.
+    let text = Parcel::of_text(
+        "song",
+        "style",
+        "From outside",
+        "a line\nanother",
+        vec!["sea".into()],
+    );
+    actions::work::bring(&source, None, &text, &mut NoFiles, true).unwrap();
+
+    // A work of another space, with a version and a score.
+    let other = workspace();
+    let away = actions::work::create(
+        &other,
+        work::NewWork {
+            kind: "song".into(),
+            title: "Winter road".into(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    actions::version::create(
+        &other,
+        &away.id,
+        NewVersion {
+            role: "style".into(),
+            body: "cold and slow".into(),
+            ..NewVersion::default()
+        },
+    )
+    .unwrap();
+    actions::score::create(
+        &other,
+        &away.id,
+        kilna_lib::score::NewScore {
+            axes: json!({ "hook": 4 }).as_object().unwrap().clone(),
+            version_id: None,
+            note: None,
+            rater: None,
+        },
+    )
+    .unwrap();
+    let packed = parcel::of_work(&other, &away.id).unwrap();
+    actions::work::bring(&source, None, &packed, &mut NoFiles, false).unwrap();
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert!(report.unknown.is_empty(), "unknown: {:?}", report.unknown);
+    assert_eq!(
+        contents(&rebuilt),
+        contents(&source),
+        "the clone and the works brought in did not rebuild as they were"
+    );
+}
+
+/// A clone or a bring logged before v0.230 carries neither the drawn ids nor
+/// the parcel: replaying it would make rows under ids nothing names, so it
+/// is reported as one this build cannot replay rather than guessed at.
+#[test]
+fn a_clone_or_a_bring_logged_before_is_reported_not_guessed() {
+    let source = workspace();
+    for kind in ["work.clone", "work.bring"] {
+        let logged = operation::Intent::new(kind)
+            .param("id", "00000000-0000-4000-8000-000000000001")
+            .param("at", "2026-01-01T00:00:00.000Z")
+            .param("workId", "gone")
+            .param("title", "Old");
+        operation::record(&source, logged).unwrap();
+    }
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert_eq!(report.unknown, ["work.clone", "work.bring"]);
+}

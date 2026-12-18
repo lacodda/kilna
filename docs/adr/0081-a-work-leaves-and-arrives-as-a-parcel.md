@@ -80,3 +80,10 @@ work, before anything is written.
   folder holds pages that are no works beside `works/`.
 - The merge of two spaces (v1.x) starts from here: the ids already agree
   between a work and its carried twin.
+
+## Amended by ADR 0129 (v0.230)
+
+`work.bring` and `work.clone` are replayed. A bring carries its parcel as it
+landed, without its files. A clone's rows take ids drawn from the new work's.
+A bring or a clone logged before v0.230 is reported as one the replay cannot
+make again.
