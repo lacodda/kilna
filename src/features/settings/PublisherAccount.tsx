@@ -8,6 +8,7 @@ import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
+import { FindLinks } from '@/features/releases/FindLinks'
 
 /**
  * Where a publishing plugin puts releases out, and which account the open
@@ -22,6 +23,7 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
   const { t } = useTranslation()
   const [account, setAccount] = useState<Account | null>(null)
   const [signing, setSigning] = useState<string | null>(null)
+  const [linking, setLinking] = useState(false)
   const publish = plugin.manifest?.publish ?? null
 
   const check = useAppMutation({
@@ -64,7 +66,7 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
       {account?.message != null && account.message.trim() !== '' && (
         <p className="text-sm text-dim">{account.message}</p>
       )}
-      {(offers.includes('check') || offers.includes('sign_in')) && (
+      {(offers.includes('check') || offers.includes('sign_in') || offers.includes('links')) && (
         <div className="flex flex-wrap gap-2">
           {offers.includes('sign_in') && (
             <Button
@@ -85,6 +87,16 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
               {t('plugins.publish.check')}
             </Button>
           )}
+          {offers.includes('links') && (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={!runs || busy}
+              onClick={() => setLinking(true)}
+            >
+              {t('publish.links.menu', { service: publish.service })}
+            </Button>
+          )}
           {signing !== null && (
             <Button
               size="sm"
@@ -98,6 +110,16 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
             </Button>
           )}
         </div>
+      )}
+      {linking && (
+        <FindLinks
+          publisher={{
+            executable: plugin.executable,
+            service: publish.service,
+            offers,
+          }}
+          onClose={() => setLinking(false)}
+        />
       )}
       {signing !== null && (
         <p className="text-sm text-dim">

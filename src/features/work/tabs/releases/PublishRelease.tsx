@@ -9,6 +9,7 @@ import { sayReason } from '@/lib/errors'
 import { formatWeekday } from '@/lib/format'
 import { nameOf } from '@/lib/media'
 import { today } from '@/lib/month'
+import { stoppedBy } from '@/lib/publishers'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
@@ -20,6 +21,8 @@ import { Button } from '@/components/ui/button'
 import { Copyable } from '@/components/ui/copyable'
 import { KeyValue, KeyValueRow } from '@/components/ui/key-value'
 import { Progress } from '@/components/ui/progress'
+import { PublishStopped } from '@/features/releases/PublishStopped'
+import { StudioPack } from '@/features/releases/StudioPack'
 
 interface Props {
   release: ScheduledRelease
@@ -81,7 +84,12 @@ export function PublishRelease({ release }: Props) {
   )
 }
 
-/** What goes, said before it goes; then how far it has gone, and where. */
+/**
+ * What goes, said before it goes; then how far it has gone, and where. A
+ * plugin that stopped because the platform's allowance is spent, or the
+ * space is not signed in, leaves the way round open: the release put out by
+ * hand, in the walk the calendar opens (v0.226).
+ */
 function PublishDialog({
   release,
   service,
@@ -99,6 +107,8 @@ function PublishDialog({
   })
   const [going, setGoing] = useState<Going | null>(null)
   const [came, setCame] = useState<Published | null>(null)
+  const [halted, setHalted] = useState<string | null>(null)
+  const [byHand, setByHand] = useState(false)
   const stopped = useRef(false)
 
   useEffect(() => {
@@ -132,7 +142,9 @@ function PublishDialog({
     },
     refresh: [...refresh.release, keys.calendar, keys.pluginQuotas, keys.releaseStep(release.id)],
     onError: (cause) => {
-      if (stopped.current) say.info(t('plugins.stopped'))
+      const said = stoppedBy(cause)
+      if (said !== null) setHalted(said)
+      else if (stopped.current) say.info(t('plugins.stopped'))
       else say.failed(cause)
     },
     onSuccess: (reply) => {
@@ -155,6 +167,8 @@ function PublishDialog({
   const item = preview.data?.item ?? null
   const reason = preview.data?.reason ?? null
 
+  if (byHand) return <StudioPack workIds={[release.work_id]} onClose={onClose} />
+
   return (
     <Dialog
       open
@@ -166,7 +180,8 @@ function PublishDialog({
       size="lg"
       dismiss={going === null ? 'cancel' : 'none'}
       footer={
-        came === null && (
+        came === null &&
+        halted === null && (
           <Button
             variant="primary"
             disabled={item === null || put.isPending}
@@ -180,6 +195,13 @@ function PublishDialog({
     >
       {came !== null ? (
         <Came came={came} service={service} />
+      ) : halted !== null ? (
+        <PublishStopped
+          message={halted}
+          service={service}
+          count={1}
+          onByHand={() => setByHand(true)}
+        />
       ) : reason !== null ? (
         <p className="text-sm text-warn">
           {t('publish.notReady', { reason: t(`studio.skip.${reason}`) })}

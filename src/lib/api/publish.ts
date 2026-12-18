@@ -1,6 +1,13 @@
 import { invoke } from '@tauri-apps/api/core'
 import i18n from '@/i18n'
-import type { PublishPreview, Published, PublisherAccount } from '@/lib/api/types'
+import type {
+  FoundLinks,
+  KeptLink,
+  KeptLinks,
+  PublishPreview,
+  Published,
+  PublisherAccount,
+} from '@/lib/api/types'
 
 // Releases put out through the plugin their door names (v0.224, ADR 0124).
 
@@ -21,3 +28,13 @@ export const checkPublisher = (executable: string, run: string) =>
  *  platform's page in a browser and waits for the person. */
 export const signInPublisher = (executable: string, run: string) =>
   invoke<PublisherAccount>('sign_in_publisher', { executable, run, language: i18n.language })
+
+/** Find the open space's releases on a plugin's platform (v0.226): every
+ *  release whose door names it is handed over, and nothing is kept. */
+export const findLinks = (executable: string, today: string, run: string) =>
+  invoke<FoundLinks>('find_links', { executable, today, run, language: i18n.language })
+
+/** Keep the links the person ticked of what a plugin found, as one gesture
+ *  one undo takes back. */
+export const keepLinks = (executable: string, links: readonly KeptLink[]) =>
+  invoke<KeptLinks>('keep_links', { executable, links })

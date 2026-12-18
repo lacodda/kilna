@@ -15,6 +15,7 @@ import { otherLayout, type CalendarLayout } from '@/lib/calendarLayout'
 import { inPeriod, periodOf, stepAnchor, VIEWS, type CalendarView } from '@/lib/calendarPeriod'
 import { formatDay, formatMonth } from '@/lib/format'
 import { monthOf, today } from '@/lib/month'
+import type { Publisher } from '@/lib/publishers'
 import { Button } from '@/components/ui/button'
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
@@ -58,6 +59,11 @@ interface Props {
   onPlanPeriod: () => void
   /** Put out by hand what the coming days hold (v0.180). */
   onPutOut: () => void
+  /** The plugins the profile's doors go out through (v0.226): the period
+   *  put out through each, and the releases each finds on its platform. */
+  publishers: readonly Publisher[]
+  onPutOutThrough: (publisher: Publisher) => void
+  onFindLinks: (publisher: Publisher) => void
   width: CalendarLayout
   onWidthChange: (width: CalendarLayout) => void
   /** Where a carried release goes back to the queue while the queue is hidden:
@@ -106,6 +112,9 @@ export function CalendarHead({
   onCheckQuotas,
   onPlanPeriod,
   onPutOut,
+  publishers,
+  onPutOutThrough,
+  onFindLinks,
   width,
   onWidthChange,
   drop,
@@ -210,6 +219,26 @@ export function CalendarHead({
               </MenuTrigger>
               <MenuPopup align="end">
                 <MenuItem onClick={onPutOut}>{t('studio.coming')}</MenuItem>
+                {publishers.map((publisher) => (
+                  <MenuItem
+                    key={`queue-${publisher.executable}`}
+                    onClick={() => onPutOutThrough(publisher)}
+                  >
+                    {t(week ? 'publish.queue.menuWeek' : 'publish.queue.menuMonth', {
+                      service: publisher.service,
+                    })}
+                  </MenuItem>
+                ))}
+                {publishers
+                  .filter((publisher) => publisher.offers.includes('links'))
+                  .map((publisher) => (
+                    <MenuItem
+                      key={`links-${publisher.executable}`}
+                      onClick={() => onFindLinks(publisher)}
+                    >
+                      {t('publish.links.menu', { service: publisher.service })}
+                    </MenuItem>
+                  ))}
                 <MenuSeparator />
                 <MenuItem onClick={onTimeOff}>{t('timeOff.menu')}</MenuItem>
                 <MenuItem onClick={onShift}>{t('shift.menu')}</MenuItem>

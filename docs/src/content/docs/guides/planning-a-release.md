@@ -591,6 +591,33 @@ playlists the release names. An upload cut short goes on where it broke off
 the next time, and putting a release out again sends only what is left: a
 cover that waited, a playlist that was missing.
 
+**A month in one go** (v0.226). The calendar's **⋯** menu has **Put out the
+month on YouTube…** - or the week, in the week's view: every release of the
+period on screen that is still planned from today on, has no link yet and
+goes out through the plugin, in the order they go out. kilna checks once which
+account the space is signed in as, then puts them out one after another, each
+recorded as soon as it is there, so closing the window partway loses nothing
+that went. A release that cannot go - its title too long, its file gone - is
+said in its row, and the rest go on. **Stop after this one** lets the upload
+under way finish first.
+
+**When YouTube stops.** A day's quota runs out after five or six uploads, and
+a sign-in can be withdrawn. Then the release, or the rest of the month, can
+still go out by hand: **Put it out by hand…** opens the walk described above,
+with each release's file, cover and words to carry over, and keeps the links
+you bring back. Or wait for the quota: it comes back at midnight in
+California, and the month put out again takes up where it stopped.
+
+**Links from YouTube.** What went out from elsewhere - by hand in YouTube
+Studio, or before kilna - is found with **Find links on YouTube…**, in the
+same menu and in **Settings -> Plugins**. The plugin reads the channel once
+and matches its videos to releases by title, without the channel's name or
+punctuation; the day only tells two of one title apart, and a private video
+with no time to go out is left alone until it is booked. What it found is
+ticked; untick what is wrong, and **Keep** records the rest as one step, which
+one undo takes back. What it could not tell apart, or found with no release,
+is listed with why.
+
 ## How a release did
 
 YouTube Studio's Advanced mode exports a table of every video - views,

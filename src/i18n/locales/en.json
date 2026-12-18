@@ -4170,7 +4170,9 @@
       "turnedOff": "The plugin “{{plugin}}” is turned off. Turn it on in Settings, under Plugins.",
       "noSuchSetting": "The plugin “{{plugin}}” has no setting “{{key}}”.",
       "badSetting": "That is not a value “{{key}}” of the plugin “{{plugin}}” can hold.",
-      "noKnownAxes": "The plugin “{{plugin}}” judged along none of the axes of a {{kind}}: {{known}}."
+      "noKnownAxes": "The plugin “{{plugin}}” judged along none of the axes of a {{kind}}: {{known}}.",
+      "quotaSpent": "{{message}}",
+      "signedOut": "{{message}}"
     },
     "comment": {
       "clipboardEmpty": "The clipboard held no picture.",
@@ -7523,6 +7525,52 @@
     "saidNothing": "{{service}} finished without saying where the release went.",
     "wentNotKept": "The release went out on {{service}}, but kilna could not keep its link.",
     "copyLink": "Copy the link",
-    "linkCopied": "Link copied"
+    "linkCopied": "Link copied",
+    "stopped_one": "{{count}} release did not go. It can still go out by hand: kilna shows its file, cover and words to carry over to {{service}}, and keeps the link you bring back.",
+    "stopped_other": "{{count}} releases did not go. They can still go out by hand: kilna shows each one's file, cover and words to carry over to {{service}}, and keeps the links you bring back.",
+    "byHand_one": "Put it out by hand…",
+    "byHand_other": "Put {{count}} out by hand…",
+    "queue": {
+      "menuMonth": "Put out the month on {{service}}…",
+      "menuWeek": "Put out the week on {{service}}…",
+      "title": "Putting out on {{service}}",
+      "body_one": "{{count}} release of the period on screen, from today on, goes out through {{service}}. It is recorded as soon as it is there.",
+      "body_other": "{{count}} releases of the period on screen, from today on, go out through {{service}}, one after another. Each is recorded as soon as it is there; if {{service}} stops, the rest can go out by hand.",
+      "go_one": "Put {{count}} out on {{service}}",
+      "go_other": "Put {{count}} out on {{service}}",
+      "stopAfter": "Stop after this one",
+      "checking": "Checking which account this space is signed in as on {{service}}…",
+      "account": "Goes to {{account}}.",
+      "nothing": "Nothing in the period on screen waits to go out through {{service}}: a release planned from today on, with no link yet.",
+      "done": "Out: {{out}} · booked: {{booked}} · failed: {{failed}} · not sent: {{left}}.",
+      "state": {
+        "waiting": "waiting",
+        "going": "going",
+        "out": "out",
+        "booked": "booked",
+        "unkept": "link not kept",
+        "failed": "failed",
+        "notSent": "not sent"
+      }
+    },
+    "links": {
+      "menu": "Find links on {{service}}…",
+      "title": "Links from {{service}}",
+      "body": "{{service}} looks for the releases that go out through it and have no link yet - put out by hand, or before kilna. Reading {{service}} spends a little of its daily allowance. Nothing is kept until you keep it.",
+      "looking": "Looking on {{service}}",
+      "noReleases": "No release of this space goes out through {{service}}: choose it for a door in Settings → Profile, under Goes out through.",
+      "none_one": "Nothing to link: the {{count}} release that goes out through {{service}} was not found there without its link.",
+      "none_other": "Nothing to link: none of the {{count}} releases that go out through {{service}} was found there without its link.",
+      "found_one": "Found on {{service}}: {{count}} release with no link yet. Untick it if it is not right.",
+      "found_other": "Found on {{service}}: {{count}} releases with no link yet. Untick any that is not right.",
+      "left_one": "{{count}} left without a link, and why",
+      "left_other": "{{count}} left without a link, and why",
+      "keep_one": "Keep {{count}} link",
+      "keep_other": "Keep {{count}} links",
+      "kept_one": "Kept {{count}} link.",
+      "kept_other": "Kept {{count}} links.",
+      "booked": "booked, not out yet",
+      "outOn": "out {{day}}"
+    }
   }
 }

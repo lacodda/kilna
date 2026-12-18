@@ -10,6 +10,17 @@
 //! for the open space, `check` says which account the open space is signed
 //! in as, both answering with `account`.
 //!
+//! A plugin may offer `links` too (v0.226): it is handed every release of
+//! the open space that goes out through it - the ones out already as well,
+//! so it knows which of what the platform holds are linked - and answers
+//! with the ones it found there, each with its link and the day it is out,
+//! and with what it did not link and why. Nothing is kept until the person
+//! keeps it.
+//!
+//! A plugin that stops because the platform's allowance is spent, or the
+//! space is not signed in, says so with `stop` beside its `error`: the
+//! release can still go out by hand, and the window offers that.
+//!
 //! Every call is handed two folders of the plugin's own on this machine:
 //! `machine`, for what it keeps for every space - an allowance the platform
 //! counts over all of them - and `space`, for what it keeps for the open
@@ -34,11 +45,17 @@ pub const SIGN_IN: &str = "sign_in";
 /// The command that says which account the open space is signed in as.
 pub const CHECK: &str = "check";
 
+/// The command that finds the open space's releases on the platform.
+pub const LINKS: &str = "links";
+
 /// How long a `sign_in` may take: a person signs in, in a browser.
 pub const SIGNING_IN: Duration = Duration::from_secs(600);
 
 /// How long a `check` may take.
 pub const CHECKING: Duration = Duration::from_secs(120);
+
+/// How long `links` may take: it reads a whole channel, page by page.
+pub const LINKING: Duration = Duration::from_secs(300);
 
 /// How long a platform may take in a file after it has its bytes: a short's
 /// own cover is set only once the platform has processed its video.
@@ -56,6 +73,48 @@ pub struct Released {
     #[serde(default)]
     #[ts(optional)]
     pub out_on: Option<String>,
+}
+
+/// A release a plugin found on its platform, as `links` says it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(rename = "PlatformFind")]
+pub struct Found {
+    /// The release, by its id.
+    pub release: String,
+    /// Its link there.
+    pub url: String,
+    /// The day it is out, `YYYY-MM-DD`; none for one booked to go out later.
+    #[serde(default)]
+    #[ts(optional)]
+    pub out_on: Option<String>,
+    /// What the platform calls it.
+    #[serde(default)]
+    #[ts(optional)]
+    pub title: Option<String>,
+    /// What the person should know of the match, in the plugin's words: that
+    /// it went out on another day than planned.
+    #[serde(default)]
+    #[ts(optional)]
+    pub note: Option<String>,
+}
+
+/// Something `links` did not link, and why, in the plugin's words: two
+/// videos of one title, a draft not booked yet, one no release names.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(rename = "PlatformLeft")]
+pub struct Left {
+    /// What it is called, here or there.
+    pub title: String,
+    /// Why it was not linked.
+    pub why: String,
+    /// The release it is about, when it is about one.
+    #[serde(default)]
+    #[ts(optional)]
+    pub release: Option<String>,
+    /// Its link there, when it is there.
+    #[serde(default)]
+    #[ts(optional)]
+    pub url: Option<String>,
 }
 
 /// A publishing plugin's own folders on this machine.
@@ -164,6 +223,23 @@ mod tests {
 
         assert_eq!(booked.out_on, None);
         assert_eq!(out.out_on.as_deref(), Some("2026-12-17"));
+    }
+
+    #[test]
+    fn what_links_found_is_read_with_what_it_left() {
+        let outcome: crate::plugin::Outcome = serde_json::from_value(json!({
+            "links": [
+                { "release": "r1", "url": "https://x.test/v/1", "out_on": "2026-12-03" },
+                { "release": "r2", "url": "https://x.test/v/2", "note": "a day late" }
+            ],
+            "left": [{ "title": "Dawn", "why": "two videos of that title" }]
+        }))
+        .unwrap();
+
+        assert_eq!(outcome.links.len(), 2);
+        assert_eq!(outcome.links[0].out_on.as_deref(), Some("2026-12-03"));
+        assert_eq!(outcome.links[1].out_on, None);
+        assert_eq!(outcome.left[0].release, None);
     }
 
     #[test]

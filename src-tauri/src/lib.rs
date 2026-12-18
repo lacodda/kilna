@@ -758,6 +758,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::publish::publish_release,
             commands::publish::check_publisher,
             commands::publish::sign_in_publisher,
+            commands::publish::find_links,
+            commands::publish::keep_links,
             commands::studio::studio_pack,
             commands::studio::studio_link,
             commands::studio::mark_due_releases,

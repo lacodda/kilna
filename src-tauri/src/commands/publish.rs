@@ -12,7 +12,7 @@
 //! person to keep by hand.
 
 use rusqlite::Connection;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use tauri::{AppHandle, State};
 
@@ -20,10 +20,11 @@ use super::plugins::{count_quota, followed_raw, ready};
 use crate::actions::record::{self, Done, ReleaseFact};
 use crate::error::{Error, Reason, Result};
 use crate::plugin::manifest::Target;
-use crate::plugin::publish::{self, Folders, Released};
+use crate::plugin::publish::{self, Folders, Left, Released};
 use crate::plugin::{self, Outcome, PluginQuota};
+use crate::profile::config::Label;
 use crate::state::AppState;
-use crate::studio::{self, StudioItem};
+use crate::studio::{self, Reach, StudioItem};
 
 /// What a release would be handed to its plugin as, or why it cannot go.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
@@ -74,6 +75,73 @@ pub struct PublisherAccount {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub message: Option<String>,
+}
+
+/// A release a plugin found on its platform, with what the window names it
+/// by (v0.226).
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct FoundLink {
+    pub release: String,
+    /// The work it is the release of.
+    pub work_title: String,
+    /// Its door, as the profile names it.
+    pub door: Label,
+    /// The day it is planned for, `YYYY-MM-DD`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub date: Option<String>,
+    /// Its link there.
+    pub url: String,
+    /// The day it is out there; none for one booked to go out later.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub out_on: Option<String>,
+    /// What the platform calls it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub title: Option<String>,
+    /// What the person should know of the match, in the plugin's words.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub note: Option<String>,
+}
+
+/// What a plugin found on its platform for the open space's releases.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct FoundLinks {
+    /// How many releases go out through it: what it was handed.
+    pub releases: usize,
+    /// The releases it found there and nobody linked yet.
+    pub links: Vec<FoundLink>,
+    /// What it did not link, and why.
+    pub left: Vec<Left>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub quota: Option<PluginQuota>,
+}
+
+/// A link the person keeps of what a plugin found.
+#[derive(Debug, Clone, Deserialize, ts_rs::TS)]
+pub struct KeptLink {
+    pub release: String,
+    pub url: String,
+    #[serde(default)]
+    #[ts(optional)]
+    pub out_on: Option<String>,
+}
+
+/// What keeping found links came to.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct KeptLinks {
+    /// Marked out, with their links.
+    pub out: usize,
+    /// Their links kept: booked there, or out under another link.
+    pub linked: usize,
+    /// The ones not kept, and why.
+    pub refused: Vec<Reason>,
 }
 
 /// A space another machine holds takes nothing in: what went out could not
@@ -319,6 +387,151 @@ fn account(
     })
 }
 
+/// Find the open space's releases on `executable`'s platform (v0.226): it
+/// is handed every release whose door names it, the ones out already too,
+/// and says which of the rest it found there. Nothing is kept: the person
+/// keeps what they tick, with [`keep_links`].
+#[tauri::command(async)]
+#[allow(clippy::needless_pass_by_value)]
+pub fn find_links(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    executable: String,
+    today: String,
+    run: String,
+    language: Option<String>,
+) -> Result<FoundLinks> {
+    let ready = ready(&state, &executable, publish::LINKS)?;
+    if !ready
+        .publish
+        .as_ref()
+        .is_some_and(|publish| publish.offers(publish::LINKS))
+    {
+        return Err(Error::refused("publish.notOffered")
+            .param("plugin", executable)
+            .param("command", publish::LINKS));
+    }
+    let items = through(&state.conn(), &ready.executable, &today)?;
+    if items.is_empty() {
+        return Ok(FoundLinks {
+            releases: 0,
+            links: Vec::new(),
+            left: Vec::new(),
+            message: None,
+            quota: None,
+        });
+    }
+    let folders = Folders::of(state.app_dir(), &ready.executable, &state.space_id())?;
+    let payload = publish::payload(
+        publish::LINKS,
+        serde_json::json!({ "releases": items }),
+        &ready.settings,
+        &folders,
+        plugin::language_of(language.as_deref()).as_deref(),
+    )?;
+    let outcome = followed_raw(&app, &run, &ready.path, publish::LINKING, &payload)?;
+    count_quota(&state, &ready.executable, outcome.quota.as_ref());
+    Ok(found(&items, &ready.executable, outcome))
+}
+
+/// Every release of the open space whose door goes out through
+/// `executable`, read whether or not it is out and whether or not its file
+/// is made.
+fn through(conn: &Connection, executable: &str, today: &str) -> Result<Vec<StudioItem>> {
+    let profile_id = crate::actions::active_profile_id(conn)?;
+    let reach = Reach {
+        span: None,
+        out: true,
+        undated: true,
+        fileless: true,
+    };
+    Ok(studio::outgoing(conn, &profile_id, &reach, today)?
+        .items
+        .into_iter()
+        .filter(|item| item.publisher.as_deref() == Some(executable))
+        .collect())
+}
+
+/// What a plugin's `links` said, named as the window names the releases.
+/// A release it was not handed, or one that is linked already, is not its
+/// to link.
+fn found(items: &[StudioItem], executable: &str, outcome: Outcome) -> FoundLinks {
+    let mut links = Vec::new();
+    for one in outcome.links {
+        let Some(item) = items.iter().find(|item| item.release.id == one.release) else {
+            crate::log::warn(
+                "publish",
+                &format!(
+                    "{executable} found release {}, which it was not handed",
+                    one.release
+                ),
+            );
+            continue;
+        };
+        if item.release.url.is_some() {
+            continue;
+        }
+        links.push(FoundLink {
+            release: one.release,
+            work_title: item.work_title.clone(),
+            door: item.door.clone(),
+            date: item.date.clone(),
+            url: one.url,
+            out_on: one.out_on,
+            title: one.title,
+            note: one.note,
+        });
+    }
+    links.sort_by(|a, b| {
+        a.date
+            .is_none()
+            .cmp(&b.date.is_none())
+            .then_with(|| a.date.cmp(&b.date))
+            .then_with(|| a.work_title.cmp(&b.work_title))
+    });
+    FoundLinks {
+        releases: items.len(),
+        links,
+        left: outcome.left,
+        message: outcome.message,
+        quota: outcome.quota,
+    }
+}
+
+/// Keep the links the person ticked of what `executable` found, as one
+/// gesture one undo takes back: each release marked out on the day it is
+/// out there, or its link kept while it waits to go out. One that cannot
+/// take its link is said, and the rest are kept.
+#[tauri::command(async)]
+#[allow(clippy::needless_pass_by_value)]
+pub fn keep_links(
+    state: State<'_, AppState>,
+    executable: String,
+    links: Vec<KeptLink>,
+) -> Result<KeptLinks> {
+    writable(&state)?;
+    kept_links(&state.conn(), &executable, &links)
+}
+
+fn kept_links(conn: &Connection, executable: &str, links: &[KeptLink]) -> Result<KeptLinks> {
+    let facts: Vec<ReleaseFact> = links
+        .iter()
+        .map(|one| ReleaseFact {
+            release_id: one.release.clone(),
+            url: one.url.clone(),
+            out_on: one.out_on.clone(),
+            door: None,
+        })
+        .collect();
+    let done = record::releases(conn, executable, &facts)?;
+    let (out, linked) = done.counts();
+    Ok(KeptLinks {
+        out,
+        linked,
+        refused: done.refused.into_iter().map(|one| one.cause).collect(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -469,6 +682,102 @@ mod tests {
             1,
             "the meta, the link and the mark as one gesture"
         );
+        assert!(gestures.iter().all(Option::is_some));
+    }
+
+    #[test]
+    fn what_a_plugin_found_is_named_as_the_window_names_it() {
+        let (conn, profile_id) = space(Some(PLUGIN));
+        let open = booked(&conn, &profile_id, false);
+        let dusk = fixtures::video(&conn, &profile_id, "Dusk");
+        let linked = fixtures::release(&conn, &dusk.id, "youtube", Some("2027-02-03"));
+        keep(
+            &conn,
+            &linked.id,
+            PLUGIN,
+            &went("https://youtu.be/dusk01", None, json!({})),
+        )
+        .unwrap();
+
+        let items = through(&conn, PLUGIN, TODAY).unwrap();
+        assert_eq!(items.len(), 2, "a release with no file is handed too");
+        assert!(
+            through(&conn, "kilna-plugin-other", TODAY)
+                .unwrap()
+                .is_empty()
+        );
+
+        let outcome: Outcome = serde_json::from_value(json!({
+            "links": [
+                { "release": linked.id, "url": "https://youtu.be/dusk02" },
+                { "release": "elsewhere", "url": "https://youtu.be/nowhere" },
+                { "release": open.id, "url": "https://youtu.be/dawn01",
+                  "out_on": "2027-02-02", "title": "Dawn (Live)" }
+            ],
+            "left": [{ "title": "Noon", "why": "nothing of that title" }]
+        }))
+        .unwrap();
+        let found = found(&items, PLUGIN, outcome);
+
+        assert_eq!(found.releases, 2);
+        assert_eq!(found.links.len(), 1, "only what nobody linked yet");
+        assert_eq!(found.links[0].release, open.id);
+        assert_eq!(found.links[0].work_title, "Dawn");
+        assert_eq!(found.links[0].date.as_deref(), Some("2027-02-02"));
+        assert_eq!(found.links[0].title.as_deref(), Some("Dawn (Live)"));
+        assert_eq!(found.left[0].why, "nothing of that title");
+    }
+
+    #[test]
+    fn found_links_are_kept_as_one_gesture_and_a_wrong_one_is_said() {
+        let (conn, profile_id) = space(Some(PLUGIN));
+        let dawn = booked(&conn, &profile_id, false);
+        let dusk = fixtures::video(&conn, &profile_id, "Dusk");
+        let later = fixtures::release(&conn, &dusk.id, "youtube", Some("2027-02-03"));
+        let noon = fixtures::video(&conn, &profile_id, "Noon");
+        let wrong = fixtures::release(&conn, &noon.id, "youtube", Some("2027-02-04"));
+        let before: Vec<String> = crate::operation::all(&conn)
+            .unwrap()
+            .into_iter()
+            .map(|op| op.id)
+            .collect();
+
+        let kept = kept_links(
+            &conn,
+            PLUGIN,
+            &[
+                KeptLink {
+                    release: dawn.id.clone(),
+                    url: "https://youtu.be/dawn01".into(),
+                    out_on: Some("2027-01-14".into()),
+                },
+                KeptLink {
+                    release: later.id.clone(),
+                    url: "https://youtu.be/dusk01".into(),
+                    out_on: None,
+                },
+                KeptLink {
+                    release: wrong.id.clone(),
+                    url: "not a link".into(),
+                    out_on: None,
+                },
+            ],
+        )
+        .unwrap();
+
+        assert_eq!((kept.out, kept.linked, kept.refused.len()), (1, 1, 1));
+        let dawn = release::get(&conn, &dawn.id).unwrap().unwrap();
+        assert_eq!(dawn.status, release::RELEASED);
+        let later = release::get(&conn, &later.id).unwrap().unwrap();
+        assert_eq!(later.url.as_deref(), Some("https://youtu.be/dusk01"));
+        assert_ne!(later.status, release::RELEASED);
+        let gestures: std::collections::BTreeSet<Option<String>> = crate::operation::all(&conn)
+            .unwrap()
+            .into_iter()
+            .filter(|op| !before.contains(&op.id))
+            .map(|op| op.gesture_id)
+            .collect();
+        assert_eq!(gestures.len(), 1, "one undo takes every link back");
         assert!(gestures.iter().all(Option::is_some));
     }
 

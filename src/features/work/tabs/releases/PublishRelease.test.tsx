@@ -169,4 +169,33 @@ describe('putting a release out through its plugin', () => {
     expect(within(dialog).getByText('https://youtu.be/abc123')).toBeInTheDocument()
     expect(within(dialog).getByText(en.refusal.publish.spaceChanged)).toBeInTheDocument()
   })
+
+  it('offers the walk by hand when the plugin stops for its allowance', async () => {
+    mount(PUBLISHER.executable)
+    backend.answer('publish_release', () =>
+      Promise.reject({
+        kind: 'refused',
+        code: 'plugin.quotaSpent',
+        message: 'spent',
+        params: { message: 'The allowance is spent until 04:00.' },
+      }),
+    )
+    backend.answer('studio_pack', () => ({ items: [stepOf()], skipped: [] }))
+    const { client, main } = await opened()
+
+    fireEvent.click(within(main).getByRole('button', { name: OPEN }))
+    await settled(client)
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: GO }))
+    await settled(client)
+
+    expect(within(dialog).getByText('The allowance is spent until 04:00.')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: GO })).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: en.publish.byHand_one }))
+    await settled(client)
+
+    const work = workspace.releases.find((one) => one.id === IDS.youtube)!.work_id
+    expect(backend.argsOf('studio_pack')).toEqual([{ workIds: [work], today: NOW.slice(0, 10) }])
+    expect(await screen.findByRole('dialog', { name: /YouTube · 1 of 1/ })).toBeInTheDocument()
+  })
 })
