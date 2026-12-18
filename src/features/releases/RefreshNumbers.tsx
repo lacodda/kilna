@@ -58,6 +58,8 @@ export function RefreshNumbers({ publisher, release, onClose }: Props) {
           ? t('publish.numbers.body', { service })
           : t('publish.numbers.bodyOne', { service, title: release.title })
       }
+      // Wide enough for the plugin's own line: "12 of 36" read so far.
+      size="lg"
       dismiss={running !== null ? 'none' : done ? 'close' : 'cancel'}
       footer={
         !done && (
