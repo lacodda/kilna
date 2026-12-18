@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.228.0] - 2026-12-18
+
+### Bug Fixes
+- Widen the dialog for the plugin's progress line
+
+### Features
+- Read comments off a platform and post an answer
+- Tie a pasted comment to its thread on the first read
+
 ## [0.227.0] - 2026-12-18
 
 ### Features
