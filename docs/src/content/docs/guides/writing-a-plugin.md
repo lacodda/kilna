@@ -455,7 +455,7 @@ puts a release out on its platform (v0.224). It says so in its manifest,
 beside or instead of its commands:
 
 ```jsonc
-"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links"] }
+"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links", "numbers"] }
 ```
 
 kilna never names a platform. A door of the profile - a kind of release, such
@@ -472,8 +472,9 @@ kilna asks through the ordinary [`run`](#running-a-command-run), with
 | `sign_in` | `{}`         | Signs a person in to the platform for the open space, in a browser    |
 | `check`   | `{}`         | Says which account the open space is signed in as, and that it works |
 | `links`   | the releases | Finds the releases on the platform that have no link yet (v0.226)    |
+| `numbers` | the releases | Reads how the releases that are out did there (v0.227)               |
 
-`sign_in`, `check` and `links` are asked only when `offers` names them. The step is the
+`sign_in`, `check`, `links` and `numbers` are asked only when `offers` names them. The step is the
 release as the outgoing tool shows it to an agent: the `release` with its
 `meta`, `work_title`, the `file` the door takes, the chosen `cover`, the
 `fields` with what each holds, the `door_links` a link of it looks like, and
@@ -547,9 +548,24 @@ what is right; give `out_on` only for what is out.
   "left": [{ "title": "Dawn", "why": "two videos of that title, neither on its day" }] }
 ```
 
+`numbers` is handed `{ "releases": [...] }` too: the releases that are out
+through you with their `url`. Answer with what the platform counts of each,
+under `numbers`, by the keys a release keeps its numbers under: `views`,
+`likes`, `comments`, `watch_hours`, `avg_view_seconds`, `avg_view_pct`,
+`subscribers`, `impressions`, `ctr`. Leave out a number the platform does not
+say - likes a video hides are not nought. kilna keeps what you read at once,
+beside the earlier readings, and names your plugin as where it came from; a
+key it does not know is dropped. Say what you could not read under `left`.
+
+```jsonc
+{ "numbers": [{ "release": "…", "values": { "views": 1520, "likes": 31, "watch_hours": 12.4 } }],
+  "left": [{ "title": "Dawn", "why": "no longer on the channel", "release": "…" }] }
+```
+
 A `publish` is allowed ten minutes, a quarter of a megabyte a second of its
 file, and ten minutes more for the platform to take the file in. A `sign_in`
-is allowed ten minutes, a `check` two, `links` five. Say how far along you are on stderr,
+is allowed ten minutes, a `check` two, `links` five, `numbers` thirty - time
+to read each release's page when the platform's API refuses. Say how far along you are on stderr,
 as any command does; the bar in the release's dialog fills from it.
 
 ## How metadata is merged

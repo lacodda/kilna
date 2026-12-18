@@ -25,17 +25,23 @@ function readAt(reading: Reading): string | null {
 /** What a reading says, number by number. */
 function partsOf(reading: Reading, t: TFunction): string[] {
   const views = numberOf(reading, 'views')
+  const hours = numberOf(reading, 'watch_hours')
   const ctr = numberOf(reading, 'ctr')
   const watched = numberOf(reading, 'avg_view_pct')
   const likes = numberOf(reading, 'likes')
+  const comments = numberOf(reading, 'comments')
   const subscribers = numberOf(reading, 'subscribers')
   return [
     views === null
       ? null
       : t('analytics.views', { count: Math.round(views), n: formatNumber(views, 0) }),
+    hours === null
+      ? null
+      : t('analytics.watchHours', { value: formatNumber(hours, hours < 10 ? 1 : 0) }),
     ctr === null ? null : t('analytics.ctr', { value: formatNumber(ctr, 1) }),
     watched === null ? null : t('analytics.watched', { value: formatNumber(watched, 0) }),
     likes === null ? null : t('analytics.likes', { n: formatNumber(likes, 0) }),
+    comments === null ? null : t('analytics.comments', { n: formatNumber(comments, 0) }),
     subscribers === null ? null : t('analytics.subscribers', { n: formatNumber(subscribers, 0) }),
   ].filter((part) => part !== null)
 }
@@ -50,10 +56,11 @@ function historyOf(numbers: Reading): Reading[] {
 }
 
 /**
- * How a release did, as YouTube Studio's export said when it was last read
- * (v0.160, FR-22 22.1 p.2): views, click-through, how much was watched,
- * likes and subscribers, and the day it was read - numbers go stale, and a
- * reader should know how stale. Read more than once, it says how it grew
+ * How a release did, as it was last read (v0.160, FR-22 22.1 p.2) - from
+ * the platform's export, or by the plugin its door goes out through
+ * (v0.227): views, watch time, click-through, how much was watched, likes,
+ * comments and subscribers, and the day it was read - numbers go stale,
+ * and a reader should know how stale. Read more than once, it says how it grew
  * since the reading before, with every earlier one under it (v0.180).
  */
 export function ReleaseNumbers({ meta, className }: Props) {

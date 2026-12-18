@@ -199,3 +199,54 @@ describe('putting a release out through its plugin', () => {
     expect(await screen.findByRole('dialog', { name: /YouTube · 1 of 1/ })).toBeInTheDocument()
   })
 })
+
+describe('a release’s numbers read again through its plugin (v0.227)', () => {
+  const NUMBERS = en.publish.numbers.open.replace('{{service}}', 'Demo')
+
+  /** The clip out with its link, through the demo plugin offering `offers`. */
+  function mountOut(offers: string[]) {
+    const reading: Plugin = {
+      ...PUBLISHER,
+      manifest: { ...PUBLISHER.manifest!, publish: { service: 'Demo', offers } },
+    }
+    mount(PUBLISHER.executable, [reading])
+    const clip = workspace.releases.find((one) => one.id === IDS.youtube)!
+    Object.assign(clip, {
+      status: 'released',
+      url: 'https://youtu.be/abc123',
+      released_at: '2027-01-02T18:00:00.000Z',
+    })
+    backend = mockBackend({
+      ...answersFor(workspace),
+      list_plugins: () => [reading],
+      refresh_numbers: () => ({ releases: 1, kept: 1, left: [] }),
+    })
+  }
+
+  it('reads the numbers of an out release when its plugin reads them', async () => {
+    mountOut(['check', 'numbers'])
+    const { client, main } = await opened()
+
+    fireEvent.click(await within(main).findByRole('button', { name: NUMBERS }))
+    await settled(client)
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: en.publish.numbers.go }))
+
+    expect(
+      await within(dialog).findByText(
+        en.publish.numbers.kept.replace('{{n}}', '1').replace('{{of}}', '1'),
+      ),
+    ).toBeInTheDocument()
+    expect(backend.argsOf('refresh_numbers')[0]).toMatchObject({
+      executable: PUBLISHER.executable,
+      release: IDS.youtube,
+    })
+  })
+
+  it('offers nothing when its plugin does not read numbers', async () => {
+    mountOut(['check'])
+    const { main } = await opened()
+
+    expect(within(main).queryByRole('button', { name: NUMBERS })).toBeNull()
+  })
+})

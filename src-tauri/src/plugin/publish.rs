@@ -17,6 +17,15 @@
 //! and with what it did not link and why. Nothing is kept until the person
 //! keeps it.
 //!
+//! A plugin may offer `numbers` too (v0.227, ADR 0126): it is handed the
+//! releases of the open space that are out through it with their links, and
+//! answers with what the platform counts of each - under the keys a
+//! release's numbers are kept by (ADR 0100): `views`, `likes`, `comments`,
+//! `watch_hours`, `avg_view_seconds`, `avg_view_pct`, `subscribers`,
+//! `impressions`, `ctr` - and with what it could not read and why. A number
+//! is tied to its release by the release's own link, so kilna keeps them at
+//! once, as one gesture.
+//!
 //! A plugin that stops because the platform's allowance is spent, or the
 //! space is not signed in, says so with `stop` beside its `error`: the
 //! release can still go out by hand, and the window offers that.
@@ -56,6 +65,13 @@ pub const CHECKING: Duration = Duration::from_secs(120);
 
 /// How long `links` may take: it reads a whole channel, page by page.
 pub const LINKING: Duration = Duration::from_secs(300);
+
+/// The command that reads the numbers of the open space's releases.
+pub const NUMBERS: &str = "numbers";
+
+/// How long `numbers` may take: a plugin whose platform refuses its API may
+/// read each release's page instead, a few seconds each.
+pub const COUNTING: Duration = Duration::from_secs(1800);
 
 /// How long a platform may take in a file after it has its bytes: a short's
 /// own cover is set only once the platform has processed its video.
@@ -115,6 +131,31 @@ pub struct Left {
     #[serde(default)]
     #[ts(optional)]
     pub url: Option<String>,
+}
+
+/// The numbers a plugin read of one release, as `numbers` says them.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Reading {
+    /// The release, by its id.
+    pub release: String,
+    /// Each number by its key. One the platform does not say - likes a
+    /// video hides - is left out, never sent as nought; a value that is not
+    /// a number is passed over rather than refusing the whole answer.
+    #[serde(default)]
+    pub values: Map<String, Value>,
+}
+
+impl Reading {
+    /// Its numbers: every value that is a finite number, by its key.
+    pub fn numbers(&self) -> std::collections::BTreeMap<String, f64> {
+        self.values
+            .iter()
+            .filter_map(|(key, value)| {
+                let number = value.as_f64().filter(|number| number.is_finite())?;
+                Some((key.clone(), number))
+            })
+            .collect()
+    }
 }
 
 /// A publishing plugin's own folders on this machine.
@@ -240,6 +281,24 @@ mod tests {
         assert_eq!(outcome.links[0].out_on.as_deref(), Some("2026-12-03"));
         assert_eq!(outcome.links[1].out_on, None);
         assert_eq!(outcome.left[0].release, None);
+    }
+
+    #[test]
+    fn numbers_read_are_the_values_that_are_numbers() {
+        let outcome: crate::plugin::Outcome = serde_json::from_value(json!({
+            "numbers": [
+                { "release": "r1", "values": { "views": 1200, "likes": null, "comments": "7" } },
+                { "release": "r2" }
+            ]
+        }))
+        .unwrap();
+
+        assert_eq!(outcome.numbers.len(), 2);
+        assert_eq!(
+            outcome.numbers[0].numbers(),
+            std::collections::BTreeMap::from([("views".to_owned(), 1200.0)])
+        );
+        assert!(outcome.numbers[1].numbers().is_empty());
     }
 
     #[test]

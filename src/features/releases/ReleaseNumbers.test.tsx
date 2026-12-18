@@ -54,6 +54,22 @@ describe('a release’s numbers', () => {
     expect(earlier[1]).toMatch(/400 views$/)
   })
 
+  it('says the watch time and the comments a plugin read (v0.227)', () => {
+    mount({
+      analytics: {
+        views: 1200,
+        watch_hours: 4.25,
+        likes: 40,
+        comments: 7,
+        read_at: '2026-11-19T10:00:00.000Z',
+        from: 'kilna-plugin-demo',
+      },
+    })
+    expect(
+      screen.getByText(/1,200 views · 4\.3 h watched · 40 likes · 7 comments/),
+    ).toBeInTheDocument()
+  })
+
   it('says nothing for a release never read', () => {
     const { container } = mount({ title: 'Dawn' })
     expect(container.textContent).toBe('')

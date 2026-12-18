@@ -9,6 +9,7 @@ import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { FindLinks } from '@/features/releases/FindLinks'
+import { RefreshNumbers } from '@/features/releases/RefreshNumbers'
 
 /**
  * Where a publishing plugin puts releases out, and which account the open
@@ -24,6 +25,7 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
   const [account, setAccount] = useState<Account | null>(null)
   const [signing, setSigning] = useState<string | null>(null)
   const [linking, setLinking] = useState(false)
+  const [counting, setCounting] = useState(false)
   const publish = plugin.manifest?.publish ?? null
 
   const check = useAppMutation({
@@ -66,7 +68,7 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
       {account?.message != null && account.message.trim() !== '' && (
         <p className="text-sm text-dim">{account.message}</p>
       )}
-      {(offers.includes('check') || offers.includes('sign_in') || offers.includes('links')) && (
+      {['check', 'sign_in', 'links', 'numbers'].some((one) => offers.includes(one)) && (
         <div className="flex flex-wrap gap-2">
           {offers.includes('sign_in') && (
             <Button
@@ -97,6 +99,16 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
               {t('publish.links.menu', { service: publish.service })}
             </Button>
           )}
+          {offers.includes('numbers') && (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={!runs || busy}
+              onClick={() => setCounting(true)}
+            >
+              {t('publish.numbers.open', { service: publish.service })}
+            </Button>
+          )}
           {signing !== null && (
             <Button
               size="sm"
@@ -119,6 +131,16 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
             offers,
           }}
           onClose={() => setLinking(false)}
+        />
+      )}
+      {counting && (
+        <RefreshNumbers
+          publisher={{
+            executable: plugin.executable,
+            service: publish.service,
+            offers,
+          }}
+          onClose={() => setCounting(false)}
         />
       )}
       {signing !== null && (
