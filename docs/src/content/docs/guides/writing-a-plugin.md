@@ -450,8 +450,9 @@ pictures and videos only the cloud holds, the ones on the screen first.
 ## Putting releases out
 
 A publishing plugin - by convention `kilna-plugin-<platform>`, such as
-`kilna-plugin-youtube` - puts a release out on its platform (v0.224). It says
-so in its manifest, beside or instead of its commands:
+[`kilna-plugin-youtube`](https://github.com/lacodda/kilna-plugin-youtube) -
+puts a release out on its platform (v0.224). It says so in its manifest,
+beside or instead of its commands:
 
 ```jsonc
 "publish": { "service": "YouTube", "offers": ["sign_in", "check"] }

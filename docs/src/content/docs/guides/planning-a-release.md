@@ -513,7 +513,9 @@ its prompt and its cover, and **Copy the month** copies them all.
 
 A platform's API quota is often nothing, and a robot filling its upload form
 is how a channel gets banned - so since v0.159 kilna's way of putting a batch
-out is a walk through it by hand. It starts from three places:
+out is a walk through it by hand. A door can also go out
+[through a plugin](#putting-out-through-a-plugin), on the platform's own API
+(v0.224). The walk starts from three places:
 
 - the calendar's menu, **Put out the coming days…**: what is planned for the
   next two weeks, today with them, and has no link yet (v0.180);
@@ -559,6 +561,35 @@ makes, and says so. It looks at start and every minute while it is open.
 Undo takes the mark back, and a release taken back is not marked by itself
 again: if it did not go out, kilna does not argue. A release with no link, or
 with a link to somewhere else, is left for you to mark.
+
+## Putting out through a plugin
+
+A door can go out through a plugin instead of by hand (v0.224): the
+platform's own API, under your own account and your own quota - not a robot
+at its upload form. In **Settings -> Profile**, under the kind, *Goes out
+through* names the plugin for each door. A release of that door then has
+**Put out on YouTube…** in its details, which shows what goes - the work, the
+moment, the file, the cover - and sends nothing until you press. The bar
+fills as the file goes, and **Stop** stops it. What comes back is recorded as
+a link kept by hand would be: a release that went public is marked out on its
+day, one booked for later keeps its link and is marked out when its moment
+comes, and one undo takes the record back - not the upload.
+
+A plugin's sign-in belongs to the space: each space signs in on its own, in
+**Settings -> Plugins**, so two spaces are two channels.
+
+For YouTube the plugin is
+[`kilna-plugin-youtube`](https://github.com/lacodda/kilna-plugin-youtube)
+(v0.225), through a Google Cloud project of your own. Before it sends
+anything, it checks that the day's quota can pay for the whole run - a
+project gets 10 000 units a day for every channel, and an upload with its
+cover and playlists takes about 1 700. A video already on the channel under
+the release's title is linked, never sent twice. The video is booked for the
+release's moment, or goes public at once when the moment is gone; its cover is
+put on - a short's only once YouTube has processed it - and it is added to the
+playlists the release names. An upload cut short goes on where it broke off
+the next time, and putting a release out again sends only what is left: a
+cover that waited, a playlist that was missing.
 
 ## How a release did
 
