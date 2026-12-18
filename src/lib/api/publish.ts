@@ -6,6 +6,8 @@ import type {
   KeptLink,
   KeptLinks,
   NumbersRead,
+  PinChoice,
+  PinsRun,
   PublishPreview,
   Published,
   PublisherAccount,
@@ -50,6 +52,23 @@ export const refreshNumbers = (executable: string, release: string | null, run: 
     executable,
     release,
     today: today(),
+    run,
+    language: i18n.language,
+  })
+
+/** Look for the releases of the open space out through a plugin whose
+ *  pinned comment is not up there as written (v0.229, ADR 0128). Nothing is
+ *  written there; what the plugin keeps of the ones up already is kept. */
+export const lookPins = (executable: string, run: string) =>
+  invoke<PinsRun>('look_pins', { executable, today: today(), run, language: i18n.language })
+
+/** Put up the pinned comments the person chose, and keep what the plugin
+ *  keeps of each release as one gesture. */
+export const putPins = (executable: string, chosen: readonly PinChoice[], run: string) =>
+  invoke<PinsRun>('put_pins', {
+    executable,
+    today: today(),
+    chosen,
     run,
     language: i18n.language,
   })

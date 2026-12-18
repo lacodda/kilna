@@ -302,6 +302,10 @@ pub struct Outcome {
     /// The answer a publishing plugin's `reply` put up on its platform.
     #[serde(default)]
     pub posted: Option<publish::Posted>,
+    /// The releases' pinned comments, as a publishing plugin's `pins` looked
+    /// for them or put them up (v0.229).
+    #[serde(default)]
+    pub pins: Vec<publish::Pin>,
 }
 
 /// One result of several a command offers to choose from.

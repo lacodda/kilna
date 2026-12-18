@@ -67,3 +67,11 @@ takes an answer.
   latest day read; one archived never does.
 - The daily script is retired after the first real read on the owner's
   channel, not before.
+
+## Amended by ADR 0128 (v0.229)
+
+A read comment is filed under the channel it was written on, as the plugin
+names it, in the word the person already uses for it - not under the
+platform's name, which was the word only when no channel is named. A comment
+tied to its thread keeps its own day when the platform's is only a page's
+reckoning.

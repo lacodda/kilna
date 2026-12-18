@@ -35,14 +35,16 @@ once:
 
 - a comment met for the first time comes in under its release's work, with
   the day it was written and a link to it - **answered** when the channel
-  already answered it there;
+  already answered it there. It is filed under the channel it was written
+  on, in the word you already use for that channel (v0.229);
 - a comment still waiting here takes the answer the channel gave it there;
 - words the viewer edited there are changed here too;
 - a comment you pasted or typed in before is found there and tied to its
   thread rather than kept twice: the same words - or a screenshot's cut of
-  them - under the same work or none. It takes the platform's words and
-  day. When two comments here could be the same thread, neither is taken,
-  and the thread comes in on its own.
+  them - under the same work or none. It takes the platform's words, and
+  its day unless that is only a page's reckoning ("3 weeks ago") and yours
+  has one. When two comments here could be the same thread, neither is
+  taken, and the thread comes in on its own.
 
 A comment you archived is left as it is. The first read goes through the
 whole channel: its answered comments become the replies a draft learns the
@@ -69,7 +71,7 @@ are in, nobody needs it, and a folder of screenshots only grows.
 Several screenshots copied at once are one batch (v0.162): one channel for all
 of them, and each is read on its own. Since v0.178 the batch goes as one: as
 many readings start as the assistant has free slots, the rest wait their turn
-instead of failing, and the list shows a single line for the batch - *2 of 5*,
+instead of failing, and the list shows a single line for the batch - _2 of 5_,
 about how long the rest will take, and a bar - in place of a spinner per
 picture. **Running now** on the dashboard says it the same way.
 
@@ -110,12 +112,12 @@ saying it went. **Archive** is for a comment that needs no reply.
 
 ## Where a comment stands
 
-| On the list | Means |
-| --- | --- |
-| Waiting | Open, no reply yet |
+| On the list   | Means                                 |
+| ------------- | ------------------------------------- |
+| Waiting       | Open, no reply yet                    |
 | Reply drafted | Open, a reply is written but not sent |
-| Answered | You posted the reply |
-| Archived | Needs nothing |
+| Answered      | You posted the reply                  |
+| Archived      | Needs nothing                         |
 
 The chips along the top narrow the list to one channel and show how many wait
 on each; **Open**, **Answered** and **Archive** switch between the three, each

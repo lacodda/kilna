@@ -496,68 +496,72 @@ export function CommentDetail({
               <Copy aria-hidden />
               {t('comments.copy')}
             </Button>
-            <span className="flex-1" />
-            {comment.state === 'open' && (
-              <>
-                <Button
-                  size="sm"
-                  onClick={() => patch.mutate({ state: 'archived' })}
-                  title={t('comments.archiveHint')}
-                >
-                  <Archive aria-hidden />
-                  {t('comments.archive')}
-                </Button>
-                <Button
-                  size="sm"
-                  variant={poster === undefined ? 'primary' : undefined}
-                  disabled={post.isPending}
-                  onClick={() =>
-                    // One write: the reply as it stands and the word that it
-                    // went, so neither overtakes the other.
-                    patch.mutate({
-                      state: 'posted',
-                      ...(reply !== (comment.reply ?? '')
-                        ? { reply: reply.trim() === '' ? null : reply }
-                        : {}),
-                    })
-                  }
-                  title={t('comments.postedHint')}
-                >
-                  {poster === undefined ? <Send aria-hidden /> : <Check aria-hidden />}
-                  {t('comments.markPosted')}
-                </Button>
-                {poster !== undefined && (
+            {/* What is done with the comment wraps as one group, kept at the
+                right: a narrow detail used to drop the post button alone
+                onto a line of its own at the left (v0.229). */}
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
+              {comment.state === 'open' && (
+                <>
                   <Button
                     size="sm"
-                    variant="primary"
-                    disabled={reply.trim() === '' || post.isPending}
-                    onClick={() => post.mutate()}
-                    title={t('comments.platform.postHint', { service })}
+                    onClick={() => patch.mutate({ state: 'archived' })}
+                    title={t('comments.archiveHint')}
                   >
-                    {post.isPending ? (
-                      <LoaderCircle aria-hidden className="animate-spin" />
-                    ) : (
-                      <Send aria-hidden />
-                    )}
-                    {post.isPending
-                      ? t('comments.platform.posting')
-                      : t('comments.platform.post', { service })}
+                    <Archive aria-hidden />
+                    {t('comments.archive')}
                   </Button>
-                )}
-              </>
-            )}
-            {comment.state === 'posted' && (
-              <Button size="sm" onClick={() => patch.mutate({ state: 'open' })}>
-                <RotateCcw aria-hidden />
-                {t('comments.reopen')}
-              </Button>
-            )}
-            {comment.state === 'archived' && (
-              <Button size="sm" onClick={() => patch.mutate({ state: 'open' })}>
-                <ArchiveRestore aria-hidden />
-                {t('comments.unarchive')}
-              </Button>
-            )}
+                  <Button
+                    size="sm"
+                    variant={poster === undefined ? 'primary' : undefined}
+                    disabled={post.isPending}
+                    onClick={() =>
+                      // One write: the reply as it stands and the word that it
+                      // went, so neither overtakes the other.
+                      patch.mutate({
+                        state: 'posted',
+                        ...(reply !== (comment.reply ?? '')
+                          ? { reply: reply.trim() === '' ? null : reply }
+                          : {}),
+                      })
+                    }
+                    title={t('comments.postedHint')}
+                  >
+                    {poster === undefined ? <Send aria-hidden /> : <Check aria-hidden />}
+                    {t('comments.markPosted')}
+                  </Button>
+                  {poster !== undefined && (
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      disabled={reply.trim() === '' || post.isPending}
+                      onClick={() => post.mutate()}
+                      title={t('comments.platform.postHint', { service })}
+                    >
+                      {post.isPending ? (
+                        <LoaderCircle aria-hidden className="animate-spin" />
+                      ) : (
+                        <Send aria-hidden />
+                      )}
+                      {post.isPending
+                        ? t('comments.platform.posting')
+                        : t('comments.platform.post', { service })}
+                    </Button>
+                  )}
+                </>
+              )}
+              {comment.state === 'posted' && (
+                <Button size="sm" onClick={() => patch.mutate({ state: 'open' })}>
+                  <RotateCcw aria-hidden />
+                  {t('comments.reopen')}
+                </Button>
+              )}
+              {comment.state === 'archived' && (
+                <Button size="sm" onClick={() => patch.mutate({ state: 'open' })}>
+                  <ArchiveRestore aria-hidden />
+                  {t('comments.unarchive')}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>

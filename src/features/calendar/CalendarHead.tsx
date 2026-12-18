@@ -60,10 +60,12 @@ interface Props {
   /** Put out by hand what the coming days hold (v0.180). */
   onPutOut: () => void
   /** The plugins the profile's doors go out through (v0.226): the period
-   *  put out through each, and the releases each finds on its platform. */
+   *  put out through each, the releases each finds on its platform, and
+   *  their pinned comments put up there (v0.229). */
   publishers: readonly Publisher[]
   onPutOutThrough: (publisher: Publisher) => void
   onFindLinks: (publisher: Publisher) => void
+  onPins: (publisher: Publisher) => void
   width: CalendarLayout
   onWidthChange: (width: CalendarLayout) => void
   /** Where a carried release goes back to the queue while the queue is hidden:
@@ -115,6 +117,7 @@ export function CalendarHead({
   publishers,
   onPutOutThrough,
   onFindLinks,
+  onPins,
   width,
   onWidthChange,
   drop,
@@ -237,6 +240,16 @@ export function CalendarHead({
                       onClick={() => onFindLinks(publisher)}
                     >
                       {t('publish.links.menu', { service: publisher.service })}
+                    </MenuItem>
+                  ))}
+                {publishers
+                  .filter((publisher) => publisher.offers.includes('pins'))
+                  .map((publisher) => (
+                    <MenuItem
+                      key={`pins-${publisher.executable}`}
+                      onClick={() => onPins(publisher)}
+                    >
+                      {t('publish.pins.menu', { service: publisher.service })}
                     </MenuItem>
                   ))}
                 <MenuSeparator />
