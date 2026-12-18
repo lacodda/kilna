@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.231.0] - 2026-12-18
+
+### Bug Fixes
+- Say what an undo took back in words
+- Fill the example's invocation, theme a kept take
+
+### Features
+- Keep offered takes on the work until one is chosen
+
 ## [0.230.0] - 2026-12-18
 
 ### Features
