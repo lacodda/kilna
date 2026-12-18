@@ -131,6 +131,14 @@ export function PublishQueue({ publisher, releases, onClose }: Props) {
   }
 
   const signedIn = !checks || account.data?.account != null
+  // Nothing can go through the plugin now - the space is not signed in, or
+  // the check itself found the day's allowance spent: all of it by hand.
+  const stopped =
+    account.data != null && account.data.account == null
+      ? (account.data.message ?? '')
+      : account.isError
+        ? stoppedBy(account.error)
+        : null
   const counts = tally(rows)
   const left = releases.filter((one) => rows[one.id]?.state === 'notSent').length
 
@@ -168,7 +176,8 @@ export function PublishQueue({ publisher, releases, onClose }: Props) {
       }
     >
       <div className="flex flex-col gap-3 text-sm">
-        {checks && (
+        {/* A check that stopped is said once, below, with the way round. */}
+        {checks && !(account.isError && stopped !== null) && (
           <p className={account.isError ? 'text-warn' : 'text-dim'}>
             {account.isPending
               ? t('publish.queue.checking', { service })
@@ -179,9 +188,9 @@ export function PublishQueue({ publisher, releases, onClose }: Props) {
                   : t('publish.queue.account', { account: account.data.account })}
           </p>
         )}
-        {checks && account.data != null && account.data.account == null && (
+        {checks && stopped !== null && (
           <PublishStopped
-            message={account.data.message ?? ''}
+            message={stopped}
             service={service}
             count={releases.length}
             onByHand={() => {
