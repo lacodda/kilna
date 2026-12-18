@@ -46,7 +46,14 @@ const UNFILLED = /\s*[«"'“]?\{\{\s*[\w.]+\s*\}\}[»"'”]?\s*/g
  */
 export function sentence(entry: JournalEntry, t: TFunction, config: ProfileConfig): string {
   const key = `journal.${entry.action}`
-  const said = t(key, wordedParams(entry, config))
+  const params = wordedParams(entry, config)
+  // An undo's line keeps the key of what it took back - `undo.work.update`,
+  // `undo.gesture.keepProposal` - and is said in the window's language, as
+  // the toast says it: the history read "Took back undo.work.update".
+  if (entry.action === 'undo.done' && typeof params.action === 'string') {
+    params.action = t(params.action)
+  }
+  const said = t(key, params)
   if (said === key) return entry.action
 
   // Replace and compare, rather than `test` and then replace: a global regex
