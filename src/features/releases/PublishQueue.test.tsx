@@ -139,6 +139,24 @@ describe('a period put out through its plugin', () => {
     expect(backend.argsOf('studio_pack')[0]).toMatchObject({ workIds: ['w-r2', 'w-r3'] })
   })
 
+  it('offers it all by hand when the check finds the allowance spent', async () => {
+    const { backend } = mount({
+      check_publisher: () =>
+        Promise.reject(refused('plugin.quotaSpent', 'The allowance is spent until 04:00.')),
+    })
+
+    expect(await screen.findByText('The allowance is spent until 04:00.')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', {
+        name: said(en.publish.queue.go_other, { count: 3, service: 'Demo' }),
+      }),
+    ).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: said(en.publish.byHand_other, { count: 3 }) }),
+    ).toBeInTheDocument()
+    expect(backend.argsOf('publish_release')).toEqual([])
+  })
+
   it('starts nothing for a space not signed in, and offers it all by hand', async () => {
     const { backend } = mount({
       check_publisher: () => ({ message: 'The sign-in was withdrawn: sign in again.' }),
