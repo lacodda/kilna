@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.226.0] - 2026-12-18
+
+### Bug Fixes
+- Say a queued day through lib/format
+- Offer the queue by hand when its check stops
+
+### Features
+- Queue a period, find links, go round a stopped plugin
+
 ## [0.225.0] - 2026-12-18
 
 ### Documentation
