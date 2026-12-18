@@ -95,13 +95,14 @@ pub fn refresh_numbers(
     let outcome = followed_raw(&app, &run, &ready.path, publish::COUNTING, &payload)?;
     count_quota(&state, &ready.executable, outcome.quota.as_ref());
     if state.space_id() != space {
-        return Err(Error::refused("publish.spaceChanged"));
+        return Err(Error::refused("publish.readElsewhere"));
     }
     kept(&state.conn(), &items, &ready.executable, outcome)
 }
 
-/// Whether a release has numbers to read: it is out, and has its link.
-fn is_counted(item: &StudioItem) -> bool {
+/// Whether a release has numbers to read: it is out, and has its link -
+/// the releases a platform's comments can be under, too.
+pub(super) fn is_counted(item: &StudioItem) -> bool {
     item.release.status == crate::release::RELEASED
         && item
             .release

@@ -444,6 +444,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0071_cloud_picture.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 72,
+        name: "comment_source",
+        sql: include_str!("../../migrations/0072_comment_source.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

@@ -455,7 +455,7 @@ puts a release out on its platform (v0.224). It says so in its manifest,
 beside or instead of its commands:
 
 ```jsonc
-"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links", "numbers"] }
+"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links", "numbers", "comments", "reply"] }
 ```
 
 kilna never names a platform. A door of the profile - a kind of release, such
@@ -473,8 +473,10 @@ kilna asks through the ordinary [`run`](#running-a-command-run), with
 | `check`   | `{}`         | Says which account the open space is signed in as, and that it works |
 | `links`   | the releases | Finds the releases on the platform that have no link yet (v0.226)    |
 | `numbers` | the releases | Reads how the releases that are out did there (v0.227)               |
+| `comments` | the releases | Reads what the audience wrote under them (v0.228)                  |
+| `reply`   | one comment  | Posts the answer written in kilna under it (v0.228)                  |
 
-`sign_in`, `check`, `links` and `numbers` are asked only when `offers` names them. The step is the
+`sign_in`, `check`, `links`, `numbers`, `comments` and `reply` are asked only when `offers` names them. The step is the
 release as the outgoing tool shows it to an agent: the `release` with its
 `meta`, `work_title`, the `file` the door takes, the chosen `cover`, the
 `fields` with what each holds, the `door_links` a link of it looks like, and
@@ -562,10 +564,38 @@ key it does not know is dropped. Say what you could not read under `left`.
   "left": [{ "title": "Dawn", "why": "no longer on the channel", "release": "…" }] }
 ```
 
+`comments` is handed `{ "releases": [...], "since": "2027-01-12", "open": ["…"] }`:
+the releases that are out through you with their `url`, the latest day a
+comment you read before was written - none on your first read - and the ids
+of the threads you read that still wait for an answer. Answer under
+`comments` with the threads written on or after `since` and the open ones
+you found again: each with its `id` on the platform, its `release` when it
+is under one you were handed, its `author`, `body` as plain text, `at` as an
+instant, its `url`, and the channel's own latest answer under it as `reply`.
+Leave out the channel's own comments. kilna keeps what you read at once: a
+thread it has not met becomes a comment - answered when it has a `reply` -
+and one still waiting takes the answer the channel gave it there.
+
+```jsonc
+{ "comments": [{ "id": "Ugx…", "release": "…", "author": "@ann", "body": "Love it",
+                 "at": "2027-01-12T09:30:00Z", "url": "https://www.youtube.com/watch?v=abc123&lc=Ugx…",
+                 "reply": "Thank you!" }] }
+```
+
+`reply` is handed `{ "comment": { "id": "Ugx…", "url": "…", "body": "…" }, "text": "…" }`:
+the thread to answer, by the id you gave it, and the answer written in kilna.
+Post it as the channel and answer with `posted`; kilna then marks the comment
+answered. Say a failure with `error` only when nothing went up.
+
+```jsonc
+{ "posted": { "id": "Ugx….Ugz…", "url": "https://www.youtube.com/watch?v=abc123&lc=Ugx…" } }
+```
+
 A `publish` is allowed ten minutes, a quarter of a megabyte a second of its
 file, and ten minutes more for the platform to take the file in. A `sign_in`
-is allowed ten minutes, a `check` two, `links` five, `numbers` thirty - time
-to read each release's page when the platform's API refuses. Say how far along you are on stderr,
+is allowed ten minutes, a `check` two, `links` five, `numbers` and
+`comments` thirty - time to read each release's page when the platform's
+API refuses - and a `reply` two. Say how far along you are on stderr,
 as any command does; the bar in the release's dialog fills from it.
 
 ## How metadata is merged

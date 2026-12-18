@@ -34,6 +34,14 @@ pub struct Comment {
     pub state: String,
     /// The day the viewer wrote it, `YYYY-MM-DD`.
     pub commented_on: Option<String>,
+    /// The plugin that read it off its platform (v0.228, ADR 0127); none for
+    /// a comment typed or pasted in.
+    pub source: Option<String>,
+    /// The platform's own id of its thread, as `source` read it: what a
+    /// second read finds it by, and what an answer is posted under.
+    pub remote_id: Option<String>,
+    /// Where it stands on the platform.
+    pub url: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -51,6 +59,18 @@ pub struct NewComment {
     pub reply: Option<String>,
     #[serde(default)]
     pub commented_on: Option<String>,
+    /// Where it stands from the start: `open` when left out. A comment read
+    /// off a platform the channel already answered there is `posted`.
+    #[serde(default)]
+    pub state: Option<String>,
+    /// The plugin that read it, its thread's id there and its link (v0.228):
+    /// left out for a comment typed or pasted in.
+    #[serde(default)]
+    pub source: Option<String>,
+    #[serde(default)]
+    pub remote_id: Option<String>,
+    #[serde(default)]
+    pub url: Option<String>,
 }
 
 /// Fields that may be changed; `None` leaves one alone, `Some(None)` clears a
@@ -105,7 +125,7 @@ pub struct CommentFilter {
 }
 
 const SELECT_COMMENT: &str = "SELECT id, profile_id, channel, work_id, author, body, reply, state, \
-     commented_on, created_at, updated_at FROM comment";
+     commented_on, source, remote_id, url, created_at, updated_at FROM comment";
 
 /// Add a comment with the id and timestamp already decided.
 ///
@@ -122,11 +142,21 @@ pub fn create_minted(
     if let Some(work_id) = &new.work_id {
         a_publication(conn, profile_id, work_id)?;
     }
+    let state = new.state.unwrap_or_else(|| OPEN.to_owned());
+    if !STATES.contains(&state.as_str()) {
+        return Err(Error::refused("comment.unknownState").param("state", state));
+    }
+    let source = optional_text(new.source.as_deref());
+    let remote_id = optional_text(new.remote_id.as_deref());
+    // A thread's id means something only beside the plugin that read it.
+    if remote_id.is_some() && source.is_none() {
+        return Err(Error::refused("comment.needsField").param("field", "source"));
+    }
 
     conn.execute(
         "INSERT INTO comment (id, profile_id, channel, work_id, author, body, reply, state,
-                              commented_on, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10)",
+                              commented_on, source, remote_id, url, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13)",
         params![
             minted.id(),
             profile_id,
@@ -135,8 +165,11 @@ pub fn create_minted(
             optional_text(new.author.as_deref()),
             body,
             optional_text(new.reply.as_deref()),
-            OPEN,
+            state,
             commented_on,
+            source,
+            remote_id,
+            optional_text(new.url.as_deref()),
             minted.at(),
         ],
     )?;
@@ -362,6 +395,22 @@ pub fn channels(conn: &Connection, profile_id: &str) -> Result<Vec<(String, i64)
     Ok(rows)
 }
 
+/// The word the profile already files `word`'s comments under, whatever
+/// its case - `youtube` when the person wrote it so - else `word` itself:
+/// comments a plugin reads join the chip the person's own already make.
+pub fn channel_called(conn: &Connection, profile_id: &str, word: &str) -> Result<String> {
+    let known: Option<String> = conn
+        .query_row(
+            "SELECT channel FROM comment
+              WHERE profile_id = ?1 AND lower(channel) = lower(?2)
+              GROUP BY channel ORDER BY count(*) DESC, channel LIMIT 1",
+            params![profile_id, word.trim()],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(known.unwrap_or_else(|| word.trim().to_owned()))
+}
+
 /// How many comments a work has that are not archived, and how many of those
 /// still wait: the counter on its card.
 pub fn count_for_work(conn: &Connection, work_id: &str) -> Result<(i64, i64)> {
@@ -395,6 +444,49 @@ pub fn posted_on(
         .query_map(params![profile_id, channel, except, limit as i64], |row| {
             Ok((row.get(0)?, row.get(1)?))
         })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows)
+}
+
+/// The comment `source` read as the thread `remote_id`, in whatever state
+/// it stands: a second read of the same thread finds it here.
+pub fn by_remote(
+    conn: &Connection,
+    profile_id: &str,
+    source: &str,
+    remote_id: &str,
+) -> Result<Option<Comment>> {
+    Ok(conn
+        .query_row(
+            &format!("{SELECT_COMMENT} WHERE profile_id = ?1 AND source = ?2 AND remote_id = ?3"),
+            params![profile_id, source, remote_id],
+            read_row,
+        )
+        .optional()?)
+}
+
+/// The latest day a comment `source` read was written: where its next read
+/// may stop. None before its first read.
+pub fn read_since(conn: &Connection, profile_id: &str, source: &str) -> Result<Option<String>> {
+    Ok(conn.query_row(
+        "SELECT max(commented_on) FROM comment
+          WHERE profile_id = ?1 AND source = ?2 AND remote_id IS NOT NULL",
+        params![profile_id, source],
+        |row| row.get(0),
+    )?)
+}
+
+/// The threads `source` read that still wait for an answer, newest first:
+/// the ones its next read looks at again, to see whether the channel
+/// answered them on the platform meanwhile.
+pub fn waiting_from(conn: &Connection, profile_id: &str, source: &str) -> Result<Vec<String>> {
+    let mut statement = conn.prepare(
+        "SELECT remote_id FROM comment
+          WHERE profile_id = ?1 AND source = ?2 AND remote_id IS NOT NULL AND state = 'open'
+          ORDER BY coalesce(commented_on, substr(created_at, 1, 10)) DESC, rowid DESC",
+    )?;
+    let rows = statement
+        .query_map(params![profile_id, source], |row| row.get(0))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows)
 }
@@ -494,8 +586,11 @@ fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Comment> {
         reply: row.get(6)?,
         state: row.get(7)?,
         commented_on: row.get(8)?,
-        created_at: row.get(9)?,
-        updated_at: row.get(10)?,
+        source: row.get(9)?,
+        remote_id: row.get(10)?,
+        url: row.get(11)?,
+        created_at: row.get(12)?,
+        updated_at: row.get(13)?,
     })
 }
 
@@ -519,6 +614,66 @@ mod tests {
 
     fn keep(conn: &Connection, profile_id: &str, new: NewComment) -> Result<Comment> {
         create_minted(conn, profile_id, new, Minted::fresh())
+    }
+
+    #[test]
+    fn a_comment_read_off_a_platform_keeps_its_thread_once() {
+        let (conn, profile_id) = fixtures::workspace();
+        let thread = |remote_id: &str| NewComment {
+            channel: "YouTube".into(),
+            body: "Seen it twice".into(),
+            state: Some(POSTED.into()),
+            source: Some("kilna-plugin-test".into()),
+            remote_id: Some(remote_id.into()),
+            url: Some("https://example.com/c/1".into()),
+            ..NewComment::default()
+        };
+
+        let kept = keep(&conn, &profile_id, thread("c1")).unwrap();
+        assert_eq!(kept.state, POSTED, "answered there before it was read");
+        assert_eq!(kept.remote_id.as_deref(), Some("c1"));
+        assert!(
+            keep(&conn, &profile_id, thread("c1")).is_err(),
+            "one row a thread"
+        );
+        assert_eq!(
+            keep(
+                &conn,
+                &profile_id,
+                NewComment {
+                    source: None,
+                    ..thread("c2")
+                }
+            )
+            .unwrap_err()
+            .refusal()
+            .map(|refusal| refusal.code),
+            Some("comment.needsField"),
+            "a thread's id means nothing without the plugin that read it"
+        );
+        assert_eq!(
+            keep(
+                &conn,
+                &profile_id,
+                NewComment {
+                    state: Some("pinned".into()),
+                    ..thread("c3")
+                }
+            )
+            .unwrap_err()
+            .refusal()
+            .map(|refusal| refusal.code),
+            Some("comment.unknownState")
+        );
+        assert_eq!(
+            channel_called(&conn, &profile_id, "youtube").unwrap(),
+            "YouTube",
+            "the word already used, whatever its case"
+        );
+        assert_eq!(
+            channel_called(&conn, &profile_id, "TikTok").unwrap(),
+            "TikTok"
+        );
     }
 
     #[test]

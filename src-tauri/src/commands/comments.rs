@@ -1,12 +1,26 @@
 //! The audience's comments, the channels they came through, and the replies.
+//!
+//! A publishing plugin may read them off its platform and post the answers
+//! written here (v0.228, ADR 0127): `read_comments` keeps what the audience
+//! wrote under the space's releases there, and `post_reply` puts one
+//! answer up under its comment.
 
-use tauri::State;
+use rusqlite::Connection;
+use serde::Serialize;
+use tauri::{AppHandle, State};
 
 use super::active;
+use super::numbers::is_counted;
+use super::plugins::{count_quota, followed_raw, ready};
+use super::publish::{through, writable};
 use crate::actions;
+use crate::actions::comment::{Heard, ReadThread};
 use crate::comment::{self, Comment, CommentFilter, CommentPatch, NewComment, StateCounts};
-use crate::error::Result;
+use crate::error::{Error, Result};
+use crate::plugin::publish::{self, Folders, Left};
+use crate::plugin::{self, Outcome, PluginQuota};
 use crate::state::AppState;
+use crate::studio::StudioItem;
 use crate::trash::Entity;
 
 #[tauri::command]
@@ -54,3 +68,225 @@ pub fn update_comment(
 pub fn delete_comment(state: State<'_, AppState>, id: String) -> Result<String> {
     actions::trash::discard(&state.conn(), Entity::Comment, &id)
 }
+
+/// What reading a platform's comments came to.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct CommentsRead {
+    /// How many releases the plugin was handed.
+    pub releases: usize,
+    /// Comments met for the first time.
+    pub new: u32,
+    /// Comments that waited here and were answered there meanwhile.
+    pub answered: u32,
+    /// Comments whose words changed there.
+    pub edited: u32,
+    /// What it could not read, and why, in the plugin's words.
+    pub left: Vec<Left>,
+    /// What the plugin said, in the window's language.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub message: Option<String>,
+    /// What the run spent of the platform's allowance.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub quota: Option<PluginQuota>,
+}
+
+/// Read what the audience wrote under the open space's releases that are out
+/// through `executable`, and keep it under the channel the plugin's
+/// platform is.
+///
+/// The space is let go while the plugin runs, and the run is followed under
+/// the `run` id the window gave; what it read is kept only in the space it
+/// was read for.
+#[tauri::command(async)]
+#[allow(clippy::needless_pass_by_value)]
+pub fn read_comments(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    executable: String,
+    today: String,
+    run: String,
+    language: Option<String>,
+) -> Result<CommentsRead> {
+    writable(&state)?;
+    let space = state.space_id();
+    let ready = ready(&state, &executable, publish::COMMENTS)?;
+    let Some(service) = ready
+        .publish
+        .as_ref()
+        .filter(|publish| publish.offers(publish::COMMENTS))
+        .map(|publish| publish.service.clone())
+    else {
+        return Err(Error::refused("publish.notOffered")
+            .param("plugin", executable)
+            .param("command", publish::COMMENTS));
+    };
+    let (items, since, open) = {
+        let conn = state.conn();
+        let profile_id = active(&conn)?;
+        let items: Vec<StudioItem> = through(&conn, &ready.executable, &today)?
+            .into_iter()
+            .filter(is_counted)
+            .collect();
+        let since = comment::read_since(&conn, &profile_id, &ready.executable)?;
+        let open = comment::waiting_from(&conn, &profile_id, &ready.executable)?;
+        (items, since, open)
+    };
+    let folders = Folders::of(state.app_dir(), &ready.executable, &space)?;
+    let payload = publish::payload(
+        publish::COMMENTS,
+        serde_json::json!({ "releases": items, "since": since, "open": open }),
+        &ready.settings,
+        &folders,
+        plugin::language_of(language.as_deref()).as_deref(),
+    )?;
+    let outcome = followed_raw(&app, &run, &ready.path, publish::HEARING, &payload)?;
+    count_quota(&state, &ready.executable, outcome.quota.as_ref());
+    if state.space_id() != space {
+        return Err(Error::refused("publish.readElsewhere"));
+    }
+    heard(&state.conn(), &items, &ready.executable, &service, outcome)
+}
+
+/// Keep what a plugin's `comments` said, each thread under the work of the
+/// release it was written under - when that is one the plugin was handed.
+fn heard(
+    conn: &Connection,
+    items: &[StudioItem],
+    executable: &str,
+    service: &str,
+    outcome: Outcome,
+) -> Result<CommentsRead> {
+    let mut threads = Vec::new();
+    for one in outcome.comments {
+        if one.id.trim().is_empty() || one.body.trim().is_empty() {
+            crate::log::warn(
+                "comments",
+                &format!("{executable} read a comment with no id or no words"),
+            );
+            continue;
+        }
+        let work_id = match one.release.as_deref() {
+            None => None,
+            Some(release) => {
+                let found = items.iter().find(|item| item.release.id == release);
+                if found.is_none() {
+                    crate::log::warn(
+                        "comments",
+                        &format!(
+                            "{executable} read a comment under release {release}, which it was not handed"
+                        ),
+                    );
+                }
+                found.map(|item| item.release.work_id.clone())
+            }
+        };
+        let day = one
+            .at
+            .as_deref()
+            .and_then(|at| at.get(..10))
+            .filter(|day| comment::is_day(day))
+            .map(str::to_owned);
+        threads.push(ReadThread {
+            remote_id: one.id.trim().to_owned(),
+            work_id,
+            author: one.author,
+            body: one.body,
+            day,
+            url: one.url,
+            reply: one.reply,
+        });
+    }
+    let channel = comment::channel_called(conn, &active(conn)?, service)?;
+    let Heard {
+        new,
+        answered,
+        edited,
+    } = actions::comment::keep_threads(conn, executable, &channel, &threads)?;
+    Ok(CommentsRead {
+        releases: items.len(),
+        new,
+        answered,
+        edited,
+        left: outcome.left,
+        message: outcome.message,
+        quota: outcome.quota,
+    })
+}
+
+/// Put the answer written to comment `id` up under it, through the plugin
+/// that read it, and mark it posted.
+///
+/// Only a comment a plugin read can be answered so, and only while it
+/// waits. Once the platform has the answer it stays there whatever happens
+/// here: a space opened meanwhile leaves the comment waiting, and the next
+/// read finds the answer and marks it.
+#[tauri::command(async)]
+#[allow(clippy::needless_pass_by_value)]
+pub fn post_reply(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+    run: String,
+    language: Option<String>,
+) -> Result<Comment> {
+    writable(&state)?;
+    let space = state.space_id();
+    let found =
+        comment::get(&state.conn(), &id)?.ok_or_else(|| Error::not_found("comment", &id))?;
+    let (Some(source), Some(remote_id)) = (found.source.clone(), found.remote_id.clone()) else {
+        return Err(Error::refused("comment.notRead"));
+    };
+    if found.state != comment::OPEN {
+        return Err(Error::refused("comment.notWaiting"));
+    }
+    let Some(text) = found
+        .reply
+        .as_deref()
+        .map(str::trim)
+        .filter(|text| !text.is_empty())
+    else {
+        return Err(Error::refused("comment.noReply"));
+    };
+    let ready = ready(&state, &source, publish::REPLY)?;
+    if !ready
+        .publish
+        .as_ref()
+        .is_some_and(|publish| publish.offers(publish::REPLY))
+    {
+        return Err(Error::refused("publish.notOffered")
+            .param("plugin", source)
+            .param("command", publish::REPLY));
+    }
+    let folders = Folders::of(state.app_dir(), &ready.executable, &space)?;
+    let payload = publish::payload(
+        publish::REPLY,
+        serde_json::json!({
+            "comment": { "id": remote_id, "url": found.url, "body": found.body },
+            "text": text,
+        }),
+        &ready.settings,
+        &folders,
+        plugin::language_of(language.as_deref()).as_deref(),
+    )?;
+    let outcome = followed_raw(&app, &run, &ready.path, publish::REPLYING, &payload)?;
+    count_quota(&state, &ready.executable, outcome.quota.as_ref());
+    if outcome.posted.is_none() {
+        return Err(Error::refused("publish.notPosted").param("plugin", ready.executable.clone()));
+    }
+    if state.space_id() != space {
+        return Err(Error::refused("publish.postedElsewhere"));
+    }
+    actions::comment::update(
+        &state.conn(),
+        &id,
+        CommentPatch {
+            state: Some(comment::POSTED.to_owned()),
+            ..CommentPatch::default()
+        },
+    )
+}
+
+#[cfg(test)]
+mod tests;

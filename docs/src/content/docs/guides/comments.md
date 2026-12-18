@@ -1,6 +1,6 @@
 ---
 title: Comments
-description: What the audience wrote, from every channel, in one inbox — pasted in as screenshots, answered with drafts in the channel's own voice, posted by you.
+description: What the audience wrote, from every channel, in one inbox — read off the platform or pasted in as screenshots, answered with drafts in the channel's own voice, posted when you say so.
 ---
 
 A work that went out gets written about. kilna keeps what people wrote under
@@ -23,6 +23,26 @@ it, and your answers, in one place: **Comments** in the menu, or the
   comment about the channel itself is about nothing in particular, which is
   fine.
 - **The reply**, and where the comment stands.
+
+## Getting comments in: read them off the platform
+
+When the releases go out through a publishing plugin that reads comments -
+[`kilna-plugin-youtube`](https://github.com/lacodda/kilna-plugin-youtube)
+does (v0.228) - the Comments screen has **Read from YouTube…**, and so does
+the plugin's place in Settings - Plugins. It reads what the audience wrote
+under the channel's videos, from where the last read stopped, and keeps it at
+once:
+
+- a comment met for the first time comes in under its release's work, with
+  the day it was written and a link to it - **answered** when the channel
+  already answered it there;
+- a comment still waiting here takes the answer the channel gave it there;
+- words the viewer edited there are changed here too.
+
+A comment you archived is left as it is. The first read goes through the
+whole channel: its answered comments become the replies a draft learns the
+channel's voice from. One undo takes a read back. A read spends a little of
+the platform's daily allowance, so nothing is read until you press.
 
 ## Getting comments in: paste a screenshot
 
@@ -73,9 +93,15 @@ sarcasm, slang, a reference. **Use this one** puts the reply you choose in
 the box, where it can still be changed; in the chat the same three are a
 choice before **Keep as the reply**.
 
-kilna never posts anything. **Copy** puts the reply on the clipboard to paste
-where the comment is; **Mark as answered** is you saying it went. **Archive**
-is for a comment that needs no reply.
+A comment read off the platform has **Post on YouTube**: it puts the answer up
+under the comment, as the channel, and marks the comment answered (v0.228).
+kilna never posts by itself, only on that press; once the platform has the
+answer it stays there, and an undo takes back only the mark. **Open where it
+was written** opens the comment on the platform.
+
+A comment pasted or typed in is answered by hand: **Copy** puts the reply on
+the clipboard to paste where the comment is, and **Mark as answered** is you
+saying it went. **Archive** is for a comment that needs no reply.
 
 ## Where a comment stands
 

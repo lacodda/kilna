@@ -1265,8 +1265,8 @@ fn keep(
                 body,
                 work_id,
                 author,
-                reply: None,
                 commented_on,
+                ..crate::comment::NewComment::default()
             });
             outcome.work_id = new.work_id.clone();
             outcome.comment = Some(super::comment::create(conn, new)?.id);

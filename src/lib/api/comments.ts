@@ -1,8 +1,11 @@
 import { invoke } from '@tauri-apps/api/core'
+import i18n from '@/i18n'
+import { today } from '@/lib/month'
 import type {
   Comment,
   CommentFilter,
   CommentPatch,
+  CommentsRead,
   NewComment,
   PendingCommentProposal,
   StateCounts,
@@ -24,6 +27,21 @@ export const commentChannels = () => invoke<[string, number][]>('comment_channel
 export const createComment = (comment: NewComment) => invoke<Comment>('create_comment', { comment })
 export const updateComment = (id: string, patch: CommentPatch) =>
   invoke<Comment>('update_comment', { id, patch })
+/** Read what the audience wrote under the space's releases out through the
+ *  publishing plugin `executable`, and keep it at once (v0.228, ADR 0127):
+ *  a thread is tied to its comment by the platform's own id, so nothing
+ *  waits for the person. Followed under `run`, which the stop button names. */
+export const readComments = (executable: string, run: string) =>
+  invoke<CommentsRead>('read_comments', {
+    executable,
+    today: today(),
+    run,
+    language: i18n.language,
+  })
+/** Put the answer written to a comment read off a platform up under it,
+ *  through the plugin that read it, and mark the comment posted. */
+export const postReply = (id: string, run: string) =>
+  invoke<Comment>('post_reply', { id, run, language: i18n.language })
 /** Returns the trash entry, for the undo. */
 export const deleteComment = (id: string) => invoke<string>('delete_comment', { id })
 export const pendingCommentProposals = () =>

@@ -26,6 +26,20 @@
 //! is tied to its release by the release's own link, so kilna keeps them at
 //! once, as one gesture.
 //!
+//! A plugin may offer `comments` and `reply` too (v0.228, ADR 0127).
+//! `comments` is handed the releases of the open space that are out through
+//! it with their links, `since` - the latest day a comment it read before
+//! was written, none on its first read - and `open`, the threads it read
+//! that still wait for an answer. It answers with the threads written since
+//! that day and the open ones it found again: each with its id there, its
+//! release when it is under one, who wrote it, when, what they said, its
+//! link, and the channel's own answer when the channel gave one there. The
+//! channel's own comments are not among them. kilna keeps them at once, as
+//! one gesture: a thread it has not met becomes a comment - posted when it
+//! was answered there - and one still waiting takes the answer the channel
+//! gave it there. `reply` is handed one comment's thread and the answer
+//! written in kilna, and answers with `posted` once the platform has it.
+//!
 //! A plugin that stops because the platform's allowance is spent, or the
 //! space is not signed in, says so with `stop` beside its `error`: the
 //! release can still go out by hand, and the window offers that.
@@ -72,6 +86,21 @@ pub const NUMBERS: &str = "numbers";
 /// How long `numbers` may take: a plugin whose platform refuses its API may
 /// read each release's page instead, a few seconds each.
 pub const COUNTING: Duration = Duration::from_secs(1800);
+
+/// The command that reads what the audience wrote under the open space's
+/// releases.
+pub const COMMENTS: &str = "comments";
+
+/// The command that posts an answer written in kilna under its comment.
+pub const REPLY: &str = "reply";
+
+/// How long `comments` may take: a first read goes through a channel's
+/// whole history, and a plugin whose platform refuses its API may read each
+/// release's page instead.
+pub const HEARING: Duration = Duration::from_secs(1800);
+
+/// How long a `reply` may take: one post.
+pub const REPLYING: Duration = Duration::from_secs(120);
 
 /// How long a platform may take in a file after it has its bytes: a short's
 /// own cover is set only once the platform has processed its video.
@@ -156,6 +185,42 @@ impl Reading {
             })
             .collect()
     }
+}
+
+/// A comment the audience wrote on the platform, as `comments` reads it:
+/// the first comment of a thread, with the channel's answer under it.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Thread {
+    /// The thread, by the platform's own id.
+    pub id: String,
+    /// The release it was written under, by its id - none for one under
+    /// something kilna did not hand over.
+    #[serde(default)]
+    pub release: Option<String>,
+    /// Who wrote it, as the platform shows them.
+    #[serde(default)]
+    pub author: Option<String>,
+    /// What they said, as plain text.
+    pub body: String,
+    /// When they wrote it, an instant: only its day is kept.
+    #[serde(default)]
+    pub at: Option<String>,
+    /// Where it stands there.
+    #[serde(default)]
+    pub url: Option<String>,
+    /// The channel's latest answer under it, when the channel gave one.
+    #[serde(default)]
+    pub reply: Option<String>,
+}
+
+/// An answer the platform took, as `reply` says it.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Posted {
+    /// The answer, by the platform's own id.
+    pub id: String,
+    /// Where it stands there, when the plugin says.
+    #[serde(default)]
+    pub url: Option<String>,
 }
 
 /// A publishing plugin's own folders on this machine.

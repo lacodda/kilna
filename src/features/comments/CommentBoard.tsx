@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ClipboardPaste, LoaderCircle, MessageSquareReply, Plus } from 'lucide-react'
+import { ClipboardPaste, Download, LoaderCircle, MessageSquareReply, Plus } from 'lucide-react'
 import type {
   Comment,
   CommentProposal,
@@ -10,6 +10,7 @@ import type {
 } from '@/lib/api/types'
 import { commentAction } from '@/lib/actions'
 import { batchedKeys } from '@/lib/batches'
+import { publishersOf, type Publisher } from '@/lib/publishers'
 import { standingOf, type Standing } from '@/lib/comments'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -32,6 +33,7 @@ import { Loaded } from '@/components/Loaded'
 import { CommentDetail } from '@/features/comments/CommentDetail'
 import { NewCommentDialog } from '@/features/comments/NewCommentDialog'
 import { ProposedComment } from '@/features/comments/ProposedComment'
+import { ReadComments } from '@/features/comments/ReadComments'
 import { ScreenshotDialog } from '@/features/comments/ScreenshotDialog'
 import { useEntryState, useKeptScroll } from '@/lib/trail'
 
@@ -81,6 +83,7 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
   const query = useDebounced(text.trim(), 200)
   const [pasted, setPasted] = useState<File[]>([])
   const [adding, setAdding] = useState(false)
+  const [hearing, setHearing] = useState<Publisher | null>(null)
 
   const filter = {
     work_id: workId,
@@ -96,6 +99,13 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
   ).data
   const channels = useQuery(queries.commentChannels())
   const proposals = useQuery(queries.commentProposals())
+  // The plugins the releases go out through that read the comments under
+  // them (v0.228): the inbox reads the whole channel, a work's card does not.
+  const plugins = useQuery({ ...queries.plugins(), enabled: workId === undefined })
+  const readers =
+    workId === undefined && plugins.data !== undefined
+      ? publishersOf(config, plugins.data).filter((one) => one.offers.includes('comments'))
+      : []
 
   // An answer arriving is the moment a reading or a draft becomes something
   // to keep: the list of what waits is asked again then, and not on a timer.
@@ -211,6 +221,12 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
             <ClipboardPaste aria-hidden className="size-3.5" />
             {t('comments.pasteShort')}
           </span>
+          {readers.map((one) => (
+            <Button key={one.executable} onClick={() => setHearing(one)}>
+              <Download aria-hidden />
+              {t('comments.platform.open', { service: one.service })}
+            </Button>
+          ))}
           <Button variant="primary" onClick={() => setAdding(true)}>
             <Plus aria-hidden />
             {t('comments.new')}
@@ -344,6 +360,7 @@ export function CommentBoard({ workId, selectedId, onSelect }: Props) {
         }
       />
 
+      {hearing !== null && <ReadComments publisher={hearing} onClose={() => setHearing(null)} />}
       <ScreenshotDialog
         files={pasted}
         onClose={() => setPasted([])}

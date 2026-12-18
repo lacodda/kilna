@@ -4004,7 +4004,7 @@
     "copied": "Reply copied",
     "copyFailed": "Could not copy the reply.",
     "markPosted": "Mark as answered",
-    "postedHint": "Say the reply went out where the comment is — kilna never posts it",
+    "postedHint": "Say the answer went up where the comment is, posted there by hand",
     "archive": "Archive",
     "archiveHint": "Needs no reply",
     "reopen": "Reopen",
@@ -4044,7 +4044,29 @@
     "keepMany_one": "Keep {{count}} comment",
     "keepMany_other": "Keep {{count}} comments",
     "readingBatch_one": "Reading {{count}} screenshot from {{channel}}",
-    "readingBatch_other": "Reading {{count}} screenshots from {{channel}}"
+    "readingBatch_other": "Reading {{count}} screenshots from {{channel}}",
+    "platform": {
+      "open": "Read from {{service}}…",
+      "title": "Comments from {{service}}",
+      "body": "{{service}} reads what the audience wrote under the channel's videos, from where the last read stopped. A comment the channel already answered there comes in answered, and one still waiting here takes the answer the channel gave it there. What is read is kept at once, and one undo takes it back. A read spends a little of the daily allowance.",
+      "go": "Read comments",
+      "reading": "Reading comments from {{service}}",
+      "nothingNew": "Nothing new since the last read.",
+      "new_one": "{{count}} new comment.",
+      "new_other": "{{count}} new comments.",
+      "answered_one": "{{count}} answered there meanwhile.",
+      "answered_other": "{{count}} answered there meanwhile.",
+      "edited_one": "{{count}} changed there.",
+      "edited_other": "{{count}} changed there.",
+      "left_one": "{{count}} not read",
+      "left_other": "{{count}} not read",
+      "post": "Post on {{service}}",
+      "posting": "Posting…",
+      "postHint": "Put this answer up under the comment on {{service}}, as the channel, and mark it answered. A post spends a little of the daily allowance.",
+      "posted": "The answer is up on {{service}}.",
+      "postFailed": "Could not post the answer",
+      "openThere": "Open where it was written"
+    }
   },
   "refusal": {
     "profile": {
@@ -4180,7 +4202,10 @@
       "unknownState": "“{{state}}” is not a state a comment can be in.",
       "needsField": "A comment needs its {{field}}.",
       "badDay": "“{{value}}” is not a day; write it as YYYY-MM-DD.",
-      "notAPublication": "A comment belongs under what the audience saw - a clip, an audio release, a short - not under a {{kind}}."
+      "notAPublication": "A comment belongs under what the audience saw - a clip, an audio release, a short - not under a {{kind}}.",
+      "notRead": "Only a comment read off a platform can be answered there from here. Copy the answer and post it where the comment is.",
+      "notWaiting": "This comment is not waiting for an answer.",
+      "noReply": "Write the answer first."
     },
     "assistant": {
       "unknownAction": "The profile has no action “{{action}}”.",
@@ -4811,7 +4836,10 @@
       "notAPublisher": "{{plugin}} does not put releases out.",
       "notOffered": "{{plugin}} does not offer {{command}}.",
       "spaceChanged": "Another space was opened while the release went out, so its link was not kept. Copy it and keep it on the release by hand.",
-      "notRecorded": "The link was not kept: {{reason}}"
+      "notRecorded": "The link was not kept: {{reason}}",
+      "readElsewhere": "Another space was opened while the plugin read, so what it read was not kept. Read it again.",
+      "notPosted": "{{plugin}} did not say the answer was posted. Look under the comment before posting it again.",
+      "postedElsewhere": "The answer is posted, but another space was opened meanwhile. The next read of the comments marks it posted."
     }
   },
   "proposalBody": {
