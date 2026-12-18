@@ -47,6 +47,7 @@ describe('comments read through a plugin', () => {
           new: 3,
           answered: 1,
           edited: 0,
+          linked: 2,
           left: [{ title: 'Noon', why: 'comments are turned off', release: 'r3' }],
           message: 'Read the pages: the allowance is spent.',
         }) satisfies CommentsRead,
@@ -57,7 +58,11 @@ describe('comments read through a plugin', () => {
 
     expect(
       await screen.findByText(
-        `${said(en.comments.platform.new_other, 3)} ${said(en.comments.platform.answered_one, 1)}`,
+        [
+          said(en.comments.platform.new_other, 3),
+          said(en.comments.platform.answered_one, 1),
+          said(en.comments.platform.linked_other, 2),
+        ].join(' '),
       ),
     ).toBeInTheDocument()
     expect(screen.getByText('Read the pages: the allowance is spent.')).toBeInTheDocument()
@@ -72,7 +77,14 @@ describe('comments read through a plugin', () => {
   it('says a read that changed nothing as that', async () => {
     mount({
       read_comments: () =>
-        ({ releases: 4, new: 0, answered: 0, edited: 0, left: [] }) satisfies CommentsRead,
+        ({
+          releases: 4,
+          new: 0,
+          answered: 0,
+          edited: 0,
+          linked: 0,
+          left: [],
+        }) satisfies CommentsRead,
     })
 
     fireEvent.click(screen.getByRole('button', { name: en.comments.platform.go }))

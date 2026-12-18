@@ -48,7 +48,7 @@ function mount(change: Partial<Comment>): Backend {
   return mockBackend({
     ...answersFor(workspace),
     list_plugins: () => [DEMO],
-    read_comments: () => ({ releases: 1, new: 2, answered: 0, edited: 0, left: [] }),
+    read_comments: () => ({ releases: 1, new: 2, answered: 0, edited: 0, linked: 0, left: [] }),
     post_reply: () => ({ ...workspace.comments[0]!, state: 'posted' }),
   })
 }

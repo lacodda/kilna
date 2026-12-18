@@ -66,15 +66,21 @@ pub struct Heard {
     /// Comments whose words changed there: the viewer's, or the channel's
     /// answer.
     pub edited: u32,
+    /// Comments typed or pasted in before, found to be threads there and
+    /// tied to them, rather than kept twice.
+    pub linked: u32,
 }
 
 /// Keep what `source` read of its platform's comments, filed under
 /// `channel`, in one unit: one undo takes the whole read back.
 ///
 /// A thread not met before becomes a comment - posted when the channel
-/// answered it there. One met before takes what changed there: the answer
-/// the channel gave it, words the viewer edited. A comment the person
-/// archived is left as it is: it was set aside here, whatever happens there.
+/// answered it there - unless one comment typed or pasted in before says
+/// its words under its work: that one is tied to it, and takes the
+/// platform's words and day. One met before takes what changed there: the
+/// answer the channel gave it, words the viewer edited. A comment the
+/// person archived is left as it is: it was set aside here, whatever
+/// happens there.
 pub fn keep_threads(
     conn: &Connection,
     source: &str,
@@ -92,6 +98,36 @@ pub fn keep_threads(
                 .filter(|reply| !reply.is_empty());
             let Some(kept) = comment::by_remote(conn, &profile_id, source, &thread.remote_id)?
             else {
+                let like = comment::pasted_like(
+                    conn,
+                    &profile_id,
+                    &thread.body,
+                    thread.work_id.as_deref(),
+                )?;
+                if let [pasted] = like.as_slice() {
+                    let mut patch = CommentPatch {
+                        source: Some(Some(source.to_owned())),
+                        remote_id: Some(Some(thread.remote_id.clone())),
+                        url: Some(thread.url.clone()),
+                        ..CommentPatch::default()
+                    };
+                    if pasted.body != thread.body {
+                        patch.body = Some(thread.body.clone());
+                    }
+                    if thread.day.is_some() && thread.day != pasted.commented_on {
+                        patch.commented_on = Some(thread.day.clone());
+                    }
+                    if pasted.work_id.is_none() && thread.work_id.is_some() {
+                        patch.work_id = Some(thread.work_id.clone());
+                    }
+                    if let (Some(reply), true) = (reply, pasted.state == comment::OPEN) {
+                        patch.reply = Some(Some(reply.to_owned()));
+                        patch.state = Some(comment::POSTED.to_owned());
+                    }
+                    update(conn, &pasted.id, patch)?;
+                    heard.linked += 1;
+                    continue;
+                }
                 create(
                     conn,
                     NewComment {

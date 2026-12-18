@@ -80,6 +80,8 @@ pub struct CommentsRead {
     pub answered: u32,
     /// Comments whose words changed there.
     pub edited: u32,
+    /// Comments typed or pasted in before, found there and tied to it.
+    pub linked: u32,
     /// What it could not read, and why, in the plugin's words.
     pub left: Vec<Left>,
     /// What the plugin said, in the window's language.
@@ -203,12 +205,14 @@ fn heard(
         new,
         answered,
         edited,
+        linked,
     } = actions::comment::keep_threads(conn, executable, &channel, &threads)?;
     Ok(CommentsRead {
         releases: items.len(),
         new,
         answered,
         edited,
+        linked,
         left: outcome.left,
         message: outcome.message,
         quota: outcome.quota,

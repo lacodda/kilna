@@ -257,3 +257,74 @@ fn a_comment_typed_in_is_not_the_plugins_to_read_again() {
             .is_empty()
     );
 }
+
+#[test]
+fn a_comment_pasted_in_before_is_tied_to_its_thread_not_kept_twice() {
+    let (conn, profile_id) = space();
+    let dawn = out(&conn, &profile_id, "Dawn", "2027-01-10");
+    let pasted = |body: &str, work: Option<&str>| {
+        actions::comment::create(
+            &conn,
+            NewComment {
+                channel: "YouTube".into(),
+                body: body.into(),
+                work_id: work.map(str::to_owned),
+                commented_on: Some("2027-01-01".into()),
+                ..NewComment::default()
+            },
+        )
+        .unwrap()
+    };
+    // A screenshot cut where "Read more" began, misread in its marks.
+    let cut = pasted(
+        "This song carries me home, every single evening",
+        Some(&dawn.work_id),
+    );
+    let twice_a = pasted("Wow, just wow", None);
+    let twice_b = pasted("Wow just wow!", None);
+    let items = items(&conn);
+
+    let read = heard(
+        &conn,
+        &items,
+        PLUGIN,
+        "YouTube",
+        outcome(json!({ "comments": [
+            { "id": "t1", "release": dawn.id, "author": "@ann",
+              "body": "This song carries me home every single evening. Thank you for it!",
+              "at": "2027-01-12T09:30:00Z", "url": "https://example.com/t1",
+              "reply": "Thank you, Ann" },
+            { "id": "t2", "release": dawn.id, "body": "WOW just wow", "at": "2027-01-12T10:00:00Z" }
+        ] })),
+    )
+    .unwrap();
+
+    assert_eq!((read.linked, read.new, read.answered), (1, 1, 0));
+    let tied = comment::get(&conn, &cut.id).unwrap().unwrap();
+    assert_eq!(tied.remote_id.as_deref(), Some("t1"));
+    assert_eq!(tied.source.as_deref(), Some(PLUGIN));
+    assert_eq!(tied.url.as_deref(), Some("https://example.com/t1"));
+    assert_eq!(
+        tied.body, "This song carries me home every single evening. Thank you for it!",
+        "the platform's words over a screenshot's reading"
+    );
+    assert_eq!(tied.commented_on.as_deref(), Some("2027-01-12"));
+    assert_eq!(
+        tied.state,
+        comment::POSTED,
+        "it waited, and was answered there"
+    );
+    assert_eq!(tied.reply.as_deref(), Some("Thank you, Ann"));
+    for one in [&twice_a, &twice_b] {
+        assert_eq!(
+            comment::get(&conn, &one.id).unwrap().unwrap().remote_id,
+            None,
+            "two could be the thread: neither is taken for it"
+        );
+    }
+    assert!(
+        comment::by_remote(&conn, &profile_id, PLUGIN, "t2")
+            .unwrap()
+            .is_some()
+    );
+}

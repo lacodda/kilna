@@ -4,4 +4,10 @@
  * Fields that may be changed; `None` leaves one alone, `Some(None)` clears a
  * field that can be empty.
  */
-export type CommentPatch = { channel?: string | null, work_id?: string | null | null, author?: string | null | null, body?: string | null, reply?: string | null | null, state?: string | null, commented_on?: string | null | null, };
+export type CommentPatch = { channel?: string | null, work_id?: string | null | null, author?: string | null | null, body?: string | null, reply?: string | null | null, state?: string | null, commented_on?: string | null | null, 
+/**
+ * Where it came from (v0.228): set when a read finds that a comment
+ * pasted in before is a thread on the platform. Never sent by the
+ * window.
+ */
+source?: string | null | null, remote_id?: string | null | null, url?: string | null | null, };
