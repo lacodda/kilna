@@ -43,7 +43,12 @@ use crate::work::{self, WorkFilter, version};
 ///     versions, scores, release, notes and board, exactly, without the
 ///     bodies. The tables above are for a person; the parcel and the bodies
 ///     are what comes back.
-pub const FORMAT: u32 = 8;
+/// 9 - v0.230: the front matter is YAML as a parser reads it. A number, a
+///     yes or no and a list are themselves (`bpm: 96`), a text is bare
+///     unless something could read it otherwise and then quoted with every
+///     escape, a text of several lines is a block under its key, and a
+///     card's aliases are a list.
+pub const FORMAT: u32 = 9;
 
 /// What an export produced, so the user can be told rather than guess.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
@@ -230,23 +235,18 @@ pub(super) fn work_page(
     if let Some(bookmarked) = &work.bookmarked_at {
         push_field(&mut page, "bookmarked", bookmarked);
     }
-    push_field(&mut page, "stage", &work.stage.to_string());
+    super::yaml::value(&mut page, "stage", &work.stage.into());
     // Its number in its family and the file it is finished as (ADR 0070):
     // facts of the work a folder of its own is named and found by.
     if let Some(ordinal) = work.ordinal {
-        push_field(&mut page, "number", &ordinal.to_string());
+        super::yaml::value(&mut page, "number", &ordinal.into());
     }
     if let Some(file) = &work.file {
         push_field(&mut page, "finished_file", file);
     }
     for (key, value) in &work.meta {
-        // A JSON string carries its own quotes; taking them along would
-        // export `"ru"` as `"\"ru\""`.
-        let rendered = match value {
-            serde_json::Value::String(text) => text.clone(),
-            other => other.to_string(),
-        };
-        push_field(&mut page, key, &rendered);
+        // As what it is: a number a number, a text of several lines a block.
+        super::yaml::value(&mut page, key, value);
     }
     page.push_str("---\n\n");
 
@@ -675,16 +675,14 @@ fn canon_pages(
         let card = crate::canon::view::card(conn, &summary.id)?;
         let kind = config.card_kind(&card.card.kind);
         let title = card.card.title.clone().unwrap_or_default();
-        let mut page = format!(
-            "---\nformat: {FORMAT}\nkind: {}\nlayer: {}\n",
-            card.card.kind,
-            card.card.layer.as_str()
-        );
+        let mut page = format!("---\nformat: {FORMAT}\n");
+        push_field(&mut page, "kind", &card.card.kind);
+        push_field(&mut page, "layer", card.card.layer.as_str());
         if !card.card.aliases.is_empty() {
-            page.push_str(&format!("aliases: {}\n", card.card.aliases.join(", ")));
+            super::yaml::list(&mut page, "aliases", &card.card.aliases);
         }
         if let Some(work) = &card.work_title {
-            page.push_str(&format!("work: {work}\n"));
+            push_field(&mut page, "work", work);
         }
         page.push_str(&format!("---\n\n# {title}\n\n"));
         if let Some(prompt) = &card.card.prompt {
@@ -1100,9 +1098,10 @@ fn seconds(value: f64) -> String {
     }
 }
 
+/// One field of a page's front matter, written as YAML reads it (format 9):
+/// see [`super::yaml`].
 pub(super) fn push_field(page: &mut String, key: &str, value: &str) {
-    // Quote everything: a title with a colon is otherwise invalid YAML.
-    page.push_str(&format!("{key}: \"{}\"\n", value.replace('"', "\\\"")));
+    super::yaml::field(page, key, value);
 }
 
 /// Default directory to suggest for an export.
@@ -1296,11 +1295,13 @@ mod tests {
             .next()
             .unwrap();
 
-        assert!(page.contains("title: \"Harbour lights\""));
-        assert!(page.contains("bpm: \"96\""));
+        // Format 9: a text bare when nothing could misread it, a number as
+        // a number.
+        assert!(page.contains("title: Harbour lights\n"), "{page}");
+        assert!(page.contains("bpm: 96\n"), "{page}");
         // A JSON string must not arrive carrying its own quotes.
         assert!(
-            page.contains("language: \"English\""),
+            page.contains("language: English\n"),
             "expected a plain value, got:\n{page}"
         );
         assert!(
@@ -1575,11 +1576,8 @@ mod tests {
             page.starts_with(&format!("---\nformat: {FORMAT}\n")),
             "{page}"
         );
-        assert!(page.contains("tier_pinned: \"clip\""), "{page}");
-        assert!(
-            page.contains("tier_pin_reason: \"already booked\""),
-            "{page}"
-        );
+        assert!(page.contains("tier_pinned: clip\n"), "{page}");
+        assert!(page.contains("tier_pin_reason: already booked\n"), "{page}");
         assert!(
             page.contains("### Revision 2 (current) (from revision 1)"),
             "{page}"
