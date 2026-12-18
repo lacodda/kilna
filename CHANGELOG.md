@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.229.0] - 2026-12-18
+
+### Features
+- Put up each release's pinned comment through its plugin
+
 ## [0.228.0] - 2026-12-18
 
 ### Bug Fixes
