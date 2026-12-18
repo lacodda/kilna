@@ -637,6 +637,23 @@ reading before, and **earlier readings** opens the rest. A second reading of
 one day corrects the first. The readings of the last two months are all kept;
 an older month keeps its last.
 
+### Numbers from the plugin
+
+When a door goes out through a plugin that reads numbers - such as
+`kilna-plugin-youtube` 0.3 - there is no file to export (v0.227). A release
+that is out with its link has **Refresh numbers from YouTube…** under its
+fields, and **Settings → Plugins** has the same for every such release of the
+space at once. Nothing is read until you press **Read the numbers**: a
+reading spends a little of the platform's daily allowance.
+
+The plugin reads the views, likes and comments everyone sees, and - where the
+platform's own analytics answer - the watch time, how much was watched and
+the subscribers gained. Each number belongs to its release by the release's
+own link, so nothing waits to be ticked: what was read is kept at once,
+beside the readings before it, and one undo takes it back. A reading keeps
+only what it read: click-through, which only the export has, stays with the
+export's reading under **earlier readings**.
+
 ### What worked
 
 Once there are numbers, the dashboard has **What worked**: the genres and the

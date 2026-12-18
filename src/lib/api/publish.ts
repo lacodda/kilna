@@ -1,9 +1,11 @@
 import { invoke } from '@tauri-apps/api/core'
 import i18n from '@/i18n'
+import { today } from '@/lib/month'
 import type {
   FoundLinks,
   KeptLink,
   KeptLinks,
+  NumbersRead,
   PublishPreview,
   Published,
   PublisherAccount,
@@ -38,3 +40,16 @@ export const findLinks = (executable: string, today: string, run: string) =>
  *  one undo takes back. */
 export const keepLinks = (executable: string, links: readonly KeptLink[]) =>
   invoke<KeptLinks>('keep_links', { executable, links })
+
+/** Read the numbers of the open space's releases that are out through a
+ *  plugin - of one release alone, when one is named - and keep them at once
+ *  (v0.227, ADR 0126): a number is tied to its release by the release's own
+ *  link, so nothing waits for the person. */
+export const refreshNumbers = (executable: string, release: string | null, run: string) =>
+  invoke<NumbersRead>('refresh_numbers', {
+    executable,
+    release,
+    today: today(),
+    run,
+    language: i18n.language,
+  })

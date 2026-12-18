@@ -273,7 +273,7 @@ pub struct Outcome {
     #[serde(default)]
     pub released: Option<publish::Released>,
     /// The account a space is signed in as on a publishing plugin's
-    /// platform, in the plugin's words: `Night Shift (@nightshift)`.
+    /// platform, in the plugin's words: `Demo Channel (@demo)`.
     #[serde(default)]
     pub account: Option<String>,
     /// Why a publishing plugin stopped, with `error` (v0.226): `quota` -
@@ -287,9 +287,14 @@ pub struct Outcome {
     /// reads them (v0.226): each with its link, and the day it is out.
     #[serde(default)]
     pub links: Vec<publish::Found>,
-    /// What `links` did not link, and why, in the plugin's words.
+    /// What `links` did not link, or `numbers` did not read, and why, in
+    /// the plugin's words.
     #[serde(default)]
     pub left: Vec<publish::Left>,
+    /// The numbers a publishing plugin read of the releases it was handed,
+    /// as `numbers` says them (v0.227).
+    #[serde(default)]
+    pub numbers: Vec<publish::Reading>,
 }
 
 /// One result of several a command offers to choose from.

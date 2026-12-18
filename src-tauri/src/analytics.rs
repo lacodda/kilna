@@ -8,6 +8,9 @@
 //! The headers are read in English and in Russian, as Studio writes them in
 //! the language its account speaks; a column the reader does not know is
 //! left out, never guessed.
+//!
+//! A publishing plugin reads numbers too (v0.227, ADR 0126): under the same
+//! keys, kept the same way, each reading saying where it came from.
 
 use std::collections::BTreeMap;
 
@@ -60,6 +63,15 @@ const COLUMNS: [(&str, &[&str]); 11] = [
         &["impressions click-through rate", "ctr", "click-through"],
     ),
 ];
+
+/// Where a reading of the export came from, as `from` says it.
+pub const FROM_EXPORT: &str = "youtube_studio";
+
+/// Whether `key` is one of the numbers a release keeps: the ones the export
+/// has, which every reader of a release's numbers knows.
+pub fn is_number(key: &str) -> bool {
+    key != "id" && key != "title" && COLUMNS.iter().any(|(known, _)| *known == key)
+}
 
 /// Which number a header names, or none.
 fn column_of(header: &str) -> Option<&'static str> {
@@ -256,7 +268,11 @@ pub fn read(conn: &Connection, profile_id: &str, csv: &str) -> Result<AnalyticsI
 const KEPT_WHOLE_DAYS: i64 = 60;
 
 /// A release's `meta` with these numbers kept as its analytics, said when
-/// they were read and from where.
+/// they were read and `from` where: the export, or the plugin that read them.
+///
+/// A reading is what one source said at one moment: a number it does not
+/// have - a plugin sees no click-through - is not carried over from the
+/// reading before, which keeps it in the history under its own day.
 ///
 /// A later reading does not replace the one before it: the earlier ones stay
 /// under `history`, oldest first, so a release shows how it grew (v0.180,
@@ -269,6 +285,7 @@ pub fn with_numbers(
     meta: &Map<String, Value>,
     metrics: &BTreeMap<String, f64>,
     at: &str,
+    from: &str,
 ) -> Map<String, Value> {
     let mut out = meta.clone();
     let mut numbers: Map<String, Value> = metrics
@@ -276,7 +293,7 @@ pub fn with_numbers(
         .map(|(key, value)| (key.clone(), json!(value)))
         .collect();
     numbers.insert("read_at".into(), json!(at));
-    numbers.insert("from".into(), json!("youtube_studio"));
+    numbers.insert("from".into(), json!(from));
     let history = earlier(meta.get("analytics"), at);
     if !history.is_empty() {
         numbers.insert("history".into(), Value::Array(history));

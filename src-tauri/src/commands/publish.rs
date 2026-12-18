@@ -146,7 +146,7 @@ pub struct KeptLinks {
 
 /// A space another machine holds takes nothing in: what went out could not
 /// be recorded, so nothing goes.
-fn writable(state: &AppState) -> Result<()> {
+pub(super) fn writable(state: &AppState) -> Result<()> {
     if state.held_by().is_some() {
         return Err(Error::refused("space.readOnly"));
     }
@@ -437,7 +437,7 @@ pub fn find_links(
 /// Every release of the open space whose door goes out through
 /// `executable`, read whether or not it is out and whether or not its file
 /// is made.
-fn through(conn: &Connection, executable: &str, today: &str) -> Result<Vec<StudioItem>> {
+pub(super) fn through(conn: &Connection, executable: &str, today: &str) -> Result<Vec<StudioItem>> {
     let profile_id = crate::actions::active_profile_id(conn)?;
     let reach = Reach {
         span: None,

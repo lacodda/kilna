@@ -29,6 +29,7 @@ pub mod journal;
 pub mod links;
 pub mod matcher;
 pub mod notes;
+pub mod numbers;
 pub mod packs;
 pub mod plugins;
 pub mod publish;

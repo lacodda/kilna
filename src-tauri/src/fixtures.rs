@@ -362,6 +362,7 @@ pub fn watched(conn: &Connection, profile_id: &str, song: &str, door: (&str, &st
                 &made.meta,
                 &numbers,
                 "2026-11-19T10:00:00.000Z",
+                crate::analytics::FROM_EXPORT,
             )),
             ..Default::default()
         },

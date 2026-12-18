@@ -1,4 +1,7 @@
-//! A release's numbers kept from YouTube Studio's export (v0.160).
+//! A release's numbers kept: from YouTube Studio's export (v0.160), or as a
+//! publishing plugin read them (v0.227, ADR 0126).
+
+use std::collections::BTreeMap;
 
 use rusqlite::Connection;
 
@@ -11,14 +14,27 @@ use crate::release::{self, ReleasePatch};
 /// `meta.analytics`, in one unit: one undo takes the whole import back.
 /// How many releases were given numbers.
 pub fn keep(conn: &Connection, import: &AnalyticsImport) -> Result<u32> {
+    let readings: Vec<(&str, &BTreeMap<String, f64>)> = import
+        .rows
+        .iter()
+        .filter_map(|row| Some((row.release_id.as_deref()?, &row.metrics)))
+        .collect();
+    keep_readings(conn, &readings, analytics::FROM_EXPORT)
+}
+
+/// Keep `readings` - a release's id and its numbers - read `from` one
+/// source, in one unit. A release gone since, or a reading with no number,
+/// is passed over. How many releases were given numbers.
+pub fn keep_readings(
+    conn: &Connection,
+    readings: &[(&str, &BTreeMap<String, f64>)],
+    from: &str,
+) -> Result<u32> {
     let at = crate::time::now();
     atomically(conn, |conn| {
         let mut kept = 0;
-        for row in &import.rows {
-            let Some(id) = row.release_id.as_deref() else {
-                continue;
-            };
-            if row.metrics.is_empty() {
+        for (id, metrics) in readings {
+            if metrics.is_empty() {
                 continue;
             }
             let Some(found) = release::get(conn, id)? else {
@@ -28,7 +44,7 @@ pub fn keep(conn: &Connection, import: &AnalyticsImport) -> Result<u32> {
                 conn,
                 id,
                 ReleasePatch {
-                    meta: Some(analytics::with_numbers(&found.meta, &row.metrics, &at)),
+                    meta: Some(analytics::with_numbers(&found.meta, metrics, &at, from)),
                     ..ReleasePatch::default()
                 },
             )?;

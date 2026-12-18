@@ -6979,7 +6979,9 @@
     "keep_one": "Keep the numbers of {{count}} release",
     "keep_other": "Keep the numbers of {{count}} releases",
     "kept_one": "Numbers kept on {{count}} release.",
-    "kept_other": "Numbers kept on {{count}} releases."
+    "kept_other": "Numbers kept on {{count}} releases.",
+    "comments": "{{n}} comments",
+    "watchHours": "{{value}} h watched"
   },
   "replies": {
     "comment": "The comment:",
@@ -7571,6 +7573,18 @@
       "kept_other": "Kept {{count}} links.",
       "booked": "booked, not out yet",
       "outOn": "out {{day}}"
+    },
+    "numbers": {
+      "open": "Refresh numbers from {{service}}…",
+      "title": "Numbers from {{service}}",
+      "body": "{{service}} reads how the space’s releases that are out through it did: views, likes and comments, and where its analytics answer, watch time and subscribers. Each reading is kept beside the ones before, and one undo takes it back. Reading spends a little of its daily allowance.",
+      "bodyOne": "{{service}} reads the numbers of “{{title}}”: views, likes and comments, and where its analytics answer, watch time and subscribers. The reading is kept beside the ones before.",
+      "go": "Read the numbers",
+      "reading": "Reading numbers from {{service}}",
+      "nothing": "Nothing to read: no release that goes out through {{service}} is out with its link yet.",
+      "kept": "Numbers kept: {{n}} of {{of}} releases.",
+      "left_one": "{{count}} not read",
+      "left_other": "{{count}} not read"
     }
   }
 }

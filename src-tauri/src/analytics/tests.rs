@@ -147,7 +147,12 @@ xxxxxxxxxxx,Dawn,1200,40
 #[test]
 fn a_later_reading_keeps_the_ones_before_it() {
     let read = |meta: &Map<String, Value>, views: f64, at: &str| {
-        with_numbers(meta, &BTreeMap::from([("views".to_owned(), views)]), at)
+        with_numbers(
+            meta,
+            &BTreeMap::from([("views".to_owned(), views)]),
+            at,
+            FROM_EXPORT,
+        )
     };
     let points = |meta: &Map<String, Value>| -> Vec<(String, f64)> {
         meta["analytics"]

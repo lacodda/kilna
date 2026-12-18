@@ -275,7 +275,7 @@ function PlannedRelease({ release }: { release: ScheduledRelease }) {
           }}
         />
       )}
-      {/* How it did, as YouTube Studio's export said (v0.160). */}
+      {/* How it did, as last read: from the export or by its plugin. */}
       <ReleaseNumbers meta={release.meta} />
       <ReleaseDetails release={release} refreshed={refreshed} />
 

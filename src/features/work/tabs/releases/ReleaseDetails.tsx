@@ -12,6 +12,7 @@ import { ReleaseAssets } from '@/features/work/tabs/releases/ReleaseAssets'
 import { ReleaseFields } from '@/features/work/tabs/releases/ReleaseFields'
 import { ReleaseProposals } from '@/features/work/tabs/releases/ReleaseProposals'
 import { PublishRelease } from '@/features/work/tabs/releases/PublishRelease'
+import { RefreshReleaseNumbers } from '@/features/work/tabs/releases/RefreshReleaseNumbers'
 
 interface Props {
   release: ScheduledRelease
@@ -85,6 +86,8 @@ export function ReleaseDetails({ release, refreshed }: Props) {
       <PluginBar target="release" id={release.id} />
       {/* Put out through the plugin its door names (v0.224). */}
       <PublishRelease release={release} />
+      {/* Its numbers read again through that plugin, once it is out (v0.227). */}
+      <RefreshReleaseNumbers release={release} />
       <ReleaseFields release={release} />
       {/* What the assistant or an agent proposes the fields say, under the
           fields it would change. */}
