@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ScheduledRelease, TimeOff } from '@/lib/api/types'
 import { today } from '@/lib/month'
+import type { Publisher } from '@/lib/publishers'
 import { useProfile, vocabularyOf } from '@/lib/useProfile'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { MarkReleasedDialog } from '@/components/MarkReleasedDialog'
@@ -10,6 +11,8 @@ import { ReleaseEditor } from '@/features/calendar/ReleaseEditor'
 import { ShiftDialog, type ShiftStart } from '@/features/calendar/ShiftDialog'
 import { TimeOffDialog, type TimeOffStart } from '@/features/calendar/TimeOffDialog'
 import type { CalendarActions } from '@/features/calendar/useCalendarActions'
+import { FindLinks } from '@/features/releases/FindLinks'
+import { PublishQueue } from '@/features/releases/PublishQueue'
 import { StudioPack } from '@/features/releases/StudioPack'
 
 /**
@@ -25,6 +28,8 @@ export type CalendarDialog =
   | { kind: 'timeOff'; start: TimeOffStart }
   | { kind: 'shift'; start: ShiftStart }
   | { kind: 'putOut'; workIds: readonly string[] }
+  | { kind: 'queue'; publisher: Publisher; releases: readonly ScheduledRelease[] }
+  | { kind: 'links'; publisher: Publisher }
   | null
 
 interface Props {
@@ -147,6 +152,19 @@ export function CalendarDialogs({
           afresh would lose the steps already walked. */}
       {dialog?.kind === 'putOut' && (
         <StudioPack workIds={dialog.workIds} onClose={() => close('putOut')(false)} />
+      )}
+
+      {/* The period put out through a plugin (v0.226): the queue is the one
+          it was opened on, for the reason the walk by hand is. */}
+      {dialog?.kind === 'queue' && (
+        <PublishQueue
+          publisher={dialog.publisher}
+          releases={dialog.releases}
+          onClose={() => close('queue')(false)}
+        />
+      )}
+      {dialog?.kind === 'links' && (
+        <FindLinks publisher={dialog.publisher} onClose={() => close('links')(false)} />
       )}
 
       {/* Always asked, unlike the single release's button: this replaces the

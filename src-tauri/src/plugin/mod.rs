@@ -228,7 +228,7 @@ pub fn language_of(tag: Option<&str>) -> Option<String> {
 }
 
 /// What a plugin may send back.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct Outcome {
     /// Fields to merge into the subject's `meta`.
     #[serde(default)]
@@ -276,6 +276,20 @@ pub struct Outcome {
     /// platform, in the plugin's words: `Night Shift (@nightshift)`.
     #[serde(default)]
     pub account: Option<String>,
+    /// Why a publishing plugin stopped, with `error` (v0.226): `quota` -
+    /// the platform's allowance is spent for now - or `signed_out` - the
+    /// space is not signed in, or its sign-in was withdrawn. Either way the
+    /// release can still go out by hand, and the window offers that. A word
+    /// kilna does not know is read as the error alone.
+    #[serde(default)]
+    pub stop: Option<String>,
+    /// The releases a publishing plugin found on its platform, as `links`
+    /// reads them (v0.226): each with its link, and the day it is out.
+    #[serde(default)]
+    pub links: Vec<publish::Found>,
+    /// What `links` did not link, and why, in the plugin's words.
+    #[serde(default)]
+    pub left: Vec<publish::Left>,
 }
 
 /// One result of several a command offers to choose from.
@@ -576,19 +590,7 @@ pub(crate) fn invoke_raw(path: &Path, payload: &[u8], run: Run<'_>) -> Result<Ou
     let stdout = String::from_utf8_lossy(&output.stdout);
     if stdout.trim().is_empty() {
         // Silence is success with nothing to say.
-        return Ok(Outcome {
-            meta: Map::new(),
-            message: None,
-            error: None,
-            files: Vec::new(),
-            suggestions: Vec::new(),
-            score: None,
-            candidates: Vec::new(),
-            quota: None,
-            entries: Vec::new(),
-            released: None,
-            account: None,
-        });
+        return Ok(Outcome::default());
     }
 
     let outcome: Outcome = serde_json::from_str(stdout.trim()).map_err(|error| {
@@ -598,10 +600,20 @@ pub(crate) fn invoke_raw(path: &Path, payload: &[u8], run: Run<'_>) -> Result<Ou
     })?;
 
     if let Some(message) = outcome.error {
-        return Err(Error::refused("plugin.reported").param("message", message));
+        return Err(reported(message, outcome.stop.as_deref()));
     }
 
     Ok(outcome)
+}
+
+/// A plugin's error, said as a refusal that says why the plugin stopped -
+/// so the window can offer the way round it - or as the error alone.
+fn reported(message: String, stop: Option<&str>) -> Error {
+    match stop {
+        Some("quota") => Error::refused("plugin.quotaSpent").param("message", message),
+        Some("signed_out") => Error::refused("plugin.signedOut").param("message", message),
+        _ => Error::refused("plugin.reported").param("message", message),
+    }
 }
 
 // Name a plugin is known by: the file name without its extension.
@@ -708,6 +720,25 @@ mod tests {
         };
         command.stdout(Stdio::piped()).stderr(Stdio::piped());
         grouped(command).spawn().unwrap()
+    }
+
+    /// A plugin that stops for a reason the window can go round says which;
+    /// a reason kilna does not know is the error alone, not a bad reply.
+    #[test]
+    fn a_stop_is_said_as_what_can_be_done_about_it() {
+        let code = |stop: Option<&str>| {
+            let said = reported("spent".into(), stop);
+            let refusal = said.refusal().unwrap();
+            assert_eq!(refusal.params["message"], "spent");
+            refusal.code
+        };
+        assert_eq!(code(Some("quota")), "plugin.quotaSpent");
+        assert_eq!(code(Some("signed_out")), "plugin.signedOut");
+        assert_eq!(code(Some("tomorrow")), "plugin.reported");
+        assert_eq!(code(None), "plugin.reported");
+        let outcome: Outcome =
+            serde_json::from_value(json!({ "error": "spent", "stop": "tomorrow" })).unwrap();
+        assert_eq!(outcome.stop.as_deref(), Some("tomorrow"));
     }
 
     /// A plugin that never answers is stopped, and says so, instead of

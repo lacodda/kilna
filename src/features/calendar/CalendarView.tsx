@@ -42,6 +42,7 @@ import {
   type CalendarView as View,
 } from '@/lib/calendarPeriod'
 import { comingOut } from '@/lib/comingOut'
+import { publishersOf, queueOf, type Publisher } from '@/lib/publishers'
 import { ghostsOf, shiftGhostsOf, type Ghost } from '@/lib/layout'
 import { addDays, isDay, today } from '@/lib/month'
 import { planShown } from '@/lib/unplanned'
@@ -336,6 +337,17 @@ export function CalendarView({ onSelect }: Props) {
     return queued.data?.find((entry) => entry.id === id)?.work_title ?? null
   })()
 
+  // The plugins the profile's doors go out through (v0.226): the period
+  // put out through each, and its releases found on its platform.
+  const plugins = useQuery(queries.plugins())
+  const publishers = publishersOf(profile.config, plugins.data ?? [])
+  const putOutThrough = (publisher: Publisher) =>
+    setDialog({
+      kind: 'queue',
+      publisher,
+      releases: queueOf(slots.data ?? [], period, today(), publisher.executable, profile.config),
+    })
+
   /** What goes out in the coming days, put out by hand (v0.180). */
   const putOut = () => {
     const workIds = comingOut(slots.data ?? [], today())
@@ -449,6 +461,9 @@ export function CalendarView({ onSelect }: Props) {
             onCheckQuotas={() => setCheckingMonth(true)}
             onPlanPeriod={() => setPlanningPeriod(true)}
             onPutOut={putOut}
+            publishers={publishers}
+            onPutOutThrough={putOutThrough}
+            onFindLinks={(publisher) => setDialog({ kind: 'links', publisher })}
             pinning={actions.pinPeriod.isPending}
             width={width}
             onWidthChange={(next) => {

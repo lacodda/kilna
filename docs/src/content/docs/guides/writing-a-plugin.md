@@ -455,7 +455,7 @@ puts a release out on its platform (v0.224). It says so in its manifest,
 beside or instead of its commands:
 
 ```jsonc
-"publish": { "service": "YouTube", "offers": ["sign_in", "check"] }
+"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links"] }
 ```
 
 kilna never names a platform. A door of the profile - a kind of release, such
@@ -471,8 +471,9 @@ kilna asks through the ordinary [`run`](#running-a-command-run), with
 | `publish` | the step     | Puts the release out, and says where it went                         |
 | `sign_in` | `{}`         | Signs a person in to the platform for the open space, in a browser    |
 | `check`   | `{}`         | Says which account the open space is signed in as, and that it works |
+| `links`   | the releases | Finds the releases on the platform that have no link yet (v0.226)    |
 
-`sign_in` and `check` are asked only when `offers` names them. The step is the
+`sign_in`, `check` and `links` are asked only when `offers` names them. The step is the
 release as the outgoing tool shows it to an agent: the `release` with its
 `meta`, `work_title`, the `file` the door takes, the chosen `cover`, the
 `fields` with what each holds, the `door_links` a link of it looks like, and
@@ -515,6 +516,17 @@ not one of `door_links`, or the person opened another space while it went -
 is not lost: kilna keeps your `meta`, shows the link and why, and the person
 keeps it by hand. Say a failure with `error` only when nothing went out.
 
+**Say why you stopped, when the release can go round it** (v0.226). When
+the platform's allowance is spent, or the space is not signed in, put `stop`
+beside `error` - `quota` or `signed_out`. kilna then offers to put the release
+out by hand, with its file, cover and fields to carry over; a period put out
+one release after another stops there and offers the rest. Any other failure
+is the release's own, and the period goes on to the next.
+
+```jsonc
+{ "error": "Today's allowance is spent until 04:00.", "stop": "quota" }
+```
+
 `sign_in` and `check` answer with the account, in your own words, under
 `account` - none for a space not signed in:
 
@@ -522,9 +534,22 @@ keeps it by hand. Say a failure with `error` only when nothing went out.
 { "account": "Dusk (@dusk)" }
 ```
 
+`links` is handed `{ "releases": [...] }`: every release whose door goes out
+through you, each as a step - the ones out already too, with the `url` kept,
+so you know which of what the platform holds is linked. Answer with the
+releases you found there under `links`, and what you could not link, and why,
+under `left`, in your own words. kilna keeps nothing until the person ticks
+what is right; give `out_on` only for what is out.
+
+```jsonc
+{ "links": [{ "release": "…", "url": "https://youtu.be/abc123", "out_on": "2026-12-03",
+              "title": "Dusk (Live)", "note": "out a day after its plan" }],
+  "left": [{ "title": "Dawn", "why": "two videos of that title, neither on its day" }] }
+```
+
 A `publish` is allowed ten minutes, a quarter of a megabyte a second of its
 file, and ten minutes more for the platform to take the file in. A `sign_in`
-is allowed ten minutes, a `check` two. Say how far along you are on stderr,
+is allowed ten minutes, a `check` two, `links` five. Say how far along you are on stderr,
 as any command does; the bar in the release's dialog fills from it.
 
 ## How metadata is merged

@@ -552,6 +552,72 @@ describe('days and shifts (v0.96)', () => {
   })
 })
 
+describe('a month put out through its plugin (v0.226)', () => {
+  const DEMO = {
+    executable: 'kilna-plugin-demo',
+    path: 'C:/plugins/kilna-plugin-demo.exe',
+    usable: true,
+    reason: null,
+    enabled: true,
+    settings: {},
+    manifest: {
+      protocol_version: 1,
+      name: 'demo',
+      version: '0.1.0',
+      description: null,
+      descriptions: {},
+      settings: [],
+      commands: [],
+      publish: { service: 'Demo', offers: ['check', 'links'] },
+    },
+  }
+
+  it('offers the month through the plugin its doors name, and queues what is left to go', async () => {
+    for (const kind of workspace.profile.config.work_kinds) {
+      for (const door of kind.release_kinds ?? []) {
+        if (door.key === 'youtube') door.publisher = DEMO.executable
+      }
+    }
+    const clip = workspace.releases.find((one) => one.id === IDS.youtube)!
+    clip.scheduled_at = '2026-09-20'
+    backend.answer('list_plugins', () => [DEMO])
+    backend.answer('check_publisher', () => ({ account: 'Demo Channel' }))
+    const { client } = renderApp('/calendar')
+    await settled(client)
+    const main = await screen.findByRole('main')
+
+    fireEvent.click(within(main).getByRole('button', { name: en.calendar.more }))
+    expect(
+      await screen.findByRole('menuitem', {
+        name: en.publish.links.menu.replace('{{service}}', 'Demo'),
+      }),
+    ).toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('menuitem', {
+        name: en.publish.queue.menuMonth.replace('{{service}}', 'Demo'),
+      }),
+    )
+    await settled(client)
+
+    const dialog = await screen.findByRole('dialog', {
+      name: en.publish.queue.title.replace('{{service}}', 'Demo'),
+    })
+    // Both the clip's door and the audio's go out through it, the nearest
+    // first.
+    const titleOf = (id: string) => workspace.works.find((work) => work.id === id)!.title
+    const rows = within(dialog).getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent(titleOf(IDS.video))
+    expect(rows[1]).toHaveTextContent(titleOf(IDS.audio))
+    expect(
+      within(dialog).getByRole('button', {
+        name: en.publish.queue.go_other.replace('{{count}}', '2').replace('{{service}}', 'Demo'),
+      }),
+    ).toBeEnabled()
+    expect(backend.argsOf('publish_release')).toEqual([])
+  })
+})
+
 describe('the pane beside the calendar (v0.169)', () => {
   it('lists the open planned slots under Plans, nearest first, and opens one', async () => {
     const plan = (id: string, workId: string, day: string) => ({
