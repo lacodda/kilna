@@ -30,7 +30,9 @@ export function NoteBodyEditor({
   className,
   ...props
 }: Omit<TextareaProps, 'value' | 'onChange'> & {
-  noteId: string
+  /** The note the pictures belong to - asked for when one arrives, since a
+   *  picture can be the first thing a note is made with. */
+  noteId: () => Promise<string>
   value: string
   /** The text, changed - by typing, or by a picture arriving in it. */
   onText: (text: string) => void
@@ -76,7 +78,7 @@ export function NoteBodyEditor({
     if (pictures.length === 0) return
     const at = box.current?.selectionStart ?? latest.current.length
     arrive(
-      pictures.map((path) => attachPicture(noteId, path)),
+      pictures.map(async (path) => attachPicture(await noteId(), path)),
       at,
     )
   })
@@ -98,7 +100,7 @@ export function NoteBodyEditor({
           if (pictures.length === 0) return
           event.preventDefault()
           arrive(
-            pictures.map((file) => pastePicture(noteId, file)),
+            pictures.map(async (file) => pastePicture(await noteId(), file)),
             event.currentTarget.selectionStart,
           )
         }}

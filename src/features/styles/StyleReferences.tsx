@@ -21,7 +21,10 @@ import { pictureIn, readPicture, type PastedPicture } from '@/lib/pastedPicture'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 interface Props {
+  /** The style's id; '' while nobody has written it. */
   brickId: string
+  /** The id to hang a picture on, the style made for it when there is none. */
+  held: () => Promise<string>
   /**
    * What a drop lands on to become a reference: the whole open style, so a
    * picture let go anywhere on it arrives, not only over this strip - which
@@ -38,20 +41,22 @@ interface Props {
  * picture looked at in a generator's tab pasted with Ctrl+V. Until v0.79 only
  * the picker and the paste worked here, and the hint promised the drop.
  */
-export function StyleReferences({ brickId, zone }: Props) {
+export function StyleReferences({ brickId, held, zone }: Props) {
   const { t } = useTranslation()
-  const references = useQuery(queries.styleReferences(brickId))
+  const references = useQuery({ ...queries.styleReferences(brickId), enabled: brickId !== '' })
 
   const attach = useAppMutation({
     mutationFn: async (paths: string[]) => {
-      for (const path of paths) await attachAsset(path, { style_brick_id: brickId })
+      const id = await held()
+      for (const path of paths) await attachAsset(path, { style_brick_id: id })
     },
     failure: 'styles.referenceFailed',
     refresh: refresh.style,
   })
 
   const paste = useAppMutation({
-    mutationFn: ({ bytes, name }: PastedPicture) => pasteStyleReference(brickId, bytes, name),
+    mutationFn: async ({ bytes, name }: PastedPicture) =>
+      pasteStyleReference(await held(), bytes, name),
     failure: 'styles.referenceFailed',
     refresh: refresh.style,
   })
@@ -108,30 +113,32 @@ export function StyleReferences({ brickId, zone }: Props) {
           over ? 'border-accent bg-accent-soft forced-selected' : 'border-line',
         )}
       >
-        <Loaded query={references} plain skeleton={<Skeleton className="size-24" />}>
-          {(assets) =>
-            assets.length === 0 ? null : (
-              <ul className="flex flex-wrap gap-2">
-                {assets.map((asset) => (
-                  <Tile key={asset.id} render={<li />}>
-                    <img
-                      src={fileSrc(asset.path)}
-                      alt={asset.original_name ?? ''}
-                      className="size-24 rounded-md object-cover"
-                      draggable={false}
-                    />
-                    <TileAction
-                      label={t('styles.removeReference')}
-                      onClick={() => detach.mutate(asset.id)}
-                    >
-                      <X aria-hidden />
-                    </TileAction>
-                  </Tile>
-                ))}
-              </ul>
-            )
-          }
-        </Loaded>
+        {brickId !== '' && (
+          <Loaded query={references} plain skeleton={<Skeleton className="size-24" />}>
+            {(assets) =>
+              assets.length === 0 ? null : (
+                <ul className="flex flex-wrap gap-2">
+                  {assets.map((asset) => (
+                    <Tile key={asset.id} render={<li />}>
+                      <img
+                        src={fileSrc(asset.path)}
+                        alt={asset.original_name ?? ''}
+                        className="size-24 rounded-md object-cover"
+                        draggable={false}
+                      />
+                      <TileAction
+                        label={t('styles.removeReference')}
+                        onClick={() => detach.mutate(asset.id)}
+                      >
+                        <X aria-hidden />
+                      </TileAction>
+                    </Tile>
+                  ))}
+                </ul>
+              )
+            }
+          </Loaded>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="ghost"

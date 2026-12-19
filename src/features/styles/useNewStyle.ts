@@ -8,8 +8,8 @@ import { untitledName } from '@/lib/styleDraft'
 import { say } from '@/lib/toast'
 import type { PastedPicture } from '@/lib/pastedPicture'
 
-/** What a new style is made from: nothing yet, files on disk, or a paste. */
-type Source = { paths: string[] } | { pasted: PastedPicture } | null
+/** What a new style is made from: files on disk, or a paste. */
+type Source = { paths: string[] } | { pasted: PastedPicture }
 
 interface Options {
   /** The type it is made in: the one being looked at, so it does not vanish
@@ -28,9 +28,8 @@ interface Options {
  * and a second opening before a reference could be hung on it. Now the
  * gesture that brings the pictures - dropped on the dashed card, pasted, or
  * picked - makes the style around them and opens it, named "Untitled style"
- * and ready to be named; "New style" does the same with no pictures. A style
- * is made when it is asked for, the way a note is, so the open editor always
- * has a style to write into.
+ * and ready to be named. "New style" has nothing to make one of yet: it opens
+ * the editor on a blank page, and the first words make the style (v0.233).
  */
 export function useNewStyle({ typeKey, bricks, onMade }: Options) {
   const { t } = useTranslation()
@@ -46,10 +45,10 @@ export function useNewStyle({ typeKey, bricks, onMade }: Options) {
       // leaves the style made and says so, rather than taking the style
       // back with it: the pictures that did arrive are worth keeping.
       try {
-        if (source !== null && 'paths' in source) {
+        if ('paths' in source) {
           for (const path of source.paths) await attachAsset(path, { style_brick_id: brick.id })
         }
-        if (source !== null && 'pasted' in source) {
+        if ('pasted' in source) {
           await pasteStyleReference(brick.id, source.pasted.bytes, source.pasted.name)
         }
       } catch (cause) {

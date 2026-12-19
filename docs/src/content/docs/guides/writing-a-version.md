@@ -118,6 +118,12 @@ clearing it leaves the form empty rather than bringing it back. The
 [profile document](/kilna/reference/profile-document/#version_roles) is where
 a role's skeleton is set; a role without one starts empty.
 
+A finished text pasted over an untouched skeleton takes its place (v0.233):
+one that brings its own parts - `[Verse 1]`, a heading - wherever the caret
+is, one without them unless you put the caret inside the skeleton first. A
+verse pasted under `[Verse 1]` goes there, and so does a single line.
+`Ctrl+Z` in the box brings the skeleton back.
+
 The form is the only place a version is **named**. `tightened chorus` says
 more in the list a month later than `Revision 4`; unnamed versions are listed
 by number, so there is no penalty for skipping it. **Make this the current

@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
 import { TextScroll } from '@/components/TextScroll'
 import { textMetrics } from '@/features/work/tabs/versions/metrics'
+import { replacesSkeleton } from '@/lib/skeletons'
 import { useLineDiff } from '@/features/work/tabs/versions/useLineDiff'
 
 interface Props {
@@ -29,6 +30,9 @@ interface Props {
   saving: boolean
   /** Shown while there is unsaved text: nothing is lost, but nothing is a version yet. */
   kept: boolean
+  /** Whether what is shown is the role's skeleton, untouched: a whole text
+   *  pasted then takes its place rather than landing above it. */
+  untouched?: boolean
   /** Whether this role's bodies read as markdown, which is what a preview is for. */
   markdown: boolean
   /** Whether they are sung, and so set in the editor's chosen face (v0.163). */
@@ -64,6 +68,7 @@ export function VersionEditor({
   onCancel,
   saving,
   kept,
+  untouched = false,
   markdown,
   sung = false,
   source,
@@ -136,6 +141,18 @@ export function VersionEditor({
                 ref={area}
                 value={draft}
                 onChange={onDraftChange}
+                onPaste={(event) => {
+                  // Selected, not written: the paste itself replaces it, so
+                  // the box's own Ctrl+Z brings the skeleton back.
+                  const box = event.currentTarget
+                  const pasted = event.clipboardData.getData('text/plain')
+                  if (
+                    untouched &&
+                    box.selectionStart === box.selectionEnd &&
+                    replacesSkeleton(pasted, draft, box.selectionStart)
+                  )
+                    box.select()
+                }}
                 onKeyDown={(event) => {
                   // Escape puts the form away, as it leaves every editor
                   // here; the draft is kept, so nothing is lost by it.

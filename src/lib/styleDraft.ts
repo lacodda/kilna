@@ -1,5 +1,11 @@
 import i18n from '@/i18n'
-import type { Label, StyleBrick, StyleBrickPatch, StyleBrickStatus } from '@/lib/api/types'
+import type {
+  Label,
+  NewStyleBrick,
+  StyleBrick,
+  StyleBrickPatch,
+  StyleBrickStatus,
+} from '@/lib/api/types'
 import { firstProblem, normalTags } from '@/lib/contractTags'
 import { HEX, styleName } from '@/lib/styleBrick'
 
@@ -301,6 +307,53 @@ export function adopt(
   // one language is merged into the languages as they are now.
   next.explanationStored = incoming.explanationStored
   return { form: next, base: { ...incoming } }
+}
+
+/** A style nobody has written yet: what the editor opens on (v0.233). */
+export function blankStyle(typeKey: string, name: string): StyleBrick {
+  return {
+    id: '',
+    profile_id: '',
+    type_key: typeKey,
+    name,
+    description: null,
+    hint: null,
+    status: 'draft',
+    created_at: '',
+    updated_at: '',
+    reference_count: 0,
+    label: null,
+    family: null,
+    when_to_use: null,
+    explanation: null,
+    colours: [],
+    sample: null,
+    set_key: null,
+    origin: 'own',
+    trial_id: null,
+  }
+}
+
+/** Whether a patch says something about the style, and not only which drawer
+ *  it lies in: a type or a status picked on an empty page is no style yet. */
+export function saysSomething(patch: StyleBrickPatch): boolean {
+  return Object.keys(patch).some((key) => !['type_key', 'status', 'family'].includes(key))
+}
+
+/** A style made with the first things written in it. */
+export function newStyleOf(brick: StyleBrick, patch: StyleBrickPatch): NewStyleBrick {
+  return {
+    type_key: patch.type_key ?? brick.type_key,
+    name: patch.name ?? brick.name,
+    description: patch.description ?? undefined,
+    hint: patch.hint ?? undefined,
+    family: patch.family ?? undefined,
+    when_to_use: patch.when_to_use ?? undefined,
+    colours: patch.colours ?? undefined,
+    sample: patch.sample ?? undefined,
+    explanation: patch.explanation ?? undefined,
+    contract: patch.contract ?? undefined,
+  }
 }
 
 /**
