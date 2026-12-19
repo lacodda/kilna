@@ -22,7 +22,7 @@ import {
 } from 'lucide-react'
 import { cleanText } from '@/lib/api/register'
 import type { Composition, StressNote, TextCheck } from '@/lib/api/types'
-import { PHRASE_MARK, insertPhrase, phraseAt } from '@/lib/phrases'
+import { PHRASE_MARK, insertPhrase, phraseAt, replaceUnknown } from '@/lib/phrases'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { queries } from '@/lib/query/queries'
 import { strictnessStatus, termMark } from '@/lib/register'
@@ -251,7 +251,7 @@ export function BodyPane({
     )
   }
 
-  // A sung text rewritten from the strip. In the editor, as if typed, the
+  // The text rewritten from a strip. In the editor, as if typed, the
   // caret carried over what changed before it. While reading, saved the way
   // the editor saves - into the revision of the sitting - and reading stays
   // reading, as it does for every press on the text that is not the pencil.
@@ -407,7 +407,17 @@ export function BodyPane({
       key: 'phrases',
       label: t('phrases.inText'),
       count: check.phrases.length + check.unknown.length,
-      body: <PhraseStrip check={check} composition={composition} />,
+      body: (
+        <PhraseStrip
+          check={check}
+          composition={composition}
+          onReplace={(unknown, phrase) => {
+            if (!current) return
+            const { text: next, replaced } = replaceUnknown(text, check, unknown, phrase)
+            if (replaced.length > 0) rewrite(next, replaced)
+          }}
+        />
+      ),
     })
   }
   if (singing && check !== undefined && check.stress.length > 0) {

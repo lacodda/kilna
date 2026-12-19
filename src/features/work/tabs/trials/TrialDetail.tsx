@@ -32,7 +32,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Pane } from '@/components/ui/frame'
 import { AudioPlayer } from '@/components/AudioPlayer'
 import { PhraseStrip } from '@/features/work/tabs/versions/PhraseStrip'
-import { PHRASE_MARK } from '@/lib/phrases'
+import { PHRASE_MARK, replaceUnknown } from '@/lib/phrases'
 import type { LabRun } from '@/features/work/tabs/trials/useLabTask'
 import { PluginBar } from '@/features/work/PluginBar'
 import { TakeList } from '@/features/work/Takes'
@@ -420,7 +420,13 @@ function TrialText({
         className="block min-h-16 w-full px-3 py-2 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words"
       />
       {composition !== null && check !== undefined && (
-        <PhraseStrip check={check} composition={composition} />
+        <PhraseStrip
+          check={check}
+          composition={composition}
+          onReplace={(unknown, phrase) => {
+            if (current) setText(replaceUnknown(text, check, unknown, phrase).text)
+          }}
+        />
       )}
     </div>
   )

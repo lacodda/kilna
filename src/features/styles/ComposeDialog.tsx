@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import type { Composition, StyleBrick } from '@/lib/api/types'
-import { brickMatches, offeredBricks } from '@/lib/phrases'
+import { brickMatches, byFamily, offeredBricks } from '@/lib/phrases'
 import { queries } from '@/lib/query/queries'
 import { styleIconOf } from '@/lib/styleIcon'
 import { useDebounced } from '@/lib/useDebounced'
@@ -133,6 +133,7 @@ export function ComposeDialog({
             const offered = offeredBricks(bricks.data ?? [], part.type, houseSet, types).filter(
               (brick) => brickMatches(brick, query) || picked.includes(brick.id),
             )
+            const groups = byFamily(offered, type)
             const count = picked.filter((id) => byId.get(id)?.type_key === part.type).length
             const problem = problemOf(part.type)
             return (
@@ -162,21 +163,34 @@ export function ComposeDialog({
                 {offered.length === 0 ? (
                   <p className="text-xs text-faint">{t('compose.noneHere')}</p>
                 ) : (
-                  <div className="flex flex-wrap gap-1.5">
-                    {offered.map((brick) => (
-                      <Chip
-                        key={brick.id}
-                        pressed={picked.includes(brick.id)}
-                        onPressedChange={() => toggle(brick.id)}
-                        variant={houseSet.has(brick.id) ? 'soft' : 'outline'}
-                        title={explainedTitle(
-                          brick,
-                          houseSet.has(brick.id) ? t('styles.house') : null,
+                  <div className="flex flex-col gap-2">
+                    {groups.map((group) => (
+                      <div key={group.family?.key ?? ''} className="flex flex-col gap-1">
+                        {groups.length > 1 && (
+                          <h4 className="text-xs text-faint">
+                            {group.family === null
+                              ? t('styles.noSet')
+                              : sayLabel(group.family.label)}
+                          </h4>
                         )}
-                        className="font-mono"
-                      >
-                        {brick.description ?? brick.name}
-                      </Chip>
+                        <div className="flex flex-wrap gap-1.5">
+                          {group.bricks.map((brick) => (
+                            <Chip
+                              key={brick.id}
+                              pressed={picked.includes(brick.id)}
+                              onPressedChange={() => toggle(brick.id)}
+                              variant={houseSet.has(brick.id) ? 'soft' : 'outline'}
+                              title={explainedTitle(
+                                brick,
+                                houseSet.has(brick.id) ? t('styles.house') : null,
+                              )}
+                              className="font-mono"
+                            >
+                              {brick.description ?? brick.name}
+                            </Chip>
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 )}

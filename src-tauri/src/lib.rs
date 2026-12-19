@@ -509,6 +509,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::styles::house_styles,
             commands::styles::compose_text,
             commands::styles::phrases_from_texts,
+            commands::styles::set_phrases_aside,
+            commands::styles::bring_phrases_back,
             commands::focus::dismissed_findings,
             commands::focus::dismiss_finding,
             commands::focus::restore_finding,

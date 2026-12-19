@@ -79,13 +79,23 @@ Every style prompt is read against the dictionary, while it is read and
 while it is written. A phrase the dictionary knows is washed in the accent,
 and hovering it says its type, what it means and when to take it; the strip
 under the toolbar lists them all. A tag it does not know is underlined with
-a dotted line and listed as **Not in the dictionary**, each with two ways in:
+a dotted line and listed as **Not in the dictionary**. Press one for what can
+be done about it:
+
+- **Write "female vocal" instead** - since v0.241, on a tag close to a phrase
+  of the dictionary, marked with ≈: one with a word more, or with a word left
+  out. Every place the text says it is written over.
 
 - **Add to the dictionary…** - keep it by hand: its type, what it means,
   when to take it.
 - **Explain** - the assistant proposes a brick for it: its type and what it
   means in English and Russian, kept with one click. **Explain all** sends
   every unknown tag of the text at once.
+- **Not for the dictionary** - the tag is no phrase to keep. From then on no
+  text calls it unknown, however it is spelt.
+
+A phrase is the same phrase in either number: `female vocals` is the
+dictionary's `female vocal`.
 
 The book in the toolbar opens the **dictionary beside the text**: the
 blocks and their phrases, searchable in any language. A press puts the
@@ -101,10 +111,17 @@ commas is searched for phrases, and the rest of it is left alone.
 **From your texts**, on the Sound half of the dictionary, reads every style
 prompt you ever wrote - every version, not only the current one - and lists
 the tags the dictionary does not know, the most widely written first, with
-how many works and versions say each. The first twenty are ticked; **Explain**
-sends the ticked ones to the assistant in one task, and the answer comes
-back as bricks to keep one by one. A single one can be kept by hand from the
-list.
+how many works and versions say each, and the dictionary's phrase it is close
+to. Tick the ones to act on - with Shift, everything between two presses;
+**The first 20** ticks the commonest. **Explain** sends the ticked ones to
+the assistant, and the answer comes back as bricks to keep one by one. A
+single one can be kept by hand from the list.
+
+Years of texts say thousands of tags once. Since v0.241 a long list opens on
+the phrases in two works or more, and **In how many works** widens or narrows
+it. **Not for the dictionary** takes the ticked ones out of the list and out
+of every text; they wait under **Set aside**, where **Bring back** returns
+them.
 
 ## Over MCP
 

@@ -301,6 +301,8 @@ pub fn reversible(kind: &str) -> bool {
             | "score.create"
             | "finding.dismiss"
             | "finding.restore"
+            | "phrase.setAside"
+            | "phrase.bringBack"
             | "entity.discard"
             | "trash.restore"
             | "link.create"
@@ -1372,6 +1374,24 @@ pub(crate) fn reverse(
             let key: crate::focus::DismissalKey = from_params(params, "key")?;
             apply(conn, |tx| {
                 crate::focus::dismiss_at(tx, &profile_id, &key, &at).map(|_| ())
+            })?;
+        }
+        // Phrases set aside are unknown again, and ones brought back are set
+        // aside again.
+        "phrase.setAside" => {
+            let profile_id = profile_of(entry)?;
+            let composition = required(params, "composition")?;
+            let phrases: Vec<String> = from_params(params, "phrases")?;
+            apply(conn, |tx| {
+                crate::phrase::aside::bring_back(tx, &profile_id, &composition, &phrases)
+            })?;
+        }
+        "phrase.bringBack" => {
+            let profile_id = profile_of(entry)?;
+            let composition = required(params, "composition")?;
+            let phrases: Vec<String> = from_params(params, "phrases")?;
+            apply(conn, |tx| {
+                crate::phrase::aside::set_at(tx, &profile_id, &composition, &phrases, &at)
             })?;
         }
         // A span of closed days has no drawer in the trash, like a relation

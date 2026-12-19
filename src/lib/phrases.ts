@@ -1,5 +1,13 @@
 import { byOffer, isOffered } from '@/lib/styleBrick'
-import type { Composition, ProfileConfig, StyleBrick, StyleType, TextCheck } from '@/lib/api/types'
+import type { Replaced } from '@/lib/stress'
+import type {
+  Composition,
+  ProfileConfig,
+  StyleBrick,
+  StyleFamily,
+  StyleType,
+  TextCheck,
+} from '@/lib/api/types'
 
 /*
  * The window's side of the dictionary of phrases (v0.94): which texts are
@@ -92,6 +100,61 @@ export function insertPhrase(
   const inserted = `${head}${phrase}`
   const tail = needsAfter ? `${separator}${trail}` : after
   return { text: `${inserted}${tail}`, caret: inserted.length }
+}
+
+/** A text with every place it says the unknown phrase `index` written over
+ *  with `phrase`, and what was written over, in text order. */
+export function replaceUnknown(
+  text: string,
+  check: TextCheck,
+  index: number,
+  phrase: string,
+): { text: string; replaced: Replaced[] } {
+  const places = check.marks
+    .filter((mark) => mark.unknown === index)
+    .sort((a, b) => a.start - b.start)
+  let out = ''
+  let at = 0
+  for (const place of places) {
+    out += text.slice(at, place.start) + phrase
+    at = place.end
+  }
+  return {
+    text: out + text.slice(at),
+    replaced: places.map(({ start, end }) => ({ start, end, length: phrase.length })),
+  }
+}
+
+/** Fewer bricks than this read at a glance, and take no headings. */
+const GROUPED_FROM = 12
+
+/** Some bricks of a type under the family they are filed in, or under none. */
+export interface FamilyGroup {
+  family: StyleFamily | null
+  bricks: StyleBrick[]
+}
+
+/**
+ * The bricks of one type as a long list is read: by family, in the order the
+ * profile names them, the unfiled last. A short list, or one of a single
+ * family, is one group with no name.
+ */
+export function byFamily(
+  bricks: readonly StyleBrick[],
+  type: StyleType | undefined,
+): FamilyGroup[] {
+  const groups = (type?.families ?? [])
+    .map((family): FamilyGroup => ({
+      family,
+      bricks: bricks.filter((brick) => brick.family === family.key),
+    }))
+    .filter((group) => group.bricks.length > 0)
+  if (bricks.length < GROUPED_FROM || groups.length < 2) {
+    return bricks.length === 0 ? [] : [{ family: null, bricks: [...bricks] }]
+  }
+  const filed = new Set(groups.flatMap((group) => group.bricks))
+  const unfiled = bricks.filter((brick) => !filed.has(brick))
+  return unfiled.length === 0 ? groups : [...groups, { family: null, bricks: unfiled }]
 }
 
 /** The bricks of a composition's types the dictionary offers - ready, of a

@@ -17,7 +17,12 @@
 //! A long piece between commas is prose, not a tag: the phrases inside it are
 //! found, and the rest of it is left alone - "unknown" said of a sentence
 //! would be noise.
+//!
+//! A phrase is one phrase in either number (v0.241): `female vocals` is the
+//! dictionary's `female vocal`. An unknown tag close to one of the
+//! dictionary's says which, and a tag its owner set aside is neither.
 
+pub mod aside;
 pub mod compose;
 pub mod proposal;
 
@@ -65,6 +70,18 @@ pub struct UnknownPhrase {
     /// As the text writes it.
     pub phrase: String,
     pub count: usize,
+    /// The dictionary's phrase it is close to (v0.241).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub like: Option<LikePhrase>,
+}
+
+/// A phrase of the dictionary close to one a text says: the same words with
+/// some more around them, or with some of them left out.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct LikePhrase {
+    pub brick_id: String,
+    pub phrase: String,
 }
 
 /// What reading a text against the dictionary found: the phrases it says,
@@ -87,6 +104,14 @@ pub struct Dictionary {
     set_off: BTreeMap<String, Label>,
     /// Normalised phrase → index into `bricks`.
     by_key: BTreeMap<String, usize>,
+    /// The same in the singular: a phrase in the other number is found here
+    /// when it is not written as the dictionary writes it.
+    by_number: BTreeMap<String, usize>,
+    /// The words that mean something of each phrase that can be offered, in
+    /// the singular: what a close phrase is told by.
+    by_words: Vec<(BTreeSet<String>, usize)>,
+    /// The tags set aside: no text says they are unknown.
+    aside: BTreeSet<String>,
     /// The phrases as word sequences, longest first: the order a phrase is
     /// looked for inside a sentence, so `intimate close-mic female vocal` is
     /// found before the `female vocal` inside it.
@@ -121,6 +146,7 @@ impl Dictionary {
             .collect();
         let mut dictionary = Self::from_bricks(bricks, house(conn, profile_id)?);
         dictionary.set_off = set_off;
+        dictionary.aside = aside::keys(conn, profile_id, &composition.key)?;
         Ok(dictionary)
     }
 
@@ -135,21 +161,68 @@ impl Dictionary {
         }
         let mut by_length: Vec<(Vec<String>, usize)> = by_key
             .iter()
-            .map(|(key, &index)| (key.split(' ').map(str::to_owned).collect(), index))
+            .map(|(key, &index)| (key.split(' ').map(singular).collect(), index))
             .collect();
         by_length.sort_by_key(|(words, _)| std::cmp::Reverse(words.len()));
+        let mut by_number = BTreeMap::new();
+        for (key, &index) in &by_key {
+            by_number.entry(number_of(key)).or_insert(index);
+        }
+        let by_words = by_key
+            .iter()
+            .filter(|&(_, &index)| bricks[index].status == style_brick::READY)
+            .map(|(key, &index)| (telling_words(key), index))
+            .collect();
         Self {
             bricks,
             house,
             set_off: BTreeMap::new(),
             by_key,
+            by_number,
+            by_words,
+            aside: BTreeSet::new(),
             by_length,
         }
     }
 
     /// The brick a phrase is, if the dictionary has it.
     pub fn find(&self, phrase: &str) -> Option<&StyleBrick> {
-        self.by_key.get(&key_of(phrase)).map(|&i| &self.bricks[i])
+        self.index_of(&key_of(phrase)).map(|i| &self.bricks[i])
+    }
+
+    /// As [`find`](Self::find), by a key: as written, or in the other number.
+    fn index_of(&self, key: &str) -> Option<usize> {
+        self.by_key
+            .get(key)
+            .or_else(|| self.by_number.get(&number_of(key)))
+            .copied()
+    }
+
+    /// The phrase a tag the dictionary lacks is close to, if any: one whose
+    /// words are all in the tag, or that has all of the tag's, with at least
+    /// two words and half of the longer one shared. One inside the tag wins
+    /// over a longer one of the same closeness - it adds nothing the owner
+    /// did not write - and a house phrase over another.
+    fn like(&self, key: &str) -> Option<LikePhrase> {
+        let said = telling_words(key);
+        self.by_words
+            .iter()
+            .filter(|(_, index)| !self.set_off.contains_key(&self.bricks[*index].id))
+            .filter_map(|(words, index)| {
+                let shared = words.intersection(&said).count();
+                let longest = words.len().max(said.len());
+                let inside = shared == words.len();
+                let close =
+                    shared >= 2 && (inside || shared == said.len()) && shared * 2 >= longest;
+                let house = self.house.contains(&self.bricks[*index].id);
+                // Thousandths rather than a float: an order has to be total.
+                close.then(|| ((shared * 1000 / longest, inside, house), *index))
+            })
+            .max_by(|(a, i), (b, j)| a.cmp(b).then(j.cmp(i)))
+            .map(|(_, index)| LikePhrase {
+                brick_id: self.bricks[index].id.clone(),
+                phrase: self.bricks[index].description.clone().unwrap_or_default(),
+            })
     }
 
     pub fn bricks(&self) -> &[StyleBrick] {
@@ -215,7 +288,7 @@ pub fn read(text: &str, dictionary: &Dictionary, fields: &Fields) -> Reading {
             continue;
         }
         // The whole tag, when the dictionary has it.
-        if let Some(&index) = dictionary.by_key.get(&key) {
+        if let Some(index) = dictionary.index_of(&key) {
             let slot = hit(&mut reading, &mut hit_slot, dictionary, index);
             reading
                 .phrase_places
@@ -224,6 +297,10 @@ pub fn read(text: &str, dictionary: &Dictionary, fields: &Fields) -> Reading {
         }
         let words = word_spans(piece.text);
         if words.len() <= TAG_WORDS && looks_like_a_tag(piece.text) {
+            if dictionary.aside.contains(&key) {
+                continue;
+            }
+            let like = dictionary.like(&key);
             let slot = match unknown_slot.get(&key) {
                 Some(&slot) => {
                     reading.unknown[slot].count += 1;
@@ -234,6 +311,7 @@ pub fn read(text: &str, dictionary: &Dictionary, fields: &Fields) -> Reading {
                     reading.unknown.push(UnknownPhrase {
                         phrase: piece.text.trim().to_owned(),
                         count: 1,
+                        like,
                     });
                     reading.unknown.len() - 1
                 }
@@ -245,7 +323,7 @@ pub fn read(text: &str, dictionary: &Dictionary, fields: &Fields) -> Reading {
         }
         // A sentence: the phrases inside it, longest first, never two on
         // one word.
-        let normal: Vec<String> = words.iter().map(|w| key_of(w.text)).collect();
+        let normal: Vec<String> = words.iter().map(|w| singular(&key_of(w.text))).collect();
         let mut taken = vec![false; words.len()];
         let mut found: Vec<(usize, usize, usize)> = Vec::new();
         for (phrase, index) in &dictionary.by_length {
@@ -316,6 +394,32 @@ pub fn key_of(text: &str) -> String {
         .filter(|word| !word.is_empty())
         .collect();
     words.join(" ")
+}
+
+/// A word in the singular, as far as an English plural of the dictionary's
+/// own kind goes: `vocals` is `vocal`, `bass` stays.
+fn singular(word: &str) -> String {
+    match word.strip_suffix('s') {
+        Some(one) if one.len() > 2 && !one.ends_with(['s', 'u', 'i']) => one.to_owned(),
+        _ => word.to_owned(),
+    }
+}
+
+/// A key with every word of it in the singular.
+fn number_of(key: &str) -> String {
+    key.split(' ').map(singular).collect::<Vec<_>>().join(" ")
+}
+
+/// The words of a key a close phrase is told by: in the singular, without
+/// the ones every phrase may have.
+fn telling_words(key: &str) -> BTreeSet<String> {
+    const SMALL: [&str; 10] = [
+        "a", "an", "and", "at", "by", "in", "of", "on", "the", "with",
+    ];
+    key.split(' ')
+        .filter(|word| !SMALL.contains(word))
+        .map(singular)
+        .collect()
 }
 
 /// Whether a short piece is a tag worth calling unknown: words in Latin
@@ -470,6 +574,13 @@ pub struct FoundPhrase {
     pub works: usize,
     /// A few of the works, by title - shown, never kept.
     pub seen_in: Vec<String>,
+    /// The dictionary's phrase it is close to (v0.241).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub like: Option<LikePhrase>,
+    /// Set aside: not one for the dictionary, its owner said (v0.241). Here
+    /// to be brought back.
+    pub aside: bool,
 }
 
 /// How many titles a found phrase names.
@@ -490,7 +601,10 @@ pub fn unknown_in_texts(
         .composition(composition_key)
         .ok_or_else(|| crate::error::Error::not_found("composition", composition_key))?
         .clone();
-    let dictionary = Dictionary::of(conn, profile_id, &composition)?;
+    let mut dictionary = Dictionary::of(conn, profile_id, &composition)?;
+    // The ones set aside are listed too, each saying so: the list is where
+    // they are brought back from.
+    let aside = std::mem::take(&mut dictionary.aside);
 
     let marks = composition
         .kinds
@@ -557,6 +671,7 @@ pub fn unknown_in_texts(
     }
 
     struct Tally {
+        like: Option<LikePhrase>,
         spellings: BTreeMap<String, usize>,
         versions: usize,
         works: Vec<String>,
@@ -572,6 +687,7 @@ pub fn unknown_in_texts(
             let tally = tallies
                 .entry(key_of(&unknown.phrase))
                 .or_insert_with(|| Tally {
+                    like: unknown.like.clone(),
                     spellings: BTreeMap::new(),
                     versions: 0,
                     works: Vec::new(),
@@ -588,8 +704,10 @@ pub fn unknown_in_texts(
         }
     }
     let mut out: Vec<FoundPhrase> = tallies
-        .into_values()
-        .map(|tally| FoundPhrase {
+        .into_iter()
+        .map(|(key, tally)| FoundPhrase {
+            like: tally.like,
+            aside: aside.contains(&key),
             phrase: tally
                 .spellings
                 .iter()
@@ -827,7 +945,8 @@ mod tests {
             reading.unknown,
             vec![UnknownPhrase {
                 phrase: "noise guitar bursts".into(),
-                count: 1
+                count: 1,
+                like: None
             }]
         );
         let marked: Vec<String> = reading
@@ -842,6 +961,103 @@ mod tests {
         );
         let (s, e, _) = reading.unknown_places[0];
         assert_eq!(slice16(text, s, e), "noise guitar bursts");
+    }
+
+    /// The owner's own "female vocals" beside the set's "female vocal": one
+    /// phrase, in a tag line and inside a sentence (v0.241).
+    #[test]
+    fn a_phrase_in_the_other_number_is_the_same_phrase() {
+        let dictionary = dictionary(&["female vocal", "strings", "deep sub-bass"]);
+        let reading = read(
+            "female vocals, string, deep sub bass",
+            &dictionary,
+            &Fields::default(),
+        );
+        assert!(reading.unknown.is_empty(), "{:?}", reading.unknown);
+        assert_eq!(reading.phrases.len(), 3);
+
+        let text = "The female vocals stay close to the microphone for the whole of the song.";
+        let reading = read(text, &dictionary, &Fields::default());
+        let (s, e, _) = reading.phrase_places[0];
+        assert_eq!(slice16(text, s, e), "female vocals", "marked as written");
+    }
+
+    #[test]
+    fn an_unknown_tag_says_the_phrase_it_is_close_to() {
+        let dictionary = dictionary(&[
+            "female vocal",
+            "intimate close-mic female vocal",
+            "trip-hop downtempo beat",
+            "warm pads",
+        ]);
+        let like = |text: &str| {
+            let reading = read(text, &dictionary, &Fields::default());
+            assert_eq!(reading.unknown.len(), 1, "{text}");
+            reading.unknown[0].like.as_ref().map(|l| l.phrase.clone())
+        };
+        assert_eq!(
+            like("emotional female vocals").as_deref(),
+            Some("female vocal"),
+            "a word more"
+        );
+        assert_eq!(
+            like("Trip-hop downtempo").as_deref(),
+            Some("trip-hop downtempo beat"),
+            "a word less"
+        );
+        assert_eq!(like("warm"), None, "one word shared says nothing");
+        assert_eq!(like("female harmonica of the sea"), None);
+    }
+
+    #[test]
+    fn a_tag_set_aside_is_neither_known_nor_unknown_until_it_is_brought_back() {
+        let (conn, profile_id) = crate::fixtures::workspace();
+        let song = crate::fixtures::song(&conn, &profile_id, "Harbour lights");
+        crate::fixtures::version(
+            &conn,
+            &song.id,
+            "style",
+            "female vocal, Radio-friendly production, rusted choir",
+        );
+        let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        let sound = config.composition("sound").unwrap().clone();
+        let unknown = || -> Vec<String> {
+            let dictionary = Dictionary::of(&conn, &profile_id, &sound).unwrap();
+            read(
+                "radio friendly production, rusted choir",
+                &dictionary,
+                &Fields::default(),
+            )
+            .unknown
+            .into_iter()
+            .map(|one| one.phrase)
+            .collect()
+        };
+        assert_eq!(unknown().len(), 2);
+
+        let said = ["Radio-friendly production".to_owned()];
+        crate::actions::phrase::set_aside(&conn, "sound", &said).unwrap();
+        assert_eq!(unknown(), ["rusted choir"], "in any spelling");
+        let found = unknown_in_texts(&conn, &profile_id, "sound").unwrap();
+        let aside: Vec<(&str, bool)> = found
+            .iter()
+            .filter(|one| key_of(&one.phrase) != "female vocal")
+            .map(|one| (one.phrase.as_str(), one.aside))
+            .collect();
+        assert_eq!(
+            aside,
+            [("Radio-friendly production", true), ("rusted choir", false)],
+            "the list still has it, and says it is set aside"
+        );
+
+        crate::actions::phrase::bring_back(&conn, "sound", &said).unwrap();
+        assert_eq!(unknown().len(), 2);
+        let offer = crate::undo::last(&conn).unwrap().unwrap();
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        assert_eq!(unknown().len(), 1, "the bringing back is taken back");
+        let offer = crate::undo::last(&conn).unwrap().unwrap();
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        assert_eq!(unknown().len(), 2, "and so is the setting aside");
     }
 
     #[test]

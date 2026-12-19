@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import type { ProfileConfig, StyleBrick, StyleType } from '@/lib/api/types'
-import { brickMatches, halvesOf, insertPhrase, offeredBricks, PICTURE } from '@/lib/phrases'
+import type { ProfileConfig, StyleBrick, StyleType, TextCheck } from '@/lib/api/types'
+import {
+  brickMatches,
+  byFamily,
+  halvesOf,
+  insertPhrase,
+  offeredBricks,
+  PICTURE,
+  replaceUnknown,
+} from '@/lib/phrases'
 
 const type = (key: string, form: StyleType['form'] = 'picture'): StyleType =>
   ({ key, label: key, form }) as StyleType
@@ -83,5 +91,57 @@ describe('the bricks offered', () => {
     expect(brickMatches(one, 'рублен')).toBe(true)
     expect(brickMatches(one, 'BREAK')).toBe(true)
     expect(brickMatches(one, 'piano')).toBe(false)
+  })
+})
+
+describe('an unknown phrase written over', () => {
+  const check = {
+    marks: [
+      { start: 0, end: 13, unknown: 0 },
+      { start: 15, end: 22, unknown: 1 },
+      { start: 24, end: 37, unknown: 0 },
+    ],
+  } as unknown as TextCheck
+
+  it('is written over wherever the text says it, and nothing else is', () => {
+    const { text, replaced } = replaceUnknown(
+      'female vocals, whisper, Female vocals',
+      check,
+      0,
+      'female vocal',
+    )
+    expect(text).toBe('female vocal, whisper, female vocal')
+    expect(replaced).toEqual([
+      { start: 0, end: 13, length: 12 },
+      { start: 24, end: 37, length: 12 },
+    ])
+  })
+})
+
+describe('a block by family', () => {
+  const type = {
+    key: 'genre',
+    families: [
+      { key: 'hybrid', label: 'Hybrid' },
+      { key: 'rock', label: 'Rock' },
+      { key: 'empty', label: 'Empty' },
+    ],
+  } as unknown as StyleType
+  const some = (count: number, family: string | null) =>
+    Array.from({ length: count }, (_, n) => ({ id: `${family}${n}`, family }) as StyleBrick)
+
+  it('is headed by the families in the profile’s order, the unfiled last', () => {
+    const groups = byFamily([...some(2, null), ...some(6, 'rock'), ...some(6, 'hybrid')], type)
+    expect(groups.map((group) => [group.family?.key ?? null, group.bricks.length])).toEqual([
+      ['hybrid', 6],
+      ['rock', 6],
+      [null, 2],
+    ])
+  })
+
+  it('is one run when it is short, or of one family', () => {
+    expect(byFamily([...some(3, 'rock'), ...some(3, 'hybrid')], type)).toHaveLength(1)
+    expect(byFamily(some(20, 'rock'), type)).toHaveLength(1)
+    expect(byFamily([], type)).toEqual([])
   })
 })

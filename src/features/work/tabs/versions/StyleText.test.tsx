@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import type { StyleBrick, TextCheck } from '@/lib/api/types'
+import type { NewVersion, StyleBrick, TextCheck } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
@@ -59,7 +59,16 @@ function checkOf(text: string): TextCheck {
               count: 1,
             },
           ],
-    unknown: unknown < 0 ? [] : [{ phrase: 'airy female vocal', count: 1 }],
+    unknown:
+      unknown < 0
+        ? []
+        : [
+            {
+              phrase: 'airy female vocal',
+              count: 1,
+              like: { brick_id: 'b-vocal', phrase: 'female vocal' },
+            },
+          ],
     marks: [
       ...(known < 0 ? [] : [{ start: known, end: known + 10, phrase: 0 }]),
       ...(unknown < 0 ? [] : [{ start: unknown, end: unknown + 17, unknown: 0 }]),
@@ -115,6 +124,39 @@ describe('a style prompt', () => {
     )
     fireEvent.click(within(main).getByRole('button', { name: 'airy female vocal' }))
     expect(await screen.findByRole('menuitem', { name: en.phrases.addByHand })).toBeVisible()
+  })
+
+  it('takes the dictionary’s phrase for one close to it, without opening the pen', async () => {
+    const main = await openStyle()
+    fireEvent.click(
+      await within(main).findByRole('button', { name: new RegExp(`^${en.phrases.inText}`) }),
+    )
+    fireEvent.click(await within(main).findByRole('button', { name: 'airy female vocal' }))
+    fireEvent.click(
+      await screen.findByRole('menuitem', {
+        name: en.phrases.replaceWith.replace('{{phrase}}', 'female vocal'),
+      }),
+    )
+    await waitFor(() =>
+      expect(
+        backend.argsOf('create_version').map((args) => (args.version as NewVersion).body),
+      ).toEqual(['warm synth pop, slow build, female vocal']),
+    )
+    expect(screen.queryByRole('textbox', { name: en.versions.edit })).toBeNull()
+  })
+
+  it('sets aside a tag that is no phrase for the dictionary', async () => {
+    const main = await openStyle()
+    fireEvent.click(
+      await within(main).findByRole('button', { name: new RegExp(`^${en.phrases.inText}`) }),
+    )
+    fireEvent.click(await within(main).findByRole('button', { name: 'airy female vocal' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.phrases.setAside }))
+    await waitFor(() =>
+      expect(backend.argsOf('set_phrases_aside')).toEqual([
+        { composition: 'sound', phrases: ['airy female vocal'] },
+      ]),
+    )
   })
 
   it('marks the phrase it knows in the text', async () => {

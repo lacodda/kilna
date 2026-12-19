@@ -53,6 +53,12 @@ export const composeText = (request: ComposeRequest) =>
 /** Every phrase a composition's texts say that the dictionary lacks. */
 export const phrasesFromTexts = (composition: string) =>
   invoke<FoundPhrase[]>('phrases_from_texts', { composition })
+/** Tags that are not phrases for the dictionary: no text calls them unknown. */
+export const setPhrasesAside = (composition: string, phrases: string[]) =>
+  invoke<null>('set_phrases_aside', { composition, phrases })
+/** Tags set aside, unknown again. */
+export const bringPhrasesBack = (composition: string, phrases: string[]) =>
+  invoke<null>('bring_phrases_back', { composition, phrases })
 /** Explain phrases the dictionary lacks: the answer is bricks to keep. */
 export const startPhrasesTask = (composition: string, phrases: PhraseAsked[], action: string) =>
   invoke<PhraseTasks>('start_phrases_task', { composition, phrases, action })

@@ -1376,6 +1376,8 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     style_slot_values: () => ({}),
     house_styles: () => [],
     phrases_from_texts: () => [],
+    set_phrases_aside: () => null,
+    bring_phrases_back: () => null,
     // The text the dictionary writes: the picks' phrases in order, as the
     // backend's one writer does - the fields are the backend's to add.
     compose_text: (args) => {

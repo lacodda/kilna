@@ -171,3 +171,24 @@ pub fn phrases_from_texts(
     let conn = state.conn();
     crate::phrase::unknown_in_texts(&conn, &active(&conn)?, &composition)
 }
+
+/// These tags are not phrases for the dictionary (v0.241): no text says they
+/// are unknown any more.
+#[tauri::command]
+pub fn set_phrases_aside(
+    state: State<'_, AppState>,
+    composition: String,
+    phrases: Vec<String>,
+) -> Result<()> {
+    actions::phrase::set_aside(&state.conn(), &composition, &phrases)
+}
+
+/// Tags set aside, unknown again.
+#[tauri::command]
+pub fn bring_phrases_back(
+    state: State<'_, AppState>,
+    composition: String,
+    phrases: Vec<String>,
+) -> Result<()> {
+    actions::phrase::bring_back(&state.conn(), &composition, &phrases)
+}

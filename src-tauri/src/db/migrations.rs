@@ -468,6 +468,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0075_cover_chosen_at.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 76,
+        name: "phrase_aside",
+        sql: include_str!("../../migrations/0076_phrase_aside.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

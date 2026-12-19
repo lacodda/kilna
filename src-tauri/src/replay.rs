@@ -470,6 +470,21 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             focus::restore(conn, &profile_id, &key)?;
         }
 
+        "phrase.setAside" => {
+            let profile_id = workspace_profile(conn, params)?;
+            let composition = required(params, "composition")?;
+            let phrases: Vec<String> = from_params(params, "phrases")?;
+            let at = required(params, "at")?;
+            crate::phrase::aside::set_at(conn, &profile_id, &composition, &phrases, &at)?;
+        }
+
+        "phrase.bringBack" => {
+            let profile_id = workspace_profile(conn, params)?;
+            let composition = required(params, "composition")?;
+            let phrases: Vec<String> = from_params(params, "phrases")?;
+            crate::phrase::aside::bring_back(conn, &profile_id, &composition, &phrases)?;
+        }
+
         "focusNote.create" => {
             let profile_id = workspace_profile(conn, params)?;
             let new = from_params(params, "note")?;

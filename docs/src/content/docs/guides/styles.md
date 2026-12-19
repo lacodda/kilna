@@ -311,7 +311,7 @@ a task, as many tasks at once as the assistant has free slots, and the rest
 wait in its queue - each batch answered in a chat of its own. The answer is kept like any package of phrases; an item that is a
 style already in the dictionary says so and, kept, writes what it means,
 when to take it and its set onto that style - only where it says nothing,
-never over your words. **From your texts** can now tick every phrase at once.
+never over your words.
 
 ## Motion
 
