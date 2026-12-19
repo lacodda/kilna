@@ -295,10 +295,13 @@ describe('the calendar', () => {
     const { client } = renderApp('/calendar')
     await settled(client)
     const main = await screen.findByRole('main')
-    const audio = await within(main).findByText('Paper… — audio', { exact: true })
-    expect(within(main).getByText('Paper… (clip)', { exact: true })).toBeVisible()
-    // The hover still says the title whole.
-    expect(audio.closest('button')!.getAttribute('title')).toContain('Paper Lanterns — audio')
+    // What tells them apart is a part of its own, which keeps its width; the
+    // start they share is what gives way - by the chip's width, not by words.
+    const audio = (await within(main).findByText('— audio')).closest('button')!
+    const video = within(main).getByText('(clip)').closest('button')!
+    expect(audio).toHaveTextContent('Paper Lanterns — audio')
+    expect(video).toHaveTextContent('Paper Lanterns (clip)')
+    expect(audio.getAttribute('title')).toContain('Paper Lanterns — audio')
   })
 
   it("wears its song's mark on the chip and says it in the chip's card", async () => {

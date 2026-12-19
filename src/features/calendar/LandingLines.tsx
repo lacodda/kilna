@@ -19,7 +19,7 @@ const VERDICT_TONE: Record<SlotVerdict, string> = {
 }
 
 /** Whether a day has anything to say about what would land on it. */
-export function landingSays(verdict: SlotPreview | null): verdict is SlotPreview {
+function landingSays(verdict: SlotPreview | null): verdict is SlotPreview {
   if (verdict === null) return false
   return (
     verdict.closed !== null ||
@@ -29,13 +29,33 @@ export function landingSays(verdict: SlotPreview | null): verdict is SlotPreview
 }
 
 /**
+ * What a day under something carried says, or nothing: that it has passed
+ * (v0.237) - before it is let go there and asked about - and the verdict.
+ */
+export function landingHint(date: string, now: string, verdict: SlotPreview | null) {
+  const says = landingSays(verdict)
+  if (date >= now && !says) return undefined
+  return (
+    <>
+      {date < now && <PastLine />}
+      {says && <LandingLines verdict={verdict} />}
+    </>
+  )
+}
+
+function PastLine() {
+  const { t } = useTranslation()
+  return <span className="block text-warn">{t('calendar.preview.past')}</span>
+}
+
+/**
  * What landing on a day would mean, a line each: that the day is closed, who
  * is there, and what the release would repeat there (ADR 0054) - the repeat
  * last, nearest the foot, in the guard's red: it is the one that may change
  * where the release goes. Spans rather than paragraphs, so they can stand in
  * the one paragraph the month lays over the foot of a day.
  */
-export function LandingLines({ verdict }: { verdict: SlotPreview }) {
+function LandingLines({ verdict }: { verdict: SlotPreview }) {
   const { t } = useTranslation()
   const repeats = landingWarning(verdict.repeats)
   return (

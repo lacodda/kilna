@@ -29,7 +29,13 @@ import { MonthSkeleton } from '@/features/calendar/MonthSkeleton'
 import { QueuePane, type PaneSource } from '@/features/calendar/QueuePane'
 import { ShiftPreview } from '@/features/calendar/ShiftPreview'
 import { useCalendarActions } from '@/features/calendar/useCalendarActions'
-import { QUEUE, carriedWork, useCalendarDrag } from '@/features/calendar/useCalendarDrag'
+import {
+  QUEUE,
+  carriedPlan,
+  carriedWork,
+  carryWork,
+  useCalendarDrag,
+} from '@/features/calendar/useCalendarDrag'
 import { QuotaReportDialog } from '@/features/canon/QuotaReportDialog'
 import { PlanPeriodDialog } from '@/features/calendar/PlanPeriodDialog'
 import { calendarOrder, filterByKind, filterGhosts, type KindFilter } from '@/lib/calendarFilter'
@@ -52,7 +58,7 @@ import { planShown } from '@/lib/unplanned'
 import { batchable } from '@/lib/releaseFields'
 import { closedDays } from '@/lib/timeOff'
 import { say } from '@/lib/toast'
-import { useProfile, vocabularyOf } from '@/lib/useProfile'
+import { hasDoors, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { useEntryState, useListOrder } from '@/lib/trail'
 import { useLastingState } from '@/lib/session'
 import { isBoolean, isStringOrNull, oneOf } from '@/lib/sessionStore'
@@ -257,7 +263,7 @@ export function CalendarView({ onSelect }: Props) {
 
   /** Book a work on a day: a release of its first door, dated to it - what
    *  the day's `+` does, and what carrying a work onto a day does. */
-  const fillDay = (workId: string, date: string) => {
+  const fillDay = (workId: string, date: string, then?: (releaseId: string) => void) => {
     const work = works.data?.find((row) => row.work_id === workId)
     const door =
       work === undefined ? undefined : vocabularyOf(profile.config, work.kind).release_kinds[0]
@@ -267,27 +273,60 @@ export function CalendarView({ onSelect }: Props) {
     }
     if (door === undefined) {
       // A song goes out nowhere itself: it is planned on the day (v0.138).
-      actions.planDay.mutate({ workId, date })
+      actions.planDay.mutate({ workId, date, title: work.title })
       return
     }
-    actions.fillDay.mutate({ work_id: workId, kind: door.key, scheduled_at: date })
+    actions.fillDay.mutate(
+      { work_id: workId, kind: door.key, scheduled_at: date },
+      { onSuccess: ({ id }) => then?.(id) },
+    )
+  }
+
+  /** What is picked or carried: its name, the day it holds, and whether it is
+   *  a release - or becomes one on the day - which can have gone out. */
+  const heldAs = (id: string): { title: string; day: string | null; release: boolean } => {
+    const workId = carriedWork(id) ?? carriedPlan(id)?.work
+    if (workId !== undefined) {
+      const work = works.data?.find((row) => row.work_id === workId)
+      const slot = workPlans.data?.find((plan) => plan.id === carriedPlan(id)?.plan)
+      return {
+        title: work?.title ?? '',
+        day: slot?.scheduled_at ?? null,
+        release: slot === undefined && work !== undefined && hasDoors(profile.config, work.kind),
+      }
+    }
+    const booked = slots.data?.find((entry) => entry.id === id)
+    const release = booked ?? queued.data?.find((entry) => entry.id === id)
+    return { title: release?.work_title ?? '', day: booked?.scheduled_at ?? null, release: true }
+  }
+
+  /** Write it on the day, and hand on the release that now stands there. */
+  const place = (id: string, date: string, then?: (releaseId: string) => void) => {
+    const work = carriedWork(id)
+    const plan = carriedPlan(id)
+    if (work !== null) fillDay(work, date, then)
+    else if (plan !== null)
+      actions.movePlan.mutate({ id: plan.plan, workId: plan.work, date, title: heldAs(id).title })
+    else {
+      const write =
+        slots.data?.some((entry) => entry.id === id) === true ? actions.move : actions.claim
+      write.mutate({ id, date }, { onSuccess: () => then?.(id) })
+    }
   }
 
   /** Give whatever is picked or carried this day. */
   const land = (id: string, date: string) => {
-    const work = carriedWork(id)
-    if (work !== null) {
-      fillDay(work, date)
+    const held = heldAs(id)
+    // Let go over the day it came from, a chip has not moved: nothing is
+    // written, and no toast says it was.
+    if (held.day === date) return
+    // A day that has passed is asked about (v0.237): put there without a word,
+    // a release was overdue the moment it landed.
+    if (date < today()) {
+      setDialog({ kind: 'past', id, date, title: held.title, release: held.release })
       return
     }
-    const booked = slots.data?.find((entry) => entry.id === id)
-    if (booked !== undefined) {
-      // Let go over the day it came from, a chip has not moved: nothing is
-      // written, and no toast says it was.
-      if (booked.scheduled_at !== date) actions.move.mutate({ id, date })
-      return
-    }
-    actions.claim.mutate({ id, date })
+    place(id, date)
   }
 
   // Told to the agenda by a count rather than by the day: asked for twice in
@@ -331,9 +370,11 @@ export function CalendarView({ onSelect }: Props) {
   const drag = useCalendarDrag({
     onStep: (step) => setAnchor((current) => stepAnchor(view, current, step)),
     onMove: land,
-    // Only a booked release goes back to the queue: a queued one is there
-    // already, and a work has nothing to take off the calendar.
+    // Only what stands on a day comes off it: a queued release is in the
+    // queue already, and a work has nothing to take off the calendar.
     onUnschedule: (id) => {
+      const slot = carriedPlan(id)
+      if (slot !== null) actions.removePlan.mutate(slot.plan)
       if (slots.data?.some((entry) => entry.id === id) === true) actions.unschedule.mutate(id)
     },
   })
@@ -372,8 +413,7 @@ export function CalendarView({ onSelect }: Props) {
   const carriedTitle = (() => {
     const id = drag.dragging?.id
     if (id === undefined) return null
-    const work = carriedWork(id)
-    if (work !== null) return works.data?.find((row) => row.work_id === work)?.title ?? null
+    if (carriedWork(id) !== null || carriedPlan(id) !== null) return heldAs(id).title
     if (slots.data?.some((entry) => entry.id === id) === true) return null
     return queued.data?.find((entry) => entry.id === id)?.work_title ?? null
   })()
@@ -601,6 +641,7 @@ export function CalendarView({ onSelect }: Props) {
           setOpenPlan(null)
           onSelect(workId)
         }}
+        onRemove={(id) => actions.removePlan.mutate(id)}
       />
       <CalendarDialogs
         dialog={dialog}
@@ -610,6 +651,16 @@ export function CalendarView({ onSelect }: Props) {
         spans={timeOff.data ?? []}
         actions={actions}
         onOpenWork={onSelect}
+        onFill={(workId, date) => land(carryWork(workId), date)}
+        onPast={(id, date, out) =>
+          place(
+            id,
+            date,
+            // It stands on the day first, and the day and the link it went out
+            // under are asked for next.
+            out ? (releaseId) => setDialog({ kind: 'release', releaseId, day: date }) : undefined,
+          )
+        }
       />
       {planningPeriod && <PlanPeriodDialog open onOpenChange={setPlanningPeriod} />}
       {checkingMonth && (

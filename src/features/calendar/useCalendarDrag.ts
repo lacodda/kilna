@@ -22,9 +22,25 @@ export function carriedWork(id: string): string | null {
   return id.startsWith(WORK) ? id.slice(WORK.length) : null
 }
 
+/**
+ * A planned slot (v0.237), which is moved as a release is: its own id, and its
+ * work's - what the day under it would say is asked about the work.
+ */
+const PLAN = 'plan:'
+
+export function carryPlan(planId: string, workId: string): string {
+  return `${PLAN}${planId}/${workId}`
+}
+
+/** The slot a carried id names, or `null` for a release or a work. */
+export function carriedPlan(id: string): { plan: string; work: string } | null {
+  const [plan, work] = id.startsWith(PLAN) ? id.slice(PLAN.length).split('/') : []
+  return plan === undefined || work === undefined ? null : { plan, work }
+}
+
 /** What a carried id would land as: the work it names, or the release. */
 export function landingOf(id: string): Landing {
-  const work = carriedWork(id)
+  const work = carriedWork(id) ?? carriedPlan(id)?.work ?? null
   return work === null ? { release: id } : { work }
 }
 

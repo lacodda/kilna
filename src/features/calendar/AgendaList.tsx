@@ -13,7 +13,7 @@ import { Scroll } from '@/components/Scroll'
 import { Button } from '@/components/ui/button'
 import { CarriedChip } from '@/features/calendar/CarriedChip'
 import { chipActions, chipOf, dayActions, type Chip } from '@/features/calendar/days'
-import { LandingLines, landingSays } from '@/features/calendar/LandingLines'
+import { landingHint } from '@/features/calendar/LandingLines'
 import { PlannedLine, ReleaseLine } from '@/features/calendar/ReleaseLine'
 import type { DropTarget } from '@/features/calendar/useCalendarDrag'
 import { useLandingVerdict } from '@/features/calendar/useLandingVerdict'
@@ -109,7 +109,7 @@ export function AgendaList({
   ]
 
   const dayGroup = (run: Extract<AgendaRun, { kind: 'day' }>) => {
-    const verdict = verdictFor(run.date)
+    const hint = over === run.date ? landingHint(run.date, now, verdictFor(run.date)) : undefined
     const releases = onDays.get(run.date) ?? []
     const planned = ghosts?.get(run.date) ?? []
     const isToday = run.date === now
@@ -187,11 +187,7 @@ export function AgendaList({
           </div>
         )}
 
-        {landingSays(verdict) && (
-          <p className="text-2xs leading-tight text-dim">
-            <LandingLines verdict={verdict} />
-          </p>
-        )}
+        {hint !== undefined && <p className="text-2xs leading-tight text-dim">{hint}</p>}
       </RowContextMenu>
     )
   }

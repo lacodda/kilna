@@ -357,7 +357,7 @@ function PeriodTicks({
     (period) => period !== EMPTY_TICK && !options.some((one) => one.value === period),
   )
   return (
-    <Scroll label={t('catalogue.months')} className="max-h-72" contentClassName="flex flex-col">
+    <Scroll fit label={t('catalogue.months')} className="max-h-72" contentClassName="flex flex-col">
       <CheckList
         options={[
           option(EMPTY_TICK, empty, lists.filter((days) => days.length === 0).length),
