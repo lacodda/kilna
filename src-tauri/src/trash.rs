@@ -541,6 +541,14 @@ const MEMBERS: &str = "members";
 /// trial, unless it has since been pointed somewhere, or is gone.
 const SPENT: &str = "spent";
 
+/// Snapshot key saying the version was its work's current one, and which
+/// version took its place: `{ "by": id or null }` (v0.232).
+///
+/// Being current is a column of the work, so the generic capture cannot see
+/// it. Deleting the current text left its work standing on nothing, and a
+/// restore brought the text back without its place.
+const STOOD: &str = "stood";
+
 /// The tables a harvest is remembered in, by the column naming the trial.
 const SPENT_IN: [&str; 2] = ["work_version", "style_brick"];
 
@@ -684,6 +692,14 @@ fn discard_in(tx: &Connection, entity: Entity, id: &str, minted: &Minted) -> Res
         }
     }
 
+    let stood_on = match entity {
+        Entity::Version => succeed_version(tx, id)?,
+        _ => None,
+    };
+    if let Some((_, by)) = &stood_on {
+        snapshot.insert(STOOD.to_owned(), serde_json::json!({ "by": by }));
+    }
+
     let deletion_id = minted.id().to_owned();
     tx.execute(
         "INSERT INTO deletion (id, profile_id, entity, entity_id, label, origin, reason, snapshot, deleted_at)
@@ -706,8 +722,37 @@ fn discard_in(tx: &Connection, entity: Entity, id: &str, minted: &Minted) -> Res
         &format!("DELETE FROM {} WHERE id = ?1", entity.table()),
         params![id],
     )?;
+    if let Some((work_id, Some(by))) = &stood_on {
+        crate::work::version::stand_on_at(tx, work_id, by, minted.at())?;
+    }
 
     Ok(deletion_id)
+}
+
+/// The work a version is the current text of, and the version that takes its
+/// place: the newest one left in the same role. `None` when the work stands on
+/// another version, which the deletion does not touch.
+fn succeed_version(tx: &Connection, id: &str) -> Result<Option<(String, Option<String>)>> {
+    let current: Option<(String, String)> = tx
+        .query_row(
+            "SELECT w.id, v.role FROM work w JOIN work_version v ON v.id = w.current_version_id
+              WHERE v.id = ?1",
+            params![id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    let Some((work_id, role)) = current else {
+        return Ok(None);
+    };
+    let by = tx
+        .query_row(
+            "SELECT id FROM work_version WHERE work_id = ?1 AND role = ?2 AND id <> ?3
+              ORDER BY revision DESC LIMIT 1",
+            params![work_id, role, id],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(Some((work_id, by)))
 }
 
 /// Move several rows to the trash at once: a gesture that made several rows
@@ -911,6 +956,18 @@ fn restore_in(tx: &Connection, deletion_id: &str) -> Result<()> {
                 params![trial, id],
             )?;
         }
+    }
+
+    // The current text back in its place, unless the person has stood the work
+    // on another version since: only the one that took its place gives way.
+    if let Some(stood) = snapshot.get(STOOD) {
+        let by = stood.get("by").and_then(Value::as_str);
+        tx.execute(
+            "UPDATE work SET current_version_id = ?1
+              WHERE id = (SELECT work_id FROM work_version WHERE id = ?1)
+                AND current_version_id IS ?2",
+            params![entity_id, by],
+        )?;
     }
 
     if let Some(Value::Array(members)) = snapshot.get(MEMBERS) {
