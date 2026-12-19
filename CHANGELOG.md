@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.236.0] - 2026-12-19
+
+### Features
+- Go to any month in two presses
+
 ## [0.235.0] - 2026-12-19
 
 ### Features
