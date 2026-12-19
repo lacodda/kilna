@@ -201,6 +201,28 @@ fn create_in(tx: &Connection, work_id: &str, new: NewVersion, minted: &Minted) -
     Ok(id)
 }
 
+/// The version a work stands on: its current text, when it has one.
+pub fn current_of(conn: &Connection, work_id: &str) -> Result<Option<String>> {
+    Ok(conn
+        .query_row(
+            "SELECT current_version_id FROM work WHERE id = ?1",
+            params![work_id],
+            |row| row.get::<_, Option<String>>(0),
+        )
+        .optional()?
+        .flatten())
+}
+
+/// Stand a work on one of its versions again, when it is still there.
+pub fn stand_on_at(conn: &Connection, work_id: &str, id: &str, at: &str) -> Result<()> {
+    conn.execute(
+        "UPDATE work SET current_version_id = ?2, updated_at = ?3
+          WHERE id = ?1 AND EXISTS (SELECT 1 FROM work_version WHERE id = ?2 AND work_id = ?1)",
+        params![work_id, id, at],
+    )?;
+    Ok(())
+}
+
 /// Whether a new draft of `role` becomes the work's current version when it
 /// asks to: "current" is current of its role. It takes the place of the
 /// current version when that one is of the same role, or when the work has

@@ -17,7 +17,15 @@ pub fn create(conn: &Connection, work_id: &str, new: NewVersion) -> Result<Versi
         act.param("workId", work_id);
         act.json("version", &new)?;
         let minted = act.mint();
+        // The text the work stood on, when the new one takes its place: the
+        // undo gives the work that version back (v0.232).
+        let stood = version::current_of(act, work_id)?;
         let created = version::create_minted(act, work_id, new, minted)?;
+        if let Some(stood) = stood
+            && version::current_of(act, work_id)?.as_deref() != Some(stood.as_str())
+        {
+            act.param("currentBefore", stood);
+        }
         act.journal(
             Record::new("version.created")
                 .param("role", created.role.clone())
