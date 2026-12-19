@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { Frame, FrameView, Framing, WorkPatch } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
+import { openSection } from '@/test/sections'
 import { answersFor, coverOf, IDS, NOW, studio, type Studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
@@ -30,6 +31,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  localStorage.removeItem('kilna.open')
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
@@ -69,6 +71,7 @@ describe('an edit of the frame', () => {
 
   it('sends a switch and a length at once, each over the change before it', async () => {
     const client = await openFrame()
+    await openSection(en.frame.loop)
 
     fireEvent.click(screen.getByRole('checkbox', { name: en.frame.stillCamera }))
     await waitFor(() => expect(sent()).toHaveLength(1))
@@ -84,6 +87,7 @@ describe('an edit of the frame', () => {
 
   it('keeps two switches pressed in a row, the second carrying the first', async () => {
     await openFrame()
+    await openSection(en.frame.loop)
 
     fireEvent.click(screen.getByRole('checkbox', { name: en.frame.stillCamera }))
     fireEvent.click(screen.getByRole('checkbox', { name: en.frame.seamless }))
@@ -95,6 +99,7 @@ describe('an edit of the frame', () => {
   it('shows a length it does not offer as the one chosen', async () => {
     workspace.works.find((work) => work.id === IDS.audio)!.frame.seconds = 5
     await openFrame()
+    await openSection(en.frame.loop)
 
     const length = screen.getByRole('radiogroup', { name: en.frame.length })
     expect(
@@ -110,13 +115,17 @@ describe('an edit of the frame', () => {
 })
 
 describe("the frame's prompts", () => {
-  it('are the three blocks the backend writes, under the shape of the first door', async () => {
+  it('are the three blocks the backend writes, when they are asked for', async () => {
     await openFrame()
 
+    // One line until it is asked for (v0.234): nobody reads it on its way.
+    expect(screen.queryByRole('group', { name: en.frame.prompts })).toBeNull()
+    const line = screen.getByRole('button', { name: en.cover.prompt.show })
     expect(
-      await screen.findByText(en.frame.shape.replace('{{format}}', '16:9')),
+      within(line).getByText('a paper lantern on dark water at dusk, seen from above'),
     ).toBeInTheDocument()
-    const panel = screen.getByLabelText(en.frame.prompts)
+    fireEvent.click(line)
+    const panel = screen.getByRole('group', { name: en.frame.prompts })
     const still = within(panel).getByRole('region', { name: en.frame.prompt.still })
     expect(
       within(still).getByText('a paper lantern on dark water at dusk, seen from above'),
@@ -147,6 +156,8 @@ describe("the frame's prompts", () => {
   it('are asked for again once the frame is saved', async () => {
     const client = await openFrame()
     const before = backend.argsOf('frame_view').length
+    await openSection(en.frame.loop)
+    fireEvent.click(screen.getByRole('button', { name: en.cover.prompt.show }))
 
     const motion = screen.getByRole('textbox', { name: en.frame.motion })
     fireEvent.change(motion, { target: { value: 'the reeds sway' } })
@@ -162,6 +173,7 @@ describe("the frame's prompts", () => {
 describe('where the still comes from', () => {
   it('is the still as written for a frame written before the constructor, until told otherwise', async () => {
     await openFrame()
+    await openSection(en.frame.source.title)
 
     const source = screen.getByRole('radiogroup', { name: en.frame.source.title })
     expect(within(source).getByRole('radio', { name: en.frame.source.own })).toHaveAttribute(
@@ -197,9 +209,11 @@ describe('where the still comes from', () => {
     }))
     workspace.works.find((work) => work.id === IDS.audio)!.frame.built = true
     const { client } = renderApp(`/works/${IDS.audio}/frame`)
+    await openSection(en.frame.ownWords)
     await screen.findByRole('textbox', { name: en.frame.ownWords })
     await settled(client)
 
+    expect(screen.getByText(en.frame.shape.replace('{{format}}', '16:9'))).toBeInTheDocument()
     expect(screen.getByRole('img', { name: en.cover.schemeLabel })).toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: en.frame.still })).toBeNull()
   })
@@ -236,7 +250,7 @@ describe('a frame built from a framed cover (v0.174)', () => {
     Object.assign(work.frame, { built: true, ...frame })
     backend.answer('frame_view', () => BUILT)
     const { client } = renderApp(`/works/${IDS.audio}/frame`)
-    await screen.findByRole('textbox', { name: en.frame.ownWords })
+    await screen.findByRole('region', { name: en.frame.ownWords })
     await settled(client)
     return { client, stored: { ...work.frame } }
   }
@@ -268,7 +282,7 @@ describe('a frame built from a framed cover (v0.174)', () => {
 
   it("takes an accent of its own from the channel's palette, and gives it back", async () => {
     const { client, stored } = await openBuilt()
-    const ground = screen.getByRole('region', { name: en.frame.ground.title })
+    const ground = await openSection(en.frame.ground.title)
     expect(within(ground).getByText(en.frame.ground.accentAsCover)).toBeInTheDocument()
     fireEvent.click(
       within(ground)

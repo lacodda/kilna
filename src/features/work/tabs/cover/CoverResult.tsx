@@ -4,9 +4,10 @@ import { useQuery } from '@tanstack/react-query'
 import { open, save } from '@tauri-apps/plugin-dialog'
 import { Download, ImagePlus, Star, Trash2 } from 'lucide-react'
 import type { Asset, CoverView, Work } from '@/lib/api/types'
-import { assetBytes, chooseCover, detachAsset, fileSrc, savePicture } from '@/lib/api/assets'
+import { assetBytes, chooseCover, detachAsset, savePicture } from '@/lib/api/assets'
 import { sayAlreadyThere } from '@/lib/bring'
 import { composeWithMark } from '@/lib/compose'
+import { CANDIDATE, COVER, isCoverPicture } from '@/lib/coverPictures'
 import { picturesAmong } from '@/lib/drop'
 import { PICTURES } from '@/lib/media'
 import { keys } from '@/lib/query/keys'
@@ -16,27 +17,21 @@ import { say } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Panel, SectionLabel } from '@/components/ui/panel'
-import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from '@/components/ui/preview-card'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
 import { useBringing } from '@/components/useBringing'
+import { ResultShelf } from '@/features/cover/ResultShelf'
 import { PictureViewer } from '@/features/work/tabs/cover/PictureViewer'
-
-/** The kinds a picture of the Cover tab has: the final one, and the rest. */
-const COVER = 'cover'
-const CANDIDATE = 'candidate'
 
 interface Props {
   work: Work
   view: CoverView
-  /** A strip in the constructor's dock (v0.135): one row of pictures that
-   *  scrolls sideways, rather than a grid. */
-  strip?: boolean
 }
 
 /**
  * What came back from the generator: the candidates, and the one chosen -
  * the release's preview, the picture the catalogue, the calendar and the
- * card's header show.
+ * card's header show. One of them is large - the cover, until another is
+ * pressed or has just arrived (v0.234).
  *
  * Three ways in, as a scene's frames have: a file picked, a file dropped
  * from a folder onto the panel, and a picture pasted with Ctrl+V straight
@@ -47,21 +42,21 @@ interface Props {
  * the constructor shows, when the mark goes on that way - the one picture
  * that leaves for the platform.
  */
-export function CoverResult({ work, view, strip = false }: Props) {
+export function CoverResult({ work, view }: Props) {
   const { t } = useTranslation()
   const region = useRef<HTMLDivElement>(null)
   const assets = useQuery(queries.assets(work.id))
   const REFRESHED = [keys.assetsFor(work.id), keys.covers, keys.cardCounts(work.id)] as const
 
-  const pictures = (assets.data ?? []).filter(
-    (asset) => asset.kind === COVER || asset.kind === CANDIDATE,
-  )
+  const pictures = (assets.data ?? []).filter(isCoverPicture)
   // The newest cover is the cover; an older one is a candidate in all but
   // its kind, from before a cover was chosen rather than attached.
   const final = [...pictures].reverse().find((asset) => asset.kind === COVER)
   const candidates = pictures.filter((asset) => asset !== final).reverse()
   // The one looked at full size (v0.173), by id.
   const [viewing, setViewing] = useState<string | null>(null)
+  // The one shown large here.
+  const [shown, setShown] = useState<string | null>(null)
 
   // A picture the space already has comes in no second time: said, or -
   // where the space asks (v0.191) - asked about.
@@ -69,6 +64,9 @@ export function CoverResult({ work, view, strip = false }: Props) {
   const { bring, dialog: twinDialog } = useBringing({
     refresh: REFRESHED,
     onTold: (told, bringing) => {
+      // What has just arrived is what there is to look at.
+      const arrived = told.attached.at(-1)
+      if (arrived !== undefined) setShown(arrived.id)
       if (told.there.length > 0) sayAlreadyThere(told)
       else if (told.attached.length > 0)
         say.ok(
@@ -129,182 +127,87 @@ export function CoverResult({ work, view, strip = false }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [work.id])
 
+  const busy = remove.isPending || choose.isPending
+
   // The variant laid over at export, when the mark goes on that way.
   const laidOver =
     view.mark_box === null
       ? null
       : (view.marks.find((option) => option.id === work.cover.mark.variant) ?? null)
 
+  const pictured = final === undefined ? candidates : [final, ...candidates]
   return (
-    <Panel
-      role="region"
-      aria-label={t('cover.result.title')}
-      className={cn('flex flex-col gap-2', strip ? 'p-2' : 'p-3')}
-    >
-      <header className="flex flex-wrap items-center gap-2">
-        <SectionLabel>{t('cover.result.title')}</SectionLabel>
-        {!strip && <span className="text-2xs text-faint">{t('cover.result.hint')}</span>}
-        {/* In the dock the export stands in the head: the strip is one row. */}
-        {strip && final !== undefined && (
-          <ExportButton work={work} view={view} final={final} mark={laidOver} />
-        )}
-        <Button size="xs" className="ml-auto" onClick={pick} disabled={bring.isPending}>
-          <ImagePlus />
-          {t('cover.result.pick')}
-        </Button>
-      </header>
-      <div
-        ref={region}
+    <div ref={region} className="min-w-0">
+      <Panel
+        role="region"
+        aria-label={t('cover.result.title')}
         className={cn(
-          strip
-            ? 'grid auto-cols-[4.5rem] grid-flow-col gap-2 overflow-x-auto rounded-md p-1'
-            : 'grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2 rounded-md p-1',
+          'flex min-w-0 flex-col gap-2 p-2.5',
           over && 'bg-accent-soft outline-2 outline-dashed outline-accent',
         )}
       >
-        {final !== undefined && (
-          <Picture
-            asset={final}
-            final
-            strip={strip}
-            onOpen={() => setViewing(final.id)}
-            onRemove={() => remove.mutate(final.id)}
-            busy={remove.isPending || choose.isPending}
-          />
-        )}
-        {candidates.map((asset) => (
-          <Picture
-            key={asset.id}
-            asset={asset}
-            final={false}
-            strip={strip}
-            onOpen={() => setViewing(asset.id)}
-            onChoose={() => choose.mutate(asset.id)}
-            onRemove={() => remove.mutate(asset.id)}
-            busy={remove.isPending || choose.isPending}
-          />
-        ))}
+        <header className="flex flex-wrap items-center gap-2">
+          <SectionLabel>{t('cover.result.title')}</SectionLabel>
+          {final !== undefined && (
+            <ExportButton work={work} view={view} final={final} mark={laidOver} />
+          )}
+          <Button size="xs" className="ml-auto" onClick={pick} disabled={bring.isPending}>
+            <ImagePlus />
+            {t('cover.result.pick')}
+          </Button>
+        </header>
+        <ResultShelf
+          pictures={pictured}
+          shown={shown}
+          onShow={setShown}
+          onOpen={setViewing}
+          openLabel={(name) => t('cover.result.open', { name })}
+          mark={(asset) => (asset === final ? t('cover.result.final') : null)}
+          actions={(asset) => (
+            <>
+              {asset !== final && (
+                <Button
+                  size="xs"
+                  variant="soft"
+                  disabled={busy}
+                  onClick={() => choose.mutate(asset.id)}
+                >
+                  <Star aria-hidden />
+                  {t('cover.result.choose')}
+                </Button>
+              )}
+              <Button
+                variant="icon"
+                size="icon-xs"
+                disabled={busy}
+                aria-label={t('cover.result.remove')}
+                title={t('cover.result.remove')}
+                onClick={() => remove.mutate(asset.id)}
+              >
+                <Trash2 />
+              </Button>
+            </>
+          )}
+        />
         <p
           className={cn(
-            'rounded-md border border-dashed border-line-2 text-center text-xs text-faint',
-            strip ? 'flex w-44 items-center px-2 py-1 text-2xs' : 'col-span-full px-3 py-4',
+            'text-center text-xs text-faint',
+            pictured.length === 0 && 'rounded-md border border-dashed border-line-2 px-3 py-6',
           )}
         >
           {t('cover.result.drop')}
         </p>
-      </div>
-      {!strip && final !== undefined && (
-        <ExportButton work={work} view={view} final={final} mark={laidOver} />
-      )}
-      <PictureViewer
-        pictures={final === undefined ? candidates : [final, ...candidates]}
-        current={viewing}
-        finalId={final?.id ?? null}
-        onChange={setViewing}
-        onChoose={(id) => choose.mutate(id)}
-        busy={choose.isPending}
-      />
-      {twinDialog}
-    </Panel>
-  )
-}
-
-function Picture({
-  asset,
-  final,
-  strip,
-  busy,
-  onOpen,
-  onChoose,
-  onRemove,
-}: {
-  asset: Asset
-  final: boolean
-  /** In the dock's strip the thumbnail is small: hovering it shows it large
-   *  (v0.173). */
-  strip: boolean
-  busy: boolean
-  /** Look at it full size. */
-  onOpen: () => void
-  onChoose?: () => void
-  onRemove: () => void
-}) {
-  const { t } = useTranslation()
-  const name = asset.original_name ?? ''
-  // A button, so the picture opens full size from the keyboard as well.
-  const thumbnail = (
-    <Button
-      variant="icon"
-      size={null}
-      onClick={onOpen}
-      aria-label={t('cover.result.open', { name: asset.label ?? name })}
-      className={cn(
-        'relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-md bg-soft p-0',
-        final && 'outline-2 outline-accent',
-      )}
-    >
-      <img
-        src={fileSrc(asset.path)}
-        alt={name}
-        className="size-full object-cover"
-        draggable={false}
-      />
-      {final && (
-        <span className="absolute bottom-1 left-1 rounded-sm bg-accent px-1 text-2xs font-semibold text-on-accent">
-          {t('cover.result.final')}
-        </span>
-      )}
-    </Button>
-  )
-  return (
-    <figure className="flex min-w-0 flex-col gap-1">
-      {strip ? (
-        <PreviewCard>
-          <PreviewCardTrigger delay={250} render={thumbnail} />
-          {/* A shortcut only: the same picture opens full size on a press. */}
-          <PreviewCardPopup size="lg" side="top" className="p-1.5">
-            <img
-              src={fileSrc(asset.path)}
-              alt=""
-              draggable={false}
-              className="max-h-[60vh] w-full rounded-md object-contain"
-            />
-          </PreviewCardPopup>
-        </PreviewCard>
-      ) : (
-        thumbnail
-      )}
-      <figcaption className="flex items-center gap-1">
-        <span
-          className="min-w-0 flex-1 truncate text-2xs text-faint"
-          title={asset.original_name ?? ''}
-        >
-          {asset.label ?? asset.original_name ?? ''}
-        </span>
-        {onChoose !== undefined && (
-          <Button
-            variant="icon"
-            size="icon-xs"
-            disabled={busy}
-            aria-label={t('cover.result.choose')}
-            title={t('cover.result.choose')}
-            onClick={onChoose}
-          >
-            <Star />
-          </Button>
-        )}
-        <Button
-          variant="icon"
-          size="icon-xs"
-          disabled={busy}
-          aria-label={t('cover.result.remove')}
-          title={t('cover.result.remove')}
-          onClick={onRemove}
-        >
-          <Trash2 />
-        </Button>
-      </figcaption>
-    </figure>
+        <PictureViewer
+          pictures={pictured}
+          current={viewing}
+          finalId={final?.id ?? null}
+          onChange={setViewing}
+          onChoose={(id) => choose.mutate(id)}
+          busy={choose.isPending}
+        />
+        {twinDialog}
+      </Panel>
+    </div>
   )
 }
 
@@ -360,7 +263,7 @@ function ExportButton({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" variant="primary" onClick={run} disabled={busy}>
+      <Button size="xs" variant="soft" onClick={run} disabled={busy}>
         <Download />
         {file !== null && box !== null
           ? t('cover.result.exportWithMark')

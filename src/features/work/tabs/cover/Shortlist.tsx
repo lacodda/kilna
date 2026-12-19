@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, ChevronRight, Star } from 'lucide-react'
 import { takeIdea, takeSiblingCover } from '@/lib/api/ideas'
 import type { Cover, CoverBoard } from '@/lib/api/types'
-import { useFolded } from '@/lib/folded'
 import { shortlist } from '@/lib/ideas'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -11,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
+import { Section } from '@/features/cover/Section'
 
 interface Props {
   workId: string
@@ -38,8 +37,7 @@ interface Row {
 /**
  * The shortlist at the top of the constructor (v0.135, FR-07 7.3): every
  * starred idea as a row - where it came from, its headline and a line or two
- * of it - held at the top while the column scrolls, one press to build the
- * cover from it. The one the cover is built from now stands pressed. A long
+ * of it - one press to build the cover from it. The one the cover is built from now stands pressed. A long
  * shortlist is searched.
  *
  * "From a neighbour" (v0.173) lists instead what the publications made from
@@ -47,10 +45,9 @@ interface Row {
  * copied from them - one press to build this cover from one, as on the
  * board.
  *
- * It folds to one line (v0.146): its caption is a switch, and folded it says
- * how many are starred and which the cover is built from. Open, it took a
- * quarter of the column, and on a laptop's screen the choices under it had
- * three rows left. Remembered with the folded sections (`useFolded`).
+ * A section of the column like the others (v0.234), shut to one line that
+ * says how many are starred and which the cover is built from. It was held at
+ * the top while the column scrolled, and took 320 px of a laptop's 482.
  *
  * Nothing when nothing is starred and no neighbour offers anything: the
  * board is one press away above.
@@ -58,7 +55,6 @@ interface Row {
 export function Shortlist({ workId, board, cover }: Props) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
-  const [folded, setFolded] = useFolded('cover.shortlist')
   const [filter, setFilter] = useState<Filter>('star')
   const refreshed = [keys.work(workId), keys.coverBoard(workId), keys.pictures, keys.covers]
   const take = useAppMutation({
@@ -121,42 +117,33 @@ export function Shortlist({ workId, board, cover }: Props) {
   const busy = take.isPending || takeSibling.isPending
 
   return (
-    <div className="sticky top-0 z-10 -mx-3 flex flex-col gap-1.5 border-b border-line bg-raise px-3 py-2">
-      <div className="flex min-w-0 items-center gap-2">
-        <Button
-          variant="icon"
-          size="xs"
-          aria-expanded={!folded}
-          title={folded ? t('cover.unfold') : t('cover.fold')}
-          onClick={() => setFolded(!folded)}
-          className="caption -ml-1 shrink-0 gap-1.5 px-1"
-        >
-          {folded ? <ChevronRight aria-hidden /> : <ChevronDown aria-hidden />}
-          <Star aria-hidden className="size-3 fill-current text-warn" />
-          {t('ideas.shortlist')}
-          <span className="font-mono text-faint">{starred.length}</span>
-        </Button>
-        {folded && built !== undefined && (
-          <span className="min-w-0 flex-1 truncate text-right text-xs text-dim">{built.name}</span>
-        )}
-        {!folded && starred.length > 0 && neighbours.length > 0 && (
+    <Section
+      id="cover.shortlist"
+      title={t('ideas.shortlist')}
+      summary={[starred.length === 0 ? '' : `★ ${String(starred.length)}`, built?.name ?? '']
+        .filter((part) => part !== '')
+        .join(' · ')}
+      actions={
+        starred.length > 0 &&
+        neighbours.length > 0 && (
           <SegmentedControl
             aria-label={t('ideas.shortlistFilter')}
             value={shownFilter}
             onValueChange={(next) => setFilter(next as Filter)}
-            className="ml-auto"
           >
             <Segment value="star" className="px-2 text-xs">
               {t('ideas.filters.star')}
+              <span className="font-mono text-faint">{starred.length}</span>
             </Segment>
             <Segment value="sibling" className="px-2 text-xs">
               {t('ideas.filters.sibling')}
               <span className="font-mono text-faint">{neighbours.length}</span>
             </Segment>
           </SegmentedControl>
-        )}
-      </div>
-      {!folded && rows.length >= SEARCHED_FROM && (
+        )
+      }
+    >
+      {rows.length >= SEARCHED_FROM && (
         <Input
           type="search"
           value={text}
@@ -165,40 +152,38 @@ export function Shortlist({ workId, board, cover }: Props) {
           onChange={(event) => setText(event.target.value)}
         />
       )}
-      {!folded && (
-        <ul
-          aria-label={shownFilter === 'star' ? t('ideas.shortlist') : t('ideas.filters.sibling')}
-          className="flex max-h-56 flex-col gap-1 overflow-y-auto"
-        >
-          {shown.map((row) => (
-            <li key={row.key}>
-              <Button
-                variant="icon"
-                size={null}
-                aria-pressed={row.current}
-                disabled={busy}
-                onClick={() => {
-                  if (!row.current) row.take()
-                }}
-                className={cn(
-                  'w-full flex-col items-start gap-0.5 px-2 py-1.5 text-left font-normal whitespace-normal',
-                  row.current && 'bg-accent-soft',
-                )}
-              >
-                <span className="flex w-full min-w-0 items-baseline gap-2">
-                  <b className="min-w-0 flex-1 truncate text-sm font-semibold text-text">
-                    {row.name}
-                  </b>
-                  <span className="shrink-0 text-2xs text-dim">{row.source}</span>
-                </span>
-                {row.preview !== '' && (
-                  <span className="line-clamp-2 text-xs text-dim">{row.preview}</span>
-                )}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      <ul
+        aria-label={shownFilter === 'star' ? t('ideas.shortlist') : t('ideas.filters.sibling')}
+        className="flex flex-col gap-1"
+      >
+        {shown.map((row) => (
+          <li key={row.key}>
+            <Button
+              variant="icon"
+              size={null}
+              aria-pressed={row.current}
+              disabled={busy}
+              onClick={() => {
+                if (!row.current) row.take()
+              }}
+              className={cn(
+                'w-full flex-col items-start gap-0.5 px-2 py-1.5 text-left font-normal whitespace-normal',
+                row.current && 'bg-accent-soft',
+              )}
+            >
+              <span className="flex w-full min-w-0 items-baseline gap-2">
+                <b className="min-w-0 flex-1 truncate text-sm font-semibold text-text">
+                  {row.name}
+                </b>
+                <span className="shrink-0 text-2xs text-dim">{row.source}</span>
+              </span>
+              {row.preview !== '' && (
+                <span className="line-clamp-2 text-xs text-dim">{row.preview}</span>
+              )}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </Section>
   )
 }

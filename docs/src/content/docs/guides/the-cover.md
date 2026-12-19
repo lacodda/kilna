@@ -72,8 +72,8 @@ among twenty older ones. An agent may put an idea on the board already
 starred, which is the same star as yours and comes off the same way, and may
 propose a cover with no mark. Taking such an idea in removes the mark from
 the publication; taking an idea that names a variant later puts the mark
-back. In the constructor, the shortlist stands over the idea: one press
-builds the cover from another starred idea. An idea taken in brings its
+back. In the constructor, the shortlist is the section over the idea: one
+press builds the cover from another starred idea. An idea taken in brings its
 picture, its frame, its bricks, its accent, its captions and its title's
 colour. The title's words and where the mark sits stay the publication's.
 
@@ -260,14 +260,43 @@ into the prompt as its template says it, in the generator's English; one
 whose words are in the channel's own language is marked, left out, and named
 among the tab's notes until its template is written in the channel's card.
 
-## The constructor's column and dock
+## The constructor's two sides
 
-Since v0.135 the starred ideas stand at the top of the constructor's column
-as a list - where each came from, its headline and a line of it - held there
-while the column scrolls, one press to build the cover from one; a long
-shortlist is searched. Every section folds by its title, and a folded
-section says in one line what is chosen in it; which sections are folded is
-remembered for the whole application, not per work.
+**The left side is what the cover is made of**, one section open at a time
+(v0.234). Every other section is a line: its name and what is chosen in it,
+or a dash when nothing is. Pressing a line opens it and shuts the one before,
+so the whole cover is read from top to bottom without scrolling, and the
+section being worked in has the room. Which one is open is remembered for the
+whole application, not per work: going over ten covers to change their
+lettering, the **Lettering** section is open on each. In **Scene, look and
+optics** a layer with nothing in it is one line too.
+
+The first section is the **shortlist**: the starred ideas - where each came
+from, its headline and a line of it - one press to build the cover from one; a
+long shortlist is searched. Shut, it says how many are starred and the one the
+cover is built from.
+
+**The right side is what the cover gives**, in one scroll. The prompt stands
+over it as one line: **Copy all**, how it begins, whether it changed since it
+was last copied, and the button that has it checked - Studio's action that
+reads the built prompt for contradictions and answers in the chat. Nobody
+reads a prompt on its way to a generator, so its blocks come out only when
+asked for: a press on the line shows them below at their full length, each
+copied on its own, with your own words for it, and another press puts them
+away. When a second prompt letters the title, its copy button is on the line
+beside the first. A cover written before the constructor shows its prompt
+always: it is the field it is written in.
+
+Under the line stand what the prompt leaves out and why, what came back from
+the generator, and the sketch of the frame - the sketch first while there is
+no picture. On a wide window the last two stand side by side.
+
+**What came back** is shown large: the cover, or the picture that has just
+arrived. The others are small beneath it, and a press on one shows it large,
+where it can be made the cover or removed. A press on the large one opens it at
+full size (v0.173), where the arrows walk through them all, **Esc** closes it
+and **Make it the cover** chooses it. Pictures are dropped onto the panel,
+pasted with `Ctrl+V` anywhere in the tab, or picked from disk.
 
 **A cover to redraw** (v0.147). The brush beside the switch marks the
 work's cover as one to redraw - the mark **Cover to redraw** every shipped
@@ -275,9 +304,7 @@ profile has, which the [Catalogue](/kilna/guides/the-catalogue/) filters
 by. While it is raised the tab says **To redraw**; its cross takes the mark
 off once the cover is new.
 
-The shortlist folds the same way (v0.146): folded, it is one line - how many
-are starred and the one the cover is built from. The button at the end of
-the Ideas and Constructor switch gives the constructor the whole window, as
+The button at the end of the Ideas and Constructor switch gives the constructor the whole window, as
 the text editor's does; **Esc** brings it back to the card, with everything
 in it as it was.
 
@@ -292,18 +319,10 @@ The **Lettering** section says everything about the words in one place: the
 title, where it goes and at what depth, whether a second prompt letters it
 and whether its room is kept, its colour, and the typeface.
 
-**From neighbours** (v0.173). Over the shortlist a switch lists, instead of
+**From neighbours** (v0.173). In the shortlist a switch lists, instead of
 the starred ideas, what the publications made from the same song offer:
 their covers not yet copied here and the ideas already copied from them -
 one press builds this cover from one, as on the board.
-
-A dock under the column stands however far it is scrolled: **Copy all**,
-the second prompt, when the prompt was copied and whether it changed since,
-**Check the cover prompt** - Studio's action that reads the built prompt for
-contradictions and answers in the chat - and what came back, as a strip of
-pictures to drop, paste or pick into. Hovering a picture of the strip shows
-it large; pressing it opens it at full size (v0.173), where the arrows walk
-the strip, **Esc** closes it and **Make it the cover** chooses it.
 
 ## Layers and contracts
 
@@ -434,13 +453,17 @@ gives the frame its own ground, from the channel's palette or the
 dictionary, taken as a palette or flat. Each stays the cover's until you
 change it here. A ground of its own makes the frame's bricks its own,
 because the bricks are kept as one set. **As the cover** gives all three
-back. Every section of the tab folds to a one-line summary of what is chosen
-in it.
+back.
+
+The tab is laid out as the cover's is (v0.234): one section open on the left,
+the others a line each; on the right the prompt as one line with its copy
+buttons - all of it, and the loop on its own, which is a message apart - and
+under it, in one scroll, the sketch of the frame and what came back.
 
 What came back for the frame can be picked from disk, dropped from a folder
-onto the strip, or pasted with Ctrl+V anywhere in the tab. Hovering a result
-shows it large, and a loop plays there. A press opens it full size, and a
-loop plays with its controls, over and over. See
+onto its panel, or pasted with Ctrl+V anywhere in the tab. It is shown large,
+and a loop plays there. A press opens it full size, and a loop plays with its
+controls, over and over. See
 [ADR 0093](https://github.com/lacodda/kilna/blob/main/docs/adr/0093-a-frame-says-none-a-scene-stages-itself-a-parcel-names-its-bricks.md).
 
 ## Movements in the loop
@@ -460,9 +483,8 @@ the camera says so while the camera holds still, and the frame says why it
 is left out with the one change that lets it in. The frame's layout uses the
 same list, scales and **No subject** as the cover; **Own bricks** gives the
 frame its own style and layers, starting from a copy of the cover's, and
-switching it off draws the frame in the cover's again. A dock under the
-prompts copies all three blocks at once and keeps what came back - a still
-or an mp4 loop - among the work's files.
+switching it off draws the frame in the cover's again. What came back - a
+still or an mp4 loop - is kept among the work's files.
 
 ## A scene of a clip
 

@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { Asset, Cover, CoverView, IdeaCard, Scheme, WorkPatch } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
+import { openSection } from '@/test/sections'
 import { answersFor, coverOf, IDS, NOW, studio, type Studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
@@ -95,14 +96,16 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  localStorage.removeItem('kilna.open')
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
-async function openCover(workId: string) {
+async function openCover(workId: string, section?: string) {
   const { client } = renderApp(`/works/${workId}/cover`)
   await screen.findByRole('region', { name: en.cover.idea.title })
   await settled(client)
+  if (section !== undefined) await openSection(section)
 }
 
 /** The covers the window sent, oldest first. */
@@ -131,7 +134,7 @@ describe('a cover written by hand', () => {
 describe('the constructor', () => {
   it('sets the frame a layout starts from when one is picked', async () => {
     backend.answer('cover_view', () => builtView())
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.cover.framing.title)
 
     fireEvent.click(screen.getByRole('button', { name: en.cover.layout.emblemRight }))
 
@@ -197,7 +200,7 @@ describe('the constructor', () => {
     backend.answer('cover_view', () =>
       builtView({ palette: [{ id: 'fact-pink', name: 'Hot pink', color: '#FF2E63' }] }),
     )
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.cover.ground.title)
 
     expect(screen.getByRole('list', { name: en.cover.accent.fromChannel })).toBeInTheDocument()
     fireEvent.click(
@@ -219,7 +222,7 @@ describe('the constructor', () => {
 
   it('remembers a detail switched off on this cover, the channel keeping its own', async () => {
     backend.answer('cover_view', () => builtView())
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.cover.details.title)
 
     fireEvent.click(screen.getByRole('switch', { name: 'A cat hides in the picture' }))
 
@@ -272,7 +275,15 @@ describe('the result', () => {
     await openCover(IDS.audio)
 
     const result = await screen.findByRole('region', { name: en.cover.result.title })
+    // The cover is the one shown large; the other is a press away from it
+    // (v0.234), and is made the cover once it has been looked at.
+    const large = (name: string) => en.cover.result.open.replace('{{name}}', name)
     expect(await within(result).findByText(en.cover.result.final)).toBeInTheDocument()
+    expect(within(result).getByRole('button', { name: large('first.png') })).toBeInTheDocument()
+    expect(within(result).queryByRole('button', { name: en.cover.result.choose })).toBeNull()
+
+    fireEvent.click(within(result).getByRole('button', { name: 'second.png' }))
+    expect(within(result).getByRole('button', { name: large('second.png') })).toBeInTheDocument()
     fireEvent.click(within(result).getByRole('button', { name: en.cover.result.choose }))
 
     await waitFor(() => expect(backend.argsOf('choose_cover')).toEqual([{ id: 'second' }]))
@@ -345,7 +356,7 @@ describe('the title and the ground', () => {
   it('sends the corner a title goes to and the depth it stands at', async () => {
     framed()
     backend.answer('cover_view', () => builtView())
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.cover.lettering.title)
 
     fireEvent.click(screen.getByRole('radio', { name: en.cover.place.bottomRight }))
     await waitFor(() => expect(sent()).toHaveLength(1))
@@ -363,7 +374,7 @@ describe('the title and the ground', () => {
   it('shuts the depth behind the subject on a picture of nobody', async () => {
     framed({ staging: { subject: 'none', disc: false, ground: 'palette' } })
     backend.answer('cover_view', () => builtView())
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.cover.lettering.title)
 
     expect(screen.getByRole('radio', { name: en.cover.depth.back })).toHaveAttribute(
       'data-disabled',
@@ -375,7 +386,7 @@ describe('the title and the ground', () => {
     backend.answer('cover_view', () =>
       builtView({ palette: [{ id: 'fact-gold', name: 'Gold', color: '#D4AF37' }] }),
     )
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.cover.lettering.title)
 
     fireEvent.click(screen.getByRole('radio', { name: en.cover.titleColour.colour }))
     await waitFor(() => expect(sent()).toHaveLength(1))
@@ -396,7 +407,7 @@ describe('the title and the ground', () => {
     backend.answer('cover_view', () =>
       builtView({ palette: [{ id: 'fact-teal', name: 'Deep teal', color: '#0F4C5C' }] }),
     )
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.cover.ground.title)
 
     fireEvent.click(
       within(screen.getByRole('list', { name: en.cover.ground.fromChannel })).getByRole('button', {
@@ -418,7 +429,7 @@ describe('the title and the ground', () => {
       id: 'brick-preset',
       ...(brick as object),
     }))
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.cover.framing.title)
 
     fireEvent.click(screen.getByRole('button', { name: en.cover.framing.savePreset }))
     fireEvent.change(screen.getByRole('textbox', { name: en.cover.framing.presetName }), {
@@ -446,7 +457,7 @@ describe('the title and the ground', () => {
         ],
       }),
     )
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.cover.framing.title)
 
     expect(screen.getByRole('button', { name: 'Pier at night' })).toHaveAttribute(
       'aria-pressed',
@@ -474,7 +485,7 @@ describe('the title and the ground', () => {
         ],
       }),
     )
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.cover.framing.title)
 
     expect(await screen.findByRole('button', { name: 'Dead centre' })).toBeVisible()
     expect(screen.queryByRole('button', { name: 'stored name' })).toBeNull()
@@ -529,7 +540,7 @@ describe('the title and the ground', () => {
       ],
     }))
     backend.answer('take_sibling_cover', () => workspace.works.find((one) => one.id === IDS.audio))
-    await openCover(IDS.audio)
+    await openCover(IDS.audio, en.ideas.shortlist)
 
     fireEvent.click(
       await screen.findByRole('radio', { name: new RegExp(en.ideas.filters.sibling) }),
@@ -570,10 +581,7 @@ describe('room for the constructor', () => {
     from_title: null,
   })
 
-  beforeEach(() => localStorage.removeItem('kilna.folded'))
-  afterEach(() => localStorage.removeItem('kilna.folded'))
-
-  it('folds the shortlist to one line naming the idea the cover is built from', async () => {
+  it('keeps one section open, and shuts the shortlist to the idea the cover is built from', async () => {
     const cover = workspace.works.find((one) => one.id === IDS.audio)!.cover
     backend.answer('cover_board', () => ({
       format: '16:9',
@@ -584,16 +592,38 @@ describe('room for the constructor', () => {
       siblings: [],
     }))
     await openCover(IDS.audio)
-    expect(await screen.findByRole('list', { name: en.ideas.shortlist })).toBeInTheDocument()
-
-    fireEvent.click(
-      screen.getByRole('button', { name: new RegExp(en.ideas.shortlist), expanded: true }),
-    )
-
+    const shortlist = await screen.findByRole('region', { name: en.ideas.shortlist })
+    expect(within(shortlist).getByText('★ 2 · Lanterns at dawn')).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: en.ideas.shortlist })).toBeNull()
-    expect(screen.getByText('Lanterns at dawn')).toBeInTheDocument()
-    expect(screen.queryByText('A pier at night')).toBeNull()
-    expect(localStorage.getItem('kilna.folded')).toContain('cover.shortlist')
+    // The idea is the section open until another is.
+    expect(screen.getByRole('textbox', { name: en.cover.idea.title })).toBeInTheDocument()
+
+    await openSection(en.ideas.shortlist)
+    expect(screen.getByRole('list', { name: en.ideas.shortlist })).toBeInTheDocument()
+    expect(screen.getByText('A pier at night')).toBeInTheDocument()
+    // Opening it shut the one before, which says what is written in it.
+    expect(screen.queryByRole('textbox', { name: en.cover.idea.title })).toBeNull()
+    expect(localStorage.getItem('kilna.open')).toContain('cover.shortlist')
+  })
+
+  it('is one line of the prompt until it is asked for, and one scroll with the result', async () => {
+    backend.answer('cover_view', () => builtView())
+    await openCover(IDS.audio)
+    expect(screen.getByText('FRAME: a wide 16:9 cover.')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: en.cover.prompt.part.negative })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: en.cover.prompt.show }))
+    const negative = screen.getByRole('region', { name: en.cover.prompt.part.negative })
+    expect(within(negative).getByText('No watermark.')).toBeInTheDocument()
+    // In the same scroll as what came back, with no region of its own.
+    const scroll = negative.closest('[class~="@container"]')
+    expect(scroll).not.toBeNull()
+    expect(
+      screen.getByRole('region', { name: en.cover.result.title }).closest('[class~="@container"]'),
+    ).toBe(scroll)
+
+    fireEvent.click(screen.getByRole('button', { name: en.cover.prompt.hide }))
+    expect(screen.queryByRole('region', { name: en.cover.prompt.part.negative })).toBeNull()
   })
 
   it('takes the whole window and comes back on Escape', async () => {

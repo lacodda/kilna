@@ -49,6 +49,11 @@ figure; light grounds" - for whoever picks styles for a picture. The cover's
 idea generator reads it. It is not the steer: the steer is about how a style
 is described, this is about when it is the right one.
 
+An open style shows its description first (v0.234) - it is what a style is
+opened for, to copy or to correct - then the pictures it was written from, its
+palette and its type. A background or an accent is its colour, so the colour
+comes first there.
+
 ## What a style is made of
 
 A type decides what its styles are made of, and so what their card shows:

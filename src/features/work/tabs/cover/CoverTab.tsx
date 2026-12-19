@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Maximize2, Minimize2 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import type { Work } from '@/lib/api/types'
+import { useOneOpen } from '@/lib/folded'
 import { queries } from '@/lib/query/queries'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
@@ -14,8 +15,9 @@ import { Loaded } from '@/components/Loaded'
 import { ReleaseMetaStatus } from '@/features/work/ReleaseMetaStatus'
 import { ConceptColumn } from '@/features/work/tabs/cover/ConceptColumn'
 import { CoverProblems, CoverReferences } from '@/features/work/tabs/cover/CoverNotes'
-import { CoverPrompts, PromptDock } from '@/features/work/tabs/cover/CoverPrompts'
+import { CoverPromptBar, CoverPrompts } from '@/features/work/tabs/cover/CoverPrompts'
 import { CoverResult } from '@/features/work/tabs/cover/CoverResult'
+import { isCoverPicture } from '@/lib/coverPictures'
 import { CoverStage } from '@/features/work/tabs/cover/CoverStage'
 import { IdeaBoard } from '@/features/work/tabs/cover/IdeaBoard'
 import { Stage } from '@/features/work/tabs/versions/Stage'
@@ -62,7 +64,11 @@ export function CoverTab({ work }: Props) {
   const edit = useCoverEdit(work)
   const cover = useQuery(queries.coverView(work.id, format))
   const board = useQuery(queries.coverBoard(work.id))
+  const pictured = (useQuery(queries.assets(work.id)).data ?? []).some(isCoverPicture)
   const [staged, setStaged] = useState(false)
+  const [openPart, setOpenPart] = useOneOpen('cover.made', null)
+  const promptShown = openPart === 'prompt'
+  const showPrompt = (shown: boolean) => setOpenPart(shown ? 'prompt' : null)
 
   const stageButton = (
     <Button
@@ -93,52 +99,56 @@ export function CoverTab({ work }: Props) {
           }}
         />
       </div>
-      {/* Bound: the prompt runs to thousands of characters, and its
-          panel scrolls inside rather than taking the preview above it
-          off the screen (`CoverPrompts`). */}
-      {/* The made column over a dock that stands (v0.135, FR-07 7.3):
-          the prompt to copy and what came back stay at hand however
-          far the column above is scrolled. */}
+      {/* One line of the prompt that stands, and one scroll under it
+          (v0.234): what the cover looks like and what came back. */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-        <Scroll
-          label={t('cover.made')}
-          bound
-          className="min-h-0 min-w-0 flex-1"
-          contentClassName="flex flex-col gap-2.5"
-        >
-          <Loaded query={cover} skeleton={<SkeletonList rows={4} secondary={false} />} plain>
-            {(data) => (
+        <Loaded query={cover} skeleton={<SkeletonList rows={4} secondary={false} />} plain fill>
+          {(data) => {
+            // Words written by hand are the prompt: there is no reading it
+            // apart from writing it.
+            const shown = promptShown || !data.built
+            return (
               <>
-                <CoverStage view={data} mark={work.cover.mark} onFormat={setFormat} />
-                <CoverProblems
-                  problems={data.problems}
-                  onFix={(fix) => edit.change((cover) => fixCover(cover, fix))}
+                <CoverPromptBar
+                  cover={work.cover}
+                  view={data}
+                  change={edit.change}
+                  workId={work.id}
+                  kind={work.kind}
+                  shown={shown}
+                  onShown={data.built ? showPrompt : undefined}
                 />
-                <CoverPrompts cover={work.cover} view={data} change={edit.change} />
-                <CoverReferences references={data.references} />
+                <Scroll
+                  label={t('cover.made')}
+                  className="min-h-0 min-w-0 flex-1"
+                  contentClassName="@container flex flex-col gap-2.5 p-0.5"
+                >
+                  <CoverProblems
+                    problems={data.problems}
+                    onFix={(fix) => edit.change((cover) => fixCover(cover, fix))}
+                  />
+                  {shown && <CoverPrompts cover={work.cover} view={data} change={edit.change} />}
+                  {/* A picture that came back is what there is to look at,
+                      and goes first; until there is one, the sketch is. */}
+                  <div className="grid items-start gap-2.5 @4xl:grid-cols-2">
+                    {pictured && <CoverResult key="result" work={work} view={data} />}
+                    <CoverStage
+                      key="stage"
+                      view={data}
+                      mark={work.cover.mark}
+                      onFormat={setFormat}
+                    />
+                    {!pictured && <CoverResult key="result" work={work} view={data} />}
+                  </div>
+                  {/* A picture generator's command (v0.158): its pictures land
+                      beside the cover, to choose from. */}
+                  <PluginBar target="cover" id={work.id} />
+                  <CoverReferences references={data.references} />
+                </Scroll>
               </>
-            )}
-          </Loaded>
-        </Scroll>
-        {cover.data !== undefined && (
-          <div
-            role="group"
-            aria-label={t('cover.dock')}
-            className="flex shrink-0 flex-col gap-2 border-t border-line pt-2"
-          >
-            <PromptDock
-              cover={work.cover}
-              view={cover.data}
-              change={edit.change}
-              workId={work.id}
-              kind={work.kind}
-            />
-            {/* A picture generator's command (v0.158): its pictures land
-                beside the cover, to choose from. */}
-            <PluginBar target="cover" id={work.id} />
-            <CoverResult work={work} view={cover.data} strip />
-          </div>
-        )}
+            )
+          }}
+        </Loaded>
       </div>
     </div>
   )

@@ -8,15 +8,13 @@ import { useAssistant } from '@/lib/useAssistant'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import type { Cover, CoverPrompts as Prompts, CoverView } from '@/lib/api/types'
 import { formatStamp } from '@/lib/format'
-import { cn } from '@/lib/utils'
 import { say } from '@/lib/toast'
 import { sayCopyFailed } from '@/lib/copyFailure'
 import type { CopyFailure } from '@/components/ui/copy-button'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/copy-button'
 import { Panel } from '@/components/ui/panel'
-import { Switch } from '@/components/ui/switch'
-import { BOUND, Scroll } from '@/components/Scroll'
+import { PromptBar } from '@/features/cover/PromptBar'
 import { DraftText } from '@/features/cover/Section'
 
 type Part = 'picture' | 'negative' | 'typography'
@@ -52,15 +50,14 @@ export function CoverPrompts({ cover, view, disabled, change }: Props) {
   const { copied } = useCopied(view, change)
 
   return (
-    // As tall as the column at most (`BOUND`): the blocks scroll between a
-    // head that stands - the copy of all of them is in the dock below the
-    // column (v0.135) - whatever the length of the prompt.
-    <Panel className={cn('grid min-w-0 grid-rows-[auto_minmax(0,1fr)]', BOUND)}>
+    // At its full length, in the column's own scroll: it is here because it
+    // was asked for (`PromptBar`), and a box in a box is read through a slot.
+    <Panel className="flex min-w-0 flex-col">
       <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
         <b className="text-sm font-semibold">{t('cover.prompt.title')}</b>
         <span className="text-2xs text-faint">{t('cover.prompt.hint')}</span>
       </header>
-      <Scroll label={t('cover.prompt.title')} contentClassName="flex flex-col gap-3 p-3">
+      <div className="flex flex-col gap-3 p-3">
         {!view.built && <p className="text-xs text-dim">{t('cover.prompt.byHand')}</p>}
         {parts.map((part) => {
           const text = prompts[part] ?? ''
@@ -109,7 +106,7 @@ export function CoverPrompts({ cover, view, disabled, change }: Props) {
             onCommit={(typography) => change((c) => ({ ...c, typography }))}
           />
         )}
-      </Scroll>
+      </div>
     </Panel>
   )
 }
@@ -143,18 +140,24 @@ function useCopied(view: CoverView, change: (patch: (cover: Cover) => Cover) => 
 }
 
 /**
- * The prompt's part of the constructor's dock (v0.135, FR-07 7.3): copy all
- * of it, letter the title by a second prompt, and how fresh the prompt is -
- * when it was last copied, and whether it changed since.
+ * The prompt's line over the constructor (v0.135, FR-07 7.3): copy all of it,
+ * and how fresh it is - when it was last copied, and whether it changed
+ * since. Since v0.234 the prompt itself is behind it until asked for.
  */
-export function PromptDock({
+export function CoverPromptBar({
   cover,
   view,
-  disabled,
   change,
   workId,
   kind,
-}: Props & { workId: string; kind: string }) {
+  shown,
+  onShown,
+}: Omit<Props, 'disabled'> & {
+  workId: string
+  kind: string
+  shown: boolean
+  onShown?: (shown: boolean) => void
+}) {
   const { t } = useTranslation()
   const { copied, whole } = useCopied(view, change)
   // The profile's action that reads this prompt for contradictions, found by
@@ -175,60 +178,48 @@ export function PromptDock({
       assistant.open(started.chatId)
     },
   })
+  const lettering = view.prompts.typography
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button
-        variant="primary"
-        size="sm"
-        disabled={whole === ''}
-        onClick={() => {
-          navigator.clipboard.writeText(whole).then(
-            () => {
-              copied(true)
-              say.ok(t('cover.copied'))
-            },
-            () => copied(false),
-          )
-        }}
-      >
-        {t('cover.prompt.copyAll')}
-      </Button>
+    <PromptBar
+      whole={whole}
+      apart={
+        lettering === null ? [] : [{ label: t('cover.prompt.part.typography'), text: lettering }]
+      }
+      shown={shown}
+      onShown={onShown}
+      onCopied={() => copied(true)}
+    >
+      {cover.sent !== null &&
+        (view.sent_differs ? (
+          <span
+            className="flex items-center gap-1 text-2xs text-warn"
+            title={t('cover.prompt.sent', { time: formatStamp(cover.sent.at) })}
+          >
+            <AlertTriangle aria-hidden className="size-3" />
+            {t('cover.prompt.changedSince')}
+          </span>
+        ) : (
+          <span
+            className="text-2xs text-good"
+            title={t('cover.prompt.sent', { time: formatStamp(cover.sent.at) })}
+          >
+            {t('cover.prompt.fresh')}
+          </span>
+        ))}
       {check !== undefined && view.built && (
+        // An icon: its words took the line a second row.
         <Button
-          size="sm"
+          size="icon-sm"
           variant="soft"
           disabled={start.isPending || whole === ''}
+          aria-label={sayLabel(check.label)}
+          title={sayLabel(check.label)}
           onClick={() => start.mutate(check.key)}
         >
           <ScanSearch aria-hidden />
-          {sayLabel(check.label)}
         </Button>
       )}
-      {view.built && (
-        <Switch
-          checked={cover.lettering.apart}
-          disabled={disabled}
-          onCheckedChange={(apart) =>
-            change((c) => ({ ...c, lettering: { ...c.lettering, apart } }))
-          }
-        >
-          {t('cover.prompt.apart')}
-        </Switch>
-      )}
-      {cover.sent !== null && (
-        <span className="text-2xs text-faint">
-          {t('cover.prompt.sent', { time: formatStamp(cover.sent.at) })}
-        </span>
-      )}
-      {view.sent_differs ? (
-        <span className="flex items-center gap-1 text-2xs text-warn">
-          <AlertTriangle aria-hidden className="size-3" />
-          {t('cover.prompt.changedSince')}
-        </span>
-      ) : (
-        cover.sent !== null && <span className="text-2xs text-good">{t('cover.prompt.fresh')}</span>
-      )}
-    </div>
+    </PromptBar>
   )
 }
 
