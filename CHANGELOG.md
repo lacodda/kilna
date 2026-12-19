@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.240.0] - 2026-12-19
+
+### Bug Fixes
+- Say where a trial's command stands, and put the sign-in first
+
+### Documentation
+- Point to the Suno plugin where takes are told of
+
+### Features
+- Bring a kept take into the work's folder
+- Let a plugin sign in to the service it works at
+
+### Testing
+- Name the step that carries a file into a work's folder
+
 ## [0.239.0] - 2026-12-19
 
 ### Features
