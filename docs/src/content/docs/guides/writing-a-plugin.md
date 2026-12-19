@@ -367,7 +367,8 @@ cost money at its service is not lost when the window closes.
   trial keeps it as the link the trial was judged by.
 - `files` are the files already made, for a take that has them. The window
   plays their sound where the plugin left them, one take at a time, and kilna
-  copies the one kept. Leave them where they are until then.
+  moves the kept take's files into the work's folder (v0.240), or copies them
+  onto the trial. Leave them where they are until then.
 - `fetch` says the take is only at the service. It is handed back as it was
   given when the take is kept: kilna runs the same command again with
   `"fetch": …` in the invocation, and the run returns the take's `files`
@@ -381,8 +382,9 @@ Each take's `seconds` is held against the work's own `duration` field with the
 ±45 s corridor the matcher uses: inside it, a green mark; outside, a warning.
 
 Kept on a work, a take is kept as a run's answer is: its `meta` merged, with
-what the fetch returned over it, and its first file inside the work's folder
-becomes the finished one. Kept on a trial, its files become the trial's
+what the fetch returned over it, its files are moved into the work's folder
+under the work's name, and the first of them becomes the finished one. They may
+lie anywhere: your `data` folder is the place for them. Kept on a trial, its files become the trial's
 takes. Either way the take stays listed as kept. Offering and keeping are not
 undone with Ctrl+Z: what the service spent cannot be taken back. Letting a
 take go is undone.

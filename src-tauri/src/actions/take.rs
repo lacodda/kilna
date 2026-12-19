@@ -74,12 +74,15 @@ pub struct Kept {
     pub files: Vec<String>,
     /// The one of them that is now the work's finished file, when one is.
     pub finished: Option<String>,
+    /// The first that stayed where its plugin left it, when the work can have
+    /// no folder to take it or the file would not move.
+    pub outside: Option<String>,
 }
 
 /// Keep a take with its files, those it came with or those just fetched for
 /// it: on a work, its fields merged - with what the fetch said over them -
-/// and its first file in the work's folder the finished one, as a run's
-/// answer is kept; on a trial, its files the trial's takes. One unit: the
+/// its files moved into the work's folder (v0.240) and the first of them the
+/// finished one, as a run's answer is kept; on a trial, its files the trial's takes. One unit: the
 /// take is kept with all of that, or none of it is.
 pub fn keep(
     conn: &Connection,
@@ -93,7 +96,7 @@ pub fn keep(
         if found.kept_at.is_some() {
             return Err(Error::refused("take.keptAlready").param("label", found.label));
         }
-        let (files, finished) = match found.trial_id.as_deref() {
+        let (files, finished, outside) = match found.trial_id.as_deref() {
             Some(trial_id) => {
                 let mut attached = Vec::new();
                 for file in &files {
@@ -109,15 +112,16 @@ pub fn keep(
                     )?;
                     attached.push(asset.path);
                 }
-                (attached, None)
+                (attached, None, None)
             }
             None => {
                 let mut meta = found.meta.clone();
                 meta.extend(fetched.clone());
                 super::plugin::keep(conn, Target::Work, &found.work_id, &meta)?;
-                let files = super::plugin::own_names(conn, &found.work_id, files)?;
+                let (files, outside) =
+                    super::media::bring_home(conn, media, &found.work_id, files)?;
                 let finished = super::plugin::keep_files(conn, &found.work_id, &files)?;
-                (files, finished)
+                (files, finished, outside)
             }
         };
         let take = gesture(conn, "take.keep", |act| {
@@ -139,6 +143,7 @@ pub fn keep(
             take,
             files,
             finished,
+            outside,
         })
     })
 }
@@ -251,6 +256,82 @@ mod tests {
             take::get(&conn, &made[1].id).unwrap(),
             Some(made[1].clone())
         );
+    }
+
+    /// A take's files lie where its plugin left them; kept, they are the
+    /// work's: in its folder, under its name, the first of them finishing it.
+    #[test]
+    fn a_take_kept_moves_into_the_works_folder_and_finishes_it() {
+        let (conn, profile_id, media) = fixtures::workspace_with_media();
+        let root = tempfile::tempdir().unwrap();
+        crate::folder::set_root(
+            &conn,
+            &profile_id,
+            Some(&root.path().to_string_lossy()),
+            "2030-01-01T00:00:00.000Z",
+        )
+        .unwrap();
+        let work = fixtures::song(&conn, &profile_id, "Harbour lights");
+        let made = offer(&conn, offered(&work.id, None, &["a", "b"])).unwrap();
+        let left = tempfile::tempdir().unwrap();
+        let fetched = |names: &[&str]| -> Vec<String> {
+            names
+                .iter()
+                .map(|name| {
+                    fixtures::file(left.path(), name)
+                        .to_string_lossy()
+                        .into_owned()
+                })
+                .collect()
+        };
+
+        let files = fetched(&["clip-7f3a.mp3", "clip-7f3a.wav", "words.json"]);
+        let kept = keep(&conn, media.path(), &made[0].id, files.clone(), &Map::new()).unwrap();
+        let names: Vec<_> = kept
+            .files
+            .iter()
+            .map(|file| Path::new(file).file_name().unwrap().to_string_lossy())
+            .collect();
+        assert_eq!(
+            names,
+            ["Harbour lights.mp3", "Harbour lights.wav", "words.json"]
+        );
+        assert!(kept.files.iter().all(|file| Path::new(file).is_file()));
+        assert!(files.iter().all(|file| !Path::new(file).exists()));
+        assert_eq!(kept.finished.as_ref(), kept.files.first());
+        assert_eq!(kept.outside, None);
+
+        // The second take does not write over the first, and is the choice now.
+        let files = fetched(&["clip-91bc.mp3"]);
+        let kept = keep(&conn, media.path(), &made[1].id, files, &Map::new()).unwrap();
+        assert!(kept.files[0].ends_with("Harbour lights (2).mp3"));
+        let now = crate::work::get(&conn, &work.id).unwrap().unwrap();
+        assert_eq!(now.file.as_deref(), Some("Harbour lights (2).mp3"));
+    }
+
+    /// A space that keeps no files on disk still keeps the take, and says
+    /// where its file was left.
+    #[test]
+    fn a_take_with_no_folder_to_go_to_is_kept_where_it_lies() {
+        let (conn, profile_id, media) = fixtures::workspace_with_media();
+        let work = fixtures::song(&conn, &profile_id, "Harbour lights");
+        let made = offer(&conn, offered(&work.id, None, &["a"])).unwrap();
+        let left = tempfile::tempdir().unwrap();
+        let file = fixtures::file(left.path(), "clip.mp3")
+            .to_string_lossy()
+            .into_owned();
+        let kept = keep(
+            &conn,
+            media.path(),
+            &made[0].id,
+            vec![file.clone()],
+            &Map::new(),
+        )
+        .unwrap();
+        assert!(kept.take.kept_at.is_some());
+        assert_eq!(kept.outside.as_deref(), Some(file.as_str()));
+        assert_eq!(kept.finished, None);
+        assert!(Path::new(&file).is_file());
     }
 
     /// A trial's take kept brings its file in as the trial's take.

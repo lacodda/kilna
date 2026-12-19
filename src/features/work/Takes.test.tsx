@@ -57,6 +57,7 @@ function show(takes: Take[]) {
       take: { ...takes.find((one) => one.id === id), kept_at: NOW },
       files: ['C:/Month/Harbour.mp3'],
       finished: 'C:/Month/Harbour.mp3',
+      outside: null,
     }),
     dismiss_take: () => null,
   })
@@ -110,6 +111,22 @@ describe('the takes offered on a work', () => {
     fireEvent.click(within(row).getByRole('button', { name: 'Fetch and keep · 1 downloads' }))
     await vi.waitFor(() => expect(backend.argsOf('keep_take')).toHaveLength(1))
     expect(backend.argsOf('keep_take')[0]).toMatchObject({ id: 'take-Take 1' })
+  })
+
+  // A work with no folder keeps the take, and the person is told where its
+  // file is (v0.240).
+  it('says where the file was left when the work has no folder to take it', async () => {
+    const backend = show([take('Take 1', { files: ['C:/data/clip.mp3'] })])
+    backend.answer('keep_take', () => ({
+      take: take('Take 1', { kept_at: NOW }),
+      files: ['C:/data/clip.mp3'],
+      finished: null,
+      outside: 'C:/data/clip.mp3',
+    }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Keep' }))
+    expect(
+      await screen.findByText('Its file stays where the plugin left it: C:/data/clip.mp3'),
+    ).toBeInTheDocument()
   })
 
   it('keeps no button on a take kept already, and lets a waiting one go', async () => {

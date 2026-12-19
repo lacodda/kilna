@@ -838,8 +838,11 @@ says _2 takes waiting_ and opens them again.
 
 Each take shows how long it plays against the work's own length, with a green
 mark inside ±45 s and a warning outside it. It has a player when its sound is
-here, and **Open** when it is heard at the generator's site. **Keep** copies it
-into the work's folder and makes it the finished file. A take that is only at
+here, and a way to the generator's site when it is heard there. **Keep** moves
+it into the work's folder under the work's name and makes it the finished file;
+a picture among its files joins the covers to choose from (v0.240). Where the
+work can have no folder, the take is kept all the same and kilna says where its
+file was left. A take that is only at
 the service says what bringing it here spends - **Fetch and keep · 1
 downloads** - and fetches it first. The fetch can be stopped while it runs.
 **Let go** drops a take, and Ctrl+Z brings it back. Offering and keeping are

@@ -13,4 +13,9 @@ files: Array<string>,
 /**
  * The one of them that is now the work's finished file, when one is.
  */
-finished: string | null, };
+finished: string | null, 
+/**
+ * The first that stayed where its plugin left it, when the work can have
+ * no folder to take it or the file would not move.
+ */
+outside: string | null, };

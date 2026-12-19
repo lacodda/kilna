@@ -94,6 +94,13 @@ function TakeRow({
     failure: 'takes.keepFailed',
     refresh: [...refresh, keys.pluginQuotas],
     onSuccess: (done) => {
+      if (done.outside !== null) {
+        say.warn(
+          t('takes.kept', { label: take.label }),
+          t('takes.keptOutside', { path: done.outside }),
+        )
+        return
+      }
       say.ok(
         done.finished === null
           ? t('takes.kept', { label: take.label })
@@ -137,7 +144,9 @@ function TakeRow({
       )}
       aria-label={take.label}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+      {/* What it is on a line of its own, the buttons under it (v0.240): beside
+          them its name had 26 px of the 90 it needs. */}
+      <div className="flex min-w-0 items-start gap-2">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-baseline gap-2">
             <b className="truncate text-sm font-semibold">{take.label}</b>
@@ -150,24 +159,29 @@ function TakeRow({
                 label={t(fits ? 'takes.fits' : 'takes.strays')}
               />
             )}
-            <span className={cn('truncate tabular-nums', fits === false && 'text-warn')}>
+            <span className={cn('min-w-0 tabular-nums', fits === false && 'text-warn')}>
               {said.join(' · ')}
             </span>
           </span>
         </span>
         {take.url !== null && (
           <Button
-            size="sm"
-            variant="ghost"
+            size="icon-sm"
+            variant="icon"
             title={take.url}
+            aria-label={t('takes.open', { where: shortLink(take.url, 24) })}
             onClick={() => void openExternal(take.url ?? '')}
           >
             <ExternalLink aria-hidden />
-            {t('takes.open', { where: shortLink(take.url, 24) })}
           </Button>
         )}
-        {!kept &&
-          (fetching !== null ? (
+      </div>
+      {sounds.length > 0 && !kept && (
+        <AudioPlayer tracks={sounds} selected={selected} onSelect={setSelected} request={0} />
+      )}
+      {!kept && (
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {fetching !== null ? (
             <span className="flex items-center gap-2 text-xs text-dim">
               {t('takes.fetching')}
               <Button
@@ -197,10 +211,8 @@ function TakeRow({
                 {t('takes.dismiss')}
               </Button>
             </>
-          ))}
-      </div>
-      {sounds.length > 0 && !kept && (
-        <AudioPlayer tracks={sounds} selected={selected} onSelect={setSelected} request={0} />
+          )}
+        </div>
       )}
     </li>
   )

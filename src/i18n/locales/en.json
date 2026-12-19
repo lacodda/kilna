@@ -7778,6 +7778,7 @@
     "keptMark": "Kept",
     "kept": "“{{label}}” kept.",
     "keptFinished": "“{{label}}” kept: {{name}} is the finished file now.",
+    "keptOutside": "Its file stays where the plugin left it: {{path}}",
     "dismissed": "“{{label}}” let go.",
     "keepFailed": "The take could not be kept.",
     "dismissFailed": "The take could not be let go.",

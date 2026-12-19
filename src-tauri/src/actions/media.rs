@@ -19,6 +19,8 @@ use crate::asset::{self, NewAsset};
 use crate::error::{Error, Result};
 use crate::folder::{self, FolderState};
 use crate::media_kind::{self, MediaKind, extension};
+use crate::profile::config::ProfileConfig;
+use crate::work::Work;
 
 /// What a file is taken into a work as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
@@ -191,6 +193,111 @@ fn free(folder: &Path, relative: &str) -> (PathBuf, String) {
         .expect("some number is free")
 }
 
+/// Move the file at `source` into the work's folder, made when it is not
+/// there, under the name its role gives it: where it lies now, whole and
+/// inside the folder. One that lies there already stays where it is.
+fn carry_in(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+    source: &Path,
+    name: &str,
+    role: MediaRole,
+    rename: bool,
+) -> Result<(PathBuf, String)> {
+    let place = folder::ensure(conn, config, work)?;
+    let at = match (place.state, place.path.as_deref()) {
+        (FolderState::Found, Some(path)) => PathBuf::from(path),
+        _ => return Err(Error::refused("media.noFolder").param("title", work.title.as_str())),
+    };
+
+    let prefix = folder::named_prefix(conn, config, work);
+
+    // A file already in the work's folder stays where it is - in a shared
+    // one, when it is called after the work.
+    let inside = source
+        .canonicalize()
+        .ok()
+        .zip(at.canonicalize().ok())
+        .and_then(|(file, folder)| file.strip_prefix(folder).ok().map(Path::to_path_buf))
+        .filter(|_| {
+            prefix
+                .as_deref()
+                .is_none_or(|prefix| folder::is_named_after(name, prefix))
+        });
+    Ok(match inside {
+        Some(relative) => (
+            source.to_path_buf(),
+            relative.to_string_lossy().replace('\\', "/"),
+        ),
+        None => {
+            let (path, relative) = free(
+                &at,
+                &named(role, &work.title, prefix.as_deref(), name, rename),
+            );
+            folder::move_file(source, &path).map_err(|cause| {
+                Error::refused("media.moveFailed")
+                    .param("name", name)
+                    .param("cause", cause)
+            })?;
+            (path, relative)
+        }
+    })
+}
+
+/// Bring what a generator made for a work into its folder (v0.240): a take lies
+/// where its plugin left it - in kilna's own data, as a rule - and a work is
+/// finished as a file of its folder. Sound and video take the work's name, a
+/// picture joins its covers to choose from, anything else keeps its own name.
+///
+/// Answers with the files as they lie now, pictures left out, and the first
+/// that could not be moved, if there is one: a take may have cost money, so it
+/// is kept even where the work can have no folder.
+pub fn bring_home(
+    conn: &Connection,
+    media: &Path,
+    work_id: &str,
+    files: Vec<String>,
+) -> Result<(Vec<String>, Option<String>)> {
+    let mut home = Vec::new();
+    let mut outside = None;
+    for file in files {
+        let source = Path::new(&file);
+        if source.is_file() {
+            let role = [
+                MediaRole::CandidateCover,
+                MediaRole::FinalAudio,
+                MediaRole::Video,
+            ]
+            .into_iter()
+            .find(|role| role.fits(source))
+            .unwrap_or(MediaRole::Asset);
+            match crate::db::unit::atomically(conn, |conn| {
+                if role == MediaRole::CandidateCover {
+                    return take(conn, media, work_id, source, role, true).map(|_| None);
+                }
+                let work = crate::work::get(conn, work_id)?
+                    .ok_or_else(|| Error::not_found("work", work_id))?;
+                let config = crate::profile::config_for(conn, &work.profile_id)?;
+                let name = source.file_name().unwrap_or_default().to_string_lossy();
+                carry_in(conn, &config, &work, source, &name, role, true)
+                    .map(|(path, _)| Some(path.to_string_lossy().into_owned()))
+            }) {
+                Ok(moved) => {
+                    home.extend(moved);
+                    continue;
+                }
+                Err(Error::Refused(_)) => {
+                    outside.get_or_insert_with(|| file.clone());
+                }
+                Err(cause) => return Err(cause),
+            }
+        }
+        home.push(file);
+    }
+    Ok((home, outside))
+}
+
 /// Take the file at `source` into the work as `role` (v0.156). `rename`
 /// gives it a name of the work's; without it the file keeps its own.
 pub fn take(
@@ -218,44 +325,7 @@ pub fn take(
     }
     let work = crate::work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
     let config = crate::profile::config_for(conn, &work.profile_id)?;
-    let place = folder::ensure(conn, &config, &work)?;
-    let at = match (place.state, place.path.as_deref()) {
-        (FolderState::Found, Some(path)) => PathBuf::from(path),
-        _ => return Err(Error::refused("media.noFolder").param("title", work.title.as_str())),
-    };
-
-    let prefix = folder::named_prefix(conn, &config, &work);
-
-    // A file already in the work's folder stays where it is - in a shared
-    // one, when it is called after the work.
-    let inside = source
-        .canonicalize()
-        .ok()
-        .zip(at.canonicalize().ok())
-        .and_then(|(file, folder)| file.strip_prefix(folder).ok().map(Path::to_path_buf))
-        .filter(|_| {
-            prefix
-                .as_deref()
-                .is_none_or(|prefix| folder::is_named_after(&name, prefix))
-        });
-    let (path, relative) = match inside {
-        Some(relative) => (
-            source.to_path_buf(),
-            relative.to_string_lossy().replace('\\', "/"),
-        ),
-        None => {
-            let (path, relative) = free(
-                &at,
-                &named(role, &work.title, prefix.as_deref(), &name, rename),
-            );
-            folder::move_file(source, &path).map_err(|cause| {
-                Error::refused("media.moveFailed")
-                    .param("name", name.as_str())
-                    .param("cause", cause)
-            })?;
-            (path, relative)
-        }
-    };
+    let (path, relative) = carry_in(conn, &config, &work, source, &name, role, rename)?;
     let whole = path.to_string_lossy().into_owned();
 
     let mut taken = TakenMedia {
