@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.234.0] - 2026-12-19
+
+### Features
+- Show one section and one line of the prompt
+
 ## [0.233.0] - 2026-12-19
 
 ### Bug Fixes
