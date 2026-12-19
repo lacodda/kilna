@@ -232,6 +232,9 @@ pub fn unpin_tier(conn: &Connection, id: &str) -> Result<Work> {
 /// batch would appear to do nothing. One journal line for the batch, not one
 /// per work: a person who moved twenty drafts did one thing, and twenty lines
 /// would bury the day's real events.
+///
+/// Each moved work's status and pin travel in the log as they stood, so one
+/// undo puts the whole batch back (v0.232).
 pub fn set_status(conn: &Connection, work_ids: &[String], status: &str) -> Result<BulkOutcome> {
     gesture(conn, "work.setStatusBatch", |act| {
         // Refused before anything changes rather than once per work: a status
@@ -248,6 +251,7 @@ pub fn set_status(conn: &Connection, work_ids: &[String], status: &str) -> Resul
         }
 
         let mut moved: Vec<String> = Vec::new();
+        let mut stood: Vec<StatusBefore> = Vec::new();
         let mut skipped: Vec<Skipped> = Vec::new();
         for work_id in work_ids {
             let before = work::get(act, work_id)?;
@@ -268,7 +272,14 @@ pub fn set_status(conn: &Connection, work_ids: &[String], status: &str) -> Resul
             // are unrelated, and a half-applied batch is more useful than
             // none. Its own unit, so what it wrote before failing goes too.
             match atomically(act, |tx| work::update_at(tx, work_id, patch, act.at())) {
-                Ok(_) => moved.push(work_id.clone()),
+                Ok(_) => {
+                    moved.push(work_id.clone());
+                    stood.extend(before.map(|work| StatusBefore {
+                        id: work.id,
+                        status: work.status,
+                        pinned_at: work.status_pinned_at,
+                    }));
+                }
                 Err(cause) => skipped.push(Skipped {
                     id: work_id.clone(),
                     title,
@@ -284,6 +295,7 @@ pub fn set_status(conn: &Connection, work_ids: &[String], status: &str) -> Resul
             act.unchanged();
         } else {
             act.json("workIds", &moved)?;
+            act.json("before", &stood)?;
             act.param("status", status);
             act.stamped();
             act.journal(
@@ -298,6 +310,15 @@ pub fn set_status(conn: &Connection, work_ids: &[String], status: &str) -> Resul
             skipped,
         })
     })
+}
+
+/// Where a work stood before a batch moved it: its status, and the moment a
+/// person pinned it there, if one did (v0.232).
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct StatusBefore {
+    pub id: String,
+    pub status: String,
+    pub pinned_at: Option<String>,
 }
 
 /// One work's marks before and after a batch raised or took off a mark.

@@ -13,7 +13,7 @@ mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use common::{Source, backend, repo_root, the_function, without_comments};
+use common::{Source, backend, gestures, repo_root, the_function, without_comments};
 
 /// Every `Record::new(` in the backend's code - not in a comment or a string
 /// that mentions it - as the file and the offset just past the bracket.
@@ -337,10 +337,13 @@ fn kinds_reversible() -> BTreeSet<String> {
 /// `undo.<kind>` — so a reversible kind with no sentence puts the raw key in
 /// front of the person: *Took back undo.cut.create*.
 ///
+/// A kind that cannot be taken back needs one as much (v0.232): it stops the
+/// walk, and undo says what it stopped at.
+///
 /// `check-locales.mjs` cannot see this either: a key missing from both locales
 /// is consistent, which is exactly how this shipped unnoticed once.
 #[test]
-fn every_kind_undo_offers_to_take_back_has_a_sentence() {
+fn every_kind_undo_can_meet_has_a_sentence() {
     let reversible = kinds_reversible();
     assert!(
         reversible.len() > 10,
@@ -357,23 +360,29 @@ fn every_kind_undo_offers_to_take_back_has_a_sentence() {
         .map(|key| base_key(key).to_owned())
         .collect();
 
-    let missing: Vec<&String> = reversible.difference(&translated).collect();
+    let recorded: BTreeSet<String> = backend()
+        .iter()
+        .flat_map(gestures)
+        .filter_map(|(_, kind)| kind)
+        .collect();
+    let met: BTreeSet<String> = reversible.union(&recorded).cloned().collect();
+    let missing: Vec<&String> = met.difference(&translated).collect();
     assert!(
         missing.is_empty(),
-        "undo offers to take these back but has no sentence for them in en.json: {missing:?}"
+        "undo can meet these and has no sentence for them in en.json: {missing:?}"
     );
 
     // And the other way: the frontend's locale check leaves `undo.*` to this
-    // test, so a sentence for a kind undo no longer offers is caught here.
+    // test, so a sentence for a kind nothing records any more is caught here.
     // Only dotted names are kinds; the section's own labels are not.
     let stale: Vec<&String> = translated
         .iter()
         .filter(|key| key.contains('.'))
-        .filter(|key| !reversible.contains(*key))
+        .filter(|key| !met.contains(*key))
         .collect();
     assert!(
         stale.is_empty(),
-        "en.json has undo sentences for kinds undo does not offer: {stale:?}"
+        "en.json has undo sentences for kinds nothing records: {stale:?}"
     );
 }
 

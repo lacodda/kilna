@@ -1125,7 +1125,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     warn_unready_releases: () => ({ standing: 0, tomorrow: [] }),
     mark_due_releases: () => [],
     what_worked: () => ({ releases: 0, read_at: null, groups: [] }),
-    last_undoable: () => null,
+    last_undoable: () => ({ undoable: null, stoppedBy: null }),
 
     catalogue: () => studio.works.map((row) => scored(studio, row)),
     shown_vibe: ({ id }) => shownVibeOf(studio, id as string) ?? null,

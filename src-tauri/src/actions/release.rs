@@ -323,6 +323,7 @@ pub fn schedule(conn: &Connection, id: &str, slot: &str) -> Result<Scheduling> {
     gesture(conn, "release.schedule", |act| {
         act.param("id", id);
         act.param("slot", slot);
+        act.json("before", &release::slot_of(act, id)?)?;
         act.stamped();
         let outcome = release::schedule_at(act, id, slot, act.at())?;
         act.journal(
@@ -341,6 +342,7 @@ pub fn set_slot_pin(conn: &Connection, id: &str, pinned: bool) -> Result<Release
     gesture(conn, "release.setSlotPin", |act| {
         act.param("id", id);
         act.param("pinned", pinned);
+        act.json("before", &release::slot_of(act, id)?)?;
         act.stamped();
         let updated = release::set_slot_pin_at(act, id, pinned, act.at())?;
 
@@ -402,6 +404,7 @@ pub fn pin_range(conn: &Connection, from: &str, to: &str, pinned: bool) -> Resul
 pub fn unschedule(conn: &Connection, id: &str) -> Result<Release> {
     gesture(conn, "release.unschedule", |act| {
         act.param("id", id);
+        act.json("before", &release::slot_of(act, id)?)?;
         act.stamped();
         let release = release::unschedule_at(act, id, act.at())?;
         act.restate(&release.work_id);
@@ -417,6 +420,7 @@ pub fn unschedule(conn: &Connection, id: &str) -> Result<Release> {
 pub fn unschedule_works(conn: &Connection, work_ids: &[String]) -> Result<BulkOutcome> {
     gesture(conn, "release.unscheduleBatch", |act| {
         let mut released: Vec<String> = Vec::new();
+        let mut before: Vec<release::SlotBefore> = Vec::new();
         let mut skipped: Vec<Skipped> = Vec::new();
 
         for work_id in work_ids {
@@ -431,8 +435,12 @@ pub fn unschedule_works(conn: &Connection, work_ids: &[String]) -> Result<BulkOu
                 continue;
             }
             for release_id in scheduled {
+                let stood = release::slot_of(act, &release_id)?;
                 match atomically(act, |tx| release::unschedule_at(tx, &release_id, act.at())) {
-                    Ok(_) => released.push(release_id),
+                    Ok(_) => {
+                        released.push(release_id);
+                        before.push(stood);
+                    }
                     Err(cause) => skipped.push(Skipped {
                         id: work_id.clone(),
                         title: title.clone(),
@@ -454,6 +462,7 @@ pub fn unschedule_works(conn: &Connection, work_ids: &[String]) -> Result<BulkOu
             act.unchanged();
         } else {
             act.json("releaseIds", &released)?;
+            act.json("before", &before)?;
             act.stamped();
             act.journal(
                 Record::new("release.unscheduledBatch").param("count", count(released.len())),
@@ -703,6 +712,8 @@ pub fn mark_due(conn: &Connection, now: &str, today: &str) -> Result<Vec<Release
 pub fn unmark_released(conn: &Connection, id: &str) -> Result<Release> {
     gesture(conn, "release.unmarkReleased", |act| {
         act.param("id", id);
+        let before = release::get(act, id)?.ok_or_else(|| Error::not_found("release", id))?;
+        act.json("before", &before.released_at)?;
         act.stamped();
         let planned = release::unmark_released_at(act, id, act.at())?;
         act.journal(

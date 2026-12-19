@@ -39,7 +39,7 @@ function open(answers: Record<string, (args: Record<string, unknown>) => unknown
   const backend = mockBackend({
     ...answersFor(studio()),
     merge_files: () => ({ binned: 1, freed: 2048, failed: [] }),
-    last_undoable: () => null,
+    last_undoable: () => ({ undoable: null, stoppedBy: null }),
     ...answers,
   })
   render(

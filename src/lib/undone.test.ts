@@ -25,4 +25,13 @@ describe('sayUndone', () => {
     expect(sayUndone(taken({ also: 3 }))).toBe('Taken back: adding a scene, and 3 more with it')
     expect(sayUndone(taken({}))).toBe('Taken back: adding a scene')
   })
+
+  it('names the work it was about, when the log names one', async () => {
+    await i18n.changeLanguage('en')
+    const params = { name: 'Harbour lights' }
+    expect(sayUndone(taken({ action: 'undo.work.update', params }))).toBe(
+      'Taken back: an edit to a work - “Harbour lights”',
+    )
+    expect(sayUndone(taken({ params: { name: '' } }))).toBe('Taken back: adding a scene')
+  })
 })
