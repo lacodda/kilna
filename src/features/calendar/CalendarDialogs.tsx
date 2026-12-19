@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 import type { ScheduledRelease, TimeOff } from '@/lib/api/types'
 import { today } from '@/lib/month'
 import type { Publisher } from '@/lib/publishers'
-import { useProfile, vocabularyOf } from '@/lib/useProfile'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { MarkReleasedDialog } from '@/components/MarkReleasedDialog'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
+import { PastDayDialog } from '@/features/calendar/PastDayDialog'
 import { ReleaseEditor } from '@/features/calendar/ReleaseEditor'
 import { ShiftDialog, type ShiftStart } from '@/features/calendar/ShiftDialog'
 import { TimeOffDialog, type TimeOffStart } from '@/features/calendar/TimeOffDialog'
@@ -23,8 +23,11 @@ import { StudioPack } from '@/features/releases/StudioPack'
  */
 export type CalendarDialog =
   | { kind: 'edit'; releaseId: string }
-  | { kind: 'release'; releaseId: string }
+  /** `day` is the one it was just put on, before the calendar says so. */
+  | { kind: 'release'; releaseId: string; day?: string }
   | { kind: 'fill'; date: string }
+  /** Let go over a day that has passed, and not put there yet (v0.237). */
+  | { kind: 'past'; id: string; date: string; title: string; release: boolean }
   | { kind: 'fields' }
   | { kind: 'timeOff'; start: TimeOffStart }
   | { kind: 'shift'; start: ShiftStart }
@@ -46,6 +49,10 @@ interface Props {
   spans: readonly TimeOff[]
   actions: CalendarActions
   onOpenWork: (workId: string, tab?: string) => void
+  /** A work chosen for a day. */
+  onFill: (workId: string, date: string) => void
+  /** What was let go over a passed day put on it: as planned, or as out. */
+  onPast: (id: string, date: string, out: boolean) => void
 }
 
 /**
@@ -64,9 +71,10 @@ export function CalendarDialogs({
   spans,
   actions,
   onOpenWork,
+  onFill,
+  onPast,
 }: Props) {
   const { t } = useTranslation()
-  const profile = useProfile()
 
   /** Close `kind` if it is still the one open. */
   const close = (kind: NonNullable<CalendarDialog>['kind']) => (open: boolean) => {
@@ -95,18 +103,24 @@ export function CalendarDialogs({
         // (v0.111) - the last way onto a day that said it only afterwards.
         day={dialog?.kind === 'fill' ? dialog.date : undefined}
         onPick={(work) => {
-          if (dialog?.kind !== 'fill') return
-          const door = vocabularyOf(profile.config, work.kind).release_kinds[0]
-          if (door === undefined) {
-            // Goes out nowhere itself: planned on the day (v0.138).
-            actions.planDay.mutate({ workId: work.work_id, date: dialog.date })
-            return
-          }
-          actions.fillDay.mutate({
-            work_id: work.work_id,
-            kind: door.key,
-            scheduled_at: dialog.date,
-          })
+          if (dialog?.kind === 'fill') onFill(work.work_id, dialog.date)
+        }}
+      />
+
+      <PastDayDialog
+        date={dialog?.kind === 'past' ? dialog.date : null}
+        title={dialog?.kind === 'past' ? dialog.title : ''}
+        release={dialog?.kind === 'past' && dialog.release}
+        onOpenChange={close('past')}
+        onPlace={() => {
+          if (dialog?.kind !== 'past') return
+          onDialog(null)
+          onPast(dialog.id, dialog.date, false)
+        }}
+        onOut={() => {
+          if (dialog?.kind !== 'past') return
+          onDialog(null)
+          onPast(dialog.id, dialog.date, true)
         }}
       />
 
@@ -124,7 +138,7 @@ export function CalendarDialogs({
           out was always the moment of the click - and a mark made the day
           after was quietly wrong (decision 02.09: the person names the day). */}
       <MarkReleasedDialog
-        release={dialog?.kind === 'release' ? find(dialog.releaseId) : null}
+        release={dialog?.kind === 'release' ? onDay(find(dialog.releaseId), dialog.day) : null}
         today={today()}
         onOpenChange={close('release')}
         onConfirm={(id, url, at, kind) => actions.release.mutate({ id, url, at, kind })}
@@ -189,6 +203,10 @@ export function CalendarDialogs({
     </>
   )
 }
+
+/** A release as it stands once the day just given to it is read back. */
+const onDay = (release: ScheduledRelease | null, day: string | undefined) =>
+  release === null || day === undefined ? release : { ...release, scheduled_at: day }
 
 // What the two dialogs are handed while closed: one object each, so a closed
 // dialog re-rendering does not read as being opened on something new.

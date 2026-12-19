@@ -3,16 +3,25 @@ import { useTranslation } from 'react-i18next'
 import { CalendarOff } from 'lucide-react'
 import type { ScheduledRelease, TimeOff } from '@/lib/api/types'
 import type { Ghost } from '@/lib/layout'
-import { distinctTitles } from '@/lib/distinctTitles'
+import { formatWeekday } from '@/lib/format'
+import { splitTitles } from '@/lib/splitTitles'
 import { byDate, today } from '@/lib/month'
 import type { Dragging } from '@/lib/useChipDrag'
 import { RowContextMenu } from '@/components/RowMenu'
 import { BigCalendar, dayOf } from '@/components/ui/big-calendar'
 import { CarriedChip } from '@/features/calendar/CarriedChip'
-import { LandingLines, landingSays } from '@/features/calendar/LandingLines'
-import { PlannedLine, ReleaseLine, WorkPlanLine } from '@/features/calendar/ReleaseLine'
+import { WeekDay } from '@/features/calendar/DayCard'
+import { landingHint } from '@/features/calendar/LandingLines'
+import {
+  CHIP,
+  PlannedLine,
+  ROOMY_CHIP,
+  ReleaseLine,
+  WorkPlanLine,
+} from '@/features/calendar/ReleaseLine'
 import type { PlanShown } from '@/features/calendar/WorkPlanEditor'
-import { QUEUE, type DaysTarget } from '@/features/calendar/useCalendarDrag'
+import { QUEUE, carryPlan, type DaysTarget } from '@/features/calendar/useCalendarDrag'
+import { useDayRoom } from '@/features/calendar/useDayRoom'
 import { useLandingVerdict } from '@/features/calendar/useLandingVerdict'
 import { chipActions, chipOf, dayActions, mondayFirst, type Chip } from '@/features/calendar/days'
 
@@ -109,11 +118,17 @@ export function DayGrid({
   const onDays = byDate(slots, (slot) => slot.scheduled_at)
   // A day of the month is too narrow for a title whole, and a song, its clip
   // and its short begin alike: each keeps what tells it apart (v0.204). A
-  // week's day is wide enough to say them whole.
-  const narrowTitles = useMemo(
-    () => (view === 'month' ? distinctTitles(slots.map((slot) => slot.work_title)) : null),
-    [view, slots],
+  // week's day says them whole, over as many lines as they take.
+  const week = view === 'week'
+  const split = useMemo(
+    () =>
+      splitTitles([
+        ...slots.map((slot) => slot.work_title),
+        ...[...(plans?.values() ?? [])].flat().map(({ shown }) => shown.title),
+      ]),
+    [slots, plans],
   )
+  const room = useDayRoom(gridRef, `${view} ${anchor}`)
   const now = today()
   const claiming = claimingId !== null
   const carried = slots.find((slot) => slot.id === dragging?.id)
@@ -129,7 +144,12 @@ export function DayGrid({
 
   const renderDay = (date: string) => {
     const span = closed.get(date)
-    return [
+    const held = [onDays, plans, ghosts].reduce((sum, on) => sum + (on?.get(date)?.length ?? 0), 0)
+    // Two lines each where the day has them to spare (v0.237): the name on
+    // one and what tells it apart on the other. The grid still counts lines of
+    // one, and folds nothing on a day that has the room for these.
+    const roomy = !week && held * ROOMY_CHIP + (span === undefined ? 0 : CHIP) <= room
+    const items = [
       // Why the day is closed, as its first line: still a day - something can
       // be put on it by hand - but plainly not one the plan meant to fill.
       ...(span === undefined
@@ -156,7 +176,9 @@ export function DayGrid({
           dragging={dragging?.id === slot.id}
           onGrab={(event) => onGrab(event, slot.id)}
           onOpen={() => onOpenRelease(slot.id)}
-          shown={narrowTitles?.get(slot.work_title)}
+          split={split.get(slot.work_title)}
+          roomy={roomy}
+          card={week}
         />
       )),
       ...(plans?.get(date) ?? []).map(({ shown, due }) => (
@@ -164,13 +186,27 @@ export function DayGrid({
           key={`slot-${shown.plan.id}`}
           shown={shown}
           due={due}
+          split={split.get(shown.title)}
+          roomy={roomy}
+          card={week}
+          dragging={dragging?.id === carryPlan(shown.plan.id, shown.plan.work_id)}
+          onGrab={(event) => onGrab(event, carryPlan(shown.plan.id, shown.plan.work_id))}
           onOpen={() => onOpenPlan?.(shown)}
         />
       )),
       ...(ghosts?.get(date) ?? []).map((ghost) => (
-        <PlannedLine key={`plan-${ghost.releaseId}`} ghost={ghost} />
+        <PlannedLine key={`plan-${ghost.releaseId}`} ghost={ghost} card={week} />
       )),
     ]
+    // A week's day is one thing to the grid, which folds lines by counting
+    // them: its cards are as tall as they are, and scroll in their column.
+    return week && items.length > 0
+      ? [
+          <WeekDay key="day" label={formatWeekday(date)}>
+            {items}
+          </WeekDay>,
+        ]
+      : items
   }
 
   const menuSpan = menuDay === null ? null : (closed.get(menuDay) ?? null)
@@ -220,7 +256,7 @@ export function DayGrid({
       <BigCalendar
         // One or the other: a month view turned by weeks would be a state
         // nothing can draw, and dowel's props say so.
-        {...(view === 'week'
+        {...(week
           ? { week: anchor, onWeekChange: onAnchorChange }
           : { month: anchor, onMonthChange: onAnchorChange })}
         locale={mondayFirst(i18n.language)}
@@ -233,7 +269,7 @@ export function DayGrid({
         // rather than a picture of what is booked.
         onDaySelect={claiming ? onPickDay : undefined}
         dropTarget={live && onDay ? over : null}
-        dropHint={landingSays(verdict) ? <LandingLines verdict={verdict} /> : undefined}
+        dropHint={live && onDay ? landingHint(over, now, verdict) : undefined}
         // One pair of handlers for both gestures, the queue's pick and a line
         // in the air. The carried line is `pointer-events: none`, so the day
         // underneath keeps receiving the pointer and lights up as it is

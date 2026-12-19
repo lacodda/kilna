@@ -238,10 +238,10 @@ day. kilna started again opens on today.
   day in place. The month is one stop for <kbd>Tab</kbd>: the arrows walk its
   days, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> turn it, and <kbd>Tab</kbd>
   from a day goes into that day's releases.
-- **Week** is the same seven columns, one row tall: every day has room for
-  everything it holds, and where a day is wide enough a release also shows
-  its hour before the title. It is the month's grid cut to one row, so the
-  keys are the month's: the arrows walk its days and step into the next week
+- **Week** is the same seven columns, one row tall, and each release in it is a
+  card: its cover, its hour and its marks, and its title whole (v0.237). A day
+  holding more than its column is tall scrolls on its own. It is the month's
+  grid cut to one row, so the keys are the month's: the arrows walk its days and step into the next week
   at either end, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> turn a week.
 - **Agenda** is the month as a list. Each day with something on it gets a
   heading — today always does — with every release under it, and the days
@@ -252,13 +252,19 @@ day. kilna started again opens on today.
   the days behind it above; **Today** brings it back there. Releases are dropped on a day's heading;
   the folded lines are for reading.
 
-Each booked release shows as a chip of one line in its day, in the colour the
+Each booked release shows as a chip in its day, in the colour the
 work carries everywhere else in kilna: its title, then the
 [ready marks](#ready-marks), the lock if the date is pinned, and the glyph for
 the kind of release — and its cover and stage where the day is wide enough.
 The title comes first: on a narrow day - a month on a small window - the chip
 is all title, and a gap in its readiness or a repeat is a dot in its colour;
 the glyphs come back where the day is wider.
+
+A title is shortened only where the chip has no room for it (v0.237), and a
+song, its video and its shorts, whose titles begin alike, keep the end that
+tells them apart: _Coffee with a… (short 2)_. On the month, a day with room to
+spare gives each chip two lines, the title on one and that end on the other.
+
 Hover it for the whole of it: the kind of the work as well — _Video_, _Song_ —
 once the profile has more than one, because two kinds of work may ship the
 same kind of release under the same glyph, and a video's YouTube release
@@ -466,6 +472,10 @@ books its release on the slot's day - at the usual hour of its kind on that
 day, until you give it one - and takes the slot
 away, all as one change an undo takes back. **Take off the calendar** leaves
 the work as it was. The **Planned slots** chip hides or shows them.
+
+A slot is carried as a release is (v0.237): onto another day, and it moves
+there; onto the pane, and it comes off the calendar. Either is said with its
+undo.
 
 A slot closes by one rule, the same that silences its reminder: the work's
 own release is on the calendar, or something made from it is booked within
@@ -773,6 +783,22 @@ date deliberately. The score still orders the queue and still drives the
 auto-layout; it just no longer decides who may have a day.
 :::
 
+## A day that has passed
+
+Let go over a day behind today, nothing is put there at once (v0.237): the day
+says it has passed while you are still over it, and kilna asks which of two
+things you mean.
+
+- **It went out that day…** puts the release on the day and opens the mark
+  with that day already in it, for the link - entering what shipped, as it
+  shipped.
+- **Put it there as planned** keeps a plan on the day it was for. It is overdue
+  from that moment, and the Dashboard will say so.
+
+A planned slot is offered the second only: it is no release, and cannot have
+gone out. Choosing a work for a passed day with the day's **+**, or picking a
+day for a release from the queue, asks the same.
+
 ## Rescheduling and released slots
 
 Scheduling a release into the day it already holds writes the same date again
@@ -1009,7 +1035,7 @@ with the release, so it still means one moment when it is read elsewhere.
 
 A day's releases are listed in the order they go out - by the hour, its own or
 the usual one, the ones with neither after - in the agenda, in the week and in
-the release dialog's day. The week's two-line chips show the hour under the
+the release dialog's day. The week's cards show the hour over the
 title, the agenda's rows before it, and the hover card says it with its zone;
 a usual hour reads fainter, and the hover card calls it one. The calendar
 files and the batch put out by hand go out at the same hour.
@@ -1027,9 +1053,10 @@ itself scheduled after its date was cleared.
 
 ## Taking a release out of the calendar
 
-**Unscheduling** a release clears its date without touching anything else: the
-release stays exactly as planned, just without a slot, and returns to the
-queue.
+**Take off the calendar** clears a release's date without touching anything
+else: the release stays exactly as planned, just without a slot, and returns to
+the queue. A [planned slot](#planned-slots) has the same button, in the same
+place: the slot goes and its work stays.
 
 ## From a slot to its work
 

@@ -565,7 +565,7 @@
     "slotDate": "Slot date",
     "claim": "Claim slot",
     "markReleased": "Mark released",
-    "unschedule": "Return to the queue",
+    "unschedule": "Take off the calendar",
     "released": "Released",
     "link": "link",
     "urlPrompt": "Link it went out on (optional)",
@@ -576,7 +576,8 @@
     "missingScore": "a score",
     "preview": {
       "taken": "{{title}} is already on this day",
-      "pinned": "{{title}} is here, and the date is kept"
+      "pinned": "{{title}} is here, and the date is kept",
+      "past": "The day has passed"
     },
     "fields": {
       "action": "Write what they go out as",
@@ -670,7 +671,8 @@
     "editRelease": "Edit the release…",
     "pickMonth": "Any month of any year",
     "todayHint": "Today (Home)",
-    "toToday": "Calendar: today"
+    "toToday": "Calendar: today",
+    "unscheduleHint": "The release stays in the queue"
   },
   "releases": {
     "kind": "Place",
@@ -6771,15 +6773,14 @@
     "notePlaceholder": "What the slot is for",
     "make": "Create {{kind}}",
     "bookOwn": "Book its release",
-    "openWork": "Open the work",
-    "remove": "Take off the calendar",
     "removed": "The slot is off the calendar.",
     "fulfilled": "Booked on the slot’s day.",
     "line": "{{title}} · plan",
     "marker": "Planned slot",
     "due": "Time to make it",
     "filter": "Planned slots",
-    "edit": "Edit the planned slot…"
+    "edit": "Edit the planned slot…",
+    "removeHint": "The slot goes, the work stays"
   },
   "build": {
     "noRenderer": "The simple-video plugin is not installed or is off.",
@@ -7750,5 +7751,12 @@
     "later": "Five years later",
     "holds_one": "{{month}}, {{count}} release",
     "holds_other": "{{month}}, {{count}} releases"
+  },
+  "pastDay": {
+    "title": "{{date}} has passed",
+    "release": "“{{title}}” would stand there as overdue. If it went out that day, mark it so: the day and the link are asked for next.",
+    "plan": "“{{title}}” would stand there as a plan nobody kept.",
+    "place": "Put it there as planned",
+    "out": "It went out that day…"
   }
 }

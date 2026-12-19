@@ -154,6 +154,7 @@ export function ReleaseEditor({
                 </Button>
                 <Button
                   disabled={save.isPending}
+                  title={t('calendar.unscheduleHint')}
                   onClick={() => thenDo((entry) => onUnschedule(entry.id))}
                 >
                   {t('calendar.unschedule')}

@@ -20,6 +20,8 @@ import { Button } from '@/components/ui/button'
 import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from '@/components/ui/preview-card'
 import { RepeatMark } from '@/components/RepeatMark'
 import { ReadyMark } from '@/features/calendar/ReadyMark'
+import { DayCard } from '@/features/calendar/DayCard'
+import type { SplitTitle } from '@/lib/splitTitles'
 import { cn } from '@/lib/utils'
 import { formatNumber } from '@/lib/format'
 import { markLabel, useRepeatMark } from '@/lib/repeats'
@@ -37,10 +39,38 @@ interface Props {
   onOpen: () => void
   /** Drawn as the thing under the pointer rather than as a line on a day. */
   carried?: boolean
-  /** The title as a narrow day shows it: the start it shares with another
-   *  title of the month folded away (v0.204). The hover and the preview say
-   *  it whole. Absent, the title whole. */
-  shown?: string
+  /** The title in two parts, where another of the view begins like it: the
+   *  start gives way to a narrow day, the end that tells it apart stays. */
+  split?: SplitTitle
+  /** The day has two lines for it. */
+  roomy?: boolean
+  /** Drawn as the week draws it: its cover, its hour, its name whole. */
+  card?: boolean
+}
+
+/** A chip's height on the month, in pixels: the grid's own line, and a chip of
+ *  two lines (`ROOMY`). */
+export const CHIP = 24
+export const ROOMY_CHIP = 44
+const ROOMY = 'h-11'
+
+/**
+ * A title as its chip has room for it: whole while it fits, and where it does
+ * not, the part it shares with another title shortened and the part that tells
+ * it apart kept (v0.237). The window measures, so nothing is cut that fits.
+ */
+function ChipTitle({ title, split, roomy }: { title: string; split?: SplitTitle; roomy: boolean }) {
+  if (split === undefined || split.tail === '') {
+    return roomy ? <span className="line-clamp-2 whitespace-normal">{title}</span> : title
+  }
+  return (
+    <span className={cn('flex min-w-0', roomy && 'flex-col')}>
+      <span className="min-w-0 truncate">{split.head}</span>
+      <span className={cn('truncate', roomy ? 'font-normal' : 'max-w-3/4 shrink-0 whitespace-pre')}>
+        {split.tail}
+      </span>
+    </span>
+  )
 }
 
 /**
@@ -75,7 +105,9 @@ export function ReleaseLine({
   onGrab,
   onOpen,
   carried = false,
-  shown,
+  split,
+  roomy = false,
+  card = false,
 }: Props) {
   const covers = useCovers()
   const { t, i18n } = useTranslation()
@@ -106,7 +138,47 @@ export function ReleaseLine({
   // shortcut for people who can see it hover; this is the fact itself.
   const label = `${slot.work_title} · ${what}`
 
-  const line = (
+  // The day underneath books a date; the line opens what is already booked. A
+  // press that turned into a drag never reaches here: the gesture starts only
+  // after the pointer has travelled.
+  const openIt = (event: React.MouseEvent) => {
+    event.stopPropagation()
+    onOpen()
+  }
+
+  const line = card ? (
+    <DayCard
+      workId={slot.work_id}
+      cover={covers.get(slot.work_id)}
+      done={released}
+      hint={label}
+      data-release-id={slot.id}
+      onPointerDown={released ? undefined : onGrab}
+      onClick={openIt}
+      className={cn(!released && 'cursor-grab', dragging && 'opacity-30')}
+      face={
+        <>
+          {slot.hour !== undefined && (
+            <span
+              className={cn(
+                'font-mono text-2xs font-normal tabular-nums',
+                slot.hour.usual && 'text-dim',
+              )}
+            >
+              {slot.hour.time}
+            </span>
+          )}
+          <RepeatMark mark={repeat} tooltip={false} />
+          <ReadyMark release={slot} daysLeft={daysBetween(now, date)} />
+          {slot.slot_pinned_at !== null && <Lock aria-hidden className="size-2.5" />}
+          <StageDial stage={stage} size={10} />
+          <KindGlyph icon={kind?.icon} className="size-3" />
+        </>
+      }
+    >
+      {slot.work_title}
+    </DayCard>
+  ) : (
     <BigCalendarItem
       color={accentFor(slot.work_id)}
       done={released}
@@ -114,20 +186,10 @@ export function ReleaseLine({
       // Read by the day's menu, which offers the release's form (v0.195).
       data-release-id={slot.id}
       onPointerDown={released || carried ? undefined : onGrab}
-      onClick={
-        carried
-          ? undefined
-          : (event) => {
-              // The day underneath books a date; the line opens what is
-              // already booked. A press that turned into a drag never
-              // reaches here: the gesture starts only after the pointer has
-              // travelled.
-              event.stopPropagation()
-              onOpen()
-            }
-      }
+      onClick={carried ? undefined : openIt}
       className={cn(
         '@container',
+        roomy && ROOMY,
         // A released release still opens; only a planned one moves.
         !carried && !released && 'cursor-grab',
         // The line left behind while its copy travels: dimmed, so the day it
@@ -186,7 +248,7 @@ export function ReleaseLine({
         </>
       }
     >
-      {shown ?? slot.work_title}
+      <ChipTitle title={slot.work_title} split={split} roomy={roomy} />
     </BigCalendarItem>
   )
 
@@ -286,26 +348,71 @@ export function ReleaseLine({
  * A work's planned slot on its day (v0.138, FR-11): dashed like a plan, since
  * it is no booking, marked as a plan, and warmer once it is time to make it -
  * within the profile's lead days, or past its day. Pressing it opens the slot.
+ *
+ * It is carried to another day as a release is (v0.237): beside a chip that
+ * moves, one that would not had to be opened and its date typed.
  */
 export function WorkPlanLine({
   shown,
   due,
+  split,
+  roomy,
+  card,
+  dragging,
+  onGrab,
   onOpen,
 }: {
   shown: PlanShown
   due: boolean
+  split?: SplitTitle
+  roomy: boolean
+  card: boolean
+  dragging: boolean
+  onGrab: (event: React.PointerEvent) => void
   onOpen: () => void
 }) {
   const { t } = useTranslation()
+  const covers = useCovers()
   const profile = useProfile()
+  const held = cn('cursor-grab', dragging && 'opacity-30')
+  const marker = (
+    <CalendarClock
+      aria-label={due ? t('workPlan.due') : t('workPlan.marker')}
+      className={cn('size-3', due ? 'text-warn' : 'text-faint')}
+    />
+  )
+  if (card) {
+    return (
+      <DayCard
+        tentative
+        workId={shown.plan.work_id}
+        cover={covers.get(shown.plan.work_id)}
+        hint={t('workPlan.line', { title: shown.title })}
+        data-plan-id={shown.plan.id}
+        onPointerDown={onGrab}
+        onClick={onOpen}
+        className={held}
+        face={
+          <>
+            {marker}
+            <StageDial stage={stageAt(profile.config, shown.stage)} size={10} />
+            <WorkVibeMark shown={shown.vibe} size={14} />
+          </>
+        }
+      >
+        {shown.title}
+      </DayCard>
+    )
+  }
   return (
     <BigCalendarItem
       tentative
       color={accentFor(shown.plan.work_id)}
       title={t('workPlan.line', { title: shown.title })}
       data-plan-id={shown.plan.id}
+      onPointerDown={onGrab}
       onClick={onOpen}
-      className="@container"
+      className={cn('@container', roomy && ROOMY, held)}
       end={
         <>
           {/* How far along the work is and what it feels like (v0.169), as
@@ -317,14 +424,11 @@ export function WorkPlanLine({
             className="hidden @min-[10rem]:block"
           />
           <WorkVibeMark shown={shown.vibe} size={14} className="hidden @min-[14rem]:block" />
-          <CalendarClock
-            aria-label={due ? t('workPlan.due') : t('workPlan.marker')}
-            className={cn('size-3', due ? 'text-warn' : 'text-faint')}
-          />
+          {marker}
         </>
       }
     >
-      {shown.title}
+      <ChipTitle title={shown.title} split={split} roomy={roomy} />
     </BigCalendarItem>
   )
 }
@@ -337,11 +441,23 @@ export function WorkPlanLine({
  * Inert on purpose: the plan is approved or cancelled from the bar above the
  * month, not edited line by line.
  */
-export function PlannedLine({ ghost }: { ghost: Ghost }) {
+export function PlannedLine({ ghost, card = false }: { ghost: Ghost; card?: boolean }) {
   const profile = useProfile()
   const releaseKinds = allOf(profile.config, 'release_kinds')
   const kind = releaseKinds.find((entry) => entry.key === ghost.kind)
 
+  if (card) {
+    return (
+      <DayCard
+        tentative
+        workId={ghost.workId}
+        hint={`${ghost.title} · ${labelOf(releaseKinds, ghost.kind)}`}
+        face={<KindGlyph icon={kind?.icon} className="size-3 text-faint" />}
+      >
+        {ghost.title}
+      </DayCard>
+    )
+  }
   return (
     <BigCalendarItem
       tentative

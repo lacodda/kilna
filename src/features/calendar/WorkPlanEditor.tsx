@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import type { ShownVibe, WorkPlan } from '@/lib/api/types'
-import { deleteWorkPlan, fulfillWorkPlan, updateWorkPlan } from '@/lib/api/workPlans'
+import { fulfillWorkPlan, updateWorkPlan } from '@/lib/api/workPlans'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { hasDoors, publicationKinds, say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Dialog } from '@/components/AppDialog'
+import { DatePicker } from '@/components/DatePicker'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { DraftText } from '@/features/cover/Section'
 
 /** What the window shows of a planned slot: the slot and its work. */
@@ -40,10 +40,12 @@ export function WorkPlanEditor({
   shown,
   onOpenChange,
   onOpenWork,
+  onRemove,
 }: {
   shown: PlanShown | null
   onOpenChange: (open: boolean) => void
   onOpenWork: (workId: string) => void
+  onRemove: (planId: string) => void
 }) {
   const { t } = useTranslation()
   const { config } = useProfile()
@@ -51,14 +53,6 @@ export function WorkPlanEditor({
     mutationFn: ({ id, ...patch }: { id: string; scheduled_at?: string; note?: string | null }) =>
       updateWorkPlan(id, patch),
     refresh: REFRESHED,
-  })
-  const remove = useAppMutation({
-    mutationFn: deleteWorkPlan,
-    refresh: REFRESHED,
-    onSuccess: () => {
-      say.ok(t('workPlan.removed'))
-      onOpenChange(false)
-    },
   })
   const fulfill = useAppMutation({
     mutationFn: ({ id, kind }: { id: string; kind: string | null }) => fulfillWorkPlan(id, kind),
@@ -81,18 +75,17 @@ export function WorkPlanEditor({
       description={t('workPlan.description')}
     >
       <div className="flex flex-col gap-3">
-        <label className="flex items-center gap-2 text-sm">
+        <div className="flex items-center gap-2 text-sm">
           <span className="caption w-20">{t('workPlan.day')}</span>
-          <Input
-            type="date"
+          <DatePicker
             className="w-44"
+            aria-label={t('workPlan.day')}
             value={plan.scheduled_at}
-            onChange={(event) => {
-              if (event.target.value !== '')
-                save.mutate({ id: plan.id, scheduled_at: event.target.value })
+            onChange={(day) => {
+              if (day !== '') save.mutate({ id: plan.id, scheduled_at: day })
             }}
           />
-        </label>
+        </div>
         <DraftText
           label={t('workPlan.note')}
           value={plan.note ?? ''}
@@ -123,13 +116,19 @@ export function WorkPlanEditor({
           )}
         </div>
         <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-          <Button onClick={() => onOpenWork(plan.work_id)}>{t('workPlan.openWork')}</Button>
+          {/* In a release's order and in its words: the two stand side by side
+              on the month (v0.237). */}
           <Button
-            variant="danger"
-            disabled={remove.isPending}
-            onClick={() => remove.mutate(plan.id)}
+            title={t('workPlan.removeHint')}
+            onClick={() => {
+              onRemove(plan.id)
+              onOpenChange(false)
+            }}
           >
-            {t('workPlan.remove')}
+            {t('calendar.unschedule')}
+          </Button>
+          <Button className="ml-auto" onClick={() => onOpenWork(plan.work_id)}>
+            {t('calendar.openWork')}
           </Button>
         </div>
       </div>

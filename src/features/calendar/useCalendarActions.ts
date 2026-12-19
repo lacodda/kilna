@@ -1,4 +1,4 @@
-import { planWork } from '@/lib/api/workPlans'
+import { deleteWorkPlan, planWork, updateWorkPlan } from '@/lib/api/workPlans'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -53,6 +53,13 @@ interface Marked {
   url: string | null
   at: string | null
   kind: string | null
+}
+
+/** A work on a day as a planned slot, and the name to say it by. */
+interface Planned {
+  workId: string
+  date: string
+  title: string
 }
 
 /**
@@ -122,12 +129,15 @@ export function useCalendarActions({
    *  - until then "Slot claimed." named neither, and read as a refusal. When
    *  it repeats a song out or booked near that day, the line warns, naming the
    *  word, the song and its day. It is placed either way; the guard warns and
-   *  does not refuse. */
-  const landed = (key: string, date: string, repeats: readonly RepeatFinding[]) =>
+   *  does not refuse. `named` is the title where the log gives none: a planned
+   *  slot's change is the slot's, not its work's. */
+  const landed = (key: string, date: string, repeats: readonly RepeatFinding[], named = '') =>
     announceEdited({
       client,
-      message: (title) =>
-        title === '' ? t('toast.releaseSaved') : t(key, { title, date: formatDay(date) }),
+      message: (about) => {
+        const title = about === '' ? named : about
+        return title === '' ? t('toast.releaseSaved') : t(key, { title, date: formatDay(date) })
+      },
       refresh: [],
       warning: landingWarning(repeats) ?? undefined,
     })
@@ -154,14 +164,16 @@ export function useCalendarActions({
   // without a word about it.
   const fillDay = useAppMutation({
     mutationFn: async (release: NewRelease) => {
-      await createRelease(release)
-      return release.scheduled_at == null
-        ? []
-        : repeatsOn({ work: release.work_id }, release.scheduled_at)
+      const { id } = await createRelease(release)
+      const repeats =
+        release.scheduled_at == null
+          ? []
+          : await repeatsOn({ work: release.work_id }, release.scheduled_at)
+      return { id, repeats }
     },
     failure: 'toast.releaseSaveFailed',
     refresh: REFRESHED,
-    onSuccess: (repeats, { scheduled_at: date }) => {
+    onSuccess: ({ repeats }, { scheduled_at: date }) => {
       onDayFilled()
       settle()
       landed('toast.releaseScheduled', date ?? '', repeats)
@@ -172,16 +184,42 @@ export function useCalendarActions({
   // day (v0.138, FR-11): a slot, not a release; what its song repeats there
   // is said as a booking's is.
   const planDay = useAppMutation({
-    mutationFn: async ({ workId, date }: { workId: string; date: string }) => {
+    mutationFn: async ({ workId, date }: Planned) => {
       await planWork({ work_id: workId, scheduled_at: date })
       return repeatsOn({ work: workId }, date)
     },
     failure: 'toast.releaseSaveFailed',
     refresh: [...REFRESHED, keys.workPlans],
-    onSuccess: (repeats, { date }) => {
+    onSuccess: (repeats, { date, title }) => {
       onDayFilled()
       settle()
-      landed('workPlan.planned', date, repeats)
+      landed('workPlan.planned', date, repeats, title)
+    },
+  })
+
+  // A slot carried to another day, as a release is (v0.237).
+  const movePlan = useAppMutation({
+    mutationFn: async ({ id, workId, date }: Planned & { id: string }) => {
+      await updateWorkPlan(id, { scheduled_at: date })
+      return repeatsOn({ work: workId }, date)
+    },
+    failure: 'toast.releaseSaveFailed',
+    refresh: [...REFRESHED, keys.workPlans],
+    onSuccess: (repeats, { date, title }) => {
+      settle()
+      landed('toast.releaseMoved', date, repeats, title)
+    },
+  })
+
+  // The slot goes and the work stays: from the slot's own form, and from a
+  // slot let go over the queue, where a release would go back to waiting.
+  const removePlan = useAppMutation({
+    mutationFn: deleteWorkPlan,
+    failure: 'toast.releaseSaveFailed',
+    refresh: [...REFRESHED, keys.workPlans, keys.catalogue, keys.works],
+    onSuccess: () => {
+      settle()
+      announceEdited({ client, message: t('workPlan.removed'), refresh: [] })
     },
   })
 
@@ -340,6 +378,8 @@ export function useCalendarActions({
     claim,
     fillDay,
     planDay,
+    movePlan,
+    removePlan,
     release,
     move,
     unschedule,
