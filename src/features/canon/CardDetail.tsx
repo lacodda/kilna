@@ -248,6 +248,20 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
               <div className="flex flex-wrap items-center gap-1.5 px-1 text-xs text-faint">
                 <span>{kind === undefined ? card.kind : sayLabel(kind.label)}</span>
                 <span aria-hidden>·</span>
+                {/* With the rest of what the card is, not beside its name: the
+                    select took the width the name is read in. */}
+                <Select
+                  value={card.layer}
+                  onChange={(next) => {
+                    if (next !== card.layer) patch.mutate({ layer: next as Layer })
+                  }}
+                  options={LAYERS.map((layer) => ({
+                    value: layer,
+                    label: t(`canon.cardLayer.${layer}`),
+                  }))}
+                  aria-label={t('canon.cardLayerLabel')}
+                  className="h-7 w-36 text-xs"
+                />
                 <input
                   value={aliases}
                   onChange={(event) => setAliases(event.target.value)}
@@ -276,18 +290,6 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
               savingLabel={t('save.saving')}
               savedLabel={t('save.saved')}
               status={body.status === 'saving' || patch.isPending ? 'saving' : body.status}
-            />
-            <Select
-              value={card.layer}
-              onChange={(next) => {
-                if (next !== card.layer) patch.mutate({ layer: next as Layer })
-              }}
-              options={LAYERS.map((layer) => ({
-                value: layer,
-                label: t(`canon.cardLayer.${layer}`),
-              }))}
-              aria-label={t('canon.cardLayerLabel')}
-              className="w-40"
             />
             <RowMenu actions={actions} label={t('canon.cardActions')} />
           </div>
@@ -417,7 +419,7 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
         {!summaryFolded &&
           (editingNote ? (
             <NoteBodyEditor
-              noteId={card.id}
+              noteId={() => Promise.resolve(card.id)}
               autoFocus
               autoResize
               rows={4}
