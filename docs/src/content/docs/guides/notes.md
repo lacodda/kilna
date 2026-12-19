@@ -51,7 +51,8 @@ The **Note** chip shows a list on the left and the open note on the right.
   words it is.
 - **The tag picker** narrows the list to one tag. Clicking a tag on an open
   note does the same.
-- **+ Note** makes a new note and opens it ready to type.
+- **+ Note** opens an empty page ready to type. The note is made by the first
+  words on it (v0.233): an empty page closed leaves nothing behind.
 
 The open note is part of the address, so `Alt+←` walks back through the
 notes you opened, and a search hit from `Ctrl+K` lands on the note itself.

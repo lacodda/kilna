@@ -142,6 +142,23 @@ describe('the Versions tab', () => {
     const form = await within(main).findByRole('textbox', { name: en.versions.draftPlaceholder })
     expect((form as HTMLTextAreaElement).value.startsWith('[Intro]\n\n[Verse 1]')).toBe(true)
     expect(within(main).queryByText(en.versions.kept)).toBeNull()
+
+    // A whole lyric pasted over it takes its place: the paste finds the
+    // skeleton selected. One line goes in where the caret is.
+    const box = form as HTMLTextAreaElement
+    const paste = (text: string) =>
+      fireEvent.paste(box, { clipboardData: { getData: () => text, files: [] } })
+    box.setSelectionRange(0, 0)
+    paste('lanterns')
+    expect([box.selectionStart, box.selectionEnd]).toEqual([0, 0])
+    paste('[Verse 1]\nLanterns on the water\n\n[Chorus]\nHold on')
+    expect([box.selectionStart, box.selectionEnd]).toEqual([0, box.value.length])
+
+    // Once written in, it is the person's, and a paste is only a paste.
+    fireEvent.change(box, { target: { value: '[Verse 1]\nMine' } })
+    box.setSelectionRange(0, 0)
+    paste('[Verse 1]\nLanterns on the water\n\n[Chorus]\nHold on')
+    expect([box.selectionStart, box.selectionEnd]).toEqual([0, 0])
   })
 
   it('draws the tree beside the list where a version was written from another', async () => {

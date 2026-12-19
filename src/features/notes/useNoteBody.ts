@@ -15,11 +15,22 @@ const SETTLE_MS = 600
  * time, in order, so a keystroke made while the last write is in flight is
  * not overtaken by it.
  */
-export function useNoteBody(note: Note, settle: () => void, failure: string) {
+export function useNoteBody(
+  note: Note,
+  settle: () => void,
+  failure: string,
+  /** Where the body goes: into the note, unless the note is yet to be made
+   *  with it (`lib/useDraftRow`). */
+  write: (body: string) => Promise<unknown> = (body) => updateNote(note.id, { body }),
+) {
   const [text, setTextState] = useState(note.body)
   const [status, setStatus] = useState<SaveStatus>('idle')
   const latest = useRef(note.body)
   const saved = useRef(note.body)
+  const writing = useRef(write)
+  useEffect(() => {
+    writing.current = write
+  })
   const chain = useRef<Promise<void>>(Promise.resolve())
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const tick = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -29,7 +40,7 @@ export function useNoteBody(note: Note, settle: () => void, failure: string) {
     if (body === saved.current) return
     setStatus('saving')
     try {
-      await updateNote(note.id, { body })
+      await writing.current(body)
       saved.current = body
       setStatus('saved')
       clearTimeout(tick.current)
@@ -39,7 +50,7 @@ export function useNoteBody(note: Note, settle: () => void, failure: string) {
       setStatus('idle')
       say.failedTo(failure, cause)
     }
-  }, [note.id, settle, failure])
+  }, [settle, failure])
 
   const flush = useCallback(() => {
     clearTimeout(timer.current)

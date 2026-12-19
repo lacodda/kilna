@@ -1,4 +1,4 @@
-import type { Note, NoteKind, NoteState, ProfileConfig } from '@/lib/api/types'
+import type { NewNote, Note, NoteKind, NoteState, ProfileConfig } from '@/lib/api/types'
 
 /**
  * What a note is called in a list: its title, or its first line without the
@@ -17,6 +17,55 @@ export function titleOf(note: Pick<Note, 'title' | 'body'>): string {
     if (line !== '') return line.length > 80 ? `${line.slice(0, 79)}…` : line
   }
   return ''
+}
+
+/** A note nobody has written yet: what the editor opens on (v0.233). */
+export function blankNote(kind: string, tags: string[]): Note {
+  return {
+    id: '',
+    profile_id: '',
+    work_id: null,
+    kind,
+    title: null,
+    body: '',
+    attribution: null,
+    tags,
+    created_at: '',
+    updated_at: '',
+    layer: 'public',
+    aliases: [],
+    prompt: null,
+    prompt_basis: null,
+    state: 'fresh',
+    medium: null,
+    year: null,
+  }
+}
+
+/** Whether nothing is written in it: a kind picked or a tag put on an empty
+ *  page is not a note yet. */
+export function isBlankNote(note: Note): boolean {
+  return (
+    titleOf(note) === '' &&
+    note.body.trim() === '' &&
+    note.work_id === null &&
+    [note.attribution, note.medium, note.year].every((part) => (part ?? '').trim() === '')
+  )
+}
+
+/** A note nobody has made yet, as the backend makes one. */
+export function newNoteOf(note: Note): NewNote {
+  return {
+    body: note.body,
+    kind: note.kind,
+    tags: note.tags,
+    state: note.state,
+    title: note.title ?? undefined,
+    work_id: note.work_id ?? undefined,
+    attribution: note.attribution ?? undefined,
+    medium: note.medium ?? undefined,
+    year: note.year ?? undefined,
+  }
 }
 
 /** Tags as typed into one field: split on commas, trimmed, empties and

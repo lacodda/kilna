@@ -54,12 +54,15 @@ const STATUSES = ['draft', 'ready', 'dropped'] as const satisfies readonly Style
 const PALETTE = 6
 
 interface Props {
+  /** The style, or one nobody has written yet (`blankStyle`). */
   brick: StyleBrick
   types: StyleType[]
   /** Every style of the dictionary, for the names a type already has. */
   bricks: StyleBrick[]
   /** Open with the name selected: a style just made is named first. */
   naming: boolean
+  /** A style nobody had written has its first words, and is in the database. */
+  onMade: (brick: StyleBrick) => void
   onClose: () => void
 }
 
@@ -75,7 +78,7 @@ interface Props {
  * the typing pauses - and describing leaves the style open, so the
  * description the assistant writes arrives in the box it is meant for.
  */
-export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
+export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: Props) {
   const { t } = useTranslation()
   const client = useQueryClient()
   const assistant = useAssistant()
@@ -103,14 +106,15 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
     [namesOf],
   )
 
-  const draft = useStyleDraft(brick, { holdKey, failure: t('styles.saveFailed') })
+  const draft = useStyleDraft(brick, { holdKey, failure: t('styles.saveFailed'), onMade })
   // The composition this brick's type is a part of, for asking what a
   // phrase means.
   const { config } = useProfile()
   const explainer = useExplainPhrases(
     halfOfType(halvesOf(config, types), brick.type_key)?.composition?.key,
   )
-  const { form, edit, flush, forget } = draft
+  const { form, edit, flush, forget, held, exists } = draft
+  const unwritten = brick.id === ''
   const problem = nameProblem(form.name, namesOf(form.type_key))
 
   // A style just made is called "Untitled style"; the first thing to do with
@@ -127,10 +131,14 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
   const remove = useAppMutation({
     mutationFn: async () => {
       await flush()
-      return deleteStyleBrick(brick.id)
+      return exists() ? deleteStyleBrick(await held()) : null
     },
     onSuccess: (deletionId) => {
       forget()
+      if (deletionId === null) {
+        onClose()
+        return
+      }
       announceDeleted({
         client,
         deletionId,
@@ -239,7 +247,7 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
               savingLabel={t('save.saving')}
               savedLabel={t('save.saved')}
             />
-            <BrickToggles brick={brick} withSwitch={false} />
+            {!unwritten && <BrickToggles brick={brick} withSwitch={false} />}
             <Button
               size="icon-sm"
               variant="danger"
@@ -336,7 +344,7 @@ export function StyleEditor({ brick, types, bricks, naming, onClose }: Props) {
             and they are what the description is read from. A colour is
             recognised by itself. */}
         {!isColourForm(form_) && form_ !== 'phrase' && (
-          <StyleReferences brickId={brick.id} zone={zone} />
+          <StyleReferences brickId={brick.id} held={held} zone={zone} />
         )}
 
         {form_ === 'lettering' && (

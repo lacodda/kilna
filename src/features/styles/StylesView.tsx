@@ -9,7 +9,9 @@ import { queries } from '@/lib/query/queries'
 import { say } from '@/lib/toast'
 import { useProfile, styleTypesOf, say as sayLabel } from '@/lib/useProfile'
 import { styleIconOf } from '@/lib/styleIcon'
+import { blankStyle, untitledName } from '@/lib/styleDraft'
 import { useDebounced } from '@/lib/useDebounced'
+import { NEW } from '@/lib/useDraftRow'
 import { livingTypes } from '@/lib/styleBrick'
 import { MOTION, PICTURE, halfOfType, halvesOf } from '@/lib/phrases'
 import { Button } from '@/components/ui/button'
@@ -111,6 +113,11 @@ export function StylesView() {
   const query = useDebounced(text, 200)
   // A style just made opens with its name ready to be typed over.
   const [fresh, setFresh] = useState<string | null>(null)
+  // The page a new style is written on, counted so that a second one starts
+  // empty, and the style the first words on it made: the page goes on being
+  // the same page when the style gets an address of its own (v0.233).
+  const [page, setPage] = useState(0)
+  const [made, setMade] = useState<StyleBrick | null>(null)
 
   const bricks = useQuery(queries.styleBricksMatching(typeKey ?? null, query))
   const house = useQuery(queries.houseStyles())
@@ -140,8 +147,8 @@ export function StylesView() {
     .filter(([key]) => inHalf.has(key))
     .reduce((sum, [, n]) => sum + n, 0)
 
-  const open = (id: string | null) => {
-    void navigate(id === null ? '/styles' : `/styles/${id}`)
+  const open = (id: string | null, replace = false) => {
+    void navigate(id === null ? '/styles' : `/styles/${id}`, { replace })
   }
 
   // A new style is made in the type being looked at, unless that type is
@@ -151,6 +158,19 @@ export function StylesView() {
   const makeIn = current !== undefined && living.includes(current) ? current.key : living[0]?.key
 
   const explainer = useExplainPhrases(half?.composition?.key)
+
+  // What "New style" opens on: a style nobody has written, under a name its
+  // type does not have yet.
+  const blank =
+    makeIn === undefined || everything.data === undefined
+      ? undefined
+      : blankStyle(
+          makeIn,
+          untitledName(
+            t('styles.untitled'),
+            everything.data.filter((one) => one.type_key === makeIn).map((one) => one.name),
+          ),
+        )
 
   const make = useNewStyle({
     typeKey: makeIn ?? '',
@@ -218,11 +238,17 @@ export function StylesView() {
       brick.explanation === null,
   )
 
+  const justMade = made !== null && made.id === styleId ? made : undefined
   const selected =
     styleId === undefined
       ? undefined
-      : ((everything.data ?? []).find((one) => one.id === styleId) ??
-        (bricks.data ?? []).find((one) => one.id === styleId))
+      : styleId === NEW
+        ? blank
+        : ((everything.data ?? []).find((one) => one.id === styleId) ??
+          (bricks.data ?? []).find((one) => one.id === styleId) ??
+          // Made a moment ago, and the lists have yet to hear of it.
+          justMade)
+  const writing = styleId === NEW || justMade !== undefined
   const filtered =
     typeKey !== undefined ||
     query !== '' ||
@@ -297,11 +323,15 @@ export function StylesView() {
   const detail =
     selected !== undefined ? (
       <StyleEditor
-        key={selected.id}
+        key={writing ? `${NEW} ${String(page)}` : selected.id}
         brick={selected}
         types={allTypes}
         bricks={everything.data ?? []}
-        naming={fresh === selected.id}
+        naming={writing || fresh === selected.id}
+        onMade={(brick) => {
+          setMade(brick)
+          open(brick.id, true)
+        }}
         onClose={() => {
           setFresh(null)
           open(null)
@@ -459,8 +489,13 @@ export function StylesView() {
             </Button>
             <Button
               variant="primary"
-              onClick={() => make.mutate(null)}
-              disabled={making || makeIn === undefined}
+              onClick={() => {
+                setText('')
+                setPage(page + 1)
+                setMade(null)
+                open(NEW)
+              }}
+              disabled={makeIn === undefined}
             >
               <Plus aria-hidden />
               {t('styles.new')}

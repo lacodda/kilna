@@ -363,7 +363,8 @@ and the last card is dashed: **New style**. Drop pictures on it from a
 folder, or paste one with `Ctrl+V` while no style is open, and a new style is
 made around them and opened, called *Untitled style* with the name ready to
 be typed over. Pressing the dashed card picks the pictures from disk instead;
-**New style** at the top makes one with none.
+**New style** at the top opens an empty one, made by the first words or the
+first picture in it (v0.233): closed unwritten, it leaves nothing behind.
 
 A style opens beside the dictionary rather than over it: the grid narrows to
 a column, so the other styles stay in reach, and the open one takes the rest

@@ -5,16 +5,14 @@ import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link2, ListChecks, Pin, Plus } from 'lucide-react'
-import { createNote } from '@/lib/api/notes'
 import type { Note, NoteKind, NoteState } from '@/lib/api/types'
 import { progressOf } from '@/lib/checklist'
-import { isLine, isMaterial, NOTE_STATES, titleOf } from '@/lib/notes'
+import { blankNote, isLine, isMaterial, NOTE_STATES, titleOf } from '@/lib/notes'
 import { queries } from '@/lib/query/queries'
-import { refresh } from '@/lib/query/refresh'
-import { useAppMutation } from '@/lib/query/useAppMutation'
 import { plainNoteKindsOf } from '@/lib/canon'
 import { labelOf, say as sayLabel, useProfile } from '@/lib/useProfile'
 import { useDebounced } from '@/lib/useDebounced'
+import { NEW } from '@/lib/useDraftRow'
 import { useGrowingWindow } from '@/lib/useGrowingWindow'
 import { formatDay } from '@/lib/format'
 import { Button } from '@/components/ui/button'
@@ -86,8 +84,11 @@ export function NotesView() {
   const kept = useKeptScroll('notes')
   // The list is a query; typing into it unthrottled would refetch per letter.
   const query = useDebounced(text.trim(), 200)
-  // A note just made opens in the editor rather than as an empty page.
-  const [fresh, setFresh] = useState<string | null>(null)
+  // The page a new note is written on, counted so that a second one starts
+  // empty, and the note the first words on it made: the page goes on being
+  // the same page when the note gets an address of its own.
+  const [page, setPage] = useState(0)
+  const [made, setMade] = useState<Note | null>(null)
   const [converting, setConverting] = useState(false)
   // The pinned selections of the side panel (v0.145, FR-09 9.1).
   const { selections, pin, unpin } = useSelections()
@@ -111,36 +112,33 @@ export function NotesView() {
     return map
   }, [everything.data])
 
-  const open = (id: string | null) => {
+  const open = (id: string | null, replace = false) => {
     const search = kind === undefined ? '' : `?${KIND}=${encodeURIComponent(kind)}`
-    void navigate(id === null ? `/notes${search}` : `/notes/${id}${search}`)
+    void navigate(id === null ? `/notes${search}` : `/notes/${id}${search}`, { replace })
   }
 
-  const add = useAppMutation({
-    mutationFn: () =>
-      createNote({
-        body: '',
-        // Made in the kind being looked at, so it does not vanish from the
-        // list it was made in.
-        kind,
-        tags: tag === '' ? [] : [tag],
-      }),
-    failure: 'toast.noteSaveFailed',
-    refresh: refresh.note,
-    onSuccess: (created) => {
-      setFresh(created.id)
-      open(created.id)
-    },
-  })
+  const add = () => {
+    setPage(page + 1)
+    setMade(null)
+    open(NEW)
+  }
 
   const rows = notes.data ?? []
   // A long list is drawn a step at a time (v0.167), as the catalogue is: a
   // space with thousands of rows laid every one of them out before the first
   // could be read. The rest come as the list is scrolled toward them.
   const { shown, sentinel } = useGrowingWindow(rows.length, 'notes')
+  const justMade = made !== null && made.id === noteId ? made : undefined
   const selected: Note | undefined =
-    rows.find((note) => note.id === noteId) ??
-    (everything.data ?? []).find((note) => note.id === noteId)
+    noteId === NEW
+      ? // In the kind being looked at, so it does not vanish from the list it
+        // was made in.
+        blankNote(kind ?? '', tag === '' ? [] : [tag])
+      : (rows.find((note) => note.id === noteId) ??
+        (everything.data ?? []).find((note) => note.id === noteId) ??
+        // Made a moment ago, and the lists have yet to hear of it.
+        justMade)
+  const writing = noteId === NEW || justMade !== undefined
   const total = kind === undefined ? 0 : (counts.get(kind) ?? 0)
   const filtered = tag !== '' || query !== '' || (material && state !== ANY_STATE)
 
@@ -221,12 +219,7 @@ export function NotesView() {
             <Link2 aria-hidden />
           </Button>
           {!line && kind !== undefined && (
-            <Button
-              variant="primary"
-              className="ml-auto"
-              disabled={add.isPending}
-              onClick={() => add.mutate()}
-            >
+            <Button variant="primary" className="ml-auto" onClick={add}>
               <Plus aria-hidden />
               {t('notes.new')}
             </Button>
@@ -316,11 +309,15 @@ export function NotesView() {
           detail={
             selected !== undefined ? (
               <NoteDetail
-                key={selected.id}
+                key={writing ? `${NEW} ${String(page)}` : selected.id}
                 note={selected}
                 tags={(tags.data ?? []).map(([name]) => name)}
-                startEditing={fresh === selected.id}
+                startEditing={writing}
                 onTag={(name) => setTag(name)}
+                onMade={(note) => {
+                  setMade(note)
+                  open(note.id, true)
+                }}
                 onGone={() => open(null)}
               />
             ) : noteId !== undefined && !notes.isPending && !everything.isPending ? (
@@ -332,7 +329,7 @@ export function NotesView() {
                 body={total === 0 ? t('notes.emptyBody') : undefined}
                 action={
                   total === 0 ? (
-                    <Button variant="primary" onClick={() => add.mutate()}>
+                    <Button variant="primary" onClick={add}>
                       <Plus aria-hidden />
                       {t('notes.new')}
                     </Button>

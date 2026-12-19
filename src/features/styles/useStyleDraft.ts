@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { updateStyleBrick } from '@/lib/api/styles'
-import type { StyleBrick } from '@/lib/api/types'
+import { createStyleBrick, updateStyleBrick } from '@/lib/api/styles'
+import type { StyleBrick, StyleBrickPatch } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
-import { adopt, formOf, patchOf, type StyleForm } from '@/lib/styleDraft'
+import { adopt, formOf, newStyleOf, patchOf, saysSomething, type StyleForm } from '@/lib/styleDraft'
 import { say } from '@/lib/toast'
+import { useDraftRow } from '@/lib/useDraftRow'
 import type { SaveStatus } from '@/components/ui/save-state'
 
 /** How long after the last keystroke the style is written. */
@@ -16,6 +17,8 @@ interface Options {
   holdKey: (form: StyleForm) => boolean
   /** What to say when a write fails. */
   failure: string
+  /** A style nobody had written has its first words, and is in the database. */
+  onMade?: (brick: StyleBrick) => void
 }
 
 /**
@@ -30,9 +33,26 @@ interface Options {
  *
  * A picked type or status is written at once (`now`): it is a decision, not
  * a keystroke, and a pause before it would only be a window for losing it.
+ *
+ * A new style is open here before it exists (v0.233): the first write that
+ * says something makes it. A type or a status picked before that waits in the
+ * form and goes in with it.
  */
-export function useStyleDraft(brick: StyleBrick, { holdKey, failure }: Options) {
+export function useStyleDraft(brick: StyleBrick, { holdKey, failure, onMade }: Options) {
   const client = useQueryClient()
+  const row = useDraftRow<StyleBrick, StyleBrickPatch>({
+    id: brick.id,
+    create: async (patch) => {
+      const made = await createStyleBrick(newStyleOf(brick, patch))
+      // A style is made a draft; one picked as ready before it was is moved.
+      return patch.status == null || patch.status === made.status
+        ? made
+        : updateStyleBrick(made.id, { status: patch.status })
+    },
+    update: updateStyleBrick,
+    onMade,
+  })
+  const { write, ensure, exists } = row
   const [form, setForm] = useState(() => formOf(brick))
   const [status, setStatus] = useState<SaveStatus>('idle')
 
@@ -77,10 +97,10 @@ export function useStyleDraft(brick: StyleBrick, { holdKey, failure }: Options) 
     if (gone.current) return
     const snapshot = latest.current
     const patch = patchOf(snapshot, base.current, { keyHeld: hold.current(snapshot) })
-    if (patch === null) return
+    if (patch === null || (!exists() && !saysSomething(patch))) return
     setStatus('saving')
     try {
-      const written = await updateStyleBrick(brick.id, patch)
+      const written = await write(patch)
       // What was written is the base for the fields it carried, spelled as
       // the box spelled them: a field typed back to what it was while the
       // write was out is then an edit of its own, not the answer's to undo.
@@ -105,7 +125,7 @@ export function useStyleDraft(brick: StyleBrick, { holdKey, failure }: Options) 
       setStatus('idle')
       say.failedTo(failure, cause)
     }
-  }, [brick.id, client, failure, takeIn])
+  }, [client, exists, failure, takeIn, write])
 
   const flush = useCallback(() => {
     clearTimeout(timer.current)
@@ -142,5 +162,12 @@ export function useStyleDraft(brick: StyleBrick, { holdKey, failure }: Options) 
     [flush],
   )
 
-  return { form, edit, status, flush, forget }
+  /** The style's id, for a picture to hang on: what is typed goes in first,
+   *  and with nothing typed the style is made around the picture. */
+  const held = useCallback(async () => {
+    await flush()
+    return ensure({})
+  }, [ensure, flush])
+
+  return { form, edit, status, flush, forget, held, exists }
 }

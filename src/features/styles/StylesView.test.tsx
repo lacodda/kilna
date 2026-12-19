@@ -219,6 +219,56 @@ describe('the style dictionary', () => {
     expect(backend.unanswered).toEqual([])
   })
 
+  it('leaves nothing behind when a new style is closed unwritten', async () => {
+    const { client } = renderApp('/styles')
+    await settled(client)
+    await act(async () =>
+      fireEvent.click(await screen.findByRole('button', { name: en.styles.new })),
+    )
+    const name = await screen.findByRole('textbox', { name: en.styles.name })
+    expect(name).toHaveValue(en.styles.untitled)
+    expect(name).toHaveFocus()
+    // A status picked on an empty page is no style yet.
+    fireEvent.click(screen.getByRole('radio', { name: en.styles.status.ready }))
+
+    fireEvent.click(screen.getByRole('button', { name: en.styles.close }))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 700)))
+    await settled(client)
+    expect(screen.queryByRole('textbox', { name: en.styles.name })).toBeNull()
+    expect(backend.argsOf('create_style_brick')).toEqual([])
+    expect(backend.unanswered).toEqual([])
+  })
+
+  it('makes a new style with its first words, once, and goes on in the same editor', async () => {
+    const { client } = renderApp('/styles')
+    await settled(client)
+    await act(async () =>
+      fireEvent.click(await screen.findByRole('button', { name: en.styles.new })),
+    )
+    const words = await screen.findByRole('textbox', { name: en.styles.description })
+    fireEvent.change(words, { target: { value: 'Charcoal on raw paper.' } })
+    await waitFor(() => expect(backend.argsOf('create_style_brick')).toHaveLength(1))
+    await settled(client)
+    expect(backend.argsOf('create_style_brick')[0]).toEqual({
+      brick: {
+        type_key: 'image-style',
+        name: en.styles.untitled,
+        description: 'Charcoal on raw paper.',
+      },
+    })
+
+    // The box being typed into is the one that was there before the style was.
+    expect(screen.getByRole('textbox', { name: en.styles.description })).toBe(words)
+    fireEvent.change(words, { target: { value: 'Charcoal on raw paper, smudged.' } })
+    await waitFor(() =>
+      expect(backend.argsOf('update_style_brick')).toEqual([
+        { id: MADE, patch: { description: 'Charcoal on raw paper, smudged.' } },
+      ]),
+    )
+    expect(backend.argsOf('create_style_brick')).toHaveLength(1)
+    expect(backend.unanswered).toEqual([])
+  })
+
   it('makes a style of a pasted picture and opens it, named to be typed over', async () => {
     const { client } = renderApp('/styles')
     await settled(client)
@@ -373,13 +423,18 @@ describe('the starter set in the dictionary (v0.87)', () => {
     expect(
       await screen.findByText(en.styles.retiredTitle.replace('{{type}}', 'Layers')),
     ).toBeVisible()
-    // No dashed card under it, and "New style" makes one in a living type.
+    // No dashed card under it, and "New style" writes one in a living type.
     expect(screen.queryByText(en.styles.dropHint)).toBeNull()
     await act(async () => fireEvent.click(screen.getByRole('button', { name: en.styles.new })))
     await settled(client)
-    expect(backend.argsOf('create_style_brick')).toEqual([
-      { brick: { type_key: 'image-style', name: en.styles.untitled } },
-    ])
+    fireEvent.change(await screen.findByRole('textbox', { name: en.styles.name }), {
+      target: { value: 'Charcoal' },
+    })
+    await waitFor(() =>
+      expect(backend.argsOf('create_style_brick')).toEqual([
+        { brick: { type_key: 'image-style', name: 'Charcoal' } },
+      ]),
+    )
   })
 
   it('draws a background by its colour and keeps the colour typed until it is one', async () => {

@@ -3,14 +3,15 @@ import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRight, Link2, Pencil, Sprout, Trash2, X } from 'lucide-react'
-import { deleteNote, updateNote } from '@/lib/api/notes'
+import { createNote, deleteNote, updateNote } from '@/lib/api/notes'
 import type { Note, NotePatch, NoteState } from '@/lib/api/types'
 import { toggleTask } from '@/lib/checklist'
-import { isMaterial, NOTE_STATES } from '@/lib/notes'
+import { isBlankNote, isMaterial, newNoteOf, NOTE_STATES } from '@/lib/notes'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { useDraftRow } from '@/lib/useDraftRow'
 import { announceDeleted } from '@/lib/trash'
 import { plainNoteKindsOf } from '@/lib/canon'
 import { labelOf, useProfile } from '@/lib/useProfile'
@@ -30,6 +31,7 @@ import { useNoteBody } from '@/features/notes/useNoteBody'
 import { useKeptScroll } from '@/lib/trail'
 
 interface Props {
+  /** The note, or one nobody has written yet (`blankNote`). */
   note: Note
   /** Every tag in use, for completing the next one. */
   tags: string[]
@@ -37,6 +39,8 @@ interface Props {
   startEditing: boolean
   /** Narrow the list to a tag, from a click on one. */
   onTag: (tag: string) => void
+  /** A note nobody had written has its first words, and is in the database. */
+  onMade: (note: Note) => void
   /** The note left: deleted, or promoted to a work. */
   onGone: () => void
 }
@@ -48,12 +52,35 @@ interface Props {
  * The body reads as rendered markdown — links resolve, checklists tick — and
  * turns into its text on "Edit". Reading is the default because a note is
  * opened far more often to be read, or to tick a box, than to be rewritten.
+ *
+ * A new note opens here before it exists (v0.233): the first words make it,
+ * and an editor left empty leaves nothing behind.
  */
-export function NoteDetail({ note, tags, startEditing, onTag, onGone }: Props) {
+export function NoteDetail({ note: given, tags, startEditing, onTag, onMade, onGone }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const client = useQueryClient()
   const { config } = useProfile()
+  // What was picked on a page still empty - its kind, a tag - kept here until
+  // there is a note to keep it in. The ref is for the writes, which outlive
+  // the render they began on.
+  const [held, setHeld] = useState(given)
+  const blank = useRef(given)
+  const note = given.id === '' ? held : given
+  const row = useDraftRow<Note, NotePatch>({
+    id: given.id,
+    create: () => createNote(newNoteOf(blank.current)),
+    update: updateNote,
+    onMade,
+  })
+  const write = async (change: NotePatch) => {
+    if (!row.exists()) {
+      blank.current = { ...blank.current, ...change } as Note
+      setHeld(blank.current)
+      if (isBlankNote(blank.current)) return blank.current
+    }
+    return row.write(change)
+  }
   // A plain note stays a plain note here: a card's kinds belong to the canon.
   const kinds = plainNoteKindsOf(config)
   // An idea or a phrase is spent by works, not moved into them (ADR 0045):
@@ -83,22 +110,28 @@ export function NoteDetail({ note, tags, startEditing, onTag, onGone }: Props) {
   }, [client])
 
   const patch = useAppMutation({
-    mutationFn: (change: NotePatch) => updateNote(note.id, change),
+    mutationFn: write,
     failure: 'toast.noteSaveFailed',
     refresh: refresh.note,
   })
 
-  const body = useNoteBody(note, settle, t('toast.noteSaveFailed'))
+  const body = useNoteBody(note, settle, t('toast.noteSaveFailed'), (text) => write({ body: text }))
+  // Nothing to delete, and nothing to grow a work from.
+  const unwritten = given.id === '' && title.trim() === '' && body.text.trim() === ''
 
   const remove = useAppMutation({
     mutationFn: async () => {
       // Whatever is still pending goes in first, so the trash holds the note
       // as it was last seen and a restore brings back the last word.
       await body.flush()
-      return deleteNote(note.id)
+      return row.exists() ? deleteNote(await row.ensure({})) : null
     },
     failure: 'toast.noteSaveFailed',
     onSuccess: (deletionId) => {
+      if (deletionId === null) {
+        onGone()
+        return
+      }
       announceDeleted({
         client,
         deletionId,
@@ -169,6 +202,7 @@ export function NoteDetail({ note, tags, startEditing, onTag, onGone }: Props) {
         {library === undefined && (
           <Button
             size="sm"
+            disabled={unwritten}
             onClick={() => {
               void body.flush().then(() => setPromoting(true))
             }}
@@ -249,7 +283,7 @@ export function NoteDetail({ note, tags, startEditing, onTag, onGone }: Props) {
         {editing ? (
           // A picture pasted or dropped goes into the text (v0.93).
           <NoteBodyEditor
-            noteId={note.id}
+            noteId={() => row.ensure({})}
             autoFocus
             value={body.text}
             onText={(text) => body.setText(text)}

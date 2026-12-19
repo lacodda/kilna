@@ -605,6 +605,7 @@ export function VersionPanel({ workId }: Props) {
       onCancel={form.composing && summaries.length > 0 ? form.close : undefined}
       saving={form.saving}
       kept={form.draft.trim() !== '' && !form.fromSkeleton}
+      untouched={form.fromSkeleton}
       markdown={roles.find((r) => r.key === lane)?.body === 'markdown'}
       sung={roles.find((r) => r.key === lane)?.sung === true}
       source={
