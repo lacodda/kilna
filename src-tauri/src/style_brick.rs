@@ -536,6 +536,17 @@ pub fn get(conn: &Connection, id: &str) -> Result<Option<StyleBrick>> {
     Ok(statement.query_row(params![id], read).optional()?)
 }
 
+/// The brick a shipped key stands under in a profile, the set's or a pack's:
+/// a key names one brick of a profile, whoever shipped it.
+pub fn under_key(conn: &Connection, profile_id: &str, set_key: &str) -> Result<Option<StyleBrick>> {
+    let mut statement = conn.prepare(&format!(
+        "{SELECT} WHERE b.profile_id = ?1 AND b.set_key = ?2"
+    ))?;
+    Ok(statement
+        .query_row(params![profile_id, set_key], read)
+        .optional()?)
+}
+
 /// The dictionary, by type and then by name — the order the picker reads in,
 /// which is the order the profile names the types in rather than the alphabet.
 pub fn list(

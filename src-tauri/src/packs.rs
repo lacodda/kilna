@@ -504,6 +504,11 @@ pub fn brick_id(profile_key: &str, pack: &str, brick: &str) -> String {
     .to_string()
 }
 
+/// What a pack's brick says it came from.
+fn source_of(pack: &str) -> String {
+    format!("pack:{pack}")
+}
+
 /// Where a pack's brick stands in a space.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
@@ -578,6 +583,14 @@ fn standing_in(
         return Ok(BrickStanding::Unfit);
     }
     let id = brick_id(&profile.key, pack, &brick.key);
+    // A key names one brick of a profile. Under another's - the starter set
+    // took the style over (v0.241), or another pack has one of that key - the
+    // brick is not this pack's to renew or to add a second time.
+    if let Some(holder) = style_brick::under_key(conn, &profile.id, &brick.key)?
+        && holder.source.as_deref() != Some(source_of(pack).as_str())
+    {
+        return Ok(BrickStanding::Installed);
+    }
     let Some(stored) = style_brick::get(conn, &id)? else {
         return Ok(if deleted(conn, &id)? {
             BrickStanding::Deleted
@@ -688,7 +701,7 @@ pub fn install(
     // The families the bricks are filed under, registered on their types
     // first: the dictionary files a brick only under a family its type has.
     register_families(conn, &profile, &chosen, &entry.title)?;
-    let source = format!("pack:{}", entry.id);
+    let source = source_of(&entry.id);
 
     for brick in chosen {
         let id = brick_id(&profile.key, &entry.id, &brick.key);
@@ -1102,6 +1115,40 @@ mod tests {
             serde_json::to_vec(&index).unwrap(),
         )
         .unwrap();
+    }
+
+    /// A key names one brick of a profile (v0.241): a pack that ships one the
+    /// set already gave adds no second brick and takes nothing over.
+    #[test]
+    fn a_pack_leaves_a_style_the_set_holds_to_the_set() {
+        let conn = studio();
+        crate::style_set::seed(&conn).unwrap();
+        let profile = profile::active(&conn).unwrap().unwrap();
+        let mut listed = entry("film-photo");
+        let mut theirs = manifest_of("film-photo");
+        let set: String = conn
+            .query_row(
+                "SELECT set_key FROM style_brick
+                 WHERE profile_id = ?1 AND type_key = ?2 AND set_key IS NOT NULL LIMIT 1",
+                params![profile.id, theirs.bricks[0].type_key],
+                |row| row.get(0),
+            )
+            .unwrap();
+        theirs.bricks.truncate(2);
+        theirs.bricks[0].key = set.clone();
+        listed.brick_count = 2;
+        let before = style_brick::under_key(&conn, &profile.id, &set)
+            .unwrap()
+            .unwrap();
+
+        let done = install(&conn, &theirs, &listed, None, &|_| None).unwrap();
+        assert_eq!((done.added, done.kept), (1, 1), "{done:?}");
+        let after = style_brick::under_key(&conn, &profile.id, &set)
+            .unwrap()
+            .unwrap();
+        assert_eq!(after.id, before.id);
+        assert_eq!(after.description, before.description);
+        assert_eq!(after.source, None);
     }
 
     #[test]

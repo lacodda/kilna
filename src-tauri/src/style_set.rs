@@ -101,6 +101,9 @@ impl SetBrick {
 pub struct Seeded {
     pub added: usize,
     pub rewritten: usize,
+    /// Styles a pack gave that the set ships now, taken over under the ids
+    /// they had (v0.241).
+    pub adopted: usize,
     /// Bricks the owner changed and the set had never filed, filed now under
     /// the set's family with their words kept (FR-05 5.1).
     pub filed: usize,
@@ -136,14 +139,15 @@ fn seed_one(conn: &Connection, profile: &crate::profile::BuiltinProfile) -> Resu
         return Ok(());
     }
     let seeded = seed_profile(conn, &profile.key, &profile.style_set)?;
-    if seeded.added + seeded.rewritten > 0 || !seeded.clashes.is_empty() {
+    if seeded.added + seeded.rewritten + seeded.adopted > 0 || !seeded.clashes.is_empty() {
         crate::log::info(
             "style",
             &format!(
-                "the `{}` set: {} added, {} rewritten, {} left for a name the owner took",
+                "the `{}` set: {} added, {} rewritten, {} taken over from packs, {} left for a name the owner took",
                 profile.key,
                 seeded.added,
                 seeded.rewritten,
+                seeded.adopted,
                 seeded.clashes.len()
             ),
         );
@@ -173,12 +177,9 @@ pub fn refile(
     else {
         return Ok(0);
     };
-    let filed: std::collections::HashMap<String, &str> = set
+    let filed: std::collections::HashMap<&str, &str> = set
         .iter()
-        .filter_map(|entry| {
-            let family = entry.family.as_deref()?;
-            Some((entry.id(profile_key), family))
-        })
+        .filter_map(|entry| Some((entry.key.as_str(), entry.family.as_deref()?)))
         .collect();
     let mut moved = 0;
     for style in &shipped.style_types {
@@ -187,19 +188,20 @@ pub fn refile(
             continue;
         }
         let mut stmt = conn.prepare(
-            "SELECT id, family FROM style_brick
+            // The set's own key alone: a pack's is of its pack.
+            "SELECT id, family, CASE WHEN source IS NULL THEN set_key END FROM style_brick
              WHERE profile_id = ?1 AND type_key = ?2 AND family IS NOT NULL",
         )?;
-        let bricks: Vec<(String, String)> = stmt
+        let bricks: Vec<(String, String, Option<String>)> = stmt
             .query_map(params![profile_id, style.key], |row| {
-                Ok((row.get(0)?, row.get(1)?))
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
             })?
             .collect::<rusqlite::Result<_>>()?;
-        for (id, family) in bricks {
+        for (id, family, set_key) in bricks {
             if !retired.contains(family.as_str()) {
                 continue;
             }
-            let to = match filed.get(&id) {
+            let to = match set_key.as_deref().and_then(|key| filed.get(key)) {
                 Some(entry) if style.families.iter().any(|f| f.key == *entry) => Some(*entry),
                 _ => style.heir_of(&family).map(|heir| heir.key.as_str()),
             };
@@ -230,12 +232,30 @@ pub fn seed_profile(conn: &Connection, profile_key: &str, set: &[SetBrick]) -> R
     let at = now();
 
     for entry in set {
-        let id = entry.id(profile_key);
+        let own_id = entry.id(profile_key);
         let digest = entry.content().digest();
+        // The entry's brick is the one under its key: as a rule under the id
+        // the entry decides, and under the id a pack gave it when the style
+        // came in a pack before the set shipped it.
+        let standing = match style_brick::get(conn, &own_id)? {
+            Some(brick) => Some(brick),
+            None => style_brick::under_key(conn, &profile_id, &entry.key)?,
+        };
+        let id = standing.as_ref().map_or(own_id, |brick| brick.id.clone());
         // One rule for everything kilna ships (ADR 0087): the row is what
         // the space was given - its `set_digest` the version last written -
         // and a tombstone is a brick given and deleted.
-        if let Some(brick) = style_brick::get(conn, &id)? {
+        if let Some(brick) = standing {
+            // A pack's style is the set's from here on, under the id it has,
+            // so nothing that points at it loses it. The rule below then
+            // renews it or leaves the owner's words, as for any of the set's.
+            if brick.source.is_some() {
+                conn.execute(
+                    "UPDATE style_brick SET source = NULL WHERE id = ?1",
+                    params![id],
+                )?;
+                seeded.adopted += 1;
+            }
             let given = brick
                 .set_digest
                 .clone()
@@ -276,7 +296,7 @@ pub fn seed_profile(conn: &Connection, profile_key: &str, set: &[SetBrick]) -> R
             )
             .optional()?
             .unwrap_or(false);
-        if deleted {
+        if deleted || in_trash(conn, &profile_id, &entry.key)? {
             continue;
         }
         let inserted = conn.execute(
@@ -310,6 +330,20 @@ pub fn seed_profile(conn: &Connection, profile_key: &str, set: &[SetBrick]) -> R
         }
     }
     Ok(seeded)
+}
+
+/// Whether a style given under `set_key` waits in the profile's trash. One a
+/// pack gave was deleted under the pack's id, which the set's does not name;
+/// shipping the style in the set is no reason to bring it back.
+fn in_trash(conn: &Connection, profile_id: &str, set_key: &str) -> Result<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (
+            SELECT 1 FROM deletion, json_each(deletion.snapshot, '$.style_brick') AS brick
+            WHERE deletion.profile_id = ?1 AND deletion.entity = ?2
+              AND brick.value ->> '$.set_key' = ?3)",
+        params![profile_id, crate::trash::Entity::Style.as_str(), set_key],
+        |row| row.get(0),
+    )?)
 }
 
 /// A newer wording of an entry, into a brick nobody touched. Not a gesture: no
@@ -1218,6 +1252,94 @@ mod tests {
         let seeded = seed_profile(&conn, "music", &set).unwrap();
         assert_eq!(seeded.added, 0);
         assert!(style_brick::get(&conn, &id).unwrap().is_none());
+    }
+
+    /// A pack's style as an install leaves it: the pack's id and source, the
+    /// key the set ships later.
+    fn from_a_pack(conn: &Connection, key: &str, name: &str, words: &str) -> String {
+        let id = crate::packs::brick_id("music", "printshop", key);
+        let brick = crate::actions::style::create_given(
+            conn,
+            &id,
+            style_brick::NewStyleBrick {
+                type_key: "image-style".into(),
+                name: name.into(),
+                description: Some(words.into()),
+                set_key: Some(key.into()),
+                source: Some("pack:printshop".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        conn.execute(
+            "UPDATE style_brick SET set_digest = ?2 WHERE id = ?1",
+            params![id, brick.content().digest()],
+        )
+        .unwrap();
+        id
+    }
+
+    /// The line moves a style out of a pack into the set (v0.241): the space
+    /// keeps its one brick under the id it had, and hears the set from then on.
+    #[test]
+    fn the_set_takes_over_a_style_a_pack_gave() {
+        let (conn, _) = fixtures::workspace();
+        let ink = from_a_pack(&conn, "ink", "Ink", "Ink, as the pack said it.");
+        let paper = from_a_pack(&conn, "paper", "Paper", "Paper, as the pack said it.");
+        crate::actions::style::update(
+            &conn,
+            &paper,
+            StyleBrickPatch {
+                description: Some(Some("My paper.".into())),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+
+        let mut set = a_set();
+        let seeded = seed_profile(&conn, "music", &set).unwrap();
+        assert_eq!(
+            (seeded.added, seeded.adopted, seeded.rewritten),
+            (0, 2, 1),
+            "{seeded:?}"
+        );
+        assert!(seeded.clashes.is_empty());
+        let taken = style_brick::get(&conn, &ink).unwrap().unwrap();
+        assert_eq!(taken.description.as_deref(), Some("Black ink."));
+        assert_eq!(taken.source, None);
+        assert_eq!(taken.origin, style_brick::Origin::Set);
+        let owners = style_brick::get(&conn, &paper).unwrap().unwrap();
+        assert_eq!(owners.description.as_deref(), Some("My paper."));
+        assert_eq!(owners.origin, style_brick::Origin::Changed);
+        assert_ne!(
+            owners.set_digest,
+            Some(set[1].content().digest()),
+            "the set's words are newer than the ones it was given, and are offered"
+        );
+
+        assert_eq!(
+            seed_profile(&conn, "music", &set).unwrap(),
+            Seeded::default()
+        );
+        set[0].description = "Black ink, wet.".into();
+        assert_eq!(seed_profile(&conn, "music", &set).unwrap().rewritten, 1);
+        let renewed = style_brick::get(&conn, &ink).unwrap().unwrap();
+        assert_eq!(renewed.description.as_deref(), Some("Black ink, wet."));
+    }
+
+    #[test]
+    fn a_style_deleted_as_a_pack_s_does_not_come_back_as_the_set_s() {
+        let (conn, profile_id) = fixtures::workspace();
+        let ink = from_a_pack(&conn, "ink", "Ink", "Ink, as the pack said it.");
+        crate::trash::discard(&conn, crate::trash::Entity::Style, &ink).unwrap();
+        let seeded = seed_profile(&conn, "music", &a_set()).unwrap();
+        assert_eq!((seeded.added, seeded.adopted), (1, 0), "paper alone");
+        let names: Vec<String> = style_brick::list(&conn, &profile_id, &Default::default())
+            .unwrap()
+            .into_iter()
+            .map(|brick| brick.name)
+            .collect();
+        assert_eq!(names, ["Paper"]);
     }
 
     #[test]

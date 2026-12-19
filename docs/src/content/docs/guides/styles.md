@@ -172,6 +172,12 @@ untouched one takes the pack's newer words on the way. Each install is
 written as styles made by hand are, so the history says it and an undo takes
 it back.
 
+A style may move from a pack into the starter set as kilna grows. Since
+v0.241 the set takes it over where it stands: it is the same style, so the
+ideas and prompts it is in keep it, and from then on it takes the set's newer
+words if you never touched it. One you reworded keeps your words, with the
+set's beside them, and one you deleted stays deleted.
+
 A style you reworded says which pack it came from - **changed from the pack
 "Film photography"** - and, like a style of the set, can be read beside the
 pack's words with **Compare**, in the open style or in the opened pack, and
