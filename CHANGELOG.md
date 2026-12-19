@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.242.0] - 2026-12-19
+
+### Features
+- Edit an idea's words on the board and show what it is built from
+
 ## [0.241.0] - 2026-12-19
 
 ### Bug Fixes
