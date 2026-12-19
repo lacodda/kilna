@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.237.0] - 2026-12-19
+
+### Features
+- Make a chip readable and ask about a passed day
+
 ## [0.236.0] - 2026-12-19
 
 ### Features
