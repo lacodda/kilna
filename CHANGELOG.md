@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.239.0] - 2026-12-19
+
+### Features
+- Act on several rows, and put what matters first
+
 ## [0.238.0] - 2026-12-19
 
 ### Features
