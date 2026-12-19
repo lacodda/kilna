@@ -115,6 +115,9 @@
           "keys": "Control+k"
         },
         {
+          "wait": { "css": "[role=dialog] input" }
+        },
+        {
           "type": "lantern"
         },
         {
