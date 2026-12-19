@@ -12,6 +12,7 @@ import {
   useEntryState,
   useKeptScroll,
   useTrail,
+  WALKED,
   wayBack,
 } from '@/lib/trail'
 import { useLastingState } from '@/lib/session'
@@ -324,5 +325,46 @@ describe('a list beside the item it opened', () => {
     fireEvent.click(screen.getByRole('button', { name: 'back' }))
     expect(read('at')).toBe('/counter/x')
     await waitFor(() => expect(screen.getByRole('group', { name: 'list' }).scrollTop).toBe(300))
+  })
+})
+
+describe('what goes with a walk', () => {
+  function Card() {
+    const [staged, setStaged] = useEntryState(`${WALKED}staged`, false)
+    const [open, setOpen] = useEntryState('open', false)
+    return (
+      <div>
+        <output aria-label="staged">{String(staged)}</output>
+        <output aria-label="open">{String(open)}</output>
+        <Button onClick={() => setStaged(true)}>stage</Button>
+        <Button onClick={() => setOpen(true)}>unfold</Button>
+      </div>
+    )
+  }
+
+  it('is what was named for it: the rest of a card starts fresh on the next work (v0.235)', () => {
+    function Walked() {
+      const location = useLocation()
+      return <Card key={location.pathname} />
+    }
+    render(
+      <MemoryRouter initialEntries={['/catalogue']}>
+        <Trail />
+        <Probe />
+        <Walked />
+      </MemoryRouter>,
+    )
+    go('push', '/works/a/cover')
+    fireEvent.click(screen.getByText('stage'))
+    fireEvent.click(screen.getByText('unfold'))
+    expect([read('staged'), read('open')]).toEqual(['true', 'true'])
+
+    go('replace', '/works/b/cover')
+    expect([read('staged'), read('open')]).toEqual(['true', 'false'])
+
+    // Opened from a list anew, a card is a card again.
+    go('push', '/catalogue')
+    go('push', '/works/b/cover')
+    expect([read('staged'), read('open')]).toEqual(['false', 'false'])
   })
 })

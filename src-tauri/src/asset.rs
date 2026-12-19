@@ -368,7 +368,7 @@ fn arrive(
     // then the older cover kept its kind and only stood behind the newer,
     // and the Files tab drew it as a cover that was not one.
     if kind == COVER && new.work_id.is_some() {
-        choose_cover(conn, minted.id())?;
+        choose_cover(conn, minted.id(), minted.at())?;
     }
 
     get(conn, minted.id())?.ok_or_else(|| Error::not_found("asset", minted.id()))
@@ -761,8 +761,9 @@ pub fn set_role(conn: &Connection, id: &str, role: &str) -> Result<Asset> {
 /// folder - not only a candidate: the Files tab offers it on every picture,
 /// and refusing most of them was an offer the backend did not keep.
 /// Returns each picture whose kind changed with the kind it had, for the
-/// undo.
-pub fn choose_cover(conn: &Connection, id: &str) -> Result<Vec<(String, String)>> {
+/// undo. `at` is kept on the one chosen: the day the cover changed, which
+/// the catalogue tells and the day the file came in does not (v0.235).
+pub fn choose_cover(conn: &Connection, id: &str, at: &str) -> Result<Vec<(String, String)>> {
     let chosen = get(conn, id)?.ok_or_else(|| Error::not_found("asset", id))?;
     let Some(work_id) = chosen.work_id.as_deref() else {
         return Err(Error::refused("asset.coverOnlyOnWorks"));
@@ -781,8 +782,9 @@ pub fn choose_cover(conn: &Connection, id: &str) -> Result<Vec<(String, String)>
         };
         if other.kind != wanted {
             conn.execute(
-                "UPDATE asset SET kind = ?2 WHERE id = ?1",
-                params![other.id, wanted],
+                "UPDATE asset SET kind = ?2, chosen_at = iif(?2 = ?4, ?3, chosen_at)
+                  WHERE id = ?1",
+                params![other.id, wanted, at, COVER],
             )?;
             changed.push((other.id, other.kind));
         }
@@ -793,7 +795,8 @@ pub fn choose_cover(conn: &Connection, id: &str) -> Result<Vec<(String, String)>
 /// Put pictures back to the kinds they had: the undo of [`choose_cover`].
 /// Any kind a work's file has - the still of a scene chosen as the cover is a
 /// still again - and none a work's file never has: a note's inline picture,
-/// a card's role.
+/// a card's role. A picture that is no cover again forgets when it was made
+/// one; the cover that comes back kept its moment while it was set aside.
 pub fn restore_kinds(conn: &Connection, kinds: &[(String, String)]) -> Result<()> {
     for (id, kind) in kinds {
         if kind.trim().is_empty()
@@ -803,8 +806,9 @@ pub fn restore_kinds(conn: &Connection, kinds: &[(String, String)]) -> Result<()
             return Err(Error::refused("asset.notAPicture"));
         }
         conn.execute(
-            "UPDATE asset SET kind = ?2 WHERE id = ?1",
-            params![id, kind],
+            "UPDATE asset SET kind = ?2, chosen_at = iif(?2 = ?3, chosen_at, NULL)
+              WHERE id = ?1",
+            params![id, kind, COVER],
         )?;
     }
     Ok(())
@@ -1259,6 +1263,25 @@ pub fn covers_of(conn: &Connection, profile_id: &str) -> Result<Vec<(String, Str
             Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows)
+}
+
+/// When each work's cover last changed, by work id: the moment it was chosen,
+/// or came in as the cover (v0.235).
+pub fn covers_changed(
+    conn: &Connection,
+    profile_id: &str,
+) -> Result<std::collections::HashMap<String, String>> {
+    let mut statement = conn.prepare(
+        "SELECT a.work_id, max(coalesce(a.chosen_at, a.created_at)) FROM asset a
+         WHERE a.profile_id = ?1 AND a.kind = ?2 AND a.work_id IS NOT NULL
+         GROUP BY a.work_id",
+    )?;
+    let rows = statement
+        .query_map(params![profile_id, COVER], |row| {
+            Ok((row.get(0)?, row.get(1)?))
+        })?
+        .collect::<rusqlite::Result<_>>()?;
     Ok(rows)
 }
 

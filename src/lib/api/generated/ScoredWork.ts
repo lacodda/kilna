@@ -91,4 +91,9 @@ publications: Array<string>,
  * How many times its release was watched, as YouTube Studio's export
  * said when it was last read (v0.160).
  */
-views?: number, };
+views?: number, 
+/**
+ * When its cover last changed (v0.235): the moment the picture was made
+ * the cover, or came in as one. Absent for a work with no cover.
+ */
+cover_at?: string, };

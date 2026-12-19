@@ -890,7 +890,7 @@
     "starred": "Избранное",
     "starredHint": "Только произведения со звездой — к которым вернуться",
     "queryPlaceholder": "Поиск или срез: tier:clip status:draft",
-    "queryHint": "Сузить: status:, kind:, tier:, tag:, stage:, collection:, mood:, character:, complexity: — или просто слова для поиска по всему, что сказано в произведении. Фраза в кавычках: \"бумажные лодки\".",
+    "queryHint": "Сузить: status:, kind:, tier:, tag:, stage:, collection:, mood:, character:, complexity:, released:, cover: (2024 или 2024-03) — или просто слова для поиска по всему, что сказано в произведении. Фраза в кавычках: \"бумажные лодки\".",
     "queryUnknown": "В этом профиле нет {{field}} со значением «{{value}}».",
     "views": "Срезы",
     "viewSaveCurrent": "Сохранить срез",
@@ -973,7 +973,9 @@
       "collection": "Коллекция",
       "tags": "Теги",
       "derived": "Производные",
-      "views": "Просмотры"
+      "views": "Просмотры",
+      "out": "Вышло",
+      "cover": "Обложка менялась"
     },
     "releaseHint": "{{kind}}, {{date}}",
     "groupBy": "Группировать",
@@ -1053,7 +1055,21 @@
       "overdue": "Просрочено",
       "undated": "Без даты"
     },
-    "mediaGaps": "Медиа"
+    "mediaGaps": "Медиа",
+    "galleryHead": "Порядок и отбор обложек",
+    "look": {
+      "label": "Как показать произведения",
+      "table": "Таблицей",
+      "gallery": "Обложками"
+    },
+    "openCover": "{{title}} - открыть обложку",
+    "openWork": "Открыть «{{title}}»",
+    "coverChanged": "обложка {{date}}",
+    "noCover": "Без обложки",
+    "notOut": "Ещё не вышло",
+    "months": "Месяцы",
+    "tickOf": "{{label}} · {{count}} из {{total}}",
+    "tickCount": "{{label}} · {{count}}"
   },
   "assistant": {
     "title": "Ассистент",

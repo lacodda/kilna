@@ -224,6 +224,8 @@ export function FilesTab({ work }: Props) {
     keys.folderFor(work.id),
     keys.covers,
     keys.cardCounts(work.id),
+    // The day its cover changed (v0.235).
+    keys.catalogue,
   ] as const
 
   // Any file, and as many as were picked or dropped (FR-14): a text, a

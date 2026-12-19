@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { Work } from '@/lib/api/types'
 import { useOneOpen } from '@/lib/folded'
 import { queries } from '@/lib/query/queries'
+import { useEntryState, WALKED } from '@/lib/trail'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Button } from '@/components/ui/button'
@@ -16,6 +17,7 @@ import { ReleaseMetaStatus } from '@/features/work/ReleaseMetaStatus'
 import { ConceptColumn } from '@/features/work/tabs/cover/ConceptColumn'
 import { CoverProblems, CoverReferences } from '@/features/work/tabs/cover/CoverNotes'
 import { CoverPromptBar, CoverPrompts } from '@/features/work/tabs/cover/CoverPrompts'
+import { Neighbours } from '@/features/work/Neighbours'
 import { CoverResult } from '@/features/work/tabs/cover/CoverResult'
 import { isCoverPicture } from '@/lib/coverPictures'
 import { CoverStage } from '@/features/work/tabs/cover/CoverStage'
@@ -65,7 +67,9 @@ export function CoverTab({ work }: Props) {
   const cover = useQuery(queries.coverView(work.id, format))
   const board = useQuery(queries.coverBoard(work.id))
   const pictured = (useQuery(queries.assets(work.id)).data ?? []).some(isCoverPicture)
-  const [staged, setStaged] = useState(false)
+  // Kept through a walk: going over covers on the whole window, the next one
+  // comes up on it too (v0.235).
+  const [staged, setStaged] = useEntryState(`${WALKED}cover.staged`, false)
   const [openPart, setOpenPart] = useOneOpen('cover.made', null)
   const promptShown = openPart === 'prompt'
   const showPrompt = (shown: boolean) => setOpenPart(shown ? 'prompt' : null)
@@ -185,7 +189,9 @@ export function CoverTab({ work }: Props) {
         ) : staged ? (
           <Stage onClose={() => setStaged(false)}>
             <div className="flex shrink-0 items-center gap-2.5 pb-2">
+              <Neighbours workId={work.id} />
               <b className="min-w-0 truncate text-sm font-semibold">{work.title}</b>
+              <RedrawBadge work={work} />
               <span className="text-2xs text-faint">{t('ideas.savedAsMade')}</span>
               {stageButton}
             </div>

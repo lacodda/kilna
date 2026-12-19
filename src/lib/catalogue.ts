@@ -1,5 +1,6 @@
 import type { WorkPlan } from '@/lib/api/types'
 import { today as todayOf } from '@/lib/month'
+import { dayOfStamp, inPeriod } from '@/lib/period'
 import type {
   RepeatLevel,
   ScheduledRelease,
@@ -78,6 +79,11 @@ export interface CatalogueFilter {
   mood?: string
   character?: string
   complexity?: string
+  /** When it went out and when its cover last changed (v0.235): a year, a
+   *  month or a day, as `2024-03`. A field of the line rather than a funnel
+   *  only, so a saved view can hold "what went out in March". */
+  released?: string
+  cover?: string
 }
 
 /** A column the table can be ordered by. */
@@ -89,6 +95,8 @@ export type SortColumn =
   | 'status'
   | 'versions'
   | 'release'
+  | 'out'
+  | 'cover'
   | 'views'
   | 'created'
   | 'updated'
@@ -119,6 +127,9 @@ export interface CatalogueRow extends ScoredWork {
   next_release: ScheduledRelease | null
   /** The work's open planned slot (v0.138, FR-11), or null. */
   plan?: WorkPlan | null
+  /** The days it went out, the last one first (v0.235): its own releases and
+   *  those of what was made from it. Empty for a work that has not. */
+  out?: readonly string[]
 }
 
 /**
@@ -138,7 +149,12 @@ export function withNextReleases(
 ): CatalogueRow[] {
   const planned = new Map(plans.map((plan) => [plan.work_id, plan]))
   const next = new Map<string, ScheduledRelease>()
+  const went = new Map<string, string[]>()
   for (const release of releases ?? []) {
+    const stamp = release.released_at ?? release.scheduled_at
+    if (release.status === 'released' && stamp !== null) {
+      went.set(release.work_id, [...(went.get(release.work_id) ?? []), dayOfStamp(stamp)])
+    }
     if (release.scheduled_at === null || release.status === 'released') continue
     const held = next.get(release.work_id)
     if (held === undefined || sooner(release, held)) next.set(release.work_id, release)
@@ -148,11 +164,18 @@ export function withNextReleases(
   // lists them in `publications`.
   return rows.map((row) => {
     let soonest = next.get(row.work_id) ?? null
+    const days = new Set(went.get(row.work_id))
     for (const made of row.publications ?? []) {
       const theirs = next.get(made)
       if (theirs !== undefined && (soonest === null || sooner(theirs, soonest))) soonest = theirs
+      for (const day of went.get(made) ?? []) days.add(day)
     }
-    return { ...row, next_release: soonest, plan: planned.get(row.work_id) ?? null }
+    return {
+      ...row,
+      next_release: soonest,
+      plan: planned.get(row.work_id) ?? null,
+      out: [...days].sort((a, b) => b.localeCompare(a)),
+    }
   })
 }
 
@@ -183,7 +206,7 @@ function sooner(a: ScheduledRelease, b: ScheduledRelease): boolean {
  * The title is still matched here as well, so a half-typed title narrows on the
  * keystroke rather than on the round trip.
  */
-export function narrow<Row extends ScoredWork>(
+export function narrow<Row extends ScoredWork & Partial<CatalogueRow>>(
   rows: Row[],
   filter: CatalogueFilter,
   matching?: readonly string[],
@@ -217,6 +240,10 @@ export function narrow<Row extends ScoredWork>(
     for (const line of ['mood', 'character', 'complexity'] as const) {
       if (filter[line] !== undefined && row.vibe?.vibe[line] !== filter[line]) return false
     }
+    const { released, cover } = filter
+    if (released !== undefined && !(row.out ?? []).some((day) => inPeriod(day, released)))
+      return false
+    if (cover !== undefined && !coverDays(row).some((day) => inPeriod(day, cover))) return false
     if (needle !== '') {
       // Either way of matching is enough: the index knows the bodies, and the
       // title check keeps a partly typed name narrowing before the search
@@ -227,6 +254,11 @@ export function narrow<Row extends ScoredWork>(
     }
     return true
   })
+}
+
+/** The day a work's cover last changed, as the list a funnel reads. */
+export function coverDays(row: Pick<ScoredWork, 'cover_at'>): readonly string[] {
+  return row.cover_at === undefined ? [] : [dayOfStamp(row.cover_at)]
 }
 
 /** Whether the work carries this tag, ignoring case in any language. */
@@ -332,6 +364,8 @@ export function isNarrowed(filter: CatalogueFilter, columns?: ColumnFilters): bo
     filter.mood !== undefined ||
     filter.character !== undefined ||
     filter.complexity !== undefined ||
+    filter.released !== undefined ||
+    filter.cover !== undefined ||
     isNarrowedByColumns(columns)
   )
 }
@@ -363,6 +397,11 @@ export interface ColumnFilters {
    *  planned slot ahead - `overdue` - its day has passed and it is not out -
    *  or `undated`, nothing ahead. */
   booking?: string[]
+  /** The months it went out in and the month its cover last changed in
+   *  (v0.235), as periods - `2024-03` - and `EMPTY_TICK` for a work that has
+   *  not gone out, or has no cover. */
+  out?: string[]
+  covers?: string[]
   /** Collection ids, and `EMPTY_TICK` for works in none (v0.140). */
   collections?: string[]
   /** The work's tags, and `EMPTY_TICK` for works with none (v0.140). */
@@ -404,6 +443,7 @@ const SINGLE_VALUED: ReadonlySet<FilterableColumn> = new Set([
   'stages',
   'tiers',
   'booking',
+  'covers',
   'collections',
 ])
 
@@ -542,6 +582,8 @@ const FILTERABLE_COLUMNS: FilterableColumn[] = [
   'stages',
   'tiers',
   'booking',
+  'out',
+  'covers',
   'collections',
   'tags',
   'marks',
@@ -576,6 +618,8 @@ export function narrowByColumns<Row extends ScoredWork & Partial<CatalogueRow>>(
   const stages = held('stages', filters.stages?.map(stopOf))
   const tiers = held('tiers', filters.tiers)
   const booking = held('booking', filters.booking)
+  const out = held('out', filters.out)
+  const covers = held('covers', filters.covers)
   const collections = held('collections', filters.collections)
   const tags = held('tags', filters.tags)
   const marks = held('marks', filters.marks)
@@ -595,6 +639,10 @@ export function narrowByColumns<Row extends ScoredWork & Partial<CatalogueRow>>(
     if (tiers && !passes(tiers.ticks, tierIs, tiers.logic)) return false
     const stands = bookingOf({ next_release: row.next_release ?? null, plan: row.plan }, today)
     if (booking && !passes(booking.ticks, (key) => stands === key, booking.logic)) return false
+    const fellIn = (days: readonly string[]) => (period: string) =>
+      period === EMPTY_TICK ? days.length === 0 : days.some((day) => inPeriod(day, period))
+    if (out && !passes(out.ticks, fellIn(row.out ?? []), out.logic)) return false
+    if (covers && !passes(covers.ticks, fellIn(coverDays(row)), covers.logic)) return false
     const inCollection = (key: string) =>
       key === EMPTY_TICK ? row.collection_id === null : row.collection_id === key
     if (collections && !passes(collections.ticks, inCollection, collections.logic)) return false
@@ -668,7 +716,7 @@ function isColumnFilters(value: unknown): value is ColumnFilters {
   if (!isListOf(candidate.statuses, 'string')) return false
   if (!isListOf(candidate.stages, 'number')) return false
   if (!isListOf(candidate.tiers, 'string')) return false
-  for (const list of ['booking', 'collections', 'tags'] as const) {
+  for (const list of ['booking', 'out', 'covers', 'collections', 'tags'] as const) {
     if (!isListOf(candidate[list], 'string')) return false
   }
   if (!isListOf(candidate.vibe, 'string')) return false
@@ -771,6 +819,11 @@ function plainValueOf(
     case 'release':
       // Nothing booked is absent, not far off: it sorts last either way.
       return row.next_release?.scheduled_at ?? null
+    // The last time it went out; what never did is absent.
+    case 'out':
+      return row.out?.[0] ?? null
+    case 'cover':
+      return row.cover_at ?? null
     // Not yet read from YouTube Studio is absent, not none (v0.160).
     case 'views':
       return row.views ?? null
@@ -835,6 +888,8 @@ const COLUMNS: SortColumn[] = [
   'status',
   'versions',
   'release',
+  'out',
+  'cover',
   'views',
   'created',
   'updated',
@@ -919,6 +974,8 @@ function isFilter(value: unknown): value is CatalogueFilter {
     'mood',
     'character',
     'complexity',
+    'released',
+    'cover',
   ] as const) {
     const held = candidate[field]
     if (held !== undefined && typeof held !== 'string') return false
@@ -969,6 +1026,8 @@ export type ColumnId =
   | 'total'
   | 'versions'
   | 'release'
+  | 'out'
+  | 'cover'
   | 'views'
   | 'collection'
   | 'tags'
@@ -988,6 +1047,8 @@ export const ALL_COLUMNS: ColumnId[] = [
   'total',
   'versions',
   'release',
+  'out',
+  'cover',
   'views',
   'collection',
   'tags',

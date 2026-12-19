@@ -75,6 +75,22 @@ export const COLUMN_SPECS: Record<ColumnId, ColumnSpec> = {
     width: 'w-36',
     naturalWidth: 144,
   },
+  // When it went out, the last time, and when its cover last changed
+  // (v0.235): off until asked for, as the dates below are.
+  out: {
+    label: 'catalogue.column.out',
+    sort: 'out',
+    filter: 'out',
+    width: 'w-28',
+    naturalWidth: 112,
+  },
+  cover: {
+    label: 'catalogue.column.cover',
+    sort: 'cover',
+    filter: 'covers',
+    width: 'w-32',
+    naturalWidth: 128,
+  },
   // How many times its release was watched (v0.160): from YouTube Studio's
   // export, off until asked for.
   views: {

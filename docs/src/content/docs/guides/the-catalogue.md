@@ -25,6 +25,8 @@ more:
 | Total | The score and the tier it earned, as the tier's letter by rank - S for the highest, then A, B, C. The tier's word, the day it was scored and how far the next tier is are on hover; a turned arrow says the work was edited after its score, a pin that the tier is held by hand |
 | Next release | The day of the next booking, after a dot that says whether it can go out: green when it can, amber while something is missing, red once the day is close - what is missing is on hover. With nothing booked, the work's [planned slot](/kilna/guides/planning-a-release/#planned-slots), dashed and marked *plan* |
 | Versions | How many versions the work holds, across every role; a quiet dash for a kind that keeps none |
+| Released | The last day the work went out, and how many more there were; every day is on hover. A song answers for what was made from it: its audio, clips and shorts |
+| Cover changed | The day the work's cover last changed, or a dash when it has none |
 | Collection | The collection the work is in |
 | Tags | The first two tags and how many more |
 | Made from it | For a song, a chip a kind for what was made from it - its audio, clips and shorts - green once all of them are out, blue while one is booked. A press opens the work, or a menu of them when there are several |
@@ -97,6 +99,26 @@ interrogating the list today.
 Grouped by collection, the works in none gather under *In no collection*, and
 a collection's heading is a place to carry rows into it - see
 [carrying rows into a collection](#carrying-rows-into-a-collection).
+
+## Rows or covers
+
+The switch above the list draws it two ways (v0.235). **As a table** is rows
+to compare. **As covers** is the same works by their pictures - the same
+slice, order, groups and ticks - with the title, the marks and the day the
+cover last changed under each, and **No cover** where there is none.
+
+It is the way to go over covers. A press on a picture opens the work at its
+[cover](/kilna/guides/the-cover/), and from there the next work of the list is
+an arrow in the card's header or <kbd>Alt+PageDown</kbd> away, with no coming
+back in between. A press on the title opens the work as a row does.
+
+The line over the pictures is the table's headings: press a name to sort by
+it, or its funnel to narrow. To see what is left of a round of redrawing,
+tick **Cover to redraw** in the Marks funnel; to see what is done, tick this
+month in **Cover changed**.
+
+The look is remembered on this machine, and a saved view brings back the one
+it was saved with.
 
 ## Sorting
 
@@ -214,6 +236,8 @@ tier:clip status:draft winter
 | `tag:` | A tag you put on the work yourself |
 | `stage:` | How far along the work is — a stop's name, or its number |
 | `collection:` | A [collection](/kilna/guides/collections/), by its name |
+| `released:` | When the work went out: a year, a month or a day - `released:2024-03` or `released:03.2024` is everything that went out in March 2024 |
+| `cover:` | When its cover last changed, written the same way |
 | `mood:` `character:` `complexity:` | What the work feels like - a word of the line, or its key; a work with no vibe of its own is found by the one it shows |
 
 Anything that is not an operator searches the full text. **Quote a phrase** to
@@ -261,7 +285,9 @@ and staying on, filled, while that column is narrowing the list:
 | Next release | **Planned** - a booking or a planned slot ahead - **Overdue** - its day passed and it is not out - or **No date** |
 | Collection | One or more collections, and **(empty)** for works in none |
 | Tags | One or more tags, and **(empty)** for works with none |
-| Marks | One or more marks — works carrying any of them — and **(empty)** for works carrying none |
+| Marks | One or more marks — works carrying any of them — and **(empty)** for works carrying none. Each says how many of the works on show carry it: *Cover to redraw · 26 of 38* |
+| Released | The months works went out in, each with how many did, and **Not out yet** |
+| Cover changed | The months covers changed in, each with how many did, and **No cover** |
 | Vibe | Words of each line, and **Nobody has said** - ticks on one line ask for any of them, ticks on two lines for both |
 
 Ticking two stops means *either*, the way the status dropdown means one
@@ -300,8 +326,8 @@ are not part of a view.
 *Unscored clips*. *Winter songs still in draft*. The questions you ask the
 catalogue every week are worth one click rather than four.
 
-**Save this view** keeps what is on screen — the filter, the sort and the
-grouping — under a name you give it, as a chip above the table. Click the chip
+**Save this view** keeps what is on screen — the filter, the sort, the
+grouping and whether it is rows or covers — under a name you give it, as a chip above the table. Click the chip
 to put the catalogue back exactly as it was; click the `×` on it to forget it.
 
 - The chip lights up while the catalogue matches it, and goes quiet the moment

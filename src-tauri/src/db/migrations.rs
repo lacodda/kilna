@@ -462,6 +462,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0074_take.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 75,
+        name: "cover_chosen_at",
+        sql: include_str!("../../migrations/0075_cover_chosen_at.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what
@@ -676,6 +682,45 @@ mod tests {
 
         assert_eq!(version, latest_version());
         assert_eq!(current_version(&conn).unwrap(), latest_version());
+    }
+
+    /// The covers chosen before 0075 take their moment from the log: the last
+    /// time each was chosen, by the picture it names or by the record a
+    /// choice from the folder made.
+    #[test]
+    fn a_cover_chosen_before_the_column_takes_its_moment_from_the_log() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        for migration in MIGRATIONS.iter().filter(|one| one.version < 75) {
+            step(&mut conn, migration).unwrap();
+        }
+        conn.execute_batch(
+            "PRAGMA foreign_keys = OFF;
+             INSERT INTO asset (id, profile_id, kind, path, created_at) VALUES
+               ('brought', 'p', 'cover', 'a.png', '2026-01-01T00:00:00.000Z'),
+               ('chosen', 'p', 'cover', 'b.png', '2026-01-01T00:00:00.000Z'),
+               ('found', 'p', 'cover', 'c.png', '2026-01-01T00:00:00.000Z'),
+               ('set-aside', 'p', 'candidate', 'd.png', '2026-01-01T00:00:00.000Z');
+             INSERT INTO operation (id, kind, params, recorded_at) VALUES
+               ('1', 'asset.chooseCover', '{\"id\":\"chosen\"}', '2026-02-01T00:00:00.000Z'),
+               ('2', 'asset.chooseCover', '{\"id\":\"set-aside\"}', '2026-02-02T00:00:00.000Z'),
+               ('3', 'asset.chooseCover', '{\"id\":\"chosen\"}', '2026-02-03T00:00:00.000Z'),
+               ('4', 'asset.chooseCover', '{\"id\":\"x\",\"attached\":\"found\"}',
+                '2026-02-04T00:00:00.000Z');",
+        )
+        .unwrap();
+
+        apply(&mut conn).unwrap();
+
+        let at = |id: &str| -> Option<String> {
+            conn.query_row("SELECT chosen_at FROM asset WHERE id = ?1", [id], |row| {
+                row.get(0)
+            })
+            .unwrap()
+        };
+        assert_eq!(at("brought"), None);
+        assert_eq!(at("chosen").as_deref(), Some("2026-02-03T00:00:00.000Z"));
+        assert_eq!(at("found").as_deref(), Some("2026-02-04T00:00:00.000Z"));
+        assert_eq!(at("set-aside"), None);
     }
 
     #[test]

@@ -23,6 +23,7 @@
  * whose label collides with another entry's key still behaves predictably.
  */
 import type { CatalogueFilter } from '@/lib/catalogue'
+import { readPeriod } from '@/lib/period'
 import { stopOf } from '@/lib/stages'
 
 /** One entry of profile vocabulary: what it is called and what it is keyed by. */
@@ -71,6 +72,10 @@ export const FIELDS = [
   'mood',
   'character',
   'complexity',
+  // When it went out and when its cover last changed (v0.235): a year, a
+  // month or a day - `released:2024-03`, `cover:12.2026`.
+  'released',
+  'cover',
 ] as const
 
 /**
@@ -153,6 +158,8 @@ export interface ParsedQuery {
     | 'mood'
     | 'character'
     | 'complexity'
+    | 'released'
+    | 'cover'
   >
   /** Everything that was not an operator, joined back into one phrase. */
   text: string
@@ -191,6 +198,13 @@ export function parseQuery(query: string, vocabulary: Vocabulary): ParsedQuery {
       // Tags are free text the author invented; there is no list to check
       // against, so whatever is typed is the tag being asked for.
       filter.tag = value
+      continue
+    }
+
+    if (field === 'released' || field === 'cover') {
+      const period = readPeriod(value)
+      if (period === undefined) unknown.push({ field, value })
+      else filter[field] = period
       continue
     }
 
@@ -258,11 +272,14 @@ function vocabularyFor(vocabulary: Vocabulary, field: Field): Term[] {
       return vocabulary.characters ?? []
     case 'complexity':
       return vocabulary.complexities ?? []
-    // Tags and stages are resolved by the caller - a tag against nothing, a
-    // stage into a number rather than a key - and return before reaching here.
-    // Listed so the switch stays exhaustive.
+    // Tags, stages and dates are resolved by the caller - a tag against
+    // nothing, a stage into a number rather than a key, a date as it is
+    // written - and return before reaching here. Listed so the switch stays
+    // exhaustive.
     case 'tag':
     case 'stage':
+    case 'released':
+    case 'cover':
       return []
   }
 }

@@ -46,7 +46,13 @@ export function CoverResult({ work, view }: Props) {
   const { t } = useTranslation()
   const region = useRef<HTMLDivElement>(null)
   const assets = useQuery(queries.assets(work.id))
-  const REFRESHED = [keys.assetsFor(work.id), keys.covers, keys.cardCounts(work.id)] as const
+  // The catalogue with them: it says the day a cover changed (v0.235).
+  const REFRESHED = [
+    keys.assetsFor(work.id),
+    keys.covers,
+    keys.cardCounts(work.id),
+    keys.catalogue,
+  ] as const
 
   const pictures = (assets.data ?? []).filter(isCoverPicture)
   // The newest cover is the cover; an older one is a candidate in all but
@@ -78,7 +84,7 @@ export function CoverResult({ work, view }: Props) {
   })
   const choose = useAppMutation({
     mutationFn: (id: string) => chooseCover(id),
-    refresh: [...REFRESHED, keys.calendar, keys.catalogue, keys.works],
+    refresh: [...REFRESHED, keys.calendar, keys.works],
     onSuccess: () => say.ok(t('cover.result.chosen')),
   })
   const remove = useAppMutation({

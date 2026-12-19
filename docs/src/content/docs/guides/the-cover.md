@@ -306,7 +306,12 @@ off once the cover is new.
 
 The button at the end of the Ideas and Constructor switch gives the constructor the whole window, as
 the text editor's does; **Esc** brings it back to the card, with everything
-in it as it was.
+in it as it was. The arrows there, and <kbd>Alt+PageUp</kbd> and
+<kbd>Alt+PageDown</kbd>, go to the work before or after in the list the card
+was opened from, and the next one comes up on the whole window too (v0.235):
+a round of covers is gone through without leaving the constructor. The
+catalogue [drawn as covers](/kilna/guides/the-catalogue/#rows-or-covers) is
+where such a round starts.
 
 The frame's layouts are searched, a starred layout comes first on every
 work, and **No frame** clears the frame in one press. How big the subject is

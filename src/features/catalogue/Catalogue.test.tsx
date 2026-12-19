@@ -103,7 +103,7 @@ describe('the catalogue', () => {
     })
     const popup = await screen.findByRole('dialog')
     await act(async () => {
-      fireEvent.click(within(popup).getByRole('checkbox', { name: 'Working on it' }))
+      fireEvent.click(within(popup).getByRole('checkbox', { name: /^Working on it · \d+ of \d+$/ }))
     })
     expect(within(main).queryByText('Harbour Lights', { exact: true })).toBeNull()
     await act(async () => {
