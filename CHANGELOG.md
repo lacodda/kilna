@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.232.0] - 2026-12-19
+
+### Bug Fixes
+- Keep a work on its text when a version goes
+
+### Features
+- Walk back one gesture at a time and name the work
+
 ## [0.231.0] - 2026-12-18
 
 ### Bug Fixes
