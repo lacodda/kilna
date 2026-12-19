@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.241.0] - 2026-12-19
+
+### Bug Fixes
+- Let the set take over a style a pack gave
+
+### Documentation
+- Wait for the palette before typing in its picture
+
+### Features
+- Offer the dictionary's phrase for one close to it, and set the rest aside
+
+### Testing
+- Count the table that keeps what was set aside
+
 ## [0.240.0] - 2026-12-19
 
 ### Bug Fixes
