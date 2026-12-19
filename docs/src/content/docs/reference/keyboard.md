@@ -44,6 +44,9 @@ or the key goes nowhere, the sequence is dropped and nothing happens — a forgo
 | `Alt+→` | Forward |
 | `Alt+PageUp` | On a work's card: the work before it in the list it was opened from |
 | `Alt+PageDown` | On a work's card: the work after it in that list |
+| `PageUp` | On the calendar: the month before, or the week before in the week view |
+| `PageDown` | On the calendar: the month after, or the week after |
+| `Home` | On the calendar: today |
 
 Back and forward are the browser's own keys, and they work here for the same
 reason the address bar would: every screen and every open work is an address

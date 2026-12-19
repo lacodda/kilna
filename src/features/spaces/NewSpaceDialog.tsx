@@ -43,7 +43,7 @@ export function NewSpaceDialog({ open, onOpenChange }: Props) {
     colour: null,
     mark: null,
   })
-  const enter = useOpenSpace()
+  const enter = useOpenSpace('/dashboard')
   const [demo, setDemo] = useState(false)
   const client = useQueryClient()
 

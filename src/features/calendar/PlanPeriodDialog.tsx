@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
+import { ChevronDown } from 'lucide-react'
 import type { PeriodMonth, PeriodSlot } from '@/lib/api/types'
 import { layOutPeriod } from '@/lib/api/workPlans'
 import { formatDayOfMonth, formatMonth, formatWeekday } from '@/lib/format'
-import { monthOf, shiftMonth, today } from '@/lib/month'
+import { monthKey, monthOf, shiftMonth, today } from '@/lib/month'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -13,8 +14,8 @@ import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Dialog } from '@/components/AppDialog'
 import { Select } from '@/components/AppSelect'
 import { Loaded } from '@/components/Loaded'
+import { MonthPicker } from '@/components/MonthPicker'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -41,13 +42,11 @@ interface Props {
 export function PlanPeriodDialog({ open, onOpenChange }: Props) {
   const { t, i18n } = useTranslation()
   const { config } = useProfile()
-  const next = shiftMonth(monthOf(today()), 1)
-  const [from, setFrom] = useState(`${String(next.year)}-${String(next.month).padStart(2, '0')}`)
+  const [from, setFrom] = useState(() => monthKey(shiftMonth(monthOf(today()), 1)))
   const [length, setLength] = useState<Length>('month')
   const [kind, setKind] = useState(config.work_kinds[0]?.key ?? '')
   const [gather, setGather] = useState(config.collection_kinds[0]?.key ?? NONE)
-  const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(from)
-  const plan = useQuery({ ...queries.periodPlan(from, LENGTHS[length]), enabled: open && valid })
+  const plan = useQuery({ ...queries.periodPlan(from, LENGTHS[length]), enabled: open })
 
   const kindLabel = sayLabel(config.work_kinds.find((one) => one.key === kind)?.label ?? kind)
   const monthTitle = (month: string) => {
@@ -93,7 +92,7 @@ export function PlanPeriodDialog({ open, onOpenChange }: Props) {
       footer={
         <Button
           variant="primary"
-          disabled={!valid || count === 0 || kind === '' || make.isPending}
+          disabled={count === 0 || kind === '' || make.isPending}
           onClick={() => make.mutate()}
         >
           {t('period.make', { count })}
@@ -112,12 +111,18 @@ export function PlanPeriodDialog({ open, onOpenChange }: Props) {
             </Segment>
           ))}
         </SegmentedControl>
-        <Input
+        <MonthPicker
           value={from}
-          onChange={(event) => setFrom(event.target.value.trim())}
-          aria-label={t('period.from')}
-          placeholder="2027-01"
-          className="w-28 font-mono"
+          onPick={setFrom}
+          trigger={
+            <Button
+              aria-label={`${t('period.from')}: ${monthTitle(from)}`}
+              className="min-w-40 justify-between"
+            >
+              <span className="first-letter:uppercase">{monthTitle(from)}</span>
+              <ChevronDown aria-hidden className="text-faint" />
+            </Button>
+          }
         />
         <Select
           value={kind}
@@ -141,54 +146,50 @@ export function PlanPeriodDialog({ open, onOpenChange }: Props) {
         />
       </div>
 
-      {valid ? (
-        <Loaded query={plan} skeleton={<SkeletonList rows={3} />} plain>
-          {(data) => (
-            <div className="flex flex-col gap-3">
-              {data.months.map((month) => {
-                const kept = month.slots.filter(free).length
-                return (
-                  <section key={month.month} className="flex flex-col gap-1.5">
-                    <h3 className="flex items-baseline gap-2 text-sm font-semibold">
-                      {monthTitle(month.month)}
-                      <span className="font-mono text-xs font-normal text-faint">
-                        {month.target === null
-                          ? t('period.days', { count: kept })
-                          : t('period.ofTarget', { count: kept, target: month.target })}
-                      </span>
-                    </h3>
-                    <ul className="flex flex-wrap gap-1">
-                      {month.slots.map((slot) => (
-                        <li
-                          key={slot.date}
-                          title={
-                            slot.closed
-                              ? t('period.closed')
-                              : slot.taken !== null
-                                ? t('period.taken', { title: slot.taken })
-                                : slot.floating
-                                  ? t('period.floating')
-                                  : undefined
-                          }
-                          className={cn(
-                            'rounded-md border border-line px-1.5 py-0.5 font-mono text-xs',
-                            slot.floating && 'border-dashed border-accent text-accent-2',
-                            !free(slot) && 'text-faint line-through',
-                          )}
-                        >
-                          {formatDayOfMonth(slot.date, i18n.language)}
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )
-              })}
-            </div>
-          )}
-        </Loaded>
-      ) : (
-        <p className="text-sm text-bad">{t('period.badMonth')}</p>
-      )}
+      <Loaded query={plan} skeleton={<SkeletonList rows={3} />} plain>
+        {(data) => (
+          <div className="flex flex-col gap-3">
+            {data.months.map((month) => {
+              const kept = month.slots.filter(free).length
+              return (
+                <section key={month.month} className="flex flex-col gap-1.5">
+                  <h3 className="flex items-baseline gap-2 text-sm font-semibold">
+                    {monthTitle(month.month)}
+                    <span className="font-mono text-xs font-normal text-faint">
+                      {month.target === null
+                        ? t('period.days', { count: kept })
+                        : t('period.ofTarget', { count: kept, target: month.target })}
+                    </span>
+                  </h3>
+                  <ul className="flex flex-wrap gap-1">
+                    {month.slots.map((slot) => (
+                      <li
+                        key={slot.date}
+                        title={
+                          slot.closed
+                            ? t('period.closed')
+                            : slot.taken !== null
+                              ? t('period.taken', { title: slot.taken })
+                              : slot.floating
+                                ? t('period.floating')
+                                : undefined
+                        }
+                        className={cn(
+                          'rounded-md border border-line px-1.5 py-0.5 font-mono text-xs',
+                          slot.floating && 'border-dashed border-accent text-accent-2',
+                          !free(slot) && 'text-faint line-through',
+                        )}
+                      >
+                        {formatDayOfMonth(slot.date, i18n.language)}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            })}
+          </div>
+        )}
+      </Loaded>
     </Dialog>
   )
 }

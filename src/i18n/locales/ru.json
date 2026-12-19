@@ -740,7 +740,10 @@
     "plansSearch": "Найти план",
     "queueVibe": "Настроение",
     "queueVibeFilter": "Фильтр по настроению",
-    "editRelease": "Изменить выпуск…"
+    "editRelease": "Изменить выпуск…",
+    "pickMonth": "Любой месяц любого года",
+    "todayHint": "Сегодня (Home)",
+    "toToday": "Календарь: сегодня"
   },
   "releases": {
     "kind": "Площадка",
@@ -7338,7 +7341,6 @@
     "kind": "Вид наброска",
     "collectionKind": "Подборка месяца",
     "noCollection": "Без подборки",
-    "badMonth": "Укажите месяц как ГГГГ-ММ.",
     "closed": "Выходной: пропускается",
     "taken": "Занят «{{title}}»: пропускается",
     "floating": "Плавающий день под пик месяца",
@@ -8383,5 +8385,15 @@
     "keepFailed": "Не удалось оставить дубль.",
     "dismissFailed": "Не удалось отпустить дубль.",
     "onTrial": "Предложено плагинами"
+  },
+  "monthPicker": {
+    "year": "Год",
+    "month": "Месяц",
+    "earlier": "На пять лет раньше",
+    "later": "На пять лет позже",
+    "holds_one": "{{month}}, {{count}} выпуск",
+    "holds_few": "{{month}}, {{count}} выпуска",
+    "holds_many": "{{month}}, {{count}} выпусков",
+    "holds_other": "{{month}}, {{count}} выпуска"
   }
 }

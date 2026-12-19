@@ -2,6 +2,7 @@ import { CalendarClock } from 'lucide-react'
 import { Chip } from '@/components/ui/chip'
 import { useTranslation } from 'react-i18next'
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -16,6 +17,7 @@ import { inPeriod, periodOf, stepAnchor, VIEWS, type CalendarView } from '@/lib/
 import { formatDay, formatMonth } from '@/lib/format'
 import { monthOf, today } from '@/lib/month'
 import type { Publisher } from '@/lib/publishers'
+import { MonthPicker } from '@/components/MonthPicker'
 import { Button } from '@/components/ui/button'
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
@@ -29,6 +31,7 @@ interface Props {
   /** The day the screen is on: the views show its month or its week. */
   anchor: string
   onAnchorChange: (anchor: string) => void
+  onToday: () => void
   /** Everything with a date, unfiltered: the chips count the whole calendar. */
   slots: readonly ScheduledRelease[]
   kind: KindFilter
@@ -95,6 +98,7 @@ export function CalendarHead({
   onViewChange,
   anchor,
   onAnchorChange,
+  onToday,
   slots,
   kind,
   onKindChange,
@@ -131,6 +135,13 @@ export function CalendarHead({
   const title = week
     ? `${formatDay(period.from)} – ${formatDay(period.to)}`
     : formatMonth(year, month)
+  // What each month holds, for the picker to say: a month is looked for by
+  // what went out in it as often as by its name.
+  const counts = new Map<string, number>()
+  for (const slot of slots) {
+    const held = slot.scheduled_at?.slice(0, 7)
+    if (held !== undefined) counts.set(held, (counts.get(held) ?? 0) + 1)
+  }
   const previous = week ? 'calendar.previousWeek' : 'calendar.previousMonth'
   const next = week ? 'calendar.nextWeek' : 'calendar.nextMonth'
 
@@ -147,8 +158,28 @@ export function CalendarHead({
       </Button>
       {/* A fixed width, so the arrows do not move under the pointer as the
           months' names change length. The first letter up, not every word's:
-          "Октябрь 2026 г.", never "Октябрь 2026 Г." or "5 Окт. – 11 Окт.". */}
-      <h1 className="min-w-36 text-center text-lg font-semibold first-letter:uppercase">{title}</h1>
+          "Октябрь 2026 г.", never "Октябрь 2026 Г." or "5 Окт. – 11 Окт.".
+          Pressed, it opens any month of any year (v0.236): the arrows are for
+          the one beside. */}
+      <h1>
+        <MonthPicker
+          value={anchor}
+          counts={counts}
+          // The month today is in is gone to at today, as its button does; any
+          // other at its first day.
+          onPick={(picked) => onAnchorChange(now.startsWith(picked) ? now : `${picked}-01`)}
+          trigger={
+            <Button
+              variant="icon"
+              title={t('calendar.pickMonth')}
+              className="min-w-40 gap-1 px-2 text-lg text-text font-semibold"
+            >
+              <span className="first-letter:uppercase">{title}</span>
+              <ChevronDown aria-hidden className="size-4 shrink-0 text-faint" />
+            </Button>
+          }
+        />
+      </h1>
       <Button
         variant="icon"
         size="icon-sm"
@@ -160,8 +191,15 @@ export function CalendarHead({
       </Button>
 
       {/* Always there, and out of use on the period holding today: a button
-          that came and went moved everything after it along the row. */}
-      <Button size="sm" disabled={inPeriod(now, period)} onClick={() => onAnchorChange(now)}>
+          that came and went moved everything after it along the row. The
+          agenda is longer than the window, so there it leads to today from
+          anywhere in the month. */}
+      <Button
+        size="sm"
+        disabled={view !== 'agenda' && inPeriod(now, period)}
+        onClick={onToday}
+        title={t('calendar.todayHint')}
+      >
         {t('calendar.today')}
       </Button>
 

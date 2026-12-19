@@ -23,6 +23,8 @@ import { useKeptScroll } from '@/lib/trail'
 interface Props {
   /** The month's own days, in order. */
   days: readonly Day[]
+  /** How many times today was asked for: each brings it back to the top. */
+  recalled: number
   slots: readonly ScheduledRelease[]
   ghosts?: Map<string, Ghost[]>
   closed: ReadonlyMap<string, TimeOff>
@@ -52,6 +54,7 @@ interface Props {
  */
 export function AgendaList({
   days,
+  recalled,
   slots,
   ghosts,
   closed,
@@ -69,8 +72,14 @@ export function AgendaList({
 }: Props) {
   const { t } = useTranslation()
   // Its place is kept on the entry of the history (v0.194).
-  const kept = useKeptScroll('calendar.agenda')
   const now = today()
+  const kept = useKeptScroll('calendar.agenda', {
+    // A month come to is read from today, when it holds today (v0.236): it
+    // opened on the 1st, and on the 19th everything still ahead was two
+    // thousand pixels below the window. Any other month from its top.
+    of: `${days[0]?.date ?? ''} ${recalled}`,
+    start: (box) => box.querySelector<HTMLElement>(`[data-day="${now}"]`),
+  })
   const onDays = byDate(slots, (slot) => slot.scheduled_at)
   const claiming = claimingId !== null
   const carrying = dragging !== null
