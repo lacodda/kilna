@@ -499,7 +499,12 @@
     "sinceRunsFailed_one": "{{count}} с ошибкой",
     "sinceRunsFailed_few": "{{count}} с ошибкой",
     "sinceRunsFailed_many": "{{count}} с ошибкой",
-    "sinceRunsFailed_other": "{{count}} с ошибкой"
+    "sinceRunsFailed_other": "{{count}} с ошибкой",
+    "decisionsMore_one": "Ещё {{count}}",
+    "decisionsMore_few": "Ещё {{count}}",
+    "decisionsMore_many": "Ещё {{count}}",
+    "decisionsMore_other": "Ещё {{count}}",
+    "decisionsFewer": "Свернуть"
   },
   "findings": {
     "title": "Стоит сделать",
@@ -1074,7 +1079,8 @@
     "notOut": "Ещё не вышло",
     "months": "Месяцы",
     "tickOf": "{{label}} · {{count}} из {{total}}",
-    "tickCount": "{{label}} · {{count}}"
+    "tickCount": "{{label}} · {{count}}",
+    "chooseAll": "Выбрать все: {{count}}"
   },
   "assistant": {
     "title": "Ассистент",
@@ -2081,7 +2087,18 @@
     "wikilinksDone_few": "Превращено {{count}} ссылки, в заметках: {{notes}}.",
     "wikilinksDone_many": "Превращено {{count}} ссылок, в заметках: {{notes}}.",
     "wikilinksDone_other": "Превращено {{count}} ссылки, в заметках: {{notes}}.",
-    "outline": "Оглавление"
+    "outline": "Оглавление",
+    "bulk": "Что сделать с отмеченными фразами",
+    "select": "Отметить «{{title}}»",
+    "setState": "Состояние",
+    "restated_one": "{{count}} фраза: {{state}}.",
+    "restated_few": "{{count}} фразы: {{state}}.",
+    "restated_many": "{{count}} фраз: {{state}}.",
+    "restated_other": "{{count}} фразы: {{state}}.",
+    "deletedMany_one": "Удалена {{count}} фраза.",
+    "deletedMany_few": "Удалены {{count}} фразы.",
+    "deletedMany_many": "Удалено {{count}} фраз.",
+    "deletedMany_other": "Удалено {{count}} фразы."
   },
   "styles": {
     "new": "Новый стиль",
@@ -2865,7 +2882,24 @@
       "shelf": "Полка фраз",
       "card": "Карточка доски",
       "file": "Файл"
-    }
+    },
+    "bulk": "Что сделать с отмеченным",
+    "selectAll": "Отметить всё показанное",
+    "select": "Отметить «{{title}}»",
+    "menu": "Ещё для «{{title}}»",
+    "restoredMany_one": "Восстановлено: {{count}}.",
+    "restoredMany_few": "Восстановлено: {{count}}.",
+    "restoredMany_many": "Восстановлено: {{count}}.",
+    "restoredMany_other": "Восстановлено: {{count}}.",
+    "purgedMany_one": "Удалено окончательно: {{count}}.",
+    "purgedMany_few": "Удалено окончательно: {{count}}.",
+    "purgedMany_many": "Удалено окончательно: {{count}}.",
+    "purgedMany_other": "Удалено окончательно: {{count}}.",
+    "purgeManyTitle_one": "Удалить {{count}} запись окончательно?",
+    "purgeManyTitle_few": "Удалить {{count}} записи окончательно?",
+    "purgeManyTitle_many": "Удалить {{count}} записей окончательно?",
+    "purgeManyTitle_other": "Удалить {{count}} записи окончательно?",
+    "purgeManyBody": "Они уйдут из корзины, и вернуть их будет нельзя."
   },
   "outside": {
     "answered": "Ответ готов: {{title}}",
@@ -3344,7 +3378,13 @@
       "fulfillSlot": "воплощение запланированного места",
       "keepLines": "сохранение строк как фраз",
       "keepThreads": "сохранение комментариев с площадки",
-      "addFacts": "добавление фактов"
+      "addFacts": "добавление фактов",
+      "restoreMany": "возвращение нескольких вещей",
+      "purgeMany": "окончательное удаление нескольких вещей",
+      "discardNotes": "удаление нескольких фраз",
+      "shelvePhrases": "фразы на полке «{{shelf}}»",
+      "unshelvePhrases": "снятие фраз с полки «{{shelf}}»",
+      "restatePhrases": "состояние нескольких фраз"
     },
     "take.dismiss": "отказ от дубля",
     "about": "{{what}} - «{{name}}»",
@@ -6929,7 +6969,15 @@
     "on_one": "Полка: {{shelves}}",
     "on_few": "Полки: {{shelves}}",
     "on_many": "Полки: {{shelves}}",
-    "on_other": "Полки: {{shelves}}"
+    "on_other": "Полки: {{shelves}}",
+    "putMany_one": "На полке «{{shelf}}» теперь ещё {{count}} фраза.",
+    "putMany_few": "На полке «{{shelf}}» теперь ещё {{count}} фразы.",
+    "putMany_many": "На полке «{{shelf}}» теперь ещё {{count}} фраз.",
+    "putMany_other": "На полке «{{shelf}}» теперь ещё {{count}} фразы.",
+    "tookMany_one": "С полки «{{shelf}}» снята {{count}} фраза.",
+    "tookMany_few": "С полки «{{shelf}}» сняты {{count}} фразы.",
+    "tookMany_many": "С полки «{{shelf}}» снято {{count}} фраз.",
+    "tookMany_other": "С полки «{{shelf}}» снято {{count}} фразы."
   },
   "conception": {
     "title": "Замысел",

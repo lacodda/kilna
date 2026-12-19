@@ -454,7 +454,10 @@
     "sinceRuns_one": "{{count}} assistant run ended",
     "sinceRuns_other": "{{count}} assistant runs ended",
     "sinceRunsFailed_one": "{{count}} failed",
-    "sinceRunsFailed_other": "{{count}} failed"
+    "sinceRunsFailed_other": "{{count}} failed",
+    "decisionsMore_one": "{{count}} more",
+    "decisionsMore_other": "{{count}} more",
+    "decisionsFewer": "Show fewer"
   },
   "findings": {
     "title": "Worth doing",
@@ -972,7 +975,8 @@
     "notOut": "Not out yet",
     "months": "Months",
     "tickOf": "{{label}} · {{count}} of {{total}}",
-    "tickCount": "{{label}} · {{count}}"
+    "tickCount": "{{label}} · {{count}}",
+    "chooseAll": "Choose all {{count}}"
   },
   "assistant": {
     "title": "Assistant",
@@ -1880,7 +1884,14 @@
     "wikilinksApply_other": "Turn {{count}} links",
     "wikilinksDone_one": "{{count}} link turned, in {{notes}} notes.",
     "wikilinksDone_other": "{{count}} links turned, in {{notes}} notes.",
-    "outline": "Outline"
+    "outline": "Outline",
+    "bulk": "What to do with the ticked phrases",
+    "select": "Tick “{{title}}”",
+    "setState": "Set a state",
+    "restated_one": "{{count}} phrase: {{state}}.",
+    "restated_other": "{{count}} phrases: {{state}}.",
+    "deletedMany_one": "{{count}} phrase deleted.",
+    "deletedMany_other": "{{count}} phrases deleted."
   },
   "styles": {
     "new": "New style",
@@ -2643,7 +2654,18 @@
       "shelf": "Shelf of phrases",
       "card": "Board card",
       "file": "File"
-    }
+    },
+    "bulk": "What to do with what is ticked",
+    "selectAll": "Tick all that is shown",
+    "select": "Tick “{{title}}”",
+    "menu": "More for “{{title}}”",
+    "restoredMany_one": "{{count}} restored.",
+    "restoredMany_other": "{{count}} restored.",
+    "purgedMany_one": "{{count}} deleted for good.",
+    "purgedMany_other": "{{count}} deleted for good.",
+    "purgeManyTitle_one": "Delete {{count}} entry for good?",
+    "purgeManyTitle_other": "Delete {{count}} entries for good?",
+    "purgeManyBody": "They leave the trash and cannot be restored."
   },
   "outside": {
     "answered": "Answered: {{title}}",
@@ -3056,7 +3078,13 @@
       "fulfillSlot": "making a planned slot real",
       "keepLines": "keeping lines as phrases",
       "keepThreads": "keeping the comments read from a platform",
-      "addFacts": "adding facts"
+      "addFacts": "adding facts",
+      "restoreMany": "bringing several things back",
+      "purgeMany": "deleting several things for good",
+      "discardNotes": "deleting several phrases",
+      "shelvePhrases": "putting phrases on “{{shelf}}”",
+      "unshelvePhrases": "taking phrases off “{{shelf}}”",
+      "restatePhrases": "where several phrases stand"
     },
     "take.dismiss": "letting a take go",
     "about": "{{what}} - “{{name}}”",
@@ -6458,7 +6486,11 @@
     "put": "“{{line}}” is on “{{shelf}}” now.",
     "takeOff": "Take off this shelf",
     "on_one": "Shelf: {{shelves}}",
-    "on_other": "Shelves: {{shelves}}"
+    "on_other": "Shelves: {{shelves}}",
+    "putMany_one": "{{count}} phrase is on “{{shelf}}” now.",
+    "putMany_other": "{{count}} phrases are on “{{shelf}}” now.",
+    "tookMany_one": "{{count}} phrase is off “{{shelf}}”.",
+    "tookMany_other": "{{count}} phrases are off “{{shelf}}”."
   },
   "conception": {
     "title": "Conception",

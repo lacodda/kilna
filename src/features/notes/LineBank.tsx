@@ -2,9 +2,20 @@ import { Select } from '@/components/AppSelect'
 import { useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { ChevronDown } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { addToShelf, deleteNote, keepLines, removeFromShelf, updateNote } from '@/lib/api/notes'
-import type { LineRow, NoteFilter, NotePatch } from '@/lib/api/types'
+import {
+  addToShelf,
+  deleteNote,
+  deleteNotes,
+  keepLines,
+  removeFromShelf,
+  setNotesState,
+  shelveNotes,
+  unshelveNotes,
+  updateNote,
+} from '@/lib/api/notes'
+import type { LineRow, NoteFilter, NotePatch, NoteState } from '@/lib/api/types'
 import { ALL_LINES, linesIn, NO_SHELF, shelfOf, splitLines, type LineScope } from '@/lib/lines'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
@@ -12,17 +23,22 @@ import { useAppMutation } from '@/lib/query/useAppMutation'
 import { announceDeleted } from '@/lib/trash'
 import { say } from '@/lib/toast'
 import { useChipDrag, type Dragging } from '@/lib/useChipDrag'
+import { ActionBarButton } from '@/components/ui/action-bar'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { ListDetail, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
+import { SelectionBar } from '@/components/SelectionBar'
 import { LineItem } from '@/features/notes/LineItem'
 import { PromoteNoteDialog } from '@/features/notes/PromoteNoteDialog'
 import { Shelves } from '@/features/notes/Shelves'
 import { useEntryState } from '@/lib/trail'
+import { useTicks } from '@/lib/useTicks'
+import { NOTE_STATES } from '@/lib/notes'
 
 /** How many rows are drawn at first, and how many more each "show more". */
 const PAGE = 200
@@ -92,6 +108,14 @@ export function LineBank({ kind, filter, tag, filtered: narrowed, total }: Props
       ),
     [current, rows, list, origin],
   )
+  // What is ticked, for the acts that take several at once (v0.239): of 2,996
+  // phrases 2,991 stood on no shelf, and a shelf took them one at a time.
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
+  const ticks = useTicks(
+    visible.map((line) => line.id),
+    ticked,
+    setTicked,
+  )
   const origins = useMemo(
     () => [...new Set(rows.map((line) => line.origin_work_id).filter((id) => id != null))],
     [rows],
@@ -154,6 +178,49 @@ export function LineBank({ kind, filter, tag, filtered: narrowed, total }: Props
       }),
   })
 
+  const putMany = useAppMutation({
+    mutationFn: (shelfId: string) => shelveNotes(shelfId, ticks.chosen),
+    failure: 'shelves.failed',
+    refresh: refresh.note,
+    onSuccess: (count, shelfId) => {
+      ticks.clear()
+      say.ok(t('shelves.putMany', { count, shelf: shelfOf(shelfId, list)?.name ?? '' }))
+    },
+  })
+  const takeOffMany = useAppMutation({
+    mutationFn: (from: { id: string; name: string }) => unshelveNotes(from.id, ticks.chosen),
+    failure: 'shelves.failed',
+    refresh: refresh.note,
+    onSuccess: (count, from) => {
+      ticks.clear()
+      say.ok(t('shelves.tookMany', { count, shelf: from.name }))
+    },
+  })
+  const restate = useAppMutation({
+    mutationFn: (to: NoteState) => setNotesState(ticks.chosen, to),
+    failure: 'toast.noteSaveFailed',
+    refresh: refresh.note,
+    onSuccess: (count, to) => {
+      ticks.clear()
+      say.ok(t('notes.restated', { count, state: t(`notes.state.${to}`) }))
+    },
+  })
+  const removeMany = useAppMutation({
+    mutationFn: () => deleteNotes(ticks.chosen),
+    failure: 'toast.noteSaveFailed',
+    onSuccess: (deletionIds) => {
+      ticks.clear()
+      announceDeleted({
+        client,
+        deletionIds,
+        message: t('notes.deletedMany', { count: deletionIds.length }),
+        refresh: refresh.note,
+      })
+    },
+  })
+  const busy =
+    putMany.isPending || takeOffMany.isPending || restate.isPending || removeMany.isPending
+
   // The phrases have no month to turn: the hook is handed no grid, so the
   // pointer is never near an edge and its timer never starts.
   const noGrid = useRef<HTMLElement>(null)
@@ -190,6 +257,8 @@ export function LineBank({ kind, filter, tag, filtered: narrowed, total }: Props
             onScope={(next) => {
               setScope(next)
               setShown(PAGE)
+              // What was ticked on one shelf is not what is meant on another.
+              ticks.clear()
             }}
             counts={counts}
             carrying={carry.dragging !== null}
@@ -237,7 +306,63 @@ export function LineBank({ kind, filter, tag, filtered: narrowed, total }: Props
               </>
             }
             foot={
-              visible.length > shown ? (
+              ticks.chosen.length > 0 ? (
+                <SelectionBar
+                  label={t('notes.bulk')}
+                  count={ticks.chosen.length}
+                  onClear={ticks.clear}
+                  onAll={{ total: visible.length, take: ticks.toggleAll }}
+                >
+                  <Menu>
+                    <ActionBarButton
+                      disabled={busy || list.length === 0}
+                      render={<MenuTrigger render={<Button size="sm" variant="soft" />} />}
+                    >
+                      {t('shelves.putOn')}
+                      <ChevronDown aria-hidden />
+                    </ActionBarButton>
+                    <MenuPopup align="start" side="top">
+                      {list.map((one) => (
+                        <MenuItem key={one.id} onClick={() => putMany.mutate(one.id)}>
+                          {one.name}
+                        </MenuItem>
+                      ))}
+                    </MenuPopup>
+                  </Menu>
+                  {shelf !== null && (
+                    <ActionBarButton
+                      disabled={busy}
+                      render={<Button size="sm" variant="ghost" />}
+                      onClick={() => takeOffMany.mutate(shelf)}
+                    >
+                      {t('shelves.takeOff')}
+                    </ActionBarButton>
+                  )}
+                  <Menu>
+                    <ActionBarButton
+                      disabled={busy}
+                      render={<MenuTrigger render={<Button size="sm" variant="ghost" />} />}
+                    >
+                      {t('notes.setState')}
+                      <ChevronDown aria-hidden />
+                    </ActionBarButton>
+                    <MenuPopup align="start" side="top">
+                      {NOTE_STATES.map((state) => (
+                        <MenuItem key={state} onClick={() => restate.mutate(state)}>
+                          {t(`notes.state.${state}`)}
+                        </MenuItem>
+                      ))}
+                    </MenuPopup>
+                  </Menu>
+                  <ActionBarButton
+                    disabled={busy}
+                    render={<Button size="sm" variant="danger" />}
+                    onClick={() => removeMany.mutate()}
+                  >
+                    {t('work.delete')}
+                  </ActionBarButton>
+                </SelectionBar>
+              ) : visible.length > shown ? (
                 <>
                   <span className="text-xs text-faint">
                     {t('notes.linesShown', { shown, total: visible.length })}
@@ -292,6 +417,9 @@ export function LineBank({ kind, filter, tag, filtered: narrowed, total }: Props
                           ? null
                           : (titles.get(line.origin_work_id) ?? '…')
                       }
+                      ticked={ticked.has(line.id)}
+                      ticking={ticks.chosen.length > 0}
+                      onTick={(extend) => ticks.toggle(line.id, extend)}
                       carrying={carry.dragging?.id === line.id}
                       onGrab={(event) => {
                         // A carry let go with Escape left no drop to clear the

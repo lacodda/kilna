@@ -22,8 +22,9 @@ of it back, and the message says it by what you asked for - _Taken back:
 keeping the assistant's proposal_ (v0.230). A gesture that holds
 something undo cannot take back - a file carried into the workspace - is not
 offered at all, rather than taken back by half. Press it again and the gesture
-before that goes back (v0.232); a thing you have already put back from the
-trash by hand is not counted as a step.
+before that goes back (v0.232); a thing you have just put back from the
+trash by hand is not counted as a step, and one put back long after it went is:
+undoing that throws it away again (v0.239).
 
 A work is never left without its text by any of this. Throw its current
 version away and the newest one left in the same role takes its place; bring
@@ -45,6 +46,12 @@ A trash a few months old holds a hundred entries or more. The box at the top
 finds one by its name or by the work it came from, and the chips narrow the
 list to one kind - works, notes, files, versions - with how many of each
 there are.
+
+**Several at once** (v0.239). Tick the rows - with `Shift` held, everything
+from the last one ticked - or the box over the list for all that is shown, and
+**Restore** at the foot brings them back together. The order does not matter: a
+version ticked with its work waits for the work and follows it. One that still
+cannot come back is named, with why.
 
 ## What comes back with what
 
@@ -78,10 +85,11 @@ reach it with Tab. Restore the work first and the version can follow.
 Everything else in kilna is reversible. These two are not, and are the only
 places still guarded by a question:
 
-- **Delete for good** removes one entry from the trash permanently. Doing this
+- **Delete for good**, in the menu of a row or at the foot for the ticked ones,
+  removes entries from the trash permanently. Doing this
   to a work also clears the entries that only made sense underneath it — a
   version whose work will never return could never be restored either. The
-  question names the entry.
+  question names the entry, or says how many there are.
 - **Empty the trash** clears every entry of the open space at once. The
   dialog says how many entries that is before you commit.
 

@@ -20,6 +20,7 @@ import { Panel } from '@/components/ui/panel'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Table, TableBody, TableCell, TableHead, TableHeader } from '@/components/ui/table'
 import { RowMenu } from '@/components/RowMenu'
+import { RowTick } from '@/components/RowTick'
 import { CatalogueCell } from './CatalogueCell'
 import { ColumnFunnel } from './ColumnFunnel'
 import { ColumnHeader } from './ColumnHeader'
@@ -33,7 +34,6 @@ import {
 } from './columns'
 import { GroupBand } from './GroupBand'
 import { RowStar } from './RowStar'
-import { RowTick } from './RowTick'
 import { GROUPLESS, useCatalogueList, type CatalogueListProps } from './useCatalogueList'
 import { WorkRow } from './WorkRow'
 
@@ -78,10 +78,7 @@ export function CatalogueTable(props: Props) {
     sentinel,
     groupLabel,
     actionsFor,
-    chosen,
-    allChosen,
-    toggleRow,
-    toggleAll,
+    ticks,
   } = useCatalogueList(props)
 
   // The widths a person dragged, per machine. The header row is measured the
@@ -175,11 +172,11 @@ export function CatalogueTable(props: Props) {
                   next one and the two read as one control. */}
                 <TableHeader className={cn('w-9 pr-2 pl-3', STUCK_HEADING, 'left-0')}>
                   <Checkbox
-                    checked={allChosen}
+                    checked={ticks.all}
                     // Some but not all: the box shows neither state, because it is
                     // neither, and clicking it takes the rest.
-                    indeterminate={chosen.length > 0 && !allChosen}
-                    onCheckedChange={toggleAll}
+                    indeterminate={ticks.chosen.length > 0 && !ticks.all}
+                    onCheckedChange={ticks.toggleAll}
                     aria-label={t('catalogue.selectAll')}
                   />
                 </TableHeader>
@@ -297,9 +294,9 @@ export function CatalogueTable(props: Props) {
                             onClick={(event) => event.stopPropagation()}
                           >
                             <RowTick
-                              title={row.title}
+                              label={t('catalogue.select', { title: row.title })}
                               checked={selected.has(row.work_id)}
-                              onToggle={(extend) => toggleRow(row.work_id, extend)}
+                              onToggle={(extend) => ticks.toggle(row.work_id, extend)}
                             />
                           </TableCell>
 

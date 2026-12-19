@@ -68,6 +68,35 @@ pub fn add(conn: &Connection, shelf_id: &str, note_id: &str) -> Result<()> {
     })
 }
 
+/// Put several phrases on a shelf as one gesture (v0.239): how many were not
+/// there already.
+pub fn add_many(conn: &Connection, shelf_id: &str, note_ids: &[String]) -> Result<usize> {
+    crate::db::unit::named(conn, "shelvePhrases", |conn| {
+        crate::db::unit::describe(conn, "shelf", shelf_name(conn, shelf_id));
+        let mut put = 0;
+        for note_id in note_ids {
+            put += usize::from(!shelf::holds(conn, shelf_id, note_id)?);
+            add(conn, shelf_id, note_id)?;
+        }
+        Ok(put)
+    })
+}
+
+/// Take several phrases off a shelf as one gesture: how many stood on it.
+pub fn remove_many(conn: &Connection, shelf_id: &str, note_ids: &[String]) -> Result<usize> {
+    crate::db::unit::named(conn, "unshelvePhrases", |conn| {
+        crate::db::unit::describe(conn, "shelf", shelf_name(conn, shelf_id));
+        let mut taken = 0;
+        for note_id in note_ids {
+            if shelf::holds(conn, shelf_id, note_id)? {
+                remove(conn, shelf_id, note_id)?;
+                taken += 1;
+            }
+        }
+        Ok(taken)
+    })
+}
+
 /// Take a phrase off a shelf. The row goes outright: it is a fact about two
 /// things. Its id and moment go into the log, so an undo puts back the same
 /// row.

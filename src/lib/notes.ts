@@ -19,6 +19,13 @@ export function titleOf(note: Pick<Note, 'title' | 'body'>): string {
   return ''
 }
 
+/** A note that fills a screen rather than a line or two: told by its title
+ *  among others until it is opened (v0.239). */
+export function isLongNote(body: string): boolean {
+  const lines = body.split('\n').filter((line) => line.trim() !== '')
+  return lines.length > 6 || body.length > 600
+}
+
 /** A note nobody has written yet: what the editor opens on (v0.233). */
 export function blankNote(kind: string, tags: string[]): Note {
   return {

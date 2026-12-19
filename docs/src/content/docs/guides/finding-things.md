@@ -35,6 +35,10 @@ field, a tag or its cover's words rather than its title carries the words
 around what matched under its title, so it is clear why it is in the list.
 The palette takes as much of the window's height as it needs.
 
+The work called exactly what you typed comes first (v0.239), whatever its case
+and punctuation, then works whose title begins with it, then those that hold
+it, so `↵` opens the song rather than its third short.
+
 ## It is for recognising, not for browsing
 
 The box shows a few hits per group rather than everything that matched. Past

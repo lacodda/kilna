@@ -37,6 +37,7 @@ use rusqlite::{Connection, params};
 use serde::Serialize;
 
 use crate::error::Result;
+use crate::words::folded;
 
 /// What a hit points at, and what opening it should do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
@@ -200,7 +201,7 @@ pub fn find(conn: &Connection, profile_id: &str, query: &str) -> Result<Vec<Hit>
         Kind::Comment,
         Kind::Fact,
     ] {
-        hits.extend(of_kind(conn, profile_id, &expression, kind)?);
+        hits.extend(of_kind(conn, profile_id, &expression, kind, query)?);
     }
     Ok(hits)
 }
@@ -246,7 +247,18 @@ pub fn works_matching(conn: &Connection, profile_id: &str, query: &str) -> Resul
 /// One query per kind rather than one query sorted afterwards: the cap is per
 /// kind, and asking for six of each is what lets a single well-matched note
 /// survive a thousand matching lyric lines.
-fn of_kind(conn: &Connection, profile_id: &str, expression: &str, kind: Kind) -> Result<Vec<Hit>> {
+fn of_kind(
+    conn: &Connection,
+    profile_id: &str,
+    expression: &str,
+    kind: Kind,
+    query: &str,
+) -> Result<Vec<Hit>> {
+    let named = match kind {
+        Kind::Work => Some(works_by_title(conn, profile_id, expression, query)?),
+        _ => None,
+    };
+    let among = named.as_ref().map(serde_json::to_string).transpose()?;
     // `snippet` is the index's own excerpt: the window around the match, with
     // the match itself marked. Rust cannot do better here without reading the
     // body back, and it is what made the old search read every body.
@@ -258,13 +270,20 @@ fn of_kind(conn: &Connection, profile_id: &str, expression: &str, kind: Kind) ->
           WHERE search_index MATCH ?1
             AND s.profile_id = ?2
             AND s.entity = ?3
+            AND (?5 IS NULL OR s.entity_id IN (SELECT value FROM json_each(?5)))
           ORDER BY rank
           LIMIT ?4",
     )?;
 
-    let rows = statement
+    let mut rows = statement
         .query_map(
-            params![expression, profile_id, kind.as_entity(), PER_KIND as i64],
+            params![
+                expression,
+                profile_id,
+                kind.as_entity(),
+                PER_KIND as i64,
+                among
+            ],
             |row| {
                 Ok((
                     row.get::<_, String>(0)?,
@@ -275,6 +294,9 @@ fn of_kind(conn: &Connection, profile_id: &str, expression: &str, kind: Kind) ->
             },
         )?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+    if let Some(order) = named {
+        rows.sort_by_key(|(id, ..)| order.iter().position(|one| one == id));
+    }
 
     let mut hits = Vec::with_capacity(rows.len());
     for (index, (entity_id, work_id, snippet, marked)) in rows.into_iter().enumerate() {
@@ -301,6 +323,48 @@ fn of_kind(conn: &Connection, profile_id: &str, expression: &str, kind: Kind) ->
         });
     }
     Ok(hits)
+}
+
+/// The works that answer, those called what was typed first (v0.239): the same
+/// title, then titles that begin with it, then titles that hold it, then the
+/// works found by something else.
+///
+/// The index weighs a work's whole text - its fields, its tags, its cover's
+/// words - so "Harbour lights (short 2)", with less written about it, stood
+/// above "Harbour lights", and Enter opened the short.
+fn works_by_title(
+    conn: &Connection,
+    profile_id: &str,
+    expression: &str,
+    query: &str,
+) -> Result<Vec<String>> {
+    let wanted = folded(query);
+    let mut statement = conn.prepare(
+        "SELECT w.id, w.title
+           FROM search_index s JOIN work w ON w.id = s.entity_id
+          WHERE search_index MATCH ?1
+            AND s.profile_id = ?2
+            AND s.entity = 'work'
+          ORDER BY rank",
+    )?;
+    let mut found = statement
+        .query_map(params![expression, profile_id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    found.sort_by_cached_key(|(_, title)| {
+        let title = folded(title);
+        if title == wanted {
+            0
+        } else if title.starts_with(&wanted) {
+            1
+        } else if title.contains(&wanted) {
+            2
+        } else {
+            3
+        }
+    });
+    Ok(found.into_iter().take(PER_KIND).map(|(id, _)| id).collect())
 }
 
 /// Dress one indexed row as a hit: what it is called, and where it came from.
@@ -503,8 +567,14 @@ fn matched_in_title(marked: &str, title: &str) -> bool {
         .is_some_and(|at| at < title_chars)
 }
 
+/// A line of a body for a list: one line, without the marks of markdown that
+/// dress it - an excerpt read "# Critique - v1 **Verdict**" (v0.239).
 fn one_line(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
+    text.split_whitespace()
+        .map(|word| word.trim_matches(['*', '_', '`', '#', '>', '|']))
+        .filter(|word| !word.is_empty() && !word.chars().all(|c| c == '-' || c == ':'))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 #[cfg(test)]
@@ -515,6 +585,31 @@ mod tests {
     use crate::note::{self, NewNote};
     use crate::work;
     use crate::work::version::{self, NewVersion};
+
+    /// The work called what was typed comes first, however much more the index
+    /// makes of the others, and is not cut off by them.
+    #[test]
+    fn the_work_called_what_was_typed_comes_first() {
+        let (conn, profile_id) = fixtures::workspace();
+        for n in 1..=8 {
+            song(&conn, &profile_id, &format!("Harbour lights (short {n})"));
+        }
+        song(&conn, &profile_id, "On Harbour lights");
+        let exact = song(&conn, &profile_id, "Harbour Lights");
+        let found = find(&conn, &profile_id, "harbour lights").unwrap();
+        let works: Vec<&Hit> = found.iter().filter(|hit| hit.kind == Kind::Work).collect();
+        assert_eq!(works.len(), PER_KIND);
+        assert_eq!(works[0].entity_id, exact);
+        assert!(works[1..].iter().all(|hit| hit.title.contains("(short")));
+    }
+
+    #[test]
+    fn an_excerpt_is_read_without_its_markdown() {
+        assert_eq!(
+            one_line("# Critique - v1\n\n**Verdict:** a `good` *line* | 7"),
+            "Critique v1 Verdict: a good line 7"
+        );
+    }
 
     fn song(conn: &Connection, profile_id: &str, title: &str) -> String {
         fixtures::song(conn, profile_id, title).id

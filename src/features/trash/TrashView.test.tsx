@@ -55,6 +55,8 @@ beforeEach(() => {
     ...answersFor(workspace),
     restore_deletion: () => null,
     purge_deletion: () => null,
+    restore_deletions: ({ ids }) => ({ changed: (ids as string[]).length, skipped: [] }),
+    purge_deletions: ({ ids }) => (ids as string[]).length,
   })
 })
 
@@ -131,7 +133,10 @@ describe('the trash', () => {
     await settled(client)
     const row = await rowOf('An old idea')
 
-    fireEvent.click(within(row).getByRole('button', { name: en.trash.purge }))
+    // Apart from Restore since v0.239: behind the row's own menu.
+    expect(within(row).queryByRole('button', { name: en.trash.purge })).toBeNull()
+    fireEvent.click(within(row).getByRole('button', { name: /^More for/ }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.trash.purge }))
     const question = await screen.findByRole('alertdialog')
     expect(question).toHaveTextContent('Delete “An old idea” for good?')
     expect(backend.argsOf('purge_deletion')).toEqual([])
@@ -139,5 +144,39 @@ describe('the trash', () => {
     fireEvent.click(within(question).getByRole('button', { name: en.trash.purge }))
     await settled(client)
     expect(backend.argsOf('purge_deletion')).toEqual([{ id: 'd-old-note' }])
+  })
+
+  // Walk of 19.12 (v0.239): what one press had thrown away came back a row at
+  // a time.
+  it('brings back what is ticked with one press, a version with its work', async () => {
+    const { client } = renderApp('/trash')
+    await settled(client)
+    const tick = async (label: string) =>
+      fireEvent.click(within(await rowOf(label)).getByRole('checkbox'))
+    expect(screen.queryByRole('toolbar', { name: en.trash.bulk })).toBeNull()
+    await tick('Third pass')
+    await tick('Low Tide')
+
+    const bar = screen.getByRole('toolbar', { name: en.trash.bulk })
+    expect(within(bar).getByText('2 chosen')).toBeInTheDocument()
+    fireEvent.click(within(bar).getByRole('button', { name: en.trash.restore }))
+    await settled(client)
+    expect(backend.argsOf('restore_deletions')).toEqual([{ ids: ['d-work', 'd-draft'] }])
+    expect(screen.queryByRole('toolbar', { name: en.trash.bulk })).toBeNull()
+  })
+
+  it('asks once before it deletes what is ticked for good', async () => {
+    const { client } = renderApp('/trash')
+    await settled(client)
+    await rowOf('Low Tide')
+    fireEvent.click(screen.getByRole('checkbox', { name: en.trash.selectAll }))
+    const bar = screen.getByRole('toolbar', { name: en.trash.bulk })
+    fireEvent.click(within(bar).getByRole('button', { name: en.trash.purge }))
+    const question = await screen.findByRole('alertdialog')
+    expect(backend.argsOf('purge_deletions')).toEqual([])
+    fireEvent.click(within(question).getByRole('button', { name: en.trash.purge }))
+    await settled(client)
+    const [sent] = backend.argsOf('purge_deletions') as { ids: string[] }[]
+    expect(sent!.ids).toEqual(expect.arrayContaining(['d-work', 'd-draft', 'd-old-note']))
   })
 })

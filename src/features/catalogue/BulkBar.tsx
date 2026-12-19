@@ -7,7 +7,8 @@ import { BulkActions } from '@/features/assistant/BulkActions'
 import { BulkPlugins } from '@/features/catalogue/BulkPlugins'
 import { StudioPack } from '@/features/releases/StudioPack'
 import { CollectionMenuItems } from '@/features/collections/CollectionMenuItems'
-import { ActionBar, ActionBarButton } from '@/components/ui/action-bar'
+import { SelectionBar } from '@/components/SelectionBar'
+import { ActionBarButton } from '@/components/ui/action-bar'
 import { Button } from '@/components/ui/button'
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
 import { MarkMenuItems, type MarkState } from '@/components/MarkMenuItems'
@@ -33,13 +34,7 @@ interface Props {
 }
 
 /**
- * What can be done to the ticked rows, while there are any.
- *
- * At the foot of the screen, under the table and centred, as the mockup has it
- * - it used to be inserted above the table, and every row moved down by its
- * height the moment the first box was ticked, so the second click landed on
- * the row below the one aimed at. Here the table keeps its top and gives up
- * the bar's height at the bottom, where nothing is being aimed at.
+ * What can be done to the ticked works, while there are any (`SelectionBar`).
  *
  * Each action is its own button. They sat behind one "Actions" menu for a
  * while, on the argument that deleting a batch should not be one click from
@@ -47,9 +42,6 @@ interface Props {
  * delete is the trash and the undo on the toast, not a menu in the way of
  * every other action. It stands apart at the end, in the colour of something
  * you would rather not do by accident.
- *
- * A toolbar, so the whole bar is one stop on the Tab key and the arrows walk
- * its buttons.
  */
 export function BulkBar({
   workIds,
@@ -76,14 +68,7 @@ export function BulkBar({
   const numbered = profile.config.work_meta_fields.filter((field) => field.numbered_from != null)
 
   return (
-    <ActionBar
-      aria-label={t('catalogue.bulk.label')}
-      className="mx-auto w-fit max-w-full flex-wrap gap-1.5 rounded-lg border border-line-2 bg-raise px-3 py-1.5 shadow-raise"
-    >
-      <span className="mr-1 text-sm font-semibold">
-        {t('catalogue.chosen', { count: workIds.length })}
-      </span>
-
+    <SelectionBar label={t('catalogue.bulk.label')} count={workIds.length} onClear={onClear}>
       <Menu>
         <ActionBarButton
           disabled={busy}
@@ -175,10 +160,6 @@ export function BulkBar({
       >
         {t('catalogue.action.delete')}
       </ActionBarButton>
-
-      <ActionBarButton render={<Button size="sm" variant="ghost" />} onClick={onClear}>
-        {t('catalogue.clearSelection')}
-      </ActionBarButton>
-    </ActionBar>
+    </SelectionBar>
   )
 }
