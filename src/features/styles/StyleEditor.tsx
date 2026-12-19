@@ -340,42 +340,10 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
           </div>
         )}
 
-        {/* The pictures first: a style is recognised by what it looks like,
-            and they are what the description is read from. A colour is
-            recognised by itself. */}
-        {!isColourForm(form_) && form_ !== 'phrase' && (
-          <StyleReferences brickId={brick.id} held={held} zone={zone} />
-        )}
-
-        {form_ === 'lettering' && (
-          <Field label={t('styles.sample')} help={t('styles.sampleHint')}>
-            <div className="flex flex-col gap-2">
-              <div
-                className="flex h-16 items-center justify-center overflow-hidden rounded-md px-3 text-3xl whitespace-nowrap"
-                style={sampleGround(form.colours)}
-              >
-                <span style={sampleStyle(form.sample)}>{t('styles.sampleWord')}</span>
-              </div>
-              <Input
-                value={form.sample}
-                onChange={(event) => edit({ sample: event.target.value })}
-                className="font-mono text-xs"
-              />
-            </div>
-          </Field>
-        )}
-
-        {form_ === 'lettering' && (
-          <ColoursField
-            label={t('styles.sampleGround')}
-            help={t('styles.sampleGroundHint')}
-            colours={form.colours}
-            min={1}
-            max={1}
-            onChange={(colours, now) => edit({ colours }, now)}
-          />
-        )}
-
+        {/* Its words first (v0.234): they are what a style is opened for -
+            to copy, to correct - and they stood under the pictures and the
+            palette, past the fold. A ground or an accent is its colour, and
+            its words only say it. */}
         {isColourForm(form_) && (
           <ColoursField
             label={t('styles.colours')}
@@ -386,56 +354,6 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
             gradient
             onChange={(colours, now) => edit({ colours }, now)}
           />
-        )}
-
-        {form_ === 'picture' && (
-          <ColoursField
-            label={t('styles.palette')}
-            help={t('styles.paletteHint')}
-            colours={form.colours}
-            min={0}
-            max={PALETTE}
-            onChange={(colours, now) => edit({ colours }, now)}
-          />
-        )}
-
-        {/* The type decides which question the description answers. A group,
-            named by its caption: a row of chips has no one control a label
-            could point at. */}
-        <FieldGroup label={t('styles.type')} help={hintOf(types, form.type_key)}>
-          <ChipGroup
-            value={[form.type_key]}
-            // A style always has a type: pressing the one that is on leaves
-            // the group empty, and that is not a choice to keep.
-            onValueChange={([next]) => {
-              if (next !== undefined) edit({ type_key: next }, true)
-            }}
-          >
-            {offered.map((one) => {
-              const Icon = styleIconOf(one)
-              return (
-                <Chip key={one.key} value={one.key}>
-                  <Icon aria-hidden className="size-3.5" />
-                  {sayLabel(one.label)}
-                </Chip>
-              )
-            })}
-          </ChipGroup>
-        </FieldGroup>
-
-        {families.length > 0 && (
-          <FieldGroup label={t('styles.family')}>
-            <ChipGroup
-              value={form.family === '' ? [] : [form.family]}
-              onValueChange={([next]) => edit({ family: next ?? '' }, true)}
-            >
-              {families.map((one) => (
-                <Chip key={one.key} value={one.key}>
-                  {sayLabel(one.label)}
-                </Chip>
-              ))}
-            </ChipGroup>
-          </FieldGroup>
         )}
 
         <div className="flex flex-col gap-2">
@@ -494,6 +412,91 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
             />
           )}
         </div>
+
+        {/* What it looks like, and what the description is read from. A
+            colour is recognised by itself. */}
+        {!isColourForm(form_) && form_ !== 'phrase' && (
+          <StyleReferences brickId={brick.id} held={held} zone={zone} />
+        )}
+
+        {form_ === 'lettering' && (
+          <Field label={t('styles.sample')} help={t('styles.sampleHint')}>
+            <div className="flex flex-col gap-2">
+              <div
+                className="flex h-16 items-center justify-center overflow-hidden rounded-md px-3 text-3xl whitespace-nowrap"
+                style={sampleGround(form.colours)}
+              >
+                <span style={sampleStyle(form.sample)}>{t('styles.sampleWord')}</span>
+              </div>
+              <Input
+                value={form.sample}
+                onChange={(event) => edit({ sample: event.target.value })}
+                className="font-mono text-xs"
+              />
+            </div>
+          </Field>
+        )}
+
+        {form_ === 'lettering' && (
+          <ColoursField
+            label={t('styles.sampleGround')}
+            help={t('styles.sampleGroundHint')}
+            colours={form.colours}
+            min={1}
+            max={1}
+            onChange={(colours, now) => edit({ colours }, now)}
+          />
+        )}
+
+        {form_ === 'picture' && (
+          <ColoursField
+            label={t('styles.palette')}
+            help={t('styles.paletteHint')}
+            colours={form.colours}
+            min={0}
+            max={PALETTE}
+            onChange={(colours, now) => edit({ colours }, now)}
+          />
+        )}
+
+        {/* The type decides which question the description answers. A group,
+            named by its caption: a row of chips has no one control a label
+            could point at. */}
+        <FieldGroup label={t('styles.type')} help={hintOf(types, form.type_key)}>
+          <ChipGroup
+            value={[form.type_key]}
+            // A style always has a type: pressing the one that is on leaves
+            // the group empty, and that is not a choice to keep.
+            onValueChange={([next]) => {
+              if (next !== undefined) edit({ type_key: next }, true)
+            }}
+          >
+            {offered.map((one) => {
+              const Icon = styleIconOf(one)
+              return (
+                <Chip key={one.key} value={one.key}>
+                  <Icon aria-hidden className="size-3.5" />
+                  {sayLabel(one.label)}
+                </Chip>
+              )
+            })}
+          </ChipGroup>
+        </FieldGroup>
+
+        {families.length > 0 && (
+          <FieldGroup label={t('styles.family')}>
+            <ChipGroup
+              value={form.family === '' ? [] : [form.family]}
+              onValueChange={([next]) => edit({ family: next ?? '' }, true)}
+            >
+              {families.map((one) => (
+                <Chip key={one.key} value={one.key}>
+                  {sayLabel(one.label)}
+                </Chip>
+              ))}
+            </ChipGroup>
+          </FieldGroup>
+        )}
 
         {form_ === 'dressing' && <DressingSlots description={form.description} />}
 

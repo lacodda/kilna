@@ -3417,7 +3417,9 @@
       "sent": "Kept on the cover · {{time}}",
       "changedSince": "the prompt has changed since it was copied",
       "reserve": "Keep the title’s place clean in the picture",
-      "fresh": "copied as it is"
+      "fresh": "copied as it is",
+      "show": "Read the prompt below",
+      "hide": "Put the prompt away"
     },
     "references": {
       "title": "To hand the generator",
@@ -3431,7 +3433,6 @@
     },
     "result": {
       "title": "Result",
-      "hint": "the final one is the release's preview: the catalogue, the calendar and the header show it",
       "pick": "Add a picture",
       "added_one": "Picture added",
       "added_other": "{{count}} pictures added",
@@ -3479,7 +3480,6 @@
       "title": "Scene, look and optics",
       "hint": "each kept only where the picture can take it"
     },
-    "dock": "The prompt and what came back",
     "stage": "Give the constructor the whole window",
     "unstage": "Back to the card",
     "redraw": "To redraw",
