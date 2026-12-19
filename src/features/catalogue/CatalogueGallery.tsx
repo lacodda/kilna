@@ -26,13 +26,13 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { TableSortButton } from '@/components/ui/table'
 import { Tile, TileAction, TileButton } from '@/components/ui/tile-button'
 import { RowContextMenu, RowMenu } from '@/components/RowMenu'
+import { RowTick } from '@/components/RowTick'
 import { WorkRepeatMark } from '@/components/RepeatMark'
 import { MarksCell } from './CatalogueCell'
 import { ColumnFunnel } from './ColumnFunnel'
 import { COLUMN_SPECS } from './columns'
 import { GroupBand } from './GroupBand'
 import { RowStar } from './RowStar'
-import { RowTick } from './RowTick'
 import { GROUPLESS, useCatalogueList, type CatalogueListProps } from './useCatalogueList'
 
 interface Props extends CatalogueListProps {
@@ -76,10 +76,7 @@ export function CatalogueGallery(props: Props) {
     sentinel,
     groupLabel,
     actionsFor,
-    chosen,
-    allChosen,
-    toggleRow,
-    toggleAll,
+    ticks,
   } = useCatalogueList(props)
   const { rows, selected } = props
   const covers = new Map(useQuery(queries.covers()).data)
@@ -90,9 +87,9 @@ export function CatalogueGallery(props: Props) {
       <Panel className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ring-in">
         <GalleryHead {...props}>
           <Checkbox
-            checked={allChosen}
-            indeterminate={chosen.length > 0 && !allChosen}
-            onCheckedChange={toggleAll}
+            checked={ticks.all}
+            indeterminate={ticks.chosen.length > 0 && !ticks.all}
+            onCheckedChange={ticks.toggleAll}
             aria-label={t('catalogue.selectAll')}
           />
         </GalleryHead>
@@ -143,8 +140,8 @@ export function CatalogueGallery(props: Props) {
                           row={row}
                           path={covers.get(row.work_id)}
                           ticked={selected.has(row.work_id)}
-                          ticking={chosen.length > 0}
-                          onTick={(extend) => toggleRow(row.work_id, extend)}
+                          ticking={ticks.chosen.length > 0}
+                          onTick={(extend) => ticks.toggle(row.work_id, extend)}
                           actions={actionsFor(row)}
                           dropping={dropOn === row.work_id}
                           carried={props.carrying.has(row.work_id)}
@@ -292,7 +289,11 @@ function CoverTile({
             'opacity-0 group-focus-within/tile:opacity-100 group-hover/tile:opacity-100 pointer-coarse:opacity-100',
         )}
       >
-        <RowTick title={row.title} checked={ticked} onToggle={onTick} />
+        <RowTick
+          label={t('catalogue.select', { title: row.title })}
+          checked={ticked}
+          onToggle={onTick}
+        />
       </span>
       <RowMenu actions={actions} label={menu} trigger={<TileAction label={menu} />} />
 

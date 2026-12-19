@@ -3,7 +3,7 @@
 
 use rusqlite::Connection;
 
-use super::gesture;
+use super::{BulkOutcome, Skipped, gesture};
 use crate::error::Result;
 use crate::journal::Record;
 use crate::trash::{self, Entity};
@@ -107,6 +107,16 @@ pub fn restore(conn: &Connection, id: &str) -> Result<()> {
         let described = trash::list(act, act.profile_id())?
             .into_iter()
             .find(|entry| entry.id == id);
+        // What an undo puts back in the trash, and what it is said by
+        // (v0.239): the entry itself is spent by the restore.
+        if let Some(entry) = described.as_ref() {
+            act.param("entity", entry.entity.as_str());
+            act.param("entityId", entry.entity_id.clone());
+            act.param(
+                "name",
+                entry.origin.clone().unwrap_or_else(|| entry.label.clone()),
+            );
+        }
         trash::restore(act, id)?;
 
         if let Some(entry) = described {
@@ -124,6 +134,57 @@ pub fn restore(conn: &Connection, id: &str) -> Result<()> {
             }
         }
         Ok(())
+    })
+}
+
+/// Put several entries back as one gesture (v0.239).
+///
+/// A version whose work is in the trash cannot come back before it, so what
+/// was refused is tried again for as long as something new has come back:
+/// ticked together, they return together, whatever order they were ticked in.
+pub fn restore_many(conn: &Connection, ids: &[String]) -> Result<BulkOutcome> {
+    crate::db::unit::named(conn, "restoreMany", |conn| {
+        let mut waiting = ids.to_vec();
+        let mut changed = 0;
+        loop {
+            let mut skipped = Vec::new();
+            for id in &waiting {
+                match restore(conn, id) {
+                    Ok(()) => changed += 1,
+                    Err(cause) => skipped.push(Skipped {
+                        id: id.clone(),
+                        title: None,
+                        reason: cause.reason(),
+                    }),
+                }
+            }
+            if skipped.is_empty() || skipped.len() == waiting.len() {
+                return Ok(BulkOutcome { changed, skipped });
+            }
+            waiting = skipped.into_iter().map(|one| one.id).collect();
+        }
+    })
+}
+
+/// Drop several entries for good, as one gesture: how many are gone. An entry
+/// that left with the work it hung off a moment ago is gone as well.
+pub fn purge_many(conn: &Connection, ids: &[String]) -> Result<usize> {
+    crate::db::unit::named(conn, "purgeMany", |conn| {
+        for id in ids {
+            if trash::entry_exists(conn, id)? {
+                purge(conn, id)?;
+            }
+        }
+        Ok(ids.len())
+    })
+}
+
+/// Move several notes to the trash as one gesture: the entries an undo names.
+pub fn discard_notes(conn: &Connection, ids: &[String]) -> Result<Vec<String>> {
+    crate::db::unit::named(conn, "discardNotes", |conn| {
+        ids.iter()
+            .map(|id| discard(conn, Entity::Note, id))
+            .collect()
     })
 }
 
@@ -207,6 +268,37 @@ mod tests {
 
         purge(&conn, &entry).unwrap();
         assert!(!copied.exists(), "a committed purge lets the file go");
+    }
+
+    /// Ticked together, a work and a version thrown away before it come back
+    /// together, the version named first: alone it is refused.
+    #[test]
+    fn a_batch_comes_back_whatever_its_order() {
+        let (conn, profile_id) = fixtures::workspace();
+        let song = fixtures::song(&conn, &profile_id, "Harbour lights").id;
+        let draft = fixtures::version(&conn, &song, "lyrics", "one line").id;
+        let part = discard(&conn, Entity::Version, &draft).unwrap();
+        let whole = discard(&conn, Entity::Work, &song).unwrap();
+        assert!(restore(&conn, &part).is_err());
+
+        let done = restore_many(&conn, &[part, whole, "nobody".into()]).unwrap();
+        assert_eq!(done.changed, 2);
+        assert_eq!(done.skipped.len(), 1);
+        assert!(crate::work::get(&conn, &song).unwrap().is_some());
+        assert!(trash::list(&conn, &profile_id).unwrap().is_empty());
+    }
+
+    /// A work dropped for good takes what hung off it along, and a batch that
+    /// named both is not stopped by the second being gone.
+    #[test]
+    fn a_batch_dropped_for_good_survives_what_left_with_its_work() {
+        let (conn, profile_id) = fixtures::workspace();
+        let song = fixtures::song(&conn, &profile_id, "Harbour lights").id;
+        let draft = fixtures::version(&conn, &song, "lyrics", "one line").id;
+        let part = discard(&conn, Entity::Version, &draft).unwrap();
+        let whole = discard(&conn, Entity::Work, &song).unwrap();
+        assert_eq!(purge_many(&conn, &[whole, part]).unwrap(), 2);
+        assert!(trash::list(&conn, &profile_id).unwrap().is_empty());
     }
 
     #[test]

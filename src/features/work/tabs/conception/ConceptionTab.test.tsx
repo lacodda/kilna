@@ -293,6 +293,23 @@ describe('the Conception tab', () => {
     expect(within(board).queryByRole('button', { name: en.board.move })).not.toBeInTheDocument()
   })
 
+  // Walk of 19.12 (v0.239): nine thousand pixels of notes under one brief.
+  it('tells a long note by its title until it is opened', async () => {
+    const lines = Array.from({ length: 12 }, (_, at) => `Line ${at} of the critique.`)
+    workspace.notes.push({
+      ...workspace.notes[0]!,
+      id: 'n-critique',
+      work_id: IDS.song,
+      title: null,
+      body: ['# Critique', ...lines].join('\n\n'),
+    })
+    await openTab()
+    const title = await screen.findByRole('button', { name: 'Critique', expanded: false })
+    expect(screen.queryByText('Line 3 of the critique.')).not.toBeInTheDocument()
+    fireEvent.click(title)
+    expect(screen.getByText('Line 3 of the critique.')).toBeInTheDocument()
+  })
+
   it('holds only what is attached on a work of a kind prepared on no conception', async () => {
     await openTab(IDS.video)
     expect(

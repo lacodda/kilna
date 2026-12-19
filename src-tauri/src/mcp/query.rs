@@ -9,9 +9,9 @@
 use crate::collection;
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, arg};
-use crate::mcp::names::folded;
 use crate::profile::config::{Label, ProfileConfig};
 use crate::score::ScoredWork;
+use crate::words::folded;
 
 /// What a row is asked, in the order the box lists its fields.
 const FIELDS: [&str; 11] = [

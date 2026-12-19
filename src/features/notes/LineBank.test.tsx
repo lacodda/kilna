@@ -78,6 +78,9 @@ beforeEach(() => {
     update_note: ({ id }) => workspace.notes.find((note) => note.id === id),
     keep_lines: () => ({ notes: [workspace.notes[0]], created: 1 }),
     add_to_shelf: () => null,
+    shelve_notes: ({ noteIds }) => (noteIds as string[]).length,
+    set_notes_state: ({ ids }) => (ids as string[]).length,
+    delete_notes: ({ ids }) => (ids as string[]).map((id) => `d-${id}`),
     list_tags: () => [['sea', 4]],
     retag_notes: () => 4,
   })
@@ -133,6 +136,44 @@ describe('the phrases', () => {
         { id: 'n-tide', patch: { work_id: IDS.draft } },
       ])
     })
+  })
+
+  // Walk of 19.12 (v0.239): 2,991 phrases of 2,996 stood on no shelf, and a
+  // shelf took them one at a time, two presses each.
+  it('puts what is ticked on a shelf with one press, and the run between with Shift', async () => {
+    const { client, main } = await phrases()
+    await within(main).findByText('The tide keeps its own time')
+    const boxes = () => within(main).getAllByRole('checkbox', { name: /^Tick “/ })
+    fireEvent.click(boxes()[0]!)
+    fireEvent.click(boxes()[2]!, { shiftKey: true })
+
+    const bar = within(main).getByRole('toolbar', { name: en.notes.bulk })
+    expect(within(bar).getByText('3 chosen')).toBeInTheDocument()
+    fireEvent.click(within(bar).getByRole('button', { name: en.shelves.putOn }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'The sea' }))
+    await settled(client)
+
+    const [sent] = backend.argsOf('shelve_notes') as { shelfId: string; noteIds: string[] }[]
+    expect(sent!.shelfId).toBe(SHELF.id)
+    expect([...sent!.noteIds].sort()).toEqual(['n-joy', 'n-marseille', 'n-tide'])
+    expect(within(main).queryByRole('toolbar', { name: en.notes.bulk })).toBeNull()
+  })
+
+  it('says where the ticked ones stand, and throws them away together', async () => {
+    const { client, main } = await phrases()
+    await within(main).findByText('The tide keeps its own time')
+    const bar = () => within(main).getByRole('toolbar', { name: en.notes.bulk })
+    fireEvent.click(within(main).getByRole('checkbox', { name: 'Tick “Марсель”' }))
+    fireEvent.click(within(bar()).getByRole('button', { name: en.notes.setState }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.notes.state.parked }))
+    await settled(client)
+    expect(backend.argsOf('set_notes_state')).toEqual([{ ids: ['n-marseille'], to: 'parked' }])
+
+    fireEvent.click(within(main).getByRole('checkbox', { name: 'Tick “Марсель”' }))
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Choose all 3' }))
+    fireEvent.click(within(bar()).getByRole('button', { name: en.work.delete }))
+    await settled(client)
+    expect((backend.argsOf('delete_notes') as { ids: string[] }[])[0]!.ids).toHaveLength(3)
   })
 
   it('keeps a pasted list one phrase per line, commas and all', async () => {

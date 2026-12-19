@@ -19,14 +19,15 @@ import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useProfile } from '@/lib/useProfile'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Panel, SectionLabel } from '@/components/ui/panel'
+import { Panel, SectionLabel, panelVariants } from '@/components/ui/panel'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Frame, Pane } from '@/components/ui/frame'
 import { Scroll } from '@/components/Scroll'
 import { Loaded } from '@/components/Loaded'
-import { DecisionCard } from '@/features/dashboard/DecisionCard'
+import { DecisionRow } from '@/features/dashboard/DecisionRow'
 import { FindingsWidget } from '@/features/dashboard/FindingsWidget'
 import { NotesWidget } from '@/features/dashboard/NotesWidget'
 import { Overdue } from '@/features/dashboard/Overdue'
@@ -37,19 +38,23 @@ import { SlotCard } from '@/features/dashboard/SlotCard'
 import { WeekRow } from '@/features/dashboard/WeekRow'
 import { WorkedWidget } from '@/features/dashboard/WorkedWidget'
 import { WorksWidget } from '@/features/dashboard/WorksWidget'
-import { useKeptScroll } from '@/lib/trail'
+import { useEntryState, useKeptScroll } from '@/lib/trail'
 
 interface Props {
   onSelect: (workId: string, tab?: string) => void
 }
 
+/** How many decisions are drawn before the rest are asked for: the most
+ *  pressing, since they stand in that order. */
+const FIRST = 6
+
 /**
  * The first screen: what needs a decision, what goes out this week, and what
  * the workspace is doing - in two columns that each scroll on their own.
  *
- * The lead column is the day's business: decisions as cards with the one move
- * that settles each, the week's slots, the work nothing has judged, and the
- * nearest slots. The side column is the state of things: the catalogue in
+ * The lead column is the day's business: the week's slots, the plans whose day
+ * has passed, the decisions with the one move that settles each, the work
+ * nothing has judged, and the nearest slots. The side column is the state of things: the catalogue in
  * figures, the assistant's running tasks and batches, what the plugins'
  * services were spent this month, what the workspace noticed, the person's
  * own lines, and what happened since they last looked.
@@ -67,7 +72,7 @@ export function DashboardView({ onSelect }: Props) {
   const works = useQuery(queries.catalogue())
   const slots = useQuery(queries.calendar())
   // Awaited with the other two: the decisions are drawn from findings, and a
-  // card the person has already put away must not flash up while their
+  // row the person has already put away must not flash up while their
   // answer is on its way.
   const dismissals = useQuery(queries.dismissals())
 
@@ -167,6 +172,7 @@ function Summary({
   // Both columns keep their place on the entry of the history (v0.194).
   const keptLead = useKeptScroll('dashboard.lead')
   const keptSide = useKeptScroll('dashboard.side')
+  const [everything, setEverything] = useEntryState('dashboard.decisions', false)
 
   return (
     <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] grid-rows-1 gap-2.5">
@@ -186,33 +192,9 @@ function Summary({
             />
           ))}
 
-        {decisions.length > 0 && (
-          <section className="flex flex-col gap-2">
-            <SectionLabel>
-              <AlertTriangle aria-hidden className="size-3.5" />
-              {t('dashboard.decisions')}
-              <span className="font-mono text-xs tracking-normal normal-case text-dim">
-                {t('dashboard.decisionsCount', { count: decisions.length })}
-              </span>
-            </SectionLabel>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
-              {decisions.map((decision) => (
-                <DecisionCard
-                  key={decision.key}
-                  decision={decision}
-                  onSelect={onSelect}
-                  dismissing={hide.isPending}
-                  onDismiss={
-                    decision.kind === 'finding' ? () => hide.mutate(decision.finding) : undefined
-                  }
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {summary.overdue.length > 0 && <Overdue slots={summary.overdue} />}
-
+        {/* The week first (v0.239): it is the same handful every day, and what
+            is most often looked for here. Under the decisions it was four
+            screens down. */}
         {summary.week.length > 0 && (
           <section className="flex flex-col gap-2">
             <SectionLabel>
@@ -229,6 +211,46 @@ function Summary({
                 <WeekRow key={entry.release.id} entry={entry} onSelect={onSelect} />
               ))}
             </Panel>
+          </section>
+        )}
+
+        {summary.overdue.length > 0 && <Overdue slots={summary.overdue} />}
+
+        {decisions.length > 0 && (
+          <section className="flex flex-col gap-2">
+            <SectionLabel>
+              <AlertTriangle aria-hidden className="size-3.5" />
+              {t('dashboard.decisions')}
+              <span className="font-mono text-xs tracking-normal normal-case text-dim">
+                {t('dashboard.decisionsCount', { count: decisions.length })}
+              </span>
+            </SectionLabel>
+            <ul className={cn(panelVariants(), 'overflow-hidden ring-in')}>
+              {decisions.slice(0, everything ? undefined : FIRST).map((decision) => (
+                <DecisionRow
+                  key={decision.key}
+                  decision={decision}
+                  onSelect={onSelect}
+                  dismissing={hide.isPending}
+                  onDismiss={
+                    decision.kind === 'finding' ? () => hide.mutate(decision.finding) : undefined
+                  }
+                />
+              ))}
+            </ul>
+            {decisions.length > FIRST && (
+              <Button
+                variant="ghost"
+                size="xs"
+                className="self-start"
+                aria-expanded={everything}
+                onClick={() => setEverything(!everything)}
+              >
+                {everything
+                  ? t('dashboard.decisionsFewer')
+                  : t('dashboard.decisionsMore', { count: decisions.length - FIRST })}
+              </Button>
+            )}
           </section>
         )}
 
@@ -253,7 +275,9 @@ function Summary({
           </section>
         )}
 
-        {summary.nearest.length > 0 && (
+        {/* What comes after a week with nothing in it. A week that has something
+            has said the nearest already, and the same four stood here again. */}
+        {summary.week.length === 0 && summary.nearest.length > 0 && (
           <section className="flex flex-col gap-2">
             <SectionLabel>{t('dashboard.shortlist')}</SectionLabel>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">

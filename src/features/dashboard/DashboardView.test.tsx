@@ -3,6 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
+import type { ScheduledRelease, ScoredWork } from '@/lib/api/types'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -75,7 +76,7 @@ describe('the dashboard', () => {
     ).toBeTruthy()
   })
 
-  it('puts a complaint away with "Heard it", from the list and from a card', async () => {
+  it('puts a complaint away with "Heard it", from the list and from a decision', async () => {
     const { client } = renderApp('/dashboard')
     await settled(client)
 
@@ -87,16 +88,53 @@ describe('the dashboard', () => {
     fireEvent.click(within(line).getByRole('button', { name: en.findings.dismiss }))
     await settled(client)
 
-    // The card's own is over its cover, named the same way.
-    const card = screen.getByRole('heading', { name: 'Paper Lanterns', level: 3 }).parentElement!
-      .parentElement!
-    fireEvent.click(within(card).getByRole('button', { name: en.findings.dismiss }))
+    // The decision's own is at the end of its row, named the same way.
+    const row = screen.getByRole('heading', { name: 'Paper Lanterns', level: 3 }).closest('li')!
+    fireEvent.click(within(row).getByRole('button', { name: en.findings.dismiss }))
     await settled(client)
 
     expect(backend.argsOf('dismiss_finding')).toEqual([
       { key: { kind: 'stale-draft', work_id: IDS.song, complaint: 'stale-draft:2' } },
       { key: { kind: 'ready-unscheduled', work_id: IDS.song, complaint: 'ready-unscheduled' } },
     ])
+  })
+
+  // Walk of 19.12 (v0.239): the week lay under twenty-eight decisions, four
+  // screens down.
+  it('draws the week over the decisions, and six of them before the rest', async () => {
+    const { catalogue, calendar } = answersFor(studio())
+    backend.answer('calendar', (args) => {
+      const [first] = calendar!(args) as ScheduledRelease[]
+      return [{ ...first!, scheduled_at: '2026-09-17', released_at: null, status: 'planned' }]
+    })
+    backend.answer('catalogue', (args) => {
+      const rows = catalogue!(args) as ScoredWork[]
+      const song = rows.find((row) => row.work_id === IDS.song)!
+      return [
+        ...rows,
+        ...Array.from({ length: 8 }, (_, at) => ({
+          ...song,
+          work_id: `waiting-${at}`,
+          title: `Waiting ${at}`,
+          stale: true,
+          scheduled: 0,
+          released: 0,
+        })),
+      ]
+    })
+    const { client } = renderApp('/dashboard')
+    await settled(client)
+
+    const week = await screen.findByText(en.dashboard.week)
+    const decisions = screen.getByText(en.dashboard.decisions)
+    expect(week.compareDocumentPosition(decisions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const moves = () => screen.getAllByRole('button', { name: en.dashboard.move.rescore })
+    expect(moves().length).toBeLessThanOrEqual(6)
+    const before = moves().length
+    fireEvent.click(screen.getByRole('button', { name: /^\d+ more$/ }))
+    expect(moves().length).toBeGreaterThan(before)
+    fireEvent.click(screen.getByRole('button', { name: en.dashboard.decisionsFewer }))
+    expect(moves()).toHaveLength(before)
   })
 
   it('remembers a reason opened, and one folded, the next time it is drawn (v0.197)', async () => {

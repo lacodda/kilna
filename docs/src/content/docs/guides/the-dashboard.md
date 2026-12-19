@@ -3,7 +3,7 @@ title: The dashboard
 description: Where kilna opens — what needs a decision, what goes out this week, and what is closest to being worth releasing.
 ---
 
-![The dashboard of a demo space: what needs a decision, the releases of the next seven days, works nobody has scored yet, and what happened since the last visit](/kilna/screens/dashboard.png)
+![The dashboard of a demo space: the releases of the next seven days, what needs a decision, works nobody has scored yet, and what happened since the last visit](/kilna/screens/dashboard.png)
 
 The dashboard is the first screen, and it asks one question: **what needs you
 right now?** Not what exists — the [catalogue](/kilna/guides/the-catalogue/)
@@ -19,21 +19,14 @@ own panel: a short one stands whole, a long one takes the height that is left.
 Forty findings no longer push the figures off the top. The column itself
 scrolls only on a window too low to show a few lines of each.
 
-## Needs a decision
+## Next 7 days
 
-Releases whose date is close and whose work is not ready for it: whatever the
-place's [checklist](/kilna/guides/planning-a-release/#ready-marks) still
-misses - a version, a score, a cover, a field nobody wrote. Each row says what
-is lacking in words, carries the same readiness marks the
-[calendar](/kilna/guides/planning-a-release/) uses, and its button opens the
-work on the tab that closes the first gap: the score, the versions, the cover,
-or the overview where the release's fields are written.
-
-Overdue slots sort to the top and are drawn in red. A date that has passed with
-the work still unfinished is the loudest thing kilna has to say.
-
-A gap further off than a week is not listed here. It is real, but it is not a
-decision yet, and a dashboard that lists everything eventually gets ignored.
+Everything holding a slot inside the week, soonest first, ready or not — the
+week as it actually stands. A release that is ready appears here with a tick
+and nothing else to do; that is the point of seeing it. First on the screen
+since v0.239, whatever waits below it. Each row carries the
+mark of what its work feels like, as the cards of **Closest to release** do:
+a week reads as a run of moods before it reads as a run of titles.
 
 ## Their day has passed
 
@@ -54,20 +47,26 @@ off is given a day again. This is the one place on the dashboard that changes
 anything - there is no single place these are answered, there are as many as
 there are releases.
 
-## Next 7 days
+## Needs a decision
 
-Everything holding a slot inside the week, soonest first, ready or not — the
-week as it actually stands. A release that is ready appears here with a tick
-and nothing else to do; that is the point of seeing it. Each row carries the
-mark of what its work feels like, as the cards of **Closest to release** do:
-a week reads as a run of moods before it reads as a run of titles.
+Releases whose date is close and whose work is not ready for it: whatever the
+place's [checklist](/kilna/guides/planning-a-release/#ready-marks) still
+misses - a version, a score, a cover, a field nobody wrote. Each row says what
+is lacking in words, says how close the date is, and its button opens the work
+on the tab that closes the first gap: the score, the versions, the cover, or
+the overview where the release's fields are written. The six most pressing are
+on show, and the button under them opens the rest (v0.239).
+
+Overdue slots sort to the top and are drawn in red. A date that has passed with
+the work still unfinished is the loudest thing kilna has to say.
+
+A gap further off than a week is not listed here. It is real, but it is not a
+decision yet, and a dashboard that lists everything eventually gets ignored.
 
 ## Closest to release
 
-Work that has been scored and is going nowhere: nothing booked, nothing out.
-The strongest first, because that is the order you would pick them up in.
-This is the shortlist of what to work on next, not the whole catalogue — six at
-most.
+The nearest booked releases, when the next seven days hold none: what the week
+would show, further off. Four at most.
 
 ## Nothing has judged these yet
 

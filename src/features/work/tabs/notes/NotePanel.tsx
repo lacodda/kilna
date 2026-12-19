@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowUpRight, X } from 'lucide-react'
+import { ArrowUpRight, ChevronRight, X } from 'lucide-react'
 import { createNote, deleteNote, updateNote } from '@/lib/api/notes'
 import { cardKindOf } from '@/lib/canon'
 import { toggleTask } from '@/lib/checklist'
-import { isLine } from '@/lib/notes'
+import { isLine, isLongNote, titleOf } from '@/lib/notes'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { useEntryState } from '@/lib/trail'
 import { announceDeleted } from '@/lib/trash'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
@@ -132,7 +133,13 @@ function NoteForm({ workId }: Props) {
   )
 }
 
-/** The notes attached to the work, each a panel of its own. */
+/**
+ * The notes attached to the work, each a panel of its own.
+ *
+ * A long one is told by its title until it is opened (v0.239): a song kept
+ * with two critiques and a table of images had nine thousand pixels of them
+ * under its brief, and no way to see which notes there were.
+ */
 function NoteList({ workId }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -140,6 +147,12 @@ function NoteList({ workId }: Props) {
   const { config } = useProfile()
 
   const notes = useQuery(queries.notesFor(workId))
+  const [opened, setOpened] = useEntryState<ReadonlySet<string>>('work.notes.opened', new Set())
+  const fold = (id: string) => {
+    const next = new Set(opened)
+    if (!next.delete(id)) next.add(id)
+    setOpened(next)
+  }
 
   // A box ticked here is the same edit as one ticked on the notes screen: the
   // body is rewritten and the box follows it.
@@ -206,13 +219,29 @@ function NoteList({ workId }: Props) {
                     or a list of phrases lands, and pipes and asterisks are not
                     what its author wrote it to be read as. Line breaks inside a
                     paragraph are kept, as everywhere markdown is rendered here. */}
-                <Markdown
-                  body={note.body}
-                  className="text-sm leading-relaxed text-dim"
-                  onToggleTask={(index) =>
-                    tick.mutate({ id: note.id, next: toggleTask(note.body, index) })
-                  }
-                />
+                {isLongNote(note.body) && (
+                  <Button
+                    variant="link"
+                    className="max-w-full min-w-0 justify-start self-start font-semibold text-text"
+                    aria-expanded={opened.has(note.id)}
+                    onClick={() => fold(note.id)}
+                  >
+                    <ChevronRight
+                      aria-hidden
+                      className={cn('transition-transform', opened.has(note.id) && 'rotate-90')}
+                    />
+                    <span className="truncate">{titleOf(note)}</span>
+                  </Button>
+                )}
+                {(!isLongNote(note.body) || opened.has(note.id)) && (
+                  <Markdown
+                    body={note.body}
+                    className="text-sm leading-relaxed text-dim"
+                    onToggleTask={(index) =>
+                      tick.mutate({ id: note.id, next: toggleTask(note.body, index) })
+                    }
+                  />
+                )}
                 {note.attribution !== null && (
                   <p className="text-xs text-dim italic">— {note.attribution}</p>
                 )}

@@ -302,6 +302,7 @@ pub fn reversible(kind: &str) -> bool {
             | "finding.dismiss"
             | "finding.restore"
             | "entity.discard"
+            | "trash.restore"
             | "link.create"
             | "link.delete"
             | "style.create"
@@ -375,6 +376,8 @@ fn carries_before(entry: &Operation) -> bool {
     match entry.kind.as_str() {
         "work.unpinStatus" => entry.params.contains_key("beforeStatus"),
         "work.unpinTier" => entry.params.contains_key("beforeTier"),
+        // What came back from the trash, since v0.239.
+        "trash.restore" => entry.params.contains_key("entityId"),
         // The day a release held, and the statuses a batch moved, since
         // v0.232.
         "work.setStatusBatch"
@@ -1248,6 +1251,18 @@ pub(crate) fn reverse(
         "entity.discard" => {
             let entry_id = required(params, "id")?;
             crate::trash::restore(conn, &entry_id)?;
+        }
+
+        // And undoing a restore throws the thing away again, under an entry of
+        // its own (v0.239): the one it came back from is spent. A file a replay
+        // never made again has nothing to take.
+        "trash.restore" => {
+            let entity = crate::trash::Entity::parse(&required(params, "entity")?)?;
+            let id = required(params, "entityId")?;
+            let minted = crate::minted::Minted::of(minted_ids.next(), at.clone());
+            if entity != crate::trash::Entity::File || crate::asset::get(conn, &id)?.is_some() {
+                crate::trash::discard_minted(conn, entity, &id, minted)?;
+            }
         }
 
         // A link is a fact about two works with no body of its own: undoing

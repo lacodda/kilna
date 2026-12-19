@@ -816,6 +816,32 @@ fn a_link_is_taken_back_both_ways() {
     assert_eq!(back.role, "donor");
 }
 
+/// What came back from the trash long after it went is a step like any other
+/// (v0.239): fifty things put back by one press are fifty things to throw away
+/// again, and until then nothing done before them could be reached.
+#[test]
+fn several_restored_go_back_to_the_trash_together() {
+    use kilna_lib::trash::{self, Entity};
+
+    let (conn, profile_id, work_id) = workspace();
+    let part = fixtures::version(&conn, &work_id, "lyrics", "a line").id;
+    // Thrown away where the log does not say it, as a deletion months old is.
+    let part = trash::discard(&conn, Entity::Version, &part).unwrap();
+    let whole = trash::discard(&conn, Entity::Work, &work_id).unwrap();
+
+    let done = actions::trash::restore_many(&conn, &[part, whole]).unwrap();
+    assert_eq!(done.changed, 2);
+    assert!(trash::list(&conn, &profile_id).unwrap().is_empty());
+
+    let offer = undo::last(&conn).unwrap().expect("a restore can be undone");
+    assert_eq!(offer.action, "undo.gesture.restoreMany");
+    // Two operations, so two lines of the log: `take_back` counts one.
+    undo::undo(&conn, &offer.operation_id).unwrap();
+
+    let back = trash::list(&conn, &profile_id).unwrap();
+    assert_eq!(back.len(), 2, "each under an entry of its own");
+}
+
 /// An operation kind that is not reversible is not offered.
 ///
 /// The list in `undo::reversible` is the promise; this checks the promise is
@@ -851,7 +877,7 @@ fn an_irreversible_operation_is_not_offered() {
 fn every_operation_is_undoable_or_says_why_not() {
     // The reason is not read by the code — it is read by whoever runs into this
     // test after adding a kind, which is exactly when it needs to exist.
-    const NOT_UNDOABLE: [(&str, &str); 11] = [
+    const NOT_UNDOABLE: [(&str, &str); 10] = [
         (
             "style.attachReference",
             "it carries a file into the workspace, as `asset.attach` does, and \
@@ -869,10 +895,6 @@ fn every_operation_is_undoable_or_says_why_not() {
         ("focusNote.update", "as above"),
         ("focusNote.delete", "as above"),
         ("focusNote.reorder", "as above"),
-        (
-            "trash.restore",
-            "restoring is itself the undo of a deletion; undoing it would be a redo",
-        ),
         (
             "take.offer",
             "the takes were made at the plugin's service and may have cost money \

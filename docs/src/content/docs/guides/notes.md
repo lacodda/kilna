@@ -211,6 +211,10 @@ Each row shows:
 
 - Drag the grip onto a shelf on the left, or use the folder button, **Put on a
   shelf**. The **×** on a row takes it off the open shelf only.
+- Tick phrases - with `Shift` held, everything from the last one ticked - and
+  the bar at the foot puts them all on a shelf, takes them off the open one,
+  says where they stand or deletes them, each as one step for **Undo**
+  (v0.239). **Choose all** takes everything the shelf and the filters leave.
 - The link button, **Attach to a work**, keeps the phrase *for* that work. The
   work does not spend it: the phrase stays fresh.
 - The menu edits the line, sets whose words it is, attaches it or lets the

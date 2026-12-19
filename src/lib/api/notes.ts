@@ -7,6 +7,7 @@ import type {
   Note,
   NoteFilter,
   NotePatch,
+  NoteState,
   Promoted,
   Promotion,
   Shelf,
@@ -21,6 +22,14 @@ export const createNote = (note: NewNote) => invoke<Note>('create_note', { note 
 export const updateNote = (id: string, patch: NotePatch) =>
   invoke<Note>('update_note', { id, patch })
 export const deleteNote = (id: string) => invoke<string>('delete_note', { id })
+// Several at once, each one gesture (v0.239).
+export const deleteNotes = (ids: readonly string[]) => invoke<string[]>('delete_notes', { ids })
+export const shelveNotes = (shelfId: string, noteIds: readonly string[]) =>
+  invoke<number>('shelve_notes', { shelfId, noteIds })
+export const unshelveNotes = (shelfId: string, noteIds: readonly string[]) =>
+  invoke<number>('unshelve_notes', { shelfId, noteIds })
+export const setNotesState = (ids: readonly string[], to: NoteState) =>
+  invoke<number>('set_notes_state', { ids, to })
 export const listTags = () => invoke<[string, number][]>('list_tags')
 /** Rename a tag on every note that carries it, or take it off them with no
  *  new name: how many notes changed. */

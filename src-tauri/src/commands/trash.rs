@@ -26,6 +26,20 @@ pub fn purge_deletion(state: State<'_, AppState>, id: String) -> Result<()> {
     actions::trash::purge(&state.conn(), &id)
 }
 
+/// Put several entries back at once: how many came, and why the rest did not.
+#[tauri::command]
+pub fn restore_deletions(
+    state: State<'_, AppState>,
+    ids: Vec<String>,
+) -> Result<actions::BulkOutcome> {
+    actions::trash::restore_many(&state.conn(), &ids)
+}
+
+#[tauri::command]
+pub fn purge_deletions(state: State<'_, AppState>, ids: Vec<String>) -> Result<usize> {
+    actions::trash::purge_many(&state.conn(), &ids)
+}
+
 #[tauri::command]
 pub fn empty_trash(state: State<'_, AppState>) -> Result<usize> {
     actions::trash::empty(&state.conn())

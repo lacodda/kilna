@@ -62,6 +62,17 @@ pub fn plain(word: &str) -> String {
         .collect()
 }
 
+/// A title as a hand types it: its letters and digits in [`plain`] form, a
+/// space between words. What two titles are the same by when only their case,
+/// their punctuation or their `ё` differ.
+pub fn folded(title: &str) -> String {
+    plain(title)
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// Every word of `text`, in order.
 pub fn words(text: &str) -> Vec<Word<'_>> {
     let chars: Vec<(usize, char)> = text.char_indices().collect();

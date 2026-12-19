@@ -10,7 +10,7 @@
   "screens": [
     {
       "name": "dashboard",
-      "alt": "The dashboard of a demo space: what needs a decision, the releases of the next seven days, works nobody has scored yet, and what happened since the last visit",
+      "alt": "The dashboard of a demo space: the releases of the next seven days, what needs a decision, works nobody has scored yet, and what happened since the last visit",
       "steps": [
         {
           "open": "/dashboard"

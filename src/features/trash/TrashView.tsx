@@ -1,7 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { emptyTrash, purgeDeletion, restoreDeletion } from '@/lib/api/trash'
+import {
+  emptyTrash,
+  purgeDeletion,
+  purgeDeletions,
+  restoreDeletion,
+  restoreDeletions,
+} from '@/lib/api/trash'
 import type { TFunction } from 'i18next'
 import type { DeletedEntity, Deletion, ProfileConfig } from '@/lib/api/types'
 import { coverStyle } from '@/lib/cover'
@@ -11,8 +17,12 @@ import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useCovers } from '@/lib/useCovers'
 import { useGrowingWindow } from '@/lib/useGrowingWindow'
+import { useTicks } from '@/lib/useTicks'
 import { say } from '@/lib/toast'
+import { ActionBarButton } from '@/components/ui/action-bar'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Divider } from '@/components/ui/divider'
 import { EmptyState } from '@/components/ui/empty-state'
 import { SkeletonList } from '@/components/ui/skeleton'
 import {
@@ -26,6 +36,9 @@ import {
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { Frame, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
+import { RowMenu } from '@/components/RowMenu'
+import { RowTick } from '@/components/RowTick'
+import { SelectionBar } from '@/components/SelectionBar'
 import { cn } from '@/lib/utils'
 import { formatStamp } from '@/lib/format'
 import { useEntryState, useKeptScroll } from '@/lib/trail'
@@ -98,6 +111,8 @@ function matches(entry: Deletion, needle: string, config: ProfileConfig, t: TFun
 function Row({
   entry,
   cover,
+  ticked,
+  onTick,
   onRestore,
   onPurge,
   busy,
@@ -105,6 +120,8 @@ function Row({
   entry: Deletion
   /** The picture of the work it belongs to, when that work has one. */
   cover: string | undefined
+  ticked: boolean
+  onTick: (extend: boolean) => void
   onRestore: () => void
   onPurge: () => void
   busy: boolean
@@ -115,6 +132,9 @@ function Row({
 
   return (
     <TableRow>
+      <TableCell className="pr-0">
+        <RowTick label={t('trash.select', { title: name })} checked={ticked} onToggle={onTick} />
+      </TableCell>
       {/* The column that takes the rest of the width, and the one that
           truncates: `max-w-0` is what lets a table cell give up width to
           its neighbours at all. */}
@@ -170,9 +190,12 @@ function Row({
           >
             {t('trash.restore')}
           </Button>
-          <Button variant="danger-ghost" size="xs" disabled={busy} onClick={onPurge}>
-            {t('trash.purge')}
-          </Button>
+          {/* Behind a press of its own (v0.239): it stood seven pixels from
+              Restore in every row, and it is the one act nothing takes back. */}
+          <RowMenu
+            label={t('trash.menu', { title: name })}
+            actions={[{ key: 'purge', label: t('trash.purge'), onSelect: onPurge, danger: true }]}
+          />
         </div>
       </TableCell>
     </TableRow>
@@ -221,6 +244,15 @@ export function TrashView() {
     [entries.data, kind, needle, config, t],
   )
   const narrowed = kind !== undefined || needle !== ''
+  // What is ticked, for the acts that take several at once (v0.239): three
+  // works thrown away with one press came back one row at a time.
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
+  const ticks = useTicks(
+    found.map((entry) => entry.id),
+    ticked,
+    setTicked,
+  )
+  const [purgingMany, setPurgingMany] = useState(false)
   // Drawn a step at a time, as every long list is (v0.167).
   const { shown, sentinel } = useGrowingWindow(found.length, 'trash')
 
@@ -240,6 +272,22 @@ export function TrashView() {
     },
   })
 
+  const restoreMany = useAppMutation({
+    mutationFn: () => restoreDeletions(ticks.chosen),
+    failure: 'trash.restoreFailed',
+    onSuccess: (outcome) => {
+      void client.invalidateQueries()
+      ticks.clear()
+      say.ok(t('trash.restoredMany', { count: outcome.changed }))
+      say.skipped(
+        outcome.skipped.map((one) => {
+          const entry = entries.data?.find((held) => held.id === one.id)
+          return entry === undefined ? one : { ...one, title: nameOf(entry, config, t) }
+        }),
+      )
+    },
+  })
+
   // Purging and emptying are the only irreversible actions in the app, so they
   // are the only ones that still ask — there is no trash behind the trash.
   // Both ask through ConfirmAction: an alert a stray click cannot dismiss.
@@ -252,6 +300,20 @@ export function TrashView() {
       // gone for good nothing can ever reach them again, so they go with it.
       if (entry.entity === 'work') clearDraftsFor(entry.entity_id)
       setPurging(null)
+    },
+  })
+
+  const purgeMany = useAppMutation({
+    mutationFn: () => purgeDeletions(ticks.chosen),
+    failure: 'trash.purgeFailed',
+    refresh: [keys.deletions],
+    onSuccess: (count) => {
+      for (const entry of entries.data ?? []) {
+        if (entry.entity === 'work' && ticked.has(entry.id)) clearDraftsFor(entry.entity_id)
+      }
+      setPurgingMany(false)
+      ticks.clear()
+      say.ok(t('trash.purgedMany', { count }))
     },
   })
 
@@ -269,11 +331,37 @@ export function TrashView() {
     },
   })
 
-  const busy = restore.isPending || purge.isPending || empty.isPending
+  const busy =
+    restore.isPending ||
+    restoreMany.isPending ||
+    purge.isPending ||
+    purgeMany.isPending ||
+    empty.isPending
   const count = entries.data?.length ?? 0
 
   return (
     <Frame
+      foot={
+        ticks.chosen.length === 0 ? undefined : (
+          <SelectionBar label={t('trash.bulk')} count={ticks.chosen.length} onClear={ticks.clear}>
+            <ActionBarButton
+              disabled={busy}
+              render={<Button size="sm" variant="soft" />}
+              onClick={() => restoreMany.mutate()}
+            >
+              {t('trash.restore')}
+            </ActionBarButton>
+            <Divider orientation="vertical" className="mx-1.5 h-5" />
+            <ActionBarButton
+              disabled={busy}
+              render={<Button size="sm" variant="danger-ghost" />}
+              onClick={() => setPurgingMany(true)}
+            >
+              {t('trash.purge')}
+            </ActionBarButton>
+          </SelectionBar>
+        )
+      }
       head={
         <>
           {kinds.length > 1 && (
@@ -353,6 +441,14 @@ export function TrashView() {
                   columns still say what they are. */}
                 <TableHead sticky className="bg-raise">
                   <tr>
+                    <TableHeader className="w-9 pr-0">
+                      <Checkbox
+                        checked={ticks.all}
+                        indeterminate={ticks.chosen.length > 0 && !ticks.all}
+                        onCheckedChange={ticks.toggleAll}
+                        aria-label={t('trash.selectAll')}
+                      />
+                    </TableHeader>
                     <TableHeader className="caption font-semibold">{t('trash.what')}</TableHeader>
                     <TableHeader className="caption font-semibold">{t('trash.kind')}</TableHeader>
                     <TableHeader className="caption font-semibold">{t('trash.when')}</TableHeader>
@@ -366,13 +462,15 @@ export function TrashView() {
                       entry={entry}
                       cover={entry.work_id === null ? undefined : covers.get(entry.work_id)}
                       busy={busy}
+                      ticked={ticked.has(entry.id)}
+                      onTick={(extend) => ticks.toggle(entry.id, extend)}
                       onRestore={() => restore.mutate(entry.id)}
                       onPurge={() => setPurging(entry)}
                     />
                   ))}
                   {shown < found.length && (
                     <tr ref={sentinel} aria-hidden>
-                      <td colSpan={4} className="h-8" />
+                      <td colSpan={5} className="h-8" />
                     </tr>
                   )}
                 </TableBody>
@@ -396,6 +494,16 @@ export function TrashView() {
         onConfirm={() => {
           if (purging !== null) purge.mutate(purging)
         }}
+      />
+
+      <ConfirmAction
+        open={purgingMany}
+        onOpenChange={setPurgingMany}
+        title={t('trash.purgeManyTitle', { count: ticks.chosen.length })}
+        description={t('trash.purgeManyBody')}
+        actionLabel={t('trash.purge')}
+        pending={purgeMany.isPending}
+        onConfirm={() => purgeMany.mutate()}
       />
 
       <ConfirmAction

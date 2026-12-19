@@ -9,6 +9,7 @@ import { queries } from '@/lib/query/queries'
 import { say } from '@/lib/toast'
 import { useListOrder } from '@/lib/trail'
 import { useGrowingWindow } from '@/lib/useGrowingWindow'
+import { useTicks, type Ticks } from '@/lib/useTicks'
 import { allOf, labelOf, useProfile } from '@/lib/useProfile'
 import type { RowAction } from '@/components/RowMenu'
 import { useBringing } from '@/components/useBringing'
@@ -59,10 +60,7 @@ interface CatalogueList {
   sentinel: ((node: Element | null) => void) | undefined
   groupLabel: (key: string | null) => string
   actionsFor: (row: CatalogueRow) => RowAction[]
-  chosen: string[]
-  allChosen: boolean
-  toggleRow: (workId: string, extend: boolean) => void
-  toggleAll: () => void
+  ticks: Ticks
 }
 
 /** The key standing in for "no value", which a `Map` cannot hold as `null`. */
@@ -89,11 +87,6 @@ export function useCatalogueList({
   const profile = useProfile()
   // The names of the collections' blocks; only asked while grouped by them.
   const collections = useQuery({ ...queries.collections(), enabled: groupBy === 'collection' })
-
-  // Where the last plain tick landed, so a shift-click has something to reach
-  // back to. A ref rather than state: it changes what the *next* click means
-  // and nothing on screen depends on it.
-  const anchor = useRef<string | null>(null)
 
   // Files dropped from a folder onto a row are attached to its work (v0.172,
   // wish 8077 p.6) - the work under the pointer, lit while they are held over
@@ -177,45 +170,13 @@ export function useCatalogueList({
     out[index] = folds(one.key) ? 0 : Math.max(0, Math.min(one.rows.length, windowShown - used))
     return out
   }, [])
-  const chosen = shownIds.filter((id) => selected.has(id))
-  const allChosen = chosen.length > 0 && chosen.length === shownIds.length
+  const ticks = useTicks(shownIds, selected, onSelectionChange)
   // The rows in the order they stand, block by block, for a card opened from
   // one to walk to the next (v0.196). A folded block's are not on show.
   useListOrder(
     'catalogue',
     blocks.flatMap((one) => (folds(one.key) ? [] : one.rows.map((row) => row.work_id))),
   )
-
-  const toggleRow = (workId: string, extend: boolean) => {
-    const next = new Set(selected)
-
-    // Shift-click takes everything between, in the order the table is showing —
-    // which is the order a person sees and means, not the order the ids happen
-    // to be in.
-    const from = anchor.current
-    if (extend && from !== null && from !== workId) {
-      const start = shownIds.indexOf(from)
-      const end = shownIds.indexOf(workId)
-      if (start !== -1 && end !== -1) {
-        const [lo, hi] = start < end ? [start, end] : [end, start]
-        // The anchor's own state decides the run: dragging out of a selection
-        // clears the span, dragging out of an empty one fills it.
-        const adding = selected.has(from)
-        for (const id of shownIds.slice(lo, hi + 1)) {
-          if (adding) next.add(id)
-          else next.delete(id)
-        }
-        onSelectionChange(next)
-        return
-      }
-    }
-
-    if (!next.delete(workId)) next.add(workId)
-    anchor.current = workId
-    onSelectionChange(next)
-  }
-
-  const toggleAll = () => onSelectionChange(new Set(allChosen ? [] : shownIds))
 
   // One list, read by both ways into a row: the three dots and the right
   // click. Written once so the two can never come to disagree about what a
@@ -259,9 +220,6 @@ export function useCatalogueList({
     sentinel: windowShown < visibleCount ? sentinel : undefined,
     groupLabel,
     actionsFor,
-    chosen,
-    allChosen,
-    toggleRow,
-    toggleAll,
+    ticks,
   }
 }

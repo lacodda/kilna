@@ -5,10 +5,11 @@ use rusqlite::Connection;
 use serde_json::{Map, Value, json};
 
 use super::Session;
-use super::names::{folded, nearest};
+use super::names::nearest;
 use crate::error::{Error, Result};
 use crate::profile;
 use crate::profile::config::ProfileConfig;
+use crate::words::folded;
 use crate::work::{self, WorkFilter};
 
 /// One call of a tool: the space it is answered from, who asks, the craft's

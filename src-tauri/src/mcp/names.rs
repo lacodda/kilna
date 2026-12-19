@@ -5,18 +5,7 @@
 //! the exact title was taken, and the refusal said no more than that - the
 //! agent then read the catalogue to find what it had nearly named.
 
-/// A title as a hand types it: its letters and digits, in lower case, a space
-/// between words. What two titles are the same by when only their case, their
-/// punctuation or their `ё` differ.
-pub(super) fn folded(title: &str) -> String {
-    title
-        .to_lowercase()
-        .replace('ё', "е")
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|word| !word.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ")
-}
+use crate::words::folded;
 
 /// The least two titles are alike by to be offered as one for the other.
 const ALIKE: f64 = 0.6;

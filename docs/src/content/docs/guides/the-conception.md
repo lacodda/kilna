@@ -180,5 +180,7 @@ you ask; the order and an agent's `brief` carry them too.
 ## Attached
 
 Under the boards stand the notes and phrases kept for the work, with a form
-for a new note - see [Notes](/kilna/guides/notes/#a-note-and-a-work). The
+for a new note - see [Notes](/kilna/guides/notes/#a-note-and-a-work). A note
+longer than a few lines is told by its title, and a press on it opens it here
+(v0.239). The
 order carries every one of them.

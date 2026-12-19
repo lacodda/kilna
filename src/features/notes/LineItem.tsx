@@ -17,6 +17,7 @@ import {
   MenuTrigger,
 } from '@/components/ui/menu'
 import { ReorderGrip } from '@/components/ui/reorderable-list'
+import { RowTick } from '@/components/RowTick'
 
 interface Props {
   line: LineRow
@@ -28,6 +29,10 @@ interface Props {
   work: string | null
   /** The title of the work it arose at, when it remembers one (v0.145). */
   origin?: string | null
+  ticked: boolean
+  /** Some phrase is ticked: the boxes of the rest stay in sight. */
+  ticking: boolean
+  onTick: (extend: boolean) => void
   /** It is the phrase being carried to a shelf. */
   carrying: boolean
   /** The pointer went down on its grip: the start of carrying it, if it moves. */
@@ -59,6 +64,9 @@ export function LineItem({
   shelf,
   shelves,
   work,
+  ticked,
+  ticking,
+  onTick,
   carrying,
   onGrab,
   onPatch,
@@ -108,6 +116,20 @@ export function LineItem({
         carrying && 'opacity-50',
       )}
     >
+      {/* In sight for a phrase under the pointer, and for every one once one
+          is ticked: three thousand boxes down a page of words are noise. */}
+      <span
+        className={cn(
+          'flex shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100',
+          (ticking || ticked) && 'opacity-100',
+        )}
+      >
+        <RowTick
+          label={t('notes.select', { title: line.body })}
+          checked={ticked}
+          onToggle={onTick}
+        />
+      </span>
       <ReorderGrip onPointerDown={onGrab} title={t('shelves.carry')} />
       {editing === 'line' ? (
         <Input

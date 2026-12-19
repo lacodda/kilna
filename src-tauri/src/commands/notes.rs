@@ -103,6 +103,41 @@ pub fn remove_from_shelf(
     actions::shelf::remove(&state.conn(), &shelf_id, &note_id)
 }
 
+/// Put several phrases on a shelf at once: how many were not there already.
+#[tauri::command]
+pub fn shelve_notes(
+    state: State<'_, AppState>,
+    shelf_id: String,
+    note_ids: Vec<String>,
+) -> Result<usize> {
+    actions::shelf::add_many(&state.conn(), &shelf_id, &note_ids)
+}
+
+/// Take several phrases off a shelf at once: how many stood on it.
+#[tauri::command]
+pub fn unshelve_notes(
+    state: State<'_, AppState>,
+    shelf_id: String,
+    note_ids: Vec<String>,
+) -> Result<usize> {
+    actions::shelf::remove_many(&state.conn(), &shelf_id, &note_ids)
+}
+
+#[tauri::command]
+pub fn set_notes_state(
+    state: State<'_, AppState>,
+    ids: Vec<String>,
+    to: note::NoteState,
+) -> Result<usize> {
+    actions::note::restate_many(&state.conn(), &ids, to)
+}
+
+/// Throw several notes away at once: the trash entries, which an undo names.
+#[tauri::command]
+pub fn delete_notes(state: State<'_, AppState>, ids: Vec<String>) -> Result<Vec<String>> {
+    actions::trash::discard_notes(&state.conn(), &ids)
+}
+
 #[tauri::command]
 pub fn create_note(state: State<'_, AppState>, note: NewNote) -> Result<Note> {
     actions::note::create(&state.conn(), note)

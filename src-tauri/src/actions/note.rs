@@ -27,6 +27,21 @@ pub fn update(conn: &Connection, id: &str, patch: NotePatch) -> Result<Note> {
     })
 }
 
+/// Say of several phrases at once where they stand - spent, set aside,
+/// dropped, or to hand again - as one gesture (v0.239).
+pub fn restate_many(conn: &Connection, ids: &[String], state: note::NoteState) -> Result<usize> {
+    crate::db::unit::named(conn, "restatePhrases", |conn| {
+        for id in ids {
+            let patch = NotePatch {
+                state: Some(state),
+                ..NotePatch::default()
+            };
+            update(conn, id, patch)?;
+        }
+        Ok(ids.len())
+    })
+}
+
 /// Turn a note into a work it is tied to (ADR 0064).
 ///
 /// One operation for the two rows it touches - the work made, the note tied
