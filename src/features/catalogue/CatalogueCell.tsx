@@ -182,6 +182,18 @@ export function CatalogueCell({
     case 'release':
       return <ReleaseCell row={row} />
 
+    case 'out':
+      return <OutCell row={row} />
+
+    case 'cover':
+      return (
+        <TableCell
+          className={cn('truncate text-xs', row.cover_at === undefined ? 'text-faint' : 'text-dim')}
+        >
+          {row.cover_at === undefined ? '—' : formatDay(row.cover_at)}
+        </TableCell>
+      )
+
     case 'views':
       return (
         <TableCell numeric className={cn('font-mono', row.views === undefined && 'text-faint')}>
@@ -219,6 +231,23 @@ function StatusBadge({ row }: { row: CatalogueRow }) {
     <Badge variant={badgeVariantOf(status?.colour)} className="shrink-0 px-2">
       {status === undefined ? row.status : sayLabel(status.label)}
     </Badge>
+  )
+}
+
+/** The last day the work went out, and every one of them on hover (v0.235): a
+ * song goes out as its clip, its audio and its shorts. */
+function OutCell({ row }: { row: CatalogueRow }) {
+  const days = row.out ?? []
+  const last = days[0]
+  if (last === undefined) return <TableCell className="font-mono text-faint">{'—'}</TableCell>
+  return (
+    <TableCell
+      className="whitespace-nowrap font-mono text-xs tabular-nums"
+      title={days.map((day) => formatDay(day)).join(', ')}
+    >
+      {formatDay(last)}
+      {days.length > 1 && <span className="ml-1 text-faint">{`+${days.length - 1}`}</span>}
+    </TableCell>
   )
 }
 
@@ -464,7 +493,14 @@ const kept = (event: { stopPropagation: () => void }) => event.stopPropagation()
  * follows, so the two screens never disagree about what a work says - and
  * stays on the work, untouched, when another is raised.
  */
-function MarksCell({ row }: { row: ScoredWork }) {
+export function MarksCell({
+  row,
+  words = false,
+}: {
+  row: ScoredWork
+  /** Say the marks in words: where there is room for them, under a cover. */
+  words?: boolean
+}) {
   const { t } = useTranslation()
   const profile = useProfile()
   const marks = profile.config.marks ?? []
@@ -495,8 +531,22 @@ function MarksCell({ row }: { row: ScoredWork }) {
           />
         }
       >
-        {shown.length === 0 ? (
+        {shown.length === 0 && words ? (
+          // Out of the way until the tile is pointed at: a word under every
+          // picture that has nothing to say of it.
+          <span className="opacity-0 transition-opacity group-focus-within/tile:opacity-100 group-hover/tile:opacity-100 pointer-coarse:opacity-100">
+            {t('work.addMark')}
+          </span>
+        ) : shown.length === 0 ? (
           <span className="text-faint">{'—'}</span>
+        ) : words ? (
+          <span className="flex flex-wrap gap-1">
+            {shown.map((mark) => (
+              <Badge key={mark.key} variant={badgeVariantOf(mark.colour)} className="px-1.5">
+                {sayLabel(mark.label)}
+              </Badge>
+            ))}
+          </span>
         ) : (
           <MarkAvatars marks={shown} className="align-middle" />
         )}

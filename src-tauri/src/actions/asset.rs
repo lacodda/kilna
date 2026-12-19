@@ -325,7 +325,7 @@ pub fn choose_cover(conn: &Connection, id: &str) -> Result<Asset> {
                 .map(|work_id| act.title_of(work_id))
                 .unwrap_or_default(),
         );
-        let before = asset::choose_cover(act, id)?;
+        let before = asset::choose_cover(act, id, act.at())?;
         if before.is_empty() {
             act.unchanged();
         }
@@ -376,7 +376,7 @@ pub fn choose_cover_file(
         }
         act.param("attached", attached.id.clone());
         act.param("title", act.title_of(work_id));
-        let before = asset::choose_cover(act, &attached.id)?;
+        let before = asset::choose_cover(act, &attached.id, act.at())?;
         act.json("before", &before)?;
         asset::get(act, &attached.id)?.ok_or_else(|| Error::not_found("asset", &attached.id))
     })

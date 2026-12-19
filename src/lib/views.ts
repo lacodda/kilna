@@ -8,8 +8,8 @@
  *
  * ## What a view holds, and what it deliberately does not
  *
- * Filter, sort and grouping: everything that decides *which rows and in what
- * shape*. Not the chosen columns, which are how a person reads the table
+ * Filter, sort, grouping and whether it is the table or the gallery:
+ * everything that decides *which rows and in what shape*. Not the chosen columns, which are how a person reads the table
  * everywhere rather than a property of one question, and not the selection,
  * which is about the click being made this second.
  *
@@ -32,6 +32,7 @@ import {
   type Sort,
   type SortStore,
 } from '@/lib/catalogue'
+import { isLook, type Look } from '@/lib/catalogueLook'
 
 export interface SavedView {
   /** Stable across renames, so the active view survives being retitled. */
@@ -40,10 +41,13 @@ export interface SavedView {
   filter: CatalogueFilter
   sort: Sort
   groupBy: GroupBy
+  /** The table or the gallery (v0.235). Absent in a view saved before there
+   *  were two: it leaves the screen as it is. */
+  look?: Look
 }
 
 /** What a view is made of, before it has a name and an identity. */
-export type ViewShape = Pick<SavedView, 'filter' | 'sort' | 'groupBy'>
+export type ViewShape = Pick<SavedView, 'filter' | 'sort' | 'groupBy' | 'look'>
 
 const VIEWS_KEY = 'kilna.catalogue.views'
 
@@ -96,7 +100,7 @@ function isView(value: unknown): value is SavedView {
   // even if a later build dropped the column it sorted by.
   const sort = candidate.sort
   if (typeof sort !== 'object' || sort === null) return false
-  return true
+  return candidate.look === undefined || isLook(candidate.look)
 }
 
 /**
@@ -137,6 +141,7 @@ export function removeView(views: SavedView[], id: string): SavedView[] {
 export function matchesView(view: SavedView, shape: ViewShape): boolean {
   return (
     view.groupBy === shape.groupBy &&
+    (view.look === undefined || view.look === shape.look) &&
     view.sort.column === shape.sort.column &&
     view.sort.direction === shape.sort.direction &&
     sameFilter(view.filter, shape.filter)
@@ -160,6 +165,8 @@ const FILTER_FIELDS = [
   'mood',
   'character',
   'complexity',
+  'released',
+  'cover',
 ] as const satisfies readonly (keyof CatalogueFilter)[]
 
 function sameFilter(a: CatalogueFilter, b: CatalogueFilter): boolean {
@@ -177,5 +184,6 @@ export function viewOf(name: string, shape: ViewShape): SavedView {
     filter: shape.filter,
     sort: shape.sort,
     groupBy: shape.groupBy,
+    look: shape.look,
   }
 }

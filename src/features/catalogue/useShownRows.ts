@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ScheduledRelease, ScoredWork } from '@/lib/api/types'
 import {
+  isColumnFiltered,
   MEDIA_GAPS,
   narrow,
   narrowByColumns,
@@ -23,6 +24,9 @@ interface Shown {
   all: CatalogueRow[]
   /** What the table shows: narrowed by the box and the funnels, then sorted. */
   visible: CatalogueRow[]
+  /** What the box and the chips leave, before the funnels: what a funnel's
+   *  ticks count in (v0.235). */
+  asked: CatalogueRow[]
   /** Every work's media, once a filter by them asked (v0.155). */
   media: MediaOf | undefined
 }
@@ -71,13 +75,14 @@ export function useShownRows(
   })
 
   if (rows === undefined) return undefined
+  // Asked when a work went out, the list waits for the releases that say it:
+  // drawn without them it would say that none did.
+  const byRelease = filter.released !== undefined || isColumnFiltered(columnFilters, 'out')
+  if (byRelease && releases === undefined) return undefined
   const all = withNextReleases(rows, releases, plans.data)
   // The funnels narrow what the query left: the two compose as AND, and the
   // count above the table reads both.
-  const visible = sortRows(
-    narrowByColumns(narrow(all, filter, matching, repeats, media.data), columnFilters),
-    sort,
-    axesOf(profile.config),
-  )
-  return { all, visible, media: media.data }
+  const asked = narrow(all, filter, matching, repeats, media.data)
+  const visible = sortRows(narrowByColumns(asked, columnFilters), sort, axesOf(profile.config))
+  return { all, visible, asked, media: media.data }
 }

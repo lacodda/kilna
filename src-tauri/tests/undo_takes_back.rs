@@ -1958,8 +1958,23 @@ fn choosing_a_cover_is_taken_back() {
     };
     let first = attach(&conn, "first.png", kilna_lib::asset::COVER);
     let second = attach(&conn, "second.png", kilna_lib::asset::CANDIDATE);
+    // The day the cover changed, as the catalogue tells it (v0.235).
+    let changed = |conn: &Connection| {
+        kilna_lib::score::catalogue(conn, &profile_id)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.work_id == clip.id)
+            .unwrap()
+            .cover_at
+    };
+    assert_eq!(changed(&conn), Some(first.created_at.clone()));
+    std::thread::sleep(std::time::Duration::from_millis(5));
 
     actions::asset::choose_cover(&conn, &second.id).unwrap();
+    assert!(
+        changed(&conn).unwrap() > second.created_at,
+        "the moment of the choice, not the day the picture came in"
+    );
     let kind = |conn: &Connection, id: &str| kilna_lib::asset::get(conn, id).unwrap().unwrap().kind;
     assert_eq!(kind(&conn, &second.id), kilna_lib::asset::COVER);
     assert_eq!(kind(&conn, &first.id), kilna_lib::asset::CANDIDATE);
@@ -1979,6 +1994,7 @@ fn choosing_a_cover_is_taken_back() {
 
     assert_eq!(kind(&conn, &first.id), kilna_lib::asset::COVER);
     assert_eq!(kind(&conn, &second.id), kilna_lib::asset::CANDIDATE);
+    assert_eq!(changed(&conn), Some(first.created_at));
 }
 
 /// Calling a file something (FR-14) is taken back: the label it had is its

@@ -31,6 +31,7 @@ import {
   type Sort,
   type SortColumn,
 } from '@/lib/catalogue'
+import { loadLook, saveLook, type Look } from '@/lib/catalogueLook'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
@@ -64,6 +65,7 @@ import { useCollectionGestures } from '@/features/collections/useCollectionGestu
 import { BulkBar } from './BulkBar'
 import { CarriedLabel } from '@/components/CarriedLabel'
 import { CollectionShelf, NEW_COLLECTION } from './CollectionShelf'
+import { CatalogueGallery } from './CatalogueGallery'
 import { CatalogueTable } from './CatalogueTable'
 import { CatalogueToolbar } from './CatalogueToolbar'
 import { BatchMatcher } from '@/features/receiver/BatchMatcher'
@@ -167,6 +169,14 @@ export function Catalogue({ onSelect }: Props) {
     setCollapsed(new Set())
   }
 
+  // Rows or covers (v0.235): how a person looks at the list, kept as the
+  // sort is.
+  const [look, setLookState] = useState<Look>(loadLook)
+  const setLook = (next: Look) => {
+    setLookState(next)
+    saveLook(next)
+  }
+
   const rows = useQuery(queries.catalogue())
   // The calendar's bookings, for the next release and whether it is ready.
   // Not waited for: the table draws without them and fills the two columns in.
@@ -232,7 +242,9 @@ export function Catalogue({ onSelect }: Props) {
     const inside = (event.target as Element).closest(
       'button, a, input, [role="checkbox"], [role="slider"]',
     )
-    if (canCarry && inside === null) carry.begin(event, workId)
+    // A cover is a button whole, and is what its tile is picked up by.
+    const held = inside === null || inside.matches('[data-grab]')
+    if (canCarry && held) carry.begin(event, workId)
   }
   const dropTarget = (key: string) => ({
     onPointerEnter: () => setOver(key),
@@ -408,7 +420,7 @@ export function Catalogue({ onSelect }: Props) {
     saveViews(next)
   }
 
-  const shape: ViewShape = { filter, sort, groupBy }
+  const shape: ViewShape = { filter, sort, groupBy, look }
 
   const openView = (view: SavedView) => {
     setFilter(view.filter)
@@ -417,6 +429,7 @@ export function Catalogue({ onSelect }: Props) {
     setSort(view.sort)
     saveSort(view.sort)
     setGroupBy(view.groupBy)
+    if (view.look !== undefined) setLook(view.look)
     // A view puts the catalogue back exactly as it was, and a funnel left
     // over from before would make it a different question.
     setColumnFilters({})
@@ -464,6 +477,8 @@ export function Catalogue({ onSelect }: Props) {
           onMoveColumn={(id, to) => setColumns(moveColumn(columns, id, to))}
           groupBy={groupBy}
           onGroupBy={setGroupBy}
+          look={look}
+          onLook={setLook}
           kindCounts={kindCounts}
           gapCounts={rows.data === undefined ? undefined : countGaps(rows.data, shown?.media)}
           repeatCounts={rows.data === undefined ? undefined : countRepeats(rows.data, repeats)}
@@ -527,36 +542,43 @@ export function Catalogue({ onSelect }: Props) {
           />
         }
       >
-        {() =>
-          shown === undefined ? null : (
+        {() => {
+          if (shown === undefined) return null
+          const list = {
+            rows: shown.visible,
+            asked: shown.asked,
+            columns,
+            sort,
+            onReorder: reorder,
+            columnFilters,
+            onColumnFilters: setColumnFilters,
+            groupBy,
+            collapsed,
+            onToggleGroup: (key: string) => {
+              const next = new Set(collapsed)
+              if (!next.delete(key)) next.add(key)
+              setCollapsed(next)
+            },
+            kindNarrowed: filter.kind !== undefined,
+            selected,
+            onSelectionChange: setSelected,
+            onSelect: open,
+            onDelete: (workIds: readonly string[]) => remove.mutate(workIds),
+            onClearFilters: clearFilters,
+            onGrab: grab,
+            carrying,
+            drop: carry.dragging === null ? null : { over, target: dropTarget },
+            onSortFiles: (paths: string[], workId: string | null) => setSorting({ paths, workId }),
+          }
+          return look === 'gallery' ? (
+            <CatalogueGallery {...list} />
+          ) : (
             <CatalogueTable
-              rows={shown.visible}
+              {...list}
               everyRow={new Map(shown.all.map((one) => [one.work_id, one]))}
-              columns={columns}
-              sort={sort}
-              onReorder={reorder}
-              columnFilters={columnFilters}
-              onColumnFilters={setColumnFilters}
-              groupBy={groupBy}
-              collapsed={collapsed}
-              onToggleGroup={(key) => {
-                const next = new Set(collapsed)
-                if (!next.delete(key)) next.add(key)
-                setCollapsed(next)
-              }}
-              kindNarrowed={filter.kind !== undefined}
-              selected={selected}
-              onSelectionChange={setSelected}
-              onSelect={open}
-              onDelete={(workIds) => remove.mutate(workIds)}
-              onClearFilters={clearFilters}
-              onGrab={grab}
-              carrying={carrying}
-              drop={carry.dragging === null ? null : { over, target: dropTarget }}
-              onSortFiles={(paths, workId) => setSorting({ paths, workId })}
             />
           )
-        }
+        }}
       </Loaded>
 
       {carry.dragging !== null && (

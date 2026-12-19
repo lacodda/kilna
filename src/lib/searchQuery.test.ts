@@ -268,3 +268,24 @@ describe('formatQuery', () => {
     expect(formatQuery({ collection: 'col-q' }, quoted)).toBe('collection:col-q')
   })
 })
+
+describe('when a work went out, and when its cover changed (v0.235)', () => {
+  it('reads a year, a month or a day, and writes it back', () => {
+    for (const [line, filter] of [
+      ['released:2024', { released: '2024' }],
+      ['released:03.2024', { released: '2024-03' }],
+      ['cover:2026-12-19', { cover: '2026-12-19' }],
+    ] as const) {
+      const parsed = parseQuery(line, vocabulary)
+      expect(parsed.filter).toEqual(filter)
+      expect(parsed.unknown).toEqual([])
+      expect(parseQuery(formatQuery(parsed.filter), vocabulary).filter).toEqual(filter)
+    }
+  })
+
+  it('says what is not a date rather than narrowing to nothing', () => {
+    const parsed = parseQuery('released:march', vocabulary)
+    expect(parsed.filter).toEqual({})
+    expect(parsed.unknown).toEqual([{ field: 'released', value: 'march' }])
+  })
+})

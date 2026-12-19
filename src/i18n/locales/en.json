@@ -810,7 +810,7 @@
     "starred": "Starred",
     "starredHint": "Only the works you starred to come back to",
     "queryPlaceholder": "Search, or narrow: tier:clip status:draft",
-    "queryHint": "Narrow with status:, kind:, tier:, tag:, stage:, collection:, mood:, character:, complexity: — or type words to search everything a work says. Quote a phrase: \"paper boats\".",
+    "queryHint": "Narrow with status:, kind:, tier:, tag:, stage:, collection:, mood:, character:, complexity:, released:, cover: (2024 or 2024-03) — or type words to search everything a work says. Quote a phrase: \"paper boats\".",
     "queryUnknown": "This profile has no {{field}} called \"{{value}}\".",
     "views": "Views",
     "viewSaveCurrent": "Save this view",
@@ -885,7 +885,9 @@
       "collection": "Collection",
       "tags": "Tags",
       "derived": "Made from it",
-      "views": "Views"
+      "views": "Views",
+      "out": "Released",
+      "cover": "Cover changed"
     },
     "releaseHint": "{{kind}} on {{date}}",
     "groupBy": "Group by",
@@ -951,7 +953,21 @@
       "overdue": "Overdue",
       "undated": "No date"
     },
-    "mediaGaps": "Media"
+    "mediaGaps": "Media",
+    "galleryHead": "Order and narrow the covers",
+    "look": {
+      "label": "How the works are drawn",
+      "table": "As a table",
+      "gallery": "As covers"
+    },
+    "openCover": "{{title}} - open its cover",
+    "openWork": "Open {{title}}",
+    "coverChanged": "cover {{date}}",
+    "noCover": "No cover",
+    "notOut": "Not out yet",
+    "months": "Months",
+    "tickOf": "{{label}} · {{count}} of {{total}}",
+    "tickCount": "{{label}} · {{count}}"
   },
   "assistant": {
     "title": "Assistant",

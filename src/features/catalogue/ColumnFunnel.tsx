@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { formatNumber } from '@/lib/format'
+import type { Mark } from '@/lib/api/types'
+import { formatNumber, formatYearMonth } from '@/lib/format'
+import { inPeriod, monthsOf } from '@/lib/period'
 import { queries } from '@/lib/query/queries'
 import {
   andBlocked,
@@ -9,13 +11,16 @@ import {
   tierRanges,
   clearedColumn,
   combines,
+  coverDays,
   EMPTY_TICK,
   isColumnFiltered,
   logicOf,
+  narrowByColumns,
   NO_VIBE,
   vibeTick,
   withLogic,
   withTicks,
+  type CatalogueRow,
   type ColumnFilters,
   type ColumnId,
   type Combine,
@@ -28,6 +33,7 @@ import { cn } from '@/lib/utils'
 import { FilterPopover } from '@/components/ui/filter-popover'
 import { Input } from '@/components/ui/input'
 import { CheckList } from '@/components/CheckList'
+import { Scroll } from '@/components/Scroll'
 import { StageChecks } from '@/components/StageChecks'
 import { COLUMN_SPECS } from './columns'
 
@@ -35,6 +41,10 @@ interface Props {
   column: ColumnId
   filters: ColumnFilters
   onChange: (next: ColumnFilters) => void
+  /** The rows the query left: what a tick counts in. */
+  asked: CatalogueRow[]
+  /** Shown at rest too, where no heading is hovered to find it by. */
+  standing?: boolean
 }
 
 /**
@@ -46,7 +56,7 @@ interface Props {
  * a status or a tier is typed into the box (`status:draft`) or ticked here,
  * and a third way to say the same thing was one too many.
  */
-export function ColumnFunnel({ column, filters, onChange }: Props) {
+export function ColumnFunnel({ column, filters, onChange, asked, standing = false }: Props) {
   const { t } = useTranslation()
   const profile = useProfile()
   const narrows = COLUMN_SPECS[column].filter
@@ -107,7 +117,8 @@ export function ColumnFunnel({ column, filters, onChange }: Props) {
       // narrowing, or a table narrowed by a funnel would look like a
       // smaller table.
       className={cn(
-        'opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100',
+        !standing &&
+          'opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100',
         'data-[active]:opacity-100 data-[popup-open]:opacity-100',
       )}
     >
@@ -115,6 +126,10 @@ export function ColumnFunnel({ column, filters, onChange }: Props) {
       {body}
     </FilterPopover>
   )
+
+  // What a tick would leave, counted in what everything but this funnel
+  // leaves: read while the panel is open, not on every render.
+  const others = () => narrowByColumns(asked, clearedColumn(filters, narrows))
 
   switch (narrows) {
     case 'title':
@@ -175,6 +190,26 @@ export function ColumnFunnel({ column, filters, onChange }: Props) {
           onChange={(booking) => onChange(withTicks(filters, 'booking', booking))}
         />,
       )
+    case 'out':
+      return shell(
+        <PeriodTicks
+          rows={others}
+          daysOf={(row) => row.out ?? []}
+          empty={t('catalogue.notOut')}
+          chosen={filters.out ?? []}
+          onChange={(out) => onChange(withTicks(filters, 'out', out))}
+        />,
+      )
+    case 'covers':
+      return shell(
+        <PeriodTicks
+          rows={others}
+          daysOf={coverDays}
+          empty={t('catalogue.noCover')}
+          chosen={filters.covers ?? []}
+          onChange={(covers) => onChange(withTicks(filters, 'covers', covers))}
+        />,
+      )
     case 'collections':
       return shell(
         <CheckList
@@ -229,15 +264,109 @@ export function ColumnFunnel({ column, filters, onChange }: Props) {
       const marks = profile.config.marks ?? []
       if (marks.length === 0) return null
       return shell(
-        <CheckList
-          options={[
-            { value: EMPTY_TICK, label: t('catalogue.logic.empty') },
-            ...marks.map((mark) => ({ value: mark.key, label: sayLabel(mark.label) })),
-          ]}
+        <MarkTicks
+          marks={marks}
+          rows={others}
           chosen={filters.marks ?? []}
           onChange={(next) => onChange(withTicks(filters, 'marks', next))}
         />,
       )
     }
   }
+}
+
+/**
+ * The marks to tick, each with how many of the works on show carry it, of how
+ * many (v0.235): "Cover to redraw · 26 of 38" is how much of the job is left
+ * and how much is done.
+ */
+function MarkTicks({
+  marks,
+  rows,
+  chosen,
+  onChange,
+}: {
+  marks: readonly Mark[]
+  rows: () => CatalogueRow[]
+  chosen: string[]
+  onChange: (next: string[]) => void
+}) {
+  const { t } = useTranslation()
+  const counted = rows()
+  const option = (value: string, label: string, carries: (row: CatalogueRow) => boolean) => ({
+    value,
+    label: t('catalogue.tickOf', {
+      label,
+      count: counted.filter(carries).length,
+      total: counted.length,
+    }),
+  })
+  return (
+    <CheckList
+      options={[
+        option(EMPTY_TICK, t('catalogue.logic.empty'), (row) => row.marks.length === 0),
+        ...marks.map((mark) =>
+          option(mark.key, sayLabel(mark.label), (row) => row.marks.includes(mark.key)),
+        ),
+      ]}
+      chosen={chosen}
+      onChange={onChange}
+    />
+  )
+}
+
+/**
+ * The months some days of the works fall in, the newest first, each with how
+ * many works do (v0.235) - and the years over them once there are more months
+ * than a year has.
+ */
+function PeriodTicks({
+  rows,
+  daysOf,
+  empty,
+  chosen,
+  onChange,
+}: {
+  rows: () => CatalogueRow[]
+  daysOf: (row: CatalogueRow) => readonly string[]
+  /** The word for a work with no such day. */
+  empty: string
+  chosen: string[]
+  onChange: (next: string[]) => void
+}) {
+  const { t } = useTranslation()
+  const lists = rows().map(daysOf)
+  const months = monthsOf(lists)
+  const inYear = (year: string) =>
+    lists.filter((days) => days.some((day) => inPeriod(day, year))).length
+  const option = (value: string, label: string, count: number) => ({
+    value,
+    label: t('catalogue.tickCount', { label, count }),
+  })
+  const options = months.flatMap(([month, count], at) => {
+    const year = month.slice(0, 4)
+    const opens = months.length > 12 && months[at - 1]?.[0].slice(0, 4) !== year
+    return [
+      ...(opens ? [option(year, year, inYear(year))] : []),
+      option(month, formatYearMonth(month), count),
+    ]
+  })
+  // A period ticked and emptied since by another filter is still there to be
+  // unticked.
+  const gone = chosen.filter(
+    (period) => period !== EMPTY_TICK && !options.some((one) => one.value === period),
+  )
+  return (
+    <Scroll label={t('catalogue.months')} className="max-h-72" contentClassName="flex flex-col">
+      <CheckList
+        options={[
+          option(EMPTY_TICK, empty, lists.filter((days) => days.length === 0).length),
+          ...gone.map((period) => option(period, formatYearMonth(period), 0)),
+          ...options,
+        ]}
+        chosen={chosen}
+        onChange={onChange}
+      />
+    </Scroll>
+  )
 }

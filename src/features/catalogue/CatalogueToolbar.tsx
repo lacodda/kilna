@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Star } from 'lucide-react'
+import { LayoutGrid, Rows3, Star } from 'lucide-react'
 import {
   GAPS,
   MEDIA_GAPS,
@@ -10,10 +10,12 @@ import {
   type GroupBy,
   type RepeatSlice,
 } from '@/lib/catalogue'
+import { isLook, type Look } from '@/lib/catalogueLook'
 import type { SavedView, ViewShape } from '@/lib/views'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
+import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { ColumnPicker } from './ColumnPicker'
 import { GroupMenu } from './GroupMenu'
 import { QueryBox } from './QueryBox'
@@ -40,6 +42,8 @@ interface Props {
   onMoveColumn: (id: ColumnId, to: number) => void
   groupBy: GroupBy
   onGroupBy: (next: GroupBy) => void
+  look: Look
+  onLook: (next: Look) => void
   /** Every work, by kind, and every gap: the chips count the whole catalogue. */
   kindCounts: ReadonlyMap<string, number>
   gapCounts: Partial<Record<Gap, number>> | undefined
@@ -94,6 +98,25 @@ export function CatalogueToolbar(props: Props) {
           onMove={props.onMoveColumn}
         />
         <GroupMenu value={props.groupBy} onChange={props.onGroupBy} />
+        {/* Rows to compare or covers to look at (v0.235), of one list. */}
+        <SegmentedControl
+          aria-label={t('catalogue.look.label')}
+          value={props.look}
+          onValueChange={(look) => {
+            if (isLook(look)) props.onLook(look)
+          }}
+        >
+          <Segment value="table" aria-label={t('catalogue.look.table')}>
+            <span title={t('catalogue.look.table')}>
+              <Rows3 aria-hidden className="size-3.5" />
+            </span>
+          </Segment>
+          <Segment value="gallery" aria-label={t('catalogue.look.gallery')}>
+            <span title={t('catalogue.look.gallery')}>
+              <LayoutGrid aria-hidden className="size-3.5" />
+            </span>
+          </Segment>
+        </SegmentedControl>
         {/* The works marked to come back to. Not a token in the box - a star is
             raised and lowered with a click, and is asked for the same way. A
             button in the row of buttons rather than a chip among the kinds:

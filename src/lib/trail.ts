@@ -84,6 +84,14 @@ const KEPT = 300
 const entries = new Map<string, Entry>()
 /** A screen's own state, per entry, in memory only. */
 const views = new Map<string, Map<string, unknown>>()
+
+/**
+ * What a screen's own state is named with in front, for it to go with a walk
+ * (v0.235): the next work of a list is another card, drawn anew, and what was
+ * chosen for going through the list - the constructor on the whole window -
+ * would be chosen again on each.
+ */
+export const WALKED = 'walk.'
 let loaded = false
 let saving: ReturnType<typeof setTimeout> | undefined
 
@@ -292,6 +300,8 @@ function arrive(
     }
     const origin = before?.from === undefined ? undefined : entries.get(before.from.key)
     if (origin !== undefined) origin.left = path
+    const walked = [...(views.get(previous.key) ?? [])].filter(([name]) => name.startsWith(WALKED))
+    if (walked.length > 0) views.set(location.key, new Map(walked))
   } else {
     // The first entry, or one whose story this session never saw.
     entry = { path, jumped: jumped === true, depth: 0, scroll: {} }

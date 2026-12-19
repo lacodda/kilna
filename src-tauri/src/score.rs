@@ -120,6 +120,11 @@ pub struct ScoredWork {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub views: Option<f64>,
+    /// When its cover last changed (v0.235): the moment the picture was made
+    /// the cover, or came in as one. Absent for a work with no cover.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub cover_at: Option<String>,
 }
 
 /// The score that speaks for a work, as a subquery returning one `work_score.id`.
@@ -434,6 +439,7 @@ pub fn catalogue(conn: &Connection, profile_id: &str) -> Result<Vec<ScoredWork>>
             vibe: None,
             publications: Vec::new(),
             views: None,
+            cover_at: None,
         })
     })?;
 
@@ -443,6 +449,10 @@ pub fn catalogue(conn: &Connection, profile_id: &str) -> Result<Vec<ScoredWork>>
     let mut vibes = crate::work::shown_vibes(conn, profile_id)?;
     for row in &mut rows {
         row.vibe = vibes.remove(&row.work_id);
+    }
+    let mut covers = crate::asset::covers_changed(conn, profile_id)?;
+    for row in &mut rows {
+        row.cover_at = covers.remove(&row.work_id);
     }
     // What each release was watched, as the last export read said (v0.160).
     {
