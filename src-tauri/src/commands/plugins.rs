@@ -202,6 +202,8 @@ pub(super) struct Ready {
     /// What it says of the platform it puts releases out on (v0.224, ADR
     /// 0124), and what it offers beyond `publish`.
     pub(super) publish: Option<plugin::manifest::Publish>,
+    /// It works at a service under the person's own account (v0.240).
+    pub(super) account: bool,
 }
 
 /// The plugin named, ready to run `command` - or why it cannot be.
@@ -241,6 +243,10 @@ pub(super) fn ready(state: &AppState, executable: &str, command: &str) -> Result
         .manifest
         .as_ref()
         .and_then(|manifest| manifest.publish.clone());
+    let account = found
+        .manifest
+        .as_ref()
+        .is_some_and(|manifest| manifest.account.is_some());
     Ok(Ready {
         executable: found.executable,
         path: std::path::PathBuf::from(found.path),
@@ -249,6 +255,7 @@ pub(super) fn ready(state: &AppState, executable: &str, command: &str) -> Result
         heard_by,
         storage,
         publish,
+        account,
     })
 }
 

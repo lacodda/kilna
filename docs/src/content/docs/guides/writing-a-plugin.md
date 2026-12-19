@@ -342,6 +342,32 @@ writes for a single run are what the batch shows beside its work. Since
 v0.231 the takes a run offers wait on its work, to be kept there one by one;
 a batch used to drop them.
 
+## Signing in to a service
+
+A generator works on the person's own account. A plugin that needs one to be
+signed in to says whose, in its manifest (v0.240):
+
+```jsonc
+"account": { "service": "Suno" }
+```
+
+**Settings → Plugins** then has **Sign in to Suno…** and **Check** under the
+plugin. Each is a `run` with `"target": "account"`, an empty `subject`, and the
+[folders](#running-a-command-run) to keep the sign-in in:
+
+| `command` | What the plugin does                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `sign_in` | Opens the service's own page in a browser, and waits for the person    |
+| `check`   | Says which account it is signed in as, and that the service answers    |
+
+Both answer with `account` - the name the window says - and, if you like, a
+`message` and a [`quota`](#running-a-command-run). An answer with no `account`
+reads as signed out. A sign-in may take ten minutes, a check two; a command run
+while signed out should say so in its `error`, and where to sign in.
+
+A plugin that puts releases out says the two under `publish` instead - see
+[Putting releases out](#putting-releases-out).
+
 ## Takes to choose from
 
 A generator that makes several takes and lets the person keep one returns

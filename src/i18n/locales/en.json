@@ -2521,6 +2521,12 @@
       "signIn": "Sign in to {{service}}…",
       "check": "Check",
       "waiting": "Waiting for you to sign in to {{service}} in the browser…"
+    },
+    "account": {
+      "title": "Your account at {{service}}",
+      "how": "What it makes there, it makes on your account at {{service}}.",
+      "signedOut": "Not signed in to {{service}}.",
+      "signedInAs": "Signed in as {{account}}."
     }
   },
   "error": {

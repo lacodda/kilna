@@ -23,7 +23,7 @@ import { StatusDot } from '@/components/ui/status-dot'
 import { Switch } from '@/components/ui/switch'
 import { Select } from '@/components/AppSelect'
 import { sayQuota } from '@/components/PluginQuotas'
-import { PublisherAccount } from '@/features/settings/PublisherAccount'
+import { PublisherAccount, ServiceAccount } from '@/features/settings/PublisherAccount'
 
 /** The page that says how a plugin is written. */
 const GUIDE = 'https://lacodda.github.io/kilna/guides/writing-a-plugin/'
@@ -228,6 +228,7 @@ function PluginBlock({ plugin, folded }: { plugin: Plugin; folded: boolean }) {
       {/* The platform it puts releases out on, and the open space's
           account there (v0.224). */}
       <PublisherAccount plugin={plugin} />
+      <ServiceAccount plugin={plugin} />
 
       {/* Where it lies, a press from the clipboard (v0.163). */}
       <Copyable

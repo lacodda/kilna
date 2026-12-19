@@ -169,6 +169,39 @@ describe('the plugins in Settings', () => {
     ).toBeVisible()
   })
 
+  // A generator works on the person's own account and puts nothing out
+  // (v0.240).
+  it('signs in to the service a generator works at', async () => {
+    const generator: Plugin = {
+      ...CUTTER,
+      executable: 'kilna-plugin-demo',
+      settings: {},
+      manifest: {
+        ...CUTTER.manifest!,
+        commands: [],
+        settings: [],
+        account: { service: 'Demo' },
+      },
+    }
+    backend.answer('list_plugins', () => [generator])
+    backend.answer('sign_in_publisher', () => ({ account: 'dawn', message: '120 credits left' }))
+    const { client, main } = await open()
+
+    const demo = within(block(main, generator.executable))
+    expect(demo.getByText(en.plugins.account.title.replace('{{service}}', 'Demo'))).toBeVisible()
+    fireEvent.click(
+      demo.getByRole('button', { name: en.plugins.publish.signIn.replace('{{service}}', 'Demo') }),
+    )
+    await settled(client)
+    expect(backend.argsOf('sign_in_publisher')[0]).toMatchObject({
+      executable: generator.executable,
+    })
+    expect(
+      demo.getByText(en.plugins.account.signedInAs.replace('{{account}}', 'dawn')),
+    ).toBeVisible()
+    expect(demo.getByText('120 credits left')).toBeVisible()
+  })
+
   it('says what each is, where its commands stand, and why one cannot run', async () => {
     const { main } = await open()
 

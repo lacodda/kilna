@@ -320,9 +320,32 @@ pub fn payload(
     folders: &Folders,
     language: Option<&str>,
 ) -> Result<Vec<u8>> {
+    call("publish", command, subject, settings, folders, language)
+}
+
+/// A command about the plugin's own account (v0.240): on nothing of the
+/// space's, so its subject is empty.
+pub fn account_payload(
+    command: &str,
+    settings: &Map<String, Value>,
+    folders: &Folders,
+    language: Option<&str>,
+) -> Result<Vec<u8>> {
+    let nothing = Value::Object(Map::new());
+    call("account", command, nothing, settings, folders, language)
+}
+
+fn call(
+    target: &'static str,
+    command: &str,
+    subject: Value,
+    settings: &Map<String, Value>,
+    folders: &Folders,
+    language: Option<&str>,
+) -> Result<Vec<u8>> {
     Ok(serde_json::to_vec(&Call {
         command,
-        target: "publish",
+        target,
         subject,
         settings,
         folders,
@@ -373,6 +396,21 @@ mod tests {
         assert_eq!(read["subject"]["file"], "a.mp4");
         assert_eq!(read["language"], "en");
         assert_eq!(read["folders"]["space"], json!(folders.space));
+    }
+
+    /// What is asked about the plugin's own account is about nothing of the
+    /// space's (v0.240).
+    #[test]
+    fn a_call_about_the_account_has_an_empty_subject() {
+        let dir = tempfile::tempdir().unwrap();
+        let folders = Folders::of(dir.path(), "kilna-plugin-demo", "studio").unwrap();
+        let written = account_payload(SIGN_IN, &Map::new(), &folders, None).unwrap();
+        let read: Value = serde_json::from_slice(&written).unwrap();
+
+        assert_eq!(read["target"], "account");
+        assert_eq!(read["command"], "sign_in");
+        assert_eq!(read["subject"], json!({}));
+        assert_eq!(read["folders"]["machine"], json!(folders.machine));
     }
 
     #[test]

@@ -306,7 +306,8 @@ fn keep(
     })
 }
 
-/// Which account the open space is signed in as on `executable`'s platform.
+/// Which account the open space is signed in as on `executable`'s platform,
+/// or the plugin itself at the service it works at (v0.240).
 #[tauri::command(async)]
 #[allow(clippy::needless_pass_by_value)]
 pub fn check_publisher(
@@ -361,19 +362,24 @@ fn account(
         .publish
         .as_ref()
         .is_some_and(|publish| publish.offers(command));
-    if !offered {
+    if !offered && !ready.account {
         return Err(Error::refused("publish.notOffered")
             .param("plugin", executable)
             .param("command", command));
     }
     let folders = Folders::of(state.app_dir(), &ready.executable, &state.space_id())?;
-    let payload = publish::payload(
-        command,
-        Value::Object(Map::new()),
-        &ready.settings,
-        &folders,
-        plugin::language_of(language).as_deref(),
-    )?;
+    let language = plugin::language_of(language);
+    let payload = if offered {
+        publish::payload(
+            command,
+            Value::Object(Map::new()),
+            &ready.settings,
+            &folders,
+            language.as_deref(),
+        )?
+    } else {
+        publish::account_payload(command, &ready.settings, &folders, language.as_deref())?
+    };
     let limit = if command == publish::SIGN_IN {
         publish::SIGNING_IN
     } else {

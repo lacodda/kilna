@@ -49,6 +49,21 @@ pub struct Manifest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub publish: Option<Publish>,
+    /// The service the plugin works at under the person's own account
+    /// (v0.240): a generator's, say. A plugin that names one answers
+    /// `sign_in` and `check`; one that publishes says both of them under
+    /// `publish` instead.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub account: Option<Account>,
+}
+
+/// What a plugin says of the service it is signed in to.
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[ts(rename = "PluginService")]
+pub struct Account {
+    /// The service, as the window names it: `Suno`.
+    pub service: String,
 }
 
 /// What a publishing plugin says of the platform it puts releases out on.
@@ -393,6 +408,15 @@ mod tests {
             serde_json::from_str(r#"{"protocol_version":1,"name":"demo","version":"0.1.0"}"#)
                 .unwrap();
         assert!(plain.publish.is_none());
+    }
+
+    #[test]
+    fn a_plugin_names_the_service_it_is_signed_in_to() {
+        let raw = r#"{"protocol_version":1,"name":"demo","version":"0.1.0",
+            "account":{"service":"Demo"}}"#;
+        let manifest: Manifest = serde_json::from_str(raw).unwrap();
+        assert_eq!(manifest.account.expect("it has an account").service, "Demo");
+        assert!(manifest.publish.is_none(), "and puts nothing out");
     }
 
     #[test]
