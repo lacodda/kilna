@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lastUndoable, undoLast } from '@/lib/api/undo'
-import { sayUndone } from '@/lib/undone'
+import { nameGesture, sayUndone } from '@/lib/undone'
 import { say } from '@/lib/toast'
 
 /**
@@ -24,9 +24,15 @@ export function useUndo(): { undo: () => void } {
 
   const undo = useCallback(() => {
     void (async () => {
-      const offer = await lastUndoable()
+      const { undoable: offer, stoppedBy } = await lastUndoable()
       if (offer === null) {
-        say.ok(t('undo.nothing'))
+        // Nothing happened, so it is not said in the colour of something done
+        // (v0.232) - and when a change stands in the way, it is named.
+        say.info(
+          stoppedBy === null
+            ? t('undo.nothing')
+            : t('undo.stopped', { what: nameGesture(stoppedBy) }),
+        )
         return
       }
 
@@ -37,6 +43,7 @@ export function useUndo(): { undo: () => void } {
         // copy of what each command already knows — one that would go stale
         // quietly the first time a kind was added.
         await client.invalidateQueries()
+        say.closeOffers()
         say.ok(sayUndone(taken))
       } catch (cause: unknown) {
         say.failedTo(t('undo.failed'), cause)

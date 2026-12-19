@@ -21,7 +21,13 @@ release, or settling a section of the canon: one press of `Ctrl+Z` takes all
 of it back, and the message says it by what you asked for - _Taken back:
 keeping the assistant's proposal_ (v0.230). A gesture that holds
 something undo cannot take back - a file carried into the workspace - is not
-offered at all, rather than taken back by half.
+offered at all, rather than taken back by half. Press it again and the gesture
+before that goes back (v0.232); a thing you have already put back from the
+trash by hand is not counted as a step.
+
+A work is never left without its text by any of this. Throw its current
+version away and the newest one left in the same role takes its place; bring
+it back, and it is the current one again.
 
 ## Two ways back
 

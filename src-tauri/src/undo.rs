@@ -9,15 +9,19 @@
 //!
 //! Two rules shape the rest:
 //!
-//! * **The stack lives for the session.** Closing the application empties it.
-//!   Undoing arbitrarily far back would need an answer to "what about the work
-//!   done on top of this since", and the answer is never simple; a promise that
-//!   holds for the last thing you did is one a person can rely on. Deletion is
-//!   safe regardless — it goes to the trash, which forgets nothing.
+//! * **It walks back one gesture at a time, newest first** (v0.232). What an
+//!   undo took back is stepped over, so a second press takes back the thing
+//!   before it - until v0.232 the newest line of the log was the only one
+//!   looked at, and it was the undo itself. Nothing is ever taken back from
+//!   under later work: a gesture that cannot be reversed stops the walk, and
+//!   is named, rather than being stepped over to what it stands on.
 //! * **An undo is itself an operation.** It is recorded like any other change,
 //!   so the log stays a complete account of how the database got here. What it
 //!   is not is undoable in turn: pressing undo twice takes back the two things
-//!   before it, not its own effect.
+//!   before it, not its own effect. Putting a thing back from the trash is the
+//!   same act by another door: the deletion it answers is stepped over too.
+
+use std::collections::HashSet;
 
 use rusqlite::Connection;
 use serde_json::{Map, Value};
@@ -51,34 +55,49 @@ pub struct Undoable {
     pub whole: bool,
 }
 
-/// The last operation that can be taken back, if there is one.
+/// How many lines of the log the walk reads. A person steps back a handful of
+/// times; this is far past that, and keeps a keystroke from reading years.
+const REACH: i64 = 400;
+
+/// What pressing undo meets.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct UndoOffer {
+    /// What would be taken back; none when nothing is left, or when the walk
+    /// is stopped.
+    pub undoable: Option<Undoable>,
+    /// The gesture that stops the walk: it cannot be taken back, and what came
+    /// before it stays under it. Named, so "nothing to undo" is never said of
+    /// a workspace that has just been changed (v0.232).
+    pub stopped_by: Option<Undoable>,
+}
+
+/// The last gesture that can be taken back, if there is one.
+pub fn last(conn: &Connection) -> Result<Option<Undoable>> {
+    Ok(offer(conn)?.undoable)
+}
+
+/// What pressing undo would do now.
 ///
 /// Reads the log rather than a stack in memory, so a second window — or a
 /// command run while the panel was open — cannot leave the offer pointing at
 /// something that is no longer last.
-pub fn last(conn: &Connection) -> Result<Option<Undoable>> {
-    let gesture = last_gesture(conn)?;
+pub fn offer(conn: &Connection) -> Result<UndoOffer> {
+    let gesture = last_standing(conn)?;
     let Some(entry) = gesture.first() else {
-        return Ok(None);
+        return Ok(UndoOffer {
+            undoable: None,
+            stopped_by: None,
+        });
     };
 
-    // Only the newest gesture is ever offered. Looking further back for
-    // something reversible would offer to take back an edit with later work
-    // sitting on top of it, which is the question the session-deep stack exists
-    // to avoid asking — see the module note.
-    //
-    // An undo is not itself undoable either: offering that would be a redo
-    // wearing the same button, and pressing undo twice would oscillate instead
-    // of walking back.
-    //
-    // And a gesture is taken back whole or not at all (v0.114): one operation
-    // of it that cannot be reversed withdraws the offer, rather than leaving
-    // half of what was asked for standing.
-    if gesture.iter().any(|one| {
-        one.kind.starts_with(UNDO_PREFIX) || !reversible(&one.kind) || !carries_before(one)
-    }) {
-        return Ok(None);
-    }
+    // A gesture is taken back whole or not at all (v0.114): one operation of
+    // it that cannot be reversed withdraws the offer, rather than leaving half
+    // of what was asked for standing. Nor is it stepped over: what came before
+    // it has this standing on top.
+    let stops = gesture
+        .iter()
+        .any(|one| !reversible(&one.kind) || !carries_before(one));
 
     // A gesture that named itself is said by its name: keeping a package is
     // "keeping the assistant's proposal", not the last scene it added.
@@ -92,27 +111,109 @@ pub fn last(conn: &Connection) -> Result<Option<Undoable>> {
         // kind's.
         Some((name, params)) if name.contains('.') => (format!("undo.{name}"), params, true),
         Some((name, params)) => (format!("undo.gesture.{name}"), params, true),
-        None => (format!("undo.{}", entry.kind), describing(entry), false),
+        None => (
+            format!("undo.{}", entry.kind),
+            describing(conn, entry),
+            false,
+        ),
     };
-    Ok(Some(Undoable {
+    let said = Undoable {
         operation_id: entry.id.clone(),
         action,
         params,
         also: gesture.len() - 1,
         whole,
-    }))
+    };
+    Ok(if stops {
+        UndoOffer {
+            undoable: None,
+            stopped_by: Some(said),
+        }
+    } else {
+        UndoOffer {
+            undoable: Some(said),
+            stopped_by: None,
+        }
+    })
 }
 
-/// The operations of the newest gesture, newest first: the last operation,
-/// and whatever was recorded in the same unit of work with it.
-fn last_gesture(conn: &Connection) -> Result<Vec<Operation>> {
-    let Some(entry) = operation::latest(conn, 1)?.into_iter().next() else {
-        return Ok(Vec::new());
-    };
-    match entry.gesture_id.as_deref() {
-        Some(gesture_id) => operation::of_gesture(conn, gesture_id),
-        None => Ok(vec![entry]),
+/// The operations of the newest gesture still standing, newest first.
+///
+/// Standing means nothing took it back since: no undo names one of its
+/// operations, and what it deleted has not come back from the trash. A gesture
+/// is judged whole - an undo writes no line for a step that had already gone
+/// with another, so one operation taken back says they all were.
+fn last_standing(conn: &Connection) -> Result<Vec<Operation>> {
+    let log = operation::latest(conn, REACH)?;
+
+    let mut undone: HashSet<&str> = HashSet::new();
+    let mut restored: HashSet<&str> = HashSet::new();
+    for entry in &log {
+        let named = |key: &str| entry.params.get(key).and_then(Value::as_str);
+        if entry.kind.starts_with(UNDO_PREFIX) {
+            undone.extend(named("operation"));
+        } else if entry.kind == RESTORE {
+            restored.extend(named("id"));
+        }
     }
+    let gone: HashSet<&str> = log
+        .iter()
+        .filter(|entry| undone.contains(entry.id.as_str()) || came_back(entry, &restored))
+        .filter_map(|entry| entry.gesture_id.as_deref())
+        .collect();
+
+    let standing = log.iter().find(|entry| {
+        !entry.kind.starts_with(UNDO_PREFIX)
+            && !undone.contains(entry.id.as_str())
+            && !came_back(entry, &restored)
+            && !entry
+                .gesture_id
+                .as_deref()
+                .is_some_and(|gesture| gone.contains(gesture))
+            && !(entry.kind == RESTORE && answers_the_log(entry, &log))
+    });
+    match standing {
+        None => Ok(Vec::new()),
+        Some(entry) => match entry.gesture_id.as_deref() {
+            Some(gesture_id) => operation::of_gesture(conn, gesture_id),
+            None => Ok(vec![entry.clone()]),
+        },
+    }
+}
+
+/// The trash entries a deletion made, by the ids its operation carries.
+fn buried(entry: &Operation) -> Vec<&str> {
+    match entry.kind.as_str() {
+        "entity.discard" => entry
+            .params
+            .get("id")
+            .and_then(Value::as_str)
+            .into_iter()
+            .collect(),
+        "work.discardBatch" => entry
+            .params
+            .get("entryIds")
+            .and_then(Value::as_array)
+            .map(|ids| ids.iter().filter_map(Value::as_str).collect())
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    }
+}
+
+/// Whether everything this operation deleted has been put back since.
+fn came_back(entry: &Operation, restored: &HashSet<&str>) -> bool {
+    let entries = buried(entry);
+    !entries.is_empty() && entries.iter().all(|id| restored.contains(id))
+}
+
+/// Whether a restore answers a deletion the walk can still see: the two cancel
+/// out, and neither is a step back. One that brings back something deleted
+/// long ago stands on its own.
+fn answers_the_log(restore: &Operation, log: &[Operation]) -> bool {
+    let Some(id) = restore.params.get("id").and_then(Value::as_str) else {
+        return false;
+    };
+    log.iter().any(|entry| buried(entry).contains(&id))
 }
 
 /// The ids a reversal mints - a trash entry for what it buries - drawn from
@@ -147,6 +248,9 @@ impl Ids {
 /// from the ones a person asked for directly.
 pub const UNDO_PREFIX: &str = "undo.";
 
+/// A thing put back from the trash.
+const RESTORE: &str = "trash.restore";
+
 /// Whether this kind of operation can be taken back at all.
 ///
 /// Said out loud, and tested, rather than left to whatever the match below
@@ -165,6 +269,8 @@ pub fn reversible(kind: &str) -> bool {
             | "work.update"
             | "work.number"
             | "work.markBatch"
+            | "work.setStatusBatch"
+            | "work.discardBatch"
             | "work.pinTier"
             | "work.unpinStatus"
             | "work.unpinTier"
@@ -186,6 +292,15 @@ pub fn reversible(kind: &str) -> bool {
             | "release.create"
             | "release.update"
             | "release.markReleased"
+            | "release.markReleasedBatch"
+            | "release.unmarkReleased"
+            | "release.schedule"
+            | "release.unschedule"
+            | "release.unscheduleBatch"
+            | "release.setSlotPin"
+            | "score.create"
+            | "finding.dismiss"
+            | "finding.restore"
             | "entity.discard"
             | "link.create"
             | "link.delete"
@@ -260,19 +375,59 @@ fn carries_before(entry: &Operation) -> bool {
     match entry.kind.as_str() {
         "work.unpinStatus" => entry.params.contains_key("beforeStatus"),
         "work.unpinTier" => entry.params.contains_key("beforeTier"),
+        // The day a release held, and the statuses a batch moved, since
+        // v0.232.
+        "work.setStatusBatch"
+        | "release.schedule"
+        | "release.unschedule"
+        | "release.unscheduleBatch"
+        | "release.setSlotPin"
+        | "release.unmarkReleased" => entry.params.contains_key("before"),
         _ => true,
     }
 }
 
 /// Values the sentence about this operation interpolates.
-fn describing(entry: &Operation) -> Map<String, Value> {
+///
+/// `name` is what the operation was about, as it is called now (v0.232):
+/// "Taken back: an edit" left a person to find out which of their works had
+/// just changed. Empty when it is about nothing with a name, or about a thing
+/// that is gone; the sentence stands without it.
+fn describing(conn: &Connection, entry: &Operation) -> Map<String, Value> {
     let mut params = Map::new();
     for key in ["title", "entity"] {
         if let Some(value) = entry.params.get(key) {
             params.insert(key.to_owned(), value.clone());
         }
     }
+    params.insert("name".to_owned(), name_of(conn, entry).into());
     params
+}
+
+/// The work an operation was about, by its title now, or an empty string.
+///
+/// A name that cannot be read is no reason to refuse the undo.
+fn name_of(conn: &Connection, entry: &Operation) -> String {
+    let named = |key: &str| entry.params.get(key).and_then(Value::as_str);
+    // A deletion names what it took: nothing is left to ask.
+    if let Some(name) = named("name") {
+        return name.to_owned();
+    }
+    let domain = entry.kind.split('.').next().unwrap_or_default();
+    let work_id = match domain {
+        "work" => named("id").map(str::to_owned),
+        "release" => match named("id") {
+            Some(id) => crate::release::get(conn, id)
+                .ok()
+                .flatten()
+                .map(|release| release.work_id),
+            None => None,
+        },
+        _ => named("workId").map(str::to_owned),
+    };
+    work_id
+        .and_then(|id| crate::journal::work_title(conn, &id))
+        .unwrap_or_default()
 }
 
 /// Take back the operation named, and record having done so.
@@ -290,7 +445,7 @@ pub fn undo(conn: &Connection, operation_id: &str) -> Result<Undoable> {
         if offer.operation_id != operation_id {
             return Err(Error::refused("undo.stale"));
         }
-        let gesture = last_gesture(conn)?;
+        let gesture = last_standing(conn)?;
         let whole = gesture.len() > 1;
 
         // The undo is stamped with a moment of its own rather than the one
@@ -329,6 +484,15 @@ pub fn undo(conn: &Connection, operation_id: &str) -> Result<Undoable> {
                 logged = logged.in_profile(profile_id);
             }
             operation::record(conn, logged)?;
+
+            // What a work says of itself follows the facts, and an undo moves
+            // them as a gesture does: a release back on its day makes its work
+            // scheduled again. The replay settles it after every line the same
+            // way.
+            if let Some(profile_id) = entry.profile_id.as_deref() {
+                let config = crate::profile::config_for(conn, profile_id)?;
+                crate::work::status::resync_at(conn, &config, profile_id, &at)?;
+            }
         }
         Ok(offer)
     })
@@ -418,6 +582,34 @@ pub(crate) fn reverse(
                 }
                 Ok(())
             })?;
+        }
+        // Every work a batch moved goes back to the status it had, and to the
+        // pin that held it there, none included (v0.232).
+        "work.setStatusBatch" => {
+            let before: Vec<crate::actions::work::StatusBefore> = from_params(params, "before")?;
+            apply(conn, |tx| {
+                for one in &before {
+                    crate::work::status::put_pin_at(
+                        tx,
+                        &one.id,
+                        Some(&one.status),
+                        one.pinned_at.as_deref(),
+                        &at,
+                    )?;
+                }
+                Ok(())
+            })?;
+        }
+        // A batch thrown away comes back work by work, the last one first. An
+        // entry that is not there was never made - the batch passed that work
+        // over - or has been restored by hand already.
+        "work.discardBatch" => {
+            let entries: Vec<String> = from_params(params, "entryIds")?;
+            for entry_id in entries.iter().rev() {
+                if crate::trash::entry_exists(conn, entry_id)? {
+                    crate::trash::restore(conn, entry_id)?;
+                }
+            }
         }
         // The codes a batch gave come off the works it gave them to, in one
         // change: one gesture gave them (ADR 0059).
@@ -1004,7 +1196,7 @@ pub(crate) fn reverse(
         "work.create" | "work.clone" | "work.bring" | "note.create" | "collection.create"
         | "release.create" | "version.create" | "scene.create" | "cut.create"
         | "comment.create" | "style.create" | "fact.create" | "term.create" | "idea.create"
-        | "shelf.create" | "trial.create" | "card.create" => {
+        | "shelf.create" | "trial.create" | "card.create" | "score.create" => {
             let (entity, id) = created(entry)?;
             crate::trash::discard_minted(
                 conn,
@@ -1012,6 +1204,13 @@ pub(crate) fn reverse(
                 &id,
                 crate::minted::Minted::of(minted_ids.next(), at.clone()),
             )?;
+            // The text the work stood on before the new one took its place
+            // (v0.232): the work is left with the version it had, not with the
+            // newest of those remaining.
+            if let Some(stood) = params.get("currentBefore").and_then(Value::as_str) {
+                let work_id = required(params, "workId")?;
+                crate::work::version::stand_on_at(conn, &work_id, stood, &at)?;
+            }
         }
 
         // A promotion is taken back whole: the note goes back to what it was -
@@ -1108,6 +1307,56 @@ pub(crate) fn reverse(
                     crate::release::update_at(tx, &id, patch, &at)?;
                 }
                 Ok(())
+            })?;
+        }
+        "release.markReleasedBatch" => {
+            let ids: Vec<String> = from_params(params, "releaseIds")?;
+            apply(conn, |tx| {
+                for id in &ids {
+                    crate::release::unmark_released_at(tx, id, &at)?;
+                }
+                Ok(())
+            })?;
+        }
+        // Out again, on the day it had gone out (v0.232).
+        "release.unmarkReleased" => {
+            let id = required(params, "id")?;
+            let out: Option<String> = from_params(params, "before")?;
+            apply(conn, |tx| {
+                crate::release::put_out_at(tx, &id, out.as_deref(), &at)
+            })?;
+        }
+        // A release goes back to the day it held, with the pin that settled
+        // it - or off the calendar, when it held none (v0.232).
+        "release.schedule" | "release.unschedule" => {
+            let before: crate::release::SlotBefore = from_params(params, "before")?;
+            apply(conn, |tx| crate::release::put_slot_at(tx, &before, &at))?;
+        }
+        "release.unscheduleBatch" => {
+            let before: Vec<crate::release::SlotBefore> = from_params(params, "before")?;
+            apply(conn, |tx| {
+                for one in &before {
+                    crate::release::put_slot_at(tx, one, &at)?;
+                }
+                Ok(())
+            })?;
+        }
+        "release.setSlotPin" => {
+            let before: crate::release::SlotBefore = from_params(params, "before")?;
+            apply(conn, |tx| crate::release::put_slot_at(tx, &before, &at))?;
+        }
+        // A finding put away counts again, and one brought back is put away
+        // again.
+        "finding.dismiss" => {
+            let profile_id = profile_of(entry)?;
+            let key: crate::focus::DismissalKey = from_params(params, "key")?;
+            apply(conn, |tx| crate::focus::restore(tx, &profile_id, &key))?;
+        }
+        "finding.restore" => {
+            let profile_id = profile_of(entry)?;
+            let key: crate::focus::DismissalKey = from_params(params, "key")?;
+            apply(conn, |tx| {
+                crate::focus::dismiss_at(tx, &profile_id, &key, &at).map(|_| ())
             })?;
         }
         // A span of closed days has no drawer in the trash, like a relation
@@ -1217,6 +1466,14 @@ pub(crate) fn reverse(
     Ok(())
 }
 
+/// The profile an operation was recorded in.
+fn profile_of(entry: &Operation) -> Result<String> {
+    entry
+        .profile_id
+        .clone()
+        .ok_or_else(|| Error::Internal(format!("`{}` names no profile", entry.kind)))
+}
+
 /// Carry out one step of a reversal. A seam rather than a call inline, so
 /// every branch above reads the same way whether its domain function returns
 /// the row or nothing.
@@ -1246,6 +1503,7 @@ fn created(entry: &Operation) -> Result<(crate::trash::Entity, String)> {
         "shelf.create" => crate::trash::Entity::Shelf,
         "trial.create" => crate::trash::Entity::Trial,
         "card.create" => crate::trash::Entity::Card,
+        "score.create" => crate::trash::Entity::Score,
         other => return Err(Error::Internal(format!("`{other}` creates nothing"))),
     };
     Ok((entity, required(&entry.params, "id")?))

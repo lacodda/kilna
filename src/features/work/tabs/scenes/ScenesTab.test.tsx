@@ -230,10 +230,13 @@ describe("a scene's pictures", () => {
   it('go to the trash when removed, and the toast offers them back', async () => {
     backend.answer('detach_scene_frame', () => null)
     backend.answer('last_undoable', () => ({
-      operationId: 'op-frame',
-      action: 'undo.entity.discard',
-      params: { name: 'f-first.png' },
-      also: 0,
+      undoable: {
+        operationId: 'op-frame',
+        action: 'undo.entity.discard',
+        params: { name: 'f-first.png' },
+        also: 0,
+      },
+      stoppedBy: null,
     }))
     const { container } = await openBoard()
     await unfold(1)

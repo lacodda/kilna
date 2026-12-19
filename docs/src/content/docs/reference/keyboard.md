@@ -64,13 +64,18 @@ then goes back to the list at the work you stopped on
 | `?` | Keyboard shortcuts — this list |
 | `Esc` | Close what is open — a dialog, the search box; a text on the whole screen steps back one level |
 
-Undo takes back one thing: the last change to the workspace. Not every change
-can be taken back — a status recomputed across the catalogue, a status set on
-many works at once, and other things that touch many rows without recording
-what each held are left alone rather than half-reversed. The calendar's own
-batches record it, and are one step back each: a plan booked, a shift, a
-week's dates kept. When there is nothing to take back, kilna says
-so instead of doing something else. Deleting is safe regardless of any of this:
+Each press takes back one thing, newest first (v0.232): the second press takes
+back the change before, and so on down the line. The message names what went
+and the work it was about - _Taken back: an edit to a work - “Harbour
+lights”_. A batch is one step, however many works it moved: a status set on
+thirty of them, a plan booked, a week's dates kept, a stack of works thrown
+away. Moving a release on the calendar is a step like any other: it goes back
+to the day it held.
+
+A few changes cannot be taken back - statuses recomputed across the catalogue,
+a file carried into the space, the trash emptied. Undo stops there and names
+the change, rather than stepping over it: what came before has that change
+standing on top of it. Deleting is safe regardless of any of this:
 it goes to the [trash](/kilna/guides/the-trash/), which is a drawer, not a
 shredder.
 

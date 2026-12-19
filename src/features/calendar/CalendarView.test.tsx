@@ -234,6 +234,17 @@ describe('the calendar', () => {
       closed: null,
     }))
     const warning = 'Too close: пульсар — in “Tide”, out Sep 20'
+    // The log names the work the move was of; the toast says it with the day.
+    backend.answer('last_undoable', () => ({
+      undoable: {
+        operationId: 'op-move',
+        action: 'undo.release.schedule',
+        params: { name: 'Paper Lanterns — audio' },
+        also: 0,
+        whole: false,
+      },
+      stoppedBy: null,
+    }))
 
     const { client, container } = renderApp('/calendar')
     await settled(client)
@@ -273,7 +284,8 @@ describe('the calendar', () => {
     // Said by the toast now - the day's line went with the chip in the air.
     expect(within(day).queryByText(warning)).toBeNull()
     expect(await screen.findByText(warning)).toBeInTheDocument()
-    expect(screen.getByText(en.toast.releaseMoved)).toBeInTheDocument()
+    expect(screen.getByText('“Paper Lanterns — audio” moved to Sep 24')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: en.toast.undo })).toBeInTheDocument()
   })
 
   // Walk of 15.12 (v0.204): "Кофе с при…" stood on three releases in a row.

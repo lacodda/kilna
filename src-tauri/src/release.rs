@@ -528,6 +528,58 @@ pub fn set_slot_pin_at(conn: &Connection, id: &str, pinned: bool, at: &str) -> R
     get(conn, id)?.ok_or_else(|| unknown_release(id))
 }
 
+/// Where a release stood on the calendar before a gesture moved it: its day
+/// and the moment that day was settled, either of them none (v0.232).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SlotBefore {
+    pub release_id: String,
+    pub scheduled_at: Option<String>,
+    pub pinned_at: Option<String>,
+}
+
+/// Read where a release stands, for the undo of a gesture about to move it.
+pub fn slot_of(conn: &Connection, id: &str) -> Result<SlotBefore> {
+    conn.query_row(
+        "SELECT scheduled_at, slot_pinned_at FROM release WHERE id = ?1",
+        params![id],
+        |row| {
+            Ok(SlotBefore {
+                release_id: id.to_owned(),
+                scheduled_at: row.get(0)?,
+                pinned_at: row.get(1)?,
+            })
+        },
+    )
+    .optional()?
+    .ok_or_else(|| unknown_release(id))
+}
+
+/// Put a release back where it stood - on its day, pinned or not, or off the
+/// calendar.
+pub fn put_slot_at(conn: &Connection, before: &SlotBefore, at: &str) -> Result<()> {
+    if conn.execute(
+        "UPDATE release SET scheduled_at = ?2, slot_pinned_at = ?3, updated_at = ?4 WHERE id = ?1",
+        params![before.release_id, before.scheduled_at, before.pinned_at, at],
+    )? == 0
+    {
+        return Err(unknown_release(&before.release_id));
+    }
+    settle_song(conn, &before.release_id, at)
+}
+
+/// Put a release back out, at the moment it had gone out: the undo of
+/// [`unmark_released_at`].
+pub fn put_out_at(conn: &Connection, id: &str, out: Option<&str>, at: &str) -> Result<()> {
+    if conn.execute(
+        "UPDATE release SET status = ?2, released_at = ?3, updated_at = ?4 WHERE id = ?1",
+        params![id, RELEASED, out, at],
+    )? == 0
+    {
+        return Err(unknown_release(id));
+    }
+    settle_song(conn, id, at)
+}
+
 /// A pin one gesture changed, and what it was before.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 pub struct PinChange {

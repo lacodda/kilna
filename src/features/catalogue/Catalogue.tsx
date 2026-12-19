@@ -35,6 +35,7 @@ import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { announceEdited } from '@/lib/edited'
 import { formatQuery, parseQuery, type Vocabulary } from '@/lib/searchQuery'
 import { stagesOf } from '@/lib/stages'
 import { axesOf } from '@/lib/vibe'
@@ -258,6 +259,14 @@ export function Catalogue({ onSelect }: Props) {
     },
   })
 
+  // What a batch did, with the way back when it did anything (v0.232): the
+  // log is asked, and a batch that changed nothing wrote nothing in it, so the
+  // offer would be of whatever came before.
+  const saidBatch = (outcome: { changed: number }, message: string) => {
+    if (outcome.changed === 0) say.info(message)
+    else announceEdited({ client, message, refresh: [] })
+  }
+
   // The catalogue reloads either way, so both of these report a count rather
   // than patching rows: what a person wants told is how many it reached, and
   // "skipped" is why the number can be smaller than what they ticked.
@@ -268,7 +277,7 @@ export function Catalogue({ onSelect }: Props) {
     refresh: [keys.works, keys.catalogue, keys.workspace],
     onSuccess: (outcome) => {
       clearSelection()
-      say.ok(t('catalogue.bulk.statusSet', { count: outcome.changed }))
+      saidBatch(outcome, t('catalogue.bulk.statusSet', { count: outcome.changed }))
       say.skipped(outcome.skipped)
     },
   })
@@ -282,7 +291,7 @@ export function Catalogue({ onSelect }: Props) {
     refresh: [keys.works, keys.catalogue, keys.workspace, keys.folders],
     onSuccess: (outcome) => {
       clearSelection()
-      say.ok(t('catalogue.bulk.numbered', { count: outcome.changed }))
+      saidBatch(outcome, t('catalogue.bulk.numbered', { count: outcome.changed }))
       say.skipped(outcome.skipped)
     },
   })
@@ -303,7 +312,10 @@ export function Catalogue({ onSelect }: Props) {
     onSuccess: (outcome, { mark, raised }) => {
       const label = (profile.config.marks ?? []).find((one) => one.key === mark)?.label
       const words = { count: outcome.changed, mark: label === undefined ? mark : sayLabel(label) }
-      say.ok(t(raised ? 'catalogue.bulk.markRaised' : 'catalogue.bulk.markCleared', words))
+      saidBatch(
+        outcome,
+        t(raised ? 'catalogue.bulk.markRaised' : 'catalogue.bulk.markCleared', words),
+      )
       say.skipped(outcome.skipped)
     },
   })
@@ -314,7 +326,7 @@ export function Catalogue({ onSelect }: Props) {
     refresh: refresh.works,
     onSuccess: (outcome) => {
       clearSelection()
-      say.ok(t('catalogue.bulk.unscheduled', { count: outcome.changed }))
+      saidBatch(outcome, t('catalogue.bulk.unscheduled', { count: outcome.changed }))
       say.skipped(outcome.skipped)
     },
   })

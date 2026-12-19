@@ -373,10 +373,13 @@ describe('a rename, followed', () => {
     backend.answer('work_folder_moves', moves)
     backend.answer('move_work_folders', moves)
     backend.answer('last_undoable', () => ({
-      operationId: 'op-rename',
-      action: 'undo.work.update',
-      params: { title: 'Paper Boats' },
-      also: 0,
+      undoable: {
+        operationId: 'op-rename',
+        action: 'undo.work.update',
+        params: { title: 'Paper Boats' },
+        also: 0,
+      },
+      stoppedBy: null,
     }))
     backend.answer('undo_last', () => {
       workspace.works.find((work) => work.id === IDS.song)!.title = 'Paper Lanterns'

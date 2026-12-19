@@ -42,6 +42,15 @@ pub fn discard(conn: &Connection, entity: Entity, id: &str) -> Result<String> {
             .into_iter()
             .find(|entry| entry.id == entry_id);
 
+        // What the undo of it is said by: the work a part came from, or the
+        // thing itself (v0.232).
+        if let Some(entry) = described.as_ref() {
+            act.param(
+                "name",
+                entry.origin.clone().unwrap_or_else(|| entry.label.clone()),
+            );
+        }
+
         // The key follows the entity — `score` deleted is `score.deleted` — so
         // the deletions cannot each invent their own wording, and the gate that
         // checks every recorded key has a sentence has one place to look.
@@ -142,10 +151,17 @@ pub fn undo(conn: &Connection, operation: &str) -> Result<crate::undo::Undoable>
     crate::db::unit::atomically(conn, |conn| {
         let taken = crate::undo::undo(conn, operation)?;
         if let Ok(profile_id) = super::active_profile_id(conn) {
+            let name = taken.params.get("name").and_then(|name| name.as_str());
+            let line = match name {
+                Some(name) if !name.is_empty() => {
+                    Record::new("undo.doneAbout").param("name", name.to_owned())
+                }
+                _ => Record::new("undo.done"),
+            };
             crate::journal::record(
                 conn,
                 &profile_id,
-                Record::new("undo.done").param("action", taken.action.clone()),
+                line.param("action", taken.action.clone()),
             );
         }
         Ok(taken)
@@ -216,7 +232,8 @@ mod tests {
             crate::journal::list(&conn, &profile_id)
                 .unwrap()
                 .iter()
-                .any(|entry| entry.action == "undo.done")
+                .any(|entry| entry.action == "undo.doneAbout"
+                    && entry.params["name"] == "Harbour lights")
         );
     }
 }

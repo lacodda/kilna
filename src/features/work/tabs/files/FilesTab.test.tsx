@@ -211,7 +211,7 @@ function answers() {
       },
     ],
     update_work: ({ id }: Record<string, unknown>) => studio().works.find((one) => one.id === id)!,
-    last_undoable: () => null,
+    last_undoable: () => ({ undoable: null, stoppedBy: null }),
   }
 }
 

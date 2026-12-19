@@ -13,6 +13,9 @@ import { humanError } from '@/lib/errors'
  */
 export const toastManager = createToastManager()
 
+/** The toasts on screen that offer to take something back. */
+const offers = new Set<string>()
+
 /**
  * The app's whole vocabulary for saying something happened.
  *
@@ -52,8 +55,35 @@ export const say = {
    * Deletion uses this rather than a confirm dialog: an undo costs one click
    * after the fact, a confirmation costs one click every time.
    */
-  undoable: (message: string, undoLabel: string, onUndo: () => void) =>
-    toastManager.add({ title: message, actionProps: { children: undoLabel, onClick: onUndo } }),
+  undoable: (
+    message: string,
+    undoLabel: string,
+    onUndo: () => void,
+    /** What came with it - a repeat near the day - said as a warning. */
+    warning?: string,
+  ) => {
+    const id: string = toastManager.add({
+      type: warning === undefined ? undefined : 'warning',
+      title: message,
+      description: warning,
+      actionProps: { children: undoLabel, onClick: onUndo },
+      onRemove: () => offers.delete(id),
+    })
+    offers.add(id)
+    return id
+  },
+
+  /**
+   * Take down every line still offering an undo.
+   *
+   * Called when something was taken back another way - the keystroke, or
+   * another line's button: the change those lines speak of is undone, or is no
+   * longer the last, and a button that would be refused is worse than none.
+   */
+  closeOffers: () => {
+    for (const id of [...offers]) toastManager.close(id)
+    offers.clear()
+  },
 
   /**
    * Something finished elsewhere, with a way to go and look at it.

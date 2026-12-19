@@ -31,14 +31,14 @@ pub fn empty_trash(state: State<'_, AppState>) -> Result<usize> {
     actions::trash::empty(&state.conn())
 }
 
-/// What pressing undo would take back, if anything.
+/// What pressing undo would take back, or what stops it.
 ///
 /// Read fresh rather than remembered by the window: between the last action
 /// and the keystroke, a sweep or a second window may have written, and an
 /// offer built from a stale memory would name the wrong thing.
 #[tauri::command]
-pub fn last_undoable(state: State<'_, AppState>) -> Result<Option<undo::Undoable>> {
-    undo::last(&state.conn())
+pub fn last_undoable(state: State<'_, AppState>) -> Result<undo::UndoOffer> {
+    undo::offer(&state.conn())
 }
 
 #[tauri::command]

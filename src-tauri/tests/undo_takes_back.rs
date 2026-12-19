@@ -400,9 +400,235 @@ fn an_undo_cannot_itself_be_undone() {
     let offer = undo::last(&conn).unwrap().unwrap();
     take_back(&mut conn, &offer);
 
+    // The step before it is offered, not the undo: the work being made.
+    let next = undo::last(&conn).unwrap().expect("the walk goes on");
+    assert_eq!(next.action, "undo.work.create");
+    take_back(&mut conn, &next);
     assert!(
         undo::last(&conn).unwrap().is_none(),
-        "the undo is being offered as something to undo"
+        "everything is taken back, and an undo is being offered"
+    );
+}
+
+/// Pressing undo twice takes back the two things before it, newest first, and
+/// a third press the one before those (v0.232). Until then the newest line of
+/// the log was the undo itself, and the second press found nothing.
+#[test]
+fn undo_walks_back_one_gesture_at_a_time() {
+    let (mut conn, profile_id, work_id) = workspace();
+    for title in ["Winter road", "The long way round", "Salt"] {
+        edit(
+            &mut conn,
+            &profile_id,
+            &work_id,
+            WorkPatch {
+                title: Some(title.into()),
+                ..WorkPatch::default()
+            },
+        );
+    }
+
+    for expected in ["The long way round", "Winter road", "Harbour lights"] {
+        let offer = undo::last(&conn).unwrap().expect("there is a step back");
+        take_back(&mut conn, &offer);
+        assert_eq!(work::get(&conn, &work_id).unwrap().unwrap().title, expected);
+    }
+
+    // A new change after the walk is the first to go back.
+    edit(
+        &mut conn,
+        &profile_id,
+        &work_id,
+        WorkPatch {
+            title: Some("Tar".into()),
+            ..WorkPatch::default()
+        },
+    );
+    let offer = undo::last(&conn).unwrap().unwrap();
+    assert_eq!(offer.params["name"], "Tar", "the offer names the work");
+    take_back(&mut conn, &offer);
+    assert_eq!(
+        work::get(&conn, &work_id).unwrap().unwrap().title,
+        "Harbour lights"
+    );
+}
+
+/// A change that cannot be taken back stops the walk and is named: what came
+/// before it has it standing on top.
+#[test]
+fn the_walk_stops_at_what_cannot_be_taken_back_and_names_it() {
+    let (conn, _profile_id, _work_id) = workspace();
+    actions::work::resync_statuses(&conn).unwrap();
+    let logged = operation::latest(&conn, 1).unwrap().remove(0);
+    assert_eq!(logged.kind, "status.resync");
+
+    let offer = undo::offer(&conn).unwrap();
+    assert!(offer.undoable.is_none());
+    assert_eq!(
+        offer.stopped_by.map(|one| one.action).as_deref(),
+        Some("undo.status.resync")
+    );
+}
+
+/// A deletion answered from the trash is stepped over with the restore that
+/// answered it: the step back from there is the one before both.
+#[test]
+fn a_deletion_restored_by_hand_is_not_offered_again() {
+    let (conn, _profile_id, work_id) = workspace();
+    let discarded = actions::work::discard(&conn, std::slice::from_ref(&work_id)).unwrap();
+    assert_eq!(
+        undo::last(&conn).unwrap().unwrap().action,
+        "undo.work.discardBatch"
+    );
+    actions::trash::restore(&conn, &discarded.entries[0]).unwrap();
+
+    let offer = undo::last(&conn).unwrap().expect("the making of the work");
+    assert_eq!(offer.action, "undo.work.create");
+}
+
+/// A batch of works thrown away comes back whole with one undo.
+#[test]
+fn a_batch_thrown_away_comes_back_whole() {
+    let (mut conn, profile_id, work_id) = workspace();
+    let other = fixtures::song(&conn, &profile_id, "Winter road");
+    actions::work::discard(&conn, &[work_id.clone(), other.id.clone()]).unwrap();
+    assert!(work::get(&conn, &other.id).unwrap().is_none());
+
+    let offer = undo::last(&conn).unwrap().expect("the batch is offered");
+    take_back(&mut conn, &offer);
+    for id in [&work_id, &other.id] {
+        assert!(
+            work::get(&conn, id).unwrap().is_some(),
+            "{id} did not come back"
+        );
+    }
+}
+
+/// A status set on many works goes back on each to the one it had, with the
+/// pin that held it, or with none.
+#[test]
+fn a_status_set_on_many_works_goes_back_on_each() {
+    let (mut conn, profile_id, work_id) = workspace();
+    let other = fixtures::song(&conn, &profile_id, "Winter road");
+    actions::work::set_status(&conn, std::slice::from_ref(&other.id), "shelved").unwrap();
+    let stood = |conn: &Connection, id: &str| {
+        let found = work::get(conn, id).unwrap().unwrap();
+        (found.status, found.status_pinned_at)
+    };
+    let before = [stood(&conn, &work_id), stood(&conn, &other.id)];
+    assert!(before[0].1.is_none() && before[1].1.is_some());
+
+    actions::work::set_status(&conn, std::slice::from_ref(&work_id), "shelved").unwrap();
+    assert_eq!(stood(&conn, &work_id).0, "shelved");
+
+    let offer = undo::last(&conn).unwrap().expect("the batch is offered");
+    take_back(&mut conn, &offer);
+    assert_eq!([stood(&conn, &work_id), stood(&conn, &other.id)], before);
+}
+
+/// A release moved on the calendar goes back to the day it held and stays
+/// settled there; one given its first day goes back to the queue; one taken
+/// off gets its day again.
+#[test]
+fn a_release_goes_back_to_the_day_it_held() {
+    let (mut conn, profile_id, _work_id) = workspace();
+    let video = fixtures::video(&conn, &profile_id, "Winter road");
+    let release = fixtures::release(&conn, &video.id, "youtube", None);
+    let slot = |conn: &Connection| {
+        let found = kilna_lib::release::get(conn, &release.id).unwrap().unwrap();
+        (found.scheduled_at, found.slot_pinned_at)
+    };
+
+    actions::release::schedule(&conn, &release.id, "2030-05-01").unwrap();
+    actions::release::set_slot_pin(&conn, &release.id, true).unwrap();
+    let settled = slot(&conn);
+    assert!(settled.1.is_some());
+
+    actions::release::schedule(&conn, &release.id, "2030-05-08").unwrap();
+    let offer = undo::last(&conn).unwrap().expect("the move is offered");
+    assert_eq!(offer.params["name"], "Winter road");
+    take_back(&mut conn, &offer);
+    assert_eq!(slot(&conn), settled, "back on its day, still settled");
+
+    actions::release::unschedule(&conn, &release.id).unwrap();
+    assert_eq!(slot(&conn), (None, None));
+    let offer = undo::last(&conn)
+        .unwrap()
+        .expect("the taking off is offered");
+    take_back(&mut conn, &offer);
+    assert_eq!(slot(&conn), settled);
+
+    // Back through the pin and the first booking, to the queue.
+    for _ in 0..2 {
+        let offer = undo::last(&conn).unwrap().unwrap();
+        take_back(&mut conn, &offer);
+    }
+    assert_eq!(slot(&conn), (None, None));
+}
+
+/// A release marked as not out by mistake is out again, on the day it went.
+#[test]
+fn a_mark_taken_off_by_mistake_goes_back_with_its_day() {
+    let (mut conn, profile_id, _work_id) = workspace();
+    let video = fixtures::video(&conn, &profile_id, "Winter road");
+    let release = fixtures::release(&conn, &video.id, "youtube", Some("2026-03-04"));
+    actions::release::mark_released(&conn, &release.id, None, Some("2026-03-04".into()), None)
+        .unwrap();
+    let out = kilna_lib::release::get(&conn, &release.id)
+        .unwrap()
+        .unwrap();
+
+    actions::release::unmark_released(&conn, &release.id).unwrap();
+    let offer = undo::last(&conn).unwrap().expect("offered");
+    take_back(&mut conn, &offer);
+
+    let back = kilna_lib::release::get(&conn, &release.id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        (back.status, back.released_at),
+        (out.status, out.released_at)
+    );
+}
+
+/// Taking back a new draft leaves the work on the text it stood on, and
+/// throwing the current one away moves it to the newest left: until v0.232
+/// both left the work standing on nothing.
+#[test]
+fn a_work_is_never_left_without_its_text() {
+    let (mut conn, _profile_id, work_id) = workspace();
+    let current = |conn: &Connection| version::current_of(conn, &work_id).unwrap();
+    let draft = |conn: &Connection, body: &str| {
+        actions::version::create(
+            conn,
+            &work_id,
+            version::NewVersion {
+                role: "lyrics".into(),
+                body: body.into(),
+                ..version::NewVersion::default()
+            },
+        )
+        .unwrap()
+        .id
+    };
+    let first = draft(&conn, "one");
+    let second = draft(&conn, "two");
+    // The person chose the first, so it is not the newest that must come back.
+    version::stand_on_at(&conn, &work_id, &first, &kilna_lib::time::now()).unwrap();
+    let third = draft(&conn, "three");
+    assert_eq!(current(&conn).as_deref(), Some(third.as_str()));
+
+    let offer = undo::last(&conn).unwrap().unwrap();
+    take_back(&mut conn, &offer);
+    assert_eq!(current(&conn).as_deref(), Some(first.as_str()));
+
+    let entry = actions::trash::discard(&conn, kilna_lib::trash::Entity::Version, &first).unwrap();
+    assert_eq!(current(&conn).as_deref(), Some(second.as_str()));
+    actions::trash::restore(&conn, &entry).unwrap();
+    assert_eq!(
+        current(&conn).as_deref(),
+        Some(first.as_str()),
+        "the text came back without its place"
     );
 }
 
@@ -625,7 +851,7 @@ fn an_irreversible_operation_is_not_offered() {
 fn every_operation_is_undoable_or_says_why_not() {
     // The reason is not read by the code — it is read by whoever runs into this
     // test after adding a kind, which is exactly when it needs to exist.
-    const NOT_UNDOABLE: [(&str, &str); 22] = [
+    const NOT_UNDOABLE: [(&str, &str); 11] = [
         (
             "style.attachReference",
             "it carries a file into the workspace, as `asset.attach` does, and \
@@ -637,53 +863,12 @@ fn every_operation_is_undoable_or_says_why_not() {
              replaced are not one `before` a single operation can hold",
         ),
         (
-            "work.setStatusBatch",
-            "one gesture over many works, each with its own previous status; \
-             taking it back needs a batch inverse, which is its own stage",
-        ),
-        (
-            "work.discardBatch",
-            "as above, and each work has its own trash entry",
-        ),
-        ("release.unscheduleBatch", "as above"),
-        (
-            "release.markReleasedBatch",
-            "as above; each mark is taken back on its own release, where \
-             \"It did not go out\" is",
-        ),
-        (
-            "release.unmarkReleased",
-            "the operation does not carry the link or the day it took away, so \
-             an undo could only put back half of it — see the session of \
-             2026-09-09; it becomes undoable when the operation carries them",
-        ),
-        (
-            "release.schedule",
-            "a slot is taken from the plan the calendar computed; putting the \
-             release back into a queue that has since moved on is a different \
-             question from undoing",
-        ),
-        ("release.unschedule", "as above"),
-        (
-            "release.setSlotPin",
-            "the pin is one click to set again, and the calendar shows it",
-        ),
-        (
-            "score.create",
-            "a score is a snapshot on purpose (ADR 0002) — it is added, never replaced",
-        ),
-        (
             "focusNote.create",
             "the board is a scratch surface; its notes are one click to remove",
         ),
         ("focusNote.update", "as above"),
         ("focusNote.delete", "as above"),
         ("focusNote.reorder", "as above"),
-        (
-            "finding.dismiss",
-            "the board offers `restore_finding` in place, which is the undo",
-        ),
-        ("finding.restore", "as above"),
         (
             "trash.restore",
             "restoring is itself the undo of a deletion; undoing it would be a redo",
@@ -1729,8 +1914,13 @@ fn a_relation_undrawn_comes_back_as_the_same_row() {
         .expect("the same row came back");
     assert_eq!(back, drawn);
 
-    let offer = undo::last(&conn).unwrap();
-    assert!(offer.is_none(), "an undo was offered for an undo");
+    let offer = undo::last(&conn)
+        .unwrap()
+        .expect("the relation is still drawn");
+    assert_eq!(
+        offer.action, "undo.canonLink.create",
+        "an undo was offered for an undo"
+    );
     actions::canon::relate(
         &conn,
         NewCanonLink {
@@ -2096,8 +2286,18 @@ fn a_gesture_of_several_operations_is_taken_back_whole() {
             .any(|entry| entry.entity_id == made.work.id)
     );
     // And what stands last in the log is an undo, which is not offered again:
-    // one press, not a walk back through the gesture.
-    assert!(undo::last(&conn).unwrap().is_none());
+    // one press took the whole gesture, and the next step back is not a part
+    // of it.
+    if let Some(next) = undo::last(&conn).unwrap() {
+        let next = operation::by_id(&conn, &next.operation_id)
+            .unwrap()
+            .unwrap();
+        assert!(
+            next.params.get("id").and_then(|id| id.as_str()) != Some(made.work.id.as_str()),
+            "a part of the gesture just taken back is offered: {}",
+            next.kind
+        );
+    }
     let last = operation::latest(&conn, 1).unwrap().remove(0);
     assert!(last.kind.starts_with(undo::UNDO_PREFIX), "{}", last.kind);
 }

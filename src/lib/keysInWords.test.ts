@@ -62,6 +62,9 @@ describe('a line of the history', () => {
     expect(sentence(line('undo.done', { action: 'undo.gesture.keepProposal' }), t, config)).toBe(
       "Took back keeping the assistant's proposal",
     )
+    expect(
+      sentence(line('undo.doneAbout', { action: 'undo.work.update', name: 'Harbour' }), t, config),
+    ).toBe('Took back an edit to a work - “Harbour”')
   })
 
   it('says a day as a date, and a key the profile no longer knows as itself', () => {

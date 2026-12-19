@@ -267,6 +267,7 @@ const LOOKS: Readonly<Record<string, readonly [JournalTone, LucideIcon]>> = {
 
   'trash.restored': ['dim', RotateCcw],
   'undo.done': ['dim', Undo2],
+  'undo.doneAbout': ['dim', Undo2],
 }
 
 /** The actions with a look of their own - for the test that holds the table

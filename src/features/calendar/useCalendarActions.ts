@@ -16,6 +16,7 @@ import {
 import type { Landing } from '@/lib/api/releases'
 import type { Move, NewRelease, Placement, RepeatFinding, ShiftPlan } from '@/lib/api/types'
 import { announceEdited } from '@/lib/edited'
+import { formatDay } from '@/lib/format'
 import { today } from '@/lib/month'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -117,14 +118,19 @@ export function useCalendarActions({
     }
   }
 
-  /** A release placed: said plainly, or - when it repeats a song out or
-   *  booked near that day - as a warning naming the word, the song and its
-   *  day. It is placed either way; the guard warns and does not refuse. */
-  const landed = (message: string, repeats: readonly RepeatFinding[]) => {
-    const warning = landingWarning(repeats)
-    if (warning === null) say.ok(message)
-    else say.warn(message, warning)
-  }
+  /** A release placed: which one and on what day, with the way back (v0.232)
+   *  - until then "Slot claimed." named neither, and read as a refusal. When
+   *  it repeats a song out or booked near that day, the line warns, naming the
+   *  word, the song and its day. It is placed either way; the guard warns and
+   *  does not refuse. */
+  const landed = (key: string, date: string, repeats: readonly RepeatFinding[]) =>
+    announceEdited({
+      client,
+      message: (title) =>
+        title === '' ? t('toast.releaseSaved') : t(key, { title, date: formatDay(date) }),
+      refresh: [],
+      warning: landingWarning(repeats) ?? undefined,
+    })
 
   const claim = useAppMutation({
     mutationFn: async ({ id, date }: { id: string; date: string }) => {
@@ -133,10 +139,10 @@ export function useCalendarActions({
     },
     failure: 'toast.releaseSaveFailed',
     refresh: REFRESHED,
-    onSuccess: (repeats) => {
+    onSuccess: (repeats, { date }) => {
       onClaimed()
       settle()
-      landed(t('toast.releaseScheduled'), repeats)
+      landed('toast.releaseScheduled', date, repeats)
     },
   })
 
@@ -155,10 +161,10 @@ export function useCalendarActions({
     },
     failure: 'toast.releaseSaveFailed',
     refresh: REFRESHED,
-    onSuccess: (repeats) => {
+    onSuccess: (repeats, { scheduled_at: date }) => {
       onDayFilled()
       settle()
-      landed(t('toast.releaseScheduled'), repeats)
+      landed('toast.releaseScheduled', date ?? '', repeats)
     },
   })
 
@@ -172,10 +178,10 @@ export function useCalendarActions({
     },
     failure: 'toast.releaseSaveFailed',
     refresh: [...REFRESHED, keys.workPlans],
-    onSuccess: (repeats) => {
+    onSuccess: (repeats, { date }) => {
       onDayFilled()
       settle()
-      landed(t('workPlan.planned'), repeats)
+      landed('workPlan.planned', date, repeats)
     },
   })
 
@@ -185,7 +191,7 @@ export function useCalendarActions({
     refresh: REFRESHED,
     onSuccess: () => {
       settle()
-      say.ok(t('toast.releaseReleased'))
+      announceEdited({ client, message: t('toast.releaseReleased'), refresh: [] })
     },
   })
 
@@ -202,9 +208,9 @@ export function useCalendarActions({
     },
     failure: 'toast.releaseSaveFailed',
     refresh: REFRESHED,
-    onSuccess: (repeats) => {
+    onSuccess: (repeats, { date }) => {
       settle()
-      landed(t('toast.releaseMoved'), repeats)
+      landed('toast.releaseMoved', date, repeats)
     },
   })
 
@@ -214,7 +220,12 @@ export function useCalendarActions({
     refresh: REFRESHED,
     onSuccess: () => {
       settle()
-      say.ok(t('toast.releaseUnscheduled'))
+      announceEdited({
+        client,
+        message: (title) =>
+          title === '' ? t('toast.releaseSaved') : t('toast.releaseUnscheduled', { title }),
+        refresh: [],
+      })
     },
   })
 
