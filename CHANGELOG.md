@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.243.0] - 2026-12-19
+
+### Features
+- Take dropped and pasted takes, rename a series, order its trials
+
 ## [0.242.0] - 2026-12-19
 
 ### Features
