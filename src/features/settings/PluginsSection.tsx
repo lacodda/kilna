@@ -198,6 +198,10 @@ function PluginBlock({ plugin, folded }: { plugin: Plugin; folded: boolean }) {
         </dl>
       )}
 
+      {/* The account a plugin works on (v0.240), over its settings: nothing
+          it offers runs until it is signed in. */}
+      <ServiceAccount plugin={plugin} />
+
       {manifest !== null &&
         manifest.settings.length > 0 &&
         // Among several plugins a long form is folded to its heading
@@ -228,7 +232,6 @@ function PluginBlock({ plugin, folded }: { plugin: Plugin; folded: boolean }) {
       {/* The platform it puts releases out on, and the open space's
           account there (v0.224). */}
       <PublisherAccount plugin={plugin} />
-      <ServiceAccount plugin={plugin} />
 
       {/* Where it lies, a press from the clipboard (v0.163). */}
       <Copyable

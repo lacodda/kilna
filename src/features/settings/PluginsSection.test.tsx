@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, within } from '@testing-library/react'
+import type { PluginTarget } from '@/lib/api/plugins'
 import type { Plugin } from '@/lib/api/types'
 import { inLanguage } from '@/lib/pluginWords'
 import { mockBackend, type Backend } from '@/test/backend'
@@ -200,6 +201,18 @@ describe('the plugins in Settings', () => {
       demo.getByText(en.plugins.account.signedInAs.replace('{{account}}', 'dawn')),
     ).toBeVisible()
     expect(demo.getByText('120 credits left')).toBeVisible()
+  })
+
+  it('has words for every place a command may stand', () => {
+    const places: Record<PluginTarget, true> = {
+      release: true,
+      work: true,
+      cuts: true,
+      score: true,
+      cover: true,
+      trial: true,
+    }
+    expect(Object.keys(en.plugins.where).sort()).toEqual(Object.keys(places).sort())
   })
 
   it('says what each is, where its commands stand, and why one cannot run', async () => {

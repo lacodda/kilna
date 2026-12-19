@@ -2483,7 +2483,8 @@
       "work": "in the head of a work",
       "cuts": "on a work’s Cuts tab",
       "score": "on a work’s Score tab",
-      "cover": "On the Cover tab"
+      "cover": "on a work’s Cover tab",
+      "trial": "on an experiment’s trial"
     },
     "settings": "Its settings",
     "backToDefault": "Back to the plugin’s own",
