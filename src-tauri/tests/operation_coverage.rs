@@ -451,8 +451,11 @@ const WRITES_OUTSIDE_A_GESTURE: [(&str, &str); 3] = [
          from, and listening again rebuilds it",
     ),
     (
-        "take",
-        "taking a file into a work (v0.156) moves it on this machine's disk, into a folder          `folder::ensure` makes there - a directory, no row; what it writes to the space goes          through `asset::attach` and `plugin::keep_files`, each a gesture of its own",
+        "carry_in",
+        "taking a file into a work (v0.156), or a take a generator made for it (v0.240), moves it \
+         on this machine's disk, into a folder `folder::ensure` makes there - a directory, no row; \
+         what is written to the space goes through `asset::attach`, `plugin::keep_files` and \
+         `take.keep`, each a gesture of its own",
     ),
 ];
 
