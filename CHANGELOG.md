@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.233.0] - 2026-12-19
+
+### Bug Fixes
+- Give the words the line they are typed on
+
+### Features
+- Make a note or a style by its first words
+
 ## [0.232.0] - 2026-12-19
 
 ### Bug Fixes
