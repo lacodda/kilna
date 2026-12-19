@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.235.0] - 2026-12-19
+
+### Features
+- Draw the works as covers and say when each changed
+
 ## [0.234.0] - 2026-12-19
 
 ### Features
