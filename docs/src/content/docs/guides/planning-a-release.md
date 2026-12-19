@@ -217,6 +217,13 @@ remembered between visits. The arrows walk a month, or a week in the week
 view; **Today** comes back to today, whose date is filled in the accent
 colour.
 
+**Press the month's name to go to any other** (v0.236): the years stand in a
+row, the months under them, each with how many releases it holds - March 2024
+is two presses from anywhere. From the keyboard <kbd>PageUp</kbd> and
+<kbd>PageDown</kbd> turn the month or the week and <kbd>Home</kbd> comes back
+to today, wherever the focus is but in a field; the agenda keeps the first two
+for its own scrolling.
+
 The calendar keeps its place for as long as kilna is open: the month or week
 you left it on, the kind chosen above the grid, the **Planned slots** chip,
 the pane's tab and its search and filters. Go into a work and come back - by
@@ -241,7 +248,8 @@ day. kilna started again opens on today.
   between fold into one line that says how many: _4 days with nothing
   planned · Sep 16 – Sep 19_. A run of [closed days](#time-off) folds into a
   line of its own, by its name, so a gap the plan should fill does not read
-  like days nobody meant to fill. Releases are dropped on a day's heading;
+  like days nobody meant to fill. The month today is in opens at today, with
+  the days behind it above; **Today** brings it back there. Releases are dropped on a day's heading;
   the folded lines are for reading.
 
 Each booked release shows as a chip of one line in its day, in the colour the
@@ -472,7 +480,7 @@ Profile -> The craft -> Planned slots**, beside the rhythm they belong to.
 
 A channel plans its year before a track of it exists. **Plan a period…** in
 the calendar's menu (v0.152) lays out a **month**, a **quarter** or a
-**year** from a month you name, by the profile's rhythm: a rhythm of
+**year** from a month you pick, by the profile's rhythm: a rhythm of
 weekdays gives each month its grid - Tuesdays, Thursdays and Saturdays, the
 weakest day left out of a month with too many, a floating day added for the
 peak of a month with too few - and a rhythm of spacing walks its days apart.

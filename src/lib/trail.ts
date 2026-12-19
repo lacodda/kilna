@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react'
 import { useLocation, useNavigationType, type Location } from 'react-router'
 import { openWorkId } from '@/lib/route'
 
@@ -420,7 +428,27 @@ export function doorTo(screen: string, pathname: string): Door {
  * this as its key, so a fresh start drops whatever it held.
  */
 export function generationOf(screen: string): number {
-  return generations.get(screen) ?? 0
+  return spaces + (generations.get(screen) ?? 0)
+}
+
+/** How many times the window went into another space. */
+let spaces = 0
+
+/**
+ * Into another space (v0.236): what the screens were left with named the rows
+ * of the one behind - a note's address under Notes, a ticked work - so the
+ * rail forgets it and every screen is drawn anew. The screen the window is on
+ * is the one to go to: the same question of the next channel is what a space
+ * is changed for. A work belongs to the list it was opened from.
+ */
+export function leaveSpace(key: string, pathname: string): string {
+  const screen = screenOf(homeOf(key, pathname))
+  lastOf.clear()
+  views.clear()
+  orders.clear()
+  spaces += 1
+  // Spaces are opened from Settings to be worked in, not to be set up.
+  return screen === '' || screen === 'settings' ? '/dashboard' : `/${screen}`
 }
 
 /** Whether the entry was started afresh from the rail. */
@@ -490,10 +518,37 @@ const RESTORING_MS = 2000
  * the reader takes the scroll, or two seconds pass. The row the entry was
  * left by - one carrying `data-goes` with the address it leads to - is then
  * marked `data-left`, and brought into view if it is not.
+ *
+ * A list that reads from somewhere other than its top says where with
+ * `opening`: the row its `start` finds is put at the top when there is no
+ * place to go back to, and again whenever `of` - what the list is of -
+ * changes.
  */
-export function useKeptScroll(name: string): (node: HTMLElement | null) => void {
+export function useKeptScroll(name: string, opening?: Opening): (node: HTMLElement | null) => void {
   const { key } = useLocation()
   const [node, setNode] = useState<HTMLElement | null>(null)
+
+  // Before the place is read below, which writes one down where there is
+  // none.
+  const opened = useRef<{ node: HTMLElement; of: string }>(null)
+  const start = useEffectEvent((box: HTMLElement) => {
+    const row = opening?.start(box)
+    box.scrollTop =
+      row == null
+        ? 0
+        : box.scrollTop + row.getBoundingClientRect().top - box.getBoundingClientRect().top - 8
+  })
+  const of = opening?.of
+  useEffect(() => {
+    if (node === null || of === undefined) return
+    const before = opened.current
+    opened.current = { node, of }
+    if (before?.node === node && before.of === of) return
+    const entry = entryOf(key)
+    const back = entry?.scroll[name] !== undefined || entry?.left !== undefined
+    if (before?.node !== node && back) return
+    start(node)
+  }, [node, of, key, name])
 
   useEffect(() => {
     if (node === null) return
@@ -555,6 +610,14 @@ export function useKeptScroll(name: string): (node: HTMLElement | null) => void 
   }, [node, key, name])
 
   return setNode
+}
+
+/** Where a list is read from when there is no place in it to go back to. */
+interface Opening {
+  /** What the list is of: another month is another list in the same box. */
+  of: string
+  /** The row to put at the top, or nothing for the top itself. */
+  start: (box: HTMLElement) => HTMLElement | null
 }
 
 const TAKING = ['wheel', 'pointerdown', 'keydown', 'touchstart'] as const

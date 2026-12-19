@@ -940,6 +940,16 @@ export function loadFilter(store: SortStore = sessionStorage): CatalogueFilter {
   }
 }
 
+/** Puts every filter down: into another space, whose words may be others. */
+export function forgetFilters(store: Pick<Storage, 'removeItem'> = sessionStorage): void {
+  try {
+    store.removeItem(FILTER_KEY)
+    store.removeItem(COLUMN_FILTERS_KEY)
+  } catch {
+    // Storage blocked: nothing was kept there to forget.
+  }
+}
+
 export function saveFilter(filter: CatalogueFilter, store: SortStore = sessionStorage): void {
   try {
     store.setItem(FILTER_KEY, JSON.stringify(filter))

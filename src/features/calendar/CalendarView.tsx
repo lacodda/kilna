@@ -11,11 +11,13 @@ import type {
   TimeOff,
 } from '@/lib/api/types'
 import { open, save } from '@tauri-apps/plugin-dialog'
+import { CalendarCheck2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { writeTextFile } from '@/lib/api/data'
 import { readPlanImport } from '@/lib/api/releases'
 import { calendarIcs, monthMarkdown } from '@/lib/calendarFiles'
 import { queries } from '@/lib/query/queries'
 import { CarriedLabel } from '@/components/CarriedLabel'
+import { useCommands } from '@/components/ui/commands'
 import { Frame, ListDetail } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { AgendaList } from '@/features/calendar/AgendaList'
@@ -42,6 +44,7 @@ import {
   type CalendarView as View,
 } from '@/lib/calendarPeriod'
 import { comingOut } from '@/lib/comingOut'
+import { formatYearMonth } from '@/lib/format'
 import { publishersOf, queueOf, type Publisher } from '@/lib/publishers'
 import { ghostsOf, shiftGhostsOf, type Ghost } from '@/lib/layout'
 import { addDays, isDay, today } from '@/lib/month'
@@ -287,6 +290,44 @@ export function CalendarView({ onSelect }: Props) {
     actions.claim.mutate({ id, date })
   }
 
+  // Told to the agenda by a count rather than by the day: asked for twice in
+  // one month, today is the same day both times.
+  const [recalled, setRecalled] = useState(0)
+  const toToday = () => {
+    setAnchor(today())
+    setRecalled((times) => times + 1)
+  }
+  // The keys of the month (v0.236). The agenda is a list, and scrolls by
+  // them.
+  const turns = view !== 'agenda'
+  const unit = view === 'week' ? 'Week' : 'Month'
+  useCommands([
+    {
+      id: 'calendar-earlier',
+      label: t(`calendar.previous${unit}`),
+      group: t('nav.calendar'),
+      icon: <ChevronLeft aria-hidden />,
+      keys: turns ? 'PageUp' : undefined,
+      run: () => setAnchor((current) => stepAnchor(view, current, -1)),
+    },
+    {
+      id: 'calendar-later',
+      label: t(`calendar.next${unit}`),
+      group: t('nav.calendar'),
+      icon: <ChevronRight aria-hidden />,
+      keys: turns ? 'PageDown' : undefined,
+      run: () => setAnchor((current) => stepAnchor(view, current, 1)),
+    },
+    {
+      id: 'calendar-today',
+      label: t('calendar.toToday'),
+      group: t('nav.calendar'),
+      icon: <CalendarCheck2 aria-hidden />,
+      keys: 'Home',
+      run: toToday,
+    },
+  ])
+
   const drag = useCalendarDrag({
     onStep: (step) => setAnchor((current) => stepAnchor(view, current, step)),
     onMove: land,
@@ -410,7 +451,9 @@ export function CalendarView({ onSelect }: Props) {
           onGrab: drag.begin,
           over: drag.over,
         }
-        if (view === 'agenda') return <AgendaList days={days} target={drag.target} {...shared} />
+        if (view === 'agenda') {
+          return <AgendaList days={days} recalled={recalled} target={drag.target} {...shared} />
+        }
         return (
           <DayGrid
             view={view}
@@ -443,6 +486,7 @@ export function CalendarView({ onSelect }: Props) {
             }}
             anchor={anchor}
             onAnchorChange={setAnchor}
+            onToday={toToday}
             slots={slots.data ?? []}
             kind={kind}
             onKindChange={setKind}
@@ -573,7 +617,7 @@ export function CalendarView({ onSelect }: Props) {
           open
           onOpenChange={setCheckingMonth}
           subject={{ month: anchor.slice(0, 7) }}
-          title={t('quota.titleMonth', { month: anchor.slice(0, 7) })}
+          title={t('quota.titleMonth', { month: formatYearMonth(anchor.slice(0, 7)) })}
         />
       )}
     </Frame>

@@ -34,6 +34,23 @@ export function keepForSession(name: string, value: unknown): void {
   }
 }
 
+/**
+ * Forgets what the session kept, but for `names` (v0.236): into another space
+ * go the month and how it is looked at, and not the filters, which are words
+ * of the craft behind.
+ */
+export function forgetSession(names: readonly string[]): void {
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith(PREFIX) && !names.includes(key.slice(PREFIX.length))) {
+        sessionStorage.removeItem(key)
+      }
+    }
+  } catch {
+    // Storage blocked: nothing was kept there to forget.
+  }
+}
+
 const PREFIX = 'kilna.lasting.'
 
 export const isString = (value: unknown): value is string => typeof value === 'string'

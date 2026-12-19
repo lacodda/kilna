@@ -60,6 +60,9 @@ export function monthOf(date: string): Month {
   return { year: year ?? 1970, month: month ?? 1 }
 }
 
+/** A month written down, `YYYY-MM`. */
+export const monthKey = ({ year, month }: Month): string => iso(year, month, 1).slice(0, 7)
+
 /** Step a month forward or back, rolling the year over. */
 export function shiftMonth({ year, month }: Month, by: number): Month {
   // `month` is 1-based, so shift into 0-based, add, and come back.

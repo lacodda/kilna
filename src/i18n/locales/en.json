@@ -667,7 +667,10 @@
     "plansSearch": "Find a plan",
     "queueVibe": "Vibe",
     "queueVibeFilter": "Filter by vibe",
-    "editRelease": "Edit the release…"
+    "editRelease": "Edit the release…",
+    "pickMonth": "Any month of any year",
+    "todayHint": "Today (Home)",
+    "toToday": "Calendar: today"
   },
   "releases": {
     "kind": "Place",
@@ -6857,7 +6860,6 @@
     "kind": "Kind of draft",
     "collectionKind": "Collection of a month",
     "noCollection": "No collection",
-    "badMonth": "Give the month as YYYY-MM.",
     "closed": "A day off: passed over",
     "taken": "Taken by «{{title}}»: passed over",
     "floating": "A floating day for the month's peak",
@@ -7740,5 +7742,13 @@
     "keepFailed": "The take could not be kept.",
     "dismissFailed": "The take could not be let go.",
     "onTrial": "Offered by plugins"
+  },
+  "monthPicker": {
+    "year": "Year",
+    "month": "Month",
+    "earlier": "Five years earlier",
+    "later": "Five years later",
+    "holds_one": "{{month}}, {{count}} release",
+    "holds_other": "{{month}}, {{count}} releases"
   }
 }
