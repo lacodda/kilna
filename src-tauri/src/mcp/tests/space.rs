@@ -5,9 +5,7 @@ use super::*;
 #[test]
 fn workspace_gives_the_axes_whole_and_the_skills_without_their_methods() {
     let (conn, _) = workspace();
-    let said: Value =
-        serde_json::from_str(&run_tool(&conn, &claude(), "workspace", &Map::new()).unwrap())
-            .unwrap();
+    let said: Value = read(&conn, "workspace", json!({ "summary": false }));
     let song = said["work_kinds"]
         .as_array()
         .unwrap()
@@ -34,8 +32,7 @@ fn workspace_gives_the_axes_whole_and_the_skills_without_their_methods() {
 #[test]
 fn the_workspace_lists_the_overview_fields() {
     let (conn, _) = workspace();
-    let answer = run_tool(&conn, &claude(), "workspace", &args(json!({}))).unwrap();
-    let answer: Value = serde_json::from_str(&answer).unwrap();
+    let answer = read(&conn, "workspace", json!({ "part": "fields" }));
     assert!(answer["fields"].as_array().is_some_and(|f| !f.is_empty()));
     assert!(answer["fields"][0]["key"].is_string());
 }

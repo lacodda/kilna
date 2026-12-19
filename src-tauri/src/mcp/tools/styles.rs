@@ -5,7 +5,7 @@ use serde_json::{Map, Value, json};
 
 use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, Page, arg, find_work, pretty};
+use crate::mcp::call::{Call, Page, arg, compact, find_work};
 use crate::mcp::deliver::deliver;
 
 /// `styles`: the dictionary a prompt is built from.
@@ -63,7 +63,7 @@ fn read_styles(
                 })
             })
             .collect();
-        return pretty(&json!({ "types": types, "compose": config.compose }));
+        return compact(&json!({ "types": types, "compose": config.compose }));
     }
     let house = crate::phrase::house(conn, profile_id)?;
     let mut rows: Vec<&crate::style_brick::StyleBrick> = all
@@ -116,9 +116,9 @@ fn read_styles(
         .collect();
     // One brick whole, by its id: what a summary is read down to.
     if brick.is_some() {
-        return pretty(&out.into_iter().next());
+        return compact(&out.into_iter().next());
     }
-    pretty(&page.cut("bricks", out))
+    compact(&page.cut("bricks", out))
 }
 
 /// The bricks an agent named for a composed text, by id or exact name - a

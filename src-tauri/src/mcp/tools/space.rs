@@ -2,20 +2,38 @@
 
 use serde_json::{Value, json};
 
-use crate::error::Result;
-use crate::mcp::call::{Call, pretty, required};
+use crate::error::{Error, Result};
+use crate::mcp::call::{Call, arg, compact, lean, required};
 use crate::mcp::skills::guides;
 use crate::search;
 
+/// The pieces of `workspace` that can be read one at a time.
+pub(in crate::mcp) const PARTS: [&str; 12] = [
+    "fields",
+    "marks",
+    "work_kinds",
+    "note_kinds",
+    "style_types",
+    "compose",
+    "boards",
+    "vibe",
+    "short_style",
+    "guides",
+    "stages",
+    "rhythm",
+];
+
 /// `workspace`: the space served and the craft's vocabulary in it, per kind
-/// of work - what every other tool speaks in.
+/// of work - what every other tool speaks in. An outline of keys unless a
+/// piece is asked for (v0.238): the whole is read first in every session, and
+/// was a hundred thousand characters of it.
 pub(super) fn workspace(call: &Call) -> Result<String> {
     let Call {
         conn,
         session,
         profile,
         config,
-        ..
+        args,
     } = *call;
     let works: i64 = conn.query_row(
         "SELECT count(*) FROM work WHERE profile_id = ?1",
@@ -91,7 +109,7 @@ pub(super) fn workspace(call: &Call) -> Result<String> {
             said
         })
         .collect();
-    pretty(&json!({
+    let whole = json!({
         "space": session.space,
         "profile": { "key": profile.key, "name": profile.name, "description": profile.description },
         "works": works,
@@ -109,7 +127,115 @@ pub(super) fn workspace(call: &Call) -> Result<String> {
         // The skills of the profile, without their methods: what
         // `guide` opens one by one (FR-17).
         "guides": guides(config, None, None),
-    }))
+        "marks": config.marks,
+        "stages": config.stages(),
+        "rhythm": config.rhythm,
+    });
+    if let Some(wanted) = arg(args, "kind") {
+        return match listed(&whole["work_kinds"])
+            .iter()
+            .find(|kind| kind["key"] == wanted)
+        {
+            Some(kind) => compact(kind),
+            None => Err(Error::refused("mcp.unknownValue")
+                .param("field", "kind")
+                .param("value", wanted)
+                .param("known", keys(&whole["work_kinds"]).join(", "))),
+        };
+    }
+    if let Some(wanted) = arg(args, "part") {
+        if !PARTS.contains(&wanted) {
+            return Err(Error::refused("mcp.unknownValue")
+                .param("field", "part")
+                .param("value", wanted)
+                .param("known", PARTS.join(", ")));
+        }
+        return compact(&json!({ wanted: whole[wanted] }));
+    }
+    if args.get("summary").and_then(Value::as_bool) == Some(false) {
+        return compact(&whole);
+    }
+    compact(&outline(&whole))
+}
+
+fn listed(value: &Value) -> &[Value] {
+    value.as_array().map_or(&[], Vec::as_slice)
+}
+
+/// The keys of a list of entries, in its order.
+fn keys(value: &Value) -> Vec<&str> {
+    listed(value)
+        .iter()
+        .filter_map(|one| one["key"].as_str())
+        .collect()
+}
+
+/// The workspace by its keys: what each thing is called to every other tool,
+/// and what a kind of work can do.
+fn outline(whole: &Value) -> Value {
+    let kinds: Vec<Value> = listed(&whole["work_kinds"])
+        .iter()
+        .map(|kind| {
+            let doors: Vec<Value> = listed(&kind["release_kinds"])
+                .iter()
+                .map(|door| {
+                    json!({
+                        "key": door["key"], "cover_format": door["cover_format"],
+                        "fields": keys(&door["fields"]),
+                    })
+                })
+                .collect();
+            lean(json!({
+                "key": kind["key"],
+                "version_roles": keys(&kind["version_roles"]),
+                "axes": keys(&kind["axes"]),
+                "tiers": keys(&kind["tiers"]),
+                "statuses": keys(&kind["statuses"]),
+                "release_kinds": doors,
+                "goes_out": kind["goes_out"],
+                "shot_types": keys(&kind["shot_types"]),
+                "layers": keys(&kind["layers"]),
+                "scene_blocks": keys(&kind["scene_blocks"]),
+                "cover": kind["cover"],
+                "frame": kind["frame"],
+                "lab": kind["lab"],
+                "conception": kind["conception"],
+            }))
+        })
+        .collect();
+    let boards: Vec<Value> = listed(&whole["boards"])
+        .iter()
+        .map(|board| json!({ "key": board["key"], "cards": keys(&board["cards"]) }))
+        .collect();
+    let composed: Vec<Value> = listed(&whole["compose"])
+        .iter()
+        .map(|one| json!({ "key": one["key"], "role": one["role"], "kinds": one["kinds"] }))
+        .collect();
+    json!({
+        "space": whole["space"],
+        "profile": whole["profile"],
+        "works": whole["works"],
+        "fields": keys(&whole["fields"]),
+        "marks": keys(&whole["marks"]),
+        "stages": listed(&whole["stages"]).iter().map(|stage| &stage["percent"]).collect::<Vec<_>>(),
+        "rhythm": whole["rhythm"],
+        "work_kinds": kinds,
+        "note_kinds": keys(&whole["note_kinds"]),
+        "style_types": keys(&whole["style_types"]),
+        "compose": composed,
+        "boards": boards,
+        "vibe": {
+            "moods": keys(&whole["vibe"]["moods"]),
+            "characters": keys(&whole["vibe"]["characters"]),
+            "complexities": keys(&whole["vibe"]["complexities"]),
+        },
+        "short_style": { "variants": keys(&whole["short_style"]["variants"]) },
+        "guides": keys(&whole["guides"]),
+        "whole": format!(
+            "These are keys. What each means: `kind` reads one kind of work whole, `part` one of {}.",
+            PARTS.join(", ")
+        ),
+    })
 }
 
 /// The style types of the dictionary that are not retired, as an agent reads
@@ -138,5 +264,5 @@ pub(super) fn search(call: &Call) -> Result<String> {
         args,
         ..
     } = *call;
-    pretty(&search::find(conn, &profile.id, required(args, "query")?)?)
+    compact(&search::find(conn, &profile.id, required(args, "query")?)?)
 }

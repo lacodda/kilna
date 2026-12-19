@@ -4,7 +4,7 @@
 use rusqlite::Connection;
 use serde_json::{Value, json};
 
-use super::call::{Call, active, arg, find_work, pretty};
+use super::call::{Call, active, arg, compact, find_work};
 use super::{Failure, INVALID_PARAMS};
 use crate::error::{Error, Result};
 
@@ -355,7 +355,7 @@ pub(super) fn guide(call: &Call) -> Result<String> {
     let kind = arg(args, "kind");
     let scope = arg(args, "scope");
     match arg(args, "skill") {
-        None => pretty(&json!({ "guides": guides(config, kind, scope) })),
+        None => compact(&json!({ "guides": guides(config, kind, scope) })),
         Some(key) => {
             let skill = config
                 .prompts
@@ -397,7 +397,7 @@ pub(super) fn guide(call: &Call) -> Result<String> {
                     "short": crate::short::sheet(call.conn, &found.id)?,
                 });
             }
-            pretty(&document)
+            compact(&document)
         }
     }
 }

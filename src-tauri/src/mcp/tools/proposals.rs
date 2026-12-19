@@ -4,7 +4,7 @@ use serde_json::{Map, Value, json};
 
 use crate::assistant::apply::{self, DISMISSED, Sent};
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, Page, arg, find_work, pretty};
+use crate::mcp::call::{Call, Page, arg, compact, find_work};
 use crate::mcp::deliver::UNNAMED_CLIENT;
 
 /// The states a proposal is in, as the tool names them.
@@ -43,7 +43,7 @@ pub(super) fn proposals(call: &Call) -> Result<String> {
         .collect();
     let mut out = page.cut("proposals", entries);
     out.insert("client".into(), json!(client));
-    pretty(&out)
+    compact(&out)
 }
 
 /// Whether a proposal is on a work: its chat is, or an item of its batch.

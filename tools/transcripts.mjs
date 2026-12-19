@@ -167,6 +167,15 @@ class Server {
   }
 }
 
+/// An answer is one line of JSON, and a page is read by people.
+function laidOut(text) {
+  try {
+    return JSON.stringify(JSON.parse(text), null, 2)
+  } catch {
+    return text
+  }
+}
+
 function cut(text, lines) {
   const all = text.replace(/\s+$/, '').split('\n')
   if (!lines || all.length <= lines) return all
@@ -193,7 +202,7 @@ async function take(pages) {
           const text = await server
             .call(mark.tool, mark.args)
             .catch((cause) => fail(`${mark.where}: ${cause.message}`))
-          block = cut(text, mark.lines)
+          block = cut(laidOut(text), mark.lines)
         }
         page.lines.splice(mark.opens + 1, mark.closes - mark.opens - 1, ...block)
         written++

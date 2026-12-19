@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 use crate::assistant::proposal::{self, PackagedVersion, Proposal};
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, Page, arg, find_work, pretty, required};
+use crate::mcp::call::{Call, Page, arg, compact, find_work, lean, required};
 use crate::mcp::deliver::deliver;
 use crate::work;
 use crate::{profile, release};
@@ -22,24 +22,41 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
         config,
         args,
     } = *call;
-    let from = arg(args, "from").map(str::to_owned);
+    let (from, to) = days_named(args)?;
+    let from = from.map(|day| day.to_string());
+    let to = to.map(|day| day.to_string());
+    let within = |at: &str| {
+        from.as_deref().is_none_or(|day| at >= day) && to.as_deref().is_none_or(|day| at <= day)
+    };
     let releases: Vec<release::ScheduledRelease> = release::calendar(conn, &profile.id)?
         .into_iter()
-        .filter(|r| {
-            from.as_deref().is_none_or(|day| {
-                r.release
-                    .scheduled_at
-                    .as_deref()
-                    .is_some_and(|at| at >= day)
-            })
-        })
+        .filter(|r| r.release.scheduled_at.as_deref().is_some_and(within))
         .collect();
+    let page = Page::short(args, 100);
+    let lines = releases
+        .iter()
+        .map(|one| {
+            if page.summary {
+                Ok(told_short(one))
+            } else {
+                serde_json::to_value(one)
+            }
+        })
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    let mut answer = page.cut("releases", lines);
+    // What stands beside the releases is read once, with the first of them.
+    if page.offset > 0 {
+        return compact(&answer);
+    }
     // A span still running on `from` is part of what lies ahead.
     let closed: Vec<crate::time_off::TimeOff> = crate::time_off::list(conn, &profile.id)?
         .into_iter()
         .filter(|span| {
             from.as_deref()
                 .is_none_or(|day| span.ends_on.as_str() >= day)
+                && to
+                    .as_deref()
+                    .is_none_or(|day| span.starts_on.as_str() <= day)
         })
         .collect();
     // The planned slots (v0.138): a work meant for a day before
@@ -47,10 +64,7 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
     let window = config.plan_window();
     let mut plans = Vec::new();
     for plan in crate::work_plan::open(conn, &profile.id, window)? {
-        if from
-            .as_deref()
-            .is_some_and(|day| plan.scheduled_at.as_str() < day)
-        {
+        if !within(plan.scheduled_at.as_str()) {
             continue;
         }
         let Some(work) = work::get(conn, &plan.work_id)? else {
@@ -89,12 +103,9 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
     // dashboard's "What worked", for an agent planning the next month. Each
     // value says how many works it rests on, so two is weighed as two.
     let worked = crate::analytics::what_worked(conn, config, &profile.id)?;
-    let mut answer = json!({
-        "releases": releases,
-        "closed": closed,
-        "work_plans": plans,
-        "what_worked": worked,
-    });
+    answer.insert("closed".into(), serde_json::to_value(closed)?);
+    answer.insert("work_plans".into(), Value::Array(plans));
+    answer.insert("what_worked".into(), serde_json::to_value(worked)?);
     if let Some(wanted) = wanted {
         let neighbours = session
             .space
@@ -111,10 +122,44 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
             found.extend(read.dated);
             queued.extend(read.queued);
         }
-        answer["cross_spaces"] = Value::Array(found);
-        answer["cross_spaces_queue"] = Value::Array(queued);
+        answer.insert("cross_spaces".into(), Value::Array(found));
+        answer.insert("cross_spaces_queue".into(), Value::Array(queued));
     }
-    pretty(&answer)
+    compact(&answer)
+}
+
+/// A release as `calendar` tells it unless asked for the whole (v0.238): what
+/// it is, when, where it went, and what it still lacks. The texts it goes out
+/// under were most of the answer - half a million characters of a year - and
+/// a plan is made without them. The names are the whole release's, so a
+/// reader of one reads the other.
+fn told_short(one: &release::ScheduledRelease) -> Value {
+    use crate::readiness::Need;
+    let planned = &one.release;
+    let missing: Vec<String> = if planned.released_at.is_some() {
+        Vec::new()
+    } else {
+        one.readiness
+            .checks
+            .iter()
+            .filter(|check| !check.done)
+            .map(|check| match &check.need {
+                Need::Role { key } => format!("text: {key}"),
+                Need::Score => "score".into(),
+                Need::Cover => "cover".into(),
+                Need::Field { key } => format!("field: {key}"),
+            })
+            .collect()
+    };
+    lean(json!({
+        "id": planned.id, "kind": planned.kind, "status": planned.status,
+        "work_id": planned.work_id, "work_title": one.work_title, "work_kind": one.work_kind,
+        "scheduled_at": planned.scheduled_at, "hour": one.hour,
+        "slot_pinned_at": planned.slot_pinned_at,
+        "released_at": planned.released_at, "url": planned.url,
+        "total": one.total, "tier": one.tier,
+        "missing": missing,
+    }))
 }
 
 /// `outgoing`: what goes out over a span of days (v0.188, ADR 0108) - each
@@ -211,7 +256,7 @@ pub(super) fn outgoing(call: &Call) -> Result<String> {
         answer.insert("to".into(), json!(to));
     }
     answer.insert("skipped".into(), serde_json::to_value(&pack.skipped)?);
-    pretty(&answer)
+    compact(&answer)
 }
 
 /// Today on the rhythm's clock, the day a channel lives by; on this
@@ -232,6 +277,25 @@ fn span(
     args: &serde_json::Map<String, Value>,
     today: jiff::civil::Date,
 ) -> Result<(String, String)> {
+    let (from, to) = days_named(args)?;
+    let from = from.unwrap_or(today);
+    let to = match to {
+        Some(to) => to,
+        None => from.checked_add(jiff::Span::new().days(30)).map_err(|_| {
+            Error::refused("mcp.badDay")
+                .param("key", "from")
+                .param("value", from.to_string())
+        })?,
+    };
+    forwards(from, to)?;
+    Ok((from.to_string(), to.to_string()))
+}
+
+/// The days a call names: `from` and `to`, either left out, or the first and
+/// the last of a `month`.
+fn days_named(
+    args: &serde_json::Map<String, Value>,
+) -> Result<(Option<jiff::civil::Date>, Option<jiff::civil::Date>)> {
     let day = |key: &str| -> Result<Option<jiff::civil::Date>> {
         arg(args, key)
             .map(|value| {
@@ -252,23 +316,22 @@ fn span(
             .ok()
             .filter(|_| month.len() == 7)
             .ok_or_else(|| Error::refused("mcp.badMonth").param("value", month))?;
-        return Ok((first.to_string(), first.last_of_month().to_string()));
+        return Ok((Some(first), Some(first.last_of_month())));
     }
-    let from = day("from")?.unwrap_or(today);
-    let to = match day("to")? {
-        Some(to) => to,
-        None => from.checked_add(jiff::Span::new().days(30)).map_err(|_| {
-            Error::refused("mcp.badDay")
-                .param("key", "from")
-                .param("value", from.to_string())
-        })?,
-    };
+    let (from, to) = (day("from")?, day("to")?);
+    if let (Some(from), Some(to)) = (from, to) {
+        forwards(from, to)?;
+    }
+    Ok((from, to))
+}
+
+fn forwards(from: jiff::civil::Date, to: jiff::civil::Date) -> Result<()> {
     if to < from {
         return Err(Error::refused("mcp.backwardsSpan")
             .param("from", from.to_string())
             .param("to", to.to_string()));
     }
-    Ok((from.to_string(), to.to_string()))
+    Ok(())
 }
 
 /// The most works of one neighbour's queue `calendar` names, strongest first:
@@ -390,7 +453,7 @@ pub(super) fn quotas(call: &Call) -> Result<String> {
         collection_id,
         month: arg(args, "month").map(str::to_owned),
     };
-    pretty(&crate::canon::quota::check(conn, &subject)?)
+    compact(&crate::canon::quota::check(conn, &subject)?)
 }
 
 /// `propose_batch_prompts`: a month's drafts written in one pass, as one
@@ -567,6 +630,28 @@ pub(super) fn propose_release(call: &Call) -> Result<String> {
         .get("fields")
         .cloned()
         .ok_or_else(|| Error::refused("mcp.missingArg").param("key", "fields"))?;
+    let known = declared
+        .iter()
+        .map(|field| field.key.as_str())
+        .collect::<Vec<_>>()
+        .join(", ");
+    // None of them its kind's: the ones it has, rather than "nothing was
+    // filled" (v0.238) - `name` for `title` is found in one call.
+    if let Some(given) = raw.as_object()
+        && !given.is_empty()
+        && !given
+            .keys()
+            .any(|key| declared.iter().any(|field| field.key == *key))
+    {
+        return Err(Error::refused("mcp.releaseFieldsUnknown")
+            .param("title", found.title.clone())
+            .param("kind", chosen.kind.clone())
+            .param(
+                "given",
+                given.keys().cloned().collect::<Vec<_>>().join(", "),
+            )
+            .param("known", known));
+    }
     let proposal = proposal::release_from_value(&json!({ "fields": raw }), &chosen.id, &declared)
         .map_err(|why| Error::refused("mcp.releaseFieldsUnread").param("why", why))?;
     let proposal = crate::release_meta::public(conn, proposal)?;
@@ -603,7 +688,7 @@ pub(super) fn propose_release(call: &Call) -> Result<String> {
     );
     if !left.is_empty() {
         said.push_str(&format!(
-            " Left out, as the kind of release has no such field: {}.",
+            " Left out, as the kind of release has no such field: {}; its fields are {known}.",
             left.join(", ")
         ));
     }

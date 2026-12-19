@@ -5,7 +5,7 @@ use serde_json::{Map, Value, json};
 use crate::assistant::apply;
 use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, arg, pretty};
+use crate::mcp::call::{Call, arg, compact};
 use crate::mcp::deliver::deliver;
 use crate::profile::piece::{self, ProfileChange};
 use crate::speech::Speech;
@@ -23,12 +23,12 @@ pub(super) fn profile(call: &Call) -> Result<String> {
     } = *call;
     let document = serde_json::to_value(config)?;
     match arg(args, "path") {
-        Some(path) => pretty(&json!({
+        Some(path) => compact(&json!({
             "profile": profile.name,
             "path": piece::steps(path)?.join("/"),
             "value": piece::read(&document, path)?,
         })),
-        None => pretty(&json!({
+        None => compact(&json!({
             "profile": profile.name,
             "outline": outline(&document),
         })),

@@ -1398,11 +1398,36 @@ fn one_line(text: &str) -> String {
 /// Everything an idea may choose from, with the names to choose it by: the
 /// `{choices}` of an action about a cover.
 pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
+    let whole: String = choices(conn, work)?
+        .into_iter()
+        .map(|part| part.text)
+        .collect();
+    Ok(whole.trim().to_owned())
+}
+
+/// A stretch of what an idea chooses from.
+pub struct Choices {
+    /// The key of an idea a list of the dictionary fills, and how many bricks
+    /// it holds; none for what is read whole, whatever is chosen.
+    pub list: Option<(String, usize)>,
+    pub text: String,
+}
+
+/// [`choices_sheet`] in its parts (v0.238): nine tenths of it are the lists of
+/// the dictionary, and an agent outside the window takes those by name.
+pub fn choices(conn: &Connection, work: &Work) -> Result<Vec<Choices>> {
     let config = crate::profile::config_for(conn, &work.profile_id)?;
     let names = Names::read(conn, &work.profile_id, &config)?;
     let channel = Channel::read(conn, &work.profile_id, &config)?;
     let formats = super::read::formats_of(conn, &config, work)?;
+    let mut parts: Vec<Choices> = Vec::new();
     let mut out = String::new();
+    let close = |parts: &mut Vec<Choices>, out: &mut String, list: Option<(String, usize)>| {
+        let text = std::mem::take(out);
+        if !text.is_empty() {
+            parts.push(Choices { list, text });
+        }
+    };
 
     if !formats.is_empty() {
         let shapes: Vec<String> = formats
@@ -1463,6 +1488,8 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
             .style_type(place)
             .map(|kind| kind.label.as_str().to_owned())
             .unwrap_or_else(|| place.to_owned());
+        close(&mut parts, &mut out, None);
+        let count = bricks.len();
         out.push_str(&format!(
             "\n{label} (`layers.{place}`) - a layer above the style:\n"
         ));
@@ -1478,6 +1505,11 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
             out.push_str(&line);
             out.push('\n');
         }
+        close(
+            &mut parts,
+            &mut out,
+            Some((format!("layers.{place}"), count)),
+        );
     }
 
     let house = &channel.house_styles;
@@ -1518,6 +1550,8 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
             continue;
         }
         bricks.sort_by_key(|brick| !house.contains(&brick.id));
+        close(&mut parts, &mut out, None);
+        let count = bricks.len();
         out.push_str(&format!("\n{heading}:\n"));
         for brick in bricks {
             let mut line = format!("- `{}` {}", brick.id, brick.name);
@@ -1547,6 +1581,7 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
             out.push_str(&line);
             out.push('\n');
         }
+        close(&mut parts, &mut out, Some((key.to_owned(), count)));
     }
 
     if !channel.palette.is_empty() {
@@ -1630,7 +1665,8 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
             out.push_str(&format!("- {}\n", one_line(ban)));
         }
     }
-    Ok(out.trim().to_owned())
+    close(&mut parts, &mut out, None);
+    Ok(parts)
 }
 
 /// A word of the frame as the code spells it: `emblemRight`.

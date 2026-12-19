@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use crate::assistant::apply;
 use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, Page, arg, find_work, length_of, pretty, required};
+use crate::mcp::call::{Call, Page, arg, compact, find_work, length_of, required};
 use crate::mcp::deliver::deliver;
 use crate::speech::Speech;
 
@@ -66,7 +66,7 @@ pub(super) fn trials(call: &Call) -> Result<String> {
             .into_iter()
             .next()
             .ok_or_else(|| Error::refused("mcp.unknownTrial").param("trial", id))?;
-        return pretty(&whole);
+        return compact(&whole);
     }
     let mut answer = page.cut("trials", trials);
     answer.insert("work".into(), json!(found.id));
@@ -83,7 +83,7 @@ pub(super) fn trials(call: &Call) -> Result<String> {
             serde_json::to_value(crate::lab::answer::choices_sheet(conn, &found)?)?,
         );
     }
-    pretty(&answer)
+    compact(&answer)
 }
 
 /// `propose_trials`: trials for an experiment's board.

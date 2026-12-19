@@ -6,7 +6,7 @@ use serde_json::{Map, Value, json};
 use crate::assistant::apply;
 use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, Page, arg, find_work, pretty};
+use crate::mcp::call::{Call, Page, arg, compact, find_work};
 use crate::mcp::deliver::deliver;
 use crate::mcp::schema::section_schema;
 use crate::profile::config::SectionShape;
@@ -65,7 +65,7 @@ fn read_canon(
                 })
             })
             .collect::<Vec<_>>();
-        return pretty(&Page::of(args, 200).cut("facts", facts));
+        return compact(&Page::of(args, 200).cut("facts", facts));
     }
 
     if let Some(query) = arg(args, "query") {
@@ -82,7 +82,7 @@ fn read_canon(
                 "source": one.source,
             }));
         }
-        return pretty(&Page::of(args, 100).cut("facts", hits));
+        return compact(&Page::of(args, 100).cut("facts", hits));
     }
 
     if let Some(card) = card {
@@ -106,7 +106,7 @@ fn read_canon(
                         .collect()
                 })
                 .unwrap_or_default();
-            return pretty(&json!({
+            return compact(&json!({
                 "id": seen.card.id, "kind": seen.card.kind, "title": seen.card.title,
                 "aliases": seen.card.aliases, "layer": seen.card.layer,
                 "lives_at_work": seen.card.work_id, "note": seen.card.body,
@@ -170,7 +170,7 @@ fn read_canon(
                 "This card is not seen through that lens: publicly it does not exist.".into(),
             );
         }
-        return pretty(&json!({
+        return compact(&json!({
             "id": seen.card.id, "kind": seen.card.kind, "title": seen.card.title,
             "aliases": seen.card.aliases, "layer": seen.card.layer,
             "lives_at_work": seen.card.work_id, "note": seen.card.body,
@@ -215,7 +215,7 @@ fn read_canon(
             "root_card_id".into(),
             json!(root.map(|card| card.id.clone())),
         );
-        return pretty(&answer);
+        return compact(&answer);
     }
     // Whether the space has its passport, and what each shape of section
     // carries beside an entry's words (v0.144).
@@ -266,7 +266,7 @@ fn read_canon(
     if let Some(object) = answer.as_object_mut() {
         object.extend(listed);
     }
-    pretty(&answer)
+    compact(&answer)
 }
 
 /// `propose_canon`: cards, facts, relations, pictures and descriptions for

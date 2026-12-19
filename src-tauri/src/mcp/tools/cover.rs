@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use crate::assistant::apply;
 use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, arg, find_work, pretty, required};
+use crate::mcp::call::{Call, arg, compact, find_work, lean, required};
 use crate::mcp::deliver::deliver;
 use crate::speech::Speech;
 
@@ -23,6 +23,39 @@ pub(super) fn cover(call: &Call) -> Result<String> {
     if !config.vocabulary(&found.kind).cover {
         return Err(Error::refused("idea.noCover").param("title", found.title.clone()));
     }
+    let choices = crate::cover::idea::choices(conn, &found)?;
+    let lists: serde_json::Map<String, Value> = choices
+        .iter()
+        .filter_map(|part| {
+            let (name, count) = part.list.as_ref()?;
+            Some((name.clone(), json!(count)))
+        })
+        .collect();
+    if let Some(wanted) = args.get("choices").and_then(Value::as_array) {
+        let wanted: Vec<&str> = wanted.iter().filter_map(Value::as_str).collect();
+        if let Some(unknown) = wanted.iter().find(|name| !lists.contains_key(**name)) {
+            return Err(Error::refused("mcp.unknownValue")
+                .param("field", "choices")
+                .param("value", *unknown)
+                .param(
+                    "known",
+                    lists.keys().cloned().collect::<Vec<_>>().join(", "),
+                ));
+        }
+        let read: String = choices
+            .iter()
+            .filter(|part| {
+                part.list
+                    .as_ref()
+                    .is_some_and(|(name, _)| wanted.contains(&name.as_str()))
+            })
+            .map(|part| part.text.as_str())
+            .collect();
+        return compact(&json!({
+            "work": found.id, "title": found.title, "choices": read.trim(),
+        }));
+    }
+    let short = args.get("summary").and_then(Value::as_bool) != Some(false);
     let board = crate::cover::idea::board(conn, &found.id)?;
     let ideas: Vec<Value> = board
         .ideas
@@ -40,7 +73,7 @@ pub(super) fn cover(call: &Call) -> Result<String> {
                 "mark": idea_mark(&card.idea.concept.mark),
                 // The proposal it came with; the ideas of one share it.
                 "proposal": card.idea.proposal_message_id,
-                "concept": card.idea.concept,
+                "concept": told(&card.idea.concept, short),
             })
         })
         .collect();
@@ -52,19 +85,38 @@ pub(super) fn cover(call: &Call) -> Result<String> {
                 "work": sibling.work_id,
                 "title": sibling.title,
                 "kind": sibling.kind,
-                "concept": sibling.concept,
+                "concept": told(&sibling.concept, short),
             })
         })
         .collect();
-    pretty(&json!({
+    let sheet: String = choices
+        .iter()
+        .filter(|part| !short || part.list.is_none())
+        .map(|part| part.text.as_str())
+        .collect();
+    let mut answer = json!({
         "work": found.id,
         "title": found.title,
         "format": board.format,
         "cover": found.cover,
         "ideas": ideas,
         "siblings": siblings,
-        "choices": crate::cover::idea::choices_sheet(conn, &found)?,
-    }))
+        "choices": sheet.trim(),
+    });
+    if short {
+        answer["cover"] = lean(answer["cover"].take());
+        answer["lists"] = Value::Object(lists);
+    }
+    compact(&answer)
+}
+
+/// A concept beside others: whole, or by what it says and what it shows.
+fn told(concept: &crate::cover::Cover, short: bool) -> Value {
+    if short {
+        lean(json!({ "idea": concept.idea, "scene": concept.scene }))
+    } else {
+        json!(concept)
+    }
 }
 
 /// An idea's mark as `propose_cover` names it: a variant, `none`, or nothing

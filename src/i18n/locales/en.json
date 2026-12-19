@@ -4473,7 +4473,14 @@
       "rolesNotArray": "`roles` is a list of version roles, by key.",
       "unknownTextRole": "The works named have no role “{{role}}”; their roles are {{known}}.",
       "everyOrSpan": "`every` reads every release of the space: give it without `from`, `to` or `month`.",
-      "tagsNotArray": "`tags` is a list of tags, each a word or a phrase: the notes carrying every one of them."
+      "tagsNotArray": "`tags` is a list of tags, each a word or a phrase: the notes carrying every one of them.",
+      "unknownWorkNear": "No work with id or title “{{named}}”; the nearest are {{near}}.",
+      "unknownArg": "`{{tool}}` takes no {{given}}. It takes: {{takes}}.",
+      "unknownValue": "No {{field}} “{{value}}” here; there are: {{known}}.",
+      "releasedNotHere": "`released:` narrows in the window; here `calendar` with `from`, `to` or `month` reads what went out when.",
+      "badPeriod": "“{{value}}” is not a time a cover changed at: give a year, a month or a day - 2026, 2026-12, 2026-12-19.",
+      "releaseFieldsUnknown": "The {{kind}} release of “{{title}}” has no field {{given}}; its fields are {{known}}.",
+      "batchItemKey": "An item holds `tool` and `args` - {\"tool\": \"propose_note\", \"args\": {…}} - and not `{{key}}`."
     },
     "note": {
       "promoteNeedsTitle": "A work needs a title.",
