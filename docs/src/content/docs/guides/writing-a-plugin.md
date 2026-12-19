@@ -365,6 +365,9 @@ Both answer with `account` - the name the window says - and, if you like, a
 reads as signed out. A sign-in may take ten minutes, a check two; a command run
 while signed out should say so in its `error`, and where to sign in.
 
+[`kilna-plugin-suno`](https://github.com/lacodda/kilna-plugin-suno) is the one
+to read for this and for the takes below.
+
 A plugin that puts releases out says the two under `publish` instead - see
 [Putting releases out](#putting-releases-out).
 

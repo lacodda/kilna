@@ -852,6 +852,12 @@ The takes go to the [trash](/kilna/guides/the-trash/) with their work and come
 back with it. On an [experiment's](/kilna/guides/the-lab/) board a generator
 offers its takes on a trial instead.
 
+For Suno there is
+[`kilna-plugin-suno`](https://github.com/lacodda/kilna-plugin-suno) (v0.240):
+sign in to your account under **Settings → Plugins**, and **Make takes in
+Suno** on a song's Overview sends its style and lyrics, offers the two songs
+Suno makes, and downloads the one you keep.
+
 See [ADR 0130](https://github.com/lacodda/kilna/blob/main/docs/adr/0130-a-take-waits-where-it-was-offered.md).
 
 ## Waiting for a file
