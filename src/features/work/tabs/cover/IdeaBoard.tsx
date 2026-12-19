@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
 import { Eye, Sparkles } from 'lucide-react'
 import { fileSrc } from '@/lib/api/assets'
-import { applyProposal, dismissProposal } from '@/lib/api/assistant'
 import {
   addOwnIdea,
   deleteIdea,
@@ -27,7 +25,6 @@ import {
   type BoardFilter,
 } from '@/lib/ideas'
 import { keys } from '@/lib/query/keys'
-import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
@@ -37,6 +34,7 @@ import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
 import { Scroll } from '@/components/Scroll'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
+import { WaitingStrip } from '@/features/assistant/WaitingStrip'
 import { IdeaCard, IdeaSkeleton } from '@/features/work/tabs/cover/IdeaCard'
 import { RewordDialog } from '@/features/work/tabs/cover/RewordDialog'
 import { clockOf, useCoverIdeas } from '@/features/work/tabs/cover/useCoverIdeas'
@@ -147,7 +145,13 @@ export function IdeaBoard({ work, board, onTaken }: Props) {
         />
       )}
       {rewording !== null && <RewordDialog idea={rewording} onClose={() => setRewording(null)} />}
-      <AgentIdeas workId={work.id} />
+      <WaitingStrip
+        workId={work.id}
+        kind="coverIdeas"
+        title={(client) => t('ideas.agent', { client })}
+        putFailed="ideas.putFailed"
+        refresh={keys.coverBoard(work.id)}
+      />
 
       <section
         aria-label={t('ideas.composer')}
@@ -312,78 +316,5 @@ export function IdeaBoard({ work, board, onTaken }: Props) {
         </div>
       </Scroll>
     </div>
-  )
-}
-
-/**
- * Ideas an agent proposed for this board from outside the window: they wait
- * here, above the cards, until the person puts them on the board or turns
- * them down - an agent only ever proposes (ADR 0018).
- */
-function AgentIdeas({ workId }: { workId: string }) {
-  const { t } = useTranslation()
-  // Asked afresh whenever the board is opened, and every half minute while it
-  // is, as the bell asks: an agent proposes from another process, and the
-  // window hears of it only by asking - a cached "nothing" hid ideas an agent
-  // had just proposed (found by the live run of v0.89).
-  const pending = useQuery({
-    ...queries.pendingProposals(),
-    staleTime: 0,
-    refetchInterval: 30_000,
-  })
-  const waiting = (pending.data ?? []).filter(
-    (one) => one.kind === 'coverIdeas' && one.work_id === workId,
-  )
-  const refresh = [keys.coverBoard(workId), keys.pendingProposals, keys.transcripts]
-  const put = useAppMutation({
-    mutationFn: (messageId: string) => applyProposal(messageId),
-    failure: 'ideas.putFailed',
-    refresh,
-  })
-  const dismiss = useAppMutation({
-    mutationFn: (messageId: string) => dismissProposal(messageId),
-    failure: 'assistant.dismissFailed',
-    refresh,
-  })
-  if (waiting.length === 0) return null
-  return (
-    <ul className="flex shrink-0 flex-col gap-1.5">
-      {waiting.map((one) => (
-        <li
-          key={one.message_id}
-          className="flex flex-wrap items-center gap-2 rounded-lg bg-info-soft px-3 py-1.5 text-xs text-info"
-        >
-          <b className="font-semibold">
-            {t('ideas.agent', { client: one.chat_title ?? t('ideas.anAgent') })}
-          </b>
-          {/* What the agent said about its ideas, which until v0.242 was read
-              only in the chat they arrived in. Under the line, at its full
-              width: the order moves it there, not the markup. */}
-          {one.note !== null && (
-            <p className="order-last max-h-24 basis-full overflow-y-auto whitespace-pre-line text-text">
-              {one.note}
-            </p>
-          )}
-          <span className="ml-auto flex gap-1.5">
-            <Button
-              size="xs"
-              variant="primary"
-              disabled={put.isPending}
-              onClick={() => put.mutate(one.message_id)}
-            >
-              {t('ideas.putProposed')}
-            </Button>
-            <Button
-              size="xs"
-              variant="ghost"
-              disabled={dismiss.isPending}
-              onClick={() => dismiss.mutate(one.message_id)}
-            >
-              {t('assistant.dismiss')}
-            </Button>
-          </span>
-        </li>
-      ))}
-    </ul>
   )
 }

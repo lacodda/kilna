@@ -100,6 +100,77 @@ export function seriesOf(board: TrialBoard, filter: TrialFilter = 'all'): Series
   return out
 }
 
+/** The trial a trial stands under in the tree of its series: the one it
+ *  varies, when that one is in the series too. */
+function stemOf(inSeries: readonly TrialCard[], card: TrialCard): string | null {
+  const parent = card.trial.parent_id
+  return parent !== null && inSeries.some((one) => one.trial.id === parent) ? parent : null
+}
+
+/**
+ * The order of a whole series once `id` is put at index `to` of the rows
+ * shown (v0.243) - or null when that changes nothing. A series is a tree, so
+ * a trial moves among the ones that vary the same trial, and its variations
+ * go with it: dropped further off, it passes the siblings that stand above
+ * the place; moved by one step - Alt and an arrow, or a row's length of
+ * dragging - it passes one, whatever hangs under either of them.
+ *
+ * The trials it does not pass keep their places in the order, the ones a
+ * filter hides among them.
+ */
+export function orderAfter(
+  board: TrialBoard,
+  group: SeriesRows,
+  id: string,
+  to: number,
+): string[] | null {
+  const inSeries = board.trials.filter((card) => card.trial.series === group.series)
+  const moved = inSeries.find((card) => card.trial.id === id)
+  const from = group.rows.findIndex((row) => row.card.trial.id === id)
+  if (moved === undefined || from === -1 || from === to) return null
+  const stem = stemOf(inSeries, moved)
+  const siblings = inSeries
+    .filter((card) => stemOf(inSeries, card) === stem)
+    .map((card) => card.trial.id)
+  const others = siblings.filter((one) => one !== id)
+  const rows = group.rows.map((row) => row.card.trial.id)
+  const shown = others.filter((one) => rows.includes(one))
+
+  // How many of the siblings shown stand above it, before and after.
+  const above = shown.filter((one) => rows.indexOf(one) < from).length
+  const place =
+    Math.abs(to - from) === 1
+      ? Math.max(0, Math.min(shown.length, above + (to - from)))
+      : shown.filter((one) =>
+          rows
+            .filter((row) => row !== id)
+            .slice(0, to)
+            .includes(one),
+        ).length
+  if (place === above) return null
+
+  const next = shown[place]
+  const at = next === undefined ? others.length : others.indexOf(next)
+  const arranged = [...others.slice(0, at), id, ...others.slice(at)]
+  // The siblings take the places siblings held; everything else stays put.
+  return inSeries.map((card) =>
+    siblings.includes(card.trial.id) ? (arranged.shift() ?? card.trial.id) : card.trial.id,
+  )
+}
+
+/** The board with the trials `ids` names standing in that order, in the places
+ *  they hold between them: what a move shows before it is written. */
+export function arranged(board: TrialBoard, ids: readonly string[]): TrialBoard {
+  const standing = new Map(board.trials.map((card) => [card.trial.id, card]))
+  const turn = ids.flatMap((id) => standing.get(id) ?? [])
+  return {
+    ...board,
+    trials: board.trials.map((card) =>
+      ids.includes(card.trial.id) ? (turn.shift() ?? card) : card,
+    ),
+  }
+}
+
 /** The lab of a kind, when its works are experiments. */
 export function labOf(config: ProfileConfig, kind: string | undefined): Lab | null {
   if (kind === undefined) return null

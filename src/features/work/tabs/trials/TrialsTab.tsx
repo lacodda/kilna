@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { BookOpen, Eye, FilePlus2, Music, Plus, Sparkles } from 'lucide-react'
-import { applyProposal, dismissProposal } from '@/lib/api/assistant'
 import {
+  arrangeTrialSeries,
   createTrial,
   deleteTrial,
   harvestTrial,
   harvestTrialWork,
+  renameTrialSeries,
   trialFromVersion,
   varyTrial,
 } from '@/lib/api/trials'
@@ -23,9 +24,11 @@ import {
   TRIALS_AROUND,
   TRIALS_ON_SWEEP,
   around,
+  arranged,
   counts,
   fix,
   opening,
+  orderAfter,
   seriesOf,
   sweep,
   type TrialFilter,
@@ -39,12 +42,13 @@ import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
 import { RowButton } from '@/components/ui/list-row'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { SkeletonList } from '@/components/ui/skeleton'
-import { Dialog } from '@/components/AppDialog'
+import { Dialog, PromptDialog } from '@/components/AppDialog'
 import { Select } from '@/components/AppSelect'
 import { Frame, ListDetail, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
+import { WaitingStrip } from '@/features/assistant/WaitingStrip'
 import { AddPhraseDialog } from '@/features/styles/AddPhraseDialog'
 import { ComposeDialog } from '@/features/styles/ComposeDialog'
 import { TrialDetail } from '@/features/work/tabs/trials/TrialDetail'
@@ -78,12 +82,14 @@ type Dialogs =
   | { kind: 'intoWork'; trialId: string }
   | { kind: 'phrase'; trialId: string; phrase: string }
   | { kind: 'makeWork'; trialId: string }
+  | { kind: 'rename'; series: string }
   | { kind: 'preview'; request: TrialRequest }
 
 function Board({ work, board }: { work: Work; board: TrialBoard }) {
   const { t } = useTranslation()
   const { config } = useProfile()
   const navigate = useNavigate()
+  const client = useQueryClient()
   const lab = useLabTask(work)
   const [filter, setFilter] = useState<TrialFilter>('all')
   const [chosen, setChosen] = useState<string | null>(null)
@@ -128,6 +134,28 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
     refresh: [...refresh, keys.deletions],
     onSuccess: () => setChosen(null),
   })
+  const rename = useAppMutation({
+    mutationFn: ({ from, to }: { from: string; to: string }) =>
+      renameTrialSeries(work.id, from, to),
+    failure: 'trials.renameFailed',
+    refresh,
+  })
+  const arrange = useAppMutation({
+    mutationFn: ({ series, ids }: { series: string; ids: string[] }) =>
+      arrangeTrialSeries(work.id, series, ids),
+    refresh,
+    onError: (cause) => {
+      say.failedTo(t('trials.arrangeFailed'), cause)
+      void client.invalidateQueries({ queryKey: keys.trialBoard(work.id) })
+    },
+  })
+  /** A trial let go in its series stands there at once, then it is written:
+      without this it would jump back, and forward again when the board is
+      read (seen live, v0.243). */
+  const place = (series: string, ids: string[]) => {
+    client.setQueryData<TrialBoard>(keys.trialBoard(work.id), (old) => old && arranged(old, ids))
+    arrange.mutate({ series, ids })
+  }
   const intoWork = useAppMutation({
     mutationFn: ({ id, workId }: { id: string; workId: string }) => harvestTrial(id, workId),
     failure: 'trials.harvestFailed',
@@ -151,7 +179,13 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
-      <AgentTrials workId={work.id} />
+      <WaitingStrip
+        workId={work.id}
+        kind="trials"
+        title={(client) => t('trials.agent', { client })}
+        putFailed="trials.putFailed"
+        refresh={keys.trialBoard(work.id)}
+      />
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <Menu>
           <MenuTrigger render={<Button size="sm" variant="soft" />}>
@@ -274,6 +308,12 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
                 series={groups}
                 selected={open?.trial.id ?? null}
                 onSelect={setChosen}
+                onMove={(group, id, to) => {
+                  const ids = orderAfter(board, group, id, to)
+                  if (ids !== null) place(group.series, ids)
+                }}
+                onRename={(series) => setDialog({ kind: 'rename', series })}
+                busy={arrange.isPending || rename.isPending}
                 fresh={lab.fresh}
                 coming={coming}
               />
@@ -386,6 +426,21 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
           trialId={dialog.trialId}
         />
       )}
+      <PromptDialog
+        open={dialog?.kind === 'rename'}
+        onOpenChange={(next) => {
+          if (!next) setDialog(null)
+        }}
+        title={t('trials.renameSeries')}
+        description={t('trials.renameSeriesHint')}
+        label={t('trials.seriesName')}
+        initialValue={dialog?.kind === 'rename' ? dialog.series : ''}
+        confirmLabel={t('trials.renameSeriesSave')}
+        onSubmit={(to) => {
+          if (dialog?.kind === 'rename' && to !== dialog.series)
+            rename.mutate({ from: dialog.series, to })
+        }}
+      />
       {dialog?.kind === 'makeWork' && (
         <MakeWorkDialog
           kinds={board.harvest_kinds}
@@ -569,66 +624,5 @@ function MakeWorkDialog({
         )}
       </div>
     </Dialog>
-  )
-}
-
-/**
- * Trials an agent proposed for this board from outside the window: they wait
- * here until the person puts them on the board or turns them down - an agent
- * only ever proposes (ADR 0018).
- */
-function AgentTrials({ workId }: { workId: string }) {
-  const { t } = useTranslation()
-  const pending = useQuery({
-    ...queries.pendingProposals(),
-    staleTime: 0,
-    refetchInterval: 30_000,
-  })
-  const waiting = (pending.data ?? []).filter(
-    (one) => one.kind === 'trials' && one.work_id === workId,
-  )
-  const refresh = [keys.trialBoard(workId), keys.pendingProposals, keys.transcripts]
-  const put = useAppMutation({
-    mutationFn: (messageId: string) => applyProposal(messageId),
-    failure: 'trials.putFailed',
-    refresh,
-  })
-  const dismiss = useAppMutation({
-    mutationFn: (messageId: string) => dismissProposal(messageId),
-    failure: 'assistant.dismissFailed',
-    refresh,
-  })
-  if (waiting.length === 0) return null
-  return (
-    <ul className="flex shrink-0 flex-col gap-1.5">
-      {waiting.map((one) => (
-        <li
-          key={one.message_id}
-          className="flex flex-wrap items-center gap-2 rounded-lg bg-info-soft px-3 py-1.5 text-xs text-info"
-        >
-          <b className="font-semibold">
-            {t('trials.agent', { client: one.chat_title ?? t('trials.anAgent') })}
-          </b>
-          <span className="ml-auto flex gap-1.5">
-            <Button
-              size="xs"
-              variant="primary"
-              disabled={put.isPending}
-              onClick={() => put.mutate(one.message_id)}
-            >
-              {t('trials.putProposed')}
-            </Button>
-            <Button
-              size="xs"
-              variant="ghost"
-              disabled={dismiss.isPending}
-              onClick={() => dismiss.mutate(one.message_id)}
-            >
-              {t('assistant.dismiss')}
-            </Button>
-          </span>
-        </li>
-      ))}
-    </ul>
   )
 }

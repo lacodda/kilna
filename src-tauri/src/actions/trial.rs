@@ -53,6 +53,73 @@ pub fn update(conn: &Connection, id: &str, patch: TrialPatch) -> Result<Trial> {
     })
 }
 
+/// Give a series of a board another name (v0.243): every trial in it, in one
+/// gesture. A name another series of the board has joins the two - the
+/// renamed one's trials go after the other's last.
+pub fn rename_series(conn: &Connection, work_id: &str, from: &str, to: &str) -> Result<()> {
+    let to = to.trim();
+    if to.is_empty() {
+        return Err(Error::refused("trial.seriesNeedsName"));
+    }
+    if to == from {
+        return Ok(());
+    }
+    crate::db::unit::named(conn, "renameSeries", |conn| {
+        let board = trial::for_work(conn, work_id)?;
+        let joins = board.iter().any(|one| one.series == to);
+        for one in board.iter().filter(|one| one.series == from) {
+            let position = if joins {
+                Some(trial::next_position(conn, work_id, to)?)
+            } else {
+                None
+            };
+            update(
+                conn,
+                &one.id,
+                TrialPatch {
+                    series: Some(to.to_owned()),
+                    position,
+                    ..TrialPatch::default()
+                },
+            )?;
+        }
+        Ok(())
+    })
+}
+
+/// Put the trials of a series in the order `ids` gives (v0.243), as one
+/// gesture; only those that move are touched. A trial `ids` does not name -
+/// one that landed while the person was dragging - keeps its turn after the
+/// ones named.
+pub fn arrange_series(
+    conn: &Connection,
+    work_id: &str,
+    series: &str,
+    ids: &[String],
+) -> Result<()> {
+    crate::db::unit::named(conn, "arrangeSeries", |conn| {
+        let mut standing: Vec<Trial> = trial::for_work(conn, work_id)?
+            .into_iter()
+            .filter(|one| one.series == series)
+            .collect();
+        // Stable, so the ones not named stay in the order they stood in.
+        standing.sort_by_key(|one| ids.iter().position(|id| *id == one.id).unwrap_or(ids.len()));
+        for (one, position) in standing.iter().zip(1..) {
+            if one.position != position {
+                update(
+                    conn,
+                    &one.id,
+                    TrialPatch {
+                        position: Some(position),
+                        ..TrialPatch::default()
+                    },
+                )?;
+            }
+        }
+        Ok(())
+    })
+}
+
 /// Keep a trial, drop it, or take the verdict back.
 pub fn judge(conn: &Connection, id: &str, verdict: Option<Verdict>) -> Result<Trial> {
     update(
@@ -494,6 +561,108 @@ mod tests {
             card.harvest.as_slice(),
             [trial::Harvest::Version { work_id, .. }] if *work_id == song.id
         ));
+    }
+
+    /// The trials of a board as (series, text), in the order it shows them.
+    fn standing(conn: &Connection, work_id: &str) -> Vec<(String, String)> {
+        trial::for_work(conn, work_id)
+            .unwrap()
+            .into_iter()
+            .map(|one| (one.series, one.body))
+            .collect()
+    }
+
+    fn put_in(conn: &Connection, work_id: &str, series: &str, body: &str) -> Trial {
+        create(
+            conn,
+            NewTrial {
+                work_id: work_id.to_owned(),
+                series: Some(series.to_owned()),
+                body: Some(body.to_owned()),
+                ..NewTrial::default()
+            },
+        )
+        .unwrap()
+    }
+
+    /// A series is renamed whole in one gesture, undone whole; a name that is
+    /// taken joins the two, the renamed one's trials last (v0.243).
+    #[test]
+    fn a_series_is_renamed_whole_and_taken_back_whole() {
+        let (conn, profile_id) = fixtures::workspace();
+        let lab = experiment(&conn, &profile_id);
+        for body in ["one", "two"] {
+            put_in(&conn, &lab.id, "a sweep", body);
+        }
+        put_in(&conn, &lab.id, "around the core", "three");
+        let before = standing(&conn, &lab.id);
+        let named = |series: &str, body: &str| (series.to_owned(), body.to_owned());
+
+        rename_series(&conn, &lab.id, "a sweep", " the first night ").unwrap();
+        assert_eq!(
+            standing(&conn, &lab.id),
+            [
+                named("the first night", "one"),
+                named("the first night", "two"),
+                named("around the core", "three"),
+            ]
+        );
+        let offer = crate::undo::last(&conn).unwrap().unwrap();
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        assert_eq!(standing(&conn, &lab.id), before);
+
+        rename_series(&conn, &lab.id, "a sweep", "around the core").unwrap();
+        assert_eq!(
+            standing(&conn, &lab.id),
+            [
+                named("around the core", "three"),
+                named("around the core", "one"),
+                named("around the core", "two"),
+            ]
+        );
+        let refused = rename_series(&conn, &lab.id, "around the core", "  ").unwrap_err();
+        assert_eq!(refused.refusal().unwrap().code, "trial.seriesNeedsName");
+    }
+
+    /// The trials of a series stand in the order the person put them in: one
+    /// gesture that writes only what moved, and a trial the order does not
+    /// name keeps its turn after the ones it does (v0.243).
+    #[test]
+    fn a_series_is_put_in_order_in_one_gesture() {
+        let (conn, profile_id) = fixtures::workspace();
+        let lab = experiment(&conn, &profile_id);
+        let [one, two, three] =
+            ["one", "two", "three"].map(|body| put_in(&conn, &lab.id, "a sweep", body));
+        let late = put_in(&conn, &lab.id, "a sweep", "late");
+        let bodies = |conn: &Connection| -> Vec<String> {
+            standing(conn, &lab.id)
+                .into_iter()
+                .map(|(_, body)| body)
+                .collect()
+        };
+
+        let before = crate::operation::count(&conn).unwrap();
+        arrange_series(
+            &conn,
+            &lab.id,
+            "a sweep",
+            &[one.id.clone(), three.id.clone(), two.id.clone()],
+        )
+        .unwrap();
+        assert_eq!(bodies(&conn), ["one", "three", "two", "late"]);
+        assert_eq!(
+            crate::operation::count(&conn).unwrap(),
+            before + 2,
+            "the two that changed places, and nothing else"
+        );
+        assert_eq!(
+            trial::get(&conn, &late.id).unwrap().unwrap().position,
+            late.position
+        );
+
+        let offer = crate::undo::last(&conn).unwrap().unwrap();
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        assert_eq!(bodies(&conn), ["one", "two", "three", "late"]);
     }
 
     /// A phrase is cut from a kept trial into a type its trials are read

@@ -57,6 +57,12 @@ above the list narrow it to the kept ones, the ones not judged yet, or the
 dropped ones; a dropped trial stays under *All*, stepped back - it is still an
 example of what does not work.
 
+A trial is **moved in its series** by the grip at the start of its row, or with
+**Alt** and an arrow on it (v0.243). It moves among the trials that vary the
+same one, and its variations go with it. The pencil beside a series' name
+**renames the series** whole; given the name of another series of the board,
+it joins the two, the renamed one's trials last. Each is one step for **Undo**.
+
 The anchors of the experiment stand above the list. A trial keeps an anchor
 when each of its words stands somewhere in the trial's text, in any order -
 *overdriven bass fuzz* keeps `fuzz bass`, *galloping tom-heavy drums* keeps
@@ -79,8 +85,10 @@ assistant's **Explain**. The text is saved a moment after you stop typing.
 
 **Listen to** is who to listen to. A trial that reworks a song says which
 version of its style it started from. **Takes** are the files the generator
-gave - **Add takes** attaches them to the trial, and the player plays them
-where the trial is judged. **What came out** is what you heard, and the
+gave, and the player plays them where the trial is judged. Drop them on the
+open trial, paste a sound copied in a folder or on a page, or pick them with
+**Add takes** (v0.243 for the first two): the last one added opens in the
+player, and a file that is no sound is left out and said. **What came out** is what you heard, and the
 generator's links.
 
 A generator plugin with a command for a trial is offered on its card (v0.231).
@@ -160,4 +168,6 @@ from a trial has nothing to do with the experiment's folder or title.
 An agent reads a board with the [MCP](/kilna/reference/mcp/) tool `trials`,
 proposes trials with `propose_trials` - a later trial may vary an earlier one
 of the same proposal by its number - and a whole experiment, brief, anchors
-and board, with `propose_work`. Nothing lands until you put it on the board.
+and board, with `propose_work`. Nothing lands until you put it on the board:
+proposed trials wait in a line above it, with what the agent said beside them,
+to be put on the board or turned down there.

@@ -16,10 +16,12 @@ import {
   Wrench,
 } from 'lucide-react'
 import { attachAsset } from '@/lib/api/assets'
-import { judgeTrial, updateTrial } from '@/lib/api/trials'
+import { judgeTrial, pasteTrialTake, updateTrial } from '@/lib/api/trials'
 import type { Composition, TrialBoard, TrialCard, TrialPatch, TrialVerdict } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { mediaKindOf, SOUNDS } from '@/lib/media'
+import { soundsIn } from '@/lib/pastedSound'
 import { say } from '@/lib/toast'
 import { useTextCheck } from '@/lib/useTextCheck'
 import { cn } from '@/lib/utils'
@@ -31,6 +33,7 @@ import { InlineField } from '@/components/ui/inline-field'
 import { Textarea } from '@/components/ui/textarea'
 import { Pane } from '@/components/ui/frame'
 import { AudioPlayer } from '@/components/AudioPlayer'
+import { useDesktopDrop } from '@/components/useDesktopDrop'
 import { PhraseStrip } from '@/features/work/tabs/versions/PhraseStrip'
 import { PHRASE_MARK, replaceUnknown } from '@/lib/phrases'
 import type { LabRun } from '@/features/work/tabs/trials/useLabTask'
@@ -101,13 +104,42 @@ export function TrialDetail({
     refresh,
   })
 
+  const paste = useAppMutation({
+    mutationFn: async (sounds: File[]) => {
+      for (const sound of sounds) await pasteTrialTake(trial.id, sound)
+    },
+    failure: 'trials.takeFailed',
+    refresh,
+  })
+  const pasteMutate = paste.mutate
+
+  // Takes let go on the open trial are its takes (v0.243): the generator's
+  // download lies in a folder that is open beside kilna.
+  const zone = useRef<HTMLDivElement>(null)
+  const over = useDesktopDrop(zone, (paths) => {
+    const sounds = paths.filter((path) => mediaKindOf(path) === 'sound')
+    const others = paths.length - sounds.length
+    if (others > 0) say.warn(t('trials.notSounds', { count: others }))
+    if (sounds.length > 0) takes.mutate(sounds)
+  })
+  // So is a sound pasted while the trial is open, wherever the caret stands:
+  // a box of text has no use for a file.
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const sounds = soundsIn(event)
+      if (sounds.length === 0) return
+      event.preventDefault()
+      pasteMutate(sounds)
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  }, [pasteMutate])
+
   const addTakes = async () => {
     const chosen = await openFiles({
       multiple: true,
       title: t('trials.addTakes'),
-      filters: [
-        { name: t('trials.sounds'), extensions: ['mp3', 'wav', 'flac', 'ogg', 'm4a', 'aac'] },
-      ],
+      filters: [{ name: t('trials.sounds'), extensions: [...SOUNDS] }],
     })
     const paths = chosen === null ? [] : Array.isArray(chosen) ? chosen : [chosen]
     if (paths.length > 0) takes.mutate(paths.filter((path) => typeof path === 'string'))
@@ -124,209 +156,220 @@ export function TrialDetail({
   const harvestable = kept && board.harvest_role !== null && board.harvest_kinds.length > 0
 
   return (
-    <Pane
-      label={t('trials.open')}
-      bodyClassName="flex flex-col gap-3 px-3.5 py-3"
-      head={
-        <>
-          <InlineField
-            label={t('trials.angle')}
-            labelHidden
-            placeholder={t('trials.anglePlaceholder')}
-            className="min-w-40 flex-1"
-            value={trial.angle}
-            // The promise, so a save that fails keeps what was typed for another
-            // try rather than putting the old words back.
-            onCommit={(angle) => patch.mutateAsync({ angle: angle ?? '' }).then(() => {})}
-          />
-          <SegmentedControl
-            aria-label={t('trials.verdict.label')}
-            value={trial.verdict ?? 'open'}
-            onValueChange={(next) => judge.mutate(next === 'open' ? null : (next as TrialVerdict))}
-          >
-            <Segment value="keep">{t('trials.verdict.keep')}</Segment>
-            <Segment value="open">{t('trials.verdict.open')}</Segment>
-            <Segment value="drop">{t('trials.verdict.drop')}</Segment>
-          </SegmentedControl>
-          <Button
-            size="icon-sm"
-            variant={trial.run_first ? 'soft' : 'ghost'}
-            aria-pressed={trial.run_first}
-            aria-label={t('trials.runFirst')}
-            title={t('trials.runFirstHint')}
-            onClick={() => patch.mutate({ run_first: !trial.run_first })}
-          >
-            <Flag aria-hidden className={cn(trial.run_first && 'text-accent')} />
-          </Button>
-          <Button size="sm" variant="soft" onClick={copy} title={t('trials.copyHint')}>
-            <Copy aria-hidden />
-            {t('trials.copy')}
-          </Button>
-          <Menu>
-            <MenuTrigger
-              render={<Button size="icon-sm" variant="ghost" aria-label={t('trials.more')} />}
-            >
-              <Ellipsis aria-hidden />
-            </MenuTrigger>
-            <MenuPopup align="end">
-              <MenuItem onClick={onVary}>
-                <GitBranch aria-hidden className="size-3.5" />
-                {t('trials.vary')}
-              </MenuItem>
-              {assisted && (
-                <MenuItem onClick={onAround} disabled={run !== undefined}>
-                  <Sparkles aria-hidden className="size-3.5" />
-                  {t('trials.around')}
-                </MenuItem>
-              )}
-              {assisted && (
-                <MenuItem
-                  onClick={onFix}
-                  disabled={run !== undefined || trial.outcome.trim() === ''}
-                >
-                  <Wrench aria-hidden className="size-3.5" />
-                  {t('trials.fix')}
-                </MenuItem>
-              )}
-              <MenuSeparator />
-              <MenuItem onClick={onDelete}>
-                <Trash2 aria-hidden className="size-3.5" />
-                {t('trials.delete')}
-              </MenuItem>
-            </MenuPopup>
-          </Menu>
-        </>
-      }
+    <div
+      ref={zone}
+      data-dropping={over ? '' : undefined}
+      className="flex min-h-0 min-w-0 flex-1 flex-col rounded-lg -outline-offset-2 data-dropping:outline-2 data-dropping:outline-accent data-dropping:outline-dashed"
     >
-      {run !== undefined && (
-        <p className="flex items-center gap-2 text-xs text-dim" role="status">
-          <span aria-hidden className="size-2 animate-pulse rounded-full bg-accent forced-datum" />
-          {run.key.includes(':fix:') ? t('trials.fixing') : t('trials.varying')}
-          <Button size="xs" variant="ghost" onClick={() => onStop(run.key)}>
-            {t('trials.stop')}
-          </Button>
-        </p>
-      )}
-
-      {card.lost_anchors.length > 0 && (
-        <p className="flex items-start gap-2 rounded-md bg-warn-soft px-2.5 py-1.5 text-xs text-warn">
-          <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-          <span>
-            {t('trials.lost')}{' '}
-            {card.lost_anchors.map((anchor) => (
-              <code key={anchor} className="mr-1.5 font-mono">
-                {anchor}
-              </code>
-            ))}
-          </span>
-        </p>
-      )}
-
-      <TrialText
-        key={trial.id}
-        workId={trial.work_id}
-        role={board.harvest_role}
-        body={trial.body}
-        composition={composition}
-        onSave={(body) => patch.mutate({ body })}
-      />
-
-      <InlineField
-        label={t('trials.reference')}
-        placeholder={t('trials.referencePlaceholder')}
-        value={trial.reference}
-        onCommit={(reference) => patch.mutateAsync({ reference: reference ?? '' }).then(() => {})}
-      />
-      {card.source !== null && (
-        <p className="text-xs text-dim">
-          {t('trials.reworks')}{' '}
-          <Link to={`/works/${card.source.work_id}/versions?version=${card.source.version_id}`}>
-            {card.source.title} · r{card.source.revision}
-            {card.source.label !== null && ` · ${card.source.label}`}
-          </Link>
-        </p>
-      )}
-
-      <section aria-label={t('trials.takesTitle')} className="flex flex-col gap-1.5">
-        <div className="flex items-center gap-2">
-          <span className="caption">{t('trials.takesTitle')}</span>
-          <Button
-            size="xs"
-            variant="ghost"
-            disabled={takes.isPending}
-            onClick={() => void addTakes()}
-          >
-            <FilePlus2 aria-hidden />
-            {t('trials.addTakes')}
-          </Button>
-        </div>
-        {card.takes.length > 0 ? (
-          <Takes card={card} />
-        ) : (
-          card.offered.length === 0 && <p className="text-xs text-faint">{t('trials.noTakes')}</p>
+      <Pane
+        label={t('trials.open')}
+        bodyClassName="flex flex-col gap-3 px-3.5 py-3"
+        head={
+          <>
+            <InlineField
+              label={t('trials.angle')}
+              labelHidden
+              placeholder={t('trials.anglePlaceholder')}
+              className="min-w-40 flex-1"
+              value={trial.angle}
+              // The promise, so a save that fails keeps what was typed for another
+              // try rather than putting the old words back.
+              onCommit={(angle) => patch.mutateAsync({ angle: angle ?? '' }).then(() => {})}
+            />
+            <SegmentedControl
+              aria-label={t('trials.verdict.label')}
+              value={trial.verdict ?? 'open'}
+              onValueChange={(next) =>
+                judge.mutate(next === 'open' ? null : (next as TrialVerdict))
+              }
+            >
+              <Segment value="keep">{t('trials.verdict.keep')}</Segment>
+              <Segment value="open">{t('trials.verdict.open')}</Segment>
+              <Segment value="drop">{t('trials.verdict.drop')}</Segment>
+            </SegmentedControl>
+            <Button
+              size="icon-sm"
+              variant={trial.run_first ? 'soft' : 'ghost'}
+              aria-pressed={trial.run_first}
+              aria-label={t('trials.runFirst')}
+              title={t('trials.runFirstHint')}
+              onClick={() => patch.mutate({ run_first: !trial.run_first })}
+            >
+              <Flag aria-hidden className={cn(trial.run_first && 'text-accent')} />
+            </Button>
+            <Button size="sm" variant="soft" onClick={copy} title={t('trials.copyHint')}>
+              <Copy aria-hidden />
+              {t('trials.copy')}
+            </Button>
+            <Menu>
+              <MenuTrigger
+                render={<Button size="icon-sm" variant="ghost" aria-label={t('trials.more')} />}
+              >
+                <Ellipsis aria-hidden />
+              </MenuTrigger>
+              <MenuPopup align="end">
+                <MenuItem onClick={onVary}>
+                  <GitBranch aria-hidden className="size-3.5" />
+                  {t('trials.vary')}
+                </MenuItem>
+                {assisted && (
+                  <MenuItem onClick={onAround} disabled={run !== undefined}>
+                    <Sparkles aria-hidden className="size-3.5" />
+                    {t('trials.around')}
+                  </MenuItem>
+                )}
+                {assisted && (
+                  <MenuItem
+                    onClick={onFix}
+                    disabled={run !== undefined || trial.outcome.trim() === ''}
+                  >
+                    <Wrench aria-hidden className="size-3.5" />
+                    {t('trials.fix')}
+                  </MenuItem>
+                )}
+                <MenuSeparator />
+                <MenuItem onClick={onDelete}>
+                  <Trash2 aria-hidden className="size-3.5" />
+                  {t('trials.delete')}
+                </MenuItem>
+              </MenuPopup>
+            </Menu>
+          </>
+        }
+      >
+        {run !== undefined && (
+          <p className="flex items-center gap-2 text-xs text-dim" role="status">
+            <span
+              aria-hidden
+              className="size-2 animate-pulse rounded-full bg-accent forced-datum"
+            />
+            {run.key.includes(':fix:') ? t('trials.fixing') : t('trials.varying')}
+            <Button size="xs" variant="ghost" onClick={() => onStop(run.key)}>
+              {t('trials.stop')}
+            </Button>
+          </p>
         )}
-        {/* What a generator makes of the trial's text (v0.231): its takes
+
+        {card.lost_anchors.length > 0 && (
+          <p className="flex items-start gap-2 rounded-md bg-warn-soft px-2.5 py-1.5 text-xs text-warn">
+            <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <span>
+              {t('trials.lost')}{' '}
+              {card.lost_anchors.map((anchor) => (
+                <code key={anchor} className="mr-1.5 font-mono">
+                  {anchor}
+                </code>
+              ))}
+            </span>
+          </p>
+        )}
+
+        <TrialText
+          key={trial.id}
+          workId={trial.work_id}
+          role={board.harvest_role}
+          body={trial.body}
+          composition={composition}
+          onSave={(body) => patch.mutate({ body })}
+        />
+
+        <InlineField
+          label={t('trials.reference')}
+          placeholder={t('trials.referencePlaceholder')}
+          value={trial.reference}
+          onCommit={(reference) => patch.mutateAsync({ reference: reference ?? '' }).then(() => {})}
+        />
+        {card.source !== null && (
+          <p className="text-xs text-dim">
+            {t('trials.reworks')}{' '}
+            <Link to={`/works/${card.source.work_id}/versions?version=${card.source.version_id}`}>
+              {card.source.title} · r{card.source.revision}
+              {card.source.label !== null && ` · ${card.source.label}`}
+            </Link>
+          </p>
+        )}
+
+        <section aria-label={t('trials.takesTitle')} className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-2">
+            <span className="caption">{t('trials.takesTitle')}</span>
+            <Button
+              size="xs"
+              variant="ghost"
+              disabled={takes.isPending || paste.isPending}
+              onClick={() => void addTakes()}
+            >
+              <FilePlus2 aria-hidden />
+              {t('trials.addTakes')}
+            </Button>
+          </div>
+          {card.takes.length > 0 ? (
+            <Takes card={card} />
+          ) : (
+            card.offered.length === 0 && <p className="text-xs text-faint">{t('trials.noTakes')}</p>
+          )}
+          {/* What a generator makes of the trial's text (v0.231): its takes
             wait here, each with the link it is heard at, until one is
             fetched in or let go. */}
-        <PluginBar target="trial" id={trial.id} />
-        {card.offered.length > 0 && (
-          <div className="flex flex-col gap-1.5">
-            <span className="caption">{t('takes.onTrial')}</span>
-            <TakeList takes={card.offered} length={null} refresh={refresh} />
-          </div>
-        )}
-      </section>
-
-      <Outcome
-        key={`outcome-${trial.id}`}
-        outcome={trial.outcome}
-        onSave={(outcome) => patch.mutate({ outcome })}
-      />
-
-      {kept && (
-        <section aria-label={t('trials.harvestTitle')} className="flex flex-col gap-1.5">
-          <span className="caption">{t('trials.harvestTitle')}</span>
-          <div className="flex flex-wrap gap-1.5">
-            {harvestable && (
-              <Button size="sm" variant="primary" onClick={onIntoWork}>
-                <Lightbulb aria-hidden />
-                {t('trials.intoWork')}
-              </Button>
-            )}
-            {composition !== null && (
-              <Button size="sm" variant="soft" onClick={() => onIntoDictionary(trial.body)}>
-                <BookPlus aria-hidden />
-                {t('trials.intoDictionary')}
-              </Button>
-            )}
-            {harvestable && (
-              <Button size="sm" variant="ghost" onClick={onMakeWork}>
-                {t('trials.makeWork')}
-              </Button>
-            )}
-          </div>
-          {card.harvest.length > 0 && (
-            <ul className="flex flex-col gap-0.5 text-xs">
-              {card.harvest.map((went) =>
-                went.kind === 'version' ? (
-                  <li key={went.version_id}>
-                    →{' '}
-                    <Link to={`/works/${went.work_id}/versions?version=${went.version_id}`}>
-                      {went.title} · r{went.revision}
-                      {went.label !== null && ` · ${went.label}`}
-                    </Link>
-                  </li>
-                ) : (
-                  <li key={went.brick_id}>
-                    → <Link to={`/styles?brick=${went.brick_id}`}>{went.name}</Link>
-                  </li>
-                ),
-              )}
-            </ul>
+          <PluginBar target="trial" id={trial.id} />
+          {card.offered.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <span className="caption">{t('takes.onTrial')}</span>
+              <TakeList takes={card.offered} length={null} refresh={refresh} />
+            </div>
           )}
         </section>
-      )}
-    </Pane>
+
+        <Outcome
+          key={`outcome-${trial.id}`}
+          outcome={trial.outcome}
+          onSave={(outcome) => patch.mutate({ outcome })}
+        />
+
+        {kept && (
+          <section aria-label={t('trials.harvestTitle')} className="flex flex-col gap-1.5">
+            <span className="caption">{t('trials.harvestTitle')}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {harvestable && (
+                <Button size="sm" variant="primary" onClick={onIntoWork}>
+                  <Lightbulb aria-hidden />
+                  {t('trials.intoWork')}
+                </Button>
+              )}
+              {composition !== null && (
+                <Button size="sm" variant="soft" onClick={() => onIntoDictionary(trial.body)}>
+                  <BookPlus aria-hidden />
+                  {t('trials.intoDictionary')}
+                </Button>
+              )}
+              {harvestable && (
+                <Button size="sm" variant="ghost" onClick={onMakeWork}>
+                  {t('trials.makeWork')}
+                </Button>
+              )}
+            </div>
+            {card.harvest.length > 0 && (
+              <ul className="flex flex-col gap-0.5 text-xs">
+                {card.harvest.map((went) =>
+                  went.kind === 'version' ? (
+                    <li key={went.version_id}>
+                      →{' '}
+                      <Link to={`/works/${went.work_id}/versions?version=${went.version_id}`}>
+                        {went.title} · r{went.revision}
+                        {went.label !== null && ` · ${went.label}`}
+                      </Link>
+                    </li>
+                  ) : (
+                    <li key={went.brick_id}>
+                      → <Link to={`/styles?brick=${went.brick_id}`}>{went.name}</Link>
+                    </li>
+                  ),
+                )}
+              </ul>
+            )}
+          </section>
+        )}
+      </Pane>
+    </div>
   )
 }
 
@@ -475,5 +518,12 @@ function Takes({ card }: { card: TrialCard }) {
     where: t('trials.attached'),
   }))
   const [selected, setSelected] = useState(tracks[0]?.path ?? '')
+  // A take that has just been added is the one to hear: it opens in the
+  // player, or nothing there would say that it landed.
+  const [known, setKnown] = useState(tracks.length)
+  if (tracks.length !== known) {
+    setKnown(tracks.length)
+    if (tracks.length > known) setSelected(tracks.at(-1)!.path)
+  }
   return <AudioPlayer tracks={tracks} selected={selected} onSelect={setSelected} request={0} />
 }

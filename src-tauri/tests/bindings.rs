@@ -525,7 +525,7 @@ fn every_type_a_command_names_is_generated() {
     // `Response` is Tauri's raw answer - bytes, which arrive in the window as
     // an `ArrayBuffer` and have no shape to generate. `Launch` is managed state
     // like `AppState`: the link the start was handed, kept for the window.
-    const NOT_ON_THE_WIRE: [&str; 12] = [
+    const NOT_ON_THE_WIRE: [&str; 13] = [
         "State",
         "AppState",
         "AppHandle",
@@ -539,6 +539,8 @@ fn every_type_a_command_names_is_generated() {
         "BTreeMap",
         "Value",
         "Response",
+        // The raw request of a command that takes bytes as its body (v0.243).
+        "Request",
     ];
     let commands_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/commands");
     let generated: BTreeSet<String> = read_tree(&generated_dir())

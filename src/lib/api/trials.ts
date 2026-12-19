@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import type {
+  Asset,
   ComposedTask,
   MadeExperiment,
   NewStyleBrick,
@@ -23,6 +24,27 @@ export const trialBoard = (id: string) => invoke<TrialBoard>('trial_board', { id
 export const createTrial = (trial: NewTrial) => invoke<Trial>('create_trial', { trial })
 export const updateTrial = (id: string, patch: TrialPatch) =>
   invoke<Trial>('update_trial', { id, patch })
+/** Another name for a series of a board; a name already there joins the two. */
+export const renameTrialSeries = (workId: string, from: string, to: string) =>
+  invoke<null>('rename_trial_series', { workId, from, to })
+/** The trials of a series, in the order they are to stand in. */
+export const arrangeTrialSeries = (workId: string, series: string, ids: string[]) =>
+  invoke<null>('arrange_trial_series', { workId, series, ids })
+/**
+ * A pasted sound as a take of a trial. Its bytes are the request's body: as
+ * an argument they would cross as a list of numbers, and a take is tens of
+ * megabytes. What it is goes in a header, which holds ASCII alone - hence
+ * the escapes, which JSON reads back.
+ */
+export const pasteTrialTake = async (id: string, file: File) => {
+  const take = JSON.stringify({ trialId: id, name: file.name }).replace(
+    /[^\x20-\x7e]/g,
+    (letter) => `\\u${letter.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  )
+  return invoke<Asset>('paste_trial_take', new Uint8Array(await file.arrayBuffer()), {
+    headers: { take },
+  })
+}
 /** Keep a trial, drop it, or take the verdict back with `null`. */
 export const judgeTrial = (id: string, verdict: TrialVerdict | null) =>
   invoke<Trial>('judge_trial', { id, verdict })

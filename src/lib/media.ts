@@ -19,7 +19,7 @@ export const CLIPS = ['mp4', 'webm', 'mov', 'm4v']
 /** The endings a sound arrives as - a mix, a stem, a take (v0.93). What the
  *  window's player can open: the formats WebView2 and WebKit both decode,
  *  FLAC and Opus among them. */
-const SOUNDS = ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'oga', 'opus']
+export const SOUNDS = ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'oga', 'opus']
 
 export type MediaKind = 'picture' | 'clip' | 'sound' | 'other'
 

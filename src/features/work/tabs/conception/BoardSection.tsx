@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Compass, Eye, Sparkles } from 'lucide-react'
-import { applyProposal, dismissProposal } from '@/lib/api/assistant'
 import {
   addOwnCard,
   chipToPhrase,
@@ -49,6 +48,7 @@ import { useFieldDraft } from '@/components/ui/field-draft'
 import { Select } from '@/components/AppSelect'
 import { RowMenu } from '@/components/RowMenu'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
+import { WaitingStrip } from '@/features/assistant/WaitingStrip'
 import { clockOf } from '@/features/work/tabs/cover/useCoverIdeas'
 import { BoardCardItem, CardSkeleton } from '@/features/work/tabs/conception/BoardCardItem'
 import { useBoardTask } from '@/features/work/tabs/conception/useBoardTask'
@@ -245,7 +245,14 @@ export function BoardSection({ work, board }: Props) {
           }}
         />
       )}
-      <AgentCards workId={work.id} board={board} />
+      <WaitingStrip
+        workId={work.id}
+        kind="cards"
+        board={board.key}
+        title={(client) => t('board.agent', { client, board: sayLabel(board.label) })}
+        putFailed="board.putFailed"
+        refresh={keys.boards(work.id)}
+      />
 
       {/* The words take the whole line and what is done with them goes
           under it: beside them, the row of buttons left the box 22 px. */}
@@ -603,71 +610,5 @@ function TopicHeading({
       />
       <span className="font-mono text-2xs text-faint">{count}</span>
     </div>
-  )
-}
-
-/**
- * Cards an agent proposed for this board from outside the window: they wait
- * here, above the cards, until the person puts them on the board or turns
- * them down - an agent only ever proposes (ADR 0018).
- */
-function AgentCards({ workId, board }: { workId: string; board: Board }) {
-  const { t } = useTranslation()
-  // Asked afresh whenever the board is opened, and every half minute while
-  // it is, as the cover's board asks: an agent proposes from another process.
-  const pending = useQuery({
-    ...queries.pendingProposals(),
-    staleTime: 0,
-    refetchInterval: 30_000,
-  })
-  const waiting = (pending.data ?? []).filter(
-    (one) => one.kind === 'cards' && one.work_id === workId && one.board === board.key,
-  )
-  const refresh = [keys.boards(workId), keys.pendingProposals, keys.transcripts]
-  const put = useAppMutation({
-    mutationFn: (messageId: string) => applyProposal(messageId),
-    failure: 'board.putFailed',
-    refresh,
-  })
-  const dismiss = useAppMutation({
-    mutationFn: (messageId: string) => dismissProposal(messageId),
-    failure: 'assistant.dismissFailed',
-    refresh,
-  })
-  if (waiting.length === 0) return null
-  return (
-    <ul className="flex flex-col gap-1.5">
-      {waiting.map((one) => (
-        <li
-          key={one.message_id}
-          className="flex flex-wrap items-center gap-2 rounded-lg bg-info-soft px-3 py-1.5 text-xs text-info"
-        >
-          <b className="font-semibold">
-            {t('board.agent', {
-              client: one.chat_title ?? t('ideas.anAgent'),
-              board: sayLabel(board.label),
-            })}
-          </b>
-          <span className="ml-auto flex gap-1.5">
-            <Button
-              size="xs"
-              variant="primary"
-              disabled={put.isPending}
-              onClick={() => put.mutate(one.message_id)}
-            >
-              {t('board.putProposed')}
-            </Button>
-            <Button
-              size="xs"
-              variant="ghost"
-              disabled={dismiss.isPending}
-              onClick={() => dismiss.mutate(one.message_id)}
-            >
-              {t('assistant.dismiss')}
-            </Button>
-          </span>
-        </li>
-      ))}
-    </ul>
   )
 }

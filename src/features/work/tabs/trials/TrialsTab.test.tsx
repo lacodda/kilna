@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { Trial, TrialBoard, TrialCard } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
@@ -12,6 +12,20 @@ import en from '@/i18n/locales/en.json'
  * trial, varies it, or takes a kept one into a song. What lands on the board
  * is the backend's; these hold the window to what it sends.
  */
+
+/** What the window hears of files held over it and dropped on it. */
+type Dropped = (event: {
+  payload: { type: string; paths: string[]; position: { x: number; y: number } }
+}) => void
+let drop: Dropped = () => {}
+vi.mock('@tauri-apps/api/webview', () => ({
+  getCurrentWebview: () => ({
+    onDragDropEvent: (heard: Dropped) => {
+      drop = heard
+      return Promise.resolve(() => {})
+    },
+  }),
+}))
 
 const LAB = IDS.lab
 
@@ -174,6 +188,170 @@ describe('the board of trials', () => {
       expect(backend.argsOf('harvest_trial')).toEqual([
         { id: 'kept', workId: IDS.song, label: null, makeCurrent: false },
       ]),
+    )
+  })
+
+  it('takes the sounds dropped on the open trial, and says what was no sound', async () => {
+    backend.answer('trial_board', () => board([card(trial('heard'))]))
+    backend.answer('attach_asset', () => ({}))
+    await openBoard()
+
+    act(() =>
+      drop({
+        payload: {
+          type: 'drop',
+          paths: ['D:/in/take 1.mp3', 'D:/in/cover.png', 'D:/in/take 2.wav'],
+          position: { x: 0, y: 0 },
+        },
+      }),
+    )
+    await waitFor(() =>
+      expect(backend.argsOf('attach_asset')).toEqual([
+        { source: 'D:/in/take 1.mp3', asset: { trial_id: 'heard' }, twin: null },
+        { source: 'D:/in/take 2.wav', asset: { trial_id: 'heard' }, twin: null },
+      ]),
+    )
+    expect(
+      await screen.findByText(en.trials.notSounds_one.replace('{{count}}', '1')),
+    ).toBeInTheDocument()
+  })
+
+  it('opens the take that has just been added in the player', async () => {
+    const take = (name: string) => ({
+      id: name,
+      profile_id: IDS.profile,
+      work_id: null,
+      release_id: null,
+      trial_id: 'heard',
+      kind: 'audio',
+      path: `C:/ws/media/${name}`,
+      label: null,
+      original_name: name,
+      style_brick_id: null,
+      note_id: null,
+      canon_fact_id: null,
+      created_at: NOW,
+      size_bytes: 1024,
+      modified_at: NOW,
+    })
+    let takes = [take('first.mp3')]
+    backend.answer('trial_board', () => board([card(trial('heard'), { takes })]))
+    backend.answer('attach_asset', ({ source }) => {
+      takes = [...takes, take((source as string).split('/').at(-1)!)]
+      return takes.at(-1)
+    })
+    await openBoard()
+    expect(await screen.findByText('first.mp3')).toBeVisible()
+
+    act(() =>
+      drop({ payload: { type: 'drop', paths: ['D:/in/second.mp3'], position: { x: 0, y: 0 } } }),
+    )
+    expect(await screen.findByText('second.mp3')).toBeVisible()
+    expect(screen.queryByText('first.mp3')).toBeNull()
+  })
+
+  it('takes a sound pasted while the trial is open, and leaves pasted words alone', async () => {
+    backend.answer('trial_board', () => board([card(trial('heard'))]))
+    backend.answer('paste_trial_take', () => ({}))
+    await openBoard()
+    // The bytes are the request's body, and whose they are is in its header.
+    const internals = (window as unknown as { __TAURI_INTERNALS__: { invoke: unknown } })
+      .__TAURI_INTERNALS__
+    const sent = vi.spyOn(internals as { invoke: (...args: unknown[]) => unknown }, 'invoke')
+
+    const paste = (files: File[]) => {
+      const box = screen.getByRole('textbox', { name: en.trials.body })
+      const event = createEvent.paste(box, { clipboardData: { files } })
+      fireEvent(box, event)
+      return event
+    }
+    expect(paste([]).defaultPrevented).toBe(false)
+    expect(paste([new File(['x'], 'shot.png', { type: 'image/png' })]).defaultPrevented).toBe(false)
+    expect(paste([new File([Uint8Array.of(1, 2)], 'Дубль 1.mp3')]).defaultPrevented).toBe(true)
+
+    await waitFor(() => expect(backend.argsOf('paste_trial_take')).toHaveLength(1))
+    const [, bytes, options] = sent.mock.calls.find(([cmd]) => cmd === 'paste_trial_take')!
+    expect(Array.from(bytes as Uint8Array)).toEqual([1, 2])
+    const { take } = (options as { headers: { take: string } }).headers
+    expect(take).toMatch(/^[\x20-\x7e]+$/)
+    expect(JSON.parse(take)).toEqual({ trialId: 'heard', name: 'Дубль 1.mp3' })
+  })
+
+  it('renames a series whole', async () => {
+    backend.answer('trial_board', () => board([card(trial('one')), card(trial('two'))]))
+    backend.answer('rename_trial_series', () => null)
+    await openBoard()
+
+    const name = 'A sweep of the field'
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: en.trials.renameSeriesOf.replace('{{series}}', name),
+      }),
+    )
+    const dialog = await screen.findByRole('dialog', { name: en.trials.renameSeries })
+    const box = within(dialog).getByRole('textbox', { name: en.trials.seriesName })
+    expect(box).toHaveValue(name)
+    fireEvent.change(box, { target: { value: 'The first night' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: en.trials.renameSeriesSave }))
+
+    await waitFor(() =>
+      expect(backend.argsOf('rename_trial_series')).toEqual([
+        { workId: LAB, from: name, to: 'The first night' },
+      ]),
+    )
+  })
+
+  it('moves a trial in its series with Alt and an arrow', async () => {
+    backend.answer('trial_board', () =>
+      board([card(trial('one')), card(trial('two')), card(trial('three'))]),
+    )
+    // Never answered here: the row stands where it was put before the write is.
+    backend.answer('arrange_trial_series', () => new Promise(() => {}))
+    await openBoard()
+
+    const list = screen.getByRole('region', { name: 'A sweep of the field' })
+    fireEvent.keyDown(within(list).getByRole('button', { name: /angle three/ }), {
+      key: 'ArrowUp',
+      altKey: true,
+    })
+    await waitFor(() =>
+      expect(backend.argsOf('arrange_trial_series')).toEqual([
+        { workId: LAB, series: 'A sweep of the field', ids: ['one', 'three', 'two'] },
+      ]),
+    )
+    expect(
+      within(list)
+        .getAllByRole('button', { name: /angle/ })
+        .map((row) => /angle (one|two|three)/.exec(row.textContent)?.[1]),
+    ).toEqual(['one', 'three', 'two'])
+  })
+
+  it('shows what an agent proposed for this board, with its note, until it is answered', async () => {
+    const waiting = (over: object) => ({
+      message_id: 'm-1',
+      chat_id: 'c-1',
+      chat_title: 'Claude',
+      work_id: LAB,
+      kind: 'trials',
+      board: null,
+      note: 'Slower than the last sweep.',
+      created_at: NOW,
+      ...over,
+    })
+    backend.answer('pending_proposals', () => [
+      waiting({}),
+      waiting({ message_id: 'm-2', work_id: IDS.song, note: 'Of another work.' }),
+      waiting({ message_id: 'm-3', kind: 'cards', note: 'For another board.' }),
+    ])
+    backend.answer('apply_proposal', () => ({}))
+    await openBoard()
+
+    const line = (await screen.findByText('Slower than the last sweep.')).closest('li')!
+    expect(screen.queryByText('Of another work.')).toBeNull()
+    expect(screen.queryByText('For another board.')).toBeNull()
+    fireEvent.click(within(line).getByRole('button', { name: en.ideas.putProposed }))
+    await waitFor(() =>
+      expect(backend.argsOf('apply_proposal')).toEqual([{ messageId: 'm-1', overrides: null }]),
     )
   })
 

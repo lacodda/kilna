@@ -1,11 +1,15 @@
 //! An experiment's board of trials (ADR 0061): what stands on it, a trial
 //! written, heard, judged and varied, and what a kept one becomes.
 
-use serde::Serialize;
+use std::borrow::Cow;
+
+use serde::{Deserialize, Serialize};
 use tauri::State;
+use tauri::ipc::{InvokeBody, Request};
 
 use crate::actions;
-use crate::error::Result;
+use crate::asset::{Asset, NewAsset};
+use crate::error::{Error, Result};
 use crate::lab::{NewTrial, Trial, TrialBoard, TrialPatch, Verdict};
 use crate::state::AppState;
 use crate::style_brick::{NewStyleBrick, StyleBrick};
@@ -43,6 +47,74 @@ pub fn create_trial(state: State<'_, AppState>, trial: NewTrial) -> Result<Trial
 #[tauri::command]
 pub fn update_trial(state: State<'_, AppState>, id: String, patch: TrialPatch) -> Result<Trial> {
     actions::trial::update(&state.conn(), &id, patch)
+}
+
+/// Give a series of a board another name.
+#[tauri::command]
+pub fn rename_trial_series(
+    state: State<'_, AppState>,
+    work_id: String,
+    from: String,
+    to: String,
+) -> Result<()> {
+    actions::trial::rename_series(&state.conn(), &work_id, &from, &to)
+}
+
+/// Put the trials of a series in the order the person dragged them into.
+#[tauri::command]
+pub fn arrange_trial_series(
+    state: State<'_, AppState>,
+    work_id: String,
+    series: String,
+    ids: Vec<String>,
+) -> Result<()> {
+    actions::trial::arrange_series(&state.conn(), &work_id, &series, &ids)
+}
+
+/// What a pasted take says of itself, beside its bytes.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PastedTake {
+    trial_id: String,
+    /// What to remember the file by.
+    name: String,
+}
+
+/// The bytes a request carries. Where the webview's own protocol cannot take
+/// the call - an old WebKit, or a page whose first call through it failed -
+/// Tauri sends it as a message instead, and the bytes come as numbers.
+fn bytes_of(body: &InvokeBody) -> Option<Cow<'_, [u8]>> {
+    match body {
+        InvokeBody::Raw(bytes) => Some(Cow::Borrowed(bytes)),
+        InvokeBody::Json(numbers) => Vec::deserialize(numbers).ok().map(Cow::Owned),
+    }
+}
+
+/// A sound pasted onto a trial as a take (v0.243). The window sends its bytes
+/// as the body of the request and says whose it is in the `take` header: a
+/// take runs to tens of megabytes, which as an argument would cross as a list
+/// of numbers.
+#[tauri::command(async)]
+pub fn paste_trial_take(state: State<'_, AppState>, request: Request<'_>) -> Result<Asset> {
+    let said = request
+        .headers()
+        .get("take")
+        .and_then(|value| serde_json::from_slice::<PastedTake>(value.as_bytes()).ok())
+        .ok_or_else(|| Error::Internal("a pasted take came without its trial".into()))?;
+    let bytes = bytes_of(request.body())
+        .ok_or_else(|| Error::Internal("a pasted take came without its bytes".into()))?;
+    let media = state.media_dir()?;
+    actions::asset::paste(
+        &state.conn(),
+        &media,
+        &bytes,
+        &said.name,
+        NewAsset {
+            trial_id: Some(said.trial_id),
+            ..NewAsset::default()
+        },
+        None,
+    )
 }
 
 /// Keep a trial, drop it, or take the verdict back (`null`).
@@ -143,4 +215,21 @@ pub fn make_experiment(
 ) -> Result<MadeExperiment> {
     let (work, core) = actions::trial::experiment_from(&state.conn(), &source_id, &title, &series)?;
     Ok(MadeExperiment { work, core })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A pasted take is the same bytes whichever way Tauri carried them.
+    #[test]
+    fn a_take_is_read_as_bytes_or_as_numbers() {
+        let raw = InvokeBody::Raw(vec![1, 255]);
+        let numbers = InvokeBody::Json(serde_json::json!([1, 255]));
+        for body in [raw, numbers] {
+            assert_eq!(bytes_of(&body).unwrap().as_ref(), [1, 255]);
+        }
+        let neither = InvokeBody::Json(serde_json::json!({ "bytes": "x" }));
+        assert!(bytes_of(&neither).is_none());
+    }
 }
