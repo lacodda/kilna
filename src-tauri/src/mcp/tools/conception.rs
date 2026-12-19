@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use crate::assistant::apply;
 use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, arg, find_work, pretty, required};
+use crate::mcp::call::{Call, arg, compact, find_work, required};
 use crate::mcp::deliver::deliver;
 use crate::profile;
 use crate::speech::Speech;
@@ -66,7 +66,7 @@ pub(super) fn brief(call: &Call) -> Result<String> {
         .filter_map(|field| found.meta.get(&field.key))
         .flat_map(profile::config::MetaFieldType::entries)
         .collect();
-    pretty(&json!({
+    compact(&json!({
         "work": found.id,
         "title": found.title,
         "kind": found.kind,

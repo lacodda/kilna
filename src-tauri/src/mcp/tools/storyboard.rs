@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use crate::assistant::apply;
 use crate::assistant::proposal::{self, BoardChange, Proposal};
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, Page, arg, find_work, length_of, pretty, required};
+use crate::mcp::call::{Call, Page, arg, compact, find_work, length_of, required};
 use crate::mcp::deliver::deliver;
 use crate::scene;
 use crate::speech::Speech;
@@ -32,7 +32,7 @@ pub(super) fn scenes(call: &Call) -> Result<String> {
             .iter()
             .find(|scene| scene.id == named || scene.position.to_string() == named)
             .ok_or_else(|| Error::refused("mcp.unknownScene").param("scene", named))?;
-        return pretty(one);
+        return compact(one);
     }
     let page = Page::of(args, 100);
     let mut scenes = Vec::with_capacity(board.len());
@@ -44,7 +44,7 @@ pub(super) fn scenes(call: &Call) -> Result<String> {
             whole
         });
     }
-    pretty(&page.cut("scenes", scenes))
+    compact(&page.cut("scenes", scenes))
 }
 
 /// A scene as a summary gives it: where it stands, what it is and the first

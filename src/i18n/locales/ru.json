@@ -4816,7 +4816,14 @@
       "rolesNotArray": "`roles` - список ролей версий, по ключам.",
       "unknownTextRole": "У названных работ нет роли «{{role}}»; их роли: {{known}}.",
       "everyOrSpan": "`every` читает все выпуски пространства: давайте его без `from`, `to` и `month`.",
-      "tagsNotArray": "`tags` - список тегов, каждый - слово или фраза: остаются заметки, у которых есть все."
+      "tagsNotArray": "`tags` - список тегов, каждый - слово или фраза: остаются заметки, у которых есть все.",
+      "unknownWorkNear": "Нет произведения с id или названием «{{named}}»; ближайшие: {{near}}.",
+      "unknownArg": "У `{{tool}}` нет аргумента {{given}}. Есть: {{takes}}.",
+      "unknownValue": "Здесь нет {{field}} «{{value}}»; есть: {{known}}.",
+      "releasedNotHere": "`released:` сужает список в окне; здесь, что и когда вышло, читает `calendar` с `from`, `to` или `month`.",
+      "badPeriod": "«{{value}}» - не время, когда менялась обложка: нужен год, месяц или день - 2026, 2026-12, 2026-12-19.",
+      "releaseFieldsUnknown": "У выпуска «{{title}}» ({{kind}}) нет поля {{given}}; его поля: {{known}}.",
+      "batchItemKey": "В пункте только `tool` и `args` - {\"tool\": \"propose_note\", \"args\": {…}}, - а не `{{key}}`."
     },
     "note": {
       "promoteNeedsTitle": "У произведения должно быть название.",

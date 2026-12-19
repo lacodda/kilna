@@ -96,9 +96,16 @@ fn the_dictionary_is_read_by_type_by_composition_and_by_meaning() {
     assert_eq!(sound[0]["type"], "genre", "in the composition's order");
     assert!(sound.iter().all(|b| b["phrase"].is_string()));
 
-    let workspace: Value =
-        serde_json::from_str(&run_tool(&conn, &claude(), "workspace", &args(json!({}))).unwrap())
-            .unwrap();
+    let workspace: Value = serde_json::from_str(
+        &run_tool(
+            &conn,
+            &claude(),
+            "workspace",
+            &args(json!({ "summary": false })),
+        )
+        .unwrap(),
+    )
+    .unwrap();
     assert_eq!(workspace["compose"][0]["role"], "style");
     assert!(
         workspace["style_types"]

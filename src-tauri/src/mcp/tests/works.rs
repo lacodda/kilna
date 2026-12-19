@@ -92,8 +92,7 @@ fn the_catalogue_is_narrowed_by_title_kind_and_status() {
     assert_eq!(ids(json!({ "kind": "video" })), [clip.as_str()]);
     assert_eq!(ids(json!({ "query": "THE CLIP" })), [clip]);
     assert!(ids(json!({ "kind": "song", "status": status })).contains(&song));
-    assert!(ids(json!({ "status": "no-such-status" })).is_empty());
-    assert!(ids(json!({ "kind": "no-such-kind" })).is_empty());
+    assert!(ids(json!({ "kind": "song", "query": "the clip" })).is_empty());
 }
 
 /// The long readings come a page at a time (FR-08 8.4): how many there
@@ -149,8 +148,7 @@ fn an_agent_reads_the_lines_of_a_vibe_proposes_one_and_finds_works_by_it() {
     let (conn, work_id) = workspace();
     let profile_id = profile::active(&conn).unwrap().unwrap().id;
 
-    let said = run_tool(&conn, &claude(), "workspace", &Map::new()).unwrap();
-    let said: Value = serde_json::from_str(&said).unwrap();
+    let said = read(&conn, "workspace", json!({ "part": "vibe" }));
     assert_eq!(said["vibe"]["moods"].as_array().unwrap().len(), 5);
     assert_eq!(said["vibe"]["complexities"][2]["strokes"], 3);
 

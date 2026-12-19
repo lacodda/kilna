@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, Page, arg, find_work, length_of, pretty, required};
+use crate::mcp::call::{Call, Page, arg, compact, find_work, length_of, required};
 use crate::mcp::deliver::deliver;
 use crate::note::{self, NoteFilter};
 use crate::profile;
@@ -72,7 +72,7 @@ pub(super) fn notes(call: &Call) -> Result<String> {
         .into_iter()
         .find(|shown| shown["id"] == json!(found.id))
         .map_or_else(|| serde_json::to_value(&found), Ok)?;
-        return pretty(&whole);
+        return compact(&whole);
     }
     let page = Page::of(args, 50);
     let mut notes = read_notes(conn, &profile.id, config, &filter, arg(args, "shelf"))?;
@@ -104,7 +104,7 @@ pub(super) fn notes(call: &Call) -> Result<String> {
             .collect();
         answer.insert("shelves".into(), Value::Array(shelves));
     }
-    pretty(&answer)
+    compact(&answer)
 }
 
 /// The `notes` tool: the notes a filter leaves - a phrase with the shelves it

@@ -8,14 +8,15 @@ use serde_json::{Value, json};
 use crate::assistant::apply;
 use crate::assistant::proposal::{self, PackagedNote, PackagedVersion, Proposal, WorkPackage};
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, Page, arg, find_work, pretty, required};
+use crate::mcp::call::{Call, Page, arg, compact, find_work, required};
 use crate::mcp::deliver::deliver;
+use crate::mcp::query::Wanted;
 use crate::speech::Speech;
 use crate::work::version;
 use crate::{link, release, scene, score, work};
 
-/// `catalogue`: every work with its verdict, a page at a time, narrowed by
-/// title, kind, status or what it feels like.
+/// `catalogue`: every work with its verdict, a page at a time, narrowed as the
+/// window's box narrows it ([`Wanted`]).
 pub(super) fn catalogue(call: &Call) -> Result<String> {
     let Call {
         conn,
@@ -23,21 +24,7 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
         args,
         ..
     } = *call;
-    let query = arg(args, "query").map(|q| q.to_lowercase());
-    let kind = arg(args, "kind");
-    let status = arg(args, "status");
-    let felt = [
-        ("mood", arg(args, "mood")),
-        ("character", arg(args, "character")),
-        ("complexity", arg(args, "complexity")),
-    ];
-    // The catalogue's star (v0.181): the works the person marked to come
-    // back to - "the starred songs" is how a plan is often asked for.
-    let starred = match args.get("starred") {
-        Some(Value::Bool(wanted)) => Some(*wanted),
-        Some(Value::String(said)) => Some(said.trim() == "true"),
-        _ => None,
-    };
+    let wanted = Wanted::read(call)?;
     let page = Page::of(args, 100);
     // The guard's mark, by work (ADR 0054): what a song that has not
     // gone out shares with songs that have.
@@ -49,27 +36,7 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
             .collect();
     let rows: Vec<Value> = score::catalogue(conn, &profile.id)?
         .into_iter()
-        .filter(|row| {
-            query
-                .as_ref()
-                .is_none_or(|q| row.title.to_lowercase().contains(q))
-        })
-        .filter(|row| kind.is_none_or(|k| row.kind == k))
-        .filter(|row| status.is_none_or(|s| row.status == s))
-        .filter(|row| starred.is_none_or(|wanted| row.bookmarked_at.is_some() == wanted))
-        .filter(|row| {
-            felt.iter().all(|(line, wanted)| {
-                wanted.is_none_or(|wanted| {
-                    let shown = row.vibe.as_ref().map(|shown| &shown.vibe);
-                    let said = shown.and_then(|vibe| match *line {
-                        "mood" => vibe.mood.as_deref(),
-                        "character" => vibe.character.as_deref(),
-                        _ => vibe.complexity.as_deref(),
-                    });
-                    said == Some(wanted)
-                })
-            })
-        })
+        .filter(|row| wanted.takes(row))
         .map(|row| {
             if page.summary {
                 json!({
@@ -97,7 +64,7 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
             }
         })
         .collect();
-    pretty(&page.cut("works", rows))
+    compact(&page.cut("works", rows))
 }
 
 /// `work`: one work as its card shows it - everything but the bodies.
@@ -134,7 +101,7 @@ pub(super) fn work(call: &Call) -> Result<String> {
             [&found.id],
             |row| row.get(0),
         )?;
-        return pretty(&json!({
+        return compact(&json!({
             "id": found.id, "title": found.title, "kind": found.kind, "status": found.status,
             "stage": found.stage, "tags": found.tags, "marks": found.marks,
             "vibe": found.vibe,
@@ -209,7 +176,7 @@ pub(super) fn work(call: &Call) -> Result<String> {
     } else {
         None
     };
-    pretty(&json!({
+    compact(&json!({
         "id": found.id, "title": found.title, "kind": found.kind, "status": found.status,
         "meta": found.meta, "tags": found.tags, "marks": found.marks,
         // How finished the author says it is, 0..=100. Worth telling an
@@ -404,7 +371,7 @@ pub(super) fn texts(call: &Call) -> Result<String> {
             "created_at": found.created_at, "texts": texts, "missing": missing,
         }));
     }
-    pretty(&json!({
+    compact(&json!({
         "total": total, "limit": page.limit, "offset": page.offset,
         "has_more": page.offset + shown.len() < total, "works": shown,
     }))
@@ -477,7 +444,7 @@ pub(super) fn text(call: &Call) -> Result<String> {
                 "plain"
             }
         });
-    pretty(&json!({
+    compact(&json!({
         "version": body.id, "role": body.role, "revision": body.revision, "label": body.label,
         "reads_as": reads, "created_at": body.created_at, "body": body.body,
     }))
@@ -492,7 +459,7 @@ pub(super) fn scores(call: &Call) -> Result<String> {
         ..
     } = *call;
     let found = find_work(conn, &profile.id, required(args, "work")?)?;
-    pretty(&score::history(conn, &found.id)?)
+    compact(&score::history(conn, &found.id)?)
 }
 
 /// `propose_version`: a new text in a role, given whole or as the bricks a

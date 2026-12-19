@@ -32,7 +32,7 @@ mod styles;
 mod words;
 mod works;
 
-pub(super) use space::style_types;
+pub(super) use space::{PARTS as WORKSPACE_PARTS, style_types};
 
 /// Runs the tool a client named, in the space the call is served from, and
 /// gives its answer as the text the client is handed.
@@ -54,6 +54,7 @@ pub fn run_tool(
             .param("space", space.name.clone())
             .param("machine", holder));
     }
+    super::schema::check(name, args)?;
     let profile = active(conn)?;
     let config = profile::config_for(conn, &profile.id)?;
     let call = Call {

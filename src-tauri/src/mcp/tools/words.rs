@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 
 use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, Page, arg, find_work, pretty};
+use crate::mcp::call::{Call, Page, arg, compact, find_work};
 use crate::mcp::deliver::deliver;
 use crate::work::version;
 
@@ -43,7 +43,7 @@ pub(super) fn register(call: &Call) -> Result<String> {
                 }
                 None => None,
             };
-            pretty(&json!({
+            compact(&json!({
                 "terms": checked.terms,
                 "repeats": checked.repeats,
                 "guard": guard,
@@ -69,9 +69,9 @@ pub(super) fn register(call: &Call) -> Result<String> {
                         serde_json::to_value(crate::register::uses(conn, &entry.term.id)?)?,
                     );
                 }
-                return pretty(&whole);
+                return compact(&whole);
             }
-            let page = Page::of(args, 100);
+            let page = Page::short(args, 100);
             let terms: Vec<Value> = entries
                 .iter()
                 .map(|entry| {
@@ -86,7 +86,7 @@ pub(super) fn register(call: &Call) -> Result<String> {
                     }
                 })
                 .collect::<std::result::Result<_, _>>()?;
-            pretty(&page.cut("terms", terms))
+            compact(&page.cut("terms", terms))
         }
     }
 }

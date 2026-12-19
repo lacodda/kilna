@@ -4,9 +4,13 @@
 //! What a description promises, the function of the same name in
 //! [`super::tools`] keeps: the two are read together when a tool changes.
 
+use std::collections::BTreeMap;
+use std::sync::LazyLock;
+
 use serde_json::{Map, Value, json};
 
 use super::call::MOST;
+use crate::error::{Error, Result};
 use crate::profile::config::SectionShape;
 
 /// One entry of the tool list, with the shape of its arguments.
@@ -96,8 +100,50 @@ fn summary_arg(fields: &str) -> Value {
     })
 }
 
+/// The short form of a reading that is short unless told otherwise.
+fn short_arg(whole: &str) -> Value {
+    json!({
+        "type": "boolean",
+        "description": format!("True unless given; false reads {whole}")
+    })
+}
+
 fn text_arg(description: &str) -> Value {
     json!({ "type": "string", "description": description })
+}
+
+/// The arguments a tool takes, by its name, as its schema lists them.
+static TAKES: LazyLock<BTreeMap<String, Vec<String>>> = LazyLock::new(|| {
+    tools()
+        .iter()
+        .filter_map(|tool| {
+            let name = tool["name"].as_str()?.to_owned();
+            let given = tool["inputSchema"]["properties"].as_object()?;
+            Some((name, given.keys().cloned().collect()))
+        })
+        .collect()
+});
+
+/// Refuses a call with an argument its tool does not take (v0.238), naming
+/// those it does. One read past without a word was a filter that narrowed
+/// nothing: `to` given to a `calendar` that had none answered with the whole
+/// of it, and looked like an answer.
+pub(super) fn check(tool: &str, args: &Map<String, Value>) -> Result<()> {
+    let Some(takes) = TAKES.get(tool) else {
+        return Ok(());
+    };
+    let strange: Vec<&str> = args
+        .keys()
+        .filter(|key| !takes.contains(key))
+        .map(String::as_str)
+        .collect();
+    if strange.is_empty() {
+        return Ok(());
+    }
+    Err(Error::refused("mcp.unknownArg")
+        .param("tool", tool)
+        .param("given", strange.join(", "))
+        .param("takes", takes.join(", ")))
 }
 
 /// The tools, in the order a session uses them: learn the vocabulary, read,
@@ -144,8 +190,16 @@ pub(super) fn tools() -> Vec<Value> {
              dictionary (`style_types`: key, label, form, families) and the compositions \
              (`compose`): a role a composition writes - a song's style prompt - is picked from \
              phrases of the dictionary, block by block, each block with how many it takes and \
-             its rule, and closes with the work's fields as the templates write them.",
-            json!({}),
+             its rule, and closes with the work's fields as the templates write them. The \
+             answer is an outline (v0.238): the keys of everything, which is what the other \
+             tools take, and nothing of what each says. Read a piece of it whole with `part`, a \
+             kind of work whole - its roles, axes with their rubrics, tiers, statuses and \
+             doors - with `kind`, or the lot with `summary: false`, which is long.",
+            json!({
+                "part": { "type": "string", "enum": super::tools::WORKSPACE_PARTS, "description": "One piece, whole" },
+                "kind": text_arg("One kind of work, whole, by its key"),
+                "summary": short_arg("everything whole: long, and `part` or `kind` is nearly always enough"),
+            }),
             &[],
         ),
         tool(
@@ -174,11 +228,13 @@ pub(super) fn tools() -> Vec<Value> {
             "Every work in the profile with its verdict: id, title, kind, status, score total and \
              tier, whether the score is stale (the text changed since), releases out and scheduled, \
              whether the person starred it in the catalogue (`starred`, `starred_at`), when it was \
-             last touched. Filter by a substring of the title, a kind, a status, or the star. \
+             last touched. Filter by a substring of the title, a kind, a status, or the star; \
+             `query` is the line of the window's search box, so `harbour kind:audio tag:sea` \
+             works in it as well. \
              The answer is a page: `works`, with `total`, `limit`, `offset` and `has_more` - ask \
              for the next with `offset`.",
             json!({
-                "query": text_arg("A case-insensitive substring of the title"),
+                "query": text_arg("Words of the title, in any case, and the box's fields among them: kind, status, tier, tag, stage, collection, mood, character, complexity, cover (when it last changed: 2026, 2026-12 or a day), starred - `kind:audio status:draft tag:\"by the sea\"`"),
                 "kind": text_arg("A work kind key, as `workspace` lists them"),
                 "status": text_arg("A status key, as `workspace` lists them"),
                 "mood": text_arg("A mood key, as `workspace` lists them under `vibe`: the works that show it, their own or the one of what they were made from"),
@@ -287,7 +343,12 @@ pub(super) fn tools() -> Vec<Value> {
              hour for its kind and day rather than one set on the release \
              (`scheduled_time`). `closed`: the time off - \
              spans of days nothing should go out on, `starts_on`..`ends_on` both inside, and \
-             why (`label`). Filter with `from` to start at a day. `cross_spaces` - `true` for \
+             why (`label`). Narrow it with `from` and `to`, both inside, or a `month`. The \
+             releases come a page at a time (`total`, `limit`, `offset`, `has_more`); the rest \
+             of the answer comes with the first page. A release is told short (v0.238) - what \
+             it is, its day, its link, its work's tier, and `missing`, what it still lacks to \
+             go out - and what is absent is empty; `summary: false` gives each whole, with the \
+             texts it goes out under (`meta`). `cross_spaces` - `true` for \
              every other space, or a list of their names - adds `cross_spaces`: on the days this \
              space puts something out or plans it, what the neighbours put out or plan, in compact \
              fields only (space, date, title, cover idea, genre, mood) - to keep two channels' \
@@ -302,7 +363,12 @@ pub(super) fn tools() -> Vec<Value> {
              rests on; `releases` is how many releases have numbers, `read_at` when they were \
              last read, and `groups` is empty while there is too little to compare.",
             json!({
-                "from": text_arg("Only what is on or after this day, YYYY-MM-DD"),
+                "from": text_arg("The first day, YYYY-MM-DD"),
+                "to": text_arg("The last day, YYYY-MM-DD"),
+                "month": text_arg("A whole month, YYYY-MM, instead of `from` and `to`"),
+                "limit": limit_arg(100),
+                "offset": offset_arg(),
+                "summary": short_arg("each release whole, with its title, description, tags and pinned comment"),
                 "cross_spaces": {
                     "description": "true for every other space, or a list of their names",
                     "anyOf": [{ "type": "boolean" }, { "type": "array", "items": { "type": "string" } }],
@@ -461,7 +527,8 @@ pub(super) fn tools() -> Vec<Value> {
              (red within 90 days, orange before) with, and the words kept on purpose. Read it \
              before writing or judging a text; a meaning told in other words is yours to catch. \
              The record comes a page at a time, in `terms`, with `total`, `limit`, `offset` and \
-             `has_more`; `summary` gives the word, its kind, its strictness and its uses alone; \
+             `has_more`, each the word, its kind, its strictness and its uses; `summary: false` \
+             gives them whole (v0.238); \
              `term` reads one word whole, by its id or the word itself, with the works that \
              carry it.",
             json!({
@@ -470,7 +537,7 @@ pub(super) fn tools() -> Vec<Value> {
                 "term": text_arg("One word of the record, by its id or the word itself: read whole"),
                 "limit": limit_arg(100),
                 "offset": offset_arg(),
-                "summary": summary_arg("id, word, kind, strictness and uses"),
+                "summary": short_arg("each word whole: its forms, topic, note and how it is sung"),
             }),
             &[],
         ),
@@ -886,8 +953,16 @@ pub(super) fn tools() -> Vec<Value> {
              the five settings of the frame, the bricks with their ids and when to use them \
              (the channel's house styles marked), the palette, the variants of the mark with \
              what each means, the heroes of the canon, and what a picture of the channel never \
-             shows. Read it before `propose_cover`.",
-            json!({ "work": work_arg() }),
+             shows. Read it before `propose_cover`. The ideas and the siblings are told short \
+             (v0.238), and the long lists of the dictionary by how many each holds, in \
+             `lists`: name the ones you choose from in `choices` - `[\"style\", \
+             \"layers.lighting\"]` - to read them whole. `summary: false` gives every concept \
+             and every list at once.",
+            json!({
+                "work": work_arg(),
+                "choices": { "type": "array", "items": { "type": "string" }, "description": "Lists to read whole, by the names `lists` gives; the answer is then those alone" },
+                "summary": short_arg("every concept and every list: long"),
+            }),
             &["work"],
         ),
         tool(

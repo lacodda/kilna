@@ -178,6 +178,14 @@ fn item_call(
     let Some(item) = item.as_object() else {
         return Err(Error::refused("mcp.batchItemNotObject"));
     };
+    // `arguments` for `args` was read past, and the tool then said its own
+    // argument was missing (v0.238).
+    if let Some(strange) = item
+        .keys()
+        .find(|key| !["tool", "args"].contains(&key.as_str()))
+    {
+        return Err(Error::refused("mcp.batchItemKey").param("key", strange.clone()));
+    }
     let tool =
         arg(item, "tool").ok_or_else(|| Error::refused("mcp.missingArg").param("key", "tool"))?;
     // Only what proposes, and not a batch in a batch: a read answers nothing

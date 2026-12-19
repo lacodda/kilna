@@ -13,7 +13,7 @@ use serde_json::{Map, Value, json};
 
 use crate::actions::record::{self, ReleaseFact};
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, arg, find_work, pretty, required};
+use crate::mcp::call::{Call, arg, compact, find_work, required};
 use crate::mcp::deliver::UNNAMED_CLIENT;
 
 /// The most unmatched rows of an export an answer lists by name.
@@ -77,7 +77,7 @@ pub(super) fn record_release(call: &Call) -> Result<String> {
             refused.len()
         )
     };
-    pretty(&json!({
+    compact(&json!({
         "said": said,
         "recorded": done.recorded,
         "refused": refused,
@@ -168,7 +168,7 @@ pub(super) fn record_analytics(call: &Call) -> Result<String> {
         .filter(|row| row.release_id.is_none())
         .map(|row| json!({ "line": row.line, "video": row.video_id, "title": row.title }))
         .collect();
-    pretty(&json!({
+    compact(&json!({
         "said": if kept == 0 {
             "No row was matched to a release: nothing was kept.".to_owned()
         } else {

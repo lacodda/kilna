@@ -19,6 +19,7 @@ use crate::work::version;
 use crate::work::{self, WorkFilter};
 use crate::{assistant, fixtures, profile, scene, score};
 
+mod answers;
 mod batch;
 mod calendar;
 mod canon;

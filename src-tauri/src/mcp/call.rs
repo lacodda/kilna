@@ -5,6 +5,7 @@ use rusqlite::Connection;
 use serde_json::{Map, Value, json};
 
 use super::Session;
+use super::names::{folded, nearest};
 use crate::error::{Error, Result};
 use crate::profile;
 use crate::profile::config::ProfileConfig;
@@ -37,6 +38,15 @@ pub(super) struct Page {
 }
 
 impl Page {
+    /// A page that is short unless `summary` is false (v0.238): of a reading
+    /// whose whole is more than a conversation has room for.
+    pub(super) fn short(args: &Map<String, Value>, default: usize) -> Self {
+        Self {
+            summary: args.get("summary").and_then(Value::as_bool) != Some(false),
+            ..Self::of(args, default)
+        }
+    }
+
     pub(super) fn of(args: &Map<String, Value>, default: usize) -> Self {
         let number = |key: &str| {
             args.get(key)
@@ -93,19 +103,39 @@ pub(super) fn required<'a>(args: &'a Map<String, Value>, key: &str) -> Result<&'
     arg(args, key).ok_or_else(|| Error::refused("mcp.missingArg").param("key", key))
 }
 
+/// How many works near the one named a refusal offers.
+const OFFERED: usize = 5;
+
 /// The work an argument names: by id first, then by exact title within the
-/// active profile. A title shared by two works is refused rather than
-/// guessed, with the ids to choose from.
+/// active profile, then by a title that differs only in case and punctuation
+/// (v0.238). A title shared by two works is refused rather than guessed, with
+/// the ids to choose from; one no work has, with the works nearest to it.
 pub(super) fn find_work(conn: &Connection, profile_id: &str, named: &str) -> Result<work::Work> {
     if let Some(found) = work::get(conn, named)? {
         return Ok(found);
     }
-    let same_title: Vec<work::Work> = work::list(conn, profile_id, &WorkFilter::default())?
-        .into_iter()
-        .filter(|w| w.title == named)
-        .collect();
+    let mut works = work::list(conn, profile_id, &WorkFilter::default())?;
+    let offered = |works: &[work::Work]| {
+        let titles: Vec<&str> = works.iter().map(|w| w.title.as_str()).collect();
+        nearest(named, &titles, OFFERED)
+            .into_iter()
+            .map(|at| format!("“{}” ({})", works[at].title, works[at].id))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let near = offered(&works);
+    if works.iter().any(|w| w.title == named) {
+        works.retain(|w| w.title == named);
+    } else {
+        let wanted = folded(named);
+        works.retain(|w| !wanted.is_empty() && folded(&w.title) == wanted);
+    }
+    let same_title = works;
     match same_title.len() {
-        0 => Err(Error::refused("mcp.unknownWork").param("named", named)),
+        0 if near.is_empty() => Err(Error::refused("mcp.unknownWork").param("named", named)),
+        0 => Err(Error::refused("mcp.unknownWorkNear")
+            .param("named", named)
+            .param("near", near)),
         1 => Ok(same_title.into_iter().next().expect("one")),
         _ => Err(Error::refused("mcp.ambiguousTitle")
             .param("count", same_title.len())
@@ -121,6 +151,30 @@ pub(super) fn find_work(conn: &Connection, profile_id: &str, named: &str) -> Res
     }
 }
 
-pub(super) fn pretty(value: &impl serde::Serialize) -> Result<String> {
-    Ok(serde_json::to_string_pretty(value)?)
+/// An answer written out. On one line (v0.238): the reader is a program or a
+/// model, and the indents were a third of every long answer.
+pub(super) fn compact(value: &impl serde::Serialize) -> Result<String> {
+    Ok(serde_json::to_string(value)?)
+}
+
+/// `value` without what says nothing: a null, an empty text, list or object,
+/// at any depth. For a short answer, whose reader is told so.
+pub(super) fn lean(value: Value) -> Value {
+    let silent = |value: &Value| match value {
+        Value::Null => true,
+        Value::String(text) => text.is_empty(),
+        Value::Array(list) => list.is_empty(),
+        Value::Object(map) => map.is_empty(),
+        Value::Bool(_) | Value::Number(_) => false,
+    };
+    match value {
+        Value::Object(map) => Value::Object(
+            map.into_iter()
+                .map(|(key, value)| (key, lean(value)))
+                .filter(|(_, value)| !silent(value))
+                .collect(),
+        ),
+        Value::Array(list) => Value::Array(list.into_iter().map(lean).collect()),
+        other => other,
+    }
 }

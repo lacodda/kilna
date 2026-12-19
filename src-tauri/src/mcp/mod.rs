@@ -34,6 +34,8 @@ use crate::error::{Error, Result};
 
 mod call;
 mod deliver;
+mod names;
+mod query;
 mod schema;
 mod skills;
 #[cfg(test)]
@@ -418,7 +420,9 @@ fn initialize() -> Value {
     record - a phrase to keep, ways of singing, terms for the register and the works a meaning \
     is in. `styles` reads the dictionary a prompt is built from, and `propose_style` proposes \
     styles for it - new ones and rewrites, with when each can go into a picture. Name \
-    works by id when you have one; an exact title works too. \
+    works by id when you have one; a title works too, and one no work has is answered with the \
+    nearest. Long readings - `workspace`, `calendar`, `cover`, `register` - are told short: ask \
+    for a piece by its name, or for everything with `summary: false`. \
     The methods of the craft, what a work is judged by and the rules of its world live in \
     kilna, never in your own files: `workspace` lists the skills of this profile under \
     `guides`, `guide` hands you a skill's method with the live context of the space, and \
