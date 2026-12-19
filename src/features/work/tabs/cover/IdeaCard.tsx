@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Star, Trash2, X } from 'lucide-react'
+import { Pencil, Star, Trash2, X } from 'lucide-react'
 import { fileSrc } from '@/lib/api/assets'
 import type { IdeaLook, IdeaSource, IdeaVerdict } from '@/lib/api/types'
+import { placeName } from '@/lib/coverPlace'
 import { styleName } from '@/lib/styleBrick'
+import { layoutKey } from '@/lib/subjectWords'
+import { ProfileContext } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
@@ -24,11 +27,14 @@ interface Props {
   /** A neighbour's final picture, drawn in place of the scheme. */
   picture?: string | null
   verdict: IdeaVerdict | null
-  /** Arrived while the board was watched. */
+  /** Arrived since the board was last looked at. */
   fresh?: boolean
   busy?: boolean
   onVerdict: (verdict: IdeaVerdict | null) => void
   onTake: () => void
+  /** Edit its words - offered on an idea of the board, not on a cover a
+   *  neighbour only offers. */
+  onReword?: () => void
   /** Off the board - offered on a turned-down idea only. */
   onDelete?: () => void
 }
@@ -37,8 +43,9 @@ interface Props {
  * One card of the board of ideas (the mockup's `.icard`): where it came from
  * and its angle across the top, the built frame drawn small with the style's
  * picture in its corner, the headline and the idea, what it is built from in
- * the mono line, and the three things a person does with it - star it, turn
- * it down, take it into the constructor.
+ * the mono lines - down to its layers, what it is of, its disc and its ground
+ * since v0.242 - and the things a person does with it: star it, turn it down,
+ * reword it, take it into the constructor.
  *
  * A star rings the card in the accent; a turned-down card steps back. The
  * two are one verdict: starring a turned-down idea takes the "not that" back.
@@ -56,21 +63,35 @@ export function IdeaCard({
   busy,
   onVerdict,
   onTake,
+  onReword,
   onDelete,
 }: Props) {
   const { t } = useTranslation()
+  const types = useContext(ProfileContext)?.config.style_types ?? []
   const starred = verdict === 'star'
   const rejected = verdict === 'rejected'
   const title = headline.trim() || look.hero || t(`ideas.untitled.${source}`)
   const built = [
-    [look.style && styleName(look.style), look.background && styleName(look.background)],
     [
-      look.layout && t(`cover.layout.${look.layout}`),
+      look.style && styleName(look.style),
+      look.background && styleName(look.background),
+      look.ground === 'flat' && t('ideas.flatGround'),
+    ],
+    [
+      look.layout && t(layoutKey(look.layout, look.subject ?? undefined)),
       look.mark && t('ideas.mark', { code: look.mark.code ?? look.mark.name }),
+    ],
+    // A hero has a name of its own; what else the picture is of is said here.
+    [
+      look.hero === null && look.subject && t(`cover.subject.${look.subject}`),
+      look.disc && t('ideas.disc'),
     ],
   ]
     .map((line) => line.filter(Boolean).join(' · '))
     .filter((line) => line !== '')
+  const layers = look.layers
+    .map((one) => `${placeName(one.place, types, t)}: ${styleName(one.brick)}`)
+    .join(' · ')
 
   return (
     <article
@@ -131,6 +152,11 @@ export function IdeaCard({
           ))}
         </p>
       )}
+      {layers !== '' && (
+        <p className="line-clamp-3 text-2xs leading-normal text-faint" title={layers}>
+          {layers}
+        </p>
+      )}
 
       <div className="mt-auto flex items-center gap-1.5 pt-1">
         <Verdict
@@ -149,6 +175,18 @@ export function IdeaCard({
         >
           <X aria-hidden />
         </Verdict>
+        {!rejected && onReword !== undefined && (
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={t('ideas.reword')}
+            title={t('ideas.reword')}
+            disabled={busy}
+            onClick={onReword}
+          >
+            <Pencil aria-hidden />
+          </Button>
+        )}
         {rejected && onDelete !== undefined && (
           <Button
             size="icon-sm"

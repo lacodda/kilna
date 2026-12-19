@@ -5,6 +5,7 @@ import type {
   CoverIdea,
   IdeaRequest,
   IdeaVerdict,
+  IdeaWords,
   StartedTask,
   Work,
 } from '@/lib/api/types'
@@ -19,6 +20,9 @@ export const addOwnIdea = (workId: string, words: string) =>
 /** Star an idea, turn it down, or take the verdict back with `null`. */
 export const judgeIdea = (id: string, verdict: IdeaVerdict | null) =>
   invoke<CoverIdea>('judge_idea', { id, verdict })
+/** Reword an idea where it lies; what it is built from stays. */
+export const rewordIdea = (id: string, words: IdeaWords) =>
+  invoke<CoverIdea>('reword_idea', { id, words })
 /** A neighbour's cover, copied onto the board with the verdict. */
 export const judgeSiblingCover = (workId: string, siblingId: string, verdict: IdeaVerdict) =>
   invoke<CoverIdea>('judge_sibling_cover', { workId, siblingId, verdict })

@@ -12,7 +12,7 @@ import {
   takeIdea,
   takeSiblingCover,
 } from '@/lib/api/ideas'
-import type { CoverBoard, IdeaVerdict, Work } from '@/lib/api/types'
+import type { CoverBoard, CoverIdea, IdeaVerdict, Work } from '@/lib/api/types'
 import {
   BOARD_FILTERS,
   MOST_IDEAS,
@@ -38,6 +38,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Scroll } from '@/components/Scroll'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
 import { IdeaCard, IdeaSkeleton } from '@/features/work/tabs/cover/IdeaCard'
+import { RewordDialog } from '@/features/work/tabs/cover/RewordDialog'
 import { clockOf, useCoverIdeas } from '@/features/work/tabs/cover/useCoverIdeas'
 
 interface Props {
@@ -65,6 +66,7 @@ export function IdeaBoard({ work, board, onTaken }: Props) {
   const [count, setCount] = useState(() => ideasOnMake(config) || IDEAS_ON_MAKE)
   const [filter, setFilter] = useState<BoardFilter>('all')
   const [previewing, setPreviewing] = useState(false)
+  const [rewording, setRewording] = useState<CoverIdea | null>(null)
   const refresh = [keys.coverBoard(work.id), keys.work(work.id)]
 
   const cards = cardsOf(board)
@@ -144,11 +146,12 @@ export function IdeaBoard({ work, board, onTaken }: Props) {
           }}
         />
       )}
+      {rewording !== null && <RewordDialog idea={rewording} onClose={() => setRewording(null)} />}
       <AgentIdeas workId={work.id} />
 
       <section
         aria-label={t('ideas.composer')}
-        className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-2.5 rounded-lg border border-line bg-raise px-3 py-2.5 max-[900px]:grid-cols-1"
+        className="grid shrink-0 grid-cols-[minmax(20rem,1fr)_minmax(0,auto)] items-end gap-2.5 rounded-lg border border-line bg-raise px-3 py-2.5 max-[900px]:grid-cols-1"
       >
         <label className="flex flex-col gap-1">
           <span className="caption">{t('ideas.own')}</span>
@@ -273,10 +276,11 @@ export function IdeaBoard({ work, board, onTaken }: Props) {
                 idea={card.card.idea.concept.idea}
                 look={card.card.look}
                 verdict={card.card.idea.verdict}
-                fresh={ideas.fresh.has(card.card.idea.id)}
+                fresh={card.card.idea.verdict === null && ideas.fresh.has(card.card.idea.id)}
                 busy={busy}
                 onVerdict={(verdict) => judge.mutate({ id: card.card.idea.id, verdict })}
                 onTake={() => take.mutate(card)}
+                onReword={() => setRewording(card.card.idea)}
                 onDelete={() => remove.mutate(card.card.idea.id)}
               />
             ) : (
@@ -352,6 +356,14 @@ function AgentIdeas({ workId }: { workId: string }) {
           <b className="font-semibold">
             {t('ideas.agent', { client: one.chat_title ?? t('ideas.anAgent') })}
           </b>
+          {/* What the agent said about its ideas, which until v0.242 was read
+              only in the chat they arrived in. Under the line, at its full
+              width: the order moves it there, not the markup. */}
+          {one.note !== null && (
+            <p className="order-last max-h-24 basis-full overflow-y-auto whitespace-pre-line text-text">
+              {one.note}
+            </p>
+          )}
           <span className="ml-auto flex gap-1.5">
             <Button
               size="xs"

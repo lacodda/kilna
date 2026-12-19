@@ -43,6 +43,9 @@ fn proposed_ideas_wait_until_the_person_puts_them_on_the_board() {
     assert!(answer.contains("No such style"), "{answer}");
     let message = first_message(&conn, &audio.id);
     assert_eq!(message.meta["proposal"]["kind"], "coverIdeas");
+    // What the agent said beside its ideas waits with them (v0.242).
+    let waiting = crate::assistant::apply::pending(&conn, &audio.profile_id).unwrap();
+    assert_eq!(waiting[0].note.as_deref(), Some("two distances"));
     assert!(message.body.contains("Огни гавани"), "{}", message.body);
     assert!(
         crate::cover::idea::for_work(&conn, &audio.id)

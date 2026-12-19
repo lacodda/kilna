@@ -33,6 +33,7 @@ beforeEach(() => {
       chat_title: 'Dusk over water',
       work_id: null,
       board: null,
+      note: null,
       kind: 'description',
       created_at: NOW,
     },

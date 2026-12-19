@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { startCoverTask, stopTask } from '@/lib/api/ideas'
-import type { CoverBoard, IdeaRequest, PromptTemplate, Work } from '@/lib/api/types'
+import type { IdeaRequest, PromptTemplate, Work } from '@/lib/api/types'
+import { keepLook, lastLook, lookedAt } from '@/lib/boardLook'
 import { boardOfTask, coverActionOf, coverTaskKey, ideasOnMake, totalOf } from '@/lib/ideas'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -12,13 +13,11 @@ import { useTaskTimes } from '@/lib/useTaskTimes'
 
 // What a board remembers between its tab being left and opened again, for
 // as long as the window lives: how many ideas the last ask on each board was
-// for, when this window first saw each board's run going, and the ideas that
-// arrived while the person was looking. None of it is a fact about the
-// workspace - a restart breaks every run in flight - so none of it is stored.
+// for, and when this window first saw each board's run going. Neither is
+// stored: a restart breaks every run in flight. Which ideas are new is kept
+// by the machine (`boardLook`).
 const asked = new Map<string, number>()
 const seen = new Map<string, number>()
-const arrived = new Map<string, Set<string>>()
-const NONE: ReadonlySet<string> = new Set()
 
 /** The moment a board's run was first seen going, kept for its clock. */
 function stamp(key: string) {
@@ -34,7 +33,8 @@ export interface CoverIdeas {
   coming: number
   /** When this window first saw the run going, for the clock. */
   since: number | null
-  /** Ideas that arrived while the board was watched: they wear a badge. */
+  /** Ideas that arrived since the board was last looked at: they wear a
+   *  badge until they are judged. */
   fresh: ReadonlySet<string>
   ask: (request: IdeaRequest) => void
   asking: boolean
@@ -51,7 +51,7 @@ export interface CoverIdeas {
  * that "Make…" started before this tab was opened shows as running here. When
  * a run of this board ends, its ideas are already on the board - the backend
  * put them there as the answer came - so the board is asked again, and the
- * ideas that were not on it before wear a badge.
+ * ideas that were not on it at the last look wear a badge.
  */
 export function useCoverIdeas(work: Work): CoverIdeas {
   const { config } = useProfile()
@@ -63,20 +63,29 @@ export function useCoverIdeas(work: Work): CoverIdeas {
 
   const running = useRunningTasks((emission) => {
     if (boardOfTask(emission.task) !== work.id) return
-    const before = new Set((board.data?.ideas ?? []).map((card) => card.idea.id))
-    void client.invalidateQueries({ queryKey: keys.coverBoard(work.id) }).then(() => {
-      const after = client.getQueryData<CoverBoard>(keys.coverBoard(work.id))
-      const added = (after?.ideas ?? []).map((card) => card.idea.id).filter((id) => !before.has(id))
-      if (added.length > 0) {
-        arrived.set(work.id, new Set([...(arrived.get(work.id) ?? []), ...added]))
-        setTick((tick) => tick + 1)
-      }
-    })
-    for (const other of [keys.pendingProposals, keys.journal]) {
+    for (const other of [keys.coverBoard(work.id), keys.pendingProposals, keys.journal]) {
       void client.invalidateQueries({ queryKey: other })
     }
   })
   const writing = key !== null && running.has(key)
+
+  // A look is told from the look before it, so telling it twice over the same
+  // board gives the same answer: what is kept below is what is read here.
+  const cards = board.data?.ideas
+  const look = useMemo(
+    () =>
+      cards === undefined
+        ? undefined
+        : lookedAt(
+            lastLook(work.id),
+            cards.map((card) => card.idea),
+          ),
+    [work.id, cards],
+  )
+  const fresh = useMemo(() => new Set(look?.fresh), [look])
+  useEffect(() => {
+    if (look !== undefined) keepLook(work.id, look)
+  }, [work.id, look])
   const startOf = useTaskTimes(running)
 
   // The clock counts from the first moment this window saw the run, which is
@@ -122,7 +131,7 @@ export function useCoverIdeas(work: Work): CoverIdeas {
     // The run's own start when the backend has said it (v0.163) - a board
     // opened a minute into a run says a minute - else when it was first seen.
     since: key === null ? null : (startOf(key) ?? seen.get(key) ?? null),
-    fresh: arrived.get(work.id) ?? NONE,
+    fresh,
     ask: (request) => start.mutate(request),
     asking: start.isPending,
     started: note,

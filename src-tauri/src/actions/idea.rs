@@ -6,6 +6,7 @@
 //! publication's cover, logged and undone as every edit of a work is.
 
 use rusqlite::Connection;
+use serde::Deserialize;
 
 use super::gesture;
 use crate::cover::idea::{self, CoverIdea, IdeaPatch, NewIdea, Source, Verdict};
@@ -72,6 +73,42 @@ pub fn judge(conn: &Connection, id: &str, verdict: Option<Verdict>) -> Result<Co
             ..IdeaPatch::default()
         },
     )
+}
+
+/// What a card of the board says, as a person edits it there.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, ts_rs::TS)]
+pub struct IdeaWords {
+    /// What sets it apart from the others on the board.
+    pub angle: String,
+    /// What the card is called.
+    pub headline: String,
+    /// What the cover says, in the person's words.
+    pub idea: String,
+}
+
+/// Reword an idea where it lies on the board (v0.242). What it is built from
+/// stays: the scene and the bricks are the constructor's to change. Words
+/// that are already its own change nothing, and record nothing.
+pub fn reword(conn: &Connection, id: &str, words: IdeaWords) -> Result<CoverIdea> {
+    let current = idea::get(conn, id)?.ok_or_else(|| Error::not_found("idea", id))?;
+    let (angle, headline, said) = (words.angle.trim(), words.headline.trim(), words.idea.trim());
+    let concept = crate::cover::Cover {
+        idea: said.to_owned(),
+        ..current.concept.clone()
+    };
+    if headline.is_empty() && !concept.holds_anything() {
+        return Err(Error::refused("idea.empty"));
+    }
+    let patch = IdeaPatch {
+        angle: (angle != current.angle).then(|| angle.to_owned()),
+        headline: (headline != current.headline).then(|| headline.to_owned()),
+        concept: (said != current.concept.idea.trim()).then_some(concept),
+        verdict: None,
+    };
+    if patch == IdeaPatch::default() {
+        return Ok(current);
+    }
+    update(conn, id, patch)
 }
 
 /// Judge a neighbour's cover: it is copied onto the board with the verdict,
@@ -157,6 +194,57 @@ mod tests {
             idea::get(&conn, &own.id).unwrap().unwrap().verdict,
             Some(Verdict::Star)
         );
+    }
+
+    /// The words of an idea are edited where it lies: one operation, undone
+    /// to the words before it; the scene it is built from is not touched, the
+    /// same words are nothing, and an idea is not emptied.
+    #[test]
+    fn an_idea_is_reworded_on_the_board() {
+        let (conn, profile_id) = fixtures::workspace();
+        let audio = fixtures::work(&conn, &profile_id, "audio", "Harbour lights — audio");
+        let made = create(
+            &conn,
+            NewIdea {
+                work_id: audio.id.clone(),
+                source: Source::Ai,
+                from_work_id: None,
+                angle: "from below".into(),
+                headline: "The lamp".into(),
+                concept: crate::cover::Cover {
+                    idea: "a keeper at the lamp".into(),
+                    scene: "a lighthouse keeper beside the lens".into(),
+                    ..crate::cover::Cover::default()
+                },
+                verdict: Some(Verdict::Star),
+                proposal_message_id: None,
+            },
+        )
+        .unwrap();
+        let words = IdeaWords {
+            angle: "from below".into(),
+            headline: " The last lamp ".into(),
+            idea: "the keeper puts the lamp out".into(),
+        };
+
+        let before = crate::operation::count(&conn).unwrap();
+        let reworded = reword(&conn, &made.id, words.clone()).unwrap();
+        assert_eq!(reworded.headline, "The last lamp");
+        assert_eq!(reworded.concept.idea, "the keeper puts the lamp out");
+        assert_eq!(reworded.concept.scene, made.concept.scene);
+        assert_eq!(reworded.verdict, Some(Verdict::Star));
+        reword(&conn, &made.id, words).unwrap();
+        assert_eq!(crate::operation::count(&conn).unwrap(), before + 1);
+
+        let offer = crate::undo::last(&conn).unwrap().unwrap();
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        let back = idea::get(&conn, &made.id).unwrap().unwrap();
+        assert_eq!(back.headline, "The lamp");
+        assert_eq!(back.concept.idea, "a keeper at the lamp");
+
+        let own = add_own(&conn, &audio.id, "the harbour at dawn").unwrap();
+        let refused = reword(&conn, &own.id, IdeaWords::default()).unwrap_err();
+        assert_eq!(refused.refusal().unwrap().code, "idea.empty");
     }
 
     /// Undoing an idea put on the board takes it to the trash, and it comes
@@ -247,6 +335,20 @@ mod tests {
         assert_eq!(
             board.ideas[0].from_title.as_deref(),
             Some(clip.title.as_str())
+        );
+        reword(
+            &conn,
+            &copied.id,
+            IdeaWords {
+                angle: String::new(),
+                headline: copied.headline.clone(),
+                idea: "the keeper in words of my own".into(),
+            },
+        )
+        .unwrap();
+        assert!(
+            idea::board(&conn, &short.id).unwrap().siblings.is_empty(),
+            "a copy in other words is still the copy"
         );
 
         let short = take(&conn, &copied.id).unwrap();

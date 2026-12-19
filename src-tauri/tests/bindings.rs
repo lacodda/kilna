@@ -105,6 +105,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         // ideas.rs
         kilna_lib::cover::idea::CoverBoard,
         kilna_lib::cover::idea::CoverIdea,
+        kilna_lib::actions::idea::IdeaWords,
         kilna_lib::cover::idea::Verdict,
         kilna_lib::cover::idea::IdeaRequest,
         // boards.rs

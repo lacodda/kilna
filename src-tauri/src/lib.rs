@@ -471,6 +471,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::ideas::cover_board,
             commands::ideas::add_own_idea,
             commands::ideas::judge_idea,
+            commands::ideas::reword_idea,
             commands::ideas::judge_sibling_cover,
             commands::ideas::take_idea,
             commands::ideas::take_sibling_cover,

@@ -5,6 +5,7 @@
 use tauri::State;
 
 use crate::actions;
+use crate::actions::idea::IdeaWords;
 use crate::cover::idea::{self, CoverBoard, CoverIdea, Verdict};
 use crate::error::Result;
 use crate::state::AppState;
@@ -36,6 +37,13 @@ pub fn judge_idea(
     verdict: Option<Verdict>,
 ) -> Result<CoverIdea> {
     actions::idea::judge(&state.conn(), &id, verdict)
+}
+
+/// Reword an idea where it lies on the board: its angle, its headline, what
+/// the cover says.
+#[tauri::command]
+pub fn reword_idea(state: State<'_, AppState>, id: String, words: IdeaWords) -> Result<CoverIdea> {
+    actions::idea::reword(&state.conn(), &id, words)
 }
 
 /// Judge a neighbour's cover: it is copied onto the board with the verdict.

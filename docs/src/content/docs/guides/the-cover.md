@@ -34,19 +34,24 @@ The eye beside it shows what will be sent before anything is.
 
 While the assistant writes, skeletons stand where the ideas will be, with the
 time it has taken and **Stop**. The ideas land on the board as the answer
-comes, marked *new*.
+comes, marked *new* - as is every idea of the assistant's that came since you
+last looked at this board, whether it was open or not. The mark goes when you
+judge the idea, or when later ones arrive; it survives closing kilna.
 
 Each card shows where the idea came from - yours, worked out, the
 assistant's, a neighbour's - and its angle, the frame drawn small with the
 style's picture in its corner, its headline and idea, and what it is built
-from: the style and the ground, the layout and the status of the mark.
-Three things to do with it:
+from: the style and the ground, the layout and the status of the mark, what
+the picture is of, a disc of the accent, and the layers it names - the light,
+the lens, the pose. What you can do with it:
 
 - **★ To the shortlist** - the ideas you like; they also show the direction
   for more;
 - **✕ Not that** - turned down: the card steps back, and the assistant is told
   to stay away from it. A turned-down idea can be taken off the board, into
   the trash;
+- **Edit the words** - the pencil: the headline, what sets the idea apart,
+  what the cover says. The scene and the styles stay as they are;
 - **Into the constructor** - the cover becomes what the idea decides: its
   idea, its scene and what the scene keeps out, the hero, the frame, the four
   bricks, the accent, the mark's variant and the captions. What belongs to
@@ -68,7 +73,8 @@ down, it is copied onto the board as it stands.
 The filters - all, the shortlist, mine, from neighbours, turned down - count
 what each holds. Once an agent's proposal has been put on the board, **Last
 proposal** shows only the ideas it brought, so three new ones are not lost
-among twenty older ones. An agent may put an idea on the board already
+among twenty older ones. Until then the proposal waits in a line above the
+cards, with what the agent said about its ideas. An agent may put an idea on the board already
 starred, which is the same star as yours and comes off the same way, and may
 propose a cover with no mark. Taking such an idea in removes the mark from
 the publication; taking an idea that names a variant later puts the mark

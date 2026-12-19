@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { CoverBoard, IdeaCard, ProfileConfig, SiblingCover } from '@/lib/api/types'
+import type { CoverBoard, IdeaCard, IdeaLook, ProfileConfig, SiblingCover } from '@/lib/api/types'
 import {
   boardOfTask,
   cardsOf,
@@ -14,7 +14,18 @@ import {
   totalOf,
 } from '@/lib/ideas'
 
-const look = { scheme: null, layout: null, style: null, background: null, mark: null, hero: null }
+const look: IdeaLook = {
+  scheme: null,
+  layout: null,
+  style: null,
+  background: null,
+  mark: null,
+  hero: null,
+  layers: [],
+  subject: null,
+  disc: false,
+  ground: null,
+}
 
 function idea(
   id: string,

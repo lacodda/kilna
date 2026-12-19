@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import type { CoverBoard, IdeaCard, SiblingCover, WorkPatch } from '@/lib/api/types'
+import type { CoverBoard, IdeaCard, IdeaLook, SiblingCover, WorkPatch } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, coverOf, IDS, NOW, studio, type Studio } from '@/test/workspace'
@@ -16,7 +16,18 @@ import en from '@/i18n/locales/en.json'
 let backend: Backend
 let workspace: Studio
 
-const LOOK = { scheme: null, layout: null, style: null, background: null, mark: null, hero: null }
+const LOOK: IdeaLook = {
+  scheme: null,
+  layout: null,
+  style: null,
+  background: null,
+  mark: null,
+  hero: null,
+  layers: [],
+  subject: null,
+  disc: false,
+  ground: null,
+}
 
 function idea(id: string, over: Partial<IdeaCard['idea']> = {}): IdeaCard {
   return {
@@ -54,6 +65,7 @@ function board(over: Partial<CoverBoard> = {}): CoverBoard {
 }
 
 beforeEach(() => {
+  localStorage.clear()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
   workspace = studio()
@@ -77,6 +89,7 @@ beforeEach(() => {
       title: 'Cover ideas',
     }),
     judge_idea: ({ id, verdict }) => ({ ...idea(id as string).idea, verdict }),
+    reword_idea: ({ id }) => idea(id as string).idea,
     judge_sibling_cover: ({ siblingId }) =>
       idea('copied', { source: 'sibling', from_work_id: siblingId as string }).idea,
     take_idea: () => workspace.works.find((one) => one.id === IDS.video)!,
@@ -170,6 +183,101 @@ describe('the board of ideas', () => {
     await waitFor(() => expect(backend.argsOf('take_idea')).toEqual([{ id: 'one' }]))
     // Taken in, the idea is shown where the cover is built from it.
     expect(await screen.findByRole('region', { name: en.cover.idea.title })).toBeInTheDocument()
+  })
+
+  // v0.242: the words of an idea are edited where it lies.
+  it('rewords an idea on the board, and offers no words of a neighbour’s cover', async () => {
+    backend.answer('cover_board', () => board({ ideas: [idea('one')], siblings: [SIBLING] }))
+    await openBoard()
+
+    const offered = screen.getByRole('article', { name: SIBLING.title })
+    expect(within(offered).queryByRole('button', { name: en.ideas.reword })).toBeNull()
+
+    const one = screen.getByRole('article', { name: 'Idea one' })
+    fireEvent.click(within(one).getByRole('button', { name: en.ideas.reword }))
+    const dialog = await screen.findByRole('dialog', { name: en.ideas.rewordTitle })
+    fireEvent.change(within(dialog).getByRole('textbox', { name: en.ideas.words.headline }), {
+      target: { value: 'The last lantern' },
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: en.ideas.rewordSave }))
+    await waitFor(() =>
+      expect(backend.argsOf('reword_idea')).toEqual([
+        {
+          id: 'one',
+          words: { headline: 'The last lantern', angle: 'from below', idea: 'What one says' },
+        },
+      ]),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('says what an idea is built from down to its layers, its disc and its ground', async () => {
+    const named = (name: string) => ({ id: name, name, label: null, colour: null, picture: null })
+    backend.answer('cover_board', () =>
+      board({
+        ideas: [
+          {
+            ...idea('one'),
+            look: {
+              ...LOOK,
+              background: named('Slate'),
+              ground: 'flat',
+              subject: 'none',
+              disc: true,
+              layers: [{ place: 'lighting', brick: named('Low sun') }],
+            },
+          },
+        ],
+      }),
+    )
+    await openBoard()
+    const one = screen.getByRole('article', { name: 'Idea one' })
+    expect(within(one).getByText(`Slate · ${en.ideas.flatGround}`)).toBeVisible()
+    expect(within(one).getByText(`${en.cover.subject.none} · ${en.ideas.disc}`)).toBeVisible()
+    expect(within(one).getByText(/: Low sun$/)).toBeVisible()
+  })
+
+  // The badge used to live as long as the window did.
+  it('marks what arrived since the board was last looked at, until it is judged', async () => {
+    const later = { created_at: '2026-09-21T10:00:00Z' }
+    localStorage.setItem(
+      'kilna.cover.boards',
+      JSON.stringify({ [IDS.video]: { upto: '2026-09-20T10:00:00Z', fresh: [] } }),
+    )
+    backend.answer('cover_board', () =>
+      board({
+        ideas: [
+          idea('old'),
+          idea('new', later),
+          idea('starred', { ...later, verdict: 'star' }),
+          idea('mine', { ...later, source: 'own' }),
+        ],
+      }),
+    )
+    await openBoard()
+    const badge = (name: string) =>
+      within(screen.getByRole('article', { name })).queryByText(en.ideas.fresh)
+    expect(badge('Idea new')).toBeVisible()
+    expect(badge('Idea old')).toBeNull()
+    expect(badge('Idea starred')).toBeNull()
+    expect(badge('Idea mine')).toBeNull()
+  })
+
+  it('reads an agent’s note above the board, beside the ideas it waits with', async () => {
+    backend.answer('pending_proposals', () => [
+      {
+        message_id: 'm-1',
+        chat_id: 'c-1',
+        chat_title: 'Claude',
+        work_id: IDS.video,
+        kind: 'coverIdeas',
+        board: null,
+        note: 'Two of them stand on the bridge verse.',
+        created_at: NOW,
+      },
+    ])
+    await openBoard()
+    expect(await screen.findByText('Two of them stand on the bridge verse.')).toBeVisible()
   })
 
   it('offers a neighbour’s cover, and a star copies it onto the board', async () => {

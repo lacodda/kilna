@@ -27,4 +27,9 @@ kind: string,
  * The board cards are proposed for, when they are (ADR 0065): a work
  * lays out more than one, and each shows only what waits for it.
  */
-board: string | null, created_at: string, };
+board: string | null, 
+/**
+ * What whoever proposed it said beside it: an agent's note was read
+ * only in the chat, while the ideas waited above their board (v0.242).
+ */
+note: string | null, created_at: string, };

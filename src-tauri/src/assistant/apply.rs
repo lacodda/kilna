@@ -48,6 +48,9 @@ pub struct Pending {
     /// The board cards are proposed for, when they are (ADR 0065): a work
     /// lays out more than one, and each shows only what waits for it.
     pub board: Option<String>,
+    /// What whoever proposed it said beside it: an agent's note was read
+    /// only in the chat, while the ideas waited above their board (v0.242).
+    pub note: Option<String>,
     pub created_at: String,
 }
 
@@ -105,6 +108,12 @@ pub fn pending(conn: &Connection, profile_id: &str) -> Result<Vec<Pending>> {
             board: proposal
                 .get("board")
                 .and_then(Value::as_str)
+                .map(str::to_owned),
+            note: meta
+                .get("note")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|note| !note.is_empty())
                 .map(str::to_owned),
             created_at,
         });

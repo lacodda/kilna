@@ -356,6 +356,18 @@ fn decided(concept: &Cover) -> Cover {
     taken_into(&Cover::default(), concept)
 }
 
+/// Whether two concepts are one picture: everything they decide but the
+/// words the person says it in. A copy of a neighbour's cover whose words
+/// were edited on the board is the same copy (v0.242) - the neighbour is not
+/// offered again beside it.
+fn same_picture(one: &Cover, other: &Cover) -> bool {
+    let wordless = |concept: &Cover| Cover {
+        idea: String::new(),
+        ..decided(concept)
+    };
+    wordless(one) == wordless(other)
+}
+
 /// `concept` in a picture of `shape`. A tall picture has no room beside the
 /// hero: a layout built around a side becomes the centred one, and a title
 /// kept to a side goes to the top. Everything else reads the same in any
@@ -399,6 +411,15 @@ pub struct Named {
     pub picture: Option<Asset>,
 }
 
+/// A layer an idea names above its style: the light, the lens, the pose.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+#[ts(rename = "IdeaLayer")]
+pub struct LayerNamed {
+    /// The place it fills, which is the key of its type (`LAYERS`).
+    pub place: String,
+    pub brick: Named,
+}
+
 /// What a card of the board shows of a concept.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 #[ts(rename = "IdeaLook")]
@@ -412,6 +433,16 @@ pub struct Look {
     pub mark: Option<MarkOption>,
     /// The hero's card, by name.
     pub hero: Option<String>,
+    /// The layers it names, in the order a prompt says them (v0.242): an
+    /// idea has carried them since v0.174, and the board showed them only
+    /// once the idea was in the constructor.
+    pub layers: Vec<LayerNamed>,
+    /// What the picture is of, for a concept that has a picture.
+    pub subject: Option<Subject>,
+    /// A flat disc of the accent stands behind the subject.
+    pub disc: bool,
+    /// What the chosen background is to the picture, when one is chosen.
+    pub ground: Option<Ground>,
 }
 
 /// An idea as the board shows it.
@@ -525,13 +556,32 @@ impl Lookup {
             Some(card) => crate::note::get(conn, card)?.and_then(|note| note.title),
             None => None,
         };
+        let mut layers = Vec::new();
+        for (place, id) in concept.bricks.layers() {
+            if let Some(found) = brick(Some(id))? {
+                layers.push(LayerNamed {
+                    place: place.to_owned(),
+                    brick: Named {
+                        id: found.id,
+                        name: found.name,
+                        label: found.label,
+                        colour: None,
+                        picture: None,
+                    },
+                });
+            }
+        }
         Ok(Look {
             scheme,
             layout: concept.framing.map(|framing| framing.layout),
             style,
+            ground: background.as_ref().map(|_| concept.staging.ground),
             background,
             mark,
             hero,
+            layers,
+            subject: concept.is_built().then(|| concept.subject_of()),
+            disc: concept.staging.disc && concept.accent.is_some(),
         })
     }
 }
@@ -597,7 +647,7 @@ pub fn board(conn: &Connection, work_id: &str) -> Result<CoverBoard> {
         let concept = fitted(&neighbour.cover, shape);
         let copied = ideas.iter().any(|card| {
             card.idea.from_work_id.as_deref() == Some(neighbour.id.as_str())
-                && decided(&card.idea.concept) == decided(&concept)
+                && same_picture(&card.idea.concept, &concept)
         });
         if copied {
             continue;
@@ -2025,6 +2075,68 @@ mod tests {
                 (3, "layout"),
             ]
         );
+    }
+
+    /// A card of the board says what an idea is built from before it is taken
+    /// anywhere (v0.242): its layers in the order a prompt says them, what it
+    /// is of, its disc and what its ground is - and of an idea of words
+    /// alone, none of it.
+    #[test]
+    fn a_card_shows_the_layers_the_subject_the_disc_and_the_ground() {
+        let (conn, profile_id) = studio();
+        let audio = fixtures::work(&conn, &profile_id, "audio", "Harbour lights — audio");
+        let lighting = set_brick(&conn, &profile_id, "lighting");
+        let optics = set_brick(&conn, &profile_id, "optics");
+        let raw = serde_json::json!({ "ideas": [{
+            "idea": "an empty pier",
+            "subject": "none",
+            "disc": true,
+            "accent": "#1E9E95",
+            "ground": "flat",
+            "background": "#1A2B3C",
+            "layers": { "optics": optics.id, "lighting": lighting.id },
+        }]});
+        let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        let read = read(&conn, &profile_id, &config, &raw, None).unwrap();
+        crate::actions::idea::create(
+            &conn,
+            NewIdea {
+                work_id: audio.id.clone(),
+                source: Source::Ai,
+                from_work_id: None,
+                angle: String::new(),
+                headline: "A pier".into(),
+                concept: read.ideas[0].concept.clone(),
+                verdict: None,
+                proposal_message_id: None,
+            },
+        )
+        .unwrap();
+        crate::actions::idea::add_own(&conn, &audio.id, "the harbour at dawn").unwrap();
+
+        let board = board(&conn, &audio.id).unwrap();
+        let look = &board.ideas[0].look;
+        let layers: Vec<(&str, &str)> = look
+            .layers
+            .iter()
+            .map(|one| (one.place.as_str(), one.brick.id.as_str()))
+            .collect();
+        assert_eq!(
+            layers,
+            [
+                ("lighting", lighting.id.as_str()),
+                ("optics", optics.id.as_str()),
+            ]
+        );
+        assert_eq!(look.subject, Some(Subject::None));
+        assert!(look.disc);
+        assert_eq!(look.ground, Some(Ground::Flat));
+
+        let words = &board.ideas[1].look;
+        assert!(words.layers.is_empty());
+        assert_eq!(words.subject, None, "words alone are a picture of nothing");
+        assert!(!words.disc);
+        assert_eq!(words.ground, None);
     }
 
     /// An idea names its layers, what it is of, its disc and ground, a
