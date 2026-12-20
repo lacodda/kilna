@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.255.0] - 2026-12-20
+
+### Features
+- Set a cover's title as the place it goes out to says
+
+### Testing
+- Give the frame tab's scheme its cut strips
+
 ## [0.254.0] - 2026-12-20
 
 ### Features
