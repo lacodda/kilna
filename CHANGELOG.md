@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.244.0] - 2026-12-20
+
+### Bug Fixes
+- Keep the relink button on a card's first line
+
+### Build
+- Raise the minimum Rust to 1.94
+
+### Features
+- Relink a card, merge two entries, keep a quote
+- Find the register's words in Ctrl+K
+- Say what a release lacks before it is put out
+
 ## [0.243.0] - 2026-12-19
 
 ### Features
