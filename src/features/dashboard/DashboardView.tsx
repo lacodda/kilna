@@ -15,6 +15,8 @@ import {
   type Finding,
 } from '@/lib/findings'
 import { today } from '@/lib/month'
+import { playlistFindings } from '@/lib/playlistChecks'
+import { hasPlaylists } from '@/lib/playlists'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -139,6 +141,10 @@ function Summary({
   // UTC, and after sunset at a negative offset that is already tomorrow.
   const day = today()
   const plans = useQuery(queries.workPlans())
+  // Asked only where releases stand in playlists at all (v0.252).
+  const gathers = { enabled: hasPlaylists(profile.config) }
+  const playlists = useQuery({ ...queries.playlists(), ...gathers })
+  const unsorted = useQuery({ ...queries.unsortedReleases(), ...gathers })
   const summary = summarise(works, slots, day)
   const standing = visible(
     [
@@ -159,6 +165,7 @@ function Summary({
         profile.config.rhythm?.plan_lead_days ?? 7,
         day,
       ),
+      ...playlistFindings(playlists.data ?? [], unsorted.data ?? [], profile.config, day),
     ],
     dismissed,
   )

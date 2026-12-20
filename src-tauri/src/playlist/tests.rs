@@ -454,3 +454,66 @@ fn a_playlist_is_moved_among_those_it_stands_with() {
     undo(&conn);
     assert_eq!(order(), ["One", "Three", "Four", "Two"]);
 }
+
+/// What is left to sort: releases out and open, or with a day to go out on,
+/// that no playlist by subject holds. A playlist of everything sorts nothing,
+/// nor does one set aside.
+#[test]
+fn a_release_is_unsorted_until_a_playlist_by_subject_holds_it() {
+    let (conn, space) = fixtures::workspace();
+    let left = |conn: &Connection| -> Vec<String> {
+        unsorted(conn, &space)
+            .unwrap()
+            .into_iter()
+            .map(|item| item.title)
+            .collect()
+    };
+    let one = clip(&conn, &space, "One", Some("2026-01-05"));
+    let two = clip(&conn, &space, "Two", Some("2026-02-05"));
+    let closed = clip(&conn, &space, "Closed", Some("2026-01-01"));
+    clip(&conn, &space, "Someday", None);
+    crate::actions::release::update(
+        &conn,
+        &closed.id,
+        ReleasePatch {
+            status: Some(RELEASED.into()),
+            ..ReleasePatch::default()
+        },
+    )
+    .unwrap();
+    crate::actions::release::set_availability(
+        &conn,
+        &closed.id,
+        Some(Availability {
+            state: crate::release::Closed::Private,
+            since: "2026-03-01".into(),
+            reason: None,
+        }),
+    )
+    .unwrap();
+
+    let all = actions::playlist::create(
+        &conn,
+        NewPlaylist {
+            title: "Everything".into(),
+            kind: Some(PlaylistKind::Everything),
+            ..NewPlaylist::default()
+        },
+    )
+    .unwrap();
+    actions::playlist::add(&conn, &all.id, &one.id).unwrap();
+    assert_eq!(left(&conn), [""; 0], "there is nowhere to sort into");
+
+    let quiet = playlist(&conn, "Deep Work");
+    assert_eq!(left(&conn), ["Two", "One"]);
+    actions::playlist::add(&conn, &quiet.id, &two.id).unwrap();
+    assert_eq!(left(&conn), ["One"]);
+
+    playlist(&conn, "Night Roads");
+    let aside = PlaylistPatch {
+        aside: Some(true),
+        ..PlaylistPatch::default()
+    };
+    actions::playlist::update(&conn, &quiet.id, aside).unwrap();
+    assert_eq!(left(&conn), ["Two", "One"]);
+}

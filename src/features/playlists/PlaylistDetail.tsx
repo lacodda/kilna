@@ -7,12 +7,15 @@ import { moveInPlaylist } from '@/lib/api/playlists'
 import type { PlaylistItem, PlaylistKind, PlaylistOrder, PlaylistView } from '@/lib/api/types'
 import { moveTo } from '@/lib/collections'
 import { announceEdited } from '@/lib/edited'
+import { today } from '@/lib/month'
+import { checksOf } from '@/lib/playlistChecks'
 import { notIn, PLAYLIST_KINDS, PLAYLIST_ORDERS } from '@/lib/playlists'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useKeptScroll, useListOrder } from '@/lib/trail'
 import { useGrowingWindow } from '@/lib/useGrowingWindow'
+import { useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
@@ -24,6 +27,7 @@ import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/AppSelect'
 import { RowMenu } from '@/components/RowMenu'
 import { AddReleasesDialog } from './AddReleasesDialog'
+import { PlaylistChecks } from './PlaylistChecks'
 import { PlaylistFields } from './PlaylistFields'
 import { ReleaseFace, ReleaseFacts } from './ReleaseLine'
 import { usePlaylistGestures } from './usePlaylistGestures'
@@ -47,6 +51,7 @@ export function PlaylistDetail({
   const navigate = useNavigate()
   const client = useQueryClient()
   const kept = useKeptScroll('playlist')
+  const { config } = useProfile()
   const { add, remove, edit, setAside, discard } = usePlaylistGestures()
   const [adding, setAdding] = useState(false)
   // What a playlist of everything lacks is said without being asked.
@@ -175,6 +180,12 @@ export function PlaylistDetail({
         playlist={playlist}
         onEdit={(patch) => edit.mutateAsync({ id: playlist.id, patch })}
       />
+      <PlaylistChecks
+        playlist={playlist}
+        checks={checksOf(playlist, config, today())}
+        busy={remove.isPending}
+        onTakeOut={(releaseIds) => remove.mutate({ playlist, releaseIds })}
+      />
       <section className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="caption">{t('playlists.releases')}</h2>
@@ -214,7 +225,7 @@ export function PlaylistDetail({
                   dragging={reorder.dragging === item.release_id}
                   busy={remove.isPending}
                   onOpen={() => void navigate(`/works/${item.work_id}`)}
-                  onRemove={() => remove.mutate({ playlist, releaseId: item.release_id })}
+                  onRemove={() => remove.mutate({ playlist, releaseIds: [item.release_id] })}
                 />
               ))}
               {shown < items.length && <li ref={sentinel} aria-hidden className="h-8" />}

@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight, Inbox, Plus } from 'lucide-react'
 import type { PlaylistView } from '@/lib/api/types'
 import { coverStyle } from '@/lib/cover'
+import { today } from '@/lib/month'
+import { checksOf, UNSORTED } from '@/lib/playlistChecks'
 import { byTopic, describePlaylist, matchesPlaylist, placeAmong } from '@/lib/playlists'
 import { queries } from '@/lib/query/queries'
 import { useEntryState, useKeptScroll } from '@/lib/trail'
 import { useCovers } from '@/lib/useCovers'
+import { useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Divider } from '@/components/ui/divider'
@@ -26,7 +29,9 @@ import { Skeleton, SkeletonList } from '@/components/ui/skeleton'
 import { Loaded } from '@/components/Loaded'
 import { RowMenu, type RowAction } from '@/components/RowMenu'
 import { NewPlaylistDialog } from './NewPlaylistDialog'
+import { PlaylistMarks } from './PlaylistChecks'
 import { PlaylistDetail } from './PlaylistDetail'
+import { UnsortedReleases } from './UnsortedReleases'
 import { usePlaylistGestures } from './usePlaylistGestures'
 
 /**
@@ -43,12 +48,17 @@ export function PlaylistsView() {
   const { playlistId } = useParams()
   const keptScroll = useKeptScroll('playlists')
   const playlists = useQuery(queries.playlists())
+  const unsorted = useQuery(queries.unsortedReleases())
   const [text, setText] = useEntryState('playlists.text', '')
   const [asideOpen, setAsideOpen] = useEntryState('playlists.aside', false)
   const [making, setMaking] = useState(false)
 
   const all = playlists.data ?? []
   const selected = all.find((one) => one.id === playlistId)
+  // What is left to sort has a row of its own over the playlists (v0.252),
+  // while there is any, or while it is open.
+  const sorting = playlistId === UNSORTED
+  const left = unsorted.data?.length ?? 0
   const searching = text.trim() !== ''
   const found = searching ? all.filter((one) => matchesPlaylist(one, text)) : all
   const kept = found.filter((one) => !one.aside)
@@ -80,13 +90,9 @@ export function PlaylistsView() {
       }
     >
       <ListDetail
-        open={selected !== undefined}
+        open={selected !== undefined || sorting}
         list={
-          <Pane
-            label={t('nav.playlists')}
-            bodyClassName="flex flex-col gap-0.5 p-1.5"
-            viewportRef={keptScroll}
-          >
+          <Pane label={t('nav.playlists')} bodyClassName="p-1.5" viewportRef={keptScroll}>
             <Loaded
               query={playlists}
               skeleton={<SkeletonList rows={6} />}
@@ -102,7 +108,18 @@ export function PlaylistsView() {
               plain
             >
               {() => (
-                <>
+                <div className="flex flex-col gap-0.5">
+                  {(left > 0 || sorting) && !searching && (
+                    <RowButton
+                      selected={sorting}
+                      title={t('playlists.unsortedHelp')}
+                      onClick={() => open(UNSORTED)}
+                      start={<Inbox aria-hidden className="size-4 text-dim" />}
+                      end={<span className="tabular-nums">{left}</span>}
+                    >
+                      {t('playlists.unsorted')}
+                    </RowButton>
+                  )}
                   {byTopic(kept).map((group, at) => (
                     <Topic
                       key={group.topic ?? ''}
@@ -140,7 +157,7 @@ export function PlaylistsView() {
                       )}
                     </>
                   )}
-                </>
+                </div>
               )}
             </Loaded>
           </Pane>
@@ -148,6 +165,8 @@ export function PlaylistsView() {
         detail={
           selected !== undefined ? (
             <PlaylistDetail key={selected.id} playlist={selected} onGone={() => open(null)} />
+          ) : sorting ? (
+            <UnsortedReleases />
           ) : playlistId !== undefined && (playlists.isPending || playlists.isFetching) ? (
             // Waiting, not gone: one just made opens before the list that
             // holds it has come back.
@@ -269,6 +288,7 @@ function Row({
 }) {
   const { t } = useTranslation()
   const covers = useCovers()
+  const { config } = useProfile()
   const [first] = playlist.items
   // The open one is in sight: one just made stands last, and a release's card
   // opens any of them.
@@ -299,7 +319,12 @@ function Row({
             )
           }
           description={describePlaylist(playlist, t)}
-          end={<span className="tabular-nums">{playlist.items.length}</span>}
+          end={
+            <span className="flex items-center gap-1.5">
+              <PlaylistMarks checks={checksOf(playlist, config, today())} />
+              <span className="tabular-nums">{playlist.items.length}</span>
+            </span>
+          }
         >
           {playlist.title}
         </RowButton>

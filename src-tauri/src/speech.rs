@@ -10,7 +10,7 @@
 
 use serde_json::{Map, Value};
 
-use crate::error::{SOURCE_LOCALE, said_in};
+use crate::error::{Reason, SOURCE_LOCALE, said_in};
 use crate::profile::config::Label;
 
 /// A language to write in.
@@ -51,6 +51,11 @@ impl<'a> Speech<'a> {
             .map(|(name, value)| ((*name).to_owned(), value.clone()))
             .collect();
         said_in(self.locale, key, &params).unwrap_or_else(|| key.to_owned())
+    }
+
+    /// A reason kilna kept as a key and its values, said.
+    pub fn say_reason(&self, reason: &Reason) -> String {
+        said_in(self.locale, &reason.key, &reason.params).unwrap_or_else(|| reason.key.clone())
     }
 
     /// A word of the profile, in this language.

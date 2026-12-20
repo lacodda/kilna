@@ -98,6 +98,9 @@ pub(super) fn deliver(
         (Proposal::Scenes { .. }, _) => Record::new("proposal.scenes"),
         (Proposal::Release { .. }, _) => Record::new("proposal.release"),
         (Proposal::Discard(_), _) => Record::new("proposal.discard"),
+        (Proposal::Playlists { package }, _) => {
+            Record::new("proposal.playlists").param("count", package.playlists.len())
+        }
         (Proposal::CoverIdeas { .. }, _) => Record::new("proposal.coverIdeas"),
         (Proposal::Trials { .. }, _) => Record::new("proposal.trials"),
         (Proposal::Cards { .. }, _) => Record::new("proposal.cards"),

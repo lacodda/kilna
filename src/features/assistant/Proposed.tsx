@@ -8,6 +8,7 @@ import { ProposedMedia } from '@/features/assistant/ProposedMedia'
 import { ProposedBatch } from '@/features/assistant/ProposedBatch'
 import { ProposedTrials } from '@/features/assistant/ProposedTrials'
 import { ProposedDiscard } from '@/features/assistant/ProposedDiscard'
+import { ProposedPlaylists } from '@/features/assistant/ProposedPlaylists'
 import { ProposedDescription } from '@/features/assistant/ProposedDescription'
 import { ProposedNote } from '@/features/assistant/ProposedNote'
 import { ProposedRelease } from '@/features/assistant/ProposedRelease'
@@ -147,6 +148,15 @@ export function Proposed({ answer, workId, onChooseVersion }: Props) {
     case 'discard':
       return (
         <ProposedDiscard
+          messageId={messageId}
+          proposal={proposal}
+          applied={applied}
+          dismissed={dismissed}
+        />
+      )
+    case 'playlists':
+      return (
+        <ProposedPlaylists
           messageId={messageId}
           proposal={proposal}
           applied={applied}

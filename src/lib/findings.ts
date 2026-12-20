@@ -71,6 +71,17 @@ export type FindingKind =
   /** A work's planned slot is near or past its day and nothing of it is
    *  booked yet (v0.138, FR-11): said from the profile's lead days before. */
   | 'work-plan-due'
+  /** A seasonal playlist is due on the channel's page, or off it (v0.252).
+   *  This one and the rest are about a playlist: `lib/playlistChecks`. */
+  | 'playlist-season'
+  /** Releases that went out and stand in no playlist by subject. */
+  | 'playlist-none'
+  /** A playlist holds releases nobody can open any more. */
+  | 'playlist-closed'
+  /** A playlist holds shorts, which are watched in a feed of their own. */
+  | 'playlist-short'
+  /** A playlist has had nothing in it for a while. */
+  | 'playlist-empty'
 
 export interface Finding {
   kind: FindingKind
@@ -90,8 +101,9 @@ export interface Finding {
   action?: string
   /** What the sentence says besides the title: a month, a count. */
   params?: Record<string, string | number>
-  /** Where it is answered when that is not a work: the calendar, on a day. */
-  to?: { path: string; day: string }
+  /** Where it is answered when that is not a work: the calendar, on a day; a
+   *  playlist. */
+  to?: { path: string; day?: string }
 }
 
 /** How long a draft may sit untouched before it counts as stalled. */

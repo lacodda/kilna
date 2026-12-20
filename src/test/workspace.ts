@@ -234,7 +234,7 @@ export function playlist(
 }
 
 /** A release as a list of playlists reads it. */
-function listed(works: readonly Work[], row: Release): PlaylistItem {
+export function listed(works: readonly Work[], row: Release): PlaylistItem {
   const work = works.find((one) => one.id === row.work_id)!
   return {
     release_id: row.id,
@@ -1198,6 +1198,16 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     list_collections: () => studio.collections,
     list_playlists: () => studio.playlists,
     list_playlist_releases: () => studio.releases.map((row) => listed(studio.works, row)),
+    // Out or with a day, in no playlist by subject; nothing without one.
+    list_unsorted_releases: () => {
+      const themes = studio.playlists.filter((one) => one.kind === 'theme' && !one.aside)
+      const held = new Set(themes.flatMap((one) => one.items.map((item) => item.release_id)))
+      return themes.length === 0
+        ? []
+        : studio.releases
+            .map((row) => listed(studio.works, row))
+            .filter((item) => item.day !== null && !held.has(item.release_id))
+    },
     list_covers: () => [],
 
     // Ordered as `version::list` orders them: by role, newest first within

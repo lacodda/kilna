@@ -1159,6 +1159,7 @@ fn spoken(
         )),
         Proposal::Canon { package } => Some(render_canon(conn, package, speech)),
         Proposal::Discard(said) => Some(render_discard(said, speech)),
+        Proposal::Playlists { package } => Some(render_playlists(package, speech)),
         Proposal::Release {
             release_id,
             fields,
@@ -1245,6 +1246,105 @@ pub fn render_discard(said: &super::proposal::ProposedDiscard, speech: Speech<'_
         ));
     }
     out.trim_end().to_owned()
+}
+
+/// What a package says, as the message in the chat carries it: each playlist,
+/// what is said of it, and the releases that go in and out.
+pub fn render_playlists(
+    package: &crate::playlist::proposal::PlaylistsPackage,
+    speech: Speech<'_>,
+) -> String {
+    let mut out = String::new();
+    for one in &package.playlists {
+        out.push_str(&format!("### {}", one.title));
+        if one.playlist_id.is_none() {
+            out.push_str(&format!(" ({})", speech.say("proposalBody.playlist.new")));
+        }
+        out.push_str("\n\n");
+        for (label, text) in said_of_playlist(one, speech) {
+            out.push_str(&format!("- {label}: {text}\n"));
+        }
+        for (key, places) in [
+            ("proposalBody.playlist.add", &one.add),
+            ("proposalBody.playlist.remove", &one.remove),
+            ("proposalBody.playlist.byHand", &one.by_hand),
+        ] {
+            if !places.is_empty() {
+                let titles: Vec<&str> = places.iter().map(|one| one.title.as_str()).collect();
+                let said = speech.say_with(key, &[("count", json!(places.len()))]);
+                out.push_str(&format!("- {said}: {}\n", titles.join("; ")));
+            }
+        }
+        out.push('\n');
+    }
+    if !package.dropped.is_empty() {
+        out.push_str(&speech.say("proposalBody.leftOutWorkspace"));
+        out.push_str("\n\n");
+        for reason in &package.dropped {
+            out.push_str(&format!("- {}\n", speech.say_reason(reason)));
+        }
+    }
+    out.trim_end().to_owned()
+}
+
+/// What is said of a playlist, each thing by the name its field has in the
+/// window.
+fn said_of_playlist(
+    one: &crate::playlist::proposal::ProposedPlaylist,
+    speech: Speech<'_>,
+) -> Vec<(String, String)> {
+    let Some(said) = &one.becomes else {
+        return Vec::new();
+    };
+    let none = || "-".to_owned();
+    let mut out: Vec<(&str, String)> = Vec::new();
+    if let Some(title) = said.title.as_ref().filter(|_| one.playlist_id.is_some()) {
+        out.push(("playlists.name", title.clone()));
+    }
+    if let Some(kind) = said.kind {
+        let kind = speech.say(&format!("playlists.kinds.{}", kind.as_str()));
+        out.push(("playlists.kind", kind));
+    }
+    for (label, text) in [
+        ("playlists.topic", &said.topic),
+        ("playlists.rule", &said.rule),
+        ("playlists.description", &said.description),
+        ("playlists.url", &said.url),
+    ] {
+        if let Some(text) = text {
+            out.push((label, text.clone().unwrap_or_else(none)));
+        }
+    }
+    if let Some(tags) = &said.hashtags {
+        let tags: Vec<String> = tags.iter().map(|tag| format!("#{tag}")).collect();
+        let tags = if tags.is_empty() {
+            none()
+        } else {
+            tags.join(" ")
+        };
+        out.push(("playlists.hashtags", tags));
+    }
+    if let Some(season) = &said.season {
+        let season = season
+            .as_ref()
+            .map_or_else(none, |season| format!("{} - {}", season.from, season.to));
+        out.push(("playlists.season", season));
+    }
+    if let Some(order) = said.ordering {
+        let order = speech.say(&format!("playlists.orders.{}", order.as_str()));
+        out.push(("playlists.ordering", order));
+    }
+    if let Some(aside) = said.aside {
+        let standing = if aside {
+            "playlists.aside"
+        } else {
+            "playlists.inUse"
+        };
+        out.push(("playlists.standing", speech.say(standing)));
+    }
+    out.into_iter()
+        .map(|(label, text)| (speech.say(label), text))
+        .collect()
 }
 
 /// The message body proposed changes of the profile are shown with (v0.187):

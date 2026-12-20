@@ -125,6 +125,26 @@ pub fn add_many(conn: &Connection, playlist_id: &str, release_ids: &[String]) ->
     })
 }
 
+/// Take several releases out of a playlist as one gesture (v0.252): how many
+/// were in it. One that is not there is passed over.
+pub fn remove_many(conn: &Connection, playlist_id: &str, release_ids: &[String]) -> Result<usize> {
+    crate::db::unit::named(conn, "thinPlaylist", |conn| {
+        crate::db::unit::describe(
+            conn,
+            "playlist",
+            playlist::require(conn, playlist_id)?.title,
+        );
+        let mut taken = 0;
+        for release_id in release_ids {
+            if playlist::holds(conn, playlist_id, release_id)? {
+                remove(conn, playlist_id, release_id)?;
+                taken += 1;
+            }
+        }
+        Ok(taken)
+    })
+}
+
 /// Put a release at `index` of a playlist put in order by hand. One ordered
 /// by day says the place itself, and is not argued with.
 pub fn move_item(
@@ -155,6 +175,26 @@ pub fn move_item(
         act.param("index", count(index));
         act.param("from", count(from));
         playlist::move_item(act, playlist_id, release_id, index)
+    })
+}
+
+/// Put a playlist in order by hand, `first` before the rest of it, which
+/// follows as it is read now (v0.252).
+pub fn stand_by_hand(conn: &Connection, id: &str, first: &[String]) -> Result<()> {
+    crate::db::unit::named(conn, "playlist.update", |conn| {
+        let stands = playlist::order_of(conn, id)?;
+        let order: Vec<String> = first
+            .iter()
+            .filter(|one| stands.contains(one))
+            .chain(stands.iter().filter(|one| !first.contains(one)))
+            .cloned()
+            .collect();
+        arrange(conn, id, &order)?;
+        let hand = PlaylistPatch {
+            ordering: Some(PlaylistOrder::Hand),
+            ..PlaylistPatch::default()
+        };
+        edit(conn, id, hand).map(|_| ())
     })
 }
 

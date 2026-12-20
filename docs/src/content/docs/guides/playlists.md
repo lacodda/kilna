@@ -69,9 +69,50 @@ already out says the day it went. One that went out and cannot be seen by
 everyone says who can see it. A press on a release opens its work.
 
 **Add releases** opens the list of those not in the playlist, the latest
-first, to tick as many as you like: all of them, only the ones out, or only
-the ones still to go out, found by name. With the order by hand they are added
-at the end, the oldest first.
+first, to tick as many as you like: all of them, only the ones out, only
+the ones still to go out, or only the [unsorted](#releases-in-no-playlist),
+found by name. With the order by hand they are added at the end, the oldest
+first.
+
+## Releases in no playlist
+
+A release is *sorted* when a playlist **by theme** holds it. Standing in the
+one that holds everything, or in a seasonal one, says nothing of what it is.
+
+While some are not sorted, **Unsorted** stands over the playlists with how many
+are left (v0.252). It lists the releases that are out, then the ones with a day
+still ahead. The button at a row's end opens the space's playlists to tick; tick
+several rows, or all of them, and **Put in playlists** at the foot does it for
+all at once. A tick by a playlist there means every ticked release is in it.
+
+A release you have put somewhere stays where it stood, with the playlist's
+name under it, until you leave the list: it usually goes in two or three. The
+number counts what is left.
+
+A space with no playlist by theme has nothing to sort by, and no such list.
+
+## What kilna checks
+
+A playlist goes wrong quietly, so kilna looks (v0.252, [ADR
+0147](https://github.com/lacodda/kilna/blob/main/docs/adr/0147-a-playlist-is-checked-by-what-is-in-it.md)).
+What it finds is a mark on the playlist's row, a line over its releases, and a
+[finding on the dashboard](/kilna/guides/the-dashboard/#worth-doing):
+
+- **Releases nobody can open** - made private, or gone from the platform - and
+  how many are left to watch. One open to those who have the link still plays,
+  and is not counted.
+- **Shorts** - works of a kind that is
+  [cut from another](/kilna/guides/cutting-a-short/): they are watched in a
+  feed of their own.
+- **The season** of a seasonal playlist: a week before it, that it is time to
+  bring the playlist forward on the channel's page; while it runs, that it
+  belongs there; for two weeks after it, that it is time to take it off.
+- **Nothing in it** - on the dashboard, once a playlist has stood empty for
+  two weeks, or as soon as its season has come.
+
+**Take out**, on the line, takes the closed ones or the shorts out of the
+playlist together; they stay releases, and **Undo** puts them back. A playlist
+set aside is not checked.
 
 ## On a release's card
 
@@ -108,7 +149,20 @@ them: *two or three for a release*. An agent reads the same there, through
 [MCP](/kilna/reference/mcp/). A text written for a release is told the
 playlists, what goes in each, and those rules, and proposes the ones that fit.
 A name that is no playlist of the space is left out and said on the proposal's
-card - a playlist is only ever made by you.
+card.
+
+Since v0.252 an agent reads the playlists themselves - what is in each, what
+in it is closed, which releases are unsorted - and proposes changes to them:
+*sort the last two months into playlists*, *make one for the songs about the
+sea*. It all comes on **one card**. A playlist there says whether it is new,
+what changes in what is kept of it - was and becomes - and which releases go
+in and come out. Everything is ticked; clear a song that is in the wrong
+place, or the box by a playlist's name for all of it, and press **Keep the
+ticked**. A new playlist is made if anything of it is kept. One **Undo** takes
+all of it back.
+
+A playlist is made, changed and filled only by you: here, or by keeping what
+was proposed.
 
 ## Spaces from before v0.251
 

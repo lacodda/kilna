@@ -126,7 +126,8 @@ export function FindingsWidget({
                             variant="link"
                             onClick={() => {
                               if (finding.to !== undefined) {
-                                void navigate(finding.to.path, { state: { day: finding.to.day } })
+                                const { path, day } = finding.to
+                                void navigate(path, day === undefined ? {} : { state: { day } })
                               } else {
                                 onSelect(finding.workId, answeredOn(finding.kind))
                               }

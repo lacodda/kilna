@@ -32,6 +32,7 @@ mod made_from;
 mod media;
 mod notes;
 mod outgoing;
+mod playlists;
 mod profile_document;
 mod properties;
 mod protocol;

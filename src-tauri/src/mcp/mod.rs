@@ -399,7 +399,9 @@ fn initialize() -> Value {
     `propose_scenes` proposes a storyboard for a video or a short, added to the board or \
     replacing it. A song never goes out itself: its clip, its audio release and its shorts do, \
     each a work made from it with releases of its own, and `propose_release` proposes what one \
-    of those releases goes out under - its title, description, tags, pinned comment. `cover` \
+    of those releases goes out under - its title, description, tags, pinned comment. What went \
+    out is gathered in playlists: `playlists` reads them, what is in each and which releases are \
+    in none, and `propose_playlists` proposes new ones, changes of them and what goes in each. `cover` \
     reads the board of ideas for a publication's cover and everything an idea is built from, \
     and `propose_cover` proposes ideas onto it. A short wears the space's short style - a \
     frame built of blocks, with variants taken in a round by the day it goes out: `workspace` \

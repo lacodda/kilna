@@ -546,7 +546,23 @@
       "work-plan-due_late_one": "«{{title}}» была запланирована на {{day}}: просрочено на {{count}} день",
       "work-plan-due_late_few": "«{{title}}» была запланирована на {{day}}: просрочено на {{count}} дня",
       "work-plan-due_late_many": "«{{title}}» была запланирована на {{day}}: просрочено на {{count}} дней",
-      "work-plan-due_late_other": "«{{title}}» была запланирована на {{day}}: просрочено на {{count}} дня"
+      "work-plan-due_late_other": "«{{title}}» была запланирована на {{day}}: просрочено на {{count}} дня",
+      "playlist-season_soon": "Сезон «{{title}}» начнётся {{day}}: выведите плейлист вперёд на странице канала",
+      "playlist-season_on": "У «{{title}}» сезон с {{day}}: выведите плейлист вперёд на странице канала",
+      "playlist-season_over": "Сезон «{{title}}» закончился {{day}}: уберите плейлист с видного места на странице канала",
+      "playlist-none_one": "{{count}} выпуск вышел и не стоит ни в одном плейлисте по теме",
+      "playlist-none_few": "{{count}} выпуска вышли и не стоят ни в одном плейлисте по теме",
+      "playlist-none_many": "{{count}} выпусков вышли и не стоят ни в одном плейлисте по теме",
+      "playlist-none_other": "{{count}} выпуска вышли и не стоят ни в одном плейлисте по теме",
+      "playlist-closed_one": "В «{{title}}» {{count}} выпуск, который уже не открыть; посмотреть можно: {{left}}",
+      "playlist-closed_few": "В «{{title}}» {{count}} выпуска, которые уже не открыть; посмотреть можно: {{left}}",
+      "playlist-closed_many": "В «{{title}}» {{count}} выпусков, которые уже не открыть; посмотреть можно: {{left}}",
+      "playlist-closed_other": "В «{{title}}» {{count}} выпуска, которые уже не открыть; посмотреть можно: {{left}}",
+      "playlist-short_one": "В «{{title}}» стоит {{count}} шортс",
+      "playlist-short_few": "В «{{title}}» стоят {{count}} шортса",
+      "playlist-short_many": "В «{{title}}» стоят {{count}} шортсов",
+      "playlist-short_other": "В «{{title}}» стоят {{count}} шортса",
+      "playlist-empty": "В плейлисте «{{title}}» ничего нет"
     },
     "dismiss": "Услышал",
     "dismissHint": "Убирает эту жалобу. Вернётся, если изменится.",
@@ -561,7 +577,12 @@
       "rhythm-gap": "не хватает до ритма",
       "rhythm-goal": "не хватает до цели месяца",
       "line-due": "настал срок",
-      "work-plan-due": "близок плановый день"
+      "work-plan-due": "близок плановый день",
+      "playlist-season": "сезон плейлиста",
+      "playlist-none": "не в плейлисте",
+      "playlist-closed": "закрытое в плейлисте",
+      "playlist-short": "шортс в плейлисте",
+      "playlist-empty": "плейлист пуст"
     },
     "group": {
       "unscored": "Без оценки",
@@ -574,7 +595,12 @@
       "rhythm-gap": "Не хватает до ритма",
       "rhythm-goal": "Не хватает до цели месяца",
       "line-due": "Строки, чей день настал",
-      "work-plan-due": "Запланированные дни"
+      "work-plan-due": "Запланированные дни",
+      "playlist-season": "Сезонные плейлисты",
+      "playlist-none": "Вышло, не в плейлисте",
+      "playlist-closed": "Закрытое в плейлистах",
+      "playlist-short": "Шортсы в плейлистах",
+      "playlist-empty": "Пустые плейлисты"
     }
   },
   "focus": {
@@ -1483,7 +1509,28 @@
     "proposedProfile": "Правки профиля",
     "keepProfileChange": "Принять правку {{path}}",
     "profileAdded": "новое",
-    "profileTakenOut": "убрано"
+    "profileTakenOut": "убрано",
+    "playlists": {
+      "title": "Предложены плейлисты",
+      "keepAll": "Принять всё",
+      "keepTicked": "Принять отмеченное",
+      "mark": "Принято",
+      "done_one": "Принят {{count}} плейлист",
+      "done_few": "Принято {{count}} плейлиста",
+      "done_many": "Принято {{count}} плейлистов",
+      "done_other": "Принято {{count}} плейлиста",
+      "keepOne": "Принять «{{title}}»",
+      "isNew": "новый",
+      "words": "Что он говорит о себе",
+      "order": "Вручную, первыми",
+      "add": "Положить: {{count}}",
+      "remove": "Убрать: {{count}}",
+      "more_one": "Ещё {{count}}",
+      "more_few": "Ещё {{count}}",
+      "more_many": "Ещё {{count}}",
+      "more_other": "Ещё {{count}}",
+      "fewer": "Свернуть"
+    }
   },
   "links": {
     "sources": "Сделано из",
@@ -3256,7 +3303,11 @@
     "take.offeredOnTrial_other": "{{plugin}}: {{count}} дубля на пробу «{{title}}».",
     "take.kept": "«{{label}}» от {{plugin}} оставлен для «{{title}}».",
     "take.dismissed": "«{{label}}» отпущен из «{{title}}».",
-    "playlist.deleted": "Плейлист «{{label}}» отправлен в корзину."
+    "playlist.deleted": "Плейлист «{{label}}» отправлен в корзину.",
+    "proposal.playlists_one": "{{client}} предлагает {{count}} плейлист.",
+    "proposal.playlists_few": "{{client}} предлагает {{count}} плейлиста.",
+    "proposal.playlists_many": "{{client}} предлагает {{count}} плейлистов.",
+    "proposal.playlists_other": "{{client}} предлагает {{count}} плейлиста."
   },
   "card": {
     "tab": {
@@ -3484,7 +3535,8 @@
       "keepQuote": "сохранение цитаты как фразы",
       "mergeEntries": "объединение двух записей библиотеки",
       "fillPlaylist": "выпуски в плейлисте «{{playlist}}»",
-      "placeRelease": "плейлисты выпуска «{{title}}»"
+      "placeRelease": "плейлисты выпуска «{{title}}»",
+      "thinPlaylist": "выпуски, убранные из «{{playlist}}»"
     },
     "take.dismiss": "отказ от дубля",
     "about": "{{what}} - «{{name}}»",
@@ -4981,7 +5033,8 @@
       "badPeriod": "«{{value}}» - не время, когда менялась обложка: нужен год, месяц или день - 2026, 2026-12, 2026-12-19.",
       "releaseFieldsUnknown": "У выпуска «{{title}}» ({{kind}}) нет поля {{given}}; его поля: {{known}}.",
       "batchItemKey": "В пункте только `tool` и `args` - {\"tool\": \"propose_note\", \"args\": {…}}, - а не `{{key}}`.",
-      "playlistsUnknown": "В пространстве нет плейлиста {{names}}; есть: {{known}}."
+      "playlistsUnknown": "В пространстве нет плейлиста {{names}}; есть: {{known}}.",
+      "playlistsNothing": "Предложить из этого нечего: {{problems}}"
     },
     "note": {
       "promoteNeedsTitle": "У произведения должно быть название.",
@@ -5448,7 +5501,17 @@
       "exists": "Плейлист «{{title}}» уже есть.",
       "badLink": "«{{value}}» - не ссылка: вставьте адрес плейлиста вместе с https://.",
       "badSeason": "Сезон идёт от одного дня года до другого; {{from}} и {{to}} - не оба дни.",
-      "orderedByDay": "«{{title}}» идёт по дням выхода. Чтобы расставлять выпуски самому, выберите порядок вручную."
+      "orderedByDay": "«{{title}}» идёт по дням выхода. Чтобы расставлять выпуски самому, выберите порядок вручную.",
+      "noPlaylists": "Нечего предложить: передайте `playlists` списком плейлистов.",
+      "unread": "Плейлист {{index}} не прочитан: {{why}}.",
+      "unknown": "Плейлиста «{{named}}» нет; в пространстве есть: {{known}}.",
+      "proposalNeedsTitle": "Плейлист {{index}}: не сказано ни какой это, ни как назвать новый.",
+      "inPlaylist": "«{{title}}»: {{reason}}",
+      "releaseUnknown": "Выпуска «{{named}}» нет.",
+      "cannotStand": "«{{title}}» выходит не там, где есть плейлисты.",
+      "standsSo": "«{{title}}» уже стоит так.",
+      "gone": "Плейлиста «{{title}}» больше нет.",
+      "releaseGone": "Выпуска «{{title}}» больше нет."
     }
   },
   "proposalBody": {
@@ -5576,7 +5639,13 @@
     "profileBecomes": "Станет",
     "profileNotThere": "пока нет",
     "profileTakenOut": "убрано",
-    "noPlaylists": "Таких плейлистов в пространстве нет, пропущены: {{names}}."
+    "noPlaylists": "Таких плейлистов в пространстве нет, пропущены: {{names}}.",
+    "playlist": {
+      "new": "новый",
+      "add": "Добавить ({{count}})",
+      "remove": "Убрать ({{count}})",
+      "byHand": "Вручную, первыми ({{count}})"
+    }
   },
   "skip": {
     "alreadyThere": "уже так",
@@ -8852,7 +8921,8 @@
     "shown": {
       "all": "Все",
       "out": "Вышли",
-      "ahead": "Ещё не вышли"
+      "ahead": "Ещё не вышли",
+      "unsorted": "Не разложены"
     },
     "allIn": "В нём уже все выпуски",
     "noneFound": "Таких выпусков нет",
@@ -8861,7 +8931,6 @@
     "added_many": "{{count}} выпусков добавлено в «{{title}}»",
     "added_other": "{{count}} выпуска добавлено в «{{title}}»",
     "allThere": "Все они уже были в «{{title}}»",
-    "removed": "Убрано из «{{title}}»",
     "reordered": "Порядок изменён",
     "move": "Перетащите на другое место или Alt со стрелкой",
     "takeOut": "Убрать из плейлиста",
@@ -8869,6 +8938,42 @@
     "takeOutOf": "Убрать из «{{title}}»",
     "choose": "{{label}}: выбрать",
     "noDay": "дня пока нет",
-    "bookedFor": "план: {{day}}"
+    "bookedFor": "план: {{day}}",
+    "standing": "Состояние",
+    "inUse": "В работе",
+    "unsorted": "Не разложены",
+    "unsortedHelp": "Ни в одном плейлисте по теме",
+    "allSorted": "Всё разложено",
+    "allSortedBody": "Каждый выпуск, что вышел или ждёт своего дня, стоит в плейлисте по теме.",
+    "tickAll": "Отметить все выпуски",
+    "tickRelease": "Отметить «{{title}}»",
+    "sortTicked": "Что сделать с отмеченными выпусками",
+    "putIn": "Положить в плейлисты",
+    "putInOne": "Положить «{{title}}» в плейлисты",
+    "removed_one": "{{count}} выпуск убран из «{{title}}»",
+    "removed_few": "{{count}} выпуска убраны из «{{title}}»",
+    "removed_many": "{{count}} выпусков убрано из «{{title}}»",
+    "removed_other": "{{count}} выпуска убрано из «{{title}}»",
+    "checks": {
+      "title": "Что поправить",
+      "closed_one": "{{count}} выпуск в нём уже не открыть; посмотреть можно: {{left}}",
+      "closed_few": "{{count}} выпуска в нём уже не открыть; посмотреть можно: {{left}}",
+      "closed_many": "{{count}} выпусков в нём уже не открыть; посмотреть можно: {{left}}",
+      "closed_other": "{{count}} выпуска в нём уже не открыть; посмотреть можно: {{left}}",
+      "short_one": "{{count}} шортс в нём: шортсы смотрят в своей ленте",
+      "short_few": "{{count}} шортса в нём: шортсы смотрят в своей ленте",
+      "short_many": "{{count}} шортсов в нём: шортсы смотрят в своей ленте",
+      "short_other": "{{count}} шортса в нём: шортсы смотрят в своей ленте",
+      "season": {
+        "soon": "Сезон начнётся {{day}}: выведите его вперёд на странице канала",
+        "on": "Сезон идёт с {{day}}: ему место впереди на странице канала",
+        "over": "Сезон закончился {{day}}: уберите его с видного места на странице канала"
+      },
+      "takeOut_one": "Убрать {{count}}",
+      "takeOut_few": "Убрать {{count}}",
+      "takeOut_many": "Убрать {{count}}",
+      "takeOut_other": "Убрать {{count}}",
+      "openPage": "Открыть страницу"
+    }
   }
 }

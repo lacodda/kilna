@@ -24,6 +24,7 @@ mod discard;
 mod lab;
 mod media;
 mod notes;
+mod playlists;
 mod profile_document;
 mod proposals;
 mod record;
@@ -102,6 +103,8 @@ pub fn run_tool(
         "propose_trials" => lab::propose_trials(&call),
         "propose_scenes" => storyboard::propose_scenes(&call),
         "propose_release" => calendar::propose_release(&call),
+        "playlists" => playlists::playlists(&call),
+        "propose_playlists" => playlists::propose_playlists(&call),
         "propose_note" => notes::propose_note(&call),
         "propose_batch" => batch::propose_batch(&call),
         "proposals" => proposals::proposals(&call),

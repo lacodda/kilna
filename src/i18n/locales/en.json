@@ -487,7 +487,17 @@
       "work-plan-due_today_one": "“{{title}}” is planned for today and nothing of it is booked",
       "work-plan-due_today_other": "“{{title}}” is planned for today and nothing of it is booked",
       "work-plan-due_late_one": "“{{title}}” was planned for {{day}}: {{count}} day late",
-      "work-plan-due_late_other": "“{{title}}” was planned for {{day}}: {{count}} days late"
+      "work-plan-due_late_other": "“{{title}}” was planned for {{day}}: {{count}} days late",
+      "playlist-season_soon": "The season of “{{title}}” starts on {{day}}: bring the playlist forward on the channel’s page",
+      "playlist-season_on": "“{{title}}” is in season since {{day}}: bring the playlist forward on the channel’s page",
+      "playlist-season_over": "The season of “{{title}}” ended on {{day}}: take the playlist off the front of the channel’s page",
+      "playlist-none_one": "{{count}} release went out and stands in no playlist by theme",
+      "playlist-none_other": "{{count}} releases went out and stand in no playlist by theme",
+      "playlist-closed_one": "“{{title}}” holds {{count}} release nobody can open; left to watch: {{left}}",
+      "playlist-closed_other": "“{{title}}” holds {{count}} releases nobody can open; left to watch: {{left}}",
+      "playlist-short_one": "“{{title}}” holds {{count}} short",
+      "playlist-short_other": "“{{title}}” holds {{count}} shorts",
+      "playlist-empty": "“{{title}}” is a playlist with nothing in it"
     },
     "dismiss": "Heard it",
     "dismissHint": "Puts this complaint away. It comes back if it changes.",
@@ -502,7 +512,12 @@
       "rhythm-gap": "short of the rhythm",
       "rhythm-goal": "short of the month's goal",
       "line-due": "its day came",
-      "work-plan-due": "its planned day is near"
+      "work-plan-due": "its planned day is near",
+      "playlist-season": "playlist in season",
+      "playlist-none": "in no playlist",
+      "playlist-closed": "closed in a playlist",
+      "playlist-short": "short in a playlist",
+      "playlist-empty": "playlist is empty"
     },
     "group": {
       "unscored": "No score yet",
@@ -515,7 +530,12 @@
       "rhythm-gap": "Short of the rhythm",
       "rhythm-goal": "Short of the month's goal",
       "line-due": "Lines whose day came",
-      "work-plan-due": "Planned days"
+      "work-plan-due": "Planned days",
+      "playlist-season": "Playlists in season",
+      "playlist-none": "Out, in no playlist",
+      "playlist-closed": "Closed releases in playlists",
+      "playlist-short": "Shorts in playlists",
+      "playlist-empty": "Empty playlists"
     }
   },
   "focus": {
@@ -1340,7 +1360,24 @@
     "proposedProfile": "Changes of the profile",
     "keepProfileChange": "Keep the change of {{path}}",
     "profileAdded": "new",
-    "profileTakenOut": "taken out"
+    "profileTakenOut": "taken out",
+    "playlists": {
+      "title": "Proposed playlists",
+      "keepAll": "Keep all",
+      "keepTicked": "Keep the ticked",
+      "mark": "Kept",
+      "done_one": "{{count}} playlist kept",
+      "done_other": "{{count}} playlists kept",
+      "keepOne": "Keep “{{title}}”",
+      "isNew": "new",
+      "words": "What it says of itself",
+      "order": "By hand, first",
+      "add": "Goes in: {{count}}",
+      "remove": "Comes out: {{count}}",
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more",
+      "fewer": "Fewer"
+    }
   },
   "links": {
     "sources": "Made from",
@@ -2954,7 +2991,9 @@
     "take.offeredOnTrial_other": "{{plugin}} offered {{count}} takes on a trial of “{{title}}”.",
     "take.kept": "“{{label}}” from {{plugin}} kept for “{{title}}”.",
     "take.dismissed": "“{{label}}” let go from “{{title}}”.",
-    "playlist.deleted": "Playlist “{{label}}” put in the trash."
+    "playlist.deleted": "Playlist “{{label}}” put in the trash.",
+    "proposal.playlists_one": "{{client}} proposed {{count}} playlist.",
+    "proposal.playlists_other": "{{client}} proposed {{count}} playlists."
   },
   "card": {
     "tab": {
@@ -3182,7 +3221,8 @@
       "keepQuote": "keeping a quote as a phrase",
       "mergeEntries": "merging two entries of the library",
       "fillPlaylist": "releases put in “{{playlist}}”",
-      "placeRelease": "the playlists of “{{title}}”"
+      "placeRelease": "the playlists of “{{title}}”",
+      "thinPlaylist": "releases taken out of “{{playlist}}”"
     },
     "take.dismiss": "letting a take go",
     "about": "{{what}} - “{{name}}”",
@@ -4624,7 +4664,8 @@
       "badPeriod": "“{{value}}” is not a time a cover changed at: give a year, a month or a day - 2026, 2026-12, 2026-12-19.",
       "releaseFieldsUnknown": "The {{kind}} release of “{{title}}” has no field {{given}}; its fields are {{known}}.",
       "batchItemKey": "An item holds `tool` and `args` - {\"tool\": \"propose_note\", \"args\": {…}} - and not `{{key}}`.",
-      "playlistsUnknown": "The space has no playlist called {{names}}; it has: {{known}}."
+      "playlistsUnknown": "The space has no playlist called {{names}}; it has: {{known}}.",
+      "playlistsNothing": "None of it can be proposed: {{problems}}"
     },
     "note": {
       "promoteNeedsTitle": "A work needs a title.",
@@ -5091,7 +5132,17 @@
       "exists": "There is a playlist called “{{title}}” already.",
       "badLink": "“{{value}}” is not a link: paste the playlist’s address, with https://.",
       "badSeason": "A season runs from one day of the year to another; {{from}} and {{to}} are not both days.",
-      "orderedByDay": "“{{title}}” is in the order of release days. Choose the order by hand to place releases yourself."
+      "orderedByDay": "“{{title}}” is in the order of release days. Choose the order by hand to place releases yourself.",
+      "noPlaylists": "Nothing to propose: give `playlists` as a list of playlists.",
+      "unread": "Playlist {{index}} could not be read: {{why}}.",
+      "unknown": "There is no playlist “{{named}}”; the space has: {{known}}.",
+      "proposalNeedsTitle": "Playlist {{index}} says neither which one it is nor what a new one is called.",
+      "inPlaylist": "“{{title}}”: {{reason}}",
+      "releaseUnknown": "There is no release “{{named}}”.",
+      "cannotStand": "“{{title}}” does not go out where there are playlists.",
+      "standsSo": "“{{title}}” stands so already.",
+      "gone": "The playlist “{{title}}” is not there any more.",
+      "releaseGone": "The release of “{{title}}” is not there any more."
     }
   },
   "proposalBody": {
@@ -5219,7 +5270,13 @@
     "profileBecomes": "Becomes",
     "profileNotThere": "not there yet",
     "profileTakenOut": "taken out",
-    "noPlaylists": "Not playlists of this space, left out: {{names}}."
+    "noPlaylists": "Not playlists of this space, left out: {{names}}.",
+    "playlist": {
+      "new": "new",
+      "add": "Goes in ({{count}})",
+      "remove": "Comes out ({{count}})",
+      "byHand": "By hand, first of all ({{count}})"
+    }
   },
   "skip": {
     "alreadyThere": "already that way",
@@ -8157,14 +8214,14 @@
     "shown": {
       "all": "All",
       "out": "Out",
-      "ahead": "Still to go out"
+      "ahead": "Still to go out",
+      "unsorted": "Unsorted"
     },
     "allIn": "Every release is in it already",
     "noneFound": "No release like that",
     "added_one": "{{count}} release added to “{{title}}”",
     "added_other": "{{count}} releases added to “{{title}}”",
     "allThere": "All of them were in “{{title}}” already",
-    "removed": "Taken out of “{{title}}”",
     "reordered": "Order changed",
     "move": "Drag to put it elsewhere, or Alt with an arrow",
     "takeOut": "Take out of the playlist",
@@ -8172,6 +8229,34 @@
     "takeOutOf": "Take out of “{{title}}”",
     "choose": "{{label}}: choose",
     "noDay": "no day yet",
-    "bookedFor": "planned for {{day}}"
+    "bookedFor": "planned for {{day}}",
+    "standing": "Use",
+    "inUse": "In use",
+    "unsorted": "Unsorted",
+    "unsortedHelp": "In no playlist by theme",
+    "allSorted": "Everything is sorted",
+    "allSortedBody": "Every release that is out or has a day stands in a playlist by theme.",
+    "tickAll": "Tick every release",
+    "tickRelease": "Tick “{{title}}”",
+    "sortTicked": "What to do with the ticked releases",
+    "putIn": "Put in playlists",
+    "putInOne": "Put “{{title}}” in playlists",
+    "removed_one": "{{count}} release taken out of “{{title}}”",
+    "removed_other": "{{count}} releases taken out of “{{title}}”",
+    "checks": {
+      "title": "What to put right",
+      "closed_one": "{{count}} release in it can no longer be opened; left to watch: {{left}}",
+      "closed_other": "{{count}} releases in it can no longer be opened; left to watch: {{left}}",
+      "short_one": "{{count}} short in it: shorts are watched in a feed of their own",
+      "short_other": "{{count}} shorts in it: shorts are watched in a feed of their own",
+      "season": {
+        "soon": "Its season starts on {{day}}: bring it forward on the channel’s page",
+        "on": "In season since {{day}}: it belongs forward on the channel’s page",
+        "over": "Its season ended on {{day}}: take it off the front of the channel’s page"
+      },
+      "takeOut_one": "Take {{count}} out",
+      "takeOut_other": "Take {{count}} out",
+      "openPage": "Open the page"
+    }
   }
 }

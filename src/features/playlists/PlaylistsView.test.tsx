@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { PlaylistPatch, ReleaseFieldValue } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
-import { answersFor, IDS, NOW, playlist, studio, type Studio } from '@/test/workspace'
+import { answersFor, IDS, listed, NOW, playlist, studio, type Studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -30,12 +30,19 @@ beforeEach(() => {
     },
     move_playlist: () => null,
     move_in_playlist: () => null,
-    remove_from_playlist: ({ playlistId, releaseId }) => {
+    remove_from_playlist: ({ playlistId, releaseIds }) => {
       const found = workspace.playlists.find((one) => one.id === playlistId)!
-      found.items = found.items.filter((item) => item.release_id !== releaseId)
-      return null
+      const gone = new Set(releaseIds as string[])
+      found.items = found.items.filter((item) => !gone.has(item.release_id))
+      return gone.size
     },
-    add_to_playlist: ({ releaseIds }) => (releaseIds as string[]).length,
+    add_to_playlist: ({ playlistId, releaseIds }) => {
+      const found = workspace.playlists.find((one) => one.id === playlistId)!
+      const asked = new Set(releaseIds as string[])
+      const rows = workspace.releases.filter((row) => asked.has(row.id))
+      found.items = [...found.items, ...rows.map((row) => listed(workspace.works, row))]
+      return asked.size
+    },
   })
 })
 
@@ -192,6 +199,83 @@ describe('an open playlist', () => {
   })
 })
 
+describe('what is wrong with a playlist', () => {
+  it('is said over its releases, and the closed ones go out of it in one press', async () => {
+    const closed = { state: 'private' as const, since: '2026-09-01' }
+    night().items = night().items.map((item) =>
+      item.release_id === IDS.youtube
+        ? { ...item, status: 'released' as const, availability: closed }
+        : { ...item, status: 'released' as const, availability: null },
+    )
+    const { client, main } = await opened(`/playlists/${IDS.playlist}`)
+
+    const said = within(main).getByRole('list', { name: en.playlists.checks.title })
+    expect(said).toHaveTextContent('1 release in it can no longer be opened; left to watch: 1')
+    // The same on its row of the list.
+    const mood = within(main).getByRole('list', { name: 'By mood' })
+    expect(mood).toHaveTextContent(/can no longer be opened/)
+
+    fireEvent.click(within(said).getByRole('button', { name: 'Take 1 out' }))
+    await settled(client)
+    expect(backend.argsOf('remove_from_playlist')).toEqual([
+      { playlistId: IDS.playlist, releaseIds: [IDS.youtube] },
+    ])
+    expect(within(main).queryByRole('list', { name: en.playlists.checks.title })).toBeNull()
+  })
+})
+
+describe('the releases in no playlist by theme', () => {
+  // Both of the fixture's releases, each with its day.
+  const loose = () => {
+    night().items = []
+    workspace.releases.find((row) => row.id === IDS.youtube)!.scheduled_at = '2026-09-20'
+  }
+
+  it('are put in one from the list, and stay in it until it is left', async () => {
+    loose()
+    const { client, main } = await opened('/playlists')
+    fireEvent.click(within(main).getByRole('button', { name: /^Unsorted/ }))
+    await settled(client)
+
+    const put = await within(main).findByRole('button', {
+      name: 'Put “Paper Lanterns (clip)” in playlists',
+    })
+    fireEvent.click(put)
+    const menu = await screen.findByRole('menu')
+    fireEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Deep Work/ }))
+    await settled(client)
+    expect(backend.argsOf('add_to_playlist')).toEqual([
+      { playlistId: IDS.playlistEmpty, releaseIds: [IDS.youtube] },
+    ])
+    // Where it stood, with the playlist's name on it and the way out of it.
+    expect(
+      within(main).getByRole('button', { name: 'Take out of “Deep Work”', hidden: true }),
+    ).toBeInTheDocument()
+    // The count is of what is left to sort.
+    const entry = within(main).getByRole('button', { name: /^Unsorted/, hidden: true })
+    expect(entry).toHaveTextContent(/1$/)
+  })
+
+  it('go in together, the ticked of them', async () => {
+    loose()
+    const { client, main } = await opened('/playlists/unsorted')
+
+    fireEvent.click(await within(main).findByRole('checkbox', { name: en.playlists.tickAll }))
+    const bar = within(main).getByRole('toolbar', { name: en.playlists.sortTicked })
+    fireEvent.click(within(bar).getByRole('button', { name: en.playlists.putIn }))
+    const menu = await screen.findByRole('menu')
+    fireEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Night Roads/ }))
+    await settled(client)
+    const [asked] = backend.argsOf('add_to_playlist') as { releaseIds: string[] }[]
+    expect(new Set(asked!.releaseIds)).toEqual(new Set([IDS.youtube, IDS.audioRelease]))
+  })
+
+  it('are no row of the list when every release is sorted', async () => {
+    const { main } = await opened('/playlists')
+    expect(within(main).queryByRole('button', { name: /^Unsorted/ })).toBeNull()
+  })
+})
+
 describe('the playlists on a release’s card', () => {
   const FIELD: ReleaseFieldValue = {
     key: 'playlists',
@@ -220,7 +304,7 @@ describe('the playlists on a release’s card', () => {
     )
     await settled(client)
     expect(backend.argsOf('remove_from_playlist')).toEqual([
-      { playlistId: IDS.playlist, releaseId: IDS.youtube },
+      { playlistId: IDS.playlist, releaseIds: [IDS.youtube] },
     ])
   })
 

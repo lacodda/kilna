@@ -428,6 +428,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::notes::keep_lines,
             commands::playlists::list_playlists,
             commands::playlists::list_playlist_releases,
+            commands::playlists::list_unsorted_releases,
             commands::playlists::create_playlist,
             commands::playlists::update_playlist,
             commands::playlists::move_playlist,

@@ -116,4 +116,8 @@ profile_changes?: Array<number>,
 /**
  * The works sent to the trash, by trash entry (v0.250).
  */
-discarded?: Array<string>, };
+discarded?: Array<string>, 
+/**
+ * The playlists made or written to (v0.252).
+ */
+playlists?: Array<string>, };

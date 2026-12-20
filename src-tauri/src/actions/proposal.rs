@@ -173,6 +173,10 @@ pub struct Outcome {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub discarded: Vec<String>,
+    /// The playlists made or written to (v0.252).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub playlists: Vec<String>,
 }
 
 impl Outcome {
@@ -207,6 +211,7 @@ impl Outcome {
         self.cuts.extend(one.cuts);
         self.profile_changes.extend(one.profile_changes);
         self.discarded.extend(one.discarded);
+        self.playlists.extend(one.playlists);
     }
 }
 
@@ -693,6 +698,14 @@ pub fn check(
         }
         Proposal::CardPrompt { note_id, .. } | Proposal::CardNote { note_id } => {
             note(crate::canon::fact::card_of(conn, config, note_id).map(|_| ()));
+        }
+        Proposal::Playlists { package } => {
+            problems.extend(crate::playlist::proposal::check(
+                conn,
+                &chat.profile_id,
+                package,
+                overrides.items.as_deref(),
+            )?);
         }
         Proposal::Discard(said) => match work::get(conn, &said.work_id)? {
             Some(found) if found.profile_id == chat.profile_id => {}
@@ -1388,6 +1401,11 @@ fn keep(
                 .discarded
                 .push(super::trash::discard(conn, Entity::Work, &said.work_id)?);
             outcome.work_id = None;
+        }
+
+        Proposal::Playlists { package } => {
+            outcome.playlists =
+                crate::playlist::proposal::keep(conn, package, overrides.items.as_deref())?;
         }
 
         Proposal::Release {

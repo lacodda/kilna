@@ -328,6 +328,12 @@ pub enum Proposal {
     /// rather than one on the work - a chat on a work goes to the trash with
     /// it, and the answer has to outlive what it was about.
     Discard(Box<ProposedDiscard>),
+    /// Playlists made, changed and filled (v0.252, ADR 0147): an agent's
+    /// `propose_playlists`, into the chat named after it. Kept whole or in
+    /// part, down to one release in one playlist.
+    Playlists {
+        package: crate::playlist::proposal::PlaylistsPackage,
+    },
     /// Ideas for a publication's cover, each a concept already read against
     /// the workspace (v0.89, ADR 0050). Written by the board's own action -
     /// and then put on the board as soon as it comes - or by an agent outside

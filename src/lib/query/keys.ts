@@ -116,6 +116,8 @@ export const keys = {
   /** The releases that can stand in one: under the playlists, which a release
    *  made, moved or thrown away changes as well. */
   playlistReleases: ['playlists', 'releases'] as const,
+  /** The ones no playlist by subject holds (v0.252). */
+  unsortedReleases: ['playlists', 'unsorted'] as const,
   // One coarse prefix over what a picture's prompt is written from: a
   // cover's concept, the bricks it names, the channel's card, the hero's
   // card, the doors the work goes out through. Each of those writes

@@ -12,6 +12,7 @@ import type { PackagedCard } from "./PackagedCard";
 import type { PackagedIdea } from "./PackagedIdea";
 import type { PackagedScene } from "./PackagedScene";
 import type { PackagedTrial } from "./PackagedTrial";
+import type { PlaylistsPackage } from "./PlaylistsPackage";
 import type { ProfileChange } from "./ProfileChange";
 import type { ProposedDiscard } from "./ProposedDiscard";
 import type { ProposedNote } from "./ProposedNote";
@@ -109,7 +110,7 @@ unknown_playlists?: Array<string>,
  * hour, whose clock the hour is on (v0.250). One thing to keep,
  * named [`SLOT`] beside the fields.
  */
-slot?: ProposedSlot, } | { "kind": "discard" } & ProposedDiscard | { "kind": "coverIdeas", work_id: string, ideas: Array<PackagedIdea>, 
+slot?: ProposedSlot, } | { "kind": "discard" } & ProposedDiscard | { "kind": "playlists", package: PlaylistsPackage, } | { "kind": "coverIdeas", work_id: string, ideas: Array<PackagedIdea>, 
 /**
  * What the answer named that the workspace does not have, left out
  * of its idea and said rather than dropped silently.

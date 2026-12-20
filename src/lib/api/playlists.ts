@@ -13,6 +13,8 @@ import type {
 export const listPlaylists = () => invoke<PlaylistView[]>('list_playlists')
 /** The releases that can stand in one, the latest first. */
 export const listPlaylistReleases = () => invoke<PlaylistItem[]>('list_playlist_releases')
+/** The ones no playlist by subject holds: what is left to sort (v0.252). */
+export const listUnsortedReleases = () => invoke<PlaylistItem[]>('list_unsorted_releases')
 export const createPlaylist = (playlist: NewPlaylist) =>
   invoke<Playlist>('create_playlist', { playlist })
 export const updatePlaylist = (id: string, patch: PlaylistPatch) =>
@@ -25,8 +27,9 @@ export const deletePlaylist = (id: string) => invoke<string>('delete_playlist', 
 /** One gesture for all of them; answers how many were not in it yet. */
 export const addToPlaylist = (playlistId: string, releaseIds: string[]) =>
   invoke<number>('add_to_playlist', { playlistId, releaseIds })
-export const removeFromPlaylist = (playlistId: string, releaseId: string) =>
-  invoke<void>('remove_from_playlist', { playlistId, releaseId })
+/** One gesture for all of them too; answers how many were in it. */
+export const removeFromPlaylist = (playlistId: string, releaseIds: string[]) =>
+  invoke<number>('remove_from_playlist', { playlistId, releaseIds })
 /** Only in a playlist put in order by hand. */
 export const moveInPlaylist = (playlistId: string, releaseId: string, index: number) =>
   invoke<void>('move_in_playlist', { playlistId, releaseId, index })

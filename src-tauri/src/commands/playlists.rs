@@ -25,6 +25,14 @@ pub fn list_playlist_releases(state: State<'_, AppState>) -> Result<Vec<Playlist
     playlist::can_hold(&conn, &active(&conn)?)
 }
 
+/// The releases no playlist by subject holds, the latest first (v0.252): what
+/// is left to sort.
+#[tauri::command]
+pub fn list_unsorted_releases(state: State<'_, AppState>) -> Result<Vec<PlaylistItem>> {
+    let conn = state.conn();
+    playlist::unsorted(&conn, &active(&conn)?)
+}
+
 #[tauri::command]
 pub fn create_playlist(state: State<'_, AppState>, playlist: NewPlaylist) -> Result<Playlist> {
     actions::playlist::create(&state.conn(), playlist)
@@ -63,13 +71,14 @@ pub fn add_to_playlist(
     actions::playlist::add_many(&state.conn(), &playlist_id, &release_ids)
 }
 
+/// Take releases out of a playlist, as one gesture: how many were in it.
 #[tauri::command]
 pub fn remove_from_playlist(
     state: State<'_, AppState>,
     playlist_id: String,
-    release_id: String,
-) -> Result<()> {
-    actions::playlist::remove(&state.conn(), &playlist_id, &release_id)
+    release_ids: Vec<String>,
+) -> Result<usize> {
+    actions::playlist::remove_many(&state.conn(), &playlist_id, &release_ids)
 }
 
 /// Put a release at `index` of a playlist put in order by hand.

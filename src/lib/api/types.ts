@@ -412,6 +412,8 @@ export type { PlaylistItem } from './generated/PlaylistItem'
 export type { PlaylistView } from './generated/PlaylistView'
 export type { NewPlaylist } from './generated/NewPlaylist'
 export type { PlaylistPatch } from './generated/PlaylistPatch'
+export type { ProposedPlace } from './generated/ProposedPlace'
+export type { ProposedPlaylist } from './generated/ProposedPlaylist'
 
 // Links between works.
 export type { Link } from './generated/Link'

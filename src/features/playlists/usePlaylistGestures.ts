@@ -43,16 +43,16 @@ export function usePlaylistGestures() {
     },
   })
 
-  /** Take a release out; it stays planned, or out, as it was. */
+  /** Take releases out; each stays planned, or out, as it was. */
   const remove = useAppMutation({
-    mutationFn: ({ playlist, releaseId }: { playlist: Named; releaseId: string }) =>
-      removeFromPlaylist(playlist.id, releaseId),
+    mutationFn: ({ playlist, releaseIds }: { playlist: Named; releaseIds: string[] }) =>
+      removeFromPlaylist(playlist.id, releaseIds),
     failure: 'toast.playlistSaveFailed',
     refresh: refresh.playlist,
-    onSuccess: (_, { playlist }) =>
+    onSuccess: (count, { playlist }) =>
       announceEdited({
         client,
-        message: t('playlists.removed', { title: playlist.title }),
+        message: t('playlists.removed', { count, title: playlist.title }),
         refresh: refresh.playlist,
       }),
   })

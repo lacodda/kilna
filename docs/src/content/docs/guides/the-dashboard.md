@@ -106,13 +106,18 @@ calendar on the month. Since v0.111, a month that holds fewer releases of a
 tier or of a kind of work than the profile's
 [monthly goals](/kilna/guides/planning-a-release/#the-rhythm-and-the-auto-layout)
 ask - *November: 2 releases of the tier "Strong" short of the month's goal*.
-And since v0.105, one of [your own lines](#your-own-lines) whose day has come.
+Since v0.105, one of [your own lines](#your-own-lines) whose day has come. And
+since v0.252 what is wrong with a [playlist](/kilna/guides/playlists/#what-kilna-checks) -
+releases in it nobody can open, shorts, nothing at all, a season come or gone -
+and, in one line, how many releases went out and stand in no playlist by
+theme; pressing it opens the list to sort them from.
 
 **Findings stand in groups, one per reason**, each with its count: planned
-days coming, days passed and not marked out, lines whose day came, releases
-out without a link, months short of the rhythm or of their goals first; then
-weak work holding a slot, work judged and not booked, scores older than their
-text, work with no score and drafts that have not moved. A reason with a day
+days coming, days passed and not marked out, lines whose day came, playlists
+in season, releases out without a link, months short of the rhythm or of their
+goals first; then weak work holding a slot, work judged and not booked,
+releases in no playlist and what is wrong with playlists, scores older than
+their text, work with no score and drafts that have not moved. A reason with a day
 to it stands open; the others are folded until you open them, and kilna
 remembers what you opened and folded.
 

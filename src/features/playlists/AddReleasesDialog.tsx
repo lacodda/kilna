@@ -14,12 +14,10 @@ import { SkeletonList } from '@/components/ui/skeleton'
 import { Dialog } from '@/components/AppDialog'
 import { ReleaseFace, ReleaseFacts } from './ReleaseLine'
 
-/** Which releases are offered: all, the ones out, the ones still to go. */
-const SHOWN = ['all', 'out', 'ahead'] as const
+/** Which releases are offered: all, the ones out, the ones still to go, the
+ *  ones no playlist by subject holds. */
+const SHOWN = ['all', 'out', 'ahead', 'unsorted'] as const
 type Shown = (typeof SHOWN)[number]
-
-const isShown = (item: PlaylistItem, shown: Shown) =>
-  shown === 'all' || (item.status === 'released') === (shown === 'out')
 
 /**
  * Filling a playlist: the releases not in it yet, the latest first, found by
@@ -36,11 +34,21 @@ export function AddReleasesDialog({
 }) {
   const { t } = useTranslation()
   const releases = useQuery(queries.playlistReleases())
+  const unsorted = useQuery(queries.unsortedReleases())
   const [text, setText] = useState('')
   const [shown, setShown] = useState<Shown>('all')
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
 
   const left = useMemo(() => notIn(playlist, releases.data ?? []), [playlist, releases.data])
+  const loose = useMemo(
+    () => new Set((unsorted.data ?? []).map((item) => item.release_id)),
+    [unsorted.data],
+  )
+  const isShown = (item: PlaylistItem, which: Shown) =>
+    which === 'all' ||
+    (which === 'unsorted'
+      ? loose.has(item.release_id)
+      : (item.status === 'released') === (which === 'out'))
   const needle = text.trim().toLowerCase()
   const rows = left.filter(
     (item) => isShown(item, shown) && item.title.toLowerCase().includes(needle),

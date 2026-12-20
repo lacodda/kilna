@@ -12,9 +12,11 @@
 //! the day each release goes out, or by hand. The places by hand are kept
 //! whichever is chosen.
 //!
+//! What an agent proposes of them is read and kept in [`proposal`].
+//!
 //! [`ReleaseFieldType::Playlists`]: crate::profile::config::ReleaseFieldType
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -23,7 +25,9 @@ use serde_json::Value;
 use crate::error::{Error, Result};
 use crate::minted::Minted;
 use crate::profile::config::ReleaseField;
-use crate::release::Availability;
+use crate::release::{Availability, RELEASED};
+
+pub mod proposal;
 
 /// What a playlist is for.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
@@ -201,7 +205,7 @@ pub struct NewPlaylist {
     pub aside: Option<bool>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize, ts_rs::TS)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 pub struct PlaylistPatch {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
@@ -630,6 +634,41 @@ pub fn can_hold(conn: &Connection, profile_id: &str) -> Result<Vec<PlaylistItem>
     Ok(items)
 }
 
+/// The releases no playlist by subject holds (v0.252), the latest first: the
+/// ones out and open to everyone, and the ones with a day to go out on. The
+/// playlists of everything, of where to start and of a season gather by
+/// something else, and being in one of those is not being sorted.
+///
+/// Nothing in a space with no playlist by subject: there is nowhere to sort
+/// into. An excerpt - a short - is none of them, since no playlist is where
+/// it is watched from.
+pub fn unsorted(conn: &Connection, profile_id: &str) -> Result<Vec<PlaylistItem>> {
+    let by_subject = kept(conn, profile_id)?
+        .iter()
+        .any(|one| one.kind == PlaylistKind::Theme);
+    if !by_subject {
+        return Ok(Vec::new());
+    }
+    let mut statement = conn.prepare(
+        "SELECT DISTINCT i.release_id FROM playlist_item i JOIN playlist p ON p.id = i.playlist_id
+          WHERE p.profile_id = ?1 AND NOT p.aside AND p.kind = ?2",
+    )?;
+    let sorted = statement
+        .query_map(params![profile_id, PlaylistKind::Theme.as_str()], |row| {
+            row.get(0)
+        })?
+        .collect::<rusqlite::Result<HashSet<String>>>()?;
+    let config = crate::profile::config_for(conn, profile_id)?;
+    let mut items = can_hold(conn, profile_id)?;
+    items.retain(|item| {
+        item.availability.is_none()
+            && (item.status == RELEASED || item.day.is_some())
+            && !sorted.contains(&item.release_id)
+            && !config.vocabulary(&item.work_kind).excerpt
+    });
+    Ok(items)
+}
+
 /// The releases of a playlist, by id, in the order it is read in.
 pub fn order_of(conn: &Connection, id: &str) -> Result<Vec<String>> {
     Ok(placed(conn, "i.playlist_id = ?1", id)?
@@ -734,19 +773,14 @@ pub fn read(known: &[Playlist], said: &Value) -> (Vec<Playlist>, Vec<String>) {
     (found, unknown)
 }
 
-/// Edit a playlist, with the moment already decided.
-pub fn update_at(conn: &Connection, id: &str, patch: PlaylistPatch, at: &str) -> Result<Playlist> {
-    let found = require(conn, id)?;
-    let title = match patch.title {
-        Some(title) => {
-            let title = titled(&title)?;
-            refuse_twin(conn, &found.profile_id, &title, Some(id))?;
-            title
-        }
-        None => found.title.clone(),
-    };
-    let next = Playlist {
-        title,
+/// What a playlist becomes by a patch, each thing said as it is kept; what
+/// cannot be kept refused.
+fn edited(found: &Playlist, patch: PlaylistPatch) -> Result<Playlist> {
+    Ok(Playlist {
+        title: match patch.title {
+            Some(title) => titled(&title)?,
+            None => found.title.clone(),
+        },
         kind: patch.kind.unwrap_or(found.kind),
         topic: patch.topic.map_or_else(|| found.topic.clone(), words),
         rule: patch.rule.map_or_else(|| found.rule.clone(), words),
@@ -767,9 +801,18 @@ pub fn update_at(conn: &Connection, id: &str, patch: PlaylistPatch, at: &str) ->
         },
         aside: patch.aside.unwrap_or(found.aside),
         ..found.clone()
-    };
+    })
+}
+
+/// Edit a playlist, with the moment already decided.
+pub fn update_at(conn: &Connection, id: &str, patch: PlaylistPatch, at: &str) -> Result<Playlist> {
+    let found = require(conn, id)?;
+    let next = edited(&found, patch)?;
     if next == found {
         return Ok(found);
+    }
+    if next.title != found.title {
+        refuse_twin(conn, &found.profile_id, &next.title, Some(id))?;
     }
     conn.execute(
         "UPDATE playlist SET title = ?2, kind = ?3, topic = ?4, rule = ?5, description = ?6,

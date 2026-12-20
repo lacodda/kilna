@@ -94,8 +94,17 @@ export function holding(playlists: readonly PlaylistView[], releaseId: string): 
   )
 }
 
+/** Whether every one of these releases stands in a playlist. */
+export function holdsAll(
+  playlist: Pick<PlaylistView, 'items'>,
+  releaseIds: readonly string[],
+): boolean {
+  const held = new Set(playlist.items.map((item) => item.release_id))
+  return releaseIds.length > 0 && releaseIds.every((id) => held.has(id))
+}
+
 /** A season in words: "Dec 1 to Feb 28". */
-const saySeason = (season: PlaylistSeason, t: TFunction): string =>
+export const saySeason = (season: PlaylistSeason, t: TFunction): string =>
   t('playlists.seasonRuns', {
     from: formatDayOfYear(season.from),
     to: formatDayOfYear(season.to),
