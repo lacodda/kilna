@@ -7,7 +7,7 @@ license = "MIT"
 repository = "https://github.com/lacodda/kilna"
 homepage = "https://lacodda.github.io/kilna/"
 edition = "2024"
-rust-version = "1.90"
+rust-version = "1.92"
 # Presentation rasters are for the README and the release page, not for anyone
 # building from the crate. icon.ico stays: build.rs needs it on Windows.
 exclude = [
@@ -22,18 +22,18 @@ name = "kilna_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.7", features = [] }
+tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
-tauri = { version = "2.12", features = ["protocol-asset", "tray-icon"] }
+tauri = { version = "2.13", features = ["protocol-asset", "tray-icon"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rusqlite = { version = "0.43", features = ["bundled", "serde_json", "backup"] }
+rusqlite = { version = "0.44", features = ["bundled", "serde_json", "backup"] }
 thiserror = "2"
 time = { version = "0.3.55", features = ["formatting", "macros"] }
 unicode-normalization = "0.1"
 uuid = { version = "1", features = ["v4", "v5"] }
-tauri-plugin-dialog = "2.8"
+tauri-plugin-dialog = "2.9"
 tauri-plugin-opener = "2.7"
 # The window comes back the size and place it was closed at: a maximised
 # window opens maximised, a 1200x1200 one opens at 1200x1200.
@@ -72,12 +72,12 @@ tauri-plugin-deep-link = "2.6"
 zip = { version = "9.6.1", default-features = false, features = ["deflate"] }
 # A space's copies are squeezed before they go to its cloud (v0.222):
 # about eight times smaller in under a second, measured on a real space.
-zstd = "0.13"
+zstd = "0.14"
 # The system's recycle bin: where a file of a work's folder goes when a person
 # throws it away in the Files tab - never deleted outright (FR-14).
 trash = "5"
 # A track's tags and length, read for matching a batch of files (v0.157).
-lofty = "0.25"
+lofty = "0.26"
 # A registry of style packs is read from a site (v0.131, FR-06), and its
 # manifests are checked against their SHA-256.
 ureq = "3.5"
@@ -92,14 +92,14 @@ jiff = { version = "1.0.1", default-features = false, features = ["std", "tzdb-b
 regex = "1.13"
 # How much room the disk under the media folder has left (v0.201), asked of
 # the system without unsafe code of our own.
-fs4 = { version = "0.13", default-features = false, features = ["sync"] }
+fs4 = { version = "1.1", default-features = false, features = ["sync"] }
 # A file carried out of the window to another program (v0.202): the drag
 # is the system's own - OLE, AppKit, GTK - started from the window.
 drag = "2.1"
 
 [target.'cfg(windows)'.dependencies]
 # The flags a plugin is started with, kept beside its job object.
-windows = { version = "0.62", features = ["Win32_System_Threading"] }
+windows = { version = "0.101", features = ["Win32_System_Threading"] }
 # Which names on a disk are one file: the volume and index a hard link shares.
 winapi-util = "0.1"
 

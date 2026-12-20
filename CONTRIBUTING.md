@@ -2,7 +2,7 @@
 
 ## Development
 
-Requires Rust (1.90 or newer), Node 22+ and pnpm.
+Requires Rust (1.92 or newer), Node 22+ and pnpm.
 
 ```sh
 pnpm install
