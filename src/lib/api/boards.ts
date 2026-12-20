@@ -7,6 +7,7 @@ import type {
   CardVerdict,
   ComposedTask,
   Note,
+  RelinkTo,
   StartedTask,
   WorkedIn,
 } from '@/lib/api/types'
@@ -37,6 +38,16 @@ export const conceptionOrder = (id: string) => invoke<string>('conception_order'
 /** A chip of a card kept as a phrase of its work (v0.100, ADR 0066). */
 export const chipToPhrase = (cardId: string, chip: string) =>
   invoke<Note>('chip_to_phrase', { cardId, chip })
+/** A checked quote of a card kept as a phrase of its work, signed with the
+ *  entry it is from (v0.244). */
+export const quoteToPhrase = (cardId: string, field: string) =>
+  invoke<Note>('quote_to_phrase', { cardId, field })
+/** A card of the library put on another entry, or on one written for it. */
+export const relinkCard = (id: string, to: RelinkTo) => invoke<BoardCard>('relink_card', { id, to })
+/** Two entries of the library made one: `id` goes into `intoId`, which is
+ *  answered as it stands now. */
+export const mergeEntries = (id: string, intoId: string) =>
+  invoke<Note>('merge_entries', { id, intoId })
 /** The works an entry of the library has worked in. */
 export const entryWorkedIn = (id: string) => invoke<WorkedIn[]>('entry_worked_in', { id })
 

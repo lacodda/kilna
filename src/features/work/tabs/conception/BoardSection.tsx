@@ -8,6 +8,7 @@ import {
   deleteCard,
   judgeCard,
   moveCard,
+  quoteToPhrase,
   retopicCards,
   updateCard,
 } from '@/lib/api/boards'
@@ -51,6 +52,7 @@ import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
 import { WaitingStrip } from '@/features/assistant/WaitingStrip'
 import { clockOf } from '@/features/work/tabs/cover/useCoverIdeas'
 import { BoardCardItem, CardSkeleton } from '@/features/work/tabs/conception/BoardCardItem'
+import { RelinkDialog } from '@/features/work/tabs/conception/RelinkDialog'
 import { useBoardTask } from '@/features/work/tabs/conception/useBoardTask'
 
 interface Props {
@@ -91,13 +93,17 @@ export function BoardSection({ work, board }: Props) {
   /** The card a new topic is being named for. */
   const [naming, setNaming] = useState<string | null>(null)
   const [topicName, setTopicName] = useState('')
+  /** The card put on another entry of the library. */
+  const [relinking, setRelinking] = useState<string | null>(null)
   const refresh = [keys.boards(work.id), keys.cardCounts(work.id)]
   const ownCardKind = kindOf(board, { kind: ownKind }) ?? board.cards[0]
 
-  // The phrases kept for the work: a chip among them is sent.
+  // The phrases kept for the work: a chip or a quote among them is sent.
   const notes = useQuery({
     ...queries.notesFor(work.id),
-    enabled: board.cards.some((kind) => kind.fields.some((field) => field.shape === 'chips')),
+    enabled: board.cards.some((kind) =>
+      kind.fields.some((field) => field.shape === 'chips' || field.shape === 'quote'),
+    ),
   })
   const lineKinds = new Set(
     config.note_kinds.filter((kind) => kind.line === true).map((kind) => kind.key),
@@ -138,6 +144,11 @@ export function BoardSection({ work, board }: Props) {
   const chip = useAppMutation({
     mutationFn: ({ id, words }: { id: string; words: string }) => chipToPhrase(id, words),
     failure: 'board.chipFailed',
+    refresh: refreshing.note,
+  })
+  const quote = useAppMutation({
+    mutationFn: ({ id, field }: { id: string; field: string }) => quoteToPhrase(id, field),
+    failure: 'board.quoteFailed',
     refresh: refreshing.note,
   })
   const judge = useAppMutation({
@@ -209,6 +220,7 @@ export function BoardSection({ work, board }: Props) {
   const groups = byKind ? kindsOf(board, library, cards, sayLabel) : topics
   const carried =
     carry.dragging === null ? null : cards.find((card) => card.id === carry.dragging!.id)
+  const relinked = cards.find((card) => card.id === relinking)
   const ownPlaceholder =
     ownCardKind?.library === true
       ? t('board.entryPlaceholder')
@@ -244,6 +256,9 @@ export function BoardSection({ work, board }: Props) {
             setPreviewing(false)
           }}
         />
+      )}
+      {relinked !== undefined && library !== undefined && (
+        <RelinkDialog card={relinked} library={library} onClose={() => setRelinking(null)} />
       )}
       <WaitingStrip
         workId={work.id}
@@ -500,11 +515,13 @@ export function BoardSection({ work, board }: Props) {
                   fresh={task.fresh.has(card.id)}
                   carried={carry.dragging?.id === card.id}
                   movable={!byKind}
-                  busy={busy || chip.isPending}
+                  busy={busy || chip.isPending || quote.isPending}
                   onVerdict={(verdict) => judge.mutate({ id: card.id, verdict })}
                   onField={(key, text) => write.mutate({ id: card.id, key, text })}
                   onDelete={() => remove.mutate(card.id)}
                   onChip={(words) => chip.mutate({ id: card.id, words })}
+                  onQuote={(field) => quote.mutate({ id: card.id, field })}
+                  onRelink={() => setRelinking(card.id)}
                   onGrab={(event) => carry.begin(event, card.id)}
                   topicMenu={
                     <RowMenu

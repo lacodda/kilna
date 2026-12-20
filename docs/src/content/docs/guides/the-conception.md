@@ -112,6 +112,12 @@ and says why it fits.
 term. Press one to keep it as a phrase of the work, with the phrases on the
 [Notes](/kilna/guides/notes/) screen; a chip already kept is marked.
 
+The **+** beside a quote keeps it as a phrase of the work too (v0.244), signed
+with the entry it is from: *Kelly Reichardt, «Old Joy», 2006*. Verse becomes
+one line, its lines parted by a slash. A phrase reaches a text word for word,
+so a quote from memory has to be checked first: write the link into **Checked
+at**, and the button opens.
+
 The board reads **by topic** - the angles you gave it, *holy things as
 goods*, *faith without show* - or **by kind**: works under their medium,
 concepts apart. By kind it is a reading; drag and rename by topic.
@@ -125,6 +131,17 @@ says only what it is to this work, so putting an entry right puts it right on
 every board. A card the assistant proposes finds its entry by any of its
 names, and fills in what the entry did not say yet; your own card names one
 by its title.
+
+Two works can share a name, and a card can land on the wrong one - the novel
+for its film. The button beside the entry's name, **Name another work**
+(v0.244), puts the card on another entry: one from the library, the likeliest
+first, or a new one written there. What the card says stays as it is.
+
+And one work can be kept twice - its author written in two alphabets. Open
+either entry in the Library and choose **Merge into another entry**: its cards
+on every board name the entry you pick, which keeps what it says of itself and
+takes what it lacked - the other titles, the tags, the text, the year. The
+merged entry goes to the trash, and one undo takes the whole step back.
 
 A card that names an entry another work already drew on says **Already worked
 in** that work, and the [guard of repeats](/kilna/guides/the-guard-of-repeats/)

@@ -43,12 +43,23 @@ impl Entry {
     /// author, the title, when it was made - "Kelly Reichardt, “Old Joy”,
     /// 2006". A part with nothing in it is left out.
     pub fn headline(&self) -> String {
+        self.called('“', '”')
+    }
+
+    /// The headline as the window writes it, its title in guillemets: what a
+    /// phrase taken from a card is signed with, so the phrase names its
+    /// source in the words the card did.
+    pub fn signature(&self) -> String {
+        self.called('«', '»')
+    }
+
+    fn called(&self, open: char, close: char) -> String {
         let mut out = String::new();
         if let Some(author) = self.author.as_deref().filter(|a| !a.trim().is_empty()) {
             out.push_str(author.trim());
             out.push_str(", ");
         }
-        out.push_str(&format!("“{}”", self.title.trim()));
+        out.push_str(&format!("{open}{}{close}", self.title.trim()));
         if let Some(year) = self.year.as_deref().filter(|y| !y.trim().is_empty()) {
             out.push_str(&format!(", {}", year.trim()));
         }
@@ -161,6 +172,18 @@ fn key_of(name: &str) -> String {
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// Whether two entries read the same: the same title, the same author, the
+/// same year, in any case and quotes. Writing such an entry again would put
+/// a twin beside it that nobody could tell apart.
+pub fn reads_as(one: &Entry, asked: &Asked) -> bool {
+    let same = |one: Option<&str>, other: Option<&str>| {
+        said(one).map(key_of).unwrap_or_default() == said(other).map(key_of).unwrap_or_default()
+    };
+    same(Some(&one.title), Some(&asked.title))
+        && same(one.author.as_deref(), asked.author.as_deref())
+        && same(one.year.as_deref(), asked.year.as_deref())
 }
 
 /// Whether a text says something.
@@ -412,6 +435,16 @@ pub fn chips(text: &str) -> Vec<String> {
     out
 }
 
+/// A quote as the one line a phrase is: its lines parted by a slash, the way
+/// verse is written in a running text.
+pub fn quote_line(text: &str) -> String {
+    text.lines()
+        .map(|line| line.split_whitespace().collect::<Vec<_>>().join(" "))
+        .filter(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join(" / ")
+}
+
 /// Whether a text is a link a person can open: where a quote was checked.
 pub fn is_link(text: &str) -> bool {
     let text = text.trim();
@@ -480,6 +513,41 @@ mod tests {
         assert_eq!(
             chips("херувим; Лиссабон\n  серафим.\nЛиссабон;;  "),
             ["херувим", "Лиссабон", "серафим"]
+        );
+    }
+
+    /// Verse becomes one line, parted the way it is in a running text.
+    #[test]
+    fn a_quote_is_one_line() {
+        assert_eq!(
+            quote_line("  The keeper counts \n\n the ships\t at dusk\n"),
+            "The keeper counts / the ships at dusk"
+        );
+        assert_eq!(quote_line(" \n "), "");
+    }
+
+    /// An entry reads as what is asked only when all three parts agree: a
+    /// second work of the same name is not the first.
+    #[test]
+    fn an_entry_reads_as_another_by_title_author_and_year() {
+        let film = entry("Old Joy", Some("Kelly Reichardt"), Some("2006"));
+        assert!(reads_as(
+            &film,
+            &asked("«old joy»", Some("kelly reichardt"), Some("2006"))
+        ));
+        assert!(!reads_as(&film, &asked("Old Joy", None, Some("2006"))));
+        assert!(!reads_as(
+            &film,
+            &asked("Old Joy", Some("Kelly Reichardt"), None)
+        ));
+    }
+
+    /// The window's headline, for what is signed with it.
+    #[test]
+    fn a_signature_is_the_headline_in_guillemets() {
+        assert_eq!(
+            entry("Old Joy", Some("Kelly Reichardt"), Some("2006")).signature(),
+            "Kelly Reichardt, «Old Joy», 2006"
         );
     }
 

@@ -1,4 +1,4 @@
-import { useState, type PointerEvent, type ReactNode } from 'react'
+import { useId, useState, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import {
@@ -9,12 +9,13 @@ import {
   History,
   Pencil,
   Plus,
+  Replace,
   Star,
   Trash2,
   X,
 } from 'lucide-react'
 import type { Board, BoardCard, CardField, CardVerdict, NoteKind, WorkedIn } from '@/lib/api/types'
-import { chipsOf, entryHeadline, isLink, kindOf, mediumOf, quoted } from '@/lib/boards'
+import { chipsOf, entryHeadline, isLink, kindOf, mediumOf, quoted, quoteLine } from '@/lib/boards'
 import { say as sayLabel } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -48,6 +49,10 @@ interface Props {
   onDelete: () => void
   /** A chip kept as a phrase of the work. */
   onChip?: (chip: string) => void
+  /** A checked quote kept as a phrase of the work, by its field. */
+  onQuote?: (field: string) => void
+  /** The card names the wrong work of culture: another is picked. */
+  onRelink?: () => void
   /** The grip was pressed: a carry may begin. */
   onGrab: (event: PointerEvent) => void
   /** Its topic, changed by hand. */
@@ -64,7 +69,8 @@ interface Props {
  * called by its entry of the library - one record for the whole workspace,
  * opened from here - and says where else it has worked. Its quote says
  * whether it was checked, and where; its chips go to the work's phrases one
- * by one.
+ * by one, and so does a checked quote, signed with the entry. A card on the
+ * wrong entry is put on another from beside its name (v0.244).
  *
  * Laid out as a cover's idea is, without a picture: a card is words. A field
  * left empty stays on the card as its hint, so a scenario put on the board as
@@ -85,6 +91,8 @@ export function BoardCardItem({
   onField,
   onDelete,
   onChip,
+  onQuote,
+  onRelink,
   onGrab,
   topicMenu,
 }: Props) {
@@ -138,7 +146,15 @@ export function BoardCardItem({
         )}
       </div>
 
-      {linked && <EntryHead card={card} library={library} elsewhere={elsewhere} />}
+      {linked && (
+        <EntryHead
+          card={card}
+          library={library}
+          elsewhere={elsewhere}
+          busy={busy}
+          onRelink={onRelink}
+        />
+      )}
 
       {fields.map((field, index) =>
         field.shape === 'chips' ? (
@@ -160,10 +176,22 @@ export function BoardCardItem({
             onCommit={(text) => onField(field.key, text)}
             mark={
               field.shape === 'quote' && (card.fields[field.key] ?? '').trim() !== '' ? (
-                <QuoteMark
-                  sayable={sayable}
-                  proof={checked && proof !== undefined ? card.fields[proof.key] : undefined}
-                />
+                <>
+                  <QuoteMark
+                    sayable={sayable}
+                    proof={checked && proof !== undefined ? card.fields[proof.key] : undefined}
+                  />
+                  {sayable && onQuote !== undefined && (
+                    <QuoteToPhrases
+                      kept={
+                        kept?.has(quoteLine(card.fields[field.key] ?? '').toLowerCase()) === true
+                      }
+                      checked={checked}
+                      busy={busy}
+                      onKeep={() => onQuote(field.key)}
+                    />
+                  )}
+                </>
               ) : field.shape === 'proof' && checked ? (
                 <a
                   href={card.fields[field.key]}
@@ -221,16 +249,30 @@ function EntryHead({
   card,
   library,
   elsewhere,
+  busy,
+  onRelink,
 }: {
   card: BoardCard
   library: NoteKind | undefined
   elsewhere: WorkedIn[]
+  busy: boolean
+  onRelink: (() => void) | undefined
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const entry = card.entry
   if (entry == null) {
-    return <p className="text-xs text-faint">{t('board.entryGone')}</p>
+    return (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <p className="text-xs text-dim">{t('board.entryGone')}</p>
+        {onRelink !== undefined && (
+          <Button size="xs" variant="soft" disabled={busy} onClick={onRelink}>
+            <Replace aria-hidden />
+            {t('board.relink')}
+          </Button>
+        )}
+      </div>
+    )
   }
   const medium = mediumOf(library, entry.medium)
   const kindKey = library?.key ?? ''
@@ -248,6 +290,19 @@ function EntryHead({
           {entryHeadline(entry)}
         </Button>
         {medium !== undefined && <Chip>{sayLabel(medium.label)}</Chip>}
+        {onRelink !== undefined && (
+          <Button
+            size="icon-xs"
+            variant="icon"
+            className="ml-auto self-center"
+            aria-label={t('board.relink')}
+            title={t('board.relinkHint')}
+            disabled={busy}
+            onClick={onRelink}
+          >
+            <Replace aria-hidden />
+          </Button>
+        )}
       </div>
       {elsewhere.length > 0 && (
         <p className="flex flex-wrap items-center gap-1 text-2xs text-warn">
@@ -301,6 +356,38 @@ function QuoteMark({ sayable, proof }: { sayable: boolean; proof: string | undef
   )
 }
 
+/** A quote's way to the work's phrases, signed with its source (v0.244). A
+ *  phrase is handed to a writer word for word, so a quote from memory has to
+ *  be checked first, and the button says so rather than going missing. */
+function QuoteToPhrases({
+  kept,
+  checked,
+  busy,
+  onKeep,
+}: {
+  kept: boolean
+  checked: boolean
+  busy: boolean
+  onKeep: () => void
+}) {
+  const { t } = useTranslation()
+  const label = kept ? t('board.chipKept') : t('board.quoteToPhrases')
+  const why = !kept && !checked ? t('board.quoteNeedsProof') : undefined
+  return (
+    <Button
+      size="icon-xs"
+      variant="icon"
+      aria-label={label}
+      title={why === undefined ? label : undefined}
+      disabled={kept || busy || !checked}
+      disabledReason={why}
+      onClick={onKeep}
+    >
+      {kept ? <Check aria-hidden /> : <Plus aria-hidden />}
+    </Button>
+  )
+}
+
 /** One field of a card, written in place: the headline as a line in bold,
  *  the rest as paragraphs. Emptying the headline is refused by the backend
  *  only when the card would say nothing at all. */
@@ -319,6 +406,7 @@ function CardText({
   mark?: ReactNode
 }) {
   const { t } = useTranslation()
+  const id = useId()
   const label = sayLabel(field.label)
   // An empty field under its caption shows its hint as an example, so a card
   // of eight fields with two written does not read as saying all eight.
@@ -337,15 +425,20 @@ function CardText({
     },
     { multiline: field.multiline === true },
   )
+  // The caption is the label and the mark stands beside it, not in it: a
+  // button inside a label would be what the caption presses.
   return (
-    <label className="flex flex-col gap-0.5">
+    <div className="flex flex-col gap-0.5">
       {!headline && (
         <span className="flex items-center gap-1.5">
-          <span className="caption text-2xs">{label}</span>
+          <label htmlFor={id} className="caption text-2xs">
+            {label}
+          </label>
           {mark}
         </span>
       )}
       <Textarea
+        id={id}
         aria-label={label}
         // The headline says what it is called while empty; a field under its
         // own caption shows its hint, or only that there is room.
@@ -360,7 +453,7 @@ function CardText({
           field.shape === 'quote' && 'italic',
         )}
       />
-    </label>
+    </div>
   )
 }
 

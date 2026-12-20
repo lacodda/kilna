@@ -7,4 +7,10 @@ import type { CardVerdict } from "./CardVerdict";
  * a key with `null` empties it, a key not named is left as it is - so an
  * undo of one field never takes back another written after it.
  */
-export type CardPatch = { kind?: string, topic?: string, position?: number, verdict?: CardVerdict | null, fields?: Record<string, string | null>, };
+export type CardPatch = { kind?: string, topic?: string, position?: number, verdict?: CardVerdict | null, fields?: Record<string, string | null>, 
+/**
+ * The entry of the library the card names (v0.244): another one, when
+ * the card was put on the wrong work of culture. `null` is only ever
+ * what an undo puts back - a card that named nothing, its entry gone.
+ */
+note_id?: string | null, };

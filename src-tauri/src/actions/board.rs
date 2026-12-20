@@ -6,8 +6,14 @@
 //! changing are the card's own operations; a move of any kind is one
 //! arrangement of the board, logged with the order before it, so a drag and
 //! a rename are each taken back by one undo.
+//!
+//! A card of the library is put on another entry when the first one was the
+//! wrong work of culture ([`relink`], v0.244), and what it says in short - a
+//! chip, a quote - becomes a phrase of the work ([`chip_to_phrase`],
+//! [`quote_to_phrase`]).
 
 use rusqlite::Connection;
+use serde::Deserialize;
 
 use super::gesture;
 use crate::board::answer::Packaged;
@@ -15,6 +21,7 @@ use crate::board::{self, BoardCard, CardPatch, NewCard, Placed, Source, Verdict}
 use crate::error::{Error, Result};
 use crate::library::{Asked, Entry};
 use crate::note::{NewNote, Note, NotePatch};
+use crate::profile::config::FieldShape;
 
 /// Put a card on a board. Its place is settled before the operation is
 /// logged, so a replay lands it where it landed here; its topic takes the
@@ -40,6 +47,11 @@ pub fn update(conn: &Connection, id: &str, patch: CardPatch) -> Result<BoardCard
         if patch.changes_nothing(&before) {
             act.unchanged();
             return Ok(before);
+        }
+        // A card of the library is put on another entry, never on none: the
+        // card would be left saying what it is to a work nobody can name.
+        if patch.note_id == Some(None) {
+            return Err(Error::refused("board.unlinked"));
         }
         act.param("id", id);
         act.param("title", work_title(act, &before.work_id));
@@ -162,12 +174,6 @@ pub fn entry_for(conn: &Connection, asked: &Asked) -> Result<Entry> {
     let library = config
         .library()
         .ok_or_else(|| Error::refused("library.none"))?;
-    let said = |text: &Option<String>| {
-        text.as_deref()
-            .map(str::trim)
-            .filter(|text| !text.is_empty())
-            .map(str::to_owned)
-    };
     let medium = said(&asked.medium).filter(|key| library.medium(key).is_some());
     match crate::library::find(conn, &profile_id, asked)? {
         Some(entry) => {
@@ -208,28 +214,91 @@ pub fn entry_for(conn: &Connection, asked: &Asked) -> Result<Entry> {
             let note = super::note::update(conn, &entry.id, patch)?;
             Ok(Entry::of(&note))
         }
-        None => {
-            let note = super::note::create(
-                conn,
-                NewNote {
-                    body: String::new(),
-                    kind: Some(library.key.clone()),
-                    title: Some(title.to_owned()),
-                    attribution: said(&asked.author),
-                    aliases: said(&asked.original)
-                        .filter(|original| {
-                            crate::words::plain(original) != crate::words::plain(title)
-                        })
-                        .into_iter()
-                        .collect(),
-                    medium,
-                    year: said(&asked.year),
-                    ..NewNote::default()
-                },
-            )?;
-            Ok(Entry::of(&note))
-        }
+        None => write_entry(conn, asked),
     }
+}
+
+/// An entry written into the library as asked, whatever the library already
+/// has under that name. A medium the library does not name is left out.
+fn write_entry(conn: &Connection, asked: &Asked) -> Result<Entry> {
+    let title = asked.title.trim();
+    if title.is_empty() {
+        return Err(Error::refused("library.needsTitle"));
+    }
+    let profile_id = super::active_profile_id(conn)?;
+    let config = crate::profile::config_for(conn, &profile_id)?;
+    let library = config
+        .library()
+        .ok_or_else(|| Error::refused("library.none"))?;
+    let note = super::note::create(
+        conn,
+        NewNote {
+            body: String::new(),
+            kind: Some(library.key.clone()),
+            title: Some(title.to_owned()),
+            attribution: said(&asked.author),
+            aliases: said(&asked.original)
+                .filter(|original| crate::words::plain(original) != crate::words::plain(title))
+                .into_iter()
+                .collect(),
+            medium: said(&asked.medium).filter(|key| library.medium(key).is_some()),
+            year: said(&asked.year),
+            ..NewNote::default()
+        },
+    )?;
+    Ok(Entry::of(&note))
+}
+
+/// A part of what was asked that says something.
+fn said(text: &Option<String>) -> Option<String> {
+    text.as_deref()
+        .map(str::trim)
+        .filter(|text| !text.is_empty())
+        .map(str::to_owned)
+}
+
+/// What a card of the library is put on: an entry it already has, or one
+/// written for it.
+#[derive(Debug, Clone, Deserialize, ts_rs::TS)]
+#[serde(tag = "on", rename_all = "camelCase")]
+pub enum RelinkTo {
+    Entry { id: String },
+    New { entry: Asked },
+}
+
+/// Put a card on another entry of the library (v0.244): the card named the
+/// wrong work of culture - another film of the same name, a play for its
+/// novel - and what it says is about the right one. What the card says stays
+/// as it is.
+///
+/// A new entry is written as it was typed and not looked for by name, the way
+/// an answer's is ([`entry_for`]): the name is what led to the wrong entry.
+/// Only one that reads exactly the same - title, author and year - is taken
+/// instead of a twin beside it.
+pub fn relink(conn: &Connection, id: &str, to: RelinkTo) -> Result<BoardCard> {
+    crate::db::unit::named(conn, "relinkCard", |conn| {
+        let card = board::get(conn, id)?.ok_or_else(|| Error::not_found("card", id))?;
+        let entry_id = match to {
+            RelinkTo::Entry { id } => id,
+            RelinkTo::New { entry } => {
+                let twin = crate::library::entries(conn, &card.profile_id)?
+                    .into_iter()
+                    .find(|known| crate::library::reads_as(known, &entry));
+                match twin {
+                    Some(known) => known.id,
+                    None => write_entry(conn, &entry)?.id,
+                }
+            }
+        };
+        update(
+            conn,
+            id,
+            CardPatch {
+                note_id: Some(Some(entry_id)),
+                ..CardPatch::default()
+            },
+        )
+    })
 }
 
 /// A chip of a card - an image, a name, a place - kept as a phrase of the
@@ -242,6 +311,67 @@ pub fn chip_to_phrase(conn: &Connection, card_id: &str, chip: &str) -> Result<No
         return Err(Error::refused("board.emptyChip"));
     }
     let card = board::get(conn, card_id)?.ok_or_else(|| Error::not_found("card", card_id))?;
+    crate::db::unit::named(conn, "keepChip", |conn| {
+        keep_phrase(conn, &card, chip, None)
+    })
+}
+
+/// A quote of a card kept as a phrase of the work, signed with the entry it
+/// is from (v0.244). Somebody else's words are kept only as checked: a phrase
+/// is handed to a writer word for word, so a quote from memory is refused
+/// here as it is left out of the order (ADR 0066), and so is one of a medium
+/// that is never quoted.
+pub fn quote_to_phrase(conn: &Connection, card_id: &str, field: &str) -> Result<Note> {
+    let card = board::get(conn, card_id)?.ok_or_else(|| Error::not_found("card", card_id))?;
+    let config = crate::profile::config_for(conn, &card.profile_id)?;
+    let work = crate::work::get(conn, &card.work_id)?
+        .ok_or_else(|| Error::not_found("work", &card.work_id))?;
+    let laid = config.require_board(&work.kind, &card.board)?;
+    let kind = laid.card(&card.kind).ok_or_else(|| {
+        Error::refused("board.notAKind")
+            .param("kind", card.kind.clone())
+            .param("board", laid.label.as_str())
+    })?;
+    if !kind.is(field, FieldShape::Quote) {
+        return Err(Error::refused("board.notAQuote")
+            .param("field", field)
+            .param("kind", kind.label.as_str()));
+    }
+    let words = crate::library::quote_line(card.fields.get(field).map_or("", String::as_str));
+    if words.is_empty() {
+        return Err(Error::refused("board.emptyQuote"));
+    }
+    if kind.library && card.entry.is_none() {
+        return Err(Error::refused("board.needsEntry").param("kind", kind.label.as_str()));
+    }
+    if let Some(entry) = &card.entry
+        && !entry.quoted(config.library())
+    {
+        return Err(Error::refused("board.neverQuoted").param("title", entry.headline()));
+    }
+    if !board::checked(kind, &card.fields) {
+        return Err(Error::refused("board.quoteFromMemory"));
+    }
+    crate::db::unit::named(conn, "keepQuote", |conn| {
+        keep_phrase(
+            conn,
+            &card,
+            &words,
+            card.entry.as_ref().map(Entry::signature),
+        )
+    })
+}
+
+/// The phrase of these words kept for the work a card is on: the one already
+/// written joins the work, a new one is written for it, one kept for another
+/// work stays where it is and says so. Whose words they are is said where the
+/// phrase did not say it yet, and never over what it said.
+fn keep_phrase(
+    conn: &Connection,
+    card: &BoardCard,
+    words: &str,
+    whose: Option<String>,
+) -> Result<Note> {
     let config = crate::profile::config_for(conn, &card.profile_id)?;
     let Some(kind) = config
         .note_kinds
@@ -250,34 +380,40 @@ pub fn chip_to_phrase(conn: &Connection, card_id: &str, chip: &str) -> Result<No
     else {
         return Err(Error::refused("board.noPhrases"));
     };
-    crate::db::unit::named(conn, "keepChip", |conn| {
-        match crate::lines::find(conn, &card.profile_id, chip)? {
-            Some(found) if found.work_id.as_deref() == Some(card.work_id.as_str()) => Ok(found),
-            Some(found) if found.work_id.is_none() => super::note::update(
-                conn,
-                &found.id,
-                NotePatch {
-                    work_id: Some(Some(card.work_id.clone())),
-                    ..NotePatch::default()
-                },
-            ),
-            Some(found) => Err(Error::refused("board.chipKeptElsewhere")
+    let Some(found) = crate::lines::find(conn, &card.profile_id, words)? else {
+        return super::note::create(
+            conn,
+            NewNote {
+                body: words.to_owned(),
+                kind: Some(kind.key.clone()),
+                attribution: whose,
+                work_id: Some(card.work_id.clone()),
+                ..NewNote::default()
+            },
+        );
+    };
+    let joins = match found.work_id.as_deref() {
+        Some(work_id) if work_id == card.work_id => false,
+        None => true,
+        Some(work_id) => {
+            return Err(Error::refused("board.chipKeptElsewhere")
                 .param("phrase", found.body.clone())
-                .param(
-                    "title",
-                    work_title(conn, found.work_id.as_deref().unwrap_or_default()),
-                )),
-            None => super::note::create(
-                conn,
-                NewNote {
-                    body: chip.to_owned(),
-                    kind: Some(kind.key.clone()),
-                    work_id: Some(card.work_id.clone()),
-                    ..NewNote::default()
-                },
-            ),
+                .param("title", work_title(conn, work_id)));
         }
-    })
+    };
+    let signed = whose.filter(|_| found.attribution.is_none());
+    if !joins && signed.is_none() {
+        return Ok(found);
+    }
+    super::note::update(
+        conn,
+        &found.id,
+        NotePatch {
+            work_id: joins.then(|| Some(card.work_id.clone())),
+            attribution: signed.map(Some),
+            ..NotePatch::default()
+        },
+    )
 }
 
 /// Star a card, turn it down, or take the verdict back. Saying the verdict
@@ -541,6 +677,174 @@ mod tests {
         let elsewhere = put(&conn, &other, "research", source("Inferno", None, "y")).unwrap();
         let refused = chip_to_phrase(&conn, &elsewhere.id, "Lisbon").unwrap_err();
         assert_eq!(refused.refusal().unwrap().code, "board.chipKeptElsewhere");
+    }
+
+    /// A card on the wrong work of culture is put on another: one the library
+    /// has, or one written for it - and not found by the name that led to the
+    /// wrong one. What the card says stays; one undo takes back the link and
+    /// the entry written for it.
+    #[test]
+    fn a_card_is_put_on_another_entry() {
+        let (conn, work_id) = song();
+        let profile_id = crate::work::get(&conn, &work_id)
+            .unwrap()
+            .unwrap()
+            .profile_id;
+        let card = put(
+            &conn,
+            &work_id,
+            "research",
+            source("Solaris", None, "the ocean answers"),
+        )
+        .unwrap();
+        let wrong = card.note_id.clone().unwrap();
+        let count = || crate::library::entries(&conn, &profile_id).unwrap().len();
+
+        let new = |author: Option<&str>, year: Option<&str>| RelinkTo::New {
+            entry: Asked {
+                title: "Solaris".into(),
+                author: author.map(str::to_owned),
+                year: year.map(str::to_owned),
+                ..Asked::default()
+            },
+        };
+        let there = relink(&conn, &card.id, new(Some("Andrei Tarkovsky"), Some("1972"))).unwrap();
+        let film = there.note_id.clone().unwrap();
+        assert_ne!(film, wrong, "a second work of the same name");
+        assert_eq!(
+            there.fields["why"], "the ocean answers",
+            "its words are its own"
+        );
+        assert_eq!(count(), 2);
+
+        // Written again exactly so, it is the entry there already is - and
+        // the card already names it, so nothing is recorded.
+        let logged = crate::operation::count(&conn).unwrap();
+        relink(&conn, &card.id, new(Some("andrei tarkovsky"), Some("1972"))).unwrap();
+        assert_eq!(count(), 2);
+        assert_eq!(crate::operation::count(&conn).unwrap(), logged);
+
+        undo_last(&conn);
+        let back = board::get(&conn, &card.id).unwrap().unwrap();
+        assert_eq!(back.note_id.as_deref(), Some(wrong.as_str()));
+        assert_eq!(count(), 1, "the entry written for it went with the gesture");
+
+        let other = put(&conn, &work_id, "research", source("Inferno", None, "y")).unwrap();
+        let moved = relink(
+            &conn,
+            &card.id,
+            RelinkTo::Entry {
+                id: other.note_id.clone().unwrap(),
+            },
+        )
+        .unwrap();
+        assert_eq!(moved.entry.unwrap().title, "Inferno");
+
+        let code = |result: Result<BoardCard>| result.unwrap_err().refusal().unwrap().code;
+        let page = crate::actions::note::create(
+            &conn,
+            NewNote {
+                body: "a page".into(),
+                ..NewNote::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            code(relink(
+                &conn,
+                &card.id,
+                RelinkTo::Entry {
+                    id: page.id.clone()
+                }
+            )),
+            "library.notAnEntry"
+        );
+        assert_eq!(
+            code(update(
+                &conn,
+                &card.id,
+                CardPatch {
+                    note_id: Some(None),
+                    ..CardPatch::default()
+                }
+            )),
+            "board.unlinked"
+        );
+        let scene = scenario(&conn, &work_id, "a", "");
+        assert!(
+            relink(&conn, &card.id, RelinkTo::Entry { id: film }).is_err(),
+            "the undone entry is in the trash"
+        );
+        assert_eq!(
+            code(relink(&conn, &scene.id, RelinkTo::Entry { id: wrong })),
+            "board.noEntryHere",
+            "a kind that links to nothing"
+        );
+    }
+
+    /// A quote goes to the work's phrases signed with its source, and only
+    /// as checked: from memory it is refused, as the order leaves it out.
+    #[test]
+    fn a_checked_quote_becomes_a_phrase_signed_with_its_source() {
+        let (conn, work_id) = song();
+        let mut asked = source("Old Joy", Some("Kelly Reichardt"), "two friends");
+        asked
+            .fields
+            .insert("quote".into(), "Sorrow is nothing\nbut worn-out joy".into());
+        let card = put(&conn, &work_id, "research", asked).unwrap();
+        let code = |result: Result<Note>| result.unwrap_err().refusal().unwrap().code;
+        assert_eq!(
+            code(quote_to_phrase(&conn, &card.id, "quote")),
+            "board.quoteFromMemory"
+        );
+        assert_eq!(
+            code(quote_to_phrase(&conn, &card.id, "why")),
+            "board.notAQuote"
+        );
+
+        let set = |key: &str, text: serde_json::Value| {
+            update(
+                &conn,
+                &card.id,
+                CardPatch {
+                    fields: Some([(key.to_owned(), text)].into_iter().collect()),
+                    ..CardPatch::default()
+                },
+            )
+            .unwrap()
+        };
+        set("proof", "https://example.org/old-joy".into());
+        // The phrase was written by hand before, signed by nobody.
+        let loose = crate::actions::note::create(
+            &conn,
+            NewNote {
+                body: "sorrow is nothing / but worn-out joy".into(),
+                kind: Some("phrase".into()),
+                ..NewNote::default()
+            },
+        )
+        .unwrap();
+
+        let kept = quote_to_phrase(&conn, &card.id, "quote").unwrap();
+        assert_eq!(kept.id, loose.id, "the same words are one phrase");
+        assert_eq!(kept.work_id.as_deref(), Some(work_id.as_str()));
+        assert_eq!(
+            kept.attribution.as_deref(),
+            Some("Kelly Reichardt, «Old Joy»")
+        );
+
+        set("quote", "Another line".into());
+        let made = quote_to_phrase(&conn, &card.id, "quote").unwrap();
+        assert_eq!(made.body, "Another line");
+        assert_eq!(made.attribution, kept.attribution);
+        undo_last(&conn);
+        assert!(crate::note::get(&conn, &made.id).unwrap().is_none());
+
+        set("quote", serde_json::Value::Null);
+        assert_eq!(
+            code(quote_to_phrase(&conn, &card.id, "quote")),
+            "board.emptyQuote"
+        );
     }
 
     fn scenario(conn: &Connection, work_id: &str, line: &str, topic: &str) -> BoardCard {

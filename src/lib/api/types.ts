@@ -217,6 +217,7 @@ export type { LibraryAsked } from './generated/LibraryAsked'
 export type { Medium } from './generated/Medium'
 export type { Elsewhere } from './generated/Elsewhere'
 export type { WorkedIn } from './generated/WorkedIn'
+export type { RelinkTo } from './generated/RelinkTo'
 // The board of trials of an experiment (v0.95, ADR 0061).
 export type { Lab } from './generated/Lab'
 export type { TrialBoard } from './generated/TrialBoard'

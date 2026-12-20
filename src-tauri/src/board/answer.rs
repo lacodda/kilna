@@ -340,10 +340,7 @@ pub fn card_line(board: Option<&Board>, library: Option<&NoteKind>, card: &Board
                 .entry
                 .as_ref()
                 .is_none_or(|entry| entry.quoted(library));
-            let checked = kind
-                .proof()
-                .and_then(|proof| card.fields.get(&proof.key))
-                .is_some_and(|text| library::is_link(text));
+            let checked = super::checked(kind, &card.fields);
             let mut from_memory = false;
             for field in &kind.fields {
                 let Some(text) = card

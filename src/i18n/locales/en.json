@@ -2927,7 +2927,8 @@
       "comment": "Comments",
       "action": "Actions",
       "screen": "Screens",
-      "fact": "Canon"
+      "fact": "Canon",
+      "term": "Register"
     },
     "action": {
       "score": "Score “{{title}}”",
@@ -3093,7 +3094,10 @@
       "discardNotes": "deleting several phrases",
       "shelvePhrases": "putting phrases on “{{shelf}}”",
       "unshelvePhrases": "taking phrases off “{{shelf}}”",
-      "restatePhrases": "where several phrases stand"
+      "restatePhrases": "where several phrases stand",
+      "relinkCard": "naming another work on a card",
+      "keepQuote": "keeping a quote as a phrase",
+      "mergeEntries": "merging two entries of the library"
     },
     "take.dismiss": "letting a take go",
     "about": "{{what}} - “{{name}}”",
@@ -4765,13 +4769,19 @@
       "proofNotALink": "Where a quote was checked is a link: “{{value}}” is not one.",
       "emptyChip": "A chip needs words.",
       "noPhrases": "This workspace keeps no phrases to send a chip to.",
-      "chipKeptElsewhere": "“{{phrase}}” is already kept for “{{title}}”."
+      "chipKeptElsewhere": "“{{phrase}}” is already kept for “{{title}}”.",
+      "unlinked": "A card names a work of culture from the library: name another, not none.",
+      "notAQuote": "The field “{{field}}” of a card of the kind “{{kind}}” holds no quote.",
+      "emptyQuote": "The card has no quote to keep yet.",
+      "neverQuoted": "The words of {{title}} are its author's and are never quoted.",
+      "quoteFromMemory": "The quote is from memory. Give the link it was checked at first: a phrase is handed to a writer word for word."
     },
     "library": {
       "notAnEntry": "“{{title}}” is not an entry of the library.",
       "onBoards": "The boards of {{works}} still link to this entry: take its cards off them first.",
       "needsTitle": "A work of culture needs a title.",
-      "none": "This workspace has no library."
+      "none": "This workspace has no library.",
+      "mergeItself": "An entry cannot be merged into itself."
     },
     "report": {
       "badDate": "“{{value}}” is not a day a week can start on — write it as YYYY-MM-DD."
@@ -6657,7 +6667,20 @@
     "chipToPhrases": "Keep “{{chip}}” in the work's phrases",
     "chipFailed": "Could not keep the chip as a phrase",
     "hintExample": "e.g. {{hint}}",
-    "putProposed": "Put on the board"
+    "putProposed": "Put on the board",
+    "relink": "Name another work",
+    "relinkHint": "Not this work of culture: name another, and the card keeps what it says",
+    "relinkTitle": "Another work of culture",
+    "relinkBody": "The card keeps everything it says; only the entry of the library it names changes.",
+    "relinkFrom": "Where the entry comes from",
+    "relinkLibrary": "In the library",
+    "relinkNew": "A new one",
+    "relinkPick": "Pick an entry",
+    "relinkDo": "Name {{entry}}",
+    "relinkFailed": "Could not put the card on another entry",
+    "quoteToPhrases": "Keep the quote in the work's phrases, signed with its source",
+    "quoteNeedsProof": "Give the link it was checked at first: a phrase is handed to a writer word for word",
+    "quoteFailed": "Could not keep the quote as a phrase"
   },
   "library": {
     "author": "Author",
@@ -6669,7 +6692,17 @@
     "aliasesPlaceholder": "The original, a translation - parted by semicolons",
     "workedNowhere": "Not on any board yet.",
     "workedIn": "Worked in",
-    "linkedFromBoards": "The boards of works link to it; it is attached to none."
+    "linkedFromBoards": "The boards of works link to it; it is attached to none.",
+    "title": "Title",
+    "search": "Find an entry by its title or author",
+    "noneMatch": "No other entry of the library matches.",
+    "merge": "Merge into another entry",
+    "mergeTitle": "Merge {{entry}} into another entry",
+    "mergeBody": "Every card that names this entry will name the one you pick. The picked entry keeps what it says of itself and takes what it lacks: other titles, tags, text, an author or a year it had none of. This entry goes to the trash; one undo takes it all back.",
+    "mergePick": "Pick the entry that stays",
+    "mergeDo": "Merge into {{into}}",
+    "mergeDone": "{{entry}} is now one entry with {{into}}.",
+    "mergeFailed": "Could not merge the entries"
   },
   "spaces": {
     "kindHint": {
@@ -7753,8 +7786,11 @@
         "booked": "booked",
         "unkept": "link not kept",
         "failed": "failed",
-        "notSent": "not sent"
-      }
+        "notSent": "not sent",
+        "held": "left out"
+      },
+      "without_one": "Put out {{count}} that lacks something too",
+      "without_other": "Put out the {{count}} that lack something too"
     },
     "links": {
       "menu": "Find links on {{service}}…",
@@ -7811,7 +7847,10 @@
       "open": "Open to pin",
       "left_one": "{{count}} left, and why",
       "left_other": "{{count}} left, and why"
-    }
+    },
+    "lacks": "It still lacks:",
+    "without": "Put it out without that",
+    "lacksFirst": "Something this release needs is missing: close the gap, or tick that it goes without"
   },
   "takes": {
     "title": "Takes offered",

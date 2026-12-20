@@ -187,6 +187,15 @@ pub struct CardPatch {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(type = "Record<string, string | null>")]
     pub fields: Option<Map<String, Value>>,
+    /// The entry of the library the card names (v0.244): another one, when
+    /// the card was put on the wrong work of culture. `null` is only ever
+    /// what an undo puts back - a card that named nothing, its entry gone.
+    #[serde(
+        default,
+        deserialize_with = "crate::reversal::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub note_id: Option<Option<String>>,
 }
 
 impl CardPatch {
@@ -205,6 +214,10 @@ impl CardPatch {
                 .fields
                 .as_ref()
                 .is_none_or(|fields| merged(&card.fields, fields) == card.fields)
+            && self
+                .note_id
+                .as_ref()
+                .is_none_or(|note_id| *note_id == card.note_id)
     }
 }
 
@@ -363,6 +376,14 @@ fn check_proof(kind: &CardKind, fields: &BTreeMap<String, String>) -> Result<()>
         }
     }
     Ok(())
+}
+
+/// Whether a card's quotes were checked: its kind has a proof, and the proof
+/// says where (ADR 0066).
+pub fn checked(kind: &CardKind, fields: &BTreeMap<String, String>) -> bool {
+    kind.proof()
+        .and_then(|proof| fields.get(&proof.key))
+        .is_some_and(|text| crate::library::is_link(text))
 }
 
 /// Refuse a card whose link to the library does not fit its kind: a kind
@@ -545,10 +566,15 @@ pub fn update_at(conn: &Connection, id: &str, patch: CardPatch, at: &str) -> Res
         Some(fields) => merged(&current.fields, fields),
         None => current.fields.clone(),
     };
+    let note_id = match patch.note_id {
+        Some(note_id) => note_id,
+        None => current.note_id.clone(),
+    };
     // A card keeps what it says when its kind changes, and is held to the
     // fields of the kind it now is - as it is when it is put on the board.
-    // Its link to the library stays as it is, so a kind that links to the
-    // library and one that does not are not each other's.
+    // Its link to the library stays unless the patch names another entry, so
+    // a kind that links to the library and one that does not are not each
+    // other's.
     let written = if kind != current.kind || patch.fields.is_some() {
         let of = check_card(
             &config,
@@ -559,9 +585,9 @@ pub fn update_at(conn: &Connection, id: &str, patch: CardPatch, at: &str) -> Res
         )?;
         check_proof(of, &fields)?;
         if kind != current.kind {
-            check_link(conn, &current.profile_id, of, current.note_id.as_deref())?;
+            check_link(conn, &current.profile_id, of, note_id.as_deref())?;
         }
-        if fields.is_empty() && current.note_id.is_none() {
+        if fields.is_empty() && note_id.is_none() {
             return Err(Error::refused("board.emptyCard"));
         }
         stored(of, &fields)?
@@ -572,6 +598,19 @@ pub fn update_at(conn: &Connection, id: &str, patch: CardPatch, at: &str) -> Res
             |row| row.get(0),
         )?
     };
+    // Another entry is held to the kind of card it is put on. A kind the
+    // profile no longer has cannot say what it links to; its cards linked
+    // to the library already, and what they move to is an entry of it.
+    if let Some(id) = note_id.as_deref().filter(|_| note_id != current.note_id) {
+        let of = config
+            .require_board(&work.kind, &current.board)
+            .ok()
+            .and_then(|board| board.card(&kind));
+        match of {
+            Some(of) => check_link(conn, &current.profile_id, of, Some(id))?,
+            None => crate::library::require(conn, &current.profile_id, id).map(|_| ())?,
+        }
+    }
     let topic = match &patch.topic {
         Some(topic) => spelled(conn, &current.work_id, &current.board, topic)?,
         None => current.topic.clone(),
@@ -580,7 +619,7 @@ pub fn update_at(conn: &Connection, id: &str, patch: CardPatch, at: &str) -> Res
     let verdict = patch.verdict.unwrap_or(current.verdict);
     conn.execute(
         "UPDATE board_card SET kind = ?2, topic = ?3, position = ?4, verdict = ?5, fields = ?6,
-                               updated_at = ?7
+                               updated_at = ?7, note_id = ?8
          WHERE id = ?1",
         params![
             id,
@@ -590,9 +629,22 @@ pub fn update_at(conn: &Connection, id: &str, patch: CardPatch, at: &str) -> Res
             verdict.map(Verdict::as_str),
             written,
             at,
+            note_id,
         ],
     )?;
     get(conn, id)?.ok_or_else(|| Error::not_found("card", id))
+}
+
+/// The cards that link to an entry of the library, whatever board they stand
+/// on and whatever was said of them: what moves when two entries about one
+/// work of culture become one.
+pub fn linked_to(conn: &Connection, note_id: &str) -> Result<Vec<String>> {
+    let mut statement =
+        conn.prepare("SELECT id FROM board_card WHERE note_id = ?1 ORDER BY work_id, position")?;
+    let ids = statement
+        .query_map(params![note_id], |row| row.get(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(ids)
 }
 
 /// Stand a board's cards in the order given, each under the topic given:

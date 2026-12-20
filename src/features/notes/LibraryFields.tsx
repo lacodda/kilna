@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { History } from 'lucide-react'
+import { History, Merge } from 'lucide-react'
 import { entryWorkedIn } from '@/lib/api/boards'
 import type { Note, NoteKind, NotePatch } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/AppSelect'
 import { useFieldDraft } from '@/components/ui/field-draft'
+import { MergeEntryDialog } from '@/features/notes/MergeEntryDialog'
 
 interface Props {
   note: Note
@@ -22,11 +24,13 @@ interface Props {
  * What an entry of the library is (v0.100, ADR 0066): who made it, when, in
  * what medium, the other titles it goes by - and the works whose boards it
  * worked on. One record for the whole workspace: what is put right here is
- * right on every board that links to it.
+ * right on every board that links to it, and an entry written twice is made
+ * one from here (v0.244).
  */
 export function LibraryFields({ note, library, onPatch }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const [merging, setMerging] = useState(false)
   const worked = useQuery({
     queryKey: keys.entryWorkedIn(note.id),
     queryFn: () => entryWorkedIn(note.id),
@@ -77,26 +81,48 @@ export function LibraryFields({ note, library, onPatch }: Props) {
         <span className="caption text-2xs">{t('library.aliases')}</span>
         <Input {...aliases} placeholder={t('library.aliasesPlaceholder')} />
       </label>
-      <p className="flex flex-wrap items-center gap-1 text-xs text-dim">
-        <History aria-hidden className="size-3.5 text-faint" />
-        {(worked.data ?? []).length === 0 ? (
-          t('library.workedNowhere')
-        ) : (
-          <>
-            {t('library.workedIn')}
-            {(worked.data ?? []).map((work) => (
-              <Button
-                key={work.work_id}
-                variant="link"
-                className="h-auto p-0 text-xs"
-                onClick={() => void navigate(`/works/${work.work_id}/conception`)}
-              >
-                «{work.title}»
-              </Button>
-            ))}
-          </>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex flex-wrap items-center gap-1 text-xs text-dim">
+          <History aria-hidden className="size-3.5 text-faint" />
+          {(worked.data ?? []).length === 0 ? (
+            t('library.workedNowhere')
+          ) : (
+            <>
+              {t('library.workedIn')}
+              {(worked.data ?? []).map((work) => (
+                <Button
+                  key={work.work_id}
+                  variant="link"
+                  className="h-auto p-0 text-xs"
+                  onClick={() => void navigate(`/works/${work.work_id}/conception`)}
+                >
+                  «{work.title}»
+                </Button>
+              ))}
+            </>
+          )}
+        </p>
+        {/* A note still empty is no entry yet: there is nothing to merge. */}
+        {note.id !== '' && (
+          <Button size="xs" variant="ghost" onClick={() => setMerging(true)}>
+            <Merge aria-hidden />
+            {t('library.merge')}
+          </Button>
         )}
-      </p>
+      </div>
+      {merging && (
+        <MergeEntryDialog
+          note={note}
+          library={library}
+          onClose={() => setMerging(false)}
+          onDone={(intoId) => {
+            setMerging(false)
+            void navigate(
+              `/notes/${intoId}?${new URLSearchParams({ kind: library.key }).toString()}`,
+            )
+          }}
+        />
+      )}
     </div>
   )
 }

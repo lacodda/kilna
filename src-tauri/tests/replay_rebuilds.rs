@@ -912,6 +912,61 @@ fn a_main_version_rebuilds_where_it_was_left() {
     assert_eq!(main, vec![sung.id]);
 }
 
+/// A card put on another entry and two entries made one rebuild as they were
+/// (v0.244): the link, the entry written for the card, what the entry that
+/// stays took from the other, and the one that went.
+#[test]
+fn a_relinked_card_and_merged_entries_rebuild() {
+    use kilna_lib::actions::board::RelinkTo;
+    use kilna_lib::library::Asked;
+
+    let source = workspace();
+    let song = actions::work::create(
+        &source,
+        work::NewWork {
+            kind: "song".into(),
+            title: "Harbour lights".into(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    let first =
+        actions::board::add_own(&source, &song.id, "research", Some("work"), "Solaris").unwrap();
+    let other =
+        actions::board::add_own(&source, &song.id, "research", Some("work"), "The Ocean").unwrap();
+    let film = actions::board::relink(
+        &source,
+        &first.id,
+        RelinkTo::New {
+            entry: Asked {
+                title: "Solaris".into(),
+                author: Some("Andrei Tarkovsky".into()),
+                year: Some("1972".into()),
+                ..Asked::default()
+            },
+        },
+    )
+    .unwrap()
+    .note_id
+    .unwrap();
+    let kept = other.note_id.unwrap();
+    actions::library::merge(&source, &film, &kept).unwrap();
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert!(report.unknown.is_empty(), "unknown: {:?}", report.unknown);
+    let mut want = contents(&source);
+    let mut got = contents(&rebuilt);
+    want.remove("tombstone");
+    got.remove("tombstone");
+    assert_eq!(got, want, "the rebuilt library is not the same library");
+    let there = kilna_lib::board::get(&rebuilt, &first.id).unwrap().unwrap();
+    let entry = there.entry.unwrap();
+    assert_eq!(entry.id, kept);
+    assert_eq!(entry.year.as_deref(), Some("1972"));
+    assert!(entry.knows("Solaris"));
+}
+
 /// A board of a conception rebuilds card by card (ADR 0065): a card put on
 /// it, one of its fields written and another emptied, starred, dragged under
 /// a topic, the topic renamed onto another and merged, and a card taken to the

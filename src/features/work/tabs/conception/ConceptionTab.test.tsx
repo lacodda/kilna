@@ -293,6 +293,146 @@ describe('the Conception tab', () => {
     expect(within(board).queryByRole('button', { name: en.board.move })).not.toBeInTheDocument()
   })
 
+  it('keeps a checked quote as a phrase, and one from memory only once it is checked', async () => {
+    const entry = {
+      id: 'e-joy',
+      title: 'Old Joy',
+      author: null,
+      year: null,
+      medium: 'film',
+      aliases: [],
+    }
+    const of = (id: string, position: number, fields: Record<string, string>) =>
+      card(id, '', { board: 'research', kind: 'work', fields, position, note_id: entry.id, entry })
+    backend.answer('work_boards', () => [
+      {
+        board: 'research',
+        cards: [
+          of('checked', 1, { quote: 'worn-out\njoy', proof: 'https://example.org/old-joy' }),
+          of('memory', 2, { quote: 'a log in the stream' }),
+        ],
+        directions: [],
+        elsewhere: [],
+      },
+    ])
+    backend.answer('quote_to_phrase', () => workspace.notes[0])
+    await openTab()
+
+    const [checked, memory] = await screen.findAllByRole('article', { name: '«Old Joy»' })
+    const keep = { name: en.board.quoteToPhrases }
+    const blocked = within(memory!).getByRole('button', keep)
+    expect(blocked).toHaveAttribute('aria-disabled', 'true')
+    expect(blocked).toHaveAccessibleDescription(en.board.quoteNeedsProof)
+    backend.answer('list_notes', () => [
+      {
+        ...workspace.notes[0]!,
+        id: 'n-joy',
+        kind: 'phrase',
+        work_id: IDS.song,
+        body: 'worn-out / joy',
+      },
+    ])
+    fireEvent.click(within(checked!).getByRole('button', keep))
+    await waitFor(() =>
+      expect(backend.argsOf('quote_to_phrase')).toEqual([{ cardId: 'checked', field: 'quote' }]),
+    )
+    // Kept, it says so: the phrase is one line, whatever lines the quote has.
+    expect(await within(checked!).findByRole('button', { name: en.board.chipKept })).toBeDisabled()
+  })
+
+  it('puts a card on another entry of the library, or on one written for it', async () => {
+    const entry = {
+      id: 'e-one',
+      title: 'Solaris',
+      author: 'Stanisław Lem',
+      year: '1961',
+      medium: 'literature',
+      aliases: [],
+    }
+    const source = (id: string, title: string, author: string) => ({
+      ...workspace.notes[0]!,
+      id,
+      kind: 'source',
+      work_id: null,
+      title,
+      attribution: author,
+      year: null,
+      medium: 'film',
+      body: '',
+      aliases: [],
+    })
+    backend.answer('work_boards', () => [
+      {
+        board: 'research',
+        cards: [
+          card('ocean', '', {
+            board: 'research',
+            kind: 'work',
+            fields: {},
+            note_id: entry.id,
+            entry,
+          }),
+        ],
+        directions: [],
+        elsewhere: [],
+      },
+    ])
+    backend.answer('list_notes', (args) =>
+      (args.filter as { kind?: string } | null)?.kind === 'source'
+        ? [
+            source('e-one', 'Solaris', 'Stanisław Lem'),
+            source('e-mirror', 'Mirror', 'Andrei Tarkovsky'),
+            source('e-two', 'Solaris', 'Andrei Tarkovsky'),
+          ]
+        : [],
+    )
+    backend.answer('relink_card', () => card('ocean', ''))
+    await openTab()
+    const ocean = await screen.findByRole('article', { name: /Solaris/ })
+
+    fireEvent.click(within(ocean).getByRole('button', { name: en.board.relink }))
+    let dialog = await screen.findByRole('dialog', { name: en.board.relinkTitle })
+    // The one of the same name first, and not the one it is on.
+    const rows = (await within(dialog).findAllByRole('listitem')).map((row) => row.textContent)
+    expect(rows).toEqual([
+      expect.stringContaining('Andrei Tarkovsky, «Solaris»'),
+      expect.stringContaining('Andrei Tarkovsky, «Mirror»'),
+    ])
+    fireEvent.click(within(dialog).getByRole('button', { name: /Tarkovsky, «Solaris»/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Name / }))
+    await waitFor(() =>
+      expect(backend.argsOf('relink_card')).toEqual([
+        { id: 'ocean', to: { on: 'entry', id: 'e-two' } },
+      ]),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(within(ocean).getByRole('button', { name: en.board.relink }))
+    dialog = await screen.findByRole('dialog', { name: en.board.relinkTitle })
+    fireEvent.click(within(dialog).getByRole('radio', { name: en.board.relinkNew }))
+    expect(within(dialog).getByLabelText(en.library.title)).toHaveValue('Solaris')
+    fireEvent.change(within(dialog).getByLabelText(en.library.author), {
+      target: { value: 'Steven Soderbergh' },
+    })
+    fireEvent.change(within(dialog).getByLabelText(en.library.year), { target: { value: '2002' } })
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Name Steven Soderbergh, «Solaris», 2002' }),
+    )
+    await waitFor(() => expect(backend.argsOf('relink_card')).toHaveLength(2))
+    expect(backend.argsOf('relink_card')[1]).toEqual({
+      id: 'ocean',
+      to: {
+        on: 'new',
+        entry: {
+          title: 'Solaris',
+          author: 'Steven Soderbergh',
+          year: '2002',
+          medium: 'literature',
+        },
+      },
+    })
+  })
+
   // Walk of 19.12 (v0.239): nine thousand pixels of notes under one brief.
   it('tells a long note by its title until it is opened', async () => {
     const lines = Array.from({ length: 12 }, (_, at) => `Line ${at} of the critique.`)

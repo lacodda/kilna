@@ -5,6 +5,7 @@
 use tauri::State;
 
 use crate::actions;
+use crate::actions::board::RelinkTo;
 use crate::board::{self, BoardCard, BoardView, CardPatch, Verdict};
 use crate::error::{Error, Result};
 use crate::state::AppState;
@@ -85,6 +86,35 @@ pub fn chip_to_phrase(
     chip: String,
 ) -> Result<crate::note::Note> {
     actions::board::chip_to_phrase(&state.conn(), &card_id, &chip)
+}
+
+/// Keep a checked quote of a card as a phrase of the work, signed with the
+/// entry it is from (v0.244).
+#[tauri::command]
+pub fn quote_to_phrase(
+    state: State<'_, AppState>,
+    card_id: String,
+    field: String,
+) -> Result<crate::note::Note> {
+    actions::board::quote_to_phrase(&state.conn(), &card_id, &field)
+}
+
+/// Put a card of the library on another entry of it, or on one written for
+/// it (v0.244).
+#[tauri::command]
+pub fn relink_card(state: State<'_, AppState>, id: String, to: RelinkTo) -> Result<BoardCard> {
+    actions::board::relink(&state.conn(), &id, to)
+}
+
+/// Make two entries of the library one: `id` goes into `into_id`, with its
+/// cards, its names and what the other did not say (v0.244).
+#[tauri::command]
+pub fn merge_entries(
+    state: State<'_, AppState>,
+    id: String,
+    into_id: String,
+) -> Result<crate::note::Note> {
+    actions::library::merge(&state.conn(), &id, &into_id)
 }
 
 /// The works an entry of the library has worked in: what the entry shows in

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Board, BoardCard, NoteKind } from '@/lib/api/types'
+import type { Board, BoardCard, Note, NoteKind } from '@/lib/api/types'
 import {
   boardOfTask,
   boardTaskKey,
@@ -10,7 +10,9 @@ import {
   headlineOf,
   isLink,
   kindsOf,
+  nearestEntries,
   quoted,
+  quoteLine,
   requestOf,
   topicsOf,
   totalOf,
@@ -158,6 +160,32 @@ describe('a board of research', () => {
       ['Concept', ['b']],
       ['Music', ['d']],
     ])
+  })
+
+  it('writes a quote as one line, its lines parted by a slash', () => {
+    expect(quoteLine('  The keeper counts \n\n the ships\t at dusk\n')).toBe(
+      'The keeper counts / the ships at dusk',
+    )
+    expect(quoteLine(' \n ')).toBe('')
+  })
+
+  it('stands the entries most like the one it is asked from first', () => {
+    const note = (id: string, title: string, author: string | null, aliases: string[] = []) =>
+      ({ id, title, attribution: author, year: null, medium: null, aliases }) as unknown as Note
+    const notes = [
+      note('near', 'Old Joy', 'Kelly Reichardt'),
+      note('ship', 'A Ship', null),
+      note('cow', 'First Cow', 'KELLY REICHARDT'),
+      note('twin', 'Старая радость', 'Келли Райхардт', ['«old joy»']),
+      note('boat', 'A Boat', 'Someone'),
+    ]
+    const near = { id: 'near', title: 'Old Joy', author: 'Kelly Reichardt' }
+    const from = { ...near, year: null, medium: null, aliases: [] }
+    const ids = (query: string) => nearestEntries(notes, from, query).map((one) => one.id)
+    expect(ids('')).toEqual(['twin', 'cow', 'boat', 'ship'])
+    expect(ids('reich')).toEqual(['cow'])
+    expect(ids('«OLD')).toEqual(['twin'])
+    expect(nearestEntries(notes, null, '')).toHaveLength(5)
   })
 
   it('parts chips on lines and semicolons, once each', () => {

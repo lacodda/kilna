@@ -5,6 +5,7 @@ import type {
   CardKind,
   CardRequest,
   LibraryEntry,
+  Note,
   NoteKind,
   ProfileConfig,
   PromptTemplate,
@@ -101,6 +102,81 @@ export function entryHeadline(entry: Pick<LibraryEntry, 'title' | 'author' | 'ye
   parts.push(`«${entry.title.trim()}»`)
   if (entry.year != null && entry.year.trim() !== '') parts.push(entry.year.trim())
   return parts.join(', ')
+}
+
+/** The entry of the library a note is - the backend's `Entry::of`. */
+export function entryOf(
+  note: Pick<Note, 'id' | 'title' | 'attribution' | 'year' | 'medium' | 'aliases'>,
+): LibraryEntry {
+  return {
+    id: note.id,
+    title: note.title ?? '',
+    author: note.attribution,
+    year: note.year,
+    medium: note.medium,
+    aliases: note.aliases,
+  }
+}
+
+/** A name as two names are compared: lowercased, `ё` as `е`, quotes and the
+ *  space around words dropped - the backend's `library::key_of`. */
+function nameKey(name: string | null | undefined): string {
+  return (name ?? '')
+    .toLowerCase()
+    .replaceAll('ё', 'е')
+    .replace(/[«»“”„"']/g, '')
+    .split(/\s+/)
+    .filter((word) => word !== '')
+    .join(' ')
+}
+
+/** How alike an entry is to another, for a list that looks for the same work
+ *  of culture: a name shared, then an author shared, then the rest. */
+function alike(one: LibraryEntry, other: LibraryEntry): number {
+  const names = new Set([other.title, ...other.aliases].map(nameKey))
+  if ([one.title, ...one.aliases].some((name) => name.trim() !== '' && names.has(nameKey(name))))
+    return 2
+  const author = nameKey(one.author)
+  return author !== '' && author === nameKey(other.author) ? 1 : 0
+}
+
+/** The entries of the library a person could mean: the ones a query finds by
+ *  a name or an author, without the entry it is asked from, the ones most
+ *  like that entry first and the rest by title. */
+export function nearestEntries(
+  notes: readonly Note[],
+  near: LibraryEntry | null | undefined,
+  query: string,
+): Note[] {
+  const needle = nameKey(query)
+  return notes
+    .filter((note) => note.id !== near?.id)
+    .map((note) => ({ note, entry: entryOf(note) }))
+    .filter(
+      ({ entry }) =>
+        needle === '' ||
+        [entry.title, entry.author, ...entry.aliases].some((name) =>
+          nameKey(name).includes(needle),
+        ),
+    )
+    .map((row) => ({ ...row, like: near == null ? 0 : alike(row.entry, near) }))
+    .sort((a, b) => b.like - a.like || a.entry.title.localeCompare(b.entry.title))
+    .map((row) => row.note)
+}
+
+/** A quote as the one line a phrase is, its lines parted by a slash - the
+ *  backend's `library::quote_line`. */
+export function quoteLine(text: string): string {
+  return text
+    .split('\n')
+    .map((line) =>
+      line
+        .split(/\s+/)
+        .filter((word) => word !== '')
+        .join(' '),
+    )
+    .filter((line) => line !== '')
+    .join(' / ')
 }
 
 /** The note kind that is the library, when the profile has one. */
