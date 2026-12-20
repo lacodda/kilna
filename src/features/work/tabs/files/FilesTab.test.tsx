@@ -589,7 +589,7 @@ describe("a work's folder on disk", () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: en.files.menu.viewNamed.replace('{{name}}', 'still.png'),
+        name: en.picture.look.replace('{{name}}', 'still.png'),
       }),
     )
     const viewer = await screen.findByRole('dialog', { name: 'still.png' })
@@ -1418,7 +1418,7 @@ describe('what a clip says of itself (v0.202)', () => {
     await settled(client)
 
     fireEvent.click(
-      screen.getByRole('button', { name: en.files.menu.viewNamed.replace('{{name}}', 'raw.mkv') }),
+      screen.getByRole('button', { name: en.picture.look.replace('{{name}}', 'raw.mkv') }),
     )
     const viewer = await screen.findByRole('dialog', { name: 'raw.mkv' })
     const row = (label: string) =>
@@ -1477,7 +1477,7 @@ describe('a cover from a frame of a clip (v0.202)', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: en.files.menu.viewNamed.replace('{{name}}', 'take-2.mp4'),
+        name: en.picture.look.replace('{{name}}', 'take-2.mp4'),
       }),
     )
     const viewer = await screen.findByRole('dialog', { name: 'take-2.mp4' })

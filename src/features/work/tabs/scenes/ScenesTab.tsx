@@ -25,7 +25,8 @@ import { BoardFilters } from '@/features/work/tabs/scenes/BoardFilters'
 import { BoardFoot } from '@/features/work/tabs/scenes/BoardFoot'
 import { CONTEXT_ROLE, ContextStrip } from '@/features/work/tabs/scenes/ContextStrip'
 import { EmptyBoard } from '@/features/work/tabs/scenes/EmptyBoard'
-import { FrameViewer, type Viewing } from '@/features/work/tabs/scenes/FrameViewer'
+import { Pictures } from '@/components/Pictures'
+import { shownFrame, type Shown } from '@/lib/shown'
 import { SceneDetail } from '@/features/work/tabs/scenes/SceneDetail'
 import { SceneRow } from '@/features/work/tabs/scenes/SceneRow'
 import { columnsOf, SceneTable } from '@/features/work/tabs/scenes/SceneTable'
@@ -60,8 +61,6 @@ export function ScenesTab({ work }: Props) {
   const [layer, setLayer] = useState<string | undefined>(undefined)
   // Which note the board is narrowed to: "every scene with her in it".
   const [withNote, setWithNote] = useState<string | undefined>(undefined)
-  // Which frame the viewer is showing, if it is open.
-  const [viewing, setViewing] = useState<Viewing | null>(null)
 
   // Which rows have their description and prompts open. Kept here rather
   // than in the row so opening one survives the board being re-read.
@@ -140,25 +139,18 @@ export function ScenesTab({ work }: Props) {
           (aboutByScene.get(scene.id) ?? []).some((link) => link.note_id === withNote),
         )
 
-  // The viewer walks the scenes that have a still to show, in board order.
-  // Built from what is on screen, so a filtered board walks only what it shows
-  // — the arrows never lead somewhere the person cannot see they are. Stills
-  // only: the arrows compare pictures, and a scene with only a clip used to
-  // open its clip as a picture.
-  const stillsOf = (sceneId: string) => ofKind(framesForScene.get(sceneId) ?? [], FRAME)
-  const withFrames = shown.filter((scene) => stillsOf(scene.id).length > 0)
-  const viewingAt = viewing ? withFrames.findIndex((scene) => scene.id === viewing.sceneId) : -1
-  const canStep = (direction: -1 | 1) =>
-    viewingAt >= 0 && viewingAt + direction >= 0 && viewingAt + direction < withFrames.length
-  const step = (direction: -1 | 1) => {
-    if (!canStep(direction)) return
-    const next = withFrames[viewingAt + direction]
-    if (!next) return
-    const stills = stillsOf(next.id)
-    // The chosen frame is what the scene *is*; without one, its first.
-    const frame = chosenFrame(stills) ?? stills[0]
-    if (frame) setViewing({ sceneId: next.id, number: next.position, frame })
-  }
+  // The viewer walks the scenes that have a still to show, in board order:
+  // what is checked at that size is whether the story reads, scene after
+  // scene. Built from what is on screen, so a filtered board walks only what
+  // it shows - the arrows never lead somewhere the person cannot see they
+  // are. Stills only: a clip is looked at among its scene's own.
+  const storyOf = (): (Shown & { number: number })[] =>
+    shown.flatMap((scene) => {
+      const stills = ofKind(framesForScene.get(scene.id) ?? [], FRAME)
+      // The chosen frame is what the scene *is*; without one, its first.
+      const frame = chosenFrame(stills) ?? stills[0]
+      return frame === undefined ? [] : [{ ...shownFrame(frame), number: scene.position }]
+    })
 
   // A line of the board's check opens the scene it names. That scene may be
   // one the filters hide - and a click that did nothing then was a finding
@@ -283,73 +275,67 @@ export function ScenesTab({ work }: Props) {
           <EmptyBoard work={work} hasActions={hasActions} />
         </Panel>
       ) : (
-        <SceneTable
-          shots={shots}
-          layers={layers}
-          about={aboutShown}
-          none={shown.length === 0 ? t('scenes.noneOfShot') : null}
+        <Pictures
+          entries={storyOf()}
+          caption={({ number }) => t('scenes.frameOfScene', { number })}
         >
-          {(paneWidth) =>
-            shown.map((scene) => (
-              // Keyed on the scene alone. It used to carry `updated_at` too,
-              // so a change from elsewhere redrew the fields - and so did the
-              // row's own save: every edit remounted it, and the focus a Tab
-              // had just moved to the next field fell to the page with
-              // whatever was being typed there. The fields follow the stored
-              // value themselves now (InlineField and `useFieldDraft`).
-              <Fragment key={scene.id}>
-                <SceneRow
-                  scene={scene}
-                  vocabulary={vocabulary}
-                  aboutShown={aboutShown}
-                  about={aboutByScene.get(scene.id) ?? []}
-                  frames={framesForScene.get(scene.id) ?? []}
-                  open={opened.has(scene.id)}
-                  onToggle={() => toggleOpen(scene.id)}
-                  saving={edits.patch.isPending && edits.patch.variables?.id === scene.id}
-                  onPatch={(changes) =>
-                    edits.patch.mutateAsync({ id: scene.id, changes }).then(() => {})
-                  }
-                  onViewFrame={(frame) =>
-                    setViewing({ sceneId: scene.id, number: scene.position, frame })
-                  }
-                  onMoveTo={(position) =>
-                    edits.renumber.mutateAsync(orderMoving(all, scene.id, position)).then(() => {})
-                  }
-                  total={all.length}
-                  moving={moving}
-                  actions={actionsOf(scene)}
-                />
-                {opened.has(scene.id) && (
-                  <SceneDetail
+          <SceneTable
+            shots={shots}
+            layers={layers}
+            about={aboutShown}
+            none={shown.length === 0 ? t('scenes.noneOfShot') : null}
+          >
+            {(paneWidth) =>
+              shown.map((scene) => (
+                // Keyed on the scene alone. It used to carry `updated_at` too,
+                // so a change from elsewhere redrew the fields - and so did the
+                // row's own save: every edit remounted it, and the focus a Tab
+                // had just moved to the next field fell to the page with
+                // whatever was being typed there. The fields follow the stored
+                // value themselves now (InlineField and `useFieldDraft`).
+                <Fragment key={scene.id}>
+                  <SceneRow
                     scene={scene}
-                    workId={work.id}
                     vocabulary={vocabulary}
-                    columns={columnsOf({ shots, layers, about: aboutShown })}
-                    paneWidth={paneWidth}
-                    frames={framesForScene.get(scene.id) ?? []}
-                    cast={cast}
+                    aboutShown={aboutShown}
                     about={aboutByScene.get(scene.id) ?? []}
-                    onAttach={(noteId) => edits.attach.mutate({ sceneId: scene.id, noteId })}
-                    onDetach={(noteId) => edits.detach.mutate({ sceneId: scene.id, noteId })}
-                    onPatch={(changes) => edits.patch.mutate({ id: scene.id, changes })}
-                    onViewFrame={(frame) =>
-                      setViewing({ sceneId: scene.id, number: scene.position, frame })
+                    frames={framesForScene.get(scene.id) ?? []}
+                    open={opened.has(scene.id)}
+                    onToggle={() => toggleOpen(scene.id)}
+                    saving={edits.patch.isPending && edits.patch.variables?.id === scene.id}
+                    onPatch={(changes) =>
+                      edits.patch.mutateAsync({ id: scene.id, changes }).then(() => {})
                     }
+                    onMoveTo={(position) =>
+                      edits.renumber
+                        .mutateAsync(orderMoving(all, scene.id, position))
+                        .then(() => {})
+                    }
+                    total={all.length}
+                    moving={moving}
+                    actions={actionsOf(scene)}
                   />
-                )}
-              </Fragment>
-            ))
-          }
-        </SceneTable>
+                  {opened.has(scene.id) && (
+                    <SceneDetail
+                      scene={scene}
+                      workId={work.id}
+                      vocabulary={vocabulary}
+                      columns={columnsOf({ shots, layers, about: aboutShown })}
+                      paneWidth={paneWidth}
+                      frames={framesForScene.get(scene.id) ?? []}
+                      cast={cast}
+                      about={aboutByScene.get(scene.id) ?? []}
+                      onAttach={(noteId) => edits.attach.mutate({ sceneId: scene.id, noteId })}
+                      onDetach={(noteId) => edits.detach.mutate({ sceneId: scene.id, noteId })}
+                      onPatch={(changes) => edits.patch.mutate({ id: scene.id, changes })}
+                    />
+                  )}
+                </Fragment>
+              ))
+            }
+          </SceneTable>
+        </Pictures>
       )}
-
-      <FrameViewer
-        viewing={viewing}
-        onClose={() => setViewing(null)}
-        onStep={step}
-        canStep={canStep}
-      />
     </Frame>
   )
 }

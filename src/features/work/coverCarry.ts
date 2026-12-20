@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react'
-import { dragOut } from '@/lib/dragOut'
+import { DEADZONE, dragOut } from '@/lib/dragOut'
 
 /*
  * A file of the Files tab carried across the window (v0.189, v0.202): a
@@ -58,9 +58,6 @@ export const COVER_DROP = 'data-cover-drop'
  *  let go on (v0.202): its value is the folder inside the work's, `''` the
  *  top. */
 export const FOLDER_DROP = 'data-folder-drop'
-
-/** How far the pointer moves before a press is a carry and not a click. */
-const DEADZONE = 6
 
 const RESTING: Carry = { carried: null, x: 0, y: 0, over: false, folder: null }
 let carry: Carry = RESTING

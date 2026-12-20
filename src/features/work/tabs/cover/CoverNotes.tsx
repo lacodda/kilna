@@ -1,15 +1,16 @@
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
-import { revealItemInDir } from '@tauri-apps/plugin-opener'
-import { AlertTriangle, FolderOpen } from 'lucide-react'
+import { AlertTriangle, Copy, FolderOpen } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import type { ContractFix, CoverProblem, CoverReference } from '@/lib/api/types'
-import { fileSrc } from '@/lib/api/assets'
+import { copiesAsPicture, copyPicture } from '@/lib/copyPicture'
 import { problemWords } from '@/lib/coverPlace'
+import { reveal } from '@/lib/openFile'
+import { shownAsset } from '@/lib/shown'
 import { ProfileContext } from '@/lib/useProfile'
-import { say } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Panel, SectionLabel } from '@/components/ui/panel'
+import { Picture, Pictures } from '@/components/Pictures'
 
 /**
  * What the constructor has to say about a cover: a part that is chosen and
@@ -67,46 +68,64 @@ function fixLabel(t: TFunction, fix: ContractFix): string {
 /**
  * The files that go to the generator with the prompt: the hero's likeness,
  * the mark to draw in the picture's style, the style's references. A
- * generator's page takes them as uploads, so each is one click from its
- * folder.
+ * generator's page takes them dropped on it or pasted, so each goes there
+ * from here (v0.247): carried out of the window with the mouse, or copied.
  */
 export function CoverReferences({ references }: { references: CoverReference[] }) {
   const { t } = useTranslation()
   if (references.length === 0) return null
+  const shown = references.map((reference) => shownAsset(reference.asset))
   return (
     <Panel className="flex flex-col gap-2 p-3">
       <header className="flex flex-wrap items-baseline gap-2">
         <SectionLabel>{t('cover.references.title')}</SectionLabel>
         <span className="text-2xs text-faint">{t('cover.references.hint')}</span>
       </header>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
-        {references.map((reference) => (
-          <li key={`${reference.role}:${reference.asset.id}`} className="flex flex-col gap-1">
-            <img
-              src={fileSrc(reference.asset.path)}
-              alt={reference.asset.original_name ?? ''}
-              className="aspect-square w-full rounded-md bg-soft object-cover"
-              draggable={false}
-            />
-            <span className="flex items-center gap-1">
-              <span className="min-w-0 flex-1 truncate text-2xs text-faint">
-                {t(`cover.references.role.${reference.role}`)}
-              </span>
-              <Button
-                variant="icon"
-                size="icon-xs"
-                aria-label={t('cover.references.show')}
-                title={t('cover.references.show')}
-                onClick={() => {
-                  revealItemInDir(reference.asset.path).catch((error: unknown) => say.failed(error))
-                }}
+      <Pictures
+        entries={shown}
+        caption={(one) =>
+          t(`cover.references.role.${references[shown.indexOf(one)]?.role ?? 'style'}`)
+        }
+      >
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
+          {references.map((reference) => {
+            const entry = shownAsset(reference.asset)
+            return (
+              <li
+                key={`${reference.role}:${reference.asset.id}`}
+                className="flex min-w-0 flex-col gap-1"
               >
-                <FolderOpen />
-              </Button>
-            </span>
-          </li>
-        ))}
-      </ul>
+                <Picture of={entry} className="aspect-square w-full" />
+                <span className="flex items-center">
+                  <span className="min-w-0 flex-1 truncate text-2xs text-faint">
+                    {t(`cover.references.role.${reference.role}`)}
+                  </span>
+                  {copiesAsPicture(entry) && (
+                    <Button
+                      variant="icon"
+                      size="icon-xs"
+                      aria-label={t('picture.copy')}
+                      title={t('picture.copy')}
+                      onClick={() => void copyPicture(entry)}
+                    >
+                      <Copy />
+                    </Button>
+                  )}
+                  <Button
+                    variant="icon"
+                    size="icon-xs"
+                    aria-label={t('cover.references.show')}
+                    title={t('cover.references.show')}
+                    onClick={() => reveal(entry.path)}
+                  >
+                    <FolderOpen />
+                  </Button>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </Pictures>
     </Panel>
   )
 }

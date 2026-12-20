@@ -20,7 +20,6 @@ import { Panel, SectionLabel } from '@/components/ui/panel'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
 import { useBringing } from '@/components/useBringing'
 import { ResultShelf } from '@/features/cover/ResultShelf'
-import { PictureViewer } from '@/features/work/tabs/cover/PictureViewer'
 
 interface Props {
   work: Work
@@ -59,8 +58,6 @@ export function CoverResult({ work, view }: Props) {
   // its kind, from before a cover was chosen rather than attached.
   const final = [...pictures].reverse().find((asset) => asset.kind === COVER)
   const candidates = pictures.filter((asset) => asset !== final).reverse()
-  // The one looked at full size (v0.173), by id.
-  const [viewing, setViewing] = useState<string | null>(null)
   // The one shown large here.
   const [shown, setShown] = useState<string | null>(null)
 
@@ -166,8 +163,6 @@ export function CoverResult({ work, view }: Props) {
           pictures={pictured}
           shown={shown}
           onShow={setShown}
-          onOpen={setViewing}
-          openLabel={(name) => t('cover.result.open', { name })}
           mark={(asset) => (asset === final ? t('cover.result.final') : null)}
           actions={(asset) => (
             <>
@@ -194,6 +189,14 @@ export function CoverResult({ work, view }: Props) {
               </Button>
             </>
           )}
+          extra={(asset) =>
+            asset === final ? null : (
+              <Button variant="soft" disabled={busy} onClick={() => choose.mutate(asset.id)}>
+                <Star aria-hidden />
+                {t('cover.result.choose')}
+              </Button>
+            )
+          }
         />
         <p
           className={cn(
@@ -203,14 +206,6 @@ export function CoverResult({ work, view }: Props) {
         >
           {t('cover.result.drop')}
         </p>
-        <PictureViewer
-          pictures={pictured}
-          current={viewing}
-          finalId={final?.id ?? null}
-          onChange={setViewing}
-          onChoose={(id) => choose.mutate(id)}
-          busy={choose.isPending}
-        />
         {twinDialog}
       </Panel>
     </div>

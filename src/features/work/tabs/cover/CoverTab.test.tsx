@@ -277,7 +277,7 @@ describe('the result', () => {
     const result = await screen.findByRole('region', { name: en.cover.result.title })
     // The cover is the one shown large; the other is a press away from it
     // (v0.234), and is made the cover once it has been looked at.
-    const large = (name: string) => en.cover.result.open.replace('{{name}}', name)
+    const large = (name: string) => en.picture.look.replace('{{name}}', name)
     expect(await within(result).findByText(en.cover.result.final)).toBeInTheDocument()
     expect(within(result).getByRole('button', { name: large('first.png') })).toBeInTheDocument()
     expect(within(result).queryByRole('button', { name: en.cover.result.choose })).toBeNull()
@@ -317,15 +317,17 @@ describe('the result', () => {
     const result = await screen.findByRole('region', { name: en.cover.result.title })
     fireEvent.click(
       await within(result).findByRole('button', {
-        name: en.cover.result.open.replace('{{name}}', 'first.png'),
+        name: en.picture.look.replace('{{name}}', 'first.png'),
       }),
     )
-    const viewer = await screen.findByRole('dialog', { name: en.cover.result.viewer })
+    const viewer = await screen.findByRole('dialog', { name: 'first.png' })
     expect(within(viewer).getByText('1 / 2')).toBeInTheDocument()
+    expect(within(viewer).getByText(en.cover.result.final)).toBeInTheDocument()
 
-    fireEvent.keyDown(window, { key: 'ArrowRight' })
-    expect(await within(viewer).findByText('2 / 2')).toBeInTheDocument()
-    fireEvent.click(within(viewer).getByRole('button', { name: en.cover.result.choose }))
+    fireEvent.keyDown(viewer, { key: 'ArrowRight' })
+    const next = await screen.findByRole('dialog', { name: 'second.png' })
+    expect(within(next).getByText('2 / 2')).toBeInTheDocument()
+    fireEvent.click(within(next).getByRole('button', { name: en.cover.result.choose }))
 
     await waitFor(() => expect(backend.argsOf('choose_cover')).toEqual([{ id: 'second' }]))
   })

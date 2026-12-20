@@ -17,7 +17,6 @@ import { Panel, SectionLabel } from '@/components/ui/panel'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
 import { useBringing } from '@/components/useBringing'
 import { ResultShelf } from '@/features/cover/ResultShelf'
-import { PictureViewer } from '@/features/work/tabs/cover/PictureViewer'
 
 /** The kind a frame's result is kept under among the work's files. */
 const FRAME = 'frame'
@@ -43,7 +42,6 @@ export function FrameResult({ work }: { work: Work }) {
   const region = useRef<HTMLDivElement>(null)
   const assets = useQuery(queries.assets(work.id))
   const results = (assets.data ?? []).filter((asset) => asset.kind === FRAME).reverse()
-  const [viewing, setViewing] = useState<string | null>(null)
   const [shown, setShown] = useState<string | null>(null)
   const refresh = [keys.assetsFor(work.id), keys.cardCounts(work.id)]
   // A file the space already has comes in no second time, or as the person
@@ -134,8 +132,6 @@ export function FrameResult({ work }: { work: Work }) {
           pictures={results}
           shown={shown}
           onShow={setShown}
-          onOpen={setViewing}
-          openLabel={(name) => t('frame.result.open', { name })}
           actions={(asset) => (
             <Button
               variant="icon"
@@ -157,7 +153,6 @@ export function FrameResult({ work }: { work: Work }) {
         >
           {results.length === 0 ? t('frame.result.none') : t('frame.result.drop')}
         </p>
-        <PictureViewer pictures={results} current={viewing} onChange={setViewing} />
         {twinDialog}
       </Panel>
     </div>

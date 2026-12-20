@@ -161,10 +161,12 @@ The chosen frame appears beside the scene's number on the board, so the
 storyboard answers both questions at a glance: which picture is this scene,
 and which scene is this picture.
 
-**Looking at them properly.** Click a frame to open it full screen. The
-arrows — and the ← and → keys — walk from scene to scene rather than between
-the candidates of one scene: at that size what you are checking is whether
-the story reads. Scenes with no frame yet are skipped. Escape closes.
+**Looking at them properly.** Click a frame to open it full screen, and the
+arrows — and the ← and → keys — walk what it stands with (v0.247). From the
+frame beside a scene's number they go from scene to scene, which is how the
+story is read at that size; scenes with no frame yet are skipped. From a
+scene's own strip they go through its candidates, which is how one is
+chosen. Escape closes.
 
 **Removing one** puts it in the trash with its file, as a file taken off a
 work goes (v0.219; before, it went for good). The toast offers the undo, and

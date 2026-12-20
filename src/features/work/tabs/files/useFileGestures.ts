@@ -1,29 +1,19 @@
 import { useTranslation } from 'react-i18next'
 import { save } from '@tauri-apps/plugin-dialog'
-import { revealItemInDir } from '@tauri-apps/plugin-opener'
-import { openMedia, saveFileCopy } from '@/lib/api/folders'
+import { saveFileCopy } from '@/lib/api/folders'
 import type { FileEntry } from '@/lib/fileList'
 import { say } from '@/lib/toast'
 
 /**
- * What can be done with any file of a work, attached or on disk, that
- * changes nothing in the workspace (FR-14): open it in the program the
- * system opens it with, show it where it lies, copy its path, save a copy.
- *
- * In one place because the tab has two lists and a viewer, and each offers
- * these: three wordings of "saved" would be three places to fix one.
+ * What can be done with a file of a work, attached or on disk, that changes
+ * nothing in the workspace (FR-14), beyond what any picture offers
+ * (`useFileMenu`): copy its path, save a copy.
  */
 export function useFileGestures() {
   const { t } = useTranslation()
   const failed = (cause: unknown) => say.failed(cause)
 
   return {
-    openOutside: (entry: FileEntry) => {
-      openMedia(entry.path).catch(failed)
-    },
-    reveal: (entry: FileEntry) => {
-      revealItemInDir(entry.path).catch(failed)
-    },
     copyPath: (entry: FileEntry) => {
       navigator.clipboard
         .writeText(entry.path)

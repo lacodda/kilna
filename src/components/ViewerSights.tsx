@@ -1,227 +1,57 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  ChevronLeft,
-  ChevronRight,
-  CloudDownload,
-  ExternalLink,
-  FolderOpen,
-  ImageUp,
-  Minus,
-  Plus,
-  X,
-} from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { ImageUp, Minus, Plus } from 'lucide-react'
 import { fileSrc } from '@/lib/api/assets'
 import { readMediaFacts, readTextFile } from '@/lib/api/folders'
-import { ghostKeyOf, isGhost, isPending, mayHavePicture } from '@/lib/cloud'
-import { queries } from '@/lib/query/queries'
-import { frameOf, type Frame } from '@/lib/videoFrame'
-import { say } from '@/lib/toast'
 import type { MediaFacts } from '@/lib/api/types'
-import { neighbour, opensInSystem, sightOf, type FileEntry } from '@/lib/fileList'
-import { formatBytes, formatMoment, formatNumber } from '@/lib/format'
-import { formatSeconds } from '@/lib/timecode'
+import { isGhost, mayHavePicture } from '@/lib/cloud'
+import { pressOut } from '@/lib/dragOut'
 import { humanError } from '@/lib/errors'
+import { sightOf } from '@/lib/fileList'
+import { formatBytes, formatMoment, formatNumber } from '@/lib/format'
+import { queries } from '@/lib/query/queries'
+import type { Shown } from '@/lib/shown'
+import { formatSeconds } from '@/lib/timecode'
+import { say } from '@/lib/toast'
 import { cn } from '@/lib/utils'
+import { frameOf, type Frame } from '@/lib/videoFrame'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/copy-button'
-import {
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogClose,
-  DialogHeader,
-  DialogPopup,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select } from '@/components/AppSelect'
+import { RowContextMenu, type RowAction } from '@/components/RowMenu'
 
-interface Props {
-  /** The files being looked through, in the order the tab shows them. */
-  entries: readonly FileEntry[]
-  /** The one that is open, by its key; null when the viewer is shut. */
-  current: string | null
-  onChange: (key: string | null) => void
-  /** Open it in the program the system opens it with. */
-  onOpenOutside: (entry: FileEntry) => void
-  /** Show it where it lies, in the file manager. */
-  onReveal: (entry: FileEntry) => void
-  /** What else can be done with the file looked at: made the cover. */
-  extra?: (entry: FileEntry) => ReactNode
-  /** Make the frame a clip is stopped at the work's cover (v0.202); left
-   *  out where the work wears none. */
-  onFrame?: (entry: FileEntry, frame: Frame) => void
-  /** Bring a file only the cloud holds back to its place (v0.221). */
-  onFetch?: (entry: FileEntry) => void
-}
+/*
+ * What the viewer draws of a file, one drawing for each kind of it: a
+ * picture, a clip, a text, a document, and - for what the window cannot
+ * draw - what is known of it. `Viewer` is the window they stand in.
+ */
 
 /** The steps a picture is enlarged by. */
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4] as const
 /** How fast a clip may play. */
 const SPEEDS = ['0.5', '0.75', '1', '1.25', '1.5', '2'] as const
 
-/**
- * A file, looked at inside kilna (FR-14): a picture at its size and larger,
- * a clip with its sound, a text to read and copy, a document - and, for what
- * the window cannot draw, what is known of it and the way out to the program
- * that can.
- *
- * Until v0.122 a click on a file opened it in another program, which is the
- * right place to work on a file and the wrong one to look at forty takes in
- * a row: the arrows page through the files as the tab shows them, without
- * the window being left. A sound is not here at all - it plays in the card's
- * player, where it keeps playing while the tab is looked through.
- *
- * A file only the cloud holds is looked at here too (v0.221, ADR 0122), by
- * the large picture its cloud keeps, with *Download* beside it: a click on
- * it no longer brings a clip of a gigabyte down to see what it is.
- */
-export function FileViewer({
-  entries,
-  current,
-  onChange,
-  onOpenOutside,
-  onReveal,
-  extra,
-  onFrame,
-  onFetch,
-}: Props) {
-  const { t, i18n } = useTranslation()
-  const client = useQueryClient()
-  // A file brought back while it is looked at is the same file, now a file
-  // of the folder under a key of its own: the viewer stays on it.
-  const entry =
-    entries.find((one) => one.key === current) ??
-    (current?.startsWith('cloud:') === true
-      ? entries.find((one) => ghostKeyOf(one.path) === current)
-      : undefined)
-  const before = entry === undefined ? undefined : neighbour(entries, entry.key, -1)
-  const after = entry === undefined ? undefined : neighbour(entries, entry.key, 1)
-  // The next file only the cloud holds is asked for while this one is
-  // looked at: the arrows page through an archive without waiting.
-  useEffect(() => {
-    if (after === undefined || !isGhost(after) || !mayHavePicture(after)) return
-    void client.prefetchQuery(queries.cloudPicture(after.path, i18n.language))
-  }, [after, client, i18n.language])
-  // The first focus is the close button's (v0.172): the dialog's own rule
-  // puts it on the first control of the body, which for a picture is
-  // "smaller" - a ring on a zoom button is the first thing seen of a file
-  // opened to be looked at, and Enter then shrinks the picture.
-  const close = useRef<HTMLButtonElement>(null)
-
-  return (
-    <Dialog
-      open={entry !== undefined}
-      onOpenChange={(open) => {
-        if (!open) onChange(null)
-      }}
-    >
-      <DialogPopup
-        size="full"
-        initialFocus={close}
-        // The arrows page through the files; inside a control that uses them
-        // - the speed of a clip, a text being selected - they are its own.
-        onKeyDown={(event) => {
-          const inControl = (event.target as HTMLElement).closest('select, input, video, pre')
-          if (inControl !== null) return
-          if (event.key === 'ArrowLeft' && before !== undefined) onChange(before.key)
-          if (event.key === 'ArrowRight' && after !== undefined) onChange(after.key)
-        }}
-      >
-        {entry !== undefined && (
-          <>
-            <DialogHeader
-              action={
-                <DialogClose
-                  ref={close}
-                  render={<Button variant="icon" size="icon-sm" aria-label={t('dialog.close')} />}
-                >
-                  <X aria-hidden />
-                </DialogClose>
-              }
-            >
-              <DialogTitle className="truncate">{entry.name}</DialogTitle>
-            </DialogHeader>
-            <DialogBody scroll="held" className="gap-2">
-              {/* Keyed by the file, so a picture opens at its own size and a
-                  clip at its own beginning rather than at the last one's. */}
-              <Sight key={entry.key} entry={entry} onFrame={onFrame} />
-            </DialogBody>
-            <DialogActions
-              start={
-                <span className="flex items-center gap-1">
-                  <Button
-                    variant="icon"
-                    size="icon-sm"
-                    aria-label={t('viewer.previous')}
-                    title={t('viewer.previous')}
-                    disabled={before === undefined}
-                    onClick={() => before !== undefined && onChange(before.key)}
-                  >
-                    <ChevronLeft aria-hidden />
-                  </Button>
-                  <Button
-                    variant="icon"
-                    size="icon-sm"
-                    aria-label={t('viewer.next')}
-                    title={t('viewer.next')}
-                    disabled={after === undefined}
-                    onClick={() => after !== undefined && onChange(after.key)}
-                  >
-                    <ChevronRight aria-hidden />
-                  </Button>
-                </span>
-              }
-            >
-              {isGhost(entry) ? (
-                <Button
-                  variant="primary"
-                  disabled={onFetch === undefined || isPending(entry.transfer)}
-                  onClick={() => onFetch?.(entry)}
-                >
-                  <CloudDownload aria-hidden />
-                  {isPending(entry.transfer)
-                    ? t(
-                        entry.transfer?.state === 'running'
-                          ? 'cloud.mark.comingDown'
-                          : 'cloud.mark.waitingDown',
-                      )
-                    : t('cloud.download')}
-                </Button>
-              ) : (
-                <>
-                  {extra?.(entry)}
-                  <Button onClick={() => onReveal(entry)}>
-                    <FolderOpen aria-hidden />
-                    {t('folder.reveal')}
-                  </Button>
-                  {opensInSystem(entry) && (
-                    <Button onClick={() => onOpenOutside(entry)}>
-                      <ExternalLink aria-hidden />
-                      {t('viewer.openOutside')}
-                    </Button>
-                  )}
-                </>
-              )}
-            </DialogActions>
-          </>
-        )}
-      </DialogPopup>
-    </Dialog>
-  )
+interface SightProps {
+  entry: Shown
+  /** Make the frame a clip is stopped at a picture of its own. */
+  onFrame?: (frame: Frame) => void
+  /** A clip plays as it opens, over and over: a loop is judged by its seam. */
+  loops?: boolean
+  /** What the right button offers on a picture. */
+  actions: RowAction[]
 }
 
 /** What is shown of one file. */
-function Sight({ entry, onFrame }: { entry: FileEntry; onFrame: Props['onFrame'] }) {
+export function Sight({ entry, onFrame, loops, actions }: SightProps) {
   if (isGhost(entry)) return <InCloud entry={entry} />
   switch (sightOf(entry)) {
     case 'image':
-      return <Picture entry={entry} />
+      return <Picture entry={entry} actions={actions} />
     case 'video':
-      return <Clip entry={entry} onFrame={onFrame} />
+      return <Clip entry={entry} onFrame={onFrame} loops={loops} />
     case 'text':
       return <Text entry={entry} />
     case 'pdf':
@@ -233,12 +63,12 @@ function Sight({ entry, onFrame }: { entry: FileEntry; onFrame: Props['onFrame']
 }
 
 /** The line under what is shown: what the file is, in numbers. */
-function Facts({ entry, extra }: { entry: FileEntry; extra?: string }) {
+function Facts({ entry, extra }: { entry: Shown; extra?: string }) {
   return (
     <p className="shrink-0 font-mono text-xs text-faint">
       {[
         extra,
-        formatBytes(entry.size),
+        entry.size === undefined ? undefined : formatBytes(entry.size),
         entry.modified === undefined ? undefined : formatMoment(entry.modified),
       ]
         .filter((one) => one !== undefined)
@@ -253,8 +83,11 @@ function Facts({ entry, extra }: { entry: FileEntry; extra?: string }) {
  * inside its frame, and dragged about in it with the mouse (v0.172): an
  * enlarged picture is looked over by taking hold of it, the way every viewer
  * does, not by working two scrollbars.
+ *
+ * Fitted, there is nothing to look over, and the same press takes the file
+ * out of the window (v0.247), as it does on a thumbnail.
  */
-function Picture({ entry }: { entry: FileEntry }) {
+function Picture({ entry, actions }: Pick<SightProps, 'entry' | 'actions'>) {
   const { t } = useTranslation()
   // `null` is "fitted to the frame"; a number is a share of its own size.
   const [zoom, setZoom] = useState<number | null>(null)
@@ -281,50 +114,56 @@ function Picture({ entry }: { entry: FileEntry }) {
 
   return (
     <>
-      <div
-        ref={frame}
-        className={cn(
-          'flex min-h-0 flex-1 rounded-md bg-bg',
-          zoom === null
-            ? 'items-center justify-center overflow-hidden ring-in'
-            : ['overflow-auto', dragging ? 'cursor-grabbing select-none' : 'cursor-grab'],
-        )}
-        onWheel={(event) => {
-          if (!event.ctrlKey) return
-          step(event.deltaY < 0 ? 1 : -1)
-        }}
-        // Taken hold of by the main button of a mouse or a pen; a finger
-        // scrolls the frame by itself. Held by the pointer's capture, so a
-        // drag that leaves the frame keeps going until it is let go.
-        onPointerDown={(event) => {
-          const box = frame.current
-          if (zoom === null || box === null || event.button !== 0) return
-          if (event.pointerType === 'touch') return
-          held.current = {
-            x: event.clientX,
-            y: event.clientY,
-            left: box.scrollLeft,
-            top: box.scrollTop,
-          }
-          box.setPointerCapture(event.pointerId)
-          setDragging(true)
-        }}
-        onPointerMove={(event) => {
-          const box = frame.current
-          const from = held.current
-          if (box === null || from === null) return
-          box.scrollLeft = from.left - (event.clientX - from.x)
-          box.scrollTop = from.top - (event.clientY - from.y)
-        }}
-        onPointerUp={(event) => {
-          held.current = null
-          setDragging(false)
-          frame.current?.releasePointerCapture(event.pointerId)
-        }}
-        onPointerCancel={() => {
-          held.current = null
-          setDragging(false)
-        }}
+      <RowContextMenu
+        actions={actions}
+        render={
+          <div
+            ref={frame}
+            className={cn(
+              'flex min-h-0 flex-1 rounded-md bg-bg',
+              zoom === null
+                ? 'items-center justify-center overflow-hidden ring-in'
+                : ['overflow-auto', dragging ? 'cursor-grabbing select-none' : 'cursor-grab'],
+            )}
+            onWheel={(event) => {
+              if (!event.ctrlKey) return
+              step(event.deltaY < 0 ? 1 : -1)
+            }}
+            // Taken hold of by the main button of a mouse or a pen; a finger
+            // scrolls the frame by itself. Held by the pointer's capture, so a
+            // drag that leaves the frame keeps going until it is let go.
+            onPointerDown={(event) => {
+              const box = frame.current
+              if (zoom === null) pressOut(event, entry.path, true)
+              if (zoom === null || box === null || event.button !== 0) return
+              if (event.pointerType === 'touch') return
+              held.current = {
+                x: event.clientX,
+                y: event.clientY,
+                left: box.scrollLeft,
+                top: box.scrollTop,
+              }
+              box.setPointerCapture(event.pointerId)
+              setDragging(true)
+            }}
+            onPointerMove={(event) => {
+              const box = frame.current
+              const from = held.current
+              if (box === null || from === null) return
+              box.scrollLeft = from.left - (event.clientX - from.x)
+              box.scrollTop = from.top - (event.clientY - from.y)
+            }}
+            onPointerUp={(event) => {
+              held.current = null
+              setDragging(false)
+              frame.current?.releasePointerCapture(event.pointerId)
+            }}
+            onPointerCancel={() => {
+              held.current = null
+              setDragging(false)
+            }}
+          />
+        }
       >
         <img
           src={fileSrc(entry.path)}
@@ -345,7 +184,7 @@ function Picture({ entry }: { entry: FileEntry }) {
             zoom === null ? 'max-h-full max-w-full object-contain' : 'm-auto max-w-none shrink-0',
           )}
         />
-      </div>
+      </RowContextMenu>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <Facts
           entry={entry}
@@ -387,7 +226,7 @@ function Picture({ entry }: { entry: FileEntry }) {
 
 /** A clip, with its sound, its own controls - seeking, the whole screen -
  *  and how fast it plays. */
-function Clip({ entry, onFrame }: { entry: FileEntry; onFrame: Props['onFrame'] }) {
+function Clip({ entry, onFrame, loops = false }: Pick<SightProps, 'entry' | 'onFrame' | 'loops'>) {
   const { t } = useTranslation()
   const [speed, setSpeed] = useState<string>('1')
   const video = useRef<HTMLVideoElement>(null)
@@ -410,6 +249,8 @@ function Clip({ entry, onFrame }: { entry: FileEntry; onFrame: Props['onFrame'] 
           // Read as a picture the window may hand over, for its frame.
           crossOrigin="anonymous"
           controls
+          autoPlay={loops}
+          loop={loops}
           aria-label={entry.name}
           className="max-h-full max-w-full"
           onLoadedMetadata={(event) => {
@@ -434,8 +275,7 @@ function Clip({ entry, onFrame }: { entry: FileEntry; onFrame: Props['onFrame'] 
               if (shown === null) return
               shown.pause()
               frameOf(shown, entry.name).then(
-                (frame) =>
-                  frame === null ? say.warn(t('viewer.frameFailed')) : onFrame(entry, frame),
+                (frame) => (frame === null ? say.warn(t('viewer.frameFailed')) : onFrame(frame)),
                 (cause: unknown) => say.failedTo(t('viewer.frameFailed'), cause),
               )
             }}
@@ -470,7 +310,7 @@ function Clip({ entry, onFrame }: { entry: FileEntry; onFrame: Props['onFrame'] 
  * the cloud keeps no picture of - a sound, a text - is said in words, with
  * what is known of it.
  */
-function InCloud({ entry }: { entry: FileEntry }) {
+function InCloud({ entry }: { entry: Shown }) {
   const { t, i18n } = useTranslation()
   const drawable = mayHavePicture(entry)
   const large = useQuery({
@@ -538,14 +378,19 @@ function InCloud({ entry }: { entry: FileEntry }) {
   )
 }
 
+/** How large a file is, where that is known. */
+function sizeRow(entry: Shown, t: TFunction): [string, string][] {
+  return entry.size === undefined ? [] : [[t('files.column.size'), formatBytes(entry.size)]]
+}
+
 /** What is known of a file only the cloud holds, which it keeps no picture
  *  of: its name, its kind, its size and where it goes when it comes back. */
-function NoPicture({ entry }: { entry: FileEntry }) {
+function NoPicture({ entry }: { entry: Shown }) {
   const { t } = useTranslation()
   const rows: [string, string][] = [
     [t('files.column.name'), entry.name],
     [t('files.column.type'), t(`files.category.${entry.category}`)],
-    [t('files.column.size'), formatBytes(entry.size)],
+    ...sizeRow(entry, t),
     [t('viewer.path'), entry.path],
   ]
   return (
@@ -565,7 +410,7 @@ function NoPicture({ entry }: { entry: FileEntry }) {
 
 /** A text: a lyric, subtitles, notes - read through the backend, which
  *  reads only so much of a file and only where kilna looks. */
-function Text({ entry }: { entry: FileEntry }) {
+function Text({ entry }: { entry: Shown }) {
   const { t } = useTranslation()
   const text = useQuery({
     queryKey: ['assets', 'text', entry.path, entry.modified ?? ''],
@@ -602,7 +447,7 @@ function Text({ entry }: { entry: FileEntry }) {
 }
 
 /** A document, drawn by the window's own reader where it has one. */
-function Document({ entry }: { entry: FileEntry }) {
+function Document({ entry }: { entry: Shown }) {
   return (
     <>
       <iframe
@@ -618,7 +463,7 @@ function Document({ entry }: { entry: FileEntry }) {
 /** What a clip or a sound says of itself in its header, read once for a
  *  file as it is now (v0.202). A header that cannot be read says nothing:
  *  the line under the file is a help, never a reason for an error. */
-function useMediaFacts(entry: FileEntry, enabled = true) {
+function useMediaFacts(entry: Shown, enabled = true) {
   return useQuery({
     queryKey: ['assets', 'media', entry.path, entry.modified ?? ''],
     queryFn: () => readMediaFacts(entry.path),
@@ -698,14 +543,14 @@ function mediaRows(facts: MediaFacts | undefined, t: TFunction): [string, string
 
 /** What is known of a file the window cannot draw: its name, its kind, its
  *  size, when it changed and where it lies. */
-function Known({ entry }: { entry: FileEntry }) {
+function Known({ entry }: { entry: Shown }) {
   const { t } = useTranslation()
   const media = useMediaFacts(entry, entry.category === 'audio' || entry.category === 'video')
   const rows: [string, string][] = [
     [t('files.column.name'), entry.name],
     [t('files.column.type'), t(`files.category.${entry.category}`)],
     ...mediaRows(media.data, t),
-    [t('files.column.size'), formatBytes(entry.size)],
+    ...sizeRow(entry, t),
     ...(entry.modified === undefined
       ? []
       : ([[t('files.column.modified'), formatMoment(entry.modified)]] as [string, string][])),

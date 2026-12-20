@@ -81,7 +81,9 @@ import { FileEntries, type Choosing } from '@/features/work/tabs/files/FileEntri
 import { SelectionBar, type Batch } from '@/features/work/tabs/files/FileSelection'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { CoverPicker, FindFile } from '@/features/work/tabs/files/FileDialogs'
-import { FileViewer } from '@/features/work/tabs/files/FileViewer'
+import { Viewer } from '@/components/Viewer'
+import { copiesAsPicture, copyPicture } from '@/lib/copyPicture'
+import { openOutside, reveal } from '@/lib/openFile'
 import { FilesToolbar } from '@/features/work/tabs/files/FilesToolbar'
 import { FolderLine, Said } from '@/features/work/tabs/files/FolderLine'
 import { useFileGestures } from '@/features/work/tabs/files/useFileGestures'
@@ -640,7 +642,7 @@ export function FilesTab({ work }: Props) {
         ? t('files.missing.findNamed', { name: entry.name })
         : sightOf(entry) === 'sound'
           ? t('player.play', { name: entry.name })
-          : t('files.menu.viewNamed', { name: entry.name })
+          : t('picture.look', { name: entry.name })
 
   // Where a file lies, in words: the folder inside the work's, the space's
   // own copies, or the folder it was named in.
@@ -706,12 +708,17 @@ export function FilesTab({ work }: Props) {
         label: sightOf(entry) === 'sound' ? t('files.menu.play') : t('files.menu.view'),
         onSelect: () => openEntry(entry),
       },
+      ...optional(copiesAsPicture(entry), {
+        key: 'copy',
+        label: t('picture.copy'),
+        onSelect: () => void copyPicture(entry),
+      }),
       ...optional(opensInSystem(entry), {
         key: 'outside',
         label: t('viewer.openOutside'),
-        onSelect: () => gestures.openOutside(entry),
+        onSelect: () => openOutside(entry.path),
       }),
-      { key: 'reveal', label: t('folder.reveal'), onSelect: () => gestures.reveal(entry) },
+      { key: 'reveal', label: t('folder.reveal'), onSelect: () => reveal(entry.path) },
       { key: 'rename', label: t('files.menu.rename'), onSelect: () => setRenaming(entry) },
       ...optional(entry.lies === 'media' && movable && asset !== undefined, {
         key: 'toFolder',
@@ -854,7 +861,7 @@ export function FilesTab({ work }: Props) {
       ]
     }
     return [
-      button(t('folder.reveal'), <FolderOpen aria-hidden />, () => gestures.reveal(entry)),
+      button(t('folder.reveal'), <FolderOpen aria-hidden />, () => reveal(entry.path)),
       ...(finishable(entry)
         ? [
             button(
@@ -1032,12 +1039,10 @@ export function FilesTab({ work }: Props) {
       <NamingDialog workId={work.id} open={naming} onOpenChange={setNaming} />
       {twinDialog}
 
-      <FileViewer
+      <Viewer
         entries={groups.flatMap((group) => group.entries).filter((entry) => entry.missing !== true)}
         current={viewing}
         onChange={setViewing}
-        onOpenOutside={gestures.openOutside}
-        onReveal={gestures.reveal}
         onFetch={(entry) => bringBack.mutate(entry)}
         // A frame of a clip becomes the cover as a picture brought in does:
         // a new file of the work, worn, and asked about if the space has it.

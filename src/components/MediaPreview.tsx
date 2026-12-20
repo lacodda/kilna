@@ -15,12 +15,15 @@ export function MediaPreview({
   alt,
   className,
   controls = false,
+  plays = false,
 }: {
   path: string
   alt: string
   className?: string
   /** A player's own controls - for looking at a clip, not for a thumbnail. */
   controls?: boolean
+  /** A clip plays as it is seen, over and over and without its sound. */
+  plays?: boolean
 }) {
   const kind = mediaKindOf(path)
 
@@ -40,7 +43,7 @@ export function MediaPreview({
   }
 
   if (kind === 'clip')
-    return <Clip path={path} alt={alt} className={className} controls={controls} />
+    return <Clip path={path} alt={alt} className={className} controls={controls} plays={plays} />
 
   if (kind === 'sound') {
     return (
@@ -83,11 +86,13 @@ function Clip({
   alt,
   className,
   controls,
+  plays,
 }: {
   path: string
   alt: string
   className?: string
   controls: boolean
+  plays: boolean
 }) {
   const element = useRef<HTMLVideoElement>(null)
   // Where there is no observer to ask (a test's document) the clip is taken
@@ -118,6 +123,8 @@ function Clip({
       preload={seen ? 'metadata' : 'none'}
       controls={controls}
       muted={!controls}
+      autoPlay={plays && seen}
+      loop={plays}
       playsInline
       className={className}
     />

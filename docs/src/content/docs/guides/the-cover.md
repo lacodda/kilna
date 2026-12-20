@@ -137,7 +137,8 @@ bans and before your own words.
 **Hero.** Either the one the scene describes, or a card of the
 [canon](/kilna/guides/the-canon/). A card brings its description for a
 generator - written from its facts - and, if you tick it, its pictures as
-references. Only public cards are offered: a cover reads the public layer of
+references. Press the chosen card to open it in the canon (v0.247); **Back**
+returns to the cover. Only public cards are offered: a cover reads the public layer of
 the canon and nothing else. A card with no description yet is not named in
 the prompt; the tab says so, and the place to fix it is the card.
 
@@ -301,7 +302,8 @@ no picture. On a wide window the last two stand side by side.
 arrived. The others are small beneath it, and a press on one shows it large,
 where it can be made the cover or removed. A press on the large one opens it at
 full size (v0.173), where the arrows walk through them all, **Esc** closes it
-and **Make it the cover** chooses it. Pictures are dropped onto the panel,
+and **Make it the cover** chooses it. Any of them can be copied and dragged
+out of the window, [as every picture can](/kilna/guides/files-and-covers/#any-picture-anywhere). Pictures are dropped onto the panel,
 pasted with `Ctrl+V` anywhere in the tab, or picked from disk.
 
 **A cover to redraw** (v0.147). The brush beside the switch marks the
@@ -425,8 +427,11 @@ the prompt has moved on since.
 ## Files to hand over
 
 The hero's pictures, the mark's file when it is drawn, the style's
-references: each is listed with a button that shows it in its folder, to
-upload beside the prompt.
+references: each goes to the generator's page from here (v0.247). Drag it
+out of kilna onto the page with the mouse, or press the copy button under it
+and paste it there; the folder button beside it shows the file, for a page
+that only takes uploads. Pressed, a picture opens large, and the arrows walk
+the rest.
 
 ## What came back
 

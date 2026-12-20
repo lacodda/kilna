@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { fileSrc } from '@/lib/api/assets'
 import type { Asset } from '@/lib/api/types'
-import { RowMenu } from '@/components/RowMenu'
+import { shownAsset } from '@/lib/shown'
+import { Picture } from '@/components/Pictures'
+import { RowMenu, type RowAction } from '@/components/RowMenu'
 import { Tile, TileAction } from '@/components/ui/tile-button'
 import { cn } from '@/lib/utils'
 
@@ -10,7 +11,8 @@ const PICTURE_ROLES = ['portrait', 'reference', 'outfit', 'mood', 'still', 'mark
 
 /**
  * One picture of a card or of one of its facts, with its role and what can be
- * done to it: given another role, or taken off.
+ * done to it: given another role, or taken off. Pressed, it opens large among
+ * the pictures it stands with - the `Pictures` around it (v0.247).
  */
 export function CardPicture({
   picture,
@@ -31,25 +33,33 @@ export function CardPicture({
   onChoose?: () => void
 }) {
   const { t } = useTranslation()
+  const entry = shownAsset(picture)
   const role = t(`canon.role.${picture.kind}`, { defaultValue: picture.kind })
+  // The same from the corner and from the right button.
+  const actions: RowAction[] = [
+    ...(onChoose !== undefined && !chosen
+      ? [{ key: 'choose', label: t('canon.kitUse'), onSelect: onChoose }]
+      : []),
+    ...PICTURE_ROLES.filter((one) => one !== picture.kind).map((one) => ({
+      key: one,
+      label: t('canon.makeRole', { role: t(`canon.role.${one}`) }),
+      onSelect: () => onRole(one),
+    })),
+    { key: 'remove', label: t('canon.removePicture'), danger: true, onSelect: onRemove },
+  ]
   return (
-    <Tile
-      render={<figure />}
-      className={cn(
-        'shrink-0 overflow-hidden ring-in bg-soft',
-        small ? 'size-12 rounded-md' : 'aspect-square rounded-lg',
-        chosen && 'outline-2 outline-accent',
-      )}
-      title={small ? `${role} · ${picture.original_name ?? ''}` : undefined}
-    >
-      <img
-        src={fileSrc(picture.path)}
-        alt={picture.original_name ?? ''}
-        className="size-full object-cover"
-        draggable={false}
+    <Tile render={<figure />} className={cn('shrink-0', small ? 'size-12' : 'aspect-square')}>
+      <Picture
+        of={entry}
+        selected={chosen}
+        actions={actions}
+        title={`${role} · ${entry.name}`}
+        className={cn('size-full', !small && 'rounded-lg')}
       />
       {!small && (
-        <figcaption className="absolute inset-x-0 bottom-0 bg-bg/75 px-1 font-mono text-2xs text-text">
+        // Inside the tile's border and its corners, and no target of its own:
+        // a press on the words is a press on the picture.
+        <figcaption className="pointer-events-none absolute inset-x-px bottom-px rounded-b-lg bg-bg/75 px-1 font-mono text-2xs text-text">
           {role}
         </figcaption>
       )}
@@ -62,17 +72,7 @@ export function CardPicture({
             className={small ? 'top-0.5 end-0.5 size-5' : undefined}
           />
         }
-        actions={[
-          ...(onChoose !== undefined && !chosen
-            ? [{ key: 'choose', label: t('canon.kitUse'), onSelect: onChoose }]
-            : []),
-          ...PICTURE_ROLES.filter((one) => one !== picture.kind).map((one) => ({
-            key: one,
-            label: t('canon.makeRole', { role: t(`canon.role.${one}`) }),
-            onSelect: () => onRole(one),
-          })),
-          { key: 'remove', label: t('canon.removePicture'), danger: true, onSelect: onRemove },
-        ]}
+        actions={actions}
       />
     </Tile>
   )

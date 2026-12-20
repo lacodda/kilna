@@ -32,7 +32,7 @@ function placeKey(path: string): string {
 }
 
 /** Whether a file is only in the cloud: its place on the disk is free. */
-export function isGhost(entry: FileEntry): boolean {
+export function isGhost(entry: Pick<FileEntry, 'cloud'>): boolean {
   return entry.cloud === 'onlyThere'
 }
 
@@ -44,7 +44,7 @@ export function ghostKeyOf(path: string): string {
 
 /** Whether the cloud may keep a picture of a file: a picture or a video
  *  (v0.221). A sound or a text has none, and is drawn by its kind. */
-export function mayHavePicture(entry: FileEntry): boolean {
+export function mayHavePicture(entry: Pick<FileEntry, 'category'>): boolean {
   return entry.category === 'image' || entry.category === 'video'
 }
 

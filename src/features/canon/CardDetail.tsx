@@ -33,6 +33,8 @@ import { Markdown } from '@/components/Markdown'
 import { RowMenu, type RowAction } from '@/components/RowMenu'
 import { Pane } from '@/components/ui/frame'
 import { CardAvatar } from '@/features/canon/CardAvatar'
+import { Picture, Pictures } from '@/components/Pictures'
+import { shownPath } from '@/lib/shown'
 import { ChannelView } from '@/features/canon/ChannelView'
 import { PromptBox } from '@/features/canon/PromptBox'
 import { ProposalsBanner } from '@/features/canon/ProposalsBanner'
@@ -233,7 +235,16 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
       head={
         <div className="flex w-full flex-col gap-2">
           <div className="flex items-center gap-2.5">
-            <CardAvatar title={card.title} portrait={portrait} size="lg" />
+            {portrait === null ? (
+              <CardAvatar title={card.title} portrait={null} size="lg" />
+            ) : (
+              <Pictures entries={[shownPath(portrait, card.title ?? undefined)]}>
+                <Picture
+                  of={shownPath(portrait, card.title ?? undefined)}
+                  className="size-11 shrink-0 rounded-xl"
+                />
+              </Pictures>
+            )}
             <div className="flex min-w-0 flex-1 flex-col">
               <Input
                 value={title}

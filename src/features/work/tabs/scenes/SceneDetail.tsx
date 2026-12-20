@@ -29,7 +29,6 @@ interface Props {
   onAttach: (noteId: string) => void
   onDetach: (noteId: string) => void
   onPatch: (changes: ScenePatch) => void
-  onViewFrame: (frame: SceneFrame) => void
 }
 
 /**
@@ -53,7 +52,6 @@ export function SceneDetail({
   onAttach,
   onDetach,
   onPatch,
-  onViewFrame,
 }: Props) {
   const { t } = useTranslation()
 
@@ -193,7 +191,6 @@ export function SceneDetail({
               number={scene.position}
               kind={FRAME}
               frames={ofKind(frames, FRAME)}
-              onOpen={onViewFrame}
             />
             <SceneFrames
               workId={workId}
@@ -201,7 +198,6 @@ export function SceneDetail({
               number={scene.position}
               kind={VIDEO}
               frames={ofKind(frames, VIDEO)}
-              onOpen={onViewFrame}
             />
           </div>
         </div>

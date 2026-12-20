@@ -283,7 +283,9 @@ export function BrickFace({
   }
   const shown = (references.data ?? []).slice(0, SHOWN)
   return (
-    <span className={cn('grid h-18.5 gap-px bg-line', COLUMNS[slots], className)}>
+    // The row holds to the strip's height: one left to its pictures is as
+    // tall as the tallest of them, and they lay over the name below.
+    <span className={cn('grid h-18.5 grid-rows-1 gap-px bg-line', COLUMNS[slots], className)}>
       {Array.from({ length: slots }, (_, slot) => {
         const asset = shown[slot]
         // A slot waits in the ground colour while its picture loads, so the
@@ -295,7 +297,7 @@ export function BrickFace({
             key={asset.id}
             src={fileSrc(asset.path)}
             alt=""
-            className="size-full min-w-0 object-cover"
+            className="size-full min-h-0 min-w-0 object-cover"
             draggable={false}
           />
         )

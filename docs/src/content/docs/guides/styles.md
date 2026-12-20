@@ -36,7 +36,9 @@ A style has four things:
 - **References** — the pictures it was written from. Drop them on the open
   style from a folder, paste one with `Ctrl+V`, or add them with **Add
   pictures**. They are copied into the workspace like every other file, so a
-  style survives you tidying your downloads.
+  style survives you tidying your downloads. Press one to see it large;
+  copy it or drag it out of the window to hand it to a generator
+  ([any picture](/kilna/guides/files-and-covers/#any-picture-anywhere)).
 
 There is a fifth field, the **steer**, and it is the odd one: it says what
 to look at when the style is *described* — "only the jacket", "ignore the

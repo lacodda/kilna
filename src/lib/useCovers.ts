@@ -17,3 +17,9 @@ export function useCovers(): Map<string, string> {
   for (const [workId, path] of covers.data ?? []) found.set(workId, fileSrc(path))
   return found
 }
+
+/** Where a work's cover lies on disk, for a place that does more with it than
+ *  draw it: opens it large, copies it, hands it over as a file. */
+export function useCoverPath(workId: string): string | undefined {
+  return useQuery(queries.covers()).data?.find(([id]) => id === workId)?.[1]
+}

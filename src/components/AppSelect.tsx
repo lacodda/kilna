@@ -1,8 +1,6 @@
-import { Check } from 'lucide-react'
 import {
   Select as Base,
   SelectItem,
-  SelectItemIndicator,
   SelectItemText,
   SelectPopup,
   SelectTrigger,
@@ -92,9 +90,6 @@ export function Select({
         {entries.map((option) => (
           <SelectItem key={option.value} value={option.value}>
             <SelectItemText>{option.label}</SelectItemText>
-            <SelectItemIndicator className="ml-auto">
-              <Check aria-hidden className="size-3.5" />
-            </SelectItemIndicator>
           </SelectItem>
         ))}
       </SelectPopup>

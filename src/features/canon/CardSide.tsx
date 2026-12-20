@@ -18,6 +18,8 @@ import { RowButton } from '@/components/ui/list-row'
 import { Pane } from '@/components/ui/frame'
 import { CardAvatar } from '@/features/canon/CardAvatar'
 import { CardPicture } from '@/features/canon/CardPicture'
+import { Pictures } from '@/components/Pictures'
+import { shownAsset } from '@/lib/shown'
 import { CanonProposals } from '@/features/canon/CanonProposals'
 import { SeenDialog } from '@/features/canon/SeenDialog'
 import { MiniGraph } from '@/features/canon/MiniGraph'
@@ -118,16 +120,18 @@ export function CardSide({ view, lens, onOpen }: Props) {
           <span className="text-2xs text-faint">{t('canon.picturesHint')}</span>
         </header>
         {own.length > 0 && (
-          <div className="grid grid-cols-3 gap-1.5">
-            {own.map((picture) => (
-              <CardPicture
-                key={picture.id}
-                picture={picture}
-                onRole={(next) => role.mutate({ id: picture.id, next })}
-                onRemove={() => detach.mutate(picture.id)}
-              />
-            ))}
-          </div>
+          <Pictures entries={own.map(shownAsset)}>
+            <div className="grid grid-cols-3 gap-1.5">
+              {own.map((picture) => (
+                <CardPicture
+                  key={picture.id}
+                  picture={picture}
+                  onRole={(next) => role.mutate({ id: picture.id, next })}
+                  onRemove={() => detach.mutate(picture.id)}
+                />
+              ))}
+            </div>
+          </Pictures>
         )}
         {/* A strip under the gallery rather than a tile in it: a tile a third
             of the panel wide has no room for its words. */}

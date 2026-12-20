@@ -1339,10 +1339,6 @@
     "removeFrame": "Remove this picture",
     "frameOfScene": "Scene {{number}}",
     "noFrames": "No pictures yet.",
-    "openFrame": "Open full screen",
-    "closeFrame": "Close",
-    "previousScene": "Previous scene",
-    "nextScene": "Next scene",
     "frameAdded": "Picture added to scene {{number}}.",
     "frameRemoved": "Picture removed from scene {{number}}.",
     "framePasted": "Pasted picture added to scene {{number}}.",
@@ -1372,7 +1368,6 @@
       "addFrame": "Add a clip",
       "addFrameHint": "Pick a file or drop one here.",
       "dropFrame": "Drop the clip here",
-      "openFrame": "Open full screen",
       "chooseFrame": "Use this take",
       "chosenFrame": "The take in use",
       "unchooseFrame": "Choose none",
@@ -1546,7 +1541,6 @@
     },
     "menu": {
       "view": "Look at it",
-      "viewNamed": "Look at “{{name}}”",
       "play": "Play it",
       "saveCopy": "Save a copy…",
       "copySaved": "A copy of “{{name}}” saved.",
@@ -1712,6 +1706,12 @@
     "cloudPicture": "Only in the cloud · the picture the cloud keeps of it",
     "cloudOnly": "Only in the cloud",
     "cloudNoPicture": "This file is only in the cloud, and the cloud keeps no picture of it. What is known of it:"
+  },
+  "picture": {
+    "look": "Look at “{{name}}”",
+    "copy": "Copy the picture",
+    "copied": "Picture copied.",
+    "copyFailed": "Could not copy the picture."
   },
   "folder": {
     "heading": "On disk",
@@ -3257,7 +3257,8 @@
       "noPictures": "The card has no pictures to hand over",
       "references_one": "Hand over the card's picture · {{count}}",
       "references_other": "Hand over the card's pictures · {{count}}",
-      "everyLayer": "Show every layer"
+      "everyLayer": "Show every layer",
+      "openCard": "Open the hero’s card"
     },
     "framing": {
       "title": "Frame",
@@ -3489,7 +3490,7 @@
     },
     "references": {
       "title": "To hand the generator",
-      "hint": "upload these with the prompt",
+      "hint": "drag them onto its page, or copy them",
       "role": {
         "hero": "hero",
         "mark": "mark",
@@ -3514,13 +3515,7 @@
       "export": "Export the cover",
       "exportWithMark": "Export with the mark",
       "exported": "Cover saved",
-      "markHasNoFile": "the mark has no file to lay over - it is exported without one",
-      "viewer": "A picture at full size",
-      "candidate": "Candidate",
-      "closeViewer": "Close",
-      "previous": "Previous picture",
-      "next": "Next picture",
-      "open": "Open “{{name}}” at full size"
+      "markHasNoFile": "the mark has no file to lay over - it is exported without one"
     },
     "subject": {
       "title": "The picture is of",
@@ -3637,7 +3632,6 @@
       "remove": "Take it out",
       "pasted": "Pasted into the frame’s results.",
       "drop": "Drop a still or a loop here, or paste a picture with Ctrl+V",
-      "open": "Open “{{name}}” large",
       "notMedia_one": "{{count}} file is not a picture or a clip and was left out",
       "notMedia_other": "{{count}} files are not pictures or clips and were left out"
     }

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { open as openFile } from '@tauri-apps/plugin-dialog'
 import { ImagePlus, X } from 'lucide-react'
-import { attachAsset, detachAsset, fileSrc } from '@/lib/api/assets'
+import { attachAsset, detachAsset } from '@/lib/api/assets'
 import { pasteStyleReference } from '@/lib/api/styles'
 import { picturesAmong } from '@/lib/drop'
 import { PICTURES } from '@/lib/media'
@@ -17,6 +17,8 @@ import { FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tile, TileAction } from '@/components/ui/tile-button'
 import { Loaded } from '@/components/Loaded'
+import { Picture, Pictures } from '@/components/Pictures'
+import { shownAsset } from '@/lib/shown'
 import { pictureIn, readPicture, type PastedPicture } from '@/lib/pastedPicture'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
 
@@ -117,24 +119,21 @@ export function StyleReferences({ brickId, held, zone }: Props) {
           <Loaded query={references} plain skeleton={<Skeleton className="size-24" />}>
             {(assets) =>
               assets.length === 0 ? null : (
-                <ul className="flex flex-wrap gap-2">
-                  {assets.map((asset) => (
-                    <Tile key={asset.id} render={<li />}>
-                      <img
-                        src={fileSrc(asset.path)}
-                        alt={asset.original_name ?? ''}
-                        className="size-24 rounded-md object-cover"
-                        draggable={false}
-                      />
-                      <TileAction
-                        label={t('styles.removeReference')}
-                        onClick={() => detach.mutate(asset.id)}
-                      >
-                        <X aria-hidden />
-                      </TileAction>
-                    </Tile>
-                  ))}
-                </ul>
+                <Pictures entries={assets.map(shownAsset)}>
+                  <ul className="flex flex-wrap gap-2">
+                    {assets.map((asset) => (
+                      <Tile key={asset.id} render={<li />}>
+                        <Picture of={shownAsset(asset)} className="size-24" />
+                        <TileAction
+                          label={t('styles.removeReference')}
+                          onClick={() => detach.mutate(asset.id)}
+                        >
+                          <X aria-hidden />
+                        </TileAction>
+                      </Tile>
+                    ))}
+                  </ul>
+                </Pictures>
               )
             }
           </Loaded>

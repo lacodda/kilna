@@ -122,16 +122,42 @@ and the file that is playing is marked among the rest.
 
 The viewer opens with the keyboard on its close button, so `Enter` or
 `Escape` leaves it. The arrows at the foot - and `←` `→` on the keyboard - go
-to the file before and after, in the order the tab shows them. **Show where it lies** opens the
-file manager on it, and **Open in its program** hands it to the program your
-system opens it with - offered for a picture, a clip, a sound and a plain
-document, never for a program.
+to the file before and after, in the order the tab shows them, round at
+either end; the count at the top says which of them this is. **Copy the
+picture** - or `Ctrl+C` - puts a picture on the clipboard. **Show where it
+lies** opens the file manager on it, and **Open in its program** hands it to
+the program your system opens it with - offered for a picture, a clip, a
+sound and a plain document, never for a program.
+
+## Any picture, anywhere
+
+A picture behaves the same wherever kilna draws one that is yours (v0.247):
+a file of the work, the cover on the Overview, a picture of a
+[card of the canon](/kilna/guides/the-canon/) or of one of its facts, a
+[style's](/kilna/guides/styles/) reference, what a cover
+[hands the generator](/kilna/guides/the-cover/#files-to-hand-over), what came
+back from one, a [scene's](/kilna/guides/scenes/#frames) stills and clips.
+
+- **Press it** and it opens large, in the viewer above. The arrows walk the
+  pictures it stands with: the card's, the style's, the scene's.
+- **The right button** copies it, shows it where it lies and opens it in its
+  program, beside what its own place offers.
+- **`Ctrl+C`** on a picture the keyboard is on copies it too, on any
+  keyboard layout. It goes to the clipboard as a PNG, which a generator's
+  page, a chat and an editor all paste.
+- **Press and drag** and its file goes out of the window with the mouse: onto
+  a generator's page, into a folder, into a chat. kilna's own file stays
+  where it is. A file on the Files tab can also be moved inside kilna, so it
+  goes out at the window's edge - see [Carrying a file](#carrying-a-file).
+
+A picture that stands for something else is pressed to go there: a cover in
+the catalogue opens the work, a style's card opens the style.
 
 ## What can be done with a file
 
-A right click on a file opens its menu: **Look at it**, **Open in its
-program**, **Show where it lies**, **Rename…**, **Save a copy…** and **Copy
-the path** for any file, and as it fits the file:
+A right click on a file opens its menu: **Look at it**, **Copy the picture**
+for a picture, **Open in its program**, **Show where it lies**, **Rename…**,
+**Save a copy…** and **Copy the path** for any file, and as it fits the file:
 
 - **Rename…** - a file of the work's folder is renamed on disk, in the folder
   it lies in, never onto a name that is taken; what kilna records of it - the

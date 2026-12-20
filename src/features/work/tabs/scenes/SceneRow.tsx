@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ChevronRight } from 'lucide-react'
-import { fileSrc } from '@/lib/api/assets'
+import { shownFrame } from '@/lib/shown'
+import { Picture } from '@/components/Pictures'
 import type { Scene, SceneFrame, SceneNote, ScenePatch } from '@/lib/api/types'
 import {
   chosenFrame,
@@ -40,7 +41,6 @@ interface Props {
   saving: boolean
   /** The saves, for the boxes to wait on: a failed one keeps what was typed. */
   onPatch: (changes: ScenePatch) => Promise<void>
-  onViewFrame: (frame: SceneFrame) => void
   /** Put this scene at that number, the rest closing up behind it. */
   onMoveTo: (position: number) => Promise<void>
   /** How many scenes the board has, so a number past the end is refused
@@ -76,7 +76,6 @@ export function SceneRow({
   onToggle,
   saving,
   onPatch,
-  onViewFrame,
   onMoveTo,
   total,
   moving,
@@ -141,18 +140,7 @@ export function SceneRow({
               this scene" in the same glance - what the predecessor could
               not do. A thumbnail rather than a column, so a board without
               pictures costs no width. */}
-          {chosen && (
-            <Button
-              variant="icon"
-              size="icon-sm"
-              onClick={() => onViewFrame(chosen)}
-              title={chosen.original_name ?? t('scenes.openFrame')}
-              aria-label={t('scenes.openFrame')}
-              className="overflow-hidden ring-in"
-            >
-              <img src={fileSrc(chosen.path)} alt="" className="size-7 object-contain" />
-            </Button>
-          )}
+          {chosen && <Picture of={shownFrame(chosen)} fit="contain" className="size-8 shrink-0" />}
           {/* The number is where the board is reordered from, because the
               number IS the order: typing 3 on scene 12 says "this one
               happens third" in the same place the person is already reading

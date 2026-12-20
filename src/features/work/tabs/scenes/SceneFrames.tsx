@@ -2,8 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { open } from '@tauri-apps/plugin-dialog'
-import { Check, ImagePlus, Maximize2, Trash2 } from 'lucide-react'
-import { fileSrc } from '@/lib/api/assets'
+import { Check, ImagePlus, Trash2 } from 'lucide-react'
 import {
   attachSceneFrame,
   clearSceneFrame,
@@ -20,10 +19,11 @@ import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { movedTo, VIDEO } from '@/lib/scenes'
+import { shownFrame } from '@/lib/shown'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ReorderGrip, ReorderIndicator, useReorder } from '@/components/ui/reorderable-list'
-import { TileButton } from '@/components/ui/tile-button'
+import { Picture, Pictures } from '@/components/Pictures'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
 
 interface Props {
@@ -35,8 +35,6 @@ interface Props {
   kind: string
   /** The scene's material OF THIS KIND, already filtered by the caller. */
   frames: SceneFrame[]
-  /** Open the viewer on this frame. */
-  onOpen: (frame: SceneFrame) => void
 }
 
 /**
@@ -59,9 +57,11 @@ interface Props {
  * The candidates stand in a column since v0.81, each on a row with its grip,
  * because their order is the person's to set - the one to try first on top -
  * and the line's way to reorder a list is a grip on a row: the pointer drags
- * it, Alt with an arrow moves it from the keyboard.
+ * it, Alt with an arrow moves it from the keyboard. Pressed, a candidate
+ * opens large among the others of its strip (v0.247): the arrows compare
+ * takes of one scene here, and read the story from the board's own column.
  */
-export function SceneFrames({ workId, sceneId, number, kind, frames, onOpen }: Props) {
+export function SceneFrames({ workId, sceneId, number, kind, frames }: Props) {
   const { t } = useTranslation()
   // One component for both strips rather than a copy of it for clips: they
   // differ in the words, the file extensions and the element that draws a
@@ -202,92 +202,69 @@ export function SceneFrames({ workId, sceneId, number, kind, frames, onOpen }: P
       ) : (
         // The line where a picture would land is drawn against this box, so
         // it holds the list rather than standing inside it.
-        <div {...order.listProps} className="relative">
-          <ul className="flex flex-col gap-1">
-            {frames.map((frame) => (
-              <li
-                key={frame.id}
-                {...order.rowProps(frame.id)}
-                className={cn(
-                  'flex items-center gap-2',
-                  order.dragging === frame.id && 'opacity-50',
-                )}
-              >
-                {/* A grip only where there is somewhere to move to. */}
-                {frames.length > 1 ? (
-                  <ReorderGrip {...order.gripProps(frame.id)} title={word('moveFrame')} />
-                ) : (
-                  <span aria-hidden className="w-3.5 shrink-0" />
-                )}
-                <TileButton
-                  selected={frame.is_selected}
-                  onClick={() => onOpen(frame)}
-                  className="shrink-0"
-                  title={frame.original_name ?? word('openFrame')}
-                >
-                  {/* Contained, never cropped: a frame may be wide or tall and
-                      a common crop would misrepresent one of them. */}
-                  {isVideo ? (
-                    // Muted, and not preloaded past its first frame: a list
-                    // of four clips that each fetched themselves whole would
-                    // spend the board's memory on pictures of their opening
-                    // second, which is all that is shown here.
-                    <video
-                      src={fileSrc(frame.path)}
-                      muted
-                      preload="metadata"
-                      className="size-20 object-contain"
-                    />
-                  ) : (
-                    <img
-                      src={fileSrc(frame.path)}
-                      alt={frame.original_name ?? ''}
-                      className="size-20 object-contain"
-                    />
+        <Pictures
+          entries={frames.map(shownFrame)}
+          caption={() => t('scenes.frameOfScene', { number })}
+        >
+          <div {...order.listProps} className="relative">
+            <ul className="flex flex-col gap-1">
+              {frames.map((frame) => (
+                <li
+                  key={frame.id}
+                  {...order.rowProps(frame.id)}
+                  className={cn(
+                    'flex items-center gap-2',
+                    order.dragging === frame.id && 'opacity-50',
                   )}
-                </TileButton>
-                <span className="min-w-0 flex-1 truncate text-xs text-dim">
-                  {frame.original_name ?? ''}
-                </span>
+                >
+                  {/* A grip only where there is somewhere to move to. */}
+                  {frames.length > 1 ? (
+                    <ReorderGrip {...order.gripProps(frame.id)} title={word('moveFrame')} />
+                  ) : (
+                    <span aria-hidden className="w-3.5 shrink-0" />
+                  )}
+                  {/* Contained, never cropped: a frame may be wide or tall and
+                    a common crop would misrepresent one of them. */}
+                  <Picture
+                    of={shownFrame(frame)}
+                    fit="contain"
+                    selected={frame.is_selected}
+                    className="size-20 shrink-0"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-xs text-dim">
+                    {frame.original_name ?? ''}
+                  </span>
 
-                {/* Always there, at the end of the row: on the strip of
+                  {/* Always there, at the end of the row: on the strip of
                     v0.69 they appeared over the thumbnail under the pointer
                     and were hard to hit - the owner called them cramped. */}
-                <Button
-                  variant="icon"
-                  size="icon-sm"
-                  onClick={() => choose.mutate(frame.id)}
-                  title={frame.is_selected ? word('chosenFrame') : word('chooseFrame')}
-                  aria-label={frame.is_selected ? word('chosenFrame') : word('chooseFrame')}
-                  aria-pressed={frame.is_selected}
-                  className={cn(frame.is_selected && 'text-good')}
-                >
-                  <Check aria-hidden />
-                </Button>
-                <Button
-                  variant="icon"
-                  size="icon-sm"
-                  onClick={() => onOpen(frame)}
-                  title={word('openFrame')}
-                  aria-label={word('openFrame')}
-                >
-                  <Maximize2 aria-hidden />
-                </Button>
-                <Button
-                  variant="icon"
-                  size="icon-sm"
-                  onClick={() => remove.mutate(frame.id)}
-                  title={word('removeFrame')}
-                  aria-label={word('removeFrame')}
-                  className="hover:text-bad"
-                >
-                  <Trash2 aria-hidden />
-                </Button>
-              </li>
-            ))}
-          </ul>
-          <ReorderIndicator offset={order.slotOffset} />
-        </div>
+                  <Button
+                    variant="icon"
+                    size="icon-sm"
+                    onClick={() => choose.mutate(frame.id)}
+                    title={frame.is_selected ? word('chosenFrame') : word('chooseFrame')}
+                    aria-label={frame.is_selected ? word('chosenFrame') : word('chooseFrame')}
+                    aria-pressed={frame.is_selected}
+                    className={cn(frame.is_selected && 'text-good')}
+                  >
+                    <Check aria-hidden />
+                  </Button>
+                  <Button
+                    variant="icon"
+                    size="icon-sm"
+                    onClick={() => remove.mutate(frame.id)}
+                    title={word('removeFrame')}
+                    aria-label={word('removeFrame')}
+                    className="hover:text-bad"
+                  >
+                    <Trash2 aria-hidden />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <ReorderIndicator offset={order.slotOffset} />
+          </div>
+        </Pictures>
       )}
     </div>
   )

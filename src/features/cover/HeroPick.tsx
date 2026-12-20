@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle } from 'lucide-react'
+import { Link } from 'react-router'
+import { AlertTriangle, ChevronRight } from 'lucide-react'
 import type { CardSummary, CoverHero, CoverHeroState } from '@/lib/api/types'
 import { cardKindOf } from '@/lib/canon'
 import { queries } from '@/lib/query/queries'
@@ -14,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Popover, PopoverPopup, PopoverTrigger } from '@/components/ui/popover'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Switch } from '@/components/ui/switch'
+import { TileButton } from '@/components/ui/tile-button'
 import { CardAvatar } from '@/features/canon/CardAvatar'
 
 interface Props {
@@ -73,7 +75,16 @@ export function HeroPick({ hero, state, disabled, onChange }: Props) {
       {hero === null ? (
         <span className="text-xs text-faint">{t('cover.hero.sceneHint')}</span>
       ) : (
-        <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-line bg-raise p-1.5">
+        // The card is where the hero is described and pictured: pressed, it
+        // opens there, and back comes to the cover (v0.247).
+        <TileButton
+          render={chosen === undefined ? <div /> : <Link to={`/canon/${chosen.id}`} />}
+          title={chosen === undefined ? undefined : t('cover.hero.openCard')}
+          className={cn(
+            'flex-row items-center gap-2.5 rounded-lg bg-raise p-1.5',
+            chosen === undefined && 'cursor-default',
+          )}
+        >
           <CardAvatar title={chosen?.title ?? state?.title} portrait={chosen?.portrait ?? null} />
           <span className="flex min-w-0 flex-1 flex-col">
             <b className="truncate text-sm font-semibold">
@@ -86,7 +97,10 @@ export function HeroPick({ hero, state, disabled, onChange }: Props) {
               </span>
             )}
           </span>
-        </div>
+          {chosen !== undefined && (
+            <ChevronRight aria-hidden className="size-4 shrink-0 text-faint" />
+          )}
+        </TileButton>
       )}
 
       <Popover open={open} onOpenChange={setOpen}>

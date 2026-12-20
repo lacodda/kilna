@@ -385,15 +385,23 @@ export function opensInSystem({ ending }: Pick<FileEntry, 'ending'>): boolean {
   return OPENABLE.includes(ending)
 }
 
+type Looked = Pick<FileEntry, 'key' | 'ending' | 'category' | 'missing'>
+
+/** The entries that are looked at, the ones the viewer pages through: not a
+ *  sound, which is heard, and not a file that is not there. */
+export function lookedAt<T extends Looked>(entries: readonly T[]): T[] {
+  return entries.filter((one) => sightOf(one) !== 'sound' && one.missing !== true)
+}
+
 /** The entry `step` places from `key` among those that are looked at - the
  *  sounds and the files that are not there left out - going round at either
  *  end. */
-export function neighbour(
-  entries: readonly FileEntry[],
+export function neighbour<T extends Looked>(
+  entries: readonly T[],
   key: string,
   step: 1 | -1,
-): FileEntry | undefined {
-  const seen = entries.filter((one) => sightOf(one) !== 'sound' && one.missing !== true)
+): T | undefined {
+  const seen = lookedAt(entries)
   const at = seen.findIndex((one) => one.key === key)
   if (at === -1 || seen.length < 2) return undefined
   return seen[(at + step + seen.length) % seen.length]

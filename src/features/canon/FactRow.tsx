@@ -29,6 +29,8 @@ import { Input } from '@/components/ui/input'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
 import { RowMenu, type RowAction } from '@/components/RowMenu'
 import { CardPicture } from '@/features/canon/CardPicture'
+import { Pictures } from '@/components/Pictures'
+import { shownAsset } from '@/lib/shown'
 import { FactEditor } from '@/features/canon/FactEditor'
 import { BankWords, QuotaWords } from '@/features/canon/QuotaWords'
 import { LayerMark } from '@/features/canon/SectionBlock'
@@ -243,34 +245,34 @@ export function FactRow({ read, view, shape, lens }: Props) {
         >
           <FactWords fact={fact} shape={shape} />
         </div>
-        {pictures.length > 0 && shape !== 'branding' && (
-          <div className="mt-1 flex flex-wrap gap-1">
-            {pictures.map((picture) => (
-              <CardPicture
-                key={picture.id}
-                picture={picture}
-                small
-                onRole={(next) => role.mutate({ id: picture.id, next })}
-                onRemove={() => detach.mutate(picture.id)}
-              />
-            ))}
-          </div>
-        )}
-        {/* A kit's variants, the one in use ringed (v0.147): drawn at a
-            size a banner can be told apart at. */}
-        {shape === 'branding' && pictures.length > 0 && (
-          <div className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-1.5">
-            {pictures.map((picture) => (
-              <CardPicture
-                key={picture.id}
-                picture={picture}
-                chosen={fact.data.active === picture.id}
-                onChoose={() => change.mutate({ data: { ...fact.data, active: picture.id } })}
-                onRole={(next) => role.mutate({ id: picture.id, next })}
-                onRemove={() => detach.mutate(picture.id)}
-              />
-            ))}
-          </div>
+        {/* A kit's variants stand at a size a banner can be told apart at,
+            the one in use ringed (v0.147); any other fact's are a strip. */}
+        {pictures.length > 0 && (
+          <Pictures entries={pictures.map(shownAsset)}>
+            <div
+              className={
+                shape === 'branding'
+                  ? 'mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-1.5'
+                  : 'mt-1 flex flex-wrap gap-1'
+              }
+            >
+              {pictures.map((picture) => (
+                <CardPicture
+                  key={picture.id}
+                  picture={picture}
+                  small={shape !== 'branding'}
+                  chosen={shape === 'branding' && fact.data.active === picture.id}
+                  onChoose={
+                    shape === 'branding'
+                      ? () => change.mutate({ data: { ...fact.data, active: picture.id } })
+                      : undefined
+                  }
+                  onRole={(next) => role.mutate({ id: picture.id, next })}
+                  onRemove={() => detach.mutate(picture.id)}
+                />
+              ))}
+            </div>
+          </Pictures>
         )}
         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
           {when !== null && <span className="font-mono text-2xs text-dim">{when}</span>}

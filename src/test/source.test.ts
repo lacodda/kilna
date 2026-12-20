@@ -324,6 +324,32 @@ describe('every component', () => {
     )
     expect(offenders).toEqual([])
   })
+
+  it('draws a stored file through `Picture`, or says why it is not one', () => {
+    // A thumbnail that is only an `<img>` opens nothing, copies nothing and
+    // cannot be taken out of the window: until v0.247 each screen had made
+    // of it what it made. What draws a file itself is named here, with what
+    // a press on it is instead.
+    const own: Record<string, string> = {
+      'src/components/MediaPreview.tsx': 'the drawing `Picture` uses',
+      'src/components/ViewerSights.tsx': 'the viewer a picture opens in',
+      'src/features/canon/CardAvatar.tsx': 'a face in a row: the row is pressed',
+      'src/features/catalogue/CatalogueGallery.tsx': 'a work: pressed, it opens the work',
+      'src/features/styles/StyleBrickCard.tsx': 'a style: pressed, it opens the style',
+      'src/features/styles/StylePickerDialog.tsx': 'a style: pressed, it is picked',
+      'src/features/work/tabs/build/ShortBuildTab.tsx': 'the player of what was built',
+      'src/features/work/tabs/build/VideoEditor.tsx': 'the screen of the editor',
+      'src/features/work/tabs/cover/CoverStage.tsx': 'the mark laid over the scheme',
+      'src/features/work/tabs/cover/IdeaCard.tsx': 'an idea: its card is pressed',
+      'src/features/work/tabs/cover/MarkPick.tsx': 'a variant of the mark: pressed, it is picked',
+      'src/features/work/tabs/files/FileEntries.tsx': 'the picture its cloud keeps of a file',
+    }
+    const draws = components()
+      .filter(({ text }) => /<(img|video)\b/.test(text) && text.includes('fileSrc('))
+      .map(({ path }) => path)
+      .sort()
+    expect(draws).toEqual(Object.keys(own).sort())
+  })
 })
 
 /**

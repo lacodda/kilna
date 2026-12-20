@@ -294,7 +294,9 @@ channel; **Raise to the channel** lets it go of the work.
 
 Paste a picture (`Ctrl+V`) or drop one onto the side panel. Each has a
 role — portrait, reference, outfit, mood, still, mark, kit — and the newest
-portrait is the card's face.
+portrait is the card's face. A picture opens large on a click, is copied
+with `Ctrl+C` and can be dragged into another program, as
+[any picture in kilna](/kilna/guides/files-and-covers/#any-picture-anywhere).
 
 A picture generator does not know who the card is; it needs the card in
 words, the same words every time. The box **For the generator** holds that
