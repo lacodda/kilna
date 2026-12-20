@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.252.0] - 2026-12-20
+
+### Features
+- Say what is wrong in a playlist and take a package of them
+
 ## [0.251.0] - 2026-12-20
 
 ### Bug Fixes
