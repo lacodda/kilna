@@ -1,9 +1,11 @@
 //! Finding anything, from one box.
 //!
-//! Five kinds of thing are searched — works, version bodies, notes, chat
-//! messages and the audience's comments — and each answers a different
-//! question: *where is that song*, *where did I write that line*, *what did I
-//! note about it*, *what did the assistant say*, *who asked about the bridge*.
+//! Seven kinds of thing are searched — works, version bodies, notes, chat
+//! messages, the audience's comments, the canon's facts and the register's
+//! terms — and each answers a different question: *where is that song*,
+//! *where did I write that line*, *what did I note about it*, *what did the
+//! assistant say*, *who asked about the bridge*, *what is true of her*, *is
+//! that word spent*.
 //!
 //! ## Why FTS5, and why it replaced a loop in Rust
 //!
@@ -37,6 +39,7 @@ use rusqlite::{Connection, params};
 use serde::Serialize;
 
 use crate::error::Result;
+use crate::register::{Strictness, TermKind};
 use crate::words::folded;
 
 /// What a hit points at, and what opening it should do.
@@ -54,6 +57,8 @@ pub enum Kind {
     Comment,
     /// A fact of a card of the canon; it opens the card.
     Fact,
+    /// A word of the register (v0.244); it opens the register on it.
+    Term,
 }
 
 impl Kind {
@@ -66,6 +71,7 @@ impl Kind {
             Kind::Message => "message",
             Kind::Comment => "comment",
             Kind::Fact => "fact",
+            Kind::Term => "term",
         }
     }
 }
@@ -99,7 +105,8 @@ pub struct Hit {
     /// For a work found by something other than its title - a field, a tag,
     /// its cover's prompt - the words around what matched (v0.197). Three of
     /// six works found for a word in the owner's palette did not have it in
-    /// their titles, and the row did not say why it was there.
+    /// their titles, and the row did not say why it was there. A term found
+    /// by a form or its topic says the same.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub excerpt: Option<String>,
@@ -132,6 +139,12 @@ pub enum About {
     Fact {
         card_kind: String,
         card_title: String,
+    },
+    /// A term of the register: what it is, and how strictly it is spent - or
+    /// not at all.
+    Term {
+        kind: TermKind,
+        strictness: Option<Strictness>,
     },
 }
 
@@ -200,6 +213,7 @@ pub fn find(conn: &Connection, profile_id: &str, query: &str) -> Result<Vec<Hit>
         Kind::Message,
         Kind::Comment,
         Kind::Fact,
+        Kind::Term,
     ] {
         hits.extend(of_kind(conn, profile_id, &expression, kind, query)?);
     }
@@ -255,7 +269,26 @@ fn of_kind(
     query: &str,
 ) -> Result<Vec<Hit>> {
     let named = match kind {
-        Kind::Work => Some(works_by_title(conn, profile_id, expression, query)?),
+        Kind::Work => Some(called(
+            conn,
+            profile_id,
+            expression,
+            query,
+            "SELECT w.id, w.title
+               FROM search_index s JOIN work w ON w.id = s.entity_id
+              WHERE search_index MATCH ?1 AND s.profile_id = ?2 AND s.entity = 'work'
+              ORDER BY rank",
+        )?),
+        Kind::Term => Some(called(
+            conn,
+            profile_id,
+            expression,
+            query,
+            "SELECT t.id, t.word
+               FROM search_index s JOIN term t ON t.id = s.entity_id
+              WHERE search_index MATCH ?1 AND s.profile_id = ?2 AND s.entity = 'term'
+              ORDER BY rank",
+        )?),
         _ => None,
     };
     let among = named.as_ref().map(serde_json::to_string).transpose()?;
@@ -264,7 +297,7 @@ fn of_kind(
     // body back, and it is what made the old search read every body.
     let mut statement = conn.prepare(
         "SELECT s.entity_id, s.work_id, snippet(search_index, 4, '', '', '…', 12),
-                CASE WHEN s.entity = 'work'
+                CASE WHEN s.entity IN ('work', 'term')
                      THEN highlight(search_index, 4, char(1), char(2)) END
            FROM search_index s
           WHERE search_index MATCH ?1
@@ -303,7 +336,9 @@ fn of_kind(
         // A hit with nowhere to open is worse than no hit: a chat on nothing is
         // skipped rather than offered. A note or a comment on nothing opens on
         // its own screen, so it stays.
-        if work_id.is_none() && !matches!(kind, Kind::Note | Kind::Comment | Kind::Fact) {
+        if work_id.is_none()
+            && !matches!(kind, Kind::Note | Kind::Comment | Kind::Fact | Kind::Term)
+        {
             continue;
         }
         let Some(described) = describe(conn, kind, &entity_id, work_id.as_deref(), &snippet)?
@@ -311,7 +346,9 @@ fn of_kind(
             continue;
         };
         let excerpt = match (&described.kind, marked) {
-            (Kind::Work, Some(marked)) if !matched_in_title(&marked, &described.title) => {
+            (Kind::Work | Kind::Term, Some(marked))
+                if !matched_in_title(&marked, &described.title) =>
+            {
                 Some(one_line(&snippet))
             }
             _ => None,
@@ -325,28 +362,23 @@ fn of_kind(
     Ok(hits)
 }
 
-/// The works that answer, those called what was typed first (v0.239): the same
-/// title, then titles that begin with it, then titles that hold it, then the
-/// works found by something else.
+/// The things with a name of their own that answer - the works, the terms -
+/// those called what was typed first (v0.239): the same name, then names that
+/// begin with it, then names that hold it, then what was found by something
+/// else. `sql` reads each one's id and name, best first.
 ///
 /// The index weighs a work's whole text - its fields, its tags, its cover's
 /// words - so "Harbour lights (short 2)", with less written about it, stood
 /// above "Harbour lights", and Enter opened the short.
-fn works_by_title(
+fn called(
     conn: &Connection,
     profile_id: &str,
     expression: &str,
     query: &str,
+    sql: &str,
 ) -> Result<Vec<String>> {
     let wanted = folded(query);
-    let mut statement = conn.prepare(
-        "SELECT w.id, w.title
-           FROM search_index s JOIN work w ON w.id = s.entity_id
-          WHERE search_index MATCH ?1
-            AND s.profile_id = ?2
-            AND s.entity = 'work'
-          ORDER BY rank",
-    )?;
+    let mut statement = conn.prepare(sql)?;
     let mut found = statement
         .query_map(params![expression, profile_id], |row| {
             Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
@@ -544,6 +576,37 @@ fn describe(
                 card_id: Some(card_id),
                 excerpt: None,
             }),
+        // Named by its word, and by what the register holds it as.
+        Kind::Term => conn
+            .query_row(
+                "SELECT word, kind, strictness FROM term WHERE id = ?1",
+                params![entity_id],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                    ))
+                },
+            )
+            .map(|(word, kind, strictness)| Hit {
+                kind: Kind::Term,
+                entity_id: entity.clone(),
+                work_id: None,
+                work_title: String::new(),
+                title: word,
+                about: About::Term {
+                    // The table holds nothing else (its CHECK); a word it
+                    // would not know reads as the plainest kind there is.
+                    kind: TermKind::from_word(&kind).unwrap_or(TermKind::Noun),
+                    strictness: strictness
+                        .as_deref()
+                        .and_then(|word| Strictness::ALL.into_iter().find(|s| s.as_str() == word)),
+                },
+                rank: 0,
+                card_id: None,
+                excerpt: None,
+            }),
     };
 
     match found {
@@ -601,6 +664,86 @@ mod tests {
         assert_eq!(works.len(), PER_KIND);
         assert_eq!(works[0].entity_id, exact);
         assert!(works[1..].iter().all(|hit| hit.title.contains("(short")));
+    }
+
+    /// A term of the register is found by its word, a form of it, how it is
+    /// sung and its topic - the word itself first, and what it was found by
+    /// said when that is not the word - and the index follows it.
+    #[test]
+    fn a_term_of_the_register_is_found() {
+        let (conn, profile_id) = fixtures::workspace();
+        let term = |word: &str, forms: &[&str], topic: Option<&str>| {
+            crate::actions::register::create(
+                &conn,
+                crate::register::NewTerm {
+                    word: word.into(),
+                    forms: forms.iter().map(|form| (*form).to_owned()).collect(),
+                    topic: topic.map(str::to_owned),
+                    note: Some("reach for a beacon".into()),
+                    ..Default::default()
+                },
+            )
+            .unwrap()
+        };
+        let lighthouse = term("Маяки у моря", &[], None);
+        let light = term("Маяк", &["фонарь"], Some("берег"));
+        let terms = |query: &str| -> Vec<Hit> {
+            find(&conn, &profile_id, query)
+                .unwrap()
+                .into_iter()
+                .filter(|hit| hit.kind == Kind::Term)
+                .collect()
+        };
+
+        let found = terms("маяк");
+        assert_eq!(
+            found.iter().map(|hit| &hit.entity_id).collect::<Vec<_>>(),
+            [&light.id, &lighthouse.id],
+            "the word itself first"
+        );
+        assert_eq!(found[0].title, "Маяк");
+        assert_eq!(found[0].excerpt, None, "found by its word");
+        assert_eq!(
+            found[0].about,
+            About::Term {
+                kind: TermKind::Noun,
+                strictness: Some(Strictness::Limit)
+            }
+        );
+        assert_eq!(found[0].work_id, None);
+
+        let by_form = terms("фонарь");
+        assert_eq!(by_form.len(), 1);
+        assert!(by_form[0].excerpt.as_deref().unwrap().contains("фонарь"));
+        assert_eq!(terms("берег").len(), 1, "by its topic");
+        assert!(
+            terms("beacon").is_empty(),
+            "its note names what to write instead"
+        );
+        assert!(
+            works_matching(&conn, &profile_id, "маяк")
+                .unwrap()
+                .is_empty(),
+            "a term is not a work's"
+        );
+
+        crate::actions::register::update(
+            &conn,
+            &light.id,
+            crate::register::TermPatch {
+                word: Some("Огонь".into()),
+                forms: Some(Vec::new()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(terms("фонарь").is_empty(), "the index follows an edit");
+        assert_eq!(terms("огонь").len(), 1);
+        let entry =
+            crate::actions::trash::discard(&conn, crate::trash::Entity::Term, &light.id).unwrap();
+        assert!(terms("огонь").is_empty(), "and a deletion");
+        crate::actions::trash::restore(&conn, &entry).unwrap();
+        assert_eq!(terms("огонь").len(), 1, "and its way back");
     }
 
     #[test]

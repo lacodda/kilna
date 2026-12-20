@@ -672,8 +672,9 @@ pub(super) fn tools() -> Vec<Value> {
         ),
         tool(
             "search",
-            "Find anything by text: works by title, versions by body, notes, assistant replies. \
-             Each hit names the work it belongs to.",
+            "Find anything by text: works by title, versions by body, notes, assistant replies, \
+             comments, facts of the canon, words of the register. Each hit names the work it \
+             belongs to, when it belongs to one.",
             json!({ "query": text_arg("What to look for") }),
             &["query"],
         ),

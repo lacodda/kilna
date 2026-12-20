@@ -160,6 +160,36 @@ describe('the palette', () => {
     expect(named.textContent).not.toContain('…')
   })
 
+  it('finds a word of the register, says what it is, and opens it there (v0.244)', async () => {
+    const workspace = studio()
+    mockBackend({
+      ...answersFor(workspace),
+      search: () => [
+        {
+          kind: 'term',
+          entity_id: 'term-lamp',
+          work_id: null,
+          work_title: '',
+          title: 'lamp',
+          about: { type: 'term', kind: 'noun', strictness: 'ban' },
+          rank: 0,
+          excerpt: 'lamp lantern the harbour',
+        },
+      ],
+    })
+    await open('/dashboard')
+    const box = await palette()
+    fireEvent.change(within(box).getByRole('combobox'), { target: { value: 'lantern' } })
+
+    const found = await within(box).findByRole('option', { name: /lamp/ })
+    expect(within(box).getByText(en.search.group.term)).toBeInTheDocument()
+    expect(found).toHaveTextContent(`${en.register.kinds.noun} · ${en.register.strictnesses.ban}`)
+    expect(found).toHaveTextContent('lamp lantern the harbour')
+    fireEvent.click(found)
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: en.search.title })).toBeNull())
+    expect(await screen.findByRole('textbox', { name: en.register.search })).toBeInTheDocument()
+  })
+
   it('opened on nothing, lists what can be done and where to go', async () => {
     await open('/dashboard')
     const box = await palette()

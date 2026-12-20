@@ -1,6 +1,6 @@
 ---
 title: Finding things
-description: One box that searches works, drafts, notes and assistant replies — what it looks in, how it ranks, and why it works in Russian too.
+description: One box that searches works, drafts, notes, the register, the canon, comments and assistant replies — what it looks in, how it ranks, and why it works in Russian too.
 ---
 
 ![The search palette open over the catalogue: one box finding three works by title and two drafts by a line inside them](/kilna/screens/search.png)
@@ -20,17 +20,21 @@ and a work leaves it when it is deleted. Typing replaces it with real results.
 
 ## What it searches
 
-It looks in four places at once, and groups what it finds:
+It looks everywhere at once, and groups what it finds:
 
 | Group | What is searched |
 | --- | --- |
 | Works | Titles, the craft fields, and the tags |
 | Drafts | The full text of every version, in every role |
-| Notes | The body and the title of notes attached to a work |
+| Notes | The title and the text of every note, phrase and entry of the library |
+| Register | The register's words: the word, its other forms, how it is sung, its topic (v0.244) |
+| Canon | The facts of the canon's cards |
+| Comments | What the audience wrote, who wrote it, and the replies |
 | Assistant | What was said in chats about a work |
 
-Each hit opens the work it belongs to, on the tab where the hit lives — a line
-found in a draft opens Versions, a note opens Notes. A work found by a craft
+Each hit opens where it lives — a line found in a draft opens its work's
+Versions, a note opens Notes, a word of the register opens the register on it,
+with how many works carry it. A work found by a craft
 field, a tag or its cover's words rather than its title carries the words
 around what matched under its title, so it is clear why it is in the list.
 The palette takes as much of the window's height as it needs.
@@ -87,7 +91,7 @@ for as text, or ignored, and never turn into an error you have to decode.
 
 - **No operators.** No `kind:song`, no quoted phrases. One box, one query,
   everything at once. This box is for *going somewhere* — it answers "where is
-  that line", across drafts, notes and chats, and every hit opens a work.
+  that line", across drafts, notes and chats, and every hit opens its place.
   Narrowing a list down to a set of works is a different question, and the
   [catalogue's own box](/kilna/guides/the-catalogue/#narrowing-from-the-box)
   answers it with `status:`, `kind:`, `tier:`, `tag:` and `stage:` — and with

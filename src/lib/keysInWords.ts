@@ -72,6 +72,13 @@ export function hitWords(about: HitAbout, config: ProfileConfig, t: TFunction): 
       return about.author === null ? about.channel : `${about.channel} · ${about.author}`
     case 'fact':
       return `${noteKindWord(config, about.card_kind)} · ${about.card_title}`
+    case 'term':
+      return [
+        t(`register.kinds.${about.kind}`),
+        about.strictness === null
+          ? t('register.notSpent')
+          : t(`register.strictnesses.${about.strictness}`),
+      ].join(' · ')
   }
 }
 

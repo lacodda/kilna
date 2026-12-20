@@ -12,6 +12,7 @@ import { useCovers } from '@/lib/useCovers'
 import { useDebounced } from '@/lib/useDebounced'
 import { queries } from '@/lib/query/queries'
 import { loadRecent } from '@/lib/recent'
+import { strictnessStatus } from '@/lib/register'
 import { cn } from '@/lib/utils'
 import {
   CommandPalette as Palette,
@@ -32,6 +33,7 @@ import {
   type ListedCommand,
 } from '@/components/ui/commands'
 import { Kbd } from '@/components/ui/kbd'
+import { StatusDot } from '@/components/ui/status-dot'
 import { JUMP } from '@/lib/trail'
 
 interface Props {
@@ -40,7 +42,7 @@ interface Props {
 }
 
 /** The order the groups of hits appear in, coarsest first. */
-const GROUPS: HitKind[] = ['work', 'version', 'note', 'fact', 'comment', 'message']
+const GROUPS: HitKind[] = ['work', 'version', 'note', 'term', 'fact', 'comment', 'message']
 
 /** A row of the palette: something found, or something to do. `id` is unique
  *  across both, and is what the highlight compares by. */
@@ -299,11 +301,31 @@ function HitRow({ hit, cover }: { hit: Hit; cover: string | undefined }) {
   return (
     <CommandPaletteRow
       icon={
-        <span
-          aria-hidden
-          className="size-6 shrink-0 rounded-md"
-          style={coverStyle(hit.work_id ?? hit.entity_id, hit.work_id === null ? undefined : cover)}
-        />
+        // A term has no cover: it wears the dot its row in the register does,
+        // and the hint at the end of the row says the same in words.
+        hit.about.type === 'term' ? (
+          <span aria-hidden className="grid size-6 shrink-0 place-items-center">
+            <StatusDot
+              status={
+                hit.about.strictness === null ? 'neutral' : strictnessStatus(hit.about.strictness)
+              }
+              label={
+                hit.about.strictness === null
+                  ? t('register.notSpent')
+                  : t(`register.strictnesses.${hit.about.strictness}`)
+              }
+            />
+          </span>
+        ) : (
+          <span
+            aria-hidden
+            className="size-6 shrink-0 rounded-md"
+            style={coverStyle(
+              hit.work_id ?? hit.entity_id,
+              hit.work_id === null ? undefined : cover,
+            )}
+          />
+        )
       }
       hint={hitWords(hit.about, config, t)}
     >
@@ -314,8 +336,9 @@ function HitRow({ hit, cover }: { hit: Hit; cover: string | undefined }) {
         <span className="block truncate text-xs text-faint">{hit.work_title}</span>
       )}
       {/* A work found by a field, a tag or its cover's words rather than its
-          title says by what (v0.197). */}
-      {hit.kind === 'work' && hit.excerpt !== undefined && (
+          title says by what (v0.197), and so does a term found by a form of
+          it or its topic. */}
+      {(hit.kind === 'work' || hit.kind === 'term') && hit.excerpt !== undefined && (
         <span className="block truncate text-xs text-faint">{hit.excerpt}</span>
       )}
     </CommandPaletteRow>

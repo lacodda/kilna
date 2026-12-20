@@ -474,6 +474,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0076_phrase_aside.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 77,
+        name: "search_terms",
+        sql: include_str!("../../migrations/0077_search_terms.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what
@@ -1013,6 +1019,51 @@ mod tests {
             .query_row("SELECT count(*) FROM search_index", [], |row| row.get(0))
             .unwrap();
         assert_eq!(left, 2, "the older text of the same note is gone");
+    }
+
+    /// 0077: the terms of a register written before it are in the index, by
+    /// everything a person could type for them, and a search by key finds
+    /// each once.
+    #[test]
+    fn the_terms_already_there_are_indexed() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "foreign_keys", false).unwrap();
+        for migration in MIGRATIONS.iter().filter(|m| m.version <= 76) {
+            conn.execute_batch(migration.sql).unwrap();
+        }
+        conn.pragma_update(None, "user_version", 76).unwrap();
+        conn.execute_batch(
+            r#"INSERT INTO term (id, profile_id, word, forms, kind, sung, topic, note, created_at, updated_at)
+                 VALUES ('t1', 'p', 'lantern', '["lamp"]', 'noun',
+                         '[{"written":"lantern","sung":"lantErn"}]', 'the harbour',
+                         'reach for a beacon', 'then', 'then'),
+                        ('t2', 'p', 'tide', '[]', 'noun', '[]', NULL, NULL, 'then', 'then');"#,
+        )
+        .unwrap();
+
+        apply(&mut conn).unwrap();
+
+        let rows: Vec<(String, String)> = conn
+            .prepare(
+                "SELECT k.entity_id, trim(s.body) FROM search_key k
+                   JOIN search_index s ON s.rowid = k.id
+                  WHERE k.entity = 'term' ORDER BY k.entity_id",
+            )
+            .unwrap()
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .map(|row| row.unwrap())
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                (
+                    "t1".into(),
+                    "lantern lamp lantern lantErn the harbour".into()
+                ),
+                ("t2".into(), "tide".into()),
+            ]
+        );
     }
 
     #[test]

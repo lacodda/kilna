@@ -36,4 +36,14 @@ describe('hrefOfHit', () => {
   it('opens a comment on the comments screen by its own id', () => {
     expect(hrefOfHit(hit({ kind: 'comment', entity_id: 'c1' }))).toBe('/comments/c1')
   })
+
+  it('opens a term on the register', () => {
+    const term = hit({
+      kind: 'term',
+      entity_id: 't1',
+      work_id: null,
+      about: { type: 'term', kind: 'noun', strictness: 'ban' },
+    })
+    expect(hrefOfHit(term)).toBe('/register/t1')
+  })
 })
