@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.246.0] - 2026-12-20
+
+### Features
+- Draw covers large, and show what a day holds when picking
+- Show the covers of a song's publications beside its tabs
+
 ## [0.245.0] - 2026-12-20
 
 ### Features
