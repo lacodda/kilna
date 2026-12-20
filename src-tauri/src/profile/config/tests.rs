@@ -1388,6 +1388,129 @@ fn a_made_title_and_a_cover_shape_are_checked() {
     assert!(!is_cover_format("16:0") && !is_cover_format("16x9") && !is_cover_format(":9"));
 }
 
+/// How a door's cover sets its title (v0.255): checked part by part, and
+/// two doors of one shape - one picture - may not set it two ways.
+#[test]
+fn a_doors_title_rules_are_checked_and_one_shape_sets_its_title_one_way() {
+    let mut config = studio();
+    let video = config
+        .work_kinds
+        .iter_mut()
+        .find(|kind| kind.key == "video")
+        .unwrap();
+    assert_eq!(
+        video.release_kinds[0].cover_format, video.release_kinds[1].cover_format,
+        "a video's two doors share one 16:9 cover"
+    );
+    video.release_kinds[0].cover_title = Some(CoverTitle {
+        band: Some(TitleBand::Top),
+        cut: Cut {
+            top: 45,
+            ..Cut::default()
+        },
+        lines: Some(0),
+        smallest: Some(30),
+        align: None,
+    });
+    video.release_kinds[1].cover_title = Some(CoverTitle {
+        band: Some(TitleBand::Bottom),
+        ..CoverTitle::default()
+    });
+    let problems = config.validate().join("\n");
+    for part in [
+        "cuts off too much of its cover",
+        "a number of lines from 1 to 6",
+        "at most 20% of the cover’s height",
+        "set its title differently",
+    ] {
+        assert!(problems.contains(part), "{part}: {problems}");
+    }
+
+    // Across, not side by side: two sides each under the most, together
+    // over it.
+    let across = CoverTitle {
+        cut: Cut {
+            top: 35,
+            bottom: 30,
+            ..Cut::default()
+        },
+        ..CoverTitle::default()
+    };
+    assert_eq!(across.problems(&Reason::of("door")).len(), 1);
+
+    // Rules with no cover to set them on are said so.
+    let mut config = studio();
+    let door = &mut config
+        .work_kinds
+        .iter_mut()
+        .find(|kind| kind.key == "video")
+        .unwrap()
+        .release_kinds[0];
+    door.cover_format = None;
+    door.cover_title = Some(CoverTitle::default());
+    assert!(
+        config
+            .validate()
+            .join("\n")
+            .contains("gives its cover no shape")
+    );
+}
+
+/// The rules of several places one picture goes to are the strictest of
+/// each; a band unsaid is the frame's own, but a tall cover's title stands in
+/// the middle.
+#[test]
+fn one_picture_keeps_the_strictest_rules_of_its_places() {
+    let youtube = CoverTitle {
+        cut: Cut {
+            bottom: 10,
+            right: 15,
+            ..Cut::default()
+        },
+        lines: Some(3),
+        smallest: Some(4),
+        ..CoverTitle::default()
+    };
+    let premiere = CoverTitle {
+        band: Some(TitleBand::Top),
+        cut: Cut {
+            bottom: 20,
+            ..Cut::default()
+        },
+        lines: Some(2),
+        align: Some(TitleAlign::Left),
+        ..CoverTitle::default()
+    };
+    let both = CoverTitle::strictest([&youtube, &premiere]);
+    assert_eq!(
+        both,
+        CoverTitle {
+            band: Some(TitleBand::Top),
+            cut: Cut {
+                bottom: 20,
+                right: 15,
+                ..Cut::default()
+            },
+            lines: Some(2),
+            smallest: Some(4),
+            align: Some(TitleAlign::Left),
+        }
+    );
+    assert_eq!(
+        CoverTitle::default().settled(true).band,
+        Some(TitleBand::Middle)
+    );
+    assert_eq!(
+        CoverTitle::default().settled(false).band,
+        Some(TitleBand::Frame)
+    );
+    assert_eq!(
+        both.settled(true).band,
+        Some(TitleBand::Top),
+        "said stays said"
+    );
+}
+
 /// A link pattern is a host with a dot, and the start of a path after it
 /// when the host is shared: what a pasted address can be held against.
 /// A scheme, a query or a host of one word is refused at save, by name.

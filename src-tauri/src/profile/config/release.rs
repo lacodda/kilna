@@ -57,6 +57,15 @@ pub struct ReleaseKind {
     /// picture of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cover_format: Option<String>,
+    /// How the title of this place's cover is set (v0.255): the band it
+    /// stands in, what the place cuts off, how many lines a long one takes,
+    /// its smallest letters, its alignment. Said once here, said in every
+    /// cover prompt made for this place and drawn on the frame's scheme.
+    /// Absent says nothing - but a tall cover's title still stands in the
+    /// middle, the one band a feed's crop leaves.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub cover_title: Option<CoverTitle>,
     /// Whether a release of this kind cannot go out without a cover chosen
     /// for its work (v0.97). Not read off `cover_format`: a shape says what
     /// a picture would be, not that the place refuses to go without one - a
@@ -211,6 +220,168 @@ pub fn is_link_pattern(pattern: &str) -> bool {
         .chars()
         .all(|c| c.is_ascii_graphic() && !matches!(c, '?' | '#'));
     host_fits && path_fits
+}
+
+/// How a cover's title is set for one place (v0.255, ADR 0150). Every part
+/// may be left unsaid.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(rename = "CoverTitleRules")]
+pub struct CoverTitle {
+    /// The band of the frame the title stands in. Unsaid, where the frame
+    /// puts it - but in the middle on a tall cover.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub band: Option<TitleBand>,
+    /// What the place cuts off or covers, kept free of the title and of all
+    /// that has to be read.
+    #[serde(default, skip_serializing_if = "Cut::is_none")]
+    #[ts(optional, as = "Option<Cut>")]
+    pub cut: Cut,
+    /// The most lines a long title is broken into, rather than shrunk.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub lines: Option<u8>,
+    /// The smallest letters, in percent of the frame's height: what still
+    /// reads on a phone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub smallest: Option<u8>,
+    /// How the title's lines are aligned.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub align: Option<TitleAlign>,
+}
+
+/// The most a place may cut off one side, and two opposite sides together,
+/// in percent: past it there is no cover left to set a title in.
+pub const MOST_CUT_SIDE: u8 = 40;
+pub const MOST_CUT_ACROSS: u8 = 60;
+/// The most lines a title is broken into.
+pub const MOST_TITLE_LINES: u8 = 6;
+/// The largest "smallest letters", in percent of the frame's height.
+pub const MOST_SMALLEST: u8 = 20;
+
+impl CoverTitle {
+    /// The rules of several places one picture goes out to: the strictest of
+    /// each part - the most cut off, the fewest lines, the largest smallest
+    /// letters - and the band and alignment of the first that says one (the
+    /// profile is refused when two of them say different ones).
+    pub fn strictest<'a>(all: impl IntoIterator<Item = &'a CoverTitle>) -> Self {
+        let mut out = Self::default();
+        for one in all {
+            out.band = out.band.or(one.band);
+            out.align = out.align.or(one.align);
+            out.cut = Cut {
+                top: out.cut.top.max(one.cut.top),
+                bottom: out.cut.bottom.max(one.cut.bottom),
+                left: out.cut.left.max(one.cut.left),
+                right: out.cut.right.max(one.cut.right),
+            };
+            out.lines = match (out.lines, one.lines) {
+                (Some(a), Some(b)) => Some(a.min(b)),
+                (a, b) => a.or(b),
+            };
+            out.smallest = out.smallest.max(one.smallest);
+        }
+        out
+    }
+
+    /// The rules as a cover of `tall` shape keeps them: a band unsaid is the
+    /// frame's own, except on a tall cover, whose title stands in the middle.
+    pub fn settled(self, tall: bool) -> Self {
+        Self {
+            band: Some(self.band.unwrap_or(if tall {
+                TitleBand::Middle
+            } else {
+                TitleBand::Frame
+            })),
+            ..self
+        }
+    }
+
+    /// What is wrong with them, at `place`.
+    pub fn problems(&self, place: &Reason) -> Vec<Reason> {
+        let mut out = Vec::new();
+        let cut = self.cut;
+        if [cut.top, cut.bottom, cut.left, cut.right]
+            .into_iter()
+            .any(|side| side > MOST_CUT_SIDE)
+            || u16::from(cut.top) + u16::from(cut.bottom) > u16::from(MOST_CUT_ACROSS)
+            || u16::from(cut.left) + u16::from(cut.right) > u16::from(MOST_CUT_ACROSS)
+        {
+            out.push(
+                Reason::of("problem.coverTitleCut")
+                    .param("place", place.clone())
+                    .param("side", MOST_CUT_SIDE.to_string())
+                    .param("across", MOST_CUT_ACROSS.to_string()),
+            );
+        }
+        if self
+            .lines
+            .is_some_and(|lines| lines == 0 || lines > MOST_TITLE_LINES)
+        {
+            out.push(
+                Reason::of("problem.coverTitleLines")
+                    .param("place", place.clone())
+                    .param("most", MOST_TITLE_LINES.to_string()),
+            );
+        }
+        if self
+            .smallest
+            .is_some_and(|smallest| smallest == 0 || smallest > MOST_SMALLEST)
+        {
+            out.push(
+                Reason::of("problem.coverTitleSmallest")
+                    .param("place", place.clone())
+                    .param("most", MOST_SMALLEST.to_string()),
+            );
+        }
+        out
+    }
+}
+
+/// The band of the frame a title stands in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(rename = "CoverTitleBand")]
+pub enum TitleBand {
+    /// Where the frame puts it.
+    Frame,
+    Top,
+    Middle,
+    Bottom,
+}
+
+/// How a title's lines are aligned.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(rename = "CoverTitleAlign")]
+pub enum TitleAlign {
+    Left,
+    Centre,
+    Right,
+}
+
+/// What a place cuts off or covers of a cover, in percent: of the frame's
+/// height at the top and the bottom, of its width at the sides.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(rename = "CoverCut")]
+pub struct Cut {
+    #[serde(default)]
+    pub top: u8,
+    #[serde(default)]
+    pub bottom: u8,
+    #[serde(default)]
+    pub left: u8,
+    #[serde(default)]
+    pub right: u8,
+}
+
+impl Cut {
+    /// Whether nothing is cut off.
+    pub fn is_none(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 /// Whether `format` is a shape a cover can take: two whole numbers above
@@ -478,6 +649,7 @@ impl ReleaseKind {
             axis_weights: BTreeMap::new(),
             fields: Vec::new(),
             cover_format: None,
+            cover_title: None,
             requires_cover: None,
             links: Vec::new(),
             takes: None,

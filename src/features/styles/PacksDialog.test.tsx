@@ -105,6 +105,7 @@ function opened(off = false): OpenedPack {
           shapes: [{ shape: 'rect', rect: { x: 0, y: 0, w: 100, h: 100 }, paint: 'background' }],
           hero: { x: 30, y: 20, w: 40, h: 60 },
           beside: [],
+          cut: [],
           zones: [],
           mark: null,
         },

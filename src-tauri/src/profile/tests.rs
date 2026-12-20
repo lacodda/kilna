@@ -1,7 +1,7 @@
 use super::upgrade::*;
 use super::*;
 use crate::db;
-use crate::profile::config::{Derive, Label};
+use crate::profile::config::{CoverTitle, Derive, Label, TitleAlign, TitleBand};
 
 /// The whole upgrade of a copy met for the first time, as `carry_forward`
 /// runs it: the entries kilna goes on shipping one by one, then the steps.
@@ -877,9 +877,14 @@ fn an_older_workspace_gains_what_a_publication_is_made_of() {
         kind.made_title = None;
         for door in &mut kind.release_kinds {
             door.cover_format = None;
+            door.cover_title = None;
         }
         if kind.key == "short" {
             kind.made_title = Some("{title} (cut {n})".into());
+        }
+        // Rules the owner took off are an empty set, and stay off.
+        if kind.key == "video" {
+            kind.release_kinds[0].cover_title = Some(CoverTitle::default());
         }
     }
     for field in &mut config.work_meta_fields {
@@ -912,6 +917,20 @@ fn an_older_workspace_gains_what_a_publication_is_made_of() {
             .cover_format
             .as_deref(),
         Some("16:9")
+    );
+    assert_eq!(
+        config.vocabulary("short").release_kinds[0].cover_title,
+        Some(CoverTitle {
+            band: Some(TitleBand::Middle),
+            lines: Some(3),
+            align: Some(TitleAlign::Centre),
+            ..CoverTitle::default()
+        }),
+        "a short's title rules arrive with the upgrade (v0.255)"
+    );
+    assert_eq!(
+        config.vocabulary("video").release_kinds[0].cover_title,
+        Some(CoverTitle::default())
     );
     assert_eq!(
         config.vocabulary("video").title_made_from("Tide", "en", 1),

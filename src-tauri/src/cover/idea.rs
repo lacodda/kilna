@@ -484,6 +484,8 @@ pub struct CoverBoard {
 struct Lookup {
     channel: Channel,
     shape: super::framing::Shape,
+    /// How the places of that shape set the title (v0.255).
+    rules: crate::profile::config::CoverTitle,
 }
 
 impl Lookup {
@@ -536,9 +538,14 @@ impl Lookup {
                 .and_then(|named| named.colour.as_deref()),
             concept.accent.as_ref().map(|accent| accent.color.as_str()),
         );
+        // Drawn as the cover would be: the title in the band its places
+        // keep, the heroes beside the first around it (v0.255).
+        let framed = concept
+            .framing
+            .map(|framing| framing.for_title(&self.rules));
         let standing: Vec<&Hero> = concept.heroes.iter().collect();
-        let beside = concept.spots(&standing);
-        let scheme = concept.framing.map(|framing| {
+        let beside = super::spots_in(framed, &standing);
+        let scheme = framed.map(|framing| {
             framing.scheme(Drawing {
                 shape: self.shape,
                 lettering: true,
@@ -547,6 +554,7 @@ impl Lookup {
                 disc: concept.staging.disc && concept.accent.is_some(),
                 mark: concept.mark.in_corner(),
                 beside: &beside,
+                room: super::framing::Rect::shown(self.rules.cut),
             })
         });
         let mark = concept.mark.variant.as_deref().and_then(|variant| {
@@ -626,6 +634,7 @@ pub fn board(conn: &Connection, work_id: &str) -> Result<CoverBoard> {
     let lookup = Lookup {
         channel: Channel::read(conn, &work.profile_id, &config)?,
         shape,
+        rules: super::read::title_rules_for(&config, &work, shape),
     };
 
     let stored = for_work(conn, &work.id)?;
@@ -1570,6 +1579,70 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
     Ok(whole.trim().to_owned())
 }
 
+/// How the title of each shape a work's cover goes out in is set (v0.255):
+/// one entry per shape, the rules of its places settled for it.
+pub fn title_rules(
+    config: &ProfileConfig,
+    work: &Work,
+    formats: &[super::read::CoverFormat],
+) -> Vec<(String, crate::profile::config::CoverTitle)> {
+    let mut out: Vec<(String, crate::profile::config::CoverTitle)> = Vec::new();
+    for format in formats {
+        if out.iter().any(|(seen, _)| *seen == format.format) {
+            continue;
+        }
+        let Some(shape) = super::framing::Shape::parse(&format.format) else {
+            continue;
+        };
+        out.push((
+            format.format.clone(),
+            super::read::title_rules_for(config, work, shape),
+        ));
+    }
+    out
+}
+
+/// Title rules in a few words for an agent, or none when they leave the
+/// title where the frame puts it and say nothing else.
+pub fn rules_words(rules: &crate::profile::config::CoverTitle) -> Option<String> {
+    use crate::profile::config::{TitleAlign, TitleBand};
+    let mut words: Vec<String> = Vec::new();
+    match rules.band {
+        Some(TitleBand::Top) => words.push("it stands in the top band".into()),
+        Some(TitleBand::Middle) => words.push("it stands in the middle band".into()),
+        Some(TitleBand::Bottom) => words.push("it stands in the bottom band".into()),
+        Some(TitleBand::Frame) | None => {}
+    }
+    match rules.lines {
+        Some(1) => words.push("on one line".into()),
+        Some(lines) => words.push(format!("a long one breaks into up to {lines} lines")),
+        None => {}
+    }
+    match rules.align {
+        Some(TitleAlign::Left) => words.push("its lines aligned left".into()),
+        Some(TitleAlign::Centre) => words.push("its lines centred".into()),
+        Some(TitleAlign::Right) => words.push("its lines aligned right".into()),
+        None => {}
+    }
+    if let Some(smallest) = rules.smallest {
+        words.push(format!("no letter under {smallest}% of the height"));
+    }
+    let cut: Vec<String> = [
+        ("top", rules.cut.top),
+        ("bottom", rules.cut.bottom),
+        ("left", rules.cut.left),
+        ("right", rules.cut.right),
+    ]
+    .into_iter()
+    .filter(|(_, percent)| *percent > 0)
+    .map(|(side, percent)| format!("the {side} {percent}%"))
+    .collect();
+    if !cut.is_empty() {
+        words.push(format!("{} cut off", cut.join(", ")));
+    }
+    (!words.is_empty()).then(|| words.join("; "))
+}
+
 /// A stretch of what an idea chooses from.
 pub struct Choices {
     /// The key of an idea a list of the dictionary fills, and how many bricks
@@ -1603,6 +1676,17 @@ pub fn choices(conn: &Connection, work: &Work) -> Result<Vec<Choices>> {
             "The shapes this publication's cover goes out in: {}.\n",
             shapes.join(", ")
         ));
+    }
+    // How each shape's places set its title (v0.255): kilna says it in every
+    // prompt, so an idea leaves it out of its words.
+    let rules = title_rules(&config, work, &formats);
+    for (format, rules) in &rules {
+        if let Some(words) = rules_words(rules) {
+            out.push_str(&format!("The title of the {format} cover: {words}.\n"));
+        }
+    }
+    if rules.iter().any(|(_, rules)| rules_words(rules).is_some()) {
+        out.push_str("kilna says these in every prompt and draws them on the scheme: leave them out of an idea's words. A `place` outside the band moves into it.\n");
     }
 
     out.push_str("\nLayouts (`layout`) - each starts its own frame, which the six settings below can move:\n");

@@ -2,6 +2,46 @@
 
 use super::*;
 
+/// The cover of a short says how its door sets the title (v0.255), and the
+/// choices tell an agent to leave it out of an idea's words; a clip whose
+/// doors say nothing has no rules to show.
+#[test]
+fn a_shorts_cover_says_how_its_title_is_set() {
+    let (conn, _song) = workspace();
+    let profile_id = profile::active(&conn).unwrap().unwrap().id;
+    let short = fixtures::work(&conn, &profile_id, "short", "Harbour lights");
+    let read = run_tool(
+        &conn,
+        &claude(),
+        "cover",
+        &args(json!({ "work": short.id })),
+    )
+    .unwrap();
+    let read: Value = serde_json::from_str(&read).unwrap();
+    assert_eq!(
+        read["title_rules"],
+        json!({ "9:16": { "band": "middle", "lines": 3, "align": "centre" } })
+    );
+    let choices = read["choices"].as_str().unwrap();
+    assert!(
+        choices.contains("The title of the 9:16 cover: it stands in the middle band; a long one breaks into up to 3 lines; its lines centred."),
+        "{choices}"
+    );
+    assert!(
+        choices.contains("leave them out of an idea's words"),
+        "{choices}"
+    );
+
+    let clip = fixtures::work(&conn, &profile_id, "video", "Harbour lights — clip");
+    let read = run_tool(&conn, &claude(), "cover", &args(json!({ "work": clip.id }))).unwrap();
+    let read: Value = serde_json::from_str(&read).unwrap();
+    assert!(
+        read.get("title_rules")
+            .is_none_or(|rules| rules == &json!({})),
+        "{read}"
+    );
+}
+
 /// An agent reads a board and what an idea is built from, proposes ideas
 /// onto it, and they wait: the board stays as it was until the person
 /// puts them on it. A name not in the workspace is left out and said.

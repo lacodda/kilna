@@ -7,6 +7,7 @@ import { say as sayLabel } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
 import { FieldGroup } from '@/components/ui/field'
 import { CheckedInput } from '@/features/settings/CheckedInput'
+import { CoverTitleEditor } from '@/features/settings/CoverTitleEditor'
 
 /**
  * What a kind says about the works made from others and the pictures they go
@@ -94,6 +95,8 @@ export function PublicationEditor({
           </ul>
         </FieldGroup>
       )}
+
+      <CoverTitleEditor doors={doors} onDoor={setDoor} />
 
       {handed.length > 0 && (
         <FieldGroup label={t('editor.doorFiles')} help={t('editor.doorFilesHint')}>

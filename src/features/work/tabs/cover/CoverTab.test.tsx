@@ -25,6 +25,7 @@ const SCHEME: Scheme = {
   shapes: [{ shape: 'rect', rect: { x: 0, y: 0, w: 100, h: 100 }, paint: 'background' }],
   hero: { x: 30, y: 20, w: 40, h: 60 },
   beside: [],
+  cut: [],
   zones: [],
   mark: null,
 }
@@ -35,6 +36,7 @@ function builtView(over: Partial<CoverView> = {}): CoverView {
     built: true,
     prompts: { picture: 'FRAME: a wide 16:9 cover.', negative: 'No watermark.', typography: null },
     format: '16:9',
+    title_rules: { band: 'frame' },
     formats: [
       { door: 'youtube', label: 'YouTube', format: '16:9', held: true },
       { door: 'streaming', label: 'Streaming', format: '1:1', held: false },
@@ -372,6 +374,48 @@ describe('the title and the ground', () => {
     fireEvent.click(screen.getByRole('radio', { name: en.cover.depth.back }))
     await waitFor(() => expect(sent()).toHaveLength(3))
     expect(sent()[2]?.framing?.depth).toBe('back')
+  })
+
+  it('says how the place sets the title, draws what it cuts off, and why a place moves (v0.255)', async () => {
+    framed()
+    backend.answer('cover_view', () =>
+      builtView({
+        title_rules: {
+          band: 'middle',
+          lines: 3,
+          align: 'centre',
+          cut: { top: 15, bottom: 20, left: 0, right: 0 },
+        },
+        scheme: {
+          ...SCHEME,
+          cut: [
+            { x: 0, y: 0, w: 178, h: 15 },
+            { x: 0, y: 80, w: 178, h: 20 },
+          ],
+        },
+      }),
+    )
+    await openCover(IDS.audio, en.cover.lettering.title)
+
+    expect(
+      screen.getByText(
+        'in the middle band · up to 3 lines · lines centred · cut off: top 15%, bottom 20%',
+      ),
+    ).toBeVisible()
+    expect(document.querySelectorAll('[data-cut]')).toHaveLength(2)
+    expect(
+      screen.getByText(
+        en.cover.titleRules.bandSet.replace('{{band}}', en.editor.coverTitleBands.middle),
+      ),
+    ).toBeVisible()
+  })
+
+  it('says nothing of a title the frame alone places', async () => {
+    framed()
+    backend.answer('cover_view', () => builtView())
+    await openCover(IDS.audio, en.cover.lettering.title)
+    expect(screen.queryByTitle(en.cover.titleRules.hint)).toBeNull()
+    expect(screen.queryByText(/moves there/)).toBeNull()
   })
 
   it('shuts the depth behind the subject on a picture of nobody', async () => {

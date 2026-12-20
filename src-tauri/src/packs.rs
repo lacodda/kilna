@@ -977,6 +977,7 @@ pub fn opened(
                     disc: false,
                     mark: None,
                     beside: &[],
+                    room: crate::cover::framing::Rect::FULL,
                 })
             });
             Ok(OpenedBrick {

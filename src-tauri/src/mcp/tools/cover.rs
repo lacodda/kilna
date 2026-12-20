@@ -94,10 +94,20 @@ pub(super) fn cover(call: &Call) -> Result<String> {
         .filter(|part| !short || part.list.is_none())
         .map(|part| part.text.as_str())
         .collect();
+    // How each shape's places set its title (v0.255): only the shapes whose
+    // rules say something beyond the frame's own place.
+    let formats = crate::cover::read::formats_of(conn, config, &found)?;
+    let title_rules: serde_json::Map<String, Value> =
+        crate::cover::idea::title_rules(config, &found, &formats)
+            .into_iter()
+            .filter(|(_, rules)| crate::cover::idea::rules_words(rules).is_some())
+            .map(|(format, rules)| (format, json!(rules)))
+            .collect();
     let mut answer = json!({
         "work": found.id,
         "title": found.title,
         "format": board.format,
+        "title_rules": title_rules,
         "cover": found.cover,
         "ideas": ideas,
         "siblings": siblings,

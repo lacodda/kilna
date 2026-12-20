@@ -1061,6 +1061,11 @@
               }
             ],
             "cover_format": "9:16",
+            "cover_title": {
+              "band": "middle",
+              "lines": 3,
+              "align": "centre"
+            },
             "links": [
               "youtube.com/shorts/"
             ]

@@ -1021,6 +1021,17 @@ function coverViewOf(studio: Studio, workId: string, format: string | null): Cov
       format: door.cover_format!,
       held: held.has(door.key),
     }))
+  const shape = format ?? formats.find((f) => f.held)?.format ?? formats[0]?.format ?? '1:1'
+  // As the backend settles a shape's title rules (v0.255): the first door of
+  // the shape that says them, the band of a tall cover the middle.
+  const [width, height] = shape.split(':').map(Number)
+  const said =
+    kind?.release_kinds?.find((door) => door.cover_format === shape && door.cover_title != null)
+      ?.cover_title ?? {}
+  const title_rules = {
+    ...said,
+    band: said.band ?? ((height ?? 0) > (width ?? 0) ? ('middle' as const) : ('frame' as const)),
+  }
   return {
     built: false,
     prompts: {
@@ -1028,7 +1039,8 @@ function coverViewOf(studio: Studio, workId: string, format: string | null): Cov
       negative: cover.negative,
       typography: cover.typography === '' ? null : cover.typography,
     },
-    format: format ?? formats.find((f) => f.held)?.format ?? formats[0]?.format ?? '1:1',
+    format: shape,
+    title_rules,
     formats,
     scheme: null,
     layouts: [],

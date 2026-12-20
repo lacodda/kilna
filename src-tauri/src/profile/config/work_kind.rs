@@ -466,6 +466,13 @@ impl WorkKind {
                         .param("format", format.as_str()),
                 );
             }
+            if let Some(title) = &kind.cover_title {
+                if kind.cover_format.is_none() {
+                    problems
+                        .push(Reason::of("problem.coverTitleNoCover").param("place", at.clone()));
+                }
+                problems.extend(title.problems(&at));
+            }
             for pattern in &kind.links {
                 if !is_link_pattern(pattern) {
                     problems.push(
@@ -474,6 +481,31 @@ impl WorkKind {
                             .param("pattern", pattern.as_str()),
                     );
                 }
+            }
+        }
+
+        // Doors of one shape share one cover, so they must agree on where
+        // its title stands and how its lines run (v0.255).
+        for (index, kind) in self.release_kinds.iter().enumerate() {
+            let (Some(format), Some(title)) = (&kind.cover_format, &kind.cover_title) else {
+                continue;
+            };
+            let earlier = self.release_kinds[..index].iter().find(|other| {
+                other.cover_format.as_deref().map(str::trim) == Some(format.trim())
+                    && other.cover_title.is_some_and(|other| {
+                        (title.band.is_some() && other.band.is_some() && title.band != other.band)
+                            || (title.align.is_some()
+                                && other.align.is_some()
+                                && title.align != other.align)
+                    })
+            });
+            if let Some(other) = earlier {
+                problems.push(
+                    Reason::of("problem.coverTitleDisagree")
+                        .param("place", release_kind_at(place, index, &kind.key))
+                        .param("other", other.key.as_str())
+                        .param("format", format.as_str()),
+                );
             }
         }
 

@@ -28,6 +28,7 @@ use kilna_lib::cover::{
     Background, Bricks, Cover, Ground, Hero, Lettering, MarkChoice, MarkPlace, Staging, Swatch,
     TitleColour,
 };
+use kilna_lib::profile::config::{CoverTitle, Cut, TitleAlign, TitleBand};
 
 fn golden_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/golden/prompts")
@@ -497,6 +498,49 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
         ),
     );
 
+    // 15. A short's cover (v0.255): the place sets its title in the middle
+    // band, cuts off the top and the bottom, breaks a long title into lines
+    // and keeps its letters large - the emblem's title on the left moves to
+    // the middle, inside what is shown.
+    all.insert(
+        "15-cover-short-title-rules",
+        (
+            Cover {
+                scene: "a lighthouse keeper climbs the stairs with a lamp".into(),
+                heroes: vec![Hero {
+                    card: "card".into(),
+                    references: false,
+                    spot: None,
+                }],
+                framing: Some(Layout::EmblemRight.defaults()),
+                accent: pink(),
+                ..Cover::default()
+            },
+            Target::Cover,
+            "9:16",
+            Ingredients {
+                subject: Subject::Person,
+                heroes: vec![HeroText {
+                    description: Some("an old keeper with a white beard".into()),
+                    references: false,
+                    spot: None,
+                }],
+                title_rules: CoverTitle {
+                    band: Some(TitleBand::Middle),
+                    cut: Cut {
+                        top: 12,
+                        bottom: 20,
+                        ..Cut::default()
+                    },
+                    lines: Some(3),
+                    smallest: Some(6),
+                    align: Some(TitleAlign::Centre),
+                },
+                ..channel()
+            },
+        ),
+    );
+
     all
 }
 
@@ -575,7 +619,7 @@ fn every_prompt_reads_as_it_was_agreed_to() {
     let dir = golden_dir();
     let bless = std::env::var_os("KILNA_BLESS").is_some();
     let pictures = pictures();
-    assert_eq!(pictures.len(), 14);
+    assert_eq!(pictures.len(), 15);
 
     if bless {
         let _ = std::fs::remove_dir_all(&dir);

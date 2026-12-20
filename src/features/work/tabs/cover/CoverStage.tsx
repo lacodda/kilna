@@ -5,6 +5,7 @@ import { say as sayLabel } from '@/lib/useProfile'
 import { Panel } from '@/components/ui/panel'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { SchemeView } from '@/features/cover/SchemeView'
+import { titleRulesWords } from '@/features/cover/titleRules'
 
 interface Props {
   view: CoverView
@@ -29,6 +30,7 @@ export function CoverStage({ view, mark, onFormat }: Props) {
   const held =
     view.formats.length === 0 ||
     view.formats.some((format) => format.format === view.format && format.held)
+  const rules = titleRulesWords(view.title_rules, t)
 
   return (
     <Panel className="flex flex-col gap-2 p-2.5">
@@ -51,6 +53,14 @@ export function CoverStage({ view, mark, onFormat }: Props) {
           {held ? t('cover.formatHint') : t('cover.formatNotHeld')}
         </span>
       </div>
+      {rules.length > 0 && (
+        // How the places of this shape set its title (v0.255): said in the
+        // prompt and drawn on the scheme, changed in the profile.
+        <p className="text-xs text-dim" title={t('cover.titleRules.hint')}>
+          <span className="caption mr-1.5">{t('cover.titleRules.label')}</span>
+          {rules.join(' · ')}
+        </p>
+      )}
       <div
         data-stage
         className="flex h-[clamp(10rem,32vh,20rem)] items-center justify-center rounded-md bg-soft p-2.5"

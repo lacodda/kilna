@@ -1641,6 +1641,12 @@ pub(super) fn publication_vocabulary(config: &mut ProfileConfig, shipped: &Profi
                 door.cover_format = shipped_door.cover_format.clone();
                 changed = true;
             }
+            // How the door's cover sets its title (v0.255). A door whose
+            // rules were taken off keeps an empty set, not none: it stays off.
+            if door.cover_title.is_none() && shipped_door.cover_title.is_some() {
+                door.cover_title = shipped_door.cover_title;
+                changed = true;
+            }
         }
     }
     for field in &mut config.work_meta_fields {

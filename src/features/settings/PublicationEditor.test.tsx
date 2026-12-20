@@ -114,6 +114,55 @@ describe("a door's cover shape", () => {
   })
 })
 
+describe("a door's cover title (v0.255)", () => {
+  const of = (template: string, door: string, side?: string) =>
+    template.replace('{{door}}', door).replace('{{side}}', side ?? '')
+
+  it('says the band, the lines, the run, the smallest letters and the cut, and clears to an empty set', async () => {
+    const { client } = await openProfile()
+    const rules = screen.getByRole('group', { name: of(en.editor.coverTitleOf, 'YouTube') })
+
+    fireEvent.click(
+      within(rules).getByRole('combobox', { name: of(en.editor.coverTitleBandOf, 'YouTube') }),
+    )
+    const middle = await screen.findByRole('option', { name: en.editor.coverTitleBands.middle })
+    fireEvent.pointerDown(middle, { pointerType: 'mouse' })
+    fireEvent.click(middle)
+
+    const lines = within(rules).getByRole('textbox', {
+      name: of(en.editor.coverTitleLinesOf, 'YouTube'),
+    })
+    fireEvent.change(lines, { target: { value: '3' } })
+    fireEvent.blur(lines)
+    const top = within(rules).getByRole('textbox', {
+      name: of(en.editor.coverTitleCutOf, 'YouTube', en.editor.coverTitleSides.top),
+    })
+    fireEvent.change(top, { target: { value: '15' } })
+    fireEvent.blur(top)
+
+    const audio = await saveAudio(client)
+    expect(door(audio, 'youtube').cover_title).toEqual({
+      band: 'middle',
+      lines: 3,
+      cut: { top: 15, bottom: 0, left: 0, right: 0 },
+    })
+    expect(door(audio, 'streaming').cover_title ?? null).toBeNull()
+  })
+
+  it('takes rules off as an empty set, so a shipped one stays off', async () => {
+    workspace.profile.config.work_kinds[0]!.release_kinds![0]!.cover_title = {
+      band: 'top',
+      align: 'centre',
+    }
+    const { client } = await openProfile()
+    const rules = screen.getByRole('group', { name: of(en.editor.coverTitleOf, 'YouTube') })
+    fireEvent.click(within(rules).getByRole('button', { name: en.editor.coverTitleClear }))
+
+    const audio = await saveAudio(client)
+    expect(door(audio, 'youtube').cover_title).toEqual({})
+  })
+})
+
 describe('the file a door is handed', () => {
   it('is named for a door that does not take the finished one, and taken back', async () => {
     const { client } = await openProfile()

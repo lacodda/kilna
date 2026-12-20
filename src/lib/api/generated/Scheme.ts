@@ -34,4 +34,9 @@ zones: Array<SchemeRect>,
  * Where the mark goes when it sits in a corner - the same box the
  * exported picture puts it in.
  */
-mark: SchemeRect | null, };
+mark: SchemeRect | null, 
+/**
+ * What the place the cover goes out to cuts off or covers (v0.255):
+ * strips along the edges, drawn over the picture.
+ */
+cut: Array<SchemeRect>, };

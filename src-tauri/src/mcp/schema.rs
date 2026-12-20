@@ -1068,7 +1068,10 @@ pub(super) fn tools() -> Vec<Value> {
              the five settings of the frame, the bricks with their ids and when to use them \
              (the channel's house styles marked), the palette, the variants of the mark with \
              what each means, the heroes of the canon, and what a picture of the channel never \
-             shows. Read it before `propose_cover`. The ideas and the siblings are told short \
+             shows. Read it before `propose_cover`. `title_rules` says, by shape, how the \
+             places the cover goes out to set its title (v0.255) - the band it stands in, what \
+             a feed cuts off, how many lines, how its lines run: kilna says them in every \
+             prompt, so an idea leaves them out of its words. The ideas and the siblings are told short \
              (v0.238), and the long lists of the dictionary by how many each holds, in \
              `lists`: name the ones you choose from in `choices` - `[\"style\", \
              \"layers.lighting\"]` - to read them whole. `summary: false` gives every concept \

@@ -13,13 +13,13 @@ use std::collections::BTreeSet;
 use rusqlite::Connection;
 use serde::Serialize;
 
-use super::framing::{self, Colours, Drawing, Layout, Scheme, Shape, Spot, Subject};
+use super::framing::{self, Colours, Drawing, Layout, Rect, Scheme, Shape, Spot, Subject};
 use super::prompt::{self, HeroText, Ingredients, MarkText, Prompts, Target};
 use super::{Cover, MarkWay};
 use crate::asset::Asset;
 use crate::canon::view::CardFilter;
 use crate::error::{Error, Result};
-use crate::profile::config::{Label, Lens, ProfileConfig, SectionShape};
+use crate::profile::config::{CoverTitle, Label, Lens, ProfileConfig, SectionShape, TitleBand};
 use crate::style_brick::StyleBrick;
 use crate::style_set::SlotValues;
 use crate::work::Work;
@@ -413,6 +413,9 @@ pub struct CoverView {
     pub prompts: Prompts,
     /// The shape the prompt and the scheme are written for.
     pub format: String,
+    /// How the places of that shape set its title (v0.255), settled: the
+    /// band always said.
+    pub title_rules: CoverTitle,
     pub formats: Vec<CoverFormat>,
     pub scheme: Option<Scheme>,
     pub layouts: Vec<LayoutOption>,
@@ -643,7 +646,22 @@ fn resolve(
     cover: &Cover,
     target: Target,
     title: String,
+    rules: CoverTitle,
 ) -> Result<Resolved> {
+    // The frame as the place the cover goes out to sets its title (v0.255):
+    // the title in the place's band, and the heroes beside the first placed
+    // around it there.
+    let fitted;
+    let cover =
+        if rules.band.is_some_and(|band| band != TitleBand::Frame) && cover.framing.is_some() {
+            fitted = Cover {
+                framing: cover.framing.map(|framing| framing.for_title(&rules)),
+                ..cover.clone()
+            };
+            &fitted
+        } else {
+            cover
+        };
     let mut problems = Vec::new();
     let mut references = Vec::new();
     let mut brick = |id: Option<&str>, place: &str| -> Result<Option<StyleBrick>> {
@@ -888,6 +906,7 @@ fn resolve(
     }
 
     let parts = Ingredients {
+        title_rules: rules,
         style: style.as_ref().and_then(|brick| brick.description.clone()),
         typography: typography
             .as_ref()
@@ -1020,7 +1039,7 @@ fn required_slots_of(parts: &Ingredients) -> Vec<String> {
 }
 
 /// The shapes a work's covers take, held or not.
-pub(super) fn formats_of(
+pub(crate) fn formats_of(
     conn: &Connection,
     config: &ProfileConfig,
     work: &Work,
@@ -1057,6 +1076,24 @@ pub(super) fn shape_for(formats: &[CoverFormat], asked: Option<&str>) -> Shape {
         .unwrap_or(Shape::SQUARE)
 }
 
+/// How the title of a work's cover of `shape` is set (v0.255): the
+/// strictest rules of the doors of its kind that take this shape - one
+/// picture goes out to all of them - settled for the shape.
+pub(super) fn title_rules_for(config: &ProfileConfig, work: &Work, shape: Shape) -> CoverTitle {
+    let said = config
+        .vocabulary(&work.kind)
+        .release_kinds
+        .iter()
+        .filter(|door| {
+            door.cover_format
+                .as_deref()
+                .and_then(Shape::parse)
+                .is_some_and(|format| format == shape)
+        })
+        .filter_map(|door| door.cover_title.as_ref());
+    CoverTitle::strictest(said).settled(shape.height > shape.width)
+}
+
 /// What the layouts are drawn for.
 struct Drawn<'a> {
     shape: Shape,
@@ -1064,6 +1101,8 @@ struct Drawn<'a> {
     colours: &'a Colours,
     subject: Subject,
     disc: bool,
+    /// How the place the cover goes out to sets its title (v0.255).
+    rules: CoverTitle,
 }
 
 /// The eight layouts, and after them the frames the owner saved (v0.173),
@@ -1075,7 +1114,7 @@ fn layouts(
     drawn: &Drawn<'_>,
 ) -> Result<Vec<LayoutOption>> {
     let draw = |framing: framing::Framing| {
-        framing.scheme(Drawing {
+        framing.for_title(&drawn.rules).scheme(Drawing {
             shape: drawn.shape,
             lettering: drawn.lettering,
             colours: drawn.colours,
@@ -1083,6 +1122,7 @@ fn layouts(
             disc: drawn.disc,
             mark: None,
             beside: &[],
+            room: Rect::shown(drawn.rules.cut),
         })
     };
     let mut out: Vec<LayoutOption> = Layout::ALL
@@ -1157,7 +1197,17 @@ pub fn view(conn: &Connection, work_id: &str, format: Option<&str>) -> Result<Co
         .clone()
         .unwrap_or_else(|| source_title.clone());
 
-    let resolved = resolve(conn, &config, &channel, cover, Target::Cover, title.clone())?;
+    let rules = title_rules_for(&config, &work, shape);
+    let room = Rect::shown(rules.cut);
+    let resolved = resolve(
+        conn,
+        &config,
+        &channel,
+        cover,
+        Target::Cover,
+        title.clone(),
+        rules,
+    )?;
     let prompts = prompt::build(cover, Target::Cover, shape, &resolved.parts);
     let colours = Colours::on(
         resolved.parts.background_colour.as_deref(),
@@ -1166,7 +1216,7 @@ pub fn view(conn: &Connection, work_id: &str, format: Option<&str>) -> Result<Co
     let subject = resolved.parts.subject;
     let disc = cover.staging.disc && cover.accent.is_some();
     let scheme = cover.framing.map(|framing| {
-        framing.scheme(Drawing {
+        framing.for_title(&rules).scheme(Drawing {
             shape,
             lettering: true,
             colours: &colours,
@@ -1174,6 +1224,7 @@ pub fn view(conn: &Connection, work_id: &str, format: Option<&str>) -> Result<Co
             disc,
             mark: cover.mark.in_corner(),
             beside: &resolved.beside,
+            room,
         })
     });
     let slots = slots_of(&resolved.parts)
@@ -1199,9 +1250,10 @@ pub fn view(conn: &Connection, work_id: &str, format: Option<&str>) -> Result<Co
         mark_box: cover
             .mark
             .laid_over()
-            .map(|corner| framing::mark_box(shape, corner)),
+            .map(|corner| framing::mark_box(shape, corner, room)),
         built: cover.is_built(),
         format: shape.name(),
+        title_rules: rules,
         layouts: layouts(
             conn,
             &work.profile_id,
@@ -1212,6 +1264,7 @@ pub fn view(conn: &Connection, work_id: &str, format: Option<&str>) -> Result<Co
                 colours: &colours,
                 subject,
                 disc,
+                rules,
             },
         )?,
         details: channel.details_for(cover, Target::Cover),
@@ -1290,6 +1343,7 @@ pub fn frame_view(conn: &Connection, work_id: &str) -> Result<FrameView> {
         &cover,
         Target::Frame,
         String::new(),
+        CoverTitle::default(),
     )?;
     // The person's own words for the still are words about what it shows:
     // said with the scene, where a generator reads them as the picture,
@@ -1312,6 +1366,7 @@ pub fn frame_view(conn: &Connection, work_id: &str) -> Result<FrameView> {
             disc,
             mark: None,
             beside: &resolved.beside,
+            room: Rect::FULL,
         })
     });
     let mut tags = resolved.tags.clone();
@@ -1340,6 +1395,7 @@ pub fn frame_view(conn: &Connection, work_id: &str) -> Result<FrameView> {
                 colours: &colours,
                 subject,
                 disc,
+                rules: CoverTitle::default(),
             },
         )?,
         details: channel.details_for(&cover, Target::Frame),
@@ -1504,6 +1560,7 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
             colours: &colours,
             subject,
             disc,
+            rules: CoverTitle::default(),
         },
     )?;
     let Some(framing) = scene.framing else {
@@ -1562,6 +1619,7 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
         &cover,
         Target::Scene,
         String::new(),
+        CoverTitle::default(),
     )?;
     // Its characters are drawn as its heroes only in a picture of a person:
     // a scene of a thing or of nobody is still about them, and shows none.
@@ -1627,6 +1685,7 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
             disc,
             mark: None,
             beside: &[],
+            room: Rect::FULL,
         })),
         layouts,
         block,
@@ -3095,5 +3154,82 @@ mod tests {
         assert_eq!(colour_name("Paper. The ground of the print."), "Paper");
         assert_eq!(colour_name("Hot pink"), "Hot pink");
         assert_eq!(colour_name("Ink black, the second paint"), "Ink black");
+    }
+
+    /// A short's cover takes its door's title rules (v0.255): the title in
+    /// the middle band, in front of a hero it now shares rows with, broken
+    /// into lines; what the door cuts off is said and drawn.
+    #[test]
+    fn a_shorts_cover_sets_its_title_as_its_door_says() {
+        let stage = stage();
+        let short = fixtures::work(&stage.conn, &stage.profile_id, "short", "Northern Light");
+        crate::work::update(
+            &stage.conn,
+            &short.id,
+            WorkPatch {
+                cover: Some(Cover {
+                    scene: "a keeper climbs the lighthouse stairs".into(),
+                    heroes: vec![Hero {
+                        card: stage.hero.clone(),
+                        references: false,
+                        spot: None,
+                    }],
+                    framing: Some(Layout::EmblemRight.defaults()),
+                    ..Cover::default()
+                }),
+                ..WorkPatch::default()
+            },
+        )
+        .unwrap();
+
+        let seen = view(&stage.conn, &short.id, None).unwrap();
+        assert_eq!(seen.format, "9:16");
+        assert_eq!(seen.title_rules.band, Some(TitleBand::Middle));
+        assert_eq!(seen.title_rules.lines, Some(3));
+        let picture = &seen.prompts.picture;
+        assert!(
+            picture.contains(
+                "set as a wide line across the middle of the frame, in front of the hero"
+            ),
+            "{picture}"
+        );
+        assert!(
+            picture.contains("Break a long title into up to 3 lines"),
+            "{picture}"
+        );
+        assert!(!picture.contains("SAFE AREA"), "{picture}");
+        assert!(seen.scheme.as_ref().unwrap().cut.is_empty());
+
+        // The door says what the feed cuts off: said, and drawn.
+        let mut config = crate::profile::config_for(&stage.conn, &stage.profile_id).unwrap();
+        let door = &mut config
+            .work_kinds
+            .iter_mut()
+            .find(|kind| kind.key == "short")
+            .unwrap()
+            .release_kinds[0];
+        door.cover_title = Some(CoverTitle {
+            cut: crate::profile::config::Cut {
+                top: 15,
+                bottom: 20,
+                ..Default::default()
+            },
+            ..door.cover_title.unwrap_or_default()
+        });
+        crate::profile::update_config(&stage.conn, &stage.profile_id, &config).unwrap();
+        let seen = view(&stage.conn, &short.id, None).unwrap();
+        assert!(
+            seen.prompts
+                .picture
+                .contains("the top 15% and the bottom 20% of the frame are cut off"),
+            "{}",
+            seen.prompts.picture
+        );
+        assert_eq!(seen.scheme.unwrap().cut.len(), 2);
+
+        // The clip's 16:9 cover is untouched: its doors say nothing.
+        let clip = view(&stage.conn, &stage.clip.id, None).unwrap();
+        assert_eq!(clip.title_rules.band, Some(TitleBand::Frame));
+        assert!(!clip.prompts.picture.contains("SAFE AREA"));
     }
 }

@@ -8,8 +8,9 @@
 
 use serde::Serialize;
 
-use super::framing::{Said, Shape, Spot, Subject};
+use super::framing::{Framing, Rect, Said, Shape, Spot, Subject};
 use super::{Cover, Ground, MarkPlace};
+use crate::profile::config::{CoverTitle, Cut, TitleAlign};
 use crate::style_set::{self, SlotValues};
 
 /// What a prompt is written for.
@@ -42,6 +43,10 @@ impl Target {
 /// What a prompt needs from beyond the cover, read from the workspace.
 #[derive(Debug, Clone, Default)]
 pub struct Ingredients {
+    /// How the place the cover goes out to sets its title (v0.255), settled
+    /// for the cover's shape. A frame or a scene carries no title and keeps
+    /// none of it.
+    pub title_rules: CoverTitle,
     /// The descriptions of the chosen bricks, slots not yet filled.
     pub style: Option<String>,
     pub typography: Option<String>,
@@ -225,7 +230,14 @@ pub fn build(cover: &Cover, target: Target, shape: Shape, parts: &Ingredients) -
     let words = lettering && (!parts.title.trim().is_empty() || parts.dressing.is_some());
     let accent = cover.accent.as_ref().map(super::Swatch::said);
     let accent_line = cover.accent.as_ref().and_then(super::Swatch::accent_line);
-    match &cover.framing {
+    // The place's rules hold for a picture that carries its title.
+    let rules = if lettering {
+        parts.title_rules
+    } else {
+        CoverTitle::default()
+    };
+    let framing = cover.framing.map(|framing| framing.for_title(&rules));
+    match &framing {
         Some(framing) => picture.push(framing.paragraph(&Said {
             subject: parts.subject,
             lettering: words,
@@ -233,6 +245,7 @@ pub fn build(cover: &Cover, target: Target, shape: Shape, parts: &Ingredients) -
             accent: accent.as_deref(),
             accent_line: accent_line.as_deref(),
             disc: cover.staging.disc,
+            room: Rect::shown(rules.cut),
         })),
         // No frame to say it in: the accent is still the picture's colour.
         None => picture.extend(
@@ -240,6 +253,9 @@ pub fn build(cover: &Cover, target: Target, shape: Shape, parts: &Ingredients) -
                 .clone()
                 .or_else(|| accent.as_deref().map(accent_sentence)),
         ),
+    }
+    if !rules.cut.is_none() {
+        picture.push(safe_area(rules.cut, parts.subject, words));
     }
     picture.extend(parts.style.as_deref().map(fill));
     picture.extend(
@@ -278,7 +294,7 @@ pub fn build(cover: &Cover, target: Target, shape: Shape, parts: &Ingredients) -
 
     let mut typography = None;
     if lettering {
-        let words = lettering_paragraph(cover, parts, &fill);
+        let words = lettering_paragraph(cover, framing, parts, &fill);
         let own = cover.typography.trim();
         if cover.lettering.apart {
             picture.push(NO_TEXT_YET.to_owned());
@@ -390,6 +406,7 @@ fn slot_values(cover: &Cover, parts: &Ingredients) -> SlotValues {
 /// or nothing, when the cover has no title, no lettering and no captions.
 fn lettering_paragraph(
     cover: &Cover,
+    framing: Option<Framing>,
     parts: &Ingredients,
     fill: &dyn Fn(&str) -> String,
 ) -> Option<String> {
@@ -401,15 +418,15 @@ fn lettering_paragraph(
         } else {
             ""
         };
-        let setting = cover
-            .framing
+        let setting = framing
             .map(|framing| {
                 format!(
                     ", {}",
                     framing.place.setting(
                         framing.column,
                         parts.subject,
-                        framing.depth_for(parts.subject)
+                        framing.depth_for(parts.subject),
+                        parts.title_rules.align,
                     )
                 )
             })
@@ -433,6 +450,7 @@ fn lettering_paragraph(
         words.push(format!(
             "TITLE: the words \"{title}\", spelled exactly{script}{colour}{setting}."
         ));
+        words.extend(title_rules_sentence(&parts.title_rules));
     }
     if let Some(typography) = parts.typography.as_deref() {
         words.push(fill(typography));
@@ -450,6 +468,66 @@ fn lettering_paragraph(
             .filter(|word| !word.trim().is_empty())
             .collect::<Vec<_>>()
             .join(" "),
+    )
+}
+
+/// How the place the cover goes out to has its title set (v0.255): how many
+/// lines a long one takes, how its lines run, its smallest letters.
+fn title_rules_sentence(rules: &CoverTitle) -> Option<String> {
+    let mut out: Vec<String> = Vec::new();
+    match rules.lines {
+        Some(1) => out.push("Keep the title on one line.".to_owned()),
+        Some(lines) => out.push(format!(
+            "Break a long title into up to {lines} lines rather than setting it smaller."
+        )),
+        None => {}
+    }
+    if let Some(align) = rules.align {
+        out.push(
+            match align {
+                TitleAlign::Left => "Align its lines to the left.",
+                TitleAlign::Centre => "Centre its lines.",
+                TitleAlign::Right => "Align its lines to the right.",
+            }
+            .to_owned(),
+        );
+    }
+    if let Some(smallest) = rules.smallest {
+        out.push(format!(
+            "No letter smaller than {smallest}% of the frame's height."
+        ));
+    }
+    (!out.is_empty()).then(|| out.join(" "))
+}
+
+/// What the place the cover goes out to cuts off or covers (v0.255), and
+/// what must stay out of it.
+fn safe_area(cut: Cut, subject: Subject, words: bool) -> String {
+    let sides: Vec<String> = [
+        ("top", cut.top),
+        ("bottom", cut.bottom),
+        ("left", cut.left),
+        ("right", cut.right),
+    ]
+    .into_iter()
+    .filter(|(_, percent)| *percent > 0)
+    .map(|(side, percent)| format!("the {side} {percent}%"))
+    .collect();
+    let verb = if sides.len() == 1 { "is" } else { "are" };
+    let mut kept: Vec<String> = Vec::new();
+    if words {
+        kept.push("the title".to_owned());
+    }
+    match subject {
+        Subject::Person => kept.push("the hero's face".to_owned()),
+        Subject::Object => kept.push("the main subject".to_owned()),
+        Subject::None => {}
+    }
+    kept.push("anything else that must be read".to_owned());
+    format!(
+        "SAFE AREA: where this cover is shown, {} of the frame {verb} cut off or covered. Keep {} inside the rest.",
+        join_and(&sides),
+        join_and(&kept)
     )
 }
 

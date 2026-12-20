@@ -5364,6 +5364,11 @@
         "release_kinds": [
           {
             "cover_format": "9:16",
+            "cover_title": {
+              "align": "centre",
+              "band": "middle",
+              "lines": 3
+            },
             "fields": [
               {
                 "hint": {

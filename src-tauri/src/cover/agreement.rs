@@ -375,6 +375,7 @@ fn agree_with(
         disc: accent,
         mark: None,
         beside: &[],
+        room: crate::cover::framing::Rect::FULL,
     });
     let at = format!("{framing:?} in {} with accent {accent}", shape.name());
     let (width, height) = (scheme.width, scheme.height);
@@ -569,6 +570,7 @@ fn a_picture_without_words_draws_and_asks_for_no_title() {
                     disc: true,
                     mark: None,
                     beside: &[],
+                    room: crate::cover::framing::Rect::FULL,
                 });
                 assert!(title_blocks(&scheme).is_empty(), "{framing:?}");
                 assert!(scheme.zones.is_empty());
@@ -612,6 +614,7 @@ fn the_mark_sits_where_the_prompt_says() {
                     disc: false,
                     mark: cover.mark.in_corner(),
                     beside: &[],
+                    room: crate::cover::framing::Rect::FULL,
                 });
                 let boxed = scheme.mark.expect("the scheme shows where the mark goes");
                 let right = boxed.x + boxed.w / 2.0 > scheme.width / 2.0;
@@ -806,6 +809,7 @@ fn a_close_look_is_drawn_inside_the_frame() {
         disc: false,
         mark: None,
         beside: &[],
+        room: crate::cover::framing::Rect::FULL,
     });
     for drawn in &scheme.shapes {
         if let SchemeShape::Ellipse { cy, ry, cx, rx, .. } = drawn {

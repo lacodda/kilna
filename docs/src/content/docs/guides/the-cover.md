@@ -401,6 +401,38 @@ The shape is the release's: YouTube's 16:9, Shorts' 9:16, a streaming
 service's square. A work that goes out in two places shows both shapes; one
 it does not go out through yet is offered and said to be so.
 
+## Where it goes out sets the title
+
+The place a cover goes out to can say how its title is set (v0.255): the band
+it stands in - the top, the middle, the bottom, or where the frame puts it -
+what the place cuts off or covers, the most lines a long title breaks into,
+its smallest letters and how its lines run. You say it once, on the door, in
+**Settings → Profile**, under the kind's **Cover title**; the line under the
+shapes on the stage says what holds for the shape shown.
+
+Every cover prompt of that shape keeps it. A title place outside the band
+moves into it - a corner in the top band keeps its corner, anything else
+becomes the band's line across the frame - and the place you picked is kept on
+the cover for its other shapes; moved onto the rows the hero stands in, the
+title stands in front of them. What the place cuts off is kept out: the
+title's part and the mark's corner are fitted inside what is shown, the prompt
+says in a *SAFE AREA* paragraph that the title, the hero's face and anything
+to be read stay out of the rest, and the scheme dims it. The title's sentence
+ends with the rules: *Break a long title into up to 3 lines rather than
+setting it smaller. Centre its lines.*
+
+A cover of one shape goes out to every door of that shape, so it keeps the
+strictest rules of them: the most cut off of each side, the fewest lines, the
+largest smallest letters. Two doors of one shape that set the band or the run
+two ways are refused when the profile is saved.
+
+A tall cover's title stands in the middle band unless its door says
+otherwise: it is the one band a feed's crop leaves. Shorts ship saying the
+middle band, three lines and centred lines; nothing says what a feed cuts off
+until you do - kilna does not know a platform's numbers and does not guess.
+See
+[ADR 0150](https://github.com/lacodda/kilna/blob/main/docs/adr/0150-a-place-sets-its-covers-title.md).
+
 ## The prompt
 
 Three blocks, each copied on its own or all at once:
@@ -425,9 +457,10 @@ Three blocks, each copied on its own or all at once:
 The tab warns when the title and the channel's mark are both sent to the
 same corner.
 
-How a prompt reads is held to the letter: fourteen pictures - with a hero,
+How a prompt reads is held to the letter: fifteen pictures - with a hero,
 two heroes, a thing, nobody, a disc, a title apart, a frame, a scene, a
-slanted title in its own colour on a ground of its own - are kept whole in
+slanted title in its own colour on a ground of its own, a short whose place
+sets its title - are kept whole in
 the repository and compared on every change, so a reworded sentence shows as
 a difference to read before it ships.
 

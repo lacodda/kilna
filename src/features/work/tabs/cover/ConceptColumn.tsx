@@ -70,6 +70,8 @@ export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }
     (view?.problems ?? []).filter((problem) => 'place' in problem && problem.place === place)
   const fix = (one: ContractFix) => change((c) => fixCover(c, one))
   const subject = cover.heroes.length > 0 ? 'person' : (cover.staging.subject ?? 'object')
+  // The band the places of this shape keep the title in (v0.255).
+  const band = view?.title_rules.band ?? 'frame'
   const background = cover.bricks.background
   // The ground's colour, which the title's contrast is read against.
   const groundColour =
@@ -243,6 +245,11 @@ export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }
                 framing={cover.framing}
                 onChange={(framing) => change((c) => ({ ...c, framing }))}
               />
+              {band !== 'frame' && (
+                <p className="text-2xs text-faint">
+                  {t('cover.titleRules.bandSet', { band: t(`editor.coverTitleBands.${band}`) })}
+                </p>
+              )}
               <span className="caption">{t('cover.depth.title')}</span>
               <TitleDepthPick
                 framing={cover.framing}

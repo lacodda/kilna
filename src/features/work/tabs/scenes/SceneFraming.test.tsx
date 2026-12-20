@@ -45,6 +45,7 @@ function mounted(view: Partial<SceneFrameView>, onPatch: (patch: ScenePatch) => 
           shapes: [],
           hero: { x: 0, y: 0, w: 10, h: 10 },
           beside: [],
+          cut: [],
           zones: [],
           mark: null,
         },

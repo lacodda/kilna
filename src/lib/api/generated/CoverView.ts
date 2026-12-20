@@ -9,6 +9,7 @@ import type { CoverProblem } from "./CoverProblem";
 import type { CoverPrompts } from "./CoverPrompts";
 import type { CoverReference } from "./CoverReference";
 import type { CoverSlot } from "./CoverSlot";
+import type { CoverTitleRules } from "./CoverTitleRules";
 import type { Scheme } from "./Scheme";
 import type { SchemeRect } from "./SchemeRect";
 
@@ -25,7 +26,12 @@ built: boolean, prompts: CoverPrompts,
 /**
  * The shape the prompt and the scheme are written for.
  */
-format: string, formats: Array<CoverFormat>, scheme: Scheme | null, layouts: Array<CoverLayoutOption>, 
+format: string, 
+/**
+ * How the places of that shape set its title (v0.255), settled: the
+ * band always said.
+ */
+title_rules: CoverTitleRules, formats: Array<CoverFormat>, scheme: Scheme | null, layouts: Array<CoverLayoutOption>, 
 /**
  * The title as lettered.
  */

@@ -1,0 +1,22 @@
+FRAME: a tall 9:16 cover.
+
+FRAMING: place the hero in the right third of the frame, vertically centred. The hero with what surrounds it takes about 58% of the frame height. Show the hero as a head-and-shoulders bust. One compact group: the hero and what surrounds it overlap and frame each other; nothing floats separately. Accent colour: hot pink (#FF2E63), used for highlights, light edges and key accents. Keep a band across the middle of the frame, between 36% and 56% of its height, simple: the title goes there. Where they meet, the title stands in front of the hero.
+
+SAFE AREA: where this cover is shown, the top 12% and the bottom 20% of the frame are cut off or covered. Keep the title, the hero's face and anything else that must be read inside the rest.
+
+STYLE: neo-traditional tattoo art rendered as a detailed digital painting, bold ink outlines, with hot pink (#FF2E63) highlights.
+
+HERO: an old keeper with a white beard.
+
+SCENE: a lighthouse keeper climbs the stairs with a lamp.
+
+PALETTE: Ink black (#0E0D10) sets the picture's main colours and mood; the scene keeps its own setting.
+
+DETAIL: a small black cat hides somewhere in the picture.
+
+DETAIL: one object in the scene is cracked.
+
+TITLE: the words "Northern Light", spelled exactly, set as a wide line across the middle of the frame, in front of the hero, slightly overlapping the figure. Break a long title into up to 3 lines rather than setting it smaller. Centre its lines. No letter smaller than 6% of the frame's height. TYPOGRAPHY: huge dry-brush hand lettering, in off-white with a hot pink (#FF2E63) echo. Under the title add a small line "NIGHT SHIFT". No other text.
+
+--- NEGATIVE ---
+No watermark, no signature, no frame or border. No readable text except the title and the captions asked for. no skulls. no weapons.

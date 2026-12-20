@@ -25,6 +25,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::profile::config::{CoverTitle, Cut, TitleAlign, TitleBand};
+
 /// The built frame of a picture: a layout and the six settings it starts
 /// from, each of which can then be moved on its own.
 ///
@@ -702,6 +704,33 @@ impl Place {
         }
     }
 
+    /// The place a title takes in `band` (v0.255): a place in that band is
+    /// kept - a corner label in the top band stays in its corner - and any
+    /// other becomes the band's line across the frame.
+    pub fn fit(self, band: TitleBand) -> Place {
+        match band {
+            TitleBand::Frame => self,
+            TitleBand::Top => match self {
+                Place::TopLeft | Place::Top | Place::TopRight => self,
+                _ => Place::Top,
+            },
+            TitleBand::Middle => Place::Centre,
+            TitleBand::Bottom => match self {
+                Place::BottomLeft | Place::Bottom | Place::BottomRight => self,
+                _ => Place::Bottom,
+            },
+        }
+    }
+
+    /// The parts of the frame the title is kept to inside `room`, the part
+    /// of the frame the place shows (v0.255).
+    pub fn zones_in(self, hero: Column, depth: Depth, room: Rect) -> Vec<Rect> {
+        self.zones(hero, depth)
+            .into_iter()
+            .map(|zone| zone.within(room))
+            .collect()
+    }
+
     /// Whether a title here at `depth` is set huge: a band behind the
     /// subject, which hides part of it - what is left must still read.
     fn huge(self, depth: Depth) -> bool {
@@ -822,48 +851,49 @@ impl Place {
 
     /// The sentence that keeps the title's part of the frame for it, written
     /// from the zone's own numbers. A title beside the subject keeps its part
-    /// free of it; one in front of it or behind it shares it.
-    fn space(self, hero: Column, subject: Subject, depth: Depth) -> String {
-        let zones = self.zones(hero, depth);
+    /// free of it; one in front of it or behind it shares it. Inside a `room`
+    /// smaller than the frame (v0.255) a zone may touch no edge, and is said
+    /// by where it starts and ends.
+    fn space(self, hero: Column, subject: Subject, depth: Depth, room: Rect) -> String {
+        let zones = self.zones_in(hero, depth, room);
         let first = zones[0];
         let n = subject.noun();
         let beside = subject != Subject::None && depth == Depth::Middle;
+        let whole = room == Rect::FULL;
         if self.huge(depth) {
             let band = match self {
-                Place::Top => format!("across the top {}%", percent(first.h)),
-                Place::Bottom => format!("across the bottom {}%", percent(first.h)),
+                Place::Top if touches_top(first) => {
+                    format!("across the top {}% of the frame", percent(first.h))
+                }
+                Place::Bottom if touches_bottom(first) => {
+                    format!("across the bottom {}% of the frame", percent(first.h))
+                }
+                Place::Centre => format!(
+                    "across the middle of the frame, between {}% and {}% of its height",
+                    percent(first.y),
+                    percent(first.y + first.h)
+                ),
                 _ => format!(
-                    "across the middle of the frame, between {}% and {}% of its height,",
+                    "across the frame, between {}% and {}% of its height",
                     percent(first.y),
                     percent(first.y + first.h)
                 ),
             };
-            let band = band.trim_end_matches(',');
-            let of = if self == Place::Centre {
-                ""
-            } else {
-                " of the frame"
-            };
-            return format!("Keep a wide calm band {band}{of} for a giant title.");
+            return format!("Keep a wide calm band {band} for a giant title.");
         }
         match self {
             Place::Left | Place::Right => format!(
-                "Keep the {} {}% of the frame {}: the title goes there.",
-                if self == Place::Left { "left" } else { "right" },
-                percent(first.w),
+                "Keep {} {}: the title goes there.",
+                columns_phrase(first),
                 if beside {
                     format!("free of {n} and what surrounds it")
                 } else {
                     "calm".to_owned()
                 }
             ),
-            Place::Top => format!(
-                "Keep the top {}% of the frame calm: the title goes there.",
-                percent(first.h)
-            ),
-            Place::Bottom => format!(
-                "Keep the bottom {}% of the frame calm: the title goes there.",
-                percent(first.h)
+            Place::Top | Place::Bottom => format!(
+                "Keep {} calm: the title goes there.",
+                rows_phrase(first)
             ),
             Place::Centre => format!(
                 "Keep a band across the middle of the frame, between {}% and {}% of its height, simple: the title goes there.",
@@ -872,38 +902,68 @@ impl Place {
             ),
             Place::TopLeft | Place::TopRight | Place::BottomLeft | Place::BottomRight => {
                 let corner = self.corner().map(Corner::phrase).unwrap_or_default();
-                let edge = if first.y > 0.0 { "bottom" } else { "top" };
-                format!(
-                    "Keep the {corner} corner, {}% of the width and the {edge} {}% of the height, free for a small title.",
-                    percent(first.w),
-                    percent(first.h)
-                )
+                if whole {
+                    let edge = if first.y > 0.0 { "bottom" } else { "top" };
+                    format!(
+                        "Keep the {corner} corner, {}% of the width and the {edge} {}% of the height, free for a small title.",
+                        percent(first.w),
+                        percent(first.h)
+                    )
+                } else {
+                    format!(
+                        "Keep the {corner} corner of the part that is shown, {}% of the width and {}% of the height, free for a small title.",
+                        percent(first.w),
+                        percent(first.h)
+                    )
+                }
             }
             Place::Vertical => format!(
-                "Keep the {} {}% of the frame free for a vertical title running top to bottom.",
-                vertical_side(hero).word(),
-                percent(first.w)
+                "Keep {} free for a vertical title running top to bottom.",
+                columns_phrase(first)
             ),
             Place::Diagonal => "Keep a band rising diagonally from the lower left corner to the upper right corner simple: the title runs along it.".to_owned(),
             Place::Chaotic => "Keep the picture simple enough everywhere for the title's letters, scattered across the whole frame, to be read.".to_owned(),
-            Place::Poster => format!(
+            Place::Poster if whole => format!(
                 "Leave the top {}% and the bottom {}% of the frame to the lettering.",
                 percent(zones[0].h),
                 percent(zones[1].h)
+            ),
+            Place::Poster => format!(
+                "Leave {} and {} to the lettering.",
+                rows_phrase(zones[0]),
+                rows_phrase(zones[1])
             ),
         }
     }
 
     /// How the title is set there - the end of the lettering's sentence -
     /// with what it is to the subject at `depth`.
-    pub fn setting(self, hero: Column, subject: Subject, depth: Depth) -> String {
+    ///
+    /// A block beside the hero is aligned to its own side, unless the place
+    /// the cover goes out to says how its lines run (v0.255).
+    pub fn setting(
+        self,
+        hero: Column,
+        subject: Subject,
+        depth: Depth,
+        align: Option<TitleAlign>,
+    ) -> String {
+        let aligned = |own: &str| {
+            if align.is_some() {
+                String::new()
+            } else {
+                format!("{own}-aligned ")
+            }
+        };
         let place = match self {
-            Place::Left => {
-                "set as a tall left-aligned block in the left part of the frame".to_owned()
-            }
-            Place::Right => {
-                "set as a tall right-aligned block in the right part of the frame".to_owned()
-            }
+            Place::Left => format!(
+                "set as a tall {}block in the left part of the frame",
+                aligned("left")
+            ),
+            Place::Right => format!(
+                "set as a tall {}block in the right part of the frame",
+                aligned("right")
+            ),
             Place::Top | Place::Bottom | Place::Centre if self.huge(depth) => format!(
                 "set huge across the full width of the {} of the frame",
                 match self {
@@ -1155,8 +1215,50 @@ pub struct Rect {
 }
 
 impl Rect {
+    /// The whole frame, as shares of it.
+    pub const FULL: Rect = Rect::new(0.0, 0.0, 1.0, 1.0);
+
     const fn new(x: f64, y: f64, w: f64, h: f64) -> Self {
         Self { x, y, w, h }
+    }
+
+    /// The part of the frame a place shows, as shares of it: all of it but
+    /// what the place cuts off (v0.255).
+    pub fn shown(cut: Cut) -> Self {
+        let share = |percent: u8| f64::from(percent) / 100.0;
+        Self::new(
+            share(cut.left),
+            share(cut.top),
+            1.0 - share(cut.left) - share(cut.right),
+            1.0 - share(cut.top) - share(cut.bottom),
+        )
+    }
+
+    /// This rectangle, given as shares of the frame, put into `room` as if
+    /// `room` were the frame.
+    pub fn within(self, room: Rect) -> Self {
+        Self {
+            x: room.x + self.x * room.w,
+            y: room.y + self.y * room.h,
+            w: self.w * room.w,
+            h: self.h * room.h,
+        }
+    }
+
+    /// The strips of the frame outside `room`, the part shown: above it,
+    /// below it, and beside it between those.
+    fn around(room: Rect) -> Vec<Rect> {
+        let bottom = room.y + room.h;
+        let right = room.x + room.w;
+        [
+            Rect::new(0.0, 0.0, 1.0, room.y),
+            Rect::new(0.0, bottom, 1.0, 1.0 - bottom),
+            Rect::new(0.0, room.y, room.x, room.h),
+            Rect::new(right, room.y, 1.0 - right, room.h),
+        ]
+        .into_iter()
+        .filter(|strip| strip.w > EDGE && strip.h > EDGE)
+        .collect()
     }
 
     /// The same rectangle in a frame `width` by `height`.
@@ -1293,6 +1395,9 @@ pub struct Scheme {
     /// Where the mark goes when it sits in a corner - the same box the
     /// exported picture puts it in.
     pub mark: Option<Rect>,
+    /// What the place the cover goes out to cuts off or covers (v0.255):
+    /// strips along the edges, drawn over the picture.
+    pub cut: Vec<Rect>,
 }
 
 /// What a scheme is drawn for.
@@ -1312,6 +1417,9 @@ pub struct Drawing<'a> {
     pub mark: Option<Corner>,
     /// Where the heroes after the first stand (v0.254), in their order.
     pub beside: &'a [Spot],
+    /// The part of the frame the place shows (v0.255): the title and the
+    /// mark are kept inside it, and what is cut off is drawn so.
+    pub room: Rect,
 }
 
 /// The side of a mark's square against the shorter side of the frame, and
@@ -1321,7 +1429,10 @@ const MARK_MARGIN: f64 = 0.04;
 
 /// Where a mark goes in a frame of `shape`, as shares of its width and
 /// height - what the scheme draws and what an export composites.
-pub fn mark_box(shape: Shape, corner: Corner) -> Rect {
+///
+/// Inside `room`, the part of the frame the place shows (v0.255): a mark the
+/// feed cuts off is no mark.
+pub fn mark_box(shape: Shape, corner: Corner, room: Rect) -> Rect {
     let width = f64::from(shape.width);
     let height = f64::from(shape.height);
     let shorter = width.min(height);
@@ -1331,12 +1442,12 @@ pub fn mark_box(shape: Shape, corner: Corner) -> Rect {
         MARK_MARGIN * shorter / height,
     );
     let x = match corner {
-        Corner::TopLeft | Corner::BottomLeft => margin_x,
-        Corner::TopRight | Corner::BottomRight => 1.0 - margin_x - side_x,
+        Corner::TopLeft | Corner::BottomLeft => room.x + margin_x,
+        Corner::TopRight | Corner::BottomRight => room.x + room.w - margin_x - side_x,
     };
     let y = match corner {
-        Corner::TopLeft | Corner::TopRight => margin_y,
-        Corner::BottomLeft | Corner::BottomRight => 1.0 - margin_y - side_y,
+        Corner::TopLeft | Corner::TopRight => room.y + margin_y,
+        Corner::BottomLeft | Corner::BottomRight => room.y + room.h - margin_y - side_y,
     };
     Rect::new(round4(x), round4(y), round4(side_x), round4(side_y))
 }
@@ -1357,9 +1468,47 @@ pub struct Said<'a> {
     pub accent_line: Option<&'a str>,
     /// The accent is a disc behind the subject rather than a colour.
     pub disc: bool,
+    /// The part of the frame the place shows (v0.255): the title's part is
+    /// kept inside it.
+    pub room: Rect,
 }
 
 impl Framing {
+    /// This frame as the place the cover goes out to sets its title
+    /// (v0.255): the title moved into the place's band. Moved onto the rows
+    /// the hero stands in, a title beside the hero has no beside left: it
+    /// stands in front of them.
+    pub fn for_title(self, rules: &CoverTitle) -> Self {
+        let place = self.place.fit(rules.band.unwrap_or(TitleBand::Frame));
+        let depth = if place != self.place && self.depth == Depth::Middle && self.rows_meet(place) {
+            Depth::Front
+        } else {
+            self.depth
+        };
+        Self {
+            place,
+            depth,
+            ..self
+        }
+    }
+
+    /// Whether a title at `place` shares rows of the frame with the hero:
+    /// more than a twentieth of its height - a band that only grazes the top
+    /// of a small figure stays beside it.
+    fn rows_meet(&self, place: Place) -> bool {
+        const GRAZE: f64 = 0.05;
+        let share = self.size.share().min(1.0);
+        let (top, bottom) = match self.row {
+            Row::Top => (0.06, 0.06 + share),
+            Row::Middle => ((1.0 - share) / 2.0, (1.0 + share) / 2.0),
+            Row::Bottom => (1.0 - share, 1.0),
+        };
+        place
+            .zones(self.column, Depth::Middle)
+            .iter()
+            .any(|zone| (zone.y + zone.h).min(bottom) - zone.y.max(top) > GRAZE)
+    }
+
     /// The frame's paragraph: where the subject stands, how big, how much of
     /// it shows, how the frame is composed, what the accent is for, and - on
     /// a picture that keeps room for words - the part kept for them.
@@ -1408,7 +1557,7 @@ impl Framing {
         }
         if said.room_for_title {
             let depth = self.depth_for(subject);
-            out.push(self.place.space(self.column, subject, depth));
+            out.push(self.place.space(self.column, subject, depth, said.room));
             out.extend(depth.sentence(subject));
         }
         out.into_iter()
@@ -1482,7 +1631,7 @@ impl Framing {
         let depth = self.depth_for(drawing.subject);
         let zones: Vec<Rect> = if drawing.lettering {
             self.place
-                .zones(self.column, depth)
+                .zones_in(self.column, depth, drawing.room)
                 .into_iter()
                 .map(|zone| zone.scaled(width, height))
                 .collect()
@@ -1493,7 +1642,7 @@ impl Framing {
             self.place
                 .blocks(self.column, depth)
                 .into_iter()
-                .map(|block| block.scaled(width, height))
+                .map(|block| block.within(drawing.room).scaled(width, height))
                 .collect()
         } else {
             Vec::new()
@@ -1581,7 +1730,11 @@ impl Framing {
             zones,
             mark: drawing
                 .mark
-                .map(|corner| mark_box(drawing.shape, corner).scaled(width, height)),
+                .map(|corner| mark_box(drawing.shape, corner, drawing.room).scaled(width, height)),
+            cut: Rect::around(drawing.room)
+                .into_iter()
+                .map(|strip| strip.scaled(width, height))
+                .collect(),
         }
     }
 }
@@ -1717,6 +1870,49 @@ fn percent(share: f64) -> i64 {
     (share * 100.0).round() as i64
 }
 
+/// How near an edge a zone must be to be said by it.
+const EDGE: f64 = 1e-6;
+
+fn touches_top(zone: Rect) -> bool {
+    zone.y <= EDGE
+}
+
+fn touches_bottom(zone: Rect) -> bool {
+    zone.y + zone.h >= 1.0 - EDGE
+}
+
+/// A zone's rows in words: "the top 25% of the frame" where it starts at
+/// the top, "the bottom 25% of the frame" where it ends at the bottom, else
+/// where it starts and ends.
+fn rows_phrase(zone: Rect) -> String {
+    if touches_top(zone) {
+        format!("the top {}% of the frame", percent(zone.h))
+    } else if touches_bottom(zone) {
+        format!("the bottom {}% of the frame", percent(zone.h))
+    } else {
+        format!(
+            "a band between {}% and {}% of the frame's height",
+            percent(zone.y),
+            percent(zone.y + zone.h)
+        )
+    }
+}
+
+/// A zone's columns in words, as [`rows_phrase`] says its rows.
+fn columns_phrase(zone: Rect) -> String {
+    if zone.x <= EDGE {
+        format!("the left {}% of the frame", percent(zone.w))
+    } else if zone.x + zone.w >= 1.0 - EDGE {
+        format!("the right {}% of the frame", percent(zone.w))
+    } else {
+        format!(
+            "a column between {}% and {}% of the frame's width",
+            percent(zone.x),
+            percent(zone.x + zone.w)
+        )
+    }
+}
+
 fn round(value: f64) -> f64 {
     (value * 100.0).round() / 100.0
 }
@@ -1731,6 +1927,123 @@ mod tests {
 
     fn colours() -> Colours {
         Colours::on(Some("#EFEBE3"), Some("#FF2E63"))
+    }
+
+    /// A place sets the title in its band (v0.255): a place already in it is
+    /// kept, any other becomes the band's line; moved onto the hero's rows,
+    /// a title beside them stands in front of them.
+    #[test]
+    fn a_place_moves_the_title_into_its_band() {
+        assert_eq!(Place::Left.fit(TitleBand::Middle), Place::Centre);
+        assert_eq!(Place::TopRight.fit(TitleBand::Top), Place::TopRight);
+        assert_eq!(Place::TopRight.fit(TitleBand::Bottom), Place::Bottom);
+        assert_eq!(Place::Poster.fit(TitleBand::Bottom), Place::Bottom);
+        assert_eq!(Place::Diagonal.fit(TitleBand::Frame), Place::Diagonal);
+
+        let middle = |band| CoverTitle {
+            band: Some(band),
+            ..CoverTitle::default()
+        };
+        let emblem = Layout::EmblemRight.defaults();
+        let set = emblem.for_title(&middle(TitleBand::Middle));
+        assert_eq!((set.place, set.depth), (Place::Centre, Depth::Front));
+        assert_eq!(
+            emblem.for_title(&middle(TitleBand::Frame)),
+            emblem,
+            "the frame's own band changes nothing"
+        );
+        // A huge band behind the hero stays behind them.
+        let poster = Layout::Poster.defaults();
+        assert_eq!(poster.depth, Depth::Back);
+        assert_eq!(
+            poster.for_title(&middle(TitleBand::Middle)).depth,
+            Depth::Back
+        );
+        // A band that only grazes a small figure's head stays beside it.
+        let low = Framing {
+            row: Row::Bottom,
+            size: Size::Small,
+            ..emblem
+        };
+        let set = low.for_title(&middle(TitleBand::Middle));
+        assert_eq!((set.place, set.depth), (Place::Centre, Depth::Middle));
+        // Small and up top, the hero leaves the bottom band to the title.
+        let small = Framing {
+            row: Row::Top,
+            size: Size::Small,
+            ..emblem
+        };
+        let set = small.for_title(&middle(TitleBand::Bottom));
+        assert_eq!((set.place, set.depth), (Place::Bottom, Depth::Middle));
+    }
+
+    /// Inside what a place shows (v0.255), the title's part is said by where
+    /// it starts and ends, the mark sits in the shown corner, and the scheme
+    /// draws what is cut off; with nothing cut off every sentence is as
+    /// before.
+    #[test]
+    fn the_title_and_the_mark_keep_inside_what_a_place_shows() {
+        let room = Rect::shown(Cut {
+            top: 10,
+            bottom: 20,
+            left: 5,
+            right: 0,
+        });
+        let say = |place: Place, room: Rect| {
+            place.space(Column::Right, Subject::Person, Depth::Middle, room)
+        };
+        assert_eq!(
+            say(Place::Top, Rect::FULL),
+            "Keep the top 25% of the frame calm: the title goes there."
+        );
+        assert_eq!(
+            say(Place::Top, room),
+            "Keep a band between 10% and 28% of the frame's height calm: the title goes there."
+        );
+        assert_eq!(
+            say(Place::Left, room),
+            "Keep a column between 5% and 43% of the frame's width free of the hero and what surrounds it: the title goes there."
+        );
+        assert_eq!(
+            say(Place::Right, room),
+            "Keep the right 38% of the frame free of the hero and what surrounds it: the title goes there.",
+            "a zone on an edge nothing cuts off is still said by it"
+        );
+        assert!(say(Place::BottomLeft, room).contains("corner of the part that is shown"));
+        assert_eq!(
+            say(Place::Poster, Rect::FULL),
+            "Leave the top 25% and the bottom 20% of the frame to the lettering."
+        );
+
+        let tall = Shape {
+            width: 9,
+            height: 16,
+        };
+        let mark = mark_box(tall, Corner::TopRight, room);
+        assert!(mark.y >= 0.1 && mark.x + mark.w <= 1.0);
+        let low = mark_box(tall, Corner::BottomLeft, room);
+        assert!(low.y + low.h <= 0.8 && low.x >= 0.05);
+
+        let framing = Layout::CloseUp.defaults().for_title(&CoverTitle {
+            band: Some(TitleBand::Middle),
+            ..CoverTitle::default()
+        });
+        let colours = colours();
+        let scheme = framing.scheme(Drawing {
+            shape: tall,
+            lettering: true,
+            colours: &colours,
+            subject: Subject::Person,
+            disc: false,
+            mark: Some(Corner::TopRight),
+            beside: &[],
+            room,
+        });
+        let width = tall.scheme_width();
+        let shown = room.scaled(width, SCHEME_HEIGHT);
+        assert_eq!(scheme.cut.len(), 3, "the top, the bottom and the left");
+        assert!(scheme.zones.iter().all(|zone| shown.holds(zone)));
+        assert!(shown.holds(&scheme.mark.unwrap()));
     }
 
     #[test]
@@ -1875,7 +2188,7 @@ mod tests {
     fn a_mark_sits_in_its_corner_inside_the_frame() {
         for shape in ["16:9", "9:16", "1:1"].map(|raw| Shape::parse(raw).unwrap()) {
             for corner in Corner::ALL {
-                let mark = mark_box(shape, corner);
+                let mark = mark_box(shape, corner, Rect::FULL);
                 assert!(
                     Rect::new(0.0, 0.0, 1.0, 1.0).holds(&mark),
                     "{corner:?} {mark:?}"
@@ -1912,6 +2225,7 @@ mod tests {
             disc: true,
             mark: None,
             beside: &[],
+            room: Rect::FULL,
         });
         assert!(scheme.zones.is_empty());
         assert!(
@@ -1932,6 +2246,7 @@ mod tests {
                 accent: None,
                 accent_line: None,
                 disc: false,
+                room: Rect::FULL,
             })
         };
         assert!(!said(false).contains("title"));
@@ -1966,6 +2281,7 @@ mod tests {
                 disc: false,
                 mark: None,
                 beside,
+                room: Rect::FULL,
             })
         };
         let alone = drawn(Subject::Person, &[]);

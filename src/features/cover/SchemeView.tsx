@@ -158,6 +158,24 @@ function Drawing({ scheme, label, className, mark, decorative }: Omit<Props, 'fi
               return <path key={index} d={shape.d} fill={paint} opacity={opacity} />
           }
         })}
+        {/* What the place the cover goes out to cuts off or covers
+            (v0.255): dimmed over the picture, its edge dashed. */}
+        {scheme.cut.map((strip, index) => (
+          <rect
+            key={`cut-${index}`}
+            data-cut
+            x={strip.x}
+            y={strip.y}
+            width={strip.w}
+            height={strip.h}
+            fill={scheme.colours.ink}
+            fillOpacity={0.45}
+            stroke={scheme.colours.background}
+            strokeOpacity={0.7}
+            strokeWidth={0.4}
+            strokeDasharray="1.5 1"
+          />
+        ))}
         <rect
           x={0.5}
           y={0.5}

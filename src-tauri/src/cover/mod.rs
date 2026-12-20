@@ -672,36 +672,48 @@ impl Cover {
     /// or a third no one else stands in, beside the first as the frame
     /// places it - in the middle of a picture with no frame.
     pub fn spots(&self, heroes: &[&Hero]) -> Vec<Spot> {
-        let (column, row, open) = self.room();
-        // What is said is kept first; the rest are fitted around it.
-        let mut taken: Vec<Spot> = heroes.iter().skip(1).filter_map(|hero| hero.spot).collect();
-        heroes
-            .iter()
-            .skip(1)
-            .map(|hero| {
-                hero.spot.unwrap_or_else(|| {
-                    let spot = Spot::free(column, row, &open, &taken);
-                    taken.push(spot);
-                    spot
-                })
-            })
-            .collect()
+        spots_in(self.framing, heroes)
     }
 
     /// Where the first hero stands and the thirds the frame leaves open
     /// beside them; with no frame, the centre, both sides open.
     pub(crate) fn room(&self) -> (Column, Row, Vec<Column>) {
-        self.framing.map_or_else(
-            || {
-                (
-                    Column::Centre,
-                    Row::Middle,
-                    vec![Column::Left, Column::Right],
-                )
-            },
-            |framing| (framing.column, framing.row, framing.open_thirds()),
-        )
+        room_of(self.framing)
     }
+}
+
+/// Where the heroes after the first stand in `framing` - the cover's, or
+/// the cover's as a place sets its title (v0.255): what is said is kept
+/// first; the rest are fitted around it.
+pub(crate) fn spots_in(framing: Option<Framing>, heroes: &[&Hero]) -> Vec<Spot> {
+    let (column, row, open) = room_of(framing);
+    let mut taken: Vec<Spot> = heroes.iter().skip(1).filter_map(|hero| hero.spot).collect();
+    heroes
+        .iter()
+        .skip(1)
+        .map(|hero| {
+            hero.spot.unwrap_or_else(|| {
+                let spot = Spot::free(column, row, &open, &taken);
+                taken.push(spot);
+                spot
+            })
+        })
+        .collect()
+}
+
+/// Where the first hero stands in `framing` and the thirds it leaves open
+/// beside them; with no frame, the centre, both sides open.
+fn room_of(framing: Option<Framing>) -> (Column, Row, Vec<Column>) {
+    framing.map_or_else(
+        || {
+            (
+                Column::Centre,
+                Row::Middle,
+                vec![Column::Left, Column::Right],
+            )
+        },
+        |framing| (framing.column, framing.row, framing.open_thirds()),
+    )
 }
 
 /// Refuse layers or movements that name what is not there or a brick of the
