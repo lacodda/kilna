@@ -3,12 +3,14 @@
 
 use std::collections::BTreeSet;
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
+use crate::assistant::apply;
 use crate::assistant::proposal::{self, PackagedVersion, Proposal};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work, lean, required};
 use crate::mcp::deliver::deliver;
+use crate::speech::Speech;
 use crate::work;
 use crate::{profile, release};
 
@@ -611,7 +613,8 @@ pub(super) fn propose_batch_prompts(call: &Call) -> Result<String> {
     Ok(said)
 }
 
-/// `propose_release`: what one release goes out under, field by field.
+/// `propose_release`: what one release goes out under, field by field - a
+/// field said empty is cleared (v0.250) - and when it goes out.
 pub(super) fn propose_release(call: &Call) -> Result<String> {
     let Call {
         conn,
@@ -627,18 +630,20 @@ pub(super) fn propose_release(call: &Call) -> Result<String> {
         Error::refused("mcp.workHasNoRelease").param("title", found.title.clone())
     })?;
     let declared = crate::release_meta::declared(conn, &chosen.id)?;
-    let raw = args
-        .get("fields")
-        .cloned()
-        .ok_or_else(|| Error::refused("mcp.missingArg").param("key", "fields"))?;
     let known = declared
         .iter()
         .map(|field| field.key.as_str())
         .collect::<Vec<_>>()
         .join(", ");
+    let slot = slot_of(args, &chosen, &found.title)?;
+    let raw = args.get("fields").filter(|raw| !raw.is_null());
+    if raw.is_none() && slot.is_none() && !SLOT_ARGUMENTS.iter().any(|key| args.contains_key(*key))
+    {
+        return Err(Error::refused("mcp.missingArg").param("key", "fields"));
+    }
     // None of them its kind's: the ones it has, rather than "nothing was
     // filled" (v0.238) - `name` for `title` is found in one call.
-    if let Some(given) = raw.as_object()
+    if let Some(given) = raw.and_then(Value::as_object)
         && !given.is_empty()
         && !given
             .keys()
@@ -653,45 +658,121 @@ pub(super) fn propose_release(call: &Call) -> Result<String> {
             )
             .param("known", known));
     }
-    let proposal = proposal::release_from_value(&json!({ "fields": raw }), &chosen.id, &declared)
-        .map_err(|why| Error::refused("mcp.releaseFieldsUnread").param("why", why))?;
-    let proposal = crate::release_meta::public(conn, proposal)?;
-    let Proposal::Release {
-        fields, unknown, ..
-    } = &proposal
-    else {
+    let (mut fields, unknown) = match raw {
+        Some(raw) => proposal::release_words(raw, &declared, true)
+            .map_err(|why| Error::refused("mcp.releaseFieldsUnread").param("why", why))?,
+        None => (Map::new(), Vec::new()),
+    };
+    // What already stands as said is no change, as a package's is none: a
+    // field cleared that was empty, a text proposed word for word.
+    fields.retain(|key, said| {
+        let stands = chosen
+            .meta
+            .get(key)
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        said.as_str().unwrap_or_default() != stands.trim()
+    });
+    if fields.is_empty() && slot.is_none() {
+        return Err(Error::refused("mcp.nothingToChange").param("title", found.title.clone()));
+    }
+    let proposal = crate::release_meta::public(
+        conn,
+        Proposal::Release {
+            release_id: chosen.id.clone(),
+            fields,
+            unknown: unknown.clone(),
+            slot: slot.clone(),
+        },
+    )?;
+    let Proposal::Release { fields, .. } = &proposal else {
         return Err(Error::Internal(
             "a release proposal read as something else".into(),
         ));
     };
-    let mut body = String::new();
-    for field in &declared {
-        if let Some(text) = fields.get(&field.key).and_then(Value::as_str) {
-            body.push_str(&format!("**{}**\n\n{text}\n\n", field.label));
-        }
+    let body = apply::render_release(fields, slot.as_ref(), &declared, Speech::ENGLISH);
+    let cleared: Vec<&str> = declared
+        .iter()
+        .filter(|field| fields.get(&field.key).and_then(Value::as_str) == Some(""))
+        .map(|field| field.key.as_str())
+        .collect();
+    let mut parts = Vec::new();
+    let written = fields.len() - cleared.len();
+    if written > 0 {
+        parts.push(format!(
+            "{written} field{}",
+            if written == 1 { "" } else { "s" }
+        ));
     }
-    let taken = fields.len();
-    let left: Vec<String> = unknown.clone();
+    if !cleared.is_empty() {
+        parts.push(format!("clearing {}", cleared.join(", ")));
+    }
+    if let Some(slot) = &slot {
+        parts.push(format!(
+            "going out {}",
+            apply::said_slot(&slot.becomes, Speech::ENGLISH)
+        ));
+    }
+    let parts = parts.join(", ");
     deliver(
         conn,
         &profile.id,
         session,
         Some(&found),
         proposal,
-        body.trim_end(),
+        &body,
         arg(args, "note"),
     )?;
     let mut said = format!(
-        "Proposed {taken} field{} for the {} release of “{}”; it waits in the chat on the work, each field beside what is written now.",
-        if taken == 1 { "" } else { "s" },
-        chosen.kind,
-        found.title
+        "Proposed for the {} release of “{}”: {parts}; it waits in the chat on the work, each thing beside what stands now.",
+        chosen.kind, found.title
     );
-    if !left.is_empty() {
+    if !unknown.is_empty() {
         said.push_str(&format!(
             " Left out, as the kind of release has no such field: {}; its fields are {known}.",
-            left.join(", ")
+            unknown.join(", ")
         ));
     }
     Ok(said)
+}
+
+/// The arguments of `propose_release` that say when it goes out.
+const SLOT_ARGUMENTS: [&str; 3] = ["scheduled_at", "scheduled_time", "time_zone"];
+
+/// When a release would go out, as a call says it over when it does (v0.250):
+/// none when it says nothing of it, or just what is booked. A part left out
+/// stays; null takes it off. The day of a release that is out is a fact, and
+/// `record_release` is what sets that right.
+fn slot_of(
+    args: &Map<String, Value>,
+    chosen: &release::Release,
+    title: &str,
+) -> Result<Option<proposal::ProposedSlot>> {
+    let was = release::ReleaseSlot::of(chosen);
+    let said = |key: &str, stands: &Option<String>| -> Result<Option<String>> {
+        match args.get(key) {
+            None => Ok(stands.clone()),
+            Some(Value::Null) => Ok(None),
+            Some(Value::String(text)) => {
+                let text = text.trim();
+                Ok((!text.is_empty()).then(|| text.to_owned()))
+            }
+            Some(_) => Err(Error::refused("mcp.badProperty")
+                .param("key", key)
+                .param("shape", "`\"...\"` | `null`")),
+        }
+    };
+    let becomes = release::ReleaseSlot {
+        day: said("scheduled_at", &was.day)?,
+        time: said("scheduled_time", &was.time)?,
+        zone: said("time_zone", &was.zone)?,
+    };
+    if becomes == was {
+        return Ok(None);
+    }
+    if chosen.status == release::RELEASED {
+        return Err(Error::refused("release.slotAfterOut").param("title", title));
+    }
+    becomes.check()?;
+    Ok(Some(proposal::ProposedSlot { was, becomes }))
 }

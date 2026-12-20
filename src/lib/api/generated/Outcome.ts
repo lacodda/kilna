@@ -112,4 +112,8 @@ cuts?: Array<string>,
  * The changes of the profile that were kept, by their place in the
  * proposal (v0.187, ADR 0107).
  */
-profile_changes?: Array<number>, };
+profile_changes?: Array<number>, 
+/**
+ * The works sent to the trash, by trash entry (v0.250).
+ */
+discarded?: Array<string>, };

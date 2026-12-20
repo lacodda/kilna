@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::assistant::prompt;
-use crate::assistant::proposal::Proposal;
+use crate::assistant::proposal::{Proposal, ProposedSlot};
 use crate::error::{Error, Result};
 use crate::profile::config::{Label, ReleaseField, ReleaseFieldType};
 use crate::release;
@@ -481,6 +481,7 @@ pub fn public(conn: &Connection, proposal: Proposal) -> Result<Proposal> {
         release_id,
         fields,
         unknown,
+        slot,
     } = proposal
     else {
         return Ok(proposal);
@@ -499,6 +500,7 @@ pub fn public(conn: &Connection, proposal: Proposal) -> Result<Proposal> {
         release_id,
         fields,
         unknown,
+        slot,
     })
 }
 
@@ -608,6 +610,11 @@ pub struct ReleaseProposal {
     pub created_at: String,
     /// The fields it would change, each beside what is written now.
     pub fields: Vec<ProposedField>,
+    /// When it would go out, beside when it is booked for now (v0.250); none
+    /// when it says nothing of it, or it is booked so already.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub slot: Option<ProposedSlot>,
 }
 
 /// One field of a waiting proposal.
@@ -650,7 +657,9 @@ pub fn pending(conn: &Connection, release_id: &str) -> Result<Vec<ReleaseProposa
             continue;
         }
         let Ok(crate::assistant::proposal::Proposal::Release {
-            fields: proposed, ..
+            fields: proposed,
+            slot,
+            ..
         }) = crate::actions::proposal::stored_proposal(&message.meta)
         else {
             continue;
@@ -682,7 +691,8 @@ pub fn pending(conn: &Connection, release_id: &str) -> Result<Vec<ReleaseProposa
                 })
             })
             .collect();
-        if changes.is_empty() {
+        let slot = slot.and_then(|slot| still_moves(&release, &slot));
+        if changes.is_empty() && slot.is_none() {
             continue;
         }
         found.push(ReleaseProposal {
@@ -695,9 +705,27 @@ pub fn pending(conn: &Connection, release_id: &str) -> Result<Vec<ReleaseProposa
                 .map(str::to_owned),
             created_at: message.created_at.clone(),
             fields: changes,
+            slot,
         });
     }
     Ok(found)
+}
+
+/// A proposed slot against the one `release` holds now: what it changes laid
+/// over what stands, or none when nothing of it is left to change - booked so
+/// since, or out, with no slot to move.
+fn still_moves(release: &release::Release, slot: &ProposedSlot) -> Option<ProposedSlot> {
+    if release.status == release::RELEASED {
+        return None;
+    }
+    let was = release::ReleaseSlot::of(release);
+    let said = slot.becomes.over(&slot.was);
+    let becomes = release::ReleaseSlot {
+        day: said.scheduled_at.unwrap_or_else(|| was.day.clone()),
+        time: said.scheduled_time.unwrap_or_else(|| was.time.clone()),
+        zone: said.time_zone.unwrap_or_else(|| was.zone.clone()),
+    };
+    (becomes != was).then_some(ProposedSlot { was, becomes })
 }
 
 /// The fields a release's kind declares, whatever is written in them.
@@ -924,6 +952,7 @@ mod tests {
             release_id: release_id.to_owned(),
             fields: fields.as_object().cloned().unwrap(),
             unknown: Vec::new(),
+            slot: None,
         };
         let mut meta = Map::new();
         meta.insert("proposal".into(), serde_json::to_value(&proposal).unwrap());

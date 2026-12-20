@@ -1,16 +1,20 @@
 //! What a package changes about a work that is there (v0.185, ADR 0105): its
-//! title, marks, tags, stage, vibe, star, status, pinned tier, collection and
-//! the version that stands for a role - each said as it is and as it would
+//! title, marks, tags, stage, vibe, star, status, pinned tier, collection,
+//! the version that stands for a role, the picture that is its cover and the
+//! stretches it is cut from (v0.250) - each said as it is and as it would
 //! become, read and kept one by one.
 //!
 //! An agent read these and could not touch them: a mark meant a script
 //! driving the window, twelve songs meant twelve of those. Each change here is
 //! the edit a hand makes on the card, so an undo takes it back like one.
 
+use std::path::Path;
+
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use super::proposal::PackagedCut;
 use crate::error::{Error, Reason, Result};
 use crate::profile::config::{Derive, ProfileConfig, STOPS};
 use crate::speech::Speech;
@@ -110,6 +114,37 @@ pub enum PropertyChange {
         was: Option<Revision>,
         becomes: Revision,
     },
+    /// A picture the work has - attached to it, or lying in its folder - as
+    /// its cover; the cover it replaces is a candidate again (v0.250).
+    Cover {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        was: Option<CoverFile>,
+        becomes: CoverFile,
+    },
+    /// One stretch the work is cut from: an end moved, or its label (v0.250).
+    Cut {
+        id: String,
+        /// Where it stands in the splice, from 1.
+        number: usize,
+        was: PackagedCut,
+        becomes: PackagedCut,
+    },
+    /// The whole splice: these stretches, in this order, in place of the ones
+    /// it has (v0.250).
+    Cuts {
+        was: Vec<PackagedCut>,
+        becomes: Vec<PackagedCut>,
+    },
+}
+
+/// A picture as a person knows it, and where it lies.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+pub struct CoverFile {
+    /// Its place inside the work's folder, `/` between the steps; for a copy
+    /// kilna keeps elsewhere, the name it arrived under.
+    pub name: String,
+    pub path: String,
 }
 
 /// A tier held by hand, and why.
@@ -151,12 +186,14 @@ impl PropertyChange {
             Self::Collection { .. } => "collection",
             Self::Plan { .. } => "plan",
             Self::Current { .. } => "current",
+            Self::Cover { .. } => "cover",
+            Self::Cut { .. } | Self::Cuts { .. } => "cuts",
         }
     }
 }
 
 /// The arguments of `propose_work` that change a work's properties.
-pub const ARGUMENTS: [&str; 10] = [
+pub const ARGUMENTS: [&str; 12] = [
     "marks",
     "tags",
     "stage",
@@ -167,6 +204,8 @@ pub const ARGUMENTS: [&str; 10] = [
     "collection",
     "plan",
     "current",
+    "cover",
+    "cuts",
 ];
 
 /// What an agent said about a work's properties, read against the work as
@@ -449,7 +488,204 @@ pub fn read(
             skip(outcome, &mut changes)?;
         }
     }
+    if let Some(raw) = args.get("cover").filter(|raw| !raw.is_null()) {
+        if fresh {
+            return Err(Error::refused("mcp.propertyNeedsWork").param("key", "cover"));
+        }
+        let said = raw.as_str().map(str::trim).unwrap_or_default();
+        if said.is_empty() {
+            return Err(Error::refused("mcp.badProperty")
+                .param("key", "cover")
+                .param("shape", "`\"<file>\"`"));
+        }
+        skip(cover_of(conn, config, work, said), &mut changes)?;
+    }
     Ok((changes, left_out))
+}
+
+/// One file a work has, attached to it or lying in its folder, with the ways
+/// it can be named.
+struct Known {
+    file: CoverFile,
+    /// The id it is attached by; none for one that only lies in the folder.
+    asset_id: Option<String>,
+    /// What it was called before kilna filed it.
+    original: Option<String>,
+    picture: bool,
+    cover: bool,
+}
+
+/// Every file `work` has: the attached ones, then the ones only lying in its
+/// folder.
+fn files_of(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<Vec<Known>> {
+    let located = crate::folder::of_work(conn, config, work)?;
+    let folder = (located.state == crate::folder::FolderState::Found)
+        .then_some(located.path.as_deref())
+        .flatten()
+        .map(Path::new);
+    let mut known: Vec<Known> = crate::asset::for_work(conn, &work.id)?
+        .into_iter()
+        .map(|asset| Known {
+            file: CoverFile {
+                name: name_of(
+                    folder,
+                    Path::new(&asset.path),
+                    asset.original_name.as_deref(),
+                ),
+                path: asset.path.clone(),
+            },
+            picture: crate::asset::is_picture(&asset),
+            cover: asset.kind == crate::asset::COVER,
+            original: asset.original_name,
+            asset_id: Some(asset.id),
+        })
+        .collect();
+    known.extend(located.files.into_iter().map(|lying| Known {
+        picture: crate::asset::is_picture_name(&lying.path),
+        file: CoverFile {
+            name: lying.relative,
+            path: lying.path,
+        },
+        asset_id: None,
+        original: None,
+        cover: false,
+    }));
+    Ok(known)
+}
+
+/// A picture a work has, as an agent names one for its cover (v0.250).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct NamedPicture {
+    pub name: String,
+    /// What it is attached by, when it is: two copies kilna keeps may have
+    /// arrived under one name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// Whether it is the cover now.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub cover: bool,
+}
+
+/// The pictures a work has, the cover first and the rest by name.
+pub fn pictures_of(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+) -> Result<Vec<NamedPicture>> {
+    let mut pictures: Vec<NamedPicture> = files_of(conn, config, work)?
+        .into_iter()
+        .filter(|known| known.picture)
+        .map(|known| NamedPicture {
+            name: known.file.name,
+            id: known.asset_id,
+            cover: known.cover,
+        })
+        .collect();
+    pictures.sort_by(|a, b| (!a.cover, &a.name).cmp(&(!b.cover, &b.name)));
+    Ok(pictures)
+}
+
+/// The picture an agent said should be the work's cover, against the one
+/// that is. Said exactly - an attached file's id, a whole path, a place
+/// inside the work's folder - it is that one; said by a bare name, it is the
+/// only file of the work so called, and two of them are left out rather than
+/// guessed between.
+fn cover_of(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+    said: &str,
+) -> Result<Option<PropertyChange>> {
+    let files = files_of(conn, config, work)?;
+    let place = said.replace('\\', "/");
+    let exact = files.iter().find(|known| {
+        known.asset_id.as_deref() == Some(said)
+            || crate::folder::same_place(Path::new(&known.file.path), Path::new(said))
+            || (place.contains('/') && known.file.name.eq_ignore_ascii_case(&place))
+    });
+    let chosen = match exact {
+        Some(known) => known,
+        None => {
+            let mut called = files.iter().filter(|known| {
+                let own = Path::new(&known.file.path)
+                    .file_name()
+                    .map(|name| name.to_string_lossy());
+                own.is_some_and(|name| name.eq_ignore_ascii_case(said))
+                    || known
+                        .original
+                        .as_deref()
+                        .is_some_and(|name| name.eq_ignore_ascii_case(said))
+            });
+            match (called.next(), called.count()) {
+                (Some(known), 0) => known,
+                (Some(_), more) => {
+                    return Err(Error::refused("property.ambiguousCover")
+                        .param("cover", said)
+                        .param("count", more + 1));
+                }
+                (None, _) => {
+                    return Err(Error::refused("property.unknownCover").param("cover", said));
+                }
+            }
+        }
+    };
+    if !chosen.picture {
+        return Err(Error::refused("property.coverNotPicture").param("cover", said));
+    }
+    let was = files
+        .iter()
+        .find(|known| known.cover)
+        .map(|known| known.file.clone());
+    let becomes = chosen.file.clone();
+    Ok((was.as_ref() != Some(&becomes)).then_some(PropertyChange::Cover { was, becomes }))
+}
+
+/// What a file of a work is called: its place inside the work's folder, `/`
+/// between the steps; a copy kilna keeps elsewhere by the name it arrived
+/// under, since the one it is kept under is an id.
+fn name_of(folder: Option<&Path>, path: &Path, original: Option<&str>) -> String {
+    let inside = folder
+        .and_then(|folder| path.strip_prefix(folder).ok())
+        .map(|inside| {
+            inside
+                .iter()
+                .map(|step| step.to_string_lossy())
+                .collect::<Vec<_>>()
+                .join("/")
+        })
+        .filter(|inside| !inside.is_empty());
+    inside
+        .or_else(|| original.map(str::to_owned))
+        .unwrap_or_else(|| {
+            path.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        })
+}
+
+/// A stretch the work is cut from, as a package says one.
+pub fn stretch(cut: &crate::cut::Cut) -> PackagedCut {
+    PackagedCut {
+        source_id: cut.source_id.clone(),
+        source_title: cut.source_title.clone(),
+        starts_at: cut.starts_at,
+        ends_at: cut.ends_at,
+        label: cut.label.clone(),
+    }
+}
+
+/// Whether a stretch can be cut from a work made from `sources`: of one of
+/// them, still there, and within it as far as its length is known.
+pub fn check_stretch(conn: &Connection, sources: &[String], cut: &PackagedCut) -> Result<()> {
+    if !sources.contains(&cut.source_id) {
+        return Err(
+            Error::refused("proposal.cutNotFromSource").param("title", cut.source_title.clone())
+        );
+    }
+    match crate::work::get(conn, &cut.source_id)? {
+        Some(source) => crate::cut::check(&source, cut.starts_at, cut.ends_at),
+        None => Err(Error::refused("proposal.sourceGone").param("title", cut.source_title.clone())),
+    }
 }
 
 /// The day a work's slot in the plan stands on, while it is open: a slot
@@ -748,6 +984,29 @@ pub fn check(
                     .param("role", role.clone())),
             }
         }
+        PropertyChange::Cover { becomes, .. } if !Path::new(&becomes.path).is_file() => {
+            Err(Error::refused("property.coverGone").param("cover", becomes.name.clone()))
+        }
+        PropertyChange::Cut {
+            id,
+            number,
+            becomes,
+            ..
+        } => match crate::cut::get(conn, id)? {
+            Some(cut) if cut.work_id == work.id => {
+                check_stretch(conn, std::slice::from_ref(&cut.source_id), becomes)
+            }
+            _ => Err(Error::refused("property.cutGone").param("cut", *number)),
+        },
+        PropertyChange::Cuts { becomes, .. } => {
+            let sources: Vec<String> = crate::link::sources(conn, &work.id)?
+                .into_iter()
+                .map(|link| link.source_id)
+                .collect();
+            becomes
+                .iter()
+                .try_for_each(|cut| check_stretch(conn, &sources, cut))
+        }
         _ => Ok(()),
     }
 }
@@ -899,11 +1158,45 @@ pub fn render(
                     revision(becomes)
                 )
             }
+            PropertyChange::Cover { was, becomes } => format!(
+                "{} → {}",
+                was.as_ref().map_or(none.clone(), |file| file.name.clone()),
+                becomes.name
+            ),
+            PropertyChange::Cut {
+                number,
+                was,
+                becomes,
+                ..
+            } => format!("{number}: {} → {}", span(was), span(becomes)),
+            PropertyChange::Cuts { was, becomes } => {
+                let all = |cuts: &[PackagedCut]| {
+                    if cuts.is_empty() {
+                        none.clone()
+                    } else {
+                        cuts.iter().map(span).collect::<Vec<_>>().join(", ")
+                    }
+                };
+                format!("{} → {}", all(was), all(becomes))
+            }
         };
         out.push_str(&format!("- **{label}:** {line}\n"));
     }
     out.push('\n');
     out
+}
+
+/// A stretch in a line: its seconds, and what it is called.
+fn span(cut: &PackagedCut) -> String {
+    let seconds = format!(
+        "{}-{}",
+        crate::scene::timecode(cut.starts_at),
+        crate::scene::timecode(cut.ends_at)
+    );
+    match &cut.label {
+        Some(label) => format!("{seconds} · {label}"),
+        None => seconds,
+    }
 }
 
 /// The word a change is called by in the message: a literal per property,
@@ -921,5 +1214,8 @@ fn label_key(change: &PropertyChange) -> &'static str {
         PropertyChange::Collection { .. } => "proposalBody.property.collection",
         PropertyChange::Plan { .. } => "proposalBody.property.plan",
         PropertyChange::Current { .. } => "proposalBody.property.current",
+        PropertyChange::Cover { .. } => "proposalBody.property.cover",
+        PropertyChange::Cut { .. } => "proposalBody.property.cut",
+        PropertyChange::Cuts { .. } => "proposalBody.property.cuts",
     }
 }

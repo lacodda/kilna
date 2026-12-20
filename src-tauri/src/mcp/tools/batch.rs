@@ -303,14 +303,7 @@ fn render(items: &[BatchedProposal]) -> String {
     let mut out = String::new();
     for (index, item) in items.iter().enumerate() {
         let on = item.work_title.as_deref().unwrap_or("-");
-        // The first line that says something: a heading only names a part.
-        let first = item
-            .body
-            .lines()
-            .map(str::trim)
-            .find(|line| !line.is_empty() && !line.starts_with('#'))
-            .unwrap_or_default();
-        let first: String = first.chars().take(120).collect();
+        let first: String = gist(&item.body).chars().take(120).collect();
         out.push_str(&format!("{}. {} - {on}", index + 1, item.tool));
         if !first.is_empty() {
             out.push_str(&format!(": {first}"));
@@ -318,4 +311,38 @@ fn render(items: &[BatchedProposal]) -> String {
         out.push('\n');
     }
     out.trim_end().to_owned()
+}
+
+/// What an item says in a line: the first one with words in it, since a
+/// heading only names a part. A body that goes field by field - the words of
+/// a release - says each field with what becomes of it: a name alone says
+/// that something changes, and not what (v0.250).
+fn gist(body: &str) -> String {
+    let name_of = |line: &str| -> Option<String> {
+        let inside = line.strip_prefix("**")?.strip_suffix("**")?;
+        (!inside.is_empty() && !inside.contains('*')).then(|| inside.to_owned())
+    };
+    let lines: Vec<&str> = body
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .collect();
+    let Some(first) = lines.first() else {
+        return String::new();
+    };
+    if name_of(first).is_none() {
+        return (*first).to_owned();
+    }
+    let said: Vec<String> = lines
+        .iter()
+        .enumerate()
+        .filter_map(|(index, line)| {
+            let name = name_of(line)?;
+            Some(match lines.get(index + 1) {
+                Some(value) if name_of(value).is_none() => format!("{name}: {value}"),
+                _ => name,
+            })
+        })
+        .collect();
+    said.join(" · ")
 }

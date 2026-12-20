@@ -847,8 +847,12 @@ pub fn shown_name(asset: &Asset) -> String {
 /// Whether a file is a picture by the ending of the name it arrived under,
 /// or the one it is stored as: what a cover can be.
 pub fn is_picture(asset: &Asset) -> bool {
-    let named = asset.original_name.as_deref().unwrap_or(&asset.path);
-    Path::new(named)
+    is_picture_name(asset.original_name.as_deref().unwrap_or(&asset.path))
+}
+
+/// Whether a file of this name is a picture, by its ending.
+pub fn is_picture_name(name: &str) -> bool {
+    Path::new(name)
         .extension()
         .and_then(|ending| ending.to_str())
         .is_some_and(|ending| {

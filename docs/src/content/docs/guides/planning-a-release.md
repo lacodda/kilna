@@ -1043,7 +1043,11 @@ A clip, an audio release or a short made with
 while it is writing.
 
 An agent working through [MCP](/kilna/reference/mcp/) proposes the same way
-(`propose_release`), and fills nothing: its fields all wait for you.
+(`propose_release`), and fills nothing: its fields all wait for you. Since
+v0.250 it may also propose a field empty - the card says _cleared_ - and when
+the release goes out: its day, hour and time zone stand above the fields as
+one thing to take or leave. A day you moved after the proposal was made stays
+yours; only what it says of the slot is written.
 
 ### A character count, not a limit
 

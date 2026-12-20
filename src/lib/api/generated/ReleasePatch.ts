@@ -6,4 +6,9 @@ export type ReleasePatch = { kind?: string | null, status?: string | null, sched
 /**
  * None for one open to everyone again.
  */
-availability?: ReleaseAvailability | null | null, };
+availability?: ReleaseAvailability | null | null, 
+/**
+ * The day a release that is out went out on, said right: `YYYY-MM-DD`
+ * (v0.250, ADR 0145). An undo puts back the moment it held.
+ */
+released_at?: string | null | null, };

@@ -19,6 +19,8 @@ mod calendar;
 mod canon;
 mod conception;
 mod cover;
+mod cuts;
+mod discard;
 mod lab;
 mod media;
 mod notes;
@@ -90,6 +92,7 @@ pub fn run_tool(
         "propose_version" => works::propose_version(&call),
         "propose_score" => works::propose_score(&call),
         "propose_work" => works::propose_work(&call),
+        "propose_discard" => discard::propose_discard(&call),
         "cover" => cover::cover(&call),
         "propose_cover" => cover::propose_cover(&call),
         "propose_short" => shorts::propose_short(&call),

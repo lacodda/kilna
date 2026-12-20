@@ -35,11 +35,12 @@ const FIELDS: ReleaseFieldValue[] = [
 ]
 
 let backend: Backend
+let workspace: ReturnType<typeof studio>
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
-  const workspace = studio()
+  workspace = studio()
   backend = mockBackend({
     ...answersFor(workspace),
     release_fields: () => FIELDS,
@@ -134,6 +135,32 @@ describe('the release block', () => {
     })
     await settled(client)
     expect(backend.argsOf('update_release')).toHaveLength(1)
+  })
+
+  // Once it is out the day is a fact: the slot moved here until v0.250, and
+  // the day kilna counted from stayed where the mark had put it.
+  it('sets right the day it went out, in place of the slot', async () => {
+    Object.assign(
+      workspace.releases.find((one) => one.id === IDS.youtube)!,
+      {
+        status: 'released',
+        scheduled_at: '2026-09-10',
+        released_at: '2026-09-10T12:00:00Z',
+      },
+    )
+    const { client, main } = await opened()
+    expect(within(main).queryByRole('button', { name: en.calendar.slotDate })).toBeNull()
+
+    fireEvent.click(within(main).getByRole('button', { name: en.releases.wentOutOn }))
+    const month = await screen.findByRole('grid')
+    const eighth = within(month)
+      .getAllByRole('button')
+      .find((one) => one.textContent === '8')!
+    await act(async () => fireEvent.click(eighth))
+    await settled(client)
+    expect(backend.argsOf('update_release')).toEqual([
+      { id: IDS.youtube, patch: { released_at: '2026-09-08' } },
+    ])
   })
 
   it('offers only the kinds its own work goes out as', async () => {

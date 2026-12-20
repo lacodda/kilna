@@ -70,16 +70,22 @@ pub(super) fn record_release(call: &Call) -> Result<String> {
         }));
     }
     refused.sort_by_key(|one| one["index"].as_u64());
-    let (out, linked, stood) = done.counts();
-    let unchanged = done.recorded.len() - out - linked - stood;
-    let said = if out + linked + stood == 0 {
+    let counts = done.counts();
+    let record::Counts {
+        out,
+        linked,
+        redated,
+        stood,
+        unchanged,
+    } = counts;
+    let said = if counts.changed() == 0 {
         format!(
             "Nothing changed: of {given} given, {unchanged} already stood so and {} could not be recorded.",
             refused.len()
         )
     } else {
         format!(
-            "Recorded as one gesture: {out} out, {linked} with a link only, {stood} closed or opened, {unchanged} already so, {} refused. One undo in kilna takes it back.",
+            "Recorded as one gesture: {out} out, {linked} with a link only, {redated} given the day they went out, {stood} closed or opened, {unchanged} already so, {} refused. One undo in kilna takes it back.",
             refused.len()
         )
     };
@@ -133,7 +139,8 @@ fn fact_of(call: &Call, said: Said) -> Result<ReleaseFact> {
     };
     let url = given(said.url);
     let availability = given(said.availability);
-    if url.is_none() && availability.is_none() {
+    let out_on = given(said.out_on);
+    if url.is_none() && availability.is_none() && out_on.is_none() {
         return Err(Error::refused("mcp.missingArg").param("key", "url"));
     }
     let openness = availability
@@ -163,7 +170,7 @@ fn fact_of(call: &Call, said: Said) -> Result<ReleaseFact> {
     Ok(ReleaseFact {
         release_id,
         url,
-        out_on: given(said.out_on),
+        out_on,
         door: given(said.door),
         openness,
     })

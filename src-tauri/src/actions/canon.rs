@@ -204,6 +204,33 @@ pub fn use_bound_items(conn: &Connection, work_id: &str, date: &str) -> Result<V
     Ok(marked)
 }
 
+/// What `work_id` used from the space's banks on `from`, used on `to` instead
+/// (v0.250): what the day it went out, set right, does to the record its mark
+/// left. A use of another day was said by a person, and stands.
+pub fn move_bound_uses(conn: &Connection, work_id: &str, from: &str, to: &str) -> Result<()> {
+    let profile_id = super::active_profile_id(conn)?;
+    let config = crate::profile::config_for(conn, &profile_id)?;
+    let Some(work) = crate::work::get(conn, work_id)? else {
+        return Ok(());
+    };
+    let taken = canon::pool::bound(conn, &config, &profile_id, |field| {
+        canon::quota::values_of(conn, &config, &work, field)
+    })?;
+    for item in taken {
+        if let Some(data) = canon::bank::moved(&item.data, work_id, from, to)? {
+            update_fact(
+                conn,
+                &item.id,
+                FactPatch {
+                    data: Some(data),
+                    ..FactPatch::default()
+                },
+            )?;
+        }
+    }
+    Ok(())
+}
+
 /// The items a proposal takes by name, marked used by the work on the day it
 /// stands on - today, while it has none (v0.153).
 pub fn take_bank_items(conn: &Connection, work_id: &str, items: &[String]) -> Result<Vec<String>> {

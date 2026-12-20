@@ -732,6 +732,9 @@
       "openChat": "Open the chat",
       "now": "Now",
       "proposed": "Proposed",
+      "goesOut": "Goes out",
+      "usualHour": "at the usual hour",
+      "cleared": "cleared",
       "takeField": "Take the proposed {{label}}",
       "takeChosen": "Take the chosen",
       "dismiss": "Turn it down",
@@ -1257,6 +1260,7 @@
       "scenes": "Storyboard",
       "release": "Release meta",
       "coverIdeas": "Cover ideas",
+      "discard": "To the trash",
       "trials": "Trials",
       "cards": "Board cards",
       "canon": "Canon",
@@ -1268,6 +1272,16 @@
       "other": "Proposal",
       "properties": "Changes",
       "profile": "Profile"
+    },
+    "discard": {
+      "title": "Proposed for the trash",
+      "apply": "Move to the trash",
+      "mark": "In the trash",
+      "openTrash": "Open the trash",
+      "done": "“{{title}}” is in the trash.",
+      "isOut": "kilna has it out on {{day}}. Moving it to the trash changes nothing on the platform.",
+      "openLink": "Open its link",
+      "sourceOf": "Made from it, and stays: {{titles}}"
     },
     "keepNotesAll": "Keep all",
     "keepNotes": "Keep {{n}}",
@@ -1305,6 +1319,9 @@
       "tier": "Tier",
       "collection": "Collection",
       "current": "Stands for its role",
+      "cover": "Cover",
+      "cut": "Stretch",
+      "cuts": "Stretches",
       "revision": "revision {{revision}}",
       "none": "none",
       "starred": "starred",
@@ -2813,6 +2830,7 @@
     "release.pinned": "“{{title}}” is fixed to {{slot}}.",
     "release.unpinned": "“{{title}}” can be moved off {{slot}} again.",
     "release.moved": "“{{title}}” moved to {{slot}}.",
+    "release.redated": "The day “{{title}}” went out is set right: {{slot}}.",
     "layout.applied_one": "{{count}} release laid out between {{from}} and {{to}}.",
     "layout.applied_other": "{{count}} releases laid out between {{from}} and {{to}}.",
     "release.notReady": "“{{title}}” goes out on {{date}} but is not ready.",
@@ -2864,6 +2882,7 @@
     "release.metaWritten_one": "{{count}} field of “{{title}}” written by its action.",
     "release.metaWritten_other": "{{count}} fields of “{{title}}” written by its action.",
     "proposal.coverIdeas": "{{client}} proposed ideas for the cover of “{{title}}”.",
+    "proposal.discard": "{{client}} proposed moving “{{title}}” to the trash.",
     "idea.deleted": "Idea “{{label}}” taken off the board.",
     "upgrade.publicationsRenamed_one": "Publications are named the new way: {{count}} renamed, “Song (video)”, “Song (audio)”, “Song (short 2)”; {{tails}} titles gained their tail.",
     "upgrade.publicationsRenamed_other": "Publications are named the new way: {{count}} renamed, “Song (video)”, “Song (audio)”, “Song (short 2)”; {{tails}} titles gained their tail.",
@@ -4284,7 +4303,10 @@
       "onePerPublication": "“{{title}}” already has its release. A publication goes out once: for another place, make another publication from the same song.",
       "placeAfterOut": "“{{title}}” already went out; where it went cannot change now.",
       "badAvailability": "“{{value}}” is not open, unlisted, private or deleted.",
-      "closedBeforeOut": "“{{title}}” has not gone out yet: there is nothing to close."
+      "closedBeforeOut": "“{{title}}” has not gone out yet: there is nothing to close.",
+      "outDayBeforeOut": "“{{title}}” has not gone out yet: there is no day to set right.",
+      "outNeedsLink": "“{{title}}” has no link and is not marked as out: say the link it went out at.",
+      "slotAfterOut": "“{{title}}” already went out: there is no slot left to move. Set right the day it went out instead."
     },
     "scene": {
       "noStoryboard": "A {{kind}} has no storyboard: the kind names no kinds of shot and no prompt blocks.",
@@ -4342,6 +4364,7 @@
       "inItem": "Item {{item}} - {{title}}: {{reason}}",
       "fromNeedsNewWork": "A package on a work cannot make it again from another: it is made already.",
       "sourceGone": "“{{title}}”, the work this one is made or cut from, is not in this space any more.",
+      "workGone": "“{{title}}” is not in this space any more.",
       "cutNotFromSource": "This work is not made from “{{title}}”, so nothing of it can be cut into this one.",
       "noCover": "A {{kind}} has no cover to have ideas for.",
       "profileMoved": "“{{path}}” has changed in the profile since this was proposed. Ask for it again against the profile as it is now."
@@ -4552,6 +4575,10 @@
       "badFrom": "`from` is the work a new work is made from: its title or id, or `{work, role}`.",
       "unknownLinkRole": "A work proposed here is made from another as its `{{known}}`, not “{{role}}”: an experiment is made in the lab, with what it reworks.",
       "cutsNotArray": "`cuts` is a list of stretches, each `{starts_at, ends_at}` in seconds, with an optional `label` and `source`.",
+      "cutsNeedWork": "`cuts` corrects the stretches of a work that is there: name it in `work`. A new work takes a list of them.",
+      "cutsUnknownWay": "`cuts` knows `add`, `revise` and `replace`, not `{{key}}`.",
+      "cutsReplaceAlone": "`replace` says the whole splice anew, so nothing stands beside it: put everything in it.",
+      "cutNotNamed": "Correction {{index}} names no stretch: say its id or its number in `cut`.",
       "cutWithoutSource": "“{{title}}” is made from nothing, so there is nothing to cut it from. Link the work it is cut from first.",
       "cutNeedsFrom": "A new work is cut from the work it is made from: name it in `from`.",
       "cutNeedsSource": "“{{title}}” is made from several works ({{sources}}): say which one each stretch is of, in its `source`.",
@@ -4992,7 +5019,13 @@
       "unknownVersion": "This work has no version {{version}} in the role “{{role}}”.",
       "blankTitle": "A work's title cannot be blank.",
       "planBooked": "A day in the plan is for a work with no day of its own; this one goes out on {{day}}.",
-      "planReleased": "A day in the plan is for a work that has not gone out; this one is out."
+      "planReleased": "A day in the plan is for a work that has not gone out; this one is out.",
+      "unknownCover": "This work has no picture “{{cover}}” - neither attached nor in its folder.",
+      "ambiguousCover": "{{count}} files of this work are called “{{cover}}”: name the one by its place in the folder.",
+      "coverNotPicture": "“{{cover}}” is not a picture, so it cannot be a cover.",
+      "coverGone": "The picture “{{cover}}” is not there any more.",
+      "unknownCut": "This work has no stretch “{{cut}}”; it has {{count}}.",
+      "cutGone": "Stretch {{cut}} is not in this work any more."
     },
     "naming": {
       "noTemplate": "The space names no files by a template.",
@@ -5132,6 +5165,9 @@
       "tier": "Tier",
       "collection": "Collection",
       "current": "Stands for its role",
+      "cover": "Cover",
+      "cut": "Stretch",
+      "cuts": "Stretches",
       "revision": "revision {{revision}}",
       "none": "none",
       "starred": "starred",
@@ -5144,6 +5180,15 @@
     },
     "madeFrom": "Made from “{{title}}”",
     "cuts": "Cut from",
+    "discard": {
+      "out": "kilna has it out on {{day}}",
+      "sourceOf": "Made from it, and stays: {{titles}}"
+    },
+    "release": {
+      "goesOut": "Goes out",
+      "cleared": "cleared",
+      "noDay": "no day"
+    },
     "coverIdeas": "Ideas for the cover",
     "profileWas": "Now",
     "profileBecomes": "Becomes",

@@ -310,7 +310,18 @@ pub enum Proposal {
         /// rather than dropped silently.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         unknown: Vec<String>,
+        /// When it goes out, booked otherwise than it stands - its day, its
+        /// hour, whose clock the hour is on (v0.250). One thing to keep,
+        /// named [`SLOT`] beside the fields.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        slot: Option<ProposedSlot>,
     },
+    /// A work to move to the trash, with why (v0.250): made by an agent
+    /// outside the window (`propose_discard`), into the chat named after it
+    /// rather than one on the work - a chat on a work goes to the trash with
+    /// it, and the answer has to outlive what it was about.
+    Discard(Box<ProposedDiscard>),
     /// Ideas for a publication's cover, each a concept already read against
     /// the workspace (v0.89, ADR 0050). Written by the board's own action -
     /// and then put on the board as soon as it comes - or by an agent outside
@@ -410,6 +421,40 @@ pub struct BatchedProposal {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub note: Option<String>,
+}
+
+/// What a person keeps a proposed slot of a release by, beside the keys of
+/// its fields: a field's key is a word of the profile's and has no colon.
+pub const SLOT: &str = "release:slot";
+
+/// When a release goes out, as it is booked and as it would be (v0.250).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+pub struct ProposedSlot {
+    pub was: crate::release::ReleaseSlot,
+    pub becomes: crate::release::ReleaseSlot,
+}
+
+/// A work an agent says belongs in the trash, with what a person weighs it
+/// by: whether kilna has it out, and what was made from it (v0.250).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+pub struct ProposedDiscard {
+    pub work_id: String,
+    pub work_title: String,
+    pub work_kind: String,
+    /// Why, in the agent's words.
+    pub reason: String,
+    /// The day kilna has it out on, when it does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub out_on: Option<String>,
+    /// The link its release keeps.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub url: Option<String>,
+    /// The titles of the works made from it, which stay.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub source_of: Vec<String>,
 }
 
 /// One file of a media proposal.
@@ -599,6 +644,13 @@ pub struct PackagedRelease {
     pub kind: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scheduled_at: Option<String>,
+    /// `HH:MM` it goes out at, and whose clock it is on (v0.250).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub scheduled_time: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub time_zone: Option<String>,
     /// Field key to value, already checked against the release kind.
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub fields: Map<String, Value>,
@@ -1065,13 +1117,35 @@ pub fn read_release(
     release_from_value(&raw, release_id, fields)
 }
 
-/// A release's fields read out of the value an answer or an agent gave. See
-/// [`read_release`].
-pub fn release_from_value(
+/// A release's fields read out of the value an answer gave. See
+/// [`read_release`]. What it left empty it had nothing to say of.
+fn release_from_value(
     raw: &Value,
     release_id: &str,
     fields: &[crate::profile::config::ReleaseField],
 ) -> std::result::Result<Proposal, String> {
+    let (kept, unknown) = release_words(raw, fields, false)?;
+    if kept.is_empty() {
+        return Err("the block fills none of the release's fields".to_owned());
+    }
+    Ok(Proposal::Release {
+        release_id: release_id.to_owned(),
+        fields: kept,
+        unknown,
+        slot: None,
+    })
+}
+
+/// A release's fields as `raw` says them, each a text tidied to its shape,
+/// and the keys its kind does not have. With `clears`, a field said empty -
+/// `""`, `[]`, null - is kept as an empty text: an agent that names a field
+/// and leaves it empty is clearing it (v0.250), where an answer that fills a
+/// form leaves empty what it had no words for.
+pub fn release_words(
+    raw: &Value,
+    fields: &[crate::profile::config::ReleaseField],
+    clears: bool,
+) -> std::result::Result<(Map<String, Value>, Vec<String>), String> {
     let object = raw
         .get("fields")
         .and_then(Value::as_object)
@@ -1094,23 +1168,16 @@ pub fn release_from_value(
                 })
                 .collect::<Vec<_>>()
                 .join(", "),
-            Value::Null => continue,
+            Value::Null => String::new(),
             other => other.to_string(),
         };
         let text = crate::release_meta::tidy(&text, field);
-        if text.is_empty() {
+        if text.is_empty() && !clears {
             continue;
         }
         kept.insert(key.clone(), Value::String(text));
     }
-    if kept.is_empty() {
-        return Err("the block fills none of the release's fields".to_owned());
-    }
-    Ok(Proposal::Release {
-        release_id: release_id.to_owned(),
-        fields: kept,
-        unknown,
-    })
+    Ok((kept, unknown))
 }
 
 /// Find a comment in an answer to a screenshot.
@@ -2094,6 +2161,7 @@ mod tests {
             release_id,
             fields: kept,
             unknown,
+            ..
         }) = read_release(body, "r-1", &fields)
         else {
             panic!("a release answer reads as one");

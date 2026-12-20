@@ -162,6 +162,33 @@ describe('a proposal waiting on a release', () => {
     waiting = [PROPOSAL]
   })
 
+  it('offers the hour as one thing, and says a field it clears', async () => {
+    waiting = [
+      {
+        ...PROPOSAL,
+        fields: [{ ...PROPOSAL.fields[0]!, proposed: '' }],
+        slot: { was: { day: '2027-01-10' }, becomes: { day: '2027-01-10', time: '18:30' } },
+      },
+    ]
+    const { client, main } = await unrolled()
+    const panel = within(main).getByRole('region', { name: en.releases.proposals.label })
+    expect(within(panel).getByText(en.releases.proposals.cleared)).toBeInTheDocument()
+    expect(within(panel).getByText(/18:30/)).toBeInTheDocument()
+
+    // The field let go of: only the hour is taken.
+    const field = within(panel).getAllByRole('checkbox')[1]!
+    await act(async () => fireEvent.click(field))
+    await act(async () =>
+      fireEvent.click(
+        within(panel).getByRole('button', { name: en.releases.proposals.takeChosen }),
+      ),
+    )
+    await settled(client)
+    expect(backend.argsOf('apply_proposal')).toEqual([
+      { messageId: PROPOSAL.message_id, overrides: { items: ['release:slot'] } },
+    ])
+  })
+
   it('is counted on the head line, and read field by field under the fields', async () => {
     const { main } = await unrolled()
     expect(

@@ -47,9 +47,63 @@ pub fn create(conn: &Connection, new: NewRelease) -> Result<Release> {
 ///
 /// It does not compete for a slot the way claiming one does: this is editing a
 /// booking you already hold, and a date typed into a form is not a bid.
+///
+/// The day a release that is out went out on is set right here too (v0.250,
+/// ADR 0145): its day on the calendar moves with it, and what its work took
+/// from the space's banks is used on the day said, in the same unit.
 pub fn update(conn: &Connection, id: &str, patch: ReleasePatch) -> Result<Release> {
+    if patch.released_at.is_none() {
+        return edit(conn, id, patch);
+    }
+    crate::db::unit::named(conn, "release.update", |conn| {
+        let from = release::get(conn, id)?.map(|before| out_on(&before));
+        let updated = edit(conn, id, patch)?;
+        let to = out_on(&updated);
+        if let Some(from) = from.filter(|from| *from != to) {
+            super::canon::move_bound_uses(conn, &updated.work_id, &from, &to)?;
+        }
+        Ok(updated)
+    })
+}
+
+/// Set right the day a release that is out went out on.
+pub fn set_out_day(conn: &Connection, id: &str, day: &str) -> Result<Release> {
+    update(
+        conn,
+        id,
+        ReleasePatch {
+            released_at: Some(Some(day.to_owned())),
+            ..ReleasePatch::default()
+        },
+    )
+}
+
+fn edit(conn: &Connection, id: &str, patch: ReleasePatch) -> Result<Release> {
     gesture(conn, "release.update", |act| {
+        let mut patch = patch;
         let before = release::get(act, id)?;
+        // A day out is set right, never cleared - taking the mark back is its
+        // own gesture - and only where there is one. The calendar shows a
+        // release on the day it holds, so that day goes with it.
+        if let (Some(before), Some(out)) = (before.as_ref(), patch.released_at.clone()) {
+            let day = out.unwrap_or_default();
+            if !crate::time::is_date(&day) {
+                return Err(Error::refused("release.badDay").param("value", day));
+            }
+            if before.status != release::RELEASED {
+                return Err(Error::refused("release.outDayBeforeOut")
+                    .param("title", act.title_of(&before.work_id)));
+            }
+            if before.out_day() == Some(day.as_str()) {
+                patch.released_at = None;
+                if serde_json::to_value(&patch)? == serde_json::json!({}) {
+                    act.unchanged();
+                    return release::get(act, id)?.ok_or_else(|| Error::not_found("release", id));
+                }
+            } else if patch.scheduled_at.is_none() {
+                patch.scheduled_at = Some(Some(day));
+            }
+        }
         // The place is chosen when the publication is made and may change
         // until it goes out (v0.90): to a door its kind has, and never once
         // it went - what went out on YouTube did not go out anywhere else.
@@ -81,10 +135,22 @@ pub fn update(conn: &Connection, id: &str, patch: ReleasePatch) -> Result<Releas
 
         let updated = release::update_at(act, id, patch, act.at())?;
 
+        let redated = before
+            .as_ref()
+            .is_some_and(|before| before.out_day() != updated.out_day());
         let moved = before
             .as_ref()
             .is_some_and(|before| before.scheduled_at != updated.scheduled_at);
-        if moved {
+        if redated {
+            act.journal(
+                Record::new("release.redated")
+                    .param("title", act.title_of(&updated.work_id))
+                    .param("kind", updated.kind.clone())
+                    .param("slot", out_on(&updated))
+                    .about("work", updated.work_id.clone()),
+            );
+            act.restate_told(&updated.work_id);
+        } else if moved {
             act.journal(
                 Record::new("release.moved")
                     .param("title", act.title_of(&updated.work_id))
@@ -1286,6 +1352,7 @@ mod tests {
             release_id: release_id.to_owned(),
             fields: fields.as_object().cloned().unwrap(),
             unknown: Vec::new(),
+            slot: None,
         };
         let mut meta = serde_json::Map::new();
         meta.insert("proposal".into(), serde_json::to_value(&proposal).unwrap());

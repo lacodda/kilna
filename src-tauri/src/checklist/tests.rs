@@ -84,6 +84,8 @@ fn a_new_work_is_read_before_it_is_made() {
             releases: vec![PackagedRelease {
                 kind: "youtube".into(),
                 scheduled_at: Some(day.into()),
+                scheduled_time: None,
+                time_zone: None,
                 fields: json!({ "title": "Kora" }).as_object().cloned().unwrap(),
                 unknown_fields: Vec::new(),
             }],

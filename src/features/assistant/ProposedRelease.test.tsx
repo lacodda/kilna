@@ -5,6 +5,7 @@ import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
+import { formatDay } from '@/lib/format'
 
 /*
  * A release's meta proposed in a chat (v0.86): the answer's card names each
@@ -22,29 +23,29 @@ const FIELDS: ReleaseFieldValue[] = [
 ]
 
 let backend: Backend
+let proposal: Record<string, unknown>
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
-  const answer: Message = {
+  proposal = {
+    kind: 'release',
+    release_id: IDS.youtube,
+    // Out of the profile's order on purpose: the card reads them in it.
+    fields: {
+      description: 'A lantern carried through the town by the river.',
+      title: 'Paper Lanterns — the clip',
+    },
+    unknown: ['mood'],
+  }
+  const answer = (): Message => ({
     id: MESSAGE,
     chat_id: CHAT,
     role: 'assistant',
     body: 'Here is what the clip could go out under.',
-    meta: {
-      proposal: {
-        kind: 'release',
-        release_id: IDS.youtube,
-        // Out of the profile's order on purpose: the card reads them in it.
-        fields: {
-          description: 'A lantern carried through the town by the river.',
-          title: 'Paper Lanterns — the clip',
-        },
-        unknown: ['mood'],
-      },
-    },
+    meta: { proposal } as Message['meta'],
     created_at: NOW,
-  }
+  })
   backend = mockBackend({
     ...answersFor(studio()),
     release_fields: () => FIELDS,
@@ -67,7 +68,7 @@ beforeEach(() => {
           meta: {},
           created_at: NOW,
         },
-        answer,
+        answer(),
       ],
     }),
     apply_proposal: ({ messageId }) =>
@@ -106,5 +107,31 @@ describe('a proposed release meta', () => {
 
     expect(backend.argsOf('apply_proposal')).toEqual([{ messageId: MESSAGE, overrides: null }])
     expect(backend.unanswered).toEqual([])
+  })
+
+  it('says when it would go out, and which field it clears', async () => {
+    proposal = {
+      kind: 'release',
+      release_id: IDS.youtube,
+      fields: { description: '' },
+      slot: {
+        was: { day: '2027-01-10' },
+        becomes: { day: '2027-01-12', time: '18:30', zone: 'Europe/Madrid' },
+      },
+    }
+    const { client } = renderApp(`/works/${IDS.song}/assistant`)
+    await settled(client)
+    const take = await screen.findByRole('button', { name: en.releases.proposals.takeAll })
+    await settled(client)
+    const card = take.closest('section')!
+    const said = Object.fromEntries(
+      within(card)
+        .getAllByRole('term')
+        .map((term) => [term.textContent, term.nextElementSibling?.textContent]),
+    )
+    expect(said[en.releases.proposals.goesOut]).toBe(
+      `${formatDay('2027-01-10')}, ${en.releases.proposals.usualHour} → ${formatDay('2027-01-12')}, 18:30 (Europe/Madrid)`,
+    )
+    expect(said.Description).toBe(en.releases.proposals.cleared)
   })
 })

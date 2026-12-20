@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { Applied, BatchedProposal, Message } from '@/lib/api/types'
+import { formatDay } from '@/lib/format'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
@@ -47,8 +48,8 @@ const ITEMS: BatchedProposal[] = [
 
 let backend: Backend
 
-function serve(applied?: Applied) {
-  const proposal = { kind: 'batch', items: ITEMS }
+function serve(applied?: Applied, items = ITEMS) {
+  const proposal = { kind: 'batch', items }
   const message: Message = {
     id: MESSAGE,
     chat_id: CHAT,
@@ -124,6 +125,42 @@ describe('a batch of proposals', () => {
       messageId: MESSAGE,
       overrides: { items: ['item:1', 'item:3'] },
     })
+  })
+
+  it('says what becomes of a field, and that a work for the trash is out', async () => {
+    serve(undefined, [
+      {
+        work_id: 'w-harbour',
+        work_title: 'Harbour lights',
+        tool: 'propose_release',
+        proposal: { kind: 'release' } as BatchedProposal['proposal'],
+        body: '**Title**\n\n_cleared_',
+      },
+      {
+        work_id: 'w-lighthouse',
+        work_title: 'Lighthouse',
+        tool: 'propose_discard',
+        proposal: {
+          kind: 'discard',
+          work_id: 'w-lighthouse',
+          work_title: 'Lighthouse',
+          work_kind: 'song',
+          reason: 'Entered twice.',
+          out_on: '2026-03-04',
+        },
+        body: 'Entered twice.',
+      },
+    ])
+    const { client } = renderApp(`/works/${IDS.song}/assistant`)
+    await settled(client)
+
+    const take = await screen.findByRole('button', { name: en.assistant.keepBatchAll })
+    const card = within(take.closest('section')!)
+    expect(card.getByText('Title: cleared')).toBeInTheDocument()
+    expect(card.getByText('Entered twice.')).toBeInTheDocument()
+    expect(
+      card.getByText(en.assistant.discard.isOut.replace('{{day}}', formatDay('2026-03-04'))),
+    ).toBeInTheDocument()
   })
 
   it('is kept whole when every box stays ticked', async () => {

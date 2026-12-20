@@ -31,7 +31,14 @@ describe('draftOf', () => {
       zone: '',
       url: '',
       pinned: false,
+      out: '',
     })
+  })
+
+  it('reads the day a release went out, and none of one that has not', () => {
+    const out = { status: 'released', released_at: '2026-10-01T12:00:00Z' }
+    expect(draftOf(release(out)).out).toBe('2026-10-01')
+    expect(draftOf(release({ ...out, status: 'planned' })).out).toBe('')
   })
 
   it('reads a pinned date as kept', () => {
@@ -95,6 +102,27 @@ describe('changesOf', () => {
       patch: { scheduled_at: '2026-10-05' },
       pin: true,
     })
+  })
+})
+
+describe('changesOf, the day it went out', () => {
+  const r = release({ status: 'released', released_at: '2026-10-02T12:00:00Z' })
+
+  it('sends the day set right, and never an emptied one', () => {
+    expect(changesOf(r, draftOf(r))).toBeNull()
+    expect(changesOf(r, { ...draftOf(r), out: '2026-09-30' })).toEqual({
+      patch: { released_at: '2026-09-30' },
+      pin: null,
+    })
+    expect(changesOf(r, { ...draftOf(r), out: '' })).toBeNull()
+  })
+
+  it('moves the day it is drawn on with it, so neither is sent again', () => {
+    const right = { ...draftOf(r), out: '2026-09-30' }
+    const held = afterChanges(r, changesOf(r, right)!)
+    expect(held.scheduled_at).toBe('2026-09-30')
+    expect(changesOf(held, draftOf(held))).toBeNull()
+    expect(draftOf(held).out).toBe('2026-09-30')
   })
 })
 
@@ -162,6 +190,7 @@ describe('sameDraft', () => {
     const r = release()
     expect(sameDraft(draftOf(r), draftOf(r))).toBe(true)
     expect(sameDraft(draftOf(r), { ...draftOf(r), date: '2026-10-03' })).toBe(false)
+    expect(sameDraft(draftOf(r), { ...draftOf(r), out: '2026-10-03' })).toBe(false)
   })
 })
 

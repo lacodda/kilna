@@ -2,10 +2,15 @@
 //! each through the edit a hand makes on the card, so an undo takes it back
 //! like one.
 
+use std::path::Path;
+
 use rusqlite::Connection;
 
-use crate::assistant::property::PropertyChange;
+use crate::assistant::property::{PropertyChange, stretch};
+use crate::assistant::proposal::PackagedCut;
+use crate::cut::{CutPatch, NewCut};
 use crate::error::{Error, Result};
+use crate::trash::Entity;
 use crate::work::{self, WorkPatch, version};
 
 /// Write one change to a work. Marks and tags are read as they stand now and
@@ -129,5 +134,102 @@ pub(super) fn keep(conn: &Connection, work_id: &str, change: PropertyChange) -> 
                 super::version::set_main(conn, work_id, &becomes.id).map(|_| ())
             }
         }
+        // Chosen where it is recorded; a picture of the folder nothing
+        // records yet is recorded where it lies, as the card's own menu does.
+        PropertyChange::Cover { becomes, .. } => {
+            let recorded = crate::asset::for_work(conn, work_id)?
+                .into_iter()
+                .find(|asset| {
+                    crate::folder::same_place(Path::new(&asset.path), Path::new(&becomes.path))
+                });
+            match recorded {
+                Some(asset) if asset.kind == crate::asset::COVER => Ok(()),
+                Some(asset) => super::asset::choose_cover(conn, &asset.id).map(|_| ()),
+                None => {
+                    let media = crate::state::media_dir_of(conn)?;
+                    super::asset::choose_cover_file(conn, &media, work_id, &becomes.path)
+                        .map(|_| ())
+                }
+            }
+        }
+        PropertyChange::Cut {
+            id, was, becomes, ..
+        } => {
+            // Only what the change says: an end a person moved since stays
+            // where they put it.
+            let moved = |now: f64, then: f64| (now != then).then_some(now);
+            super::cut::update(
+                conn,
+                &id,
+                CutPatch {
+                    starts_at: moved(becomes.starts_at, was.starts_at),
+                    ends_at: moved(becomes.ends_at, was.ends_at),
+                    label: (becomes.label != was.label).then_some(becomes.label),
+                    ..CutPatch::default()
+                },
+            )
+            .map(|_| ())
+        }
+        PropertyChange::Cuts { becomes, .. } => splice(conn, work_id, becomes),
     }
+}
+
+/// The whole splice of a work, said anew (v0.250).
+///
+/// Place by place, as a storyboard replaced is: the stretch that stands there
+/// and is of the same source is moved and keeps its id, one of another source
+/// and one past the last go to the trash, and a place nobody stands on is a
+/// new stretch. A splice made from scratch would be a stranger to whatever
+/// pointed at its stretches.
+fn splice(conn: &Connection, work_id: &str, becomes: Vec<PackagedCut>) -> Result<()> {
+    let mut standing = crate::cut::for_work(conn, work_id)?.into_iter();
+    let mut order = Vec::new();
+    for said in becomes {
+        let there = standing.next();
+        match there {
+            Some(there) if there.source_id == said.source_id => {
+                if stretch(&there) != said {
+                    super::cut::update(
+                        conn,
+                        &there.id,
+                        CutPatch {
+                            starts_at: Some(said.starts_at),
+                            ends_at: Some(said.ends_at),
+                            label: Some(said.label),
+                            ..CutPatch::default()
+                        },
+                    )?;
+                }
+                order.push(there.id);
+            }
+            other => {
+                if let Some(other) = other {
+                    super::trash::discard(conn, Entity::Cut, &other.id)?;
+                }
+                let made = super::cut::create(
+                    conn,
+                    NewCut {
+                        work_id: work_id.to_owned(),
+                        source_id: said.source_id,
+                        starts_at: said.starts_at,
+                        ends_at: said.ends_at,
+                        position: None,
+                        label: said.label,
+                    },
+                )?;
+                order.push(made.id);
+            }
+        }
+    }
+    for leftover in standing {
+        super::trash::discard(conn, Entity::Cut, &leftover.id)?;
+    }
+    let stands: Vec<String> = crate::cut::for_work(conn, work_id)?
+        .into_iter()
+        .map(|cut| cut.id)
+        .collect();
+    if stands != order {
+        super::cut::reorder(conn, work_id, &order)?;
+    }
+    Ok(())
 }

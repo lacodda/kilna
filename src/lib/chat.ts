@@ -123,6 +123,11 @@ const proposalOf = (message: Message): Proposal | null => {
       return typeof (proposal as Partial<{ note_id: unknown }>).note_id === 'string'
         ? (proposal as Proposal)
         : null
+    // A work for the trash, with why (v0.250).
+    case 'discard':
+      return typeof (proposal as Partial<{ work_id: unknown }>).work_id === 'string'
+        ? (proposal as Proposal)
+        : null
     // Ideas for a cover (v0.89), put on its board.
     case 'coverIdeas':
       return Array.isArray((proposal as Partial<{ ideas: unknown }>).ideas)
@@ -326,6 +331,7 @@ export function offers(item: Exchange, onWork: boolean): Offers {
     kind === 'month' ||
     kind === 'media' ||
     kind === 'batch' ||
+    kind === 'discard' ||
     kind === 'short'
   return {
     insert: onWork && settled && !ownCard,

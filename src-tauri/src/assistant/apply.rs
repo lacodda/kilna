@@ -544,7 +544,14 @@ pub fn render_package(
             .find(|k| k.key == packaged.kind);
         let heading = kind.map_or(packaged.kind.as_str(), |k| speech.word(&k.label));
         match &packaged.scheduled_at {
-            Some(date) => out.push_str(&format!("### {heading} — {date}\n\n")),
+            Some(date) => {
+                let slot = crate::release::ReleaseSlot {
+                    day: Some(date.clone()),
+                    time: packaged.scheduled_time.clone(),
+                    zone: packaged.time_zone.clone(),
+                };
+                out.push_str(&format!("### {heading} — {}\n\n", said_slot(&slot, speech)));
+            }
             // No date is not a missing one: a release with none is queued,
             // which is what "plan this, I will find it a day" means.
             None => out.push_str(&format!("### {heading}\n\n")),
@@ -1049,34 +1056,72 @@ pub fn render_cards(
     out.trim_end().to_owned()
 }
 
-/// The body of a message as the window reads it in its own language
-/// (v0.112, ADR 0080), when the body is one kilna wrote out itself from a
-/// proposal an agent sent - the package, the board, the trials, the ideas,
-/// the cards, the canon. None for every other message, whose body is what
-/// somebody said and stays as said; none in the language bodies are stored
-/// in, where what is stored is already right.
+/// Put a message into the window's own language (v0.112, ADR 0080): its body
+/// when that is one kilna wrote out itself from a proposal an agent sent - the
+/// package, the board, the trials, the ideas, the cards, the canon, the words
+/// of a release - and the body of each such thing in a batch (v0.250). Every
+/// other body is what somebody said and stays as said; nothing is touched in
+/// the language bodies are stored in, and what is stored stays as written.
 ///
 /// `work_kind` is the kind of the work the chat is on, when it is on one:
 /// a package for an existing work names no kind of its own.
-pub fn spoken_body(
+pub fn retell(
     conn: &Connection,
     config: &profile::config::ProfileConfig,
     work_kind: Option<&str>,
-    message: &Message,
+    message: &mut Message,
     speech: Speech<'_>,
-) -> Option<String> {
+) -> Result<()> {
     if speech.is_source() || message.meta.get("source").and_then(Value::as_str) != Some("mcp") {
-        return None;
+        return Ok(());
     }
-    let proposal: Proposal = message
+    let read = |value: &Value| serde_json::from_value::<Proposal>(value.clone()).ok();
+    if let Some(body) = message
         .meta
         .get("proposal")
-        .cloned()
-        .and_then(|value| serde_json::from_value(value).ok())?;
-    match &proposal {
+        .and_then(read)
+        .and_then(|proposal| spoken(conn, config, work_kind, &proposal, speech))
+    {
+        message.body = body;
+        return Ok(());
+    }
+    let Some(items) = message
+        .meta
+        .get_mut("proposal")
+        .filter(|proposal| proposal.get("kind").and_then(Value::as_str) == Some("batch"))
+        .and_then(|proposal| proposal.get_mut("items"))
+        .and_then(Value::as_array_mut)
+    else {
+        return Ok(());
+    };
+    for item in items {
+        let Some(proposal) = item.get("proposal").and_then(read) else {
+            continue;
+        };
+        let on = match item.get("work_id").and_then(Value::as_str) {
+            Some(id) => crate::work::get(conn, id)?.map(|work| work.kind),
+            None => None,
+        };
+        if let Some(body) = spoken(conn, config, on.as_deref(), &proposal, speech) {
+            item["body"] = json!(body);
+        }
+    }
+    Ok(())
+}
+
+/// A proposal kilna writes out itself, in `speech`; none for one whose body
+/// is what somebody wrote.
+fn spoken(
+    conn: &Connection,
+    config: &profile::config::ProfileConfig,
+    work_kind: Option<&str>,
+    proposal: &Proposal,
+    speech: Speech<'_>,
+) -> Option<String> {
+    match proposal {
         Proposal::Work(package) => {
             let kind = package.work_kind.as_deref().or(work_kind)?;
-            Some(render_package(conn, &proposal, config, kind, speech))
+            Some(render_package(conn, proposal, config, kind, speech))
         }
         Proposal::Scenes { scenes, change } => Some(render_board(
             scenes,
@@ -1104,9 +1149,93 @@ pub fn spoken_body(
             speech,
         )),
         Proposal::Canon { package } => Some(render_canon(conn, package, speech)),
+        Proposal::Discard(said) => Some(render_discard(said, speech)),
+        Proposal::Release {
+            release_id,
+            fields,
+            slot,
+            ..
+        } => {
+            let declared = crate::release_meta::declared(conn, release_id).ok()?;
+            Some(render_release(fields, slot.as_ref(), &declared, speech))
+        }
         Proposal::Profile { changes, .. } => Some(render_profile(changes, speech)),
         _ => None,
     }
+}
+
+/// When a release goes out, as a message says it: the day, the hour and the
+/// zone the hour is in, as far as each is known.
+pub fn said_slot(slot: &crate::release::ReleaseSlot, speech: Speech<'_>) -> String {
+    let mut said = slot
+        .day
+        .clone()
+        .unwrap_or_else(|| speech.say("proposalBody.release.noDay"));
+    if let Some(time) = &slot.time {
+        said.push_str(&format!(" {time}"));
+        if let Some(zone) = &slot.zone {
+            said.push_str(&format!(" ({zone})"));
+        }
+    }
+    said
+}
+
+/// The message body the words a release goes out with are shown with: when it
+/// goes out, when that changes, then each field in the order its kind of
+/// release has them, a cleared one saying so (v0.250).
+pub fn render_release(
+    fields: &Map<String, Value>,
+    slot: Option<&super::proposal::ProposedSlot>,
+    declared: &[profile::config::ReleaseField],
+    speech: Speech<'_>,
+) -> String {
+    let mut out = String::new();
+    if let Some(slot) = slot {
+        out.push_str(&format!(
+            "**{}**\n\n{} → {}\n\n",
+            speech.say("proposalBody.release.goesOut"),
+            said_slot(&slot.was, speech),
+            said_slot(&slot.becomes, speech)
+        ));
+    }
+    for field in declared {
+        let Some(text) = fields.get(&field.key).and_then(Value::as_str) else {
+            continue;
+        };
+        let label = speech.word(&field.label);
+        if text.is_empty() {
+            let cleared = speech.say("proposalBody.release.cleared");
+            out.push_str(&format!("**{label}**\n\n_{cleared}_\n\n"));
+        } else {
+            out.push_str(&format!("**{label}**\n\n{text}\n\n"));
+        }
+    }
+    out.trim_end().to_owned()
+}
+
+/// The message body a work proposed for the trash is shown with (v0.250):
+/// why, and what there is to weigh before it goes.
+pub fn render_discard(said: &super::proposal::ProposedDiscard, speech: Speech<'_>) -> String {
+    let mut out = format!("{}\n\n", said.reason.trim());
+    if let Some(day) = &said.out_on {
+        out.push_str(&format!(
+            "- {}\n",
+            speech.say_with("proposalBody.discard.out", &[("day", json!(day))])
+        ));
+    }
+    if let Some(url) = &said.url {
+        out.push_str(&format!("- {url}\n"));
+    }
+    if !said.source_of.is_empty() {
+        out.push_str(&format!(
+            "- {}\n",
+            speech.say_with(
+                "proposalBody.discard.sourceOf",
+                &[("titles", json!(said.source_of.join(", ")))]
+            )
+        ));
+    }
+    out.trim_end().to_owned()
 }
 
 /// The message body proposed changes of the profile are shown with (v0.187):

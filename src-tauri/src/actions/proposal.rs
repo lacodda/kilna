@@ -25,7 +25,7 @@ use serde_json::{Map, Value};
 
 use super::active_profile_id;
 use crate::assistant::proposal::{
-    BoardChange, Marks, PackagedNote, PackagedRelease, PackagedScene, Proposal, WorkPackage,
+    BoardChange, Marks, PackagedNote, PackagedRelease, PackagedScene, Proposal, SLOT, WorkPackage,
 };
 use crate::assistant::{self, Chat, apply::DISMISSED, apply::is_pending};
 use crate::error::{Error, Reason, Result};
@@ -64,7 +64,8 @@ pub struct Overrides {
     #[serde(default)]
     pub reply: Option<String>,
     /// The items of a proposal the person kept: for the canon `card:0`,
-    /// `fact:2`, `relation:1`; for a release the keys of the fields taken.
+    /// `fact:2`, `relation:1`; for a release the keys of the fields taken,
+    /// and `release:slot` for when it goes out.
     /// Every item when absent. A proposal of twelve facts is read one by
     /// one, and one wrong fact must not cost the eleven right ones - nor a
     /// description the person had already written cost them the title.
@@ -168,6 +169,10 @@ pub struct Outcome {
     /// proposal (v0.187, ADR 0107).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub profile_changes: Vec<u32>,
+    /// The works sent to the trash, by trash entry (v0.250).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub discarded: Vec<String>,
 }
 
 impl Outcome {
@@ -201,6 +206,7 @@ impl Outcome {
         self.properties.extend(one.properties);
         self.cuts.extend(one.cuts);
         self.profile_changes.extend(one.profile_changes);
+        self.discarded.extend(one.discarded);
     }
 }
 
@@ -223,7 +229,7 @@ pub fn apply(conn: &Connection, message_id: &str, overrides: Overrides) -> Resul
         // What the application already wrote of a release's proposal - the
         // fields that were empty when the answer came - is not offered twice.
         let mut overrides = overrides;
-        if let Proposal::Release { fields, .. } = &proposal
+        if let Proposal::Release { fields, slot, .. } = &proposal
             && overrides.items.is_none()
         {
             let filled = filled_of(&message.meta);
@@ -232,6 +238,7 @@ pub fn apply(conn: &Connection, message_id: &str, overrides: Overrides) -> Resul
                     .keys()
                     .filter(|key| !filled.contains(key))
                     .cloned()
+                    .chain(slot.is_some().then(|| SLOT.to_owned()))
                     .collect(),
             );
         }
@@ -519,20 +526,9 @@ pub fn check(
                         .collect(),
                 };
                 for packaged in cuts {
-                    if !sources.contains(&packaged.source_id) {
-                        note(Err(Error::refused("proposal.cutNotFromSource")
-                            .param("title", packaged.source_title.clone())));
-                        continue;
-                    }
-                    match work::get(conn, &packaged.source_id)? {
-                        Some(source) => note(crate::cut::check(
-                            &source,
-                            packaged.starts_at,
-                            packaged.ends_at,
-                        )),
-                        None => note(Err(Error::refused("proposal.sourceGone")
-                            .param("title", packaged.source_title.clone()))),
-                    }
+                    note(crate::assistant::property::check_stretch(
+                        conn, &sources, packaged,
+                    ));
                 }
             }
             // A package on a work adds to it; one in a chat on nothing is a
@@ -698,11 +694,37 @@ pub fn check(
         Proposal::CardPrompt { note_id, .. } | Proposal::CardNote { note_id } => {
             note(crate::canon::fact::card_of(conn, config, note_id).map(|_| ()));
         }
+        Proposal::Discard(said) => match work::get(conn, &said.work_id)? {
+            Some(found) if found.profile_id == chat.profile_id => {}
+            _ => note(Err(
+                Error::refused("proposal.workGone").param("title", said.work_title.clone())
+            )),
+        },
         Proposal::Release {
-            release_id, fields, ..
+            release_id,
+            fields,
+            slot,
+            ..
         } => match crate::release::get(conn, release_id)? {
             None => note(Err(Error::not_found("release", release_id))),
-            Some(_) => {
+            Some(found) => {
+                // A release that went out since has no slot to move: the day
+                // it went out is a fact, and set right as one.
+                let taken = |key: &str| {
+                    overrides
+                        .items
+                        .as_ref()
+                        .is_none_or(|items| items.iter().any(|item| item == key))
+                };
+                if let Some(slot) = slot.as_ref().filter(|_| taken(SLOT)) {
+                    note(slot.becomes.check());
+                    if found.status == crate::release::RELEASED {
+                        note(Err(Error::refused("release.slotAfterOut").param(
+                            "title",
+                            crate::journal::work_title(conn, &found.work_id).unwrap_or_default(),
+                        )));
+                    }
+                }
                 let known = crate::release_meta::fields(conn, release_id)?;
                 for key in fields.keys() {
                     if !known.iter().any(|field| field.key == *key) {
@@ -716,7 +738,7 @@ pub fn check(
                         note(Err(Error::refused("proposal.nothingTaken")));
                     }
                     for key in items {
-                        if !fields.contains_key(key) {
+                        if !fields.contains_key(key) && !(key == SLOT && slot.is_some()) {
                             note(Err(
                                 Error::refused("release.unknownField").param("field", key.as_str())
                             ));
@@ -1359,9 +1381,27 @@ fn keep(
             outcome.cards.push(note_id);
         }
 
+        // Into the trash, whence it comes back whole (v0.250). The work is
+        // left out of the outcome: there is nothing to open or restate.
+        Proposal::Discard(said) => {
+            outcome
+                .discarded
+                .push(super::trash::discard(conn, Entity::Work, &said.work_id)?);
+            outcome.work_id = None;
+        }
+
         Proposal::Release {
-            release_id, fields, ..
+            release_id,
+            fields,
+            slot,
+            ..
         } => {
+            let slot = slot.filter(|_| {
+                overrides
+                    .items
+                    .as_ref()
+                    .is_none_or(|items| items.iter().any(|item| item == SLOT))
+            });
             let taken: std::collections::BTreeMap<String, String> = fields
                 .into_iter()
                 .filter(|(key, _)| {
@@ -1377,6 +1417,14 @@ fn keep(
                 outcome.work_id = Some(written.work_id);
             }
             outcome.release_fields = taken.into_keys().collect();
+            // Only what it says of the slot: a day moved on the calendar
+            // since the proposal was made stays where the person put it.
+            if let Some(slot) = slot {
+                let moved = slot.becomes.over(&slot.was);
+                let booked = super::release::update(conn, &release_id, moved)?;
+                outcome.work_id = Some(booked.work_id);
+                outcome.release_fields.push(SLOT.to_owned());
+            }
             outcome.releases.push(release_id);
         }
 
@@ -1841,7 +1889,11 @@ fn note(conn: &Connection, work_id: Option<&str>, packaged: PackagedNote) -> Res
 /// A packaged release written into the one a work made from another was
 /// planned: its day and what it goes out as (v0.186).
 fn fill_release(conn: &Connection, release_id: &str, packaged: PackagedRelease) -> Result<()> {
-    if packaged.scheduled_at.is_none() && packaged.fields.is_empty() {
+    if packaged.scheduled_at.is_none()
+        && packaged.scheduled_time.is_none()
+        && packaged.time_zone.is_none()
+        && packaged.fields.is_empty()
+    {
         return Ok(());
     }
     super::release::update(
@@ -1849,6 +1901,8 @@ fn fill_release(conn: &Connection, release_id: &str, packaged: PackagedRelease) 
         release_id,
         crate::release::ReleasePatch {
             scheduled_at: packaged.scheduled_at.map(Some),
+            scheduled_time: packaged.scheduled_time.map(Some),
+            time_zone: packaged.time_zone.map(Some),
             meta: (!packaged.fields.is_empty()).then_some(packaged.fields),
             ..crate::release::ReleasePatch::default()
         },
@@ -1864,8 +1918,8 @@ fn release(conn: &Connection, work_id: &str, packaged: PackagedRelease) -> Resul
             kind: packaged.kind,
             scheduled_at: packaged.scheduled_at,
             meta: Some(packaged.fields),
-            scheduled_time: None,
-            time_zone: None,
+            scheduled_time: packaged.scheduled_time,
+            time_zone: packaged.time_zone,
         },
     )?;
     Ok(created.id)
@@ -3009,6 +3063,8 @@ mod tests {
                 releases: vec![PackagedRelease {
                     kind: "podcast-episode".into(),
                     scheduled_at: None,
+                    scheduled_time: None,
+                    time_zone: None,
                     fields: Map::new(),
                     unknown_fields: Vec::new(),
                 }],

@@ -137,7 +137,10 @@ function PlannedRelease({ release }: { release: ScheduledRelease }) {
   const meta = useReleaseMeta(release.work_kind)
   const writing = meta.writing(release.id)
   const proposals = useQuery(queries.releaseProposals(release.id))
-  const waiting = (proposals.data ?? []).reduce((sum, one) => sum + one.fields.length, 0)
+  const waiting = (proposals.data ?? []).reduce(
+    (sum, one) => sum + one.fields.length + (one.slot === undefined ? 0 : 1),
+    0,
+  )
 
   const remove = useAppMutation({
     mutationFn: deleteRelease,

@@ -13,7 +13,9 @@ import type { PackagedIdea } from "./PackagedIdea";
 import type { PackagedScene } from "./PackagedScene";
 import type { PackagedTrial } from "./PackagedTrial";
 import type { ProfileChange } from "./ProfileChange";
+import type { ProposedDiscard } from "./ProposedDiscard";
 import type { ProposedNote } from "./ProposedNote";
+import type { ProposedSlot } from "./ProposedSlot";
 import type { ReplyVariant } from "./ReplyVariant";
 import type { ShortStyle } from "./ShortStyle";
 import type { StylesPackage } from "./StylesPackage";
@@ -95,7 +97,13 @@ work_id?: string | null, variant?: string | null, } | { "kind": "cardPrompt", no
  * Keys the answer named that the release kind does not have, shown
  * rather than dropped silently.
  */
-unknown?: Array<string>, } | { "kind": "coverIdeas", work_id: string, ideas: Array<PackagedIdea>, 
+unknown?: Array<string>, 
+/**
+ * When it goes out, booked otherwise than it stands - its day, its
+ * hour, whose clock the hour is on (v0.250). One thing to keep,
+ * named [`SLOT`] beside the fields.
+ */
+slot?: ProposedSlot, } | { "kind": "discard" } & ProposedDiscard | { "kind": "coverIdeas", work_id: string, ideas: Array<PackagedIdea>, 
 /**
  * What the answer named that the workspace does not have, left out
  * of its idea and said rather than dropped silently.

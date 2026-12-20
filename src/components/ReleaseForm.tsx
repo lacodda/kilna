@@ -15,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ZonePicker } from '@/components/ZonePicker'
+import { DatePicker } from '@/components/DatePicker'
 import { SlotPicker } from '@/components/SlotPicker'
 
 interface Props {
@@ -51,6 +52,11 @@ interface Props {
  * A date typed here is a correction, not a bid for a slot: nothing is
  * contested and nothing pushes back. Taking a day from another release is
  * what dragging on the calendar does, through the contest.
+ *
+ * Once it is out the day is a fact, and the box holds the day it went out on
+ * (v0.250): a mark made late or a day misread from a link is set right here,
+ * and the calendar follows. Until then the slot was what the box moved, and
+ * the day kilna counted from stayed wrong.
  */
 export function ReleaseForm({
   release,
@@ -82,11 +88,12 @@ export function ReleaseForm({
   // why the link will not open. Refusing to save would lose the text they have.
   const linkLooksWrong = value.url.trim() !== '' && !isWebLink(value.url)
   const row = layout === 'row'
+  const isOut = release.status === 'released'
   // The hour it goes out at while it names none of its own (v0.182): the
   // usual hour of its kind on the day picked here. Nothing is written for
   // it - the release follows the rule, and moves when the rule does.
   const usualHour =
-    value.date === '' || release.status === 'released'
+    value.date === '' || isOut
       ? null
       : usualTime(profile.config.rhythm, release.work_kind, value.date)
   // The zone the hour is on: the one the release holds or was given here,
@@ -110,39 +117,50 @@ export function ReleaseForm({
           value={value.kind}
           onChange={(kind) => settle({ kind })}
           options={options}
-          disabled={release.status === 'released'}
+          disabled={isOut}
         />
       </FieldGroup>
 
-      <FieldGroup
-        label={t('calendar.slotDate')}
-        // The slot is a whole day; the hour sits beside it, in its own box.
-        className={cn(row && 'w-40')}
-      >
-        <SlotPicker
-          except={release.id}
-          className="w-full"
-          value={value.date}
-          onChange={(date) => settle({ date })}
-          placeholder={t('releases.unscheduled')}
-          aria-label={t('calendar.slotDate')}
-        />
-        {/* Keeping the date belongs beside the date rather than among the
-            actions: it is a property of this day, not something done to the
-            release. There is nothing to keep until there is a day, and
-            nothing to keep it from once the release has gone out. */}
-        {value.date !== '' && release.status !== 'released' && (
-          // The hint is the box's description rather than words in its name:
-          // a name says what it is, and the line under it what it does.
-          <Field
-            beside
-            label={t('calendar.pinSlot')}
-            help={row ? undefined : t('calendar.pinSlotHint')}
-          >
-            <Checkbox checked={value.pinned} onCheckedChange={(pinned) => settle({ pinned })} />
-          </Field>
-        )}
-      </FieldGroup>
+      {isOut ? (
+        <FieldGroup label={t('releases.wentOutOn')} className={cn(row && 'w-40')}>
+          <DatePicker
+            className="w-full"
+            value={value.out}
+            onChange={(out) => settle({ out })}
+            placeholder={t('releases.wentOutOn')}
+            aria-label={t('releases.wentOutOn')}
+          />
+        </FieldGroup>
+      ) : (
+        <FieldGroup
+          label={t('calendar.slotDate')}
+          // The slot is a whole day; the hour sits beside it, in its own box.
+          className={cn(row && 'w-40')}
+        >
+          <SlotPicker
+            except={release.id}
+            className="w-full"
+            value={value.date}
+            onChange={(date) => settle({ date })}
+            placeholder={t('releases.unscheduled')}
+            aria-label={t('calendar.slotDate')}
+          />
+          {/* Keeping the date belongs beside the date rather than among the
+              actions: it is a property of this day, not something done to the
+              release. There is nothing to keep until there is a day. */}
+          {value.date !== '' && (
+            // The hint is the box's description rather than words in its name:
+            // a name says what it is, and the line under it what it does.
+            <Field
+              beside
+              label={t('calendar.pinSlot')}
+              help={row ? undefined : t('calendar.pinSlotHint')}
+            >
+              <Checkbox checked={value.pinned} onCheckedChange={(pinned) => settle({ pinned })} />
+            </Field>
+          )}
+        </FieldGroup>
+      )}
 
       {/* The hour the platform is told, for the places that ask, and whose
           clock it is on (v0.97): the zone picked for it, this machine's for

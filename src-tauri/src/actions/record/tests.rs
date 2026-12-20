@@ -213,10 +213,11 @@ fn a_link_of_another_door_of_the_work_moves_the_release_there() {
     assert_eq!(out.status, release::RELEASED);
 }
 
-/// What went out keeps the day it went out on; a link it is recorded with
-/// anew is kept, and a place it did not go out at is refused.
+/// What went out takes the link and the day it is recorded with anew (v0.250):
+/// the day a platform names is the day, whatever the mark guessed. A place it
+/// did not go out at is refused.
 #[test]
-fn a_release_already_out_keeps_its_day_and_takes_its_new_link() {
+fn a_release_already_out_takes_its_new_link_and_the_day_it_truly_went_out() {
     let (conn, profile_id) = fixtures::workspace();
     let audio = fixtures::work(&conn, &profile_id, "audio", "Tide (audio)");
     let planned = fixtures::release(&conn, &audio.id, "youtube", Some("2026-10-01"));
@@ -233,23 +234,22 @@ fn a_release_already_out_keeps_its_day_and_takes_its_new_link() {
         &conn,
         CLIENT,
         &[
-            fact_of(&planned, "https://youtu.be/bbbbbbbbbbb", Some("2026-10-09")),
-            fact_of(&planned, "https://youtu.be/bbbbbbbbbbb", Some("2026-10-09")),
+            fact_of(&planned, "https://youtu.be/bbbbbbbbbbb", None),
+            fact_of(&planned, "https://youtu.be/ccccccccccc", Some("2026-09-29")),
+            fact_of(&planned, "https://youtu.be/ccccccccccc", Some("2026-09-29")),
             fact_of(&planned, "https://open.spotify.com/track/1", None),
         ],
     )
     .unwrap();
     let done: Vec<Done> = recorded.recorded.iter().map(|one| one.done).collect();
-    assert_eq!(done, [Done::Linked, Done::Unchanged]);
+    assert_eq!(done, [Done::Linked, Done::Redated, Done::Unchanged]);
     assert_eq!(recorded.recorded[0].out_on.as_deref(), Some("2026-10-01"));
+    assert_eq!(recorded.recorded[1].out_on.as_deref(), Some("2026-09-29"));
     assert_eq!(recorded.refused.len(), 1, "{:?}", recorded.refused);
     let out = get(&conn, &planned.id);
-    assert_eq!(out.url.as_deref(), Some("https://youtu.be/bbbbbbbbbbb"));
+    assert_eq!(out.url.as_deref(), Some("https://youtu.be/ccccccccccc"));
     assert_eq!(out.kind, "youtube");
-    assert_eq!(
-        out.released_at.as_deref().map(|at| &at[..10]),
-        Some("2026-10-01")
-    );
+    assert_eq!(out.out_day(), Some("2026-09-29"));
 }
 
 /// The parts of the mark a script outside kilna could not repeat (v0.183):
@@ -357,6 +357,28 @@ fn a_recorded_mark_uses_the_bank_item_its_work_names() {
     let used = fact::get(&conn, &mande.id).unwrap().unwrap();
     assert_eq!(used.data["last_used_at"], json!("2026-10-05"));
     assert_eq!(used.data["used_in"][0]["work_id"], json!(track.id));
+
+    // The day it truly went out takes the item's use along (v0.250), and an
+    // undo of the correction puts the use back where it was.
+    let right = releases(
+        &conn,
+        CLIENT,
+        &[ReleaseFact {
+            url: None,
+            ..fact_of(&booked, "", Some("2026-10-03"))
+        }],
+    )
+    .unwrap();
+    assert_eq!(right.recorded[0].done, Done::Redated);
+    let moved = fact::get(&conn, &mande.id).unwrap().unwrap();
+    assert_eq!(moved.data["last_used_at"], json!("2026-10-03"));
+    assert_eq!(moved.data["used_in"].as_array().unwrap().len(), 1);
+    let offer = crate::undo::last(&conn).unwrap().unwrap();
+    crate::undo::undo(&conn, &offer.operation_id).unwrap();
+    assert_eq!(
+        fact::get(&conn, &mande.id).unwrap().unwrap().data["last_used_at"],
+        json!("2026-10-05")
+    );
 
     let offer = crate::undo::last(&conn).unwrap().unwrap();
     crate::undo::undo(&conn, &offer.operation_id).unwrap();

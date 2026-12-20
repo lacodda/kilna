@@ -12,6 +12,10 @@ import type { JsonValue } from "./serde_json/JsonValue";
  */
 export type PackagedRelease = { kind: string, scheduled_at?: string | null, 
 /**
+ * `HH:MM` it goes out at, and whose clock it is on (v0.250).
+ */
+scheduled_time?: string, time_zone?: string, 
+/**
  * Field key to value, already checked against the release kind.
  */
 fields?: { [key in string]: JsonValue }, 

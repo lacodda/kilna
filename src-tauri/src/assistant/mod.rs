@@ -364,10 +364,7 @@ pub fn transcript_in(
         None => None,
     };
     for message in &mut transcript.messages {
-        if let Some(body) = apply::spoken_body(conn, &config, work_kind.as_deref(), message, speech)
-        {
-            message.body = body;
-        }
+        apply::retell(conn, &config, work_kind.as_deref(), message, speech)?;
     }
     Ok(Some(transcript))
 }

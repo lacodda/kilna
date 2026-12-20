@@ -244,6 +244,24 @@ pub struct ReleasePatch {
         skip_serializing_if = "Option::is_none"
     )]
     pub availability: Option<Option<Availability>>,
+    /// The day a release that is out went out on, said right: `YYYY-MM-DD`
+    /// (v0.250, ADR 0145). An undo puts back the moment it held.
+    #[serde(
+        default,
+        deserialize_with = "crate::reversal::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub released_at: Option<Option<String>>,
+}
+
+impl Release {
+    /// The day it went out on, `YYYY-MM-DD`, when it is out.
+    pub fn out_day(&self) -> Option<&str> {
+        (self.status == RELEASED)
+            .then(|| self.released_at.as_deref())
+            .flatten()
+            .map(|at| at.get(..10).unwrap_or(at))
+    }
 }
 
 /// What happened when a slot was claimed.
@@ -253,6 +271,57 @@ pub struct ReleasePatch {
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 pub struct Scheduling {
     pub release: Release,
+}
+
+/// When a release goes out, as it is booked: its day, the hour it names
+/// itself, and whose clock that hour is on (v0.250).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+pub struct ReleaseSlot {
+    /// `YYYY-MM-DD`; none waits in the queue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub day: Option<String>,
+    /// `HH:MM`; none goes out at the usual hour of its kind, or at no hour.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub time: Option<String>,
+    /// An IANA name; none is the space's rhythm's, else the person's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub zone: Option<String>,
+}
+
+impl ReleaseSlot {
+    /// When `release` goes out as it is booked now.
+    pub fn of(release: &Release) -> Self {
+        Self {
+            day: release.scheduled_at.clone(),
+            time: release.scheduled_time.clone(),
+            zone: release.time_zone.clone(),
+        }
+    }
+
+    /// Refuse a day, an hour or a zone that is none.
+    pub fn check(&self) -> Result<()> {
+        if let Some(day) = self.day.as_deref()
+            && !crate::time::is_date(day)
+        {
+            return Err(Error::refused("release.badDay").param("value", day));
+        }
+        check_when(self.time.as_deref(), self.zone.as_deref())
+    }
+
+    /// What of this slot is not as `was` had it: the edit a form would send.
+    pub fn over(&self, was: &Self) -> ReleasePatch {
+        let moved =
+            |now: &Option<String>, then: &Option<String>| (now != then).then(|| now.clone());
+        ReleasePatch {
+            scheduled_at: moved(&self.day, &was.day),
+            scheduled_time: moved(&self.time, &was.time),
+            time_zone: moved(&self.zone, &was.zone),
+            ..ReleasePatch::default()
+        }
+    }
 }
 
 /// Refuse a time of day or a zone that would not read back as one.
@@ -894,7 +963,15 @@ pub fn update_at(conn: &Connection, id: &str, patch: ReleasePatch, at: &str) -> 
     // whichever door the release moves to (v0.90) and whichever day it goes
     // out on (ADR 0067): normalised here, where every writer passes, rather
     // than by each screen.
-    let moves_in_time = patch.scheduled_at.is_some() || patch.status.is_some();
+    let moves_in_time =
+        patch.scheduled_at.is_some() || patch.status.is_some() || patch.released_at.is_some();
+    // A day said is kept as a moment, as a mark keeps it; what an undo puts
+    // back is the moment itself.
+    if let Some(Some(out)) = patch.released_at.as_mut()
+        && out.len() <= 10
+    {
+        *out = day_stamp(out)?;
+    }
     let mut song_of = None;
     if patch.meta.is_some() || patch.kind.is_some() || moves_in_time {
         let found = get(conn, id)?.ok_or_else(|| unknown_release(id))?;
@@ -905,6 +982,10 @@ pub fn update_at(conn: &Connection, id: &str, patch: ReleasePatch, at: &str) -> 
             .clone()
             .unwrap_or_else(|| found.scheduled_at.clone());
         let status = patch.status.as_deref().unwrap_or(&found.status);
+        let out = patch
+            .released_at
+            .clone()
+            .unwrap_or_else(|| found.released_at.clone());
         crate::release_meta::keep_suffixes(
             conn,
             &found.work_id,
@@ -912,7 +993,7 @@ pub fn update_at(conn: &Connection, id: &str, patch: ReleasePatch, at: &str) -> 
             &door,
             crate::release_meta::Standing {
                 released: status == RELEASED,
-                day: found.released_at.as_deref().or(scheduled.as_deref()),
+                day: out.as_deref().or(scheduled.as_deref()),
                 at,
             },
             &mut meta,
@@ -976,6 +1057,9 @@ pub fn update_at(conn: &Connection, id: &str, patch: ReleasePatch, at: &str) -> 
                 Box::new(None::<String>),
             );
         }
+    }
+    if let Some(out) = patch.released_at {
+        set(&mut assignments, &mut values, "released_at", Box::new(out));
     }
     if let Some(url) = patch.url {
         set(&mut assignments, &mut values, "url", Box::new(url));

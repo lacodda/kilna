@@ -1,4 +1,5 @@
 import type { Release, ReleasePatch } from '@/lib/api/types'
+import { dayOfStamp } from '@/lib/period'
 
 /*
  * A release's own facts - its kind, its date, whether the date is kept, its
@@ -24,6 +25,15 @@ export interface ReleaseDraft {
   url: string
   /** Whether the date is kept: the auto-layout puts nothing over it. */
   pinned: boolean
+  /** The day it went out on, `yyyy-mm-dd`; empty while it has not (v0.250). */
+  out: string
+}
+
+/** The day a release that is out went out on; empty while it has not. */
+function outDayOf(release: Release): string {
+  return release.status === 'released' && release.released_at !== null
+    ? dayOfStamp(release.released_at)
+    : ''
 }
 
 /** The draft a release is edited from: what it holds now. */
@@ -35,6 +45,7 @@ export function draftOf(release: Release): ReleaseDraft {
     zone: release.time_zone ?? '',
     url: release.url ?? '',
     pinned: release.slot_pinned_at !== null,
+    out: outDayOf(release),
   }
 }
 
@@ -78,6 +89,10 @@ export function changesOf(release: Release, draft: ReleaseDraft): ReleaseChanges
   const url = draft.url.trim() === '' ? null : draft.url.trim()
   if (url !== release.url) patch.url = url
 
+  // The day it went out is set right, never cleared: taking the mark back is
+  // its own gesture. The backend moves the day it is drawn on along with it.
+  if (draft.out !== '' && draft.out !== outDayOf(release)) patch.released_at = draft.out
+
   const pinnedNow = release.slot_pinned_at !== null
   const pin = date !== null && draft.pinned !== pinnedNow ? draft.pinned : null
 
@@ -105,8 +120,13 @@ export function afterChanges<R extends Release>(release: R, changes: ReleaseChan
   return {
     ...release,
     kind: patch.kind ?? release.kind,
-    // `undefined` is "not asked", `null` is "asked to be empty".
-    scheduled_at: patch.scheduled_at === undefined ? release.scheduled_at : patch.scheduled_at,
+    released_at: patch.released_at ?? release.released_at,
+    // `undefined` is "not asked", `null` is "asked to be empty"; a day out set
+    // right takes the day it is drawn on with it.
+    scheduled_at:
+      patch.scheduled_at === undefined
+        ? (patch.released_at ?? release.scheduled_at)
+        : patch.scheduled_at,
     scheduled_time:
       patch.scheduled_time === undefined ? release.scheduled_time : patch.scheduled_time,
     time_zone: patch.time_zone === undefined ? release.time_zone : patch.time_zone,
@@ -126,7 +146,8 @@ export function sameDraft(a: ReleaseDraft, b: ReleaseDraft): boolean {
     a.time === b.time &&
     a.zone === b.zone &&
     a.url === b.url &&
-    a.pinned === b.pinned
+    a.pinned === b.pinned &&
+    a.out === b.out
   )
 }
 
@@ -148,6 +169,7 @@ export function rebase(draft: ReleaseDraft, from: ReleaseDraft, to: ReleaseDraft
     zone: to.zone !== from.zone ? to.zone : draft.zone,
     url: to.url !== from.url ? to.url : draft.url,
     pinned: to.pinned !== from.pinned ? to.pinned : draft.pinned,
+    out: to.out !== from.out ? to.out : draft.out,
   }
 }
 

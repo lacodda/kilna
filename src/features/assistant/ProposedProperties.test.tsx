@@ -140,6 +140,50 @@ describe('a package that changes a work', () => {
   })
 })
 
+describe('a package that corrects a splice and picks a cover', () => {
+  it('reads the stretches by their seconds and shows both pictures', async () => {
+    const cut = { source_id: IDS.lab, source_title: 'Breaks under guitars' }
+    more = {
+      properties: [
+        {
+          property: 'cut',
+          id: 'c-1',
+          number: 1,
+          was: { ...cut, starts_at: 12, ends_at: 41.5, label: 'the hook' },
+          becomes: { ...cut, starts_at: 12, ends_at: 40, label: 'the hook' },
+        },
+        {
+          property: 'cuts',
+          was: [],
+          becomes: [{ ...cut, starts_at: 5, ends_at: 25 }],
+        },
+        {
+          property: 'cover',
+          was: { name: 'covers/old.png', path: 'C:/kilna/Breaks/covers/old.png' },
+          becomes: { name: 'covers/final.png', path: 'C:/kilna/Breaks/covers/final.png' },
+        },
+      ],
+    }
+    const { client } = renderApp(`/works/${IDS.lab}/assistant`)
+    await settled(client)
+
+    const apply = await screen.findByRole('button', { name: en.assistant.applyPackage })
+    const card = apply.closest('section')!
+    expect(card.textContent).toContain('1. 0:12 - 0:41.5 · the hook → 0:12 - 0:40 · the hook')
+    expect(card.textContent).toContain(`${en.assistant.property.none} → 0:05 - 0:25`)
+    expect(card.textContent).toContain('covers/old.png → covers/final.png')
+    expect(
+      within(card)
+        .getAllByRole('button', { name: /covers\// })
+        .map((one) => one.getAttribute('aria-label')),
+    ).toEqual(
+      ['covers/old.png', 'covers/final.png'].map((name) =>
+        en.picture.look.replace('{{name}}', name),
+      ),
+    )
+  })
+})
+
 describe('a package that cuts a work and brings its cover', () => {
   it('says how many stretches it cuts and how many ideas it brings', async () => {
     more = {

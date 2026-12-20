@@ -407,10 +407,20 @@ pub fn sheet(conn: &Connection, work_id: &str) -> Result<Option<Value>> {
         return Ok(None);
     }
     let view = view(conn, work_id)?;
+    let labels: std::collections::HashMap<String, Option<String>> =
+        crate::cut::for_work(conn, work_id)?
+            .into_iter()
+            .map(|cut| (cut.id, cut.label))
+            .collect();
     let cuts: Vec<Value> = crate::cut::shot_list(conn, &config, work_id)?
         .into_iter()
-        .map(|shot| {
+        .enumerate()
+        .map(|(at, shot)| {
             json!({
+                // What `propose_work` names a stretch by (v0.250): either.
+                "cut": shot.cut_id,
+                "number": at + 1,
+                "label": labels.get(&shot.cut_id).cloned().flatten(),
                 "from": shot.source_title,
                 "starts_at": shot.starts_at,
                 "ends_at": shot.ends_at,

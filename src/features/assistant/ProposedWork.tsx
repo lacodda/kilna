@@ -88,6 +88,8 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
           keys.scenes,
           keys.canon,
           keys.cuts,
+          // And which of its pictures is the cover (v0.250).
+          ...refresh.taken(workId),
         ],
   })
 

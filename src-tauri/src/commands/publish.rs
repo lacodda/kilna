@@ -530,7 +530,7 @@ fn kept_links(conn: &Connection, executable: &str, links: &[KeptLink]) -> Result
         })
         .collect();
     let done = record::releases(conn, executable, &facts)?;
-    let (out, linked, _) = done.counts();
+    let crate::actions::record::Counts { out, linked, .. } = done.counts();
     Ok(KeptLinks {
         out,
         linked,

@@ -7,6 +7,7 @@ import { ProposedMonth } from '@/features/assistant/ProposedMonth'
 import { ProposedMedia } from '@/features/assistant/ProposedMedia'
 import { ProposedBatch } from '@/features/assistant/ProposedBatch'
 import { ProposedTrials } from '@/features/assistant/ProposedTrials'
+import { ProposedDiscard } from '@/features/assistant/ProposedDiscard'
 import { ProposedDescription } from '@/features/assistant/ProposedDescription'
 import { ProposedNote } from '@/features/assistant/ProposedNote'
 import { ProposedRelease } from '@/features/assistant/ProposedRelease'
@@ -137,6 +138,15 @@ export function Proposed({ answer, workId, onChooseVersion }: Props) {
     case 'coverIdeas':
       return (
         <ProposedCoverIdeas
+          messageId={messageId}
+          proposal={proposal}
+          applied={applied}
+          dismissed={dismissed}
+        />
+      )
+    case 'discard':
+      return (
+        <ProposedDiscard
           messageId={messageId}
           proposal={proposal}
           applied={applied}

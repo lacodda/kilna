@@ -3,4 +3,4 @@
 /**
  * What a recorded fact did to its release.
  */
-export type RecordedAs = "out" | "linked" | "availability" | "unchanged";
+export type RecordedAs = "out" | "linked" | "redated" | "availability" | "unchanged";

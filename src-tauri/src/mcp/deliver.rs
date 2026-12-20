@@ -58,7 +58,11 @@ pub(super) fn deliver(
         .client
         .clone()
         .unwrap_or_else(|| UNNAMED_CLIENT.to_owned());
-    let work_id = work.map(|w| w.id.as_str());
+    // A chat on a work goes to the trash with it, and an answer to whether it
+    // should go has to outlive it: that one waits in the chat on nothing.
+    let work_id = work
+        .filter(|_| !matches!(proposal, Proposal::Discard(_)))
+        .map(|w| w.id.as_str());
     if let Some(gathering) = &session.gathering {
         if matches!(proposal, Proposal::Batch { .. }) {
             return Err(Error::refused("mcp.batchInBatch"));
@@ -93,6 +97,7 @@ pub(super) fn deliver(
         }
         (Proposal::Scenes { .. }, _) => Record::new("proposal.scenes"),
         (Proposal::Release { .. }, _) => Record::new("proposal.release"),
+        (Proposal::Discard(_), _) => Record::new("proposal.discard"),
         (Proposal::CoverIdeas { .. }, _) => Record::new("proposal.coverIdeas"),
         (Proposal::Trials { .. }, _) => Record::new("proposal.trials"),
         (Proposal::Cards { .. }, _) => Record::new("proposal.cards"),

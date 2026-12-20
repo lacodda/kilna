@@ -5,7 +5,9 @@ use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
 
+use super::cuts;
 use crate::assistant::apply;
+use crate::assistant::property::{self, PropertyChange};
 use crate::assistant::proposal::{self, PackagedNote, PackagedVersion, Proposal, WorkPackage};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work, required};
@@ -14,6 +16,10 @@ use crate::mcp::query::Wanted;
 use crate::speech::Speech;
 use crate::work::version;
 use crate::{link, release, scene, score, work};
+
+/// How many of a work's pictures its card names: a folder of takes can hold
+/// hundreds, and the total says when there are more.
+const PICTURES_SHOWN: usize = 60;
 
 /// `catalogue`: every work with its verdict, a page at a time, narrowed as the
 /// window's box narrows it ([`Wanted`]).
@@ -165,6 +171,11 @@ pub(super) fn work(call: &Call) -> Result<String> {
     } else {
         None
     };
+    // The pictures it has, by the names `propose_work` takes one for the
+    // cover by (v0.250).
+    let mut pictures = property::pictures_of(conn, config, &found)?;
+    let total_pictures = pictures.len();
+    pictures.truncate(PICTURES_SHOWN);
     let lab = config.lab(&found.kind).is_some();
     let publications = if vocabulary.has_doors() || lab {
         None
@@ -204,6 +215,8 @@ pub(super) fn work(call: &Call) -> Result<String> {
         "notes": notes,
         "scenes": scenes,
         "cover": cover,
+        "pictures": pictures,
+        "total_pictures": total_pictures,
         "frame": frame,
         "publications": publications,
         "trials": trials,
@@ -813,6 +826,13 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         {
             return Err(Error::refused("mcp.badReleaseDate").param("value", date.clone()));
         }
+        // The hour, and whose clock it is on (v0.250).
+        let slot = crate::release::ReleaseSlot {
+            day: None,
+            time: arg(&item, "scheduled_time").map(str::to_owned),
+            zone: arg(&item, "time_zone").map(str::to_owned),
+        };
+        slot.check()?;
         let (fields, unknown_fields) = proposal::release_fields_from(
             item.get("fields")
                 .and_then(Value::as_object)
@@ -823,6 +843,8 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         releases.push(proposal::PackagedRelease {
             kind: release_kind.to_owned(),
             scheduled_at,
+            scheduled_time: slot.time,
+            time_zone: slot.zone,
             fields,
             unknown_fields,
         });
@@ -914,8 +936,8 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
     // new work is made with them (v0.186), read against the work as it will
     // stand the moment it is made.
     let (mut properties, mut properties_left_out) = match &found {
-        Some(work) => crate::assistant::property::read(conn, config, work, args, false)?,
-        None => crate::assistant::property::read(
+        Some(work) => property::read(conn, config, work, args, false)?,
+        None => property::read(
             conn,
             config,
             &crate::work::unmade(
@@ -934,7 +956,7 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         && let Some(at) = properties.iter().position(|change| {
             matches!(
                 change,
-                crate::assistant::property::PropertyChange::Plan {
+                PropertyChange::Plan {
                     becomes: Some(_),
                     ..
                 }
@@ -950,9 +972,24 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
     }
 
     // The stretches of its source it is cut from (v0.186): of the work it
-    // is made from, or of a work a work that is there was made from.
+    // is made from, or of a work a work that is there was made from. Said as
+    // a list they are added; a splice that is there is corrected, or said
+    // anew, as a change of the work's (v0.250).
     let cuts = match args.get("cuts").filter(|raw| !raw.is_null()) {
-        Some(raw) => cuts_from(conn, &profile.id, found.as_ref(), from.as_ref(), raw)?,
+        Some(Value::Object(said)) => {
+            let work = found
+                .as_ref()
+                .ok_or_else(|| Error::refused("mcp.cutsNeedWork"))?;
+            let (added, changes) = cuts::recut(conn, &profile.id, work, said)?;
+            for change in changes {
+                match change {
+                    Ok(change) => properties.push(change),
+                    Err(reason) => properties_left_out.push(reason),
+                }
+            }
+            added
+        }
+        Some(raw) => cuts::stretches(conn, &profile.id, found.as_ref(), from.as_ref(), raw)?,
         None => Vec::new(),
     };
 
@@ -994,7 +1031,7 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         // Everything it said already stands, or was left out: nothing to
         // propose - said apart from an empty call, so a batch can pass over
         // a work that is already so.
-        if crate::assistant::property::ARGUMENTS
+        if property::ARGUMENTS
             .iter()
             .chain(std::iter::once(&"title"))
             .any(|key| args.get(*key).is_some())
@@ -1125,97 +1162,6 @@ fn made_from(
     })
 }
 
-/// The stretches a package cuts its work from, each of a source the work is
-/// made from: the work a new one is made from, or one a work that is there
-/// was made from - the only one, unless the stretch names which (v0.186).
-fn cuts_from(
-    conn: &rusqlite::Connection,
-    profile_id: &str,
-    found: Option<&crate::work::Work>,
-    from: Option<&proposal::PackagedFrom>,
-    raw: &Value,
-) -> Result<Vec<proposal::PackagedCut>> {
-    let list = raw
-        .as_array()
-        .filter(|list| !list.is_empty())
-        .ok_or_else(|| Error::refused("mcp.cutsNotArray"))?;
-    // What it can be cut from, as (id, title).
-    let sources: Vec<(String, String)> = match (found, from) {
-        (Some(work), _) => {
-            let mut sources = Vec::new();
-            for linked in link::sources(conn, &work.id)? {
-                if linked.role == link::DONOR
-                    && let Some(source) = crate::work::get(conn, &linked.source_id)?
-                {
-                    sources.push((source.id, source.title));
-                }
-            }
-            sources
-        }
-        (None, Some(from)) => vec![(from.work_id.clone(), from.work_title.clone())],
-        (None, None) => Vec::new(),
-    };
-    let title = found.map(|work| work.title.clone()).unwrap_or_default();
-    let mut cuts = Vec::new();
-    for (index, item) in list.iter().enumerate() {
-        let item = item
-            .as_object()
-            .ok_or_else(|| Error::refused("mcp.cutsNotArray"))?;
-        let source = match arg(item, "source") {
-            Some(named) => {
-                let named = find_work(conn, profile_id, named)?;
-                sources
-                    .iter()
-                    .find(|(id, _)| *id == named.id)
-                    .cloned()
-                    .ok_or_else(|| {
-                        Error::refused("proposal.cutNotFromSource").param("title", named.title)
-                    })?
-            }
-            None => match sources.as_slice() {
-                [only] => only.clone(),
-                [] if found.is_some() => {
-                    return Err(Error::refused("mcp.cutWithoutSource").param("title", title));
-                }
-                [] => return Err(Error::refused("mcp.cutNeedsFrom")),
-                many => {
-                    return Err(Error::refused("mcp.cutNeedsSource")
-                        .param("title", title)
-                        .param(
-                            "sources",
-                            many.iter()
-                                .map(|(_, title)| format!("“{title}”"))
-                                .collect::<Vec<_>>()
-                                .join(", "),
-                        ));
-                }
-            },
-        };
-        let seconds = |key: &str| -> Result<f64> {
-            item.get(key).and_then(Value::as_f64).ok_or_else(|| {
-                Error::refused("mcp.cutSeconds")
-                    .param("index", index + 1)
-                    .param("key", key.to_owned())
-            })
-        };
-        let (starts_at, ends_at) = (seconds("starts_at")?, seconds("ends_at")?);
-        let work = crate::work::get(conn, &source.0)?
-            .ok_or_else(|| Error::not_found("work", &source.0))?;
-        crate::cut::check(&work, starts_at, ends_at)?;
-        cuts.push(proposal::PackagedCut {
-            source_id: source.0,
-            source_title: source.1,
-            starts_at,
-            ends_at,
-            label: arg(item, "label")
-                .map(str::trim)
-                .filter(|label| !label.is_empty())
-                .map(str::to_owned),
-        });
-    }
-    Ok(cuts)
-}
-
 /// What a package holds, in one clause for the agent's answer.
 fn package_summary(proposal: &Proposal) -> String {
     let Proposal::Work(package) = proposal else {
@@ -1290,7 +1236,7 @@ fn package_summary(proposal: &Proposal) -> String {
             "changes of {}",
             properties
                 .iter()
-                .map(crate::assistant::property::PropertyChange::key)
+                .map(PropertyChange::key)
                 .collect::<Vec<_>>()
                 .join(", ")
         ));

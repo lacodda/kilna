@@ -32,7 +32,8 @@ pub struct ReleaseFact {
     pub url: Option<String>,
     /// `YYYY-MM-DD`. Absent, the release is booked there and not out yet:
     /// only its link is kept, and the window marks it out when its moment
-    /// comes (ADR 0099).
+    /// comes (ADR 0099). Of one that is out already, the day it truly went
+    /// out: another day than the one kept sets it right (v0.250, ADR 0145).
     pub out_on: Option<String>,
     /// A door of the work's kind. Absent, the release's own, or the one door
     /// the link names when it is not of the release's own place.
@@ -64,6 +65,8 @@ pub enum Done {
     Out,
     /// Its link kept: booked and not out yet, or out under another link.
     Linked,
+    /// Out as it was, and the day it went out set right.
+    Redated,
     /// Out as it was, and who can see it there changed: closed, opened, or
     /// taken down.
     Availability,
@@ -110,12 +113,39 @@ pub struct RecordedReleases {
     pub refused: Vec<RefusedFact>,
 }
 
+/// How many releases a call did each thing to.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Counts {
+    /// Marked out.
+    pub out: usize,
+    /// Only kept a link.
+    pub linked: usize,
+    /// Given the day they truly went out on.
+    pub redated: usize,
+    /// Closed or opened there.
+    pub stood: usize,
+    /// Already so.
+    pub unchanged: usize,
+}
+
+impl Counts {
+    /// How many changed at all.
+    pub fn changed(self) -> usize {
+        self.out + self.linked + self.redated + self.stood
+    }
+}
+
 impl RecordedReleases {
-    /// How many releases were marked out, how many only kept a link, and how
-    /// many were closed or opened there.
-    pub fn counts(&self) -> (usize, usize, usize) {
+    /// What the call did, counted.
+    pub fn counts(&self) -> Counts {
         let of = |done: Done| self.recorded.iter().filter(|one| one.done == done).count();
-        (of(Done::Out), of(Done::Linked), of(Done::Availability))
+        Counts {
+            out: of(Done::Out),
+            linked: of(Done::Linked),
+            redated: of(Done::Redated),
+            stood: of(Done::Availability),
+            unchanged: of(Done::Unchanged),
+        }
     }
 }
 
@@ -148,16 +178,16 @@ pub fn releases(
                 Err(cause) => return Err(cause),
             }
         }
-        let (marked, linked, stood) = out.counts();
-        if marked + linked + stood > 0 {
+        let counts = out.counts();
+        if counts.changed() > 0 {
             crate::journal::record(
                 conn,
                 &profile_id,
                 Record::new("release.recorded")
                     .param("client", client)
-                    .param("count", count(marked + linked + stood))
-                    .param("out", count(marked))
-                    .param("linked", count(linked)),
+                    .param("count", count(counts.changed()))
+                    .param("out", count(counts.out))
+                    .param("linked", count(counts.linked)),
             );
         }
         Ok(out)
@@ -215,11 +245,30 @@ fn one(
         if moving.is_some() {
             return Err(Error::refused("release.placeAfterOut").param("title", work.title));
         }
-        match fresh {
-            None => (Done::Unchanged, found),
-            Some(url) => (Done::Linked, link(conn, &found.id, Some(url), None)?),
+        // The day it truly went out, when another was kept (v0.250): what is
+        // recorded is what the platform says, and the mark was a guess.
+        let day = fact
+            .out_on
+            .as_deref()
+            .filter(|day| found.out_day() != Some(*day));
+        match (fresh, day) {
+            (None, None) => (Done::Unchanged, found),
+            (url, None) => (Done::Linked, link(conn, &found.id, url, None)?),
+            (url, Some(day)) => {
+                if url.is_some() {
+                    link(conn, &found.id, url, None)?;
+                }
+                let redated = super::release::set_out_day(conn, &found.id, day)?;
+                (Done::Redated, redated)
+            }
         }
     } else if let Some(day) = &fact.out_on {
+        // A link is what kilna holds a fact to: one that says only a day, of
+        // a release kilna neither has out nor has a link of, says nothing it
+        // could check.
+        if fact.url.is_none() && found.url.is_none() && fact.openness.is_none() {
+            return Err(Error::refused("release.outNeedsLink").param("title", work.title));
+        }
         // The link is kept as an edit of its own before the mark: a mark
         // taken back keeps the link it was made with, as a person's does,
         // but a recorded fact taken back is taken back whole - a wrong link

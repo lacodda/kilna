@@ -930,6 +930,10 @@ own - hands its files over the same way through the
 its role waits as one proposal in its chat, and moves in only when you apply
 it.
 
+A picture that is in the work's folder already needs no moving: since v0.250
+an assistant proposes it as the cover by name (`propose_work` with `cover`),
+and the card shows it beside the cover it would replace.
+
 ## Sorting a heap of files
 
 Several takes and covers downloaded in a row land in Downloads under names

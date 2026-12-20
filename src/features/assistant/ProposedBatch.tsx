@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import type { Applied, BatchProposal, BatchedProposal } from '@/lib/api/types'
+import { formatDay } from '@/lib/format'
+import { gistOf } from '@/lib/gist'
 import { cn } from '@/lib/utils'
 import { useApplyProposal } from '@/lib/useApplyProposal'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -132,9 +134,16 @@ export function ProposedBatch({ messageId, proposal, applied, dismissed }: Props
                           <span className="font-mono text-2xs text-faint">{index + 1}</span>
                           <span className="font-semibold">{kindLabel(t, kindOf(item))}</span>
                         </span>
-                        {firstLine(item.body) !== '' && (
+                        {gistOf(item.body) !== '' && (
                           <span className="selectable line-clamp-2 whitespace-pre-wrap">
-                            {firstLine(item.body)}
+                            {gistOf(item.body)}
+                          </span>
+                        )}
+                        {item.proposal.kind === 'discard' && item.proposal.out_on !== undefined && (
+                          <span className="text-warn">
+                            {t('assistant.discard.isOut', {
+                              day: formatDay(item.proposal.out_on),
+                            })}
                           </span>
                         )}
                         {item.note !== undefined && <span className="text-faint">{item.note}</span>}
@@ -191,14 +200,4 @@ function kindOf(item: BatchedProposal): string {
 /** What a kind of proposal is called on the card. */
 function kindLabel(t: TFunction, kind: string): string {
   return t(`assistant.batchKind.${kind}`, { defaultValue: t('assistant.batchKind.other') })
-}
-
-/** The first line with words in it: what an item says, at a glance. A
- * heading only names a part, and the marks of the text are left out. */
-function firstLine(body: string): string {
-  const line = body
-    .split('\n')
-    .map((one) => one.trim())
-    .find((one) => one !== '' && !one.startsWith('#'))
-  return (line ?? '').replace(/^[-*]\s+/, '').replaceAll('**', '')
 }

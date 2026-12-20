@@ -347,7 +347,7 @@ fn a_proposed_release_waits_beside_what_is_written() {
     )
     .unwrap();
 
-    assert!(answer.contains("Proposed 2 fields"), "{answer}");
+    assert!(answer.contains(": 2 fields;"), "{answer}");
     assert!(
         answer.contains("mood"),
         "the field it left out is named: {answer}"

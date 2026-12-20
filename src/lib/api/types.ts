@@ -390,6 +390,8 @@ export type { NewTimeOff } from './generated/NewTimeOff'
 export type { TimeOffPatch } from './generated/TimeOffPatch'
 export type { Field as ReleaseFieldValue } from './generated/Field'
 export type { ReleaseProposal } from './generated/ReleaseProposal'
+export type { ProposedSlot } from './generated/ProposedSlot'
+export type { ReleaseSlot } from './generated/ReleaseSlot'
 export type { ProposedField } from './generated/ProposedField'
 export type { Refusal as ReleaseFieldRefusal } from './generated/Refusal'
 export type { Generated as GeneratedFields } from './generated/Generated'
@@ -603,6 +605,7 @@ export type { BatchedProposal } from './generated/BatchedProposal'
 export type { ProposedNote } from './generated/ProposedNote'
 export type WorkProposal = Extract<Proposal, { kind: 'work' }>
 export type { PropertyChange } from './generated/PropertyChange'
+export type { PackagedCut } from './generated/PackagedCut'
 export type ScenesProposal = Extract<Proposal, { kind: 'scenes' }>
 export type CommentProposal = Extract<Proposal, { kind: 'comment' }>
 export type ReplyProposal = Extract<Proposal, { kind: 'reply' }>

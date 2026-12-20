@@ -260,6 +260,38 @@ pub fn used(
     checked(&next)
 }
 
+/// The item's data with the use by `work` on `from` moved to `to` (v0.250):
+/// its last use goes with it, when that was this one. None when the work did
+/// not use it on that day.
+pub fn moved(
+    data: &Map<String, Value>,
+    work_id: &str,
+    from: &str,
+    to: &str,
+) -> Result<Option<Map<String, Value>>> {
+    let said = |one: &Value, key: &str| {
+        one.get(key)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let Some(title) = data
+        .get("used_in")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .find(|one| said(one, "work_id") == work_id && said(one, "date") == from)
+        .map(|one| said(one, "title"))
+    else {
+        return Ok(None);
+    };
+    let mut next = data.clone();
+    if next.get("last_used_at").and_then(Value::as_str) == Some(from) {
+        next.remove("last_used_at");
+    }
+    used(&next, work_id, &title, to).map(Some)
+}
+
 /// Whether `work` is among the item's uses.
 pub fn uses(data: &Map<String, Value>, work_id: &str) -> bool {
     data.get("used_in")

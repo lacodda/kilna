@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { dismissProposal } from '@/lib/api/assistant'
@@ -8,6 +8,7 @@ import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { SLOT, slotChange } from '@/lib/releaseSlot'
 import { useApplyProposal } from '@/lib/useApplyProposal'
 import { useAssistant } from '@/lib/useAssistant'
 import { say as sayLabel } from '@/lib/useProfile'
@@ -26,6 +27,9 @@ interface Props {
  * is read field by field - what is written now beside what would replace it -
  * and taken in part: a better title must not cost the description someone
  * had already polished. Nothing is written until the person takes it.
+ *
+ * When it goes out is proposed the same way (v0.250): its day, hour and zone
+ * as one thing, above the fields. A field proposed empty is cleared.
  */
 export function ReleaseProposals({ release }: Props) {
   const proposals = useQuery(queries.releaseProposals(release.id))
@@ -52,7 +56,10 @@ function ProposalPanel({
   const assistant = useAssistant()
   // Every field taken until one is unchecked: the proposal was asked for, and
   // the question left is which of it to keep.
-  const [chosen, setChosen] = useState<string[]>(() => proposal.fields.map((field) => field.key))
+  const [chosen, setChosen] = useState<string[]>(() => [
+    ...(proposal.slot === undefined ? [] : [SLOT]),
+    ...proposal.fields.map((field) => field.key),
+  ])
 
   // The fields and what waits beside them, the release's list where they are
   // read as a whole, the bell's count, and the whole of what a release
@@ -79,6 +86,7 @@ function ProposalPanel({
   const busy = take.isPending || dismiss.isPending
   const toggle = (key: string, on: boolean) =>
     setChosen((was) => (on ? [...was, key] : was.filter((one) => one !== key)))
+  const slot = proposal.slot === undefined ? null : slotChange(proposal.slot, t)
 
   return (
     <section
@@ -102,45 +110,39 @@ function ProposalPanel({
         </Button>
       </header>
 
-      {proposal.fields.map((field) => {
-        const label = sayLabel(field.label)
-        return (
-          <div key={field.key} className="flex items-start gap-2">
-            <Checkbox
-              checked={chosen.includes(field.key)}
-              onCheckedChange={(on) => toggle(field.key, on)}
-              aria-label={t('releases.proposals.takeField', { label })}
-              disabled={busy}
-              className="mt-0.5"
-            />
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="caption">{label}</span>
-              {/* What is there now, dim, above what would take its place:
-                  the two are read against each other, top to bottom. */}
-              <dl className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1 text-sm">
-                <dt className="pt-0.5 text-2xs text-dim">{t('releases.proposals.now')}</dt>
-                <dd className="selectable text-dim whitespace-pre-wrap">
-                  {field.current.trim() === '' ? (
-                    <span className="text-dim">{t('releases.meta.empty')}</span>
-                  ) : (
-                    field.current
-                  )}
-                </dd>
-                <dt className="pt-0.5 text-2xs text-accent-2">
-                  {t('releases.proposals.proposed')}
-                </dt>
-                <dd className="selectable whitespace-pre-wrap">
-                  {field.proposed.trim() === '' ? (
-                    <span className="text-dim">{t('releases.meta.empty')}</span>
-                  ) : (
-                    field.proposed
-                  )}
-                </dd>
-              </dl>
-            </div>
-          </div>
-        )
-      })}
+      {slot !== null && (
+        <ProposedThing
+          label={t('releases.proposals.goesOut')}
+          current={slot.was}
+          proposed={slot.becomes}
+          chosen={chosen.includes(SLOT)}
+          onToggle={(on) => toggle(SLOT, on)}
+          disabled={busy}
+        />
+      )}
+      {proposal.fields.map((field) => (
+        <ProposedThing
+          key={field.key}
+          label={sayLabel(field.label)}
+          current={
+            field.current.trim() === '' ? (
+              <Nothing>{t('releases.meta.empty')}</Nothing>
+            ) : (
+              field.current
+            )
+          }
+          proposed={
+            field.proposed.trim() === '' ? (
+              <Nothing>{t('releases.proposals.cleared')}</Nothing>
+            ) : (
+              field.proposed
+            )
+          }
+          chosen={chosen.includes(field.key)}
+          onToggle={(on) => toggle(field.key, on)}
+          disabled={busy}
+        />
+      ))}
 
       <div className="flex flex-wrap items-center gap-1.5">
         <Button
@@ -157,4 +159,50 @@ function ProposalPanel({
       </div>
     </section>
   )
+}
+
+/** One thing proposed, with the box that leaves it out: what is there now,
+ *  dim, above what would take its place - read against each other, top to
+ *  bottom. */
+function ProposedThing({
+  label,
+  current,
+  proposed,
+  chosen,
+  onToggle,
+  disabled,
+}: {
+  label: string
+  current: ReactNode
+  proposed: ReactNode
+  chosen: boolean
+  onToggle: (on: boolean) => void
+  disabled: boolean
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex items-start gap-2">
+      <Checkbox
+        checked={chosen}
+        onCheckedChange={onToggle}
+        aria-label={t('releases.proposals.takeField', { label })}
+        disabled={disabled}
+        className="mt-0.5"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="caption">{label}</span>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1 text-sm">
+          <dt className="pt-0.5 text-2xs text-dim">{t('releases.proposals.now')}</dt>
+          <dd className="selectable text-dim whitespace-pre-wrap">{current}</dd>
+          <dt className="pt-0.5 text-2xs text-accent-2">{t('releases.proposals.proposed')}</dt>
+          <dd className="selectable whitespace-pre-wrap">{proposed}</dd>
+        </dl>
+      </div>
+    </div>
+  )
+}
+
+/** Words for there being none, apart from a text that says something. */
+function Nothing({ children }: { children: ReactNode }) {
+  return <span className="text-dim">{children}</span>
 }

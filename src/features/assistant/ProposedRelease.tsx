@@ -5,6 +5,7 @@ import type { Applied, Proposal } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
+import { slotChange } from '@/lib/releaseSlot'
 import { useApplyProposal } from '@/lib/useApplyProposal'
 import { say as sayLabel } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
@@ -23,8 +24,8 @@ interface Props {
 
 /**
  * What a release should go out under, as an answer proposed it (v0.86): each
- * field with the text proposed for it, and the button that takes what is left
- * of it.
+ * field with the text proposed for it - or that it is cleared - and when it
+ * should go out (v0.250), and the button that takes what is left of it.
  *
  * The release's own action has already filled the fields that were empty when
  * the answer came; taking here writes the rest - the backend knows which
@@ -63,12 +64,13 @@ export function ProposedRelease({ messageId, proposal, applied, dismissed, workI
   })
 
   const unknown = proposal.unknown ?? []
+  const slot = proposal.slot === undefined ? null : slotChange(proposal.slot, t)
 
   return (
     <ProposalCard
       messageId={messageId}
       title={t('releases.proposals.inChat')}
-      figure={String(proposed.length)}
+      figure={String(proposed.length + (slot === null ? 0 : 1))}
       applied={applied}
       dismissed={dismissed}
       applyLabel={t('releases.proposals.takeAll')}
@@ -87,10 +89,22 @@ export function ProposedRelease({ messageId, proposal, applied, dismissed, workI
       }
     >
       <dl className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1">
+        {slot !== null && (
+          <div className="contents">
+            <dt className="text-faint">{t('releases.proposals.goesOut')}</dt>
+            <dd className="text-text selectable">
+              {slot.was} → {slot.becomes}
+            </dd>
+          </div>
+        )}
         {proposed.map(([key, value]) => (
           <div key={key} className="contents">
             <dt className="text-faint">{labelOf(key)}</dt>
-            <dd className="line-clamp-3 whitespace-pre-wrap text-text selectable">{value}</dd>
+            {value.trim() === '' ? (
+              <dd className="text-dim">{t('releases.proposals.cleared')}</dd>
+            ) : (
+              <dd className="line-clamp-3 whitespace-pre-wrap text-text selectable">{value}</dd>
+            )}
           </div>
         ))}
       </dl>

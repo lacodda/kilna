@@ -34,6 +34,20 @@ fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> 
     })
 }
 
+/// Stretches of a source, each by its seconds.
+fn stretches_arg(about: &str) -> Value {
+    json!({
+        "type": "array",
+        "description": about,
+        "items": { "type": "object", "properties": {
+            "starts_at": { "type": "number", "description": "Seconds from the source's start" },
+            "ends_at": { "type": "number", "description": "Seconds from the source's start, after `starts_at`" },
+            "label": text_arg("What the stretch is, a few words, optional"),
+            "source": text_arg("The work it is of, by id or exact title, when the work is made from several"),
+        }, "required": ["starts_at", "ends_at"] },
+    })
+}
+
 /// The layers above a picture's style, by name, each a brick id of the type
 /// of that name (v0.174). An object of its own: an idea's `angle` is what
 /// sets it apart, and the angle layer is a brick.
@@ -255,8 +269,11 @@ pub(super) fn tools() -> Vec<Value> {
              it was written from, when that is known), the latest score with its axes, \
              the releases, how many notes and scenes, the cover (the prompt written from its \
              concept - picture, negative and, when the title goes apart, typography - with the \
-             concept itself), the frame (for a kind that plays under one: the still, built from \
-             the cover or written whole, the loop written from its settings, the negative), \
+             concept itself), its `pictures` (the files a cover is picked from, the one that is \
+             the cover first), for a short its stretches (`short.cuts`, each with the id and \
+             the number `propose_work` corrects it by), the frame (for a kind that plays \
+             under one: the still, built from the cover or written whole, the loop written \
+             from its settings, the negative), \
              what it was made from (`sources`, with whether the source has moved on \
              since) and what was made from it (`derived`); for a work that never goes out \
              itself, its `publications` - everything made from it, with where each stands. \
@@ -687,13 +704,14 @@ pub(super) fn tools() -> Vec<Value> {
              made `from` another, plus any of the rest. With `work`: a package for that work — \
              `kind` is ignored, the rest is added to it, and `title` changes its title. \
              `marks`, `tags`, `stage`, `vibe`, `star`, `status`, `tier`, `collection`, `plan` \
-             and, with `work`, `current` are its properties: each is shown as it is and as it \
+             and, with `work`, `current` and `cover` are its properties: each is shown as it is and as it \
              would become, kept one by one; what already stands is dropped, a word the space \
              does not have is left out and named. `from` makes a new work from another, as \
              the card makes one - a short from its clip, a clip from its song: the fields its kind \
              shares, the numbered title, the link, the release its kind goes out through (a \
              `releases` entry of that kind fills it). `cuts` are the stretches of its source \
-             it is cut from, in seconds; `idea` or `ideas` the ideas for its cover, as \
+             it is cut from, in seconds - a list adds them after the ones it has, and with `work` \
+             `{revise}` corrects some and `{replace}` says the whole splice anew; `idea` or `ideas` the ideas for its cover, as \
              `propose_cover` takes them; `plan` the day in the plan for a work with no day of \
              its own - planning again moves it. `fields` are the overview fields of the profile (see \
              `workspace`: `fields`), by key — a premise, a mood, a tagline go here, not into a \
@@ -721,15 +739,26 @@ pub(super) fn tools() -> Vec<Value> {
                     ],
                 },
                 "cuts": {
-                    "type": "array",
-                    "description": "The stretches of its source it is cut from, in the order they are spliced, after any it has. Of the work it is made `from`, or of the one work a work that is there was made from - else name the `source` of each. Within the source's duration when that is known",
-                    "items": { "type": "object", "properties": {
-                        "starts_at": { "type": "number", "description": "Seconds from the source's start" },
-                        "ends_at": { "type": "number", "description": "Seconds from the source's start, after `starts_at`" },
-                        "label": text_arg("What the stretch is, a few words, optional"),
-                        "source": text_arg("The work it is of, by id or exact title, when the work is made from several"),
-                    }, "required": ["starts_at", "ends_at"] },
+                    "description": "The stretches of its source it is cut from, in the order they are spliced: a list adds them after any it has. Of the work it is made `from`, or of the one work a work that is there was made from - else name the `source` of each. Within the source's duration when that is known. With `work`, `{revise}` corrects stretches it has and `{replace}` puts these in place of all of them - each shown as it is and as it would become. `work` lists the ones it has",
+                    "anyOf": [
+                        stretches_arg("Stretches to add after the last"),
+                        { "type": "object", "properties": {
+                            "add": stretches_arg("Stretches to add after the last"),
+                            "revise": {
+                                "type": "array",
+                                "description": "Stretches it has, each corrected only in what is said of it",
+                                "items": { "type": "object", "properties": {
+                                    "cut": { "description": "The stretch: its id, or its number in the splice from 1", "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+                                    "starts_at": { "type": "number", "description": "Seconds from the source's start" },
+                                    "ends_at": { "type": "number", "description": "Seconds from the source's start" },
+                                    "label": { "type": ["string", "null"], "description": "What the stretch is; null takes it off" },
+                                }, "required": ["cut"] },
+                            },
+                            "replace": stretches_arg("The whole splice, in order; not beside `add` or `revise`"),
+                        } },
+                    ],
                 },
+                "cover": text_arg("With `work`: a picture the work has, to be its cover - one attached to it by id, or a file of its folder by its place inside it (`covers/final.png`), its whole path, or its name when only one file is so called. For a picture that lies elsewhere use `propose_media`"),
                 "idea": {
                     "type": "object",
                     "description": "One idea for its cover, shaped as an idea of `propose_cover` (`idea` and `scene` required); for a kind with a cover",
@@ -862,6 +891,8 @@ pub(super) fn tools() -> Vec<Value> {
                     "items": { "type": "object", "properties": {
                         "kind": text_arg("The kind of release, as `workspace` lists them for this kind of work"),
                         "scheduled_at": text_arg("The day it goes out, as 2026-10-02. Omit to leave it queued without a date"),
+                        "scheduled_time": text_arg("The hour it goes out at, HH:MM; left out, the usual hour of its kind"),
+                        "time_zone": text_arg("Whose clock the hour is on, an IANA name as Europe/Madrid; left out, the space's"),
                         "fields": { "type": "object", "description": "What it goes out as, by field key of this kind of release: a title, a description, tags, a comment to pin", "additionalProperties": true },
                     }, "required": ["kind"] },
                 },
@@ -933,15 +964,34 @@ pub(super) fn tools() -> Vec<Value> {
              the root card of `canon` through the `public` lens for the channel's voice, \
              signature and rules, and the `calendar` for what went out lately - a new \
              description does not sign off or ask the way the last few did. A publication goes \
-             out once, so the work names the release. The fields land in the chat on the work, \
-             each beside what is written now; the person takes them one by one or all at once. \
+             out once, so the work names the release. A field said empty - `\"\"`, `[]` or \
+             null - is cleared. `scheduled_at`, `scheduled_time` and `time_zone` say when it \
+             goes out, while it has not gone yet. It all lands in the chat on the work, \
+             each thing beside what stands now; the person takes them one by one or all at once. \
              Nothing is written until they do.",
             json!({
                 "work": work_arg(),
-                "fields": { "type": "object", "description": "What it goes out under, by field key of its kind of release", "additionalProperties": { "type": "string" } },
+                "fields": { "type": "object", "description": "What it goes out under, by field key of its kind of release; an empty one clears the field", "additionalProperties": true },
+                "scheduled_at": { "type": ["string", "null"], "description": "The day to book it for, YYYY-MM-DD; null puts it back in the queue. Left out, its day stays" },
+                "scheduled_time": { "type": ["string", "null"], "description": "The hour to book it for, HH:MM; null leaves it to the usual hour of its kind. Left out, its hour stays" },
+                "time_zone": { "type": ["string", "null"], "description": "Whose clock the hour is on, an IANA name as Europe/Madrid; null is the space's. Left out, it stays" },
                 "note": text_arg("One sentence on the choices made, optional"),
             }),
-            &["work", "fields"],
+            &["work"],
+        ),
+        tool(
+            "propose_discard",
+            "Propose moving a work to the trash, with why: one recorded as out that its \
+             platform never had, one entered twice. The person sees the reason, the day kilna \
+             has it out on and what was made from it, and decides; what goes to the trash comes \
+             back whole, with its texts, its release and its chats. Only for a work that should \
+             not be there at all - a release that was closed or taken down did go out: say that \
+             with `availability` of `record_release`. It waits in the chat named after you.",
+            json!({
+                "work": work_arg(),
+                "reason": text_arg("Why it does not belong, in a sentence the person can check"),
+            }),
+            &["work", "reason"],
         ),
         tool(
             "cover",
@@ -1411,8 +1461,10 @@ pub(super) fn tools() -> Vec<Value> {
              release's place; a link of another place the work goes out at moves the release \
              there, and a link of none is refused. With `out_on` the release is out on that \
              day; without it only its link is kept - booked and not out yet - and kilna marks \
-             it out when its moment comes. A release already out keeps its day and takes a new \
-             link. `availability` says who can still see it there (v0.249): that it went out \
+             it out when its moment comes. A release already out takes a new link, and an \
+             `out_on` of another day sets its day right: the calendar, the premiere's tails and \
+             the bank's items follow (v0.250); for that, or of one whose link is kept, no `url` \
+             is needed. `availability` says who can still see it there (v0.249): that it went out \
              stays true, and beside it stands `unlisted`, `private` or `deleted` with its day \
              and reason - or nothing, when it is `open`; a release out already needs no `url` \
              for it. Each release is checked on its own: one that cannot be recorded is listed \
@@ -1428,8 +1480,8 @@ pub(super) fn tools() -> Vec<Value> {
                     "items": { "type": "object", "properties": {
                         "release": text_arg("The release, by id"),
                         "work": text_arg("Or the work it is the release of: its id, or its exact title"),
-                        "url": text_arg("The link its platform gave back, with or without https://; needed unless `availability` is all there is to say"),
-                        "out_on": text_arg("The day it went out, YYYY-MM-DD; left out, it is booked there and not out yet"),
+                        "url": text_arg("The link its platform gave back, with or without https://; left out, the one kept stands"),
+                        "out_on": text_arg("The day it went out, YYYY-MM-DD - of one that is out already, the day it truly did; left out, one that is not out is booked there and not out yet"),
                         "door": text_arg("The place it went out at, a key of its kind's releases in `workspace`; left out, its own, or the one its link names"),
                         "availability": text_arg("Who can see it there now, of one that is out: open, unlisted, private or deleted"),
                         "since": text_arg("With `availability`: the day it became so, YYYY-MM-DD; left out, today"),
