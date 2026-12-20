@@ -331,6 +331,117 @@ impl Row {
     }
 }
 
+/// Where a hero after the first stands (v0.254, ADR 0149): a third, a row,
+/// and how big against the first. The first stands where the frame says, and
+/// every sentence of the frame that says "the hero" is of the first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
+#[ts(rename = "CoverSpot")]
+pub struct Spot {
+    pub column: Column,
+    pub row: Row,
+    pub scale: Scale,
+}
+
+impl Spot {
+    /// The place a hero is given where none is said, on the first's row: a
+    /// third the frame leaves open that no one stands in, a step behind;
+    /// with none left, far behind the first in its own third; with that
+    /// taken too, far behind whoever stands in an open third. Never a third
+    /// the frame keeps for its title: the v0.254 live run saw a fourth hero
+    /// put there once the open thirds were full.
+    pub fn free(first: Column, row: Row, open: &[Column], taken: &[Spot]) -> Self {
+        let spot = |column: Column, scale: Scale| Self { column, row, scale };
+        let empty = |column: Column| !taken.iter().any(|one| one.column == column);
+        let far = |column: Column| {
+            taken
+                .iter()
+                .any(|one| one.column == column && one.scale == Scale::Far)
+        };
+        if let Some(column) = open.iter().copied().find(|one| empty(*one)) {
+            return spot(column, Scale::Smaller);
+        }
+        if empty(first) {
+            return spot(first, Scale::Far);
+        }
+        let column = open.iter().copied().find(|one| !far(*one)).unwrap_or(first);
+        spot(column, Scale::Far)
+    }
+
+    /// Where it is, as the prompt says it: "in the left third of the frame,
+    /// near the top, small, far behind the hero".
+    pub fn phrase(self) -> String {
+        format!(
+            "{}, {}, {}",
+            self.column.phrase(),
+            self.row.phrase(),
+            self.scale.phrase()
+        )
+    }
+
+    /// Its box beside the first's, in the scheme's units: as tall as the
+    /// first's by its scale, as wide as the first's shape at that height.
+    fn rect(self, first: Rect, width: f64, height: f64) -> Rect {
+        let tall = first.h * self.scale.share();
+        let wide = first.w * self.scale.share();
+        let x = width * self.column.centre() - wide / 2.0;
+        let y = match self.row {
+            Row::Top => height * 0.06,
+            Row::Middle => (height - tall) / 2.0,
+            Row::Bottom => height - tall,
+        };
+        Rect::new(round(x), round(y), round(wide), round(tall))
+    }
+}
+
+/// How big a hero after the first is, against the first: in the order
+/// they are painted back to front, the farthest last.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Default,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    ts_rs::TS,
+)]
+#[serde(rename_all = "camelCase")]
+#[ts(rename = "CoverScale")]
+pub enum Scale {
+    /// As big: two who stand together.
+    Same,
+    /// A little smaller, a step behind.
+    #[default]
+    Smaller,
+    /// Small, far behind: one seen across the scene.
+    Far,
+}
+
+impl Scale {
+    pub const ALL: [Scale; 3] = [Scale::Same, Scale::Smaller, Scale::Far];
+
+    /// Its height against the first's.
+    fn share(self) -> f64 {
+        match self {
+            Scale::Same => 1.0,
+            Scale::Smaller => 0.78,
+            Scale::Far => 0.45,
+        }
+    }
+
+    fn phrase(self) -> &'static str {
+        match self {
+            Scale::Same => "as large as the hero",
+            Scale::Smaller => "a little smaller than the hero, a step behind",
+            Scale::Far => "small, far behind the hero",
+        }
+    }
+}
+
 /// How big the hero is, as a share of the frame's height.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
@@ -474,6 +585,35 @@ impl Crop {
             Crop::Head => (0.45, 0.5),
             Crop::Detail => (0.5, 0.4),
         }
+    }
+}
+
+impl Framing {
+    /// Whether the first hero fills the frame (v0.254): the face filling it,
+    /// or a detail of it - there is no third left for anyone beside them. A
+    /// hero only bigger than the frame, as a poster has it, leaves room.
+    pub fn fills_the_frame(&self) -> bool {
+        self.size == Size::Macro || self.crop == Crop::Detail
+    }
+
+    /// The thirds a hero after the first may be given where none is said
+    /// (v0.254), the edges first: not the first's, and not one whose middle
+    /// the title's part of the frame keeps free of the subject - a tall block
+    /// beside it. A band across the frame, a corner, a title in front or
+    /// behind leaves a third open.
+    pub fn open_thirds(&self) -> Vec<Column> {
+        let zones = self.place.zones(self.column, self.depth);
+        let kept = |column: Column| {
+            let x = column.centre();
+            self.depth == Depth::Middle
+                && zones
+                    .iter()
+                    .any(|zone| zone.h >= 0.5 && zone.x <= x && x <= zone.x + zone.w)
+        };
+        [Column::Left, Column::Right, Column::Centre]
+            .into_iter()
+            .filter(|one| *one != self.column && !kept(*one))
+            .collect()
     }
 }
 
@@ -1144,6 +1284,9 @@ pub struct Scheme {
     /// The box the hero stands in. May reach past the frame: a hero bigger
     /// than the frame is cropped by it.
     pub hero: Rect,
+    /// The boxes the heroes after the first stand in, in their order
+    /// (v0.254).
+    pub beside: Vec<Rect>,
     /// The parts of the frame the title is kept to. Empty where the picture
     /// carries no words.
     pub zones: Vec<Rect>,
@@ -1167,6 +1310,8 @@ pub struct Drawing<'a> {
     pub disc: bool,
     /// The corner a mark sits in, when it sits in one.
     pub mark: Option<Corner>,
+    /// Where the heroes after the first stand (v0.254), in their order.
+    pub beside: &'a [Spot],
 }
 
 /// The side of a mark's square against the shorter side of the frame, and
@@ -1368,6 +1513,44 @@ impl Framing {
             rect,
             paint: Paint::Ink,
         }));
+        // The heroes beside the first (v0.254), each in its own crop - one
+        // far off, or beside a close look at a detail, is seen whole - and
+        // the farthest painted first: the first stands in front of them all.
+        let base = if self.crop == Crop::Detail {
+            let tall = height * 0.7;
+            Rect::new(0.0, 0.0, tall * Crop::Full.aspect(), tall)
+        } else {
+            hero
+        };
+        let beside: Vec<(Crop, Rect)> = drawing
+            .beside
+            .iter()
+            .map(|spot| {
+                let crop = if spot.scale == Scale::Far || self.crop == Crop::Detail {
+                    Crop::Full
+                } else {
+                    self.crop
+                };
+                let mut rect = spot.rect(base, width, height);
+                if crop != self.crop || self.crop == Crop::Detail {
+                    let wide = round(rect.h * crop.aspect());
+                    rect = Rect::new(round(rect.x + (rect.w - wide) / 2.0), rect.y, wide, rect.h);
+                }
+                (crop, rect)
+            })
+            .collect();
+        if drawing.subject == Subject::Person {
+            let mut order: Vec<(Scale, Crop, Rect)> = drawing
+                .beside
+                .iter()
+                .zip(&beside)
+                .map(|(spot, (crop, rect))| (spot.scale, *crop, *rect))
+                .collect();
+            order.sort_by_key(|(scale, _, _)| std::cmp::Reverse(*scale));
+            for (_, crop, rect) in order {
+                shapes.extend(figure(crop, rect));
+            }
+        }
         match drawing.subject {
             Subject::Person if self.crop == Crop::Detail => {
                 shapes.extend(figure(self.crop, shown));
@@ -1394,6 +1577,7 @@ impl Framing {
             colours: drawing.colours.clone(),
             shapes,
             hero,
+            beside: beside.into_iter().map(|(_, rect)| rect).collect(),
             zones,
             mark: drawing
                 .mark
@@ -1727,6 +1911,7 @@ mod tests {
             subject: Subject::Person,
             disc: true,
             mark: None,
+            beside: &[],
         });
         assert!(scheme.zones.is_empty());
         assert!(
@@ -1751,5 +1936,84 @@ mod tests {
         };
         assert!(!said(false).contains("title"));
         assert!(said(true).contains("left 40%"));
+    }
+
+    /// Heroes after the first are drawn in their thirds, a far one smaller
+    /// and whole, and only in a picture of a person (v0.254).
+    #[test]
+    fn heroes_beside_the_first_stand_in_their_thirds() {
+        let framing = Layout::Centre.defaults();
+        let colours = colours();
+        let shape = Shape::parse("16:9").unwrap();
+        let beside = [
+            Spot {
+                column: Column::Left,
+                row: framing.row,
+                scale: Scale::Smaller,
+            },
+            Spot {
+                column: Column::Right,
+                row: Row::Middle,
+                scale: Scale::Far,
+            },
+        ];
+        let drawn = |subject: Subject, beside: &[Spot]| {
+            framing.scheme(Drawing {
+                shape,
+                lettering: true,
+                colours: &colours,
+                subject,
+                disc: false,
+                mark: None,
+                beside,
+            })
+        };
+        let alone = drawn(Subject::Person, &[]);
+        let three = drawn(Subject::Person, &beside);
+        let width = shape.scheme_width();
+        assert_eq!(three.beside.len(), 2);
+        let centre = |rect: &Rect| (rect.x + rect.w / 2.0) / width;
+        assert!((centre(&three.beside[0]) - 0.26).abs() < 0.01, "{three:?}");
+        assert!((centre(&three.beside[1]) - 0.74).abs() < 0.01, "{three:?}");
+        assert!(three.beside[0].h < three.hero.h);
+        assert!(
+            three.beside[1].h < three.beside[0].h,
+            "the far one is smaller"
+        );
+        assert_eq!(three.hero, alone.hero, "the first stands where it did");
+        let figures = |scheme: &Scheme| {
+            scheme
+                .shapes
+                .iter()
+                .filter(|shape| {
+                    matches!(
+                        shape,
+                        SchemeShape::Path {
+                            paint: Paint::Figure,
+                            ..
+                        } | SchemeShape::Circle {
+                            paint: Paint::Figure,
+                            ..
+                        } | SchemeShape::Ellipse {
+                            paint: Paint::Figure,
+                            ..
+                        }
+                    )
+                })
+                .count()
+        };
+        assert!(figures(&three) > figures(&alone), "{three:?}");
+        assert_eq!(framing.open_thirds(), [Column::Left, Column::Right]);
+        assert_eq!(
+            Layout::EmblemRight.defaults().open_thirds(),
+            [Column::Centre],
+            "the left is the title's"
+        );
+        let thing = drawn(Subject::Object, &beside);
+        assert_eq!(
+            figures(&thing),
+            figures(&drawn(Subject::Object, &[])),
+            "a picture of a thing draws no one beside it"
+        );
     }
 }

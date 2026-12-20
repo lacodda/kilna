@@ -8,6 +8,7 @@ import { problemWords } from '@/lib/coverPlace'
 import { reveal } from '@/lib/openFile'
 import { shownAsset } from '@/lib/shown'
 import { ProfileContext } from '@/lib/useProfile'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Panel, SectionLabel } from '@/components/ui/panel'
 import { Picture, Pictures } from '@/components/Pictures'
@@ -73,20 +74,34 @@ function fixLabel(t: TFunction, fix: ContractFix): string {
  */
 export function CoverReferences({ references }: { references: CoverReference[] }) {
   const { t } = useTranslation()
+  const most = useContext(ProfileContext)?.config.cover_references ?? null
   if (references.length === 0) return null
   const shown = references.map((reference) => shownAsset(reference.asset))
+  // A hero's picture says whose likeness it is: with several heroes they go
+  // in the order the prompt names them (v0.254).
+  const captionOf = (reference: CoverReference | undefined) => {
+    const role = t(`cover.references.role.${reference?.role ?? 'style'}`)
+    return reference?.of == null ? role : `${role} · ${reference.of}`
+  }
   return (
     <Panel className="flex flex-col gap-2 p-3">
       <header className="flex flex-wrap items-baseline gap-2">
         <SectionLabel>{t('cover.references.title')}</SectionLabel>
         <span className="text-2xs text-faint">{t('cover.references.hint')}</span>
+        {most !== null && (
+          // The generator's limit, as the profile says it (v0.254): the
+          // pictures past it are not taken.
+          <span
+            className={cn(
+              'ml-auto text-2xs',
+              references.length > most ? 'font-semibold text-warn' : 'text-faint',
+            )}
+          >
+            {t('cover.references.of', { handed: references.length, most })}
+          </span>
+        )}
       </header>
-      <Pictures
-        entries={shown}
-        caption={(one) =>
-          t(`cover.references.role.${references[shown.indexOf(one)]?.role ?? 'style'}`)
-        }
-      >
+      <Pictures entries={shown} caption={(one) => captionOf(references[shown.indexOf(one)])}>
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
           {references.map((reference) => {
             const entry = shownAsset(reference.asset)
@@ -98,7 +113,7 @@ export function CoverReferences({ references }: { references: CoverReference[] }
                 <Picture of={entry} className="aspect-square w-full" />
                 <span className="flex items-center">
                   <span className="min-w-0 flex-1 truncate text-2xs text-faint">
-                    {t(`cover.references.role.${reference.role}`)}
+                    {captionOf(reference)}
                   </span>
                   {copiesAsPicture(entry) && (
                     <Button

@@ -22,7 +22,7 @@ export function fixCover(cover: Cover, fix: ContractFix): Cover {
       // A picture of a thing or of nobody has no hero.
       return {
         ...cover,
-        hero: fix.subject === 'person' ? cover.hero : null,
+        heroes: fix.subject === 'person' ? cover.heroes : [],
         staging: { ...cover.staging, subject: fix.subject },
       }
     case 'ground':
@@ -57,7 +57,7 @@ export function fixFrame(frame: WorkFrame, cover: Cover, fix: ContractFix): Part
     case 'subject':
       return fix.subject === 'person'
         ? { subject: fix.subject }
-        : { subject: fix.subject, hero: null }
+        : { subject: fix.subject, heroes: [] }
     case 'ground':
       return { ground: fix.ground }
     case 'depth': {

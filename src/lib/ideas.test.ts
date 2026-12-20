@@ -20,7 +20,7 @@ const look: IdeaLook = {
   style: null,
   background: null,
   mark: null,
-  hero: null,
+  heroes: [],
   layers: [],
   subject: null,
   disc: false,

@@ -21,6 +21,11 @@ shapes: Array<SchemeShape>,
  */
 hero: SchemeRect, 
 /**
+ * The boxes the heroes after the first stand in, in their order
+ * (v0.254).
+ */
+beside: Array<SchemeRect>, 
+/**
  * The parts of the frame the title is kept to. Empty where the picture
  * carries no words.
  */

@@ -8,4 +8,9 @@ export type CoverReference = { asset: Asset,
 /**
  * What it is for: `hero`, `mark`, `style`.
  */
-role: string, };
+role: string, 
+/**
+ * Whose likeness it is, for a hero's (v0.254): their card's name. The
+ * heroes' pictures come in the order the prompt names the heroes.
+ */
+of?: string, };

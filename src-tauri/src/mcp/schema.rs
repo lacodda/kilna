@@ -1087,9 +1087,11 @@ pub(super) fn tools() -> Vec<Value> {
              language of the work) and `scene` (what the picture shows, in English) are \
              required; `angle` (what sets it apart) and `headline` (what its card is called); \
              `avoid`, what this scene must keep out beyond the channel's bans, in English - \
-             it goes with the scene into the negative; `hero`, a card id from the heroes; \
-             `subject` (person, object or none - what the picture is of when no hero is \
-             named), `disc` (the accent on a flat disc behind the subject) and `ground` \
+             it goes with the scene into the negative; `heroes`, up to four cards from the \
+             heroes, the first the one the frame places and each after it a card id or \
+             {card, column, row, scale} for where it stands (scale: same, smaller or far - \
+             against the first; left out, a free third beside the first); `subject` \
+             (person, object or none - what the picture is of when no hero is named), `disc` (the accent on a flat disc behind the subject) and `ground` \
              (palette or flat: what the background is to the picture); `layout` and \
              optionally `column`, `row`, `size`, `crop`, `place`, `depth` to move its frame; \
              `style`, `typography`, `dressing`, brick ids, and `layers`, the layers above the \
@@ -1119,7 +1121,16 @@ pub(super) fn tools() -> Vec<Value> {
                         "idea": text_arg("What the cover says, in the language of the work"),
                         "scene": text_arg("What the picture shows, in English, for a generator"),
                         "avoid": text_arg("What this scene must keep out beyond the channel's bans, in English, or leave it out"),
-                        "hero": text_arg("A card id from the heroes of `cover`, or leave it out"),
+                        "heroes": {
+                            "type": "array",
+                            "description": "Up to four cards from the heroes of `cover`, the first the one the frame places; or leave it out",
+                            "items": { "type": "object", "properties": {
+                                "card": text_arg("A card id (a bare id in place of the object is read the same)"),
+                                "column": text_arg("Where it stands, for one after the first: left, centre or right"),
+                                "row": text_arg("top, middle or bottom"),
+                                "scale": text_arg("How big against the first: same, smaller or far"),
+                            }, "required": ["card"] },
+                        },
                         "layout": text_arg("One of the layouts of `cover`"),
                         "column": text_arg("left, centre or right"),
                         "row": text_arg("top, middle or bottom"),

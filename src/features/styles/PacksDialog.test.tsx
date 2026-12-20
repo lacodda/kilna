@@ -104,6 +104,7 @@ function opened(off = false): OpenedPack {
           colours: { background: '#EFEBE3', figure: '#57525F', ink: '#121114', accent: '#9D9A94' },
           shapes: [{ shape: 'rect', rect: { x: 0, y: 0, w: 100, h: 100 }, paint: 'background' }],
           hero: { x: 30, y: 20, w: 40, h: 60 },
+          beside: [],
           zones: [],
           mark: null,
         },

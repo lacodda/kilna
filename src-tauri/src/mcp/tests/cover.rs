@@ -195,7 +195,7 @@ fn every_part_an_idea_decides_has_its_name_in_propose_cover() {
         ("idea", Idea("idea")),
         ("scene", Idea("scene")),
         ("avoid", Idea("avoid")),
-        ("hero", Idea("hero")),
+        ("heroes", Idea("heroes")),
         ("staging.subject", Idea("subject")),
         ("staging.disc", Idea("disc")),
         ("staging.ground", Idea("ground")),
@@ -246,10 +246,11 @@ fn every_part_an_idea_decides_has_its_name_in_propose_cover() {
         idea: "a keeper's last night".into(),
         scene: "a keeper at the window".into(),
         avoid: "a drowned body".into(),
-        hero: Some(Hero {
+        heroes: vec![Hero {
             card: "card".into(),
             references: false,
-        }),
+            spot: None,
+        }],
         staging: Staging {
             subject: Some(Subject::None),
             disc: true,

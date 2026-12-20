@@ -976,6 +976,7 @@ pub fn opened(
                     subject: crate::cover::Subject::Person,
                     disc: false,
                     mark: None,
+                    beside: &[],
                 })
             });
             Ok(OpenedBrick {

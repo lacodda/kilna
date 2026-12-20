@@ -70,7 +70,7 @@ export function IdeaCard({
   const types = useContext(ProfileContext)?.config.style_types ?? []
   const starred = verdict === 'star'
   const rejected = verdict === 'rejected'
-  const title = headline.trim() || look.hero || t(`ideas.untitled.${source}`)
+  const title = headline.trim() || look.heroes.join(', ') || t(`ideas.untitled.${source}`)
   const built = [
     [
       look.style && styleName(look.style),
@@ -81,9 +81,12 @@ export function IdeaCard({
       look.layout && t(layoutKey(look.layout, look.subject ?? undefined)),
       look.mark && t('ideas.mark', { code: look.mark.code ?? look.mark.name }),
     ],
-    // A hero has a name of its own; what else the picture is of is said here.
+    // Who the picture is of: the heroes by name, unless they are the card's
+    // title already (v0.254: an idea of four heroes said none of them), or
+    // else what it is of.
     [
-      look.hero === null && look.subject && t(`cover.subject.${look.subject}`),
+      headline.trim() !== '' && look.heroes.join(', '),
+      look.heroes.length === 0 && look.subject && t(`cover.subject.${look.subject}`),
       look.disc && t('ideas.disc'),
     ],
   ]

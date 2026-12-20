@@ -166,6 +166,14 @@ overview?: OverviewConfig | null,
  */
 cover_ideas?: number | null, 
 /**
+ * How many reference pictures the owner's image generator takes with
+ * one prompt (v0.254, ADR 0149). Absent, no limit is said: a cover
+ * counts the pictures it hands over and does not judge them - a number
+ * made up for a generator kilna does not know would read as the truth
+ * about it.
+ */
+cover_references?: number | null, 
+/**
  * How the guard of repeats reads "recent" and "rare" (v0.90, ADR 0054).
  * Absent means its defaults: 90 days, past the 20 000th stem of the
  * language, in no more than two works of the owner's.

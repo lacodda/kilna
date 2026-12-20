@@ -1033,6 +1033,16 @@ release meta. A number from 0 to 5; 0 asks for none; absent is 3. Set in
 **Settings → Profile**. Added in v0.89: a document without it is the same
 document.
 
+## `cover_references`
+
+How many reference pictures the owner's image generator takes with one
+prompt: a number from 0 to 16. A cover counts the pictures it hands over -
+the heroes', the mark's, the styles' - against it, shows *5 of 4 the
+generator takes*, and says under the prompt when they do not fit. Absent, no
+limit is said and nothing is counted against one: kilna does not know the
+generator. Set in **Settings → Profile**. Added in v0.254: a document
+without it is the same document.
+
 ## `guard`
 
 How the [guard of repeats](/kilna/guides/the-guard-of-repeats/) reads its two

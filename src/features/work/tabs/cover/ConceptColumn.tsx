@@ -13,7 +13,7 @@ import { BrickPick } from '@/features/cover/BrickPick'
 import { DetailSwitches } from '@/features/cover/DetailSwitches'
 import { FramingPicker, TitleDepthPick, TitlePlacePick } from '@/features/cover/FramingPicker'
 import { Switch } from '@/components/ui/switch'
-import { HeroPick } from '@/features/cover/HeroPick'
+import { HeroesPick } from '@/features/cover/HeroesPick'
 import { DraftText, OneOpenSection, Section } from '@/features/cover/Section'
 import { DiscSwitch, GroundPick, SubjectPick } from '@/features/cover/Staging'
 import { AccentPick } from '@/features/work/tabs/cover/AccentPick'
@@ -69,7 +69,7 @@ export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }
   const problemsOf = (place: string) =>
     (view?.problems ?? []).filter((problem) => 'place' in problem && problem.place === place)
   const fix = (one: ContractFix) => change((c) => fixCover(c, one))
-  const subject = cover.hero !== null ? 'person' : (cover.staging.subject ?? 'object')
+  const subject = cover.heroes.length > 0 ? 'person' : (cover.staging.subject ?? 'object')
   const background = cover.bricks.background
   // The ground's colour, which the title's contrast is read against.
   const groundColour =
@@ -132,18 +132,21 @@ export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }
           title={t('cover.hero.title')}
           hint={t('cover.hero.hint')}
           summary={said(
-            view?.hero?.title ??
+            (view?.heroes ?? [])
+              .map((hero) => hero.title)
+              .filter(Boolean)
+              .join(', ') ||
               (cover.staging.subject === null ? null : t(`cover.subject.${cover.staging.subject}`)),
           )}
         >
-          <HeroPick
-            hero={cover.hero}
-            state={view?.hero ?? null}
-            onChange={(hero) => change((c) => ({ ...c, hero }))}
+          <HeroesPick
+            heroes={cover.heroes}
+            states={view?.heroes ?? []}
+            onChange={(heroes) => change((c) => ({ ...c, heroes }))}
           />
           {/* With no hero the picture is of what is said here; with one it is
             of a person, and there is nothing to ask. */}
-          {cover.hero === null && (
+          {cover.heroes.length === 0 && (
             <SubjectPick
               subject={cover.staging.subject}
               onChange={(subject) => change((c) => ({ ...c, staging: { ...c.staging, subject } }))}

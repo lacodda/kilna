@@ -11,6 +11,7 @@ import type {
 import { Select } from '@/components/AppSelect'
 import { StageDial } from '@/components/StageDial'
 import { CoverIdeasEditor } from '@/features/settings/CoverIdeasEditor'
+import { CoverReferencesEditor } from '@/features/settings/CoverReferencesEditor'
 import { GuardEditor } from '@/features/settings/GuardEditor'
 import { KeyedList } from '@/features/settings/KeyedList'
 import { useColourOptions, WordsEditor } from '@/features/settings/KindWords'
@@ -163,6 +164,10 @@ export function CraftEditor({
 
       <RhythmEditor config={config} onChange={(rhythm) => patch({ rhythm })} />
       <CoverIdeasEditor config={config} onChange={(cover_ideas) => patch({ cover_ideas })} />
+      <CoverReferencesEditor
+        config={config}
+        onChange={(cover_references) => patch({ cover_references })}
+      />
       <GuardEditor config={config} onChange={(guard) => patch({ guard })} />
     </section>
   )

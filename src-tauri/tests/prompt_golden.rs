@@ -20,7 +20,9 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use kilna_lib::cover::framing::{Corner, Depth, Framing, Layout, Place, Shape, Subject};
+use kilna_lib::cover::framing::{
+    Column, Corner, Depth, Framing, Layout, Place, Row, Scale, Shape, Spot, Subject,
+};
 use kilna_lib::cover::prompt::{self, HeroText, Ingredients, MarkText, Target};
 use kilna_lib::cover::{
     Background, Bricks, Cover, Ground, Hero, Lettering, MarkChoice, MarkPlace, Staging, Swatch,
@@ -76,10 +78,11 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
             Cover {
                 scene: "she polishes the lamp of a lighthouse at dusk".into(),
                 avoid: "no storm, no ships".into(),
-                hero: Some(Hero {
+                heroes: vec![Hero {
                     card: "card".into(),
                     references: true,
-                }),
+                    spot: None,
+                }],
                 framing: Some(Layout::EmblemRight.defaults()),
                 accent: pink(),
                 ..Cover::default()
@@ -88,10 +91,11 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
             "16:9",
             Ingredients {
                 subject: Subject::Person,
-                hero: Some(HeroText {
+                heroes: vec![HeroText {
                     description: Some("a small woman in her thirties with a red scarf".into()),
                     references: true,
-                }),
+                    spot: None,
+                }],
                 ..channel()
             },
         ),
@@ -148,10 +152,11 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
         (
             Cover {
                 scene: "he stands with a suitcase, looking up".into(),
-                hero: Some(Hero {
+                heroes: vec![Hero {
                     card: "card".into(),
                     references: false,
-                }),
+                    spot: None,
+                }],
                 staging: Staging {
                     disc: true,
                     ground: Ground::Flat,
@@ -171,10 +176,11 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
             "9:16",
             Ingredients {
                 subject: Subject::Person,
-                hero: Some(HeroText {
+                heroes: vec![HeroText {
                     description: Some("a tall man in a grey coat".into()),
                     references: false,
-                }),
+                    spot: None,
+                }],
                 mark: Some(MarkText {
                     prompt: "a cat's head with a tear in its eye".into(),
                     has_file: true,
@@ -249,10 +255,11 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
         (
             Cover {
                 scene: "she polishes the lamp of a lighthouse at dusk".into(),
-                hero: Some(Hero {
+                heroes: vec![Hero {
                     card: "card".into(),
                     references: true,
-                }),
+                    spot: None,
+                }],
                 framing: Some(Layout::Figure.defaults()),
                 accent: pink(),
                 ..Cover::default()
@@ -261,10 +268,11 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
             "16:9",
             Ingredients {
                 subject: Subject::Person,
-                hero: Some(HeroText {
+                heroes: vec![HeroText {
                     description: Some("a small woman in her thirties with a red scarf".into()),
                     references: false,
-                }),
+                    spot: None,
+                }],
                 scene_words: Some("the lamp's beam turns slowly through fog".into()),
                 typography: None,
                 dressing: None,
@@ -312,13 +320,14 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
             "16:9",
             Ingredients {
                 subject: Subject::Person,
-                hero: Some(HeroText {
+                heroes: vec![HeroText {
                     description: Some(
                         "a small woman with a red scarf Also in the picture: a tall man in a grey coat"
                             .into(),
                     ),
                     references: false,
-                }),
+                    spot: None,
+                }],
                 typography: None,
                 dressing: None,
                 background: None,
@@ -436,6 +445,58 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
         ),
     );
 
+    // 14. Two heroes (v0.254): the first where the frame says, the second a
+    // step behind in the third the title leaves open, both handing their
+    // likeness over.
+    let beside = Spot {
+        column: Column::Centre,
+        row: Row::Middle,
+        scale: Scale::Smaller,
+    };
+    all.insert(
+        "14-cover-two-heroes",
+        (
+            Cover {
+                scene: "she waits on the pier while he rows home".into(),
+                heroes: vec![
+                    Hero {
+                        card: "card".into(),
+                        references: true,
+                        spot: None,
+                    },
+                    Hero {
+                        card: "other".into(),
+                        references: true,
+                        spot: Some(beside),
+                    },
+                ],
+                framing: Some(Layout::EmblemRight.defaults()),
+                accent: pink(),
+                ..Cover::default()
+            },
+            Target::Cover,
+            "16:9",
+            Ingredients {
+                subject: Subject::Person,
+                heroes: vec![
+                    HeroText {
+                        description: Some("a small woman in her thirties with a red scarf".into()),
+                        references: true,
+                        spot: None,
+                    },
+                    HeroText {
+                        description: Some(
+                            "a broad-shouldered fisherman in a yellow oilskin".into(),
+                        ),
+                        references: true,
+                        spot: Some(beside),
+                    },
+                ],
+                ..channel()
+            },
+        ),
+    );
+
     all
 }
 
@@ -514,7 +575,7 @@ fn every_prompt_reads_as_it_was_agreed_to() {
     let dir = golden_dir();
     let bless = std::env::var_os("KILNA_BLESS").is_some();
     let pictures = pictures();
-    assert_eq!(pictures.len(), 13);
+    assert_eq!(pictures.len(), 14);
 
     if bless {
         let _ = std::fs::remove_dir_all(&dir);

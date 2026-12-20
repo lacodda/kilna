@@ -44,6 +44,7 @@ function mounted(view: Partial<SceneFrameView>, onPatch: (patch: ScenePatch) => 
           colours: { background: '#EFEBE3', figure: '#57525F', ink: '#121114', accent: '#9D9A94' },
           shapes: [],
           hero: { x: 0, y: 0, w: 10, h: 10 },
+          beside: [],
           zones: [],
           mark: null,
         },

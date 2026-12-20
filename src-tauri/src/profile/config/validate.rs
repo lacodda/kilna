@@ -271,6 +271,16 @@ impl ProfileConfig {
             );
         }
 
+        if let Some(count) = self.cover_references
+            && count > crate::cover::MOST_REFERENCES
+        {
+            problems.push(
+                Reason::of("problem.coverReferencesMost")
+                    .param("most", crate::cover::MOST_REFERENCES)
+                    .param("count", count),
+            );
+        }
+
         if let Some(rhythm) = &self.rhythm {
             if rhythm.every_days == 0 && !rhythm.by_weekdays() {
                 problems.push(Reason::of("problem.rhythmDays"));

@@ -20,9 +20,9 @@ scheme: Scheme | null, layout: CoverLayout | null, style: IdeaBrick | null, back
  */
 mark: CoverMarkOption | null, 
 /**
- * The hero's card, by name.
+ * The heroes' cards, by name, the first first (v0.254).
  */
-hero: string | null, 
+heroes: Array<string>, 
 /**
  * The layers it names, in the order a prompt says them (v0.242): an
  * idea has carried them since v0.174, and the board showed them only

@@ -134,13 +134,31 @@ the idea: it comes into the constructor with the scene, and goes into the
 negative of the cover and of the still drawn from it, after the channel's
 bans and before your own words.
 
-**Hero.** Either the one the scene describes, or a card of the
+**Heroes.** Either the one the scene describes, or up to four cards of the
 [canon](/kilna/guides/the-canon/). A card brings its description for a
 generator - written from its facts - and, if you tick it, its pictures as
-references. Press the chosen card to open it in the canon (v0.247); **Back**
+references. Press a chosen card to open it in the canon (v0.247); **Back**
 returns to the cover. Only public cards are offered: a cover reads the public layer of
 the canon and nothing else. A card with no description yet is not named in
 the prompt; the tab says so, and the place to fix it is the card.
+
+**Add a hero** puts another card after the ones chosen (since v0.254,
+[ADR 0149](https://github.com/lacodda/kilna/blob/main/docs/adr/0149-a-cover-has-heroes-the-first-placed-by-the-frame.md)). The
+first stands where the frame says, and everything the frame says of "the
+hero" - its third, its size, how much of it shows, the title behind its head
+- is said of the first. Each hero after it has its own place: a third, a
+height, and a size against the first - *same*, *smaller* (a step behind) or
+*far* (small, far behind). Until you change one of them, kilna puts it in a
+third the frame leaves open and says so under it: not the first's, and not
+the side a title beside the subject keeps free, however many heroes there
+are. **Let kilna place** gives a
+hero you placed back. The arrows move a hero up and down the list; moved
+first, it stands where the frame says, and the one it changed places with is
+placed by kilna again. The scheme draws every hero where the prompt puts
+them, the farthest behind. A hero you place where the title goes is said
+under the prompt, with what to move; so is a first hero who fills the frame -
+a face up close, a detail - with others who have nowhere to stand beside
+them.
 
 With no card chosen, **The picture is of** says what the frame places: *a
 person* the scene describes, *a thing*, or *nobody*. It decides the frame's
@@ -389,10 +407,15 @@ Three blocks, each copied on its own or all at once:
 
 - **picture** - the frame's shape, its framing in one paragraph (where the
   subject stands, how big, how the frame is composed, the accent, the part
-  kept for a title), the style, the hero, the scene, the ground, the details,
-  the mark when it is drawn, and the title with its lettering and dressing;
+  kept for a title), the style, the heroes, the scene, the ground, the
+  details, the mark when it is drawn, and the title with its lettering and
+  dressing. One hero is said as *HERO:*; with more, each after the first by
+  its place - *SECOND FIGURE, in the centre of the frame, vertically centred,
+  a little smaller than the hero, a step behind: …* - and one sentence says
+  the pictures handed over are of the hero and the figures, in the order they
+  are named;
 - **negative** - what every cover keeps out, the channel's bans for pictures
-  and the hero's, what the scene keeps out, and your own words;
+  and every hero's, what the scene keeps out, and your own words;
 - **typography** - only when *the title as a second prompt* is on: the
   picture then asks for no text and keeps no part of the frame for a title,
   and this block is an edit of the finished picture that letters it. **Keep
@@ -402,9 +425,9 @@ Three blocks, each copied on its own or all at once:
 The tab warns when the title and the channel's mark are both sent to the
 same corner.
 
-How a prompt reads is held to the letter: thirteen pictures - with a hero, a
-thing, nobody, a disc, a title apart, a frame, a scene, a slanted title in
-its own colour on a ground of its own - are kept whole in
+How a prompt reads is held to the letter: fourteen pictures - with a hero,
+two heroes, a thing, nobody, a disc, a title apart, a frame, a scene, a
+slanted title in its own colour on a ground of its own - are kept whole in
 the repository and compared on every change, so a reworded sentence shows as
 a difference to read before it ships.
 
@@ -426,12 +449,21 @@ the prompt has moved on since.
 
 ## Files to hand over
 
-The hero's pictures, the mark's file when it is drawn, the style's
+The heroes' pictures, the mark's file when it is drawn, the style's
 references: each goes to the generator's page from here (v0.247). Drag it
 out of kilna onto the page with the mouse, or press the copy button under it
 and paste it there; the folder button beside it shows the file, for a page
 that only takes uploads. Pressed, a picture opens large, and the arrows walk
-the rest.
+the rest. A hero's picture says whose likeness it is, and the heroes'
+pictures come in the order the prompt names the heroes: hand them over in
+that order.
+
+A generator takes so many pictures with one prompt. Say how many yours takes
+in **Settings → Profile → Pictures your image generator takes**, and the list
+shows *5 of 4 the generator takes*; past the limit the tab says so under the
+prompt, and the place to fix it is a hero's **Hand over the card's pictures**.
+Not said, kilna counts nothing against it: it does not know your generator,
+and a number it made up would read as the truth about it.
 
 ## What came back
 

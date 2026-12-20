@@ -25,7 +25,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::framing::{
-    Colours, Column, Crop, Depth, Drawing, Framing, Layout, Place, Row, Scheme, Size, Subject,
+    Colours, Column, Crop, Depth, Drawing, Framing, Layout, Place, Row, Scale, Scheme, Size, Spot,
+    Subject,
 };
 use super::read::{Channel, MarkOption};
 use super::{
@@ -318,7 +319,7 @@ pub fn taken_into(cover: &Cover, idea: &Cover) -> Cover {
         idea: idea.idea.clone(),
         scene: idea.scene.clone(),
         avoid: idea.avoid.clone(),
-        hero: idea.hero.clone(),
+        heroes: idea.heroes.clone(),
         staging: idea.staging,
         framing: idea.framing,
         bricks: idea.bricks.clone(),
@@ -431,8 +432,8 @@ pub struct Look {
     pub background: Option<Named>,
     /// The variant of the mark: its status and file.
     pub mark: Option<MarkOption>,
-    /// The hero's card, by name.
-    pub hero: Option<String>,
+    /// The heroes' cards, by name, the first first (v0.254).
+    pub heroes: Vec<String>,
     /// The layers it names, in the order a prompt says them (v0.242): an
     /// idea has carried them since v0.174, and the board showed them only
     /// once the idea was in the constructor.
@@ -535,6 +536,8 @@ impl Lookup {
                 .and_then(|named| named.colour.as_deref()),
             concept.accent.as_ref().map(|accent| accent.color.as_str()),
         );
+        let standing: Vec<&Hero> = concept.heroes.iter().collect();
+        let beside = concept.spots(&standing);
         let scheme = concept.framing.map(|framing| {
             framing.scheme(Drawing {
                 shape: self.shape,
@@ -543,6 +546,7 @@ impl Lookup {
                 subject: concept.subject_of(),
                 disc: concept.staging.disc && concept.accent.is_some(),
                 mark: concept.mark.in_corner(),
+                beside: &beside,
             })
         });
         let mark = concept.mark.variant.as_deref().and_then(|variant| {
@@ -552,10 +556,10 @@ impl Lookup {
                 .find(|option| option.id == variant)
                 .cloned()
         });
-        let hero = match concept.hero_card() {
-            Some(card) => crate::note::get(conn, card)?.and_then(|note| note.title),
-            None => None,
-        };
+        let mut heroes = Vec::new();
+        for card in concept.hero_cards() {
+            heroes.extend(crate::note::get(conn, card)?.and_then(|note| note.title));
+        }
         let mut layers = Vec::new();
         for (place, id) in concept.bricks.layers() {
             if let Some(found) = brick(Some(id))? {
@@ -578,7 +582,7 @@ impl Lookup {
             ground: background.as_ref().map(|_| concept.staging.ground),
             background,
             mark,
-            hero,
+            heroes,
             layers,
             subject: concept.is_built().then(|| concept.subject_of()),
             disc: concept.staging.disc && concept.accent.is_some(),
@@ -912,6 +916,64 @@ fn word<T: serde::de::DeserializeOwned>(raw: &str) -> Option<T> {
     serde_json::from_value(Value::String(raw.trim().to_owned())).ok()
 }
 
+/// What an idea says of where a hero stands (v0.254): its third, its row
+/// and how big against the first, each a word or left out. A word that is
+/// none of them is left out and said.
+#[derive(Debug, Clone, Copy, Default)]
+struct SpotSaid {
+    column: Option<Column>,
+    row: Option<Row>,
+    scale: Option<Scale>,
+}
+
+impl SpotSaid {
+    fn of(fields: &serde_json::Map<String, Value>, leave: &mut impl FnMut(&str, &str)) -> Self {
+        let read = |key: &str| fields.get(key).and_then(Value::as_str).map(str::trim);
+        let mut said = Self::default();
+        if let Some(raw) = read("column") {
+            said.column = word::<Column>(raw);
+            if said.column.is_none() {
+                leave("column", raw);
+            }
+        }
+        if let Some(raw) = read("row") {
+            said.row = word::<Row>(raw);
+            if said.row.is_none() {
+                leave("row", raw);
+            }
+        }
+        if let Some(raw) = read("scale") {
+            said.scale = word::<Scale>(raw);
+            if said.scale.is_none() {
+                leave("scale", raw);
+            }
+        }
+        said
+    }
+
+    /// The place it says when it says all of it.
+    fn whole(&self) -> Option<Spot> {
+        Some(Spot {
+            column: self.column?,
+            row: self.row?,
+            scale: self.scale?,
+        })
+    }
+
+    /// The place it says, what it leaves out taken from the free place
+    /// beside the first; none when it says nothing.
+    fn spot(self, free: Spot) -> Option<Spot> {
+        if self.column.is_none() && self.row.is_none() && self.scale.is_none() {
+            return None;
+        }
+        Some(Spot {
+            column: self.column.unwrap_or(free.column),
+            row: self.row.unwrap_or(free.row),
+            scale: self.scale.unwrap_or(free.scale),
+        })
+    }
+}
+
 /// Read the ideas of an answer's block - or of an agent's proposal - against
 /// the workspace.
 ///
@@ -976,16 +1038,49 @@ pub fn read(
             ..Cover::default()
         };
 
-        if let Some(named) = text(object, "hero") {
-            match names.card(&named) {
-                Some(card) => {
-                    concept.hero = Some(Hero {
-                        card: card.id.clone(),
-                        references: true,
-                    });
-                }
-                None => leave("hero", &named),
+        // The heroes (v0.254): `heroes`, each a card's name or id, or one
+        // with where it stands; `hero` alone, as an idea named one before.
+        let mut said: Vec<(&'static str, Value)> = Vec::new();
+        let mut spots: Vec<SpotSaid> = Vec::new();
+        if let Some(one) = object.get("hero").filter(|one| !one.is_null()) {
+            said.push(("hero", one.clone()));
+        }
+        match object.get("heroes") {
+            Some(Value::Array(many)) => said.extend(many.iter().map(|one| ("heroes", one.clone()))),
+            Some(Value::Null) | None => {}
+            Some(other) => said.push(("heroes", other.clone())),
+        }
+        for (part, one) in said {
+            let (named, spot) = match &one {
+                Value::Object(fields) => (
+                    fields
+                        .get("card")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .trim()
+                        .to_owned(),
+                    SpotSaid::of(fields, &mut leave),
+                ),
+                Value::String(name) => (name.trim().to_owned(), SpotSaid::default()),
+                other => (other.to_string(), SpotSaid::default()),
+            };
+            let Some(card) = names.card(&named) else {
+                leave(part, &named);
+                continue;
+            };
+            if concept.heroes.iter().any(|hero| hero.card == card.id) {
+                continue;
             }
+            if concept.heroes.len() == super::MOST_HEROES {
+                leave(part, &named);
+                continue;
+            }
+            concept.heroes.push(Hero {
+                card: card.id.clone(),
+                references: true,
+                spot: None,
+            });
+            spots.push(spot);
         }
 
         if let Some(raw_layout) = text(object, "layout") {
@@ -1041,11 +1136,26 @@ pub fn read(
             }
         }
 
+        // Where the heroes after the first stand, once the frame is known: a
+        // part a hero's place leaves out is the free place's beside the
+        // first, fitted around the places said whole and those before it.
+        let (first, row, open) = concept.room();
+        let mut taken: Vec<Spot> = spots.iter().skip(1).filter_map(SpotSaid::whole).collect();
+        for (hero, said) in concept.heroes.iter_mut().skip(1).zip(spots.iter().skip(1)) {
+            if let Some(whole) = said.whole() {
+                hero.spot = Some(whole);
+                continue;
+            }
+            let free = Spot::free(first, row, &open, &taken);
+            hero.spot = said.spot(free);
+            taken.push(hero.spot.unwrap_or(free));
+        }
+
         // What the picture is of, and what its accent and ground are to it
         // (v0.174). A picture with a hero is of a person whatever is said.
         if let Some(raw) = text(object, "subject") {
             match word::<Subject>(&raw) {
-                Some(subject) if concept.hero.is_some() && subject != Subject::Person => {
+                Some(subject) if !concept.heroes.is_empty() && subject != Subject::Person => {
                     leave("subject", &raw);
                 }
                 Some(subject) => concept.staging.subject = Some(subject),
@@ -1429,10 +1539,15 @@ fn concept_line(conn: &Connection, concept: &Cover) -> String {
     if let Some(style) = brick(concept.bricks.style.as_deref()) {
         parts.push(format!("style {style}"));
     }
-    if let Some(card) = concept.hero_card()
-        && let Ok(Some(note)) = crate::note::get(conn, card)
-    {
-        parts.push(format!("hero {}", note.title.unwrap_or_default()));
+    let heroes: Vec<String> = concept
+        .hero_cards()
+        .filter_map(|card| crate::note::get(conn, card).ok().flatten())
+        .map(|note| note.title.unwrap_or_default())
+        .collect();
+    match heroes.len() {
+        0 => {}
+        1 => parts.push(format!("hero {}", heroes[0])),
+        _ => parts.push(format!("heroes {}", heroes.join(", "))),
     }
     if parts.is_empty() {
         "(nothing chosen)".to_owned()
@@ -1684,7 +1799,7 @@ pub fn choices(conn: &Connection, work: &Work) -> Result<Vec<Choices>> {
         }
     }
     if !heroes.is_empty() {
-        out.push_str("\nHeroes from the canon (`hero`) - a card this work shows that the picture is drawn from; leave it out to let the scene describe the hero:\n");
+        out.push_str("\nHeroes from the canon (`heroes`) - up to four cards this work shows that the picture is drawn from, the first the one the frame places; each after it may say where it stands (`column`, `row`, `scale`: same, smaller or far against the first). Leave them out to let the scene describe the hero:\n");
         for (card, note) in heroes {
             let described = note
                 .prompt
@@ -1705,7 +1820,7 @@ pub fn choices(conn: &Connection, work: &Work) -> Result<Vec<Choices>> {
     }
     if elsewhere > 0 {
         out.push_str(&format!(
-            "\n{elsewhere} more card(s) of the canon appear nowhere in this work; a `hero` may name one by its title.\n"
+            "\n{elsewhere} more card(s) of the canon appear nowhere in this work; a hero may name one by its title.\n"
         ));
     }
 
@@ -1794,10 +1909,11 @@ mod tests {
         Cover {
             idea: "a keeper's last night".into(),
             scene: "a lighthouse keeper at the window".into(),
-            hero: Some(Hero {
+            heroes: vec![Hero {
                 card: "card".into(),
                 references: false,
-            }),
+                spot: None,
+            }],
             framing: Some(Layout::EmblemRight.defaults()),
             accent: Some(Swatch {
                 name: "teal".into(),
@@ -1823,10 +1939,11 @@ mod tests {
         let cover = Cover {
             idea: "old".into(),
             scene: "an old scene".into(),
-            hero: Some(Hero {
+            heroes: vec![Hero {
                 card: "old-card".into(),
                 references: true,
-            }),
+                spot: None,
+            }],
             mark: MarkChoice {
                 variant: Some("old-variant".into()),
                 place: super::super::MarkPlace::Hidden,
@@ -1842,7 +1959,7 @@ mod tests {
             ..Cover::default()
         };
         let idea = Cover {
-            hero: None,
+            heroes: Vec::new(),
             avoid: "a drowned body".into(),
             negative: "the idea's own words".into(),
             ..built()
@@ -1856,7 +1973,8 @@ mod tests {
         );
         assert_eq!(taken.negative, "", "the publication's own words stay");
         assert_eq!(
-            taken.hero, None,
+            taken.heroes,
+            Vec::new(),
             "an idea without a card takes the card away"
         );
         assert_eq!(taken.framing, idea.framing);
@@ -2322,6 +2440,70 @@ mod tests {
             sheet.contains("3 more card(s) of the canon appear nowhere in this work"),
             "{sheet}"
         );
+    }
+
+    /// An idea names its heroes by name or id, the first the one the frame
+    /// places (v0.254): one after it may say where it stands, a part left
+    /// out is the free place's; `hero` alone still names one; a card named
+    /// twice is one, a fifth is left out and said.
+    #[test]
+    fn an_idea_names_several_heroes_and_where_they_stand() {
+        let (conn, profile_id) = studio();
+        let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        let cards: Vec<String> = ["Wren", "Otto", "Mara", "Ilse", "Bram"]
+            .into_iter()
+            .map(|title| fixtures::card(&conn, &profile_id, "character", title).id)
+            .collect();
+        let raw = serde_json::json!({ "ideas": [
+            {
+                "idea": "two at the pier",
+                "layout": "centre",
+                "heroes": [
+                    "Wren",
+                    { "card": cards[1], "column": "right", "scale": "far" },
+                    { "card": "Mara", "scale": "huge" },
+                    "Wren",
+                    "Ilse",
+                    "Bram",
+                ],
+            },
+            { "idea": "one alone", "hero": "Otto" },
+        ]});
+        let read = read(&conn, &profile_id, &config, &raw, None).unwrap();
+        let first = &read.ideas[0].concept;
+        assert_eq!(
+            first.hero_cards().collect::<Vec<_>>(),
+            [&cards[0], &cards[1], &cards[2], &cards[3]].map(String::as_str)
+        );
+        assert_eq!(
+            first.heroes[0].spot, None,
+            "the first stands where the frame says"
+        );
+        let row = Layout::Centre.defaults().row;
+        assert_eq!(
+            first.heroes[1].spot,
+            Some(Spot {
+                column: Column::Right,
+                row,
+                scale: Scale::Far,
+            }),
+            "the row left out is the first's"
+        );
+        assert_eq!(
+            first.heroes[2].spot, None,
+            "a place of no known word is the free one"
+        );
+        assert_eq!(first.heroes[3].spot, None);
+        assert_eq!(first.subject_of(), Subject::Person);
+        let said: Vec<(usize, &str, &str)> = read
+            .dropped
+            .iter()
+            .map(|dropped| (dropped.idea, dropped.part.as_str(), dropped.value.as_str()))
+            .collect();
+        assert_eq!(said, [(1, "scale", "huge"), (1, "heroes", "Bram")]);
+
+        let second = &read.ideas[1].concept;
+        assert_eq!(second.hero_cards().collect::<Vec<_>>(), [cards[1].as_str()]);
     }
 
     /// Only one idea of an answer can be the person's worked out, and only

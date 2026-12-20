@@ -37,7 +37,11 @@ source_title: string, slots: Array<CoverSlot>, details: Array<CoverDetail>, mark
 /**
  * The channel's house styles, by brick id: offered first.
  */
-house_styles: Array<string>, hero: CoverHeroState | null, references: Array<CoverReference>, problems: Array<CoverProblem>, 
+house_styles: Array<string>, 
+/**
+ * The chosen heroes, the first first (v0.254).
+ */
+heroes: Array<CoverHeroState>, references: Array<CoverReference>, problems: Array<CoverProblem>, 
 /**
  * The prompt was copied out before and has changed since.
  */

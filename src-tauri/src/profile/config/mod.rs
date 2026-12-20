@@ -178,6 +178,13 @@ pub struct ProfileConfig {
     /// in v0.89 - a document without it is the same document.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cover_ideas: Option<u8>,
+    /// How many reference pictures the owner's image generator takes with
+    /// one prompt (v0.254, ADR 0149). Absent, no limit is said: a cover
+    /// counts the pictures it hands over and does not judge them - a number
+    /// made up for a generator kilna does not know would read as the truth
+    /// about it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover_references: Option<u8>,
     /// How the guard of repeats reads "recent" and "rare" (v0.90, ADR 0054).
     /// Absent means its defaults: 90 days, past the 20 000th stem of the
     /// language, in no more than two works of the owner's.
@@ -314,6 +321,8 @@ pub struct RawProfileConfig {
     #[serde(default)]
     pub cover_ideas: Option<u8>,
     #[serde(default)]
+    pub cover_references: Option<u8>,
+    #[serde(default)]
     pub guard: Option<Guard>,
     #[serde(default)]
     pub boards: Vec<Board>,
@@ -384,6 +393,7 @@ impl From<RawProfileConfig> for ProfileConfig {
             compose: raw.compose,
             overview: raw.overview,
             cover_ideas: raw.cover_ideas,
+            cover_references: raw.cover_references,
             guard: raw.guard,
             boards: raw.boards,
             shorts: raw.shorts,

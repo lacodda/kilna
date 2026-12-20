@@ -13,7 +13,7 @@ use std::collections::BTreeSet;
 use rusqlite::Connection;
 use serde::Serialize;
 
-use super::framing::{self, Colours, Drawing, Layout, Scheme, Shape, Subject};
+use super::framing::{self, Colours, Drawing, Layout, Scheme, Shape, Spot, Subject};
 use super::prompt::{self, HeroText, Ingredients, MarkText, Prompts, Target};
 use super::{Cover, MarkWay};
 use crate::asset::Asset;
@@ -122,7 +122,7 @@ pub struct Preset {
     pub favorite: bool,
 }
 
-/// The chosen hero.
+/// A chosen hero, in the order the cover names them.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 #[ts(rename = "CoverHeroState")]
 pub struct HeroState {
@@ -133,6 +133,12 @@ pub struct HeroState {
     pub description: Option<String>,
     /// The pictures of the hero's likeness.
     pub pictures: Vec<Asset>,
+    /// Where it stands, for a hero after the first (v0.254): the place it is
+    /// given, or the free one it takes when it is given none. The first
+    /// stands where the frame says.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spot: Option<Spot>,
 }
 
 /// A file to hand the generator with the prompt.
@@ -142,6 +148,11 @@ pub struct Reference {
     pub asset: Asset,
     /// What it is for: `hero`, `mark`, `style`.
     pub role: String,
+    /// Whose likeness it is, for a hero's (v0.254): their card's name. The
+    /// heroes' pictures come in the order the prompt names the heroes.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub of: Option<String>,
 }
 
 /// Something the window should say about a cover: a part that is chosen and
@@ -172,6 +183,16 @@ pub enum Problem {
     TypographyWithoutTitle,
     /// The title and the channel's mark are both sent to the same corner.
     TitleOnMark,
+    /// A hero after the first is placed in the third the title's part of
+    /// the frame keeps free of the subject (v0.254).
+    HeroOnTitle { title: String },
+    /// The first hero fills the frame, and there are heroes after them with
+    /// nowhere to stand (v0.254): seen on the live run, a second hero hid
+    /// behind a close look at the first's eyes.
+    NoRoomBeside { title: String },
+    /// More pictures are handed over than the profile says its generator
+    /// takes with one prompt (v0.254).
+    TooManyReferences { count: u32, most: u32 },
     /// The title is to stand behind the subject, and the picture is of
     /// nobody (v0.173): it stands beside the scene instead. `fix` puts it
     /// there.
@@ -405,7 +426,8 @@ pub struct CoverView {
     pub palette: Vec<PaletteColour>,
     /// The channel's house styles, by brick id: offered first.
     pub house_styles: Vec<String>,
-    pub hero: Option<HeroState>,
+    /// The chosen heroes, the first first (v0.254).
+    pub heroes: Vec<HeroState>,
     pub references: Vec<Reference>,
     pub problems: Vec<Problem>,
     /// The prompt was copied out before and has changed since.
@@ -597,7 +619,9 @@ struct Resolved {
     /// The picture's tags with what the kept bricks bring: what a frame's
     /// movements are read against.
     tags: BTreeSet<String>,
-    hero: Option<HeroState>,
+    heroes: Vec<HeroState>,
+    /// Where the heroes after the first stand, for the scheme.
+    beside: Vec<Spot>,
     references: Vec<Reference>,
     problems: Vec<Problem>,
 }
@@ -710,56 +734,66 @@ fn resolve(
             references.push(Reference {
                 asset: picture,
                 role: "style".into(),
+                of: None,
             });
         }
     }
 
     let mut bans = channel.bans.clone();
-    let mut hero_state = None;
-    let mut hero_text = None;
-    if let Some(card) = cover.hero_card() {
-        match crate::note::get(conn, card)? {
+    // The heroes whose cards are there, in their order: a card gone since is
+    // said, and the next takes its place.
+    let mut found: Vec<(&super::Hero, crate::note::Note)> = Vec::new();
+    for hero in &cover.heroes {
+        match crate::note::get(conn, &hero.card)? {
             None => problems.push(Problem::HeroGone),
-            Some(note) => {
-                let pictures: Vec<Asset> = crate::asset::for_card(conn, &note.id)?
-                    .into_iter()
-                    .filter(|picture| {
-                        picture.canon_fact_id.is_none() && LIKENESS.contains(&picture.kind.as_str())
-                    })
-                    .collect();
-                let description = note
-                    .prompt
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|text| !text.is_empty())
-                    .map(str::to_owned);
-                if description.is_none() {
-                    problems.push(Problem::HeroUndescribed {
-                        title: note.title.clone().unwrap_or_default(),
-                    });
-                }
-                let handed =
-                    cover.hero.as_ref().is_some_and(|hero| hero.references) && !pictures.is_empty();
-                if handed {
-                    references.extend(pictures.iter().map(|asset| Reference {
-                        asset: asset.clone(),
-                        role: "hero".into(),
-                    }));
-                }
-                bans.extend(card_bans(conn, config, &note.id, true)?);
-                hero_text = Some(HeroText {
-                    description: description.clone(),
-                    references: handed,
-                });
-                hero_state = Some(HeroState {
-                    id: note.id,
-                    title: note.title,
-                    kind: note.kind,
-                    description,
-                    pictures,
-                });
-            }
+            Some(note) => found.push((hero, note)),
         }
+    }
+    let standing: Vec<&super::Hero> = found.iter().map(|(hero, _)| *hero).collect();
+    let beside = cover.spots(&standing);
+    let mut hero_states = Vec::new();
+    let mut hero_texts = Vec::new();
+    for (at, (hero, note)) in found.into_iter().enumerate() {
+        let spot = at.checked_sub(1).map(|before| beside[before]);
+        let pictures: Vec<Asset> = crate::asset::for_card(conn, &note.id)?
+            .into_iter()
+            .filter(|picture| {
+                picture.canon_fact_id.is_none() && LIKENESS.contains(&picture.kind.as_str())
+            })
+            .collect();
+        let description = note
+            .prompt
+            .as_deref()
+            .map(str::trim)
+            .filter(|text| !text.is_empty())
+            .map(str::to_owned);
+        if description.is_none() {
+            problems.push(Problem::HeroUndescribed {
+                title: note.title.clone().unwrap_or_default(),
+            });
+        }
+        let handed = hero.references && !pictures.is_empty();
+        if handed {
+            references.extend(pictures.iter().map(|asset| Reference {
+                asset: asset.clone(),
+                role: "hero".into(),
+                of: note.title.clone(),
+            }));
+        }
+        bans.extend(card_bans(conn, config, &note.id, true)?);
+        hero_texts.push(HeroText {
+            description: description.clone(),
+            references: handed,
+            spot,
+        });
+        hero_states.push(HeroState {
+            id: note.id,
+            title: note.title,
+            kind: note.kind,
+            description,
+            pictures,
+            spot,
+        });
     }
 
     let mut mark = None;
@@ -778,6 +812,7 @@ fn resolve(
                         references.push(Reference {
                             asset: file.clone(),
                             role: "mark".into(),
+                            of: None,
                         });
                     }
                 } else if cover.mark.laid_over().is_some()
@@ -812,6 +847,30 @@ fn resolve(
         && cover.mark.in_corner() == Some(corner)
     {
         problems.push(Problem::TitleOnMark);
+    }
+    if hero_states.len() > 1
+        && let Some(framing) = cover.framing
+        && framing.fills_the_frame()
+    {
+        problems.push(Problem::NoRoomBeside {
+            title: hero_states[0].title.clone().unwrap_or_default(),
+        });
+    }
+    if lettering
+        && !title.trim().is_empty()
+        && let Some(framing) = cover.framing
+    {
+        let open = framing.open_thirds();
+        for state in &hero_states {
+            if let Some(spot) = state.spot
+                && spot.column != framing.column
+                && !open.contains(&spot.column)
+            {
+                problems.push(Problem::HeroOnTitle {
+                    title: state.title.clone().unwrap_or_default(),
+                });
+            }
+        }
     }
     if lettering
         && !title.trim().is_empty()
@@ -852,7 +911,7 @@ fn resolve(
         },
         subject: cover.subject_of(),
         scene_words: None,
-        hero: hero_text,
+        heroes: hero_texts,
         details,
         mark,
         bans,
@@ -877,10 +936,19 @@ fn resolve(
             }
         }
     }
+    if let Some(most) = config.cover_references
+        && references.len() > usize::from(most)
+    {
+        problems.push(Problem::TooManyReferences {
+            count: u32::try_from(references.len()).unwrap_or(u32::MAX),
+            most: u32::from(most),
+        });
+    }
     Ok(Resolved {
         parts,
         tags,
-        hero: hero_state,
+        heroes: hero_states,
+        beside,
         references,
         problems,
     })
@@ -1014,6 +1082,7 @@ fn layouts(
             subject: drawn.subject,
             disc: drawn.disc,
             mark: None,
+            beside: &[],
         })
     };
     let mut out: Vec<LayoutOption> = Layout::ALL
@@ -1104,6 +1173,7 @@ pub fn view(conn: &Connection, work_id: &str, format: Option<&str>) -> Result<Co
             subject,
             disc,
             mark: cover.mark.in_corner(),
+            beside: &resolved.beside,
         })
     });
     let slots = slots_of(&resolved.parts)
@@ -1148,7 +1218,7 @@ pub fn view(conn: &Connection, work_id: &str, format: Option<&str>) -> Result<Co
         marks: channel.marks.clone(),
         palette: channel.palette.clone(),
         house_styles: channel.house_styles.clone(),
-        hero: resolved.hero,
+        heroes: resolved.heroes,
         references: resolved.references,
         problems: resolved.problems,
         prompts,
@@ -1241,6 +1311,7 @@ pub fn frame_view(conn: &Connection, work_id: &str) -> Result<FrameView> {
             subject,
             disc,
             mark: None,
+            beside: &resolved.beside,
         })
     });
     let mut tags = resolved.tags.clone();
@@ -1518,10 +1589,11 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
         }
     }
     if !heroes.is_empty() {
-        resolved.parts.hero = Some(HeroText {
+        resolved.parts.heroes = vec![HeroText {
             description: Some(heroes.join(" Also in the picture: ")),
             references: false,
-        });
+            spot: None,
+        }];
     }
     resolved.parts.subject = subject;
     let built = prompt::build(&cover, Target::Scene, shape, &resolved.parts);
@@ -1554,6 +1626,7 @@ pub fn scene_view(conn: &Connection, scene_id: &str) -> Result<SceneFrameView> {
             subject,
             disc,
             mark: None,
+            beside: &[],
         })),
         layouts,
         block,
@@ -1694,10 +1767,11 @@ mod tests {
         let brick = |key: &str| Some(set_brick(&stage.conn, &stage.profile_id, key));
         Cover {
             scene: "she waits at the end of a pier".into(),
-            hero: Some(Hero {
+            heroes: vec![Hero {
                 card: stage.hero.clone(),
                 references: true,
-            }),
+                spot: None,
+            }],
             framing: Some(Layout::Masthead.defaults()),
             bricks: Bricks {
                 style: brick("neo-traditional"),
@@ -2008,7 +2082,7 @@ mod tests {
     fn a_title_behind_nobody_is_said_and_its_depth_is_a_tag() {
         let stage = stage();
         let mut cover = cover_of(&stage);
-        cover.hero = None;
+        cover.heroes.clear();
         cover.staging.subject = Some(Subject::None);
         cover.framing = Some(Layout::Masthead.defaults());
         write(&stage, cover.clone());
@@ -2287,10 +2361,11 @@ mod tests {
             "{refused:?}"
         );
         let mut nobody = cover_of(&stage);
-        nobody.hero = Some(Hero {
+        nobody.heroes = vec![Hero {
             card: "no-such-card".into(),
             references: true,
-        });
+            spot: None,
+        }];
         let refused = crate::work::update(
             &stage.conn,
             &stage.clip.id,
@@ -2303,6 +2378,189 @@ mod tests {
             matches!(refused, Err(crate::error::Error::Refused(ref r)) if r.code == "cover.unknownHero"),
             "{refused:?}"
         );
+    }
+
+    /// A cover of several heroes (v0.254): each is said by its place, the
+    /// bans of each are kept, the pictures handed over name whose they
+    /// are, one in the title's third is said, and a card named twice or a
+    /// fifth hero is refused.
+    #[test]
+    fn a_cover_of_several_heroes_says_each_and_where_it_stands() {
+        let stage = stage();
+        let otto = fixtures::card(&stage.conn, &stage.profile_id, "character", "Otto");
+        crate::note::update(
+            &stage.conn,
+            &otto.id,
+            crate::note::NotePatch {
+                prompt: Some(Some("an old fisherman in a yellow coat".into())),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        fixtures::fact(&stage.conn, &otto.id, "picture_bans", "no pipe");
+        let media = tempfile::tempdir().unwrap();
+        for (card, name) in [(&stage.hero, "wren.png"), (&otto.id, "otto.png")] {
+            crate::asset::attach(
+                &stage.conn,
+                &stage.profile_id,
+                media.path(),
+                &fixtures::file(media.path(), name),
+                crate::asset::NewAsset {
+                    note_id: Some(card.clone()),
+                    kind: Some("portrait".into()),
+                    ..crate::asset::NewAsset::default()
+                },
+            )
+            .unwrap();
+        }
+        let mut cover = cover_of(&stage);
+        cover.framing = Some(Layout::EmblemRight.defaults());
+        cover.heroes.push(Hero {
+            card: otto.id.clone(),
+            references: true,
+            spot: None,
+        });
+        write(&stage, cover.clone());
+        let seen = view(&stage.conn, &stage.clip.id, None).unwrap();
+        let picture = &seen.prompts.picture;
+        assert!(
+            picture.contains("HERO: a small woman with a red scarf."),
+            "{picture}"
+        );
+        assert!(
+            picture.contains("SECOND FIGURE, in the centre of the frame"),
+            "the third the title leaves open: {picture}"
+        );
+        assert!(seen.prompts.negative.contains("no tattoos on her"));
+        assert!(seen.prompts.negative.contains("no pipe"));
+        let titles: Vec<Option<&str>> = seen
+            .heroes
+            .iter()
+            .map(|hero| hero.title.as_deref())
+            .collect();
+        assert_eq!(titles, [Some("Wren"), Some("Otto")]);
+        assert_eq!(seen.heroes[0].spot, None);
+        assert_eq!(
+            seen.heroes[1].spot.map(|spot| spot.column),
+            Some(framing::Column::Centre)
+        );
+        assert_eq!(seen.scheme.as_ref().unwrap().beside.len(), 1);
+        let whose: Vec<Option<&str>> = seen
+            .references
+            .iter()
+            .filter(|one| one.role == "hero")
+            .map(|one| one.of.as_deref())
+            .collect();
+        assert_eq!(
+            whose,
+            [Some("Wren"), Some("Otto")],
+            "in the order they are named"
+        );
+        assert!(
+            seen.prompts.picture.contains(
+                "REFERENCES: the attached reference pictures are of the hero and the second figure"
+            ),
+            "{}",
+            seen.prompts.picture
+        );
+
+        // A generator said to take one picture: two do not fit.
+        let handed = u32::try_from(seen.references.len()).unwrap();
+        stage
+            .conn
+            .execute(
+                "UPDATE profile SET config = json_set(config, '$.cover_references', 1) WHERE id = ?1",
+                [&stage.profile_id],
+            )
+            .unwrap();
+        let seen = view(&stage.conn, &stage.clip.id, None).unwrap();
+        assert!(
+            seen.problems.contains(&Problem::TooManyReferences {
+                count: handed,
+                most: 1
+            }),
+            "{:?}",
+            seen.problems
+        );
+        assert!(
+            !seen
+                .problems
+                .iter()
+                .any(|problem| matches!(problem, Problem::HeroOnTitle { .. }))
+        );
+
+        // Placed by hand in the title's third: said.
+        cover.heroes[1].spot = Some(framing::Spot {
+            column: framing::Column::Left,
+            row: framing::Row::Middle,
+            scale: framing::Scale::Same,
+        });
+        write(&stage, cover.clone());
+        let seen = view(&stage.conn, &stage.clip.id, None).unwrap();
+        assert!(
+            seen.problems.contains(&Problem::HeroOnTitle {
+                title: "Otto".into()
+            }),
+            "{:?}",
+            seen.problems
+        );
+
+        // A first who fills the frame leaves no room beside them.
+        cover.framing = Some(Layout::CloseUp.defaults());
+        write(&stage, cover.clone());
+        let seen = view(&stage.conn, &stage.clip.id, None).unwrap();
+        assert!(
+            seen.problems.contains(&Problem::NoRoomBeside {
+                title: "Wren".into()
+            }),
+            "{:?}",
+            seen.problems
+        );
+        cover.framing = Some(Layout::Poster.defaults());
+        write(&stage, cover.clone());
+        let seen = view(&stage.conn, &stage.clip.id, None).unwrap();
+        assert!(
+            !seen
+                .problems
+                .iter()
+                .any(|problem| matches!(problem, Problem::NoRoomBeside { .. })),
+            "a poster's hero only bigger than the frame leaves room"
+        );
+
+        // One card twice, or five heroes, is refused.
+        let refused = |heroes: Vec<Hero>| {
+            let refused = crate::work::update(
+                &stage.conn,
+                &stage.clip.id,
+                WorkPatch {
+                    cover: Some(Cover {
+                        heroes,
+                        ..cover.clone()
+                    }),
+                    ..WorkPatch::default()
+                },
+            );
+            match refused {
+                Err(crate::error::Error::Refused(r)) => r.code,
+                other => panic!("{other:?}"),
+            }
+        };
+        let hero = |card: &str| Hero {
+            card: card.into(),
+            references: true,
+            spot: None,
+        };
+        assert_eq!(
+            refused(vec![hero(&stage.hero), hero(&otto.id), hero(&stage.hero)]),
+            "cover.heroTwice"
+        );
+        let many: Vec<Hero> = ["A", "B", "C", "D", "E"]
+            .into_iter()
+            .map(|title| {
+                hero(&fixtures::card(&stage.conn, &stage.profile_id, "character", title).id)
+            })
+            .collect();
+        assert_eq!(refused(many), "cover.tooManyHeroes");
     }
 
     /// A check of the prompt reads the prompt as it is copied out (v0.135).
@@ -2505,7 +2763,7 @@ mod tests {
         let push_id = push.clone();
         let audio = fixtures::work(&stage.conn, &stage.profile_id, "audio", "Rain — audio");
         let mut cover = cover_of(&stage);
-        cover.hero = None;
+        cover.heroes.clear();
         crate::work::update(
             &stage.conn,
             &audio.id,

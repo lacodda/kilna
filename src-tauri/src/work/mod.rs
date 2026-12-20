@@ -735,6 +735,11 @@ pub fn update_at(conn: &Connection, id: &str, patch: WorkPatch, at: &str) -> Res
                 serde_json::to_value(&vocabulary.label).unwrap_or_default(),
             ));
         }
+        // Its own heroes are held to what a cover's are (v0.254): before,
+        // a frame's own hero was not looked at at all.
+        if let Some(heroes) = &frame.heroes {
+            crate::cover::check_heroes(conn, &config, &before.profile_id, heroes)?;
+        }
         set(
             &mut assignments,
             &mut values,

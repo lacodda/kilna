@@ -2581,6 +2581,7 @@ mod instruction_tests {
             stages: Vec::new(),
             vibe: None,
             cover_ideas: None,
+            cover_references: None,
             guard: None,
             boards: Vec::new(),
             shorts: None,

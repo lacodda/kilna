@@ -980,10 +980,11 @@ mod tests {
         .unwrap();
         let cover = Cover {
             idea: "the last lantern on the quay".into(),
-            hero: Some(Hero {
+            heroes: vec![Hero {
                 card: hero.id.clone(),
                 references: true,
-            }),
+                spot: None,
+            }],
             bricks: Bricks {
                 style: Some(gouache),
                 lighting: Some(neon.clone()),
@@ -998,10 +999,11 @@ mod tests {
         };
         let frame = Frame {
             still: "the quay at dusk".into(),
-            hero: Some(Some(Hero {
+            heroes: Some(vec![Hero {
                 card: hero.id.clone(),
                 references: false,
-            })),
+                spot: None,
+            }]),
             bricks: Some(Bricks {
                 lighting: Some(neon),
                 ..Bricks::default()
@@ -1035,7 +1037,7 @@ mod tests {
         );
         let landed = crate::work::get(&into, &audio.id).unwrap().unwrap();
         assert_eq!(landed.cover.idea, cover.idea);
-        assert_eq!(landed.cover.hero, None);
+        assert_eq!(landed.cover.heroes, Vec::new());
         assert_eq!(
             landed.cover.staging.subject,
             Some(crate::cover::Subject::Person),
@@ -1046,7 +1048,11 @@ mod tests {
         assert_eq!(landed.cover.mark.variant, None);
         assert!(landed.cover.details.is_empty());
         assert_eq!(landed.frame.still, frame.still);
-        assert_eq!(landed.frame.hero, Some(None), "no hero, not the cover's");
+        assert_eq!(
+            landed.frame.heroes,
+            Some(Vec::new()),
+            "no hero, not the cover's"
+        );
         assert_eq!(landed.frame.bricks, Some(Bricks::default()));
         assert_eq!(landed.frame.motion_bricks, vec![drift_here]);
 
@@ -1078,10 +1084,10 @@ mod tests {
             "the style misfits; neon, drift"
         );
         let landed = crate::work::get(&kin, &audio.id).unwrap().unwrap();
-        assert_eq!(landed.cover.hero, cover.hero);
+        assert_eq!(landed.cover.heroes, cover.heroes);
         assert_eq!(landed.cover.staging.subject, None);
         assert_eq!(landed.cover.bricks.style, None, "a lettering is no style");
-        assert_eq!(landed.frame.hero, frame.hero);
+        assert_eq!(landed.frame.heroes, frame.heroes);
     }
 
     /// What the export writes as YAML (format 9), the reader of a page from

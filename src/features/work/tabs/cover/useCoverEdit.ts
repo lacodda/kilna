@@ -49,7 +49,7 @@ export function coverHoldsAnything(cover: Cover): boolean {
     (text) => text.trim() !== '',
   )
   const chosen =
-    cover.hero !== null ||
+    cover.heroes.length > 0 ||
     cover.framing !== null ||
     Object.values(cover.bricks).some((id) => id != null) ||
     cover.accent !== null ||

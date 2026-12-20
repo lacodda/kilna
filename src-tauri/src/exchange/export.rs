@@ -791,7 +791,7 @@ fn push_cover(conn: &Connection, page: &mut String, work: &work::Work) -> Result
             .unwrap_or_default();
         built.push(format!("- layout: {layout}"));
     }
-    if let Some(hero) = &cover.hero {
+    for hero in &cover.heroes {
         let name = crate::note::get(conn, &hero.card)?
             .and_then(|card| card.title)
             .unwrap_or_else(|| hero.card.clone());

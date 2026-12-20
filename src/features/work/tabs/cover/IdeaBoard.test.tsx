@@ -22,7 +22,7 @@ const LOOK: IdeaLook = {
   style: null,
   background: null,
   mark: null,
-  hero: null,
+  heroes: [],
   layers: [],
   subject: null,
   disc: false,
@@ -235,6 +235,25 @@ describe('the board of ideas', () => {
     expect(within(one).getByText(`Slate · ${en.ideas.flatGround}`)).toBeVisible()
     expect(within(one).getByText(`${en.cover.subject.none} · ${en.ideas.disc}`)).toBeVisible()
     expect(within(one).getByText(/: Low sun$/)).toBeVisible()
+  })
+
+  it('names an idea’s heroes under its headline, and only once when they are its title', async () => {
+    backend.answer('cover_board', () =>
+      board({
+        ideas: [
+          { ...idea('one'), look: { ...LOOK, heroes: ['Wren', 'Barney'], disc: true } },
+          {
+            ...idea('two', { headline: '' }),
+            look: { ...LOOK, heroes: ['Wren', 'Barney'] },
+          },
+        ],
+      }),
+    )
+    await openBoard()
+    const one = screen.getByRole('article', { name: 'Idea one' })
+    expect(within(one).getByText(`Wren, Barney · ${en.ideas.disc}`)).toBeVisible()
+    const two = screen.getByRole('article', { name: 'Wren, Barney' })
+    expect(within(two).getAllByText('Wren, Barney')).toHaveLength(1)
   })
 
   // The badge used to live as long as the window did.

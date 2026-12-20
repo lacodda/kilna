@@ -901,21 +901,24 @@ impl CanonFinder<'_> {
         Ok(here)
     }
 
-    /// The hero kept when its card is here.
-    fn hero(&mut self, hero: Option<&crate::cover::Hero>) -> Result<Option<crate::cover::Hero>> {
-        match hero {
-            Some(one) if !one.card.is_empty() => Ok(self.card(&one.card)?.then(|| one.clone())),
-            _ => Ok(None),
+    /// The heroes whose cards are here, in their order.
+    fn heroes(&mut self, heroes: &[crate::cover::Hero]) -> Result<Vec<crate::cover::Hero>> {
+        let mut kept = Vec::new();
+        for one in heroes {
+            if self.card(&one.card)? {
+                kept.push(one.clone());
+            }
         }
+        Ok(kept)
     }
 
     /// A cover in this space's canon. A hero that is not here leaves the
     /// picture of a person rather than of a thing: what it was of stays.
     fn cover(&mut self, cover: &crate::cover::Cover) -> Result<crate::cover::Cover> {
         let mut landed = cover.clone();
-        if cover.hero_card().is_some() {
-            landed.hero = self.hero(cover.hero.as_ref())?;
-            if landed.hero.is_none() && landed.staging.subject.is_none() {
+        if !cover.heroes.is_empty() {
+            landed.heroes = self.heroes(&cover.heroes)?;
+            if landed.heroes.is_empty() && landed.staging.subject.is_none() {
                 landed.staging.subject = Some(crate::cover::Subject::Person);
             }
         }
@@ -934,12 +937,12 @@ impl CanonFinder<'_> {
         Ok(landed)
     }
 
-    /// A frame in this space's canon. Its own hero that is not here is no
-    /// hero rather than the cover's: the frame said it was not the cover's.
+    /// A frame in this space's canon. Its own heroes that are not here are
+    /// none rather than the cover's: the frame said they were not the cover's.
     fn frame(&mut self, frame: &crate::work::frame::Frame) -> Result<crate::work::frame::Frame> {
         let mut landed = frame.clone();
-        if let Some(Some(hero)) = &frame.hero {
-            landed.hero = Some(self.hero(Some(hero))?);
+        if let Some(heroes) = &frame.heroes {
+            landed.heroes = Some(self.heroes(heroes)?);
         }
         Ok(landed)
     }

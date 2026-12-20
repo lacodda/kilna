@@ -34,10 +34,12 @@ scene: string,
  */
 avoid: string, 
 /**
- * The hero from the canon. Absent, the picture is of what
- * [`subject`](Self::subject) says.
+ * The heroes from the canon, the first the one the frame places (v0.254,
+ * ADR 0149). None: the picture is of what [`subject`](Self::subject)
+ * says. A cover written before v0.254 named one, under `hero`, and is
+ * read as a list of it.
  */
-hero: CoverHero | null, 
+heroes: Array<CoverHero>, 
 /**
  * How the picture is staged: what it is of when no hero is chosen, and
  * what the accent and the background are to it (v0.115). Nested, like

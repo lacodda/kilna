@@ -1218,6 +1218,25 @@ fn an_action_about_a_board_is_held_to_the_board() {
     assert!(problems.contains("names no board `nowhere`"), "{problems}");
 }
 
+/// The pictures a generator takes are said or not, and a number past any
+/// generator's is a typo (v0.254).
+#[test]
+fn the_references_a_generator_takes_are_said_or_not() {
+    let mut config = studio();
+    assert_eq!(config.cover_references, None);
+    config.cover_references = Some(0);
+    assert!(config.validate().is_empty(), "{:?}", config.validate());
+    config.cover_references = Some(40);
+    assert!(
+        config
+            .validate()
+            .iter()
+            .any(|p| p.contains("at most 16 reference pictures")),
+        "{:?}",
+        config.validate()
+    );
+}
+
 /// How many ideas a "Make…" asks for: three when the profile says
 /// nothing, never more than a run gives.
 #[test]

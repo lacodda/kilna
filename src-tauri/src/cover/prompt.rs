@@ -8,7 +8,7 @@
 
 use serde::Serialize;
 
-use super::framing::{Said, Shape, Subject};
+use super::framing::{Said, Shape, Spot, Subject};
 use super::{Cover, Ground, MarkPlace};
 use crate::style_set::{self, SlotValues};
 
@@ -58,7 +58,9 @@ pub struct Ingredients {
     /// "own words for the still", said with the scene rather than after
     /// everything else.
     pub scene_words: Option<String>,
-    pub hero: Option<HeroText>,
+    /// The heroes, the first first (v0.254): the first stands where the
+    /// frame says, the others where their places do.
+    pub heroes: Vec<HeroText>,
     /// The signature details that are on for this picture, their cards'
     /// descriptions written in.
     pub details: Vec<String>,
@@ -87,6 +89,82 @@ pub struct HeroText {
     pub description: Option<String>,
     /// Reference pictures go with the prompt.
     pub references: bool,
+    /// Where it stands, for a hero after the first.
+    pub spot: Option<Spot>,
+}
+
+/// What the heroes after the first are called, in their order: the frame's
+/// sentences say "the hero" of the first alone.
+const FIGURES: [&str; 3] = ["SECOND FIGURE", "THIRD FIGURE", "FOURTH FIGURE"];
+
+/// The heroes' lines (v0.254). One hero is said as it was before there could
+/// be more; with more, each after the first by its place, and one sentence
+/// says whose likeness the pictures handed over are, in the order the
+/// figures are named. A hero with no description is not said.
+fn hero_lines(heroes: &[HeroText]) -> Vec<String> {
+    const STYLE: &str = "render everything in the chosen style.";
+    let said: Vec<(usize, &HeroText, &str)> = heroes
+        .iter()
+        .enumerate()
+        .filter_map(|(at, hero)| Some((at, hero, hero.description.as_deref()?)))
+        .collect();
+    let handed: Vec<usize> = said
+        .iter()
+        .filter(|(_, hero, _)| hero.references)
+        .map(|(at, _, _)| *at)
+        .collect();
+    let label = |at: usize| {
+        FIGURES
+            .get(at.saturating_sub(1))
+            .copied()
+            .unwrap_or("FIGURE")
+    };
+    let name = |at: usize| match at {
+        0 => "the hero".to_owned(),
+        _ => format!("the {}", label(at).to_lowercase()),
+    };
+    let mut lines: Vec<String> = said
+        .iter()
+        .map(|(at, hero, description)| {
+            if *at == 0 {
+                return format!("HERO: {}", sentence(description));
+            }
+            let place = hero
+                .spot
+                .map(|spot| format!(", {}", spot.phrase()))
+                .unwrap_or_default();
+            format!("{}{place}: {}", label(*at), sentence(description))
+        })
+        .collect();
+    match handed.as_slice() {
+        [] => {}
+        [one] => {
+            let likeness = format!(
+                " Use the attached reference pictures of {} only for the likeness; {STYLE}",
+                name(*one)
+            );
+            if let Some(at) = said.iter().position(|(at, _, _)| at == one) {
+                lines[at].push_str(&likeness);
+            }
+        }
+        many => {
+            let whose: Vec<String> = many.iter().map(|at| name(*at)).collect();
+            lines.push(format!(
+                "REFERENCES: the attached reference pictures are of {}, in that order: use each only for that figure's likeness; {STYLE}",
+                join_and(&whose)
+            ));
+        }
+    }
+    lines
+}
+
+/// Words joined as a sentence lists them: "a, b and c".
+fn join_and(words: &[String]) -> String {
+    match words {
+        [] => String::new(),
+        [one] => one.clone(),
+        [head @ .., last] => format!("{} and {last}", head.join(", ")),
+    }
 }
 
 /// The variant of the mark the generator is asked to draw.
@@ -177,17 +255,7 @@ pub fn build(cover: &Cover, target: Target, shape: Shape, parts: &Ingredients) -
             "COLOUR: a monochrome picture; {accent} is its only colour, in its accents alone."
         ));
     }
-    if let Some(hero) = &parts.hero
-        && let Some(description) = hero.description.as_deref()
-    {
-        let mut line = format!("HERO: {}", sentence(description));
-        if hero.references {
-            line.push_str(
-                " Use the attached reference pictures of the hero only for the likeness; render everything in the chosen style.",
-            );
-        }
-        picture.push(line);
-    }
+    picture.extend(hero_lines(&parts.heroes));
     let shown: Vec<String> = [Some(cover.scene.as_str()), parts.scene_words.as_deref()]
         .into_iter()
         .flatten()
@@ -792,17 +860,19 @@ mod tests {
     #[test]
     fn a_hero_without_a_description_is_not_named() {
         let cover = Cover {
-            hero: Some(Hero {
+            heroes: vec![Hero {
                 card: "c".into(),
                 references: true,
-            }),
+                spot: None,
+            }],
             ..built()
         };
         let undescribed = Ingredients {
-            hero: Some(HeroText {
+            heroes: vec![HeroText {
                 description: None,
                 references: true,
-            }),
+                spot: None,
+            }],
             ..parts()
         };
         assert!(
@@ -812,16 +882,99 @@ mod tests {
         );
 
         let described = Ingredients {
-            hero: Some(HeroText {
+            heroes: vec![HeroText {
                 description: Some("a grey cat with one green eye".into()),
                 references: true,
-            }),
+                spot: None,
+            }],
             ..parts()
         };
         let picture = build(&cover, Target::Cover, wide(), &described).picture;
         assert!(
             picture.contains("HERO: a grey cat with one green eye. Use the attached reference")
         );
+    }
+
+    fn figure(description: &str, references: bool, spot: Option<Spot>) -> HeroText {
+        HeroText {
+            description: Some(description.into()),
+            references,
+            spot,
+        }
+    }
+
+    /// Heroes after the first are said by their place, and one sentence says
+    /// whose likeness the pictures are, in the order the figures are named
+    /// (v0.254).
+    #[test]
+    fn heroes_after_the_first_are_said_by_their_place() {
+        use super::super::framing::{Column, Row, Scale};
+        let left = Spot {
+            column: Column::Left,
+            row: Row::Bottom,
+            scale: Scale::Far,
+        };
+        let two = Ingredients {
+            heroes: vec![
+                figure("a grey cat with one green eye", true, None),
+                figure("an old fisherman in a yellow coat", true, Some(left)),
+            ],
+            ..parts()
+        };
+        let picture = build(&built(), Target::Cover, wide(), &two).picture;
+        assert!(
+            picture.contains("HERO: a grey cat with one green eye.\n"),
+            "{picture}"
+        );
+        assert!(
+            picture.contains(
+                "SECOND FIGURE, in the left third of the frame, anchored to the bottom edge, small, far behind the hero: an old fisherman in a yellow coat."
+            ),
+            "{picture}"
+        );
+        assert!(
+            picture.contains(
+                "REFERENCES: the attached reference pictures are of the hero and the second figure, in that order"
+            ),
+            "{picture}"
+        );
+        assert!(
+            !picture.contains("Use the attached reference pictures of the hero only"),
+            "the likeness is said once: {picture}"
+        );
+
+        // Only the second hands its pictures over: its own line says so.
+        let second = Ingredients {
+            heroes: vec![
+                figure("a grey cat with one green eye", false, None),
+                figure("an old fisherman in a yellow coat", true, Some(left)),
+            ],
+            ..parts()
+        };
+        let picture = build(&built(), Target::Cover, wide(), &second).picture;
+        assert!(
+            picture.contains(
+                "yellow coat. Use the attached reference pictures of the second figure only for the likeness;"
+            ),
+            "{picture}"
+        );
+        assert!(!picture.contains("REFERENCES:"), "{picture}");
+
+        // One with no description is not said, and the next keeps its label.
+        let unsaid = Ingredients {
+            heroes: vec![
+                figure("a grey cat with one green eye", false, None),
+                HeroText::default(),
+                figure("a girl with a kite", false, None),
+            ],
+            ..parts()
+        };
+        let picture = build(&built(), Target::Cover, wide(), &unsaid).picture;
+        assert!(
+            picture.contains("THIRD FIGURE: a girl with a kite."),
+            "{picture}"
+        );
+        assert!(!picture.contains("SECOND FIGURE"), "{picture}");
     }
 
     #[test]

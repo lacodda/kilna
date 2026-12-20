@@ -70,9 +70,10 @@ framing: FrameLayout | null,
  */
 subject?: CoverSubject, 
 /**
- * Its own hero - or `null` for none where the cover has one.
+ * Its own heroes - an empty list for none where the cover has some.
+ * Before v0.254 one, under `hero`, or `null` for none: read as a list.
  */
-hero?: CoverHero | null, 
+heroes?: Array<CoverHero>, 
 /**
  * Its own bricks, the whole set: the cover's are copied in to start from.
  */

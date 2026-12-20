@@ -84,14 +84,16 @@ pub struct Frame {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub subject: Option<crate::cover::Subject>,
-    /// Its own hero - or `null` for none where the cover has one.
+    /// Its own heroes - an empty list for none where the cover has some.
+    /// Before v0.254 one, under `hero`, or `null` for none: read as a list.
     #[serde(
         default,
-        deserialize_with = "crate::reversal::nullable",
+        alias = "hero",
+        deserialize_with = "crate::cover::own_heroes_written",
         skip_serializing_if = "Option::is_none"
     )]
     #[ts(optional)]
-    pub hero: Option<Option<crate::cover::Hero>>,
+    pub heroes: Option<Vec<crate::cover::Hero>>,
     /// Its own bricks, the whole set: the cover's are copied in to start from.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -186,7 +188,7 @@ impl Default for Frame {
             built: None,
             framing: None,
             subject: None,
-            hero: None,
+            heroes: None,
             bricks: None,
             accent: None,
             ground: None,
@@ -251,8 +253,8 @@ impl Frame {
         if let Some(subject) = self.subject {
             own.staging.subject = Some(subject);
         }
-        if let Some(hero) = &self.hero {
-            own.hero = hero.clone();
+        if let Some(heroes) = &self.heroes {
+            own.heroes.clone_from(heroes);
         }
         if let Some(bricks) = &self.bricks {
             own.bricks = bricks.clone();
@@ -320,6 +322,39 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A frame's own hero before v0.254 - one, or `null` for none where the
+    /// cover has some - reads as a list; absent, the cover's stand.
+    #[test]
+    fn a_frame_of_one_own_hero_reads_as_a_list_of_it() {
+        let absent: Frame = serde_json::from_str("{}").unwrap();
+        assert_eq!(absent.heroes, None);
+        let none: Frame = serde_json::from_str(r#"{"hero":null}"#).unwrap();
+        assert_eq!(none.heroes, Some(Vec::new()));
+        let one: Frame =
+            serde_json::from_str(r#"{"hero":{"card":"keeper","references":true}}"#).unwrap();
+        assert_eq!(
+            one.heroes.as_deref().map(|heroes| heroes.len()),
+            Some(1),
+            "{one:?}"
+        );
+        let written = serde_json::to_value(&none).unwrap();
+        assert_eq!(written["heroes"], serde_json::json!([]));
+        assert!(written.get("hero").is_none());
+
+        let cover = crate::cover::Cover {
+            heroes: vec![crate::cover::Hero {
+                card: "keeper".into(),
+                ..crate::cover::Hero::default()
+            }],
+            ..crate::cover::Cover::default()
+        };
+        assert!(
+            none.over(&cover).heroes.is_empty(),
+            "none where the cover has one"
+        );
+        assert_eq!(absent.over(&cover).heroes, cover.heroes, "the cover's");
+    }
 
     #[test]
     fn a_frame_read_from_nothing_starts_at_what_a_loop_under_a_song_is() {

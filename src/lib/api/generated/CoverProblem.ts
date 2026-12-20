@@ -6,7 +6,7 @@ import type { Label } from "./Label";
  * Something the window should say about a cover: a part that is chosen and
  * cannot be used as it is.
  */
-export type CoverProblem = { "kind": "brickGone", place: string, } | { "kind": "heroGone" } | { "kind": "heroUndescribed", title: string, } | { "kind": "markGone" } | { "kind": "markWithoutFile", code: string, } | { "kind": "slotEmpty", slot: string, } | { "kind": "detailNeedsTranslation", name: string, } | { "kind": "typographyWithoutTitle" } | { "kind": "titleOnMark" } | { "kind": "behindDepthWithoutSubject", place: string, fix: ContractFix, } | { "kind": "tooManyMovements", name: string, } | { "kind": "brickSetOff", place: string, id: string, name: string, set: Label, } | { "kind": "contractUnmet", place: string, 
+export type CoverProblem = { "kind": "brickGone", place: string, } | { "kind": "heroGone" } | { "kind": "heroUndescribed", title: string, } | { "kind": "markGone" } | { "kind": "markWithoutFile", code: string, } | { "kind": "slotEmpty", slot: string, } | { "kind": "detailNeedsTranslation", name: string, } | { "kind": "typographyWithoutTitle" } | { "kind": "titleOnMark" } | { "kind": "heroOnTitle", title: string, } | { "kind": "noRoomBeside", title: string, } | { "kind": "tooManyReferences", count: number, most: number, } | { "kind": "behindDepthWithoutSubject", place: string, fix: ContractFix, } | { "kind": "tooManyMovements", name: string, } | { "kind": "brickSetOff", place: string, id: string, name: string, set: Label, } | { "kind": "contractUnmet", place: string, 
 /**
  * The brick's id and name.
  */

@@ -114,7 +114,7 @@ export function FrameTab({ work }: Props) {
   const framing = frameFraming(frame, work.cover)
   const subject =
     frame.subject ??
-    (work.cover.hero !== null ? 'person' : (work.cover.staging.subject ?? 'object'))
+    (work.cover.heroes.length > 0 ? 'person' : (work.cover.staging.subject ?? 'object'))
   // The accent and the ground the still is drawn with: each the frame's own
   // once it is changed here, the cover's until then (v0.174, FR-07).
   const ownBricks = frame.bricks ?? null

@@ -38,7 +38,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::profile::config::StyleForm;
-pub use framing::{Corner, Depth, Framing, Place, Scheme, Shape, Subject};
+pub use framing::{
+    Column, Corner, Depth, Framing, Place, Row, Scale, Scheme, Shape, Spot, Subject,
+};
 
 /// A publication's cover, as the constructor holds it.
 ///
@@ -59,9 +61,12 @@ pub struct Cover {
     /// the idea: it goes into the constructor with the scene and into the
     /// negative after the bans, where the person's own words come last.
     pub avoid: String,
-    /// The hero from the canon. Absent, the picture is of what
-    /// [`subject`](Self::subject) says.
-    pub hero: Option<Hero>,
+    /// The heroes from the canon, the first the one the frame places (v0.254,
+    /// ADR 0149). None: the picture is of what [`subject`](Self::subject)
+    /// says. A cover written before v0.254 named one, under `hero`, and is
+    /// read as a list of it.
+    #[serde(alias = "hero", deserialize_with = "heroes_written")]
+    pub heroes: Vec<Hero>,
     /// How the picture is staged: what it is of when no hero is chosen, and
     /// what the accent and the background are to it (v0.115). Nested, like
     /// everything that is not words: the search reads the words at the top
@@ -98,6 +103,12 @@ pub struct Hero {
     /// Whether the card's reference pictures go to the generator with the
     /// prompt - and the prompt says what they are for.
     pub references: bool,
+    /// Where it stands, for a hero after the first (v0.254): none, a third
+    /// no one else stands in. The first stands where the frame says, and
+    /// what it keeps here is not read.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub spot: Option<Spot>,
 }
 
 impl Default for Hero {
@@ -105,8 +116,57 @@ impl Default for Hero {
         Self {
             card: String::new(),
             references: true,
+            spot: None,
         }
     }
+}
+
+/// The most reference pictures a profile may say its generator takes: past
+/// it the number is a typo, not a generator.
+pub const MOST_REFERENCES: u8 = 16;
+
+/// How many heroes a cover names at most: past four a picture is a crowd,
+/// and no generator keeps that many faces apart.
+pub const MOST_HEROES: usize = 4;
+
+/// Heroes as a cover was ever written with them: a list since v0.254, one -
+/// or `null` - under `hero` before. A hero with no card is none.
+pub fn heroes_written<'de, D>(deserializer: D) -> std::result::Result<Vec<Hero>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(written(Option::<Written>::deserialize(deserializer)?))
+}
+
+/// A frame's own heroes as they were ever written (v0.254): absent, the
+/// cover's - the field's default; `null`, none where the cover has some;
+/// one, or a list of them.
+pub fn own_heroes_written<'de, D>(
+    deserializer: D,
+) -> std::result::Result<Option<Vec<Hero>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(Some(written(Option::<Written>::deserialize(deserializer)?)))
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Written {
+    Many(Vec<Hero>),
+    One(Hero),
+}
+
+fn written(said: Option<Written>) -> Vec<Hero> {
+    let heroes = match said {
+        None => Vec::new(),
+        Some(Written::Many(heroes)) => heroes,
+        Some(Written::One(hero)) => vec![hero],
+    };
+    heroes
+        .into_iter()
+        .filter(|hero| !hero.card.trim().is_empty())
+        .collect()
 }
 
 /// The bricks of the style dictionary a cover is built from, by id.
@@ -573,7 +633,7 @@ impl Cover {
     pub fn is_built(&self) -> bool {
         self.framing.is_some()
             || self.bricks.any()
-            || self.hero.is_some()
+            || !self.heroes.is_empty()
             || !self.scene.trim().is_empty()
             || !self.avoid.trim().is_empty()
             || self.accent.is_some()
@@ -596,19 +656,51 @@ impl Cover {
     /// What the picture is of: a person when a hero is chosen, else what the
     /// cover says, else a thing.
     pub fn subject_of(&self) -> Subject {
-        if self.hero_card().is_some() {
-            Subject::Person
-        } else {
+        if self.heroes.is_empty() {
             self.staging.subject.unwrap_or_default()
+        } else {
+            Subject::Person
         }
     }
 
-    /// The card it names as its hero, if any.
-    pub fn hero_card(&self) -> Option<&str> {
-        self.hero
-            .as_ref()
-            .map(|hero| hero.card.as_str())
-            .filter(|id| !id.is_empty())
+    /// The cards it names as its heroes, the first first.
+    pub fn hero_cards(&self) -> impl Iterator<Item = &str> {
+        self.heroes.iter().map(|hero| hero.card.as_str())
+    }
+
+    /// Where each of `heroes` after the first stands: where it is said to,
+    /// or a third no one else stands in, beside the first as the frame
+    /// places it - in the middle of a picture with no frame.
+    pub fn spots(&self, heroes: &[&Hero]) -> Vec<Spot> {
+        let (column, row, open) = self.room();
+        // What is said is kept first; the rest are fitted around it.
+        let mut taken: Vec<Spot> = heroes.iter().skip(1).filter_map(|hero| hero.spot).collect();
+        heroes
+            .iter()
+            .skip(1)
+            .map(|hero| {
+                hero.spot.unwrap_or_else(|| {
+                    let spot = Spot::free(column, row, &open, &taken);
+                    taken.push(spot);
+                    spot
+                })
+            })
+            .collect()
+    }
+
+    /// Where the first hero stands and the thirds the frame leaves open
+    /// beside them; with no frame, the centre, both sides open.
+    pub(crate) fn room(&self) -> (Column, Row, Vec<Column>) {
+        self.framing.map_or_else(
+            || {
+                (
+                    Column::Centre,
+                    Row::Middle,
+                    vec![Column::Left, Column::Right],
+                )
+            },
+            |framing| (framing.column, framing.row, framing.open_thirds()),
+        )
     }
 }
 
@@ -650,6 +742,36 @@ pub fn check_layers(
     Ok(())
 }
 
+/// Refuse heroes that are not cards of the space, more of them than a
+/// picture holds, or one card twice.
+pub fn check_heroes(
+    conn: &Connection,
+    config: &crate::profile::config::ProfileConfig,
+    profile_id: &str,
+    heroes: &[Hero],
+) -> Result<()> {
+    if heroes.len() > MOST_HEROES {
+        return Err(Error::refused("cover.tooManyHeroes").param("most", MOST_HEROES as i64));
+    }
+    for (at, hero) in heroes.iter().enumerate() {
+        let card = hero.card.as_str();
+        let note = crate::note::get(conn, card)?
+            .filter(|note| note.profile_id == profile_id)
+            .ok_or_else(|| Error::refused("cover.unknownHero").param("id", card))?;
+        if config.card_kind(&note.kind).is_none() {
+            return Err(
+                Error::refused("cover.heroNotACard").param("title", note.title.unwrap_or_default())
+            );
+        }
+        if heroes[..at].iter().any(|before| before.card == hero.card) {
+            return Err(
+                Error::refused("cover.heroTwice").param("title", note.title.unwrap_or_default())
+            );
+        }
+    }
+    Ok(())
+}
+
 /// Refuse a cover that names what is not there, or a brick in a place its
 /// form does not fill. A cover that names a brick deleted since is read
 /// all the same - the prompt leaves it out and the window says so - but a
@@ -671,16 +793,7 @@ pub fn check(conn: &Connection, profile_id: &str, cover: &Cover) -> Result<()> {
     }
     // A layer takes a brick of the type of its own name: a pose is a pose.
     check_layers(conn, profile_id, Some(&cover.bricks), &[])?;
-    if let Some(card) = cover.hero_card() {
-        let note = crate::note::get(conn, card)?
-            .filter(|note| note.profile_id == profile_id)
-            .ok_or_else(|| Error::refused("cover.unknownHero").param("id", card))?;
-        if config.card_kind(&note.kind).is_none() {
-            return Err(
-                Error::refused("cover.heroNotACard").param("title", note.title.unwrap_or_default())
-            );
-        }
-    }
+    check_heroes(conn, &config, profile_id, &cover.heroes)?;
     if let Some(accent) = &cover.accent
         && !crate::canon::fact::is_hex_colour(accent.color.trim())
     {
@@ -800,10 +913,11 @@ mod tests {
                 ..Cover::default()
             },
             Cover {
-                hero: Some(Hero {
+                heroes: vec![Hero {
                     card: "c".into(),
                     references: true,
-                }),
+                    spot: None,
+                }],
                 ..Cover::default()
             },
             Cover {
@@ -839,10 +953,11 @@ mod tests {
     fn only_words_stand_at_the_top_of_the_record() {
         let cover = Cover {
             idea: "an idea".into(),
-            hero: Some(Hero {
+            heroes: vec![Hero {
                 card: "card-id".into(),
                 references: true,
-            }),
+                spot: None,
+            }],
             framing: Some(framing::Layout::Figure.defaults()),
             bricks: Bricks {
                 style: Some("brick-id".into()),
@@ -859,6 +974,124 @@ mod tests {
             .collect();
         // In the keys' order: avoid, idea, negative, picture, scene, typography.
         assert_eq!(texts, ["", "an idea", "", "", "", ""]);
+    }
+
+    /// A cover written before v0.254 named one hero, under `hero`, or `null`
+    /// for none: it reads as a list of it, and is written back as one.
+    #[test]
+    fn a_cover_of_one_hero_reads_as_a_list_of_it() {
+        let one: Cover =
+            serde_json::from_str(r#"{"hero":{"card":"keeper","references":false}}"#).unwrap();
+        assert_eq!(
+            one.heroes,
+            [Hero {
+                card: "keeper".into(),
+                references: false,
+                spot: None,
+            }]
+        );
+        let written = serde_json::to_value(&one).unwrap();
+        assert!(written.get("hero").is_none(), "{written}");
+        assert_eq!(written["heroes"][0]["card"], "keeper");
+        assert!(written["heroes"][0].get("spot").is_none(), "{written}");
+
+        let none: Cover = serde_json::from_str(r#"{"hero":null}"#).unwrap();
+        assert!(none.heroes.is_empty());
+        let blank: Cover = serde_json::from_str(r#"{"hero":{"card":" "}}"#).unwrap();
+        assert!(blank.heroes.is_empty(), "a hero with no card is none");
+        let absent: Cover = serde_json::from_str("{}").unwrap();
+        assert!(absent.heroes.is_empty());
+
+        let two: Cover = serde_json::from_str(
+            r#"{"heroes":[{"card":"a","references":true},{"card":"b","references":true,"spot":{"column":"left","row":"top","scale":"far"}}]}"#,
+        )
+        .unwrap();
+        assert_eq!(two.hero_cards().collect::<Vec<_>>(), ["a", "b"]);
+        assert_eq!(
+            two.heroes[1].spot,
+            Some(Spot {
+                column: Column::Left,
+                row: Row::Top,
+                scale: Scale::Far,
+            })
+        );
+        assert_eq!(two.subject_of(), Subject::Person);
+    }
+
+    fn named(card: &str, spot: Option<Spot>) -> Hero {
+        Hero {
+            card: card.into(),
+            references: true,
+            spot,
+        }
+    }
+
+    /// A hero after the first given no place takes a third no one stands in,
+    /// on the first's row; one given a place keeps it, and the next keeps
+    /// out of it.
+    #[test]
+    fn a_hero_given_no_place_takes_a_free_third() {
+        let mut cover = Cover {
+            framing: Some(framing::Layout::Centre.defaults()),
+            ..Cover::default()
+        };
+        let first = cover.framing.unwrap();
+        cover.heroes = vec![named("a", None), named("b", None), named("c", None)];
+        let heroes: Vec<&Hero> = cover.heroes.iter().collect();
+        let spots = cover.spots(&heroes);
+        let thirds: Vec<Column> = spots.iter().map(|spot| spot.column).collect();
+        assert_eq!(first.column, Column::Centre);
+        assert_eq!(thirds, [Column::Left, Column::Right]);
+        assert!(spots.iter().all(|spot| spot.row == first.row));
+        assert!(spots.iter().all(|spot| spot.scale == Scale::Smaller));
+
+        let right = Spot {
+            column: Column::Right,
+            row: Row::Bottom,
+            scale: Scale::Same,
+        };
+        cover.heroes[1].spot = Some(right);
+        let heroes: Vec<&Hero> = cover.heroes.iter().collect();
+        let spots = cover.spots(&heroes);
+        assert_eq!(spots[0], right, "a place said is kept");
+        assert_eq!(spots[1].column, Column::Left, "the next keeps out of it");
+
+        // Every open third taken: the fourth stands far behind the first.
+        cover.heroes.push(named("d", None));
+        let heroes: Vec<&Hero> = cover.heroes.iter().collect();
+        let spots = cover.spots(&heroes);
+        assert_eq!(
+            (spots[2].column, spots[2].scale),
+            (Column::Centre, Scale::Far)
+        );
+
+        // A title beside the first keeps its side free: the one beside the
+        // first goes where the title is not.
+        cover.framing = Some(framing::Layout::EmblemRight.defaults());
+        cover.heroes.truncate(2);
+        cover.heroes[1].spot = None;
+        let heroes: Vec<&Hero> = cover.heroes.iter().collect();
+        assert_eq!(cover.spots(&heroes)[0].column, Column::Centre);
+
+        // However many there are: with the one open third full, the next
+        // stands far behind the first, the one after far in the open third.
+        cover.heroes.push(named("c", None));
+        cover.heroes.push(named("d", None));
+        let heroes: Vec<&Hero> = cover.heroes.iter().collect();
+        let spots: Vec<(Column, Scale)> = cover
+            .spots(&heroes)
+            .iter()
+            .map(|spot| (spot.column, spot.scale))
+            .collect();
+        assert_eq!(
+            spots,
+            [
+                (Column::Centre, Scale::Smaller),
+                (Column::Right, Scale::Far),
+                (Column::Centre, Scale::Far)
+            ],
+            "no one is put on the title's left"
+        );
     }
 
     #[test]

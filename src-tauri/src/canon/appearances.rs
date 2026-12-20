@@ -186,7 +186,7 @@ fn covers_naming(
             let Ok(cover) = serde_json::from_str::<crate::cover::Cover>(raw) else {
                 return false;
             };
-            if cover.hero_card() == Some(card_id) {
+            if cover.hero_cards().any(|card| card == card_id) {
                 return true;
             }
             let words = [

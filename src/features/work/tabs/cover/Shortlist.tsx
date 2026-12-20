@@ -73,7 +73,7 @@ export function Shortlist({ workId, board, cover }: Props) {
   const idea = (card: CoverBoard['ideas'][number]): Row => {
     const name =
       card.idea.headline.trim() ||
-      card.look.hero ||
+      card.look.heroes.join(', ') ||
       (card.idea.source === 'sibling' && card.from_title !== null
         ? t('ideas.source.from', { title: card.from_title })
         : t(`ideas.untitled.${card.idea.source}`))

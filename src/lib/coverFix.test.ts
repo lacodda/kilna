@@ -8,7 +8,7 @@ import { fixCover, fixFrame } from '@/lib/coverFix'
  */
 
 const cover = {
-  hero: { card: 'c-wren', references: true },
+  heroes: [{ card: 'c-wren', references: true }],
   framing: {
     layout: 'masthead',
     column: 'centre',
@@ -48,7 +48,7 @@ describe('fixing a cover', () => {
 
   it('makes a picture of a thing without its hero', () => {
     const fixed = fixCover(cover, { kind: 'subject', subject: 'object' })
-    expect(fixed.hero).toBeNull()
+    expect(fixed.heroes).toEqual([])
     expect(fixed.staging.subject).toBe('object')
   })
 })
