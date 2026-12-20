@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.249.0] - 2026-12-20
+
+### Features
+- Say who can still see what went out
+
 ## [0.248.0] - 2026-12-20
 
 ### Features
