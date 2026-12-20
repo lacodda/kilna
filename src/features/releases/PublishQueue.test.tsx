@@ -35,6 +35,7 @@ const on = (id: string, title: string, day: string) =>
     scheduled_at: day,
     scheduled_time: '18:00',
     url: null,
+    readiness: { checks: [{ need: { kind: 'cover' }, done: true }], ready: true },
   }) as unknown as ScheduledRelease
 
 const QUEUE = [
@@ -50,14 +51,14 @@ const refused = (code: string, message: string) => ({
   params: { message },
 })
 
-function mount(answers: Record<string, Handler>) {
+function mount(answers: Record<string, Handler>, releases = QUEUE) {
   const workspace = studio()
   const backend: Backend = mockBackend({ ...answersFor(workspace), ...answers })
   const onClose = vi.fn()
   render(
     <Providers client={createQueryClient()}>
       <ProfileContext.Provider value={workspace.profile}>
-        <PublishQueue publisher={DEMO} releases={QUEUE} onClose={onClose} />
+        <PublishQueue publisher={DEMO} releases={releases} onClose={onClose} />
       </ProfileContext.Provider>
     </Providers>,
   )
@@ -109,6 +110,46 @@ describe('a period put out through its plugin', () => {
     expect(within(row('Dusk')).getByText('Title too long')).toBeInTheDocument()
     expect(within(row('Noon')).getByText(en.publish.queue.state.booked)).toBeInTheDocument()
     expect(within(row('Noon')).getByText('The cover waits for processing.')).toBeInTheDocument()
+  })
+
+  it('leaves behind what lacks something its door asks for, unless it is let go without', async () => {
+    const bare = {
+      ...QUEUE[1]!,
+      readiness: { checks: [{ need: { kind: 'cover' }, done: false }], ready: false },
+    } as ScheduledRelease
+    const answers = {
+      check_publisher: () => ({ account: 'Demo Channel' }),
+      publish_release: (args: Record<string, unknown>) => ({
+        released: { url: `https://demo.example/${String(args.release)}` },
+        recorded: 'linked',
+      }),
+    }
+    const { backend } = mount(answers, [QUEUE[0]!, bare, QUEUE[2]!])
+    await screen.findByText(said(en.publish.queue.account, { account: 'Demo Channel' }))
+    expect(
+      within(row('Dusk')).getByText(said(en.calendar.notReadyHint, { list: 'a cover' })),
+    ).toBeInTheDocument()
+
+    // The button counts what goes: the ready two, or - ticked - all three.
+    const go = (count: number) =>
+      screen.getByRole('button', {
+        name: said(en.publish.queue.go_other, { count, service: 'Demo' }),
+      })
+    const without = screen.getByRole('checkbox', {
+      name: said(en.publish.queue.without_one, { count: 1 }),
+    })
+    fireEvent.click(without)
+    expect(go(3)).toBeEnabled()
+    fireEvent.click(without)
+    fireEvent.click(go(2))
+
+    expect(
+      await screen.findByText(
+        said(en.publish.queue.done, { out: 0, booked: 2, failed: 0, left: 1 }),
+      ),
+    ).toBeInTheDocument()
+    expect(backend.argsOf('publish_release').map((one) => one.release)).toEqual(['r1', 'r3'])
+    expect(within(row('Dusk')).getByText(en.publish.queue.state.held)).toBeInTheDocument()
   })
 
   it('stops where the allowance runs out, and offers the rest by hand', async () => {

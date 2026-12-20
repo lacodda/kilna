@@ -8,12 +8,14 @@ import { humanError, sayReason } from '@/lib/errors'
 import { formatWeekday } from '@/lib/format'
 import { today } from '@/lib/month'
 import { stoppedBy, type Publisher } from '@/lib/publishers'
+import { missing, sayNeed } from '@/lib/readiness'
 import { keys } from '@/lib/query/keys'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say as sayLabel, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { Dialog } from '@/components/AppDialog'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Copyable } from '@/components/ui/copyable'
 import { Progress } from '@/components/ui/progress'
 import { PublishStopped } from '@/features/releases/PublishStopped'
@@ -36,6 +38,8 @@ type Row =
   | { state: 'unkept'; url: string | null; why: string }
   | { state: 'failed'; why: string }
   | { state: 'notSent' }
+  /** It lacks something its door asks for, and was not let go without. */
+  | { state: 'held' }
 
 type Phase = 'ready' | 'going' | 'done'
 
@@ -45,6 +49,10 @@ type Phase = 'ready' | 'going' | 'done'
  * anything goes, then each release handed over as its own dialog would hand
  * it - recorded the moment it comes back, so nothing that went out is lost
  * if the window is closed partway.
+ *
+ * A release that lacks something its door asks for says so in its row and
+ * stays behind, unless it is let go without (v0.244): the ready ones do not
+ * wait for it, and it does not slip out among them.
  *
  * One release that cannot go is said in its row and the queue goes on. A
  * plugin that stops - the platform's allowance spent, the space not signed
@@ -63,7 +71,10 @@ export function PublishQueue({ publisher, releases, onClose }: Props) {
   const [halted, setHalted] = useState<string | null>(null)
   const [byHand, setByHand] = useState(false)
   const [stopping, setStopping] = useState(false)
+  const [without, setWithout] = useState(false)
   const stopAsked = useRef(false)
+  const lacking = releases.filter((one) => missing(one.readiness).length > 0)
+  const leaving = without ? releases : releases.filter((one) => !lacking.includes(one))
   // One check per opening: what the space is signed in as may have changed
   // since the last.
   const [opened] = useState(() => crypto.randomUUID())
@@ -80,19 +91,20 @@ export function PublishQueue({ publisher, releases, onClose }: Props) {
   })
 
   const set = (id: string, row: Row) => setRows((before) => ({ ...before, [id]: row }))
-  const notSent = (from: number) =>
+  const notSent = (rest: readonly ScheduledRelease[]) =>
     setRows((before) => {
       const after = { ...before }
-      for (const one of releases.slice(from)) after[one.id] = { state: 'notSent' }
+      for (const one of rest) after[one.id] = { state: 'notSent' }
       return after
     })
 
   // The queue as one mutation: what it changed is refreshed once, when it
   // ends. A release that went is recorded by its own call all the same.
   const go = async () => {
-    for (const [index, one] of releases.entries()) {
+    if (!without) for (const one of lacking) set(one.id, { state: 'held' })
+    for (const [index, one] of leaving.entries()) {
       if (stopAsked.current) {
-        notSent(index)
+        notSent(leaving.slice(index))
         return
       }
       set(one.id, { state: 'going' })
@@ -106,7 +118,7 @@ export function PublishQueue({ publisher, releases, onClose }: Props) {
           continue
         }
         setHalted(said)
-        notSent(index)
+        notSent(leaving.slice(index))
         return
       }
     }
@@ -156,11 +168,11 @@ export function PublishQueue({ publisher, releases, onClose }: Props) {
         phase === 'ready' ? (
           <Button
             variant="primary"
-            disabled={releases.length === 0 || !signedIn || account.isFetching}
+            disabled={leaving.length === 0 || !signedIn || account.isFetching}
             onClick={() => queue.mutate()}
           >
             <Send aria-hidden />
-            {t('publish.queue.go', { service, count: releases.length })}
+            {t('publish.queue.go', { service, count: leaving.length })}
           </Button>
         ) : phase === 'going' ? (
           <Button
@@ -194,7 +206,7 @@ export function PublishQueue({ publisher, releases, onClose }: Props) {
             service={service}
             count={releases.length}
             onByHand={() => {
-              notSent(0)
+              notSent(releases)
               setByHand(true)
             }}
           />
@@ -220,13 +232,18 @@ export function PublishQueue({ publisher, releases, onClose }: Props) {
             ))}
           </ol>
         )}
+        {phase === 'ready' && lacking.length > 0 && (
+          <Checkbox checked={without} onCheckedChange={setWithout}>
+            {t('publish.queue.without', { count: lacking.length })}
+          </Checkbox>
+        )}
         {phase === 'done' && (
           <p>
             {t('publish.queue.done', {
               out: counts.out,
               booked: counts.booked,
               failed: counts.failed,
-              left,
+              left: left + counts.held,
             })}
           </p>
         )}
@@ -261,6 +278,7 @@ function tally(rows: Record<string, Row>) {
     out: of('out').length,
     booked: of('booked').length,
     failed: of('failed').length + of('unkept').length,
+    held: of('held').length,
   }
 }
 
@@ -281,6 +299,10 @@ function QueueRow({
   message: string | null
 }) {
   const { t } = useTranslation()
+  const { config } = useProfile()
+  // What it lacks matters until it went: after that it is the release's own
+  // card that says it.
+  const gaps = row.state === 'waiting' || row.state === 'held' ? missing(release.readiness) : []
   const when = [
     release.scheduled_at === null ? null : formatWeekday(release.scheduled_at),
     release.scheduled_time,
@@ -298,6 +320,13 @@ function QueueRow({
         <span className="shrink-0 text-xs text-dim">{door}</span>
         <State row={row} />
       </div>
+      {gaps.length > 0 && (
+        <p className="text-xs text-warn">
+          {t('calendar.notReadyHint', {
+            list: gaps.map((gap) => sayNeed(gap, config, release, t)).join(', '),
+          })}
+        </p>
+      )}
       {row.state === 'going' && (
         <div className="flex items-center gap-2">
           <Progress

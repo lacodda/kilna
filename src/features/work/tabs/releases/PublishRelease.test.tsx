@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import type { Plugin, Published, PublishPreview, StudioItem } from '@/lib/api/types'
+import type {
+  Plugin,
+  Published,
+  PublishPreview,
+  ScheduledRelease,
+  StudioItem,
+} from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio, type Studio } from '@/test/workspace'
@@ -145,6 +151,60 @@ describe('putting a release out through its plugin', () => {
     expect(
       await screen.findByText(en.publish.booked.replace('{{service}}', 'Demo')),
     ).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('says what the release lacks, and goes without it only on a tick', async () => {
+    mount(PUBLISHER.executable)
+    const listed = answersFor(workspace).releases_for_work!
+    backend.answer('releases_for_work', (args) =>
+      (listed(args) as ScheduledRelease[]).map((release) => ({
+        ...release,
+        readiness: {
+          checks: [
+            { need: { kind: 'cover' }, done: false },
+            { need: { kind: 'score' }, done: true },
+          ],
+          ready: false,
+        },
+      })),
+    )
+    const { client, main } = await opened()
+
+    fireEvent.click(within(main).getByRole('button', { name: OPEN }))
+    await settled(client)
+    const dialog = await screen.findByRole('dialog')
+    const lacks = within(dialog).getByText(en.publish.lacks).closest('div')!
+    expect(within(lacks).getByText(en.readiness.cover)).toBeInTheDocument()
+    expect(within(lacks).queryByText(en.readiness.score)).toBeNull()
+    expect(within(dialog).getByRole('button', { name: GO })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    fireEvent.click(within(dialog).getByRole('button', { name: GO }))
+    expect(backend.argsOf('publish_release')).toEqual([])
+
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: en.publish.without }))
+    expect(within(dialog).getByRole('button', { name: GO })).not.toHaveAttribute('aria-disabled')
+  })
+
+  it('has no cross while a release is being sent: there is only Stop', async () => {
+    mount(PUBLISHER.executable)
+    let finish: (reply: Published) => void = () => {}
+    backend.answer('publish_release', () => new Promise<Published>((resolve) => (finish = resolve)))
+    const { client, main } = await opened()
+
+    fireEvent.click(within(main).getByRole('button', { name: OPEN }))
+    await settled(client)
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('button', { name: en.dialog.close })).toBeInTheDocument()
+
+    fireEvent.click(within(dialog).getByRole('button', { name: GO }))
+    expect(await within(dialog).findByRole('button', { name: en.plugins.stop })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: en.dialog.close })).toBeNull()
+    expect(within(dialog).queryByRole('button', { name: en.dialog.cancel })).toBeNull()
+
+    finish({ released: { url: 'https://youtu.be/abc123' }, recorded: 'linked' })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 

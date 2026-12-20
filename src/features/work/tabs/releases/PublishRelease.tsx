@@ -10,6 +10,7 @@ import { formatWeekday } from '@/lib/format'
 import { nameOf } from '@/lib/media'
 import { today } from '@/lib/month'
 import { stoppedBy } from '@/lib/publishers'
+import { missing } from '@/lib/readiness'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
@@ -17,6 +18,7 @@ import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { say as sayLabel, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { Dialog } from '@/components/AppDialog'
+import { GoingWithout } from '@/components/GoingWithout'
 import { Button } from '@/components/ui/button'
 import { Copyable } from '@/components/ui/copyable'
 import { KeyValue, KeyValueRow } from '@/components/ui/key-value'
@@ -85,8 +87,11 @@ export function PublishRelease({ release }: Props) {
 }
 
 /**
- * What goes, said before it goes; then how far it has gone, and where. A
- * plugin that stopped because the platform's allowance is spent, or the
+ * What goes, said before it goes; then how far it has gone, and where. What
+ * the release still lacks of what its door asks for is said there too, and
+ * has to be let go on purpose (v0.244): the chip that says so on the card is
+ * behind this dialog, and a video went out with no cover. A plugin that
+ * stopped because the platform's allowance is spent, or the
  * space is not signed in, leaves the way round open: the release put out by
  * hand, in the walk the calendar opens (v0.226).
  */
@@ -109,6 +114,8 @@ function PublishDialog({
   const [came, setCame] = useState<Published | null>(null)
   const [halted, setHalted] = useState<string | null>(null)
   const [byHand, setByHand] = useState(false)
+  const gaps = missing(release.readiness)
+  const [without, setWithout] = useState(false)
   const stopped = useRef(false)
 
   useEffect(() => {
@@ -184,7 +191,10 @@ function PublishDialog({
         halted === null && (
           <Button
             variant="primary"
-            disabled={item === null || put.isPending}
+            disabled={item === null || put.isPending || (gaps.length > 0 && !without)}
+            disabledReason={
+              item !== null && gaps.length > 0 && !without ? t('publish.lacksFirst') : undefined
+            }
             onClick={() => put.mutate(crypto.randomUUID())}
           >
             <Send aria-hidden />
@@ -208,7 +218,17 @@ function PublishDialog({
         </p>
       ) : item === null ? null : (
         <div className="flex flex-col gap-3">
-          <What item={item} />
+          <What item={item} coverAsked={gaps.some((gap) => gap.kind === 'cover')} />
+          {gaps.length > 0 && (
+            <GoingWithout
+              release={release}
+              checked={without}
+              disabled={going !== null}
+              onCheckedChange={setWithout}
+            >
+              {t('publish.without')}
+            </GoingWithout>
+          )}
           {going !== null && (
             <div className="flex items-center gap-2">
               <Progress
@@ -242,7 +262,7 @@ function PublishDialog({
 }
 
 /** What the plugin is handed: the work, the moment, the files, the words. */
-function What({ item }: { item: StudioItem }) {
+function What({ item, coverAsked }: { item: StudioItem; coverAsked: boolean }) {
   const { t } = useTranslation()
   const moment = [
     item.date === null ? t('studio.noDate') : formatWeekday(item.date),
@@ -266,7 +286,7 @@ function What({ item }: { item: StudioItem }) {
       )}
       <KeyValueRow label={t('publish.cover')}>
         {item.cover === null ? (
-          <span className="text-faint">{t('publish.noCover')}</span>
+          <span className={coverAsked ? 'text-warn' : 'text-dim'}>{t('publish.noCover')}</span>
         ) : (
           <span className="break-all">{nameOf(item.cover)}</span>
         )}

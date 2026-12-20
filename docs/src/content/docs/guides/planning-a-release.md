@@ -587,8 +587,11 @@ platform's own API, under your own account and your own quota - not a robot
 at its upload form. In **Settings -> Profile**, under the kind, _Goes out
 through_ names the plugin for each door. A release of that door then has
 **Put out on YouTube…** in its details, which shows what goes - the work, the
-moment, the file, the cover - and sends nothing until you press. The bar
-fills as the file goes, and **Stop** stops it. What comes back is recorded as
+moment, the file, the cover - and sends nothing until you press. What the
+release still lacks of what its door asks for - a cover, a description - is
+said there too, and it goes only once you tick **Put it out without that**
+(v0.244). The bar fills as the file goes, and **Stop** stops it; until it is
+there or stopped, the window stays open. What comes back is recorded as
 a link kept by hand would be: a release that went public is marked out on its
 day, one booked for later keeps its link and is marked out when its moment
 comes, and one undo takes the record back - not the upload.
@@ -616,8 +619,9 @@ goes out through the plugin, in the order they go out. kilna checks once which
 account the space is signed in as, then puts them out one after another, each
 recorded as soon as it is there, so closing the window partway loses nothing
 that went. A release that cannot go - its title too long, its file gone - is
-said in its row, and the rest go on. **Stop after this one** lets the upload
-under way finish first.
+said in its row, and the rest go on. One that lacks something its door asks
+for is left out, with what it lacks in its row, unless you tick that it goes
+too (v0.244). **Stop after this one** lets the upload under way finish first.
 
 **When YouTube stops.** A day's quota runs out after five or six uploads, and
 a sign-in can be withdrawn. Then the release, or the rest of the month, can

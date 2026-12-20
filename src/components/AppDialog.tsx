@@ -86,7 +86,9 @@ interface DialogProps {
   dirty?: boolean
   /** The dismissing button when there is nothing to cancel: `'close'` once
    * the dialog only reports - a batch that has ended - and `'none'` while
-   * it cannot be put away, a batch going on with its own Stop (v0.155). */
+   * it cannot be put away, a batch going on with its own Stop (v0.155). The
+   * cross in the header goes with it: one that stood there and did nothing
+   * was pressed over and over while a release was being sent (v0.244). */
   dismiss?: 'cancel' | 'close' | 'none'
 }
 
@@ -116,11 +118,13 @@ export function Dialog({
       >
         <DialogHeader
           action={
-            <DialogClose
-              render={<Button variant="icon" size="icon-sm" aria-label={t('dialog.close')} />}
-            >
-              <X aria-hidden />
-            </DialogClose>
+            dismiss === 'none' ? undefined : (
+              <DialogClose
+                render={<Button variant="icon" size="icon-sm" aria-label={t('dialog.close')} />}
+              >
+                <X aria-hidden />
+              </DialogClose>
+            )
           }
         >
           <DialogTitle>{title}</DialogTitle>
