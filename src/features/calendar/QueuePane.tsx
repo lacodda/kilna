@@ -35,8 +35,8 @@ import type { PlanShown } from '@/features/calendar/WorkPlanEditor'
 import { carriedWork, carryWork, type DropTarget } from '@/features/calendar/useCalendarDrag'
 import { cn } from '@/lib/utils'
 import { useKeptScroll } from '@/lib/trail'
-import { useLastingState } from '@/lib/session'
-import { isNumbers, isString, isStringOrNull, isStrings } from '@/lib/sessionStore'
+import { useLastingState } from '@/lib/lasting'
+import { isNumbers, isString, isStringOrNull, isStrings } from '@/lib/spaceStore'
 
 /** What each list is for, said under the segments. */
 const HINTS = {
@@ -135,7 +135,7 @@ export function QueuePane({
   // works, and that question is asked here. The month's kind chips
   // deliberately do not reach it - hiding part of what is waiting behind a
   // view of the month would hide work waiting.
-  // Kept for the session, as the calendar's own filters (v0.195).
+  // Kept as the calendar's own filters are (v0.195).
   const [query, setQuery] = useLastingState('queue.query', isString, '')
   const [workKind, setWorkKind] = useLastingState<string | null>('queue.kind', isStringOrNull, null)
   // The stops ticked, as the catalogue's stage funnel ticks them - the same

@@ -86,9 +86,10 @@ not **Got it** was pressed. **No more hints** puts all of them away, and
 The button at the foot of the menu shows the space that is open. Press it to
 see the others, newest first, and open one: the window swaps to it without a
 restart and stays on the screen you are on (v0.236): from the calendar of
-one channel to the same month of the next. A work or a note that was open
-gives way to its list, and the filters are put down - they are words of the
-space left behind. **New space…** asks for a name, what the
+one channel to the same month of the next. A work that was open gives way to
+its list. The rest is the next space's own, as you left it there (v0.245): its
+filters, its open note, the works opened lately. And kilna started again opens
+each space where you closed it. **New space…** asks for a name, what the
 space is made of - a shipped kind or one of your types - a colour and a mark,
 makes the folder and opens it. **Manage spaces** opens
 **Settings → Spaces**, where each can be renamed, given another look, shown in

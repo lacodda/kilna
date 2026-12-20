@@ -40,8 +40,8 @@ import { VersionEditor } from '@/features/work/tabs/versions/VersionEditor'
 import { VersionList } from '@/features/work/tabs/versions/VersionList'
 import { useLaneStats } from '@/features/work/tabs/versions/useLaneStats'
 import { useVersionDraft } from '@/features/work/tabs/versions/useVersionDraft'
-import { useKindChoice } from '@/lib/session'
-import { isBoolean, isString, oneOf } from '@/lib/sessionStore'
+import { useKindChoice } from '@/lib/lasting'
+import { isBoolean, isString, oneOf } from '@/lib/spaceStore'
 
 interface Props {
   workId: string
@@ -87,7 +87,7 @@ export function VersionPanel({ workId }: Props) {
   // `?role=context`), then the profile's first.
   const [pickedRole, setPickedRole] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  // What the last work of this kind was left on this session (v0.196): its
+  // What the last work of this kind was left on (v0.196): its
   // lane, reading or editing, the commentary beside it or not. Under what
   // the address asks for and what is picked here.
   const [keptLane, keepLane] = useKindChoice('versions.lane', kind, isString)

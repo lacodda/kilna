@@ -25,7 +25,8 @@ import { Titlebar } from '@/shell/Titlebar'
 import { Panel } from '@/components/ui/panel'
 import { AppShell, Screen } from '@/components/ui/app-shell'
 import { drawn, screenAt } from '@/app/screens'
-import { generationOf, useTrail } from '@/lib/trail'
+import { Start } from '@/app/Start'
+import { generationOf, startIn, useTrail } from '@/lib/trail'
 
 export default function App() {
   const { t } = useTranslation()
@@ -44,8 +45,12 @@ export default function App() {
   useOpenRequests()
 
   const { data: workspace, error, isPending } = useQuery(queries.workspace())
+  // Which space it is, before any screen asks what was kept for it. One that
+  // cannot be read leaves the window without its memory, not without itself.
+  const space = useQuery(queries.currentSpace())
 
-  if (isPending) return <Splash />
+  if (isPending || space.isPending) return <Splash />
+  if (space.data !== undefined) startIn(space.data.space.id)
 
   // The static splash from index.html is taken down by <Splash /> on the
   // way through; when the workspace answers before that ever rendered, it
@@ -69,6 +74,16 @@ export default function App() {
       <p role="alert" className="p-8 text-sm text-bad">
         {t('status.noProfile')}
       </p>
+    )
+  }
+
+  // The way in, before the shell: the title bar and the rail are drawn once
+  // the screen kilna was left on is known, and do not name another first.
+  if (location.pathname === '/') {
+    return (
+      <ProfileContext value={workspace.profile}>
+        <Start />
+      </ProfileContext>
     )
   }
 
@@ -153,7 +168,6 @@ export default function App() {
                   route, or the work, that caused it. */}
               <ErrorBoundary resetKey={place}>
                 <Routes>
-                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
                   {/* Every screen from the one list the rail and the title
                       bar read too (`app/screens.tsx`). The margins are the
                       mockup's: sixteen at the sides, the head twelve under

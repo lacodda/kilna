@@ -9,6 +9,7 @@ import type {
   VibeAxes,
   WorkMedia,
 } from '@/lib/api/types'
+import { fromSpace, keepInSpace } from '@/lib/spaceStore'
 import { standsAt, stopOf } from '@/lib/stages'
 import { resolveVibe } from '@/lib/vibe'
 
@@ -376,7 +377,7 @@ export function isNarrowed(filter: CatalogueFilter, columns?: ColumnFilters): bo
  * A second filter beside `CatalogueFilter` rather than more fields on it: the
  * query box and the chips write that one as a single line, and a set of
  * ticked stages has no place in the line. The two compose as AND, and both
- * live for the session only, for the reason given at `loadFilter`.
+ * last as long: see `loadFilter`.
  */
 export interface ColumnFilters {
   /** Part of the title, matched case-insensitively. */
@@ -682,28 +683,15 @@ export function feels(shown: Vibe | undefined, ticks: ReadonlySet<string>): bool
   })
 }
 
-const COLUMN_FILTERS_KEY = 'kilna.catalogue.columnFilters'
+const COLUMN_FILTERS = 'catalogue.columnFilters'
 
-/** The column filters have the lifetime of the query filter, for the same
- * reason: a funnel still narrowing the table tomorrow reads as lost data. */
-export function loadColumnFilters(store: SortStore = sessionStorage): ColumnFilters {
-  try {
-    const raw = store.getItem(COLUMN_FILTERS_KEY)
-    if (raw === null) return {}
-
-    const parsed: unknown = JSON.parse(raw)
-    return isColumnFilters(parsed) ? parsed : {}
-  } catch {
-    return {}
-  }
+/** The column filters last as long as the query filter does, beside it. */
+export function loadColumnFilters(): ColumnFilters {
+  return fromSpace(COLUMN_FILTERS, isColumnFilters) ?? {}
 }
 
-export function saveColumnFilters(filters: ColumnFilters, store: SortStore = sessionStorage): void {
-  try {
-    store.setItem(COLUMN_FILTERS_KEY, JSON.stringify(filters))
-  } catch {
-    // Storage full or blocked: the funnels still narrow, they just forget.
-  }
+export function saveColumnFilters(filters: ColumnFilters): void {
+  keepInSpace(COLUMN_FILTERS, filters)
 }
 
 /** Only the shape is checked, as with `isFilter`: a stage or a tier the
@@ -910,52 +898,27 @@ function isSort(value: unknown): value is Sort {
   )
 }
 
-const FILTER_KEY = 'kilna.catalogue.filter'
+const FILTER = 'catalogue.filter'
 
 /**
- * The filter holds for as long as the app is open, and no longer.
+ * The filter the catalogue of this space was left with, a restart included.
  *
- * Two failures sit on either side of this, and the middle is the only place
- * without one. Losing the filter on every visit to a card and back makes the
- * catalogue hostile to the way it is actually used - open a work, come back,
- * open the next. Keeping it across restarts is the other failure, and the one
- * the predecessor made: finding the catalogue still hiding most of the
- * library a day later reads as data loss rather than as a setting.
+ * Until v0.245 closing the window was the reset: the predecessor kept its
+ * filter across restarts, and finding the catalogue still hiding most of the
+ * library a day later read as data loss. That one said nothing of it. Here
+ * the box spells the filter out, the count says how many of how many are
+ * shown and the button beside it puts every filter down - so what is found
+ * narrowed says so, and the person comes back to where they were (ADR 0141).
  *
- * So it lives in `sessionStorage` rather than `localStorage` - the same shape
- * as the sort, a different lifetime. Closing the window is the reset, and it
- * is one nobody has to remember to perform.
+ * A value of the wrong shape shows everything, which is the safe way to be
+ * wrong.
  */
-export function loadFilter(store: SortStore = sessionStorage): CatalogueFilter {
-  try {
-    const raw = store.getItem(FILTER_KEY)
-    if (raw === null) return {}
-
-    const parsed: unknown = JSON.parse(raw)
-    return isFilter(parsed) ? parsed : {}
-  } catch {
-    // A corrupt value is not worth a broken screen; an empty filter shows
-    // everything, which is the safe way to be wrong.
-    return {}
-  }
+export function loadFilter(): CatalogueFilter {
+  return fromSpace(FILTER, isFilter) ?? {}
 }
 
-/** Puts every filter down: into another space, whose words may be others. */
-export function forgetFilters(store: Pick<Storage, 'removeItem'> = sessionStorage): void {
-  try {
-    store.removeItem(FILTER_KEY)
-    store.removeItem(COLUMN_FILTERS_KEY)
-  } catch {
-    // Storage blocked: nothing was kept there to forget.
-  }
-}
-
-export function saveFilter(filter: CatalogueFilter, store: SortStore = sessionStorage): void {
-  try {
-    store.setItem(FILTER_KEY, JSON.stringify(filter))
-  } catch {
-    // Storage full or blocked: the table still filters, it just forgets.
-  }
+export function saveFilter(filter: CatalogueFilter): void {
+  keepInSpace(FILTER, filter)
 }
 
 /**

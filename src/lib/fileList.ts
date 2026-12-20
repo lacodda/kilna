@@ -1,6 +1,6 @@
 import type { Asset, CloudStanding, Lies, Transfer, WorkFile } from '@/lib/api/types'
 import { extensionOf } from '@/lib/media'
-import { fromSession, keepForSession } from '@/lib/sessionStore'
+import { fromSpace, keepInSpace } from '@/lib/spaceStore'
 
 /*
  * A work's files as a list a person can look through (FR-14, v0.121): what
@@ -200,19 +200,19 @@ function lookFrom(kept: Kept, view: unknown, spaceView: FileView): FilesLook {
 const isKept = (value: unknown): value is Kept => typeof value === 'object' && value !== null
 
 /**
- * The look the last work of `kind` was arranged in this session (v0.196): a
+ * The look the last work of `kind` in the space was arranged in (v0.196): a
  * video's files read as a table and a song's as tiles, and the next one of
  * each opens so. Over the machine's look, which is what a kind not arranged
- * yet this session opens in.
+ * yet opens in.
  */
 export function kindLook(kind: string, spaceView: FileView): FilesLook | undefined {
-  const kept = fromSession(`files.look.${kind}`, isKept)
+  const kept = fromSpace(`files.look.${kind}`, isKept)
   return kept === undefined ? undefined : lookFrom(kept, kept.view, spaceView)
 }
 
-/** Keeps how a work of `kind` is arranged, for the next one this session. */
+/** Keeps how a work of `kind` is arranged, for the next one. */
 export function keepKindLook(kind: string, look: FilesLook): void {
-  keepForSession(`files.look.${kind}`, look)
+  keepInSpace(`files.look.${kind}`, look)
 }
 
 /** The view the person chose on this machine, if they chose one. Before

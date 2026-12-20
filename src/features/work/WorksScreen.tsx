@@ -1,5 +1,5 @@
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
-import { wayBack } from '@/lib/trail'
+import { follow, wayBack } from '@/lib/trail'
 import { WorkCard } from '@/features/work/WorkCard'
 
 /**
@@ -24,11 +24,7 @@ export function WorksScreen() {
       tab={tab}
       // A deleted work's card is left the way it was come to: back to the
       // place it was opened from, or the catalogue in its place.
-      onDeleted={() => {
-        const way = wayBack(location.key)
-        if (way === undefined) void navigate('/catalogue', { replace: true })
-        else void navigate(-way.steps)
-      }}
+      onDeleted={() => follow(navigate, wayBack(location.key), true)}
       onUndone={(restored) => navigate(`/works/${restored}`)}
     />
   )

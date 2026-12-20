@@ -161,7 +161,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
   })
 
   const showInCatalogue = () => {
-    // The catalogue reads its filter from the session as it opens: the line
+    // The catalogue reads the filter it was left with as it opens: the line
     // it shows is then `collection:"…"`, and the person can widen it from
     // there like any other.
     saveFilter({ collection: collection.id })

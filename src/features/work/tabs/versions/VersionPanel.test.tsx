@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { mockBackend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
-import { keepForSession } from '@/lib/sessionStore'
+import { keepInSpace } from '@/lib/spaceStore'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -249,7 +249,7 @@ describe('the Versions tab', () => {
     const blank = { ...workspace.works.find((one) => one.id === IDS.draft)!, id: 'w-blank' }
     workspace.works.push({ ...blank, title: 'A blank song', current_version_id: null })
     mockBackend(answersFor(workspace))
-    keepForSession('versions.lane.song', 'style')
+    keepInSpace('versions.lane.song', 'style')
     try {
       const { client } = renderApp('/works/w-blank/versions')
       await settled(client)

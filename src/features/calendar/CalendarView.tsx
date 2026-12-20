@@ -47,6 +47,7 @@ import {
   periodOf,
   saveView,
   stepAnchor,
+  stillAsked,
   type CalendarView as View,
 } from '@/lib/calendarPeriod'
 import { comingOut } from '@/lib/comingOut'
@@ -60,8 +61,8 @@ import { closedDays } from '@/lib/timeOff'
 import { say } from '@/lib/toast'
 import { hasDoors, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { useEntryState, useListOrder } from '@/lib/trail'
-import { useLastingState } from '@/lib/session'
-import { isBoolean, isStringOrNull, oneOf } from '@/lib/sessionStore'
+import { useLastingState } from '@/lib/lasting'
+import { isBoolean, isStringOrNull, oneOf } from '@/lib/spaceStore'
 
 interface Props {
   onSelect: (workId: string, tab?: string) => void
@@ -103,13 +104,13 @@ export function CalendarView({ onSelect }: Props) {
   // What is waiting for a day: a queued release's id, or a work's.
   const [picked, setPicked] = useState<string | null>(null)
   // The day the screen is on. The views show its month or its week.
-  // The day, the pane and the filters last the session (v0.195): the
-  // calendar come to again - back from a work, or from the rail - stands on
-  // the month it was left on, as it was left. A finding that names a month
+  // The day, the pane and the filters last (v0.195), a restart included
+  // (v0.245): the calendar come to again - back from a work, from the rail,
+  // the next morning - stands on the month it was left on, as it was left. A finding that names a month
   // still opens the calendar on it (v0.104), and Today is the way to now.
   const location = useLocation()
   const named = (location.state as { day?: string } | null)?.day
-  const [anchor, setAnchor] = useLastingState('calendar.anchor', isDay, today)
+  const [anchor, setAnchor] = useLastingState('calendar.anchor', isDay, today, stillAsked)
   // A month named on the way in is taken once, by the entry it made: the
   // way back to that entry finds the month it was left on, not the named one.
   const [taken, setTaken] = useEntryState('calendar.named', false)

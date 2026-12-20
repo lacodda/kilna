@@ -99,7 +99,7 @@ export function Catalogue({ onSelect }: Props) {
   // A batch of files being sorted into works, while the matcher is open:
   // what it opened with and the row it was dropped on (v0.177).
   const [sorting, setSorting] = useState<{ paths: string[]; workId: string | null } | null>(null)
-  // Held for the session rather than for the moment: leaving for a card and
+  // Kept for the space rather than for the moment: leaving for a card and
   // coming back is the commonest thing anyone does here, and a filter that
   // does not survive it makes the catalogue hostile to its own use.
   const [filter, setFilterState] = useState<CatalogueFilter>(loadFilter)

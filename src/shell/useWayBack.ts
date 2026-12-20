@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { screenAt } from '@/app/screens'
 import { queries } from '@/lib/query/queries'
 import { openWorkId } from '@/lib/route'
-import { wayBack } from '@/lib/trail'
+import { follow, wayBack } from '@/lib/trail'
 
 /** The way back from the open entry, as a link draws it. */
 export interface Back {
@@ -43,8 +43,7 @@ export function useWayBack(): Back {
     to,
     onClick: (event) => {
       event.preventDefault()
-      if (way === undefined) void navigate('/catalogue')
-      else void navigate(-way.steps)
+      follow(navigate, way)
     },
   }
 }

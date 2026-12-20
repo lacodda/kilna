@@ -82,8 +82,8 @@ export interface ScreenSpec {
  */
 export const SCREENS: readonly ScreenSpec[] = [
   {
-    // Where the app opens: the first question is what needs deciding, not
-    // what exists.
+    // Where the app opens the first time (`Start`): the first question is
+    // what needs deciding, not what exists.
     key: 'dashboard',
     path: '/dashboard',
     nav: 'nav.dashboard',
@@ -269,6 +269,13 @@ export function screenAt(pathname: string): ScreenSpec {
   const segment = pathname.split('/')[1] ?? ''
   return SCREENS.find((screen) => screen.key === segment) ?? SCREENS[0]!
 }
+
+/** Whether `pathname` is a screen this build and this craft have: what the
+ *  window was left on may be neither any more (v0.245). */
+export const isThere = (pathname: string, config: ProfileConfig): boolean =>
+  drawn(import.meta.env.DEV).some(
+    (screen) => screen.key === pathname.split('/')[1] && (screen.rail?.when?.(config) ?? true),
+  )
 
 /**
  * The rail entry lit at `pathname`.

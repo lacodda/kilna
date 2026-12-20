@@ -130,8 +130,8 @@ export function FilesTab({ work }: Props) {
   // The work's files named again by the space's template (v0.191).
   const [naming, setNaming] = useState(false)
   const namesByTemplate = config.files?.naming.by_template ?? true
-  // How the tab is arranged: as the last work of this kind was this session
-  // (v0.196), else the person's, kept on this machine - in the view the
+  // How the tab is arranged: as the last work of this kind was (v0.196),
+  // else the person's, kept on this machine - in the view the
   // space opens its files in until they choose one (v0.191).
   const spaceView = config.files?.view ?? 'tiles'
   const [look, setLook] = useState<FilesLook>(

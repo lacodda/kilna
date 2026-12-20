@@ -25,6 +25,12 @@ The window opens on a splash — the mark, the name, the version — for the
 moment it takes to open the workspace, and it comes back the size and place
 it was closed at: maximised if it was maximised, 1200×1200 if it was that.
 
+**It opens on the screen it was closed on** (v0.245), as it was left: the work
+you were in, on its tab; the catalogue under its filter, scrolled to the row;
+the calendar on its month. Each [space](/kilna/guides/spaces/) remembers its
+own. If what was open is gone - the work deleted, the screen no longer in the
+craft - it opens on the Dashboard, as it does the first time.
+
 ## The sidebar
 
 The sidebar lists the screens: **Dashboard** (what needs deciding today),
@@ -60,17 +66,19 @@ becomes a thin rule, and each icon names its screen on hover. The choice is
 kept on this machine rather than in the profile — how much room the menu takes
 is a habit of the person at this screen, not a fact of the craft. Settings is sections under their own addresses — General, The
 work card, Profile, Assistant, Plugins, Data, Agents — and *The work card* is where you choose
-which tab a work opens on the first time this session, for each kind of work:
+which tab a work opens on, for each kind of work:
 a song on its Versions, an audio release on its Overview, a short on its
-Scenes. Overview by default. After that a work opens where the last one of its
-kind was left - see [The next work](#the-next-work). The choice is kept in the
+Scenes. Overview by default. Leave one on another tab, and the next of its
+kind opens there until you choose again - see
+[The next work](#the-next-work). The choice is kept in the
 profile, by kind
 ([`open_on`](/kilna/reference/profile-document/#work_kinds-release_kinds-collection_kinds)).
 
 ## The title bar
 
 There is one bar rather than a system one over an application one, as in
-scheda. From left to right: the menu handle, the mark and the version, where
+scheda. From left to right: the menu handle, the mark and the version, the
+arrows **Back** and **Forward**, the works opened lately, where
 you are (the screen, or *Catalogue › the work*), the **search box** in the
 middle, the count of works, the **New** button, the **assistant**, the
 **bell**, and the window's own buttons. The screens do not repeat their own
@@ -78,6 +86,12 @@ name under it: the trail already says where you are. On a narrow window the
 name and version beside the mark and the count of works step aside and the
 trail shortens; the window's buttons never leave. Everything that is not a control drags the window; a double-click
 maximises it.
+
+**The works opened lately** (v0.245) are under the clock beside the arrows, or
+`Ctrl+Tab` from anywhere: the last ten, newest first, less the one that is
+open - so `Ctrl+Tab`, `Enter` goes to and fro between two. The Dashboard opens
+with the same list, and each space has its own. The arrows take the steps
+`Alt+←` and `Alt+→` take, and go quiet when there is none to take.
 
 **New** adds a work: with one kind of work in the profile it asks for a title
 straight away, with several it lists the kinds first. The catalogue used to
@@ -170,11 +184,12 @@ on the month you left, with its pane and filters; the catalogue keeps its
 groups and the ones you folded; every screen keeps the filters you set, and
 the card or the note it had open, read as far down as you had read it.
 
-**The left menu goes back to a screen as you left it** too, for as long as
-kilna is open: Settings on the section you were in, Notes on the same kind,
+**The left menu goes back to a screen as you left it** too, after a restart as
+well: Settings on the section you were in, Notes on the same kind,
 shelf, tag, search and open note, the canon on its card under the same lens,
 each list scrolled as it was and the row you left by marked. The palette and
-the screen keys (`G` then a letter) go the same way. **Pressing the lit entry
+the screen keys (`G` then a letter) go the same way. What a restart lets go
+is what was only opened for a moment - a fold, a lens, a search in the notes. **Pressing the lit entry
 of the screen you are on starts it afresh** - at its top, nothing chosen,
 nothing open.
 
@@ -189,8 +204,8 @@ after it, on the tab you are on. The walk is made in place: **Back** goes to
 the list once, at the row of the work you stopped on. A work found with the
 search, or opened from another work, has no arrows - there is no list to walk.
 
-**A work opens as the last one of its kind was left**, for as long as kilna is
-open. Leave a song on **Files**, and the next song opens on Files, from
+**A work opens as the last one of its kind was left**, a restart later too.
+Leave a song on **Files**, and the next song opens on Files, from
 wherever you open it - the catalogue, the search, a collection, the
 arrows. Inside the tab the same holds: the lane of **Versions** (lyrics, the
 style prompt, a review), the commentary beside it or not, reading or editing,

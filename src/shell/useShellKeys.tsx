@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
 import { ArrowLeft, ArrowRight, Undo2 } from 'lucide-react'
 import { useCommands } from '@/components/ui/commands'
+import { useSteps } from '@/lib/trail'
 import { useUndo } from '@/lib/useUndo'
 
 /**
@@ -26,10 +26,13 @@ import { useUndo } from '@/lib/useUndo'
  * - A mouse's side buttons are back and forward too, as in a browser
  *   (v0.194). The engine's own answer to them is cancelled and the router
  *   walks instead, so a press is one step whatever the engine would do.
+ *
+ * Back stops where the space the window is in was entered (v0.245): the
+ * steps before it open the rows of another.
  */
 export function useShellKeys(): void {
   const { t } = useTranslation()
-  const navigate = useNavigate()
+  const { step } = useSteps()
   const { undo } = useUndo()
   const moving = t('keys.group.moving')
   const actions = t('search.group.action')
@@ -42,7 +45,7 @@ export function useShellKeys(): void {
       icon: <ArrowLeft aria-hidden />,
       keys: 'Alt+ArrowLeft',
       whileTyping: true,
-      run: () => navigate(-1),
+      run: () => step(-1),
     },
     {
       id: 'forward',
@@ -51,7 +54,7 @@ export function useShellKeys(): void {
       icon: <ArrowRight aria-hidden />,
       keys: 'Alt+ArrowRight',
       whileTyping: true,
-      run: () => navigate(1),
+      run: () => step(1),
     },
     {
       id: 'undo',
@@ -65,17 +68,17 @@ export function useShellKeys(): void {
   ])
 
   useEffect(() => {
-    const step = (button: number) => (button === BACK ? -1 : button === FORWARD ? 1 : 0)
+    const way = (button: number) => (button === BACK ? -1 : button === FORWARD ? 1 : 0)
     // Cancelled on the way down as well as up: an engine that moves on the
     // press would otherwise move before the release is heard.
     const press = (event: MouseEvent) => {
-      if (step(event.button) !== 0) event.preventDefault()
+      if (way(event.button) !== 0) event.preventDefault()
     }
     const release = (event: MouseEvent) => {
-      const by = step(event.button)
+      const by = way(event.button)
       if (by === 0) return
       event.preventDefault()
-      void navigate(by)
+      step(by)
     }
     window.addEventListener('mousedown', press)
     window.addEventListener('mouseup', release)
@@ -83,7 +86,7 @@ export function useShellKeys(): void {
       window.removeEventListener('mousedown', press)
       window.removeEventListener('mouseup', release)
     }
-  }, [navigate])
+  }, [step])
 }
 
 /** The side buttons of a mouse, as `MouseEvent.button` numbers them. */

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
@@ -15,7 +15,7 @@ import {
   WALKED,
   wayBack,
 } from '@/lib/trail'
-import { useLastingState } from '@/lib/session'
+import { useLastingState } from '@/lib/lasting'
 
 /*
  * The window's history keeps what each of its entries was (v0.194): where it
@@ -253,6 +253,40 @@ describe("an entry's scroll", () => {
     await waitFor(() => expect(again.scrollTop).toBe(300))
     await waitFor(() => expect(screen.getByText('b')).toHaveAttribute('data-left'))
     expect(screen.getByText('a')).not.toHaveAttribute('data-left')
+  })
+
+  it('is found again among the rows that come after the first ones (v0.245)', async () => {
+    screens('/counter')
+    scrollList(300)
+    go('push', '/works/b/files')
+
+    // The list as it is drawn first, short of some rows: the row it was left
+    // by is far from where it stood, and the box is taken to it.
+    let height = 400
+    const tall = vi
+      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+      .mockImplementation(() => height)
+    const shown = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+    ) {
+      if (height === 400) this.parentElement!.scrollTop = 80
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'back' }))
+    const again = screen.getByRole('group', { name: 'list' })
+    await waitFor(() => expect(again.scrollTop).toBe(80))
+
+    // The rest of its rows arrive.
+    height = 900
+    await waitFor(() => expect(again.scrollTop).toBe(300))
+
+    // Moved by anything else, it is let go of.
+    again.scrollTop = 120
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    height = 1200
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    expect(again.scrollTop).toBe(120)
+    tall.mockRestore()
+    shown.mockRestore()
   })
 
   it('starts at the top on a new visit, with nothing marked', () => {

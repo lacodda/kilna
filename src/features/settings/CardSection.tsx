@@ -9,7 +9,7 @@ import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { useCardView } from '@/features/work/cardView'
-import { DEFAULT_TAB, openingTab, tabsOfKind, type Tab } from '@/features/work/tabs'
+import { DEFAULT_TAB, openingTab, rememberTab, type Tab, tabsOfKind } from '@/features/work/tabs'
 import { FieldGroup } from '@/components/ui/field'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/AppSelect'
@@ -111,7 +111,13 @@ export function CardSection() {
                 <Select
                   aria-label={t('settings.defaultTabFor', { kind: name })}
                   value={openingTab(profile.config, kind.key)}
-                  onChange={(next) => keepOpening.mutate({ kind: kind.key, tab: next as Tab })}
+                  onChange={(next) => {
+                    // Over the tab the last of the kind was left on, which
+                    // outlives a restart (v0.245): chosen here, it is where
+                    // the next one opens.
+                    rememberTab(kind.key, next as Tab)
+                    keepOpening.mutate({ kind: kind.key, tab: next as Tab })
+                  }}
                   options={tabsOfKind(profile.config, kind.key).map((tab) => ({
                     value: tab,
                     label: t(`card.tab.${tab}`),

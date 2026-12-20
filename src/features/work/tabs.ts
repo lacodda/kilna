@@ -3,7 +3,7 @@ import { conceptionOf } from '@/lib/conception'
 import { canBeCut } from '@/lib/cuts'
 import { vocabularyOf } from '@/lib/useProfile'
 import { coverHoldsAnything } from '@/features/work/tabs/cover/useCoverEdit'
-import { fromSession, keepForSession } from '@/lib/sessionStore'
+import { fromSpace, keepInSpace } from '@/lib/spaceStore'
 
 /**
  * The card's tabs, in the order the mockup puts them.
@@ -200,18 +200,18 @@ export function madePath(config: ProfileConfig, work: Pick<Work, 'id' | 'kind'>)
 
 /**
  * The tab a work opens on when its address names none (v0.196): the one the
- * last work of its kind was left on this session, else the one its kind
+ * last work of its kind was left on, else the one its kind
  * names. Opening song after song on Files - from the catalogue, the search,
  * the calendar's queue, the next work in a list - stays on Files; a link that
  * names a tab still opens that tab, and is remembered in its turn.
  */
 export function rememberedTab(kind: string): Tab | undefined {
-  return fromSession(`card.tab.${kind}`, isTabValue)
+  return fromSpace(`card.tab.${kind}`, isTabValue)
 }
 
 /** Keeps the tab a work of `kind` is on, for the next one to open on. */
 export function rememberTab(kind: string, tab: Tab): void {
-  keepForSession(`card.tab.${kind}`, tab)
+  keepInSpace(`card.tab.${kind}`, tab)
 }
 
 const isTabValue = (value: unknown): value is Tab => typeof value === 'string' && isTab(value)

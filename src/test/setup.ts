@@ -3,6 +3,7 @@ import { afterEach, beforeEach } from 'vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { clearMocks } from '@tauri-apps/api/mocks'
 import i18n from '@/i18n'
+import { forgetSpace } from '@/lib/spaceStore'
 import { forgetTrail } from '@/lib/trail'
 
 /*
@@ -70,5 +71,6 @@ afterEach(async () => {
   // v0.195).
   sessionStorage.clear()
   forgetTrail()
+  forgetSpace()
   await i18n.changeLanguage('en')
 })

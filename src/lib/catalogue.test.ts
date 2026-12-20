@@ -15,9 +15,7 @@ import {
   groupRows,
   isNarrowed,
   isNarrowedByColumns,
-  loadColumnFilters,
   loadColumnsChosen,
-  loadFilter,
   loadSort,
   loadWidths,
   logicOf,
@@ -26,9 +24,7 @@ import {
   narrow,
   narrowByColumns,
   sanitizeColumns,
-  saveColumnFilters,
   saveColumnsChosen,
-  saveFilter,
   saveSort,
   saveWidths,
   sortRows,
@@ -250,15 +246,6 @@ describe('a collection in the catalogue', () => {
   })
 
   // Kept for the session like every other narrowing, and read back as one.
-  it('survives a visit to a card and back', () => {
-    const held = new Map<string, string>()
-    const kept: SortStore = {
-      getItem: (key) => held.get(key) ?? null,
-      setItem: (key, value) => void held.set(key, value),
-    }
-    saveFilter({ collection: 'col-deep' }, kept)
-    expect(loadFilter(kept)).toEqual({ collection: 'col-deep' })
-  })
 })
 
 describe('gap filters', () => {
@@ -435,74 +422,6 @@ describe('the remembered sort', () => {
       },
     }
     expect(() => saveSort(DEFAULT_SORT, refusing)).not.toThrow()
-  })
-})
-
-describe('the remembered filter', () => {
-  const store = (initial?: string): SortStore & { value: string | null } => ({
-    value: initial ?? null,
-    getItem() {
-      return this.value
-    },
-    setItem(_key, value) {
-      this.value = value
-    },
-  })
-
-  it('starts showing everything', () => {
-    expect(loadFilter(store())).toEqual({})
-  })
-
-  it('comes back as it was left', () => {
-    const chosen: CatalogueFilter = { status: 'draft', gap: 'unscored', search: 'winter' }
-    const kept = store()
-    saveFilter(chosen, kept)
-    expect(loadFilter(kept)).toEqual(chosen)
-  })
-
-  it('refuses a gap this build cannot switch on', () => {
-    // `hasGap` is exhaustive over the three; a fourth would fall through it.
-    expect(loadFilter(store(JSON.stringify({ gap: 'unmastered' })))).toEqual({})
-  })
-
-  it('keeps a tag it was left holding', () => {
-    expect(loadFilter(store(JSON.stringify({ tag: 'winter' })))).toEqual({ tag: 'winter' })
-  })
-
-  it('refuses a value of the wrong shape', () => {
-    expect(loadFilter(store(JSON.stringify({ status: 7 })))).toEqual({})
-    expect(loadFilter(store(JSON.stringify({ tag: 7 })))).toEqual({})
-    expect(loadFilter(store(JSON.stringify({ search: ['a'] })))).toEqual({})
-    expect(loadFilter(store('not json at all'))).toEqual({})
-    expect(loadFilter(store(JSON.stringify(null)))).toEqual({})
-  })
-
-  it('refuses a value that is not an object at all', () => {
-    // An array is the one that gets through a plain `typeof` check: every
-    // field of it reads as `undefined`, so it passes every test for a field
-    // and comes back as a filter. It was doing exactly that.
-    expect(loadFilter(store('[1,2]'))).toEqual({})
-    expect(loadFilter(store('42'))).toEqual({})
-    expect(loadFilter(store('"hello"'))).toEqual({})
-  })
-
-  it('keeps a status the profile no longer has', () => {
-    // Unlike a gap, a status is the profile's own word: one that has been
-    // renamed narrows to nothing, which the empty state already explains, and
-    // dropping it silently would be the more confusing answer.
-    expect(loadFilter(store(JSON.stringify({ status: 'retired' })))).toEqual({
-      status: 'retired',
-    })
-  })
-
-  it('does not throw when storage refuses to write', () => {
-    const refusing: SortStore = {
-      getItem: () => null,
-      setItem: () => {
-        throw new Error('quota exceeded')
-      },
-    }
-    expect(() => saveFilter({ gap: 'stale' }, refusing)).not.toThrow()
   })
 })
 
@@ -903,52 +822,6 @@ describe('the header funnels', () => {
     expect(isNarrowed({}, { stages: [20] })).toBe(true)
     expect(isNarrowed({}, {})).toBe(false)
   })
-
-  describe('remembered for the session', () => {
-    const store = (initial?: string): SortStore & { value: string | null } => ({
-      value: initial ?? null,
-      getItem() {
-        return this.value
-      },
-      setItem(_key, value) {
-        this.value = value
-      },
-    })
-
-    it('starts holding nothing', () => {
-      expect(loadColumnFilters(store())).toEqual({})
-    })
-
-    it('comes back as it was left', () => {
-      const held = store()
-      saveColumnFilters({ title: 'boat', statuses: ['draft'], stages: [20], marks: ['hook'] }, held)
-      expect(loadColumnFilters(held)).toEqual({
-        title: 'boat',
-        statuses: ['draft'],
-        stages: [20],
-        marks: ['hook'],
-      })
-    })
-
-    it('refuses a value of the wrong shape', () => {
-      expect(loadColumnFilters(store(JSON.stringify({ stages: ['polish'] })))).toEqual({})
-      expect(loadColumnFilters(store(JSON.stringify({ title: 3 })))).toEqual({})
-      expect(loadColumnFilters(store(JSON.stringify({ marks: 'hook' })))).toEqual({})
-      expect(loadColumnFilters(store(JSON.stringify({ statuses: [1] })))).toEqual({})
-      expect(loadColumnFilters(store('[1]'))).toEqual({})
-      expect(loadColumnFilters(store('not json'))).toEqual({})
-    })
-
-    it('does not throw when storage refuses to write', () => {
-      const refusing: SortStore = {
-        getItem: () => null,
-        setItem: () => {
-          throw new Error('quota exceeded')
-        },
-      }
-      expect(() => saveColumnFilters({ title: 'a' }, refusing)).not.toThrow()
-    })
-  })
 })
 
 describe('grouping', () => {
@@ -1019,20 +892,6 @@ describe('the star', () => {
 
   it('counts as narrowing, so an empty result explains itself', () => {
     expect(isNarrowed({ bookmarked: true })).toBe(true)
-  })
-
-  it('survives the session, but only as "on"', () => {
-    const held = new Map<string, string>()
-    const store: SortStore = {
-      getItem: (key) => held.get(key) ?? null,
-      setItem: (key, value) => void held.set(key, value),
-    }
-    saveFilter({ bookmarked: true }, store)
-    expect(loadFilter(store)).toEqual({ bookmarked: true })
-    // A stored `false` is not a shape this build writes; it is read as no
-    // filter rather than as a chip that is off.
-    store.setItem('kilna.catalogue.filter', JSON.stringify({ bookmarked: false }))
-    expect(loadFilter(store)).toEqual({})
   })
 })
 

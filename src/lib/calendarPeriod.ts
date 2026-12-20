@@ -1,5 +1,5 @@
 import { addDays, addMonths, weekday } from '@/components/ui/calendar-math'
-import { monthGrid, monthOf, type Day } from '@/lib/month'
+import { monthGrid, monthOf, today, type Day } from '@/lib/month'
 import type { LayoutStore } from '@/lib/calendarLayout'
 
 /**
@@ -79,6 +79,17 @@ const VIEW_KEY = 'kilna.calendar.view'
 
 function isView(value: unknown): value is CalendarView {
   return value === 'month' || value === 'week' || value === 'agenda'
+}
+
+/**
+ * Whether the day the calendar was left on is still the one to open it on
+ * (v0.245). A month ahead is, however long ago it was left: it is being
+ * planned. One gone by is only while the month it was looked at in lasts:
+ * December left open in December is no answer in January.
+ */
+export function stillAsked(day: string, keptOn: string): boolean {
+  const now = today().slice(0, 7)
+  return day.slice(0, 7) >= now || keptOn.slice(0, 7) === now
 }
 
 /** The view survives a restart: which way a person reads the plan is a

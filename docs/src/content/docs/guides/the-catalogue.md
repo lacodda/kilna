@@ -40,7 +40,7 @@ now; a list of columns that still names them reads without them.
 The title cannot be turned off: it carries the row's identity and the link into
 the work.
 
-**Your choice survives a restart**, like the sort and unlike the filters. It is
+**Your choice survives a restart**, like the sort. It is
 how you prefer to read the table, not what you are doing this minute. It is
 kept on the profile, as
 [`catalogue_columns`](/kilna/reference/profile-document/#catalogue_columns):
@@ -136,13 +136,12 @@ top of a "worst first" sort would bury the answer you asked for.
 The sort is remembered between sessions — it is how you prefer to read the
 table, a standing choice.
 
-**Filters hold for as long as kilna is open, and no longer.** Opening a work
-and coming back is the commonest thing anyone does here, and a filter that did
-not survive it made the catalogue tiresome to use. Keeping filters across
-restarts would be the opposite mistake: finding the catalogue still hiding most
-of your work the next morning reads as lost data rather than as a setting you
-left on. Closing the window is the reset, and it is one you never have to
-remember to perform.
+**Filters hold until you put them down**, over a visit to a work and back and,
+since v0.245, over a restart: the catalogue opens as you left it, in each
+space its own. A catalogue that hides most of your work the next morning would
+read as lost data if it said nothing of it, so it does: the box spells the
+filter out, the count says how many of how many are shown, and **Clear
+filters** beside it shows everything.
 
 ## Narrowing the list
 
@@ -334,8 +333,8 @@ to put the catalogue back exactly as it was; click the `×` on it to forget it.
   you change anything. What is highlighted is always what you are looking at.
 - **Saving under a name you already used replaces that view** rather than
   making a second one beside it. That is how you adjust one.
-- Views survive a restart, unlike the filters themselves: a named question is a
-  standing one. They are kept per machine for now — the columns moved onto the
+- Views stay until you forget them, whatever the filters are now: a named
+  question is a standing one. They are kept per machine for now — the columns moved onto the
   profile in v0.50, and views follow when a version has a reason to move them.
 - The chosen columns are not part of a view. They are how you read the table
   everywhere, not a property of one question.

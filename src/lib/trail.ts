@@ -4,11 +4,19 @@ import {
   useEffectEvent,
   useRef,
   useState,
+  useSyncExternalStore,
   type Dispatch,
   type SetStateAction,
 } from 'react'
-import { useLocation, useNavigationType, type Location } from 'react-router'
+import {
+  useLocation,
+  useNavigate,
+  useNavigationType,
+  type Location,
+  type NavigateFunction,
+} from 'react-router'
 import { openWorkId } from '@/lib/route'
+import { enterSpace, fromSpace, keepInSpace, spaceKept } from '@/lib/spaceStore'
 
 /**
  * What the window keeps of each entry of its history (v0.194, ADR 0114).
@@ -27,7 +35,9 @@ import { openWorkId } from '@/lib/route'
  * as long as the entry exists. The trail itself is kept for the session, so a
  * window reloaded in place still knows where each of its entries came from;
  * a screen's own state is kept in memory only, and a reload starts screens
- * fresh, as before.
+ * fresh, as before. The entry the window stands on, and the last one of each
+ * screen, are kept for the space as well (v0.245, ADR 0141): kilna started
+ * again opens where it was closed.
  */
 export interface Entry {
   /** The address, path and query. */
@@ -59,6 +69,11 @@ export interface Entry {
    * again. Nothing the session kept for the screen is read back into it.
    */
   fresh?: boolean
+  /**
+   * Come back to after a restart (v0.245): where it was opened from is known
+   * by its address, and no step of this window's history leads there.
+   */
+  far?: boolean
   /** How far each of the entry's scrolling boxes was scrolled, by name. */
   scroll: Record<string, Scrolled>
 }
@@ -86,6 +101,7 @@ export const JUMP: Arrival = { jumped: true }
 
 const KEY = 'kilna.trail'
 const LAST_KEY = 'kilna.trail.last'
+const STEPS_KEY = 'kilna.trail.steps'
 /** Entries kept for the session: an afternoon's walking, many times over. */
 const KEPT = 300
 
@@ -138,6 +154,88 @@ const generations = new Map<string, number>()
 /** The screen an address belongs to: the first part of its path. */
 const screenOf = (path: string) => path.split('?')[0]?.split('/')[1] ?? ''
 
+/** What a space keeps of the trail, for the next time kilna is started. */
+interface Left {
+  /** The entry the window stood on. */
+  here: string
+  /** That entry, the ones it was opened from, and the last of each screen. */
+  entries: [string, Entry][]
+  /** The last entry of each screen, by the first part of its address. */
+  last: [string, string][]
+}
+
+const LEFT = 'trail'
+
+const isPairs = (value: unknown, second: (value: unknown) => boolean): boolean =>
+  Array.isArray(value) &&
+  value.every((item) => Array.isArray(item) && typeof item[0] === 'string' && second(item[1]))
+
+function isLeft(value: unknown): value is Left {
+  if (typeof value !== 'object' || value === null) return false
+  const candidate = value as Partial<Left>
+  return (
+    typeof candidate.here === 'string' &&
+    isPairs(candidate.entries, isEntry) &&
+    isPairs(candidate.last, (key) => typeof key === 'string')
+  )
+}
+
+/** Writes down, for the space, where the window stands in it. */
+function keepLeft(): void {
+  // Standing at the way in, the window is on its way to the place kept.
+  if (committed === null || committed.path === '/' || spaceKept() === undefined) return
+  const held = new Set(lastOf.values())
+  // Where the open entry was opened from, and what that was opened from: the
+  // way back, and what the rail lights.
+  let at: string | undefined = committed.key
+  for (let hops = 0; at !== undefined && hops < 10; hops += 1) {
+    held.add(at)
+    at = entries.get(at)?.from?.key
+  }
+  const kept = [...held].flatMap((key): [string, Entry][] => {
+    const entry = entries.get(key)
+    return entry === undefined ? [] : [[key, entry]]
+  })
+  keepInSpace(LEFT, { here: committed.key, entries: kept, last: [...lastOf] } satisfies Left)
+}
+
+/**
+ * The window opens in a space: what is kept is kept for it from here on, and
+ * what it kept last time is taken up. Asked by the app on each drawing, and
+ * done once: going into another space is `useOpenSpace`'s.
+ */
+export function startIn(id: string): void {
+  if (spaceKept() !== undefined) return
+  enterSpace(id)
+  takeUp()
+}
+
+/**
+ * Takes up the trail the space was left with: the rail goes back to each
+ * screen as it was left there, whatever happened to the window since. What
+ * this window already knows stands.
+ */
+export function takeUp(): void {
+  load()
+  const left = fromSpace(LEFT, isLeft)
+  if (left === undefined) return
+  for (const [key, entry] of left.entries) {
+    // The way in has the key every window's first entry has, and is no place.
+    if ((entries.get(key)?.path ?? '/') === '/') entries.set(key, entry)
+  }
+  for (const [screen, key] of left.last) if (!lastOf.has(screen)) lastOf.set(screen, key)
+}
+
+/** Where the window stood in the space when kilna was closed: its address,
+ *  and what to navigate with for it to be found as it was. */
+export function placeLeft(): Door | undefined {
+  const left = fromSpace(LEFT, isLeft)
+  const entry = left?.entries.find(([key]) => key === left.here)?.[1]
+  return left === undefined || entry === undefined
+    ? undefined
+    : { to: entry.path, state: { resume: left.here } }
+}
+
 function load(): void {
   if (loaded) return
   loaded = true
@@ -151,6 +249,8 @@ function load(): void {
         entries.set(item[0], item[1])
       }
     }
+    const walked: unknown = JSON.parse(sessionStorage.getItem(STEPS_KEY) ?? 'null')
+    if (isSteps(walked)) steps = walked
     const last: unknown = JSON.parse(sessionStorage.getItem(LAST_KEY) ?? '[]')
     if (!Array.isArray(last)) return
     for (const item of last) {
@@ -162,6 +262,17 @@ function load(): void {
     // A trail that cannot be read is a trail that starts now: every way back
     // is then the catalogue, which is where it led before v0.194.
   }
+}
+
+function isSteps(value: unknown): value is Steps {
+  if (typeof value !== 'object' || value === null) return false
+  const candidate = value as Partial<Steps>
+  return (
+    Array.isArray(candidate.keys) &&
+    candidate.keys.every((key) => typeof key === 'string') &&
+    typeof candidate.at === 'number' &&
+    typeof candidate.floor === 'number'
+  )
 }
 
 function isEntry(value: unknown): value is Entry {
@@ -178,26 +289,37 @@ function isEntry(value: unknown): value is Entry {
 /** Kept a moment later rather than on every scroll event. */
 function save(): void {
   if (saving !== undefined) return
-  saving = setTimeout(() => {
-    saving = undefined
-    // The oldest go first - but not the last a screen stood on, which the
-    // rail goes back to however long ago it was.
-    const held = new Set(lastOf.values())
-    for (const key of [...entries.keys()]) {
-      if (entries.size <= KEPT) break
-      if (held.has(key)) continue
-      entries.delete(key)
-      views.delete(key)
-      orders.delete(key)
-    }
-    try {
-      sessionStorage.setItem(KEY, JSON.stringify([...entries]))
-      sessionStorage.setItem(LAST_KEY, JSON.stringify([...lastOf]))
-    } catch {
-      // Storage full or blocked: the trail holds in memory and is lost on a
-      // reload, which loses nothing that was not lost before.
-    }
-  }, 250)
+  saving = setTimeout(write, 250)
+}
+
+/** Writes down now what waits to be, when the window or the space is left. */
+function flush(): void {
+  if (saving === undefined) return
+  clearTimeout(saving)
+  write()
+}
+
+function write(): void {
+  saving = undefined
+  // The oldest go first - but not the last a screen stood on, which the
+  // rail goes back to however long ago it was.
+  const held = new Set(lastOf.values())
+  for (const key of [...entries.keys()]) {
+    if (entries.size <= KEPT) break
+    if (held.has(key)) continue
+    entries.delete(key)
+    views.delete(key)
+    orders.delete(key)
+  }
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify([...entries]))
+    sessionStorage.setItem(LAST_KEY, JSON.stringify([...lastOf]))
+    sessionStorage.setItem(STEPS_KEY, JSON.stringify(steps))
+  } catch {
+    // Storage full or blocked: the trail holds in memory and is lost on a
+    // reload, which loses nothing that was not lost before.
+  }
+  keepLeft()
 }
 
 /**
@@ -214,10 +336,12 @@ export function forgetTrail(): void {
   generations.clear()
   touched = null
   committed = null
+  steps = STANDING
   loaded = false
   try {
     sessionStorage.removeItem(KEY)
     sessionStorage.removeItem(LAST_KEY)
+    sessionStorage.removeItem(STEPS_KEY)
   } catch {
     // Nothing kept to forget.
   }
@@ -266,10 +390,21 @@ function arrive(
   if (previous !== null && type === 'PUSH' && resumed !== undefined && resume !== undefined) {
     // Back to a screen from the rail (v0.197): as the entry it was left on
     // stood - its lists scrolled, the row it was left by, its own state.
-    entry = { path, from: previous, depth: 0, left: resumed.left, scroll: { ...resumed.scroll } }
+    entry = {
+      path,
+      // Into another space (v0.236) there is no place here to lead back to.
+      ...(jumped === true ? { jumped } : { from: previous }),
+      depth: 0,
+      left: resumed.left,
+      scroll: { ...resumed.scroll },
+    }
     const held = views.get(resume)
     if (held !== undefined) views.set(location.key, new Map(held))
     if (before !== undefined) before.left = path
+  } else if (type === 'REPLACE' && resumed !== undefined && resume !== undefined) {
+    // kilna started again where it was closed (v0.245): the entry as it
+    // stood, opened from where it was - which this history has no step to.
+    entry = { ...resumed, path, depth: 0, far: true, scroll: { ...resumed.scroll } }
   } else if (previous !== null && type === 'PUSH') {
     const work = openWorkId(location.pathname)
     const sameWork = work !== undefined && openWorkId(previous.path.split('?')[0] ?? '') === work
@@ -282,6 +417,7 @@ function arrive(
             from: before.from,
             jumped: before.jumped,
             depth: before.depth + 1,
+            far: before.far,
             list: before.list,
             scroll: {},
           }
@@ -303,6 +439,7 @@ function arrive(
       from: before?.from,
       jumped: before?.jumped === true || jumped === true,
       depth: before?.depth ?? 0,
+      far: before?.far,
       list: before?.list,
       scroll: {},
     }
@@ -334,9 +471,17 @@ export function useTrail(): void {
   arrive(location, type, committed)
   useEffect(() => {
     committed = { key: location.key, path: pathOf(location) }
-    lastOf.set(screenOf(location.pathname), location.key)
+    // The way in to the place the window was left at is no screen.
+    if (location.pathname !== '/') lastOf.set(screenOf(location.pathname), location.key)
+    stepTo(location.key, type)
     save()
-  }, [location])
+  }, [location, type])
+  // A window closed, or an update put in, within the moment a move waits to
+  // be written down.
+  useEffect(() => {
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [])
   // Which list a work is opened out of: the one the click or the key that
   // opens it lands in. One outside every list forgets it - but not one in a
   // menu, which belongs to the row it was opened on and stands apart from it.
@@ -438,17 +583,21 @@ let spaces = 0
  * Into another space (v0.236): what the screens were left with named the rows
  * of the one behind - a note's address under Notes, a ticked work - so the
  * rail forgets it and every screen is drawn anew. The screen the window is on
- * is the one to go to: the same question of the next channel is what a space
- * is changed for. A work belongs to the list it was opened from.
+ * is the one to go to, named here by its key: the same question of the next
+ * channel is what a space is changed for. A work belongs to the list it was
+ * opened from.
  */
 export function leaveSpace(key: string, pathname: string): string {
   const screen = screenOf(homeOf(key, pathname))
+  flush()
   lastOf.clear()
   views.clear()
   orders.clear()
   spaces += 1
+  // The steps walked so far open the rows of the space behind.
+  setSteps({ ...steps, floor: steps.at + 1 })
   // Spaces are opened from Settings to be worked in, not to be set up.
-  return screen === '' || screen === 'settings' ? '/dashboard' : `/${screen}`
+  return screen === '' || screen === 'settings' ? 'dashboard' : screen
 }
 
 /** Whether the entry was started afresh from the rail. */
@@ -456,22 +605,100 @@ export function isFresh(key: string): boolean {
   return entryOf(key)?.fresh === true
 }
 
-/** The way back from an entry: where to, and how many steps of the history. */
+/** The way back from an entry: where to, and how many steps of the history -
+ *  none when it is a step forward, `state` handed along (v0.245). */
 export interface WayBack {
   path: string
   steps: number
+  state?: Arrival
 }
 
 /**
  * Where "back" leads from the entry `key`: the place it was opened from, as
  * a step back through the history. Nothing for an entry opened by a jump or
  * one whose story the trail does not know: the way back from there is the
- * catalogue, as a step forward.
+ * catalogue, as a step forward. From an entry come back to after a restart it
+ * is a step forward to the same place, as it was left.
  */
 export function wayBack(key: string): WayBack | undefined {
   const entry = entryOf(key)
   if (entry === undefined || entry.jumped === true || entry.from === undefined) return undefined
+  if (entry.far === true) {
+    return { path: entry.from.path, steps: 0, state: { resume: entry.from.key } }
+  }
   return { path: entry.from.path, steps: entry.depth + 1 }
+}
+
+/** Follows a way back, or goes to the catalogue where there is none. `gone`
+ *  when the place left is no more, and is not to be walked back into. */
+export function follow(navigate: NavigateFunction, way: WayBack | undefined, gone = false): void {
+  if (way !== undefined && way.steps > 0) void navigate(-way.steps)
+  else void navigate(way?.path ?? '/catalogue', { state: way?.state, replace: gone })
+}
+
+/**
+ * The entries of the window's history, in order, and the one it stands on:
+ * what says whether there is a step back or forward to take (v0.245). The
+ * browser keeps the history and does not say how far it goes.
+ */
+interface Steps {
+  keys: readonly string[]
+  at: number
+  /** The first that belongs to the space the window is in: the steps before
+   *  open the rows of another. */
+  floor: number
+}
+
+const STANDING: Steps = { keys: [], at: -1, floor: 0 }
+let steps = STANDING
+const watching = new Set<() => void>()
+
+function setSteps(next: Steps): void {
+  steps = next
+  for (const tell of watching) tell()
+}
+
+/** The window has moved to the entry `key`, by a step of `type`. */
+function stepTo(key: string, type: 'POP' | 'PUSH' | 'REPLACE'): void {
+  const { keys, at, floor } = steps
+  if (keys[at] === key) return
+  if (type === 'PUSH') {
+    const upTo = [...keys.slice(0, at + 1), key]
+    setSteps({ keys: upTo, at: at + 1, floor })
+    return
+  }
+  if (type === 'REPLACE' && at >= 0) {
+    setSteps({ keys: keys.with(at, key), at, floor })
+    return
+  }
+  const there = keys.indexOf(key)
+  // An entry this list never saw: it starts from there.
+  setSteps(there === -1 ? { keys: [key], at: 0, floor: 0 } : { keys, at: there, floor })
+}
+
+/** Whether there is a step to take through the history by `by`, one way or
+ *  the other. */
+const canStep = (by: 1 | -1): boolean =>
+  by === 1 ? steps.at < steps.keys.length - 1 : steps.at > steps.floor
+
+/** The steps through the window's history there are to take, and the way to
+ *  take one; a step there is none to take is not taken. */
+export function useSteps(): { back: boolean; forward: boolean; step: (by: 1 | -1) => void } {
+  const navigate = useNavigate()
+  const back = useSyncExternalStore(watch, () => canStep(-1))
+  const forward = useSyncExternalStore(watch, () => canStep(1))
+  const step = useCallback(
+    (by: 1 | -1) => {
+      if (canStep(by)) void navigate(by)
+    },
+    [navigate],
+  )
+  return { back, forward, step }
+}
+
+function watch(tell: () => void): () => void {
+  watching.add(tell)
+  return () => watching.delete(tell)
 }
 
 /**
@@ -502,9 +729,9 @@ function keepScroll(key: string, name: string, scrolled: Scrolled): void {
 }
 
 /**
- * How long a box keeps trying to get back to where it was, while what it
- * holds is still being drawn: long enough for a list's rows to arrive from
- * a slow disk, short enough never to fight a reader for the scrollbar.
+ * How long a box is held to where it was, while what it holds is still being
+ * drawn: long enough for a list's rows to arrive from a slow disk, short
+ * enough never to fight a reader for the scrollbar.
  */
 const RESTORING_MS = 2000
 
@@ -514,10 +741,13 @@ const RESTORING_MS = 2000
  * the box as its ref - the viewport of a `ScrollArea`, `Pane` or `Scroll`.
  *
  * Coming back, the box is scrolled to where it stood, again on each frame
- * while its content is still arriving and falls short, until it gets there,
- * the reader takes the scroll, or two seconds pass. The row the entry was
+ * while its content is still arriving and falls short. The row the entry was
  * left by - one carrying `data-goes` with the address it leads to - is then
- * marked `data-left`, and brought into view if it is not.
+ * marked `data-left`, and brought into view if it is not. For two seconds the
+ * box is put there again each time its content grows, unless something else
+ * has moved it: after a restart (v0.245) a list's first rows are drawn before
+ * all that chooses them is read, and the place found among those was not the
+ * one it was left on.
  *
  * A list that reads from somewhere other than its top says where with
  * `opening`: the row its `start` finds is put at the top when there is no
@@ -531,7 +761,10 @@ export function useKeptScroll(name: string, opening?: Opening): (node: HTMLEleme
   // Before the place is read below, which writes one down where there is
   // none.
   const opened = useRef<{ node: HTMLElement; of: string }>(null)
+  // Ends the way back, for a list sent to a start of its own meanwhile.
+  const giveUp = useRef<() => void>(null)
   const start = useEffectEvent((box: HTMLElement) => {
+    giveUp.current?.()
     const row = opening?.start(box)
     box.scrollTop =
       row == null
@@ -558,7 +791,9 @@ export function useKeptScroll(name: string, opening?: Opening): (node: HTMLEleme
     // Nothing to get back to unless the box was scrolled or left by a row.
     let restoring =
       (target !== undefined && (target.top > 0 || target.left > 0)) || left !== undefined
-    let marked = left === undefined
+    // Where the box was put, and how long its content was then; none until
+    // it got there.
+    let put: { top: number; height: number } | undefined
     let frame = 0
     const started = performance.now()
     unmark(node)
@@ -574,8 +809,8 @@ export function useKeptScroll(name: string, opening?: Opening): (node: HTMLEleme
       restoring = false
       cancelAnimationFrame(frame)
     }
-    const step = () => {
-      if (!restoring) return
+    const keep = () => keepScroll(key, name, { top: node.scrollTop, left: node.scrollLeft })
+    const place = () => {
       let there = true
       if (target !== undefined) {
         node.scrollTop = target.top
@@ -583,20 +818,31 @@ export function useKeptScroll(name: string, opening?: Opening): (node: HTMLEleme
         there =
           Math.abs(node.scrollTop - target.top) <= 1 && Math.abs(node.scrollLeft - target.left) <= 1
       }
-      if (!marked && left !== undefined && there) marked = markLeft(node, left)
-      if ((there && marked) || performance.now() - started > RESTORING_MS) stop()
-      else frame = requestAnimationFrame(step)
+      const found = there && (left === undefined || markLeft(node, left))
+      put = found ? { top: node.scrollTop, height: node.scrollHeight } : undefined
+    }
+    const step = () => {
+      if (!restoring) return
+      if (put === undefined || put.height !== node.scrollHeight) place()
+      const moved = put !== undefined && Math.abs(node.scrollTop - put.top) > 1
+      if (moved) taken()
+      else if (performance.now() - started <= RESTORING_MS) frame = requestAnimationFrame(step)
+      // Never there: the place stays kept, for the next time.
+      else if (put === undefined) stop()
+      else taken()
     }
     const onScroll = () => {
       // The box's own moves on the way back are not the reader's: a list
       // half drawn would write down where it fell short.
-      if (restoring) return
-      keepScroll(key, name, { top: node.scrollTop, left: node.scrollLeft })
+      if (!restoring) keep()
     }
     // The reader taking the scroll ends the way back where it is.
     const taken = () => {
-      if (restoring) stop()
+      if (!restoring) return
+      stop()
+      keep()
     }
+    giveUp.current = stop
 
     node.addEventListener('scroll', onScroll, { passive: true })
     for (const type of TAKING) node.addEventListener(type, taken, { passive: true })

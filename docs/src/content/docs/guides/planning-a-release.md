@@ -224,12 +224,13 @@ is two presses from anywhere. From the keyboard <kbd>PageUp</kbd> and
 to today, wherever the focus is but in a field; the agenda keeps the first two
 for its own scrolling.
 
-The calendar keeps its place for as long as kilna is open: the month or week
+The calendar keeps its place: the month or week
 you left it on, the kind chosen above the grid, the **Planned slots** chip,
 the pane's tab and its search and filters. Go into a work and come back - by
 **Back**, by the rail, from the search - and it stands where you were. A
 finding that names a day, on the Dashboard or in the bell, still opens on that
-day. kilna started again opens on today.
+day. kilna started again finds it too (v0.245), but for a month gone by since:
+December left open in December opens on January in January.
 
 - **Month** asks "is that week empty". Weeks start on Monday in every
   language, and only the weeks the month touches are drawn, with the

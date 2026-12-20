@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { useLastingState } from '@/lib/session'
-import { isString, oneOf } from '@/lib/sessionStore'
+import { useLastingState } from '@/lib/lasting'
+import { fromSpace, isString, keepInSpace, oneOf } from '@/lib/spaceStore'
 import { useTrail } from '@/lib/trail'
 
 function Trail() {
@@ -38,8 +38,8 @@ function mount() {
 
 const shown = (name: string) => screen.getByRole('status', { name }).textContent
 
-describe('state that lasts the session (v0.195)', () => {
-  it('keeps what is set for the session, and carries it to a new entry', () => {
+describe('state that lasts (v0.195, v0.245)', () => {
+  it('keeps what is set, and carries it to a new entry', () => {
     mount()
     expect(shown('day')).toBe('today')
     fireEvent.click(screen.getByRole('button', { name: 'turn' }))
@@ -48,20 +48,19 @@ describe('state that lasts the session (v0.195)', () => {
 
     expect(shown('day')).toBe('january')
     expect(shown('pane')).toBe('plans')
-    expect(JSON.parse(sessionStorage.getItem('kilna.lasting.probe.day') ?? 'null')).toBe('january')
+    expect(fromSpace('probe.day', isString)).toBe('january')
   })
 
   it('reads a value of the wrong shape as the default', () => {
-    sessionStorage.setItem('kilna.lasting.probe.day', JSON.stringify(42))
-    sessionStorage.setItem('kilna.lasting.probe.pane', JSON.stringify('works-from-an-older-build'))
-    sessionStorage.setItem('kilna.lasting.other', '{not json')
+    keepInSpace('probe.day', 42)
+    keepInSpace('probe.pane', 'works-from-an-older-build')
     mount()
     expect(shown('day')).toBe('today')
     expect(shown('pane')).toBe('queue')
   })
 
-  it('reads back what the session kept, when the screen is drawn anew', () => {
-    sessionStorage.setItem('kilna.lasting.probe.day', JSON.stringify('march'))
+  it('reads back what was kept, when the screen is drawn anew', () => {
+    keepInSpace('probe.day', 'march')
     mount()
     expect(shown('day')).toBe('march')
   })
