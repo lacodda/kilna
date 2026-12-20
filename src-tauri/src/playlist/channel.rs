@@ -308,13 +308,16 @@ fn linked(conn: &Connection, profile_id: &str, plugin: &str) -> Result<HashSet<S
         .collect())
 }
 
+/// One way a playlist of kilna's and one of the channel's are the same.
+type Same = dyn Fn(&Playlist, &ChannelPlaylist) -> bool;
+
 /// Which of the channel's playlists each of kilna's is, by the place of the
 /// channel's: the one the plugin told by its page, the one whose page kilna
 /// keeps, the one of its name.
 pub fn pairs(views: &[PlaylistView], seen: &[ChannelPlaylist]) -> HashMap<String, usize> {
     let mut paired: HashMap<String, usize> = HashMap::new();
     let mut taken: HashSet<usize> = HashSet::new();
-    let ways: [&dyn Fn(&Playlist, &ChannelPlaylist) -> bool; 3] = [
+    let ways: [&Same; 3] = [
         &|here, there| there.playlist.as_deref() == Some(here.id.as_str()),
         &|here, there| here.url.as_deref() == Some(there.url.as_str()),
         &|here, there| name_key(&here.title) == name_key(&there.title),

@@ -68,9 +68,9 @@
 //! playlist of kilna's it is when its page says so. Under `prices` it says
 //! what each change costs of its allowance: `make`, `change`, `add`,
 //! `remove`, `move`. The second is handed the same releases and how each
-//! playlist a person settled is to stand: its name, its page - none makes it
-//! - and, where they are to change, its text and the releases it is to hold,
-//! in order. It is told how a playlist is to stand, not what to do, so asked
+//! playlist a person settled is to stand: its name, its page (with none, it
+//! is made), and, where they are to change, its text and the releases it is
+//! to hold, in order. It is told how a playlist is to stand, not what to do, so asked
 //! again it goes on from where it stopped; it answers with each playlist as
 //! it stands after, under `playlists`, and with what was `left` undone. A
 //! video no release names stays where it is, and no playlist is deleted.
