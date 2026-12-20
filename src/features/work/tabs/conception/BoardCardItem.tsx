@@ -278,23 +278,28 @@ function EntryHead({
   const kindKey = library?.key ?? ''
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex flex-wrap items-baseline gap-1.5">
-        <Button
-          variant="link"
-          className="h-auto min-w-0 p-0 text-left text-sm leading-tight font-semibold whitespace-normal"
-          title={t('board.openEntry')}
-          onClick={() =>
-            void navigate(`/notes/${entry.id}?${new URLSearchParams({ kind: kindKey }).toString()}`)
-          }
-        >
-          {entryHeadline(entry)}
-        </Button>
-        {medium !== undefined && <Chip>{sayLabel(medium.label)}</Chip>}
+      {/* The button keeps the end of the first line however long the name:
+          wrapped with it, it took a line of its own on half the cards. */}
+      <div className="flex items-start gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-1.5">
+          <Button
+            variant="link"
+            className="h-auto min-w-0 p-0 text-left text-sm leading-tight font-semibold whitespace-normal"
+            title={t('board.openEntry')}
+            onClick={() =>
+              void navigate(
+                `/notes/${entry.id}?${new URLSearchParams({ kind: kindKey }).toString()}`,
+              )
+            }
+          >
+            {entryHeadline(entry)}
+          </Button>
+          {medium !== undefined && <Chip>{sayLabel(medium.label)}</Chip>}
+        </div>
         {onRelink !== undefined && (
           <Button
             size="icon-xs"
             variant="icon"
-            className="ml-auto self-center"
             aria-label={t('board.relink')}
             title={t('board.relinkHint')}
             disabled={busy}
