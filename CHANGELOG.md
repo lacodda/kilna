@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.253.0] - 2026-12-20
+
+### Bug Fixes
+- Keep clippy quiet on the channel comparison
+
+### Features
+- Hold the space's playlists against the channel's
+
 ## [0.252.0] - 2026-12-20
 
 ### Features
