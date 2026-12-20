@@ -275,14 +275,12 @@ relation**.
 
 **The graph** (v0.143). On the right of an open card, under **Around it**,
 the card is drawn among the cards it is related to: itself in the middle,
-the others on a ring in their kinds' glyphs and colours, each line with the
-first words of its relation. Hover a card for the whole relation and who may
-know of it; press it to open it. **All relations** lists them under the
-drawing, every one of them, and **Add a relation** draws another. The
-**graph** button over the cards opens the whole canon as a map: every card,
-every relation; the wheel or the buttons zoom, dragging the ground moves the
-map, the chips hide kinds of card, and pressing a card opens it. The cards
-land in the same places every time the map is opened.
+the others on a ring in their kinds' glyphs and colours. Hover a card for the
+whole relation and who may know of it; press it to open it. A card related to
+many others shows the nearest of them - the kinds of relation in the order the
+profile lists them - and a node with the number of the rest, which opens them
+[on the map](#the-map-of-the-canon). **All relations** lists every one under
+the drawing, and **Add a relation** draws another.
 
 **Where it appears** is counted, never typed: the works it is the hero of,
 the scenes that point at it, the texts that name it or one of its other
@@ -306,6 +304,36 @@ settled public facts of those sections and the reference pictures; you can
 also write it by hand. When one of those facts changes, the box says the
 description is **stale**. A scene or a template naming a card is given its
 description, never its name.
+
+## The map of the canon
+
+The **graph** button over the cards opens the whole canon as a map: every card
+that is related to another, every relation a line. A card is larger the more it
+is related to. The cards land in the same places every time, so you can learn
+where someone stands.
+
+- **Press a card** to open it beside the map - the card itself, to read and to
+  write in. Its relations light up and say what they are. **Press it twice**,
+  or **Open the card**, to go into it; the way back finds the map as you left it.
+- **1 step** and **2 steps** over the open card leave only what stands around
+  it: the cards related to it, or those and the ones related to them. Press
+  another card there, and the map is drawn around that one.
+- **Drag** the ground to move the map; the wheel zooms where the pointer is.
+  Names come up as there is room for them. The button with four corners shows
+  all of it again, and the arrows beside it give the map the whole window -
+  `Esc` steps back.
+- **Find on the map** marks the cards with that name, or with that other name.
+  `Enter` opens the first of them, and again the next.
+- The chips hide kinds of card. **Relations** hides kinds of relation, and the
+  cards and relations of a layer - to see what may be said in public, leave
+  only that.
+- **Not related** in the corner counts the cards nothing is related to, and
+  shows them in rows under the rest.
+
+A line is whole when the relation is public and broken when it is not. By the
+keyboard, `Tab` stops on the map once and the arrows go from card to card;
+`Enter` opens a card beside the map, and once more goes into it; `+`, `-` and
+`0` zoom and show all.
 
 ## Through the eyes of a task
 

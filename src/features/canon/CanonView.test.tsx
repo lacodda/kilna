@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import type { Fact, NewFact } from '@/lib/api/types'
+import type { CanonLink, CardSummary, Fact, NewFact } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
@@ -172,15 +172,92 @@ describe('a card of the canon', () => {
     expect(backend.argsOf('read_card')).toContainEqual({ id: 'n-river' })
   })
 
-  it('maps the whole canon, and a press on a node opens its card (v0.143)', async () => {
+  it('opens a card beside the map of the canon, and goes into it on the second press (v0.248)', async () => {
     const { client } = renderApp('/canon?graph')
     await settled(client)
-    const map = await screen.findByRole('group', { name: en.canon.graphMap })
+    const node = await screen.findByRole('button', { name: /^The lantern keeper · / })
     await act(async () => {
-      fireEvent.click(within(map).getByRole('link', { name: 'The lantern keeper' }))
+      fireEvent.click(node, { clientX: 40, clientY: 40 })
     })
     await settled(client)
     expect(backend.argsOf('read_card')).toContainEqual({ id: IDS.character })
+    expect(screen.getByRole('complementary', { name: 'The lantern keeper' })).toBeVisible()
+    expect(screen.getByRole('group', { name: en.canon.graphMap })).toBeVisible()
+
+    // The second press lands where the first did, whatever stands there now.
+    await act(async () => {
+      fireEvent.click(screen.getByRole('group', { name: en.canon.graphMap }), {
+        clientX: 41,
+        clientY: 40,
+      })
+    })
+    await settled(client)
+    expect(screen.queryByRole('group', { name: en.canon.graphMap })).toBeNull()
+    expect(screen.getByDisplayValue('The lantern keeper')).toBeVisible()
+  })
+
+  it('finds a card on the map by a typed name, and Enter opens it', async () => {
+    const { client } = renderApp('/canon?graph')
+    await settled(client)
+    const search = await screen.findByRole('textbox', { name: en.canon.graphSearch })
+    fireEvent.change(search, { target: { value: 'lantern' } })
+    expect(screen.getByRole('status')).toHaveTextContent('1 card')
+    await act(async () => {
+      fireEvent.keyDown(search, { key: 'Enter' })
+    })
+    await settled(client)
+    expect(screen.getByRole('complementary', { name: 'The lantern keeper' })).toBeVisible()
+    fireEvent.keyDown(search, { key: 'Escape' })
+    expect(search).toHaveValue('')
+  })
+
+  it('shows what stands round a card, so many steps from it', async () => {
+    const at = (from_id: string, to_id: string): CanonLink => ({
+      id: `${from_id}-${to_id}`,
+      profile_id: 'p1',
+      from_id,
+      to_id,
+      kind: null,
+      label: 'near',
+      back_label: null,
+      layer: 'public',
+      created_at: '2026-12-01T00:00:00Z',
+      updated_at: '2026-12-01T00:00:00Z',
+    })
+    const answers = answersFor(studio())
+    const known = answers.list_cards!({}) as CardSummary[]
+    const others = ['The river', 'The mill', 'The road'].map((title, n) => ({
+      ...known[0]!,
+      id: `n-${String(n)}`,
+      title,
+    }))
+    backend = mockBackend({
+      ...answers,
+      list_cards: () => [...known, ...others],
+      canon_links: () => [at(IDS.character, 'n-0'), at('n-0', 'n-1')],
+    })
+    const names = () =>
+      screen
+        .getAllByRole('button', { name: / · (no relations|\d+ relations?)$/ })
+        .map((node) => node.getAttribute('aria-label')!.split(' · ')[0])
+        .sort()
+
+    const { client } = renderApp(`/canon?graph=${IDS.character}&steps=1`)
+    await settled(client)
+    expect(names()).toEqual(['The lantern keeper', 'The river'])
+    await act(async () => {
+      fireEvent.click(screen.getByRole('radio', { name: '2 steps' }))
+    })
+    await settled(client)
+    expect(names()).toEqual(['The lantern keeper', 'The mill', 'The river'])
+    await act(async () => {
+      fireEvent.click(screen.getByRole('radio', { name: en.canon.graphWhole }))
+    })
+    await settled(client)
+    // The whole canon keeps the cards nothing is related to aside, counted.
+    expect(names()).not.toContain('The road')
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.canon.graphLoose) }))
+    expect(names()).toContain('The road')
   })
 
   it('writes a fact into the section it was added under', async () => {

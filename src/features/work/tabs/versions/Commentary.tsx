@@ -9,7 +9,7 @@ import { useKindChoice } from '@/lib/lasting'
 import { isString } from '@/lib/spaceStore'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { BodyPane, type Reading } from '@/features/work/tabs/versions/BodyPane'
-import { Stage } from '@/features/work/tabs/versions/Stage'
+import { Stage } from '@/components/Stage'
 
 interface Props {
   workId: string

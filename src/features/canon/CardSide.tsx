@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { open as openFile } from '@tauri-apps/plugin-dialog'
-import { ChevronDown, ChevronRight, Eye, ImagePlus, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight, Eye, ImagePlus, Network, Plus } from 'lucide-react'
 import { attachAsset, detachAsset } from '@/lib/api/assets'
 import { pasteCardPicture, setPictureRole } from '@/lib/api/canon'
 import type { CardView } from '@/lib/api/types'
@@ -23,6 +24,7 @@ import { shownAsset } from '@/lib/shown'
 import { CanonProposals } from '@/features/canon/CanonProposals'
 import { SeenDialog } from '@/features/canon/SeenDialog'
 import { MiniGraph } from '@/features/canon/MiniGraph'
+import { graphAt } from '@/features/canon/CanonGraph'
 import { RelationDialog } from '@/features/canon/RelationDialog'
 import { pictureIn, readPicture, type PastedPicture } from '@/lib/pastedPicture'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
@@ -40,6 +42,7 @@ interface Props {
  */
 export function CardSide({ view, lens, onOpen }: Props) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const zone = useRef<HTMLDivElement>(null)
   const [seeing, setSeeing] = useState(false)
   const [listed, setListed] = useState(false)
@@ -152,8 +155,22 @@ export function CardSide({ view, lens, onOpen }: Props) {
         <header className="flex items-center gap-2">
           <b className="text-sm font-semibold">{t('canon.around')}</b>
           <span className="text-2xs text-faint">{t('canon.aroundHint')}</span>
+          {view.relations.length > 0 && (
+            <Button
+              variant="icon"
+              size="icon-xs"
+              className="ml-auto"
+              aria-label={t('canon.showOnGraph')}
+              title={t('canon.showOnGraph')}
+              onClick={() => void navigate(graphAt(card.id))}
+            >
+              <Network aria-hidden />
+            </Button>
+          )}
         </header>
-        {view.relations.length > 0 && <MiniGraph view={view} onOpen={onOpen} />}
+        {view.relations.length > 0 && (
+          <MiniGraph view={view} onOpen={onOpen} onAll={() => void navigate(graphAt(card.id, 1))} />
+        )}
         {view.relations.length > 0 && (
           <>
             <Button

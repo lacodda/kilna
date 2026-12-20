@@ -24,7 +24,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Frame } from '@/components/ui/frame'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
 import { CanonTimeline } from '@/features/canon/CanonTimeline'
-import { CanonGraph } from '@/features/canon/CanonGraph'
+import { CanonGraph, graphAt, type Steps } from '@/features/canon/CanonGraph'
 import { CardDetail } from '@/features/canon/CardDetail'
 import { CardList } from '@/features/canon/CardList'
 import { CardSide } from '@/features/canon/CardSide'
@@ -55,8 +55,12 @@ export function CanonView() {
   const { cardId } = useParams()
   const [params] = useSearchParams()
   const timeline = cardId === undefined && params.has('timeline')
-  // The whole canon as a map (v0.143), in the address like the timeline.
+  // The whole canon as a map (v0.143), in the address like the timeline - and
+  // since v0.248 the card open beside it, and how far round it the map goes:
+  // back walks from card to card on the map as it does between the cards.
   const graph = cardId === undefined && params.has('graph')
+  const asked = Number(params.get('steps') ?? 0)
+  const steps: Steps = asked === 1 || asked === 2 ? asked : 0
   const { config } = useProfile()
 
   // Kept on the entry of the history (v0.194), as every screen's filters.
@@ -191,84 +195,93 @@ export function CanonView() {
         </>
       }
     >
-      <div className="grid min-h-0 flex-1 grid-cols-[232px_minmax(0,1fr)_296px] gap-2.5 max-[1100px]:grid-cols-[208px_minmax(0,1fr)]">
-        <CardList
-          query={cards}
-          total={everything.data?.length ?? 0}
-          text={text}
-          onText={setText}
-          status={status}
-          onStatus={setStatus}
-          openId={cardId ?? null}
+      {graph ? (
+        // The map has the room of all three columns: its own search finds a
+        // card on it, and the card opens beside it.
+        <CanonGraph
+          cards={everything.data ?? []}
+          lens={lens}
+          picked={params.get('graph') || null}
+          steps={steps}
+          onPick={(id, next = id === null ? 0 : steps) => void navigate(graphAt(id, next))}
           onOpen={open}
         />
-        {graph ? (
-          <div className="col-span-2 flex min-h-0 flex-col max-[1100px]:col-span-1">
-            <CanonGraph cards={everything.data ?? []} onOpen={open} />
-          </div>
-        ) : timeline ? (
-          <CanonTimeline lens={lens} onOpen={open} />
-        ) : cardId === undefined ? (
-          // The quick start (v0.141, FR-18 18.1) while the canon holds no
-          // card but its passport: fill the passport, make the first card,
-          // or talk it through with the assistant.
-          (everything.data ?? []).every((one) => passportKind === one.kind) ? (
-            <EmptyState
-              className="flex-1"
-              title={t('canon.quickStart')}
-              body={t('canon.quickStartBody')}
-              action={
-                <div className="flex flex-wrap justify-center gap-2">
-                  {(passport !== undefined || offersPassport) && (
-                    <Button
-                      variant="primary"
-                      disabled={makePassport.isPending}
-                      onClick={() =>
-                        passport !== undefined ? open(passport.id) : makePassport.mutate()
-                      }
-                    >
-                      <IdCard aria-hidden />
-                      {t('canon.fillPassport')}
-                    </Button>
-                  )}
-                  <Button
-                    variant={passport === undefined && !offersPassport ? 'primary' : 'ghost'}
-                    onClick={() => setCreating(true)}
-                  >
-                    <Plus aria-hidden />
-                    {t('canon.firstCard')}
-                  </Button>
-                  <Button onClick={() => setUp.mutate()} disabled={setUp.isPending}>
-                    <Sparkles aria-hidden />
-                    {t('canon.setUpWithAi')}
-                  </Button>
-                </div>
-              }
-            />
-          ) : (
-            <EmptyState className="flex-1" title={t('canon.pick')} />
-          )
-        ) : card.data !== undefined ? (
-          <CardDetail
-            key={card.data.card.id}
-            view={card.data}
-            lens={lens}
+      ) : (
+        <div className="grid min-h-0 flex-1 grid-cols-[232px_minmax(0,1fr)_296px] gap-2.5 max-[1100px]:grid-cols-[208px_minmax(0,1fr)]">
+          <CardList
+            query={cards}
+            total={everything.data?.length ?? 0}
+            text={text}
+            onText={setText}
+            status={status}
+            onStatus={setStatus}
+            openId={cardId ?? null}
             onOpen={open}
-            onGone={() => open(null)}
           />
-        ) : card.isError ? (
-          <EmptyState className="flex-1" title={t('canon.gone')} body={t('canon.goneBody')} />
-        ) : (
-          <Skeleton className="flex-1 rounded-lg" />
-        )}
-        {graph ? null : card.data !== undefined && cardId !== undefined ? (
-          <div className="flex min-h-0 flex-col max-[1100px]:hidden">
-            <CardSide view={card.data} lens={lens} onOpen={open} />
-          </div>
-        ) : (
-          <div className="max-[1100px]:hidden" />
-        )}
-      </div>
+          {timeline ? (
+            <CanonTimeline lens={lens} onOpen={open} />
+          ) : cardId === undefined ? (
+            // The quick start (v0.141, FR-18 18.1) while the canon holds no
+            // card but its passport: fill the passport, make the first card,
+            // or talk it through with the assistant.
+            (everything.data ?? []).every((one) => passportKind === one.kind) ? (
+              <EmptyState
+                className="flex-1"
+                title={t('canon.quickStart')}
+                body={t('canon.quickStartBody')}
+                action={
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {(passport !== undefined || offersPassport) && (
+                      <Button
+                        variant="primary"
+                        disabled={makePassport.isPending}
+                        onClick={() =>
+                          passport !== undefined ? open(passport.id) : makePassport.mutate()
+                        }
+                      >
+                        <IdCard aria-hidden />
+                        {t('canon.fillPassport')}
+                      </Button>
+                    )}
+                    <Button
+                      variant={passport === undefined && !offersPassport ? 'primary' : 'ghost'}
+                      onClick={() => setCreating(true)}
+                    >
+                      <Plus aria-hidden />
+                      {t('canon.firstCard')}
+                    </Button>
+                    <Button onClick={() => setUp.mutate()} disabled={setUp.isPending}>
+                      <Sparkles aria-hidden />
+                      {t('canon.setUpWithAi')}
+                    </Button>
+                  </div>
+                }
+              />
+            ) : (
+              <EmptyState className="flex-1" title={t('canon.pick')} />
+            )
+          ) : card.data !== undefined ? (
+            <CardDetail
+              key={card.data.card.id}
+              view={card.data}
+              lens={lens}
+              onOpen={open}
+              onGone={() => open(null)}
+            />
+          ) : card.isError ? (
+            <EmptyState className="flex-1" title={t('canon.gone')} body={t('canon.goneBody')} />
+          ) : (
+            <Skeleton className="flex-1 rounded-lg" />
+          )}
+          {card.data !== undefined && cardId !== undefined ? (
+            <div className="flex min-h-0 flex-col max-[1100px]:hidden">
+              <CardSide view={card.data} lens={lens} onOpen={open} />
+            </div>
+          ) : (
+            <div className="max-[1100px]:hidden" />
+          )}
+        </div>
+      )}
 
       {creating && (
         <NewCardDialog

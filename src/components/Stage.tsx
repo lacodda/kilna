@@ -10,7 +10,8 @@ interface Props {
 }
 
 /**
- * A text over the whole window, to be read with nothing else in view.
+ * A part of a screen over the whole window, with nothing else in view: a text
+ * being read, a cover being made, the map of the canon.
  *
  * Rendered through a portal, so the pane on it keeps the state of whoever
  * rendered it - the version open, the way it is being read, the text being
