@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.248.0] - 2026-12-20
+
+### Features
+- Walk the canon as a map, with the card beside it
+
 ## [0.247.0] - 2026-12-20
 
 ### Features
