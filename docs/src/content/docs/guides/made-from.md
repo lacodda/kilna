@@ -23,6 +23,12 @@ its publications gathered. The song's own status is read from them: it is out
 when any of them went out, booked when any holds a day. See
 [Statuses](/kilna/guides/statuses/).
 
+**Their covers stand beside the song's tabs** (v0.246), at the end of the row,
+on whichever tab you are: each as tall as the row and as wide as the picture
+is, so a clip lies and a short stands. Hover one to see it large, with its
+title and where it stands; press it to open the publication. The row is there
+from two publications on, and shows those that have a cover.
+
 **Make…** above the list makes one - a clip, an audio release, a short - in
 one step:
 

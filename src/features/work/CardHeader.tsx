@@ -51,6 +51,7 @@ import { StagePicker } from '@/components/StagePicker'
 import { VibePicker } from '@/components/VibePicker'
 import { CollectionPicker } from '@/features/collections/CollectionPicker'
 import { KindPicker, StatusPicker } from '@/features/work/StandingPickers'
+import { PublicationCovers } from '@/features/work/PublicationCovers'
 import { QuotaMark } from '@/features/work/QuotaMark'
 import { WorkPlayer } from '@/features/work/player'
 import { TabBar } from '@/features/work/TabBar'
@@ -184,7 +185,10 @@ export function CardHeader({ work, tabs, counts, onDelete, folded = false, onUnf
         <WorkPlayer workId={work.id} />
       </div>
 
-      <TabBar workId={work.id} tabs={tabs} counts={counts} />
+      <div className="flex min-w-0">
+        <TabBar workId={work.id} tabs={tabs} counts={counts} />
+        <PublicationCovers work={work} />
+      </div>
     </header>
   )
 }

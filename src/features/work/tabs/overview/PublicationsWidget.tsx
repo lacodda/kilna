@@ -5,9 +5,7 @@ import { ChevronDown } from 'lucide-react'
 import type { Publication, PublicationBasis, Work } from '@/lib/api/types'
 import { coverStyle } from '@/lib/cover'
 import { formatDay } from '@/lib/format'
-import { badgeVariantOf } from '@/lib/markIcon'
-import { today } from '@/lib/month'
-import { doorsOf, FACT_TONE, publicationFact } from '@/lib/overview'
+import { doorsOf } from '@/lib/overview'
 import { queries } from '@/lib/query/queries'
 import { useCovers } from '@/lib/useCovers'
 import { labelOf, say as sayLabel, useProfile, vocabularyOf } from '@/lib/useProfile'
@@ -23,6 +21,7 @@ import {
   MenuTrigger,
 } from '@/components/ui/menu'
 import { Loaded } from '@/components/Loaded'
+import { PublicationFactChip } from '@/features/work/PublicationFactChip'
 import { Invite, useLook, Widget, WidgetSkeleton } from '@/features/work/tabs/overview/Widget'
 import { useMakePublication, type MakePublication } from '@/features/work/useMakePublication'
 
@@ -181,8 +180,6 @@ function PublicationRow({ publication }: { publication: Publication }) {
   const { t } = useTranslation()
   const profile = useProfile()
   const vocabulary = vocabularyOf(profile.config, publication.kind)
-  const fact = publicationFact(publication, today())
-  const status = vocabulary.statuses.find((known) => known.key === publication.status)
 
   // Where it goes out: its one release's door (ADR 0051), or - with none
   // planned - every place its kind could go.
@@ -207,20 +204,7 @@ function PublicationRow({ publication }: { publication: Publication }) {
         end={
           <>
             <Chip>{labelOf(profile.config.work_kinds, publication.kind)}</Chip>
-            {fact.said === 'status' ? (
-              <Chip variant={badgeVariantOf(status?.colour)}>
-                {status === undefined ? publication.status : sayLabel(status.label)}
-              </Chip>
-            ) : (
-              <Chip variant={FACT_TONE[fact.said]}>
-                {t(`publications.${fact.said}`, {
-                  day:
-                    fact.time === null
-                      ? formatDay(fact.day)
-                      : `${formatDay(fact.day)} · ${fact.time}`,
-                })}
-              </Chip>
-            )}
+            <PublicationFactChip publication={publication} />
           </>
         }
       >
