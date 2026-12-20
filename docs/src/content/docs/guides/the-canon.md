@@ -159,6 +159,9 @@ lets the channel be a card like the others:
 - **Quotas** and **Bank** (v0.151) — the rules the works are checked
   against, and a pool of themes taken in turn: see
   [Quotas and banks](#quotas-and-banks).
+- **Playlists** (v0.251) — the space's own [playlists](/kilna/guides/playlists/),
+  under their topics. They are written on their own screen; what is written
+  here are the rules for all of them, such as how many a release goes into.
 - **Bans** — what must not appear. A cover reads a picture's bans into its
   negative; a public text reads the bans of texts. Studio keeps them apart on
   the channel and on a character - *Bans* for what is said, *Picture bans*
@@ -183,7 +186,8 @@ passport's **Quotas** section, each a rule a machine can measure:
 
 - **the field** - `title`, `tags`, `cover`, a text's role (`suno_prompt`,
   `lyrics`), an overview field (`genre`, `angle`), a release's field
-  (`playlists`, or `youtube.title` for one door's);
+  (`playlists`, or `youtube.title` for one door's) - playlists are counted by
+  what stands in each, one set aside not at all (v0.251);
 - **what is measured** - its characters, its words, how many works carry
   each value, how many values differ, how many times a pattern matches, which
   share of the works have it, or words it must not say;

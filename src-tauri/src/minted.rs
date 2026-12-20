@@ -72,6 +72,19 @@ impl Minted {
         &self.at
     }
 
+    /// The id and moment of a row made along with this one, drawn from its
+    /// id: `what` says which row it is. Replayed from the log, the same row
+    /// comes out (ADR 0014).
+    pub fn drawn(&self, what: &str) -> Self {
+        let seed = uuid::Uuid::parse_str(self.id()).unwrap_or_else(|_| {
+            uuid::Uuid::new_v5(&uuid::Uuid::NAMESPACE_OID, self.id().as_bytes())
+        });
+        Self::of(
+            uuid::Uuid::new_v5(&seed, what.as_bytes()).to_string(),
+            self.at(),
+        )
+    }
+
     /// Write both into an operation's params, under the names
     /// [`Minted::from_params`] reads.
     pub fn into_params(self, params: &mut Map<String, Value>) {

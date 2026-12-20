@@ -71,6 +71,7 @@ const ENTITY_KEYS: Record<DeletedEntity, string> = {
   term: 'trash.entity.term',
   idea: 'trash.entity.idea',
   shelf: 'trash.entity.shelf',
+  playlist: 'trash.entity.playlist',
   trial: 'trash.entity.trial',
   card: 'trash.entity.card',
   file: 'trash.entity.file',

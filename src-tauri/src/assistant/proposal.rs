@@ -310,6 +310,12 @@ pub enum Proposal {
         /// rather than dropped silently.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         unknown: Vec<String>,
+        /// Names the answer gave for playlists that are none of the space's
+        /// (v0.251): said, since a release is put only where there is a
+        /// playlist to put it in.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(optional, as = "Option<Vec<String>>")]
+        unknown_playlists: Vec<String>,
         /// When it goes out, booked otherwise than it stands - its day, its
         /// hour, whose clock the hour is on (v0.250). One thing to keep,
         /// named [`SLOT`] beside the fields.
@@ -659,6 +665,10 @@ pub struct PackagedRelease {
     /// proposal that only half fits is worth applying, but not silently.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unknown_fields: Vec<String>,
+    /// Names it gave for playlists that are none of the space's (v0.251).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub unknown_playlists: Vec<String>,
 }
 
 /// What a package holds (ADR 0016): a whole work, or changes to one. Boxed
@@ -1069,16 +1079,29 @@ pub fn read_reply(body: &str, comment_id: &str) -> Proposal {
 /// its limit, in the order the profile gives them, because a key the kind
 /// does not have is dropped on the way in and a model handed only `{}`
 /// invents its own. The shape is the one `propose_release` takes from an
-/// agent, so both arrive as the same proposal.
-pub fn release_instruction(fields: &[crate::profile::config::ReleaseField]) -> String {
+/// agent, so both arrive as the same proposal. The `playlists` are the
+/// space's own, which a field of them chooses among.
+pub fn release_instruction(
+    fields: &[crate::profile::config::ReleaseField],
+    playlists: &[crate::playlist::Playlist],
+) -> String {
     let mut listed = String::new();
     for field in fields {
+        // None to choose among, and nothing to ask.
+        if field.is_playlists() && playlists.is_empty() {
+            continue;
+        }
         listed.push_str(&format!("- `{}`: {}", field.key, field.label));
         match field.field_type {
             crate::profile::config::ReleaseFieldType::Line => listed.push_str(" (one line)"),
             crate::profile::config::ReleaseFieldType::Text => listed.push_str(" (paragraphs)"),
             crate::profile::config::ReleaseFieldType::Tags => {
                 listed.push_str(" (words separated by commas)");
+            }
+            crate::profile::config::ReleaseFieldType::Playlists => {
+                listed.push_str(
+                    " (names of the playlists below that it belongs in, separated by commas)",
+                );
             }
         }
         if let Some(hint) = &field.hint {
@@ -1088,6 +1111,11 @@ pub fn release_instruction(fields: &[crate::profile::config::ReleaseField]) -> S
             listed.push_str(&format!(" At most {limit} characters."));
         }
         listed.push('\n');
+        if field.is_playlists() {
+            for one in playlists {
+                listed.push_str(&format!("  - {}\n", one.line()));
+            }
+        }
     }
     format!(
         "\n\nEnd your reply with a fenced json block, exactly this shape - one key per field \
@@ -1132,6 +1160,7 @@ fn release_from_value(
         release_id: release_id.to_owned(),
         fields: kept,
         unknown,
+        unknown_playlists: Vec::new(),
         slot: None,
     })
 }

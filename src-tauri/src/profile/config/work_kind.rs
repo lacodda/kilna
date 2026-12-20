@@ -550,6 +550,13 @@ impl WorkKind {
             );
             for (number, field) in kind.fields.iter().enumerate() {
                 let at = release_field_at(&at, number, &field.key);
+                // The playlists a release stands in are one answer: a second
+                // field of them would be the same rows under another name.
+                if field.is_playlists()
+                    && kind.fields[..number].iter().any(ReleaseField::is_playlists)
+                {
+                    problems.push(Reason::of("problem.playlistsTwice").param("place", at.clone()));
+                }
                 if field.label.is_blank() {
                     problems.push(Reason::of("problem.fieldNoLabel").param("place", at.clone()));
                 }

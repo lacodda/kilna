@@ -64,6 +64,7 @@ export function ProposedRelease({ messageId, proposal, applied, dismissed, workI
   })
 
   const unknown = proposal.unknown ?? []
+  const nowhere = proposal.unknown_playlists ?? []
   const slot = proposal.slot === undefined ? null : slotChange(proposal.slot, t)
 
   return (
@@ -77,9 +78,14 @@ export function ProposedRelease({ messageId, proposal, applied, dismissed, workI
       onApply={() => take.mutate(undefined)}
       applying={take.isPending}
       appliedLabel={t('releases.proposals.takenMark')}
-      warnings={
-        unknown.length === 0 ? [] : [t('releases.proposals.unknown', { keys: unknown.join(', ') })]
-      }
+      warnings={[
+        ...(unknown.length === 0
+          ? []
+          : [t('releases.proposals.unknown', { keys: unknown.join(', ') })]),
+        ...(nowhere.length === 0
+          ? []
+          : [t('releases.proposals.unknownPlaylists', { names: nowhere.join(', ') })]),
+      ]}
       afterApplied={
         workId === undefined ? undefined : (
           <Button size="sm" variant="link" onClick={() => void navigate(`/works/${workId}`)}>

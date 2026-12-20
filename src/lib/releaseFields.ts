@@ -1,4 +1,4 @@
-import type { Label, Meta, ReleaseFieldValue } from '@/lib/api/types'
+import type { Label, Meta, Playlist, ReleaseFieldValue } from '@/lib/api/types'
 
 /*
  * How full a release's metadata is.
@@ -27,6 +27,20 @@ export interface Written {
 export function written(fields: ReleaseFieldValue[]): Written {
   const written = fields.filter((field) => field.value.trim() !== '').length
   return { written, total: fields.length, complete: written === fields.length }
+}
+
+/**
+ * The fields a release is held to: all of them, but for the playlists of a
+ * space that keeps none. There is nothing to answer it with, and a release
+ * that could never call itself full would have the count mean nothing.
+ */
+export function asked(
+  fields: ReleaseFieldValue[],
+  playlists: readonly Pick<Playlist, 'aside'>[],
+): ReleaseFieldValue[] {
+  return playlists.some((playlist) => !playlist.aside)
+    ? fields
+    : fields.filter((field) => field.type !== 'playlists' || field.value.trim() !== '')
 }
 
 /**

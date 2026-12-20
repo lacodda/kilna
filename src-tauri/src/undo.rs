@@ -344,6 +344,13 @@ pub fn reversible(kind: &str) -> bool {
             | "term.update"
             | "term.link"
             | "term.unlink"
+            | "playlist.create"
+            | "playlist.update"
+            | "playlist.move"
+            | "playlist.add"
+            | "playlist.remove"
+            | "playlist.moveItem"
+            | "playlist.arrange"
             | "shelf.create"
             | "shelf.rename"
             | "shelf.move"
@@ -799,6 +806,52 @@ pub(crate) fn reverse(
                 crate::register::link_minted(tx, &term_id, &work_id, minted)
             })?;
         }
+        // A playlist goes back to what it said, the place it stood and the
+        // order it held (ADR 0146).
+        "playlist.update" => {
+            let id = required(params, "id")?;
+            let patch = from_params(params, "before")?;
+            apply(conn, |tx| {
+                crate::playlist::update_at(tx, &id, patch, &at).map(|_| ())
+            })?;
+        }
+        "playlist.move" => {
+            let id = required(params, "id")?;
+            let from = place(params, "from")?;
+            apply(conn, |tx| crate::playlist::move_to_at(tx, &id, from, &at))?;
+        }
+        "playlist.add" => {
+            let playlist_id = required(params, "playlistId")?;
+            let release_id = required(params, "releaseId")?;
+            apply(conn, |tx| {
+                crate::playlist::remove(tx, &playlist_id, &release_id)
+            })?;
+        }
+        "playlist.remove" => {
+            let playlist_id = required(params, "playlistId")?;
+            let release_id = required(params, "releaseId")?;
+            let position = params.get("position").and_then(Value::as_i64);
+            let minted =
+                crate::minted::Minted::of(required(params, "id")?, required(params, "createdAt")?);
+            apply(conn, |tx| {
+                crate::playlist::add_minted(tx, &playlist_id, &release_id, position, minted)
+            })?;
+        }
+        "playlist.moveItem" => {
+            let playlist_id = required(params, "playlistId")?;
+            let release_id = required(params, "releaseId")?;
+            let from = place(params, "from")?;
+            apply(conn, |tx| {
+                crate::playlist::move_item(tx, &playlist_id, &release_id, from)
+            })?;
+        }
+        "playlist.arrange" => {
+            let playlist_id = required(params, "playlistId")?;
+            let before: Vec<String> = from_params(params, "before")?;
+            apply(conn, |tx| {
+                crate::playlist::arrange(tx, &playlist_id, &before)
+            })?;
+        }
         // A shelf goes back to the name it had and the place it stood.
         "shelf.rename" => {
             let id = required(params, "id")?;
@@ -1201,7 +1254,7 @@ pub(crate) fn reverse(
         "work.create" | "work.clone" | "work.bring" | "note.create" | "collection.create"
         | "release.create" | "version.create" | "scene.create" | "cut.create"
         | "comment.create" | "style.create" | "fact.create" | "term.create" | "idea.create"
-        | "shelf.create" | "trial.create" | "card.create" | "score.create" => {
+        | "shelf.create" | "playlist.create" | "trial.create" | "card.create" | "score.create" => {
             let (entity, id) = created(entry)?;
             crate::trash::discard_minted(
                 conn,
@@ -1540,12 +1593,22 @@ fn created(entry: &Operation) -> Result<(crate::trash::Entity, String)> {
         "term.create" => crate::trash::Entity::Term,
         "idea.create" => crate::trash::Entity::Idea,
         "shelf.create" => crate::trash::Entity::Shelf,
+        "playlist.create" => crate::trash::Entity::Playlist,
         "trial.create" => crate::trash::Entity::Trial,
         "card.create" => crate::trash::Entity::Card,
         "score.create" => crate::trash::Entity::Score,
         other => return Err(Error::Internal(format!("`{other}` creates nothing"))),
     };
     Ok((entity, required(&entry.params, "id")?))
+}
+
+/// A place in an order the operation must carry.
+fn place(params: &Map<String, Value>, key: &str) -> Result<usize> {
+    params
+        .get(key)
+        .and_then(Value::as_u64)
+        .and_then(|place| usize::try_from(place).ok())
+        .ok_or_else(|| Error::Internal(format!("the operation carries no `{key}`")))
 }
 
 /// A string the operation must carry for its kind to mean anything.

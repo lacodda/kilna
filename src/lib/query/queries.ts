@@ -51,6 +51,7 @@ import {
   reviewCanonProposal,
 } from '@/lib/api/canon'
 import { listCollections } from '@/lib/api/collections'
+import { listPlaylistReleases, listPlaylists } from '@/lib/api/playlists'
 import {
   commentChannels,
   commentStateCounts,
@@ -239,6 +240,9 @@ export const queries = {
   worksMedia: () => queryOptions({ queryKey: keys.worksMedia, queryFn: worksMedia }),
   workTags: () => queryOptions({ queryKey: keys.workTags, queryFn: workTags }),
   collections: () => queryOptions({ queryKey: keys.collections, queryFn: listCollections }),
+  playlists: () => queryOptions({ queryKey: keys.playlists, queryFn: listPlaylists }),
+  playlistReleases: () =>
+    queryOptions({ queryKey: keys.playlistReleases, queryFn: listPlaylistReleases }),
   covers: () => queryOptions({ queryKey: keys.covers, queryFn: listCovers }),
   assets: (workId: string) =>
     queryOptions({ queryKey: keys.assetsFor(workId), queryFn: () => listWorkAssets(workId) }),

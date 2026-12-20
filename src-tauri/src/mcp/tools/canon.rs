@@ -88,6 +88,18 @@ fn read_canon(
     if let Some(card) = card {
         let seen = view::card(conn, &card.id)?;
         let kind = config.card_kind(&seen.card.kind);
+        // The playlists a release can be put in, said with the section that
+        // reads them (v0.251, ADR 0146): they are rows of their own, and an
+        // agent that is to choose among them has to see them.
+        let playlists = if kind.is_some_and(|k| {
+            k.sections
+                .iter()
+                .any(|s| s.shape == crate::profile::config::SectionShape::Playlists)
+        }) {
+            crate::playlist::kept(conn, &seen.card.profile_id)?
+        } else {
+            Vec::new()
+        };
         // A long card is read in parts (v0.144, FR-18 18.5): its head and
         // counts alone, one section, one state, a page of facts.
         if args.get("summary").and_then(Value::as_bool) == Some(true) {
@@ -97,11 +109,15 @@ fn read_canon(
                         .iter()
                         .map(|s| {
                             let held = seen.facts.iter().filter(|r| r.fact.section == s.key);
-                            json!({
+                            let mut counted = json!({
                                 "key": s.key, "label": s.label, "shape": s.shape,
                                 "facts": held.clone().count(),
                                 "drafts": held.filter(|r| r.fact.status == crate::canon::FactStatus::Draft).count(),
-                            })
+                            });
+                            if s.shape == crate::profile::config::SectionShape::Playlists {
+                                counted["playlists"] = playlists.len().into();
+                            }
+                            counted
                         })
                         .collect()
                 })
@@ -175,9 +191,20 @@ fn read_canon(
             "aliases": seen.card.aliases, "layer": seen.card.layer,
             "lives_at_work": seen.card.work_id, "note": seen.card.body,
             "description_for_pictures": seen.card.prompt, "description_stale": seen.prompt_stale,
-            "sections": kind.map(|k| k.sections.iter().map(|s| json!({
-                "key": s.key, "label": s.label, "shape": s.shape, "read_by": s.lenses,
-            })).collect::<Vec<_>>()),
+            "sections": kind.map(|k| k.sections.iter().map(|s| {
+                let mut said = json!({
+                    "key": s.key, "label": s.label, "shape": s.shape, "read_by": s.lenses,
+                });
+                if s.shape == crate::profile::config::SectionShape::Playlists
+                    && wanted_section.is_none_or(|key| key == s.key)
+                    && lens.is_none_or(|lens| s.read_by(lens))
+                {
+                    said["playlists"] = playlists.iter().map(|one| json!({
+                        "title": one.title, "kind": one.kind, "topic": one.topic, "rule": one.rule,
+                    })).collect();
+                }
+                said
+            }).collect::<Vec<_>>()),
             "facts": facts,
             "total_facts": total_facts,
             "has_more": has_more,
@@ -222,6 +249,7 @@ fn read_canon(
     let schemas: Map<String, Value> = [
         SectionShape::Facts,
         SectionShape::Slots,
+        SectionShape::Playlists,
         SectionShape::Details,
         SectionShape::Palette,
         SectionShape::Marks,

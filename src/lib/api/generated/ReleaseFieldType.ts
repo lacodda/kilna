@@ -3,4 +3,4 @@
 /**
  * The shape of a release field's box.
  */
-export type ReleaseFieldType = "line" | "text" | "tags";
+export type ReleaseFieldType = "line" | "text" | "tags" | "playlists";

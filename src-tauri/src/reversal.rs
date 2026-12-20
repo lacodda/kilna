@@ -50,6 +50,7 @@ impl Patch for crate::cut::CutPatch {}
 impl Patch for crate::canon::FactPatch {}
 impl Patch for crate::canon::CanonLinkPatch {}
 impl Patch for crate::register::TermPatch {}
+impl Patch for crate::playlist::PlaylistPatch {}
 impl Patch for crate::cover::idea::IdeaPatch {}
 impl Patch for crate::lab::TrialPatch {}
 impl Patch for crate::board::CardPatch {

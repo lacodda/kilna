@@ -408,6 +408,62 @@ fn a_month_reads_its_works_and_a_rule_reads_the_works_that_have_its_field() {
     );
 }
 
+/// "No more than two of a month in one playlist" is measured by what stands
+/// in the playlists (ADR 0146): a release put in one by any door counts, and
+/// a playlist set aside is not counted at all.
+#[test]
+fn a_rule_of_a_month_counts_what_stands_in_each_playlist() {
+    let (conn, profile_id) = fixtures::workspace();
+    let card = channel(&conn, &profile_id);
+    let playlist = |title: &str, aside: bool| {
+        crate::actions::playlist::create(
+            &conn,
+            crate::playlist::NewPlaylist {
+                title: title.into(),
+                aside: Some(aside),
+                ..crate::playlist::NewPlaylist::default()
+            },
+        )
+        .unwrap()
+        .id
+    };
+    let wind = playlist("Rain, Wind & Snow", false);
+    let work = playlist("Deep Work", false);
+    let old = playlist("Old Days", true);
+    let out: Vec<String> = (1..=3)
+        .map(|day| {
+            let clip = fixtures::video(&conn, &profile_id, &format!("Clip {day}"));
+            fixtures::release(&conn, &clip.id, "youtube", Some(&format!("2026-10-0{day}"))).id
+        })
+        .collect();
+    crate::actions::playlist::add_many(&conn, &wind, &out).unwrap();
+    crate::actions::playlist::add_many(&conn, &old, &out).unwrap();
+    crate::actions::playlist::add_many(&conn, &work, &out[..2]).unwrap();
+    rule(
+        &conn,
+        &card,
+        "Two of a month in a playlist",
+        json!({ "field": "playlists", "metric": "count_per_value", "op": "max", "value": 2,
+                "scope": "collection_period" }),
+    )
+    .unwrap();
+
+    let report = check(
+        &conn,
+        &QuotaSubject {
+            month: Some("2026-10".into()),
+            ..QuotaSubject::default()
+        },
+    )
+    .unwrap();
+    let found: Vec<(Option<&str>, f64)> = report
+        .findings
+        .iter()
+        .map(|one| (one.value.as_deref(), one.measured))
+        .collect();
+    assert_eq!(found, vec![(Some("Rain, Wind & Snow"), 3.0)]);
+}
+
 /// A rule is told to a prompt as the check measures it, and one turned off
 /// is not told at all.
 #[test]

@@ -9,6 +9,10 @@
 //! second table would have been a second truth about one release, and a
 //! second thing to keep in step with it.
 //!
+//! One field is not text of the release: the playlists it stands in (ADR
+//! 0146). It is read from their rows and written to them, and said here as
+//! their names ([`holds`]).
+//!
 //! Generating is rendering a template against the work, with the same
 //! renderer an AI action uses -- see [`crate::assistant::prompt`]. A release
 //! title that reads `{title}` and an action that reads `{title}` are reading
@@ -61,19 +65,81 @@ pub struct Field {
 /// tab around it must still draw.
 pub fn fields(conn: &Connection, release_id: &str) -> Result<Vec<Field>> {
     let (release, defined) = definition(conn, release_id)?;
-    Ok(defined
-        .iter()
-        .map(|field| Field {
+    let mut shown = Vec::with_capacity(defined.len());
+    for field in &defined {
+        let value = holds(conn, &release, field)?;
+        shown.push(Field {
             key: field.key.clone(),
             label: field.label.clone(),
             field_type: field.field_type,
-            value: stored(&release.meta, &field.key),
+            value,
             hint: field.hint.clone(),
             limit: field.limit,
             has_template: field.template().is_some(),
             suffix: field.suffix().map(str::to_owned),
-        })
-        .collect())
+        });
+    }
+    Ok(shown)
+}
+
+/// What a release holds under a field of its door, as text: what is written
+/// there, or the names of the playlists it stands in. One set aside is not
+/// said: that the release was once in it is the playlist's history, not what
+/// the release goes out under.
+pub fn holds(
+    conn: &Connection,
+    release: &release::Release,
+    field: &ReleaseField,
+) -> Result<String> {
+    if !field.is_playlists() {
+        return Ok(stored(&release.meta, &field.key));
+    }
+    let mut standing = crate::playlist::of_release(conn, &release.id)?;
+    standing.retain(|one| !one.aside);
+    Ok(crate::playlist::said(&standing))
+}
+
+/// A release as it is told outside the window - to an agent, a script, a
+/// plugin - with the names of the playlists it stands in among its words,
+/// under `playlists`. They are rows of the playlists (ADR 0146), and a reader
+/// of one answer has nowhere else to read them.
+pub fn tell(release: &mut release::Release, names: Option<&Vec<String>>) {
+    if let Some(names) = names {
+        release
+            .meta
+            .insert("playlists".into(), Value::from(names.clone()));
+    }
+}
+
+/// The names a proposed field of playlists says, settled against the space's
+/// own: written the way the playlists are called, and the ones that are none
+/// of them handed back. A field whose every name is unknown says nothing, and
+/// leaves `words` - written, it would take the release out of every playlist
+/// it stands in. One said empty is clearing the field, and stays.
+pub fn settle_playlists(
+    conn: &Connection,
+    profile_id: &str,
+    declared: &[ReleaseField],
+    words: &mut Map<String, Value>,
+) -> Result<Vec<String>> {
+    let mut unknown = Vec::new();
+    for field in declared.iter().filter(|field| field.is_playlists()) {
+        let Some(said) = words.get(&field.key) else {
+            continue;
+        };
+        let (named, strange) =
+            crate::playlist::read(&crate::playlist::kept(conn, profile_id)?, said);
+        if named.is_empty() && !strange.is_empty() {
+            words.remove(&field.key);
+        } else {
+            words.insert(
+                field.key.clone(),
+                Value::String(crate::playlist::said(&named)),
+            );
+        }
+        unknown.extend(strange);
+    }
+    Ok(unknown)
 }
 
 /// Where a release stands, as far as the tails of its fields are concerned:
@@ -464,31 +530,43 @@ pub fn generate(conn: &Connection, release_id: &str) -> Result<Generated> {
 /// The owner's ways of singing, for the workspace a work is in: what a public
 /// text made from a sung one is cleaned by.
 fn sung_forms_of(conn: &Connection, work_id: &str) -> Result<Vec<crate::register::Sung>> {
-    let profile_id: String = conn.query_row(
+    crate::register::sung_forms(conn, &profile_of(conn, work_id)?)
+}
+
+/// The space a work is in.
+fn profile_of(conn: &Connection, work_id: &str) -> Result<String> {
+    Ok(conn.query_row(
         "SELECT profile_id FROM work WHERE id = ?1",
         rusqlite::params![work_id],
         |row| row.get(0),
-    )?;
-    crate::register::sung_forms(conn, &profile_id)
+    )?)
 }
 
 /// A proposal of what a release goes out under, as the public reads it: an
 /// answer or an agent that quoted the lyric quoted it with the singer's
 /// marks, and those come off before a person sees what would be written
-/// (ADR 0053). Any other proposal is returned as it is.
+/// (ADR 0053). Its playlists are named the way the space calls them, the
+/// names of none said beside (ADR 0146). Any other proposal is returned as it
+/// is.
 pub fn public(conn: &Connection, proposal: Proposal) -> Result<Proposal> {
     let Proposal::Release {
         release_id,
-        fields,
+        mut fields,
         unknown,
+        mut unknown_playlists,
         slot,
     } = proposal
     else {
         return Ok(proposal);
     };
-    let release =
-        release::get(conn, &release_id)?.ok_or_else(|| Error::not_found("release", &release_id))?;
-    let forms = sung_forms_of(conn, &release.work_id)?;
+    let (release, declared) = definition(conn, &release_id)?;
+    let profile_id = profile_of(conn, &release.work_id)?;
+    for name in settle_playlists(conn, &profile_id, &declared, &mut fields)? {
+        if !unknown_playlists.contains(&name) {
+            unknown_playlists.push(name);
+        }
+    }
+    let forms = crate::register::sung_forms(conn, &profile_id)?;
     let fields = fields
         .into_iter()
         .map(|(key, value)| match value {
@@ -500,6 +578,7 @@ pub fn public(conn: &Connection, proposal: Proposal) -> Result<Proposal> {
         release_id,
         fields,
         unknown,
+        unknown_playlists,
         slot,
     })
 }
@@ -515,7 +594,9 @@ pub fn public(conn: &Connection, proposal: Proposal) -> Result<Proposal> {
 pub fn tidy(rendered: &str, field: &ReleaseField) -> String {
     match field.field_type {
         ReleaseFieldType::Line => rendered.split_whitespace().collect::<Vec<_>>().join(" "),
-        ReleaseFieldType::Text => rendered.trim().to_owned(),
+        // Names are settled against the space's playlists, which know where
+        // one ends (`settle_playlists`): a comma may be a part of it.
+        ReleaseFieldType::Text | ReleaseFieldType::Playlists => rendered.trim().to_owned(),
         ReleaseFieldType::Tags => {
             let mut kept: Vec<String> = Vec::new();
             for tag in rendered.split(',') {
@@ -571,18 +652,18 @@ pub fn sheet(conn: &Connection, release_id: &str) -> Result<String> {
         (None, None) => "not planned for a day yet".to_owned(),
     };
     let mut out = format!("The release: {door}, {when}.\n");
-    let written = defined
-        .iter()
-        .any(|field| !stored(&release.meta, &field.key).trim().is_empty());
-    if written {
+    let mut standing = Vec::with_capacity(defined.len());
+    for field in &defined {
+        standing.push((field, holds(conn, &release, field)?));
+    }
+    if standing.iter().any(|(_, value)| !value.trim().is_empty()) {
         out.push_str(
             "\nWhat the fields hold now is an earlier take, not a draft to polish: \
              the author asks for another one. It is shown so that nothing of it comes \
              back.\n",
         );
     }
-    for field in &defined {
-        let value = stored(&release.meta, &field.key);
+    for (field, value) in standing {
         if value.trim().is_empty() {
             out.push_str(&format!("\n{} (`{}`): (empty)", field.label, field.key));
         } else {
@@ -646,7 +727,8 @@ pub fn pending(conn: &Connection, release_id: &str) -> Result<Vec<ReleaseProposa
         .query_map(rusqlite::params![release_id], |row| row.get(0))?
         .collect::<rusqlite::Result<_>>()?;
     let current = fields(conn, release_id)?;
-    let (release, _) = definition(conn, release_id)?;
+    let (release, declared) = definition(conn, release_id)?;
+    let profile_id = profile_of(conn, &release.work_id)?;
     let at = crate::time::now();
     let mut found = Vec::new();
     for id in ids {
@@ -678,6 +760,8 @@ pub fn pending(conn: &Connection, release_id: &str) -> Result<Vec<ReleaseProposa
             Standing::of(&release, &at),
             &mut kept,
         )?;
+        // A playlist renamed since is the playlist it named.
+        settle_playlists(conn, &profile_id, &declared, &mut kept)?;
         let changes: Vec<ProposedField> = current
             .iter()
             .filter(|field| !filled.contains(&field.key))
@@ -781,14 +865,13 @@ pub fn history(conn: &Connection, release_id: &str, limit: usize) -> Result<Stri
         else {
             continue;
         };
-        let written: Vec<String> = door
-            .fields
-            .iter()
-            .filter_map(|field| {
-                let value = stored(&earlier.meta, &field.key);
-                (!value.trim().is_empty()).then(|| format!("{}:\n{}", field.label, value.trim()))
-            })
-            .collect();
+        let mut written: Vec<String> = Vec::new();
+        for field in &door.fields {
+            let value = holds(conn, &earlier, field)?;
+            if !value.trim().is_empty() {
+                written.push(format!("{}:\n{}", field.label, value.trim()));
+            }
+        }
         if written.is_empty() {
             continue;
         }
@@ -952,6 +1035,7 @@ mod tests {
             release_id: release_id.to_owned(),
             fields: fields.as_object().cloned().unwrap(),
             unknown: Vec::new(),
+            unknown_playlists: Vec::new(),
             slot: None,
         };
         let mut meta = Map::new();
@@ -1185,7 +1269,7 @@ mod tests {
         let keys: Vec<&str> = fields.iter().map(|f| f.key.as_str()).collect();
         assert_eq!(
             keys,
-            vec!["title", "description", "tags", "pinned"],
+            vec!["title", "description", "tags", "playlists", "pinned"],
             "a video's release is asked for what it goes out as, in the profile's order"
         );
     }
@@ -1343,7 +1427,7 @@ mod tests {
             empty,
             Fullness {
                 written: 0,
-                total: 4
+                total: 5
             }
         );
         assert!(!empty.complete());
@@ -1365,7 +1449,7 @@ mod tests {
             after,
             Fullness {
                 written: 2,
-                total: 4
+                total: 5
             },
             "the two templated fields are written; the ones typed by hand are not"
         );

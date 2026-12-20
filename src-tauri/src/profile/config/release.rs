@@ -297,7 +297,17 @@ pub enum ReleaseFieldType {
     /// A list of words, kept as text with a comma between them — the form
     /// every platform's box takes, and the form that survives a copy.
     Tags,
+    /// The playlists of the space it stands in (v0.251, ADR 0146): chosen
+    /// among them, and kept as rows of theirs rather than as text of the
+    /// release. Where it is said as text - to the assistant, to a script -
+    /// it is their names with a comma between.
+    Playlists,
 }
+
+/// The key a release's playlists and the channel's section of them shipped
+/// under, when they were still text: what a document older than format 5 is
+/// read by.
+pub(super) const PLAYLISTS: &str = "playlists";
 
 impl ReleaseField {
     pub fn new(key: &str, label: &str, field_type: ReleaseFieldType) -> Self {
@@ -312,6 +322,12 @@ impl ReleaseField {
             premiere: None,
             required: None,
         }
+    }
+
+    /// Whether the field is the playlists a release stands in, kept as rows of
+    /// theirs rather than under its key in the release's words.
+    pub fn is_playlists(&self) -> bool {
+        self.field_type == ReleaseFieldType::Playlists
     }
 
     /// Whether a release cannot go out with this field empty.

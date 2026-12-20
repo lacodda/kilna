@@ -486,6 +486,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0078_release_availability.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 79,
+        name: "playlists",
+        sql: include_str!("../../migrations/0079_playlists.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what
@@ -739,6 +745,96 @@ mod tests {
         assert_eq!(at("chosen").as_deref(), Some("2026-02-03T00:00:00.000Z"));
         assert_eq!(at("found").as_deref(), Some("2026-02-04T00:00:00.000Z"));
         assert_eq!(at("set-aside"), None);
+    }
+
+    /// Playlists kept as text before 0079 come over as rows (ADR 0146): the
+    /// names the channel's card lists, with their headings, and the names the
+    /// releases say - one playlist whether or not its sign is there, whole
+    /// when it has a comma, set aside when the card does not list it.
+    #[test]
+    fn playlists_said_in_text_become_rows_in_order() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        for migration in MIGRATIONS.iter().filter(|one| one.version < 79) {
+            step(&mut conn, migration).unwrap();
+        }
+        crate::device::ensure(&conn).unwrap();
+        conn.execute_batch(
+            r#"INSERT INTO profile (id, key, name, config, is_active, created_at, updated_at)
+                 VALUES ('p', 'track-channel', 'Lists', '{}', 1, 't0', 't0'),
+                        ('q', 'podcast', 'Rules', '{}', 0, 't0', 't0');
+               INSERT INTO note (id, profile_id, kind, title, body, created_at, updated_at)
+                 VALUES ('card', 'p', 'channel', 'Lists', '', 't0', 't0'),
+                        ('card-q', 'q', 'channel', 'Rules', '', 't0', 't0');
+               INSERT INTO canon_fact (id, profile_id, note_id, section, body, data, position, created_at, updated_at)
+                 VALUES ('f1', 'p', 'card', 'playlists', 'Night Roads · Rain, Wind & Snow', '{"slot": "Places"}', 0, 't0', 't0'),
+                        ('f2', 'p', 'card', 'playlists', '☕ Deep Work', '{"slot": "One a track"}', 1, 't0', 't0'),
+                        ('f3', 'p', 'card', 'playlists', 'Focus · Sleep', '{"slot": "Uses (one or two)"}', 2, 't0', 't0'),
+                        ('f4', 'q', 'card-q', 'playlists', 'for the drive home', '{"slot": "Night Roads"}', 0, 't0', 't0');
+               INSERT INTO work (id, profile_id, kind, title, status, meta, created_at, updated_at)
+                 SELECT value, 'p', 'track', value, 'draft', '{}', 't0', 't0'
+                   FROM json_each('["a", "b", "c"]');
+               INSERT INTO release (id, work_id, kind, status, scheduled_at, meta, created_at, updated_at)
+                 VALUES ('ra', 'a', 'youtube', 'planned', '2027-02-01', '{"title": "A", "playlists": "Rain, Wind & Snow, 🌌 Night Roads"}', 't0', 't0'),
+                        ('rb', 'b', 'youtube', 'planned', '2027-01-01', '{"playlists": ["Night Roads", "Old Days"]}', 't0', 't0'),
+                        ('rc', 'c', 'youtube', 'planned', NULL, '{"playlists": ""}', 't0', 't0');"#,
+        )
+        .unwrap();
+
+        apply(&mut conn).unwrap();
+
+        let rows = |sql: &str| -> Vec<String> {
+            conn.prepare(sql)
+                .unwrap()
+                .query_map([], |row| row.get(0))
+                .unwrap()
+                .collect::<rusqlite::Result<_>>()
+                .unwrap()
+        };
+        assert_eq!(
+            rows(
+                "SELECT title || '|' || coalesce(topic, '-') || '|' || coalesce(rule, '-') || '|' || aside
+                   FROM playlist WHERE profile_id = 'p' ORDER BY position"
+            ),
+            [
+                "Night Roads|Places|-|0",
+                "Rain, Wind & Snow|Places|-|0",
+                "Focus|Uses (one or two)|-|0",
+                "Sleep|Uses (one or two)|-|0",
+                "Old Days|-|-|1",
+            ]
+        );
+        assert_eq!(
+            rows("SELECT title || '|' || rule FROM playlist WHERE profile_id = 'q'"),
+            ["Night Roads|for the drive home"],
+            "a card with no list names one playlist a line, and what goes in it"
+        );
+        assert_eq!(
+            rows(
+                "SELECT p.title || '|' || i.position || '|' || i.release_id
+                   FROM playlist_item i JOIN playlist p ON p.id = i.playlist_id
+                  ORDER BY p.position, i.position"
+            ),
+            [
+                "Night Roads|0|rb",
+                "Night Roads|1|ra",
+                "Rain, Wind & Snow|0|ra",
+                "Old Days|0|rb",
+            ]
+        );
+        assert_eq!(
+            rows("SELECT meta FROM release ORDER BY id"),
+            [r#"{"title":"A"}"#, "{}", "{}"]
+        );
+        // A heading that holds a rule, and a line that is one, stay facts.
+        assert_eq!(
+            rows("SELECT body || '|' || data FROM canon_fact ORDER BY position, id"),
+            ["☕ Deep Work|{}", "Uses (one or two)|{}"]
+        );
+        assert_eq!(
+            rows("SELECT name FROM sqlite_temp_master"),
+            Vec::<String>::new(),
+            "nothing of the migration's own is left"
+        );
     }
 
     #[test]

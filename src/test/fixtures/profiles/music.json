@@ -474,7 +474,7 @@
         "role": "style"
       }
     ],
-    "format": 4,
+    "format": 5,
     "marks": [
       {
         "colour": "warn",
@@ -4669,6 +4669,14 @@
                 "type": "tags"
               },
               {
+                "key": "playlists",
+                "label": {
+                  "en": "Playlists",
+                  "ru": "Плейлисты"
+                },
+                "type": "playlists"
+              },
+              {
                 "hint": {
                   "en": "The comment left under it, pinned to the top.",
                   "ru": "Комментарий под видео, закреплённый сверху."
@@ -5001,6 +5009,14 @@
                   "ru": "Теги"
                 },
                 "type": "tags"
+              },
+              {
+                "key": "playlists",
+                "label": {
+                  "en": "Playlists",
+                  "ru": "Плейлисты"
+                },
+                "type": "playlists"
               },
               {
                 "hint": {

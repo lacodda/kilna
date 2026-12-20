@@ -99,6 +99,12 @@ work_id?: string | null, variant?: string | null, } | { "kind": "cardPrompt", no
  */
 unknown?: Array<string>, 
 /**
+ * Names the answer gave for playlists that are none of the space's
+ * (v0.251): said, since a release is put only where there is a
+ * playlist to put it in.
+ */
+unknown_playlists?: Array<string>, 
+/**
  * When it goes out, booked otherwise than it stands - its day, its
  * hour, whose clock the hour is on (v0.250). One thing to keep,
  * named [`SLOT`] beside the fields.

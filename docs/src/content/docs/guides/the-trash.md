@@ -4,9 +4,9 @@ description: How deleting works in kilna — the undo in the message, the Trash 
 ---
 
 Nothing in kilna is lost by pressing a button. Deleting a work, a version, a
-score, a release, a note, a scene, a stretch of a short, a comment, a style or
-a collection moves it to the **Trash**, where it waits until you decide
-otherwise.
+score, a release, a note, a scene, a stretch of a short, a comment, a style, a
+collection or a playlist moves it to the **Trash**, where it waits until you
+decide otherwise.
 
 That is why kilna never asks _are you sure_. A confirmation dialog charges a
 click every time to protect against the rare mistake; an undo charges a click

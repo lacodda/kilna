@@ -102,7 +102,7 @@ pub fn clone_work_minted(
                 role: Some(source_link.role.clone()),
                 source_version_id: source_link.source_version_id.clone(),
             },
-            drawn(&minted, &format!("link/{}", source_link.id)),
+            minted.drawn(&format!("link/{}", source_link.id)),
         )?;
     }
 
@@ -127,7 +127,7 @@ pub fn clone_work_minted(
                 framing: original.framing,
                 staging: Some(original.staging),
             },
-            drawn(&minted, &format!("scene/{}", original.id)),
+            minted.drawn(&format!("scene/{}", original.id)),
         )?;
 
         // Every candidate, not only the chosen one: choosing between them is
@@ -140,7 +140,7 @@ pub fn clone_work_minted(
                 &held,
                 &source.profile_id,
                 &made.id,
-                drawn(&minted, &format!("frame/{}", held.id)),
+                minted.drawn(&format!("frame/{}", held.id)),
             )?;
             materials += 1;
         }
@@ -151,17 +151,6 @@ pub fn clone_work_minted(
         scenes: scenes.len(),
         materials,
     })
-}
-
-/// The id and moment of a row the clone makes, drawn from the new work's:
-/// `what` says which row of the source it copies.
-fn drawn(work: &Minted, what: &str) -> Minted {
-    let seed = uuid::Uuid::parse_str(work.id())
-        .unwrap_or_else(|_| uuid::Uuid::new_v5(&uuid::Uuid::NAMESPACE_OID, work.id().as_bytes()));
-    Minted::of(
-        uuid::Uuid::new_v5(&seed, what.as_bytes()).to_string(),
-        work.at(),
-    )
 }
 
 #[cfg(test)]

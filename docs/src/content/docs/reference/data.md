@@ -324,6 +324,10 @@ scene, and the toast after **Bring in** counts it. A scene's built frame and
 its staging (what its shot is of, its disc, its ground) travel with it. See
 [ADR 0093](https://github.com/lacodda/kilna/blob/main/docs/adr/0093-a-frame-says-none-a-scene-stages-itself-a-parcel-names-its-bricks.md).
 
+Since v0.251 a parcel names the [playlists](/kilna/guides/playlists/) its
+release is in. The space it lands in puts the release in the ones it has by
+those names, and the toast counts those it has not: none is made for it.
+
 Since v0.203 the cover and the frame travel too, and their bricks - the
 style, the lettering, the layers, the movements of the loop - are found the
 same way. A brick found under a type this craft draws in another form than

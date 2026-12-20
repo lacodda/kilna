@@ -697,9 +697,11 @@ plan and a report first, `--apply` to write, a copy of the space kept first.
 `kilna --import-channel <dir> --space <name>` (v0.154) brings a channel's
 folder from a previous system into a space made from the *Music channel*
 profile. The README's `##` sections go to the passport by the words of their
-headings - playlists, the literary register as the voice, artists, what
-covers must not show as bans, the rest as identity slots named after their
-headings - and a section that states a rule is listed in the report to be
+headings - the literary register as the voice, artists, what covers must not
+show as bans, the rest as identity slots named after their headings - the
+playlists it lists become the space's [playlists](/kilna/guides/playlists/)
+under their headings, with each track put in the ones its pack names (v0.251),
+and a section that states a rule is listed in the report to be
 written as a [quota](/kilna/guides/the-canon/#quotas-and-banks): a rule in
 prose is not one a machine can measure. The register of repeats' stop-list
 table becomes terms looked for in pictures, with their rule as the note. The

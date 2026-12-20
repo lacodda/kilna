@@ -1347,7 +1347,10 @@ pub fn compose_for_release(
             &crate::release_meta::history(conn, release_id, crate::release_meta::HISTORY)?,
         )
         .replace("{release}", &crate::release_meta::sheet(conn, release_id)?);
-    prompt.push_str(&super::proposal::release_instruction(&door.fields));
+    prompt.push_str(&super::proposal::release_instruction(
+        &door.fields,
+        &crate::playlist::kept(conn, &work.profile_id)?,
+    ));
     let prompt = super::waiting::instruct(&prompt);
 
     Ok((

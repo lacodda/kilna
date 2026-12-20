@@ -35,7 +35,17 @@ describe('the way to add to a section', () => {
   it('is worded for every shape that holds facts', async () => {
     const en = (await import('@/i18n/locales/en.json')).default
     const ru = (await import('@/i18n/locales/ru.json')).default
-    const shapes = ['facts', 'slots', 'details', 'palette', 'marks', 'styles', 'bans', 'branding']
+    const shapes = [
+      'facts',
+      'slots',
+      'details',
+      'palette',
+      'marks',
+      'styles',
+      'bans',
+      'branding',
+      'playlists',
+    ]
     for (const shape of shapes) {
       expect([shape, shape in en.canon.add, shape in ru.canon.add]).toEqual([shape, true, true])
     }

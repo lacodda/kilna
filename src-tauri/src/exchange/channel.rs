@@ -32,6 +32,13 @@ pub struct PassportFact {
     pub slot: Option<String>,
 }
 
+/// A playlist the README names, under the heading it is listed under.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct PlannedPlaylist {
+    pub title: String,
+    pub topic: Option<String>,
+}
+
 /// A track to make or to fill: its plan and what its pack says.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct Track {
@@ -76,6 +83,8 @@ pub struct BankItem {
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct Plan {
     pub facts: Vec<PassportFact>,
+    /// The channel's playlists, for the space's own table of them (v0.251).
+    pub playlists: Vec<PlannedPlaylist>,
     /// The README's sections that state rules - to be written as quotas by
     /// a person: a rule in prose is not a predicate a machine can read.
     pub rules: Vec<String>,
@@ -144,14 +153,51 @@ fn statements(text: &str) -> Vec<String> {
         .collect()
 }
 
+/// The playlists a block of words lists - one a bullet, or several on a line
+/// with a ` · ` between - and what it says about them in prose.
+fn listed(text: &str) -> (Vec<String>, String) {
+    let mut names = Vec::new();
+    let mut prose = String::new();
+    for line in text.lines() {
+        let bullet = line.trim_start().starts_with(['-', '*', '•']);
+        for said in statements(line) {
+            if said.ends_with('.') || !(bullet || said.contains(" · ")) {
+                prose.push_str(&format!("{said}\n"));
+            } else {
+                names.extend(
+                    said.split(" · ")
+                        .map(str::trim)
+                        .filter(|name| !name.is_empty())
+                        .map(str::to_owned),
+                );
+            }
+        }
+    }
+    (names, prose)
+}
+
 /// The passport facts of the README: a section's words under the section
-/// its heading names - an identity's as named slots, a playlist group's as
-/// its slot - and the parts of a section by their own headings.
+/// its heading names - an identity's as named slots - and the parts of a
+/// section by their own headings. The playlists it lists are the space's own
+/// (v0.251), and only what is said about them stays in the passport.
 fn passport(readme: &[Section], plan: &mut Plan) {
-    let mut push = |section: &str, slot: Option<String>, text: &str| {
+    let mut push = |section: &str, slot: Option<String>, text: &str, topic: Option<&str>| {
+        let prose;
+        let text = if section == "playlists" {
+            let (names, rest) = listed(text);
+            plan.playlists
+                .extend(names.into_iter().map(|title| PlannedPlaylist {
+                    title,
+                    topic: topic.map(str::to_owned),
+                }));
+            prose = rest;
+            &prose
+        } else {
+            text
+        };
         for body in statements(text) {
             let slot = match section {
-                "identity" | "playlists" => slot.clone().or_else(|| Some("-".into())),
+                "identity" => slot.clone().or_else(|| Some("-".into())),
                 _ => None,
             };
             plan.facts.push(PassportFact {
@@ -167,11 +213,11 @@ fn passport(readme: &[Section], plan: &mut Plan) {
             plan.rules.push(section.heading.clone());
         }
         let target = section_for(&section.heading);
-        push(target, Some(section.heading.clone()), &section.body);
+        push(target, Some(section.heading.clone()), &section.body, None);
         for (heading, body) in &section.parts {
             let part = section_for(heading);
             let target = if part == "identity" { target } else { part };
-            push(target, Some(heading.clone()), body);
+            push(target, Some(heading.clone()), body, Some(heading));
         }
     }
 }
@@ -570,6 +616,7 @@ pub fn cooldown_of(text: &str) -> Option<u64> {
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct Applied {
     pub facts: usize,
+    pub playlists: usize,
     pub terms: usize,
     pub traditions: usize,
     pub collections: usize,
@@ -628,6 +675,20 @@ pub fn apply_with(conn: &Connection, plan: &Plan, media: Option<&Path>) -> Resul
                 },
             )?;
             done.facts += 1;
+        }
+        // The README's playlists, then the ones only a track names: what the
+        // plan says of a track is not lost for the README leaving it out.
+        for one in &plan.playlists {
+            done.playlists += usize::from(keep_playlist(tx, &profile_id, &one.title, &one.topic)?);
+        }
+        for track in plan.months.iter().flat_map(|month| &month.tracks) {
+            let Some(said) = track.release.get("playlists") else {
+                continue;
+            };
+            let known = crate::playlist::list(tx, &profile_id)?;
+            for name in crate::playlist::read(&known, said).1 {
+                done.playlists += usize::from(keep_playlist(tx, &profile_id, &name, &None)?);
+            }
         }
         for (word, rule) in &plan.terms {
             if crate::register::find_word(tx, &profile_id, word, None)?.is_some() {
@@ -905,6 +966,31 @@ pub fn apply_with(conn: &Connection, plan: &Plan, media: Option<&Path>) -> Resul
     })
 }
 
+/// Make a playlist the channel names, unless the space has it: whether it was
+/// made.
+fn keep_playlist(
+    conn: &Connection,
+    profile_id: &str,
+    title: &str,
+    topic: &Option<String>,
+) -> Result<bool> {
+    // Dashes standing for "none" in a table's cell are no name.
+    if !title.chars().any(char::is_alphanumeric)
+        || crate::playlist::find(conn, profile_id, title)?.is_some()
+    {
+        return Ok(false);
+    }
+    crate::actions::playlist::create(
+        conn,
+        crate::playlist::NewPlaylist {
+            title: title.to_owned(),
+            topic: topic.clone(),
+            ..crate::playlist::NewPlaylist::default()
+        },
+    )?;
+    Ok(true)
+}
+
 /// A formula as its tradition and genre: `Ossetian x Industrial Techno`,
 /// `India × Electronica`; one with no cross is a genre alone.
 fn split_formula(formula: &str) -> (Option<String>, String) {
@@ -1126,8 +1212,9 @@ fn report(dir: &Path, space: &str, plan: &Plan, applied: Option<&Applied>) -> Re
     let mut page = format!("# A channel brought into {space}\n\n");
     let _ = writeln!(
         page,
-        "- passport facts: {}\n- rules to write as quotas: {}\n- register terms: {}\n- bank items: {} (rest {} months)\n- months: {}\n- tracks: {tracks} ({packed} with a pack)\n- conflicts: {}\n",
+        "- passport facts: {}\n- playlists: {}\n- rules to write as quotas: {}\n- register terms: {}\n- bank items: {} (rest {} months)\n- months: {}\n- tracks: {tracks} ({packed} with a pack)\n- conflicts: {}\n",
         plan.facts.len(),
+        plan.playlists.len(),
         plan.rules.len(),
         plan.terms.len(),
         plan.traditions.len(),
@@ -1176,8 +1263,9 @@ fn report(dir: &Path, space: &str, plan: &Plan, applied: Option<&Applied>) -> Re
         Some(done) => {
             let _ = writeln!(
                 page,
-                "## Applied\n\nfacts {}, terms {}, bank items {}, collections {}, works {} ({} here before given what they lacked), releases {} ({} marked out on their day), archive works {}, files {}",
+                "## Applied\n\nfacts {}, playlists {}, terms {}, bank items {}, collections {}, works {} ({} here before given what they lacked), releases {} ({} marked out on their day), archive works {}, files {}",
                 done.facts,
+                done.playlists,
                 done.terms,
                 done.traditions,
                 done.collections,

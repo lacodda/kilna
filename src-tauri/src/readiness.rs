@@ -75,6 +75,8 @@ pub struct Facts<'a> {
     pub cover: bool,
     /// What is written about the release, by field key.
     pub meta: &'a Map<String, Value>,
+    /// It stands in a playlist the space keeps.
+    pub listed: bool,
 }
 
 /// Judge one release from the facts already in hand.
@@ -124,7 +126,11 @@ pub fn assess(config: &ProfileConfig, work_kind: &str, kind: &str, facts: &Facts
                 need: Need::Field {
                     key: field.key.clone(),
                 },
-                done: field.is_filled(facts.meta.get(&field.key)),
+                done: if field.is_playlists() {
+                    facts.listed
+                } else {
+                    field.is_filled(facts.meta.get(&field.key))
+                },
             });
         }
     }
@@ -261,6 +267,7 @@ mod tests {
                 scored,
                 cover: false,
                 meta: &meta,
+                listed: false,
             },
         )
     }
@@ -393,6 +400,7 @@ mod tests {
                 scored: true,
                 cover: false,
                 meta: &meta,
+                listed: false,
             },
         );
 
@@ -418,6 +426,7 @@ mod tests {
                 scored: true,
                 cover: true,
                 meta: written.as_object().unwrap(),
+                listed: false,
             },
         );
         assert!(full.ready, "{:?}", listed(&full));
@@ -440,6 +449,7 @@ mod tests {
                     scored: true,
                     cover: true,
                     meta: meta.as_object().unwrap(),
+                    listed: false,
                 },
             )
             .missing()

@@ -60,12 +60,22 @@ fn a_month_is_read_as_what_goes_out_with_its_file_and_moment() {
     );
     booked(&conn, "Lanterns - the clip", "2027-07-28", None);
     booked(&conn, "August - the clip", "2027-08-02", None);
+    for title in ["Clips", "Harbour songs"] {
+        crate::actions::playlist::create(
+            &conn,
+            crate::playlist::NewPlaylist {
+                title: title.into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    }
     crate::actions::release::update(
         &conn,
         &first,
         ReleasePatch {
             meta: Some(
-                json!({ "title": "Harbour (official video)", "playlists": ["Clips"] })
+                json!({ "title": "Harbour (official video)", "playlists": ["clips", "Harbour Songs"] })
                     .as_object()
                     .cloned()
                     .unwrap(),
@@ -89,7 +99,11 @@ fn a_month_is_read_as_what_goes_out_with_its_file_and_moment() {
     assert_eq!(item["offset"], "-04:00");
     assert_eq!(item["takes"], "video");
     assert_eq!(item["file"], "C:/nowhere/Harbour - the clip.mp4");
-    assert_eq!(item["release"]["meta"]["playlists"], json!(["Clips"]));
+    assert_eq!(
+        item["release"]["meta"]["playlists"],
+        json!(["Clips", "Harbour songs"]),
+        "named as the playlists are called, and as a list: a name may hold a comma"
+    );
     let title = item["fields"]
         .as_array()
         .unwrap()

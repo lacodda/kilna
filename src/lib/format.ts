@@ -177,6 +177,18 @@ export function formatMonthName(month: number, language = current()): string {
   return dates(language, { month: 'short' }).format(new Date(2001, month - 1, 1))
 }
 
+/** A day of any year, kept as `MM-DD`: "Dec 1", "1 дек."; anything else as it
+ *  came. */
+export function formatDayOfYear(value: string, language = current()): string {
+  const [, month, day] = /^(\d{2})-(\d{2})$/.exec(value) ?? []
+  // A leap year, so the 29th of February is a day of it.
+  return month === undefined || day === undefined
+    ? value
+    : dates(language, { day: 'numeric', month: 'short' }).format(
+        new Date(2024, Number(month) - 1, Number(day)),
+      )
+}
+
 /** A month as it is written down, `YYYY-MM`, said the same way; anything
  *  else as it came. */
 export function formatYearMonth(value: string, language = current()): string {

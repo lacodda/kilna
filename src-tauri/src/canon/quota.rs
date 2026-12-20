@@ -18,7 +18,7 @@ use serde_json::{Map, Value};
 use super::FactStatus;
 use super::fact::Fact;
 use crate::error::{Error, Result};
-use crate::profile::config::{ProfileConfig, ReleaseFieldType, SectionShape};
+use crate::profile::config::{ProfileConfig, ReleaseField, ReleaseFieldType, SectionShape};
 use crate::work::Work;
 
 /// The keys a rule's data may carry.
@@ -528,8 +528,12 @@ pub type Proposed = BTreeMap<String, Map<String, Value>>;
 /// The fields of a release a proposal plans, added to what it would write
 /// (v0.179) by the names a rule reads them under: `youtube.title`, and
 /// `playlists` alone where no text and no field of the work is called so.
+///
+/// `playlists` are the space's own, by which a field of them is read: a name
+/// may have a comma in it, and only they say where it ends.
 pub fn propose_release(
     config: &ProfileConfig,
+    playlists: &[crate::playlist::Playlist],
     kind: &str,
     door: &str,
     fields: &Map<String, Value>,
@@ -543,7 +547,12 @@ pub fn propose_release(
         let Some(value) = fields.get(&one.key) else {
             continue;
         };
-        let value = match of_release(Some(value), one.field_type) {
+        let said = if one.is_playlists() {
+            names_of(&crate::playlist::read(playlists, value).0)
+        } else {
+            of_release(Some(value), one.field_type)
+        };
+        let value = match said {
             Said::Text(text) => Value::String(text),
             Said::List(values) => serde_json::json!(values),
         };
@@ -1095,7 +1104,7 @@ fn said(
         };
         let release = crate::release::of_work(conn, &work.id)?;
         return Ok(Some(match release.filter(|release| release.kind == door) {
-            Some(release) => of_release(release.meta.get(key), one.field_type),
+            Some(release) => of_field(conn, &release, one)?,
             None => Said::Text(String::new()),
         }));
     }
@@ -1120,7 +1129,7 @@ fn said(
     {
         let release = crate::release::of_work(conn, &work.id)?;
         return Ok(Some(match release {
-            Some(release) => of_release(release.meta.get(field), one.field_type),
+            Some(release) => of_field(conn, &release, one)?,
             None => Said::Text(String::new()),
         }));
     }
@@ -1139,6 +1148,25 @@ pub fn values_of(
     Ok(said(conn, config, work, field)?
         .map(|said| distinct(&said.values()))
         .unwrap_or_default())
+}
+
+/// What a release says under `field`: its playlists each by its name (ADR
+/// 0146), the rest as it is kept.
+fn of_field(
+    conn: &Connection,
+    release: &crate::release::Release,
+    field: &ReleaseField,
+) -> Result<Said> {
+    if !field.is_playlists() {
+        return Ok(of_release(release.meta.get(&field.key), field.field_type));
+    }
+    let mut standing = crate::playlist::of_release(conn, &release.id)?;
+    standing.retain(|one| !one.aside);
+    Ok(names_of(&standing))
+}
+
+fn names_of(playlists: &[crate::playlist::Playlist]) -> Said {
+    Said::List(playlists.iter().map(|one| one.title.clone()).collect())
 }
 
 /// A release's field: a box of tags is a list however it is kept - a

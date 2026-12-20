@@ -386,7 +386,7 @@ goes out under, the text beneath it, the words it is found by:
 | --- | --- |
 | `key` | What the value is stored under, in the release's `meta`. Renaming the label never loses what was written; renaming the key does. |
 | `label` | The word above the box. |
-| `type` | `line` (a title), `text` (paragraphs) or `tags` (a list, kept as text with commas between). Absent is `line`. |
+| `type` | `line` (a title), `text` (paragraphs), `tags` (a list, kept as text with commas between) or, since v0.251, `playlists` - the [playlists](/kilna/guides/playlists/) of the space the release is in, ticked rather than typed. A door has one field of them at most, and neither `template` nor `limit` means anything on it. Absent is `line`. |
 | `template` | What the field is filled with when generated, in the placeholder language [below](#template-placeholders). Absent means the field is only ever typed by hand. |
 | `hint` | A line under the box saying what goes in it. |
 | `limit` | How many characters the destination accepts. Counted beside the box, never enforced — kilna is not the authority on what a platform takes this month. |
@@ -782,6 +782,7 @@ The shapes:
 | `bank` | An item of a pool used in turn (v0.151): its name as the words, and `group`, `attributes`, `cooldown_months`, `last_used_at`, `used_in` (`{work_id, title, date}`), `locked` and `note`. A prompt is handed the items free today. |
 | `styles` | A house style: a brick of the [style dictionary](/kilna/guides/styles/). |
 | `bans` | A statement of what must not appear. Read through the `cover` lens into the negative of a picture (a cover, a frame, a scene), through the `public` lens by what is said in public. Studio keeps the two apart: `bans` for texts, `picture_bans` for pictures, on the channel and on a character. |
+| `playlists` | The [playlists](/kilna/guides/playlists/) of the space, read from their own screen (v0.251); an entry is a rule for all of them. |
 | `relations` | Holds no facts: the card's relations to other cards, drawn on the card. |
 | `appearances` | Holds no facts: where the card appears, counted from the works it is the hero of, the scenes that point at it, the texts that name it, the covers that picture it and the works its facts cite. |
 

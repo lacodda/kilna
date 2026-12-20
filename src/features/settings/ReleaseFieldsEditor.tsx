@@ -71,23 +71,27 @@ export function ReleaseFieldsEditor({
                         {t(`editor.fieldType.${field.type}`)}
                       </span>
                       {/* No stepper: a limit is hundreds of characters, and
-                          nobody clicks their way there. */}
-                      <NumberField
-                        className="w-24"
-                        hideStepper
-                        min={1}
-                        step={1}
-                        value={field.limit ?? null}
-                        placeholder={t('editor.fieldLimit')}
-                        aria-label={t('editor.fieldLimit')}
-                        onValueChange={(limit) => {
-                          set(kindIndex, fieldIndex, {
-                            // Nothing typed is nobody counting, not a limit of
-                            // zero — which the profile refuses to save anyway.
-                            limit: limit === null ? null : Math.max(1, Math.trunc(limit)),
-                          })
-                        }}
-                      />
+                          nobody clicks their way there. Playlists are the
+                          space's own rather than text: they have neither a
+                          length nor a template to be written from. */}
+                      {field.type !== 'playlists' && (
+                        <NumberField
+                          className="w-24"
+                          hideStepper
+                          min={1}
+                          step={1}
+                          value={field.limit ?? null}
+                          placeholder={t('editor.fieldLimit')}
+                          aria-label={t('editor.fieldLimit')}
+                          onValueChange={(limit) => {
+                            set(kindIndex, fieldIndex, {
+                              // Nothing typed is nobody counting, not a limit of
+                              // zero — which the profile refuses to save anyway.
+                              limit: limit === null ? null : Math.max(1, Math.trunc(limit)),
+                            })
+                          }}
+                        />
+                      )}
                     </div>
                     <Field label={t('editor.fieldHintLabel')}>
                       <Input
@@ -104,22 +108,24 @@ export function ReleaseFieldsEditor({
                     {/* Labelled, as the actions editor labels its own template:
                         three unlabelled boxes stacked under a field are three
                         boxes nobody can tell apart once they are empty. */}
-                    <Field label={t('editor.fieldTemplateLabel')}>
-                      <Textarea
-                        value={field.template ?? ''}
-                        placeholder={t('editor.fieldTemplate')}
-                        aria-label={t('editor.fieldTemplateLabel')}
-                        autoResize
-                        maxRows={6}
-                        rows={2}
-                        className="font-mono text-xs"
-                        onChange={(event) =>
-                          set(kindIndex, fieldIndex, {
-                            template: event.target.value === '' ? null : event.target.value,
-                          })
-                        }
-                      />
-                    </Field>
+                    {field.type !== 'playlists' && (
+                      <Field label={t('editor.fieldTemplateLabel')}>
+                        <Textarea
+                          value={field.template ?? ''}
+                          placeholder={t('editor.fieldTemplate')}
+                          aria-label={t('editor.fieldTemplateLabel')}
+                          autoResize
+                          maxRows={6}
+                          rows={2}
+                          className="font-mono text-xs"
+                          onChange={(event) =>
+                            set(kindIndex, fieldIndex, {
+                              template: event.target.value === '' ? null : event.target.value,
+                            })
+                          }
+                        />
+                      </Field>
+                    )}
                   </li>
                 ))}
               </ul>

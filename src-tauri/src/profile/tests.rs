@@ -2547,6 +2547,62 @@ fn the_cover_ideas_of_one_hero_and_objects_follow_adr_0084() {
     assert!(method.contains("The frame is geometry"), "{method}");
 }
 
+/// A space stored before its doors asked for playlists (v0.251) has the field
+/// after the tags, and a door that has one of its own under another key gets
+/// no second.
+#[test]
+fn a_stored_space_is_asked_for_its_playlists_once() {
+    let conn = db::open_in_memory().unwrap();
+    seed(&conn, DEFAULT_KIND).unwrap();
+    let mut config: ProfileConfig = conn
+        .query_row(
+            "SELECT config FROM profile WHERE key = 'music'",
+            [],
+            |row| row.get::<_, String>(0),
+        )
+        .map(|raw| serde_json::from_str(&raw).unwrap())
+        .unwrap();
+    for kind in &mut config.work_kinds {
+        for door in &mut kind.release_kinds {
+            if kind.key == "audio" {
+                for field in &mut door.fields {
+                    if field.is_playlists() {
+                        field.key = "lists".into();
+                    }
+                }
+            } else {
+                door.fields.retain(|field| !field.is_playlists());
+            }
+        }
+    }
+    conn.execute(
+        "UPDATE profile SET config = ?1 WHERE key = 'music'",
+        params![serde_json::to_string(&config).unwrap()],
+    )
+    .unwrap();
+    conn.execute("DELETE FROM shipped_entry", []).unwrap();
+
+    seed(&conn, DEFAULT_KIND).unwrap();
+
+    let config = active(&conn).unwrap().unwrap().config;
+    let of_playlists = |kind: &str| -> Vec<(String, String)> {
+        let vocabulary = config.vocabulary(kind);
+        let door = vocabulary
+            .release_kinds
+            .iter()
+            .find(|door| door.key == "youtube")
+            .unwrap();
+        door.fields
+            .windows(2)
+            .filter(|pair| pair[1].is_playlists())
+            .map(|pair| (pair[0].key.clone(), pair[1].key.clone()))
+            .collect()
+    };
+    let pair = |after: &str, key: &str| vec![(after.to_owned(), key.to_owned())];
+    assert_eq!(of_playlists("video"), pair("tags", "playlists"));
+    assert_eq!(of_playlists("audio"), pair("tags", "lists"));
+}
+
 /// A workspace stored at v0.100.1: the audio track's titles for later
 /// arrive after its title, the title's limit as it shipped wrong follows,
 /// a limit the owner typed stays; the channel's pools arrive after its

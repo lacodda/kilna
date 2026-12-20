@@ -203,9 +203,19 @@ fn a_channel_is_planned_and_applied_once() {
             .iter()
             .any(|f| f.section == "bans" && f.body == "Neon signs")
     );
-    assert!(planned.facts.iter().any(|f| f.section == "playlists"
-        && f.body == "Coastlines"
-        && f.slot.as_deref() == Some("Regions")));
+    let listed: Vec<(&str, Option<&str>)> = planned
+        .playlists
+        .iter()
+        .map(|one| (one.title.as_str(), one.topic.as_deref()))
+        .collect();
+    assert_eq!(
+        listed,
+        [
+            ("Night Roads", Some("Regions")),
+            ("Coastlines", Some("Regions"))
+        ]
+    );
+    assert!(planned.facts.iter().all(|f| f.section != "playlists"));
     assert!(planned.facts.iter().any(|f| f.section == "voice"));
     let low_tide = &planned.months[0].tracks[0];
     assert_eq!(low_tide.fields["tradition"], json!("Galician (gaita)"));
@@ -230,6 +240,17 @@ fn a_channel_is_planned_and_applied_once() {
         "the packed track is booked; the other is planned"
     );
     assert_eq!(done.terms, 2);
+    assert_eq!(done.playlists, 2);
+    let held: Vec<(String, usize)> = crate::playlist::views(&conn, &profile_id)
+        .unwrap()
+        .into_iter()
+        .map(|one| (one.playlist.title, one.items.len()))
+        .collect();
+    assert_eq!(
+        held,
+        [("Night Roads".to_owned(), 1), ("Coastlines".to_owned(), 1)],
+        "the booked track stands in both its pack names"
+    );
     assert_eq!(done.traditions, 3, "two of the tables and one only taken");
 
     let works = crate::score::catalogue(&conn, &profile_id).unwrap();
@@ -259,8 +280,14 @@ fn a_channel_is_planned_and_applied_once() {
     assert!(again.months[0].tracks.iter().all(|t| t.existing.is_some()));
     let twice = apply(&conn, &again).unwrap();
     assert_eq!(
-        (twice.works, twice.facts, twice.terms, twice.traditions),
-        (0, 0, 0, 0)
+        (
+            twice.works,
+            twice.facts,
+            twice.terms,
+            twice.traditions,
+            twice.playlists
+        ),
+        (0, 0, 0, 0, 0)
     );
 }
 

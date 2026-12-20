@@ -13,7 +13,7 @@ import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
-import { fillable, over, replacements, written, type Replacement } from '@/lib/releaseFields'
+import { asked, fillable, over, replacements, written, type Replacement } from '@/lib/releaseFields'
 import { labelOf, say as sayLabel, useVocabulary } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SaveState, useSaveStatus } from '@/components/ui/save-state'
 import { Textarea } from '@/components/ui/textarea'
+import { ReleasePlaylists } from '@/features/playlists/ReleasePlaylists'
 import { ReleaseMetaButton } from '@/features/work/tabs/releases/ReleaseMetaButton'
 import { useReleaseMeta } from '@/features/work/tabs/releases/releaseMeta'
 
@@ -59,6 +60,8 @@ export function ReleaseFields({ release }: Props) {
   const [proposal, setProposal] = useState<Replacement[] | null>(null)
 
   const fields = useQuery(queries.releaseFields(release.id))
+  // Which playlists there are to go in: with none, the field is no gap.
+  const playlists = useQuery(queries.playlists())
 
   // What a field written or generated changes: the boxes here, and the
   // release's own list where they are read as a whole.
@@ -140,7 +143,7 @@ export function ReleaseFields({ release }: Props) {
     )
   }
 
-  const count = written(data)
+  const count = written(asked(data, playlists.data ?? []))
   const busy = generate.isPending || preview.isPending || replace.isPending
 
   return (
@@ -202,6 +205,7 @@ export function ReleaseFields({ release }: Props) {
         <ReleaseFieldBox
           key={field.key}
           id={releaseFieldId(release.id, field.key)}
+          releaseId={release.id}
           field={field}
           proposed={proposal?.find((change) => change.key === field.key)?.after ?? null}
           onSave={(value) => {
@@ -223,6 +227,7 @@ export function releaseFieldId(releaseId: string, key: string): string {
 interface BoxProps {
   /** The box's own id, so the release's checklist can take a person to it. */
   id: string
+  releaseId: string
   field: ReleaseFieldValue
   /** What the work would write here, while that is being looked at. */
   proposed: string | null
@@ -242,7 +247,7 @@ const FOLDED_LETTERS = 400
  * changes underneath - a generation landed - the box takes the new text,
  * because that is what the person just asked for.
  */
-function ReleaseFieldBox({ id, field, proposed, onSave }: BoxProps) {
+function ReleaseFieldBox({ id, releaseId, field, proposed, onSave }: BoxProps) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState(field.value)
   const [syncedTo, setSyncedTo] = useState(field.value)
@@ -321,7 +326,9 @@ function ReleaseFieldBox({ id, field, proposed, onSave }: BoxProps) {
         />
       </div>
 
-      {field.type === 'line' || field.type === 'tags' ? (
+      {field.type === 'playlists' ? (
+        <ReleasePlaylists releaseId={releaseId} label={label} id={id} />
+      ) : field.type === 'line' || field.type === 'tags' ? (
         <Input {...shared} />
       ) : (
         <>

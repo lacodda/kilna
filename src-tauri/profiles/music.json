@@ -320,6 +320,14 @@
                 }
               },
               {
+                "key": "playlists",
+                "label": {
+                  "en": "Playlists",
+                  "ru": "Плейлисты"
+                },
+                "type": "playlists"
+              },
+              {
                 "key": "pinned",
                 "label": {
                   "en": "Pinned comment",
@@ -628,6 +636,14 @@
                   "en": "Comma separated.",
                   "ru": "Через запятую."
                 }
+              },
+              {
+                "key": "playlists",
+                "label": {
+                  "en": "Playlists",
+                  "ru": "Плейлисты"
+                },
+                "type": "playlists"
               },
               {
                 "key": "pinned",

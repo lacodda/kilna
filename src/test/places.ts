@@ -18,6 +18,8 @@ export const SCREENS: [path: string, shows: string][] = [
   ['/tools', en.build.noRenderer],
   ['/collections', 'Riverside'],
   [`/collections/${IDS.collection}`, en.collections.works],
+  ['/playlists', 'Night Roads'],
+  [`/playlists/${IDS.playlist}`, en.playlists.releases],
   // The first shelf is the phrases (ADR 0064); the studio keeps none.
   ['/notes', en.notes.linesEmpty],
   ['/notes?kind=note', 'A song about tides'],

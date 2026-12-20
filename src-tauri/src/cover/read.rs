@@ -545,6 +545,7 @@ impl Channel {
                     // The channel's kits are drawn on their own, not into a
                     // cover (v0.147).
                     SectionShape::Facts
+                    | SectionShape::Playlists
                     | SectionShape::Relations
                     | SectionShape::Appearances
                     | SectionShape::Branding

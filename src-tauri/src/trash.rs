@@ -44,6 +44,8 @@ pub enum Entity {
     Idea,
     /// A shelf of phrases, with what stood on it (ADR 0064).
     Shelf,
+    /// A playlist, with the releases that stood in it (ADR 0146).
+    Playlist,
     /// A trial on an experiment's board, with its takes (ADR 0061).
     Trial,
     /// A card on a board of a work's conception (ADR 0065).
@@ -57,7 +59,7 @@ pub enum Entity {
 impl Entity {
     /// Every kind of thing the trash holds. What a gate iterates rather than
     /// a list of its own that someone has to remember to extend.
-    pub const ALL: [Entity; 17] = [
+    pub const ALL: [Entity; 18] = [
         Entity::Work,
         Entity::Version,
         Entity::Score,
@@ -72,6 +74,7 @@ impl Entity {
         Entity::Term,
         Entity::Idea,
         Entity::Shelf,
+        Entity::Playlist,
         Entity::Trial,
         Entity::Card,
         Entity::File,
@@ -93,6 +96,7 @@ impl Entity {
             Self::Term => "term",
             Self::Idea => "idea",
             Self::Shelf => "shelf",
+            Self::Playlist => "playlist",
             Self::Trial => "trial",
             Self::Card => "card",
             Self::File => "file",
@@ -117,6 +121,7 @@ impl Entity {
             "term" => Ok(Self::Term),
             "idea" => Ok(Self::Idea),
             "shelf" => Ok(Self::Shelf),
+            "playlist" => Ok(Self::Playlist),
             "trial" => Ok(Self::Trial),
             "card" => Ok(Self::Card),
             "file" => Ok(Self::File),
@@ -141,6 +146,7 @@ impl Entity {
             Self::Term => "term",
             Self::Idea => "cover_idea",
             Self::Shelf => "shelf",
+            Self::Playlist => "playlist",
             Self::Trial => "trial",
             Self::Card => "board_card",
             Self::File => "asset",
@@ -341,6 +347,12 @@ fn cascade(entity: Entity) -> &'static [Capture] {
                 table: "term_work",
                 key: "work_id",
             },
+            // The playlists its releases stood in (v0.251): the cascade takes
+            // the rows down with the releases.
+            Capture {
+                table: "playlist_item",
+                key: "release_id IN (SELECT id FROM release WHERE work_id = ?)",
+            },
         ],
         Entity::Version => &[Capture {
             table: "work_version",
@@ -357,6 +369,11 @@ fn cascade(entity: Entity) -> &'static [Capture] {
             },
             Capture {
                 table: "asset",
+                key: "release_id",
+            },
+            // The playlists it stood in (v0.251).
+            Capture {
+                table: "playlist_item",
                 key: "release_id",
             },
         ],
@@ -448,6 +465,18 @@ fn cascade(entity: Entity) -> &'static [Capture] {
             Capture {
                 table: "shelf_note",
                 key: "shelf_id",
+            },
+        ],
+        // A playlist and what stood in it; the releases themselves stay where
+        // they are (ADR 0146).
+        Entity::Playlist => &[
+            Capture {
+                table: "playlist",
+                key: "id",
+            },
+            Capture {
+                table: "playlist_item",
+                key: "playlist_id",
             },
         ],
         // A stretch of a splice is one row and hangs nothing off itself.
@@ -871,6 +900,20 @@ fn restore_in(tx: &Connection, deletion_id: &str) -> Result<()> {
                 )?;
                 continue;
             }
+            // And for a row that says one thing stands in another: what is put
+            // back while its other end is in the trash goes with that end, and
+            // one that stands there again already is not stood there twice.
+            if let Some((_, ends)) = PAIRS.iter().find(|(table, _)| *table == capture.table) {
+                if !(alive(tx, ends[0].1, row.get(ends[0].0))?
+                    && alive(tx, ends[1].1, row.get(ends[1].0))?)
+                {
+                    hand_over(tx, capture.table, row, *ends)?;
+                    continue;
+                }
+                if paired(tx, capture.table, *ends, row)? {
+                    continue;
+                }
+            }
             // And for a frame: a scene's place for a file. A frame put back
             // while its scene is still in the trash goes with the scene, and
             // one whose file is goes with the file (v0.219).
@@ -922,6 +965,12 @@ fn restore_in(tx: &Connection, deletion_id: &str) -> Result<()> {
                 row.insert("is_main".to_owned(), Value::from(0));
             }
             insert_row(tx, capture.table, &row)?;
+        }
+    }
+
+    if let Some(Value::Array(rows)) = snapshot.get("release") {
+        for row in rows {
+            stand_by_words(tx, row)?;
         }
     }
 
@@ -987,6 +1036,66 @@ fn restore_in(tx: &Connection, deletion_id: &str) -> Result<()> {
 
     tx.execute("DELETE FROM deletion WHERE id = ?1", params![deletion_id])?;
 
+    Ok(())
+}
+
+/// The tables whose row says that one thing stands in another, with the
+/// column and the table of each end. The schema keeps a pair once.
+const PAIRS: [(&str, [(&str, &str); 2]); 3] = [
+    ("shelf_note", [("shelf_id", "shelf"), ("note_id", "note")]),
+    ("term_work", [("term_id", "term"), ("work_id", "work")]),
+    (
+        "playlist_item",
+        [("playlist_id", "playlist"), ("release_id", "release")],
+    ),
+];
+
+/// Whether the pair a trashed row names is there again: put in by hand while
+/// one of the two was away.
+fn paired(
+    conn: &Connection,
+    table: &str,
+    ends: [(&str, &str); 2],
+    row: &Map<String, Value>,
+) -> Result<bool> {
+    let end = |column: &str| row.get(column).and_then(Value::as_str);
+    // `table` and the columns come from `PAIRS`, never from input.
+    Ok(conn.query_row(
+        &format!(
+            "SELECT EXISTS (SELECT 1 FROM {table} WHERE {} = ?1 AND {} = ?2)",
+            ends[0].0, ends[1].0
+        ),
+        params![end(ends[0].0), end(ends[1].0)],
+        |found| found.get(0),
+    )?)
+}
+
+/// A release thrown away while its playlists were still names among its words
+/// (before v0.251) stands in them again by those names, as the ones that were
+/// not in the trash do since the migration.
+fn stand_by_words(conn: &Connection, row: &Value) -> Result<()> {
+    let text = |key: &str| row.get(key).and_then(Value::as_str);
+    let (Some(id), Some(made), Some(words)) = (text("id"), text("created_at"), text("meta")) else {
+        return Ok(());
+    };
+    let mut words: Map<String, Value> = serde_json::from_str(words)?;
+    let Some(field) = crate::release_meta::declared(conn, id)?
+        .into_iter()
+        .find(|field| field.is_playlists() && words.contains_key(&field.key))
+    else {
+        return Ok(());
+    };
+    let said = words.remove(&field.key).unwrap_or_default();
+    let profile_id: String = conn.query_row(
+        "SELECT w.profile_id FROM release r JOIN work w ON w.id = r.work_id WHERE r.id = ?1",
+        params![id],
+        |found| found.get(0),
+    )?;
+    crate::playlist::stand_in(conn, &profile_id, &Minted::of(id, made), &said)?;
+    conn.execute(
+        "UPDATE release SET meta = ?2 WHERE id = ?1",
+        params![id, Value::Object(words).to_string()],
+    )?;
     Ok(())
 }
 
@@ -1500,7 +1609,12 @@ fn missing_parent(
     let parents: &[(&str, &str)] = match entity {
         // These stand on their own; the profile they need is checked by the
         // insert itself.
-        Entity::Work | Entity::Collection | Entity::Style | Entity::Term | Entity::Shelf => {
+        Entity::Work
+        | Entity::Collection
+        | Entity::Style
+        | Entity::Term
+        | Entity::Shelf
+        | Entity::Playlist => {
             return Ok(None);
         }
         Entity::Version
@@ -1687,6 +1801,14 @@ fn describe(
                 describe_row,
             )
             .optional()?,
+        // Named by its title, as the platform shows it.
+        Entity::Playlist => conn
+            .query_row(
+                "SELECT title, NULL, profile_id FROM playlist WHERE id = ?1",
+                params![id],
+                describe_row,
+            )
+            .optional()?,
         // Named as the register reads it: by its word.
         Entity::Term => conn
             .query_row(
@@ -1768,6 +1890,7 @@ fn entity_label(entity: Entity) -> &'static str {
         Entity::Term => "term",
         Entity::Idea => "idea",
         Entity::Shelf => "shelf",
+        Entity::Playlist => "playlist",
         Entity::Trial => "trial",
         Entity::Card => "card",
         Entity::File => "file",

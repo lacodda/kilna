@@ -888,6 +888,53 @@ fn two_works_trashed_one_after_the_other_come_back_linked() {
     );
 }
 
+/// A section of playlists reads the space's own (v0.251, ADR 0146): each one
+/// kept in a line of what it is for, one set aside not at all, and after them
+/// the rules for all of them.
+#[test]
+fn the_canon_says_the_playlists_the_space_keeps() {
+    let (conn, _) = fixtures::workspace();
+    let channel_space = fixtures::another_profile(&conn, "track-channel").id;
+    conn.execute(
+        "UPDATE profile SET is_active = (id = ?1)",
+        rusqlite::params![channel_space],
+    )
+    .unwrap();
+    let channel = fixtures::card(&conn, &channel_space, "channel", "The channel");
+    fixtures::fact(
+        &conn,
+        &channel.id,
+        "playlists",
+        "Two or three for a track, no more.",
+    );
+    for (title, rule, aside) in [
+        ("Deep Work", Some("No drums in front,\nno voice."), false),
+        ("Old Days", None, true),
+    ] {
+        crate::actions::playlist::create(
+            &conn,
+            crate::playlist::NewPlaylist {
+                title: title.into(),
+                topic: Some("By use".into()),
+                rule: rule.map(str::to_owned),
+                aside: Some(aside),
+                ..crate::playlist::NewPlaylist::default()
+            },
+        )
+        .unwrap();
+    }
+
+    let read = view::render(&conn, &channel.id, Lens::Public).unwrap();
+    assert!(
+        read.contains(
+            "### Playlists\n- Deep Work (By use) - No drums in front, no voice.\n\
+             - Two or three for a track, no more."
+        ),
+        "{read}"
+    );
+    assert!(!read.contains("Old Days"), "{read}");
+}
+
 /// A pool of moves reaches a prompt a handful at a time, a different handful
 /// each time, while the card shows every one of them; a section holding
 /// fewer than its handful is read whole, as any other.

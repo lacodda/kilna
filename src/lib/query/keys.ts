@@ -111,6 +111,11 @@ export const keys = {
   slotPreviews: ['slotPreview'] as const,
 
   collections: ['collections'] as const,
+  /** The space's playlists and what stands in each (v0.251). */
+  playlists: ['playlists'] as const,
+  /** The releases that can stand in one: under the playlists, which a release
+   *  made, moved or thrown away changes as well. */
+  playlistReleases: ['playlists', 'releases'] as const,
   // One coarse prefix over what a picture's prompt is written from: a
   // cover's concept, the bricks it names, the channel's card, the hero's
   // card, the doors the work goes out through. Each of those writes

@@ -203,8 +203,35 @@ pub struct PackedRelease {
     pub availability: Option<release::Availability>,
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub meta: Map<String, Value>,
+    /// The playlists it stands in, by name (v0.251): the space it comes to
+    /// puts it in the ones it has of the same name.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub playlists: Vec<String>,
     pub created_at: String,
     pub updated_at: String,
+}
+
+/// What a packed release goes out under, and the playlists it stands in. A
+/// parcel packed before they had rows of their own (v0.251) says them among
+/// its words.
+fn words_and_playlists(
+    kind: &crate::profile::config::WorkKind,
+    packed: &PackedRelease,
+) -> (Map<String, Value>, Value) {
+    let mut meta = packed.meta.clone();
+    let told = kind
+        .release_kinds
+        .iter()
+        .filter(|door| door.key == packed.kind)
+        .flat_map(|door| &door.fields)
+        .find(|field| field.is_playlists())
+        .and_then(|field| meta.remove(&field.key));
+    let playlists = if packed.playlists.is_empty() {
+        told.unwrap_or_default()
+    } else {
+        Value::from(packed.playlists.clone())
+    };
+    (meta, playlists)
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -404,7 +431,17 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Parcel> {
     // and two scores given in one tick keep the order they were given in.
     scores.reverse();
 
-    let packed_release = release::of_work(conn, work_id)?.map(|one| PackedRelease {
+    let out = release::of_work(conn, work_id)?;
+    let playlists = match &out {
+        Some(one) => crate::playlist::of_release(conn, &one.id)?
+            .into_iter()
+            .filter(|playlist| !playlist.aside)
+            .map(|playlist| playlist.title)
+            .collect(),
+        None => Vec::new(),
+    };
+    let packed_release = out.map(|one| PackedRelease {
+        playlists,
         id: one.id,
         kind: one.kind,
         status: one.status,
@@ -714,6 +751,9 @@ pub struct LandedWork {
     /// hold (v0.203): a hero, a mark, a detail of the channel. Cards and
     /// facts are found by their id alone, and left out when it is not here.
     pub canon_left: usize,
+    /// The playlists its release stood in that this space does not have
+    /// (v0.251), by name alone: a playlist is the space's own.
+    pub playlists_left: usize,
     /// The status the work took from what landed with it, when that is not
     /// the one it left with - for the gesture to say. Landing itself writes
     /// no history: a replay lands a parcel too.
@@ -956,6 +996,7 @@ pub fn land(
         missing: 0,
         bricks_left: 0,
         canon_left: 0,
+        playlists_left: 0,
         restated: None,
     };
 
@@ -1026,13 +1067,14 @@ pub fn land(
     }
 
     if let Some(one) = &parcel.release {
+        let (meta, playlists) = words_and_playlists(kind, one);
         release::create_minted(
             conn,
             NewRelease {
                 work_id: made.id.clone(),
                 kind: one.kind.clone(),
                 scheduled_at: one.scheduled_at.clone(),
-                meta: Some(one.meta.clone()),
+                meta: Some(meta.clone()),
                 scheduled_time: one.scheduled_time.clone(),
                 time_zone: one.time_zone.clone(),
             },
@@ -1050,7 +1092,7 @@ pub fn land(
                 one.released_at,
                 one.url,
                 one.slot_pinned_at,
-                Value::Object(one.meta.clone()).to_string(),
+                Value::Object(meta).to_string(),
                 one.updated_at,
                 one.availability
                     .as_ref()
@@ -1058,6 +1100,13 @@ pub fn land(
                     .transpose()?,
             ],
         )?;
+        landed.playlists_left = crate::playlist::stand_in(
+            conn,
+            profile_id,
+            &Minted::of(one.id.clone(), one.created_at.clone()),
+            &playlists,
+        )?
+        .len();
     }
 
     let mut noted = BTreeSet::new();

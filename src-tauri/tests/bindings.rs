@@ -146,6 +146,11 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::actions::note::Kept,
         kilna_lib::shelf::Shelf,
         kilna_lib::shelf::ShelfView,
+        // playlists.rs
+        kilna_lib::playlist::Playlist,
+        kilna_lib::playlist::NewPlaylist,
+        kilna_lib::playlist::PlaylistPatch,
+        kilna_lib::playlist::PlaylistView,
         // register.rs
         kilna_lib::register::RegisterEntry,
         kilna_lib::register::Term,

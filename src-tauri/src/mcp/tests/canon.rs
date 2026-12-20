@@ -127,6 +127,59 @@ fn the_canon_is_read_in_parts_and_says_its_passport_and_schemas() {
     assert_eq!(root["id"], json!(channel.id));
 }
 
+/// The section of playlists says the ones a release can be put in (v0.251,
+/// ADR 0146): they are no facts, and an agent chooses among them. One set
+/// aside is not offered, and a lens the section is closed to does not see
+/// them.
+#[test]
+fn the_section_of_playlists_names_the_ones_the_space_keeps() {
+    let (conn, _) = workspace();
+    let space = fixtures::another_profile(&conn, "track-channel").id;
+    conn.execute("UPDATE profile SET is_active = (id = ?1)", [&space])
+        .unwrap();
+    fixtures::card(&conn, &space, "channel", "The channel");
+    for (title, aside) in [("Deep Work", false), ("Old Days", true)] {
+        crate::actions::playlist::create(
+            &conn,
+            crate::playlist::NewPlaylist {
+                title: title.into(),
+                rule: Some("No voice.".into()),
+                aside: Some(aside),
+                ..crate::playlist::NewPlaylist::default()
+            },
+        )
+        .unwrap();
+    }
+    let section = |extra: Value| -> Value {
+        let mut asked = json!({ "card": "root" });
+        asked
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        let card: Value =
+            serde_json::from_str(&run_tool(&conn, &claude(), "canon", &args(asked)).unwrap())
+                .unwrap();
+        card["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|one| one["key"] == "playlists")
+            .unwrap()["playlists"]
+            .clone()
+    };
+
+    let kept = json!([
+        { "title": "Deep Work", "kind": "theme", "topic": null, "rule": "No voice." }
+    ]);
+    assert_eq!(section(json!({})), kept);
+    assert_eq!(section(json!({ "section": "playlists" })), kept);
+    assert_eq!(section(json!({ "lens": "public" })), kept);
+    assert_eq!(section(json!({ "summary": true })), json!(1));
+    // Another section was asked for, or a picture is being made.
+    assert_eq!(section(json!({ "section": "identity" })), Value::Null);
+    assert_eq!(section(json!({ "lens": "cover" })), Value::Null);
+}
+
 /// What `propose_canon` learned in v0.144: card updates, the passport by
 /// `root` and a second one turned into an update, a fact moved and one
 /// deleted, a near-duplicate marked, a relation taken away.

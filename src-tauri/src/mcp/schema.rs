@@ -1241,7 +1241,8 @@ pub(super) fn tools() -> Vec<Value> {
              shape of section carries beside its words. A long card is read in parts: \
              `summary: true` gives its head, its summary and how many facts each section \
              holds; `section` and `status` narrow the facts; `limit` and `offset` page them \
-             (`total_facts`, `has_more`). `card: \"root\"` is the passport. Without `card` \
+             (`total_facts`, `has_more`). `card: \"root\"` is the passport; its section of \
+             playlists says the space's own in `playlists`, each with what goes in it. Without `card` \
              the cards, the facts a `query` finds and the `timeline` come a page at a time \
              too (`total`, `limit`, `offset`, `has_more`), and `summary: true` gives the \
              cards by name alone - id, kind, title, layer - without the kinds and schemas.",
@@ -1516,6 +1517,11 @@ pub(super) fn section_schema(shape: SectionShape) -> Value {
     let (text, data): (&str, Vec<(&str, &str)>) = match shape {
         SectionShape::Facts => ("one short statement", vec![]),
         SectionShape::Slots => ("the words of the slot", vec![("slot", "the slot's name")]),
+        SectionShape::Playlists => (
+            "a rule for all the playlists, what a release is put where by; the playlists \
+             themselves are the space's own, read with the section and not written here",
+            vec![],
+        ),
         SectionShape::Details => (
             "the detail's name",
             vec![

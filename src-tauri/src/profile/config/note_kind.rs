@@ -335,6 +335,10 @@ pub enum SectionShape {
     /// its group and attributes, how many months it rests after a use, when
     /// it was last used and by which works, and whether it is locked.
     Bank,
+    /// The playlists of the space, read from their own table (v0.251, ADR
+    /// 0146), and under them the rules for all of them: statements of what a
+    /// release is put where.
+    Playlists,
     /// House styles: bricks of the style dictionary.
     Styles,
     /// What must not appear: statements a picture's negative reads through
@@ -360,7 +364,10 @@ impl SectionShape {
     pub fn holds_words(self) -> bool {
         matches!(
             self,
-            SectionShape::Facts | SectionShape::Slots | SectionShape::Bans
+            SectionShape::Facts
+                | SectionShape::Slots
+                | SectionShape::Bans
+                | SectionShape::Playlists
         )
     }
 }

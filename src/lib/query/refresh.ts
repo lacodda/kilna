@@ -22,6 +22,7 @@ export const refresh = {
   words: [
     keys.works,
     keys.catalogue,
+    keys.playlists,
     keys.pictures,
     keys.register,
     keys.measured,
@@ -51,6 +52,7 @@ export const refresh = {
   works: [
     keys.works,
     keys.catalogue,
+    keys.playlists,
     keys.workspace,
     keys.calendar,
     keys.register,
@@ -88,6 +90,7 @@ export const refresh = {
     keys.catalogue,
     keys.works,
     keys.pictures,
+    keys.playlists,
     // The guard of repeats reads the days songs go out (ADR 0054), and a
     // bank's item rests from them.
     keys.register,
@@ -107,6 +110,10 @@ export const refresh = {
     keys.register,
     keys.measured,
   ] as readonly QueryKey[],
+  /** A playlist, or what stands in it: the playlists, the field of them on
+   *  every release and whether it is ready (ADR 0146), and the canon, which
+   *  lists them and counts them by its rules. */
+  playlist: [keys.playlists, keys.releases, keys.calendar, keys.canon] as readonly QueryKey[],
   /** A period laid out (v0.152): the collections it made, the drafts in
    *  every list, their slots on the calendar, the guard that reads them. */
   period: [

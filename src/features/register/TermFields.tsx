@@ -5,18 +5,11 @@ import { Plus, X } from 'lucide-react'
 import type { Strictness, Sung, TermKind } from '@/lib/api/types'
 import { queries } from '@/lib/query/queries'
 import { STRICTNESS, TERM_KINDS } from '@/lib/register'
-import { typedWords } from '@/lib/typedWords'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  Combobox,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxPopup,
-} from '@/components/ui/combobox'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/AppSelect'
+import { SuggestField } from '@/components/SuggestField'
 
 /*
  * The fields a term is written with, the same in the dialog that makes one
@@ -184,37 +177,13 @@ export function TopicField({
 }) {
   const { t } = useTranslation()
   const topics = useQuery(queries.termTopics())
-  const [open, setOpen] = useState(false)
-  const typed = value.trim().toLowerCase()
-  const suggestions = (topics.data ?? [])
-    .map(([name]) => name)
-    .filter((name) => name.toLowerCase() !== typed && name.toLowerCase().includes(typed))
-    .slice(0, 8)
-
   return (
-    <Combobox
-      items={suggestions}
-      filter={null}
-      // What is typed is the topic, bound as the text it is (v0.166); a
-      // topic picked from the list becomes what is typed.
-      inputValue={value}
-      onInputValueChange={typedWords(onChange)}
-      onValueChange={(next) => {
-        if (typeof next === 'string') onChange(next)
-      }}
-      open={open && suggestions.length > 0}
-      onOpenChange={setOpen}
-    >
-      <ComboboxInput aria-label={t('register.topic')} onBlur={onCommit} />
-      <ComboboxPopup className="p-1">
-        <ComboboxList>
-          {(topic: string) => (
-            <ComboboxItem key={topic} value={topic} className="rounded-md px-2 py-1 text-sm">
-              {topic}
-            </ComboboxItem>
-          )}
-        </ComboboxList>
-      </ComboboxPopup>
-    </Combobox>
+    <SuggestField
+      label={t('register.topic')}
+      value={value}
+      known={(topics.data ?? []).map(([name]) => name)}
+      onChange={onChange}
+      onCommit={onCommit}
+    />
   )
 }

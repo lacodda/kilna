@@ -3067,6 +3067,7 @@ mod tests {
                     time_zone: None,
                     fields: Map::new(),
                     unknown_fields: Vec::new(),
+                    unknown_playlists: Vec::new(),
                 }],
                 trials: Vec::new(),
                 boards: Vec::new(),

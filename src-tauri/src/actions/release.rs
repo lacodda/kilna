@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use rusqlite::Connection;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use super::{BulkOutcome, Skipped, count, gesture};
 use crate::db::unit::atomically;
@@ -20,7 +20,50 @@ use crate::release_meta;
 /// Refused when the kind of release is not one this kind of work ships: a
 /// release nobody could have planned from its card is not one a package may
 /// plan either.
-pub fn create(conn: &Connection, new: NewRelease) -> Result<Release> {
+///
+/// The playlists it is said to stand in are rows of theirs (v0.251, ADR
+/// 0146), written once it is there to be put in them, in the same unit.
+pub fn create(conn: &Connection, mut new: NewRelease) -> Result<Release> {
+    let said = match &mut new.meta {
+        Some(meta) => said_playlists(conn, &new.work_id, &new.kind, meta)?,
+        None => None,
+    };
+    let Some(said) = said else {
+        return plan(conn, new);
+    };
+    crate::db::unit::named(conn, "release.create", |conn| {
+        let created = plan(conn, new)?;
+        super::playlist::place(conn, &created.id, &said)?;
+        Ok(created)
+    })
+}
+
+/// The playlists `meta` names under the field of them the door `kind` has,
+/// taken out of it: they are no words of the release.
+fn said_playlists(
+    conn: &Connection,
+    work_id: &str,
+    kind: &str,
+    meta: &mut Map<String, Value>,
+) -> Result<Option<Value>> {
+    if meta.is_empty() {
+        return Ok(None);
+    }
+    let Some(work) = crate::work::get(conn, work_id)? else {
+        return Ok(None);
+    };
+    let config = crate::profile::config_for(conn, &work.profile_id)?;
+    Ok(config
+        .vocabulary(&work.kind)
+        .release_kinds
+        .iter()
+        .filter(|door| door.key == kind)
+        .flat_map(|door| &door.fields)
+        .find(|field| field.is_playlists())
+        .and_then(|field| meta.remove(&field.key)))
+}
+
+fn plan(conn: &Connection, new: NewRelease) -> Result<Release> {
     gesture(conn, "release.create", |act| {
         let work = crate::work::get(act, &new.work_id)?
             .ok_or_else(|| Error::not_found("work", &new.work_id))?;
@@ -51,7 +94,40 @@ pub fn create(conn: &Connection, new: NewRelease) -> Result<Release> {
 /// The day a release that is out went out on is set right here too (v0.250,
 /// ADR 0145): its day on the calendar moves with it, and what its work took
 /// from the space's banks is used on the day said, in the same unit.
-pub fn update(conn: &Connection, id: &str, patch: ReleasePatch) -> Result<Release> {
+///
+/// So are the playlists its fields name (v0.251): they are written as rows of
+/// the playlists, beside whatever else the patch says.
+pub fn update(conn: &Connection, id: &str, mut patch: ReleasePatch) -> Result<Release> {
+    let before = release::get(conn, id)?;
+    let said = match (&mut patch.meta, &before) {
+        (Some(meta), Some(before)) => {
+            let door = patch.kind.as_deref().unwrap_or(&before.kind);
+            said_playlists(conn, &before.work_id, door, meta)?
+        }
+        _ => None,
+    };
+    let Some(said) = said else {
+        return write(conn, id, patch);
+    };
+    if patch.meta == before.map(|before| before.meta) {
+        patch.meta = None;
+    }
+    crate::db::unit::named(conn, "release.update", |conn| {
+        let says_more = serde_json::to_value(&patch)? != serde_json::json!({});
+        let written = if says_more {
+            Some(write(conn, id, patch)?)
+        } else {
+            None
+        };
+        super::playlist::place(conn, id, &said)?;
+        match written {
+            Some(written) => Ok(written),
+            None => release::get(conn, id)?.ok_or_else(|| Error::not_found("release", id)),
+        }
+    })
+}
+
+fn write(conn: &Connection, id: &str, patch: ReleasePatch) -> Result<Release> {
     if patch.released_at.is_none() {
         return edit(conn, id, patch);
     }
@@ -1352,6 +1428,7 @@ mod tests {
             release_id: release_id.to_owned(),
             fields: fields.as_object().cloned().unwrap(),
             unknown: Vec::new(),
+            unknown_playlists: Vec::new(),
             slot: None,
         };
         let mut meta = serde_json::Map::new();

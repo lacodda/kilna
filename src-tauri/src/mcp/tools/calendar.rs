@@ -1,8 +1,9 @@
 //! What goes out and when: the calendar, the rules a month is checked by, a
 //! month's drafts and the text a release goes out under.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
+use rusqlite::Connection;
 use serde_json::{Map, Value, json};
 
 use crate::assistant::apply;
@@ -30,10 +31,15 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
     let within = |at: &str| {
         from.as_deref().is_none_or(|day| at >= day) && to.as_deref().is_none_or(|day| at <= day)
     };
-    let releases: Vec<release::ScheduledRelease> = release::calendar(conn, &profile.id)?
+    let mut releases: Vec<release::ScheduledRelease> = release::calendar(conn, &profile.id)?
         .into_iter()
         .filter(|r| r.release.scheduled_at.as_deref().is_some_and(within))
         .collect();
+    let standing = crate::playlist::names(conn, &profile.id)?;
+    for one in &mut releases {
+        let names = standing.get(&one.release.id);
+        crate::release_meta::tell(&mut one.release, names);
+    }
     let page = Page::short(args, 100);
     let lines = releases
         .iter()
@@ -663,17 +669,27 @@ pub(super) fn propose_release(call: &Call) -> Result<String> {
             .map_err(|why| Error::refused("mcp.releaseFieldsUnread").param("why", why))?,
         None => (Map::new(), Vec::new()),
     };
+    let unknown_playlists =
+        crate::release_meta::settle_playlists(conn, &profile.id, &declared, &mut fields)?;
     // What already stands as said is no change, as a package's is none: a
     // field cleared that was empty, a text proposed word for word.
+    let mut stands = BTreeMap::new();
+    for field in &declared {
+        stands.insert(
+            field.key.clone(),
+            crate::release_meta::holds(conn, &chosen, field)?,
+        );
+    }
     fields.retain(|key, said| {
-        let stands = chosen
-            .meta
-            .get(key)
-            .and_then(Value::as_str)
-            .unwrap_or_default();
+        let stands = stands.get(key).map(String::as_str).unwrap_or_default();
         said.as_str().unwrap_or_default() != stands.trim()
     });
     if fields.is_empty() && slot.is_none() {
+        // Nothing of it but names of no playlist: which there are, rather
+        // than that nothing would change.
+        if !unknown_playlists.is_empty() {
+            return Err(no_playlists(conn, &profile.id, &unknown_playlists)?);
+        }
         return Err(Error::refused("mcp.nothingToChange").param("title", found.title.clone()));
     }
     let proposal = crate::release_meta::public(
@@ -682,6 +698,7 @@ pub(super) fn propose_release(call: &Call) -> Result<String> {
             release_id: chosen.id.clone(),
             fields,
             unknown: unknown.clone(),
+            unknown_playlists: unknown_playlists.clone(),
             slot: slot.clone(),
         },
     )?;
@@ -733,7 +750,32 @@ pub(super) fn propose_release(call: &Call) -> Result<String> {
             unknown.join(", ")
         ));
     }
+    if !unknown_playlists.is_empty() {
+        said.push_str(&format!(
+            " Left out, as the space has no such playlist: {}; it has {}.",
+            unknown_playlists.join(", "),
+            playlists_said(conn, &profile.id)?
+        ));
+    }
     Ok(said)
+}
+
+/// The refusal of names that are none of the space's playlists, with the ones
+/// that are.
+fn no_playlists(conn: &Connection, profile_id: &str, names: &[String]) -> Result<Error> {
+    Ok(Error::refused("mcp.playlistsUnknown")
+        .param("names", names.join(", "))
+        .param("known", playlists_said(conn, profile_id)?))
+}
+
+/// The playlists a release can be put in, as a call names them.
+pub(super) fn playlists_said(conn: &Connection, profile_id: &str) -> Result<String> {
+    let kept = crate::playlist::kept(conn, profile_id)?;
+    Ok(if kept.is_empty() {
+        "none".to_owned()
+    } else {
+        crate::playlist::said(&kept)
+    })
 }
 
 /// The arguments of `propose_release` that say when it goes out.

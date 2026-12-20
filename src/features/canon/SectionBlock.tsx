@@ -18,6 +18,7 @@ import { RowMenu } from '@/components/RowMenu'
 import { useDetailed } from '@/features/canon/disclosure'
 import { FactEditor } from '@/features/canon/FactEditor'
 import { FactRow } from '@/features/canon/FactRow'
+import { PlaylistLines } from '@/features/playlists/PlaylistLines'
 import { QuotaReportDialog } from '@/features/canon/QuotaReportDialog'
 import { RelationDialog } from '@/features/canon/RelationDialog'
 import { cn } from '@/lib/utils'
@@ -282,6 +283,7 @@ export function SectionBlock({
     const cut = own.length > LONG_SECTION && !all
     inner = (
       <>
+        {shape === 'playlists' && <PlaylistLines />}
         {/* Chips, not segments: the channel's board lays a bank out in a
             panel a third of the card wide, and four segments ran past it. */}
         {shape === 'bank' && every.length > 0 && (
@@ -314,7 +316,8 @@ export function SectionBlock({
             {t('canon.showAllFacts', { count: own.length })}
           </Button>
         )}
-        {own.length === 0 && !adding && (
+        {/* Where the playlists stand above, no rule for them is no gap. */}
+        {own.length === 0 && !adding && shape !== 'playlists' && (
           <p className="px-2 text-xs text-faint">{t('canon.nothingHere')}</p>
         )}
         {section.key !== '' &&

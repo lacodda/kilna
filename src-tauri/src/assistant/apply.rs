@@ -580,6 +580,15 @@ pub fn render_package(
                 )
             ));
         }
+        if !packaged.unknown_playlists.is_empty() {
+            out.push_str(&format!(
+                "_{}_\n\n",
+                speech.say_with(
+                    "proposalBody.noPlaylists",
+                    &[("names", json!(packaged.unknown_playlists.join(", ")))]
+                )
+            ));
+        }
     }
 
     // The stretches it is cut from (v0.186), in the order they are spliced.

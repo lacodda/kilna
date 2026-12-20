@@ -707,6 +707,84 @@ fn a_kind_that_declares_anything_keeps_only_what_it_declared() {
     assert_eq!(config.kind("song").unwrap().axes.len(), 1);
 }
 
+/// Format 5 (v0.251): what was text under `playlists` reads the space's own
+/// table of them, and the line that said how to type the text is gone. Once
+/// written so, a field of tags that happens to be called that is the owner's.
+#[test]
+fn playlists_kept_as_text_are_read_as_the_spaces_own() {
+    let document = |format: u32| {
+        json!({
+            "format": format,
+            "work_kinds": [{
+                "key": "track", "label": "Track",
+                "release_kinds": [{
+                    "key": "youtube", "label": "YouTube",
+                    "fields": [
+                        { "key": "tags", "label": "Tags", "type": "tags", "hint": "Comma separated" },
+                        { "key": "playlists", "label": "Lists", "type": "tags",
+                          "hint": "Comma separated", "required": true }
+                    ]
+                }]
+            }],
+            "note_kinds": [{
+                "key": "channel", "label": "Channel", "root": true,
+                "sections": [
+                    { "key": "identity", "label": "Identity", "shape": "slots" },
+                    { "key": "playlists", "label": "Playlists", "shape": "slots", "hint": "A name" }
+                ]
+            }]
+        })
+    };
+    let read = |format: u32| -> ProfileConfig { serde_json::from_value(document(format)).unwrap() };
+
+    let before = read(4);
+    let fields = &before.work_kinds[0].release_kinds[0].fields;
+    assert_eq!(fields[0].field_type, ReleaseFieldType::Tags);
+    assert_eq!(fields[1].field_type, ReleaseFieldType::Playlists);
+    assert_eq!(fields[1].label.as_str(), "Lists", "its word stays");
+    assert_eq!(
+        (fields[1].hint.is_none(), fields[1].required),
+        (true, Some(true))
+    );
+    let sections = &before.note_kinds[0].sections;
+    assert_eq!(sections[0].shape, SectionShape::Slots);
+    assert_eq!(sections[1].shape, SectionShape::Playlists);
+    assert!(sections[1].hint.is_none());
+    assert_eq!(before.format, FORMAT);
+
+    let now = read(5);
+    assert_eq!(
+        now.work_kinds[0].release_kinds[0].fields[1].field_type,
+        ReleaseFieldType::Tags
+    );
+}
+
+/// The playlists a release stands in are one answer, so a door has one field
+/// of them.
+#[test]
+fn a_door_has_one_field_of_playlists() {
+    let mut config = crate::profile::builtin()
+        .unwrap()
+        .into_iter()
+        .find(|shipped| shipped.key == "music")
+        .unwrap()
+        .config;
+    let door = config
+        .work_kinds
+        .iter_mut()
+        .flat_map(|kind| &mut kind.release_kinds)
+        .find(|door| door.fields.iter().any(ReleaseField::is_playlists))
+        .unwrap();
+    door.fields.push(ReleaseField::new(
+        "more",
+        "More",
+        ReleaseFieldType::Playlists,
+    ));
+    let problems = config.problems();
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert_eq!(problems[0].key, "problem.playlistsTwice");
+}
+
 #[test]
 fn the_written_document_has_no_flat_vocabulary_left() {
     let config: ProfileConfig = serde_json::from_value(flat_document()).unwrap();
@@ -880,12 +958,13 @@ fn the_shipped_profiles_say_what_a_release_goes_out_as() {
             "alt_title_2",
             "description",
             "tags",
+            "playlists",
             "pinned"
         ]
     );
     assert_eq!(
         keys_of(&clip),
-        vec!["title", "description", "tags", "pinned"]
+        vec!["title", "description", "tags", "playlists", "pinned"]
     );
     for door in [&audio, &clip] {
         assert_eq!(door.cover_format.as_deref(), Some("16:9"));

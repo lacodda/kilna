@@ -675,6 +675,59 @@ mod tests {
         assert_eq!(landed.availability, Some(closed));
     }
 
+    /// A release comes into the playlists of the space it lands in that are
+    /// called as the ones it stood in, and how many are not there is said
+    /// (v0.251): a playlist is the space's own, and none is made for it.
+    #[test]
+    fn a_release_lands_in_the_playlists_the_space_has() {
+        let (from, from_profile, _from_dir) = fixtures::workspace_on_disk();
+        let (into, into_profile, _into_dir) = fixtures::workspace_on_disk();
+        let playlist = |conn: &Connection, title: &str| {
+            actions::playlist::create(
+                conn,
+                crate::playlist::NewPlaylist {
+                    title: title.into(),
+                    ..crate::playlist::NewPlaylist::default()
+                },
+            )
+            .unwrap()
+            .id
+        };
+        let clip = fixtures::video(&from, &from_profile, "Dawn");
+        let out = fixtures::release(&from, &clip.id, "youtube", Some("2026-10-01"));
+        for title in ["Rain, Wind & Snow", "Deep Work"] {
+            actions::playlist::add_many(
+                &from,
+                &playlist(&from, title),
+                std::slice::from_ref(&out.id),
+            )
+            .unwrap();
+        }
+        playlist(&into, "rain, wind and snow");
+
+        let brought = bring_in(
+            &into,
+            &into_profile,
+            &IntakeRequest {
+                text: Some(crate::exchange::export::page_of(&from, &clip.id).unwrap()),
+                ..IntakeRequest::default()
+            },
+        );
+
+        assert_eq!(brought.refused, Vec::new());
+        assert_eq!(brought.works[0].playlists_left, 1);
+        let standing: Vec<String> = crate::playlist::of_release(&into, &out.id)
+            .unwrap()
+            .into_iter()
+            .map(|one| one.title)
+            .collect();
+        assert_eq!(standing, ["rain, wind and snow"]);
+        assert_eq!(
+            crate::playlist::list(&into, &into_profile).unwrap().len(),
+            1
+        );
+    }
+
     #[test]
     fn a_body_changed_outside_is_what_comes_back() {
         let (from, from_profile, _dir) = fixtures::workspace_on_disk();

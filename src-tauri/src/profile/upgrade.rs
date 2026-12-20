@@ -1747,9 +1747,15 @@ pub(super) fn going_out_words(config: &mut ProfileConfig, shipped: &ProfileConfi
 /// v0.100.2: an audio track's two titles for later, kept beside the title it
 /// premieres under - "Song (Song premiere 2026)" is the right title for a
 /// month and a stale one by spring.
-pub(super) const FIELDS_ARRIVED: [(&str, &str, &str, &str); 2] = [
+///
+/// v0.251: the playlists a video goes into, at the doors of YouTube - not at
+/// a short's, which is watched in a feed of its own.
+pub(super) const FIELDS_ARRIVED: [(&str, &str, &str, &str); 5] = [
     ("audio", "youtube", "alt_title_1", "title"),
     ("audio", "youtube", "alt_title_2", "alt_title_1"),
+    ("audio", "youtube", "playlists", "tags"),
+    ("video", "youtube", "playlists", "tags"),
+    ("clip", "youtube", "playlists", "tags"),
 ];
 
 /// Limits a field shipped with that were wrong, by the field's key and the
@@ -1786,6 +1792,12 @@ pub(super) fn arriving_fields(config: &mut ProfileConfig, shipped: &ProfileConfi
                 ) else {
                     continue;
                 };
+                // A door has one answer to which playlists a release is in.
+                if arriving.is_playlists()
+                    && door.fields.iter().any(config::ReleaseField::is_playlists)
+                {
+                    continue;
+                }
                 door.fields.insert(position + 1, arriving.clone());
                 changed = true;
             }

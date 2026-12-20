@@ -1308,6 +1308,9 @@ fn read_scheduled_where(
         .into_iter()
         .map(|(work_id, _)| work_id)
         .collect();
+    // And which releases stand in a playlist, for the places that ask for
+    // one (v0.251).
+    let listed = crate::playlist::names(conn, profile_id)?;
     // The tier a release is planned by is the tier of what it is made from
     // (v0.111). A publication is seldom judged itself - of the owner's seventy
     // waiting releases not one had a tier - and where it is, on a video's own
@@ -1338,6 +1341,7 @@ fn read_scheduled_where(
                     scored: total.is_some(),
                     cover: covered.contains(&release.work_id),
                     meta: &release.meta,
+                    listed: listed.contains_key(&release.id),
                 },
             );
             let work_kind = kinds.get(&release.work_id).cloned().unwrap_or_default();

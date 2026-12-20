@@ -140,7 +140,12 @@ pub(super) fn work(call: &Call) -> Result<String> {
         }));
     }
     let latest = score::latest(conn, &found.id)?;
-    let releases = release::for_work(conn, &profile.id, &found.id)?;
+    let mut releases = release::for_work(conn, &profile.id, &found.id)?;
+    let standing = crate::playlist::names(conn, &profile.id)?;
+    for one in &mut releases {
+        let names = standing.get(&one.release.id);
+        crate::release_meta::tell(&mut one.release, names);
+    }
     let links = link::for_work(conn, &found.id)?;
     let notes: i64 = conn.query_row(
         "SELECT count(*) FROM note WHERE work_id = ?1",
@@ -833,13 +838,15 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
             zone: arg(&item, "time_zone").map(str::to_owned),
         };
         slot.check()?;
-        let (fields, unknown_fields) = proposal::release_fields_from(
+        let (mut fields, unknown_fields) = proposal::release_fields_from(
             item.get("fields")
                 .and_then(Value::as_object)
                 .cloned()
                 .unwrap_or_default(),
             defined,
         );
+        let unknown_playlists =
+            crate::release_meta::settle_playlists(conn, &profile.id, &defined.fields, &mut fields)?;
         releases.push(proposal::PackagedRelease {
             kind: release_kind.to_owned(),
             scheduled_at,
@@ -847,6 +854,7 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
             time_zone: slot.zone,
             fields,
             unknown_fields,
+            unknown_playlists,
         });
     }
 

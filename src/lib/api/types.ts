@@ -403,6 +403,16 @@ export type { Collection } from './generated/Collection'
 export type { NewCollection } from './generated/NewCollection'
 export type { CollectionPatch } from './generated/CollectionPatch'
 
+// Playlists.
+export type { Playlist } from './generated/Playlist'
+export type { PlaylistKind } from './generated/PlaylistKind'
+export type { PlaylistOrder } from './generated/PlaylistOrder'
+export type { PlaylistSeason } from './generated/PlaylistSeason'
+export type { PlaylistItem } from './generated/PlaylistItem'
+export type { PlaylistView } from './generated/PlaylistView'
+export type { NewPlaylist } from './generated/NewPlaylist'
+export type { PlaylistPatch } from './generated/PlaylistPatch'
+
 // Links between works.
 export type { Link } from './generated/Link'
 export type { Derived } from './generated/Derived'

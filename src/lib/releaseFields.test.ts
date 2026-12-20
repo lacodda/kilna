@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ReleaseFieldValue } from '@/lib/api/types'
-import { batchable, fillable, over, replacements, written } from '@/lib/releaseFields'
+import { asked, batchable, fillable, over, replacements, written } from '@/lib/releaseFields'
 
 function field(over: Partial<ReleaseFieldValue> = {}): ReleaseFieldValue {
   return {
@@ -127,5 +127,22 @@ describe('batchable', () => {
 
   it('is empty when nothing is planned', () => {
     expect(batchable([out])).toEqual([])
+  })
+})
+
+describe('asked', () => {
+  const title = field({ key: 'title', value: 'a' })
+  const playlists = field({ key: 'playlists', type: 'playlists' })
+
+  it('holds a release to its playlists while the space keeps any', () => {
+    expect(asked([title, playlists], [{ aside: false }])).toEqual([title, playlists])
+    expect(asked([title, playlists], [{ aside: true }])).toEqual([title])
+    expect(asked([title, playlists], [])).toEqual([title])
+  })
+
+  // One set aside since keeps the releases it was given.
+  it('counts the ones it is in, whatever became of them', () => {
+    const standing = { ...playlists, value: 'Old Days' }
+    expect(asked([title, standing], [])).toEqual([title, standing])
   })
 })

@@ -24,4 +24,8 @@ fields?: { [key in string]: JsonValue },
  * Shown rather than hidden, the way a work's unknown fields are: a
  * proposal that only half fits is worth applying, but not silently.
  */
-unknown_fields?: Array<string>, };
+unknown_fields?: Array<string>, 
+/**
+ * Names it gave for playlists that are none of the space's (v0.251).
+ */
+unknown_playlists?: Array<string>, };

@@ -7,6 +7,7 @@ import {
   History,
   LayoutDashboard,
   List,
+  ListVideo,
   MessagesSquare,
   Palette,
   Repeat2,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react'
 import type { ProfileConfig } from '@/lib/api/types'
 import { hasCanon } from '@/lib/canon'
+import { hasPlaylists } from '@/lib/playlists'
 import { styleTypesOf } from '@/lib/useProfile'
 import { Catalogue } from '@/features/catalogue/Catalogue'
 import { CalendarView } from '@/features/calendar/CalendarView'
@@ -27,6 +29,7 @@ import { CommentsView } from '@/features/comments/CommentsView'
 import { DashboardView } from '@/features/dashboard/DashboardView'
 import { JournalView } from '@/features/journal/JournalView'
 import { NotesView } from '@/features/notes/NotesView'
+import { PlaylistsView } from '@/features/playlists/PlaylistsView'
 import { RegisterView } from '@/features/register/RegisterView'
 import { SettingsView } from '@/features/settings/SettingsView'
 import { Styleguide } from '@/features/styleguide/Styleguide'
@@ -144,6 +147,18 @@ export const SCREENS: readonly ScreenSpec[] = [
     nav: 'nav.collections',
     rail: { group: 'library', icon: Disc },
     render: () => <CollectionsView />,
+  },
+  {
+    // What the channel gathers its releases into (ADR 0146), beside the
+    // collections: those hold works, these hold what goes out. Only where a
+    // door asks for them. The open playlist is in the address, so a chip on a
+    // release's card lands on one and back walks between them.
+    key: 'playlists',
+    path: '/playlists/:playlistId?',
+    nav: 'nav.playlists',
+    rail: { group: 'library', icon: ListVideo, when: hasPlaylists },
+    jump: 'p',
+    render: () => <PlaylistsView />,
   },
   {
     // The list and the open note each scroll inside their own column, and

@@ -562,6 +562,73 @@ fn a_field_cleared_by_proposal_is_empty_once_kept() {
     assert_eq!(tags.value, "");
 }
 
+/// The playlists of a release are named by the space's own names (v0.251, ADR
+/// 0146): a list or a line of them, a name of none left out and said, and a
+/// call that names nothing the space has refused with what it has. Kept, the
+/// release stands in them.
+#[test]
+fn a_release_is_proposed_into_the_playlists_the_space_has() {
+    let (conn, _) = workspace();
+    let video_id = video(&conn);
+    let booked = fixtures::release(&conn, &video_id, "youtube", Some("2026-10-02"));
+    for title in ["Rain, Wind & Snow", "Deep Work"] {
+        crate::actions::playlist::create(
+            &conn,
+            crate::playlist::NewPlaylist {
+                title: title.into(),
+                ..crate::playlist::NewPlaylist::default()
+            },
+        )
+        .unwrap();
+    }
+
+    let nowhere = propose(
+        &conn,
+        "propose_release",
+        json!({ "work": video_id, "fields": { "playlists": "Night Roads" } }),
+    )
+    .unwrap_err();
+    let nowhere = nowhere.refusal().unwrap();
+    assert_eq!(nowhere.code, "mcp.playlistsUnknown");
+    assert_eq!(nowhere.params["names"], "Night Roads");
+    assert_eq!(nowhere.params["known"], "Rain, Wind & Snow, Deep Work");
+
+    let said = propose(
+        &conn,
+        "propose_release",
+        json!({ "work": video_id, "fields": { "playlists": ["rain, wind and snow", "Night Roads"] } }),
+    )
+    .unwrap();
+    assert!(
+        said.contains("the space has no such playlist: Night Roads"),
+        "{said}"
+    );
+    let message = first_message(&conn, &video_id);
+    assert_eq!(
+        message.meta["proposal"]["fields"],
+        json!({ "playlists": "Rain, Wind & Snow" })
+    );
+    assert_eq!(
+        message.meta["proposal"]["unknown_playlists"],
+        json!(["Night Roads"])
+    );
+    keep(&conn, &message.id, Overrides::default()).unwrap();
+    let standing: Vec<String> = crate::playlist::of_release(&conn, &booked.id)
+        .unwrap()
+        .into_iter()
+        .map(|one| one.title)
+        .collect();
+    assert_eq!(standing, ["Rain, Wind & Snow"]);
+    assert_eq!(
+        refused(
+            &conn,
+            "propose_release",
+            json!({ "work": video_id, "fields": { "playlists": "Rain, Wind & Snow" } })
+        ),
+        "mcp.nothingToChange"
+    );
+}
+
 /// The slot of a release that is out is not moved, an hour that is none is
 /// refused, and a call that says just what stands proposes nothing.
 #[test]

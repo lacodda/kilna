@@ -1,0 +1,216 @@
+//! Gestures on the playlists: one made, edited, put elsewhere in the order,
+//! and the releases put in it, taken out and arranged (v0.251, ADR 0146).
+//! Throwing a playlist away is the trash's gesture, like every deletion.
+
+use rusqlite::Connection;
+use serde_json::Value;
+
+use super::{count, gesture};
+use crate::error::{Error, Result};
+use crate::playlist::{self, NewPlaylist, Playlist, PlaylistOrder, PlaylistPatch};
+
+/// Make a playlist, last in the order.
+pub fn create(conn: &Connection, new: NewPlaylist) -> Result<Playlist> {
+    gesture(conn, "playlist.create", |act| {
+        act.json("playlist", &new)?;
+        let minted = act.mint();
+        playlist::create_minted(act, act.profile_id(), new, minted)
+    })
+}
+
+/// Edit a playlist. Put in order by hand from an order by day, it starts from
+/// the order it was read in: the rows a person sees are the rows they go on
+/// to move.
+pub fn update(conn: &Connection, id: &str, patch: PlaylistPatch) -> Result<Playlist> {
+    let before = playlist::require(conn, id)?;
+    let to_hand =
+        patch.ordering == Some(PlaylistOrder::Hand) && before.ordering != PlaylistOrder::Hand;
+    if !to_hand {
+        return edit(conn, id, patch);
+    }
+    crate::db::unit::named(conn, "playlist.update", |conn| {
+        arrange(conn, id, &playlist::order_of(conn, id)?)?;
+        edit(conn, id, patch)
+    })
+}
+
+fn edit(conn: &Connection, id: &str, patch: PlaylistPatch) -> Result<Playlist> {
+    gesture(conn, "playlist.update", |act| {
+        let before = playlist::require(act, id)?;
+        act.param("id", id);
+        act.param("title", before.title.clone());
+        act.json("patch", &patch)?;
+        act.before(Some(&before), &patch)?;
+        act.stamped();
+        let updated = playlist::update_at(act, id, patch, act.at())?;
+        if updated == before {
+            act.unchanged();
+        }
+        Ok(updated)
+    })
+}
+
+/// Put a playlist at `index` in the order. Where it already stands, nothing.
+pub fn move_to(conn: &Connection, id: &str, index: usize) -> Result<()> {
+    gesture(conn, "playlist.move", |act| {
+        let from = playlist::index_of(act, id)?;
+        if from == index {
+            act.unchanged();
+            return Ok(());
+        }
+        act.param("id", id);
+        act.param("title", playlist::require(act, id)?.title);
+        act.param("index", count(index));
+        act.param("from", count(from));
+        act.stamped();
+        playlist::move_to_at(act, id, index, act.at())
+    })
+}
+
+/// Put a release in a playlist. Already there, it changes nothing and records
+/// nothing.
+pub fn add(conn: &Connection, playlist_id: &str, release_id: &str) -> Result<()> {
+    gesture(conn, "playlist.add", |act| {
+        if playlist::holds(act, playlist_id, release_id)? {
+            act.unchanged();
+            return Ok(());
+        }
+        act.param("playlistId", playlist_id);
+        act.param("releaseId", release_id);
+        act.param("playlist", playlist::require(act, playlist_id)?.title);
+        act.param("title", title_of(act, release_id));
+        let minted = act.mint();
+        playlist::add_minted(act, playlist_id, release_id, None, minted)
+    })
+}
+
+/// Take a release out of a playlist. The row goes outright: it is a fact
+/// about two things. What it held goes into the log, so an undo puts back the
+/// same row in the same place.
+pub fn remove(conn: &Connection, playlist_id: &str, release_id: &str) -> Result<()> {
+    gesture(conn, "playlist.remove", |act| {
+        let Some((id, position, created_at)) = playlist::row_of(act, playlist_id, release_id)?
+        else {
+            return Err(Error::not_found(
+                "playlist_item",
+                format!("{playlist_id}/{release_id}"),
+            ));
+        };
+        act.param("playlistId", playlist_id);
+        act.param("releaseId", release_id);
+        act.param("playlist", playlist::require(act, playlist_id)?.title);
+        act.param("title", title_of(act, release_id));
+        act.param("id", id);
+        act.param("position", position);
+        act.param("createdAt", created_at);
+        playlist::remove(act, playlist_id, release_id)
+    })
+}
+
+/// Put several releases in a playlist as one gesture: how many were not in
+/// it already.
+pub fn add_many(conn: &Connection, playlist_id: &str, release_ids: &[String]) -> Result<usize> {
+    crate::db::unit::named(conn, "fillPlaylist", |conn| {
+        crate::db::unit::describe(
+            conn,
+            "playlist",
+            playlist::require(conn, playlist_id)?.title,
+        );
+        let mut put = 0;
+        for release_id in release_ids {
+            put += usize::from(!playlist::holds(conn, playlist_id, release_id)?);
+            add(conn, playlist_id, release_id)?;
+        }
+        Ok(put)
+    })
+}
+
+/// Put a release at `index` of a playlist put in order by hand. One ordered
+/// by day says the place itself, and is not argued with.
+pub fn move_item(
+    conn: &Connection,
+    playlist_id: &str,
+    release_id: &str,
+    index: usize,
+) -> Result<()> {
+    gesture(conn, "playlist.moveItem", |act| {
+        let found = playlist::require(act, playlist_id)?;
+        if found.ordering != PlaylistOrder::Hand {
+            return Err(Error::refused("playlist.orderedByDay").param("title", found.title));
+        }
+        let from = playlist::by_hand(act, playlist_id)?
+            .iter()
+            .position(|id| id == release_id)
+            .ok_or_else(|| {
+                Error::not_found("playlist_item", format!("{playlist_id}/{release_id}"))
+            })?;
+        if from == index {
+            act.unchanged();
+            return Ok(());
+        }
+        act.param("playlistId", playlist_id);
+        act.param("releaseId", release_id);
+        act.param("playlist", found.title);
+        act.param("title", title_of(act, release_id));
+        act.param("index", count(index));
+        act.param("from", count(from));
+        playlist::move_item(act, playlist_id, release_id, index)
+    })
+}
+
+/// Write the whole order by hand. The order it stood in is in the log, so an
+/// undo writes that one back.
+fn arrange(conn: &Connection, id: &str, order: &[String]) -> Result<()> {
+    gesture(conn, "playlist.arrange", |act| {
+        let before = playlist::by_hand(act, id)?;
+        if before == order {
+            act.unchanged();
+            return Ok(());
+        }
+        act.param("playlistId", id);
+        act.param("playlist", playlist::require(act, id)?.title);
+        act.json("order", &order)?;
+        act.json("before", &before)?;
+        playlist::arrange(act, id, order)
+    })
+}
+
+/// Make a release stand in exactly the playlists `said` names, among those
+/// still kept: the ones it names are added, the ones it leaves out are taken
+/// from. What is in a playlist set aside stays there - that is history, and a
+/// line written now says nothing of it. The names of no playlist come back.
+///
+/// This is how a release's field of playlists is written (ADR 0146), whoever
+/// writes it: a proposal kept, a package applied, a file brought in.
+pub fn place(conn: &Connection, release_id: &str, said: &Value) -> Result<Vec<String>> {
+    let profile_id: String = conn.query_row(
+        "SELECT w.profile_id FROM release r JOIN work w ON w.id = r.work_id WHERE r.id = ?1",
+        rusqlite::params![release_id],
+        |row| row.get(0),
+    )?;
+    let known = playlist::kept(conn, &profile_id)?;
+    let (named, unknown) = playlist::read(&known, said);
+    crate::db::unit::named(conn, "placeRelease", |conn| {
+        crate::db::unit::describe(conn, "title", title_of(conn, release_id));
+        for one in &known {
+            let wanted = named.iter().any(|playlist| playlist.id == one.id);
+            match (wanted, playlist::holds(conn, &one.id, release_id)?) {
+                (true, false) => add(conn, &one.id, release_id)?,
+                (false, true) => remove(conn, &one.id, release_id)?,
+                _ => {}
+            }
+        }
+        Ok(())
+    })?;
+    Ok(unknown)
+}
+
+/// The work a release is of, by its title, for the sentence in the history.
+fn title_of(conn: &Connection, release_id: &str) -> String {
+    conn.query_row(
+        "SELECT w.title FROM release r JOIN work w ON w.id = r.work_id WHERE r.id = ?1",
+        rusqlite::params![release_id],
+        |row| row.get(0),
+    )
+    .unwrap_or_default()
+}

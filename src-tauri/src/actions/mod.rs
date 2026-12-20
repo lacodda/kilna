@@ -36,6 +36,7 @@ pub mod media_folder;
 pub mod note;
 pub mod period;
 pub mod phrase;
+pub mod playlist;
 pub mod plugin;
 pub mod profile;
 mod property;

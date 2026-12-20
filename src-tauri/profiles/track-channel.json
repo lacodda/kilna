@@ -115,11 +115,7 @@
                   "en": "Playlists",
                   "ru": "Плейлисты"
                 },
-                "type": "tags",
-                "hint": {
-                  "en": "The channel playlists it goes into, comma separated.",
-                  "ru": "Плейлисты канала, куда он идёт, через запятую."
-                }
+                "type": "playlists"
               },
               {
                 "key": "pinned",
@@ -1250,6 +1246,14 @@
                 }
               },
               {
+                "key": "playlists",
+                "label": {
+                  "en": "Playlists",
+                  "ru": "Плейлисты"
+                },
+                "type": "playlists"
+              },
+              {
                 "key": "pinned",
                 "label": {
                   "en": "Pinned comment",
@@ -1614,10 +1618,10 @@
               "ru": "Плейлисты"
             },
             "hint": {
-              "en": "The playlists of the channel: a name and what goes in it",
-              "ru": "Плейлисты канала: название и что в него идёт"
+              "en": "The space's own playlists, and the rules for all of them",
+              "ru": "Плейлисты пространства и правила для них всех"
             },
-            "shape": "slots",
+            "shape": "playlists",
             "lenses": [
               "public"
             ]

@@ -24,4 +24,9 @@ bricksLeft: number,
  * hold (v0.203): a hero, a mark, a detail of the channel. Cards and
  * facts are found by their id alone, and left out when it is not here.
  */
-canonLeft: number, };
+canonLeft: number, 
+/**
+ * The playlists its release stood in that this space does not have
+ * (v0.251), by name alone: a playlist is the space's own.
+ */
+playlistsLeft: number, };

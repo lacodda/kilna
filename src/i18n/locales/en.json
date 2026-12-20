@@ -196,7 +196,8 @@
     "register": "Register",
     "tools": "Tools",
     "rail": "Navigation",
-    "backTo": "Back to {{place}}"
+    "backTo": "Back to {{place}}",
+    "playlists": "Playlists"
   },
   "themeName": {
     "system": "System theme",
@@ -744,7 +745,8 @@
       "inChat": "Release meta, proposed",
       "takeAll": "Take all",
       "takenMark": "Taken",
-      "unknown": "Not fields of this release, left out: {{keys}}"
+      "unknown": "Not fields of this release, left out: {{keys}}",
+      "unknownPlaylists": "Not playlists of this space, left out: {{names}}"
     },
     "metaStatus": {
       "writing": "Writing the release meta for {{kind}}…",
@@ -2338,7 +2340,8 @@
     "fieldType": {
       "line": "one line",
       "text": "paragraphs",
-      "tags": "tags"
+      "tags": "tags",
+      "playlists": "playlists"
     },
     "fieldHintLabel": "Hint under the box",
     "fieldTemplateLabel": "Filled from the work",
@@ -2410,7 +2413,8 @@
         "appearances": "Appearances",
         "branding": "Dressing kits",
         "quotas": "Quotas",
-        "bank": "Bank"
+        "bank": "Bank",
+        "playlists": "Playlists"
       },
       "wordOf": "The word of {{key}} in {{kind}}",
       "kindOffered": "{{kind}}: offered for new cards",
@@ -2684,7 +2688,8 @@
     "shippedRestoreFailed": "Could not bring the entry back",
     "shippedKeepFailed": "Could not keep yours",
     "skillPreviewFailed": "Could not read the skill as the assistant would",
-    "triggerFailed": "Could not write the trigger"
+    "triggerFailed": "Could not write the trigger",
+    "playlistSaveFailed": "Could not save the playlist."
   },
   "trash": {
     "hint": "Nothing leaves for good until you say so.",
@@ -2727,7 +2732,8 @@
       "trial": "Trial",
       "shelf": "Shelf of phrases",
       "card": "Board card",
-      "file": "File"
+      "file": "File",
+      "playlist": "Playlist"
     },
     "bulk": "What to do with what is ticked",
     "selectAll": "Tick all that is shown",
@@ -2794,7 +2800,8 @@
       "register": "Register",
       "cover": "Cover",
       "lab": "Lab",
-      "conception": "Conception"
+      "conception": "Conception",
+      "playlist": "Playlist"
     },
     "work.created": "“{{title}}” added.",
     "work.cloned": "“{{title}}” started as a second attempt, with {{scenes}} scenes copied.",
@@ -2946,7 +2953,8 @@
     "take.offeredOnTrial_one": "{{plugin}} offered {{count}} take on a trial of “{{title}}”.",
     "take.offeredOnTrial_other": "{{plugin}} offered {{count}} takes on a trial of “{{title}}”.",
     "take.kept": "“{{label}}” from {{plugin}} kept for “{{title}}”.",
-    "take.dismissed": "“{{label}}” let go from “{{title}}”."
+    "take.dismissed": "“{{label}}” let go from “{{title}}”.",
+    "playlist.deleted": "Playlist “{{label}}” put in the trash."
   },
   "card": {
     "tab": {
@@ -3172,7 +3180,9 @@
       "restatePhrases": "where several phrases stand",
       "relinkCard": "naming another work on a card",
       "keepQuote": "keeping a quote as a phrase",
-      "mergeEntries": "merging two entries of the library"
+      "mergeEntries": "merging two entries of the library",
+      "fillPlaylist": "releases put in “{{playlist}}”",
+      "placeRelease": "the playlists of “{{title}}”"
     },
     "take.dismiss": "letting a take go",
     "about": "{{what}} - “{{name}}”",
@@ -3202,7 +3212,14 @@
     "take.offer": "takes from a plugin",
     "trash.restore": "a thing back from the trash",
     "trash.purge": "deleting for good",
-    "trash.empty": "emptying the trash"
+    "trash.empty": "emptying the trash",
+    "playlist.create": "making a playlist",
+    "playlist.update": "an edit to a playlist",
+    "playlist.move": "the order of playlists",
+    "playlist.add": "putting a release in a playlist",
+    "playlist.remove": "taking a release out of a playlist",
+    "playlist.moveItem": "the order of a playlist",
+    "playlist.arrange": "the order of a playlist"
   },
   "stage": {
     "label": "Stage",
@@ -4606,7 +4623,8 @@
       "releasedNotHere": "`released:` narrows in the window; here `calendar` with `from`, `to` or `month` reads what went out when.",
       "badPeriod": "“{{value}}” is not a time a cover changed at: give a year, a month or a day - 2026, 2026-12, 2026-12-19.",
       "releaseFieldsUnknown": "The {{kind}} release of “{{title}}” has no field {{given}}; its fields are {{known}}.",
-      "batchItemKey": "An item holds `tool` and `args` - {\"tool\": \"propose_note\", \"args\": {…}} - and not `{{key}}`."
+      "batchItemKey": "An item holds `tool` and `args` - {\"tool\": \"propose_note\", \"args\": {…}} - and not `{{key}}`.",
+      "playlistsUnknown": "The space has no playlist called {{names}}; it has: {{known}}."
     },
     "note": {
       "promoteNeedsTitle": "A work needs a title.",
@@ -5067,6 +5085,13 @@
       "noLabel": "A take needs a name to be offered.",
       "keptAlready": "“{{label}}” is kept already.",
       "nothingFetched": "“{{label}}” was not fetched: the plugin brought no file."
+    },
+    "playlist": {
+      "needsTitle": "A playlist needs a name.",
+      "exists": "There is a playlist called “{{title}}” already.",
+      "badLink": "“{{value}}” is not a link: paste the playlist’s address, with https://.",
+      "badSeason": "A season runs from one day of the year to another; {{from}} and {{to}} are not both days.",
+      "orderedByDay": "“{{title}}” is in the order of release days. Choose the order by hand to place releases yourself."
     }
   },
   "proposalBody": {
@@ -5193,7 +5218,8 @@
     "profileWas": "Now",
     "profileBecomes": "Becomes",
     "profileNotThere": "not there yet",
-    "profileTakenOut": "taken out"
+    "profileTakenOut": "taken out",
+    "noPlaylists": "Not playlists of this space, left out: {{names}}."
   },
   "skip": {
     "alreadyThere": "already that way",
@@ -5373,7 +5399,8 @@
     "actionCategory": "{{place}} is in the group “{{category}}”, which kilna does not know - the groups are {{known}}",
     "rhythmWeekdayTwice": "the rhythm names a day of the week twice",
     "rhythmTarget": "a month of the rhythm is meant to hold at least one release",
-    "rhythmZone": "the rhythm's time zone `{{zone}}` is not one the zone database knows"
+    "rhythmZone": "the rhythm's time zone `{{zone}}` is not one the zone database knows",
+    "playlistsTwice": "{{place}} is the second field of playlists; a release has one answer to which playlists it is in"
   },
   "place": {
     "workKind": "work kind {{n}} (`{{key}}`)",
@@ -5555,7 +5582,8 @@
       "bans": "Ban",
       "branding": "Kit: avatar, banner or watermark",
       "quotas": "Add a rule",
-      "bank": "Add an item"
+      "bank": "Add an item",
+      "playlists": "Rule for the playlists"
     },
     "placeholder": {
       "facts": "One short statement, true of the world",
@@ -5565,7 +5593,8 @@
       "marks": "The variant's name and meaning",
       "styles": "Why it is a house style (optional)",
       "quotas": "The rule's name: Suno prompt length",
-      "bank": "The item: a tradition, a region, a rubric"
+      "bank": "The item: a tradition, a region, a rubric",
+      "playlists": "What holds for all of them: two or three for a release"
     },
     "factWords": "The fact",
     "slot": "Slot",
@@ -7022,7 +7051,8 @@
     "bricksLeft": "Bricks its cover, frame and scenes named that this space has nothing like, left out: {{count}}.",
     "canonLeft": "Heroes, marks and details of the canon its cover and frame named that this space does not hold, left out: {{count}}.",
     "refused": "Could not be brought in: {{count}}. The list says why.",
-    "failed": "Could not bring the works in."
+    "failed": "Could not bring the works in.",
+    "playlistsLeft": "Playlists its releases stood in that this space does not have: {{count}}."
   },
   "workPlan": {
     "planned": "“{{title}}” planned for {{date}}: a slot, not a release yet",
@@ -8029,5 +8059,119 @@
     "free": "Nothing on this day",
     "planned": "planned",
     "more": "+{{count}}"
+  },
+  "playlists": {
+    "one": "Playlist",
+    "all": "All playlists",
+    "open": "Open the playlist",
+    "new": "New playlist",
+    "newEllipsis": "New playlist…",
+    "newTitle": "New playlist",
+    "make": "Make",
+    "name": "Name",
+    "namePlaceholder": "As the platform shows it",
+    "kind": "What it is for",
+    "kinds": {
+      "theme": "By theme",
+      "season": "Seasonal",
+      "everything": "Everything",
+      "start": "Where to start"
+    },
+    "kindHints": {
+      "theme": "Gathers by a subject, a mood or a sound.",
+      "season": "Gathers for a part of the year and is brought forward in it.",
+      "everything": "Holds every release; the ones it lacks are offered.",
+      "start": "The few a newcomer is sent to first."
+    },
+    "search": "Find a playlist",
+    "none": "No playlists yet",
+    "noneBody": "A playlist gathers releases for the platform: its name, what goes in it, the text it stands under. A release is put in one on its card, or here.",
+    "noMatches": "No playlist is called so",
+    "noTopic": "No topic",
+    "pick": "Open a playlist",
+    "pickBody": "What is in it, in order, and what it says of itself.",
+    "gone": "This playlist is gone",
+    "goneBody": "It may be in the trash.",
+    "aside": "Set aside",
+    "asideCount_one": "Set aside: {{count}}",
+    "asideCount_other": "Set aside: {{count}}",
+    "setAside": "Set aside",
+    "keepAgain": "Keep it again",
+    "putAside": "“{{title}}” set aside: it is offered to no release",
+    "keptAgain": "“{{title}}” is kept again",
+    "delete": "Delete playlist",
+    "deleted": "Playlist “{{title}}” deleted",
+    "menu": "Actions on “{{title}}”",
+    "movePlaylist": "Drag to put it elsewhere, or Alt with an arrow",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "topic": "Topic",
+    "topicNone": "No topic",
+    "url": "Page on the platform",
+    "urlNone": "No link yet",
+    "openPage": "Open the page in the browser",
+    "season": "In season",
+    "seasonHelp": "Both days are in it. An end before its start goes over the new year.",
+    "seasonEnds": {
+      "from": "from",
+      "to": "to"
+    },
+    "seasonDay": {
+      "from": "First day of the season",
+      "to": "Last day of the season"
+    },
+    "seasonMonth": {
+      "from": "Month the season starts in",
+      "to": "Month the season ends in"
+    },
+    "seasonRuns": "{{from}} to {{to}}",
+    "day": "Day",
+    "month": "Month",
+    "rule": "What goes in it",
+    "ruleHelp": "For you and the assistant to choose by; never sent out",
+    "description": "Description on the platform",
+    "descriptionHelp": "The text under the playlist",
+    "hashtags": "Hashtags",
+    "hashtagsNone": "Type one and press Enter",
+    "removeHashtag": "Remove {{tag}}",
+    "releases": "In the playlist",
+    "ordering": "Order",
+    "orders": {
+      "oldest": "Oldest first",
+      "newest": "Newest first",
+      "hand": "By hand"
+    },
+    "held_one": "{{count}} release",
+    "held_other": "{{count}} releases",
+    "emptyTitle": "Nothing in it yet",
+    "emptyBody": "Add the releases that belong here, or put one in on its card.",
+    "addReleases": "Add releases",
+    "addTo": "Add to “{{title}}”",
+    "addPicked": "Add",
+    "addCount_one": "Add {{count}}",
+    "addCount_other": "Add {{count}}",
+    "addLacking_one": "Add the {{count}} it lacks",
+    "addLacking_other": "Add the {{count}} it lacks",
+    "findRelease": "Find a release",
+    "which": "Which releases",
+    "shown": {
+      "all": "All",
+      "out": "Out",
+      "ahead": "Still to go out"
+    },
+    "allIn": "Every release is in it already",
+    "noneFound": "No release like that",
+    "added_one": "{{count}} release added to “{{title}}”",
+    "added_other": "{{count}} releases added to “{{title}}”",
+    "allThere": "All of them were in “{{title}}” already",
+    "removed": "Taken out of “{{title}}”",
+    "reordered": "Order changed",
+    "move": "Drag to put it elsewhere, or Alt with an arrow",
+    "takeOut": "Take out of the playlist",
+    "takeOutOne": "Take “{{title}}” out of the playlist",
+    "takeOutOf": "Take out of “{{title}}”",
+    "choose": "{{label}}: choose",
+    "noDay": "no day yet",
+    "bookedFor": "planned for {{day}}"
   }
 }

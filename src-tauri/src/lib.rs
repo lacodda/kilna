@@ -54,6 +54,7 @@ pub mod parts;
 pub mod period;
 pub mod phrase;
 pub mod plan_import;
+pub mod playlist;
 pub mod plugin;
 pub mod profile;
 pub mod publication;
@@ -425,6 +426,15 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::notes::list_lines,
             commands::notes::convert_wikilinks,
             commands::notes::keep_lines,
+            commands::playlists::list_playlists,
+            commands::playlists::list_playlist_releases,
+            commands::playlists::create_playlist,
+            commands::playlists::update_playlist,
+            commands::playlists::move_playlist,
+            commands::playlists::delete_playlist,
+            commands::playlists::add_to_playlist,
+            commands::playlists::remove_from_playlist,
+            commands::playlists::move_in_playlist,
             commands::notes::list_shelves,
             commands::notes::create_shelf,
             commands::notes::rename_shelf,

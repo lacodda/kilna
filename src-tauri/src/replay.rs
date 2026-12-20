@@ -815,6 +815,53 @@ fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             crate::register::unlink(conn, &term_id, &work_id)?;
         }
 
+        // The playlists (ADR 0146): made, edited, put in order, and the
+        // releases put in them, taken out and arranged.
+        "playlist.create" => {
+            let profile_id = workspace_profile(conn, params)?;
+            let new = from_params(params, "playlist")?;
+            crate::playlist::create_minted(conn, &profile_id, new, minted(params)?)?;
+        }
+
+        "playlist.update" => {
+            let id = required(params, "id")?;
+            let patch = from_params(params, "patch")?;
+            let at = required(params, "at")?;
+            crate::playlist::update_at(conn, &id, patch, &at)?;
+        }
+
+        "playlist.move" => {
+            let id = required(params, "id")?;
+            let at = required(params, "at")?;
+            crate::playlist::move_to_at(conn, &id, place(params, "index")?, &at)?;
+        }
+
+        "playlist.add" => {
+            let playlist_id = required(params, "playlistId")?;
+            let release_id = required(params, "releaseId")?;
+            let minted = minted(params)?;
+            crate::playlist::add_minted(conn, &playlist_id, &release_id, None, minted)?;
+        }
+
+        "playlist.remove" => {
+            let playlist_id = required(params, "playlistId")?;
+            let release_id = required(params, "releaseId")?;
+            crate::playlist::remove(conn, &playlist_id, &release_id)?;
+        }
+
+        "playlist.moveItem" => {
+            let playlist_id = required(params, "playlistId")?;
+            let release_id = required(params, "releaseId")?;
+            let index = place(params, "index")?;
+            crate::playlist::move_item(conn, &playlist_id, &release_id, index)?;
+        }
+
+        "playlist.arrange" => {
+            let playlist_id = required(params, "playlistId")?;
+            let order: Vec<String> = from_params(params, "order")?;
+            crate::playlist::arrange(conn, &playlist_id, &order)?;
+        }
+
         // The shelves of phrases (ADR 0064): made, renamed, moved, and the
         // phrases put on them and taken off.
         "shelf.create" => {
@@ -1109,6 +1156,15 @@ fn profile_of(conn: &Connection, params: &Map<String, Value>) -> Result<String> 
 /// The generated values this operation recorded.
 fn minted(params: &Map<String, Value>) -> Result<Minted> {
     Minted::from_params(params)
+}
+
+/// A place in an order the operation must carry.
+fn place(params: &Map<String, Value>, key: &str) -> Result<usize> {
+    params
+        .get(key)
+        .and_then(Value::as_u64)
+        .and_then(|place| usize::try_from(place).ok())
+        .ok_or_else(|| Error::Internal(format!("the operation carries no `{key}`")))
 }
 
 /// A string the operation must carry for its kind to mean anything.

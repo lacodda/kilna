@@ -24,6 +24,7 @@ no letter either.
 | `G` `K` | Calendar |
 | `G` `J` | History |
 | `G` `N` | Notes |
+| `G` `P` | Playlists |
 | `G` `R` | Register |
 | `G` `T` | Trash |
 | `G` `S` | Settings |

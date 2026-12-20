@@ -487,6 +487,17 @@ fn step(
         .zip(time.as_deref())
         .and_then(|((day, zone), clock)| moment(zone, day, clock))
         .map(|moment| moment.timestamp().to_string());
+    let fields = crate::release_meta::fields(conn, &found.id)?;
+    let mut found = found;
+    let standing: Vec<String> = crate::playlist::of_release(conn, &found.id)?
+        .into_iter()
+        .filter(|one| !one.aside)
+        .map(|one| one.title)
+        .collect();
+    crate::release_meta::tell(
+        &mut found,
+        Some(&standing).filter(|names| !names.is_empty()),
+    );
     Ok(Ok(StudioItem {
         door: door.map_or_else(
             || Label::from(found.kind.as_str()),
@@ -504,7 +515,7 @@ fn step(
         file,
         cover: crate::asset::cover_of(conn, &work.id)?.map(|asset| asset.path),
         folder: place.path.clone(),
-        fields: crate::release_meta::fields(conn, &found.id)?,
+        fields,
         publisher: door.and_then(|door| door.publisher.clone()),
         work_title: work.title.clone(),
         work_kind: work.kind.clone(),

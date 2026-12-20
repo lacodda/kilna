@@ -29,6 +29,8 @@ import type {
   Links,
   Moment,
   Note,
+  PlaylistItem,
+  PlaylistView,
   Profile,
   ProfileConfig,
   Readiness,
@@ -102,6 +104,9 @@ export const IDS = {
   link: 'l-clip-from-song',
   audioLink: 'l-audio-from-song',
   collection: 'col-first',
+  /** A playlist with both releases in it, and one with none (v0.251). */
+  playlist: 'pl-night',
+  playlistEmpty: 'pl-work',
   /** An experiment with sound, its board empty (v0.95). */
   lab: 'w-lab',
 } as const
@@ -121,6 +126,7 @@ export interface Studio {
   cuts: Cut[]
   links: Link[]
   collections: Collection[]
+  playlists: PlaylistView[]
   journal: JournalEntry[]
   deletions: Deletion[]
   chats: ChatSummary[]
@@ -201,6 +207,44 @@ function version(
     parent_version_id: null,
     created_at: EARLIER,
     ...fields,
+  }
+}
+
+/** A playlist with nothing in it, but for what a fixture says. */
+export function playlist(
+  fields: Pick<PlaylistView, 'id' | 'title'> & Partial<PlaylistView>,
+): PlaylistView {
+  return {
+    profile_id: IDS.profile,
+    kind: 'theme',
+    topic: null,
+    rule: null,
+    description: null,
+    hashtags: [],
+    season: null,
+    ordering: 'oldest',
+    url: null,
+    aside: false,
+    position: 0,
+    items: [],
+    created_at: EARLIER,
+    updated_at: NOW,
+    ...fields,
+  }
+}
+
+/** A release as a list of playlists reads it. */
+function listed(works: readonly Work[], row: Release): PlaylistItem {
+  const work = works.find((one) => one.id === row.work_id)!
+  return {
+    release_id: row.id,
+    work_id: work.id,
+    title: work.title,
+    work_kind: work.kind,
+    door: row.kind,
+    status: row.status,
+    day: (row.released_at ?? row.scheduled_at)?.slice(0, 10) ?? null,
+    availability: row.availability,
   }
 }
 
@@ -522,6 +566,17 @@ export function studio(): Studio {
     },
   ]
 
+  const playlists: PlaylistView[] = [
+    playlist({
+      id: IDS.playlist,
+      title: 'Night Roads',
+      topic: 'By mood',
+      rule: 'Slow, after dark.',
+      items: releases.map((row) => listed(works, row)),
+    }),
+    playlist({ id: IDS.playlistEmpty, title: 'Deep Work', topic: 'By use', position: 1 }),
+  ]
+
   const collections: Collection[] = [
     {
       id: IDS.collection,
@@ -643,6 +698,7 @@ export function studio(): Studio {
     cuts,
     links,
     collections,
+    playlists,
     journal,
     deletions,
     chats,
@@ -1140,6 +1196,8 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     search: () => [],
     status_drift: () => [],
     list_collections: () => studio.collections,
+    list_playlists: () => studio.playlists,
+    list_playlist_releases: () => studio.releases.map((row) => listed(studio.works, row)),
     list_covers: () => [],
 
     // Ordered as `version::list` orders them: by role, newest first within

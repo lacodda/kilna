@@ -154,9 +154,11 @@ fn package_check(conn: &Connection, chat: &Chat, proposal: &Proposal) -> Result<
     for version in versions {
         proposed.insert(version.role.clone(), Value::String(version.body.clone()));
     }
+    let playlists = crate::playlist::kept(conn, &chat.profile_id)?;
     for release in releases {
         quota::propose_release(
             &config,
+            &playlists,
             &work.kind,
             &release.kind,
             &release.fields,

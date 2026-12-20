@@ -40,6 +40,7 @@ const done: IntakeBrought = {
       missing: 0,
       bricksLeft: 0,
       canonLeft: 0,
+      playlistsLeft: 0,
     },
   ],
   here: 0,
@@ -107,14 +108,14 @@ describe('bringing works in', () => {
   })
 
   // 9068 (v0.203): what the cover and the frame named that this space has
-  // nothing like is counted in the toast, bricks and canon apart.
+  // nothing like is counted in the toast: bricks, canon and playlists apart.
   it('says what a cover and a frame left behind', async () => {
     backend = mockBackend({
       ...answersFor(studio()),
       survey_intake: () => [pastedPage],
       bring_intake: () => ({
         ...done,
-        works: [{ ...done.works[0]!, bricksLeft: 2, canonLeft: 1 }],
+        works: [{ ...done.works[0]!, bricksLeft: 2, canonLeft: 1, playlistsLeft: 3 }],
       }),
     })
     const dialog = await openDialog()
@@ -131,6 +132,9 @@ describe('bringing works in', () => {
     ).toBeVisible()
     expect(
       screen.getByText(en.intake.canonLeft.replace('{{count}}', '1'), { exact: false }),
+    ).toBeVisible()
+    expect(
+      screen.getByText(en.intake.playlistsLeft.replace('{{count}}', '3'), { exact: false }),
     ).toBeVisible()
   })
 

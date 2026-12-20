@@ -613,6 +613,7 @@ pub fn data_keys(shape: SectionShape) -> &'static [&'static str] {
     match shape {
         SectionShape::Facts
         | SectionShape::Bans
+        | SectionShape::Playlists
         | SectionShape::Relations
         | SectionShape::Appearances => &[],
         SectionShape::Slots => &["slot"],
@@ -725,6 +726,7 @@ pub fn checked_data(
         }
         SectionShape::Facts
         | SectionShape::Bans
+        | SectionShape::Playlists
         | SectionShape::Relations
         | SectionShape::Appearances => {}
     }

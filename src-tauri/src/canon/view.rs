@@ -556,6 +556,13 @@ fn render_from(
                 }
             }
             shape => {
+                // The playlists a release can be put in, read from their own
+                // table (v0.251, ADR 0146), then the rules for all of them.
+                if shape == SectionShape::Playlists {
+                    for one in crate::playlist::kept(conn, &view.card.profile_id)? {
+                        lines.push(format!("- {}", one.line()));
+                    }
+                }
                 for read in view
                     .facts
                     .iter()

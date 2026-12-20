@@ -37,6 +37,11 @@ import type { WorkKind } from "./WorkKind";
  * **Format 4** (v0.182): the rhythm's usual hour is a list of rules by kind
  * of work and day of the week (`hours`) rather than one `default_time`; a
  * format 3 document's time is read as the rule for every kind and day.
+ *
+ * **Format 5** (v0.251): the playlists of a space are kept in their own
+ * table (ADR 0146). A release's field and a channel's section kept under
+ * `playlists` in a format 4 document were text and lines; they are read as
+ * what reads the table.
  */
 export type ProfileConfig = { 
 /**

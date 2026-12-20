@@ -13,7 +13,7 @@ import ru from '@/i18n/locales/ru.json'
  * kinds, for the same reason.
  */
 
-const TYPES: ReleaseFieldType[] = ['line', 'text', 'tags']
+const TYPES: ReleaseFieldType[] = ['line', 'text', 'tags', 'playlists']
 
 // A shape added to the union without being added here is a compile error, so
 // the list below cannot silently fall behind the type.
@@ -21,6 +21,7 @@ const _every: Record<ReleaseFieldType, true> = {
   line: true,
   text: true,
   tags: true,
+  playlists: true,
 }
 void _every
 

@@ -88,6 +88,7 @@ fn a_new_work_is_read_before_it_is_made() {
                 time_zone: None,
                 fields: json!({ "title": "Kora" }).as_object().cloned().unwrap(),
                 unknown_fields: Vec::new(),
+                unknown_playlists: Vec::new(),
             }],
             trials: Vec::new(),
             boards: Vec::new(),

@@ -21,6 +21,7 @@ const SHAPES: SectionShape[] = [
   'bank',
   'styles',
   'bans',
+  'playlists',
   'relations',
   'appearances',
 ]

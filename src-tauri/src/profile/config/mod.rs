@@ -48,7 +48,7 @@ pub use work_kind::*;
 mod tests;
 
 /// The version of the document's shape. See [`ProfileConfig::format`].
-pub const FORMAT: u32 = 4;
+pub const FORMAT: u32 = 5;
 
 /// A craft scenario. Everything that differs between music, prose and podcasting
 /// is described here rather than in the schema.
@@ -69,6 +69,11 @@ pub const FORMAT: u32 = 4;
 /// **Format 4** (v0.182): the rhythm's usual hour is a list of rules by kind
 /// of work and day of the week (`hours`) rather than one `default_time`; a
 /// format 3 document's time is read as the rule for every kind and day.
+///
+/// **Format 5** (v0.251): the playlists of a space are kept in their own
+/// table (ADR 0146). A release's field and a channel's section kept under
+/// `playlists` in a format 4 document were text and lines; they are read as
+/// what reads the table.
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[serde(from = "RawProfileConfig")]
 pub struct ProfileConfig {
@@ -338,6 +343,7 @@ impl From<RawProfileConfig> for ProfileConfig {
             || !raw.statuses.is_empty();
 
         let mut work_kinds = raw.work_kinds;
+        let mut note_kinds = raw.note_kinds;
         // Format 2 named a cover's parts; naming any is having a cover.
         for kind in &mut work_kinds {
             if !kind.blocks_before_v088.is_empty() {
@@ -356,6 +362,9 @@ impl From<RawProfileConfig> for ProfileConfig {
                 }
             }
         }
+        if raw.format < 5 {
+            playlists_in_their_table(&mut work_kinds, &mut note_kinds);
+        }
 
         Self {
             format: FORMAT,
@@ -369,7 +378,7 @@ impl From<RawProfileConfig> for ProfileConfig {
             rhythm: raw.rhythm.map(Rhythm::lifted),
             catalogue_columns: raw.catalogue_columns,
             catalogue_columns_by_kind: raw.catalogue_columns_by_kind,
-            note_kinds: raw.note_kinds,
+            note_kinds,
             relation_kinds: raw.relation_kinds,
             style_types: raw.style_types,
             compose: raw.compose,
@@ -379,6 +388,32 @@ impl From<RawProfileConfig> for ProfileConfig {
             boards: raw.boards,
             shorts: raw.shorts,
             files: raw.files,
+        }
+    }
+}
+
+/// What was text under `playlists` before format 5, read as what reads the
+/// space's table of them. The line under each said how to type the text, and
+/// goes with it.
+fn playlists_in_their_table(work_kinds: &mut [WorkKind], note_kinds: &mut [NoteKind]) {
+    let fields = work_kinds
+        .iter_mut()
+        .flat_map(|kind| &mut kind.release_kinds)
+        .flat_map(|door| &mut door.fields);
+    for field in fields {
+        if field.key == PLAYLISTS && field.field_type == ReleaseFieldType::Tags {
+            *field = ReleaseField {
+                required: field.required,
+                label: field.label.clone(),
+                ..ReleaseField::new(PLAYLISTS, "", ReleaseFieldType::Playlists)
+            };
+        }
+    }
+    let sections = note_kinds.iter_mut().flat_map(|kind| &mut kind.sections);
+    for section in sections {
+        if section.key == PLAYLISTS && section.shape == SectionShape::Slots {
+            section.shape = SectionShape::Playlists;
+            section.hint = None;
         }
     }
 }

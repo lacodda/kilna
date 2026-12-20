@@ -311,6 +311,24 @@ mod tests {
         assert_eq!(blank.refusal().map(|r| r.code), Some("shelf.needsName"));
     }
 
+    /// A phrase and the shelf it stood on both thrown away: the phrase put
+    /// back first waits for the shelf, and stands on it again once that is
+    /// back - rather than not coming back at all.
+    #[test]
+    fn a_phrase_is_back_on_its_shelf_whichever_comes_back_first() {
+        use crate::trash::{self, Entity};
+        let (conn, profile_id) = fixtures::workspace();
+        let space = shelf(&conn, &profile_id, "Space");
+        let line = phrase(&conn, &profile_id, "a light left on");
+        add_minted(&conn, &space.id, &line.id, Minted::fresh()).unwrap();
+
+        let note = trash::discard(&conn, Entity::Note, &line.id).unwrap();
+        let gone = trash::discard(&conn, Entity::Shelf, &space.id).unwrap();
+        trash::restore(&conn, &note).unwrap();
+        trash::restore(&conn, &gone).unwrap();
+        assert!(holds(&conn, &space.id, &line.id).unwrap());
+    }
+
     /// The case a name is matched in is the person's, not ASCII's: a shelf
     /// called "Космос" is the one "космос" names.
     #[test]
