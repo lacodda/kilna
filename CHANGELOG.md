@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.250.0] - 2026-12-20
+
+### Documentation
+- Carry the cover file note into its binding
+
+### Features
+- Let an agent set right what is there
+
+### Refactoring
+- Read the day out without a closure
+
 ## [0.249.0] - 2026-12-20
 
 ### Features
