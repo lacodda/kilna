@@ -200,6 +200,7 @@ describe('where the still comes from', () => {
         colours: { background: '#EFEBE3', figure: '#57525F', ink: '#121114', accent: '#9D9A94' },
         shapes: [],
         hero: { x: 0, y: 0, w: 10, h: 10 },
+        cut: [],
         zones: [],
         mark: null,
       },
