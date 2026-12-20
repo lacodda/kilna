@@ -32,6 +32,7 @@ import { FindingsWidget } from '@/features/dashboard/FindingsWidget'
 import { NotesWidget } from '@/features/dashboard/NotesWidget'
 import { Overdue } from '@/features/dashboard/Overdue'
 import { QuotaWidget } from '@/features/dashboard/QuotaWidget'
+import { RecentWorks } from '@/features/dashboard/RecentWorks'
 import { RunningWidget } from '@/features/dashboard/RunningWidget'
 import { SinceWidget } from '@/features/dashboard/SinceWidget'
 import { SlotCard } from '@/features/dashboard/SlotCard'
@@ -181,6 +182,8 @@ function Summary({
         bodyClassName="flex flex-col gap-4 p-3"
         viewportRef={keptLead}
       >
+        <RecentWorks onSelect={onSelect} />
+
         {leadIsEmpty &&
           (standing.length === 0 ? (
             <EmptyState title={t('dashboard.quietTitle')} body={t('dashboard.quietBody')} />
@@ -192,7 +195,7 @@ function Summary({
             />
           ))}
 
-        {/* The week first (v0.239): it is the same handful every day, and what
+        {/* The week before what waits (v0.239): it is the same handful every day, and what
             is most often looked for here. Under the decisions it was four
             screens down. */}
         {summary.week.length > 0 && (

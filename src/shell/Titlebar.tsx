@@ -2,10 +2,19 @@ import { useCallback, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { FileText, PanelLeftClose, PanelLeftOpen, Plus, Search } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  FileText,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Search,
+} from 'lucide-react'
 import { screenAt } from '@/app/screens'
 import { queries } from '@/lib/query/queries'
 import { openWorkId } from '@/lib/route'
+import { useSteps } from '@/lib/trail'
 import { useProfile } from '@/lib/useProfile'
 import { madePath } from '@/features/work/tabs'
 import { useWayBack } from '@/shell/useWayBack'
@@ -19,6 +28,7 @@ import { NewWorkDialog } from '@/components/NewWorkDialog'
 import { IntakeDialog } from '@/features/intake/IntakeDialog'
 import { AssistantButton } from '@/features/assistant/AssistantDrawer'
 import { Bell } from '@/shell/Bell'
+import { RecentMenu } from '@/shell/RecentMenu'
 import { CommandPalette } from '@/shell/CommandPalette'
 import { useShellCommands } from '@/shell/useShellCommands'
 
@@ -116,6 +126,41 @@ function RailHandle({ compact, onToggle }: { compact: boolean; onToggle: () => v
 }
 
 /**
+ * A step back and a step forward through what was open, beside the trail
+ * that says where that led (v0.245). The keys and the mouse's side buttons
+ * took the same steps before, and said so nowhere but on the sheet.
+ */
+function StepButtons() {
+  const { t } = useTranslation()
+  const { back, forward, step } = useSteps()
+  return (
+    <div className="flex shrink-0 items-center">
+      <Button
+        variant="icon"
+        size="icon-sm"
+        title={t('shell.back')}
+        aria-label={t('keys.action.back')}
+        disabled={!back}
+        onClick={() => step(-1)}
+      >
+        <ArrowLeft aria-hidden />
+      </Button>
+      <Button
+        variant="icon"
+        size="icon-sm"
+        title={t('shell.forward')}
+        aria-label={t('keys.action.forward')}
+        disabled={!forward}
+        onClick={() => step(1)}
+      >
+        <ArrowRight aria-hidden />
+      </Button>
+      <RecentMenu />
+    </div>
+  )
+}
+
+/**
  * The New button, beside the bell.
  *
  * One press, straight to the dialog. This was a labelled button with a
@@ -153,7 +198,8 @@ function NewButton({ onPress }: { onPress: () => void }) {
  * The window's title bar, and the application's.
  *
  * There is one bar rather than a system one over an application one: the
- * menu handle, the mark, the trail, the search in the middle, the count, the
+ * menu handle, the mark, the steps back and forward with the works opened
+ * lately, the trail, the search in the middle, the count, the
  * New button, the assistant and the bell, then the window's own buttons - the
  * strip scheda draws, with this application's things in it. It is dowel's
  * TitleBar, which makes everything not a control a handle to drag the window
@@ -240,6 +286,7 @@ export function Titlebar({ works, compact, onToggleRail }: Props) {
         <div className="flex min-w-0 items-center gap-2 pl-1.5">
           <RailHandle compact={compact} onToggle={onToggleRail} />
           <Brand />
+          <StepButtons />
           <Trail />
         </div>
       </TitleBar>

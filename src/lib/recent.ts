@@ -1,3 +1,5 @@
+import { fromSpace, keepInSpace } from '@/lib/spaceStore'
+
 /**
  * The works you have opened lately, newest first.
  *
@@ -6,10 +8,11 @@
  * returns to the same three or four works for days and then never opens them
  * again, so the useful list is short and recency-ordered rather than complete.
  *
- * It is kept in the browser's storage rather than in the database on purpose:
- * it is not a fact about the work, it is a fact about this machine's use of
- * it, and it must not travel to another device when the two are merged in a
- * later major.
+ * Kept on the machine for the space (ADR 0141) rather than in the database on
+ * purpose: it is not a fact about the work, it is a fact about this machine's
+ * use of it, and it must not travel to another device when the two are merged
+ * in a later major. Until v0.245 one list served every space, and offered the
+ * works of one channel in another.
  */
 
 /** A work worth offering again. */
@@ -18,18 +21,12 @@ export interface Recent {
   title: string
 }
 
-/** How many are kept. Past a handful the list stops being recognisable at a
- * glance, which is the only thing it is for — anything longer is what the
- * search box is. */
-export const RECENT_LIMIT = 6
+/** How many are kept: as many as the dashboard shows. Past ten the list stops
+ * being recognisable at a glance, which is the only thing it is for -
+ * anything longer is what the search box is. */
+export const RECENT_LIMIT = 10
 
-const RECENT_KEY = 'kilna.recent'
-
-/** Just enough of `localStorage` to be handed a fake one, as elsewhere. */
-export interface RecentStore {
-  getItem: (key: string) => string | null
-  setItem: (key: string, value: string) => void
-}
+const RECENT = 'recent'
 
 /**
  * Put a work at the front of the list.
@@ -51,29 +48,17 @@ export function forget(list: Recent[], id: string): Recent[] {
   return list.filter((held) => held.id !== id)
 }
 
-export function loadRecent(store: RecentStore = localStorage): Recent[] {
-  try {
-    const raw = store.getItem(RECENT_KEY)
-    if (raw === null) return []
-
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-
-    // Filtered rather than rejected wholesale: one malformed entry should cost
-    // that entry, not the whole list.
-    return parsed.filter(isRecent).slice(0, RECENT_LIMIT)
-  } catch {
-    return []
-  }
+export function loadRecent(): Recent[] {
+  // Filtered rather than rejected wholesale: one malformed entry should cost
+  // that entry, not the whole list.
+  return (fromSpace(RECENT, isList) ?? []).filter(isRecent).slice(0, RECENT_LIMIT)
 }
 
-export function saveRecent(list: Recent[], store: RecentStore = localStorage): void {
-  try {
-    store.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_LIMIT)))
-  } catch {
-    // Storage full or blocked: the list is a convenience, not a record.
-  }
+export function saveRecent(list: Recent[]): void {
+  keepInSpace(RECENT, list.slice(0, RECENT_LIMIT))
 }
+
+const isList = (value: unknown): value is unknown[] => Array.isArray(value)
 
 function isRecent(value: unknown): value is Recent {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
@@ -88,13 +73,13 @@ function isRecent(value: unknown): value is Recent {
  *
  * Reads the stored list, moves this work to the front and writes it back — the
  * whole exchange, so a caller cannot hold a stale copy and overwrite a newer
- * entry with it. Cheap enough to do on every open: the list is six entries.
+ * entry with it. Cheap enough to do on every open: the list is ten entries.
  */
-export function noteOpened(entry: Recent, store: RecentStore = localStorage): void {
-  saveRecent(remember(loadRecent(store), entry), store)
+export function noteOpened(entry: Recent): void {
+  saveRecent(remember(loadRecent(), entry))
 }
 
 /** Drop a work that no longer exists, so the list never offers it. */
-export function noteDeleted(id: string, store: RecentStore = localStorage): void {
-  saveRecent(forget(loadRecent(store), id), store)
+export function noteDeleted(id: string): void {
+  saveRecent(forget(loadRecent(), id))
 }

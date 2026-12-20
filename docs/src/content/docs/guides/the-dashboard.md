@@ -1,11 +1,11 @@
 ---
 title: The dashboard
-description: Where kilna opens — what needs a decision, what goes out this week, and what is closest to being worth releasing.
+description: The screen that says what needs you — what needs a decision, what goes out this week, and what is closest to being worth releasing.
 ---
 
 ![The dashboard of a demo space: the releases of the next seven days, what needs a decision, works nobody has scored yet, and what happened since the last visit](/kilna/screens/dashboard.png)
 
-The dashboard is the first screen, and it asks one question: **what needs you
+The dashboard is the first screen of the menu, and it asks one question: **what needs you
 right now?** Not what exists — the [catalogue](/kilna/guides/the-catalogue/)
 answers that — but what is waiting.
 
@@ -19,12 +19,19 @@ own panel: a short one stands whole, a long one takes the height that is left.
 Forty findings no longer push the figures off the top. The column itself
 scrolls only on a window too low to show a few lines of each.
 
+## Opened lately
+
+The works you opened last in this space, ten at most, newest first (v0.245):
+the quickest way on is back to what you were doing. The same list is under the
+clock in the title bar, or `Ctrl+Tab`, from any screen. A work deleted since is
+not offered.
+
 ## Next 7 days
 
 Everything holding a slot inside the week, soonest first, ready or not — the
 week as it actually stands. A release that is ready appears here with a tick
-and nothing else to do; that is the point of seeing it. First on the screen
-since v0.239, whatever waits below it. Each row carries the
+and nothing else to do; that is the point of seeing it. Above whatever waits
+for you since v0.239. Each row carries the
 mark of what its work feels like, as the cards of **Closest to release** do:
 a week reads as a run of moods before it reads as a run of titles.
 

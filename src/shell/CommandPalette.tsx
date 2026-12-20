@@ -41,6 +41,10 @@ interface Props {
   onOpenChange: (open: boolean) => void
 }
 
+/** How many of the works opened lately stand in the empty box: the actions
+ *  under them are to be seen too. All of them are in the title bar. */
+const RECENT_SHOWN = 6
+
 /** The order the groups of hits appear in, coarsest first. */
 const GROUPS: HitKind[] = ['work', 'version', 'note', 'term', 'fact', 'comment', 'message']
 
@@ -113,7 +117,7 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   // the palette mounts, so the list cannot shuffle under the cursor while it
   // is being read - the palette is mounted only while open, so every visit is
   // a fresh read anyway.
-  const recent = useMemo(() => loadRecent(), [])
+  const recent = useMemo(() => loadRecent().slice(0, RECENT_SHOWN), [])
 
   const found = useMemo<Group[]>(() => {
     // The thing being worked on is nearly always one of the last few opened,

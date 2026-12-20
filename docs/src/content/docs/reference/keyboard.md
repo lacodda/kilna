@@ -42,6 +42,7 @@ or the key goes nowhere, the sequence is dropped and nothing happens — a forgo
 | `Ctrl+K` / `⌘K` | Find anything: works, drafts, notes, comments, assistant replies. A note opens on the Notes screen, a comment on the Comments screen |
 | `Alt+←` | Back |
 | `Alt+→` | Forward |
+| `Ctrl+Tab` | The works opened lately: the arrows choose, `Enter` opens |
 | `Alt+PageUp` | On a work's card: the work before it in the list it was opened from |
 | `Alt+PageDown` | On a work's card: the work after it in that list |
 | `PageUp` | On the calendar: the month before, or the week before in the week view |
@@ -51,7 +52,9 @@ or the key goes nowhere, the sequence is dropped and nothing happens — a forgo
 Back and forward are the browser's own keys, and they work here for the same
 reason the address bar would: every screen and every open work is an address
 ([ADR 0006](https://github.com/lacodda/kilna/blob/main/docs/adr/0006-browser-routing-inside-tauri.md)).
-A mouse's side buttons do the same. A tab is changed in place, so opening a
+A mouse's side buttons do the same, and so do the two arrows in the title bar,
+which go quiet when there is no step to take. Back stops where the space you
+are in was entered (v0.245). A tab is changed in place, so opening a
 work, walking through any of its tabs and pressing `Alt+←` once puts you back
 where you started, scrolled as you left it
 ([ADR 0114](https://github.com/lacodda/kilna/blob/main/docs/adr/0114-back-is-where-you-came-from.md)).

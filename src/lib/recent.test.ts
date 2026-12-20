@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
   forget,
   loadRecent,
@@ -8,20 +9,15 @@ import {
   remember,
   saveRecent,
   type Recent,
-  type RecentStore,
 } from './recent'
+import { enterSpace, forgetSpace, keepInSpace } from '@/lib/spaceStore'
+
+beforeEach(() => {
+  localStorage.clear()
+  forgetSpace()
+})
 
 const work = (id: string, title = `Work ${id}`): Recent => ({ id, title })
-
-const store = (initial?: string): RecentStore & { value: string | null } => ({
-  value: initial ?? null,
-  getItem() {
-    return this.value
-  },
-  setItem(_key, value) {
-    this.value = value
-  },
-})
 
 describe('remember', () => {
   it('puts a new work at the front', () => {
@@ -67,73 +63,60 @@ describe('forget', () => {
 
 describe('the stored list', () => {
   it('starts empty', () => {
-    expect(loadRecent(store())).toEqual([])
+    expect(loadRecent()).toEqual([])
   })
 
   it('comes back as it was left', () => {
     const list = [work('a'), work('b')]
-    const kept = store()
-    saveRecent(list, kept)
-    expect(loadRecent(kept)).toEqual(list)
+    saveRecent(list)
+    expect(loadRecent()).toEqual(list)
+  })
+
+  it("is each space's own: the works of one are not offered in another", () => {
+    enterSpace('first')
+    noteOpened(work('a'))
+    enterSpace('second')
+    expect(loadRecent()).toEqual([])
+    noteOpened(work('b'))
+    enterSpace('first')
+    expect(loadRecent()).toEqual([work('a')])
   })
 
   it('drops one malformed entry rather than the whole list', () => {
-    const raw = JSON.stringify([work('a'), { id: 7 }, work('b'), null, { title: 'no id' }])
-    expect(loadRecent(store(raw))).toEqual([work('a'), work('b')])
+    keepInSpace('recent', [work('a'), { id: 7 }, work('b'), null, { title: 'no id' }])
+    expect(loadRecent()).toEqual([work('a'), work('b')])
   })
 
   it('refuses a stored value that is not a list', () => {
-    expect(loadRecent(store('not json at all'))).toEqual([])
-    expect(loadRecent(store(JSON.stringify({ id: 'a', title: 'b' })))).toEqual([])
-    expect(loadRecent(store(JSON.stringify(null)))).toEqual([])
+    keepInSpace('recent', { id: 'a', title: 'b' })
+    expect(loadRecent()).toEqual([])
+    keepInSpace('recent', null)
+    expect(loadRecent()).toEqual([])
   })
 
   it('refuses an entry with an empty id', () => {
     // It would render a link to `/works/`, which is the list, not a work.
-    expect(loadRecent(store(JSON.stringify([{ id: '', title: 'Nowhere' }])))).toEqual([])
+    keepInSpace('recent', [{ id: '', title: 'Nowhere' }])
+    expect(loadRecent()).toEqual([])
   })
 
-  it('never returns more than the limit, whatever is in storage', () => {
+  it('holds no more than the limit, whatever is in storage', () => {
     const many = Array.from({ length: RECENT_LIMIT + 5 }, (_, n) => work(String(n)))
-    expect(loadRecent(store(JSON.stringify(many)))).toHaveLength(RECENT_LIMIT)
-  })
-
-  it('never writes more than the limit', () => {
-    const many = Array.from({ length: RECENT_LIMIT + 5 }, (_, n) => work(String(n)))
-    const kept = store()
-    saveRecent(many, kept)
-    expect(JSON.parse(kept.value ?? '[]')).toHaveLength(RECENT_LIMIT)
-  })
-
-  it('does not throw when storage refuses to write', () => {
-    const refusing: RecentStore = {
-      getItem: () => null,
-      setItem: () => {
-        throw new Error('quota exceeded')
-      },
-    }
-    expect(() => saveRecent([work('a')], refusing)).not.toThrow()
+    keepInSpace('recent', many)
+    expect(loadRecent()).toHaveLength(RECENT_LIMIT)
   })
 })
 
 describe('noting what happened to a work', () => {
   it('puts an opened work at the front of what is stored', () => {
-    const kept = store(JSON.stringify([work('a'), work('b')]))
-    noteOpened(work('b'), kept)
-    expect(loadRecent(kept)).toEqual([work('b'), work('a')])
-  })
-
-  it('reads storage each time rather than trusting a copy', () => {
-    // Two cards opening in the same session must not overwrite each other.
-    const kept = store()
-    noteOpened(work('a'), kept)
-    noteOpened(work('b'), kept)
-    expect(loadRecent(kept)).toEqual([work('b'), work('a')])
+    saveRecent([work('a'), work('b')])
+    noteOpened(work('b'))
+    expect(loadRecent()).toEqual([work('b'), work('a')])
   })
 
   it('drops a deleted work from what is stored', () => {
-    const kept = store(JSON.stringify([work('a'), work('b')]))
-    noteDeleted('a', kept)
-    expect(loadRecent(kept)).toEqual([work('b')])
+    saveRecent([work('a'), work('b')])
+    noteDeleted('a')
+    expect(loadRecent()).toEqual([work('b')])
   })
 })

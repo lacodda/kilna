@@ -15,8 +15,10 @@ first. Whatever is being worked on is nearly always one of them, and
 recognising a name is faster than typing it — so `Ctrl+K` `↵` reopens what you
 had a minute ago.
 
-The list is six long, it belongs to this machine rather than to the workspace,
-and a work leaves it when it is deleted. Typing replaces it with real results.
+The list is six long here - the last ten are on the Dashboard and under the
+clock in the title bar (`Ctrl+Tab`) - and a work leaves it when it is deleted.
+Each space has its own, kept on this machine. Typing replaces it with real
+results.
 
 ## What it searches
 
