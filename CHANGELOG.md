@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.254.0] - 2026-12-20
+
+### Features
+- Give a cover several heroes, each in its place
+
 ## [0.253.0] - 2026-12-20
 
 ### Bug Fixes
