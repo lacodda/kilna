@@ -5,25 +5,19 @@ import type { ScheduledRelease, TimeOff } from '@/lib/api/types'
 import type { Ghost } from '@/lib/layout'
 import { formatWeekday } from '@/lib/format'
 import { splitTitles } from '@/lib/splitTitles'
-import { byDate, today } from '@/lib/month'
+import { byDate, mondayFirst, today } from '@/lib/month'
 import type { Dragging } from '@/lib/useChipDrag'
 import { RowContextMenu } from '@/components/RowMenu'
 import { BigCalendar, dayOf } from '@/components/ui/big-calendar'
 import { CarriedChip } from '@/features/calendar/CarriedChip'
 import { WeekDay } from '@/features/calendar/DayCard'
 import { landingHint } from '@/features/calendar/LandingLines'
-import {
-  CHIP,
-  PlannedLine,
-  ROOMY_CHIP,
-  ReleaseLine,
-  WorkPlanLine,
-} from '@/features/calendar/ReleaseLine'
+import { PlannedLine, ReleaseLine, tallIn, WorkPlanLine } from '@/features/calendar/ReleaseLine'
 import type { PlanShown } from '@/features/calendar/WorkPlanEditor'
 import { QUEUE, carryPlan, type DaysTarget } from '@/features/calendar/useCalendarDrag'
 import { useDayRoom } from '@/features/calendar/useDayRoom'
 import { useLandingVerdict } from '@/features/calendar/useLandingVerdict'
-import { chipActions, chipOf, dayActions, mondayFirst, type Chip } from '@/features/calendar/days'
+import { chipActions, chipOf, dayActions, type Chip } from '@/features/calendar/days'
 
 interface Props {
   /** What the grid draws: the anchor's month, or its week. */
@@ -145,10 +139,10 @@ export function DayGrid({
   const renderDay = (date: string) => {
     const span = closed.get(date)
     const held = [onDays, plans, ghosts].reduce((sum, on) => sum + (on?.get(date)?.length ?? 0), 0)
-    // Two lines each where the day has them to spare (v0.237): the name on
-    // one and what tells it apart on the other. The grid still counts lines of
-    // one, and folds nothing on a day that has the room for these.
-    const roomy = !week && held * ROOMY_CHIP + (span === undefined ? 0 : CHIP) <= room
+    // As tall as the day has room for (v0.237, v0.246): its picture large and
+    // its name whole on a quiet day, two lines on a fuller one. The grid still
+    // counts lines of one, and folds nothing on a day that has the room.
+    const tall = week ? 'line' : tallIn(room, held, span !== undefined)
     const items = [
       // Why the day is closed, as its first line: still a day - something can
       // be put on it by hand - but plainly not one the plan meant to fill.
@@ -177,7 +171,7 @@ export function DayGrid({
           onGrab={(event) => onGrab(event, slot.id)}
           onOpen={() => onOpenRelease(slot.id)}
           split={split.get(slot.work_title)}
-          roomy={roomy}
+          tall={tall}
           card={week}
         />
       )),
@@ -187,7 +181,7 @@ export function DayGrid({
           shown={shown}
           due={due}
           split={split.get(shown.title)}
-          roomy={roomy}
+          tall={tall}
           card={week}
           dragging={dragging?.id === carryPlan(shown.plan.id, shown.plan.work_id)}
           onGrab={(event) => onGrab(event, carryPlan(shown.plan.id, shown.plan.work_id))}
@@ -195,7 +189,7 @@ export function DayGrid({
         />
       )),
       ...(ghosts?.get(date) ?? []).map((ghost) => (
-        <PlannedLine key={`plan-${ghost.releaseId}`} ghost={ghost} card={week} />
+        <PlannedLine key={`plan-${ghost.releaseId}`} ghost={ghost} tall={tall} card={week} />
       )),
     ]
     // A week's day is one thing to the grid, which folds lines by counting

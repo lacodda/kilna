@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Calendar as CalendarIcon } from 'lucide-react'
 import { Popover, PopoverPopup, PopoverTrigger } from '@/components/ui/popover'
@@ -6,7 +6,7 @@ import { Calendar } from '@/components/ui/calendar'
 import { formatDay } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-interface Props {
+export interface DayFieldProps {
   /// ISO date (yyyy-mm-dd) or an empty string for "not picked yet".
   value: string
   onChange: (value: string) => void
@@ -38,19 +38,49 @@ interface Props {
  * `layer.tsx` is the other half of that fix: the popover asks for the raised
  * host of whatever overlay it is opened in, so nothing here has to.
  */
-export function DatePicker({
+export function DatePicker({ onChange, ...field }: DayFieldProps) {
+  const { t } = useTranslation()
+  return (
+    <DayField {...field}>
+      {(close) => (
+        <PopoverPopup arrow={false} className="w-auto p-3">
+          <Calendar
+            // Empty means no date, and the month has no opinion about an
+            // empty string.
+            value={field.value === '' ? undefined : field.value}
+            aria-label={field['aria-label'] ?? field.placeholder}
+            previousMonthLabel={t('calendar.previousMonth')}
+            nextMonthLabel={t('calendar.nextMonth')}
+            onValueChange={(next) => {
+              onChange(next)
+              // Picking a day is the whole errand: the panel closes rather
+              // than waiting for a second, dismissing click.
+              close()
+            }}
+          />
+        </PopoverPopup>
+      )}
+    </DayField>
+  )
+}
+
+/**
+ * The box a day is shown in, and what opens under it: the month above, or the
+ * month that shows what its days hold (`SlotPicker`).
+ */
+export function DayField({
   value,
-  onChange,
   placeholder,
   className,
   id,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
-}: Props) {
-  const { t } = useTranslation()
+  children,
+}: Omit<DayFieldProps, 'onChange'> & {
+  /** The popup, given the way to close it. */
+  children: (close: () => void) => ReactNode
+}) {
   const [open, setOpen] = useState(false)
-  // Empty means no date, and the month has no opinion about an empty string.
-  const selected = value === '' ? undefined : value
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -64,7 +94,7 @@ export function DatePicker({
         )}
       >
         <CalendarIcon aria-hidden className="size-4 shrink-0 text-faint" />
-        {selected === undefined ? (
+        {value === '' ? (
           <span className="text-faint">{placeholder}</span>
         ) : (
           // Said as every list says a day (v0.197): a comment's row read
@@ -74,21 +104,7 @@ export function DatePicker({
           </time>
         )}
       </PopoverTrigger>
-
-      <PopoverPopup arrow={false} className="w-auto p-3">
-        <Calendar
-          value={selected}
-          aria-label={ariaLabel ?? placeholder}
-          previousMonthLabel={t('calendar.previousMonth')}
-          nextMonthLabel={t('calendar.nextMonth')}
-          onValueChange={(next) => {
-            onChange(next)
-            // Picking a day is the whole errand: the panel closes rather than
-            // waiting for a second, dismissing click.
-            setOpen(false)
-          }}
-        />
-      </PopoverPopup>
+      {children(() => setOpen(false))}
     </Popover>
   )
 }

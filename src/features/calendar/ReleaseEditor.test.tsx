@@ -157,7 +157,7 @@ describe("the calendar's release dialog", () => {
     expect(within(dialog).queryByText(warning)).toBeNull()
 
     fireEvent.click(within(dialog).getByRole('button', { name: en.calendar.slotDate }))
-    fireEvent.click(await screen.findByRole('button', { name: /September 24/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Thu, Sep 24/ }))
     expect(await within(dialog).findByText(warning)).toBeInTheDocument()
 
     await act(async () => {

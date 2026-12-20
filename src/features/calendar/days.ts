@@ -3,15 +3,6 @@ import type { TimeOff } from '@/lib/api/types'
 import type { RowAction } from '@/components/RowMenu'
 
 /**
- * The language a grid of days is drawn in, with the week starting on Monday
- * whatever the language would say: a release plan is read in working weeks
- * (`lib/month`), and English alone would otherwise start it on Sunday.
- */
-export function mondayFirst(language: string): string {
-  return `${language}-u-fw-mon`
-}
-
-/**
  * The right-click menu of a day, the same on the month, the week and the
  * agenda: add a work that goes out on it, close it (or edit the span that
  * closes it), and shift everything planned from it on.

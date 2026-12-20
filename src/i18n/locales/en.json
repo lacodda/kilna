@@ -5920,7 +5920,10 @@
     "landedCover": "You are on its cover.",
     "landedCard": "You are on its card.",
     "backToSource": "Back to “{{title}}”",
-    "ideasNotStarted": "The cover’s ideas did not start. Ask for them on the board."
+    "ideasNotStarted": "The cover’s ideas did not start. Ask for them on the board.",
+    "covers": "Covers of its publications",
+    "coversBack": "Earlier covers",
+    "coversMore": "More covers"
   },
   "ideas": {
     "title": "Ideas",
@@ -7899,5 +7902,10 @@
     "plan": "“{{title}}” would stand there as a plan nobody kept.",
     "place": "Put it there as planned",
     "out": "It went out that day…"
+  },
+  "slots": {
+    "free": "Nothing on this day",
+    "planned": "planned",
+    "more": "+{{count}}"
   }
 }

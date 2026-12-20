@@ -11,11 +11,11 @@ import { today } from '@/lib/month'
 import { usualTime } from '@/lib/rhythm'
 import { cn } from '@/lib/utils'
 import { Select } from '@/components/AppSelect'
-import { DatePicker } from '@/components/DatePicker'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ZonePicker } from '@/components/ZonePicker'
+import { SlotPicker } from '@/components/SlotPicker'
 
 interface Props {
   release: ScheduledRelease
@@ -119,7 +119,8 @@ export function ReleaseForm({
         // The slot is a whole day; the hour sits beside it, in its own box.
         className={cn(row && 'w-40')}
       >
-        <DatePicker
+        <SlotPicker
+          except={release.id}
           className="w-full"
           value={value.date}
           onChange={(date) => settle({ date })}

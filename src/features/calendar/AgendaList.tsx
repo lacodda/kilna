@@ -176,13 +176,16 @@ export function AgendaList({
                 slot={slot}
                 date={run.date}
                 now={now}
+                // The agenda scrolls, so a release on it is not held to the
+                // month's line: tall enough for its cover to be looked at.
+                tall="row"
                 dragging={dragging?.id === slot.id}
                 onGrab={(event) => onGrab(event, slot.id)}
                 onOpen={() => onOpenRelease(slot.id)}
               />
             ))}
             {planned.map((ghost) => (
-              <PlannedLine key={`plan-${ghost.releaseId}`} ghost={ghost} />
+              <PlannedLine key={`plan-${ghost.releaseId}`} ghost={ghost} tall="row" />
             ))}
           </div>
         )}

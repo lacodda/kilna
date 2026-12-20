@@ -13,7 +13,6 @@ import { axesOf } from '@/lib/vibe'
 import { useCovers } from '@/lib/useCovers'
 import { allOf, labelOf, say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
-import { DatePicker } from '@/components/DatePicker'
 import { Loaded } from '@/components/Loaded'
 import { ReadyMarks } from '@/components/ReadyMarks'
 import { RepeatWarning } from '@/components/RepeatWarning'
@@ -22,6 +21,7 @@ import { StageChecks } from '@/components/StageChecks'
 import { StageDial } from '@/components/StageDial'
 import { VibeChecks } from '@/components/VibeChecks'
 import { WorkVibeMark } from '@/components/WorkVibeMark'
+import { SlotPicker } from '@/components/SlotPicker'
 import { Pane } from '@/components/ui/frame'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -353,7 +353,7 @@ export function QueuePane({
                   if (slot !== '') onClaim(picked, slot)
                 }}
               >
-                <DatePicker
+                <SlotPicker
                   value={slot}
                   onChange={setSlot}
                   placeholder={t('calendar.slotDate')}

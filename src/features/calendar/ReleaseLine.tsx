@@ -9,7 +9,7 @@ import { useCovers } from '@/lib/useCovers'
 import { KindGlyph } from '@/lib/releaseIcon'
 import { daysBetween, missing, sayNeed } from '@/lib/readiness'
 import { openExternal, shortLink } from '@/lib/link'
-import { allOf, labelOf, useProfile } from '@/lib/useProfile'
+import { allOf, labelOf, sayRelease, useProfile } from '@/lib/useProfile'
 import { StageDial } from '@/components/StageDial'
 import { stageAt } from '@/lib/stages'
 import { axesOf, resolveVibe, vibeWords } from '@/lib/vibe'
@@ -42,31 +42,124 @@ interface Props {
   /** The title in two parts, where another of the view begins like it: the
    *  start gives way to a narrow day, the end that tells it apart stays. */
   split?: SplitTitle
-  /** The day has two lines for it. */
-  roomy?: boolean
+  /** How tall it is drawn; a line of the month's grid unless said. */
+  tall?: Tall
   /** Drawn as the week draws it: its cover, its hour, its name whole. */
   card?: boolean
 }
 
-/** A chip's height on the month, in pixels: the grid's own line, and a chip of
- *  two lines (`ROOMY`). */
-export const CHIP = 24
-export const ROOMY_CHIP = 44
-const ROOMY = 'h-11'
+/** How tall a chip stands: the grid's own line, a row of the agenda - a list
+ *  that scrolls does not count its lines - and the two heights of a day with
+ *  room to spare: two lines of words, or a picture to look at. */
+export type Tall = 'line' | 'row' | 'roomy' | 'big'
+
+const HEIGHT: Record<Tall, string | undefined> = {
+  line: undefined,
+  row: 'h-9',
+  roomy: 'h-11',
+  // The marks one under another, so the width is the title's.
+  big: cn(
+    'h-17 [&>[data-chip]>:last-child]:flex-col [&>[data-chip]>:last-child]:gap-1',
+    // On a narrow one they are at most a dot, and the gap before it is a letter.
+    '@max-[8rem]:[&>[data-chip]>:last-child]:-ml-1',
+  ),
+}
+
+/** The same heights on the month, in pixels. */
+const PIXELS = { line: 24, roomy: 44, big: 68 } as const
+
+/**
+ * The tallest a day's chips may stand with all of them in its room: `held` of
+ * them in `room` pixels, under the line that names the day when it is closed.
+ * A day too full for any height folds its lines, which is the grid's.
+ */
+export function tallIn(room: number, held: number, closed: boolean): keyof typeof PIXELS {
+  const left = room - (closed ? PIXELS.line : 0)
+  if (held * PIXELS.big <= left) return 'big'
+  return held * PIXELS.roomy <= left ? 'roomy' : 'line'
+}
+
+/* The picture's width at each of those heights: a crop while the chip is
+ * narrow, and the whole of a wide picture once it is wide enough for both. */
+const COVER_WIDTH: Record<Tall, string> = {
+  line: 'w-5 @min-[12rem]:w-9',
+  row: 'w-8 @min-[12rem]:w-14',
+  roomy: 'w-7 @min-[8rem]:w-10 @min-[14rem]:w-18',
+  big: 'w-8 @min-[8rem]:w-16 @min-[16rem]:w-28',
+}
+
+/**
+ * The chip with a picture at its head: flush with three of its edges, over the
+ * whole of its height. The item is dowel's, and draws its own padding.
+ */
+const FLUSH = '[&>[data-chip]]:pl-0 [&>[data-chip]>:first-child]:self-stretch'
+
+/**
+ * A work's picture at the head of its chip (v0.246): as tall as the chip, on
+ * a narrow one too. It was a square of fourteen pixels, and only where the
+ * chip was a hundred and sixty wide - on a month of a small window nothing
+ * told two songs apart but six letters and a tint.
+ *
+ * A work with no picture has its colour on the chip already, so it gets none
+ * here and the title keeps the room.
+ */
+function ChipCover({
+  workId,
+  cover,
+  tall,
+}: {
+  workId: string
+  cover: string | undefined
+  tall: Tall
+}) {
+  if (cover === undefined) return null
+  return (
+    <span
+      aria-hidden
+      data-cover
+      className={cn('shrink-0 self-stretch rounded-l-sm', COVER_WIDTH[tall])}
+      style={coverStyle(workId, cover)}
+    />
+  )
+}
 
 /**
  * A title as its chip has room for it: whole while it fits, and where it does
  * not, the part it shares with another title shortened and the part that tells
  * it apart kept (v0.237). The window measures, so nothing is cut that fits.
  */
-function ChipTitle({ title, split, roomy }: { title: string; split?: SplitTitle; roomy: boolean }) {
+function ChipTitle({ title, split, tall }: { title: string; split?: SplitTitle; tall: Tall }) {
+  const roomy = tall === 'roomy' || tall === 'big'
   if (split === undefined || split.tail === '') {
-    return roomy ? <span className="line-clamp-2 whitespace-normal">{title}</span> : title
+    if (!roomy) return title
+    return (
+      <span
+        className={cn(
+          'break-words whitespace-normal hyphens-auto',
+          tall === 'big' ? 'line-clamp-4' : 'line-clamp-2',
+        )}
+      >
+        {title}
+      </span>
+    )
   }
   return (
     <span className={cn('flex min-w-0', roomy && 'flex-col')}>
-      <span className="min-w-0 truncate">{split.head}</span>
-      <span className={cn('truncate', roomy ? 'font-normal' : 'max-w-3/4 shrink-0 whitespace-pre')}>
+      <span
+        className={cn(
+          'min-w-0',
+          tall === 'big' ? 'line-clamp-3 break-words whitespace-normal hyphens-auto' : 'truncate',
+        )}
+      >
+        {split.head}
+      </span>
+      <span
+        className={cn(
+          'truncate',
+          roomy ? 'font-normal' : 'max-w-3/4 shrink-0 whitespace-pre',
+          tall === 'big' && 'text-2xs',
+        )}
+      >
         {split.tail}
       </span>
     </span>
@@ -82,15 +175,15 @@ function ChipTitle({ title, split, roomy }: { title: string; split?: SplitTitle;
  * out is `done` - a weaker fill and quieter ink, still readable, where kilna
  * drew it at 60% until v0.110 and its words measured 2.7:1.
  *
- * The title comes first. The line is a container, and what stands beside the
- * title comes in by the line's own width, each where it costs the title
- * nothing (v0.195: at 1200 pixels a month's chip was 88 wide and its marks
- * left the title six letters):
- *   - under 8rem - a month on a small window - the title has the line; a gap
+ * The picture and the title come first (v0.246). The line is a container, and
+ * what stands beside them comes in by the line's own width, each where it
+ * costs the title nothing (v0.195: at 1200 pixels a month's chip was 88 wide
+ * and its marks left the title six letters):
+ *   - under 8rem - a month on a small window - the two have the line; a gap
  *     in readiness or a repeat is a dot, and the rest is in the tooltip and
  *     the hover card;
  *   - from 8rem, the glyphs: what is missing, the pin, the kind;
- *   - from 10rem, the cover and the work's stage;
+ *   - from 10rem, the work's stage;
  *   - from 12rem the hour, and from 14rem the vibe - a day of the week, a row
  *     of the agenda.
  *
@@ -106,16 +199,15 @@ export function ReleaseLine({
   onOpen,
   carried = false,
   split,
-  roomy = false,
+  tall = 'line',
   card = false,
 }: Props) {
-  const covers = useCovers()
+  const cover = useCovers().get(slot.work_id)
   const { t, i18n } = useTranslation()
   const profile = useProfile()
   const releaseKinds = allOf(profile.config, 'release_kinds')
 
   const kind = releaseKinds.find((entry) => entry.key === slot.kind)
-  const kindLabel = labelOf(releaseKinds, slot.kind)
   const released = slot.status === 'released'
   const gaps = missing(slot.readiness)
   const stage = stageAt(profile.config, slot.work_stage)
@@ -124,15 +216,8 @@ export function ReleaseLine({
   // month is where a song is placed, so it is where a repeat is seen.
   const repeat = useRepeatMark(slot.work_id)
 
-  // What the work is, beside what kind of release this is. Two kinds of work
-  // may ship the same kind of release under the same glyph - a video's
-  // YouTube release and a song's clip both say "film" - and then the glyph
-  // alone cannot tell a video from a song. Said only while the profile has
-  // more than one kind of work, and only in the tooltip and the card: a
-  // one-line chip has no room for a word.
-  const manyKinds = profile.config.work_kinds.length > 1
-  const workKindLabel = labelOf(profile.config.work_kinds, slot.work_kind)
-  const what = manyKinds ? `${workKindLabel} · ${kindLabel}` : kindLabel
+  // Only in the tooltip and the card: a one-line chip has no room for a word.
+  const what = sayRelease(profile.config, slot)
 
   // The word for everyone the glyphs do not reach. The card below is a
   // shortcut for people who can see it hover; this is the fact itself.
@@ -149,7 +234,7 @@ export function ReleaseLine({
   const line = card ? (
     <DayCard
       workId={slot.work_id}
-      cover={covers.get(slot.work_id)}
+      cover={cover}
       done={released}
       hint={label}
       data-release-id={slot.id}
@@ -189,7 +274,8 @@ export function ReleaseLine({
       onClick={carried ? undefined : openIt}
       className={cn(
         '@container',
-        roomy && ROOMY,
+        HEIGHT[tall],
+        cover !== undefined && FLUSH,
         // A released release still opens; only a planned one moves.
         !carried && !released && 'cursor-grab',
         // The line left behind while its copy travels: dimmed, so the day it
@@ -201,13 +287,7 @@ export function ReleaseLine({
       )}
       start={
         <>
-          {/* The cover, where there is room for it: what the work looks like,
-              beside the colour it has always had. */}
-          <span
-            aria-hidden
-            className="hidden size-3.5 shrink-0 rounded-xs @min-[10rem]:block"
-            style={coverStyle(slot.work_id, covers.get(slot.work_id))}
-          />
+          <ChipCover workId={slot.work_id} cover={cover} tall={tall} />
           {/* The hour, where the line is wide enough to say it before the
               title - a week's day on a wide window, the agenda's rows. A
               usual hour (v0.182) is the rule's, not the release's word, and
@@ -215,7 +295,7 @@ export function ReleaseLine({
           {slot.hour !== undefined && (
             <span
               className={cn(
-                'hidden font-mono text-2xs font-normal tabular-nums @min-[12rem]:inline',
+                'hidden font-mono text-2xs font-normal tabular-nums @min-[12rem]:inline [[data-cover]+&]:ml-1',
                 slot.hour.usual && 'text-dim',
               )}
             >
@@ -248,7 +328,7 @@ export function ReleaseLine({
         </>
       }
     >
-      <ChipTitle title={slot.work_title} split={split} roomy={roomy} />
+      <ChipTitle title={slot.work_title} split={split} tall={tall} />
     </BigCalendarItem>
   )
 
@@ -356,7 +436,7 @@ export function WorkPlanLine({
   shown,
   due,
   split,
-  roomy,
+  tall,
   card,
   dragging,
   onGrab,
@@ -365,14 +445,14 @@ export function WorkPlanLine({
   shown: PlanShown
   due: boolean
   split?: SplitTitle
-  roomy: boolean
+  tall: Tall
   card: boolean
   dragging: boolean
   onGrab: (event: React.PointerEvent) => void
   onOpen: () => void
 }) {
   const { t } = useTranslation()
-  const covers = useCovers()
+  const cover = useCovers().get(shown.plan.work_id)
   const profile = useProfile()
   const held = cn('cursor-grab', dragging && 'opacity-30')
   const marker = (
@@ -386,7 +466,7 @@ export function WorkPlanLine({
       <DayCard
         tentative
         workId={shown.plan.work_id}
-        cover={covers.get(shown.plan.work_id)}
+        cover={cover}
         hint={t('workPlan.line', { title: shown.title })}
         data-plan-id={shown.plan.id}
         onPointerDown={onGrab}
@@ -412,7 +492,12 @@ export function WorkPlanLine({
       data-plan-id={shown.plan.id}
       onPointerDown={onGrab}
       onClick={onOpen}
-      className={cn('@container', roomy && ROOMY, held)}
+      className={cn('@container', HEIGHT[tall], cover !== undefined && FLUSH, held)}
+      start={
+        cover === undefined ? undefined : (
+          <ChipCover workId={shown.plan.work_id} cover={cover} tall={tall} />
+        )
+      }
       end={
         <>
           {/* How far along the work is and what it feels like (v0.169), as
@@ -428,7 +513,7 @@ export function WorkPlanLine({
         </>
       }
     >
-      <ChipTitle title={shown.title} split={split} roomy={roomy} />
+      <ChipTitle title={shown.title} split={split} tall={tall} />
     </BigCalendarItem>
   )
 }
@@ -441,8 +526,17 @@ export function WorkPlanLine({
  * Inert on purpose: the plan is approved or cancelled from the bar above the
  * month, not edited line by line.
  */
-export function PlannedLine({ ghost, card = false }: { ghost: Ghost; card?: boolean }) {
+export function PlannedLine({
+  ghost,
+  tall = 'line',
+  card = false,
+}: {
+  ghost: Ghost
+  tall?: Tall
+  card?: boolean
+}) {
   const profile = useProfile()
+  const cover = useCovers().get(ghost.workId)
   const releaseKinds = allOf(profile.config, 'release_kinds')
   const kind = releaseKinds.find((entry) => entry.key === ghost.kind)
 
@@ -451,6 +545,7 @@ export function PlannedLine({ ghost, card = false }: { ghost: Ghost; card?: bool
       <DayCard
         tentative
         workId={ghost.workId}
+        cover={cover}
         hint={`${ghost.title} · ${labelOf(releaseKinds, ghost.kind)}`}
         face={<KindGlyph icon={kind?.icon} className="size-3 text-faint" />}
       >
@@ -463,10 +558,15 @@ export function PlannedLine({ ghost, card = false }: { ghost: Ghost; card?: bool
       tentative
       color={accentFor(ghost.workId)}
       title={`${ghost.title} · ${labelOf(releaseKinds, ghost.kind)}`}
-      className="@container"
+      className={cn('@container', HEIGHT[tall], cover !== undefined && FLUSH)}
+      start={
+        cover === undefined ? undefined : (
+          <ChipCover workId={ghost.workId} cover={cover} tall={tall} />
+        )
+      }
       end={<KindGlyph icon={kind?.icon} className="hidden size-3 text-faint @min-[8rem]:block" />}
     >
-      {ghost.title}
+      <ChipTitle title={ghost.title} tall={tall} />
     </BigCalendarItem>
   )
 }

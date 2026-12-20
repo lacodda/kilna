@@ -87,6 +87,23 @@ two together are "what is closest to going out", the first is what nobody has
 touched yet.
 The funnel fills while it narrows the list.
 
+## Picking a day
+
+**The month under a slot date shows what each day holds** (v0.246). A day
+that is taken wears the cover of what stands on it, two side by side when it
+holds two, a square of four when it holds more; the foot of the month says in
+words what the day under the pointer holds, with its kind and its hour. Works
+[planned on a day](#planned-slots) are there too, and a
+[closed day](#time-off) is hatched and named. It is the same month wherever a
+day is picked for something that goes out: on a work's card, in a release's
+form, beside the queue and in a planned slot. The release you are placing is
+left out of it, so its own day does not read as somebody else's.
+
+Press the month's name for any other month, with how many releases each
+holds. From the keyboard the arrows walk the days, <kbd>PageUp</kbd> and
+<kbd>PageDown</kbd> turn the month and <kbd>Enter</kbd> picks. A taken day can
+be picked as well: two things may go out on one day.
+
 ## The rhythm and the auto-layout
 
 The profile can state a [rhythm](/kilna/reference/profile-document/#rhythm) —
@@ -254,17 +271,23 @@ December left open in December opens on January in January.
   the folded lines are for reading.
 
 Each booked release shows as a chip in its day, in the colour the
-work carries everywhere else in kilna: its title, then the
-[ready marks](#ready-marks), the lock if the date is pinned, and the glyph for
-the kind of release — and its cover and stage where the day is wide enough.
-The title comes first: on a narrow day - a month on a small window - the chip
-is all title, and a gap in its readiness or a repeat is a dot in its colour;
-the glyphs come back where the day is wider.
+work carries everywhere else in kilna: its cover over the whole height of the
+chip (v0.246), its title, then the [ready marks](#ready-marks), the lock if
+the date is pinned, and the glyph for the kind of release — and its stage
+where the day is wide enough. The cover and the title come first: on a narrow
+day - a month on a small window - the chip is those two, and a gap in its
+readiness or a repeat is a dot in its colour; the glyphs come back where the
+day is wider.
+
+**A chip is as tall as its day has room for.** A day with one release on it
+shows the cover large and the name whole; with more, each takes two lines; a
+day fuller than that goes back to a line each. A work with no cover yet gives
+the room to its title. The agenda, which scrolls, draws every cover tall.
 
 A title is shortened only where the chip has no room for it (v0.237), and a
 song, its video and its shorts, whose titles begin alike, keep the end that
-tells them apart: _Coffee with a… (short 2)_. On the month, a day with room to
-spare gives each chip two lines, the title on one and that end on the other.
+tells them apart: _Coffee with a… (short 2)_. Where a chip has more than one
+line, that end has a line of its own.
 
 Hover it for the whole of it: the kind of the work as well — _Video_, _Song_ —
 once the profile has more than one, because two kinds of work may ship the

@@ -6,7 +6,7 @@ import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { hasDoors, publicationKinds, say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Dialog } from '@/components/AppDialog'
-import { DatePicker } from '@/components/DatePicker'
+import { SlotPicker } from '@/components/SlotPicker'
 import { Button } from '@/components/ui/button'
 import { DraftText } from '@/features/cover/Section'
 
@@ -77,7 +77,8 @@ export function WorkPlanEditor({
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2 text-sm">
           <span className="caption w-20">{t('workPlan.day')}</span>
-          <DatePicker
+          <SlotPicker
+            except={plan.id}
             className="w-44"
             aria-label={t('workPlan.day')}
             value={plan.scheduled_at}

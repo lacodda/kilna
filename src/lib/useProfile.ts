@@ -203,6 +203,24 @@ export function allOf<K extends keyof Vocabulary>(config: ProfileConfig, list: K
   return out as Vocabulary[K]
 }
 
+/**
+ * What a release is, in words: the kind of work going out and the place it
+ * goes out on - "Audio · YouTube".
+ *
+ * Two kinds of work may ship the same kind of release under the same glyph - a
+ * video's YouTube release and a song's clip both say "film" - and then the
+ * place alone cannot tell a video from a song. One word while the profile has
+ * one kind of work, and where the two are the same word.
+ */
+export function sayRelease(
+  config: ProfileConfig,
+  release: { work_kind: string; kind: string },
+): string {
+  const place = labelOf(allOf(config, 'release_kinds'), release.kind)
+  const work = labelOf(config.work_kinds, release.work_kind)
+  return config.work_kinds.length > 1 && work !== place ? `${work} · ${place}` : place
+}
+
 /** The kind of a work, once it is known; `undefined` while loading. */
 export function useWorkKind(workId: string | undefined): string | undefined {
   const work = useQuery({ ...queries.work(workId ?? ''), enabled: workId !== undefined })

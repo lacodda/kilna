@@ -148,3 +148,12 @@ export function addDays(day: string, days: number): string {
   const [year, month, date] = day.split('-').map(Number) as [number, number, number]
   return new Date(Date.UTC(year, month - 1, date + days)).toISOString().slice(0, 10)
 }
+
+/**
+ * The language a grid of days is drawn in, with the week starting on Monday
+ * whatever the language would say, as `monthGrid` starts it: English alone
+ * would otherwise start it on Sunday.
+ */
+export function mondayFirst(language: string): string {
+  return `${language}-u-fw-mon`
+}
