@@ -11,6 +11,7 @@ import { ReleaseEditor } from '@/features/calendar/ReleaseEditor'
 import { ShiftDialog, type ShiftStart } from '@/features/calendar/ShiftDialog'
 import { TimeOffDialog, type TimeOffStart } from '@/features/calendar/TimeOffDialog'
 import type { CalendarActions } from '@/features/calendar/useCalendarActions'
+import { CheckAvailability } from '@/features/releases/CheckAvailability'
 import { FindLinks } from '@/features/releases/FindLinks'
 import { PostPins } from '@/features/releases/PostPins'
 import { PublishQueue } from '@/features/releases/PublishQueue'
@@ -35,6 +36,7 @@ export type CalendarDialog =
   | { kind: 'queue'; publisher: Publisher; releases: readonly ScheduledRelease[] }
   | { kind: 'links'; publisher: Publisher }
   | { kind: 'pins'; publisher: Publisher }
+  | { kind: 'availability'; publisher: Publisher }
   | null
 
 interface Props {
@@ -181,6 +183,12 @@ export function CalendarDialogs({
       )}
       {dialog?.kind === 'links' && (
         <FindLinks publisher={dialog.publisher} onClose={() => close('links')(false)} />
+      )}
+      {dialog?.kind === 'availability' && (
+        <CheckAvailability
+          publisher={dialog.publisher}
+          onClose={() => close('availability')(false)}
+        />
       )}
       {dialog?.kind === 'pins' && (
         <PostPins publisher={dialog.publisher} onClose={() => close('pins')(false)} />

@@ -10,6 +10,8 @@ import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { Dialog } from '@/components/AppDialog'
 import { Button } from '@/components/ui/button'
+import { AvailabilityChanges } from '@/features/releases/AvailabilityChanges'
+import { PlatformLeft } from '@/features/releases/PlatformLeft'
 import { RunBar, usePluginRun } from '@/features/work/tabs/build/usePluginRun'
 
 interface Props {
@@ -88,24 +90,11 @@ export function RefreshNumbers({ publisher, release, onClose }: Props) {
                 ? t('publish.numbers.nothing', { service })
                 : t('publish.numbers.kept', { n: read.kept, of: read.releases })}
             </p>
+            <AvailabilityChanges changed={read.changed} />
             {read.message != null && read.message.trim() !== '' && (
               <p className="text-dim">{read.message}</p>
             )}
-            {read.left.length > 0 && (
-              <details className="flex flex-col gap-1">
-                <summary className="cursor-pointer text-dim">
-                  {t('publish.numbers.left', { count: read.left.length })}
-                </summary>
-                <ul className="mt-1 flex max-h-[30vh] flex-col gap-1 overflow-y-auto">
-                  {read.left.map((one, index) => (
-                    <li key={`${one.release ?? one.url ?? ''}-${index}`} className="text-xs">
-                      <b className="font-semibold text-text">{one.title}</b>
-                      <span className="text-dim">{` · ${one.why}`}</span>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
+            <PlatformLeft left={read.left} />
           </>
         )}
       </div>

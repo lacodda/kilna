@@ -11,6 +11,7 @@ import {
   unscheduleRelease,
 } from '@/lib/api/releases'
 import type { ScheduledRelease, Work } from '@/lib/api/types'
+import { CLOSED_LOOK, closingOf, sayClosing } from '@/lib/availability'
 import { formatDay } from '@/lib/format'
 import { openExternal, shortLink } from '@/lib/link'
 import { keys } from '@/lib/query/keys'
@@ -33,6 +34,7 @@ import { ReleaseDetails } from '@/features/work/tabs/releases/ReleaseDetails'
 import { releaseFieldId } from '@/features/work/tabs/releases/ReleaseFields'
 import { ReleaseReadiness } from '@/features/work/tabs/releases/ReleaseReadiness'
 import { useReleaseMeta } from '@/features/work/tabs/releases/releaseMeta'
+import { AvailabilityDialog } from '@/features/releases/AvailabilityDialog'
 import { ReleaseNumbers } from '@/features/releases/ReleaseNumbers'
 import { Elapsed } from '@/components/Elapsed'
 
@@ -123,9 +125,12 @@ function PlannedRelease({ release }: { release: ScheduledRelease }) {
   const refreshed = refreshedFor(release.work_id)
   const now = today()
   const [marking, setMarking] = useState<ScheduledRelease | null>(null)
+  const [standing, setStanding] = useState(false)
 
   const released = release.status === 'released'
   const url = release.url
+  const closing = closingOf(release)
+  const ClosedIcon = CLOSED_LOOK[closing?.state ?? 'private'].icon
 
   // Said on the head line, so it is seen before the fields are reached: the
   // meta is being written, or some of it waits to be taken.
@@ -173,6 +178,11 @@ function PlannedRelease({ release }: { release: ScheduledRelease }) {
 
   const actions: RowAction[] = []
   if (released) {
+    actions.push({
+      key: 'availability',
+      label: t('availability.menu'),
+      onSelect: () => setStanding(true),
+    })
     actions.push({
       key: 'unrelease',
       label: t('releases.unmarkReleased'),
@@ -225,6 +235,17 @@ function PlannedRelease({ release }: { release: ScheduledRelease }) {
               ? t('releases.unscheduled')
               : formatDay(release.scheduled_at)}
         </span>
+        {closing !== null && (
+          <Button
+            variant="link"
+            onClick={() => setStanding(true)}
+            title={sayClosing(closing, t)}
+            className={cn('min-w-0 shrink text-xs', CLOSED_LOOK[closing.state].ink)}
+          >
+            <ClosedIcon aria-hidden />
+            <span className="max-w-80 truncate">{sayClosing(closing, t)}</span>
+          </Button>
+        )}
         {writing ? (
           <span className="flex shrink-0 items-center gap-1 text-xs text-info">
             <LoaderCircle aria-hidden className="size-3 animate-spin" />
@@ -279,6 +300,7 @@ function PlannedRelease({ release }: { release: ScheduledRelease }) {
       <ReleaseNumbers meta={release.meta} />
       <ReleaseDetails release={release} refreshed={refreshed} />
 
+      {standing && <AvailabilityDialog release={release} onClose={() => setStanding(false)} />}
       <MarkReleasedDialog
         release={marking}
         today={now}

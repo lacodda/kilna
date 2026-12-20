@@ -46,6 +46,15 @@ describe('a line of the history', () => {
     expect(sentence(line('release.released', { title: 'Harbour', kind: 'short' }), t, config)).toBe(
       '“Harbour” went out as “Short”.',
     )
+    for (const action of [
+      'release.opened',
+      'release.unlisted',
+      'release.closed',
+      'release.takenDown',
+    ])
+      expect(sentence(line(action, { title: 'Harbour', kind: 'short' }), t, config)).toContain(
+        'The “Short” release of “Harbour”',
+      )
     expect(
       sentence(
         line('tier.pinned', { title: 'Harbour', tier: 'clip', reason: 'the hook' }),

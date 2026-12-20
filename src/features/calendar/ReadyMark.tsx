@@ -3,11 +3,12 @@ import { Check, CheckCheck } from 'lucide-react'
 import type { ScheduledRelease } from '@/lib/api/types'
 import { missing, sayNeed, urgency } from '@/lib/readiness'
 import { useProfile } from '@/lib/useProfile'
+import { CLOSED_LOOK, closingOf, sayClosing } from '@/lib/availability'
 import { cn } from '@/lib/utils'
 import { NeedGlyph } from '@/components/NeedGlyph'
 
 interface Props {
-  release: Pick<ScheduledRelease, 'readiness' | 'status' | 'work_kind' | 'kind'>
+  release: Pick<ScheduledRelease, 'readiness' | 'status' | 'work_kind' | 'kind' | 'availability'>
   /** Days until the slot. */
   daysLeft: number
   /**
@@ -46,6 +47,24 @@ const TONE: Record<ReturnType<typeof urgency>, string> = {
 export function ReadyMark({ release, daysLeft, fold = false }: Props) {
   const { t } = useTranslation()
   const profile = useProfile()
+
+  // Out, and not open to everyone since (v0.249): in the place of the two
+  // ticks, and a dot where the line is too narrow for the glyph - a month is
+  // where a hole in what went out is looked for.
+  const closing = closingOf(release)
+  if (closing !== null) {
+    const { icon: Icon, ink } = CLOSED_LOOK[closing.state]
+    const said = sayClosing(closing, t)
+    return (
+      <span className={cn('inline-flex shrink-0 items-center', ink)} title={said}>
+        <Icon aria-hidden className={cn('size-3', fold && WIDE_ONLY_BLOCK)} />
+        {fold && (
+          <span aria-hidden className={cn('size-1.5 rounded-full bg-current', NARROW_ONLY)} />
+        )}
+        <span className="sr-only">{said}</span>
+      </span>
+    )
+  }
 
   if (release.status === 'released') {
     return (

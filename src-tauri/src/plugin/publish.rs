@@ -51,6 +51,15 @@
 //! back `posted` or `changed`, with what the plugin keeps of its release,
 //! which kilna keeps as one gesture.
 //!
+//! A plugin may offer `availability` and `set_availability` too (v0.249, ADR
+//! 0144). The first is handed the releases of the open space that are out
+//! through it, and says who can see each there now: `open`, `unlisted`,
+//! `private` or `deleted`. The second is handed one `release` and the `state`
+//! to give it - never `deleted`: kilna asks no platform to take a thing down
+//! for good - and answers with the state it stands in after. Both answer
+//! under `availability`, and so may `numbers`, which reads the same videos;
+//! kilna keeps what changed at once, as one gesture.
+//!
 //! A plugin that stops because the platform's allowance is spent, or the
 //! space is not signed in, says so with `stop` beside its `error`: the
 //! release can still go out by hand, and the window offers that.
@@ -119,6 +128,18 @@ pub const PINS: &str = "pins";
 
 /// How long `pins` may take: a look under every video, or a post each.
 pub const PINNING: Duration = Duration::from_secs(900);
+
+/// The command that says who can see the open space's releases there.
+pub const AVAILABILITY: &str = "availability";
+
+/// The command that opens or closes one release there.
+pub const SET_AVAILABILITY: &str = "set_availability";
+
+/// How long `availability` may take: a page of videos at a time.
+pub const OBSERVING: Duration = Duration::from_secs(300);
+
+/// How long a `set_availability` may take: one change.
+pub const CLOSING: Duration = Duration::from_secs(120);
 
 /// How long a platform may take in a file after it has its bytes: a short's
 /// own cover is set only once the platform has processed its video.
@@ -267,6 +288,20 @@ pub struct Pin {
     /// for one only looked at.
     #[serde(default)]
     pub meta: Map<String, Value>,
+}
+
+/// Who can see a release on its platform, as a plugin read it there or left
+/// it (v0.249).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Open {
+    /// The release, by its id.
+    pub release: String,
+    /// `open`, `unlisted`, `private` or `deleted`.
+    pub state: String,
+    /// What the platform says of why, in the plugin's words: that it waits
+    /// there to go public on another day.
+    #[serde(default)]
+    pub reason: Option<String>,
 }
 
 /// An answer the platform took, as `reply` says it.

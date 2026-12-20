@@ -11,10 +11,11 @@ use std::path::Path;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
-use crate::actions::record::{self, ReleaseFact};
+use crate::actions::record::{self, Openness, ReleaseFact};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, arg, compact, find_work, required};
 use crate::mcp::deliver::UNNAMED_CLIENT;
+use crate::release::Closed;
 
 /// The most unmatched rows of an export an answer lists by name.
 const UNMATCHED_SHOWN: usize = 100;
@@ -28,6 +29,11 @@ struct Said {
     url: Option<String>,
     out_on: Option<String>,
     door: Option<String>,
+    /// Who can see it there now: `open`, `unlisted`, `private`, `deleted`.
+    availability: Option<String>,
+    /// Since when, and why.
+    since: Option<String>,
+    reason: Option<String>,
 }
 
 /// Who says so: the client's name from `initialize`.
@@ -64,16 +70,16 @@ pub(super) fn record_release(call: &Call) -> Result<String> {
         }));
     }
     refused.sort_by_key(|one| one["index"].as_u64());
-    let (out, linked) = done.counts();
-    let unchanged = done.recorded.len() - out - linked;
-    let said = if out + linked == 0 {
+    let (out, linked, stood) = done.counts();
+    let unchanged = done.recorded.len() - out - linked - stood;
+    let said = if out + linked + stood == 0 {
         format!(
             "Nothing changed: of {given} given, {unchanged} already stood so and {} could not be recorded.",
             refused.len()
         )
     } else {
         format!(
-            "Recorded as one gesture: {out} out, {linked} with a link only, {unchanged} already so, {} refused. One undo in kilna takes it back.",
+            "Recorded as one gesture: {out} out, {linked} with a link only, {stood} closed or opened, {unchanged} already so, {} refused. One undo in kilna takes it back.",
             refused.len()
         )
     };
@@ -125,8 +131,23 @@ fn fact_of(call: &Call, said: Said) -> Result<ReleaseFact> {
             .map(|text| text.trim().to_owned())
             .filter(|text| !text.is_empty())
     };
-    let url =
-        given(said.url).ok_or_else(|| Error::refused("mcp.missingArg").param("key", "url"))?;
+    let url = given(said.url);
+    let availability = given(said.availability);
+    if url.is_none() && availability.is_none() {
+        return Err(Error::refused("mcp.missingArg").param("key", "url"));
+    }
+    let openness = availability
+        .map(|word| {
+            Ok::<_, Error>(Openness {
+                closed: Closed::read(&word).ok_or_else(|| {
+                    Error::refused("release.badAvailability").param("value", word.as_str())
+                })?,
+                since: given(said.since),
+                seen: super::calendar::today_for(call.config).to_string(),
+                reason: given(said.reason),
+            })
+        })
+        .transpose()?;
     let release_id = match (given(said.release), given(said.work)) {
         (Some(id), _) => id,
         (None, Some(named)) => {
@@ -144,6 +165,7 @@ fn fact_of(call: &Call, said: Said) -> Result<ReleaseFact> {
         url,
         out_on: given(said.out_on),
         door: given(said.door),
+        openness,
     })
 }
 

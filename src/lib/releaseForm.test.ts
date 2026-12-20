@@ -14,6 +14,7 @@ function release(fields: Partial<Release> = {}): Release {
     slot_pinned_at: null,
     scheduled_time: null,
     time_zone: null,
+    availability: null,
     meta: {},
     created_at: '2026-09-01T10:00:00Z',
     updated_at: '2026-09-01T10:00:00Z',

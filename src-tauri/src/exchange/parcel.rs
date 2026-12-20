@@ -199,6 +199,8 @@ pub struct PackedRelease {
     pub url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub slot_pinned_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub availability: Option<release::Availability>,
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub meta: Map<String, Value>,
     pub created_at: String,
@@ -412,6 +414,7 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Parcel> {
         released_at: one.released_at,
         url: one.url,
         slot_pinned_at: one.slot_pinned_at,
+        availability: one.availability,
         meta: one.meta,
         created_at: one.created_at,
         updated_at: one.updated_at,
@@ -1039,7 +1042,7 @@ pub fn land(
         // it carried - a tail given on arrival would be a second premiere.
         conn.execute(
             "UPDATE release SET status = ?2, released_at = ?3, url = ?4, slot_pinned_at = ?5,
-                    meta = ?6, updated_at = ?7
+                    meta = ?6, updated_at = ?7, availability = ?8
               WHERE id = ?1",
             params![
                 one.id,
@@ -1049,6 +1052,10 @@ pub fn land(
                 one.slot_pinned_at,
                 Value::Object(one.meta.clone()).to_string(),
                 one.updated_at,
+                one.availability
+                    .as_ref()
+                    .map(serde_json::to_string)
+                    .transpose()?,
             ],
         )?;
     }

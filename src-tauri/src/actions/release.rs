@@ -12,7 +12,7 @@ use crate::error::{Error, Reason, Result};
 use crate::journal::Record;
 use crate::layout;
 use crate::profile::config::Label;
-use crate::release::{self, NewRelease, Release, ReleasePatch, Scheduling};
+use crate::release::{self, Availability, Closed, NewRelease, Release, ReleasePatch, Scheduling};
 use crate::release_meta;
 
 /// Plan a release.
@@ -65,6 +65,15 @@ pub fn update(conn: &Connection, id: &str, patch: ReleasePatch) -> Result<Releas
                     .param("title", act.title_of(&before.work_id)));
             }
         }
+        // Who can still see it is said of what went out (v0.249, ADR 0144):
+        // a release booked private until its day is planned, not closed.
+        if matches!(patch.availability, Some(Some(_)))
+            && let Some(before) = before.as_ref()
+            && before.status != release::RELEASED
+        {
+            return Err(Error::refused("release.closedBeforeOut")
+                .param("title", act.title_of(&before.work_id)));
+        }
         act.param("id", id);
         act.json("patch", &patch)?;
         act.before(before.as_ref(), &patch)?;
@@ -84,8 +93,44 @@ pub fn update(conn: &Connection, id: &str, patch: ReleasePatch) -> Result<Releas
             );
             act.restate_told(&updated.work_id);
         }
+        let state = |release: &Release| release.availability.as_ref().map(|held| held.state);
+        if let Some(before) = &before
+            && state(before) != state(&updated)
+        {
+            // Written out literally, as `set_slot_pin` does: the gate that
+            // checks every recorded action has a sentence reads the source.
+            let entry = match state(&updated) {
+                None => Record::new("release.opened"),
+                Some(Closed::Unlisted) => Record::new("release.unlisted"),
+                Some(Closed::Private) => Record::new("release.closed"),
+                Some(Closed::Deleted) => Record::new("release.takenDown"),
+            };
+            act.journal(
+                entry
+                    .param("title", act.title_of(&updated.work_id))
+                    .param("kind", updated.kind.clone())
+                    .about("work", updated.work_id.clone()),
+            );
+        }
         Ok(updated)
     })
+}
+
+/// Say who can still see a release that went out: none is everyone (v0.249,
+/// ADR 0144).
+pub fn set_availability(
+    conn: &Connection,
+    id: &str,
+    availability: Option<Availability>,
+) -> Result<Release> {
+    update(
+        conn,
+        id,
+        ReleasePatch {
+            availability: Some(availability),
+            ..ReleasePatch::default()
+        },
+    )
 }
 
 /// Write a release's fields.
@@ -714,6 +759,9 @@ pub fn unmark_released(conn: &Connection, id: &str) -> Result<Release> {
         act.param("id", id);
         let before = release::get(act, id)?.ok_or_else(|| Error::not_found("release", id))?;
         act.json("before", &before.released_at)?;
+        if before.availability.is_some() {
+            act.json("availability", &before.availability)?;
+        }
         act.stamped();
         let planned = release::unmark_released_at(act, id, act.at())?;
         act.journal(
@@ -1520,5 +1568,30 @@ mod tests {
         let offer = crate::undo::last(&conn).unwrap().unwrap();
         crate::undo::undo(&conn, &offer.operation_id).unwrap();
         assert_eq!(title(), "Tide (Song premiere 2026)");
+    }
+
+    /// A release taken back as not out has nobody to be closed to: the mark
+    /// takes its availability with it, and the undo of it brings both back
+    /// (v0.249).
+    #[test]
+    fn a_mark_taken_back_takes_the_closing_with_it_and_undo_restores_both() {
+        let (conn, profile_id) = fixtures::workspace();
+        let clip = fixtures::video(&conn, &profile_id, "Dawn");
+        let made = fixtures::release(&conn, &clip.id, "youtube", Some("2026-10-01"));
+        mark_released(&conn, &made.id, None, Some("2026-10-01".into()), None).unwrap();
+        let closed = Availability {
+            state: release::Closed::Private,
+            since: "2026-10-09".into(),
+            reason: Some("Mixed anew.".into()),
+        };
+        set_availability(&conn, &made.id, Some(closed.clone())).unwrap();
+
+        assert_eq!(unmark_released(&conn, &made.id).unwrap().availability, None);
+
+        let offer = crate::undo::last(&conn).unwrap().unwrap();
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        let back = release::get(&conn, &made.id).unwrap().unwrap();
+        assert_eq!(back.status, release::RELEASED);
+        assert_eq!(back.availability, Some(closed));
     }
 }

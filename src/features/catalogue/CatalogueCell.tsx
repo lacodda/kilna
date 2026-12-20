@@ -10,6 +10,7 @@ import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useTranslation } from 'react-i18next'
 import { Pin, RefreshCw } from 'lucide-react'
 import type { ScoredWork } from '@/lib/api/types'
+import { CLOSED, CLOSED_LOOK, closingOf, sayClosing } from '@/lib/availability'
 import { tierRanges, type CatalogueRow, type ColumnId } from '@/lib/catalogue'
 import { coverStyle } from '@/lib/cover'
 import { formatDay, formatNumber } from '@/lib/format'
@@ -18,7 +19,14 @@ import { today } from '@/lib/month'
 import { daysBetween, missing, sayNeed, urgency } from '@/lib/readiness'
 import { nextTier } from '@/lib/scoring'
 import { useCovers } from '@/lib/useCovers'
-import { allOf, labelOf, say as sayLabel, useProfile, vocabularyOf } from '@/lib/useProfile'
+import {
+  allOf,
+  labelOf,
+  say as sayLabel,
+  sayRelease,
+  useProfile,
+  vocabularyOf,
+} from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { TableCell } from '@/components/ui/table'
@@ -222,16 +230,47 @@ export function CatalogueCell({
   }
 }
 
-/** Where a work stands, as a badge in the status's own colour. A status the
- * profile has since dropped is named by its bare key rather than vanishing. */
+/** Where a work stands, as a badge in the status's own colour, and whether
+ * what went out is still open to everyone. A status the profile has since
+ * dropped is named by its bare key rather than vanishing. */
 function StatusBadge({ row }: { row: CatalogueRow }) {
   const profile = useProfile()
   const status = vocabularyOf(profile.config, row.kind).statuses.find((s) => s.key === row.status)
   return (
-    <Badge variant={badgeVariantOf(status?.colour)} className="shrink-0 px-2">
-      {status === undefined ? row.status : sayLabel(status.label)}
-    </Badge>
+    <>
+      <Badge variant={badgeVariantOf(status?.colour)} className="shrink-0 px-2">
+        {status === undefined ? row.status : sayLabel(status.label)}
+      </Badge>
+      <ClosedMarks row={row} />
+    </>
   )
+}
+
+/** What of a work is out and not open to everyone any more (v0.249): a glyph
+ *  for each way, its releases named on hover. */
+function ClosedMarks({ row }: { row: CatalogueRow }) {
+  const { t } = useTranslation()
+  const profile = useProfile()
+  return CLOSED.map((state) => {
+    const said = (row.closed ?? []).flatMap((release) => {
+      const closing = closingOf(release)
+      return closing?.state === state
+        ? [`${sayRelease(profile.config, release)}: ${sayClosing(closing, t)}`]
+        : []
+    })
+    if (said.length === 0) return null
+    const { icon: Icon, ink } = CLOSED_LOOK[state]
+    return (
+      <span
+        key={state}
+        title={said.join('\n')}
+        className={cn('ml-1 inline-flex align-middle', ink)}
+      >
+        <Icon aria-hidden className="size-3" />
+        <span className="sr-only">{said.join(', ')}</span>
+      </span>
+    )
+  })
 }
 
 /** The last day the work went out, and every one of them on hover (v0.235): a

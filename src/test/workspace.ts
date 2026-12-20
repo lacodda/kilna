@@ -213,6 +213,7 @@ function release(fields: Partial<Release> & Pick<Release, 'id' | 'work_id' | 'ki
     slot_pinned_at: null,
     scheduled_time: null,
     time_zone: null,
+    availability: null,
     meta: {},
     created_at: EARLIER,
     updated_at: NOW,
@@ -798,6 +799,7 @@ function goingOf(studio: Studio, workId: string): Going | null {
       studio.profile.config.rhythm,
     ),
     released_at: found.released_at,
+    availability: found.availability,
     url: found.url,
   }
 }

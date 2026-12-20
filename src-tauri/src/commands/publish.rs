@@ -288,9 +288,9 @@ fn keep(
         };
         let fact = ReleaseFact {
             release_id: release.to_owned(),
-            url: released.url.clone(),
+            url: Some(released.url.clone()),
             out_on: released.out_on.clone(),
-            door: None,
+            ..ReleaseFact::default()
         };
         let done = record::releases(conn, executable, std::slice::from_ref(&fact))?;
         Ok(match done.refused.first() {
@@ -524,13 +524,13 @@ fn kept_links(conn: &Connection, executable: &str, links: &[KeptLink]) -> Result
         .iter()
         .map(|one| ReleaseFact {
             release_id: one.release.clone(),
-            url: one.url.clone(),
+            url: Some(one.url.clone()),
             out_on: one.out_on.clone(),
-            door: None,
+            ..ReleaseFact::default()
         })
         .collect();
     let done = record::releases(conn, executable, &facts)?;
-    let (out, linked) = done.counts();
+    let (out, linked, _) = done.counts();
     Ok(KeptLinks {
         out,
         linked,

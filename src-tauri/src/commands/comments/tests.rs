@@ -34,9 +34,9 @@ fn out(conn: &Connection, profile_id: &str, title: &str, day: &str) -> Release {
         PLUGIN,
         &[ReleaseFact {
             release_id: made.id.clone(),
-            url: format!("https://youtu.be/{}", title.to_lowercase()),
+            url: Some(format!("https://youtu.be/{}", title.to_lowercase())),
             out_on: Some(day.to_owned()),
-            door: None,
+            ..ReleaseFact::default()
         }],
     )
     .unwrap();

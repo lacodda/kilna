@@ -78,6 +78,7 @@ function release(over: Partial<ScheduledRelease> = {}): ScheduledRelease {
     slot_pinned_at: null,
     scheduled_time: null,
     time_zone: null,
+    availability: null,
     meta: {},
     created_at: TODAY,
     updated_at: TODAY,

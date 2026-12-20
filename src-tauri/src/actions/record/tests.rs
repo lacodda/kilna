@@ -11,9 +11,9 @@ const CLIENT: &str = "Claude Code";
 fn fact_of(release: &Release, url: &str, out_on: Option<&str>) -> ReleaseFact {
     ReleaseFact {
         release_id: release.id.clone(),
-        url: url.to_owned(),
+        url: Some(url.to_owned()),
         out_on: out_on.map(str::to_owned),
-        door: None,
+        ..ReleaseFact::default()
     }
 }
 
@@ -132,9 +132,8 @@ fn a_fact_that_cannot_be_checked_is_refused_and_the_rest_is_recorded() {
             fact_of(&first, "https://youtu.be/aaaaaaaaaaa", Some("2026-13-01")),
             ReleaseFact {
                 release_id: "no-such-release".into(),
-                url: "https://youtu.be/aaaaaaaaaaa".into(),
-                out_on: None,
-                door: None,
+                url: Some("https://youtu.be/aaaaaaaaaaa".into()),
+                ..ReleaseFact::default()
             },
             fact_of(&second, "https://youtu.be/bbbbbbbbbbb", Some("2026-10-02")),
         ],
@@ -398,4 +397,173 @@ fn a_platforms_numbers_are_kept_with_a_line_naming_who_brought_them() {
     assert_eq!(said.len(), 1);
     assert_eq!(said[0].params["client"], CLIENT);
     assert_eq!(said[0].params["count"], 1);
+}
+
+/// What `said` makes of a release that is out: its state, and its day.
+fn openness_of(state: &str, since: Option<&str>, seen: &str) -> Openness {
+    Openness {
+        closed: Closed::read(state).unwrap(),
+        since: since.map(str::to_owned),
+        seen: seen.to_owned(),
+        reason: None,
+    }
+}
+
+/// A video that went out and was closed since is still out, on its day: who
+/// can see it is kept beside that, with the day and the reason (v0.249). The
+/// link need not be said again, and one undo opens it again here.
+#[test]
+fn a_release_closed_since_stays_out_and_says_since_when() {
+    let (conn, profile_id) = fixtures::workspace();
+    let clip = fixtures::video(&conn, &profile_id, "Harbour lights");
+    let booked = fixtures::release(&conn, &clip.id, "youtube", Some("2026-10-01"));
+    releases(
+        &conn,
+        CLIENT,
+        &[fact_of(&booked, "youtu.be/aaaaaaaaaaa", Some("2026-10-01"))],
+    )
+    .unwrap();
+    let status = work::get(&conn, &clip.id).unwrap().unwrap().status;
+
+    let said = ReleaseFact {
+        release_id: booked.id.clone(),
+        openness: Some(Openness {
+            reason: Some("  Mixed anew. ".into()),
+            ..openness_of("private", Some("2026-10-20"), "2026-10-25")
+        }),
+        ..ReleaseFact::default()
+    };
+    let recorded = releases(&conn, CLIENT, std::slice::from_ref(&said)).unwrap();
+
+    assert_eq!(recorded.recorded[0].done, Done::Availability);
+    let closed = get(&conn, &booked.id);
+    assert_eq!(closed.status, release::RELEASED);
+    assert_eq!(
+        closed.released_at.as_deref(),
+        Some("2026-10-01T12:00:00.000Z")
+    );
+    assert_eq!(closed.url.as_deref(), Some("https://youtu.be/aaaaaaaaaaa"));
+    assert_eq!(
+        closed.availability,
+        Some(Availability {
+            state: Closed::Private,
+            since: "2026-10-20".into(),
+            reason: Some("Mixed anew.".into()),
+        })
+    );
+    assert_eq!(
+        work::get(&conn, &clip.id).unwrap().unwrap().status,
+        status,
+        "the work is as out as it was"
+    );
+    assert_eq!(lines(&conn, &profile_id, "release.closed").len(), 1);
+
+    let offer = crate::undo::last(&conn).unwrap().unwrap();
+    crate::undo::undo(&conn, &offer.operation_id).unwrap();
+    assert_eq!(get(&conn, &booked.id).availability, None);
+}
+
+/// What a platform is read to say is kept where it differs from what is
+/// known, and only there: the same state keeps the day and the reason a
+/// person gave it, and an open one is nothing to keep.
+#[test]
+fn a_platform_read_again_changes_only_what_changed() {
+    let (conn, profile_id) = fixtures::workspace();
+    let out = |title: &str, link: &str| {
+        let clip = fixtures::video(&conn, &profile_id, title);
+        let made = fixtures::release(&conn, &clip.id, "youtube", Some("2026-10-01"));
+        releases(&conn, CLIENT, &[fact_of(&made, link, Some("2026-10-01"))]).unwrap();
+        made.id
+    };
+    let dawn = out("Dawn", "youtu.be/aaaaaaaaaaa");
+    let dusk = out("Dusk", "youtu.be/bbbbbbbbbbb");
+    let kept = Availability {
+        state: Closed::Unlisted,
+        since: "2026-10-05".into(),
+        reason: Some("For the press.".into()),
+    };
+    crate::actions::release::set_availability(&conn, &dawn, Some(kept.clone())).unwrap();
+    let operations = operation::count(&conn).unwrap();
+
+    let same = [
+        (dawn.clone(), openness_of("unlisted", None, "2026-11-01")),
+        (dusk.clone(), openness_of("open", None, "2026-11-01")),
+    ];
+    assert!(openness(&conn, &same).unwrap().is_empty());
+    assert_eq!(operation::count(&conn).unwrap(), operations);
+    assert_eq!(get(&conn, &dawn).availability, Some(kept));
+
+    let changed = openness(
+        &conn,
+        &[
+            (dawn.clone(), openness_of("public", None, "2026-11-02")),
+            (dusk.clone(), openness_of("deleted", None, "2026-11-02")),
+            ("gone".into(), openness_of("private", None, "2026-11-02")),
+        ],
+    )
+    .unwrap();
+
+    assert_eq!(changed.len(), 2);
+    assert_eq!(
+        (changed[0].was, changed[0].now.as_ref()),
+        (Some(Closed::Unlisted), None)
+    );
+    assert_eq!(get(&conn, &dawn).availability, None);
+    let down = get(&conn, &dusk);
+    assert!(down.is_gone());
+    assert_eq!(down.availability.unwrap().since, "2026-11-02");
+}
+
+/// A release that has not gone out is planned, not closed: a video booked
+/// private on its platform until its day says nothing of who can see it.
+#[test]
+fn one_not_out_yet_cannot_be_closed() {
+    let (conn, profile_id) = fixtures::workspace();
+    let clip = fixtures::video(&conn, &profile_id, "Harbour lights");
+    let booked = fixtures::release(&conn, &clip.id, "youtube", Some("2026-10-01"));
+
+    let recorded = releases(
+        &conn,
+        CLIENT,
+        &[ReleaseFact {
+            release_id: booked.id.clone(),
+            openness: Some(openness_of("private", None, "2026-09-20")),
+            ..ReleaseFact::default()
+        }],
+    )
+    .unwrap();
+
+    assert!(recorded.recorded.is_empty());
+    assert_eq!(recorded.refused.len(), 1);
+    assert_eq!(get(&conn, &booked.id).availability, None);
+}
+
+/// Taken back from being out, a release is neither closed nor open; put
+/// back out by the undo, it is as closed as it was.
+#[test]
+fn a_mark_taken_back_takes_the_closing_with_it_and_the_undo_brings_both() {
+    let (conn, profile_id) = fixtures::workspace();
+    let clip = fixtures::video(&conn, &profile_id, "Harbour lights");
+    let made = fixtures::release(&conn, &clip.id, "youtube", Some("2026-10-01"));
+    releases(
+        &conn,
+        CLIENT,
+        &[fact_of(&made, "youtu.be/aaaaaaaaaaa", Some("2026-10-01"))],
+    )
+    .unwrap();
+    let closed = Availability {
+        state: Closed::Private,
+        since: "2026-10-05".into(),
+        reason: None,
+    };
+    crate::actions::release::set_availability(&conn, &made.id, Some(closed.clone())).unwrap();
+
+    crate::actions::release::unmark_released(&conn, &made.id).unwrap();
+    assert_eq!(get(&conn, &made.id).availability, None);
+
+    let offer = crate::undo::last(&conn).unwrap().unwrap();
+    crate::undo::undo(&conn, &offer.operation_id).unwrap();
+    let back = get(&conn, &made.id);
+    assert_eq!(back.status, release::RELEASED);
+    assert_eq!(back.availability, Some(closed));
 }

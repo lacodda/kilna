@@ -644,6 +644,37 @@ mod tests {
         );
     }
 
+    /// A release out and closed since is as closed in the space its work
+    /// moves to (v0.249).
+    #[test]
+    fn who_can_see_a_release_goes_where_its_work_goes() {
+        let (from, from_profile, _from_dir) = fixtures::workspace_on_disk();
+        let (into, into_profile, _into_dir) = fixtures::workspace_on_disk();
+        let clip = fixtures::video(&from, &from_profile, "Dawn");
+        let out = fixtures::release(&from, &clip.id, "youtube", Some("2026-10-01"));
+        actions::release::mark_released(&from, &out.id, None, Some("2026-10-01".into()), None)
+            .unwrap();
+        let closed = crate::release::Availability {
+            state: crate::release::Closed::Private,
+            since: "2026-10-09".into(),
+            reason: Some("Mixed anew.".into()),
+        };
+        actions::release::set_availability(&from, &out.id, Some(closed.clone())).unwrap();
+
+        let brought = bring_in(
+            &into,
+            &into_profile,
+            &IntakeRequest {
+                text: Some(crate::exchange::export::page_of(&from, &clip.id).unwrap()),
+                ..IntakeRequest::default()
+            },
+        );
+
+        assert_eq!(brought.refused, Vec::new());
+        let landed = crate::release::get(&into, &out.id).unwrap().unwrap();
+        assert_eq!(landed.availability, Some(closed));
+    }
+
     #[test]
     fn a_body_changed_outside_is_what_comes_back() {
         let (from, from_profile, _dir) = fixtures::workspace_on_disk();

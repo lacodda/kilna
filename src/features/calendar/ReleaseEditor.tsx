@@ -3,10 +3,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import { saveRelease } from '@/lib/api/releases'
 import type { ScheduledRelease } from '@/lib/api/types'
 import { announceEdited } from '@/lib/edited'
+import { CLOSED_LOOK, closingOf, sayClosing } from '@/lib/availability'
 import { openExternal } from '@/lib/link'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { changesOf, type ReleaseChanges } from '@/lib/releaseForm'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/AppDialog'
 import { ReadyChecklist } from '@/components/ReadyChecklist'
@@ -55,6 +57,7 @@ export function ReleaseEditor({
   const client = useQueryClient()
 
   const [draft, setDraft] = useReleaseDraft(release)
+  const closing = release === null ? null : closingOf(release)
   const changes = release === null || draft === null ? null : changesOf(release, draft)
 
   const save = useAppMutation({
@@ -176,6 +179,11 @@ export function ReleaseEditor({
                     </Button>
                   </>
                 )}
+              </span>
+            )}
+            {closing !== null && (
+              <span className={cn('text-sm', CLOSED_LOOK[closing.state].ink)}>
+                {sayClosing(closing, t)}
               </span>
             )}
             <Button

@@ -549,6 +549,7 @@ export function CalendarView({ onSelect }: Props) {
             publishers={publishers}
             onPutOutThrough={putOutThrough}
             onFindLinks={(publisher) => setDialog({ kind: 'links', publisher })}
+            onAvailability={(publisher) => setDialog({ kind: 'availability', publisher })}
             onPins={(publisher) => setDialog({ kind: 'pins', publisher })}
             pinning={actions.pinPeriod.isPending}
             width={width}

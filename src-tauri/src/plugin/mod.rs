@@ -317,6 +317,10 @@ pub struct Outcome {
     /// for them or put them up (v0.229).
     #[serde(default)]
     pub pins: Vec<publish::Pin>,
+    /// Who can see the releases a publishing plugin was handed, as it read
+    /// them there or changed them (v0.249).
+    #[serde(default)]
+    pub availability: Vec<publish::Open>,
 }
 
 /// One result of several a command offers to choose from.

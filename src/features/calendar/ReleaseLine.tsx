@@ -2,6 +2,7 @@ import { CalendarClock } from 'lucide-react'
 import type { PlanShown } from '@/features/calendar/WorkPlanEditor'
 import { useTranslation } from 'react-i18next'
 import { Lock } from 'lucide-react'
+import { CLOSED_LOOK, closingOf, sayClosing } from '@/lib/availability'
 import type { ScheduledRelease } from '@/lib/api/types'
 import type { Ghost } from '@/lib/layout'
 import { accentFor, coverStyle } from '@/lib/cover'
@@ -209,6 +210,7 @@ export function ReleaseLine({
 
   const kind = releaseKinds.find((entry) => entry.key === slot.kind)
   const released = slot.status === 'released'
+  const closing = closingOf(slot)
   const gaps = missing(slot.readiness)
   const stage = stageAt(profile.config, slot.work_stage)
   const vibe = resolveVibe(axesOf(profile.config), slot.work_vibe?.vibe)
@@ -394,14 +396,25 @@ export function ReleaseLine({
           )}
           <div className="flex justify-between gap-3">
             <dt className="text-faint">{t('calendar.previewState')}</dt>
-            <dd className={cn(released || gaps.length === 0 ? 'text-good' : 'text-warn')}>
-              {released
-                ? t('calendar.released')
-                : gaps.length === 0
-                  ? t('calendar.ready')
-                  : t('calendar.notReadyHint', {
-                      list: gaps.map((gap) => sayNeed(gap, profile.config, slot, t)).join(', '),
-                    })}
+            <dd
+              className={cn(
+                'text-right',
+                closing !== null
+                  ? CLOSED_LOOK[closing.state].ink
+                  : released || gaps.length === 0
+                    ? 'text-good'
+                    : 'text-warn',
+              )}
+            >
+              {closing !== null
+                ? sayClosing(closing, t)
+                : released
+                  ? t('calendar.released')
+                  : gaps.length === 0
+                    ? t('calendar.ready')
+                    : t('calendar.notReadyHint', {
+                        list: gaps.map((gap) => sayNeed(gap, profile.config, slot, t)).join(', '),
+                      })}
             </dd>
           </div>
         </dl>

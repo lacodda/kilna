@@ -77,7 +77,10 @@ export function useShownRows(
   if (rows === undefined) return undefined
   // Asked when a work went out, the list waits for the releases that say it:
   // drawn without them it would say that none did.
-  const byRelease = filter.released !== undefined || isColumnFiltered(columnFilters, 'out')
+  const byRelease =
+    filter.released !== undefined ||
+    filter.gap === 'notOpen' ||
+    isColumnFiltered(columnFilters, 'out')
   if (byRelease && releases === undefined) return undefined
   const all = withNextReleases(rows, releases, plans.data)
   // The funnels narrow what the query left: the two compose as AND, and the

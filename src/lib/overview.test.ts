@@ -369,6 +369,7 @@ describe('publicationFact', () => {
       status: 'planned',
       scheduled_at: null,
       hour: null,
+      availability: null,
       released_at: null,
       url: null,
       ...fields,

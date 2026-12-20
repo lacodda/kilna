@@ -353,7 +353,9 @@ booked near that day, the foot of the list says so - _Too close: пульсар 
 Every chip and every queue row carries a small readiness row, answering the
 one question a calendar is read for: **can this actually go out?**
 
-- **Two ticks** — it already went out.
+- **Two ticks** — it already went out. One that is not open to everyone any
+  more wears a link, a struck-out eye or a bin instead - see
+  [who can still see it](#who-can-still-see-it).
 - **One tick** — everything the place asks for is there.
 - **Otherwise, one glyph per gap** — a page for a missing version, a gauge
   for a missing score, a picture for a missing cover, a pen for a field
@@ -887,6 +889,42 @@ carried over from elsewhere, a month nobody marked - the dashboard gathers
 them under [Their day has passed](/kilna/guides/the-dashboard/#their-day-has-passed)
 with the two answers as two buttons: **Mark as out**, each on the day it was
 booked for, or **Take off the calendar**, back to the queue.
+
+## Who can still see it
+
+A release that went out does not always stay in front of everyone: a video is
+closed because the song was mixed anew, left to those who have its link, or
+deleted. It still went out - its day, link and numbers stay as they were - so
+since v0.249 kilna keeps that beside the mark rather than in place of it.
+
+**Availability…**, in the menu of a release that is out, says how it stands
+there: **Open** to everyone, **By link**, **Closed** to all but its owner, or
+**Deleted** - with the day since when, and why, in your own words. The card
+then says it beside the release's day, in colour: _Closed since 3 Dec · Mixed
+anew_. A press there opens the same form. The ready mark, the calendar's hover
+card, the list of a song's publications and the status in the
+[catalogue](/kilna/guides/the-catalogue/) wear its glyph, and the catalogue
+gains a slice, **Not open to everyone**.
+
+A release taken down is left out of what the platform is asked about: its
+numbers, comments and pinned comments are no longer read. Taking back the mark
+that it went out takes this back with it.
+
+**On YouTube.** With `kilna-plugin-youtube` 0.6 the same form does it there:
+choose how it should stand, leave **Change it on YouTube now** ticked, and the
+button says what it will do - _Close on YouTube_. The video is changed first
+and the record after, as YouTube answers. One undo takes back the record, not
+what was changed on YouTube: open the video again the same way.
+
+**Check on YouTube** in that form reads how the video stands there, and
+**Check what is open on YouTube…**, in the calendar's **⋯** menu and in
+**Settings → Plugins**, reads every release that is out through it. What was
+closed, opened or deleted there since the last look is kept at once and
+listed, as one step. **Refresh numbers** notices it too.
+
+**kilna deletes nothing on a platform.** There is no button for it: a deleted
+video does not come back, with its views and comments. Delete it in YouTube
+Studio, and say **Deleted** here - or let the next check find it gone.
 
 ## What a release goes out as
 

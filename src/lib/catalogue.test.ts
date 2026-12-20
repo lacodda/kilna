@@ -908,6 +908,7 @@ function release(
     slot_pinned_at: null,
     scheduled_time: null,
     time_zone: null,
+    availability: null,
     meta: {},
     created_at: '2026-09-01T10:00:00Z',
     updated_at: '2026-09-01T10:00:00Z',
@@ -952,6 +953,24 @@ describe('the next release', () => {
     expect(next([row({ work_id: 'a' })], releases)).toEqual([['a', 'booked']])
   })
 
+  it('carries what is out and not open to everyone, of the work and of what it made', () => {
+    const private_ = { state: 'private', since: '2026-09-10' } as const
+    const releases = [
+      release({ id: 'shut', work_id: 'clip', status: 'released', availability: private_ }),
+      release({ id: 'open', work_id: 'a', status: 'released' }),
+      // Booked private there until its day: planned, not closed.
+      release({ id: 'booked', work_id: 'a', availability: private_ }),
+    ]
+    const rows = withNextReleases(
+      [row({ work_id: 'a', publications: ['clip'] }), row({ work_id: 'b' })],
+      releases,
+    )
+
+    expect(rows.map((one) => (one.closed ?? []).map((shut) => shut.id))).toEqual([['shut'], []])
+    expect(narrow(rows, { gap: 'notOpen' }).map((one) => one.work_id)).toEqual(['a'])
+    expect(countGaps(rows).notOpen).toBe(1)
+  })
+
   it('keeps a booking whose day passed without it going out', () => {
     // The slot was missed, not kept: it is still the next thing owed.
     const releases = [release({ id: 'missed', work_id: 'a', scheduled_at: '2026-08-01' })]
@@ -985,7 +1004,7 @@ describe('the gap counts', () => {
       row({ work_id: 'booked', total: 8, scheduled: 1 }),
       row({ work_id: 'out', total: 9, released: 1 }),
     ]
-    expect(countGaps(rows)).toEqual({ unscored: 1, unscheduled: 2, stale: 1 })
+    expect(countGaps(rows)).toEqual({ unscored: 1, unscheduled: 2, stale: 1, notOpen: 0 })
   })
 
   it('counts the gaps of media only once the media are known', () => {
@@ -1003,6 +1022,7 @@ describe('the gap counts', () => {
       unscored: 0,
       unscheduled: 2,
       stale: 0,
+      notOpen: 0,
       readyForVideo: 1,
       noAudio: 1,
       noCover: 1,
@@ -1011,7 +1031,7 @@ describe('the gap counts', () => {
   })
 
   it('counts nothing in an empty catalogue', () => {
-    expect(countGaps([])).toEqual({ unscored: 0, unscheduled: 0, stale: 0 })
+    expect(countGaps([])).toEqual({ unscored: 0, unscheduled: 0, stale: 0, notOpen: 0 })
   })
 })
 

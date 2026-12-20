@@ -1,4 +1,5 @@
 import type { WorkPlan } from '@/lib/api/types'
+import { closingOf } from '@/lib/availability'
 import { today as todayOf } from '@/lib/month'
 import { dayOfStamp, inPeriod } from '@/lib/period'
 import type {
@@ -15,7 +16,14 @@ import { resolveVibe } from '@/lib/vibe'
 
 /** A working gap: something started but not carried through. */
 export type Gap =
-  'unscored' | 'unscheduled' | 'stale' | 'readyForVideo' | 'noAudio' | 'noCover' | 'readyToPublish'
+  | 'unscored'
+  | 'unscheduled'
+  | 'stale'
+  | 'notOpen'
+  | 'readyForVideo'
+  | 'noAudio'
+  | 'noCover'
+  | 'readyToPublish'
 
 /** The gaps read off a work's media, asked apart from the rows (v0.155). */
 export const MEDIA_GAPS: readonly Gap[] = ['readyForVideo', 'noAudio', 'noCover', 'readyToPublish']
@@ -131,6 +139,9 @@ export interface CatalogueRow extends ScoredWork {
   /** The days it went out, the last one first (v0.235): its own releases and
    *  those of what was made from it. Empty for a work that has not. */
   out?: readonly string[]
+  /** What of it is out and not open to everyone any more (v0.249): its own
+   *  releases and those of what was made from it. */
+  closed?: readonly ScheduledRelease[]
 }
 
 /**
@@ -151,10 +162,14 @@ export function withNextReleases(
   const planned = new Map(plans.map((plan) => [plan.work_id, plan]))
   const next = new Map<string, ScheduledRelease>()
   const went = new Map<string, string[]>()
+  const closed = new Map<string, ScheduledRelease[]>()
   for (const release of releases ?? []) {
     const stamp = release.released_at ?? release.scheduled_at
     if (release.status === 'released' && stamp !== null) {
       went.set(release.work_id, [...(went.get(release.work_id) ?? []), dayOfStamp(stamp)])
+    }
+    if (closingOf(release) !== null) {
+      closed.set(release.work_id, [...(closed.get(release.work_id) ?? []), release])
     }
     if (release.scheduled_at === null || release.status === 'released') continue
     const held = next.get(release.work_id)
@@ -166,16 +181,19 @@ export function withNextReleases(
   return rows.map((row) => {
     let soonest = next.get(row.work_id) ?? null
     const days = new Set(went.get(row.work_id))
+    const shut = [...(closed.get(row.work_id) ?? [])]
     for (const made of row.publications ?? []) {
       const theirs = next.get(made)
       if (theirs !== undefined && (soonest === null || sooner(theirs, soonest))) soonest = theirs
       for (const day of went.get(made) ?? []) days.add(day)
+      shut.push(...(closed.get(made) ?? []))
     }
     return {
       ...row,
       next_release: soonest,
       plan: planned.get(row.work_id) ?? null,
       out: [...days].sort((a, b) => b.localeCompare(a)),
+      closed: shut,
     }
   })
 }
@@ -275,6 +293,7 @@ export const GAPS: Gap[] = [
   'unscored',
   'unscheduled',
   'stale',
+  'notOpen',
   'readyForVideo',
   'noAudio',
   'noCover',
@@ -311,7 +330,11 @@ export function countGaps(
  * this listed ten works that had already gone out, offering to fix something
  * finished — the rule since: the automation shows what is still open.
  */
-function hasGap(row: ScoredWork, gap: Gap, media: WorkMedia | undefined): boolean {
+function hasGap(
+  row: ScoredWork & Pick<CatalogueRow, 'closed'>,
+  gap: Gap,
+  media: WorkMedia | undefined,
+): boolean {
   switch (gap) {
     // Nothing has judged it yet, so nothing can rank it.
     case 'unscored':
@@ -323,6 +346,11 @@ function hasGap(row: ScoredWork, gap: Gap, media: WorkMedia | undefined): boolea
     // The score describes a draft that has since been rewritten.
     case 'stale':
       return row.stale
+    // Out, and closed, left by link or deleted since (v0.249): the one slice
+    // about what went out, because the songs to open again or to put out anew
+    // are found nowhere else.
+    case 'notOpen':
+      return (row.closed ?? []).length > 0
     // What a batch of a plugin is asked about (v0.155, FR-21 21.3), read off
     // the work's media and only of what has not gone out. Until the media
     // arrive nothing is known to hold anything, and the slice is empty

@@ -9,6 +9,7 @@ import type {
   NewRelease,
   Placement,
   Release,
+  ReleaseAvailability,
   ReleaseFieldValue,
   ReleasePatch,
   ReleaseProposal,
@@ -61,6 +62,9 @@ export async function saveRelease(id: string, changes: ReleaseChanges): Promise<
   if (changes.patch !== null) await updateRelease(id, changes.patch)
   if (changes.pin !== null) await setSlotPin(id, changes.pin)
 }
+/** Say who can still see a release that went out; null for everyone (v0.249). */
+export const setAvailability = (id: string, availability: ReleaseAvailability | null) =>
+  updateRelease(id, { availability })
 export const unscheduleWorks = (workIds: string[]) =>
   invoke<BulkOutcome>('unschedule_works', { workIds })
 // `at` is the day it went out, when that is not today: a release marked late,

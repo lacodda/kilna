@@ -385,7 +385,7 @@ fn initialize() -> Value {
     vocabulary (roles, axes, fields, statuses), then `catalogue` and `work` to find and read. You \
     do not write what the person makes: you PROPOSE, and the person applies it in kilna with one \
     click, or does not. What happened outside kilna you RECORD: `record_release` - a release as \
-    it went out on its platform, its link and its day - and `record_analytics` - the numbers its \
+    it went out on its platform, its link and its day, and who can still see it there - and `record_analytics` - the numbers its \
     platform counted - are checked by kilna and written at once, one undo taking a call back. \
     `propose_work` proposes a whole new work — title, kind, overview fields, versions by role, a \
     score, notes, a storyboard, and the releases it ships as with the text each goes out under — \

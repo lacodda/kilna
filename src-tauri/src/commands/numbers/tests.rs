@@ -34,9 +34,9 @@ fn linked(conn: &Connection, profile_id: &str, title: &str, day: &str, out: bool
         PLUGIN,
         &[ReleaseFact {
             release_id: made.id.clone(),
-            url: format!("https://youtu.be/{}", title.to_lowercase()),
+            url: Some(format!("https://youtu.be/{}", title.to_lowercase())),
             out_on: out.then(|| day.to_owned()),
-            door: None,
+            ..ReleaseFact::default()
         }],
     )
     .unwrap();
@@ -116,7 +116,7 @@ fn numbers_read_are_kept_beside_the_reading_before_and_say_where_from() {
         "message": "Read 1 video."
     }))
     .unwrap();
-    let read = kept(&conn, &items, PLUGIN, outcome).unwrap();
+    let read = kept(&conn, &items, PLUGIN, outcome, TODAY).unwrap();
 
     assert_eq!(read.releases, 1);
     assert_eq!(read.kept, 1, "a release it was not handed is passed over");

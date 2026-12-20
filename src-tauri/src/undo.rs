@@ -1339,8 +1339,12 @@ pub(crate) fn reverse(
         "release.unmarkReleased" => {
             let id = required(params, "id")?;
             let out: Option<String> = from_params(params, "before")?;
+            let closed: Option<crate::release::Availability> = params
+                .get("availability")
+                .map(|_| from_params(params, "availability"))
+                .transpose()?;
             apply(conn, |tx| {
-                crate::release::put_out_at(tx, &id, out.as_deref(), &at)
+                crate::release::put_out_at(tx, &id, out.as_deref(), closed.as_ref(), &at)
             })?;
         }
         // A release goes back to the day it held, with the pin that settled

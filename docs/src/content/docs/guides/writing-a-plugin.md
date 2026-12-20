@@ -586,7 +586,7 @@ puts a release out on its platform (v0.224). It says so in its manifest,
 beside or instead of its commands:
 
 ```jsonc
-"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links", "numbers", "comments", "reply", "pins"] }
+"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links", "numbers", "comments", "reply", "pins", "availability", "set_availability"] }
 ```
 
 kilna never names a platform. A door of the profile - a kind of release, such
@@ -597,18 +597,20 @@ has a "Put out on YouTube…" button, which shows what goes before it goes.
 kilna asks through the ordinary [`run`](#running-a-command-run), with
 `"target": "publish"`:
 
-| `command`  | `subject`    | What the plugin does                                                 |
-| ---------- | ------------ | -------------------------------------------------------------------- |
-| `publish`  | the step     | Puts the release out, and says where it went                         |
-| `sign_in`  | `{}`         | Signs a person in to the platform for the open space, in a browser   |
-| `check`    | `{}`         | Says which account the open space is signed in as, and that it works |
-| `links`    | the releases | Finds the releases on the platform that have no link yet (v0.226)    |
-| `numbers`  | the releases | Reads how the releases that are out did there (v0.227)               |
-| `comments` | the releases | Reads what the audience wrote under them (v0.228)                    |
-| `reply`    | one comment  | Posts the answer written in kilna under it (v0.228)                  |
-| `pins`     | the releases | Looks for their pinned comments, and puts up the chosen (v0.229)     |
+| `command`          | `subject`    | What the plugin does                                                 |
+| ------------------ | ------------ | -------------------------------------------------------------------- |
+| `publish`          | the step     | Puts the release out, and says where it went                         |
+| `sign_in`          | `{}`         | Signs a person in to the platform for the open space, in a browser   |
+| `check`            | `{}`         | Says which account the open space is signed in as, and that it works |
+| `links`            | the releases | Finds the releases on the platform that have no link yet (v0.226)    |
+| `numbers`          | the releases | Reads how the releases that are out did there (v0.227)               |
+| `comments`         | the releases | Reads what the audience wrote under them (v0.228)                    |
+| `reply`            | one comment  | Posts the answer written in kilna under it (v0.228)                  |
+| `pins`             | the releases | Looks for their pinned comments, and puts up the chosen (v0.229)     |
+| `availability`     | the releases | Reads who can still see them there (v0.249)                          |
+| `set_availability` | the step     | Opens or closes one release there (v0.249)                           |
 
-`sign_in`, `check`, `links`, `numbers`, `comments`, `reply` and `pins` are asked only when `offers` names them. The step is the
+Every one but `publish` is asked only when `offers` names it. The step is the
 release as the outgoing tool shows it to an agent: the `release` with its
 `meta`, `work_title`, the `file` the door takes, the chosen `cover`, the
 `fields` with what each holds, the `door_links` a link of it looks like, and
@@ -719,6 +721,10 @@ key it does not know is dropped. Say what you could not read under `left`.
 }
 ```
 
+When the same answer of the platform says who can see a release, give it
+beside the numbers under `availability`, as below: kilna then learns that a
+video was closed there without being asked to look.
+
 `comments` is handed `{ "releases": [...], "since": "2027-01-12", "open": ["…"] }`:
 the releases that are out through you with their `url`, the latest day a
 comment you read before was written - none on your first read - and the ids
@@ -803,11 +809,39 @@ it, and answer with it `posted` or `changed`, its `comment`, `url` and
 rest - the allowance spent - goes under `left` for each one not put up, so
 what did go up is kept.
 
+`availability` is handed `{ "releases": [...] }` (v0.249): the releases that
+are out through you with their `url`, the ones kilna holds as deleted among
+them. Change nothing, and answer under `availability` with how each stands:
+`open` to everyone, `unlisted` for those who have the link, `private` for its
+owner alone, or `deleted` when it is not there any more. kilna keeps what
+changed since it last knew, from the day it is told; `reason`, in your own
+words, is kept beside a closing it did not know of. **Say `deleted` only when
+you are sure.** A video the signed-in account cannot see may be another
+channel's: say that under `left`, and kilna keeps what it knew.
+
+```jsonc
+{
+  "availability": [
+    { "release": "…", "state": "open" },
+    { "release": "…", "state": "private", "reason": "goes public there on 12 Jan" },
+  ],
+  "left": [{ "title": "Dawn", "why": "on another channel", "release": "…" }],
+}
+```
+
+`set_availability` is handed `{ "release": <the step>, "state": "private" }`:
+one release that is out, and how it should stand - `open`, `unlisted` or
+`private`. Make it so, touching nothing else of it, and answer under
+`availability` with how it stands after, in the same shape. kilna keeps your
+answer, not its own request. It never asks for `deleted`: a deletion is not
+taken back, and is left to a person on the platform itself.
+
 A `publish` is allowed ten minutes, a quarter of a megabyte a second of its
 file, and ten minutes more for the platform to take the file in. A `sign_in`
 is allowed ten minutes, a `check` two, `links` five, `numbers` and
 `comments` thirty - time to read each release's page when the platform's
-API refuses - a `reply` two, and `pins` fifteen. Say how far along you are on stderr,
+API refuses - a `reply` two, `pins` fifteen, `availability` five and
+`set_availability` two. Say how far along you are on stderr,
 as any command does; the bar in the release's dialog fills from it.
 
 ## How metadata is merged

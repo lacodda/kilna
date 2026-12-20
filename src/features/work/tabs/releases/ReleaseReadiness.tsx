@@ -3,6 +3,7 @@ import { Check, CheckCheck } from 'lucide-react'
 import type { ScheduledRelease } from '@/lib/api/types'
 import { daysBetween, missing, sayNeed, urgency, type Urgency } from '@/lib/readiness'
 import { useProfile } from '@/lib/useProfile'
+import { closingOf } from '@/lib/availability'
 import { Badge } from '@/components/ui/badge'
 
 interface Props {
@@ -35,6 +36,9 @@ const TONE: Record<Urgency, 'soft' | 'warn' | 'bad'> = {
 export function ReleaseReadiness({ release, today }: Props) {
   const { t } = useTranslation()
   const profile = useProfile()
+
+  // Said in words on the row itself, with the day and why.
+  if (closingOf(release) !== null) return null
 
   if (release.status === 'released') {
     return (

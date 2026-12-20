@@ -46,6 +46,13 @@ describe('numbers read through a plugin', () => {
         ({
           releases: 3,
           kept: 2,
+          changed: [
+            {
+              release: 'r1',
+              title: 'Dawn',
+              now: { state: 'private', since: '2027-01-15' },
+            },
+          ],
           left: [{ title: 'Noon', why: 'not on the channel', release: 'r3' }],
           message: 'Watch time needs the analytics turned on.',
         }) satisfies NumbersRead,
@@ -59,6 +66,8 @@ describe('numbers read through a plugin', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('Watch time needs the analytics turned on.')).toBeInTheDocument()
     expect(screen.getByText('Noon')).toBeInTheDocument()
+    // Closed there since: said with the numbers that came with it (v0.249).
+    expect(screen.getByText('Dawn')).toBeInTheDocument()
     expect(backend.argsOf('refresh_numbers')).toHaveLength(1)
     expect(backend.argsOf('refresh_numbers')[0]).toMatchObject({
       executable: DEMO.executable,
@@ -70,7 +79,8 @@ describe('numbers read through a plugin', () => {
   it('reads one release alone, named', async () => {
     const { backend } = mount(
       {
-        refresh_numbers: () => ({ releases: 1, kept: 1, left: [] }) satisfies NumbersRead,
+        refresh_numbers: () =>
+          ({ releases: 1, kept: 1, changed: [], left: [] }) satisfies NumbersRead,
       },
       { id: 'r1', title: 'Dawn' },
     )

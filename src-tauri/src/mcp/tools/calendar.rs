@@ -157,6 +157,7 @@ fn told_short(one: &release::ScheduledRelease) -> Value {
         "scheduled_at": planned.scheduled_at, "hour": one.hour,
         "slot_pinned_at": planned.slot_pinned_at,
         "released_at": planned.released_at, "url": planned.url,
+        "availability": planned.availability,
         "total": one.total, "tier": one.tier,
         "missing": missing,
     }))
@@ -261,7 +262,7 @@ pub(super) fn outgoing(call: &Call) -> Result<String> {
 
 /// Today on the rhythm's clock, the day a channel lives by; on this
 /// machine's when the rhythm names no zone.
-fn today_for(config: &crate::profile::config::ProfileConfig) -> jiff::civil::Date {
+pub(super) fn today_for(config: &crate::profile::config::ProfileConfig) -> jiff::civil::Date {
     let zone = config
         .rhythm
         .as_ref()

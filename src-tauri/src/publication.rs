@@ -69,6 +69,8 @@ pub struct Going {
     pub hour: Option<release::Hour>,
     pub released_at: Option<String>,
     pub url: Option<String>,
+    /// Who can still see it, when that is not everyone (v0.249).
+    pub availability: Option<release::Availability>,
 }
 
 impl Going {
@@ -81,6 +83,7 @@ impl Going {
             scheduled_at: release.scheduled_at,
             released_at: release.released_at,
             url: release.url,
+            availability: release.availability,
         }
     }
 

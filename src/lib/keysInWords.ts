@@ -114,6 +114,10 @@ const KEYED: Record<string, (config: ProfileConfig, key: string) => string> = {
   'release.created:kind': doorWord,
   'release.released:kind': doorWord,
   'release.unreleased:kind': doorWord,
+  'release.opened:kind': doorWord,
+  'release.unlisted:kind': doorWord,
+  'release.closed:kind': doorWord,
+  'release.takenDown:kind': doorWord,
   'tier.pinned:tier': tierWord,
 }
 

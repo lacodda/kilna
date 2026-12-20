@@ -353,6 +353,7 @@ something about:
 | Not scored | Nothing has judged these yet |
 | Nothing planned | Judged, but nothing has gone out and nothing is booked |
 | Score is old | The work changed after it was scored |
+| Not open to everyone | Something of it went out and was [closed, left by link or deleted](/kilna/guides/planning-a-release/#who-can-still-see-it) since; the chip appears with the first such release. The status wears the same glyph, with which release and why on hover |
 
 **Two more chips slice by repeats** (v0.111), when anything repeats:
 **With repeats** keeps every work the

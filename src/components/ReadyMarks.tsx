@@ -3,11 +3,13 @@ import { Check, CheckCheck } from 'lucide-react'
 import type { ScheduledRelease } from '@/lib/api/types'
 import { missing, needKey, sayNeed, urgency } from '@/lib/readiness'
 import { useProfile } from '@/lib/useProfile'
+import { closingOf } from '@/lib/availability'
 import { cn } from '@/lib/utils'
+import { ClosedMark } from '@/components/ClosedMark'
 import { NeedGlyph } from '@/components/NeedGlyph'
 
 interface Props {
-  release: Pick<ScheduledRelease, 'readiness' | 'status' | 'work_kind' | 'kind'>
+  release: Pick<ScheduledRelease, 'readiness' | 'status' | 'work_kind' | 'kind' | 'availability'>
   /** Days until the slot, or null when the release holds no date. */
   daysLeft: number | null
   className?: string
@@ -32,6 +34,8 @@ export function ReadyMarks({ release, daysLeft, className }: Props) {
   const { t } = useTranslation()
   const profile = useProfile()
 
+  const closing = closingOf(release)
+  if (closing !== null) return <ClosedMark closing={closing} className={className} />
   if (release.status === 'released') {
     return (
       <span className={cn('inline-flex shrink-0', className)} title={t('calendar.released')}>

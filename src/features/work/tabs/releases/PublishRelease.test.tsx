@@ -279,7 +279,7 @@ describe('a release’s numbers read again through its plugin (v0.227)', () => {
     backend = mockBackend({
       ...answersFor(workspace),
       list_plugins: () => [reading],
-      refresh_numbers: () => ({ releases: 1, kept: 1, left: [] }),
+      refresh_numbers: () => ({ releases: 1, kept: 1, changed: [], left: [] }),
     })
   }
 

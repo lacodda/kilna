@@ -17,6 +17,7 @@ use tauri::{AppHandle, State};
 
 use super::plugins::{count_quota, followed_raw, ready};
 use super::publish::{through, writable};
+use crate::actions::record::Stood;
 use crate::error::{Error, Result};
 use crate::plugin::publish::{self, Folders, Left};
 use crate::plugin::{self, Outcome, PluginQuota};
@@ -30,6 +31,8 @@ pub struct NumbersRead {
     pub releases: usize,
     /// How many were given numbers.
     pub kept: u32,
+    /// The ones closed, opened or taken down since they were last read.
+    pub changed: Vec<Stood>,
     /// What it could not read, and why, in the plugin's words.
     pub left: Vec<Left>,
     /// What the plugin said, in the window's language.
@@ -79,6 +82,7 @@ pub fn refresh_numbers(
         return Ok(NumbersRead {
             releases: 0,
             kept: 0,
+            changed: Vec::new(),
             left: Vec::new(),
             message: None,
             quota: None,
@@ -97,12 +101,18 @@ pub fn refresh_numbers(
     if state.space_id() != space {
         return Err(Error::refused("publish.readElsewhere"));
     }
-    kept(&state.conn(), &items, &ready.executable, outcome)
+    kept(&state.conn(), &items, &ready.executable, outcome, &today)
 }
 
-/// Whether a release has numbers to read: it is out, and has its link -
-/// the releases a platform's comments can be under, too.
+/// Whether a release has numbers to read: it is out and there still, and has
+/// its link - the releases a platform's comments can be under, too.
 pub(super) fn is_counted(item: &StudioItem) -> bool {
+    !item.release.is_gone() && is_linked(item)
+}
+
+/// Whether a release is out with its link: one a platform can be asked of,
+/// taken down since or not.
+pub(super) fn is_linked(item: &StudioItem) -> bool {
     item.release.status == crate::release::RELEASED
         && item
             .release
@@ -118,6 +128,7 @@ fn kept(
     items: &[StudioItem],
     executable: &str,
     outcome: Outcome,
+    today: &str,
 ) -> Result<NumbersRead> {
     let mut readings: Vec<(String, BTreeMap<String, f64>)> = Vec::new();
     for one in &outcome.numbers {
@@ -151,10 +162,18 @@ fn kept(
         .iter()
         .map(|(id, numbers)| (id.as_str(), numbers))
         .collect();
-    let kept = crate::actions::analytics::keep_readings(conn, &borrowed, executable)?;
+    // Who can see them comes with the numbers, when the plugin says it
+    // (v0.249): the same videos, read once, kept in the same gesture.
+    let seen = super::availability::openness(items, executable, &outcome.availability, today);
+    let (kept, changed) = crate::db::unit::named(conn, "keepReadings", |conn| {
+        let kept = crate::actions::analytics::keep_readings(conn, &borrowed, executable)?;
+        let changed = crate::actions::record::openness(conn, &seen)?;
+        Ok((kept, changed))
+    })?;
     Ok(NumbersRead {
         releases: items.len(),
         kept,
+        changed,
         left: outcome.left,
         message: outcome.message,
         quota: outcome.quota,

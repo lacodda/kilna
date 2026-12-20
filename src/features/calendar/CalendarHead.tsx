@@ -69,6 +69,8 @@ interface Props {
   onPutOutThrough: (publisher: Publisher) => void
   onFindLinks: (publisher: Publisher) => void
   onPins: (publisher: Publisher) => void
+  /** Who can still see what went out, read on the platform (v0.249). */
+  onAvailability: (publisher: Publisher) => void
   width: CalendarLayout
   onWidthChange: (width: CalendarLayout) => void
   /** Where a carried release goes back to the queue while the queue is hidden:
@@ -122,6 +124,7 @@ export function CalendarHead({
   onPutOutThrough,
   onFindLinks,
   onPins,
+  onAvailability,
   width,
   onWidthChange,
   drop,
@@ -278,6 +281,16 @@ export function CalendarHead({
                       onClick={() => onFindLinks(publisher)}
                     >
                       {t('publish.links.menu', { service: publisher.service })}
+                    </MenuItem>
+                  ))}
+                {publishers
+                  .filter((publisher) => publisher.offers.includes('availability'))
+                  .map((publisher) => (
+                    <MenuItem
+                      key={`availability-${publisher.executable}`}
+                      onClick={() => onAvailability(publisher)}
+                    >
+                      {t('availability.check.menu', { service: publisher.service })}
                     </MenuItem>
                   ))}
                 {publishers

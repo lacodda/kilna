@@ -480,6 +480,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0077_search_terms.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 78,
+        name: "release_availability",
+        sql: include_str!("../../migrations/0078_release_availability.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

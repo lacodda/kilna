@@ -27,9 +27,79 @@ pub struct Release {
     /// Whose day: an IANA zone name, so the date and time still mean one
     /// instant when read on another machine.
     pub time_zone: Option<String>,
+    /// Who can still see it there, when that is not everyone (v0.249, ADR
+    /// 0144). Only one that went out has it.
+    pub availability: Option<Availability>,
     pub meta: Map<String, Value>,
     pub created_at: String,
     pub updated_at: String,
+}
+
+/// Who can still see a release that went out, when that is not everyone
+/// (v0.249, ADR 0144). That it went out stays true: this is said beside it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(optional_fields, rename = "ReleaseAvailability")]
+pub struct Availability {
+    pub state: Closed,
+    /// The day it became so, `YYYY-MM-DD`, or was first seen so.
+    pub since: String,
+    /// Why, in the person's words or the platform's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+
+/// The ways a release that went out is not open to everyone. One open to
+/// everyone has no [`Availability`] at all: the usual is not a fact to keep.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(rename = "ReleaseClosed")]
+pub enum Closed {
+    /// Those who have the link see it.
+    Unlisted,
+    /// Only its owner sees it.
+    Private,
+    /// It is not there any more.
+    Deleted,
+}
+
+impl Closed {
+    /// The state a word names, as a plugin or an agent says it: `open` is no
+    /// closing at all. None for a word of neither.
+    pub fn read(word: &str) -> Option<Option<Self>> {
+        match word.trim().to_lowercase().as_str() {
+            "open" | "public" => Some(None),
+            "unlisted" => Some(Some(Self::Unlisted)),
+            "private" => Some(Some(Self::Private)),
+            "deleted" => Some(Some(Self::Deleted)),
+            _ => None,
+        }
+    }
+}
+
+impl Release {
+    /// Out, and taken down since: nothing is left there to read.
+    pub fn is_gone(&self) -> bool {
+        self.availability
+            .as_ref()
+            .is_some_and(|held| held.state == Closed::Deleted)
+    }
+}
+
+impl Availability {
+    /// The fact as it is kept: the reason trimmed, a blank one taken for
+    /// none, and the day held to being one.
+    fn kept(self) -> Result<Self> {
+        if !crate::time::is_date(&self.since) {
+            return Err(Error::refused("release.badDay").param("value", self.since));
+        }
+        Ok(Self {
+            reason: self
+                .reason
+                .map(|reason| reason.trim().to_owned())
+                .filter(|reason| !reason.is_empty()),
+            ..self
+        })
+    }
 }
 
 /// When a release goes out by the clock (v0.182): the hour it names itself,
@@ -167,6 +237,13 @@ pub struct ReleasePatch {
         skip_serializing_if = "Option::is_none"
     )]
     pub time_zone: Option<Option<String>>,
+    /// None for one open to everyone again.
+    #[serde(
+        default,
+        deserialize_with = "crate::reversal::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub availability: Option<Option<Availability>>,
 }
 
 /// What happened when a slot was claimed.
@@ -247,7 +324,8 @@ pub const PLANNED: &str = "planned";
 pub const RELEASED: &str = "released";
 
 const SELECT_RELEASE: &str = "SELECT id, work_id, kind, status, scheduled_at, released_at, \
-     url, slot_pinned_at, meta, created_at, updated_at, scheduled_time, time_zone FROM release";
+     url, slot_pinned_at, meta, created_at, updated_at, scheduled_time, time_zone, availability \
+     FROM release";
 
 pub fn create(conn: &Connection, new: NewRelease) -> Result<Release> {
     create_minted(conn, new, Minted::fresh())
@@ -567,12 +645,19 @@ pub fn put_slot_at(conn: &Connection, before: &SlotBefore, at: &str) -> Result<(
     settle_song(conn, &before.release_id, at)
 }
 
-/// Put a release back out, at the moment it had gone out: the undo of
-/// [`unmark_released_at`].
-pub fn put_out_at(conn: &Connection, id: &str, out: Option<&str>, at: &str) -> Result<()> {
+/// Put a release back out, at the moment it had gone out and as open as it
+/// then was: the undo of [`unmark_released_at`].
+pub fn put_out_at(
+    conn: &Connection,
+    id: &str,
+    out: Option<&str>,
+    availability: Option<&Availability>,
+    at: &str,
+) -> Result<()> {
     if conn.execute(
-        "UPDATE release SET status = ?2, released_at = ?3, updated_at = ?4 WHERE id = ?1",
-        params![id, RELEASED, out, at],
+        "UPDATE release SET status = ?2, released_at = ?3, availability = ?4, updated_at = ?5
+          WHERE id = ?1",
+        params![id, RELEASED, out, stored(availability)?, at],
     )? == 0
     {
         return Err(unknown_release(id));
@@ -741,7 +826,10 @@ pub fn mark_released_at(
 /// piece of the episode worth nothing to retype. Clearing the url is a separate
 /// edit, which the release form already offers.
 ///
-/// Both fields move together on purpose: `status` alone would leave a row
+/// Who could see it goes with the mark (v0.249): what has not gone out is
+/// neither closed nor open.
+///
+/// The fields move together on purpose: `status` alone would leave a row
 /// calling itself planned while still carrying the day it shipped, and every
 /// reader — the work's derived status, the dashboard, the export — would get a
 /// different answer depending on which field it happened to look at.
@@ -756,7 +844,8 @@ pub fn unmark_released(conn: &Connection, id: &str) -> Result<Release> {
 /// See ADR 0014.
 pub fn unmark_released_at(conn: &Connection, id: &str, at: &str) -> Result<Release> {
     if conn.execute(
-        "UPDATE release SET status = ?2, released_at = NULL, updated_at = ?3 WHERE id = ?1",
+        "UPDATE release SET status = ?2, released_at = NULL, availability = NULL, updated_at = ?3
+          WHERE id = ?1",
         params![id, PLANNED, at],
     )? == 0
     {
@@ -891,6 +980,15 @@ pub fn update_at(conn: &Connection, id: &str, patch: ReleasePatch, at: &str) -> 
     if let Some(url) = patch.url {
         set(&mut assignments, &mut values, "url", Box::new(url));
     }
+    if let Some(availability) = patch.availability {
+        let availability = availability.map(Availability::kept).transpose()?;
+        set(
+            &mut assignments,
+            &mut values,
+            "availability",
+            Box::new(stored(availability.as_ref())?),
+        );
+    }
     if let Some(meta) = patch.meta {
         set(
             &mut assignments,
@@ -938,7 +1036,7 @@ pub fn delete(conn: &Connection, id: &str) -> Result<()> {
 
 const SELECT_SCHEDULED_TEMPLATE: &str = "SELECT r.id, r.work_id, r.kind, r.status, r.scheduled_at, \
      r.released_at, r.url, r.slot_pinned_at, r.meta, r.created_at, r.updated_at, \
-     w.title, s.total, s.tier, r.scheduled_time, r.time_zone \
+     w.title, s.total, s.tier, r.scheduled_time, r.time_zone, r.availability \
      FROM release r \
      JOIN work w ON w.id = r.work_id \
      LEFT JOIN work_score s ON s.id = {speaking} \
@@ -1088,6 +1186,7 @@ fn read_scheduled_where(
                     updated_at: row.get(10)?,
                     scheduled_time: row.get(14)?,
                     time_zone: row.get(15)?,
+                    availability: row.get(16)?,
                 },
                 row.get::<_, String>(11)?,
                 row.get::<_, Option<f64>>(12)?,
@@ -1212,6 +1311,12 @@ struct RawRelease {
     updated_at: String,
     scheduled_time: Option<String>,
     time_zone: Option<String>,
+    availability: Option<String>,
+}
+
+/// A release's availability as its column keeps it.
+fn stored(availability: Option<&Availability>) -> Result<Option<String>> {
+    Ok(availability.map(serde_json::to_string).transpose()?)
 }
 
 fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<RawRelease> {
@@ -1229,6 +1334,7 @@ fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<RawRelease> {
         updated_at: row.get(10)?,
         scheduled_time: row.get(11)?,
         time_zone: row.get(12)?,
+        availability: row.get(13)?,
     })
 }
 
@@ -1246,6 +1352,11 @@ impl RawRelease {
             slot_pinned_at: self.slot_pinned_at,
             scheduled_time: self.scheduled_time,
             time_zone: self.time_zone,
+            availability: self
+                .availability
+                .as_deref()
+                .map(serde_json::from_str)
+                .transpose()?,
             created_at: self.created_at,
             updated_at: self.updated_at,
         })
@@ -2241,6 +2352,7 @@ mod tests {
             slot_pinned_at: None,
             scheduled_time: time.map(str::to_owned),
             time_zone: None,
+            availability: None,
             meta: Map::new(),
             created_at: String::new(),
             updated_at: String::new(),

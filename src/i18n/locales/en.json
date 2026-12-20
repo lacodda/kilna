@@ -758,6 +758,53 @@
     "wentThrough": "Went out through",
     "recognisedFromLink": "Read from the link."
   },
+  "availability": {
+    "title": "Availability",
+    "menu": "Availability…",
+    "nowOpen": "Open to everyone.",
+    "openAgain": "open to everyone again",
+    "changed": "What changed",
+    "saved": "Kept.",
+    "is": {
+      "open": "Open",
+      "unlisted": "By link",
+      "private": "Closed",
+      "deleted": "Deleted"
+    },
+    "hint": {
+      "open": "Everyone can see it.",
+      "unlisted": "Only those who have the link find it.",
+      "private": "Only its owner sees it; it can be opened again.",
+      "deleted": "It is not there any more. kilna deletes nothing on a platform: do it there, and say so here."
+    },
+    "since": {
+      "unlisted": "By link since {{date}}",
+      "private": "Closed since {{date}}",
+      "deleted": "Deleted since {{date}}"
+    },
+    "do": {
+      "open": "Open on {{service}}",
+      "unlisted": "Leave by link on {{service}}",
+      "private": "Close on {{service}}"
+    },
+    "there": "Change it on {{service}} now",
+    "sinceField": "Since",
+    "reason": "Why",
+    "reasonPlaceholder": "Mixed anew, the wrong cover…",
+    "checkOne": "Check on {{service}}",
+    "sameThere": "It stands so on {{service}} too.",
+    "foundThere": "{{service}} says otherwise: kept as it stands there.",
+    "check": {
+      "menu": "Check what is open on {{service}}…",
+      "title": "What is open on {{service}}",
+      "body": "{{service}} says who can see each release that is out through it. What was closed, opened or deleted there since the last look is kept here, and one undo takes it back. Nothing is changed there. Looking spends a little of its daily allowance.",
+      "go": "Check",
+      "reading": "Asking {{service}}",
+      "read": "Looked at: {{n}} of {{of}} releases.",
+      "changed_one": "{{count}} stands another way than was kept here.",
+      "changed_other": "{{count}} stand another way than was kept here."
+    }
+  },
   "score": {
     "history": "Scores · {{count}}",
     "new": "New score",
@@ -836,6 +883,7 @@
       "unscored": "Not scored",
       "unscheduled": "Nothing planned",
       "stale": "Score is old",
+      "notOpen": "Not open to everyone",
       "readyForVideo": "Ready for a video",
       "noAudio": "No audio",
       "noCover": "No cover",
@@ -854,6 +902,7 @@
       "unscored": "Nothing has judged these yet.",
       "unscheduled": "Judged, but nothing has gone out and nothing is booked.",
       "stale": "The work changed after it was scored.",
+      "notOpen": "Something of it went out, and was closed, left by link or deleted since.",
       "readyForVideo": "A track and its cover, no video yet: what a render makes.",
       "noAudio": "Not out, and no track attached or finished.",
       "noCover": "Not out, goes out under a cover, and has none chosen.",
@@ -2770,6 +2819,10 @@
     "release.notReadyTomorrow": "“{{title}}” goes out tomorrow, {{date}}, and is not ready.",
     "release.released": "“{{title}}” went out as “{{kind}}”.",
     "release.unreleased": "“{{title}}” is no longer out as “{{kind}}”.",
+    "release.opened": "The “{{kind}}” release of “{{title}}” is open to everyone again.",
+    "release.unlisted": "The “{{kind}}” release of “{{title}}” is seen only by link.",
+    "release.closed": "The “{{kind}}” release of “{{title}}” was closed.",
+    "release.takenDown": "The “{{kind}}” release of “{{title}}” was deleted from its platform.",
     "release.deleted": "Release “{{label}}” deleted.",
     "note.deleted": "Note “{{label}}” deleted.",
     "scene.deleted": "Scene “{{label}}” deleted.",
@@ -3086,6 +3139,7 @@
       "keepReadings": "keeping the numbers read from a platform",
       "keepWords": "keeping words in the register",
       "keepPublished": "keeping what a plugin put out",
+      "recordAvailability": "noting who can see the releases",
       "keepPins": "keeping the pinned comments",
       "fulfillSlot": "making a planned slot real",
       "keepLines": "keeping lines as phrases",
@@ -4228,7 +4282,9 @@
       "badDay": "“{{value}}” is not a calendar day.",
       "noDoors": "A {{kind}} does not go out itself: make an audio, a clip or a short from it, and plan the release there.",
       "onePerPublication": "“{{title}}” already has its release. A publication goes out once: for another place, make another publication from the same song.",
-      "placeAfterOut": "“{{title}}” already went out; where it went cannot change now."
+      "placeAfterOut": "“{{title}}” already went out; where it went cannot change now.",
+      "badAvailability": "“{{value}}” is not open, unlisted, private or deleted.",
+      "closedBeforeOut": "“{{title}}” has not gone out yet: there is nothing to close."
     },
     "scene": {
       "noStoryboard": "A {{kind}} has no storyboard: the kind names no kinds of shot and no prompt blocks.",
@@ -4965,6 +5021,7 @@
       "noPublisher": "No plugin puts this kind of release out. Choose one in Settings → Profile, where the kind's doors are.",
       "notAPublisher": "{{plugin}} does not put releases out.",
       "notOffered": "{{plugin}} does not offer {{command}}.",
+      "neverDeletes": "kilna deletes nothing on a platform.",
       "spaceChanged": "Another space was opened while the release went out, so its link was not kept. Copy it and keep it on the release by hand.",
       "notRecorded": "The link was not kept: {{reason}}",
       "readElsewhere": "Another space was opened while the plugin read, so what it read was not kept. Read it again.",

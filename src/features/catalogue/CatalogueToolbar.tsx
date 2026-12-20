@@ -190,7 +190,13 @@ export function CatalogueToolbar(props: Props) {
           value={filter.gap === undefined || MEDIA_GAPS.includes(filter.gap) ? [] : [filter.gap]}
           onValueChange={(next) => props.onGap(GAPS.find((gap) => gap === next[0]))}
         >
-          {GAPS.filter((gap) => !MEDIA_GAPS.includes(gap)).map((gap) => (
+          {GAPS.filter(
+            (gap) =>
+              !MEDIA_GAPS.includes(gap) &&
+              // Most spaces have closed nothing: the chip comes with the first
+              // release that is not open to everyone.
+              (gap !== 'notOpen' || filter.gap === gap || (props.gapCounts?.[gap] ?? 0) > 0),
+          ).map((gap) => (
             <Chip
               key={gap}
               value={gap}

@@ -337,7 +337,9 @@ pub(super) fn tools() -> Vec<Value> {
         tool(
             "calendar",
             "The calendar. `releases`: every release with a date, in calendar order - what, of \
-             which work, which kind, scheduled for when, released when, the link, whether its \
+             which work, which kind, scheduled for when, released when, the link, who can still \
+             see it when that is not everyone (`availability`: its `state` - unlisted, private, \
+             deleted - `since` and `reason`), whether its \
              date is kept (`slot_pinned_at`); past releases included. `hour`: when it goes \
              out by the clock - `time`, `time_zone`, and `usual` when it is the rhythm's usual \
              hour for its kind and day rather than one set on the release \
@@ -1410,7 +1412,10 @@ pub(super) fn tools() -> Vec<Value> {
              there, and a link of none is refused. With `out_on` the release is out on that \
              day; without it only its link is kept - booked and not out yet - and kilna marks \
              it out when its moment comes. A release already out keeps its day and takes a new \
-             link. Each release is checked on its own: one that cannot be recorded is listed \
+             link. `availability` says who can still see it there (v0.249): that it went out \
+             stays true, and beside it stands `unlisted`, `private` or `deleted` with its day \
+             and reason - or nothing, when it is `open`; a release out already needs no `url` \
+             for it. Each release is checked on its own: one that cannot be recorded is listed \
              under `refused` with the reason, and the rest is recorded. The whole call is one \
              gesture with one line in the history naming you, which one undo in kilna takes \
              back. Give the releases as `releases`, or as `file`: the path of a JSON file \
@@ -1423,10 +1428,13 @@ pub(super) fn tools() -> Vec<Value> {
                     "items": { "type": "object", "properties": {
                         "release": text_arg("The release, by id"),
                         "work": text_arg("Or the work it is the release of: its id, or its exact title"),
-                        "url": text_arg("The link its platform gave back; with or without https://"),
+                        "url": text_arg("The link its platform gave back, with or without https://; needed unless `availability` is all there is to say"),
                         "out_on": text_arg("The day it went out, YYYY-MM-DD; left out, it is booked there and not out yet"),
                         "door": text_arg("The place it went out at, a key of its kind's releases in `workspace`; left out, its own, or the one its link names"),
-                    }, "required": ["url"] },
+                        "availability": text_arg("Who can see it there now, of one that is out: open, unlisted, private or deleted"),
+                        "since": text_arg("With `availability`: the day it became so, YYYY-MM-DD; left out, today"),
+                        "reason": text_arg("With `availability`: why, in a few words"),
+                    } },
                 },
                 "file": text_arg("Or: the path of a JSON file holding that list, absolute on this machine"),
             }),

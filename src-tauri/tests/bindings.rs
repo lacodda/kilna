@@ -364,6 +364,8 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::commands::publish::KeptLink,
         kilna_lib::commands::publish::KeptLinks,
         kilna_lib::commands::numbers::NumbersRead,
+        // availability.rs
+        kilna_lib::commands::availability::AvailabilityRead,
         kilna_lib::commands::comments::CommentsRead,
         kilna_lib::commands::pins::PinsRun,
         kilna_lib::commands::pins::PinnedComment,

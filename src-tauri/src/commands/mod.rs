@@ -12,6 +12,7 @@ pub mod activity;
 pub mod analytics;
 pub mod assets;
 pub mod assistant;
+pub mod availability;
 pub mod boards;
 pub mod canon;
 pub mod cloud;

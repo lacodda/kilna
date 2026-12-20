@@ -188,3 +188,42 @@ fn a_platforms_export_is_kept_and_its_unmatched_rows_listed() {
     let kept = release::get(&conn, &out.id).unwrap().unwrap();
     assert_eq!(kept.meta["analytics"]["likes"], 7.0);
 }
+
+/// A video closed on its platform after it went out: said without its link
+/// again, and read back by the two tools that tell a release (v0.249).
+#[test]
+fn a_release_closed_since_is_recorded_and_told() {
+    let (conn, _) = workspace();
+    let (work_id, out) = booked(&conn, "Harbour lights - the clip", "2026-10-01");
+    read(
+        &conn,
+        "record_release",
+        json!({ "releases": [{ "release": out.id, "url": "https://youtu.be/aaaaaaaaaaa", "out_on": "2026-10-01" }] }),
+    );
+
+    let answer = read(
+        &conn,
+        "record_release",
+        json!({ "releases": [{
+            "work": work_id, "availability": "private", "since": "2026-10-20", "reason": "Mixed anew.",
+        }] }),
+    );
+    assert_eq!(answer["recorded"][0]["done"], "availability", "{answer}");
+    let told = json!({ "state": "private", "since": "2026-10-20", "reason": "Mixed anew." });
+    assert_eq!(answer["recorded"][0]["availability"], told);
+
+    let calendar = read(&conn, "calendar", json!({ "month": "2026-10" }));
+    assert_eq!(calendar["releases"][0]["availability"], told, "{calendar}");
+    let work = read(&conn, "work", json!({ "work": work_id }));
+    assert!(
+        work.to_string().contains(&told["since"].to_string()),
+        "{work}"
+    );
+
+    let refused = read(
+        &conn,
+        "record_release",
+        json!({ "releases": [{ "release": out.id, "availability": "hidden" }, { "release": out.id }] }),
+    );
+    assert_eq!(refused["refused"].as_array().unwrap().len(), 2, "{refused}");
+}

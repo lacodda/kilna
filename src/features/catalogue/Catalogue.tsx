@@ -480,7 +480,8 @@ export function Catalogue({ onSelect }: Props) {
           look={look}
           onLook={setLook}
           kindCounts={kindCounts}
-          gapCounts={rows.data === undefined ? undefined : countGaps(rows.data, shown?.media)}
+          // Of the rows with their releases: one slice is about those.
+          gapCounts={shown === undefined ? undefined : countGaps(shown.all, shown.media)}
           repeatCounts={rows.data === undefined ? undefined : countRepeats(rows.data, repeats)}
           shown={shown?.visible.length}
           total={shown?.all.length}

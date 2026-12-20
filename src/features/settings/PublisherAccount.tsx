@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Plugin } from '@/lib/api/types'
 import { Button } from '@/components/ui/button'
 import { PluginAccount } from '@/features/settings/PluginAccount'
+import { CheckAvailability } from '@/features/releases/CheckAvailability'
 import { FindLinks } from '@/features/releases/FindLinks'
 import { RefreshNumbers } from '@/features/releases/RefreshNumbers'
 import { ReadComments } from '@/features/comments/ReadComments'
@@ -13,6 +14,7 @@ import { PostPins } from '@/features/releases/PostPins'
 const ERRANDS = [
   { key: 'links', label: 'publish.links.menu' },
   { key: 'numbers', label: 'publish.numbers.open' },
+  { key: 'availability', label: 'availability.check.menu' },
   { key: 'comments', label: 'comments.platform.open' },
   { key: 'pins', label: 'publish.pins.menu' },
 ] as const
@@ -67,6 +69,7 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
       </PluginAccount>
       {errand === 'links' && <FindLinks publisher={publisher} onClose={done} />}
       {errand === 'numbers' && <RefreshNumbers publisher={publisher} onClose={done} />}
+      {errand === 'availability' && <CheckAvailability publisher={publisher} onClose={done} />}
       {errand === 'comments' && <ReadComments publisher={publisher} onClose={done} />}
       {errand === 'pins' && <PostPins publisher={publisher} onClose={done} />}
     </>

@@ -20,15 +20,16 @@ use crate::db::unit::atomically;
 use crate::error::{Error, Result};
 use crate::journal::Record;
 use crate::profile::config::{ProfileConfig, door_of_link, is_link_at, web_address};
-use crate::release::{self, Release, ReleasePatch};
+use crate::release::{self, Availability, Closed, Release, ReleasePatch};
 
-/// A release as it went out elsewhere: the link its platform gave back, the
-/// day it went out when it did, and the place, when it is not the one
-/// planned.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A release as it stands elsewhere: the link its platform gave back, the
+/// day it went out when it did, the place, when it is not the one planned,
+/// and who can still see it there.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ReleaseFact {
     pub release_id: String,
-    pub url: String,
+    /// Absent, the link kept stands.
+    pub url: Option<String>,
     /// `YYYY-MM-DD`. Absent, the release is booked there and not out yet:
     /// only its link is kept, and the window marks it out when its moment
     /// comes (ADR 0099).
@@ -36,6 +37,22 @@ pub struct ReleaseFact {
     /// A door of the work's kind. Absent, the release's own, or the one door
     /// the link names when it is not of the release's own place.
     pub door: Option<String>,
+    /// Who can see it there now (v0.249, ADR 0144). Absent, what is kept
+    /// stands.
+    pub openness: Option<Openness>,
+}
+
+/// Who can see a release on its platform, as the platform or a person says
+/// it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Openness {
+    /// None for one open to everyone.
+    pub closed: Option<Closed>,
+    /// Since when, `YYYY-MM-DD`, when it is said.
+    pub since: Option<String>,
+    /// The day it was seen so: the day kept when none is said.
+    pub seen: String,
+    pub reason: Option<String>,
 }
 
 /// What a recorded fact did to its release.
@@ -47,6 +64,9 @@ pub enum Done {
     Out,
     /// Its link kept: booked and not out yet, or out under another link.
     Linked,
+    /// Out as it was, and who can see it there changed: closed, opened, or
+    /// taken down.
+    Availability,
     /// Already so: the link is the one kept, and it is out if it was said to
     /// be.
     Unchanged,
@@ -65,6 +85,9 @@ pub struct RecordedRelease {
     pub url: String,
     /// The day it went out, when it is out.
     pub out_on: Option<String>,
+    /// Who can still see it there, when that is not everyone.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub availability: Option<Availability>,
 }
 
 /// One fact a call could not record, and why.
@@ -88,10 +111,11 @@ pub struct RecordedReleases {
 }
 
 impl RecordedReleases {
-    /// How many releases were marked out, and how many only kept a link.
-    pub fn counts(&self) -> (usize, usize) {
+    /// How many releases were marked out, how many only kept a link, and how
+    /// many were closed or opened there.
+    pub fn counts(&self) -> (usize, usize, usize) {
         let of = |done: Done| self.recorded.iter().filter(|one| one.done == done).count();
-        (of(Done::Out), of(Done::Linked))
+        (of(Done::Out), of(Done::Linked), of(Done::Availability))
     }
 }
 
@@ -124,14 +148,14 @@ pub fn releases(
                 Err(cause) => return Err(cause),
             }
         }
-        let (marked, linked) = out.counts();
-        if marked + linked > 0 {
+        let (marked, linked, stood) = out.counts();
+        if marked + linked + stood > 0 {
             crate::journal::record(
                 conn,
                 &profile_id,
                 Record::new("release.recorded")
                     .param("client", client)
-                    .param("count", count(marked + linked))
+                    .param("count", count(marked + linked + stood))
                     .param("out", count(marked))
                     .param("linked", count(linked)),
             );
@@ -171,35 +195,53 @@ fn one(
     {
         return Err(Error::refused("release.badDay").param("value", day));
     }
-    let door = place_of(config, &work.kind, &found, &fact.url, fact.door.as_deref())?;
-    let url = web_address(&fact.url);
+    let door = place_of(
+        config,
+        &work.kind,
+        &found,
+        fact.url.as_deref(),
+        fact.door.as_deref(),
+    )?;
     let moving = (door != found.kind).then(|| door.clone());
+    // The link said, when it is not the one kept already.
     let kept = found.url.as_deref().map(web_address);
-    let same_link = kept.as_deref() == Some(url.as_str());
+    let fresh = fact
+        .url
+        .as_deref()
+        .map(web_address)
+        .filter(|url| kept.as_deref() != Some(url.as_str()));
 
     let (done, after) = if found.status == release::RELEASED {
         if moving.is_some() {
             return Err(Error::refused("release.placeAfterOut").param("title", work.title));
         }
-        if same_link {
-            (Done::Unchanged, found)
-        } else {
-            (Done::Linked, link(conn, &found.id, url, None)?)
+        match fresh {
+            None => (Done::Unchanged, found),
+            Some(url) => (Done::Linked, link(conn, &found.id, Some(url), None)?),
         }
     } else if let Some(day) = &fact.out_on {
         // The link is kept as an edit of its own before the mark: a mark
         // taken back keeps the link it was made with, as a person's does,
         // but a recorded fact taken back is taken back whole - a wrong link
         // left behind would match the next export's numbers to it.
-        if !same_link {
-            link(conn, &found.id, url, None)?;
+        if fresh.is_some() {
+            link(conn, &found.id, fresh, None)?;
         }
         let out = super::release::mark_released(conn, &found.id, None, Some(day.clone()), moving)?;
         (Done::Out, out)
-    } else if same_link && moving.is_none() {
+    } else if fresh.is_none() && moving.is_none() {
         (Done::Unchanged, found)
     } else {
-        (Done::Linked, link(conn, &found.id, url, moving)?)
+        (Done::Linked, link(conn, &found.id, fresh, moving)?)
+    };
+    let stood = match &fact.openness {
+        Some(said) => stand(conn, &after, said)?,
+        None => None,
+    };
+    let (done, after) = match stood {
+        Some(stood) if done == Done::Unchanged => (Done::Availability, stood),
+        Some(stood) => (done, stood),
+        None => (done, after),
     };
 
     Ok(RecordedRelease {
@@ -212,17 +254,85 @@ fn one(
             .then(|| after.released_at.as_deref().and_then(|at| at.get(..10)))
             .flatten()
             .map(str::to_owned),
+        availability: after.availability,
+    })
+}
+
+/// Keep who can see a release there now, or nothing when it is kept so
+/// already. The same state seen again keeps the day and the reason it was
+/// given: a platform says neither.
+fn stand(conn: &Connection, found: &Release, said: &Openness) -> Result<Option<Release>> {
+    let held = found.availability.as_ref();
+    let next = said.closed.map(|state| {
+        let same = held.filter(|held| held.state == state);
+        Availability {
+            state,
+            since: said
+                .since
+                .clone()
+                .or_else(|| same.map(|held| held.since.clone()))
+                .unwrap_or_else(|| said.seen.clone()),
+            reason: said
+                .reason
+                .clone()
+                .or_else(|| same.and_then(|held| held.reason.clone())),
+        }
+    });
+    if next.as_ref() == held {
+        return Ok(None);
+    }
+    super::release::set_availability(conn, &found.id, next).map(Some)
+}
+
+/// A release whose platform says another thing of who can see it than was
+/// kept.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(rename = "AvailabilityChange")]
+pub struct Stood {
+    pub release: String,
+    /// The work it is the release of.
+    pub title: String,
+    /// What was kept before; none for open to everyone.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub was: Option<Closed>,
+    /// What stands now; none for open to everyone.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub now: Option<Availability>,
+}
+
+/// Keep who can see each release, as its platform was read, as one gesture.
+/// Only what changed is written, and only that comes back. A release gone
+/// since it was read is passed over.
+pub fn openness(conn: &Connection, readings: &[(String, Openness)]) -> Result<Vec<Stood>> {
+    crate::db::unit::named(conn, "recordAvailability", |conn| {
+        let mut changed = Vec::new();
+        for (id, said) in readings {
+            let Some(found) = release::get(conn, id)? else {
+                continue;
+            };
+            if let Some(after) = stand(conn, &found, said)? {
+                changed.push(Stood {
+                    release: found.id,
+                    title: crate::journal::work_title(conn, &found.work_id).unwrap_or_default(),
+                    was: found.availability.map(|held| held.state),
+                    now: after.availability,
+                });
+            }
+        }
+        Ok(changed)
     })
 }
 
 /// Keep a release's link, and move it to the door the link went out
 /// through: the edit the release's form makes.
-fn link(conn: &Connection, id: &str, url: String, door: Option<String>) -> Result<Release> {
+fn link(conn: &Connection, id: &str, url: Option<String>, door: Option<String>) -> Result<Release> {
     super::release::update(
         conn,
         id,
         ReleasePatch {
-            url: Some(Some(url)),
+            url: url.map(Some),
             kind: door,
             ..ReleasePatch::default()
         },
@@ -232,14 +342,23 @@ fn link(conn: &Connection, id: &str, url: String, door: Option<String>) -> Resul
 /// The door a recorded link went out through: the one named, when the link
 /// is of its place; the release's own, when the link is of that; else the one
 /// door of the work's kind the link names, as the window reads a link pasted
-/// into its mark (v0.97). A link of no door it could be is refused.
+/// into its mark (v0.97). A link of no door it could be is refused. With no
+/// link said, the door named, else the release's own.
 fn place_of(
     config: &ProfileConfig,
     work_kind: &str,
     found: &Release,
-    url: &str,
+    url: Option<&str>,
     named: Option<&str>,
 ) -> Result<String> {
+    let Some(url) = url else {
+        return match named {
+            Some(door) => config
+                .require_release_kind(work_kind, door)
+                .map(|_| door.to_owned()),
+            None => Ok(found.kind.clone()),
+        };
+    };
     let links_of = |key: &str| {
         config
             .all_release_kinds()

@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core'
 import i18n from '@/i18n'
 import { today } from '@/lib/month'
 import type {
+  AvailabilityRead,
   FoundLinks,
   KeptLink,
   KeptLinks,
@@ -11,6 +12,7 @@ import type {
   PublishPreview,
   Published,
   PublisherAccount,
+  ReleaseClosed,
 } from '@/lib/api/types'
 
 // Releases put out through the plugin their door names (v0.224, ADR 0124).
@@ -51,6 +53,37 @@ export const refreshNumbers = (executable: string, release: string | null, run: 
   invoke<NumbersRead>('refresh_numbers', {
     executable,
     release,
+    today: today(),
+    run,
+    language: i18n.language,
+  })
+
+/** Read who can see the open space's releases that are out through a plugin
+ *  - one release alone, when one is named - and keep what changed (v0.249,
+ *  ADR 0144). */
+export const checkAvailability = (executable: string, release: string | null, run: string) =>
+  invoke<AvailabilityRead>('check_availability', {
+    executable,
+    release,
+    today: today(),
+    run,
+    language: i18n.language,
+  })
+
+/** Open a release on its platform, leave it to those who have its link, or
+ *  close it: `closed` is null for open. kilna keeps how it stands after. */
+export const changeAvailability = (
+  executable: string,
+  release: string,
+  closed: Exclude<ReleaseClosed, 'deleted'> | null,
+  reason: string | null,
+  run: string,
+) =>
+  invoke<AvailabilityRead>('change_availability', {
+    executable,
+    release,
+    closed,
+    reason,
     today: today(),
     run,
     language: i18n.language,
