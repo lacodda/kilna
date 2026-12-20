@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.247.0] - 2026-12-20
+
+### Features
+- Open, copy and drag any picture the window shows
+
 ## [0.246.0] - 2026-12-20
 
 ### Features
