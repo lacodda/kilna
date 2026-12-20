@@ -611,10 +611,10 @@ pub fn views(conn: &Connection, profile_id: &str) -> Result<Vec<PlaylistView>> {
 pub fn can_hold(conn: &Connection, profile_id: &str) -> Result<Vec<PlaylistItem>> {
     let config = crate::profile::config_for(conn, profile_id)?;
     let mut statement = conn.prepare(&format!(
-        "SELECT {columns} FROM release r JOIN work w ON w.id = r.work_id
+        "SELECT {columns}, coalesce(r.released_at, r.scheduled_at) AS moment
+           FROM release r JOIN work w ON w.id = r.work_id
           WHERE w.profile_id = ?1
-          ORDER BY coalesce(r.released_at, r.scheduled_at) IS NULL,
-                   coalesce(r.released_at, r.scheduled_at) DESC, r.created_at DESC, r.rowid DESC",
+          ORDER BY moment IS NULL, moment DESC, r.created_at DESC, r.rowid DESC",
         columns = PlaylistItem::COLUMNS,
     ))?;
     let mut items = statement

@@ -827,7 +827,7 @@ mod tests {
         );
         // A heading that holds a rule, and a line that is one, stay facts.
         assert_eq!(
-            rows("SELECT body || '|' || data FROM canon_fact ORDER BY position, id"),
+            rows("SELECT body || '|' || data FROM canon_fact ORDER BY position, rowid"),
             ["☕ Deep Work|{}", "Uses (one or two)|{}"]
         );
         assert_eq!(
