@@ -258,7 +258,7 @@ impl Release {
     /// The day it went out on, `YYYY-MM-DD`, when it is out.
     pub fn out_day(&self) -> Option<&str> {
         (self.status == RELEASED)
-            .then(|| self.released_at.as_deref())
+            .then_some(self.released_at.as_deref())
             .flatten()
             .map(|at| at.get(..10).unwrap_or(at))
     }
