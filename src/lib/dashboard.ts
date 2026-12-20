@@ -286,6 +286,7 @@ const BY_URGENCY: readonly FindingKind[] = [
   'playlist-none',
   'playlist-closed',
   'playlist-short',
+  'playlist-channel',
   'stale-score',
   'unscored',
   'playlist-empty',

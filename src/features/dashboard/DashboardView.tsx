@@ -15,8 +15,10 @@ import {
   type Finding,
 } from '@/lib/findings'
 import { today } from '@/lib/month'
+import { channelFindings } from '@/lib/channelApart'
 import { playlistFindings } from '@/lib/playlistChecks'
 import { hasPlaylists } from '@/lib/playlists'
+import { publishersOf } from '@/lib/publishers'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -145,6 +147,11 @@ function Summary({
   const gathers = { enabled: hasPlaylists(profile.config) }
   const playlists = useQuery({ ...queries.playlists(), ...gathers })
   const unsorted = useQuery({ ...queries.unsortedReleases(), ...gathers })
+  const channels = useQuery({ ...queries.channelPlaylists(), ...gathers })
+  // Each plugin is started to say what it is: not for a space that has read
+  // no channel through one.
+  const apart = channels.data?.some((one) => one.apart.length > 0) === true
+  const plugins = useQuery({ ...queries.plugins(), enabled: apart })
   const summary = summarise(works, slots, day)
   const standing = visible(
     [
@@ -166,6 +173,7 @@ function Summary({
         day,
       ),
       ...playlistFindings(playlists.data ?? [], unsorted.data ?? [], profile.config, day),
+      ...channelFindings(channels.data ?? [], publishersOf(profile.config, plugins.data ?? [])),
     ],
     dismissed,
   )

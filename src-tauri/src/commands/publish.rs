@@ -11,6 +11,8 @@
 //! link names another place - comes back all the same, with why, for the
 //! person to keep by hand.
 
+use std::collections::HashSet;
+
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -20,7 +22,7 @@ use super::plugins::{count_quota, followed_raw, ready};
 use crate::actions::record::{self, Done, ReleaseFact};
 use crate::error::{Error, Reason, Result};
 use crate::plugin::manifest::Target;
-use crate::plugin::publish::{self, Folders, Left, Released};
+use crate::plugin::publish::{self, ChannelItem, Folders, Left, Released};
 use crate::plugin::{self, Outcome, PluginQuota};
 use crate::profile::config::Label;
 use crate::state::AppState;
@@ -222,7 +224,7 @@ pub fn publish_release(
         );
     }
     let kept = if state.space_id() == space {
-        keep(&state.conn(), &release, &ready.executable, &outcome)
+        keep(&state.conn(), &item, &ready.executable, &outcome)
     } else {
         Err(Error::refused("publish.spaceChanged"))
     };
@@ -273,11 +275,13 @@ fn prepared(conn: &Connection, release: &str, today: &str) -> Result<(StudioItem
 /// knows the release went - and says why the link was not.
 fn keep(
     conn: &Connection,
-    release: &str,
+    item: &StudioItem,
     executable: &str,
     outcome: &Outcome,
 ) -> Result<(Option<Done>, Option<Reason>)> {
+    let release = item.release.id.as_str();
     crate::db::unit::named(conn, "keepPublished", |conn| {
+        keep_playlists(conn, item, executable, outcome)?;
         if !outcome.meta.is_empty() {
             let mut own = Map::new();
             own.insert(executable.to_owned(), Value::Object(outcome.meta.clone()));
@@ -304,6 +308,53 @@ fn keep(
             None => (done.recorded.first().map(|one| one.done), None),
         })
     })
+}
+
+/// Keep the playlists a plugin put a release in (v0.253): the page of one
+/// kilna kept none for - it was found there by its name, or made - and the
+/// release where it now stands, in the last reading of the channel.
+fn keep_playlists(
+    conn: &Connection,
+    item: &StudioItem,
+    executable: &str,
+    outcome: &Outcome,
+) -> Result<()> {
+    let Some(released) = &outcome.released else {
+        return Ok(());
+    };
+    let pages: Vec<(String, String)> = outcome
+        .playlists
+        .iter()
+        .filter_map(|there| {
+            let here = item
+                .playlists
+                .iter()
+                .find(|one| Some(&one.id) == there.playlist.as_ref())?;
+            // A page it kept that is gone there: the plugin made it anew.
+            (here.url.as_ref() != Some(&there.url)).then(|| (here.id.clone(), there.url.clone()))
+        })
+        .collect();
+    if !pages.is_empty() {
+        crate::actions::playlist::keep_pages(conn, &pages)?;
+    }
+    let first: HashSet<String> = item
+        .playlists
+        .iter()
+        .filter(|one| one.first)
+        .map(|one| one.id.clone())
+        .collect();
+    let came = ChannelItem {
+        url: released.url.clone(),
+        title: item.work_title.clone(),
+        release: Some(item.release.id.clone()),
+    };
+    crate::playlist::channel::learn(
+        conn,
+        &crate::actions::active_profile_id(conn)?,
+        executable,
+        &outcome.playlists,
+        Some((&came, &first)),
+    )
 }
 
 /// Which account the open space is signed in as on `executable`'s platform,
@@ -585,6 +636,15 @@ mod tests {
         made
     }
 
+    /// A release as its plugin is handed it.
+    fn step_of(conn: &Connection, release: &Release) -> StudioItem {
+        through(conn, PLUGIN, TODAY)
+            .unwrap()
+            .into_iter()
+            .find(|item| item.release.id == release.id)
+            .unwrap()
+    }
+
     fn went(url: &str, out_on: Option<&str>, meta: serde_json::Value) -> Outcome {
         serde_json::from_value(json!({
             "released": { "url": url, "out_on": out_on },
@@ -631,7 +691,7 @@ mod tests {
 
         let (done, refused) = keep(
             &conn,
-            &made.id,
+            &step_of(&conn, &made),
             PLUGIN,
             &went(
                 "https://youtu.be/abc123",
@@ -663,7 +723,7 @@ mod tests {
 
         let (done, _) = keep(
             &conn,
-            &made.id,
+            &step_of(&conn, &made),
             PLUGIN,
             &went(
                 "https://youtu.be/abc123",
@@ -699,7 +759,7 @@ mod tests {
         let linked = fixtures::release(&conn, &dusk.id, "youtube", Some("2027-02-03"));
         keep(
             &conn,
-            &linked.id,
+            &step_of(&conn, &linked),
             PLUGIN,
             &went("https://youtu.be/dusk01", None, json!({})),
         )
@@ -794,7 +854,7 @@ mod tests {
 
         let (done, refused) = keep(
             &conn,
-            &made.id,
+            &step_of(&conn, &made),
             PLUGIN,
             &went("not a link", None, json!({ "video": "abc123" })),
         )
@@ -805,5 +865,89 @@ mod tests {
         let after = release::get(&conn, &made.id).unwrap().unwrap();
         assert_eq!(after.url, None);
         assert_eq!(after.meta[PLUGIN]["video"], "abc123");
+    }
+
+    /// A release goes out into its playlists: one kilna had no page of takes
+    /// the page it has there, and the last reading of the channel learns
+    /// where the release stands - as one gesture with its link.
+    #[test]
+    fn the_playlists_a_release_was_put_in_are_kept_with_it() {
+        use crate::playlist::{self, NewPlaylist, PlaylistOrder, channel};
+        let (conn, profile_id) = space(Some(PLUGIN));
+        let made = booked(&conn, &profile_id, true);
+        let list = |title: &str, ordering| {
+            let new = NewPlaylist {
+                title: title.into(),
+                description: Some("After dark.".into()),
+                hashtags: Some(vec!["night".into()]),
+                ordering: Some(ordering),
+                ..NewPlaylist::default()
+            };
+            let made_list = crate::actions::playlist::create(&conn, new).unwrap();
+            crate::actions::playlist::add(&conn, &made_list.id, &made.id).unwrap();
+            made_list.id
+        };
+        let roads = list("Night Roads", PlaylistOrder::Newest);
+        let work = list("Deep Work", PlaylistOrder::Oldest);
+
+        let item = step_of(&conn, &made);
+        let told: Vec<(&str, &str, bool)> = item
+            .playlists
+            .iter()
+            .map(|one| (one.title.as_str(), one.description.as_str(), one.first))
+            .collect();
+        let text = "After dark.\n\n#night";
+        assert_eq!(
+            told,
+            [("Night Roads", text, true), ("Deep Work", text, false)]
+        );
+
+        let there = |id: &str, playlist: &str, items: serde_json::Value| {
+            json!({ "id": id, "url": format!("https://video.example/list/{id}"), "title": id,
+                    "description": "", "state": "open", "playlist": playlist, "items": items })
+        };
+        let before = json!([{ "url": "https://video.example/old", "title": "Old" }]);
+        let reading = channel::Reading {
+            plugin: PLUGIN.into(),
+            read_at: crate::time::now(),
+            playlists: serde_json::from_value(json!([there("PLr", &roads, before)])).unwrap(),
+            prices: std::collections::BTreeMap::new(),
+        };
+        channel::keep_reading(&conn, &profile_id, &reading).unwrap();
+
+        let mut outcome = went("https://youtu.be/abc123", None, json!({}));
+        outcome.playlists = serde_json::from_value(json!([
+            there("PLr", &roads, serde_json::Value::Null),
+            there("PLw", &work, serde_json::Value::Null),
+        ]))
+        .unwrap();
+        keep(&conn, &item, PLUGIN, &outcome).unwrap();
+
+        let page = |id: &str| playlist::require(&conn, id).unwrap().url;
+        assert_eq!(
+            page(&work).as_deref(),
+            Some("https://video.example/list/PLw")
+        );
+        let kept = channel::reading(&conn, &profile_id, PLUGIN)
+            .unwrap()
+            .unwrap();
+        let stands: Vec<Vec<Option<&str>>> = kept
+            .playlists
+            .iter()
+            .map(|one| {
+                one.items
+                    .iter()
+                    .flatten()
+                    .map(|item| item.release.as_deref())
+                    .collect()
+            })
+            .collect();
+        let ours = Some(made.id.as_str());
+        assert_eq!(stands, [vec![ours, None], vec![ours]]);
+
+        let offer = crate::undo::last(&conn).unwrap().expect("offered");
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        assert_eq!(page(&roads), None);
+        assert_eq!(release::get(&conn, &made.id).unwrap().unwrap().url, None);
     }
 }

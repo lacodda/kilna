@@ -1005,7 +1005,10 @@ pub(super) fn tools() -> Vec<Value> {
              them; with `unsorted`, how many releases no playlist by theme holds, and \
              `set_aside`, how many playlists are out of use. `playlist` reads one with its \
              releases in order; `unsorted: true` the releases still to sort, the latest first; \
-             `aside: true` the playlists out of use. The channel's rules for all of them are in \
+             `aside: true` the playlists out of use; `channel: true` where they differ from the \
+             playlists on the platform, as it was last read in the window: words, releases only \
+             here or only there, the order, playlists one side alone has - the person settles \
+             each there, one way or the other. The channel's rules for all of them are in \
              the section of playlists on its card: see `canon`.",
             json!({
                 "playlist": text_arg("One playlist, by id or name: read with the releases in it"),
@@ -1016,6 +1019,10 @@ pub(super) fn tools() -> Vec<Value> {
                 "aside": {
                     "type": "boolean",
                     "description": "The playlists set aside, instead of the ones in use"
+                },
+                "channel": {
+                    "type": "boolean",
+                    "description": "Where the playlists differ from the channel's, instead of the playlists"
                 },
                 "limit": limit_arg(200),
                 "offset": offset_arg(),

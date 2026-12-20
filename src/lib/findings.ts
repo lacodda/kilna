@@ -82,6 +82,9 @@ export type FindingKind =
   | 'playlist-short'
   /** A playlist has had nothing in it for a while. */
   | 'playlist-empty'
+  /** Playlists stand otherwise on the channel than here (v0.253):
+   *  `lib/channelApart`. */
+  | 'playlist-channel'
 
 export interface Finding {
   kind: FindingKind

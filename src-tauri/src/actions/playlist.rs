@@ -7,6 +7,7 @@ use serde_json::Value;
 
 use super::{count, gesture};
 use crate::error::{Error, Result};
+use crate::playlist::channel::{self, Reading, Settled, Space, Taken};
 use crate::playlist::{self, NewPlaylist, Playlist, PlaylistOrder, PlaylistPatch};
 
 /// Make a playlist, last in the order.
@@ -243,6 +244,111 @@ pub fn place(conn: &Connection, release_id: &str, said: &Value) -> Result<Vec<St
         Ok(())
     })?;
     Ok(unknown)
+}
+
+/// Write the channel's side of the playlists `asked` names here (v0.253, ADR
+/// 0148): the words, the releases and the order that were ticked, all of it
+/// one gesture. The playlists written, by id; one the channel has not is
+/// passed over.
+pub fn take(
+    conn: &Connection,
+    space: &Space,
+    reading: &Reading,
+    asked: &[Settled],
+) -> Result<Vec<String>> {
+    let taken: Vec<Taken> = asked
+        .iter()
+        .filter_map(|one| channel::taken(space, reading, one))
+        .collect();
+    crate::db::unit::named(conn, "takeChannelPlaylists", |conn| {
+        taken.into_iter().map(|one| take_one(conn, one)).collect()
+    })
+}
+
+fn take_one(conn: &Connection, taken: Taken) -> Result<String> {
+    let id = match taken.playlist_id {
+        None => {
+            let (title, description, hashtags) = taken.words.unwrap_or_default();
+            let new = NewPlaylist {
+                title,
+                description,
+                hashtags: Some(hashtags),
+                url: Some(taken.url),
+                ..NewPlaylist::default()
+            };
+            create(conn, new)?.id
+        }
+        Some(id) => {
+            if let Some((title, description, hashtags)) = taken.words {
+                let patch = PlaylistPatch {
+                    title: Some(title),
+                    description: Some(description),
+                    hashtags: Some(hashtags),
+                    ..PlaylistPatch::default()
+                };
+                update(conn, &id, patch)?;
+            }
+            id
+        }
+    };
+    for release_id in &taken.add {
+        add(conn, &id, release_id)?;
+    }
+    for release_id in &taken.remove {
+        remove(conn, &id, release_id)?;
+    }
+    if let Some(order) = taken.order {
+        stand_as(conn, &id, &order)?;
+    }
+    Ok(id)
+}
+
+/// Put a playlist in the order `there`. An order that is by day already -
+/// the oldest first, or the newest - is said as that, so the next release
+/// finds its place by itself; any other is by hand.
+fn stand_as(conn: &Connection, id: &str, there: &[String]) -> Result<()> {
+    let now = playlist::require(conn, id)?.ordering;
+    for ordering in [now, PlaylistOrder::Oldest, PlaylistOrder::Newest] {
+        let mut stands = playlist::order_in(conn, id, ordering)?;
+        stands.retain(|one| there.contains(one));
+        if stands != there {
+            continue;
+        }
+        if ordering != now {
+            let patch = PlaylistPatch {
+                ordering: Some(ordering),
+                ..PlaylistPatch::default()
+            };
+            update(conn, id, patch)?;
+        }
+        return Ok(());
+    }
+    let stands = playlist::order_of(conn, id)?;
+    stand_by_hand(conn, id, &channel::by_hand_as(there, &stands))
+}
+
+/// Keep the page each playlist has on the channel, in place of none or of one
+/// gone from there (v0.253): how many were kept. A playlist gone while the plugin ran, or a
+/// page that is no link, is passed over - it is found again at the next
+/// reading, and nothing else the plugin said is lost for it.
+pub fn keep_pages(conn: &Connection, pages: &[(String, String)]) -> Result<usize> {
+    let mut told = Vec::new();
+    for (id, url) in pages {
+        let stands = playlist::get(conn, id)?.is_some_and(|one| one.url.as_ref() != Some(url));
+        if stands && crate::profile::config::is_web_link(url) {
+            told.push((id, url));
+        }
+    }
+    crate::db::unit::named(conn, "keepPlaylistPages", |conn| {
+        for (id, url) in &told {
+            let patch = PlaylistPatch {
+                url: Some(Some((*url).clone())),
+                ..PlaylistPatch::default()
+            };
+            update(conn, id, patch)?;
+        }
+        Ok(told.len())
+    })
 }
 
 /// The work a release is of, by its title, for the sentence in the history.

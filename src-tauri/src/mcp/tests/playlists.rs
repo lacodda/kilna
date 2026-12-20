@@ -129,3 +129,48 @@ fn playlists_are_proposed_as_one_card_and_kept_from_it() {
     );
     assert_eq!(code(json!("Deep Work")), "playlist.noPlaylists");
 }
+
+/// An agent reads where the space and the channel differ, from the last
+/// reading the person made.
+#[test]
+fn where_the_channel_differs_is_read_from_the_last_reading() {
+    use crate::playlist::channel::{Reading, keep_reading};
+    let (conn, space) = fixtures::workspace();
+    let quiet = playlist(&conn, "Deep Work", false);
+    playlist(&conn, "Night Roads", false);
+    let one = clip(&conn, &space, "One", "2026-01-05");
+    let ask = || {
+        run_tool(
+            &conn,
+            &claude(),
+            "playlists",
+            &args(json!({ "channel": true })),
+        )
+    };
+    assert!(ask().unwrap_err().to_string().contains("Read the channel"));
+
+    let there = json!([{
+        "id": "PLw", "url": "https://video.example/list/PLw", "title": "Deep Work",
+        "description": "", "state": "open",
+        "items": [{ "url": "https://video.example/one", "title": "One", "release": one }]
+    }]);
+    let reading = Reading {
+        plugin: "kilna-plugin-test".into(),
+        read_at: "2026-12-20T10:00:00Z".into(),
+        playlists: serde_json::from_value(there).unwrap(),
+        prices: std::collections::BTreeMap::new(),
+    };
+    keep_reading(&conn, &space, &reading).unwrap();
+
+    let answer: Value = serde_json::from_str(&ask().unwrap()).unwrap();
+    let channel = &answer["channels"][0];
+    assert_eq!(channel["plugin"], "kilna-plugin-test");
+    assert_eq!(
+        channel["differ"][0],
+        json!({
+            "playlist": quiet, "title": "Deep Work", "url": "https://video.example/list/PLw",
+            "only_there": ["One"]
+        })
+    );
+    assert_eq!(channel["differ"][1]["only_in"], "kilna");
+}

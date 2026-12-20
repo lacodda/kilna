@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Inbox, Plus } from 'lucide-react'
+import { ArrowLeftRight, ChevronDown, ChevronRight, Inbox, Plus } from 'lucide-react'
 import type { PlaylistView } from '@/lib/api/types'
+import { channelId, channelOf } from '@/lib/channelApart'
 import { coverStyle } from '@/lib/cover'
 import { today } from '@/lib/month'
 import { checksOf, UNSORTED } from '@/lib/playlistChecks'
 import { byTopic, describePlaylist, matchesPlaylist, placeAmong } from '@/lib/playlists'
+import { publishersOf } from '@/lib/publishers'
 import { queries } from '@/lib/query/queries'
 import { useEntryState, useKeptScroll } from '@/lib/trail'
 import { useCovers } from '@/lib/useCovers'
@@ -28,6 +30,7 @@ import {
 import { Skeleton, SkeletonList } from '@/components/ui/skeleton'
 import { Loaded } from '@/components/Loaded'
 import { RowMenu, type RowAction } from '@/components/RowMenu'
+import { ChannelPlaylists } from './ChannelPlaylists'
 import { NewPlaylistDialog } from './NewPlaylistDialog'
 import { PlaylistMarks } from './PlaylistChecks'
 import { PlaylistDetail } from './PlaylistDetail'
@@ -49,6 +52,9 @@ export function PlaylistsView() {
   const keptScroll = useKeptScroll('playlists')
   const playlists = useQuery(queries.playlists())
   const unsorted = useQuery(queries.unsortedReleases())
+  const { config } = useProfile()
+  const plugins = useQuery(queries.plugins())
+  const channels = useQuery(queries.channelPlaylists())
   const [text, setText] = useEntryState('playlists.text', '')
   const [asideOpen, setAsideOpen] = useEntryState('playlists.aside', false)
   const [making, setMaking] = useState(false)
@@ -59,6 +65,12 @@ export function PlaylistsView() {
   // while there is any, or while it is open.
   const sorting = playlistId === UNSORTED
   const left = unsorted.data?.length ?? 0
+  // The channels these can be held against: a row each, whether it was read
+  // yet or not (v0.253).
+  const publishers = publishersOf(config, plugins.data ?? []).filter((one) =>
+    one.offers.includes('playlists'),
+  )
+  const against = publishers.find((one) => one.executable === channelOf(playlistId))
   const searching = text.trim() !== ''
   const found = searching ? all.filter((one) => matchesPlaylist(one, text)) : all
   const kept = found.filter((one) => !one.aside)
@@ -90,7 +102,7 @@ export function PlaylistsView() {
       }
     >
       <ListDetail
-        open={selected !== undefined || sorting}
+        open={selected !== undefined || sorting || against !== undefined}
         list={
           <Pane label={t('nav.playlists')} bodyClassName="p-1.5" viewportRef={keptScroll}>
             <Loaded
@@ -120,6 +132,29 @@ export function PlaylistsView() {
                       {t('playlists.unsorted')}
                     </RowButton>
                   )}
+                  {!searching &&
+                    publishers.map((publisher) => {
+                      const id = channelId(publisher.executable)
+                      const apart = channels.data?.find(
+                        (one) => one.plugin === publisher.executable,
+                      )?.apart.length
+                      return (
+                        <RowButton
+                          key={id}
+                          selected={playlistId === id}
+                          title={t('playlists.channel.help', { service: publisher.service })}
+                          onClick={() => open(id)}
+                          start={<ArrowLeftRight aria-hidden className="size-4 text-dim" />}
+                          end={
+                            apart === undefined || apart === 0 ? undefined : (
+                              <span className="tabular-nums">{apart}</span>
+                            )
+                          }
+                        >
+                          {t('playlists.channel.title', { service: publisher.service })}
+                        </RowButton>
+                      )
+                    })}
                   {byTopic(kept).map((group, at) => (
                     <Topic
                       key={group.topic ?? ''}
@@ -167,7 +202,10 @@ export function PlaylistsView() {
             <PlaylistDetail key={selected.id} playlist={selected} onGone={() => open(null)} />
           ) : sorting ? (
             <UnsortedReleases />
-          ) : playlistId !== undefined && (playlists.isPending || playlists.isFetching) ? (
+          ) : against !== undefined ? (
+            <ChannelPlaylists key={against.executable} publisher={against} />
+          ) : playlistId !== undefined &&
+            (playlists.isPending || playlists.isFetching || plugins.isPending) ? (
             // Waiting, not gone: one just made opens before the list that
             // holds it has come back.
             <Skeleton className="flex-1 rounded-lg" />

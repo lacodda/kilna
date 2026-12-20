@@ -1,9 +1,14 @@
 import { invoke } from '@tauri-apps/api/core'
+import i18n from '@/i18n'
+import { today } from '@/lib/month'
 import type {
+  ChannelApart,
+  ChannelRun,
   NewPlaylist,
   Playlist,
   PlaylistItem,
   PlaylistPatch,
+  PlaylistSettled,
   PlaylistView,
 } from '@/lib/api/types'
 
@@ -33,3 +38,31 @@ export const removeFromPlaylist = (playlistId: string, releaseIds: string[]) =>
 /** Only in a playlist put in order by hand. */
 export const moveInPlaylist = (playlistId: string, releaseId: string, index: number) =>
   invoke<void>('move_in_playlist', { playlistId, releaseId, index })
+
+// Against the channel's own (v0.253, ADR 0148).
+
+/** Where the playlists differ from each channel read so far, as of its last
+ *  reading: one answer per plugin that read its channel. */
+export const listChannelPlaylists = () => invoke<ChannelApart[]>('list_channel_playlists')
+/** Read the channel's playlists through a plugin, and keep the reading. */
+export const readChannelPlaylists = (executable: string, run: string) =>
+  invoke<ChannelRun>('read_channel_playlists', {
+    executable,
+    today: today(),
+    run,
+    language: i18n.language,
+  })
+/** Have the plugin bring the channel to what stands here, as far as `asked`
+ *  goes. */
+export const setChannelPlaylists = (executable: string, asked: PlaylistSettled[], run: string) =>
+  invoke<ChannelRun>('set_channel_playlists', {
+    executable,
+    asked,
+    today: today(),
+    run,
+    language: i18n.language,
+  })
+/** Write what stands on the channel here, as one gesture; answers how many
+ *  playlists were written. */
+export const takeChannelPlaylists = (executable: string, asked: PlaylistSettled[]) =>
+  invoke<number>('take_channel_playlists', { executable, asked })

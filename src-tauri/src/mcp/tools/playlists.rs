@@ -8,12 +8,14 @@ use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Reason, Result};
 use crate::mcp::call::{Call, Page, arg, compact, lean};
 use crate::mcp::deliver::deliver;
+use crate::playlist::channel::{self, ChannelApart, PlaylistApart};
 use crate::playlist::{self, PlaylistItem, PlaylistView, proposal};
 use crate::release::Closed;
 use crate::speech::Speech;
 
 /// `playlists`: every playlist the space keeps with how much is in it, one
-/// whole with its releases in order, or the releases none by subject holds.
+/// whole with its releases in order, the releases none by subject holds, or
+/// where they differ from the channel's.
 pub(super) fn playlists(call: &Call) -> Result<String> {
     let Call {
         conn,
@@ -43,6 +45,15 @@ pub(super) fn playlists(call: &Call) -> Result<String> {
         return compact(&Page::of(args, 200).cut("releases", places(&unsorted)));
     }
 
+    if flag("channel") {
+        let apart = channel::apart(conn, &profile.id)?;
+        if apart.is_empty() {
+            return Err(Error::refused("playlist.channelNotRead"));
+        }
+        let said: Vec<Value> = apart.iter().map(against).collect();
+        return compact(&json!({ "channels": said }));
+    }
+
     let all = playlist::views(conn, &profile.id)?;
     let aside = all.iter().filter(|one| one.playlist.aside).count();
     let shown: Vec<Value> = all
@@ -54,6 +65,41 @@ pub(super) fn playlists(call: &Call) -> Result<String> {
     out.insert("set_aside".into(), json!(aside));
     out.insert("unsorted".into(), json!(unsorted.len()));
     compact(&out)
+}
+
+/// Where the space's playlists and a channel's differ (v0.253, ADR 0148).
+fn against(channel: &ChannelApart) -> Value {
+    let differ: Vec<Value> = channel.apart.iter().map(apart).collect();
+    json!({
+        "plugin": channel.plugin,
+        "read_at": channel.read_at,
+        "same": channel.same,
+        "differ": differ,
+    })
+}
+
+fn apart(one: &PlaylistApart) -> Value {
+    let only = match (&one.playlist_id, &one.page) {
+        (None, _) => Some("channel"),
+        (_, None) => Some("kilna"),
+        _ => None,
+    };
+    let names = |items: &[PlaylistItem]| -> Vec<String> {
+        items.iter().map(|item| item.title.clone()).collect()
+    };
+    let count = |n: usize| Some(n).filter(|n| *n > 0);
+    lean(json!({
+        "playlist": one.playlist_id,
+        "title": one.title,
+        "url": one.page.as_ref().map(|page| &page.url),
+        "only_in": only,
+        "words": one.words,
+        "only_here": names(&one.here),
+        "only_there": names(&one.there),
+        "out_of_order": count(one.moves),
+        "unknown_there": count(one.unknown),
+        "not_out_yet": count(one.waiting),
+    }))
 }
 
 /// A playlist as an agent reads it: what it says of itself, and how much is

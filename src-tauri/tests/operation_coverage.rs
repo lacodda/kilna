@@ -132,7 +132,7 @@ fn the_scan_finds_every_registered_command() {
 /// the same name does not count. Listed rather than inferred because "writes"
 /// is not visible in a name: `score::catalogue` reads, `work::pin_tier_at`
 /// writes.
-const WRITERS: [&str; 76] = [
+const WRITERS: [&str; 78] = [
     "::create(",
     // A work's folder on disk, made when it is first needed (FR-04).
     "::ensure(",
@@ -216,6 +216,9 @@ const WRITERS: [&str; 76] = [
     "::clear_waiting(",
     // What a plugin heard in a file: a record of the file, not the workspace.
     "::keep_heard(",
+    // What a plugin read of the channel's playlists: the platform's record.
+    "::keep_reading(",
+    "::learn(",
 ];
 
 /// Where each writer is called in a piece of code, with the path it is called
@@ -249,7 +252,7 @@ fn through_an_action(path: &str) -> bool {
 /// Each entry is a promise that replaying the log without its write still
 /// produces the right database, and says why. Anything not on this list that
 /// writes has to hand the write to an action.
-const WRITES_PAST_THE_ACTIONS: [(&str, &str); 21] = [
+const WRITES_PAST_THE_ACTIONS: [(&str, &str); 23] = [
     (
         "create_space",
         "a space is a folder of its own with a database of its own (ADR 0077): making one \
@@ -327,6 +330,16 @@ const WRITES_PAST_THE_ACTIONS: [(&str, &str); 21] = [
     (
         "open_work_folder",
         "makes a directory under the person's media folder, when it is not there, and          opens it; it writes no row: the folder is found by its name, never recorded          (ADR 0057), so there is nothing in the workspace for an operation to describe or a          replay to rebuild",
+    ),
+    (
+        "read_channel_playlists",
+        "what a plugin read of the channel's playlists is the platform's record, replaced whole \
+         by the next reading (ADR 0148); a page found for a playlist goes through \
+         `actions::playlist::keep_pages`",
+    ),
+    (
+        "set_channel_playlists",
+        "as above: how the playlists stand on the channel after the plugin changed them there",
     ),
     (
         "import_legacy",

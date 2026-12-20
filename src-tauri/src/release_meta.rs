@@ -26,7 +26,7 @@ use serde_json::{Map, Value};
 use crate::assistant::prompt;
 use crate::assistant::proposal::{Proposal, ProposedSlot};
 use crate::error::{Error, Result};
-use crate::profile::config::{Label, ReleaseField, ReleaseFieldType};
+use crate::profile::config::{Label, ProfileConfig, ReleaseField, ReleaseFieldType};
 use crate::release;
 use crate::work;
 
@@ -65,9 +65,28 @@ pub struct Field {
 /// tab around it must still draw.
 pub fn fields(conn: &Connection, release_id: &str) -> Result<Vec<Field>> {
     let (release, defined) = definition(conn, release_id)?;
+    shown(conn, &release, &defined)
+}
+
+/// The same of a release already read, of a work of `work_kind`, with the
+/// profile at hand: a channel's four hundred releases read the profile once.
+pub fn fields_of(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work_kind: &str,
+    release: &release::Release,
+) -> Result<Vec<Field>> {
+    shown(conn, release, declared_by(config, work_kind, &release.kind))
+}
+
+fn shown(
+    conn: &Connection,
+    release: &release::Release,
+    defined: &[ReleaseField],
+) -> Result<Vec<Field>> {
     let mut shown = Vec::with_capacity(defined.len());
-    for field in &defined {
-        let value = holds(conn, &release, field)?;
+    for field in defined {
+        let value = holds(conn, release, field)?;
         shown.push(Field {
             key: field.key.clone(),
             label: field.label.clone(),
@@ -434,14 +453,18 @@ fn definition(
     let work = work::get(conn, &release.work_id)?
         .ok_or_else(|| Error::not_found("work", &release.work_id))?;
     let config = crate::profile::config_for(conn, &work.profile_id)?;
-    let defined = config
-        .vocabulary(&work.kind)
+    let defined = declared_by(&config, &work.kind, &release.kind).to_vec();
+    Ok((release, defined))
+}
+
+/// The fields a kind of release declares in a kind of work.
+fn declared_by<'a>(config: &'a ProfileConfig, work_kind: &str, door: &str) -> &'a [ReleaseField] {
+    config
+        .vocabulary(work_kind)
         .release_kinds
         .iter()
-        .find(|kind| kind.key == release.kind)
-        .map(|kind| kind.fields.clone())
-        .unwrap_or_default();
-    Ok((release, defined))
+        .find(|kind| kind.key == door)
+        .map_or(&[], |kind| &kind.fields)
 }
 
 /// What the release holds under a key, as text.

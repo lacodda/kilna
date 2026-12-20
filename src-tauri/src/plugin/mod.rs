@@ -321,6 +321,14 @@ pub struct Outcome {
     /// them there or changed them (v0.249).
     #[serde(default)]
     pub availability: Vec<publish::Open>,
+    /// The channel's playlists, as a publishing plugin read them, left them
+    /// or put a release in them (v0.253).
+    #[serde(default)]
+    pub playlists: Vec<publish::ChannelPlaylist>,
+    /// What each change of a playlist costs there, by its name, in the unit
+    /// of the plugin's `quota` (v0.253).
+    #[serde(default)]
+    pub prices: std::collections::BTreeMap<String, f64>,
 }
 
 /// One result of several a command offers to choose from.

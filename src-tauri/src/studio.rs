@@ -81,6 +81,30 @@ pub struct StudioItem {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub publisher: Option<String>,
+    /// The playlists it goes in, of the ones the space keeps (v0.253).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<StudioPlaylist>>")]
+    pub playlists: Vec<StudioPlaylist>,
+}
+
+/// A playlist a release goes in, as the place it goes out at is told it
+/// (v0.253, ADR 0148): enough to find it there, or to make it.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct StudioPlaylist {
+    pub id: String,
+    pub title: String,
+    /// Its page there, when kilna knows it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub url: Option<String>,
+    /// The text it stands under, its hashtags at the end.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    #[ts(optional, as = "Option<String>")]
+    pub description: String,
+    /// Whether the newest release goes first in it, rather than last.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub first: bool,
 }
 
 /// A work of the batch that has no step, and why.
@@ -304,7 +328,8 @@ pub fn step_of(
     let missing = || crate::error::Error::not_found("release", release_id.to_owned());
     let found = release::get(conn, release_id)?.ok_or_else(missing)?;
     let work = crate::work::get(conn, &found.work_id)?.ok_or_else(missing)?;
-    step(conn, &work, found, today, false, false)
+    let config = crate::profile::config_for(conn, &work.profile_id)?;
+    step(conn, &config, &work, found, today, false, false)
 }
 
 /// The pack of these works' releases: one step for each that is still to go
@@ -330,7 +355,8 @@ pub fn pack(conn: &Connection, work_ids: &[String], today: &str) -> Result<Studi
             });
             continue;
         };
-        pack.take(step(conn, &work, found, today, false, false)?);
+        let config = crate::profile::config_for(conn, &work.profile_id)?;
+        pack.take(step(conn, &config, &work, found, today, false, false)?);
     }
     pack.sort();
     Ok(pack)
@@ -373,6 +399,7 @@ pub fn outgoing(
             Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+    let config = crate::profile::config_for(conn, profile_id)?;
     let mut pack = StudioPack {
         items: Vec::new(),
         skipped: Vec::new(),
@@ -392,7 +419,15 @@ pub fn outgoing(
         let Some(work) = crate::work::get(conn, &found.work_id)? else {
             continue;
         };
-        pack.take(step(conn, &work, found, today, reach.out, reach.fileless)?);
+        pack.take(step(
+            conn,
+            &config,
+            &work,
+            found,
+            today,
+            reach.out,
+            reach.fileless,
+        )?);
     }
     // In the order they go out; what has no day yet after all of it.
     pack.items.sort_by(|a, b| {
@@ -432,13 +467,13 @@ impl StudioPack {
 /// made: it is read, not put out.
 fn step(
     conn: &Connection,
+    config: &ProfileConfig,
     work: &Work,
     found: Release,
     today: &str,
     out_too: bool,
     fileless: bool,
 ) -> Result<std::result::Result<StudioItem, StudioSkip>> {
-    let config = crate::profile::config_for(conn, &work.profile_id)?;
     let skip = |reason: &str| StudioSkip {
         work_id: work.id.clone(),
         title: work.title.clone(),
@@ -449,7 +484,7 @@ fn step(
             .as_deref()
             .and_then(|at| at.get(..10))
             .map(str::to_owned),
-        links: links_of(&config, &found),
+        links: links_of(config, &found),
         reason: reason.to_owned(),
     };
     let is_out = found.status == release::RELEASED;
@@ -458,10 +493,10 @@ fn step(
     }
     let kind = config.vocabulary(&work.kind);
     let door = kind.release_kinds.iter().find(|one| one.key == found.kind);
-    let place = crate::folder::locate(conn, &config, work)?;
+    let place = crate::folder::locate(conn, config, work)?;
     let takes = door.and_then(|door| door.file_for(kind.file.as_deref()));
     let file = match takes {
-        Some(takes) => file_of(conn, &config, work, &place, takes)?,
+        Some(takes) => file_of(conn, config, work, &place, takes)?,
         None => None,
     };
     if let (Some(takes), None, false, false) = (takes, &file, is_out, fileless) {
@@ -487,13 +522,20 @@ fn step(
         .zip(time.as_deref())
         .and_then(|((day, zone), clock)| moment(zone, day, clock))
         .map(|moment| moment.timestamp().to_string());
-    let fields = crate::release_meta::fields(conn, &found.id)?;
+    let fields = crate::release_meta::fields_of(conn, config, &work.kind, &found)?;
     let mut found = found;
-    let standing: Vec<String> = crate::playlist::of_release(conn, &found.id)?
+    let playlists: Vec<StudioPlaylist> = crate::playlist::of_release(conn, &found.id)?
         .into_iter()
         .filter(|one| !one.aside)
-        .map(|one| one.title)
+        .map(|one| StudioPlaylist {
+            description: crate::playlist::channel::text_of(&one),
+            first: one.ordering == crate::playlist::PlaylistOrder::Newest,
+            id: one.id,
+            title: one.title,
+            url: one.url,
+        })
         .collect();
+    let standing: Vec<String> = playlists.iter().map(|one| one.title.clone()).collect();
     crate::release_meta::tell(
         &mut found,
         Some(&standing).filter(|names| !names.is_empty()),
@@ -503,7 +545,7 @@ fn step(
             || Label::from(found.kind.as_str()),
             |door| door.label.clone(),
         ),
-        links: links_of(&config, &found),
+        links: links_of(config, &found),
         door_links: door.map(|door| door.links.clone()).unwrap_or_default(),
         offset: date.as_deref().and_then(offset),
         offset_now: offset(today),
@@ -517,6 +559,7 @@ fn step(
         folder: place.path.clone(),
         fields,
         publisher: door.and_then(|door| door.publisher.clone()),
+        playlists,
         work_title: work.title.clone(),
         work_kind: work.kind.clone(),
         release: found,

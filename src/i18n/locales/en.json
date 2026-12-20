@@ -497,7 +497,9 @@
       "playlist-closed_other": "“{{title}}” holds {{count}} releases nobody can open; left to watch: {{left}}",
       "playlist-short_one": "“{{title}}” holds {{count}} short",
       "playlist-short_other": "“{{title}}” holds {{count}} shorts",
-      "playlist-empty": "“{{title}}” is a playlist with nothing in it"
+      "playlist-empty": "“{{title}}” is a playlist with nothing in it",
+      "playlist-channel_one": "{{count}} playlist stands otherwise on {{title}} than here",
+      "playlist-channel_other": "{{count}} playlists stand otherwise on {{title}} than here"
     },
     "dismiss": "Heard it",
     "dismissHint": "Puts this complaint away. It comes back if it changes.",
@@ -535,7 +537,8 @@
       "playlist-none": "Out, in no playlist",
       "playlist-closed": "Closed releases in playlists",
       "playlist-short": "Shorts in playlists",
-      "playlist-empty": "Empty playlists"
+      "playlist-empty": "Empty playlists",
+      "playlist-channel": "Playlists on the channel"
     }
   },
   "focus": {
@@ -3222,7 +3225,9 @@
       "mergeEntries": "merging two entries of the library",
       "fillPlaylist": "releases put in “{{playlist}}”",
       "placeRelease": "the playlists of “{{title}}”",
-      "thinPlaylist": "releases taken out of “{{playlist}}”"
+      "thinPlaylist": "releases taken out of “{{playlist}}”",
+      "takeChannelPlaylists": "playlists taken from the channel",
+      "keepPlaylistPages": "the pages of playlists on the channel"
     },
     "take.dismiss": "letting a take go",
     "about": "{{what}} - “{{name}}”",
@@ -5142,7 +5147,8 @@
       "cannotStand": "“{{title}}” does not go out where there are playlists.",
       "standsSo": "“{{title}}” stands so already.",
       "gone": "The playlist “{{title}}” is not there any more.",
-      "releaseGone": "The release of “{{title}}” is not there any more."
+      "releaseGone": "The release of “{{title}}” is not there any more.",
+      "channelNotRead": "Read the channel’s playlists first: there is nothing to compare with yet."
     }
   },
   "proposalBody": {
@@ -8257,6 +8263,105 @@
       "takeOut_one": "Take {{count}} out",
       "takeOut_other": "Take {{count}} out",
       "openPage": "Open the page"
+    },
+    "channel": {
+      "title": "On {{service}}",
+      "help": "The playlists as they stand on {{service}}, against the ones here",
+      "list": "Playlists that differ",
+      "readAt": "Read {{at}}",
+      "same_one": "{{count}} is the same",
+      "same_other": "{{count}} are the same",
+      "differ_one": "{{count}} playlist differs",
+      "differ_other": "{{count}} playlists differ",
+      "read": "Read the channel",
+      "readAgain": "Read again",
+      "running": "Working on {{service}}",
+      "unread": "Not compared yet",
+      "unreadBody": "Read the playlists of the channel on {{service}}, and the ones that stand otherwise there are listed here. Reading changes nothing.",
+      "allSame": "The same on both sides",
+      "allSameBody": "Every playlist stands on {{service}} as it stands here.",
+      "spent": "{{service}} takes no more changes today. What is left is still in the list: go on tomorrow from here.",
+      "onlyHere": "Only here",
+      "onlyThere": "Only on {{service}}",
+      "closed": {
+        "private": "Nobody but you sees it on {{service}}",
+        "unlisted": "On {{service}} only by its link",
+        "deleted": "Deleted on {{service}}"
+      },
+      "openPage": "Open it on {{service}}",
+      "openPageOf": "Open “{{title}}” on {{service}}",
+      "here": "Here",
+      "there": "On {{service}}",
+      "noText": "No text",
+      "part": {
+        "words": "The name and the text",
+        "here_one": "{{count}} release only here",
+        "here_other": "{{count}} releases only here",
+        "there_one": "{{count}} release only on {{service}}",
+        "there_other": "{{count}} releases only on {{service}}",
+        "order_one": "The order: {{count}} stands in another place",
+        "order_other": "The order: {{count}} stand in other places"
+      },
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more",
+      "unknown_one": "{{count}} video on {{service}} is no release of this space: it stays where it is.",
+      "unknown_other": "{{count}} videos on {{service}} are no releases of this space: they stay where they are.",
+      "waiting_one": "Not on {{service}} yet: {{count}} release, which goes in as it is uploaded.",
+      "waiting_other": "Not on {{service}} yet: {{count}} releases, each going in as it is uploaded.",
+      "push": "To {{service}}",
+      "take": "From {{service}}",
+      "does": {
+        "make_one": "makes it there with {{count}} release",
+        "make_other": "makes it there with {{count}} releases",
+        "adopt_one": "adds it here with {{count}} release",
+        "adopt_other": "adds it here with {{count}} releases",
+        "words": "the name and the text",
+        "in_one": "puts in {{count}}",
+        "in_other": "puts in {{count}}",
+        "out_one": "takes out {{count}}",
+        "out_other": "takes out {{count}}",
+        "moves_one": "moves {{count}}",
+        "moves_other": "moves {{count}}",
+        "order": "the order from there"
+      },
+      "cost": "costs {{cost}}",
+      "costIn": "costs {{cost}} {{unit}}",
+      "costOf": "costs {{cost}} {{unit}}, {{left}} were left at the last run",
+      "takeAll_one": "Take {{count}} from {{service}}",
+      "takeAll_other": "Take {{count}} from {{service}}",
+      "pushAll_one": "Bring {{count}} to {{service}}",
+      "pushAll_other": "Bring {{count}} to {{service}}",
+      "sure_one": "Change {{count}} playlist on {{service}}?",
+      "sure_other": "Change {{count}} playlists on {{service}}?",
+      "sureBody": "Viewers see it at once, and there is no undo on {{service}}.",
+      "sureGo": "Change on {{service}}",
+      "total": {
+        "make_one": "Makes {{count}} playlist.",
+        "make_other": "Makes {{count}} playlists.",
+        "adopt_one": "Adds {{count}} playlist here.",
+        "adopt_other": "Adds {{count}} playlists here.",
+        "words_one": "Changes the words of {{count}}.",
+        "words_other": "Changes the words of {{count}}.",
+        "in_one": "Puts in {{count}} video.",
+        "in_other": "Puts in {{count}} videos.",
+        "out_one": "Takes out {{count}} video.",
+        "out_other": "Takes out {{count}} videos.",
+        "moves_one": "Moves {{count}} video.",
+        "moves_other": "Moves {{count}} videos.",
+        "order_one": "Takes the order of {{count}}.",
+        "order_other": "Takes the order of {{count}}."
+      },
+      "taken_one": "{{count}} playlist taken from {{service}}",
+      "taken_other": "{{count}} playlists taken from {{service}}",
+      "notThere": "Not on {{service}} yet.",
+      "otherwise": "Stands otherwise on {{service}}.",
+      "compare": "Compare",
+      "sureCost": "It takes {{cost}} of the allowance.",
+      "sureCostIn": "It takes {{cost}} {{unit}}.",
+      "sureCostOf": "It takes {{cost}} {{unit}}, and {{left}} were left after the last run.",
+      "sureShort": "That is more than was left: the plugin stops when the allowance runs out, and the rest stays in the list for another day.",
+      "notDone_one": "{{count}} not done",
+      "notDone_other": "{{count}} not done"
     }
   }
 }

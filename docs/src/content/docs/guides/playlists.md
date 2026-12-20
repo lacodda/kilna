@@ -137,9 +137,53 @@ folded at the foot of the list; **Keep it again** brings one back.
 what stood in it. Its releases stay releases, and bringing the playlist back
 puts them in it again in the order they had.
 
-Nothing on this screen reaches the platform. A release put out
+Both are kilna's alone: the playlist on the platform stays as it is.
+
+## Against the channel
+
+A space whose releases go out
 [through a plugin](/kilna/guides/planning-a-release/#putting-out-through-a-plugin)
-takes the names of its playlists along, and the plugin puts the video in them.
+can hold its playlists against the ones on its channel (v0.253, [ADR
+0148](https://github.com/lacodda/kilna/blob/main/docs/adr/0148-a-channel-is-read-and-held-against-the-space.md)).
+**On YouTube** stands over the playlists. Open it and press **Read the
+channel**: the plugin reads the channel's playlists and what is in them, and
+changes nothing. A playlist of yours found there by its name takes its address
+when it had none, or had one the channel no longer has.
+
+The list is then every playlist that is not the same on both sides, and what
+you change here is seen against that reading at once. For one playlist it can
+say up to four things:
+
+- **The name and the text** - both sides, one beside the other. The hashtags
+  stand under the text there.
+- **Releases only here** and **releases only on YouTube** - which ones.
+- **The order** - how many stand in another place.
+
+Two buttons settle it, each with what it does beside it:
+
+- **To YouTube** brings the channel's playlist to what stands here. A playlist
+  the channel does not have is made, public. What it takes of the day's quota is
+  said first; viewers see it at once, and it is not undone from here.
+- **From YouTube** writes what stands there here. A playlist only the channel
+  has is added to yours. One **Undo** takes it back.
+
+Untick a part to leave it as it is on both sides. At the foot the same is done
+for every playlist in the list; bringing all of them to the channel is asked
+about first, with the count of what will change.
+
+Three things are never touched: a video there that is no release of this space
+keeps its place; a release that is not uploaded yet goes in with its upload;
+and no playlist is deleted on the channel.
+
+When the day's quota runs out halfway, what was done stays done and the rest
+stays in the list: press the same button tomorrow. An open playlist says when
+it stands otherwise on the channel, with **Compare** to get there, and so does
+the [dashboard](/kilna/guides/the-dashboard/#worth-doing) in one line. kilna
+reads the channel only when you press.
+
+A release put out through the plugin goes into the playlists it stands in by
+itself. One its channel does not have yet is made there when the plugin's
+setting allows it, and takes its page here.
 
 ## What the assistant and an agent see
 
@@ -160,6 +204,10 @@ in and come out. Everything is ticked; clear a song that is in the wrong
 place, or the box by a playlist's name for all of it, and press **Keep the
 ticked**. A new playlist is made if anything of it is kept. One **Undo** takes
 all of it back.
+
+Since v0.253 it can also read how the playlists stand on the channel, as of
+the last reading: what differs, and where. It has no way to read the channel
+itself or to change it.
 
 A playlist is made, changed and filled only by you: here, or by keeping what
 was proposed.

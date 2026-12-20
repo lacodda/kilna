@@ -27,6 +27,7 @@ import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/AppSelect'
 import { RowMenu } from '@/components/RowMenu'
 import { AddReleasesDialog } from './AddReleasesDialog'
+import { AgainstChannel } from './AgainstChannel'
 import { PlaylistChecks } from './PlaylistChecks'
 import { PlaylistFields } from './PlaylistFields'
 import { ReleaseFace, ReleaseFacts } from './ReleaseLine'
@@ -186,6 +187,7 @@ export function PlaylistDetail({
         busy={remove.isPending}
         onTakeOut={(releaseIds) => remove.mutate({ playlist, releaseIds })}
       />
+      <AgainstChannel playlistId={playlist.id} />
       <section className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="caption">{t('playlists.releases')}</h2>

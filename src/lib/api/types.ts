@@ -414,6 +414,11 @@ export type { NewPlaylist } from './generated/NewPlaylist'
 export type { PlaylistPatch } from './generated/PlaylistPatch'
 export type { ProposedPlace } from './generated/ProposedPlace'
 export type { ProposedPlaylist } from './generated/ProposedPlaylist'
+// Against the channel's own (v0.253).
+export type { ChannelApart } from './generated/ChannelApart'
+export type { ChannelRun } from './generated/ChannelRun'
+export type { PlaylistApart } from './generated/PlaylistApart'
+export type { PlaylistSettled } from './generated/PlaylistSettled'
 
 // Links between works.
 export type { Link } from './generated/Link'

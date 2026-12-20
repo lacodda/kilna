@@ -27,6 +27,7 @@ use crate::minted::Minted;
 use crate::profile::config::ReleaseField;
 use crate::release::{Availability, RELEASED};
 
+pub mod channel;
 pub mod proposal;
 
 /// What a playlist is for.
@@ -675,6 +676,13 @@ pub fn order_of(conn: &Connection, id: &str) -> Result<Vec<String>> {
         .into_iter()
         .map(|one| one.item.release_id)
         .collect())
+}
+
+/// The releases of a playlist as `ordering` would read them.
+pub fn order_in(conn: &Connection, id: &str, ordering: PlaylistOrder) -> Result<Vec<String>> {
+    let mut stood = placed(conn, "i.playlist_id = ?1", id)?;
+    stood.sort_by(|a, b| in_order(ordering, a, b));
+    Ok(stood.into_iter().map(|one| one.item.release_id).collect())
 }
 
 /// The playlists a release is in, in the playlists' own order.

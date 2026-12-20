@@ -1197,6 +1197,8 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     status_drift: () => [],
     list_collections: () => studio.collections,
     list_playlists: () => studio.playlists,
+    // No channel is read until a test gives its space a plugin (v0.253).
+    list_channel_playlists: () => [],
     list_playlist_releases: () => studio.releases.map((row) => listed(studio.works, row)),
     // Out or with a day, in no playlist by subject; nothing without one.
     list_unsorted_releases: () => {

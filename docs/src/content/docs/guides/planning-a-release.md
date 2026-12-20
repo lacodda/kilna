@@ -634,7 +634,9 @@ cover and playlists takes about 1 700. A video already on the channel under
 the release's title is linked, never sent twice. The video is booked for the
 release's moment, or goes public at once when the moment is gone; its cover is
 put on - a short's only once YouTube has processed it - and it is added to the
-[playlists](/kilna/guides/playlists/) the release is in. An upload cut short goes on where it broke off
+[playlists](/kilna/guides/playlists/) the release is in, by their pages rather
+than their names since v0.253, so a playlist renamed on either side is still
+the same one. An upload cut short goes on where it broke off
 the next time, and putting a release out again sends only what is left: a
 cover that waited, a playlist that was missing.
 

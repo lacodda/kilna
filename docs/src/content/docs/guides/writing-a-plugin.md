@@ -586,7 +586,7 @@ puts a release out on its platform (v0.224). It says so in its manifest,
 beside or instead of its commands:
 
 ```jsonc
-"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links", "numbers", "comments", "reply", "pins", "availability", "set_availability"] }
+"publish": { "service": "YouTube", "offers": ["sign_in", "check", "links", "numbers", "comments", "reply", "pins", "availability", "set_availability", "playlists", "set_playlists"] }
 ```
 
 kilna never names a platform. A door of the profile - a kind of release, such
@@ -609,6 +609,8 @@ kilna asks through the ordinary [`run`](#running-a-command-run), with
 | `pins`             | the releases | Looks for their pinned comments, and puts up the chosen (v0.229)     |
 | `availability`     | the releases | Reads who can still see them there (v0.249)                          |
 | `set_availability` | the step     | Opens or closes one release there (v0.249)                           |
+| `playlists`        | the releases | Reads the channel's playlists and what is in them (v0.253)           |
+| `set_playlists`    | the releases | Brings playlists there to what stands in kilna (v0.253)              |
 
 Every one but `publish` is asked only when `offers` names it. The step is the
 release as the outgoing tool shows it to an agent: the `release` with its
@@ -659,6 +661,15 @@ comes. What you return under `meta` is kept under your plugin's name in the
 release's `meta`, and handed back on the next run: the place to remember what
 the platform does not say when asked. The link, the mark and your `meta` are
 one edit, which one undo takes back - the record, not the upload.
+
+The step names the [playlists](/kilna/guides/playlists/) the release stands in
+under `playlists` (v0.253), in the owner's order: each with its `id` in kilna,
+its `title`, its page under `url` when kilna knows one, the `description` a
+playlist made now is to have, and `first` when a new release is to stand at its
+head. Find a playlist by its page, and by its name only when it has none. You
+may answer with the ones you put the release in, under `playlists` in the shape
+`playlists` answers with below and without `items`: one you made takes its page
+here.
 
 **A release that went out stays out.** A link the release cannot take - it is
 not one of `door_links`, or the person opened another space while it went -
@@ -836,12 +847,58 @@ one release that is out, and how it should stand - `open`, `unlisted` or
 answer, not its own request. It never asks for `deleted`: a deletion is not
 taken back, and is left to a person on the platform itself.
 
+`playlists` is handed `{ "releases": [...], "playlists": [...] }` (v0.253): the
+releases that go out through you and have a `url`, out already or booked, and
+the playlists of the space, each `{ "id", "title", "url" }`. Change nothing, and
+answer with the channel's playlists in its order. Say which of the space's it is
+under `playlist` when its page is the one kilna keeps; kilna matches the rest by
+name. Leave `items` out of a playlist you could not read, and name it under
+`left`: an empty list says that nothing is in it.
+
+```jsonc
+{
+  "playlists": [
+    {
+      "id": "PL123",
+      "url": "https://www.youtube.com/playlist?list=PL123",
+      "title": "Night Roads",
+      "description": "Songs for a road after dark.",
+      "state": "open",
+      "playlist": "…",
+      "items": [
+        { "url": "https://youtu.be/abc123", "title": "Dusk", "release": "…" },
+        { "url": "https://youtu.be/def456", "title": "A video from before" },
+      ],
+    },
+  ],
+  "prices": { "make": 50, "change": 50, "add": 50, "remove": 50, "move": 50 },
+}
+```
+
+`state` is `open`, `unlisted` or `private`. `prices` says what each change costs
+of the platform's allowance, in the `unit` of your `quota`; kilna adds them up
+and says the sum before a person presses. Leave it out where changes are free.
+
+`set_playlists` is handed the same `releases` and, under `playlists`, how each
+one a person settled is to stand: `{ "playlist", "title", "url", "description",
+"items", "order" }`. With no `url` the channel has none: make it. With no
+`description` its words are to stay, its name with them. `items` are the ids of
+the releases it is to hold, in order; without them leave what is in it alone, and
+with `order: false` leave the places of those already in. **Work out the fewest
+changes from how it stands now**, and keep every video that no release names
+where it is: you are told of a playlist what it is to be, not what to do. Delete
+none. Answer with each as it stands after, as `playlists` does.
+
+When the allowance runs out partway, answer with what you did and
+`"stop": "quota"` with no `error`, and name under `left` the ones not done: kilna
+keeps what went, and the person asks for the rest later.
+
 A `publish` is allowed ten minutes, a quarter of a megabyte a second of its
 file, and ten minutes more for the platform to take the file in. A `sign_in`
 is allowed ten minutes, a `check` two, `links` five, `numbers` and
 `comments` thirty - time to read each release's page when the platform's
-API refuses - a `reply` two, `pins` fifteen, `availability` five and
-`set_availability` two. Say how far along you are on stderr,
+API refuses - a `reply` two, `pins` fifteen, `availability` five,
+`set_availability` two, and `playlists` and `set_playlists` thirty. Say how far along you are on stderr,
 as any command does; the bar in the release's dialog fills from it.
 
 ## How metadata is merged

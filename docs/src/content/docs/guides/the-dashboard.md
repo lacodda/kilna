@@ -110,13 +110,17 @@ Since v0.105, one of [your own lines](#your-own-lines) whose day has come. And
 since v0.252 what is wrong with a [playlist](/kilna/guides/playlists/#what-kilna-checks) -
 releases in it nobody can open, shorts, nothing at all, a season come or gone -
 and, in one line, how many releases went out and stand in no playlist by
-theme; pressing it opens the list to sort them from.
+theme; pressing it opens the list to sort them from. Since v0.253, how many
+playlists stand otherwise
+[on the channel](/kilna/guides/playlists/#against-the-channel) than here, as of
+the last time you read it there.
 
 **Findings stand in groups, one per reason**, each with its count: planned
 days coming, days passed and not marked out, lines whose day came, playlists
 in season, releases out without a link, months short of the rhythm or of their
 goals first; then weak work holding a slot, work judged and not booked,
-releases in no playlist and what is wrong with playlists, scores older than
+releases in no playlist, what is wrong with playlists and how many stand
+otherwise on the channel, scores older than
 their text, work with no score and drafts that have not moved. A reason with a day
 to it stands open; the others are folded until you open them, and kilna
 remembers what you opened and folded.

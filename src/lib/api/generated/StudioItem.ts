@@ -3,6 +3,7 @@ import type { DoorFile } from "./DoorFile";
 import type { Field } from "./Field";
 import type { Label } from "./Label";
 import type { Release } from "./Release";
+import type { StudioPlaylist } from "./StudioPlaylist";
 
 /**
  * One release of a pack, as its step shows it.
@@ -81,4 +82,8 @@ fields: Array<Field>,
  * The plugin it goes out through, as its door names it (v0.224, ADR
  * 0124); none for a place put out by hand.
  */
-publisher?: string, };
+publisher?: string, 
+/**
+ * The playlists it goes in, of the ones the space keeps (v0.253).
+ */
+playlists?: Array<StudioPlaylist>, };

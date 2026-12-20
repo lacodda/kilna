@@ -60,6 +60,23 @@
 //! under `availability`, and so may `numbers`, which reads the same videos;
 //! kilna keeps what changed at once, as one gesture.
 //!
+//! A plugin may offer `playlists` and `set_playlists` too (v0.253, ADR 0148).
+//! The first is handed the releases of the open space that are out through it
+//! and the playlists the space keeps - each with its id, its name and its
+//! page, when kilna knows one - and answers with the channel's playlists:
+//! each with what is in it, in its order, the release each video is, and the
+//! playlist of kilna's it is when its page says so. Under `prices` it says
+//! what each change costs of its allowance: `make`, `change`, `add`,
+//! `remove`, `move`. The second is handed the same releases and how each
+//! playlist a person settled is to stand: its name, its page - none makes it
+//! - and, where they are to change, its text and the releases it is to hold,
+//! in order. It is told how a playlist is to stand, not what to do, so asked
+//! again it goes on from where it stopped; it answers with each playlist as
+//! it stands after, under `playlists`, and with what was `left` undone. A
+//! video no release names stays where it is, and no playlist is deleted.
+//! `publish` is handed the playlists its release stands in, and may answer
+//! with the ones it put it in, so a playlist made there takes its page here.
+//!
 //! A plugin that stops because the platform's allowance is spent, or the
 //! space is not signed in, says so with `stop` beside its `error`: the
 //! release can still go out by hand, and the window offers that.
@@ -140,6 +157,16 @@ pub const OBSERVING: Duration = Duration::from_secs(300);
 
 /// How long a `set_availability` may take: one change.
 pub const CLOSING: Duration = Duration::from_secs(120);
+
+/// The command that reads the channel's playlists with what is in them.
+pub const PLAYLISTS: &str = "playlists";
+
+/// The command that brings the channel's playlists to what kilna keeps.
+pub const SET_PLAYLISTS: &str = "set_playlists";
+
+/// How long either may take: a channel of playlists read page by page, or a
+/// day's allowance of changes made one after another.
+pub const SORTING: Duration = Duration::from_secs(1800);
 
 /// How long a platform may take in a file after it has its bytes: a short's
 /// own cover is set only once the platform has processed its video.
@@ -302,6 +329,40 @@ pub struct Open {
     /// there to go public on another day.
     #[serde(default)]
     pub reason: Option<String>,
+}
+
+/// A playlist of the channel, as a plugin read it there or left it (v0.253).
+/// Kept as it is said until the next reading.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChannelPlaylist {
+    /// The platform's own id of it.
+    pub id: String,
+    /// Its page.
+    pub url: String,
+    pub title: String,
+    /// The text under it, as it stands there.
+    #[serde(default)]
+    pub description: String,
+    /// `open`, `unlisted` or `private`.
+    #[serde(default)]
+    pub state: String,
+    /// The one of kilna's it is, by its id, when its page says so.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub playlist: Option<String>,
+    /// What is in it, in its order; none when the plugin did not read it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub items: Option<Vec<ChannelItem>>,
+}
+
+/// A video in a playlist of the channel.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChannelItem {
+    pub url: String,
+    #[serde(default)]
+    pub title: String,
+    /// The release of the space it is; none for a video kilna does not know.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release: Option<String>,
 }
 
 /// An answer the platform took, as `reply` says it.
