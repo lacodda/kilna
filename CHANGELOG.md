@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.245.0] - 2026-12-20
+
+### Features
+- Open kilna where it was closed, in each space its own
+- Keep the works opened lately and the steps at hand
+
 ## [0.244.0] - 2026-12-20
 
 ### Bug Fixes
