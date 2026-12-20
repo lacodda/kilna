@@ -5,7 +5,7 @@
  */
 export type CoverFile = { 
 /**
- * Its place inside the work's folder, `/` between the steps; its name
- * alone when it lies elsewhere.
+ * Its place inside the work's folder, `/` between the steps; for a copy
+ * kilna keeps elsewhere, the name it arrived under.
  */
 name: string, path: string, };
