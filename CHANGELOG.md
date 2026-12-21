@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.264.0] - 2026-12-21
+
+### Features
+- Take the rest along, and name what holds a folder
+
+### Testing
+- Build the media move request with its rest field
+
 ## [0.263.0] - 2026-12-21
 
 ### Features
