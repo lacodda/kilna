@@ -645,15 +645,15 @@ reading like the disk.
 The file stands as **in the cloud** at its new place at once. The move in
 the cloud waits in the queue with the transfers and goes before them: each
 is a moment's work. Until it is done the tile says the copy is on its way;
-once done, nothing more. **Undo** takes the file back, and its copy with it
-- or, when the move had not gone yet, asks for none.
+once done, nothing more. **Undo** takes the file back, and its copy with
+it; when the move had not gone yet, it asks for none.
 
-- A file on its way to or from the cloud right now stays where it is until
-  it is there, and so does a file whose new place the cloud holds another
-  file at.
-- A move needs a plugin that offers it: kilna-plugin-mega does from v0.4.0.
-  An older plugin leaves the move failed, saying so, until a newer one is
-  there and **Try again** is pressed.
+- A file on its way right now - to the cloud, from it, or to new steps in
+  it - stays where it is until it has arrived, and so does a file whose new
+  place the cloud holds another file at.
+- A move needs a storage plugin that offers it. One that does not leaves the
+  move failed, saying so, until a newer one is there and **Try again** is
+  pressed.
 - **Leave its copy where it is**, in the file's menu while the move waits or
   after it failed, calls the move off: the copy stays at the old steps, and
   shows there as only in the cloud; the file at its new place is one the
@@ -662,6 +662,12 @@ once done, nothing more. **Undo** takes the file back, and its copy with it
   new place already, of the same size, is taken as the file's, and the one
   left at the old place goes into the service's bin; another file at the new
   place stops the move rather than being moved over.
+
+<!-- historical versions -->
+
+kilna-plugin-mega offers the move from v0.4.0.
+
+<!-- /historical versions -->
 
 See [ADR 0152](https://github.com/lacodda/kilna/blob/main/docs/adr/0152-a-file-moved-on-the-disk-moves-its-copy-in-the-cloud.md).
 
