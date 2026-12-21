@@ -209,7 +209,8 @@ describe('the trash', () => {
 
     fireEvent.click(within(row).getByRole('button', { name: en.trash.restore }))
     await settled(client)
-    expect(backend.argsOf('restore_deletion')).toEqual([{ id: 'o-still' }])
+    expect(backend.argsOf('restore_original')).toEqual([{ id: 'o-still' }])
+    expect(backend.argsOf('restore_deletion')).toEqual([])
 
     // Deleted for good, it says the file leaves the disk and the WebP stays.
     fireEvent.click(within(row).getByRole('button', { name: /^More for/ }))

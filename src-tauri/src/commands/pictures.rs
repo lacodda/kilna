@@ -306,10 +306,9 @@ pub fn pictures_state(state: State<'_, AppState>) -> Result<PicturesState> {
 /// What turning the switch on would write and free: every picture that
 /// would be written counted, a few of them written to read what the rest
 /// would come to. Seconds, with the space held only to read it.
-#[tauri::command]
-pub async fn pictures_estimate(app: AppHandle) -> Result<PictureEstimate> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
+#[tauri::command(async)]
+pub fn pictures_estimate(state: State<'_, AppState>) -> Result<PictureEstimate> {
+    {
         let space = state.path();
         let (ready, waiting) = survey(&state, &space)?;
         let picked = sweep::sample(&ready, SAMPLED);
@@ -342,9 +341,7 @@ pub async fn pictures_estimate(app: AppHandle) -> Result<PictureEstimate> {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let sampled: Vec<(&Candidate, Option<u64>)> = picked.into_iter().zip(written).collect();
         Ok(sweep::estimate(&ready, &waiting, &sampled))
-    })
-    .await
-    .map_err(|cause| Error::Internal(cause.to_string()))?
+    }
 }
 
 /// Turn the switch on or off. On, the sweep looks at once; off, a round
@@ -381,32 +378,76 @@ pub fn held_originals(state: State<'_, AppState>) -> Result<Vec<HeldOriginal>> {
     held::list(&conn, &active(&conn)?)
 }
 
-/// Whether `id` is an original the open space holds: the trash's restore
-/// and purge take either kind of entry.
-pub(super) fn is_held(conn: &rusqlite::Connection, id: &str) -> Result<bool> {
-    held::holds(conn, &active(conn)?, id)
-}
-
-/// Bring a held original back.
-pub(super) fn restore(app: &AppHandle, conn: &rusqlite::Connection, id: &str) -> Result<()> {
-    held::restore(conn, &active(conn)?, id, &crate::time::now())?;
+/// Bring a held original back to its place, from the trash. Its own
+/// command, beside the trash's: the holding is this machine's record of a
+/// file, never a gesture of the space's log (ADR 0155).
+#[tauri::command]
+pub fn restore_original(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<()> {
+    let conn = state.conn();
+    held::restore(&conn, &active(&conn)?, &id, &crate::time::now())?;
+    drop(conn);
     super::cloud::wake();
-    told(app);
+    told(&app);
     Ok(())
 }
 
-/// Let a held original go.
-pub(super) fn purge(app: &AppHandle, conn: &rusqlite::Connection, id: &str) -> Result<()> {
-    held::purge(conn, &active(conn)?, id)?;
-    told(app);
-    Ok(())
+/// Bring several held originals back: how many came, and why the rest did
+/// not.
+#[tauri::command]
+pub fn restore_originals(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    ids: Vec<String>,
+) -> Result<crate::actions::BulkOutcome> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    let at = crate::time::now();
+    let mut outcome = crate::actions::BulkOutcome {
+        changed: 0,
+        skipped: Vec::new(),
+    };
+    for id in ids {
+        match held::restore(&conn, &profile_id, &id, &at) {
+            Ok(()) => outcome.changed += 1,
+            Err(cause) => outcome.skipped.push(crate::actions::Skipped {
+                id,
+                title: None,
+                reason: cause.reason(),
+            }),
+        }
+    }
+    drop(conn);
+    super::cloud::wake();
+    told(&app);
+    Ok(outcome)
 }
 
-/// Let every held original go. How many went.
-pub(super) fn empty(app: &AppHandle, conn: &rusqlite::Connection) -> Result<usize> {
-    let gone = held::empty(conn, &active(conn)?)?;
+/// Let held originals go for good: their files leave the disk. How many
+/// went.
+#[tauri::command]
+pub fn purge_originals(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    ids: Vec<String>,
+) -> Result<usize> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    for id in &ids {
+        held::purge(&conn, &profile_id, id)?;
+    }
+    drop(conn);
+    told(&app);
+    Ok(ids.len())
+}
+
+/// Let every held original go, as emptying the trash does. How many went.
+#[tauri::command]
+pub fn empty_originals(app: AppHandle, state: State<'_, AppState>) -> Result<usize> {
+    let conn = state.conn();
+    let gone = held::empty(&conn, &active(&conn)?)?;
+    drop(conn);
     if gone > 0 {
-        told(app);
+        told(&app);
     }
     Ok(gone)
 }

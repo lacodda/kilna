@@ -252,7 +252,7 @@ fn through_an_action(path: &str) -> bool {
 /// Each entry is a promise that replaying the log without its write still
 /// produces the right database, and says why. Anything not on this list that
 /// writes has to hand the write to an action.
-const WRITES_PAST_THE_ACTIONS: [(&str, &str); 23] = [
+const WRITES_PAST_THE_ACTIONS: [(&str, &str); 27] = [
     (
         "create_space",
         "a space is a folder of its own with a database of its own (ADR 0077): making one \
@@ -341,6 +341,20 @@ const WRITES_PAST_THE_ACTIONS: [(&str, &str); 23] = [
         "set_channel_playlists",
         "as above: how the playlists stand on the channel after the plugin changed them there",
     ),
+    (
+        "restore_original",
+        "the original of a picture written as WebP is held as this machine's file, never as a \
+         thing of the space (ADR 0155): bringing it back puts the file in its place and points \
+         its rows at it again, as the sweep that wrote the WebP pointed them away - a path on \
+         this disk, which no operation recorded either way",
+    ),
+    ("restore_originals", "as above, for several"),
+    (
+        "purge_originals",
+        "as above: letting a held original go deletes this machine's file and its record of it, \
+         and nothing of the space's",
+    ),
+    ("empty_originals", "as above, for every original held"),
     (
         "import_legacy",
         "reads a predecessor's database once into this one, many rows at a time; the log \

@@ -1,5 +1,11 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { HeldOriginal, PictureEstimate, PicturesState, Profile } from '@/lib/api/types'
+import type {
+  BulkOutcome,
+  HeldOriginal,
+  PictureEstimate,
+  PicturesState,
+  Profile,
+} from '@/lib/api/types'
 
 // Pictures kept as WebP (v0.260, ADR 0155): a switch on the space's
 // profile, a sweep that writes the pictures of works out a while, and the
@@ -17,6 +23,15 @@ export const picturesState = () => invoke<PicturesState>('pictures_state')
 export const picturesEstimate = () => invoke<PictureEstimate>('pictures_estimate')
 /** Turn the switch on - the sweep begins at once - or off. */
 export const picturesSetWebp = (on: boolean) => invoke<Profile>('pictures_set_webp', { on })
-/** The originals the open space holds in the trash, newest first. They are
- *  brought back and let go by the trash's own commands. */
+/** The originals the open space holds in the trash, newest first. */
 export const heldOriginals = () => invoke<HeldOriginal[]>('held_originals')
+/** Bring a held original back to its place. Commands of their own, beside
+ *  the trash's: holding one is this machine's record of a file, never a
+ *  gesture of the space's log, and undo does not reach it. */
+export const restoreOriginal = (id: string) => invoke<void>('restore_original', { id })
+export const restoreOriginals = (ids: readonly string[]) =>
+  invoke<BulkOutcome>('restore_originals', { ids })
+/** Let held originals go for good: their files leave the disk. */
+export const purgeOriginals = (ids: readonly string[]) => invoke<number>('purge_originals', { ids })
+/** Let every held original go, as emptying the trash does. */
+export const emptyOriginals = () => invoke<number>('empty_originals')

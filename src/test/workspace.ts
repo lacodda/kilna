@@ -1483,6 +1483,10 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     list_deletions: () => studio.deletions,
     // Pictures kept as WebP (v0.260): off, nothing held.
     held_originals: () => [],
+    restore_original: () => null,
+    restore_originals: (args) => ({ changed: (args.ids as string[]).length, skipped: [] }),
+    purge_originals: (args) => (args.ids as string[]).length,
+    empty_originals: () => 0,
     pictures_state: () => ({
       on: false,
       sweep: { running: false, done: 0, total: 0, freed: 0, kept: 0, failed: 0 },

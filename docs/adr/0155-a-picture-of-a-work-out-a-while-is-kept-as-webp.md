@@ -55,6 +55,8 @@ original names it, and the original waits in kilna's trash.**
   stands as written, and keeps the picture as it is from then on; delete
   for good, or emptying the trash, frees the place. The holding is a
   record of the machine, as a file's path is: never logged or merged.
+  So an original has commands of its own beside the trash's, which
+  record each gesture for undo and replay, and undo does not reach it.
 - **The cloud follows.** A picture the cloud holds gets a transfer that
   replaces its copy: the WebP goes up first, and only once it is there is
   the original's copy taken away.

@@ -2,6 +2,12 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  emptyOriginals,
+  purgeOriginals,
+  restoreOriginal,
+  restoreOriginals,
+} from '@/lib/api/pictures'
+import {
   emptyTrash,
   purgeDeletion,
   purgeDeletions,
@@ -316,8 +322,13 @@ export function TrashView() {
   // Drawn a step at a time, as every long list is (v0.167).
   const { shown, sentinel } = useGrowingWindow(found.length, 'trash')
 
+  // An original held is brought back and let go by commands of its own:
+  // it is a file of this machine, not a thing of the space's log (v0.260).
+  const isOriginal = (id: string) => lines.find((entry) => entry.id === id)?.kind === 'original'
+
   const restore = useAppMutation({
-    mutationFn: restoreDeletion,
+    mutationFn: (entry: Line) =>
+      entry.kind === 'original' ? restoreOriginal(entry.id) : restoreDeletion(entry.id),
     failure: 'trash.restoreFailed',
     onSuccess: () => {
       // Restoring can put back anything - a work with its versions, scenes,
@@ -333,7 +344,18 @@ export function TrashView() {
   })
 
   const restoreMany = useAppMutation({
-    mutationFn: () => restoreDeletions(ticks.chosen),
+    mutationFn: async () => {
+      const held = ticks.chosen.filter(isOriginal)
+      const deleted = ticks.chosen.filter((id) => !isOriginal(id))
+      const outcome =
+        deleted.length === 0 ? { changed: 0, skipped: [] } : await restoreDeletions(deleted)
+      if (held.length === 0) return outcome
+      const brought = await restoreOriginals(held)
+      return {
+        changed: outcome.changed + brought.changed,
+        skipped: [...outcome.skipped, ...brought.skipped],
+      }
+    },
     failure: 'trash.restoreFailed',
     onSuccess: (outcome) => {
       void client.invalidateQueries()
@@ -352,7 +374,10 @@ export function TrashView() {
   // are the only ones that still ask — there is no trash behind the trash.
   // Both ask through ConfirmAction: an alert a stray click cannot dismiss.
   const purge = useAppMutation({
-    mutationFn: (entry: Line) => purgeDeletion(entry.id),
+    mutationFn: async (entry: Line) => {
+      if (entry.kind === 'original') await purgeOriginals([entry.id])
+      else await purgeDeletion(entry.id)
+    },
     failure: 'trash.purgeFailed',
     refresh: [keys.deletions],
     onSuccess: (_result, entry) => {
@@ -364,7 +389,12 @@ export function TrashView() {
   })
 
   const purgeMany = useAppMutation({
-    mutationFn: () => purgeDeletions(ticks.chosen),
+    mutationFn: async () => {
+      const held = ticks.chosen.filter(isOriginal)
+      const deleted = ticks.chosen.filter((id) => !isOriginal(id))
+      const gone = deleted.length === 0 ? 0 : await purgeDeletions(deleted)
+      return gone + (held.length === 0 ? 0 : await purgeOriginals(held))
+    },
     failure: 'trash.purgeFailed',
     refresh: [keys.deletions],
     onSuccess: (count) => {
@@ -378,7 +408,7 @@ export function TrashView() {
   })
 
   const empty = useAppMutation({
-    mutationFn: emptyTrash,
+    mutationFn: async () => (await emptyTrash()) + (await emptyOriginals()),
     failure: 'trash.emptyFailed',
     refresh: [keys.deletions],
     onSuccess: (count) => {
@@ -524,7 +554,7 @@ export function TrashView() {
                       busy={busy}
                       ticked={ticked.has(entry.id)}
                       onTick={(extend) => ticks.toggle(entry.id, extend)}
-                      onRestore={() => restore.mutate(entry.id)}
+                      onRestore={() => restore.mutate(entry)}
                       onPurge={() => setPurging(entry)}
                     />
                   ))}
