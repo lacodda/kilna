@@ -344,8 +344,10 @@ describe('every component', () => {
       'src/features/work/tabs/cover/MarkPick.tsx': 'a variant of the mark: pressed, it is picked',
       'src/features/work/tabs/files/FileEntries.tsx': 'the picture its cloud keeps of a file',
     }
+    // A file is drawn by its own URL or by its small copy's (v0.259): the
+    // gate reads both, or it would lose sight of every tile that moved over.
     const draws = components()
-      .filter(({ text }) => /<(img|video)\b/.test(text) && text.includes('fileSrc('))
+      .filter(({ text }) => /<(img|video)\b/.test(text) && /\b(fileSrc|thumbSrc)\(/.test(text))
       .map(({ path }) => path)
       .sort()
     expect(draws).toEqual(Object.keys(own).sort())
