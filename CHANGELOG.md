@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.259.0] - 2026-12-21
+
+### Features
+- Draw small pictures from small copies made in Rust
+
+### Testing
+- Let the picture gate see small-copy URLs too
+
 ## [0.258.0] - 2026-12-21
 
 ### Bug Fixes
