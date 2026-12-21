@@ -519,6 +519,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0083_cloud_pause.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 84,
+        name: "style_is_an_image_style",
+        sql: include_str!("../../migrations/0084_style_is_an_image_style.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what
@@ -1386,5 +1392,142 @@ mod tests {
             )
             .unwrap();
         assert_eq!(left, 0);
+    }
+
+    /// 0084: a light, a look or a lens chosen as the picture's style goes to
+    /// the layer of its own name - a cover's, a frame's, an idea's and a
+    /// scene's alike - and stays out of one already taken; an image style
+    /// stays where it is, and none of it is an edit of the work.
+    #[test]
+    fn a_layers_brick_chosen_as_the_style_goes_to_its_layer() {
+        let (conn, profile_id) = crate::fixtures::workspace();
+        crate::style_set::seed(&conn).unwrap();
+        let step = MIGRATIONS
+            .iter()
+            .find(|migration| migration.name == "style_is_an_image_style")
+            .unwrap();
+        let bricks = crate::style_brick::list(&conn, &profile_id, &Default::default()).unwrap();
+        let of = |type_key: &str, nth: usize| -> String {
+            bricks
+                .iter()
+                .filter(|brick| brick.type_key == type_key)
+                .nth(nth)
+                .unwrap_or_else(|| panic!("the set has `{type_key}` number {nth}"))
+                .id
+                .clone()
+        };
+        let (style, light, other_light, lens) = (
+            of("image-style", 0),
+            of("lighting", 0),
+            of("lighting", 1),
+            of("optics", 0),
+        );
+        let misfiled = crate::fixtures::video(&conn, &profile_id, "Tide");
+        let taken = crate::fixtures::video(&conn, &profile_id, "Ebb");
+        let right = crate::fixtures::video(&conn, &profile_id, "Flow");
+        let write = |id: &str, cover: serde_json::Value, frame: serde_json::Value| {
+            conn.execute(
+                "UPDATE work SET cover = ?2, frame = ?3, updated_at = 'then' WHERE id = ?1",
+                rusqlite::params![id, cover.to_string(), frame.to_string()],
+            )
+            .unwrap();
+        };
+        // As a space from before v0.266 holds them.
+        write(
+            &misfiled.id,
+            serde_json::json!({ "idea": "a pier", "bricks": { "style": light } }),
+            serde_json::json!({ "bricks": { "style": lens } }),
+        );
+        write(
+            &taken.id,
+            serde_json::json!({ "bricks": { "style": light, "lighting": other_light } }),
+            serde_json::json!({}),
+        );
+        write(
+            &right.id,
+            serde_json::json!({ "bricks": { "style": style, "lighting": light } }),
+            serde_json::json!({ "bricks": { "style": style } }),
+        );
+        let audio = crate::fixtures::work(&conn, &profile_id, "audio", "Tide (audio)");
+        let idea = crate::actions::idea::add_own(&conn, &audio.id, "the harbour").unwrap();
+        conn.execute(
+            "UPDATE cover_idea SET concept = ?2 WHERE id = ?1",
+            rusqlite::params![
+                idea.id,
+                serde_json::json!({ "idea": "the harbour", "bricks": { "style": lens } })
+                    .to_string()
+            ],
+        )
+        .unwrap();
+        let scene = crate::scene::create_minted(
+            &conn,
+            &profile_id,
+            crate::scene::NewScene {
+                work_id: misfiled.id.clone(),
+                ..Default::default()
+            },
+            crate::minted::Minted::fresh(),
+        )
+        .unwrap();
+        conn.execute(
+            "UPDATE scene SET bricks = ?2 WHERE id = ?1",
+            rusqlite::params![scene.id, serde_json::json!({ "style": light }).to_string()],
+        )
+        .unwrap();
+
+        let read = |sql: &str, id: &str| -> serde_json::Value {
+            let raw: String = conn.query_row(sql, [id], |row| row.get(0)).unwrap();
+            serde_json::from_str(&raw).unwrap()
+        };
+        let cover = |id: &str| read("SELECT cover FROM work WHERE id = ?1", id);
+        let frame = |id: &str| read("SELECT frame FROM work WHERE id = ?1", id);
+        let null = serde_json::Value::Null;
+
+        for _ in 0..2 {
+            // Twice is once.
+            conn.execute_batch(step.sql).unwrap();
+
+            let moved = cover(&misfiled.id);
+            assert_eq!(moved["bricks"]["style"], null);
+            assert_eq!(moved["bricks"]["lighting"], light);
+            assert_eq!(
+                moved["idea"], "a pier",
+                "the rest of the cover is as it was"
+            );
+            let moved = frame(&misfiled.id);
+            assert_eq!(moved["bricks"]["style"], null);
+            assert_eq!(moved["bricks"]["optics"], lens);
+
+            let kept = cover(&taken.id);
+            assert_eq!(kept["bricks"]["style"], null);
+            assert_eq!(
+                kept["bricks"]["lighting"], other_light,
+                "the light chosen as a light stays"
+            );
+
+            let untouched = cover(&right.id);
+            assert_eq!(untouched["bricks"]["style"], style);
+            assert_eq!(untouched["bricks"]["lighting"], light);
+            assert_eq!(frame(&right.id)["bricks"]["style"], style);
+
+            let concept = read("SELECT concept FROM cover_idea WHERE id = ?1", &idea.id);
+            assert_eq!(concept["bricks"]["style"], null);
+            assert_eq!(concept["bricks"]["optics"], lens);
+            let own = read("SELECT bricks FROM scene WHERE id = ?1", &scene.id);
+            assert_eq!(own["style"], null);
+            assert_eq!(own["lighting"], light);
+        }
+
+        // What the migration left is what the door takes.
+        for id in [&misfiled.id, &taken.id, &right.id] {
+            let stored = crate::work::get(&conn, id).unwrap().unwrap();
+            crate::cover::check(&conn, &profile_id, &stored.cover).unwrap();
+            let updated: String = conn
+                .query_row("SELECT updated_at FROM work WHERE id = ?1", [id], |row| {
+                    row.get(0)
+                })
+                .unwrap();
+            assert_eq!(updated, "then", "putting a brick right is not an edit");
+        }
     }
 }

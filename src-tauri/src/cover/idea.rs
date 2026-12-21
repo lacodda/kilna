@@ -841,15 +841,20 @@ impl Names {
         })
     }
 
+    /// The bricks a place asking for `form` takes: of that form, and of no
+    /// layer's type (v0.266, `cover::fills`) - a light is drawn as pictures
+    /// and is no image style. What is listed and what is read are this one
+    /// set, so an idea cannot name what it was never offered.
+    fn of(&self, form: StyleForm) -> impl Iterator<Item = &StyleBrick> + Clone {
+        self.bricks
+            .iter()
+            .filter(move |(brick, f)| *f == form && !super::is_layer(&brick.type_key))
+            .map(|(brick, _)| brick)
+    }
+
     /// A brick of `form` named by its id, its name or a word of its label.
     fn brick(&self, named: &str, form: StyleForm) -> Option<&StyleBrick> {
-        Self::named(
-            self.bricks
-                .iter()
-                .filter(|(_, f)| *f == form)
-                .map(|(brick, _)| brick),
-            named,
-        )
+        Self::named(self.of(form), named)
     }
 
     /// A brick of the layer `place` - of the type of that name (v0.174) -
@@ -1796,12 +1801,7 @@ pub fn choices(conn: &Connection, work: &Work) -> Result<Vec<Choices>> {
             "Accents (`accent`) - an id here, or a colour of the channel's palette below; several colours are a gradient",
         ),
     ] {
-        let mut bricks: Vec<&StyleBrick> = names
-            .bricks
-            .iter()
-            .filter(|(_, f)| *f == form)
-            .map(|(brick, _)| brick)
-            .collect();
+        let mut bricks: Vec<&StyleBrick> = names.of(form).collect();
         if bricks.is_empty() {
             continue;
         }
@@ -2327,6 +2327,86 @@ mod tests {
             sheet.contains(&format!("- `{}` {}", treatment.id, treatment.name)),
             "{sheet}"
         );
+    }
+
+    /// An idea's style is an image style (v0.266): a light or a look is
+    /// drawn as pictures too, and named as the style it is left out and
+    /// said - under `layers` it lands in its own place. The list of image
+    /// styles offers no layer's brick, and the door refuses one a caller
+    /// writes there all the same.
+    #[test]
+    fn a_layers_brick_is_no_image_style() {
+        let (conn, profile_id) = studio();
+        let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        let style = set_brick(&conn, &profile_id, "image-style");
+        for layer in [
+            "look",
+            "environment",
+            "angle",
+            "pose",
+            "lighting",
+            "optics",
+            "grading",
+        ] {
+            let brick = set_brick(&conn, &profile_id, layer);
+            let raw = serde_json::json!({ "ideas": [
+                { "idea": "by id", "style": brick.id },
+                { "idea": "by name", "style": brick.name },
+                { "idea": "in its place", "style": style.id, "layers": { layer: brick.id } },
+            ]});
+            let read = read(&conn, &profile_id, &config, &raw, None).unwrap();
+            assert_eq!(read.ideas[0].concept.bricks.style, None, "{layer}");
+            assert_eq!(read.ideas[1].concept.bricks.style, None, "{layer}");
+            let said: Vec<(usize, &str)> = read
+                .dropped
+                .iter()
+                .map(|dropped| (dropped.idea, dropped.part.as_str()))
+                .collect();
+            assert_eq!(said, [(1, "style"), (2, "style")], "{layer}");
+            let placed = &read.ideas[2].concept.bricks;
+            assert_eq!(placed.style.as_deref(), Some(style.id.as_str()));
+            assert!(
+                placed
+                    .layers()
+                    .any(|(place, id)| place == layer && id == brick.id),
+                "{layer}"
+            );
+
+            let misfiled = Cover {
+                idea: "a light for a style".into(),
+                bricks: crate::cover::Bricks {
+                    style: Some(brick.id.clone()),
+                    ..Default::default()
+                },
+                ..Cover::default()
+            };
+            let refused = crate::cover::check(&conn, &profile_id, &misfiled);
+            assert!(
+                matches!(refused, Err(Error::Refused(ref r)) if r.code == "cover.brickOfOtherForm"),
+                "{layer}: {refused:?}"
+            );
+            let frame = crate::cover::check_layers(&conn, &profile_id, Some(&misfiled.bricks), &[]);
+            assert!(frame.is_err(), "a frame's style goes through the same door");
+        }
+
+        let work = fixtures::video(&conn, &profile_id, "Tide");
+        let styles = choices(&conn, &work)
+            .unwrap()
+            .into_iter()
+            .find(|part| part.list.as_ref().is_some_and(|(key, _)| key == "style"))
+            .expect("the image styles are a list of the choices");
+        let lighting = set_brick(&conn, &profile_id, "lighting");
+        assert!(styles.text.contains(&format!("`{}`", style.id)));
+        assert!(
+            !styles.text.contains(&format!("`{}`", lighting.id)),
+            "a light is offered under `layers.lighting`, not as a style"
+        );
+        let offered = crate::style_brick::list(&conn, &profile_id, &Default::default())
+            .unwrap()
+            .into_iter()
+            .filter(|brick| brick.type_key == "image-style" && brick.status == "ready")
+            .count();
+        assert_eq!(styles.list.unwrap().1, offered);
     }
 
     /// A card of the board says what an idea is built from before it is taken

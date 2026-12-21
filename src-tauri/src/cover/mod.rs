@@ -728,10 +728,25 @@ fn room_of(framing: Option<Framing>) -> (Column, Row, Vec<Column>) {
     )
 }
 
-/// Refuse layers or movements that name what is not there or a brick of the
-/// wrong kind (v0.134): each layer a brick of the type of its own name, each
-/// movement a brick of the form `motion`. For a frame's and a scene's own
-/// bricks as for a cover's.
+/// Whether `type_key` is the type of a layer: a brick of it goes into the
+/// place of its own name, above the style, and into no other.
+pub fn is_layer(type_key: &str) -> bool {
+    LAYERS.contains(&type_key)
+}
+
+/// Whether a brick of the type `kind` fills a place that asks for `form`
+/// (v0.266). A place asks for a form, not a type (ADR 0048) - and a layer's
+/// type is drawn as pictures too, so the form alone took a light or a look
+/// for an image style. A type that is a layer fills its own place only.
+pub fn fills(kind: &crate::profile::config::StyleType, form: StyleForm) -> bool {
+    kind.form == form && !is_layer(&kind.key)
+}
+
+/// Refuse bricks or movements that name what is not there or a brick of the
+/// wrong kind: each place a brick of the form it asks for and of no layer's
+/// type (v0.266), each layer a brick of the type of its own name (v0.134),
+/// each movement a brick of the form `motion`. For a frame's and a scene's
+/// own bricks as for a cover's - the one door they all go through.
 pub fn check_layers(
     conn: &Connection,
     profile_id: &str,
@@ -745,6 +760,15 @@ pub fn check_layers(
             .ok_or_else(|| Error::refused("cover.unknownBrick").param("id", id))
     };
     if let Some(bricks) = bricks {
+        for (id, form) in bricks.chosen() {
+            let brick = named(id)?;
+            let fits = config
+                .style_type(&brick.type_key)
+                .is_some_and(|kind| fills(kind, form));
+            if !fits {
+                return Err(Error::refused("cover.brickOfOtherForm").param("name", brick.name));
+            }
+        }
         for (place, id) in bricks.layers() {
             let brick = named(id)?;
             if brick.type_key != place {
@@ -802,20 +826,8 @@ pub fn check_heroes(
 /// new write of a name that does not exist is a mistake caught at the door.
 pub fn check(conn: &Connection, profile_id: &str, cover: &Cover) -> Result<()> {
     let config = crate::profile::config_for(conn, profile_id)?;
-    for (id, form) in cover.bricks.chosen() {
-        let brick = crate::style_brick::get(conn, id)?
-            .filter(|brick| brick.profile_id == profile_id)
-            .ok_or_else(|| Error::refused("cover.unknownBrick").param("id", id))?;
-        let actual = config
-            .style_types
-            .iter()
-            .find(|kind| kind.key == brick.type_key)
-            .map(|kind| kind.form);
-        if actual != Some(form) {
-            return Err(Error::refused("cover.brickOfOtherForm").param("name", brick.name));
-        }
-    }
-    // A layer takes a brick of the type of its own name: a pose is a pose.
+    // Each place a brick of its form, each layer a brick of the type of its
+    // own name: a pose is a pose, and a light is no image style.
     check_layers(conn, profile_id, Some(&cover.bricks), &[])?;
     check_heroes(conn, &config, profile_id, &cover.heroes)?;
     if let Some(accent) = &cover.accent

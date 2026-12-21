@@ -839,8 +839,8 @@ impl BrickFinder {
 
     /// A cover's or a frame's bricks by the ids they have here. A brick
     /// found under a type this craft draws in another form than the place
-    /// asks for - a lettering where the style goes - is left out with the
-    /// rest: the save would refuse it, and so would the next edit.
+    /// asks for - a lettering where the style goes, or a layer's type there
+    /// (v0.266) - is left out with the rest: the save would refuse it, and so would the next edit.
     fn bricks(
         &mut self,
         config: &ProfileConfig,
@@ -855,14 +855,9 @@ impl BrickFinder {
                     .iter()
                     .find(|(here, ..)| here == id)
                     .map(|(_, type_key, ..)| type_key);
-                let actual = type_key.and_then(|key| {
-                    config
-                        .style_types
-                        .iter()
-                        .find(|kind| &kind.key == key)
-                        .map(|kind| kind.form)
-                });
-                actual != Some(*form)
+                !type_key
+                    .and_then(|key| config.style_type(key))
+                    .is_some_and(|kind| crate::cover::fills(kind, *form))
             })
             .map(|(id, _)| id.to_owned())
             .collect();

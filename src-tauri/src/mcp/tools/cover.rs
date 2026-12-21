@@ -230,7 +230,7 @@ pub(super) fn propose_cover_told() -> Told {
                     "crop": text_arg("full, waist, bust, head or detail"),
                     "place": text_arg("Where the title goes: topLeft, top, topRight, left, centre, right, bottomLeft, bottom, bottomRight, vertical, diagonal, chaotic or poster"),
                     "depth": text_arg("Where the title stands against the subject: front, middle (beside it) or back (behind it - only where there is a subject)"),
-                    "style": text_arg("An image style brick id"),
+                    "style": text_arg("An image style brick id, from the `style` list of `cover` - a light, a look or a lens goes under `layers`, and named here it is left out"),
                     "typography": text_arg("A lettering brick id"),
                     "treatment": text_arg("A treatment brick id: how the title's letters are worked over the lettering - a material, an outline, drips, depth. Left out, the letters are plain"),
                     "subject": text_arg("What the picture is of when no hero is named: person, object or none"),

@@ -196,8 +196,15 @@ v0.115.
 the dressing - the small captions around the title - are bricks of the
 [style dictionary](/kilna/guides/styles/), and the background is one of its
 colours. A place asks for a kind of brick by what it is made of: the style is
-any picture brick, the typography a lettering, the treatment a treatment, the
+an image style, the typography a lettering, the treatment a treatment, the
 dressing a dressing. The channel's house styles come first in the list.
+
+A light, a look, a place, an angle, a pose, a lens and a grade are drawn as
+pictures too, and until v0.266 the style's list offered them beside the image
+styles. Each is a [layer](#layers-and-contracts) and is offered there, under
+its own name; the same holds for a frame's and a scene's own style. A cover
+that had one of them as its style has it in its layer since the update - or
+has the style left empty, where that layer was taken already.
 
 A chosen background is the picture's **palette and mood** - its colours set
 the picture, and the scene keeps the place it describes - or, switched to

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Star, X } from 'lucide-react'
 import type { StyleBrick, StyleForm, StyleType } from '@/lib/api/types'
 import { queries } from '@/lib/query/queries'
+import { fillsPlace } from '@/lib/layers'
 import { byOffer, isOffered, styleName } from '@/lib/styleBrick'
 import { say as sayLabel, styleTypesOf, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
@@ -40,6 +41,11 @@ interface Props {
  * never which of the craft's words those are. So the list is every ready
  * brick of every type of that form - a character is not offered, its cards
  * stand in for it - with the channel's house styles first.
+ *
+ * A layer's type is the one kind of type the application does know by its
+ * key, and it is no part of a form's list (v0.266): a light, a look, a lens
+ * are drawn as pictures, and the picture's style offered all of them beside
+ * the image styles. They are offered in the layer of their own name only.
  */
 export function BrickPick({
   label,
@@ -61,7 +67,7 @@ export function BrickPick({
     () =>
       styleTypesOf(config).filter(
         (type) =>
-          (typeKey === undefined ? (type.form ?? 'picture') === form : type.key === typeKey) &&
+          (typeKey === undefined ? fillsPlace(type, form) : type.key === typeKey) &&
           (type.retired === undefined || type.retired === null) &&
           (type.canon_kind === undefined || type.canon_kind === null),
       ),
