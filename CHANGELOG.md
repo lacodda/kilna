@@ -2,6 +2,40 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.264.1] - 2026-12-21
+
+A refactoring release: nothing a user or an agent sees has changed. What a
+client is told of the MCP server's tools was one function of 1430 lines, in a
+file changed 26 times in the last 103 releases, and a new tool was written
+into three places. Each tool's description is now the function beside the
+tool's own, and one table puts a tool on the server: the list a client is
+given and the call of a name are both read from it.
+
+| Measured | 0.264.0 | 0.264.1 |
+| --- | --- | --- |
+| What a client is told of the tools | one function, 1430 lines | 43 functions, each beside its tool; the longest 203 (`propose_work`) |
+| `schema.rs` | 1697 lines | 303: the arguments many tools share |
+| Places a new tool is written into | 3: the list, the match of `run_tool`, its own file | 2: its own file, and a line of the table |
+| The list and the call of a name | two places, held together by a test | one table: neither can know a tool the other does not |
+| `run_tool` | 76 lines, 43 arms | 35 lines, no arms |
+| The longest function of the server | `tools`, 1430 lines | `propose_work`, 281 |
+| The largest file of the server | `schema.rs`, 1697 lines | `tools/works.rs`, 1712 (it was 1357: eight tools and now their descriptions) |
+| The server without its tests | 9323 lines | 9633: a signature for each description, and the table |
+| Tests of the server | 143 | 144 |
+| A table entry under another tool's words | passed | fails a test |
+| 1510 answers of a demo stand over `kilna --mcp`: the list, every reading and every refusal, in seven spaces | - | the same, byte for byte |
+
+### Documentation
+- Say where a tool is put on the server
+- Name the release the setup came alone with as history
+
+### Refactoring
+- Keep what a client is told of a tool beside its function
+- Enter a tool in the table in one line
+
+### Testing
+- Hold the table of tools to one name and one description each
+
 ## [0.264.0] - 2026-12-21
 
 ### Features
