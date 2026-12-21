@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.258.0] - 2026-12-21
+
+### Bug Fixes
+- Keep the settling's doc comment out of a list, test pruning on disk
+- Let a name field follow a rename made elsewhere
+
+### Features
+- Keep each thing's files in a folder named after it
+
 ## [0.257.0] - 2026-12-21
 
 ### Documentation
