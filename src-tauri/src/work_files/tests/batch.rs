@@ -192,3 +192,97 @@ fn a_file_moves_up_to_the_top_of_the_works_folder() {
     assert!(!deep.exists());
     assert!(at.folder.join("take.mov").is_file());
 }
+
+/// Files chosen together take the names the dialog showed, each in the
+/// folder it lies in, under a gesture of their own; one undo gives every
+/// name back (v0.263).
+#[test]
+fn files_chosen_together_are_renamed_as_one_gesture_and_named_back_on_undo() {
+    let at = place();
+    let first = at.lay("IMG_0412.png", b"one");
+    let second = at.lay("takes/IMG_0413.mov", b"two");
+    let record = at.attach(&first, asset::CANDIDATE);
+    let renaming = |from: &Path, to: &str| crate::naming::plan::Renaming {
+        from: text(from),
+        to: text(&from.with_file_name(to)),
+        from_relative: String::new(),
+        to_relative: String::new(),
+    };
+    let plan = [
+        renaming(&first, "Harbour 1.png"),
+        renaming(&second, "Harbour 2.mov"),
+    ];
+
+    let renamed = crate::actions::file::rename_chosen(&at.conn, &at.work.id, &plan).unwrap();
+
+    assert_eq!(renamed, 2);
+    let (now_first, now_second) = (
+        at.folder.join("Harbour 1.png"),
+        at.folder.join("takes").join("Harbour 2.mov"),
+    );
+    assert!(now_first.is_file() && now_second.is_file());
+    assert!(!first.exists() && !second.exists());
+    let row = crate::asset::get(&at.conn, &record.id).unwrap().unwrap();
+    assert!(folder::same_place(Path::new(&row.path), &now_first));
+
+    let offer = crate::undo::last(&at.conn).unwrap().expect("offered");
+    assert_eq!(offer.action, "undo.file.renameChosen");
+    crate::undo::undo(&at.conn, &offer.operation_id).unwrap();
+    assert!(first.is_file() && second.is_file());
+    let row = crate::asset::get(&at.conn, &record.id).unwrap().unwrap();
+    assert!(folder::same_place(Path::new(&row.path), &first));
+}
+
+/// A name another file of the folder has refuses the whole plan before a
+/// file is touched.
+#[test]
+fn a_chosen_rename_onto_a_name_taken_touches_nothing() {
+    let at = place();
+    let first = at.lay("a.png", b"one");
+    let second = at.lay("b.png", b"two");
+    at.lay("Harbour 2.png", b"there");
+    let renaming = |from: &Path, to: &str| crate::naming::plan::Renaming {
+        from: text(from),
+        to: text(&from.with_file_name(to)),
+        from_relative: String::new(),
+        to_relative: String::new(),
+    };
+    let plan = [
+        renaming(&first, "Harbour 1.png"),
+        renaming(&second, "Harbour 2.png"),
+    ];
+
+    let refused = crate::actions::file::rename_chosen(&at.conn, &at.work.id, &plan).unwrap_err();
+
+    assert_eq!(
+        refused
+            .refusal()
+            .map(|refusal| refusal.code.to_owned())
+            .as_deref(),
+        Some("folder.nameTaken")
+    );
+    assert!(first.is_file() && second.is_file());
+    assert!(!at.folder.join("Harbour 1.png").exists());
+}
+
+/// A file named again only in case is the same file, not a name taken.
+#[test]
+fn a_chosen_rename_may_change_only_the_case() {
+    let at = place();
+    let first = at.lay("harbour.png", b"one");
+    let plan = [crate::naming::plan::Renaming {
+        from: text(&first),
+        to: text(&first.with_file_name("Harbour.png")),
+        from_relative: String::new(),
+        to_relative: String::new(),
+    }];
+
+    let renamed = crate::actions::file::rename_chosen(&at.conn, &at.work.id, &plan).unwrap();
+
+    assert_eq!(renamed, 1);
+    let names: Vec<String> = std::fs::read_dir(&at.folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(names.contains(&"Harbour.png".to_owned()), "{names:?}");
+}

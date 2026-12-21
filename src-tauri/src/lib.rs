@@ -720,6 +720,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::folders::merge_files,
             commands::folders::rename_plan,
             commands::folders::rename_by_template,
+            commands::folders::rename_chosen,
             commands::folders::name_example,
             commands::folders::window_language,
             commands::folders::files_config_default,

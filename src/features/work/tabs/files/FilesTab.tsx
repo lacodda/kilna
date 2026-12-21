@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { open } from '@tauri-apps/plugin-dialog'
@@ -79,6 +79,9 @@ import { useBringing } from '@/components/useBringing'
 import { NamingDialog } from '@/features/work/tabs/files/NamingDialog'
 import { FileEntries, type Choosing } from '@/features/work/tabs/files/FileEntries'
 import { SelectionBar, type Batch } from '@/features/work/tabs/files/FileSelection'
+import { isStep, stepFrom } from '@/features/work/tabs/files/choosing'
+import { heldNames, RenameChosen } from '@/features/work/tabs/files/RenameChosen'
+import { useChoiceBand } from '@/features/work/tabs/files/useChoiceBand'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { CoverPicker, FindFile } from '@/features/work/tabs/files/FileDialogs'
 import { Viewer } from '@/components/Viewer'
@@ -189,17 +192,99 @@ export function FilesTab({ work }: Props) {
         if (adding) next.add(one.key)
         else next.delete(one.key)
       }
-      setPicked({ ...picked, keys: next })
+      setPicked({ ...picked, keys: next, base: undefined })
       return
     }
     if (!next.delete(entry.key)) next.add(entry.key)
     setPicked({ work: work.id, keys: next, anchor: entry.key })
   }
+  // Shift and the arrows (v0.263): the run from the anchor - or from the
+  // file the keyboard stood on - to the file it moved to, over what was
+  // chosen before the run began.
+  const extendTo = (from: string, to: string) => {
+    const anchor =
+      picked.anchor !== null && shown.some((one) => one.key === picked.anchor)
+        ? picked.anchor
+        : from
+    const base = picked.base ?? picked.keys
+    const a = shown.findIndex((one) => one.key === anchor)
+    const b = shown.findIndex((one) => one.key === to)
+    if (a === -1 || b === -1) return
+    const next = new Set(base)
+    for (const one of shown.slice(Math.min(a, b), Math.max(a, b) + 1)) next.add(one.key)
+    setPicked({ work: work.id, keys: next, anchor, base })
+  }
+  // The files as the keyboard walks them: the region they are drawn in, and
+  // whether they stand in a grid.
+  const filesRegion = useRef<HTMLDivElement>(null)
+  const grid = look.view === 'large' || look.view === 'tiles'
+  // The keyboard among the files (v0.263, wish 10057): the arrows, Home and
+  // End walk them - a grid by its rows and columns - and with Shift choose
+  // the run walked; Space chooses the file stood on or lets it go, Enter
+  // opens it.
+  const onWalk = (event: KeyboardEvent<HTMLDivElement>): boolean => {
+    if (!(event.target instanceof Element) || event.altKey) return false
+    const item = event.target.closest<HTMLElement>('[data-file-key]')
+    const root = filesRegion.current
+    if (item === null || root === null) return false
+    const key = item.dataset.fileKey ?? ''
+    if (event.key === ' ' && event.target.hasAttribute('data-file-open')) {
+      event.preventDefault()
+      const entry = shown.find((one) => one.key === key)
+      if (entry !== undefined) choose(entry, event.shiftKey ? 'range' : 'toggle')
+      return true
+    }
+    if (!isStep(event.key)) return false
+    event.preventDefault()
+    const items = [...root.querySelectorAll<HTMLElement>('[data-file-key]')]
+    const to = stepFrom(
+      items.map((one) => one.getBoundingClientRect()),
+      items.indexOf(item),
+      event.key,
+      grid,
+    )
+    const next = to === undefined ? undefined : items[to]
+    if (next === undefined) return true
+    next.querySelector<HTMLElement>('[data-file-open]')?.focus()
+    if (event.shiftKey && next.dataset.fileKey !== undefined) extendTo(key, next.dataset.fileKey)
+    return true
+  }
+  // A Space let go on a file's control would open it: Space chooses here.
+  const onWalkUp = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key === ' ' &&
+      event.target instanceof Element &&
+      event.target.hasAttribute('data-file-open')
+    )
+      event.preventDefault()
+  }
+  // The bar stands where the arrangement was, as tall as it was (v0.263):
+  // in a narrow card the arrangement wraps to two rows and the bar takes
+  // one, and the list under them jumped when the first file was chosen -
+  // under a band being drawn, too.
+  const choosing = chosen.length > 0
+  const arranging = useRef<HTMLDivElement>(null)
+  const [arrangingHeight, setArrangingHeight] = useState<number>()
+  useEffect(() => {
+    const box = arranging.current
+    if (box === null || choosing) return
+    const observer = new ResizeObserver(() => setArrangingHeight(box.offsetHeight))
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [choosing])
+  // A band drawn over the files chooses every file it touches (v0.263).
+  const scrollRegion = useRef<HTMLDivElement>(null)
+  const band = useChoiceBand(scrollRegion, {
+    enabled: shown.length > 0,
+    chosen: () => picked.keys,
+    onChoose: (keys, first) => setPicked({ work: work.id, keys, anchor: first }),
+  })
   // Ctrl+A chooses every file shown, Escape lets them go - by the key's
   // place, so a Russian layout's Ф is the same A (v0.201).
   const onChoiceKeys = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
     if (isTypingTarget(event.target)) return
+    if (onWalk(event)) return
     const command = event.ctrlKey || event.metaKey
     if (event.code === 'KeyA' && command && !event.altKey && !event.shiftKey) {
       event.preventDefault()
@@ -457,6 +542,42 @@ export function FilesTab({ work }: Props) {
     },
   })
 
+  // Files chosen together brought back from the cloud (v0.263).
+  const fetchChosen = useAppMutation({
+    mutationFn: (sent: FileEntry[]) =>
+      cloudFetch(
+        sent.map((entry) => entry.path),
+        i18n.language,
+      ),
+    failure: 'cloud.fetchFailed',
+    refresh: [keys.cloudTransfers],
+    onSuccess: (asked) => {
+      clearChoice()
+      say.ok(t('files.select.fetched', { count: asked.count, size: formatBytes(asked.bytes) }))
+    },
+  })
+
+  // Their ways to the cloud or back stopped (v0.263): each one as its own
+  // menu stops it, and the ones stopped before a failure stay stopped.
+  const stopChosen = useAppMutation({
+    mutationFn: async (sent: FileEntry[]) => {
+      let stopped = 0
+      for (const entry of sent) {
+        if (entry.transfer === undefined) continue
+        await cloudCancel(entry.transfer.id)
+        stopped += 1
+      }
+      return stopped
+    },
+    failure: 'cloud.cancelFailed',
+    refresh: [keys.cloudTransfers],
+    onSuccess: (count) => {
+      clearChoice()
+      say.ok(t('files.select.stopped', { count }))
+    },
+  })
+  const [renamingChosen, setRenamingChosen] = useState(false)
+
   // A file whose record lost it, found again (v0.189).
   const relink = useAppMutation({
     mutationFn: ({ entry, path }: { entry: FileEntry; path: string }) =>
@@ -577,16 +698,43 @@ export function FilesTab({ work }: Props) {
         cloud?.on === true && here(entry) && !isPending(entry.transfer) && entry.cloud !== 'up',
     ),
     free: chosen.filter((entry) => canFree(entry, cloud?.on === true)),
+    fetch: chosen.filter(
+      (entry) =>
+        cloud?.on === true &&
+        entry.lies === 'folder' &&
+        isGhost(entry) &&
+        !isPending(entry.transfer),
+    ),
+    // A move in the cloud that runs is a moment's work and is not stopped,
+    // as its own menu says (v0.257).
+    stop: chosen.filter(
+      (entry) =>
+        entry.transfer !== undefined &&
+        isPending(entry.transfer) &&
+        !(entry.transfer.direction === 'move' && entry.transfer.state === 'running'),
+    ),
     candidates: covered
       ? chosen.filter(
           (entry) => here(entry) && entry.category === 'image' && entry.asset === undefined,
         )
       : [],
     move: chosen.filter(canMoveOne),
+    rename: chosen.filter(
+      (entry) =>
+        folder?.state === 'found' &&
+        here(entry) &&
+        entry.relative !== undefined &&
+        entry.transfer?.state !== 'running',
+    ),
     bin: chosen.filter((entry) => here(entry) && entry.relative !== undefined),
   }
   const batchBusy =
-    send.isPending || markChosen.isPending || moveChosen.isPending || binChosen.isPending
+    send.isPending ||
+    fetchChosen.isPending ||
+    stopChosen.isPending ||
+    markChosen.isPending ||
+    moveChosen.isPending ||
+    binChosen.isPending
 
   // What goes out of the window with a file pressed (v0.202): every file
   // chosen with it that is on the disk, or the file alone.
@@ -942,9 +1090,14 @@ export function FilesTab({ work }: Props) {
             fetching={files.isFetching}
             onRefresh={() => void files.refetch()}
           />
-          {!empty &&
-            (chosen.length > 0 ? (
-              <div className="w-full" onKeyDown={onChoiceKeys}>
+          {!empty && (
+            <div
+              ref={arranging}
+              className={cn('w-full', choosing && 'flex items-center')}
+              onKeyDown={choosing ? onChoiceKeys : undefined}
+              style={choosing ? { minHeight: arrangingHeight } : undefined}
+            >
+              {choosing ? (
                 <SelectionBar
                   chosen={chosen}
                   shown={shown.length}
@@ -964,24 +1117,32 @@ export function FilesTab({ work }: Props) {
                   onFree={() =>
                     send.mutate({ sent: batch.free, free: true }, { onSuccess: clearChoice })
                   }
+                  onFetch={() => fetchChosen.mutate(batch.fetch)}
+                  onStop={() => stopChosen.mutate(batch.stop)}
                   onCandidates={() => markChosen.mutate(batch.candidates)}
                   onMove={() => setMoving(true)}
+                  onRename={() => setRenamingChosen(true)}
                   onBin={() => setBinningChosen(true)}
                 />
-              </div>
-            ) : (
-              <FilesToolbar
-                look={look}
-                onChange={arrangeAs}
-                counts={counts}
-                query={query}
-                onQuery={(next) => setSearched({ work: work.id, query: next })}
-              />
-            ))}
+              ) : (
+                <FilesToolbar
+                  look={look}
+                  onChange={arrangeAs}
+                  counts={counts}
+                  query={query}
+                  onQuery={(next) => setSearched({ work: work.id, query: next })}
+                />
+              )}
+            </div>
+          )}
         </div>
       }
     >
-      <Scroll label={t('card.tab.files')} contentClassName="flex flex-col gap-3">
+      <Scroll
+        label={t('card.tab.files')}
+        contentClassName="flex flex-col gap-3"
+        viewportRef={scrollRegion}
+      >
         {files.isPending ? (
           <Skeleton className="h-32 w-full" />
         ) : files.isError ? (
@@ -1001,7 +1162,7 @@ export function FilesTab({ work }: Props) {
               : t('files.noneNamed', { query: query.trim() })}
           </Said>
         ) : (
-          <div onKeyDown={onChoiceKeys}>
+          <div ref={filesRegion} onKeyDown={onChoiceKeys} onKeyUp={onWalkUp}>
             <FileEntries
               groups={groups}
               selected={picked.keys}
@@ -1050,6 +1211,16 @@ export function FilesTab({ work }: Props) {
 
       <DuplicatesDialog workId={work.id} open={doubling} onOpenChange={setDoubling} />
       <NamingDialog workId={work.id} open={naming} onOpenChange={setNaming} />
+      {band}
+      <RenameChosen
+        workId={work.id}
+        title={work.title}
+        files={batch.rename}
+        held={heldNames(entries)}
+        open={renamingChosen}
+        onOpenChange={setRenamingChosen}
+        onRenamed={clearChoice}
+      />
       {twinDialog}
 
       <Viewer
@@ -1222,6 +1393,10 @@ interface Picked {
   work: string
   keys: ReadonlySet<string>
   anchor: string | null
+  /** The files chosen before Shift and the arrows began a run (v0.263): the
+   *  run is drawn over them again at each step, so it shrinks as well as
+   *  grows. Any other choosing forgets it. */
+  base?: ReadonlySet<string>
 }
 
 /** No file chosen. */

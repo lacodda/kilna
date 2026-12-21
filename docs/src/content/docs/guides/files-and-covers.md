@@ -220,12 +220,33 @@ last one chosen to this one. **Ctrl+A** chooses every file the tab shows, on
 any keyboard layout; **Esc** lets them go. A file a filter hides is not acted
 on, chosen or not.
 
+The same choosing works in every layout - large icons, tiles, the list and
+the table (v0.263):
+
+- **The keyboard.** The arrows walk the files: up and down in the list and
+  the table, by rows and columns in a grid, past a group's heading as if it
+  were not there; **Home** and **End** reach the ends. **Space** chooses the
+  file the keyboard stands on, or lets it go; **Enter** opens it. **Shift**
+  with the arrows chooses the run walked, and walking back shortens it.
+- **A band.** A press on an empty spot of the files - between the tiles, past
+  the end of a row of the list, under the last file - drawn out is a band:
+  every file it touches is chosen, and with **Ctrl** or **Shift** held,
+  besides those chosen already. The region scrolls while the pointer stands
+  at its edge, and the band grows with it. A press on a tile carries the
+  file, as before.
+
 While files are chosen, a bar stands where the arranging was: how many and
 what they take, and what can be done to them. A gesture that fits only some
-of them says how many it takes.
+of them says how many it takes. The bar is one row and keeps the room the
+arranging took, so the files do not move when the first is chosen; in a
+narrow card the gestures that do not fit are under **More**, in their order.
 
 - **To the cloud** and **Free the disk** - as a file's menu does it, for each
   file it fits.
+- **Bring back** - the files only the cloud holds come back to their places
+  (v0.263). **Stop** - the files on their way to the cloud or back stay where
+  they are; a move in the cloud that has begun is a moment's work and is not
+  stopped.
 - **Cover candidates** - the pictures of the folder nothing records yet are
   recorded as candidates for the cover, where they lie. **Undo** lets the
   records go and leaves the files.
@@ -234,6 +255,15 @@ of them says how many it takes.
   of them follows, and so does the choice of the finished file. **Undo**
   moves them all back. A file the cloud holds takes its copy there along
   (v0.257): see [a file moved, followed in the cloud](#a-file-moved-followed-in-the-cloud).
+- **Rename…** - the files take a name and a number, in the order the tab
+  shows them, padded so they sort as they count: `Harbour 01.png`,
+  `Harbour 02.mov`. A single file takes the name alone. Each keeps its ending
+  and its folder; the name offered first is the work's title. The dialog
+  shows each file as it is called and as it would be, and a name another
+  file of the folder has holds the rename back until it is changed. One
+  **Undo** gives every name back. Naming by the space's template is the
+  other way, from the tab's own button. See
+  [ADR 0158](https://github.com/lacodda/kilna/blob/main/docs/adr/0158-files-are-chosen-the-same-way-in-every-layout.md).
 - **To the recycle bin** - after asking, as for one file.
 
 ## Duplicates

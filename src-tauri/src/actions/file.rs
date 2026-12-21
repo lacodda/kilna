@@ -228,6 +228,42 @@ pub fn rename_by_template(
     work_id: &str,
     plan: &[crate::naming::plan::Renaming],
 ) -> Result<usize> {
+    let (title, cloud) = checked_plan(conn, work_id, plan)?;
+    if plan.is_empty() {
+        return Ok(0);
+    }
+    gesture(conn, "file.renameAll", |act| {
+        renamed_as_planned(act, work_id, title, &cloud, plan)
+    })
+}
+
+/// Name files chosen together in the Files tab (v0.263, wish 10057), each
+/// in the folder it lies in, as the dialog showed them: checked as
+/// [`rename_by_template`] checks its plan, and undone the same way, but
+/// a gesture of its own - the history says what was done, and naming by the
+/// template it was not.
+pub fn rename_chosen(
+    conn: &Connection,
+    work_id: &str,
+    plan: &[crate::naming::plan::Renaming],
+) -> Result<usize> {
+    let (title, cloud) = checked_plan(conn, work_id, plan)?;
+    if plan.is_empty() {
+        return Ok(0);
+    }
+    gesture(conn, "file.renameChosen", |act| {
+        renamed_as_planned(act, work_id, title, &cloud, plan)
+    })
+}
+
+/// Every file of a rename plan checked before one is touched, as
+/// [`rename_by_template`] says; answers with the work's title, which the
+/// gesture names, and what the space's cloud follows.
+fn checked_plan(
+    conn: &Connection,
+    work_id: &str,
+    plan: &[crate::naming::plan::Renaming],
+) -> Result<(String, Followed)> {
     let work = crate::work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
     let config = crate::profile::config_for(conn, &work.profile_id)?;
     let located = folder::locate(conn, &config, &work)?;
@@ -253,37 +289,46 @@ pub fn rename_by_template(
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_default();
         folder::renamed(from, &name)?;
-        if to.exists() || !names.insert(one.to.to_lowercase()) {
+        // The same file under another case is this file, not one in the way.
+        let itself = one.to.to_lowercase() == one.from.to_lowercase();
+        if (to.exists() && !itself) || !names.insert(one.to.to_lowercase()) {
             return Err(Error::refused("folder.nameTaken").param("name", name));
         }
         cloud.hindrance(conn, from, to)?;
     }
-    if plan.is_empty() {
-        return Ok(0);
+    Ok((work.title, cloud))
+}
+
+/// A checked plan carried out inside its gesture: the rows first, the
+/// cloud's copies told, and the disk last.
+fn renamed_as_planned(
+    act: &super::Act<'_>,
+    work_id: &str,
+    title: String,
+    cloud: &Followed,
+    plan: &[crate::naming::plan::Renaming],
+) -> Result<usize> {
+    act.param("workId", work_id);
+    act.param("title", title);
+    act.param("count", plan.len());
+    let mut renamed = Vec::new();
+    for one in plan {
+        let repointed =
+            asset::repoint_file_recorded(act, Path::new(&one.from), Path::new(&one.to))?;
+        renamed.push(Renamed {
+            from: one.from.clone(),
+            to: one.to.clone(),
+            repointed,
+        });
     }
-    gesture(conn, "file.renameAll", |act| {
-        act.param("workId", work_id);
-        act.param("title", work.title.clone());
-        act.param("count", plan.len());
-        let mut renamed = Vec::new();
-        for one in plan {
-            let repointed =
-                asset::repoint_file_recorded(act, Path::new(&one.from), Path::new(&one.to))?;
-            renamed.push(Renamed {
-                from: one.from.clone(),
-                to: one.to.clone(),
-                repointed,
-            });
-        }
-        act.json("renamed", &renamed)?;
-        let moves: Vec<(&str, &str)> = renamed
-            .iter()
-            .map(|one| (one.from.as_str(), one.to.as_str()))
-            .collect();
-        cloud.follow(act, &moves)?;
-        rename_each(&moves)?;
-        Ok(renamed.len())
-    })
+    act.json("renamed", &renamed)?;
+    let moves: Vec<(&str, &str)> = renamed
+        .iter()
+        .map(|one| (one.from.as_str(), one.to.as_str()))
+        .collect();
+    cloud.follow(act, &moves)?;
+    rename_each(&moves)?;
+    Ok(renamed.len())
 }
 
 /// Move files of a work's folder into a folder inside it (v0.201, task

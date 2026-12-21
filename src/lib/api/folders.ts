@@ -110,6 +110,10 @@ export const renamePlan = (workId: string) => invoke<Renaming[]>('rename_plan', 
     renamed, when the folder no longer bears the plan. */
 export const renameByTemplate = (workId: string, plan: Renaming[]) =>
   invoke<number>('rename_by_template', { workId, plan })
+/** Rename files chosen together as the dialog showed them (v0.263): one
+    gesture, one undo, refused whole when a name is taken. */
+export const renameChosen = (workId: string, plan: Renaming[]) =>
+  invoke<number>('rename_chosen', { workId, plan })
 /** What a naming calls an example file, while its template is typed. */
 export const nameExample = (naming: Naming, file: ExampleFile) =>
   invoke<NameExample>('name_example', { naming, file })

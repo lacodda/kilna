@@ -164,6 +164,7 @@ const PAST_THE_LOG: &[&str] = &[
     "file.rename",
     "file.merge",
     "file.renameAll",
+    "file.renameChosen",
     "file.moveAll",
     "asset.markCandidates",
 ];

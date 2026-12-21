@@ -1430,6 +1430,189 @@ describe('files chosen together (v0.201)', () => {
   })
 })
 
+describe('choosing by the keyboard, a band, and more gestures for the files chosen (v0.263)', () => {
+  const boxOf = (name: string) =>
+    screen.getByRole('checkbox', { name: en.files.select.one.replace('{{name}}', name) })
+  const bar = () => screen.getByRole('toolbar', { name: en.files.select.bar })
+  const opener = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) })
+  const held = (relative: string, standing: CloudStanding): CloudMark => ({
+    path: `${FOLDER}\\${relative.replaceAll('/', '\\')}`,
+    relative,
+    size: 1024,
+    standing,
+  })
+
+  async function openList(
+    more: Parameters<typeof mockBackend>[0] = {},
+    names = ['a.png', 'b.png', 'c.md', 'd.md'],
+  ) {
+    folder = FOUND
+    files = names.map((name) => onDisk(name))
+    backend = mockBackend({ ...answers(), work_cloud: () => ({ on: true, marks: [] }), ...more })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText(names[names.length - 1]!)
+    await settled(client)
+    fireEvent.click(screen.getByRole('radio', { name: en.files.view.list }))
+    return client
+  }
+
+  it('walks the files by the arrows, chooses by Space, and runs by Shift', async () => {
+    await openList()
+    opener('a.png').focus()
+
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown', code: 'ArrowDown' })
+    expect(document.activeElement).toBe(opener('b.png'))
+    // Walking chooses nothing; Space chooses the file stood on, and opens
+    // nothing, let go or not.
+    expect(screen.queryByRole('toolbar', { name: en.files.select.bar })).toBeNull()
+    fireEvent.keyDown(document.activeElement!, { key: ' ', code: 'Space' })
+    fireEvent.keyUp(document.activeElement!, { key: ' ', code: 'Space' })
+    expect(boxOf('b.png')).toBeChecked()
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    // Shift and the arrows: the run from b.png grows, and shrinks back.
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown', shiftKey: true })
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown', shiftKey: true })
+    for (const name of ['b.png', 'c.md', 'd.md']) expect(boxOf(name)).toBeChecked()
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp', shiftKey: true })
+    expect(boxOf('d.md')).not.toBeChecked()
+    expect(boxOf('c.md')).toBeChecked()
+    expect(document.activeElement).toBe(opener('c.md'))
+
+    // Home and End reach the ends; past them nothing moves.
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' })
+    expect(document.activeElement).toBe(opener('a.png'))
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(opener('a.png'))
+    expect(boxOf('a.png')).not.toBeChecked()
+  })
+
+  it('chooses what a band drawn from an empty spot touches', async () => {
+    await openList()
+    const region = screen.getByLabelText(en.card.tab.files)
+    const rows = ['a.png', 'b.png', 'c.md', 'd.md'].map((name) =>
+      opener(name).closest<HTMLElement>('[data-file-key]'),
+    )
+    // The rows as the screen would stand them, 30 pixels apart.
+    rows.forEach((row, at) => {
+      row!.getBoundingClientRect = () =>
+        ({
+          left: 0,
+          right: 400,
+          top: at * 30,
+          bottom: at * 30 + 28,
+          width: 400,
+          height: 28,
+        }) as DOMRect
+    })
+    const empty =
+      region.querySelector<HTMLElement>('[data-file-key]')!.parentElement!.parentElement!
+    fireEvent.pointerDown(empty, { button: 0, pointerId: 1, clientX: 450, clientY: 20 })
+    fireEvent.pointerMove(window, { pointerId: 1, clientX: 300, clientY: 70 })
+    expect(document.querySelector('[data-choice-band]')).not.toBeNull()
+    for (const name of ['a.png', 'b.png', 'c.md']) expect(boxOf(name)).toBeChecked()
+    expect(boxOf('d.md')).not.toBeChecked()
+    fireEvent.pointerUp(window, { pointerId: 1, clientX: 300, clientY: 70 })
+    expect(document.querySelector('[data-choice-band]')).toBeNull()
+    expect(boxOf('a.png')).toBeChecked()
+  })
+
+  it('brings back from the cloud and stops on their way the files chosen', async () => {
+    folder = FOUND
+    files = [onDisk('a.png'), onDisk('c.md')]
+    backend = mockBackend({
+      ...answers(),
+      work_cloud: () => ({
+        on: true,
+        marks: [held('ghost.png', 'onlyThere'), held('far.png', 'onlyThere')],
+      }),
+      cloud_transfers: () => [
+        {
+          id: 't-1',
+          written: 'songs/Harbour lights/c.md',
+          direction: 'up',
+          free: false,
+          size: 1024,
+          state: 'waiting',
+          path: `${FOLDER}\\c.md`,
+        },
+      ],
+      cloud_fetch: () => ({ count: 2, bytes: 2048, skipped: [] }),
+      cloud_cancel: () => null,
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('c.md')
+    await settled(client)
+    fireEvent.click(screen.getByRole('radio', { name: en.files.view.list }))
+
+    for (const name of ['ghost.png', 'far.png', 'c.md']) fireEvent.click(boxOf(name))
+    fireEvent.click(
+      within(bar()).getByRole('button', {
+        name: en.files.select.some
+          .replace('{{action}}', en.files.select.stop)
+          .replace('{{count}}', '1'),
+      }),
+    )
+    await waitFor(() => expect(backend.argsOf('cloud_cancel')).toEqual([{ id: 't-1' }]))
+
+    for (const name of ['ghost.png', 'far.png']) fireEvent.click(boxOf(name))
+    fireEvent.click(within(bar()).getByRole('button', { name: en.files.select.fetch }))
+    await waitFor(() =>
+      expect(backend.argsOf('cloud_fetch')).toEqual([
+        { paths: [`${FOLDER}\\far.png`, `${FOLDER}\\ghost.png`], language: 'en' },
+      ]),
+    )
+  })
+
+  it('renames the files chosen by a name and a number, and says a name taken', async () => {
+    await openList({ rename_chosen: () => 2 }, ['a.png', 'b.png', 'c.md', 'Take 2.md'])
+    for (const name of ['a.png', 'c.md']) fireEvent.click(boxOf(name))
+    fireEvent.click(within(bar()).getByRole('button', { name: en.files.select.rename }))
+    const asked = await screen.findByRole('dialog')
+    const name = within(asked).getByRole('textbox', { name: en.files.rename.name })
+
+    // A name another file of the folder has holds the rename back.
+    fireEvent.change(name, { target: { value: 'Take' } })
+    expect(within(asked).getByRole('alert')).toHaveTextContent(
+      en.files.rename.taken_one.replace('{{count}}', '1'),
+    )
+    const go = () =>
+      within(asked).getByRole('button', {
+        name: en.files.rename.confirm_other.replace('{{count}}', '2'),
+      })
+    expect(go()).toBeDisabled()
+
+    fireEvent.change(name, { target: { value: 'Shot' } })
+    expect(within(asked).getByText('Shot 1.png')).toBeVisible()
+    expect(within(asked).getByText('Shot 2.md')).toBeVisible()
+    fireEvent.click(go())
+    await waitFor(() =>
+      expect(backend.argsOf('rename_chosen')).toEqual([
+        {
+          workId: IDS.video,
+          plan: [
+            {
+              from: `${FOLDER}\\a.png`,
+              to: `${FOLDER}\\Shot 1.png`,
+              from_relative: 'a.png',
+              to_relative: 'Shot 1.png',
+            },
+            {
+              from: `${FOLDER}\\c.md`,
+              to: `${FOLDER}\\Shot 2.md`,
+              from_relative: 'c.md',
+              to_relative: 'Shot 2.md',
+            },
+          ],
+        },
+      ]),
+    )
+    await waitFor(() =>
+      expect(screen.queryByRole('toolbar', { name: en.files.select.bar })).toBeNull(),
+    )
+  })
+})
+
 describe('finding a file by its name (v0.202)', () => {
   it('shows the files whose name or folder has the words, and says when none has', async () => {
     folder = FOUND

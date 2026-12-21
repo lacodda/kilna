@@ -336,6 +336,7 @@ pub fn reversible(kind: &str) -> bool {
             | "asset.relink"
             | "file.rename"
             | "file.renameAll"
+            | "file.renameChosen"
             | "file.moveAll"
             | "asset.markCandidates"
             | "media.move"
@@ -1016,7 +1017,7 @@ pub(crate) fn reverse(
         }
         // Files named by the template get the names they had, and their
         // rows follow them back.
-        "file.renameAll" | "file.moveAll" => {
+        "file.renameAll" | "file.renameChosen" | "file.moveAll" => {
             let renamed: Vec<crate::actions::file::Renamed> = from_params(params, "renamed")?;
             apply(conn, |tx| {
                 crate::actions::file::rename_all_back(tx, entry.profile_id.as_deref(), &renamed)

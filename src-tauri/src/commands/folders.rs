@@ -460,6 +460,17 @@ pub fn rename_by_template(
     crate::actions::file::rename_by_template(&state.conn(), &work_id, &plan)
 }
 
+/// Rename files chosen together, as the dialog showed them (v0.263): one
+/// gesture, one undo.
+#[tauri::command]
+pub fn rename_chosen(
+    state: State<'_, AppState>,
+    work_id: String,
+    plan: Vec<crate::naming::plan::Renaming>,
+) -> Result<usize> {
+    crate::actions::file::rename_chosen(&state.conn(), &work_id, &plan)
+}
+
 /// How a space keeps its files when it has not said (v0.191): what the
 /// settings show before the space's own way is written.
 #[tauri::command]

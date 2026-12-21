@@ -362,6 +362,8 @@ function EntryTile({
       menu={menu}
       render={
         <li
+          data-file-key={entry.key}
+          data-file-tile
           className={cn(
             'group relative overflow-hidden ring-in rounded-md border bg-raise',
             missing || ghost ? 'border-dashed border-line-2' : 'border-line',
@@ -381,6 +383,7 @@ function EntryTile({
         )}
         title={openLabel(entry)}
         aria-label={openLabel(entry)}
+        data-file-open
         onClick={(event) => press(entry, event, onOpen, onSelect)}
         onPointerDown={
           onPress !== undefined && !missing && !ghost ? (event) => onPress(entry, event) : undefined
@@ -510,6 +513,7 @@ function EntryRow({
       menu={menu}
       render={
         <li
+          data-file-key={entry.key}
           className={cn(
             'group flex min-w-0 items-center gap-2 rounded-md px-1.5 py-0.5 hover:bg-soft',
             playing === entry.path && PLAYING,
@@ -543,6 +547,7 @@ function EntryRow({
         variant="link"
         className="min-w-0 justify-start truncate text-sm text-text"
         title={openLabel(entry)}
+        data-file-open
         onClick={(event) => press(entry, event, onOpen, onSelect)}
         onPointerDown={pressOf(entry, onPress)}
       >
@@ -706,6 +711,7 @@ function EntryTable({
                 menu={menu}
                 render={
                   <TableRow
+                    data-file-key={entry.key}
                     className={cn('group', selected?.has(entry.key) === true && CHOSEN)}
                     selected={playing === entry.path}
                   />
@@ -741,6 +747,7 @@ function EntryTable({
                       variant="link"
                       className="min-w-0 justify-start truncate text-sm text-text"
                       title={openLabel(entry)}
+                      data-file-open
                       onClick={(event) => press(entry, event, onOpen, onSelect)}
                       onPointerDown={pressOf(entry, onPress)}
                     >
