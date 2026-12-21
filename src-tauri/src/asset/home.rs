@@ -633,10 +633,10 @@ fn finish_journal(conn: &Connection, media: &Path) -> Result<()> {
 
 /// Move every file of a thing that lies at the top of `media/` into its
 /// folder (v0.258): the files kilna kept before. A batch at a time: each
-/// move written in the journal, made, and the rows naming the batch's files
-/// - every row naming one, a cloned work's too - pointed at them in one
-/// unit. A file that is not there, and a picture of a text, stay as they
-/// are; run again, it moves nothing more.
+/// move written in the journal, made, and every row naming one of the
+/// batch's files, a cloned work's too, pointed at it in one unit. A file
+/// that is not there, and a picture of a text, stay as they are; run again,
+/// it moves nothing more.
 pub fn settle(conn: &Connection, media: &Path) -> Result<Settled> {
     finish_journal(conn, media)?;
     let mut cards = Cards::default();
@@ -1297,6 +1297,38 @@ mod tests {
             Path::new(WORKS).join("song"),
             "a work's folder stands under its kind"
         );
+    }
+
+    /// A card's last picture deleted takes its folder, and the folders above
+    /// it left empty, along: in a space on disk, as the window's is.
+    #[test]
+    fn deleting_a_things_last_file_takes_its_folder_along() {
+        let (conn, profile_id, dir) = fixtures::workspace_on_disk();
+        let media = crate::state::media_dir_of(&conn).unwrap();
+        let mara = note(&conn, &profile_id, "character", "Mara");
+        let picture = |name: &str| {
+            asset::attach(
+                &conn,
+                &profile_id,
+                &media,
+                &a_file(dir.path(), name),
+                NewAsset {
+                    note_id: Some(mara.clone()),
+                    ..NewAsset::default()
+                },
+            )
+            .unwrap()
+        };
+        let first = picture("portrait.png");
+        let second = picture("profile.png");
+        let folder = at(&media, "cards/character/Mara");
+
+        asset::delete(&conn, &first.id).unwrap();
+        assert!(folder.is_dir(), "a folder still holding a file stays");
+        asset::delete(&conn, &second.id).unwrap();
+        assert!(!folder.exists());
+        assert!(!media.join(CARDS).exists());
+        assert!(media.is_dir());
     }
 
     /// A file's going takes away the folders it leaves empty, up to the
