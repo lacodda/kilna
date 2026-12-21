@@ -207,7 +207,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(
-            tables, 52,
+            tables, 54,
             "nine core tables, three for the assistant, the trash, two for the focus board, \
              three for the day two workspaces meet (device, tombstone, field_clock), the operations log, \
              the link between works, the scene, what a scene is about, the frames drawn for it, \
@@ -226,6 +226,7 @@ mod tests {
              the name a gesture gives itself (0073), the takes a plugin offered (0074) \
              and the tags the owner set aside for no dictionary (0076), the playlists and the releases in them (0079), \
              what was read of the channel's playlists (0080), \
+             the pictures kept as they are and the originals held for the ones written as WebP (0082), \
              and what each plugin has been set to - the assistant's settings are the \
              application's since spaces (0050)"
         );
