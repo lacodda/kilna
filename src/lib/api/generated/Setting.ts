@@ -28,4 +28,4 @@ default?: JsonValue,
  * machine beside the plugins, never in the space's database nor in what
  * the space exports, and shown in the window only as set or not.
  */
-secret?: boolean, } & ({ "type": "text" } | { "type": "number", min?: number, max?: number, step?: number, } | { "type": "boolean" } | { "type": "choice", options: Array<SettingOption>, });
+secret?: boolean, } & ({ "type": "text" } | { "type": "number", min?: number, max?: number, step?: number, } | { "type": "boolean" } | { "type": "choice", options: Array<SettingOption>, } | { "type": "file", extensions?: Array<string>, } | { "type": "folder" });

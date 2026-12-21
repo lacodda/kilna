@@ -8,6 +8,9 @@ import { renderApp, settled } from '@/test/render'
 import { answersFor, NOW, studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
+const dialog = vi.hoisted(() => ({ open: vi.fn<(options: unknown) => Promise<unknown>>() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: dialog.open }))
+
 /*
  * The plugins' section of Settings (v0.108): what is installed, whether it can
  * run, where its commands stand, and its settings, drawn from what its manifest
@@ -81,6 +84,22 @@ const CUTTER: Plugin = {
         type: 'text',
         default: '',
         secret: true,
+      },
+      {
+        key: 'client',
+        label: 'OAuth client',
+        labels: {},
+        descriptions: {},
+        type: 'file',
+        extensions: ['json'],
+        default: '',
+      },
+      {
+        key: 'tools',
+        label: 'Tools folder',
+        labels: {},
+        descriptions: {},
+        type: 'folder',
       },
     ],
   },
@@ -327,6 +346,54 @@ describe('the plugins in Settings', () => {
 
     expect(backend.argsOf('set_plugin_setting')).toEqual([
       { executable: CUTTER.executable, key: 'crf', value: null },
+    ])
+  })
+
+  it('chooses a file in the system’s dialog, offering the endings the plugin reads', async () => {
+    dialog.open.mockResolvedValueOnce('C:/keys/client_secret.json')
+    const { client, main } = await open()
+    const cutter = within(block(main, CUTTER.executable))
+    expect(cutter.getByRole('textbox', { name: 'OAuth client' })).toHaveAttribute(
+      'placeholder',
+      en.plugins.path.noFile,
+    )
+
+    const group = cutter.getByRole('group', { name: 'OAuth client' })
+    fireEvent.click(within(group).getByRole('button', { name: en.plugins.path.choose }))
+    await settled(client)
+
+    expect(dialog.open).toHaveBeenCalledWith(
+      expect.objectContaining({
+        directory: false,
+        filters: [{ name: 'OAuth client', extensions: ['json'] }],
+      }),
+    )
+    expect(backend.argsOf('set_plugin_setting')).toEqual([
+      { executable: CUTTER.executable, key: 'client', value: 'C:/keys/client_secret.json' },
+    ])
+  })
+
+  it('chooses a folder, and a path written by hand is saved on leaving', async () => {
+    dialog.open.mockResolvedValueOnce(null)
+    const { client, main } = await open()
+    const group = within(
+      within(block(main, CUTTER.executable)).getByRole('group', { name: 'Tools folder' }),
+    )
+
+    fireEvent.click(group.getByRole('button', { name: en.plugins.path.choose }))
+    await settled(client)
+    expect(dialog.open).toHaveBeenCalledWith(
+      expect.objectContaining({ directory: true, filters: undefined }),
+    )
+    expect(backend.argsOf('set_plugin_setting')).toEqual([])
+
+    const box = group.getByRole('textbox', { name: 'Tools folder' })
+    expect(box).toHaveAttribute('placeholder', en.plugins.path.noFolder)
+    fireEvent.change(box, { target: { value: 'D:/MEGAcmd' } })
+    fireEvent.blur(box)
+    await settled(client)
+    expect(backend.argsOf('set_plugin_setting')).toEqual([
+      { executable: CUTTER.executable, key: 'tools', value: 'D:/MEGAcmd' },
     ])
   })
 

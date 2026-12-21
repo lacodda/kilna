@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { open } from '@tauri-apps/plugin-dialog'
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
 import { sayReason } from '@/lib/errors'
 import { setPluginEnabled, setPluginSetting } from '@/lib/api/plugins'
@@ -359,6 +360,20 @@ function SettingControl({
           />
         </FieldGroup>
       )
+    case 'file':
+    case 'folder':
+      return (
+        <PathSetting
+          key={String(value)}
+          label={label}
+          help={hint}
+          stored={typeof value === 'string' ? value : ''}
+          folder={setting.type === 'folder'}
+          extensions={setting.type === 'file' ? (setting.extensions ?? []) : []}
+          busy={busy}
+          onSettle={onSettle}
+        />
+      )
     case 'text':
       return (
         <TextSetting
@@ -447,5 +462,78 @@ function TextSetting({
         }}
       />
     </Field>
+  )
+}
+
+/** A path on this machine (v0.257, wish 10365): chosen in the system's
+ *  dialog - a file's offering the endings its plugin reads - or written by
+ *  hand, saved on leaving or on Enter. A path the dialog answers with is
+ *  saved at once: the choice is the gesture. */
+function PathSetting({
+  label,
+  help,
+  stored,
+  folder,
+  extensions,
+  busy,
+  onSettle,
+}: {
+  label: string
+  help: ReactNode
+  stored: string
+  folder: boolean
+  extensions: string[]
+  busy: boolean
+  onSettle: (next: string) => void
+}) {
+  const { t } = useTranslation()
+  const [draft, setDraft] = useState(stored)
+  const settle = () => {
+    if (draft !== stored) onSettle(draft)
+  }
+  const choose = async () => {
+    try {
+      const chosen = await open({
+        directory: folder,
+        title: label,
+        defaultPath: draft.trim() === '' ? undefined : draft.trim(),
+        filters: folder || extensions.length === 0 ? undefined : [{ name: label, extensions }],
+      })
+      if (typeof chosen !== 'string') return
+      setDraft(chosen)
+      if (chosen !== stored) onSettle(chosen)
+    } catch (cause) {
+      say.failed(cause)
+    }
+  }
+
+  return (
+    <FieldGroup label={label} help={help}>
+      <div className="flex min-w-0 items-center gap-2">
+        <Input
+          aria-label={label}
+          className="min-w-0 flex-1 font-mono text-xs"
+          spellCheck={false}
+          placeholder={folder ? t('plugins.path.noFolder') : t('plugins.path.noFile')}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={settle}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') settle()
+            if (event.key === 'Escape') setDraft(stored)
+          }}
+        />
+        <Button
+          size="sm"
+          className="shrink-0"
+          disabled={busy}
+          onClick={() => {
+            void choose()
+          }}
+        >
+          {t('plugins.path.choose')}
+        </Button>
+      </div>
+    </FieldGroup>
   )
 }

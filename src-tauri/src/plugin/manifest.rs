@@ -136,6 +136,15 @@ impl Manifest {
                     Reason::of("plugins.why.emptyChoice").param("setting", setting.key.as_str()),
                 );
             }
+            if let Control::File { extensions } = &setting.control
+                && let Some(ending) = extensions.iter().find(|ending| !is_ending(ending))
+            {
+                return Some(
+                    Reason::of("plugins.why.badEnding")
+                        .param("setting", setting.key.as_str())
+                        .param("ending", ending.as_str()),
+                );
+            }
             if let Some(default) = &setting.default
                 && !setting.accepts(default)
             {
@@ -223,8 +232,23 @@ impl Setting {
             Control::Choice { options } => value
                 .as_str()
                 .is_some_and(|chosen| options.iter().any(|option| option.value == chosen)),
+            // A path as the person chose it or wrote it: whether it is there,
+            // and of the ending asked for, is the plugin's to say - a path
+            // refused here would be a setting that silently stops being read.
+            Control::File { .. } | Control::Folder => value.is_string(),
         }
     }
+}
+
+/// Whether `ending` is one a file's name can end in, without its dot:
+/// `json`, `tar.gz` - nothing empty, no step, no wildcard.
+fn is_ending(ending: &str) -> bool {
+    !ending.is_empty()
+        && !ending.starts_with('.')
+        && !ending.ends_with('.')
+        && !ending
+            .chars()
+            .any(|c| matches!(c, '/' | '\\' | '*' | '?' | ':' | ';' | ' ') || c.is_control())
 }
 
 /// Whether `number` is a whole count of `step`s from `base`: 18.5 is no value
@@ -261,6 +285,18 @@ pub enum Control {
     Boolean,
     /// One of a list.
     Choice { options: Vec<SettingOption> },
+    /// A file on this machine (v0.257, wish 10365): its whole path, chosen
+    /// in the system's dialog or written by hand. `extensions` are the
+    /// endings the dialog offers, without the dot - `["json"]`; none offers
+    /// every file.
+    File {
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(as = "Option<Vec<String>>", optional)]
+        extensions: Vec<String>,
+    },
+    /// A folder on this machine (v0.257): its whole path, chosen in the
+    /// system's dialog or written by hand.
+    Folder,
 }
 
 /// One answer a `choice` setting offers.
@@ -501,7 +537,10 @@ mod tests {
                     {"key": "gain", "label": "Gain", "type": "number", "min": -3, "step": 0.5},
                     {"key": "hand", "label": "Hand", "type": "boolean", "default": true},
                     {"key": "preset", "label": "Preset", "type": "choice",
-                     "options": [{"value": "fast", "label": "Fast"}, {"value": "slow", "label": "Slow"}]}
+                     "options": [{"value": "fast", "label": "Fast"}, {"value": "slow", "label": "Slow"}]},
+                    {"key": "client", "label": "Client", "type": "file", "extensions": ["json"]},
+                    {"key": "any", "label": "Any file", "type": "file"},
+                    {"key": "tools", "label": "Tools", "type": "folder", "default": ""}
                 ]
             }"#,
         )
@@ -532,6 +571,36 @@ mod tests {
         assert!(!setting("hand").accepts(&json!("yes")));
         assert!(setting("preset").accepts(&json!("slow")));
         assert!(!setting("preset").accepts(&json!("medium")));
+        assert!(setting("client").accepts(&json!("C:\\keys\\client.json")));
+        assert!(
+            setting("client").accepts(&json!("C:\\keys\\client.txt")),
+            "the ending is the dialog's offer, not a rule: the plugin says what it reads"
+        );
+        assert!(!setting("client").accepts(&json!(true)));
+        assert!(setting("tools").accepts(&json!("")));
+        assert!(!setting("tools").accepts(&json!(["C:\\tools"])));
+    }
+
+    /// A file and a folder say themselves as they were written, and the
+    /// endings a file offers go with it to the window (v0.257).
+    #[test]
+    fn a_file_names_its_endings_and_a_folder_nothing_more() {
+        let manifest = a_manifest_with_settings();
+        let said = serde_json::to_value(&manifest.settings).unwrap();
+        let of = |key: &str| {
+            said.as_array()
+                .unwrap()
+                .iter()
+                .find(|setting| setting["key"] == key)
+                .unwrap()
+                .clone()
+        };
+
+        assert_eq!(of("client")["type"], "file");
+        assert_eq!(of("client")["extensions"], json!(["json"]));
+        assert_eq!(of("any")["type"], "file");
+        assert!(of("any").get("extensions").is_none(), "none: every file");
+        assert_eq!(of("tools")["type"], "folder");
     }
 
     /// A run reads what was set, or the plugin's default; a key no longer
@@ -604,6 +673,26 @@ mod tests {
                 {"key":"a","label":"A","type":"number","max":5,"default":9}]}"#
             )
             .contains("default")
+        );
+        for ending in ["", ".json", "*.json", "a/b", "json "] {
+            let raw = format!(
+                r#"{{"protocol_version":1,"name":"x","version":"1","settings":[
+                {{"key":"a","label":"A","type":"file","extensions":["png",{}]}}]}}"#,
+                serde_json::to_string(ending).unwrap()
+            );
+            assert!(
+                fault(&raw).contains("ending"),
+                "{ending:?} is no ending a file's name can have"
+            );
+        }
+        assert_eq!(
+            serde_json::from_str::<Manifest>(
+                r#"{"protocol_version":1,"name":"x","version":"1","settings":[
+                {"key":"a","label":"A","type":"file","extensions":["json","tar.gz"]}]}"#
+            )
+            .unwrap()
+            .fault(),
+            None
         );
     }
 

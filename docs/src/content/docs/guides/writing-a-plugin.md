@@ -135,13 +135,23 @@ plugin needs no configuration file and no screen of its own:
         { "value": "slow", "label": "Slow" },
       ],
     },
+    { "key": "client", "type": "file", "label": "OAuth client", "extensions": ["json"] },
+    { "key": "tools", "type": "folder", "label": "Tools folder", "default": "" },
   ],
 }
 ```
 
-- `type` is `text`, `number` (with optional `min`, `max` and `step`), `boolean`
-  or `choice` (with its `options`). An unknown type is a manifest that cannot be
-  read, and the plugin is listed with the reason.
+- `type` is `text`, `number` (with optional `min`, `max` and `step`), `boolean`,
+  `choice` (with its `options`), `file` or `folder` (v0.257). An unknown type is
+  a manifest that cannot be read, and the plugin is listed with the reason.
+- A `file` or a `folder` is a path on the person's machine, handed over as a
+  string: a box to write it in, and **Choose…** beside it, which opens the
+  system's dialog. A file's `extensions` are the endings the dialog offers,
+  without the dot - `["json"]`, `["tar.gz"]`; none offers every file. They are
+  the dialog's offer, not a rule: a path written by hand is handed over as it
+  is, and whether it is there, and of the right kind, is for the plugin to
+  say. A kilna before v0.257 cannot read either type, so a plugin that
+  declares one needs v0.257 or later.
 - `default` is what the plugin does when nothing is set. The form shows it, so
   what is on the screen is what a run does; a plugin may compute it - from a
   file of its own, say - each time it is asked for its manifest.
@@ -167,7 +177,8 @@ every run is handed its value with the other settings. A plugin that would
 rather ask the system's keychain still may.
 
 A manifest at odds with itself - a command or a setting named twice, a choice
-with nothing to choose, a default its setting does not take - leaves the plugin
+with nothing to choose, an ending no file's name can have (empty, with a leading
+dot, a step or a wildcard), a default its setting does not take - leaves the plugin
 listed with what is wrong, and unable to run.
 
 ## Running a command: `run`
