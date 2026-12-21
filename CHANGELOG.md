@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.263.0] - 2026-12-21
+
+### Features
+- Choose by keyboard and band, rename the files chosen
+
 ## [0.262.0] - 2026-12-21
 
 ### Bug Fixes
