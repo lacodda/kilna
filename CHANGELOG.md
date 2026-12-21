@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.257.0] - 2026-12-21
+
+### Documentation
+- Keep the plugin's first release with a move as history
+
+### Features
+- Let a setting be a file or a folder chosen in a dialog
+- Take a file's cloud copy along when the file moves
+
 ## [0.256.1] - 2026-12-21
 
 ### Build
