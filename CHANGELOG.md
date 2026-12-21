@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.256.1] - 2026-12-21
+
+### Build
+- Ship Windows as the setup alone
+
 ## [0.256.0] - 2026-12-21
 
 ### Features
