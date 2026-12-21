@@ -1,8 +1,9 @@
-import { useMemo, type Ref } from 'react'
+import { useMemo, useRef, type Ref } from 'react'
 import type { LineMark, Mark } from '@/components/ui/marked-text'
 import { MarkedText } from '@/components/ui/marked-text'
 import { Markdown } from '@/components/Markdown'
 import { withSections } from '@/features/work/tabs/versions/metrics'
+import { useDrawnText } from '@/lib/drawnText'
 
 /** Where the text being read is: a selection inside it is a selection of the
  *  version, which is what "To the canon" hands on (`ToCanonButton`). */
@@ -36,6 +37,10 @@ interface Props {
  */
 export function ReadingText({ body, markdown, added, marks, metrics, ref }: Props) {
   const lineMarks = useMemo(() => withSections(body, added), [body, added])
+  // A copy out of a text set as typed is its own characters (`drawnText`);
+  // prose the renderer draws is copied as the page has it.
+  const text = useRef<HTMLDivElement>(null)
+  useDrawnText(text, markdown ? null : body)
 
   return (
     // Marked as the text being read, so a selection made in it can be told
@@ -46,7 +51,9 @@ export function ReadingText({ body, markdown, added, marks, metrics, ref }: Prop
           <Markdown body={body} />
         </div>
       ) : (
-        <MarkedText text={body} marks={marks} lineMarks={lineMarks} className={metrics} />
+        <div ref={text}>
+          <MarkedText text={body} marks={marks} lineMarks={lineMarks} className={metrics} />
+        </div>
       )}
     </div>
   )

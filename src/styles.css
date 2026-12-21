@@ -108,6 +108,24 @@ textarea,
 }
 
 /*
+ * What is never selected, inside text that is (v0.265).
+ *
+ * The mirror under a marked textarea is the same text drawn a second time,
+ * with its letters transparent: selected, it put on the clipboard a copy of
+ * the text nobody saw being taken. And of two texts side by side the one the
+ * press did not begin in is held out, so a drag that strays over the column's
+ * edge takes nothing from the neighbour. After the rule above, on purpose:
+ * the same weight, and the later one stands. A textarea keeps its own caret
+ * and selection whatever stands around it.
+ */
+[data-mirror],
+[data-mirror] *,
+.unselectable,
+.unselectable *:not(textarea) {
+  user-select: none;
+}
+
+/*
  * The mark of what a work feels like (FR-02): drawn in its mood's colour,
  * which the mark hands over as `--vibe-color` - the profile's own, picked to
  * read on the dark ground. On a light one the same colour is held to half

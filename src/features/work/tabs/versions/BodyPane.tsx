@@ -207,6 +207,12 @@ export function BodyPane({
     node.focus()
   }
 
+  // Which of the two texts side by side the pointer was last pressed in. A
+  // selection belongs to the column it began in: the other is held out of it
+  // (`.unselectable`), so a drag that strays over the edge takes nothing of
+  // the neighbour (v0.265).
+  const [pressed, setPressed] = useState<'text' | 'against' | null>(null)
+
   const write = () => onReading('edit')
 
   // A phrase of the dictionary, into the text at the caret - or at its end,
@@ -617,10 +623,24 @@ export function BodyPane({
           dictionary stands outside it, scrolling on its own. */}
       <div className="flex min-h-0 min-w-0 flex-1">
         <TextScroll label={label}>
-          <div className="flex min-w-0 flex-1">
-            <div className="flex min-w-0 flex-1 flex-col *:flex-1">{content}</div>
+          <div
+            className="flex min-w-0 flex-1"
+            onMouseDownCapture={(event) => {
+              if (against === null || !(event.target instanceof Element)) return
+              setPressed(event.target.closest('aside') === null ? 'text' : 'against')
+            }}
+          >
+            <div
+              className={cn(
+                'flex min-w-0 flex-1 flex-col *:flex-1',
+                against !== null && pressed === 'against' && 'unselectable',
+              )}
+            >
+              {content}
+            </div>
             {against !== null && (
               <CompareColumn
+                className={cn(pressed === 'text' && 'unselectable')}
                 label={against.label}
                 body={against.body}
                 removed={diff.removed}

@@ -419,4 +419,28 @@ describe('the Versions tab', () => {
       'true',
     )
   })
+
+  it('holds a selection to the column it was begun in, of two texts side by side', async () => {
+    // v0.265: a drag begun in one text and strayed over the edge took the
+    // neighbour's lines along. The column the press was not in is held out.
+    const { client } = renderApp(
+      `/works/${IDS.song}/versions?version=${IDS.lyrics}&compare=${IDS.lyricsFirst}`,
+    )
+    await settled(client)
+    const main = await screen.findByRole('main')
+    const open = await within(main).findByText('[Chorus]')
+    const beside = main.querySelector('aside [data-line]')!
+    const column = (node: Element) => node.closest('.unselectable')
+
+    expect(column(open)).toBeNull()
+    expect(column(beside)).toBeNull()
+
+    fireEvent.mouseDown(beside)
+    expect(column(open)).not.toBeNull()
+    expect(column(beside)).toBeNull()
+
+    fireEvent.mouseDown(open)
+    expect(column(open)).toBeNull()
+    expect(column(beside)).not.toBeNull()
+  })
 })

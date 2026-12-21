@@ -1,10 +1,11 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X } from 'lucide-react'
 import type { LineMark } from '@/components/ui/marked-text'
 import { MarkedText } from '@/components/ui/marked-text'
 import { Button } from '@/components/ui/button'
 import { withSections } from '@/features/work/tabs/versions/metrics'
+import { useDrawnText } from '@/lib/drawnText'
 import { cn } from '@/lib/utils'
 
 interface Props {
@@ -19,6 +20,9 @@ interface Props {
   /** Put it away. Absent where it is not the reader's to put away - the
    *  source a new version is being written from. */
   onClose?: () => void
+  /** What the column adds to its own classes: held out of a selection
+   *  begun in the text beside it. */
+  className?: string
 }
 
 /**
@@ -30,12 +34,24 @@ interface Props {
  * sticks to the top of that scroller, so which version this is and how far
  * the two have moved apart stay in view down a long text.
  */
-export function CompareColumn({ label, body, removed, counts, metrics, onClose }: Props) {
+export function CompareColumn({
+  label,
+  body,
+  removed,
+  counts,
+  metrics,
+  onClose,
+  className,
+}: Props) {
   const { t } = useTranslation()
   const lineMarks = useMemo(() => withSections(body, removed), [body, removed])
+  // A copy out of this column is this version's own characters, wherever
+  // the drag that selected them ended.
+  const text = useRef<HTMLDivElement>(null)
+  useDrawnText(text, body)
 
   return (
-    <aside className="flex min-w-0 flex-1 flex-col border-l border-line">
+    <aside className={cn('flex min-w-0 flex-1 flex-col border-l border-line', className)}>
       <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-raise px-3 py-1 text-xs text-dim">
         <span className="truncate font-medium">{label}</span>
         {counts !== null && (
@@ -61,7 +77,9 @@ export function CompareColumn({ label, body, removed, counts, metrics, onClose }
           </Button>
         )}
       </div>
-      <MarkedText text={body} lineMarks={lineMarks} className={cn(metrics, 'text-dim')} />
+      <div ref={text}>
+        <MarkedText text={body} lineMarks={lineMarks} className={cn(metrics, 'text-dim')} />
+      </div>
     </aside>
   )
 }

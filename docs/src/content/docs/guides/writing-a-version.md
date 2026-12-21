@@ -173,6 +173,14 @@ The comparison is by line rather than by word, because a version here is
 prose — a verse, a scene, a script — and prose is revised by the line; a
 word-level diff of a rewritten verse is confetti.
 
+A selection stays in the column it was begun in: a drag that strays over the
+edge takes nothing of the text beside it, nor of the line above the right
+column. What a copy puts on the clipboard is the version's own characters —
+the lines as they were written, a blank line as a blank line — so a block
+taken from the right column can be pasted into the text on the left as it
+stands. Typing into a version that is not the newest starts the next revision
+from it, and the text and the caret stay where they were while it is saved.
+
 Press **±** again, or the cross on the right column, to stop comparing.
 Opening the version you were comparing with clears it too.
 
