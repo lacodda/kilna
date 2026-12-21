@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.262.0] - 2026-12-21
+
+### Bug Fixes
+- Give the outside-works screen a door in the rail
+
+### Features
+- Show what the cloud holds outside the works' folders
+
 ## [0.261.0] - 2026-12-21
 
 ### Features
