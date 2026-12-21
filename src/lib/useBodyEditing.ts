@@ -75,9 +75,16 @@ export function useBodyEditing({ workId, role, open, onMinted, failure, current 
   const tick = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   // Another version was opened: show its text. The one the session minted
-  // arrives here too, already matching `target`, and is left alone.
+  // arrives here too, already matching `target`, and is left alone - and so
+  // is the one it was minted from, read again while the panel still has it
+  // open: the same version answered twice is not another version, and taking
+  // its text back put the text of a keystroke ago over what was just typed,
+  // with the caret at its end (v0.265).
+  const seen = useRef<string | null>(open?.id ?? null)
   useEffect(() => {
-    if (open == null || open.id === target.current) return
+    if (open == null || open.id === seen.current) return
+    seen.current = open.id
+    if (open.id === target.current) return
     target.current = open.id
     saved.current = open.body
     about.current = aboutOf(open)
@@ -113,11 +120,14 @@ export function useBodyEditing({ workId, role, open, onMinted, failure, current 
       })
       target.current = created.id
       saved.current = body
+      // Known before it is asked for: the panel opens it without a moment of
+      // the version before it standing in its place.
+      client.setQueryData(keys.version(created.id), created)
       session.current = begun(created.id, role, Date.now())
       onMinted(created.id)
       return created.id
     },
-    [workId, role, onMinted, current],
+    [client, workId, role, onMinted, current],
   )
 
   const persist = useCallback(async () => {

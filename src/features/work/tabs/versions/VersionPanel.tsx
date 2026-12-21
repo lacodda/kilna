@@ -129,6 +129,20 @@ export function VersionPanel({ workId }: Props) {
   const versions = useQuery(queries.versions(workId))
   const all = versions.data ?? []
 
+  // A version just written - by typing into the open one, or in the form -
+  // is opened when the list shows it, not when it is made. Opened at once,
+  // it was a choice the list had not heard of, and the panel fell back to
+  // the newest version of the lane until it had: its text stood in the box
+  // for a moment, over what was being typed, and the caret came back at the
+  // end of the text (v0.265). A choice made by hand meanwhile wins.
+  const [made, setMade] = useState<string | null>(null)
+  const arrived = made === null ? undefined : all.find((version) => version.id === made)
+  if (arrived !== undefined) {
+    setMade(null)
+    setPickedRole(arrived.role)
+    setSelectedId(arrived.id)
+  }
+
   // Every score this work has, so the list can put a mark beside the draft it
   // was given to. One request for the whole history rather than one per row,
   // and the Score tab has usually asked for it already - the same key, so the
@@ -251,12 +265,14 @@ export function VersionPanel({ workId }: Props) {
   // on the selection, and once a version is opened it no longer hangs on the
   // link either.
   const show = (id: string) => {
+    setMade(null)
     setPickedRole(lane)
     setSelectedId(id)
   }
 
   // Straight to a version of any lane - the text a review is about.
   const goTo = (version: VersionSummary) => {
+    setMade(null)
     setPickedRole(version.role)
     setSelectedId(version.id)
     setComparedId(null)
@@ -270,7 +286,7 @@ export function VersionPanel({ workId }: Props) {
     workId,
     role: lane,
     open: open.data?.id === openId ? open.data : undefined,
-    onMinted: show,
+    onMinted: setMade,
     failure: t('toast.versionSaveFailed'),
     current: draftLane,
   })
@@ -282,7 +298,7 @@ export function VersionPanel({ workId }: Props) {
     skeleton: skeleton == null ? '' : say(skeleton),
     // The new version shows itself: opened, in the list, read.
     onSaved: (version) => {
-      show(version.id)
+      setMade(version.id)
       setReading('view')
     },
   })
@@ -334,6 +350,7 @@ export function VersionPanel({ workId }: Props) {
   }
 
   const pickLane = (next: string) => {
+    setMade(null)
     setPickedRole(next)
     keepLane(next)
     // Picking a lane by hand ends the link's claim on the panel.

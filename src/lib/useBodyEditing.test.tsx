@@ -190,4 +190,27 @@ describe('text that saves itself', () => {
     await pause()
     expect(backend.calls).toEqual([])
   })
+
+  it('keeps what was typed when the version it was minted from is read again', async () => {
+    // v0.265: the panel still has the older version open while the list
+    // catches up, and a write refreshes it. The same version answered twice
+    // is not another version: its text must not come back over the typing.
+    const { result, rerender } = renderHookWithin(
+      ({ open }: { open: Version }) =>
+        useBodyEditing({ workId: 'w1', role: 'lyrics', open, onMinted: vi.fn(), failure: 'save' }),
+      { open: OPEN },
+    )
+    act(() => result.current.setText('an intro, then the first line'))
+    await pause()
+    rerender({ open: { ...OPEN } })
+
+    expect(result.current.text).toBe('an intro, then the first line')
+    // The next change still goes into the revision that was minted.
+    act(() => result.current.setText('an intro, then the first line, on'))
+    await pause()
+    expect(backend.argsOf('create_version')).toHaveLength(1)
+    expect(backend.argsOf('update_version_body')).toEqual([
+      { id: 'v2', body: 'an intro, then the first line, on' },
+    ])
+  })
 })

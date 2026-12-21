@@ -45,6 +45,15 @@ export function Commentary({ workId, roles, comments, revision, staged, onStage 
   // critique, the analysis (v0.196) - when this revision has one.
   const [keptRole, keepRole] = useKindChoice('versions.commentary', useWorkKind(workId), isString)
 
+  // A revision minted by typing is opened when the list shows it, as the
+  // panel's own text is (`VersionPanel`): picked before that, it was a pick
+  // the list had not heard of, and another review stood in the box meanwhile.
+  const [made, setMade] = useState<string | null>(null)
+  if (made !== null && comments.some((c) => c.id === made)) {
+    setMade(null)
+    setPickedId(made)
+  }
+
   const openId =
     pickedId !== null && comments.some((c) => c.id === pickedId)
       ? pickedId
@@ -62,7 +71,7 @@ export function Commentary({ workId, roles, comments, revision, staged, onStage 
     workId,
     role: comment.data?.role ?? '',
     open: comment.data?.id === openId ? comment.data : undefined,
-    onMinted: setPickedId,
+    onMinted: setMade,
     failure: t('toast.versionSaveFailed'),
     current: false,
   })
@@ -79,6 +88,7 @@ export function Commentary({ workId, roles, comments, revision, staged, onStage 
               aria-label={t('versions.commentary')}
               value={openId ?? undefined}
               onValueChange={(id) => {
+                setMade(null)
                 setPickedId(id)
                 setReading('view')
                 const picked = comments.find((c) => c.id === id)

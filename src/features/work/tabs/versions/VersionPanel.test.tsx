@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, within } from '@testing-library/react'
-import { mockBackend } from '@/test/backend'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import type { NewVersion, Version } from '@/lib/api/types'
+import { mockBackend, type Args } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
 import { keepInSpace } from '@/lib/spaceStore'
@@ -351,5 +352,71 @@ describe('the Versions tab', () => {
     expect(await within(main).findAllByText(en.versions.noCommentary)).not.toHaveLength(0)
     expect(within(main).queryByRole('textbox', { name: en.versions.draftPlaceholder })).toBeNull()
     expect(within(main).queryByRole('button', { name: en.versions.new })).toBeNull()
+  })
+
+  it('keeps the text and the caret while the revision typed into an older version is on its way to the list', async () => {
+    // v0.265, the owner's paste that landed in the wrong place. The older of
+    // two lyrics is opened from the list and typed into; the revision that
+    // mints was opened before the list had heard of it, the panel fell back
+    // to the newest lyric, and its text stood in the box with the caret at
+    // its end - where the next paste went.
+    const workspace = studio()
+    const answers = answersFor(workspace)
+    const backend = mockBackend(answers)
+    let release: () => void = () => {}
+    let held: Promise<void> | null = null
+    backend.answer('create_version', ({ workId, version }: Args) => {
+      const asked = version as NewVersion
+      const made: Version = {
+        trial_id: null,
+        id: 'v-lanterns-lyrics-3',
+        work_id: workId as string,
+        role: asked.role,
+        revision: 3,
+        label: null,
+        body: asked.body,
+        meta: {},
+        parent_version_id: asked.parent_version_id ?? null,
+        created_at: NOW,
+      }
+      workspace.versions.push(made)
+      // The list is slow to say so: the moment the bug lived in, held open.
+      held = new Promise((resolve) => (release = resolve))
+      return made
+    })
+    backend.answer('list_versions', async (args: Args) => {
+      await held
+      return answers.list_versions!(args)
+    })
+    backend.answer('update_version_body', () => null)
+
+    const { client } = renderApp(`/works/${IDS.song}/versions`)
+    await settled(client)
+    const main = await screen.findByRole('main')
+    fireEvent.click(main.querySelector(`[data-version="${IDS.lyricsFirst}"]`)!)
+    await within(main).findByText('floating out of reach')
+    fireEvent.click(within(main).getByRole('button', { name: en.versions.edit }))
+    const box = await screen.findByRole<HTMLTextAreaElement>('textbox', { name: en.versions.edit })
+
+    const typed = '[Intro: soft piano]\nLanterns on the water\nfloating out of reach'
+    fireEvent.change(box, { target: { value: typed } })
+    box.setSelectionRange(20, 20)
+    fireEvent.keyDown(box, { key: 's', code: 'KeyS', ctrlKey: true })
+    await waitFor(() => expect(backend.argsOf('create_version')).toHaveLength(1))
+    // Long enough for a version already known to be read and drawn.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+
+    expect(box).toHaveValue(typed)
+    expect(box.selectionStart).toBe(20)
+
+    await act(async () => release())
+    await settled(client)
+    expect(box).toHaveValue(typed)
+    expect(box.selectionStart).toBe(20)
+    // And the revision is the open one, once the list shows it.
+    expect(main.querySelector('[data-version="v-lanterns-lyrics-3"]')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
   })
 })
