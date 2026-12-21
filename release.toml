@@ -30,10 +30,11 @@ publish = "release.yml"
 
 # What release.yml builds for the three platforms: the run waits for every one
 # of them before it calls the release out.
+# Windows ships as the setup alone (v0.256.1): an MSI's version holds a minor
+# number of 255 at most, and kilna's went past it with v0.256.
 [page]
 assets = [
     "kilna_{version}_x64-setup.exe",
-    "kilna_{version}_x64_en-US.msi",
     "kilna_{version}_amd64.AppImage",
     "kilna_{version}_amd64.deb",
     "kilna-{version}-1.x86_64.rpm",

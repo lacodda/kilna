@@ -76,7 +76,7 @@ rather than coded.
 ## Install
 
 Download the installer for your platform from the
-[latest release](https://github.com/lacodda/kilna/releases/latest): `.msi` or
+[latest release](https://github.com/lacodda/kilna/releases/latest): the setup
 `.exe` for Windows, `.dmg` for macOS, `.AppImage`, `.deb` or `.rpm` for Linux.
 
 The builds are not signed yet, so your OS will warn about an unidentified

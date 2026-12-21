@@ -6,7 +6,7 @@ description: Build kilna from source, run it, and see where your workspace lives
 ## Install
 
 Grab a build from the [Releases page](https://github.com/lacodda/kilna/releases):
-an `.msi` or `.exe` for Windows, a `.dmg` for macOS (Apple silicon), and a
+the setup `.exe` for Windows, a `.dmg` for macOS (Apple silicon), and a
 `.deb`, `.rpm` or `.AppImage` for Linux. Nothing is signed yet, so both Windows
 and macOS will warn you about an unidentified developer.
 
