@@ -51,224 +51,146 @@ pub(super) struct Tool {
     run: fn(&Call) -> Result<String>,
 }
 
+impl Tool {
+    const fn new(name: &'static str, told: fn() -> Told, run: fn(&Call) -> Result<String>) -> Self {
+        Self { name, told, run }
+    }
+}
+
 /// The tools, in the order a session uses them: learn the vocabulary, read,
 /// then propose.
 pub(super) const TOOLS: &[Tool] = &[
-    Tool {
-        name: "workspace",
-        told: space::workspace_told,
-        run: space::workspace,
-    },
-    Tool {
-        name: "guide",
-        told: super::skills::guide_told,
-        run: super::skills::guide,
-    },
-    Tool {
-        name: "catalogue",
-        told: works::catalogue_told,
-        run: works::catalogue,
-    },
-    Tool {
-        name: "work",
-        told: works::work_told,
-        run: works::work,
-    },
-    Tool {
-        name: "trials",
-        told: lab::trials_told,
-        run: lab::trials,
-    },
-    Tool {
-        name: "text",
-        told: works::text_told,
-        run: works::text,
-    },
-    Tool {
-        name: "texts",
-        told: works::texts_told,
-        run: works::texts,
-    },
-    Tool {
-        name: "scores",
-        told: works::scores_told,
-        run: works::scores,
-    },
-    Tool {
-        name: "calendar",
-        told: calendar::calendar_told,
-        run: calendar::calendar,
-    },
-    Tool {
-        name: "outgoing",
-        told: calendar::outgoing_told,
-        run: calendar::outgoing,
-    },
-    Tool {
-        name: "propose_batch_prompts",
-        told: calendar::propose_batch_prompts_told,
-        run: calendar::propose_batch_prompts,
-    },
-    Tool {
-        name: "propose_media",
-        told: media::propose_media_told,
-        run: media::propose_media,
-    },
-    Tool {
-        name: "quotas",
-        told: calendar::quotas_told,
-        run: calendar::quotas,
-    },
-    Tool {
-        name: "notes",
-        told: notes::notes_told,
-        run: notes::notes,
-    },
-    Tool {
-        name: "register",
-        told: words::register_told,
-        run: words::register,
-    },
-    Tool {
-        name: "styles",
-        told: styles::styles_told,
-        run: styles::styles,
-    },
-    Tool {
-        name: "propose_words",
-        told: words::propose_words_told,
-        run: words::propose_words,
-    },
-    Tool {
-        name: "propose_short",
-        told: shorts::propose_short_told,
-        run: shorts::propose_short,
-    },
-    Tool {
-        name: "propose_style",
-        told: styles::propose_style_told,
-        run: styles::propose_style,
-    },
-    Tool {
-        name: "scenes",
-        told: storyboard::scenes_told,
-        run: storyboard::scenes,
-    },
-    Tool {
-        name: "search",
-        told: space::search_told,
-        run: space::search,
-    },
-    Tool {
-        name: "propose_work",
-        told: works::propose_work_told,
-        run: works::propose_work,
-    },
-    Tool {
-        name: "propose_trials",
-        told: lab::propose_trials_told,
-        run: lab::propose_trials,
-    },
-    Tool {
-        name: "propose_scenes",
-        told: storyboard::propose_scenes_told,
-        run: storyboard::propose_scenes,
-    },
-    Tool {
-        name: "propose_release",
-        told: calendar::propose_release_told,
-        run: calendar::propose_release,
-    },
-    Tool {
-        name: "propose_discard",
-        told: discard::propose_discard_told,
-        run: discard::propose_discard,
-    },
-    Tool {
-        name: "playlists",
-        told: playlists::playlists_told,
-        run: playlists::playlists,
-    },
-    Tool {
-        name: "propose_playlists",
-        told: playlists::propose_playlists_told,
-        run: playlists::propose_playlists,
-    },
-    Tool {
-        name: "cover",
-        told: cover::cover_told,
-        run: cover::cover,
-    },
-    Tool {
-        name: "propose_cover",
-        told: cover::propose_cover_told,
-        run: cover::propose_cover,
-    },
-    Tool {
-        name: "brief",
-        told: conception::brief_told,
-        run: conception::brief,
-    },
-    Tool {
-        name: "propose_cards",
-        told: conception::propose_cards_told,
-        run: conception::propose_cards,
-    },
-    Tool {
-        name: "propose_version",
-        told: works::propose_version_told,
-        run: works::propose_version,
-    },
-    Tool {
-        name: "propose_score",
-        told: works::propose_score_told,
-        run: works::propose_score,
-    },
-    Tool {
-        name: "propose_note",
-        told: notes::propose_note_told,
-        run: notes::propose_note,
-    },
-    Tool {
-        name: "canon",
-        told: canon::canon_told,
-        run: canon::canon,
-    },
-    Tool {
-        name: "propose_canon",
-        told: canon::propose_canon_told,
-        run: canon::propose_canon,
-    },
-    Tool {
-        name: "propose_batch",
-        told: batch::propose_batch_told,
-        run: batch::propose_batch,
-    },
-    Tool {
-        name: "profile",
-        told: profile_document::profile_told,
-        run: profile_document::profile,
-    },
-    Tool {
-        name: "propose_profile",
-        told: profile_document::propose_profile_told,
-        run: profile_document::propose_profile,
-    },
-    Tool {
-        name: "proposals",
-        told: proposals::proposals_told,
-        run: proposals::proposals,
-    },
-    Tool {
-        name: "record_release",
-        told: record::record_release_told,
-        run: record::record_release,
-    },
-    Tool {
-        name: "record_analytics",
-        told: record::record_analytics_told,
-        run: record::record_analytics,
-    },
+    Tool::new("workspace", space::workspace_told, space::workspace),
+    Tool::new("guide", super::skills::guide_told, super::skills::guide),
+    Tool::new("catalogue", works::catalogue_told, works::catalogue),
+    Tool::new("work", works::work_told, works::work),
+    Tool::new("trials", lab::trials_told, lab::trials),
+    Tool::new("text", works::text_told, works::text),
+    Tool::new("texts", works::texts_told, works::texts),
+    Tool::new("scores", works::scores_told, works::scores),
+    Tool::new("calendar", calendar::calendar_told, calendar::calendar),
+    Tool::new("outgoing", calendar::outgoing_told, calendar::outgoing),
+    Tool::new(
+        "propose_batch_prompts",
+        calendar::propose_batch_prompts_told,
+        calendar::propose_batch_prompts,
+    ),
+    Tool::new(
+        "propose_media",
+        media::propose_media_told,
+        media::propose_media,
+    ),
+    Tool::new("quotas", calendar::quotas_told, calendar::quotas),
+    Tool::new("notes", notes::notes_told, notes::notes),
+    Tool::new("register", words::register_told, words::register),
+    Tool::new("styles", styles::styles_told, styles::styles),
+    Tool::new(
+        "propose_words",
+        words::propose_words_told,
+        words::propose_words,
+    ),
+    Tool::new(
+        "propose_short",
+        shorts::propose_short_told,
+        shorts::propose_short,
+    ),
+    Tool::new(
+        "propose_style",
+        styles::propose_style_told,
+        styles::propose_style,
+    ),
+    Tool::new("scenes", storyboard::scenes_told, storyboard::scenes),
+    Tool::new("search", space::search_told, space::search),
+    Tool::new(
+        "propose_work",
+        works::propose_work_told,
+        works::propose_work,
+    ),
+    Tool::new(
+        "propose_trials",
+        lab::propose_trials_told,
+        lab::propose_trials,
+    ),
+    Tool::new(
+        "propose_scenes",
+        storyboard::propose_scenes_told,
+        storyboard::propose_scenes,
+    ),
+    Tool::new(
+        "propose_release",
+        calendar::propose_release_told,
+        calendar::propose_release,
+    ),
+    Tool::new(
+        "propose_discard",
+        discard::propose_discard_told,
+        discard::propose_discard,
+    ),
+    Tool::new("playlists", playlists::playlists_told, playlists::playlists),
+    Tool::new(
+        "propose_playlists",
+        playlists::propose_playlists_told,
+        playlists::propose_playlists,
+    ),
+    Tool::new("cover", cover::cover_told, cover::cover),
+    Tool::new(
+        "propose_cover",
+        cover::propose_cover_told,
+        cover::propose_cover,
+    ),
+    Tool::new("brief", conception::brief_told, conception::brief),
+    Tool::new(
+        "propose_cards",
+        conception::propose_cards_told,
+        conception::propose_cards,
+    ),
+    Tool::new(
+        "propose_version",
+        works::propose_version_told,
+        works::propose_version,
+    ),
+    Tool::new(
+        "propose_score",
+        works::propose_score_told,
+        works::propose_score,
+    ),
+    Tool::new(
+        "propose_note",
+        notes::propose_note_told,
+        notes::propose_note,
+    ),
+    Tool::new("canon", canon::canon_told, canon::canon),
+    Tool::new(
+        "propose_canon",
+        canon::propose_canon_told,
+        canon::propose_canon,
+    ),
+    Tool::new(
+        "propose_batch",
+        batch::propose_batch_told,
+        batch::propose_batch,
+    ),
+    Tool::new(
+        "profile",
+        profile_document::profile_told,
+        profile_document::profile,
+    ),
+    Tool::new(
+        "propose_profile",
+        profile_document::propose_profile_told,
+        profile_document::propose_profile,
+    ),
+    Tool::new("proposals", proposals::proposals_told, proposals::proposals),
+    Tool::new(
+        "record_release",
+        record::record_release_told,
+        record::record_release,
+    ),
+    Tool::new(
+        "record_analytics",
+        record::record_analytics_told,
+        record::record_analytics,
+    ),
 ];
 
 /// Runs the tool a client named, in the space the call is served from, and
