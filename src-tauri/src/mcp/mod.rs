@@ -17,11 +17,13 @@
 //! on an applied proposal are ADR 0018.
 //!
 //! Where things are: this file is the protocol - the loop, the spaces a
-//! session has opened, the messages; [`schema`] is what a client is told about
-//! each tool; [`tools`] is the tools themselves, one function a tool, filed by
-//! subject, with the table that runs them by name; [`skills`] serves the
-//! profile's skills as the `guide` tool and as prompts; [`call`] is what a
-//! tool reads its call by; [`deliver`] puts a proposal into a chat.
+//! session has opened, the messages; [`tools`] is the tools themselves, filed
+//! by subject - one function a tool, the function that says what a client is
+//! told of it beside it, and the one table a tool is put on the server by;
+//! [`schema`] makes the list a client is given from that table, and holds the
+//! arguments many tools share; [`skills`] serves the profile's skills as the
+//! `guide` tool and as prompts; [`call`] is what a tool reads its call by;
+//! [`deliver`] puts a proposal into a chat.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
