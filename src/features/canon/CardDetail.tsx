@@ -43,6 +43,7 @@ import { SectionBlock } from '@/features/canon/SectionBlock'
 import { NoteBodyEditor } from '@/features/notes/NoteBodyEditor'
 import { useNoteBody } from '@/features/notes/useNoteBody'
 import { useEntryState, useKeptScroll } from '@/lib/trail'
+import { useFollowedDraft } from '@/lib/useFollowedDraft'
 
 interface Props {
   view: CardView
@@ -85,8 +86,8 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
   const kept = useKeptScroll('canon.card')
   const [folds, setFolds] = useFoldedAll()
   const [summaryFolded, setSummaryFolded] = useEntryState('canon.card.summaryFolded', false)
-  const [title, setTitle] = useState(card.title ?? '')
-  const [aliases, setAliases] = useState(card.aliases.join(', '))
+  const [title, setTitle] = useFollowedDraft(card.title ?? '')
+  const [aliases, setAliases] = useFollowedDraft(card.aliases.join(', '))
   const [editingNote, setEditingNote] = useState(false)
 
   const settle = useCallback(() => {

@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { SectionBlock } from '@/features/canon/SectionBlock'
 import { cn } from '@/lib/utils'
+import { useFollowedDraft } from '@/lib/useFollowedDraft'
 
 interface Props {
   view: CardView
@@ -40,7 +41,7 @@ export function ChannelView({ view, lens, onOpen, onGone }: Props) {
   const { config } = useProfile()
   const card = view.card
   const kind = cardKindOf(config, card.kind)
-  const [title, setTitle] = useState(card.title ?? '')
+  const [title, setTitle] = useFollowedDraft(card.title ?? '')
 
   const rename = useAppMutation({
     mutationFn: (next: string) => updateNote(card.id, { title: next }),

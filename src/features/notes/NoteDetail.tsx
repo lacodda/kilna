@@ -29,6 +29,7 @@ import { NoteTagAdder } from '@/features/notes/NoteTagAdder'
 import { PromoteNoteDialog } from '@/features/notes/PromoteNoteDialog'
 import { useNoteBody } from '@/features/notes/useNoteBody'
 import { useKeptScroll } from '@/lib/trail'
+import { useFollowedDraft } from '@/lib/useFollowedDraft'
 
 interface Props {
   /** The note, or one nobody has written yet (`blankNote`). */
@@ -95,7 +96,7 @@ export function NoteDetail({ note: given, tags, startEditing, onTag, onMade, onG
     (kind) => kind.key === note.kind && kind.document === true,
   )
 
-  const [title, setTitle] = useState(note.title ?? '')
+  const [title, setTitle] = useFollowedDraft(note.title ?? '')
   // How far down the note was read, for the way back and the rail (v0.197).
   const kept = useKeptScroll('notes.note')
   const [editing, setEditing] = useState(startEditing)
