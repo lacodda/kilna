@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.256.0] - 2026-12-21
+
+### Features
+- Work a title's letters with a treatment of the dictionary
+
 ## [0.255.0] - 2026-12-20
 
 ### Features
