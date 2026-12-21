@@ -4,6 +4,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { Activity, Batch, Run, RunEmission, TaskQueue, Transfer } from '@/lib/api/types'
 import { CLOUD_CHANGED, CLOUD_PICTURED, CLOUD_PROGRESS, type CloudProgress } from '@/lib/api/cloud'
 import { COPIES_CHANGED } from '@/lib/api/upkeep'
+import { MEDIA_MOVED } from '@/lib/api/assets'
 import { keys } from '@/lib/query/keys'
 import { withEvent } from '@/lib/runs'
 import { movesTaskList } from '@/lib/tasks'
@@ -102,6 +103,22 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
       void client.invalidateQueries({ queryKey: keys.spaceCopies, exact: true })
       void client.invalidateQueries({ queryKey: keys.storage })
     })
+    // A thing's folder in the space's files followed its new name (v0.258,
+    // ADR 0153): the paths of its files changed under every list that shows
+    // them - a work's, a card's, a style's. A rename is rare: they are all
+    // read again.
+    const moved = listen(MEDIA_MOVED, () => {
+      for (const key of [
+        ['assets'],
+        keys.canon,
+        keys.styles,
+        keys.notes,
+        keys.pictures,
+        keys.releases,
+      ]) {
+        void client.invalidateQueries({ queryKey: key })
+      }
+    })
     // How far the file in hand is, kept on its transfer.
     const carrying = listen<CloudProgress>(CLOUD_PROGRESS, ({ payload }) => {
       client.setQueryData<Transfer[]>(keys.cloudTransfers, (previous) =>
@@ -110,6 +127,7 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
     })
     return () => {
       void cloud.then((unlisten) => unlisten())
+      void moved.then((unlisten) => unlisten())
       void pictured.then((unlisten) => unlisten())
       void copies.then((unlisten) => unlisten())
       void carrying.then((unlisten) => unlisten())

@@ -14,7 +14,7 @@
 //! it arrived under is kept in the row and shown: it is what a person
 //! recognises, and what a generator wrote in it.
 
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -22,6 +22,8 @@ use serde::{Deserialize, Serialize};
 use crate::error::{Error, Result};
 use crate::minted::Minted;
 use crate::profile::config::{Bringing, Subfolders};
+
+pub mod home;
 
 /// What an asset is for, as the application reads it.
 ///
@@ -288,8 +290,11 @@ fn arrive(
 
     // A work's file goes to the work's folder under the media folder, and a
     // file already under it is named where it lies (v0.164, FR-04 4.3);
-    // what has no folder - a style's picture, a card's, a work of a space
-    // with no media folder - is copied into the space's own `media/`.
+    // what has no folder there - a style's picture, a card's, a work of a
+    // space with no media folder - is copied into the space's own `media/`,
+    // in a folder of its owner's under the name it came by (v0.258, ADR
+    // 0153). A picture written into a text stays at the top, by its id: the
+    // text links it there.
     let (stored, landed) = match placement(conn, profile_id, &new, &kind, source) {
         Some(Placement::InPlace(path)) => (path, Landed::InPlace),
         Some(Placement::Into(path)) => {
@@ -300,23 +305,49 @@ fn arrive(
             (path, landed)
         }
         None => {
-            let stored = media_dir.join(stored_name(minted.id(), source));
-            // Never over a file that is already there. The name is the
-            // asset's id, so a collision means this id is taken — by a row
-            // being replayed, or by a mistake — and copying over it would
-            // destroy bytes another row points at. Found by the test that
-            // refuses the same id twice.
+            let home = home::of(
+                conn,
+                home::Owners {
+                    profile_id,
+                    kind: &kind,
+                    work_id: new.work_id.as_deref(),
+                    release_id: new.release_id.as_deref(),
+                    style_brick_id: new.style_brick_id.as_deref(),
+                    note_id: new.note_id.as_deref(),
+                    trial_id: new.trial_id.as_deref(),
+                },
+                &mut home::Cards::default(),
+            )?;
+            let stored = match &home {
+                Some(home) => home::place_for(
+                    conn,
+                    media_dir,
+                    home,
+                    original_name.as_deref().unwrap_or_default(),
+                )?,
+                None => media_dir.join(stored_name(minted.id(), source)),
+            };
+            // Never over a file that is already there. In a thing's folder
+            // the name was made free; at the top the name is the asset's id,
+            // so a collision means this id is taken — by a row being
+            // replayed, or by a mistake — and copying over it would destroy
+            // bytes another row points at. Found by the test that refuses the
+            // same id twice.
             if stored.exists() {
                 return Err(Error::Internal(format!(
                     "the workspace already holds a file for `{}`",
                     minted.id()
                 )));
             }
-            std::fs::copy(bytes, &stored).map_err(|cause| {
-                Error::refused("asset.copyFailed")
+            if let Err(cause) = std::fs::copy(bytes, &stored) {
+                // A copy cut short is no file of anyone's, and the folder
+                // made for it holds nothing then.
+                let _ = std::fs::remove_file(&stored);
+                home::prune(media_dir, &stored);
+                return Err(Error::refused("asset.copyFailed")
                     .param("path", bytes.display().to_string())
-                    .param("cause", cause.to_string())
-            })?;
+                    .param("cause", cause.to_string()));
+            }
             (stored, Landed::Copied)
         }
     };
@@ -354,6 +385,9 @@ fn arrive(
             // A link taken away is one name of the file: the other stays.
             Landed::Copied | Landed::Linked => {
                 let _ = std::fs::remove_file(&stored);
+                // A thing's folder made for it goes too; outside the
+                // space's own `media/` this leaves everything be.
+                home::prune(media_dir, &stored);
             }
             Landed::Moved => {
                 let _ = crate::folder::move_file(&stored, source);
@@ -895,6 +929,76 @@ impl Repointed {
     }
 }
 
+/// Point every row naming a file one of `moves` took away - live and in the
+/// trash - at where it went, the tables read once for all of them: what
+/// moving a space's files into their folders needs, where a reading a file
+/// would be thousands (v0.258). How many paths changed.
+pub fn repoint_files(conn: &Connection, moves: &[(PathBuf, PathBuf)]) -> Result<usize> {
+    let went: std::collections::HashMap<Vec<String>, String> = moves
+        .iter()
+        .filter_map(|(from, to)| {
+            Some((
+                crate::folder::steps_of_path(from)?,
+                to.to_string_lossy().into_owned(),
+            ))
+        })
+        .collect();
+    if went.is_empty() {
+        return Ok(0);
+    }
+    let moved = |path: &str| {
+        crate::folder::steps_of_path(Path::new(path)).and_then(|steps| went.get(&steps).cloned())
+    };
+    let mut changed = 0;
+    let rows: Vec<(String, String)> = conn
+        .prepare("SELECT id, path FROM asset")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    for (id, path) in rows {
+        if let Some(here) = moved(&path) {
+            conn.execute(
+                "UPDATE asset SET path = ?2 WHERE id = ?1",
+                params![id, here],
+            )?;
+            changed += 1;
+        }
+    }
+    let entries: Vec<(String, String)> = conn
+        .prepare(
+            "SELECT id, snapshot FROM deletion \
+              WHERE json_type(snapshot, '$.asset') = 'array'",
+        )?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    for (id, raw) in entries {
+        let mut snapshot: serde_json::Value = serde_json::from_str(&raw)?;
+        let mut touched = false;
+        if let Some(rows) = snapshot
+            .get_mut("asset")
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            for row in rows {
+                if let Some(here) = row
+                    .get("path")
+                    .and_then(serde_json::Value::as_str)
+                    .and_then(moved)
+                {
+                    row["path"] = serde_json::Value::String(here);
+                    touched = true;
+                    changed += 1;
+                }
+            }
+        }
+        if touched {
+            conn.execute(
+                "UPDATE deletion SET snapshot = ?2 WHERE id = ?1",
+                params![id, serde_json::to_string(&snapshot)?],
+            )?;
+        }
+    }
+    Ok(changed)
+}
+
 /// [`repoint_file`], saying which rows it changed.
 pub fn repoint_file_recorded(conn: &Connection, from: &Path, to: &Path) -> Result<Repointed> {
     let to_text = to.to_string_lossy().into_owned();
@@ -1090,6 +1194,10 @@ pub fn relocate(conn: &Connection, asset: &Asset, to: &Path) -> Result<bool> {
                 .param("path", asset.path.clone())
                 .param("cause", cause)
         })?;
+        // A thing's folder in `media/` its last file left goes too (v0.258).
+        if let Ok(media) = crate::state::media_dir_of(conn) {
+            home::prune(&media, from);
+        }
     }
     Ok(shared)
 }
@@ -1341,6 +1449,11 @@ pub fn delete(conn: &Connection, id: &str) -> Result<()> {
                 "asset",
                 &format!("could not remove {}: {cause}", path.display()),
             );
+            return;
+        }
+        // A thing's folder its last file left goes too (v0.258).
+        if let Ok(media) = crate::state::media_dir_of(conn) {
+            home::prune(&media, &path);
         }
     });
     Ok(())
@@ -1365,13 +1478,22 @@ pub fn rebase(conn: &Connection, media_dir: &Path) -> Result<usize> {
         if path.starts_with(media_dir) {
             return None;
         }
-        let name = path.file_name()?;
-        let parent = path.parent()?.file_name()?;
-        if parent != crate::state::MEDIA_DIR {
-            return None;
-        }
-        let here = media_dir.join(name);
-        here.is_file().then(|| here.to_string_lossy().into_owned())
+        // The steps after a `media` folder - a name at its top, or a thing's
+        // folder and a name since v0.258 - from the last such folder back,
+        // the first that names a file here.
+        let steps: Vec<_> = path.components().collect();
+        (0..steps.len()).rev().find_map(|at| {
+            let Component::Normal(step) = steps[at] else {
+                return None;
+            };
+            if step != crate::state::MEDIA_DIR || at + 1 == steps.len() {
+                return None;
+            }
+            let here = steps[at + 1..]
+                .iter()
+                .fold(media_dir.to_path_buf(), |here, step| here.join(step));
+            here.is_file().then(|| here.to_string_lossy().into_owned())
+        })
     };
 
     let mut changed = 0;
@@ -1581,9 +1703,14 @@ mod tests {
         let stored = PathBuf::from(&asset.path);
         assert!(stored.is_file(), "the bytes are in the workspace");
         assert_eq!(
-            stored.file_name().unwrap().to_string_lossy(),
-            format!("{}.png", asset.id),
-            "named by id, extension lowercased"
+            stored,
+            media
+                .path()
+                .join(home::WORKS)
+                .join("song")
+                .join("Harbour lights")
+                .join("scene-04-still-v3.PNG"),
+            "in its work's folder, under the name it came by (v0.258)"
         );
         assert!(source.is_file(), "the original is copied, not moved");
 
@@ -1655,7 +1782,7 @@ mod tests {
         let covers = covers_of(&conn, &profile_id).unwrap();
         assert_eq!(covers.len(), 1, "one cover per work, for the catalogue");
         assert_eq!(covers[0].0, work_id);
-        assert!(covers[0].1.contains(&second.id), "and it is the newest");
+        assert_eq!(covers[0].1, second.path, "and it is the newest");
         let _ = first;
     }
 
@@ -1849,8 +1976,16 @@ mod tests {
         let old = Path::new("C:/before/kilna/media");
         std::fs::write(media.path().join("a1.png"), b"png").unwrap();
         std::fs::write(media.path().join("a2.png"), b"png").unwrap();
+        // A thing's file in a folder of its own (v0.258).
+        let nested = media.path().join("works").join("song").join("Tide");
+        std::fs::create_dir_all(&nested).unwrap();
+        std::fs::write(nested.join("take.wav"), b"wav").unwrap();
         for (id, path) in [
             ("a1", old.join("a1.png")),
+            (
+                "nested",
+                old.join("works").join("song").join("Tide").join("take.wav"),
+            ),
             ("kept", media.path().join("a2.png")),
             ("outside", Path::new("C:/downloads/a3.png").to_path_buf()),
             ("missing", old.join("a4.png")),
@@ -1872,7 +2007,7 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(rebase(&conn, media.path()).unwrap(), 2);
+        assert_eq!(rebase(&conn, media.path()).unwrap(), 3);
 
         let path = |id: &str| -> String {
             conn.query_row("SELECT path FROM asset WHERE id = ?1", [id], |row| {
@@ -1881,6 +2016,7 @@ mod tests {
             .unwrap()
         };
         assert_eq!(path("a1"), media.path().join("a1.png").to_string_lossy());
+        assert_eq!(path("nested"), nested.join("take.wav").to_string_lossy());
         assert_eq!(path("kept"), media.path().join("a2.png").to_string_lossy());
         assert_eq!(
             path("outside"),

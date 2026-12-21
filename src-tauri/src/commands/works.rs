@@ -36,11 +36,20 @@ pub fn update_work(
     patch: WorkPatch,
 ) -> Result<Work> {
     let staged = patch.stage.is_some();
-    let work = actions::work::update(&state.conn(), &id, patch)?;
+    let renamed = patch.title.is_some() || patch.kind.is_some();
+    let conn = state.conn();
+    let work = actions::work::update(&conn, &id, patch)?;
     // A stage raised to where texts are scored from is a reason to score
     // this one; lowered, it is not one to score, and the check says so.
     if staged {
         super::assistant::text_touched(&app, &id, super::assistant::Asked::Now);
+    }
+    // Called something else, or of another kind, the folder of the files
+    // kilna keeps for it is too (v0.258, ADR 0153).
+    if renamed {
+        let moved =
+            crate::asset::home::follow_quietly(&conn, crate::asset::home::work_owner(&conn, &id));
+        super::assets::tell_if_moved(&app, moved);
     }
     Ok(work)
 }

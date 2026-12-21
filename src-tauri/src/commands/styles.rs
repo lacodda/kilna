@@ -45,11 +45,18 @@ pub fn create_style_brick(
 
 #[tauri::command]
 pub fn update_style_brick(
+    app: AppHandle,
     state: State<'_, AppState>,
     id: String,
     patch: style_brick::StyleBrickPatch,
 ) -> Result<style_brick::StyleBrick> {
-    actions::style::update(&state.conn(), &id, patch)
+    let conn = state.conn();
+    let brick = actions::style::update(&conn, &id, patch)?;
+    // Called something else, its files' folder is too (v0.258, ADR 0153).
+    let moved =
+        crate::asset::home::follow_quietly(&conn, crate::asset::home::style_owner(&conn, &id));
+    super::assets::tell_if_moved(&app, moved);
+    Ok(brick)
 }
 
 /// A reference picture pasted straight onto a brick.

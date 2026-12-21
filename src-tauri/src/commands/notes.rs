@@ -144,13 +144,24 @@ pub fn create_note(state: State<'_, AppState>, note: NewNote) -> Result<Note> {
 }
 
 #[tauri::command]
-pub fn update_note(state: State<'_, AppState>, id: String, mut patch: NotePatch) -> Result<Note> {
+pub fn update_note(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+    mut patch: NotePatch,
+) -> Result<Note> {
     // A card's description is written through `describe_card`, which knows
     // the facts it answers to; written here it would carry no fingerprint and
     // read as stale forever.
     patch.prompt = None;
     patch.prompt_basis = None;
-    actions::note::update(&state.conn(), &id, patch)
+    let conn = state.conn();
+    let note = actions::note::update(&conn, &id, patch)?;
+    // Called something else, its files' folder is too (v0.258, ADR 0153).
+    let moved =
+        crate::asset::home::follow_quietly(&conn, crate::asset::home::note_owner(&conn, &id));
+    super::assets::tell_if_moved(&app, moved);
+    Ok(note)
 }
 
 #[tauri::command]

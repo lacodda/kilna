@@ -574,6 +574,12 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Parcel> {
         }
     }
     let mut seen = BTreeSet::new();
+    // Each file once in the parcel's `media/`, under a name no other file
+    // there has: since v0.258 a work's files and its notes' keep the names
+    // they came by, each in its thing's folder, and two folders may hold a
+    // `cover.png`. A picture of a text keeps its id-name - its text links it
+    // by that - and rows sharing one file share its name.
+    let mut names: BTreeMap<String, String> = BTreeMap::new();
     let assets: Vec<PackedAsset> = files
         .into_iter()
         // A take of a trial, a reference of a brick, a picture of a fact:
@@ -583,9 +589,10 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Parcel> {
         })
         .filter(|one| seen.insert(one.id.clone()))
         .filter_map(|one| {
-            let file = Path::new(&one.path)
+            let name = Path::new(&one.path)
                 .file_name()
                 .map(|name| name.to_string_lossy().into_owned())?;
+            let file = free_in_parcel(&mut names, &one.path, &name);
             Some(PackedAsset {
                 id: one.id,
                 kind: one.kind,
@@ -1372,13 +1379,37 @@ pub fn file_name(conn: &Connection, work_id: &str) -> Result<String> {
     ))
 }
 
+/// A name in the parcel's `media/` for the file at `path`, called `name` on
+/// the disk: the name itself while no other file holds it - in any case,
+/// as Windows reads names - else `<stem> (2).<ext>` and on.
+fn free_in_parcel(names: &mut BTreeMap<String, String>, path: &str, name: &str) -> String {
+    let stem = Path::new(name)
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let ending = Path::new(name)
+        .extension()
+        .map(|ending| format!(".{}", ending.to_string_lossy()))
+        .unwrap_or_default();
+    let mut candidate = name.to_owned();
+    for n in 2.. {
+        match names.get(&candidate.to_lowercase()) {
+            Some(holder) if holder == path => return candidate,
+            Some(_) => candidate = format!("{stem} ({n}){ending}"),
+            None => break,
+        }
+    }
+    names.insert(candidate.to_lowercase(), path.to_owned());
+    candidate
+}
+
 /// Pack a work into a `.kilna.zip` at `target`: the parcel, the page a
 /// person reads, and the work's files.
 pub fn write_zip(conn: &Connection, work_id: &str, target: &Path) -> Result<PackedParcel> {
     let parcel = of_work(conn, work_id)?;
     let page = super::export::page_of(conn, work_id)?;
-    // Where each stored name lies now: the workspace may have moved since a
-    // row's path was written, and the row is what was rebased.
+    // Where each name in the parcel lies now: the workspace may have moved
+    // since a row's path was written, and the row is what was rebased.
     let mut paths = BTreeMap::new();
     for one in &parcel.assets {
         if let Some(found) = asset::get(conn, &one.id)? {
@@ -1471,5 +1502,36 @@ impl Files for Zip {
         let mut target = std::fs::File::create(into)?;
         std::io::copy(&mut entry, &mut target)?;
         Ok(true)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Two files of one name in two folders go into the parcel under two
+    /// names; the rows sharing one file share its name; the case of a name
+    /// is no second name.
+    #[test]
+    fn each_file_has_a_name_of_its_own_in_the_parcel() {
+        let mut names = BTreeMap::new();
+        let work = "/space/media/works/song/Tide/cover.png";
+        let note = "/space/media/notes/Tide notes/cover.png";
+        let shouting = "/space/media/notes/Other/COVER.PNG";
+        assert_eq!(free_in_parcel(&mut names, work, "cover.png"), "cover.png");
+        assert_eq!(
+            free_in_parcel(&mut names, note, "cover.png"),
+            "cover (2).png"
+        );
+        assert_eq!(
+            free_in_parcel(&mut names, work, "cover.png"),
+            "cover.png",
+            "a clone's row names the same file"
+        );
+        assert_eq!(
+            free_in_parcel(&mut names, shouting, "COVER.PNG"),
+            "COVER (3).PNG",
+            "the case of a name is no second name"
+        );
     }
 }

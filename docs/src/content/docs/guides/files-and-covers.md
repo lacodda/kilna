@@ -385,8 +385,35 @@ file there is named after the work that has it - and the dialog says so. One
 
 **Otherwise a file is copied into the workspace**, not pointed at where it
 lay - a style's picture, a card's, a work's in a space with no media folder.
-The copy sits in a `media` directory beside the workspace database, named by
-an id of its own.
+The copy sits in a `media` directory beside the workspace database, in a
+folder of the thing it belongs to, under the name it came with:
+
+```text
+media/
+  cards/<kind>/<Card title>/portrait.png
+  notes/<Note title>/sketch.jpg
+  styles/<type>/<Style name>/reference.webp
+  works/<kind>/<Work title>/take.wav
+  works/<kind>/<Work title>/trials/still.png
+```
+
+A second file of the same name in one folder becomes `portrait (2).png`, and
+a second thing of the same name gets a folder `Mara (2)`. A picture pasted
+into a note's text stays at the top of `media`, named by an id: the text
+links it there.
+
+**Renaming a card, a note, a style or a work renames its folder** - and
+changing its kind moves the folder under the new kind, a card made a plain
+note into `notes`. **Undo** takes the folder's name back with the thing's. A
+rename made by an assistant, or on another computer, is followed the next
+time the space opens. A folder the name cannot be given to - a file in it
+open in another program - keeps its old name, and is renamed the next time
+the space opens. A folder empties when its last file goes, and is removed.
+
+Files copied in before v0.258 lay at the top of `media`, named by an id;
+opening the space moves each into its folder once, under the name it came
+with. A space closed in the middle finishes the move the next time it
+opens. See [ADR 0153](https://github.com/lacodda/kilna/blob/main/docs/adr/0153-a-thing-keeps-its-files-in-a-folder-of-its-own.md).
 
 `kilna --settle-media [--space <name>] [--apply]` settles what a space copied
 before v0.164: each copy of a work's file is pointed at the same bytes when
@@ -396,16 +423,17 @@ kept before `--apply` writes.
 
 This is the difference between a cover that keeps working and one that
 breaks the day you tidy your downloads folder. It also means those copies
-travel: **a backup takes the space's own copies with the database**, into a
-directory named after the backup, and restoring brings both back. A file in
+travel: **a backup takes the space's own copies with the database**, folders
+and all, into a directory named after the backup, and restoring brings both
+back. A file in
 a work's folder is not in a backup: it is yours, kept where you keep your
 media, and backed up as you back up the rest of that folder (until v0.189
 the Files tab said every attached file was carried).
 
 The name the file arrived under is kept and shown — it is what you
 recognise it by, and often what a generator wrote in it. Inside the
-workspace the file is named by its id, so two files called `cover.png`
-cannot collide.
+workspace the file keeps that name in its folder, and a second `cover.png`
+there becomes `cover (2).png`: two files never collide.
 
 Removing a file sends it to the [trash](/kilna/guides/the-trash/), copy and
 all: **Undo** brings it back, and so does **Restore** on its row there, until

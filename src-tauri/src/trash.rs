@@ -1459,7 +1459,12 @@ fn forget_files(conn: &Connection, paths: Vec<String>) {
                 continue;
             }
             match std::fs::remove_file(path) {
-                Ok(()) => {}
+                // A thing's folder its last file left goes too (v0.258).
+                Ok(()) => {
+                    if let Ok(media) = crate::state::media_dir_of(conn) {
+                        crate::asset::home::prune(&media, std::path::Path::new(path));
+                    }
+                }
                 // Already gone is what was wanted.
                 Err(cause) if cause.kind() == std::io::ErrorKind::NotFound => {}
                 // Said, not raised: the entry is gone either way, and a file

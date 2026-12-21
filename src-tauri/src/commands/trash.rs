@@ -56,6 +56,14 @@ pub fn last_undoable(state: State<'_, AppState>) -> Result<undo::UndoOffer> {
 }
 
 #[tauri::command]
-pub fn undo_last(state: State<'_, AppState>, operation: String) -> Result<undo::Undoable> {
-    actions::trash::undo(&state.conn(), &operation)
+pub fn undo_last(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    operation: String,
+) -> Result<undo::Undoable> {
+    let conn = state.conn();
+    let undone = actions::trash::undo(&conn, &operation)?;
+    // A rename taken back takes its folder's name back (v0.258, ADR 0153).
+    super::assets::tell_if_moved(&app, crate::asset::home::follow_all_quietly(&conn));
+    Ok(undone)
 }

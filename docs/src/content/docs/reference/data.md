@@ -170,7 +170,8 @@ It only looks until you press. What it finds comes with what to do about it
 (v0.220), and nothing it offers deletes a file:
 
 - **Set them aside** moves the files nothing names out of `media` into a
-  folder of their own beside it, `set-aside`, a folder each time. They are
+  folder of their own beside it, `set-aside`, a folder each time - each file
+  under the folders it lay in, a card's or a work's (v0.258). They are
   not deleted and not in the recycle bin: **Size** counts them and **Show the
   folder** opens it, and what to do with them after is yours. A file written
   in the last minute stays where it is - it may be a picture on its way in.

@@ -8,7 +8,7 @@
 //! litter would be one more way to lose a picture.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use rusqlite::{Connection, params};
@@ -50,21 +50,47 @@ fn database_size(database: &Path) -> u64 {
     size_of(database) + size_of(Path::new(&log))
 }
 
-/// The files of a folder, one level deep, as the space's `media/` is.
+/// The folder in the space's `media/` the pictures of files only the cloud
+/// holds are kept in: the cloud's, not files of the space's own.
+const CLOUD_DIR: &str = "cloud";
+
+/// The files of a folder at any depth, by their steps under it - `/`
+/// between them - with their sizes: a thing's files lie in a folder of its
+/// own since v0.258 (ADR 0153). What the cloud keeps (`cloud/`) is passed
+/// over.
 fn files_in(dir: &Path) -> Vec<(String, u64)> {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return Vec::new();
-    };
-    entries
-        .filter_map(std::result::Result::ok)
-        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_file()))
-        .map(|entry| {
-            (
-                entry.file_name().to_string_lossy().into_owned(),
-                entry.metadata().map_or(0, |meta| meta.len()),
-            )
-        })
-        .collect()
+    fn walk(dir: &Path, steps: &str, found: &mut Vec<(String, u64)>) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.filter_map(std::result::Result::ok) {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let here = if steps.is_empty() {
+                name.clone()
+            } else {
+                format!("{steps}/{name}")
+            };
+            match entry.file_type() {
+                Ok(kind) if kind.is_file() => {
+                    found.push((here, entry.metadata().map_or(0, |meta| meta.len())));
+                }
+                Ok(kind) if kind.is_dir() && !(steps.is_empty() && name == CLOUD_DIR) => {
+                    walk(&entry.path(), &here, found);
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut found = Vec::new();
+    walk(dir, "", &mut found);
+    found
+}
+
+/// A file's place under `dir`, from its steps as [`files_in`] says them.
+fn at_steps(dir: &Path, steps: &str) -> PathBuf {
+    steps
+        .split('/')
+        .fold(dir.to_path_buf(), |path, step| path.join(step))
 }
 
 /// Measure the space in `folder`, whose database is open on `conn`.
@@ -285,7 +311,7 @@ pub fn look_at_files(conn: &Connection, media: &Path) -> Result<FilesFound> {
         if alone {
             ownerless.push(name.clone());
         }
-        let stored = stored_name(&path);
+        let stored = stored_name(media, &path);
         if !Path::new(&path).is_file() {
             let held = crate::folder::lies_under(Path::new(&path), media);
             lost.push(LostFile {
@@ -313,7 +339,7 @@ pub fn look_at_files(conn: &Connection, media: &Path) -> Result<FilesFound> {
         .into_iter()
         .flatten()
     {
-        named.extend(stored_name(&path));
+        named.extend(stored_name(media, &path));
     }
 
     let mut files = files_in(media);
@@ -356,7 +382,7 @@ fn set_aside_files(media: &Path) -> BTreeMap<String, (PathBuf, u64)> {
     times.sort();
     for time in times {
         for (name, bytes) in files_in(&time) {
-            found.insert(name.clone(), (time.join(&name), bytes));
+            found.insert(name.clone(), (at_steps(&time, &name), bytes));
         }
     }
     found
@@ -389,7 +415,7 @@ pub fn set_aside(conn: &Connection, media: &Path, now: SystemTime) -> Result<Set
     let folder = aside_root(media).join(backup::stamp(&crate::time::now()));
     let mut done = SetAside::default();
     for (name, bytes) in strays {
-        let from = media.join(&name);
+        let from = at_steps(media, &name);
         let recent = std::fs::metadata(&from)
             .and_then(|meta| meta.modified())
             .map_or(true, |written| {
@@ -401,10 +427,12 @@ pub fn set_aside(conn: &Connection, media: &Path, now: SystemTime) -> Result<Set
             continue;
         }
         std::fs::create_dir_all(&folder)?;
-        if move_file(&from, &folder.join(&name)).is_err() {
+        if move_file(&from, &at_steps(&folder, &name)).is_err() {
             done.left += 1;
             continue;
         }
+        // A thing's folder its last file left goes too.
+        crate::asset::home::prune(media, &from);
         done.count += 1;
         done.bytes += bytes;
     }
@@ -431,7 +459,8 @@ pub fn put_back(conn: &Connection, media: &Path) -> Result<usize> {
         if to.is_file() {
             continue;
         }
-        let Some((from, _)) = stored_name(&record.path).and_then(|name| aside.get(&name)) else {
+        let Some((from, _)) = stored_name(media, &record.path).and_then(|name| aside.get(&name))
+        else {
             continue;
         };
         move_file(from, to)?;
@@ -496,24 +525,42 @@ fn move_file(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::remove_file(from)
 }
 
-/// Take away the folders of settings-aside left empty, and the folder of
-/// them when none is left.
+/// Take away the folders of settings-aside left empty - a thing's folder
+/// in one too - and the folder of them when none is left.
 fn tidy_aside(media: &Path) {
-    let root = aside_root(media);
-    if let Ok(entries) = std::fs::read_dir(&root) {
-        for entry in entries.filter_map(std::result::Result::ok) {
-            // Removes only an empty one.
-            let _ = std::fs::remove_dir(entry.path());
+    /// Whether `dir` was empty once its empty folders went, and so went too.
+    fn emptied(dir: &Path) -> bool {
+        if let Ok(entries) = std::fs::read_dir(dir) {
+            for entry in entries.filter_map(std::result::Result::ok) {
+                if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                    emptied(&entry.path());
+                }
+            }
         }
+        // Removes only an empty one.
+        std::fs::remove_dir(dir).is_ok()
     }
-    let _ = std::fs::remove_dir(&root);
+    emptied(&aside_root(media));
 }
 
-/// The name a path is stored under in `media/`.
-fn stored_name(path: &str) -> Option<String> {
-    Path::new(path)
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
+/// The steps a path is stored under in `media/`, `/` between them; none for
+/// a file kilna does not keep there.
+///
+/// Judged as [`crate::folder::lies_under`] judges: a drive letter in another
+/// case, or the long-path prefix, is the same `media/`.
+fn stored_name(media: &Path, path: &str) -> Option<String> {
+    let path = Path::new(path);
+    if !crate::folder::lies_under(path, media) {
+        return None;
+    }
+    let skip = crate::folder::steps_of_path(media)?.len();
+    let steps: Vec<String> = path
+        .components()
+        .filter(|step| matches!(step, Component::Prefix(_) | Component::Normal(_)))
+        .skip(skip)
+        .map(|step| step.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    Some(steps.join("/"))
 }
 
 #[cfg(test)]
@@ -718,9 +765,16 @@ mod tests {
             .unwrap();
         conn.execute("DELETE FROM asset WHERE id = ?1", params![later.id])
             .unwrap();
+        // A picture the cloud keeps is the cloud's, never a stray.
+        std::fs::create_dir_all(media.join("cloud")).unwrap();
+        std::fs::write(media.join("cloud").join("0a1b.jpg"), b"the cloud's").unwrap();
         assert_eq!(examine(&conn, &media).unwrap().stray.count, 1);
         set_aside(&conn, &media, a_minute_on()).unwrap();
         assert!(examine(&conn, &media).unwrap().is_clean());
+        assert!(
+            !media.join("works").exists(),
+            "the thing's folder it left empty went with it (v0.258)"
+        );
 
         // The later copy put back: the record is there again, its file not.
         conn.execute(
@@ -736,7 +790,10 @@ mod tests {
         assert!(found.lost.files[0].aside);
 
         assert_eq!(put_back(&conn, &media).unwrap(), 1);
-        assert!(Path::new(&later.path).is_file());
+        assert!(
+            Path::new(&later.path).is_file(),
+            "back in its thing's folder"
+        );
         assert!(examine(&conn, &media).unwrap().is_clean());
         assert!(
             !dir.path().join(ASIDE_DIR).exists(),

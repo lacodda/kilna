@@ -569,6 +569,23 @@ fn prepare(conn: &mut Connection, kind: &str, folder: &Folder, role: Role) -> Re
         ),
         Err(cause) => crate::log::warn("space", &format!("could not rebase the files: {cause}")),
     }
+    // Each thing's files in a folder of its own, named after it (v0.258,
+    // ADR 0153): the files kept at the top before moved there, once, and a
+    // folder of a thing renamed elsewhere - another machine, an assistant -
+    // renamed to match.
+    let media = folder.path().join(MEDIA_DIR);
+    match crate::asset::home::settle(conn, &media) {
+        Ok(settled) if settled.moved + settled.left > 0 => crate::log::info(
+            "space",
+            &format!(
+                "{} file(s) moved into their folders, {} left where they were",
+                settled.moved, settled.left
+            ),
+        ),
+        Ok(_) => {}
+        Err(cause) => crate::log::warn("space", &format!("could not move the files: {cause}")),
+    }
+    let _ = crate::asset::home::follow_all_quietly(conn);
 
     // Old, already-read journal entries go at startup rather than on a
     // timer: there is no scheduler in this app, and an app that is left open

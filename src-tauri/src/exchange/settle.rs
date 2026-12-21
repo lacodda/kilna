@@ -163,18 +163,22 @@ pub fn plan(conn: &Connection, profile_id: &str, media: &Path) -> Result<Plan> {
         .collect::<rusqlite::Result<_>>()?;
 
     let named: BTreeSet<String> = rows.iter().map(|row| row.4.to_lowercase()).collect();
-    if let Ok(entries) = std::fs::read_dir(media) {
-        for entry in entries.flatten() {
-            let path = entry.path().to_string_lossy().into_owned();
-            if entry.file_type().is_ok_and(|kind| kind.is_file())
-                && !named
-                    .iter()
-                    .any(|one| crate::folder::same_place(Path::new(one), Path::new(&path)))
-            {
-                out.strays.push(path);
-            }
-        }
-    }
+    // A thing's files lie in a folder of its own since v0.258 (ADR 0153);
+    // the pictures the cloud keeps (`cloud/`) are no row's.
+    let cloud = media.join("cloud");
+    let mut strays: Vec<String> = by_size(media)
+        .into_values()
+        .flatten()
+        .filter(|path| !path.starts_with(&cloud))
+        .map(|path| path.to_string_lossy().into_owned())
+        .filter(|path| {
+            !named
+                .iter()
+                .any(|one| crate::folder::same_place(Path::new(one), Path::new(path)))
+        })
+        .collect();
+    strays.sort();
+    out.strays = strays;
 
     let sizes = root.as_deref().map(|root| by_size(Path::new(root)));
     let mut taken: BTreeSet<String> = BTreeSet::new();
@@ -308,7 +312,10 @@ pub fn apply(conn: &Connection, plan: &Plan, backup: &Path) -> Result<Applied> {
                 repoint(conn, &one.from, &one.to)?;
                 done.pointed += 1;
                 match std::fs::remove_file(&one.from) {
-                    Ok(()) => done.copies_removed += 1,
+                    Ok(()) => {
+                        crate::asset::home::prune(Path::new(&plan.media), Path::new(&one.from));
+                        done.copies_removed += 1;
+                    }
                     Err(cause) => crate::log::warn(
                         "settle",
                         &format!("could not remove the copy {}: {cause}", one.from),
@@ -329,6 +336,7 @@ pub fn apply(conn: &Connection, plan: &Plan, backup: &Path) -> Result<Applied> {
                 match crate::folder::move_file(Path::new(&one.from), to) {
                     Ok(()) => {
                         repoint(conn, &one.from, &one.to)?;
+                        crate::asset::home::prune(Path::new(&plan.media), Path::new(&one.from));
                         done.moved += 1;
                     }
                     Err(reason) => done.failed.push(Left {

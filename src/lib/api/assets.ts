@@ -4,6 +4,10 @@ import { bytesOf } from '@/lib/compose'
 
 // Files kept in the workspace, and the covers among them.
 
+/** The event said when a thing's folder in the space's files followed its
+ *  new name (v0.258, ADR 0153): the paths of its files changed. */
+export const MEDIA_MOVED = 'media:moved'
+
 /** Bring a file in. `twin` is what the person chose for a file the space
  *  already has, when the space asked (v0.191). */
 export const attachAsset = (source: string, asset: NewAsset, twin?: Twin) =>

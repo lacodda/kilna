@@ -55,20 +55,25 @@ fn media_beside(destination: &Path) -> PathBuf {
     destination.with_extension("media")
 }
 
-/// Copy a directory, one level of files deep.
-///
-/// One level is what the workspace has: `media/` holds files named by id and
-/// no directories. Walking deeper would be answering a question nobody has
-/// asked yet.
+/// Copy the space's `media/` whole: since v0.258 a thing's files lie in a
+/// folder of its own there (ADR 0153). The pictures the cloud keeps of the
+/// files only it holds (`cloud/`) are the cloud's, and stay out as they
+/// always did.
 fn copy_dir(from: &Path, to: &Path) -> Result<()> {
-    std::fs::create_dir_all(to)?;
-    for entry in std::fs::read_dir(from)? {
-        let entry = entry?;
-        if entry.file_type()?.is_file() {
-            std::fs::copy(entry.path(), to.join(entry.file_name()))?;
+    fn copy(from: &Path, to: &Path, top: bool) -> Result<()> {
+        std::fs::create_dir_all(to)?;
+        for entry in std::fs::read_dir(from)? {
+            let entry = entry?;
+            let kind = entry.file_type()?;
+            if kind.is_file() {
+                std::fs::copy(entry.path(), to.join(entry.file_name()))?;
+            } else if kind.is_dir() && !(top && entry.file_name() == "cloud") {
+                copy(&entry.path(), &to.join(entry.file_name()), false)?;
+            }
         }
+        Ok(())
     }
-    Ok(())
+    copy(from, to, true)
 }
 
 /// A dated file name, so successive backups do not overwrite one another.
@@ -575,13 +580,35 @@ mod tests {
         std::fs::create_dir_all(&media).unwrap();
         std::fs::write(media.join("a.png"), b"a picture").unwrap();
         std::fs::write(media.join("b.png"), b"another").unwrap();
+        // A thing's file in a folder of its own (v0.258), and a picture the
+        // cloud keeps, which is the cloud's.
+        let nested = media.join("works").join("song").join("Tide");
+        std::fs::create_dir_all(&nested).unwrap();
+        std::fs::write(nested.join("take.wav"), b"a take").unwrap();
+        std::fs::create_dir_all(media.join("cloud")).unwrap();
+        std::fs::write(media.join("cloud").join("0a1b.jpg"), b"the cloud's").unwrap();
 
         let copy = dir.path().join("away").join("kilna-backup.db");
         write(&conn, &copy, Some(&media)).unwrap();
 
         let kept = copy.with_extension("media");
         assert!(kept.is_dir(), "the files travelled with the database");
-        assert_eq!(std::fs::read_dir(&kept).unwrap().count(), 2);
+        assert_eq!(
+            std::fs::read_dir(&kept).unwrap().count(),
+            3,
+            "two at the top and the works' folder, not the cloud's"
+        );
+        assert_eq!(
+            std::fs::read(
+                kept.join("works")
+                    .join("song")
+                    .join("Tide")
+                    .join("take.wav")
+            )
+            .unwrap(),
+            b"a take",
+            "a thing's folder travels whole"
+        );
         assert_eq!(
             std::fs::read(kept.join("a.png")).unwrap(),
             b"a picture",

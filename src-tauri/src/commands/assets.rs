@@ -3,6 +3,15 @@
 use tauri::State;
 
 use super::active;
+
+/// Tell the window a thing's folder followed it, when one did (v0.258):
+/// the paths of its files changed under the lists that show them.
+pub(crate) fn tell_if_moved(app: &tauri::AppHandle, moved: bool) {
+    use tauri::Emitter;
+    if moved {
+        let _ = app.emit(asset::home::MOVED_EVENT, ());
+    }
+}
 use crate::actions;
 use crate::actions::asset::Twin;
 use crate::asset::{self, Asset, NewAsset};
