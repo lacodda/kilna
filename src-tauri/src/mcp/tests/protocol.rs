@@ -118,23 +118,32 @@ fn the_registration_command_quotes_the_executable() {
     assert!(command.ends_with("\" --mcp"), "{command}");
 }
 
-/// Every tool a client is told about is one the server runs, and a name it
-/// was never told is refused as unknown: the list and the table of functions
-/// are two places, and nothing else holds them together.
+/// A tool is put on the server once, in the table the list and the call are
+/// both read from. A name there twice would be listed twice and run as the
+/// first of the two, and one tool's words under another's name would promise
+/// what its function does not keep.
 #[test]
-fn every_listed_tool_is_run_and_no_other() {
-    let (conn, _) = workspace();
-    let unknown = |name: &str| {
-        run_tool(&conn, &claude(), name, &Map::new())
-            .err()
-            .and_then(|err| err.refusal().map(|refusal| refusal.code.to_string()))
-            .is_some_and(|code| code == "mcp.unknownTool")
-    };
+fn no_two_tools_share_a_name_or_what_is_told_of_them() {
     let listed = tools();
     assert!(listed.len() > 20, "the list went somewhere else");
-    for tool in listed {
+    let mut names = std::collections::BTreeSet::new();
+    let mut descriptions = std::collections::BTreeSet::new();
+    for tool in &listed {
         let name = tool["name"].as_str().unwrap();
-        assert!(!unknown(name), "`{name}` is listed and not run");
+        assert!(names.insert(name), "`{name}` is in the table twice");
+        assert!(
+            descriptions.insert(tool["description"].as_str().unwrap()),
+            "`{name}` is told in the words of another tool"
+        );
     }
-    assert!(unknown("propose_nothing"));
+}
+
+/// A name the table does not hold is refused as unknown, and said back.
+#[test]
+fn a_tool_never_listed_is_refused_as_unknown() {
+    let (conn, _) = workspace();
+    let refusal = run_tool(&conn, &claude(), "propose_nothing", &Map::new())
+        .err()
+        .and_then(|err| err.refusal().map(|refusal| refusal.code.to_string()));
+    assert_eq!(refusal.as_deref(), Some("mcp.unknownTool"));
 }
