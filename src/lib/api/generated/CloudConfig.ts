@@ -33,6 +33,11 @@ rules: Array<OffloadRule>,
  */
 automatic: boolean, 
 /**
+ * Whether every file the cloud does not hold yet goes up by itself,
+ * while the window is open (v0.261, ADR 0156): nothing is freed by it.
+ */
+sendNew: boolean, 
+/**
  * The space's own copies in the cloud (v0.222, ADR 0123): how many
  * stay on the disk, and how long the cloud keeps the rest.
  */

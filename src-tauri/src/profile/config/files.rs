@@ -68,7 +68,7 @@ impl Default for FilesConfig {
 /// folder, so the cloud reads like the disk without kilna. Saved with the
 /// profile: a second machine finds the same place.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
-#[serde(default)]
+#[serde(default, rename_all = "camelCase")]
 pub struct CloudConfig {
     /// The storage plugin, by its executable name: `kilna-plugin-mega`.
     /// None keeps the space off any cloud.
@@ -84,6 +84,9 @@ pub struct CloudConfig {
     /// Whether the rules free what they name by themselves, while the
     /// window is open, rather than on a press.
     pub automatic: bool,
+    /// Whether every file the cloud does not hold yet goes up by itself,
+    /// while the window is open (v0.261, ADR 0156): nothing is freed by it.
+    pub send_new: bool,
     /// The space's own copies in the cloud (v0.222, ADR 0123): how many
     /// stay on the disk, and how long the cloud keeps the rest.
     pub copies: CopiesConfig,

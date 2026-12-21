@@ -1,7 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
-import type { Activity, Batch, Run, RunEmission, TaskQueue, Transfer } from '@/lib/api/types'
+import type {
+  Activity,
+  Batch,
+  CloudStatus,
+  Run,
+  RunEmission,
+  TaskQueue,
+  Transfer,
+} from '@/lib/api/types'
 import { CLOUD_CHANGED, CLOUD_PICTURED, CLOUD_PROGRESS, type CloudProgress } from '@/lib/api/cloud'
 import { PICTURES_CHANGED } from '@/lib/api/pictures'
 import { COPIES_CHANGED } from '@/lib/api/upkeep'
@@ -133,6 +141,12 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
     const carrying = listen<CloudProgress>(CLOUD_PROGRESS, ({ payload }) => {
       client.setQueryData<Transfer[]>(keys.cloudTransfers, (previous) =>
         previous?.map((one) => (one.id === payload.id ? { ...one, share: payload.share } : one)),
+      )
+      // And on the title bar's count, which names the file in hand.
+      client.setQueryData<CloudStatus>(keys.cloudStatus, (previous) =>
+        previous?.running === undefined
+          ? previous
+          : { ...previous, running: { ...previous.running, share: payload.share } },
       )
     })
     return () => {

@@ -513,6 +513,12 @@ pub const MIGRATIONS: &[Migration] = &[
         // The transfer table again, as in 0081: nothing points at it.
         rebuilds: false,
     },
+    Migration {
+        version: 83,
+        name: "cloud_pause",
+        sql: include_str!("../../migrations/0083_cloud_pause.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

@@ -399,6 +399,10 @@ fn arrive(
     // Its small pictures are made now, off this thread: the chip and the
     // tile that show it first find them ready (v0.259).
     crate::thumb::warm(&stored);
+    // A space that sends its new files sends this one a little after the
+    // last of its batch (v0.261): a file in its own `media/` is no file of
+    // the media folder's, and is let be there.
+    crate::cloud::send_new::brought(&stored);
 
     // A cover attached is the cover chosen: the one before it is a
     // candidate from now on, as [`choose_cover`] leaves it (v0.189). Until

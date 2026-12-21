@@ -660,6 +660,28 @@ without kilna. Once the profile is saved:
   one at a time, in the background. The queue is listed below it, with the
   file in hand and how far along, and goes on after a restart. A transfer
   that failed says why and is tried again on asking.
+- **Send new files by themselves** keeps the cloud whole without a press
+  (v0.261). While the window is open, every file the cloud lacks goes up:
+  shortly after kilna brings one in, and every three hours for files that
+  came by other means, such as a render or a download. Nothing leaves the
+  disk this way. A file written in the last two minutes, or one named the
+  way downloads name unfinished files (`.part`, `.crdownload`), waits for
+  the next look. A transfer that failed waits for **Try again**.
+
+The queue can be held still with **Pause**, even across restarts. The file
+in hand stops and goes first again on **Go on**; a move under way finishes.
+**Call off all** asks first, then drops everything that waits.
+
+When nothing could carry any file - the plugin is not installed or is
+turned off, its account is signed out, the cloud is full - the queue stops
+instead of failing every file in turn. It says why once, above the list,
+and tries again by itself every five minutes, at once when the plugin is
+turned on, or on **Try now**.
+
+The cloud beside the bell in the title bar shows how the queue stands, on
+every screen. It shows how many files are on their way, what failed, that
+the queue is paused or cannot carry files, or that everything is there. Pressed, it opens the
+queue, with the same buttons.
 
 In a work's Files tab each file says how it stands with the cloud - in it,
 changed since it went, on its way and how far, failed and why. A file's menu
@@ -685,7 +707,8 @@ on the disk and in the cloud alike. The download button on the tile, and the
 file's menu, bring it back without opening it.
 
 See [ADR 0113](https://github.com/lacodda/kilna/blob/main/docs/adr/0113-a-cloud-is-a-plugin-and-a-file-leaves-the-disk-only-once-it-is-there.md)
-and [ADR 0122](https://github.com/lacodda/kilna/blob/main/docs/adr/0122-a-file-only-the-cloud-holds-is-drawn-by-the-picture-its-cloud-keeps.md).
+[ADR 0122](https://github.com/lacodda/kilna/blob/main/docs/adr/0122-a-file-only-the-cloud-holds-is-drawn-by-the-picture-its-cloud-keeps.md)
+and [ADR 0156](https://github.com/lacodda/kilna/blob/main/docs/adr/0156-new-files-go-up-by-themselves-and-the-queue-is-on-the-title-bar.md).
 
 ### A file moved, followed in the cloud
 

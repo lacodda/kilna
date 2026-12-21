@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { CloudDownload, CloudSync, CloudUpload, RotateCcw, X } from 'lucide-react'
-import { cloudCancel, cloudRetry, cloudSendEverything, cloudTakeStock } from '@/lib/api/cloud'
-import type { CloudConfig, CopiesConfig, Freed, Stock, Transfer } from '@/lib/api/types'
+import { CloudDownload, CloudUpload } from 'lucide-react'
+import { cloudSendEverything, cloudTakeStock } from '@/lib/api/cloud'
+import type { CloudConfig, CopiesConfig, Freed, Stock } from '@/lib/api/types'
 import i18n from '@/i18n'
-import { humanError } from '@/lib/errors'
 import { formatBytes } from '@/lib/format'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -14,15 +13,13 @@ import { say } from '@/lib/toast'
 import { useProfile } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Progress } from '@/components/ui/progress'
 import { Radio, RadioGroup } from '@/components/ui/radio-group'
 import { Section } from '@/features/cover/Section'
+import { CloudQueue } from '@/features/cloud/CloudQueue'
 import { Choice, Row } from '@/features/settings/FieldRow'
 import { OffloadRules } from '@/features/settings/StorageSection'
-
-/** How many transfers the queue lists before it counts the rest. */
-const LISTED = 20
 
 const NONE = ''
 
@@ -163,6 +160,10 @@ export function CloudSection({
           </p>
         )}
         <p className="text-xs text-dim">{t('cloudSettings.takeHint')}</p>
+        <Checkbox checked={cloud.sendNew} onCheckedChange={(sendNew) => change({ sendNew })}>
+          {t('cloudSettings.sendNew')}
+        </Checkbox>
+        <p className="text-xs text-dim">{t('cloudSettings.sendNewHint')}</p>
         {stock !== null && <StockSaid stock={stock} />}
         {ready && <CloudQueue />}
       </div>
@@ -258,131 +259,5 @@ function StockSaid({ stock }: { stock: Stock }) {
         </p>
       )}
     </div>
-  )
-}
-
-/**
- * What goes to the cloud and comes back, in the order it goes: the file in
- * hand and how far along, what waits, what failed and why. It survives a
- * restart - the queue is the space's - and goes on by itself.
- */
-function CloudQueue() {
-  const { t } = useTranslation()
-  const transfers = useQuery(queries.cloudTransfers()).data ?? []
-  const stop = useAppMutation({
-    mutationFn: cloudCancel,
-    failure: 'cloud.cancelFailed',
-    refresh: [keys.cloudTransfers],
-  })
-  const retry = useAppMutation({
-    mutationFn: cloudRetry,
-    failure: 'cloud.retryFailed',
-    refresh: [keys.cloudTransfers],
-  })
-  if (transfers.length === 0) {
-    return <p className="text-xs text-dim">{t('cloudSettings.queueEmpty')}</p>
-  }
-  const failed = transfers.filter((one) => one.state === 'failed').length
-  const waiting = transfers.filter((one) => one.state !== 'failed')
-  const bytes = waiting.reduce((sum, one) => sum + one.size, 0)
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-text">
-          {t('cloudSettings.queue', { count: waiting.length, size: formatBytes(bytes) })}
-        </span>
-        {failed > 0 && (
-          <Button
-            size="xs"
-            variant="ghost"
-            disabled={retry.isPending}
-            onClick={() => retry.mutate()}
-          >
-            <RotateCcw aria-hidden />
-            {t('cloudSettings.retry', { count: failed })}
-          </Button>
-        )}
-      </div>
-      <ul className="flex flex-col gap-1" aria-label={t('cloudSettings.queueLabel')}>
-        {transfers.slice(0, LISTED).map((transfer) => (
-          <TransferLine
-            key={transfer.id}
-            transfer={transfer}
-            onStop={() => stop.mutate(transfer.id)}
-          />
-        ))}
-      </ul>
-      {transfers.length > LISTED && (
-        <p className="text-xs text-faint">
-          {t('cloudSettings.more', { count: transfers.length - LISTED })}
-        </p>
-      )}
-    </div>
-  )
-}
-
-/** What stopping a transfer says it does, by which way it goes. */
-const STOP = {
-  up: 'cloud.menu.stopUp',
-  down: 'cloud.menu.stopDown',
-  move: 'cloud.menu.stopMove',
-  // A replacement called off sends nothing, and the copy it was to replace
-  // stays where it is (v0.260).
-  replace: 'cloud.menu.stopUp',
-} as const
-
-function TransferLine({ transfer, onStop }: { transfer: Transfer; onStop: () => void }) {
-  const { t } = useTranslation()
-  const name = transfer.written.slice(transfer.written.lastIndexOf('/') + 1)
-  const Icon = {
-    up: CloudUpload,
-    down: CloudDownload,
-    move: CloudSync,
-    replace: CloudUpload,
-  }[transfer.direction]
-  // A move says where its copy comes from, as well as where it goes (v0.257);
-  // a replacement, the copy it takes the place of (v0.260).
-  const steps =
-    transfer.moved_from === undefined
-      ? transfer.written
-      : `${transfer.moved_from} → ${transfer.written}`
-  return (
-    <li className="flex min-w-0 flex-col gap-1 rounded-md border border-line px-2 py-1.5 text-xs">
-      <span className="flex min-w-0 items-center gap-2">
-        <Icon aria-hidden className="size-3.5 shrink-0 text-faint" />
-        <span className="min-w-0 truncate font-mono" title={steps}>
-          {name}
-        </span>
-        <span className="shrink-0 text-faint">
-          {t(`cloudSettings.state.${transfer.state}`)}
-          {transfer.free && ` · ${t('cloudSettings.freeing')}`}
-        </span>
-        <span className="ml-auto shrink-0 font-mono text-faint tabular-nums">
-          {formatBytes(transfer.size)}
-        </span>
-        {/* A move under way is a moment's work, and is not stopped. */}
-        {!(transfer.direction === 'move' && transfer.state === 'running') && (
-          <Button
-            size="icon-xs"
-            variant="icon"
-            title={t(STOP[transfer.direction])}
-            aria-label={t(STOP[transfer.direction])}
-            onClick={onStop}
-          >
-            <X aria-hidden />
-          </Button>
-        )}
-      </span>
-      {transfer.state === 'running' && (
-        <Progress
-          size="sm"
-          label={t('cloudSettings.progress', { name })}
-          value={transfer.share === undefined ? null : transfer.share * 100}
-        />
-      )}
-      {transfer.state === 'failed' && (
-        <span className="text-bad">{humanError(transfer.error)}</span>
-      )}
-    </li>
   )
 }

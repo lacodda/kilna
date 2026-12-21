@@ -1299,6 +1299,22 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     // A space keeps its files in no cloud until it says (v0.193).
     work_cloud: () => ({ on: false, marks: [] }),
     cloud_transfers: () => [],
+    // The title bar's cloud (v0.261): a space placed in a cloud, with
+    // nothing on its way.
+    cloud_status: () => {
+      const cloud = studio.profile.config.files?.cloud
+      const placed =
+        (cloud?.plugin ?? '') !== '' && (cloud?.folder ?? '').replaceAll('/', '') !== ''
+      return {
+        placed,
+        send_new: cloud?.sendNew ?? false,
+        paused: false,
+        all_there: false,
+        waiting: 0,
+        bytes: 0,
+        failed: 0,
+      }
+    },
     cloud_storages: () => [],
     // What a space's files take (v0.201): nothing, until a test says.
     storage_summary: () => ({
@@ -1671,6 +1687,7 @@ export function filesConfig(): FilesConfig {
       freed: 'recycleBin',
       rules: [],
       automatic: false,
+      sendNew: false,
       copies: { onDisk: 2, days: 30 },
     },
     pictures: { webp: false },

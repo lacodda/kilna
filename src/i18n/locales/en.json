@@ -4549,6 +4549,7 @@
       "reported": "{{message}}",
       "cancelled": "The plugin was stopped.",
       "turnedOff": "The plugin “{{plugin}}” is turned off. Turn it on in Settings, under Plugins.",
+      "notInstalled": "The plugin “{{plugin}}” is not installed. Put it beside kilna, and it appears under Plugins.",
       "noSuchSetting": "The plugin “{{plugin}}” has no setting “{{key}}”.",
       "badSetting": "That is not a value “{{key}}” of the plugin “{{plugin}}” can hold.",
       "noKnownAxes": "The plugin “{{plugin}}” judged along none of the axes of a {{kind}}: {{known}}.",
@@ -8013,7 +8014,8 @@
       "stopMove": "Leave its copy where it is",
       "retry": "Try again"
     },
-    "freeWorkKeepsCover": "The cover stays on the disk."
+    "freeWorkKeepsCover": "The cover stays on the disk.",
+    "pauseFailed": "Could not pause the queue"
   },
   "cloudSettings": {
     "title": "Cloud",
@@ -8071,7 +8073,21 @@
     "copiesDaysCount_one": "For {{count}} day",
     "copiesDaysCount_other": "For {{count}} days",
     "copiesDaysAll": "Every copy, always",
-    "copiesHint": "Copies of the space's database go to the cloud folder's .kilna/backups, squeezed - about a fifth of their size. The rest leave this disk once the cloud holds them whole; the newest three stay in the cloud whatever their age."
+    "copiesHint": "Copies of the space's database go to the cloud folder's .kilna/backups, squeezed - about a fifth of their size. The rest leave this disk once the cloud holds them whole; the newest three stay in the cloud whatever their age.",
+    "paused": "Held still",
+    "pause": "Pause",
+    "goOn": "Go on",
+    "tryNow": "Try now",
+    "stalledHint": "Nothing is marked failed for it: the queue tries again by itself every five minutes, or at once when the plugin is turned on.",
+    "cancelAll": "Call off all",
+    "cancelAllTitle_one": "Call off {{count}} transfer?",
+    "cancelAllTitle_other": "Call off all {{count}} transfers?",
+    "cancelAllBody": "Nothing waiting goes, and the file in hand stops. What is in the cloud and on the disk stays as it is; a move under way is let finish.",
+    "cancelAllBodySending": "Nothing waiting goes, and the file in hand stops. Since new files go up by themselves, what the cloud lacks is asked again at the next look - pause the queue to keep it still.",
+    "cancelledAll_one": "{{count}} transfer called off.",
+    "cancelledAll_other": "{{count}} transfers called off.",
+    "sendNew": "Send new files by themselves",
+    "sendNewHint": "While the window is open, every file under the media folder the cloud does not hold yet goes up: soon after kilna brings one in, and every three hours for what came by other ways. Nothing leaves the disk by it. A file still being written waits for the next look."
   },
   "storage": {
     "title": "Storage",
@@ -8529,5 +8545,23 @@
       "notDone_one": "{{count}} not done",
       "notDone_other": "{{count}} not done"
     }
+  },
+  "cloudBar": {
+    "title": "Cloud",
+    "labelled": "Cloud: {{state}}",
+    "settings": "Cloud settings",
+    "paused": "held still",
+    "pausedWaiting_one": "held still, {{count}} file waits ({{size}})",
+    "pausedWaiting_other": "held still, {{count}} files wait ({{size}})",
+    "failed_one": "{{count}} transfer failed",
+    "failed_other": "{{count}} transfers failed",
+    "failedWaiting_one": "{{count}} failed, {{waiting}} on the way",
+    "failedWaiting_other": "{{count}} failed, {{waiting}} on the way",
+    "going_one": "{{count}} file on the way ({{size}})",
+    "going_other": "{{count}} files on the way ({{size}})",
+    "allThere": "everything is there",
+    "nothingWaits": "nothing waits",
+    "stalled_one": "cannot carry files, {{count}} waits",
+    "stalled_other": "cannot carry files, {{count}} wait"
   }
 }

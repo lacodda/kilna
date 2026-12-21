@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core'
 import type {
   CloudAsked,
   CloudSend,
+  CloudStatus,
   FileStorage,
   Stock,
   StorageOffer,
@@ -57,6 +58,15 @@ export const cloudTransfers = () => invoke<Transfer[]>('cloud_transfers')
 export const cloudCancel = (id: string) => invoke<void>('cloud_cancel', { id })
 /** Every failed transfer waits again; answers how many. */
 export const cloudRetry = () => invoke<number>('cloud_retry')
+/** How the open space's cloud and its queue stand, counted: what the title
+ *  bar says (v0.261). */
+export const cloudStatus = () => invoke<CloudStatus>('cloud_status')
+/** Hold the queue still, or let it go on; kept across restarts (v0.261). */
+export const cloudPause = (paused: boolean) => invoke<void>('cloud_pause', { paused })
+/** Ask for nothing of the queue any more; answers how many went (v0.261). */
+export const cloudCancelAll = () => invoke<number>('cloud_cancel_all')
+/** Try a stalled queue now rather than after its rest (v0.261). */
+export const cloudTryNow = () => invoke<void>('cloud_try_now')
 /** What the space's files take on the disk and in the cloud, and what its
  *  rules would free now (v0.201). Every work's folder is read: seconds. */
 export const storageSummary = () => invoke<FileStorage>('storage_summary')

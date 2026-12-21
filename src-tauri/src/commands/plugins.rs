@@ -83,7 +83,14 @@ pub fn set_plugin_enabled(
     executable: String,
     enabled: bool,
 ) -> Result<()> {
-    plugin::settings::set_enabled(&state.conn(), &executable, enabled)
+    plugin::settings::set_enabled(&state.conn(), &executable, enabled)?;
+    // A cloud's queue stalled on this plugin being off tries again now
+    // (v0.261), not after its rest.
+    if enabled {
+        crate::cloud::stall::lift();
+        super::cloud::wake();
+    }
+    Ok(())
 }
 
 /// Set one setting of a plugin, or put it back to the plugin's default with
@@ -95,8 +102,8 @@ pub fn set_plugin_setting(
     key: String,
     value: Option<Value>,
 ) -> Result<()> {
-    let found = plugin::find(&plugin_directory(&state), &executable)
-        .ok_or_else(|| Error::not_found("plugin", executable.clone()))?;
+    let found =
+        plugin::find(&plugin_directory(&state), &executable).ok_or_else(|| missing(&executable))?;
     let manifest = found.manifest.as_ref().ok_or_else(|| {
         Error::refused("plugin.unusable")
             .param("plugin", executable.as_str())
@@ -206,10 +213,17 @@ pub(super) struct Ready {
     pub(super) account: bool,
 }
 
+/// A plugin named that is not beside kilna. A refusal, said with the
+/// plugin's name: as "not found" it read as a file gone in a cloud's queue
+/// (v0.261), when what was gone was the program that carries it.
+fn missing(executable: &str) -> Error {
+    Error::refused("plugin.notInstalled").param("plugin", executable)
+}
+
 /// The plugin named, ready to run `command` - or why it cannot be.
 pub(super) fn ready(state: &AppState, executable: &str, command: &str) -> Result<Ready> {
-    let found = plugin::find(&plugin_directory(state), executable)
-        .ok_or_else(|| Error::not_found("plugin", executable.to_owned()))?;
+    let found =
+        plugin::find(&plugin_directory(state), executable).ok_or_else(|| missing(executable))?;
     if !found.usable {
         return Err(Error::refused("plugin.unusable")
             .param("plugin", executable)

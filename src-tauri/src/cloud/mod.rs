@@ -15,6 +15,8 @@ pub mod marks;
 pub mod pictures;
 pub mod queue;
 pub mod record;
+pub mod send_new;
+pub mod stall;
 pub mod stock;
 pub mod storage;
 

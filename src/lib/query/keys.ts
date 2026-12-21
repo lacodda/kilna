@@ -159,6 +159,9 @@ export const keys = {
   workCloud: (workId: string) => ['assets', 'folder', workId, 'cloud'] as const,
   /** What waits to go to the cloud or come back, in the open space. */
   cloudTransfers: ['cloudTransfers'] as const,
+  /** The same, counted, for the title bar (v0.261): under the queue's key,
+   *  so whatever reads the queue again reads it again too. */
+  cloudStatus: ['cloudTransfers', 'status'] as const,
   /** The large picture of a file only the cloud holds (v0.221): not under
    *  the assets, so a transfer does not ask the cloud for it again. */
   cloudPicture: (path: string) => ['cloudPicture', path] as const,

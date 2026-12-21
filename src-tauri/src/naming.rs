@@ -33,6 +33,16 @@ pub fn set_window_language(language: &str) {
     }
 }
 
+/// The language the window last said it speaks, when it has said one:
+/// what a message of the cloud's, asked with no window to ask it, is in.
+pub fn window_language() -> Option<String> {
+    WINDOW_LANGUAGE
+        .read()
+        .ok()
+        .map(|kept| kept.clone())
+        .filter(|kept| !kept.is_empty())
+}
+
 /// The language `naming` says a file's role in: its own, the window's, or
 /// English when neither is known.
 pub fn language_of(naming: &Naming) -> String {
@@ -40,13 +50,7 @@ pub fn language_of(naming: &Naming) -> String {
         .language
         .clone()
         .filter(|language| !language.trim().is_empty())
-        .or_else(|| {
-            WINDOW_LANGUAGE
-                .read()
-                .ok()
-                .map(|kept| kept.clone())
-                .filter(|kept| !kept.is_empty())
-        })
+        .or_else(window_language)
         .unwrap_or_else(|| crate::error::SOURCE_LOCALE.to_owned())
 }
 

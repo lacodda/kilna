@@ -460,6 +460,67 @@ pub fn drop(conn: &Connection, profile_id: &str, id: &str) -> Result<bool> {
     )? > 0)
 }
 
+/// A transfer stopped under way by a pause waits again, from the start.
+pub fn put_back(conn: &Connection, id: &str) -> Result<()> {
+    conn.execute(
+        "UPDATE transfer SET state = 'waiting', share = NULL
+          WHERE id = ?1 AND state = 'running'",
+        params![id],
+    )?;
+    Ok(())
+}
+
+/// Whether the space's queue is held still on this machine (v0.261).
+pub fn paused(conn: &Connection, profile_id: &str) -> Result<bool> {
+    Ok(conn
+        .prepare_cached("SELECT 1 FROM cloud_pause WHERE profile_id = ?1")?
+        .exists(params![profile_id])?)
+}
+
+/// Hold the space's queue still, or let it go on. Kept across restarts.
+pub fn pause(conn: &Connection, profile_id: &str, paused: bool, at: &str) -> Result<()> {
+    if paused {
+        conn.execute(
+            "INSERT INTO cloud_pause (profile_id, paused_at) VALUES (?1, ?2)
+             ON CONFLICT (profile_id) DO NOTHING",
+            params![profile_id, at],
+        )?;
+    } else {
+        conn.execute(
+            "DELETE FROM cloud_pause WHERE profile_id = ?1",
+            params![profile_id],
+        )?;
+    }
+    Ok(())
+}
+
+/// How the space's queue stands, counted: what the title bar says of it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Counted {
+    /// Waiting or under way.
+    pub waiting: usize,
+    pub bytes: u64,
+    pub failed: usize,
+}
+
+/// The space's queue, counted.
+pub fn counted(conn: &Connection, profile_id: &str) -> Result<Counted> {
+    Ok(conn.query_row(
+        "SELECT coalesce(sum(state <> 'failed'), 0),
+                coalesce(sum(CASE WHEN state <> 'failed' THEN size ELSE 0 END), 0),
+                coalesce(sum(state = 'failed'), 0)
+           FROM transfer WHERE profile_id = ?1",
+        params![profile_id],
+        |row| {
+            Ok(Counted {
+                waiting: usize::try_from(row.get::<_, i64>(0)?).unwrap_or(0),
+                bytes: u64::try_from(row.get::<_, i64>(1)?).unwrap_or(0),
+                failed: usize::try_from(row.get::<_, i64>(2)?).unwrap_or(0),
+            })
+        },
+    )?)
+}
+
 /// Every failed transfer waits again, in the order it was first asked.
 pub fn retry(conn: &Connection, profile_id: &str, at: &str) -> Result<usize> {
     Ok(conn.execute(

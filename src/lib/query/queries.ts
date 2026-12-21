@@ -8,6 +8,7 @@ import {
   cloudPicture,
   cloudStorages,
   cloudTransfers,
+  cloudStatus,
   storageSummary,
   workCloud,
 } from '@/lib/api/cloud'
@@ -278,6 +279,7 @@ export const queries = {
       refetchOnWindowFocus: 'always',
     }),
   cloudTransfers: () => queryOptions({ queryKey: keys.cloudTransfers, queryFn: cloudTransfers }),
+  cloudStatus: () => queryOptions({ queryKey: keys.cloudStatus, queryFn: cloudStatus }),
   /** The large picture of a file only the cloud holds (v0.221): asked of
       the cloud once, and kept - the file there is the same until the cloud
       is read again. */

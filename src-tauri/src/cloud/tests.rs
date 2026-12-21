@@ -605,3 +605,193 @@ fn a_replacement_that_cannot_send_keeps_the_old_copy() {
         .is_some()
     );
 }
+
+/// Every file under the place's media folder, as a look for new files
+/// reads them.
+fn under(place: &Place) -> Vec<(PathBuf, crate::file_index::Stand)> {
+    files_under(&place.root, &[])
+}
+
+/// A moment long after every file of the test was written.
+fn later() -> std::time::SystemTime {
+    std::time::SystemTime::now() + send_new::QUIET * 2
+}
+
+#[test]
+fn a_new_file_goes_up_by_itself_once() {
+    let place = place();
+    let cloud = FolderCloud::new();
+    place.lay("Dusk/raw/take 1.wav", b"take");
+    place.lay("Dusk/cover.png", b"cover");
+    place.lay("Dusk/raw/take 2.wav", b"up already");
+    place.ask("Dusk/raw/take 2.wav", Direction::Up, false);
+    place.carry_next(&cloud, Freed::Delete).unwrap();
+
+    let asked = send_new::ask(
+        &place.conn,
+        &place.profile_id,
+        &place.root,
+        FOLDER,
+        &under(&place),
+        true,
+        later(),
+        AT,
+    )
+    .unwrap();
+    assert_eq!(asked.count, 2, "the two the cloud lacks");
+    let again = send_new::ask(
+        &place.conn,
+        &place.profile_id,
+        &place.root,
+        FOLDER,
+        &under(&place),
+        true,
+        later(),
+        AT,
+    )
+    .unwrap();
+    assert_eq!(again.count, 0, "asked once");
+    let queued = queue::list(&place.conn, &place.profile_id).unwrap();
+    assert_eq!(queued.len(), 2);
+    assert!(queued.iter().all(|one| !one.free), "nothing is freed by it");
+}
+
+#[test]
+fn a_file_still_being_written_waits_for_the_next_look() {
+    let place = place();
+    place.lay("Dusk/render.mp4.part", b"half");
+    place.lay("Dusk/~$notes.docx", b"lock");
+    place.lay("Dusk/render.mp4", b"just now");
+    let now = std::time::SystemTime::now();
+
+    let asked = send_new::ask(
+        &place.conn,
+        &place.profile_id,
+        &place.root,
+        FOLDER,
+        &under(&place),
+        true,
+        now,
+        AT,
+    )
+    .unwrap();
+    assert_eq!((asked.count, asked.fresh), (0, 1));
+
+    // What kilna brought in itself is whole when it is named.
+    let brought = send_new::ask(
+        &place.conn,
+        &place.profile_id,
+        &place.root,
+        FOLDER,
+        &under(&place),
+        false,
+        now,
+        AT,
+    )
+    .unwrap();
+    assert_eq!(brought.count, 1);
+    assert!(
+        queue::list(&place.conn, &place.profile_id).unwrap()[0]
+            .written
+            .ends_with("render.mp4")
+    );
+}
+
+#[test]
+fn a_failed_transfer_waits_for_the_persons_word_not_the_next_look() {
+    let place = place();
+    let cloud = FolderCloud::new();
+    place.ask("Dusk/gone.wav", Direction::Up, false);
+    place.carry_next(&cloud, Freed::Delete).unwrap_err();
+    place.lay("Dusk/gone.wav", b"back");
+
+    let asked = send_new::ask(
+        &place.conn,
+        &place.profile_id,
+        &place.root,
+        FOLDER,
+        &under(&place),
+        true,
+        later(),
+        AT,
+    )
+    .unwrap();
+    assert_eq!(asked.count, 0);
+    assert_eq!(
+        queue::list(&place.conn, &place.profile_id).unwrap()[0].state,
+        queue::TransferState::Failed
+    );
+}
+
+#[test]
+fn a_paused_queue_keeps_what_waits_and_puts_back_what_it_stopped() {
+    let place = place();
+    place.lay("Dusk/a.wav", b"a");
+    place.lay("Dusk/b.wav", b"bb");
+    let first = place.ask("Dusk/a.wav", Direction::Up, false);
+    place.ask("Dusk/b.wav", Direction::Up, false);
+    queue::start(&place.conn, &first, AT).unwrap();
+
+    queue::pause(&place.conn, &place.profile_id, true, AT).unwrap();
+    queue::pause(&place.conn, &place.profile_id, true, AT).unwrap();
+    assert!(queue::paused(&place.conn, &place.profile_id).unwrap());
+    queue::put_back(&place.conn, &first).unwrap();
+    let counted = queue::counted(&place.conn, &place.profile_id).unwrap();
+    assert_eq!((counted.waiting, counted.bytes, counted.failed), (2, 3, 0));
+    assert_eq!(
+        queue::next(&place.conn, &place.profile_id)
+            .unwrap()
+            .map(|one| one.id),
+        Some(first),
+        "the one stopped goes first again"
+    );
+
+    queue::pause(&place.conn, &place.profile_id, false, AT).unwrap();
+    assert!(!queue::paused(&place.conn, &place.profile_id).unwrap());
+}
+
+#[test]
+fn unfinished_names_are_told_from_finished_ones() {
+    for name in ["a.part", "a.CRDOWNLOAD", "~$a.docx", "a.wav~", "a.tmp"] {
+        assert!(send_new::unfinished(name), "{name}");
+    }
+    for name in ["a.wav", "part.wav", "tmp.png", "a.partition.mp4"] {
+        assert!(!send_new::unfinished(name), "{name}");
+    }
+}
+
+#[test]
+fn a_failure_no_file_could_pass_stalls_the_queue_instead_of_failing_the_file() {
+    use super::stall::{self, Stall};
+    use crate::error::Error;
+    use std::time::{Duration, Instant};
+
+    // Each code written out: the gate that reads every refusal by its code
+    // sees only literals.
+    assert!(stall::the_carriers(&Error::refused("plugin.notInstalled")));
+    assert!(stall::the_carriers(&Error::refused("plugin.turnedOff")));
+    assert!(stall::the_carriers(&Error::refused("plugin.quotaSpent")));
+    assert!(stall::the_carriers(&Error::refused("cloud.noPlace")));
+    // A file's own failures stay the file's: it is marked failed, and the
+    // queue goes on with the next.
+    assert!(!stall::the_carriers(&Error::refused("plugin.timedOut")));
+    assert!(!stall::the_carriers(&Error::refused("folder.fileMissing")));
+    assert!(!stall::the_carriers(&Error::not_found("work", "w1")));
+
+    let since = Instant::now();
+    let stalled = Stall {
+        space: PathBuf::from("a"),
+        reason: Error::refused("plugin.notInstalled").reason(),
+        since,
+    };
+    let soon = since + Duration::from_secs(60);
+    assert!(stalled.holds(Path::new("a"), soon));
+    assert!(
+        !stalled.holds(Path::new("b"), soon),
+        "another space's queue goes on"
+    );
+    assert!(
+        !stalled.holds(Path::new("a"), since + stall::RETRY),
+        "after its rest it tries again"
+    );
+}

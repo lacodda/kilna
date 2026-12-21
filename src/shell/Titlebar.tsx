@@ -28,6 +28,7 @@ import { NewWorkDialog } from '@/components/NewWorkDialog'
 import { IntakeDialog } from '@/features/intake/IntakeDialog'
 import { AssistantButton } from '@/features/assistant/AssistantDrawer'
 import { Bell } from '@/shell/Bell'
+import { CloudIndicator } from '@/shell/CloudIndicator'
 import { RecentMenu } from '@/shell/RecentMenu'
 import { CommandPalette } from '@/shell/CommandPalette'
 import { useShellCommands } from '@/shell/useShellCommands'
@@ -278,6 +279,7 @@ export function Titlebar({ works, compact, onToggleRail }: Props) {
             </p>
             <NewButton onPress={newWork} />
             <AssistantButton />
+            <CloudIndicator />
             <Bell />
             <span aria-hidden className="mx-0.5 h-4.5 w-px bg-line" />
           </>

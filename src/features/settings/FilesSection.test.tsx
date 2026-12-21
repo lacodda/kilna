@@ -251,6 +251,7 @@ describe("the space's cloud (v0.193)", () => {
       freed: 'delete',
       rules: [],
       automatic: false,
+      sendNew: false,
       copies: { onDisk: 1, days: 90 },
     })
   })
@@ -266,6 +267,7 @@ describe("the space's cloud (v0.193)", () => {
           freed: 'recycleBin',
           rules: [],
           automatic: false,
+          sendNew: false,
           copies: { onDisk: 2, days: 30 },
         },
       },
@@ -275,6 +277,11 @@ describe("the space's cloud (v0.193)", () => {
       cloud_storages: () => [MEGA],
       cloud_take_stock: () => ({ matched: 12, only_there: 3, changed: ['a/b.wav'], lost: [] }),
       cloud_retry: () => 1,
+      update_profile_config: ({ config }) => {
+        saved.push(config as ProfileConfig)
+        workspace.profile.config = config as ProfileConfig
+        return workspace.profile
+      },
       cloud_transfers: () => [
         {
           id: 't-1',
@@ -318,6 +325,10 @@ describe("the space's cloud (v0.193)", () => {
       }),
     )
     await waitFor(() => expect(backend.argsOf('cloud_retry')).toHaveLength(1))
+
+    // New files go up by themselves once asked, saved with the space (v0.261).
+    fireEvent.click(within(cloud).getByRole('checkbox', { name: en.cloudSettings.sendNew }))
+    expect((await save()).cloud?.sendNew).toBe(true)
   })
 })
 
@@ -380,7 +391,7 @@ describe('what the files take, and what leaves the disk (v0.201)', () => {
   ) => {
     workspace.profile.config = {
       ...workspace.profile.config,
-      files: { ...filesConfig(), cloud: { ...PLACE, rules, automatic: false } },
+      files: { ...filesConfig(), cloud: { ...PLACE, rules, automatic: false, sendNew: false } },
     }
   }
 

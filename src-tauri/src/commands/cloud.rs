@@ -22,6 +22,7 @@ use super::active;
 use crate::cloud::carry::{self, Following};
 use crate::cloud::marks::{self, WorkCloud};
 use crate::cloud::queue::{self, Direction, Transfer};
+use crate::cloud::stall;
 use crate::cloud::stock::{self, Stock};
 use crate::cloud::storage::{self, FileStorage};
 use crate::cloud::{files_under, place_of, record};
@@ -57,6 +58,46 @@ const DUE_EVERY: Duration = Duration::from_secs(10 * 60);
 
 /// The space the runner last looked at for releases due, and when.
 static DUE_LOOKED: Mutex<Option<(PathBuf, Instant)>> = Mutex::new(None);
+
+/// How long after a space is opened its new files are first looked for
+/// (v0.261): what the window opens on comes first.
+const NEW_FIRST: Duration = Duration::from_secs(90);
+
+/// How often the files of a space that sends its new ones are looked at
+/// whole: what came by other ways than kilna - a render, a download.
+const NEW_EVERY: Duration = Duration::from_secs(3 * 60 * 60);
+
+/// How long after the last file kilna brings in they are looked at: a
+/// batch of twenty is asked in one go.
+const BROUGHT_SETTLE: Duration = Duration::from_secs(20);
+
+/// When the space's files are next looked at whole, and whether it sent its
+/// new files when last looked: turned on, it looks at once.
+struct NewLook {
+    space: PathBuf,
+    next: Instant,
+    on: bool,
+}
+
+static NEW_LOOK: Mutex<Option<NewLook>> = Mutex::new(None);
+
+/// The space whose whole media folder was last looked at and left nothing
+/// behind, nothing called off since: what lets the title bar say that
+/// everything is in the cloud once the queue is empty, rather than only
+/// that nothing waits.
+static SETTLED: Mutex<Option<PathBuf>> = Mutex::new(None);
+
+fn settle(space: Option<&Path>) {
+    if let Ok(mut settled) = SETTLED.lock() {
+        *settled = space.map(Path::to_path_buf);
+    }
+}
+
+fn settled(space: &Path) -> bool {
+    SETTLED
+        .lock()
+        .is_ok_and(|settled| settled.as_deref() == Some(space))
+}
 
 /// Whether a transfer is under way: what keeps the window from closing
 /// without a word.
@@ -126,6 +167,9 @@ fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
         return Ok(false);
     }
     let space = state.path();
+    if look_for_new(&state, &space) {
+        told(app);
+    }
     let taken = {
         let conn = state.conn();
         if woken.as_ref() != Some(&space) {
@@ -137,6 +181,11 @@ fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
         let profile_id = active(&conn)?;
         if ask_due(&state, &conn, &space, &profile_id) {
             told(app);
+        }
+        // Held still: what waits keeps waiting, and is asked for as before.
+        // Stalled - nothing could carry a file - it rests a while too.
+        if queue::paused(&conn, &profile_id)? || stall::holds(&space) {
+            return Ok(false);
         }
         let Some(transfer) = queue::next(&conn, &profile_id)? else {
             return Ok(false);
@@ -161,6 +210,13 @@ fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
         })();
         let (plugin, job) = match prepared {
             Ok(prepared) => prepared,
+            // No place to carry to: no file is failed for it.
+            Err(error) if stall::the_carriers(&error) => {
+                stall::stall(&space, &error);
+                drop(conn);
+                told(app);
+                return Ok(false);
+            }
             Err(error) => {
                 queue::fail(&conn, &transfer.id, &kept(&error), &at)?;
                 drop(conn);
@@ -215,17 +271,28 @@ fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
     match finished {
         Ok(_) => {
             queue::done(&conn, &id)?;
+            stall::lift();
             // A file freed with no picture drawn - a clip the window could
             // not open - may be drawn by the one its cloud keeps (v0.221).
             if job.transfer.free && taken.preview.is_none() {
                 super::cloud_pictures::refresh();
             }
         }
-        // Asked for no longer: its row is gone already.
+        // Asked for no longer, its row is gone already; stopped by a pause,
+        // it waits again, from the start.
         Err(error)
             if error
                 .refusal()
-                .is_some_and(|r| r.code == "plugin.cancelled") => {}
+                .is_some_and(|r| r.code == "plugin.cancelled") =>
+        {
+            queue::put_back(&conn, &id)?;
+        }
+        // Nothing could carry it - the plugin missing, its account signed
+        // out, the cloud full: it waits again, and the queue rests.
+        Err(error) if stall::the_carriers(&error) => {
+            queue::put_back(&conn, &id)?;
+            stall::stall(&taken.space, &error);
+        }
         Err(error) => queue::fail(&conn, &id, &kept(&error), &at)?,
     }
     drop(conn);
@@ -258,6 +325,128 @@ fn ask_due(state: &AppState, conn: &rusqlite::Connection, space: &Path, profile_
         Ok(asked) => !asked.is_empty(),
         Err(cause) => {
             crate::log::warn("cloud", &format!("could not ask for releases due: {cause}"));
+            false
+        }
+    }
+}
+
+/// Ask up the files of a space that sends its new ones (v0.261): those
+/// kilna brought in a moment ago, and the whole media folder once the space
+/// is opened and every [`NEW_EVERY`] after - sooner when a file was left
+/// because it was still being written. Read off the space's connection: a
+/// year of files takes a moment to walk. Whether anything was asked for. A
+/// failure is said in the log and tried again next time: it must not stop
+/// the queue.
+fn look_for_new(state: &AppState, space: &Path) -> bool {
+    let brought = crate::cloud::send_new::take_brought(BROUGHT_SETTLE);
+    let looked = (|| -> Result<bool> {
+        let (profile_id, root, folder, hidden, on) = {
+            let conn = state.conn();
+            let profile_id = active(&conn)?;
+            let config = crate::profile::config_for(&conn, &profile_id)?;
+            let files = config.files();
+            let Some((_, folder)) = files.cloud.place() else {
+                return Ok(false);
+            };
+            let folder = folder.to_owned();
+            let Some(root) = folder::root(&conn, &profile_id)? else {
+                return Ok(false);
+            };
+            (
+                profile_id,
+                PathBuf::from(root),
+                folder,
+                files.hidden,
+                files.cloud.send_new,
+            )
+        };
+        let whole = {
+            let Ok(mut look) = NEW_LOOK.lock() else {
+                return Ok(false);
+            };
+            let now = Instant::now();
+            let seen = look.as_ref().filter(|look| look.space == space);
+            let due = match seen {
+                None => {
+                    *look = Some(NewLook {
+                        space: space.to_path_buf(),
+                        next: now + NEW_FIRST,
+                        on,
+                    });
+                    false
+                }
+                Some(seen) => on && (!seen.on || now >= seen.next),
+            };
+            if let Some(look) = look.as_mut() {
+                look.on = on;
+                if due {
+                    look.next = now + NEW_EVERY;
+                }
+            }
+            due
+        };
+        if !on {
+            return Ok(false);
+        }
+        let hidden_name = |path: &Path| {
+            path.file_name().is_some_and(|name| {
+                crate::profile::config::is_hidden(&name.to_string_lossy(), &hidden)
+            })
+        };
+        let brought: Vec<_> = brought
+            .into_iter()
+            .filter(|path| !hidden_name(path))
+            .filter_map(|path| crate::file_index::stand_of(&path).map(|stand| (path, stand)))
+            .collect();
+        let walked = if whole {
+            files_under(&root, &hidden)
+        } else {
+            Vec::new()
+        };
+        if brought.is_empty() && walked.is_empty() {
+            if whole {
+                settle(Some(space));
+            }
+            return Ok(false);
+        }
+        let now = std::time::SystemTime::now();
+        let at = crate::time::now();
+        let conn = state.conn();
+        // The space changed while the folder was walked: this look is not its.
+        if state.path() != space {
+            return Ok(false);
+        }
+        let send_new = crate::cloud::send_new::ask;
+        let mut asked = send_new(
+            &conn,
+            &profile_id,
+            &root,
+            &folder,
+            &brought,
+            false,
+            now,
+            &at,
+        )?;
+        let walked = send_new(&conn, &profile_id, &root, &folder, &walked, true, now, &at)?;
+        asked.count += walked.count;
+        if whole {
+            settle((walked.fresh == 0).then_some(space));
+        }
+        if walked.fresh > 0
+            && let Ok(mut look) = NEW_LOOK.lock()
+            && let Some(look) = look.as_mut()
+        {
+            // What was still being written is looked at again soon.
+            look.next = look
+                .next
+                .min(Instant::now() + crate::cloud::send_new::QUIET);
+        }
+        Ok(asked.count > 0)
+    })();
+    match looked {
+        Ok(asked) => asked,
+        Err(cause) => {
+            crate::log::warn("cloud", &format!("could not look for new files: {cause}"));
             false
         }
     }
@@ -692,14 +881,19 @@ pub fn cloud_cancel(app: AppHandle, state: State<'_, AppState>, id: String) -> R
         Ok(())
     })?;
     drop(conn);
-    if let Ok(held) = IN_HAND.lock()
-        && let Some(held) = held.as_ref()
-        && held.id == id
-    {
-        held.cancel.store(true, Ordering::SeqCst);
-    }
+    settle(None);
+    stop_in_hand(Some(&id));
     told(&app);
     Ok(())
+}
+
+/// Try a stalled queue now rather than after its rest (v0.261): the
+/// plugin was put beside kilna, or the cloud has room again.
+#[tauri::command]
+pub fn cloud_try_now(app: AppHandle) {
+    stall::lift();
+    nudge();
+    told(&app);
 }
 
 /// Every failed transfer waits again.
@@ -709,9 +903,183 @@ pub fn cloud_retry(app: AppHandle, state: State<'_, AppState>) -> Result<usize> 
     let profile_id = active(&conn)?;
     let again = queue::retry(&conn, &profile_id, &crate::time::now())?;
     drop(conn);
+    stall::lift();
     nudge();
     told(&app);
     Ok(again)
+}
+
+/// What the title bar says of the open space's cloud (v0.261): whether it
+/// has one, whether it sends its new files and is held still, and what its
+/// queue holds.
+#[derive(Debug, Clone, Default, Serialize, ts_rs::TS)]
+pub struct CloudStatus {
+    /// Whether the space keeps its files in a cloud: the bar says nothing
+    /// of one it has not.
+    pub placed: bool,
+    pub send_new: bool,
+    pub paused: bool,
+    /// Whether everything under the media folder is in the cloud, as far as
+    /// the last look at all of it says: new files go up by themselves, it
+    /// left nothing behind, nothing was called off since, and the queue is
+    /// empty.
+    pub all_there: bool,
+    /// Transfers waiting or under way, and what they carry.
+    pub waiting: usize,
+    #[ts(type = "number")]
+    pub bytes: u64,
+    pub failed: usize,
+    /// Why nothing can be carried, while the queue rests stalled: the
+    /// plugin missing or turned off, its account signed out, the cloud
+    /// full. Nothing is marked failed for it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub stalled: Option<crate::error::Reason>,
+    /// The file in hand: its name, which way it goes, and how far along.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub running: Option<CloudRunning>,
+}
+
+/// The file the runner carries now.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct CloudRunning {
+    pub name: String,
+    pub direction: Direction,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub share: Option<f64>,
+}
+
+/// How the open space's cloud and its queue stand, counted.
+#[tauri::command]
+pub fn cloud_status(state: State<'_, AppState>) -> Result<CloudStatus> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    let cloud = crate::profile::config_for(&conn, &profile_id)?
+        .files()
+        .cloud;
+    if cloud.place().is_none() {
+        return Ok(CloudStatus::default());
+    }
+    let counted = queue::counted(&conn, &profile_id)?;
+    let paused = queue::paused(&conn, &profile_id)?;
+    let stalled = stall::reason(&state.path());
+    let in_hand = IN_HAND
+        .lock()
+        .ok()
+        .and_then(|held| held.as_ref().map(|held| (held.id.clone(), held.share)));
+    let running = match in_hand {
+        Some((id, share)) => queue::get(&conn, &id)?.map(|transfer| CloudRunning {
+            name: transfer
+                .written
+                .rsplit('/')
+                .next()
+                .unwrap_or_default()
+                .to_owned(),
+            direction: transfer.direction,
+            share,
+        }),
+        None => None,
+    };
+    Ok(CloudStatus {
+        placed: true,
+        send_new: cloud.send_new,
+        paused,
+        all_there: cloud.send_new
+            && !paused
+            && stalled.is_none()
+            && counted.waiting == 0
+            && counted.failed == 0
+            && settled(&state.path()),
+        waiting: counted.waiting,
+        bytes: counted.bytes,
+        failed: counted.failed,
+        stalled,
+        running,
+    })
+}
+
+/// Hold the open space's queue still, or let it go on (v0.261). Held, the
+/// file in hand is stopped and waits again from the start - unless it is a
+/// move, a moment's work that is let finish.
+#[tauri::command]
+pub fn cloud_pause(app: AppHandle, state: State<'_, AppState>, paused: bool) -> Result<()> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    queue::pause(&conn, &profile_id, paused, &crate::time::now())?;
+    let moving = moving_in_hand(&conn)?;
+    drop(conn);
+    // Going on is a word to try now, as the stall's own button is.
+    if !paused {
+        stall::lift();
+    }
+    if paused && !moving {
+        stop_in_hand(None);
+    }
+    nudge();
+    told(&app);
+    Ok(())
+}
+
+/// Ask for nothing of the queue any more (v0.261): every transfer goes, the
+/// file in hand is stopped - but a move under way, a moment's work, is let
+/// finish, and one waiting leaves the record where the copy is, as
+/// [`cloud_cancel`] does. How many went.
+#[tauri::command]
+pub fn cloud_cancel_all(app: AppHandle, state: State<'_, AppState>) -> Result<usize> {
+    let conn = state.conn();
+    let profile_id = active(&conn)?;
+    let gone = crate::db::unit::atomically(&conn, |conn| {
+        let mut gone = 0;
+        for one in queue::list(conn, &profile_id)? {
+            if one.direction == Direction::Move {
+                if one.state == queue::TransferState::Running {
+                    continue;
+                }
+                if let Some(from) = one.moved_from.as_deref() {
+                    crate::cloud::follow::called_off(conn, &profile_id, from, &one.written)?;
+                }
+            }
+            if queue::drop(conn, &profile_id, &one.id)? {
+                gone += 1;
+            }
+        }
+        Ok(gone)
+    })?;
+    // What was called off is not in the cloud: the bar no longer says so
+    // until the next look at the whole folder.
+    settle(None);
+    let moving = moving_in_hand(&conn)?;
+    drop(conn);
+    if !moving {
+        stop_in_hand(None);
+    }
+    told(&app);
+    Ok(gone)
+}
+
+/// Whether the transfer in hand is a move: never stopped half done.
+fn moving_in_hand(conn: &rusqlite::Connection) -> Result<bool> {
+    let id = IN_HAND
+        .lock()
+        .ok()
+        .and_then(|held| held.as_ref().map(|held| held.id.clone()));
+    Ok(match id {
+        Some(id) => queue::get(conn, &id)?.is_some_and(|one| one.direction == Direction::Move),
+        None => false,
+    })
+}
+
+/// Stop the transfer in hand - only `id`, when one is named. A move is let
+/// finish: its callers ask [`moving_in_hand`] first.
+fn stop_in_hand(id: Option<&str>) {
+    if let Ok(held) = IN_HAND.lock()
+        && let Some(held) = held.as_ref()
+        && id.is_none_or(|id| held.id == id)
+    {
+        held.cancel.store(true, Ordering::SeqCst);
+    }
 }
 
 #[cfg(test)]
