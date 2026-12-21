@@ -11,9 +11,57 @@ use crate::assistant::proposal::{self, PackagedVersion, Proposal};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work, lean, required};
 use crate::mcp::deliver::deliver;
+use crate::mcp::schema::{Told, limit_arg, offset_arg, short_arg, text_arg, work_arg};
 use crate::speech::Speech;
 use crate::work;
 use crate::{profile, release};
+
+/// What a client is told of `calendar`.
+pub(super) fn calendar_told() -> Told {
+    Told::new(
+        "The calendar. `releases`: every release with a date, in calendar order - what, of \
+         which work, which kind, scheduled for when, released when, the link, who can still \
+         see it when that is not everyone (`availability`: its `state` - unlisted, private, \
+         deleted - `since` and `reason`), whether its \
+         date is kept (`slot_pinned_at`); past releases included. `hour`: when it goes \
+         out by the clock - `time`, `time_zone`, and `usual` when it is the rhythm's usual \
+         hour for its kind and day rather than one set on the release \
+         (`scheduled_time`). `closed`: the time off - \
+         spans of days nothing should go out on, `starts_on`..`ends_on` both inside, and \
+         why (`label`). Narrow it with `from` and `to`, both inside, or a `month`. The \
+         releases come a page at a time (`total`, `limit`, `offset`, `has_more`); the rest \
+         of the answer comes with the first page. A release is told short (v0.238) - what \
+         it is, its day, its link, its work's tier, and `missing`, what it still lacks to \
+         go out - and what is absent is empty; `summary: false` gives each whole, with the \
+         texts it goes out under (`meta`). `cross_spaces` - `true` for \
+         every other space, or a list of their names - adds `cross_spaces`: on the days this \
+         space puts something out or plans it, what the neighbours put out or plan, in compact \
+         fields only (space, date, title, cover idea, genre, mood) - to keep two channels' \
+         pictures of one day apart without mixing their records. With it comes \
+         `cross_spaces_queue`: what each neighbour means to put out and has given no day, \
+         strongest first and no more than fifty a space, in the same fields with `month` - \
+         the month of the collection it waits in, when that says one - in place of the date. \
+         `what_worked`: what the space's numbers say for the next plan - by each field the \
+         profile compares (a genre, a mood) and by the register's meanings, the values whose \
+         releases were watched more than the usual of their door, best first, each with \
+         `times` (1.8 is eighty hundredths over the usual) and `works`, how many works it \
+         rests on; `releases` is how many releases have numbers, `read_at` when they were \
+         last read, and `groups` is empty while there is too little to compare.",
+        json!({
+            "from": text_arg("The first day, YYYY-MM-DD"),
+            "to": text_arg("The last day, YYYY-MM-DD"),
+            "month": text_arg("A whole month, YYYY-MM, instead of `from` and `to`"),
+            "limit": limit_arg(100),
+            "offset": offset_arg(),
+            "summary": short_arg("each release whole, with its title, description, tags and pinned comment"),
+            "cross_spaces": {
+                "description": "true for every other space, or a list of their names",
+                "anyOf": [{ "type": "boolean" }, { "type": "array", "items": { "type": "string" } }],
+            },
+        }),
+        &[],
+    )
+}
 
 /// `calendar`: the releases with a date, the days closed, the planned slots
 /// and, when asked, what the neighbouring spaces put out on the same days.
@@ -169,6 +217,45 @@ fn told_short(one: &release::ScheduledRelease) -> Value {
         "total": one.total, "tier": one.tier,
         "missing": missing,
     }))
+}
+
+/// What a client is told of `outgoing`.
+pub(super) fn outgoing_told() -> Told {
+    Told::new(
+        "What goes out over a span of days (v0.188): each release planned for one of them, \
+         in the order they go out, as the window's put-out-by-hand step gives it - \
+         `release` (its id, kind, status, link, day, own time and zone, and `meta`, \
+         playlists among it), `work_title`, `work_kind`, the `door` it goes out at and the \
+         `links` an address of it looks like (`door_links`: its own door's alone, its usual \
+         form first), `date`, `time` (its own, else the rhythm's \
+         usual hour for its kind and day), `time_zone`, `offset`, `at` - the moment as an \
+         instant in UTC - `takes` (what its place is handed: `video` or `audio`), `file` \
+         (the work's finished file by its kind's rule, or one attached), `cover` (the \
+         chosen cover), `folder`, `fields` (every field it goes out under, with its \
+         value and limit) and `publisher` (v0.224: the plugin its door goes out \
+         through, when one puts it out rather than a person). `skipped`: the releases of the span that are out already \
+         (`released`) or lack what their place is handed (`noVideo`, `noAudio`), each with \
+         its work, `release_id`, `release_kind`, `date` and its door's `links`. A span \
+         is `from`..`to`, both inside, or a `month`; without either, 31 days from today \
+         on the rhythm's clock. `out: true` reads the releases that are out as steps too - \
+         their link, texts and cover - and `undated: true` adds the ones with no day yet, \
+         after the rest; `every: true` is every release of the space, any day or none, out \
+         or not, file or none. `door` keeps one kind of release, `works` some works. Paged like the \
+         other long readings.",
+        json!({
+            "from": text_arg("The first day, YYYY-MM-DD; today when left out"),
+            "to": text_arg("The last day, YYYY-MM-DD; 30 days after `from` when left out"),
+            "month": text_arg("A whole month, YYYY-MM, instead of `from` and `to`"),
+            "out": { "type": "boolean", "description": "The releases that are out, as steps too" },
+            "undated": { "type": "boolean", "description": "The releases with no day yet, too" },
+            "every": { "type": "boolean", "description": "Every release of the space, instead of a span, each read whether or not its file is here" },
+            "door": text_arg("Only releases of this kind, by key (`short`, `youtube`)"),
+            "works": { "type": "array", "items": { "type": "string" }, "description": "Only these works, by id or exact title" },
+            "limit": limit_arg(100),
+            "offset": { "type": "integer", "description": "How many to skip" },
+        }),
+        &[],
+    )
 }
 
 /// `outgoing`: what goes out over a span of days (v0.188, ADR 0108) - each
@@ -433,6 +520,27 @@ fn neighbour(name: &str, database: &std::path::Path, days: &BTreeSet<String>) ->
     Ok(Neighbour { dated: out, queued })
 }
 
+/// What a client is told of `quotas`.
+pub(super) fn quotas_told() -> Told {
+    Told::new(
+        "The space's rules checked over works (v0.151): the facts of the passport's quotas \
+         section, each a machine predicate - a field, a metric, a comparison, the works it \
+         reads, warn or error. Give `work` for one work, `collection` (an id or its exact \
+         title) for a collection's works together, `month` (YYYY-MM) for the works going \
+         out or planned that month and the ones with no day yet in a collection of it, or \
+         nothing for the whole space. Returns how many rules \
+         were asked and works measured, and each breach: the rule, the work (none for the \
+         works together), what was measured, the value counted or the words found, and \
+         what the rule wants. Check a month's drafts before proposing them.",
+        json!({
+            "work": work_arg(),
+            "collection": text_arg("A collection, by id or exact title"),
+            "month": text_arg("A month, YYYY-MM"),
+        }),
+        &[],
+    )
+}
+
 /// `quotas`: the space's rules checked over a work, a collection, a month or
 /// the whole space.
 pub(super) fn quotas(call: &Call) -> Result<String> {
@@ -463,6 +571,38 @@ pub(super) fn quotas(call: &Call) -> Result<String> {
         month: arg(args, "month").map(str::to_owned),
     };
     compact(&crate::canon::quota::check(conn, &subject)?)
+}
+
+/// What a client is told of `propose_batch_prompts`.
+pub(super) fn propose_batch_prompts_told() -> Told {
+    Told::new(
+        "Propose a month's drafts written in one pass (v0.153): for each work its title, \
+         its overview fields, its texts by role (a Suno prompt, a lyric) and the items of \
+         the bank it takes, by name - one proposal into the chat named after you, which \
+         the person applies whole after reading the checklist the space's quotas give over \
+         the month as it would stand. Name the month with `collection` (an id or its exact \
+         title) or `month` (YYYY-MM), so the checklist reads its works together. Read \
+         `quotas`, the passport's bank and `register` first, and `calendar` for \
+         `what_worked` - lean the month toward what did better than usual, a value resting \
+         on two works weighed as two; a field the profile does not \
+         have and a bank item it does not keep are named and left out, an unknown work or \
+         role refuses the whole proposal. Nothing is written until the person applies it.",
+        json!({
+            "collection": text_arg("The month's collection, by id or exact title"),
+            "month": text_arg("The month, YYYY-MM"),
+            "works": {
+                "type": "array",
+                "description": "Each: {work (id or exact title), title?, fields?: {key: value}, versions?: [{role, body}], bank?: [item names]}",
+                "items": { "type": "object" },
+            },
+            "register": {
+                "type": "array",
+                "description": "Terms the month spends, kept in the register when it is applied: each {word, scope? (lyrics, title, visual_motif, sound_combo, all), note?}",
+                "items": { "type": "object" },
+            },
+        }),
+        &["works"],
+    )
 }
 
 /// `propose_batch_prompts`: a month's drafts written in one pass, as one
@@ -617,6 +757,33 @@ pub(super) fn propose_batch_prompts(call: &Call) -> Result<String> {
         said.push_str(&format!(" Left out: {}.", left_out.join("; ")));
     }
     Ok(said)
+}
+
+/// What a client is told of `propose_release`.
+pub(super) fn propose_release_told() -> Told {
+    Told::new(
+        "Propose what one release goes out under: its title, its description, its tags, the \
+         comment pinned under it - by the field keys its kind of release names (see \
+         `workspace`). Read the work first, and what it was made from: an audio release, a \
+         clip or a short goes out for a song, and its text and fields are the song's. Read \
+         the root card of `canon` through the `public` lens for the channel's voice, \
+         signature and rules, and the `calendar` for what went out lately - a new \
+         description does not sign off or ask the way the last few did. A publication goes \
+         out once, so the work names the release. A field said empty - `\"\"`, `[]` or \
+         null - is cleared. `scheduled_at`, `scheduled_time` and `time_zone` say when it \
+         goes out, while it has not gone yet. It all lands in the chat on the work, \
+         each thing beside what stands now; the person takes them one by one or all at once. \
+         Nothing is written until they do.",
+        json!({
+            "work": work_arg(),
+            "fields": { "type": "object", "description": "What it goes out under, by field key of its kind of release; an empty one clears the field", "additionalProperties": true },
+            "scheduled_at": { "type": ["string", "null"], "description": "The day to book it for, YYYY-MM-DD; null puts it back in the queue. Left out, its day stays" },
+            "scheduled_time": { "type": ["string", "null"], "description": "The hour to book it for, HH:MM; null leaves it to the usual hour of its kind. Left out, its hour stays" },
+            "time_zone": { "type": ["string", "null"], "description": "Whose clock the hour is on, an IANA name as Europe/Madrid; null is the space's. Left out, it stays" },
+            "note": text_arg("One sentence on the choices made, optional"),
+        }),
+        &["work"],
+    )
 }
 
 /// `propose_release`: what one release goes out under, field by field - a

@@ -18,6 +18,7 @@ use crate::assistant::proposal::{BatchedProposal, Proposal};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, arg};
 use crate::mcp::deliver::{Gathered, deliver};
+use crate::mcp::schema::{Told, text_arg};
 use crate::mcp::{Session, ToolMode};
 
 /// The most items one batch carries: a month of a channel's works with a
@@ -26,6 +27,36 @@ pub(super) const MOST_ITEMS: usize = 500;
 
 /// The most failed items a refusal names one by one; the rest are counted.
 const NAMED_FAILURES: usize = 20;
+
+/// What a client is told of `propose_batch`.
+pub(super) fn propose_batch_told() -> Told {
+    Told::new(
+        "Propose many things over many works as one card (v0.184): each item a `propose_*` \
+         tool and the arguments it takes, read and refused exactly as that call alone would \
+         be. Instead of a card per item in a chat per work, the whole lands as one card in \
+         the chat named after you, listed by work, which the person keeps whole or item by \
+         item; what they keep is one gesture, and one undo in kilna takes all of it back. \
+         When any item is refused, nothing is proposed and the answer names every refused \
+         item by its place (from 1). Use it whenever one pass of yours proposes more than \
+         a few things - notes on twenty works, a score for each of a month's songs. At \
+         most 500 items; a batch carries no batch, and a record or a read is no item.",
+        json!({
+            "items": {
+                "type": "array",
+                "description": "The proposals, in the order the card lists them",
+                "items": { "type": "object", "properties": {
+                    "tool": text_arg("A propose_* tool: propose_note, propose_version, propose_score, propose_work, ..."),
+                    "args": {
+                        "type": "object",
+                        "description": "The arguments that tool takes, as you would give them to it",
+                    },
+                }, "required": ["tool"] },
+            },
+            "note": text_arg("Why, in a line or two, shown beside the card"),
+        }),
+        &["items"],
+    )
+}
 
 /// `propose_batch`: each item a `propose_*` call with its arguments, all of
 /// them landing as one card - or, when any item is refused, none of them.

@@ -8,10 +8,50 @@ use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Reason, Result};
 use crate::mcp::call::{Call, Page, arg, compact, lean};
 use crate::mcp::deliver::deliver;
+use crate::mcp::schema::{Told, limit_arg, offset_arg, text_arg};
 use crate::playlist::channel::{self, ChannelApart, PlaylistApart};
 use crate::playlist::{self, PlaylistItem, PlaylistView, proposal};
 use crate::release::Closed;
 use crate::speech::Speech;
+
+/// What a client is told of `playlists`.
+pub(super) fn playlists_told() -> Told {
+    Told::new(
+        "The playlists of the space: what the channel gathers its releases into. Without an \
+         argument, each one it keeps, in the owner's order - its name as the platform shows \
+         it, what it is for (`kind`: `theme` gathers by a subject, `season` for a part of \
+         the year, `everything` holds every release, `start` is where a newcomer begins), \
+         the topic it stands under, `rule` - what goes in it, in the owner's words - the \
+         text it has on the platform, its page, the order it is read in, how many \
+         `releases` are in it and how many of those are `closed`, so that nobody can watch \
+         them; with `unsorted`, how many releases no playlist by theme holds, and \
+         `set_aside`, how many playlists are out of use. `playlist` reads one with its \
+         releases in order; `unsorted: true` the releases still to sort, the latest first; \
+         `aside: true` the playlists out of use; `channel: true` where they differ from the \
+         playlists on the platform, as it was last read in the window: words, releases only \
+         here or only there, the order, playlists one side alone has - the person settles \
+         each there, one way or the other. The channel's rules for all of them are in \
+         the section of playlists on its card: see `canon`.",
+        json!({
+            "playlist": text_arg("One playlist, by id or name: read with the releases in it"),
+            "unsorted": {
+                "type": "boolean",
+                "description": "The releases in no playlist by theme, instead of the playlists: out and open to everyone, or with a day to go out on"
+            },
+            "aside": {
+                "type": "boolean",
+                "description": "The playlists set aside, instead of the ones in use"
+            },
+            "channel": {
+                "type": "boolean",
+                "description": "Where the playlists differ from the channel's, instead of the playlists"
+            },
+            "limit": limit_arg(200),
+            "offset": offset_arg(),
+        }),
+        &[],
+    )
+}
 
 /// `playlists`: every playlist the space keeps with how much is in it, one
 /// whole with its releases in order, the releases none by subject holds, or
@@ -155,6 +195,35 @@ fn places(items: &[PlaylistItem]) -> Vec<Value> {
             }))
         })
         .collect()
+}
+
+/// What a client is told of `propose_playlists`.
+pub(super) fn propose_playlists_told() -> Told {
+    Told::new(
+        "Propose playlists and what stands in them, all in one card the person keeps whole, \
+         playlist by playlist or release by release. Each entry is one playlist: `playlist` \
+         names one there is, by id or name, and only what the entry says changes; an entry \
+         with a `title` no playlist has makes a new one. `title`, `kind` (theme, season, \
+         everything, start), `topic`, `rule` (what goes in it: you and the owner choose by \
+         it, it is never sent out), `description` (the text under it on the platform), \
+         `hashtags`, `season` ({from, to} as `MM-DD`, both days in it, over the new year \
+         when the end comes first), `order` (oldest, newest, hand), `url`, `aside` (out of \
+         use: offered to no release) - null clears a text. `add` and `remove` are lists of \
+         releases, each by its id or its work's id or exact title; `by_hand` puts the \
+         playlist in order by hand with these releases first. What stands so already is \
+         dropped, what names nothing the space has is left out and said in `left_out`. To \
+         put one release in playlists while writing what it goes out under, name them in \
+         its field of playlists with `propose_release`.",
+        json!({
+            "playlists": {
+                "type": "array",
+                "description": "The playlists: {playlist?, title?, kind?, topic?, rule?, description?, hashtags?, season?, order?, url?, aside?, add?, remove?, by_hand?}",
+                "items": {}
+            },
+            "note": text_arg("One sentence on what was proposed and why, optional"),
+        }),
+        &["playlists"],
+    )
 }
 
 /// `propose_playlists`: new playlists, changes of the ones there are, and the

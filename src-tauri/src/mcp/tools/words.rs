@@ -6,7 +6,39 @@ use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work};
 use crate::mcp::deliver::deliver;
+use crate::mcp::schema::{Told, limit_arg, offset_arg, short_arg, text_arg};
 use crate::work::version;
+
+/// What a client is told of `register`.
+pub(super) fn register_told() -> Told {
+    Told::new(
+        "The register of repeats: what this body of work has already spent. Without \
+         arguments: every word of the record — its word and forms, its kind (noun, adjective, \
+         verb and phrase are wording, found in a text by stem; image, scene and pattern are \
+         meanings, tied to the works that carry them by name), its strictness (ban, limit, \
+         rare; null for a word that is not spent - only sung its own way), how it is \
+         sung, topic and note, and `uses`: how many works carry it now. With `text` or \
+         `work`: that text checked against it — the terms it takes word for word and how \
+         often, and the words it leans on within itself; with `work`, also `guard`: the songs \
+         out or booked that the work's song shares a spent term (orange) or a rare word \
+         (red within 90 days, orange before) with, and the words kept on purpose. Read it \
+         before writing or judging a text; a meaning told in other words is yours to catch. \
+         The record comes a page at a time, in `terms`, with `total`, `limit`, `offset` and \
+         `has_more`, each the word, its kind, its strictness and its uses; `summary: false` \
+         gives them whole (v0.238); \
+         `term` reads one word whole, by its id or the word itself, with the works that \
+         carry it.",
+        json!({
+            "text": text_arg("A text to check against the register"),
+            "work": text_arg("A work whose current text to check: its id, or its exact title"),
+            "term": text_arg("One word of the record, by its id or the word itself: read whole"),
+            "limit": limit_arg(100),
+            "offset": offset_arg(),
+            "summary": short_arg("each word whole: its forms, topic, note and how it is sung"),
+        }),
+        &[],
+    )
+}
 
 /// `register`: the register of repeats (ADR 0044) - the whole of it, or a
 /// text checked against it. The marks are the window's; an agent is given
@@ -89,6 +121,39 @@ pub(super) fn register(call: &Call) -> Result<String> {
             compact(&page.cut("terms", terms))
         }
     }
+}
+
+/// What a client is told of `propose_words`.
+pub(super) fn propose_words_told() -> Told {
+    Told::new(
+        "Propose words for the owner's record, applied in one click: a phrase to keep \
+         (`phrase`: true; a `shelf` by name - made when there is none), how a word is sung \
+         (`sung`: [{written, sung}] - the stress as a capital vowel, a respelling as a \
+         changed letter; for a homograph, the reading the song means), a term for the \
+         register (`strictness`: ban, limit or rare), and the works a meaning is in \
+         (`works`: ids or exact titles, for an image or a scene the texts say in other \
+         words). A plain string is a phrase to keep. A word the record already keeps is \
+         CHANGED by what is proposed: a `strictness` takes the place of the one it has \
+         (`null` unspends it), `forms` join the ones it has (or take their place with \
+         `replace_forms`: true), `kind`, `topic` and `note` are written over, `works` are \
+         named for it - and the proposal says each change, was and becomes, for the person \
+         to read. `action`: delete takes a word out of the record (into the trash); \
+         `action`: split with `into`: [..] makes a word that is several into them, each \
+         with what the one held. One `word` is one thing a text can say: synonyms go in \
+         `forms`, and two things written as one with a comma or a slash are warned about. \
+         A phrase already kept in the same words is not kept twice. It waits in the chat \
+         on `work` when one is named, or in the chat named after you.",
+        json!({
+            "words": {
+                "type": "array",
+                "description": "The words: a string for a phrase to keep, or {word, action?, into?, forms?, replace_forms?, kind?, topic?, phrase?, shelf?, sung?, strictness?, works?, note?}",
+                "items": {}
+            },
+            "work": text_arg("The work the words come from, by id or exact title; optional"),
+            "note": text_arg("One sentence on what was proposed and why, optional"),
+        }),
+        &["words"],
+    )
 }
 
 /// `propose_words`: words for the record - phrases to keep, ways of singing,

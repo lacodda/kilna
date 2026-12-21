@@ -8,10 +8,49 @@ use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work};
 use crate::mcp::deliver::deliver;
-use crate::mcp::schema::section_schema;
+use crate::mcp::schema::{Told, section_schema, text_arg};
 use crate::profile::config::SectionShape;
 use crate::speech::Speech;
 use crate::{profile, search};
+
+/// What a client is told of `canon`.
+pub(super) fn canon_told() -> Told {
+    Told::new(
+        "The canon: the world the works share, kept as facts on cards — people, places, \
+         objects, groups, events, themes, and one root card for the channel. Without \
+         arguments: every card (id, kind, name, aliases, layer, the work it lives at, how \
+         many facts, drafts and live zones) and the kinds of card with their sections. With \
+         `card`: that card whole — its facts by section, each with its layer (`public`, \
+         `internal`: take the detail never the name, date or address; `inWorks`: only inside \
+         the works), its status, source and time in the world; its relations; its \
+         pictures; where it appears; its description for a picture generator and whether \
+         it is stale. `lens` narrows the card to what a task may read: `cover`, `work` or \
+         `public`. `query` searches the facts; `timeline` lists the facts dated in the world, \
+         earliest first. Without arguments it also says whether the space has its passport \
+         (`has_root_card`, `root_card_id`) and `section_schemas`: what an entry of each \
+         shape of section carries beside its words. A long card is read in parts: \
+         `summary: true` gives its head, its summary and how many facts each section \
+         holds; `section` and `status` narrow the facts; `limit` and `offset` page them \
+         (`total_facts`, `has_more`). `card: \"root\"` is the passport; its section of \
+         playlists says the space's own in `playlists`, each with what goes in it. Without `card` \
+         the cards, the facts a `query` finds and the `timeline` come a page at a time \
+         too (`total`, `limit`, `offset`, `has_more`), and `summary: true` gives the \
+         cards by name alone - id, kind, title, layer - without the kinds and schemas.",
+        json!({
+            "card": text_arg("A card: its id, its exact name or alias, or root for the passport"),
+            "summary": { "type": "boolean", "description": "With `card`: its head, summary and counts by section, no facts. Without: the cards by name alone" },
+            "section": text_arg("With `card`: only the facts of this section key"),
+            "status": text_arg("With `card`: only facts in this state - canon, draft, open or retired"),
+            "limit": { "type": "integer", "description": "At most this many: facts of `card`, or cards, found facts or dated facts without it (200 cards by default)" },
+            "offset": { "type": "integer", "description": "Skip this many first" },
+            "kind": text_arg("Only cards of this kind, as the list names them"),
+            "lens": { "type": "string", "enum": ["cover", "work", "public"], "description": "Read the card as this task may: cover, work or public" },
+            "query": text_arg("Search the facts for these words"),
+            "timeline": { "type": "boolean", "description": "The facts dated in the world, earliest first; of `card` when given" },
+        }),
+        &[],
+    )
+}
 
 /// `canon`: the world the works share, card by card.
 pub(super) fn canon(call: &Call) -> Result<String> {
@@ -295,6 +334,133 @@ fn read_canon(
         object.extend(listed);
     }
     compact(&answer)
+}
+
+/// The keys a fact's data may hold, by the shape of its section: the list
+/// the write is checked against, so the two cannot drift apart.
+fn data_keys() -> String {
+    format!(
+        "What a section of another shape carries: {}",
+        [
+            SectionShape::Slots,
+            SectionShape::Details,
+            SectionShape::Palette,
+            SectionShape::Marks,
+            SectionShape::Styles,
+        ]
+        .into_iter()
+        .map(|shape| crate::canon::fact::data_keys(shape).join("/"))
+        .collect::<Vec<_>>()
+        .join(", ")
+    )
+}
+
+/// What a client is told of `propose_canon`.
+pub(super) fn propose_canon_told() -> Told {
+    Told::new(
+        "Propose cards, facts and relations for the canon, applied with one click or item by \
+         item. Read `canon` first: a fact the canon holds is not proposed again, a sharper \
+         wording is a `refine` of its id, a fact no longer true is a `retire` with a reason, \
+         and a fact that contradicts the canon says so in `contradicts` — the person sees \
+         both before applying. Name cards by id, exact name, or the `handle` of a card \
+         proposed in the same call. `work` is the work the facts were read from: each fact \
+         with no other source cites it (quote the line in `line`), and a card with \
+         `on_work: true` lives at it. Sections are the kind's keys (see `canon`); an item \
+         the canon has no place for is named and left out. `pictures` attach files on this \
+         machine to a card - or to one fact of it, an outfit - with a role; `descriptions` \
+         write what a generator is told about a card, in English, from the facts it \
+         holds (read the card first). `card_updates` rename a card, give it other names, a \
+         layer or a summary (`note`) - `card: \"root\"` is the passport, and a second \
+         passport proposed in `cards` updates the one standing. A fact can also be `move`d \
+         to another section or `delete`d, and a `refine` with a `section` files it \
+         elsewhere; a new fact the card nearly holds already comes back marked \
+         `similar_to`. A relation with `action: \"delete\"` is taken away. Nothing is \
+         written until the person applies it.",
+        json!({
+            "work": text_arg("The work the facts were read from: its id or exact title, optional"),
+            "cards": {
+                "type": "array",
+                "description": "New cards",
+                "items": { "type": "object", "properties": {
+                    "handle": text_arg("How facts and relations of this call name it: new-1"),
+                    "kind": text_arg("A kind of card"),
+                    "title": text_arg("Its name"),
+                    "aliases": { "type": "array", "items": { "type": "string" }, "description": "Other forms of the name the texts use" },
+                    "layer": text_arg("public, internal or inWorks: who may know the card exists"),
+                    "on_work": { "type": "boolean", "description": "It lives only in `work` — a hero of that one work" },
+                    "note": text_arg("Its free note, optional"),
+                }, "required": ["kind", "title"] },
+            },
+            "facts": {
+                "type": "array",
+                "description": "Facts to add, refine or retire",
+                "items": { "type": "object", "properties": {
+                    "change": { "type": "string", "enum": ["add", "refine", "retire", "move", "delete"] },
+                    "card": text_arg("For `add`: a card id, name, handle, or root"),
+                    "fact": text_arg("For `refine`, `retire`, `move` and `delete`: the fact's id"),
+                    "section": text_arg("For `add` and `move`: a section key of the card's kind; for `refine`, where it is filed now"),
+                    "text": text_arg("The fact, one short statement"),
+                    "layer": text_arg("public, internal or inWorks"),
+                    "status": text_arg("open for a live zone, left open on purpose; anything else is kept as a draft until the person settles it"),
+                    "line": text_arg("The line of `work` it was read off, quoted"),
+                    "document": text_arg("Or: the document it comes from, as named"),
+                    "decision": text_arg("Or: the decision it comes from, as named"),
+                    "when": text_arg("When it happened in the world, in words"),
+                    "sort": text_arg("Where it sorts: YYYY, YYYY-MM or YYYY-MM-DD"),
+                    "reason": text_arg("For `retire`: why it is no longer true"),
+                    "data": { "type": "object", "description": data_keys(), "additionalProperties": true },
+                    "contradicts": { "type": "array", "items": { "type": "object", "properties": {
+                        "fact": text_arg("The id of a fact of the canon"),
+                        "why": text_arg("One line"),
+                    } } },
+                } },
+            },
+            "relations": {
+                "type": "array",
+                "description": "Relations between cards; a pair already related is redrawn",
+                "items": { "type": "object", "properties": {
+                    "from": text_arg("A card id, name or handle"),
+                    "to": text_arg("A card id, name or handle"),
+                    "kind": text_arg("A kind of relation"),
+                    "label": text_arg("What `to` is to `from`"),
+                    "back_label": text_arg("What `from` is to `to`"),
+                    "layer": text_arg("public, internal or inWorks"),
+                    "action": { "type": "string", "enum": ["upsert", "delete"], "description": "delete takes the relation between the two away; upsert (the default) draws or redraws it" },
+                }, "required": ["from", "to"] },
+            },
+            "card_updates": {
+                "type": "array",
+                "description": "Cards of the canon changed",
+                "items": { "type": "object", "properties": {
+                    "card": text_arg("A card id, name or alias, or root for the passport"),
+                    "title": text_arg("Its new name"),
+                    "aliases": { "type": "array", "items": { "type": "string" }, "description": "Its other names, the whole list" },
+                    "layer": text_arg("public, internal or inWorks"),
+                    "note": text_arg("Its summary, the card's free note, whole"),
+                    "on_work": { "type": "boolean", "description": "true: it lives at `work`; false: it lives at no work" },
+                }, "required": ["card"] },
+            },
+            "pictures": {
+                "type": "array",
+                "description": "Pictures to attach, copied into the workspace when kept",
+                "items": { "type": "object", "properties": {
+                    "path": text_arg("The file: an absolute path on this machine, JPEG, PNG, WebP, GIF or AVIF"),
+                    "card": text_arg("The card it shows: an id, name or handle"),
+                    "fact": text_arg("Or: the id of the fact it shows - an outfit; the card is the fact's"),
+                    "role": text_arg("portrait, reference, outfit, mood, still or mark; reference when absent. Portraits and references go to a generator with the card"),
+                }, "required": ["path"] },
+            },
+            "descriptions": {
+                "type": "array",
+                "description": "What a generator is told about a card, replacing what it is told now",
+                "items": { "type": "object", "properties": {
+                    "card": text_arg("A card id or name"),
+                    "text": text_arg("The description, in English, from the card's appearance facts"),
+                }, "required": ["card", "text"] },
+            },
+        }),
+        &[],
+    )
 }
 
 /// `propose_canon`: cards, facts, relations, pictures and descriptions for

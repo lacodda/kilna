@@ -6,9 +6,33 @@ use crate::assistant::apply::{self, DISMISSED, Sent};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work};
 use crate::mcp::deliver::UNNAMED_CLIENT;
+use crate::mcp::schema::{Told, work_arg};
 
 /// The states a proposal is in, as the tool names them.
 const STATES: [&str; 4] = ["waiting", "kept", "kept_in_part", "turned_down"];
+
+/// What a client is told of `proposals`.
+pub(super) fn proposals_told() -> Told {
+    Told::new(
+        "What became of your proposals (v0.184): each one you made in this space, newest \
+         first, with its kind, the work it is on and whether it is waiting, kept, kept in \
+         part (with the items kept) or turned down. Read it before proposing again, so \
+         what the person turned down is not proposed a second time and what waits is not \
+         proposed twice. `status` narrows the list; it is paged like the other long \
+         readings.",
+        json!({
+            "status": {
+                "type": "string",
+                "enum": ["waiting", "kept", "kept_in_part", "turned_down"],
+                "description": "Only the proposals in this state",
+            },
+            "work": work_arg(),
+            "limit": { "type": "integer", "description": "At most this many, 50 when unsaid" },
+            "offset": { "type": "integer", "description": "Skip this many first" },
+        }),
+        &[],
+    )
+}
 
 /// `proposals`: the client's own proposals in this space, newest first, each
 /// with what became of it.

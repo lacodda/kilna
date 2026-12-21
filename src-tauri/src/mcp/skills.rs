@@ -5,6 +5,7 @@ use rusqlite::Connection;
 use serde_json::{Value, json};
 
 use super::call::{Call, active, arg, compact, find_work};
+use super::schema::{Told, text_arg};
 use super::{Failure, INVALID_PARAMS};
 use crate::error::{Error, Result};
 
@@ -346,6 +347,30 @@ pub(super) fn get_prompt(conn: &Connection, params: &Value) -> std::result::Resu
         "description": prompt.label.as_str(),
         "messages": [{ "role": "user", "content": { "type": "text", "text": text } }],
     }))
+}
+
+/// What a client is told of `guide`.
+pub(super) fn guide_told() -> Told {
+    Told::new(
+        "The skills of this profile - its methods of critique, scoring, writing, video, covers, \
+         styles, canon and release, each with when to use it. Without `skill`: the catalogue, \
+         narrowed by `kind` and `scope`. With `skill`: the whole method, the message its button \
+         sends, which `propose_*` tool its answer goes through, and the live context of the \
+         space - each kind's axes with their rubrics, tiers, roles, statuses and doors, the \
+         boards and the style types. Read the method before doing the work it describes.",
+        json!({
+            "skill": text_arg("A skill's key, as the catalogue lists it"),
+            "work": text_arg("With `skill`: a work, by id or exact title - the skill's message written for it, and for a short its stretches, variant and build"),
+            "version": text_arg("With `work`: a version of it by id, read as the body in place of the current one"),
+            "scene": text_arg("With `work`: a scene of its storyboard, by number or id, for a skill about a scene"),
+            "selection": text_arg("With `work`: the lines of the text a skill about a selection is about"),
+            "styles": text_arg("With `work`: style bricks by id, separated by commas, for a skill that reads the styles picked"),
+            "today": text_arg("With `work`: the person's day, YYYY-MM-DD, for a skill that reads the week"),
+            "kind": text_arg("A work kind key: only the skills for it, and its context alone"),
+            "scope": text_arg("What the skill is about: work, scene, selection, style, comment, canon, release, cover, phrases, lab, board"),
+        }),
+        &[],
+    )
 }
 
 /// `guide`: the catalogue of skills, or one skill whole with the live

@@ -13,6 +13,9 @@ use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work, required};
 use crate::mcp::deliver::deliver;
 use crate::mcp::query::Wanted;
+use crate::mcp::schema::{
+    Told, limit_arg, offset_arg, scenes_arg, stretches_arg, summary_arg, text_arg, work_arg,
+};
 use crate::speech::Speech;
 use crate::work::version;
 use crate::{link, release, scene, score, work};
@@ -20,6 +23,33 @@ use crate::{link, release, scene, score, work};
 /// How many of a work's pictures its card names: a folder of takes can hold
 /// hundreds, and the total says when there are more.
 const PICTURES_SHOWN: usize = 60;
+
+/// What a client is told of `catalogue`.
+pub(super) fn catalogue_told() -> Told {
+    Told::new(
+        "Every work in the profile with its verdict: id, title, kind, status, score total and \
+         tier, whether the score is stale (the text changed since), releases out and scheduled, \
+         whether the person starred it in the catalogue (`starred`, `starred_at`), when it was \
+         last touched. Filter by a substring of the title, a kind, a status, or the star; \
+         `query` is the line of the window's search box, so `harbour kind:audio tag:sea` \
+         works in it as well. \
+         The answer is a page: `works`, with `total`, `limit`, `offset` and `has_more` - ask \
+         for the next with `offset`.",
+        json!({
+            "query": text_arg("Words of the title, in any case, and the box's fields among them: kind, status, tier, tag, stage, collection, mood, character, complexity, cover (when it last changed: 2026, 2026-12 or a day), starred - `kind:audio status:draft tag:\"by the sea\"`"),
+            "kind": text_arg("A work kind key, as `workspace` lists them"),
+            "status": text_arg("A status key, as `workspace` lists them"),
+            "mood": text_arg("A mood key, as `workspace` lists them under `vibe`: the works that show it, their own or the one of what they were made from"),
+            "character": text_arg("A character key, as `workspace` lists them under `vibe`"),
+            "complexity": text_arg("A complexity key, as `workspace` lists them under `vibe`"),
+            "starred": { "type": "boolean", "description": "true for only the works the person starred in the catalogue, false for only the others" },
+            "limit": limit_arg(100),
+            "offset": offset_arg(),
+            "summary": summary_arg("id, title, kind, status, the star and when it was last touched"),
+        }),
+        &[],
+    )
+}
 
 /// `catalogue`: every work with its verdict, a page at a time, narrowed as the
 /// window's box narrows it ([`Wanted`]).
@@ -71,6 +101,38 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
         })
         .collect();
     compact(&page.cut("works", rows))
+}
+
+/// What a client is told of `work`.
+pub(super) fn work_told() -> Told {
+    Told::new(
+        "One work as its card shows it: the fields and meta, tags, the catalogue's star \
+         (`starred_at`, null when it has none), every version by role \
+         (id, revision, label, length, which is current, `parent` - the id of the version \
+         it was written from, when that is known), the latest score with its axes, \
+         the releases, how many notes and scenes, the cover (the prompt written from its \
+         concept - picture, negative and, when the title goes apart, typography - with the \
+         concept itself), its `pictures` (the files a cover is picked from, the one that is \
+         the cover first), for a short its stretches (`short.cuts`, each with the id and \
+         the number `propose_work` corrects it by), the frame (for a kind that plays \
+         under one: the still, built from the cover or written whole, the loop written \
+         from its settings, the negative), \
+         what it was made from (`sources`, with whether the source has moved on \
+         since) and what was made from it (`derived`); for a work that never goes out \
+         itself, its `publications` - everything made from it, with where each stands. \
+         Bodies are not included — read one with `text`; the storyboard with `scenes`. \
+         The versions come a page at a time (`limit`, `offset`; `total_versions`, \
+         `has_more_versions`); `summary: true` gives the card's head alone - what it is, \
+         where it stands, each role with how many versions it has and which is current, \
+         and counts of the rest.",
+        json!({
+            "work": work_arg(),
+            "limit": limit_arg(100),
+            "offset": offset_arg(),
+            "summary": summary_arg("id, title, kind, status, stage, tags, the star, each role with its count and current version, the latest total and counts of releases, notes, scenes, sources and derived"),
+        }),
+        &["work"],
+    )
 }
 
 /// `work`: one work as its card shows it - everything but the bodies.
@@ -238,6 +300,30 @@ pub(super) fn work(call: &Call) -> Result<String> {
     }))
 }
 
+/// What a client is told of `texts`.
+pub(super) fn texts_told() -> Told {
+    Told::new(
+        "The texts of many works in one call (v0.188): the `works` named, or every work of a \
+         `kind` - the oldest first, the newest with `newest: true` - each with its id, \
+         title, kind, status and when it was made, the version \
+         that stands for each of its roles (`text`'s answer: version, role, revision, \
+         label, reads_as, created_at, body), and `missing`, the roles it has no version \
+         of yet. `roles` keeps some roles only; `revisions: true` gives every version of \
+         them, newest first, in place of the one that stands. It is paged by work - \
+         `limit`, 50 unless given, and `offset` - for a script that reads a corpus.",
+        json!({
+            "works": { "type": "array", "items": { "type": "string" }, "description": "Works by id or exact title" },
+            "kind": text_arg("Every work of this kind, instead of `works`"),
+            "roles": { "type": "array", "items": { "type": "string" }, "description": "Only these version roles" },
+            "revisions": { "type": "boolean", "description": "Every version of each role, newest first" },
+            "newest": { "type": "boolean", "description": "With `kind`: the newest works first" },
+            "limit": limit_arg(50),
+            "offset": { "type": "integer", "description": "How many works to skip" },
+        }),
+        &[],
+    )
+}
+
 /// `text`: the body of a version - the one that stands for a role, or the
 /// one named by id, which must be the work's own.
 /// `texts`: the texts of many works in one call (v0.188, ADR 0108) - the
@@ -395,6 +481,21 @@ pub(super) fn texts(call: &Call) -> Result<String> {
     }))
 }
 
+/// What a client is told of `text`.
+pub(super) fn text_told() -> Told {
+    Told::new(
+        "The body of a version: the current version of a role by default, or the version \
+         named by id - which alone names its work too (v0.188). Plain roles come back \
+         exactly as typed; markdown roles are markdown.",
+        json!({
+            "work": work_arg(),
+            "role": text_arg("A version role key; the profile's first role when omitted"),
+            "version": text_arg("A version id, to read a particular revision instead of the current one; with it, `work` may be left out"),
+        }),
+        &[],
+    )
+}
+
 pub(super) fn text(call: &Call) -> Result<String> {
     let Call {
         conn,
@@ -468,6 +569,16 @@ pub(super) fn text(call: &Call) -> Result<String> {
     }))
 }
 
+/// What a client is told of `scores`.
+pub(super) fn scores_told() -> Told {
+    Told::new(
+        "The score history of a work, newest first: total, tier, the marks per axis, who \
+         judged (empty is the author), the note, which version it judged.",
+        json!({ "work": work_arg() }),
+        &["work"],
+    )
+}
+
 /// `scores`: the score history of a work, newest first.
 pub(super) fn scores(call: &Call) -> Result<String> {
     let Call {
@@ -478,6 +589,30 @@ pub(super) fn scores(call: &Call) -> Result<String> {
     } = *call;
     let found = find_work(conn, &profile.id, required(args, "work")?)?;
     compact(&score::history(conn, &found.id)?)
+}
+
+/// What a client is told of `propose_version`.
+pub(super) fn propose_version_told() -> Told {
+    Told::new(
+        "Propose a new version of a work in a role — a rewritten lyric, a style prompt. The \
+         text lands in a chat on the work with an *insert as version* button; the person \
+         decides. Nothing is written to the work until they do. Say in `note` what you \
+         changed and why, briefly: it is shown beside the text. For a role a composition \
+         writes (`compose` in `workspace`), give `bricks` instead of `body`: the phrases \
+         picked from the dictionary, by id or exact name, in the order they should be \
+         written - kilna writes the text from them as its own constructor does, the work's \
+         fields closing it.",
+        json!({
+            "work": work_arg(),
+            "role": text_arg("The version role key, as `workspace` lists them"),
+            "body": text_arg("The whole text of the proposed version, exactly as it should be stored; leave it out when `bricks` are given"),
+            "bricks": { "type": "array", "items": { "type": "string" }, "description": "For a role a composition writes: the bricks the text is written from, by id or exact name, in order" },
+            "label": text_arg("A short name for the version, optional"),
+            "from": text_arg("The id of the version in the same role this text rewrites, as `work` lists them, optional; it becomes the new version's parent, so the history shows what it came from"),
+            "note": text_arg("One or two sentences on what changed and why, optional"),
+        }),
+        &["work", "role"],
+    )
 }
 
 /// `propose_version`: a new text in a role, given whole or as the bricks a
@@ -587,6 +722,21 @@ pub(super) fn propose_version(call: &Call) -> Result<String> {
     ))
 }
 
+/// What a client is told of `propose_score`.
+pub(super) fn propose_score_told() -> Told {
+    Told::new(
+        "Propose a score along the profile's axes. Use the axis keys and scales from \
+         `workspace`; every axis, no others. The proposal is shown with the numbers and an \
+         apply button; the person decides. Nothing is written until they do.",
+        json!({
+            "work": work_arg(),
+            "axes": { "type": "object", "description": "Axis key to mark, within the axis scale", "additionalProperties": { "type": "number" } },
+            "note": text_arg("One sentence on why, optional"),
+        }),
+        &["work", "axes"],
+    )
+}
+
 /// `propose_score`: marks along the axes of the work's kind.
 pub(super) fn propose_score(call: &Call) -> Result<String> {
     let Call {
@@ -658,6 +808,211 @@ pub(super) fn propose_score(call: &Call) -> Result<String> {
         None,
     )?;
     Ok(summary)
+}
+
+/// What a client is told of `propose_work`.
+pub(super) fn propose_work_told() -> Told {
+    Told::new(
+        "Propose a whole work, or a package of changes to one, applied together with one \
+         click. Without `work`: a NEW work — `kind` is required, and `title` unless it is \
+         made `from` another, plus any of the rest. With `work`: a package for that work — \
+         `kind` is ignored, the rest is added to it, and `title` changes its title. \
+         `marks`, `tags`, `stage`, `vibe`, `star`, `status`, `tier`, `collection`, `plan` \
+         and, with `work`, `current` and `cover` are its properties: each is shown as it is and as it \
+         would become, kept one by one; what already stands is dropped, a word the space \
+         does not have is left out and named. `from` makes a new work from another, as \
+         the card makes one - a short from its clip, a clip from its song: the fields its kind \
+         shares, the numbered title, the link, the release its kind goes out through (a \
+         `releases` entry of that kind fills it). `cuts` are the stretches of its source \
+         it is cut from, in seconds - a list adds them after the ones it has, and with `work` \
+         `{revise}` corrects some and `{replace}` says the whole splice anew; `idea` or `ideas` the ideas for its cover, as \
+         `propose_cover` takes them; `plan` the day in the plan for a work with no day of \
+         its own - planning again moves it. `fields` are the overview fields of the profile (see \
+         `workspace`: `fields`), by key — a premise, a mood, a tagline go here, not into a \
+         note. `versions` are texts by role; on a new work the first of them in a role that is a draft becomes its text, and the rest wait beside it, each current of its own role, \
+         on an existing one they wait beside the current. `score` is marks along the kind's \
+         axes. `notes` are notes on the work. `releases` plans releases and says what each \
+         goes out as — its title, its description, its tags, the comment pinned under it — \
+         by the field keys the kind of release names (see `workspace`). `boards` puts cards \
+         on the boards of its conception, as `propose_cards` does - a new song with its \
+         research. `bank` names the items of the passport's bank the work takes: each is \
+         marked used by it when the package is applied, on the day the work goes out. \
+         Unknown fields, axes and items are named and left out; an unknown role or kind \
+         refuses the whole package. Nothing is written until the person applies it.",
+        json!({
+            "work": text_arg("An existing work to package changes for: its id, or its exact title. Omit to propose a new work"),
+            "title": text_arg("The title of the new work, required without `work` unless it is made `from` another - then its kind's numbered title is taken; with `work`, the work's new title"),
+            "from": {
+                "description": "Without `work`: the work the new one is made from, by id or exact title - or `{work, role}`, where `role` is `donor`, the only one an agent makes. A short from its clip, a clip or an audio from its song",
+                "anyOf": [
+                    { "type": "string" },
+                    { "type": "object", "properties": {
+                        "work": text_arg("The work it is made from: its id, or its exact title"),
+                        "role": text_arg("`donor`"),
+                    }, "required": ["work"] },
+                ],
+            },
+            "cuts": {
+                "description": "The stretches of its source it is cut from, in the order they are spliced: a list adds them after any it has. Of the work it is made `from`, or of the one work a work that is there was made from - else name the `source` of each. Within the source's duration when that is known. With `work`, `{revise}` corrects stretches it has and `{replace}` puts these in place of all of them - each shown as it is and as it would become. `work` lists the ones it has",
+                "anyOf": [
+                    stretches_arg("Stretches to add after the last"),
+                    { "type": "object", "properties": {
+                        "add": stretches_arg("Stretches to add after the last"),
+                        "revise": {
+                            "type": "array",
+                            "description": "Stretches it has, each corrected only in what is said of it",
+                            "items": { "type": "object", "properties": {
+                                "cut": { "description": "The stretch: its id, or its number in the splice from 1", "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+                                "starts_at": { "type": "number", "description": "Seconds from the source's start" },
+                                "ends_at": { "type": "number", "description": "Seconds from the source's start" },
+                                "label": { "type": ["string", "null"], "description": "What the stretch is; null takes it off" },
+                            }, "required": ["cut"] },
+                        },
+                        "replace": stretches_arg("The whole splice, in order; not beside `add` or `revise`"),
+                    } },
+                ],
+            },
+            "cover": text_arg("With `work`: a picture the work has, to be its cover - one attached to it by id, or a file of its folder by its place inside it (`covers/final.png`), its whole path, or its name when only one file is so called. For a picture that lies elsewhere use `propose_media`"),
+            "idea": {
+                "type": "object",
+                "description": "One idea for its cover, shaped as an idea of `propose_cover` (`idea` and `scene` required); for a kind with a cover",
+                "additionalProperties": true,
+            },
+            "ideas": {
+                "type": "array",
+                "description": "Ideas for its cover, each shaped as in `propose_cover`",
+                "items": { "type": "object", "additionalProperties": true },
+            },
+            "plan": {
+                "type": ["string", "null"],
+                "description": "The day in the plan the work is meant to go out on, YYYY-MM-DD, for a work with no day of its own - one whose release has a day says it there; planning again moves it, null takes it off",
+            },
+            "vibe": {
+                "type": "object",
+                "description": "What the work feels like, a word on each of three lines as `workspace` lists them under `vibe`; leave out a line you cannot tell. On a work that is there, the lines said replace its own and the rest stay.",
+                "properties": {
+                    "mood": text_arg("A mood key"),
+                    "character": text_arg("A character key"),
+                    "complexity": text_arg("A complexity key"),
+                },
+            },
+            "kind": text_arg("The kind of the new work, as `workspace` lists them; required without `work`"),
+            "marks": {
+                "description": "Marks to raise, by the keys `workspace` lists under `marks` - a list, or `{add, remove}` to lower some too. The rest stay",
+                "anyOf": [
+                    { "type": "array", "items": { "type": "string" } },
+                    { "type": "object", "properties": {
+                        "add": { "type": "array", "items": { "type": "string" } },
+                        "remove": { "type": "array", "items": { "type": "string" } },
+                    } },
+                ],
+            },
+            "tags": {
+                "description": "The author's tags to add - a list, or `{add, remove}` to take some off too. The rest stay",
+                "anyOf": [
+                    { "type": "array", "items": { "type": "string" } },
+                    { "type": "object", "properties": {
+                        "add": { "type": "array", "items": { "type": "string" } },
+                        "remove": { "type": "array", "items": { "type": "string" } },
+                    } },
+                ],
+            },
+            "stage": {
+                "description": "How finished it is - a stage key `workspace` lists under `stages`, or 0, 25, 50, 75 or 100",
+                "anyOf": [{ "type": "string" }, { "type": "integer" }],
+            },
+            "star": { "type": "boolean", "description": "The catalogue's star on or off" },
+            "status": {
+                "type": ["string", "null"],
+                "description": "A status the kind sets by hand (`derive` is manual in `workspace`), held until a person lets go; null hands the status back to kilna",
+            },
+            "tier": {
+                "type": ["object", "null"],
+                "description": "The tier to hold the work at over its score, and why; null lets the score speak again",
+                "properties": {
+                    "tier": text_arg("A tier key of the work's kind"),
+                    "reason": text_arg("Why it is held there - required"),
+                },
+            },
+            "collection": {
+                "type": ["string", "null"],
+                "description": "The collection to put it in - an album, a single, a cycle - by id or exact title; null takes it out",
+            },
+            "current": {
+                "type": "array",
+                "description": "With `work`: the version that stands for a role - the work's current for a role that is a draft, the role's main one otherwise",
+                "items": { "type": "object", "properties": {
+                    "role": text_arg("The version role key"),
+                    "version": { "description": "The version's id, or its revision number in the role", "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+                }, "required": ["role", "version"] },
+            },
+            "fields": { "type": "object", "description": "Overview field key to value, as `workspace` lists the fields", "additionalProperties": true },
+            "versions": {
+                "type": "array",
+                "description": "Texts by role, each stored exactly as given",
+                "items": { "type": "object", "properties": {
+                    "role": text_arg("The version role key, as `workspace` lists them"),
+                    "body": text_arg("The whole text of the version"),
+                    "label": text_arg("A short name for the version, optional"),
+                    "from": text_arg("The id of the work's version in the same role this text rewrites, optional; it becomes the new version's parent"),
+                }, "required": ["role", "body"] },
+            },
+            "score": {
+                "type": "object",
+                "description": "Marks along the kind's axes, with an optional note",
+                "properties": {
+                    "axes": { "type": "object", "additionalProperties": { "type": "number" } },
+                    "note": text_arg("One sentence on why, optional"),
+                },
+                "required": ["axes"],
+            },
+            "notes": {
+                "type": "array",
+                "description": "Notes on the work",
+                "items": { "type": "object", "properties": {
+                    "kind": text_arg("The kind of note, as `workspace` lists it; optional"),
+                    "title": text_arg("A title for the note, optional"),
+                    "body": text_arg("The note itself"),
+                    "attribution": text_arg("Whose words a phrase is; optional"),
+                }, "required": ["body"] },
+            },
+            "scenes": scenes_arg(
+                "The storyboard of a new video, or scenes added after the last of an \
+                 existing one's board; only for a kind with a storyboard (see `workspace`: \
+                 `shot_types`, `layers`, `scene_blocks`)"
+            ),
+            "trials": {
+                "type": "array",
+                "description": "Trials for the board of an experiment (a kind with `lab`), in the shape `propose_trials` takes",
+                "items": { "type": "object" },
+            },
+            "boards": {
+                "type": "array",
+                "description": "Cards for the boards of the work's conception - a song with its research - each board with its cards in the shape `propose_cards` takes",
+                "items": { "type": "object", "properties": {
+                    "board": text_arg("The board, by its key: `research`, `scenarios`"),
+                    "cards": { "type": "array", "items": { "type": "object" } },
+                }, "required": ["board", "cards"] },
+            },
+            "bank": {
+                "type": "array",
+                "description": "Items of the passport's bank the work takes, by name",
+                "items": { "type": "string" },
+            },
+            "releases": {
+                "type": "array",
+                "description": "Releases to plan for the work, each with what it goes out as",
+                "items": { "type": "object", "properties": {
+                    "kind": text_arg("The kind of release, as `workspace` lists them for this kind of work"),
+                    "scheduled_at": text_arg("The day it goes out, as 2026-10-02. Omit to leave it queued without a date"),
+                    "scheduled_time": text_arg("The hour it goes out at, HH:MM; left out, the usual hour of its kind"),
+                    "time_zone": text_arg("Whose clock the hour is on, an IANA name as Europe/Madrid; left out, the space's"),
+                    "fields": { "type": "object", "description": "What it goes out as, by field key of this kind of release: a title, a description, tags, a comment to pin", "additionalProperties": true },
+                }, "required": ["kind"] },
+            },
+        }),
+        &[],
+    )
 }
 
 /// `propose_work`: a whole new work, or a package of changes to one, applied

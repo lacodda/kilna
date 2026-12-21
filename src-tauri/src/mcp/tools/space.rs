@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, arg, compact, lean, required};
+use crate::mcp::schema::{Told, short_arg, text_arg};
 use crate::mcp::skills::guides;
 use crate::search;
 
@@ -22,6 +23,44 @@ pub(in crate::mcp) const PARTS: [&str; 12] = [
     "stages",
     "rhythm",
 ];
+
+/// What a client is told of `workspace`.
+pub(super) fn workspace_told() -> Told {
+    Told::new(
+        "The space served - its name, its kind, the other spaces `space` may name, and whether \
+         another machine holds it, when proposals are refused - and its profile: the craft's \
+         vocabulary, per kind of work. Each kind lists its \
+         version roles and how each reads, its scoring axes with weights and scales, its \
+         tiers, statuses and kinds of release (each with the fields a release of it goes out \
+         under and the shape of its cover, 16:9 or 9:16), and, for a kind with a storyboard, \
+         its kinds of shot and the prompt blocks a scene carries; whether its works go out \
+         under a cover built in the constructor; whether they play under one frame (a \
+         still and a loop). A kind with \
+         no kind of release never goes out itself - its works go out as what is made from \
+         them. Plus the overview fields, each with the kinds it belongs to, the kinds of \
+         note (`note_kinds`: a phrase - `line`, one line - and a note; `material` is spent \
+         by works; `library` is the library of works of culture the boards link to, with \
+         the `media` an entry is in - a medium not `quoted` is never quoted), the boards \
+         of a conception (`boards`: kinds of card, their fields and each field's `shape`) \
+         and how many \
+         works there are. Read this first: a work is judged and versioned in its own kind's \
+         keys, and the other tools speak in those keys. Also the style types of the \
+         dictionary (`style_types`: key, label, form, families) and the compositions \
+         (`compose`): a role a composition writes - a song's style prompt - is picked from \
+         phrases of the dictionary, block by block, each block with how many it takes and \
+         its rule, and closes with the work's fields as the templates write them. The \
+         answer is an outline (v0.238): the keys of everything, which is what the other \
+         tools take, and nothing of what each says. Read a piece of it whole with `part`, a \
+         kind of work whole - its roles, axes with their rubrics, tiers, statuses and \
+         doors - with `kind`, or the lot with `summary: false`, which is long.",
+        json!({
+            "part": { "type": "string", "enum": PARTS, "description": "One piece, whole" },
+            "kind": text_arg("One kind of work, whole, by its key"),
+            "summary": short_arg("everything whole: long, and `part` or `kind` is nearly always enough"),
+        }),
+        &[],
+    )
+}
 
 /// `workspace`: the space served and the craft's vocabulary in it, per kind
 /// of work - what every other tool speaks in. An outline of keys unless a
@@ -254,6 +293,17 @@ pub(in crate::mcp) fn style_types(config: &crate::profile::config::ProfileConfig
             })
         })
         .collect()
+}
+
+/// What a client is told of `search`.
+pub(super) fn search_told() -> Told {
+    Told::new(
+        "Find anything by text: works by title, versions by body, notes, assistant replies, \
+         comments, facts of the canon, words of the register. Each hit names the work it \
+         belongs to, when it belongs to one.",
+        json!({ "query": text_arg("What to look for") }),
+        &["query"],
+    )
 }
 
 /// `search`: anything by its text, each hit with the work it belongs to.

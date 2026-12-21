@@ -1,11 +1,37 @@
 //! Files made beside kilna, proposed for the works they belong to.
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::assistant::proposal::{self, Proposal};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, arg, find_work, required};
 use crate::mcp::deliver::deliver;
+use crate::mcp::schema::Told;
+
+/// What a client is told of `propose_media`.
+pub(super) fn propose_media_told() -> Told {
+    Told::new(
+        "Propose files you made beside kilna - takes from a music generator, pictures \
+         from an image one, a rendered video - each for a work and as what (v0.156). One \
+         proposal into the chat named after you; applied by the person, each file is \
+         checked, moved into its work's folder (made if it is not there yet) under a name \
+         of the work's, and given its role: `final_audio` and `video` become the work's \
+         finished file where the kind's rule takes such a file, `final_cover` its cover, \
+         `candidate_cover` a picture beside the cover to choose from, `candidate_audio` a \
+         take kept in its folder's `candidates`, `asset` a file that only lies in its \
+         folder. A path must be a whole path to a file on this machine; a file of the \
+         wrong kind for its role refuses the whole proposal. Nothing moves until the \
+         person applies it.",
+        json!({
+            "items": {
+                "type": "array",
+                "description": "Each: {work (id or exact title), path (whole), role: candidate_audio | final_audio | candidate_cover | final_cover | video | asset, rename_to_work?: true, reason?: why it is that work's, confidence?: 0..1}",
+                "items": { "type": "object" },
+            },
+        }),
+        &["items"],
+    )
+}
 
 /// `propose_media`: files made beside kilna, each for a work and as what.
 pub(super) fn propose_media(call: &Call) -> Result<String> {

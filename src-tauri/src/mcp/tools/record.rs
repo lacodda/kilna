@@ -15,6 +15,7 @@ use crate::actions::record::{self, Openness, ReleaseFact};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, arg, compact, find_work, required};
 use crate::mcp::deliver::UNNAMED_CLIENT;
+use crate::mcp::schema::{Told, text_arg};
 use crate::release::Closed;
 
 /// The most unmatched rows of an export an answer lists by name.
@@ -42,6 +43,50 @@ fn client(call: &Call) -> String {
         .client
         .clone()
         .unwrap_or_else(|| UNNAMED_CLIENT.to_owned())
+}
+
+/// What a client is told of `record_release`.
+pub(super) fn record_release_told() -> Told {
+    Told::new(
+        "Record releases as they went out on their platforms: the link the platform gave \
+         back, and the day it went out. Not a proposal: what happened elsewhere is a fact \
+         kilna checks itself, and it is written at once - as the person's own mark would \
+         be, the bank's items used on the day, a premiere's title tails settled, the work \
+         and what it was made from restated. The link is held to the patterns of the \
+         release's place; a link of another place the work goes out at moves the release \
+         there, and a link of none is refused. With `out_on` the release is out on that \
+         day; without it only its link is kept - booked and not out yet - and kilna marks \
+         it out when its moment comes. A release already out takes a new link, and an \
+         `out_on` of another day sets its day right: the calendar, the premiere's tails and \
+         the bank's items follow (v0.250); for that, or of one whose link is kept, no `url` \
+         is needed. `availability` says who can still see it there (v0.249): that it went out \
+         stays true, and beside it stands `unlisted`, `private` or `deleted` with its day \
+         and reason - or nothing, when it is `open`; a release out already needs no `url` \
+         for it. Each release is checked on its own: one that cannot be recorded is listed \
+         under `refused` with the reason, and the rest is recorded. The whole call is one \
+         gesture with one line in the history naming you, which one undo in kilna takes \
+         back. Give the releases as `releases`, or as `file`: the path of a JSON file \
+         holding the same list, as a script that put the videos up wrote it - no link \
+         retyped.",
+        json!({
+            "releases": {
+                "type": "array",
+                "description": "The releases as they went out",
+                "items": { "type": "object", "properties": {
+                    "release": text_arg("The release, by id"),
+                    "work": text_arg("Or the work it is the release of: its id, or its exact title"),
+                    "url": text_arg("The link its platform gave back, with or without https://; left out, the one kept stands"),
+                    "out_on": text_arg("The day it went out, YYYY-MM-DD - of one that is out already, the day it truly did; left out, one that is not out is booked there and not out yet"),
+                    "door": text_arg("The place it went out at, a key of its kind's releases in `workspace`; left out, its own, or the one its link names"),
+                    "availability": text_arg("Who can see it there now, of one that is out: open, unlisted, private or deleted"),
+                    "since": text_arg("With `availability`: the day it became so, YYYY-MM-DD; left out, today"),
+                    "reason": text_arg("With `availability`: why, in a few words"),
+                } },
+            },
+            "file": text_arg("Or: the path of a JSON file holding that list, absolute on this machine"),
+        }),
+        &[],
+    )
 }
 
 /// `record_release`: releases as they went out on their platforms.
@@ -174,6 +219,23 @@ fn fact_of(call: &Call, said: Said) -> Result<ReleaseFact> {
         door: given(said.door),
         openness,
     })
+}
+
+/// What a client is told of `record_analytics`.
+pub(super) fn record_analytics_told() -> Told {
+    Told::new(
+        "Record the numbers a platform counted: its export of a channel's videos as CSV - \
+         the YouTube Studio table, with the video's id in `Content` and its title beside it. \
+         Each row is matched to a release by the video's id in the release's link, else by \
+         the exact title, and its numbers are kept on that release, read in the window \
+         beside it. Not a proposal: written at once, as one gesture with one line in the \
+         history naming you, which one undo in kilna takes back. The answer says how many \
+         rows were matched and how, and lists those that were not.",
+        json!({
+            "file": text_arg("The CSV export: its path, absolute on this machine"),
+        }),
+        &["file"],
+    )
 }
 
 /// `record_analytics`: a platform's export of numbers, kept on the releases

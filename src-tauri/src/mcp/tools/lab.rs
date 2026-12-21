@@ -7,7 +7,32 @@ use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work, length_of, required};
 use crate::mcp::deliver::deliver;
+use crate::mcp::schema::{Told, limit_arg, offset_arg, summary_arg, text_arg, work_arg};
 use crate::speech::Speech;
+
+/// What a client is told of `trials`.
+pub(super) fn trials_told() -> Told {
+    Told::new(
+        "The board of an experiment - a work whose kind is a lab (see `workspace`: `lab`): \
+         its anchors (what every trial keeps, word for word), and every trial by series, in \
+         order - its id, `parent` (the trial it varies), `angle` (what it moves), `body` (the \
+         text tried out), the bricks it was picked from, `reference` (who to listen to), \
+         `outcome` (what came out once heard), `verdict` (keep, drop, or null - not judged), \
+         `source` (the song's style it reworks), the anchors it has lost, how many takes it \
+         has, and where a kept one went. Plus `choices`: the phrases of the dictionary a \
+         trial is written from, with their ids. The trials come a page at a time \
+         (`total`, `limit`, `offset`, `has_more`); `summary` leaves the texts out; `trial` \
+         reads one trial whole by its id.",
+        json!({
+            "work": work_arg(),
+            "trial": text_arg("One trial of the board, by its id: read whole"),
+            "limit": limit_arg(50),
+            "offset": offset_arg(),
+            "summary": summary_arg("id, series, parent, angle, verdict, the length of the text and how many takes"),
+        }),
+        &["work"],
+    )
+}
 
 /// `trials`: the board of an experiment, a page at a time, or one trial
 /// whole.
@@ -84,6 +109,42 @@ pub(super) fn trials(call: &Call) -> Result<String> {
         );
     }
     compact(&answer)
+}
+
+/// What a client is told of `propose_trials`.
+pub(super) fn propose_trials_told() -> Told {
+    Told::new(
+        "Propose trials for an experiment's board, put on it with one click. Each trial is \
+         its text (`body` - the line the generator reads, the most important phrase first), \
+         `angle` (what it moves, or where on the field it stands), `series` (the group it \
+         stands in), `bricks` (ids or exact phrases of the dictionary it uses), `reference` \
+         (who to listen to - never in the body), and optionally `parent` (the id of a trial on \
+         the board, or the number of an earlier trial in this list, that it varies), `source` \
+         (the id of a song's style version it reworks), `outcome` and `verdict` (keep or drop) \
+         for a trial already heard, and `run_first`. Every anchor of the experiment belongs \
+         in every body. What is not in the workspace is left out and said.",
+        json!({
+            "work": work_arg(),
+            "trials": {
+                "type": "array",
+                "description": "The trials, in order",
+                "items": { "type": "object", "properties": {
+                    "body": text_arg("The text tried out"),
+                    "angle": text_arg("What it moves, a few words"),
+                    "series": text_arg("The series it stands in"),
+                    "bricks": { "type": "array", "items": { "type": "string" }, "description": "Ids or exact phrases of the dictionary it uses" },
+                    "reference": text_arg("Who to listen to; never part of the body"),
+                    "parent": { "description": "The trial it varies: an id on the board, or the number (from 1) of an earlier trial in this list" },
+                    "source": text_arg("The id of a song's style version it reworks"),
+                    "outcome": text_arg("What came out, for a trial already heard"),
+                    "verdict": text_arg("keep or drop, for a trial already judged"),
+                    "run_first": { "type": "boolean", "description": "Where a run starts" },
+                }, "required": ["body"] },
+            },
+            "note": text_arg("One sentence on what was proposed and why, optional"),
+        }),
+        &["work", "trials"],
+    )
 }
 
 /// `propose_trials`: trials for an experiment's board.

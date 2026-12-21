@@ -7,6 +7,39 @@ use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work};
 use crate::mcp::deliver::deliver;
+use crate::mcp::schema::{Told, limit_arg, offset_arg, summary_arg, text_arg};
+
+/// What a client is told of `styles`.
+pub(super) fn styles_told() -> Told {
+    Told::new(
+        "The style dictionary: the bricks a prompt is built from. A brick of a type of \
+         phrase (`form: phrase` in `workspace`) is one phrase the generator reads word for \
+         word - `phrase` - with what it means for a person, `explanation` per language, and \
+         when to take it. Each brick has its id, type, family, whether it is one of the \
+         channel's house bricks, where it came from (the starter set, changed, or the \
+         owner's own) and its status (only `ready` ones are offered for a prompt), whether \
+         the owner starred it, and its `branch`: `picture` for what a still picture is built \
+         from, `motion` for the movements of an animated frame (the form `motion`: what \
+         moves, how much, how often, and what stays still), or the key of the composition \
+         that writes a text out of it. Narrow by `branch`, by `type`, by `composition` (its \
+         types, in its order) or by `query` (a substring of the name, the phrase or the \
+         explanation, in any language). Without any of them: each type with its branch and \
+         how many bricks it has. The bricks come a page at a time (`bricks`, with `total`, \
+         `limit`, `offset`, `has_more`); `summary` leaves the phrases and explanations \
+         out; `brick` reads one whole by its id.",
+        json!({
+            "brick": text_arg("One brick, by its id: read whole"),
+            "limit": limit_arg(100),
+            "offset": offset_arg(),
+            "summary": summary_arg("id, type, name, family, status, branch, whether it is a house brick and starred"),
+            "branch": text_arg("`picture`, `motion` or a composition key"),
+            "type": text_arg("A style type key, as `workspace` lists them"),
+            "composition": text_arg("A composition key, as `workspace` lists them"),
+            "query": text_arg("A case-insensitive substring of the name, the phrase or the explanation"),
+        }),
+        &[],
+    )
+}
 
 /// `styles`: the dictionary a prompt is built from.
 pub(super) fn styles(call: &Call) -> Result<String> {
@@ -168,6 +201,35 @@ pub(super) fn brick_ids(
         }
     }
     Ok(ids)
+}
+
+/// What a client is told of `propose_style`.
+pub(super) fn propose_style_told() -> Told {
+    Told::new(
+        "Propose styles for the dictionary, kept in one click or one by one: new bricks of \
+         any type (`type` and `name` needed) and rewrites of bricks it has (`id` from \
+         `styles` - a rewrite changes only the fields it names). `description` is the words \
+         a generator reads, in English; `family` a key of the type's families; `when` when \
+         to reach for it; `explanation` what it gives, per language ({en, ru}); `colours` \
+         #RRGGBB hex - for a lettering or a treatment of the title's letters, the one \
+         ground its sample is drawn on; `sample` the CSS that sample is drawn with \
+         (`font-family: 'Forum'; text-shadow: 3px 3px 0 #FF2E63`), for the eye only; `contract` when it can go into a picture: `needs` (`subject:person`, \
+         `crop:min:bust` - crops run detail < head < bust < waist < full - `scenery:yes`, \
+         `title:present`), `provides` (`color:mono`, `camera:moving`) and `conflicts` \
+         (`camera:static`, `color:vivid`). A brick whose contract a picture does not meet is \
+         left out of that picture's prompt and said, never erased. It waits in the chat on \
+         `work` when one is named, or in the chat named after you.",
+        json!({
+            "styles": {
+                "type": "array",
+                "description": "The styles: {id?, type?, name?, description?, family?, when?, explanation?, colours?, sample?, contract?}",
+                "items": {}
+            },
+            "work": text_arg("The work they are for, by id or exact title; optional"),
+            "note": text_arg("One sentence on what was proposed and why, optional"),
+        }),
+        &["styles"],
+    )
 }
 
 /// `propose_style`: new bricks for the dictionary and rewrites of those it

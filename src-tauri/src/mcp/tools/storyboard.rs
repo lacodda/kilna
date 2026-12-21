@@ -7,8 +7,31 @@ use crate::assistant::proposal::{self, BoardChange, Proposal};
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work, length_of, required};
 use crate::mcp::deliver::deliver;
+use crate::mcp::schema::{
+    Told, limit_arg, offset_arg, scenes_arg, summary_arg, text_arg, work_arg,
+};
 use crate::scene;
 use crate::speech::Speech;
+
+/// What a client is told of `scenes`.
+pub(super) fn scenes_told() -> Told {
+    Told::new(
+        "The storyboard of a work, in order: each scene's number, section, seconds, kind of \
+         shot (a key of the kind's `shot_types`), layer (a key of the kind's `layers`), description and prompt blocks (by the kind's \
+         `scene_blocks` key). The shared context is the current version of the `context` \
+         role — read it with `text`. Empty for a kind with no storyboard. The scenes come \
+         a page at a time (`scenes`, with `total`, `limit`, `offset`, `has_more`); `summary` \
+         leaves the prompt blocks out; `scene` reads one whole by its number or id.",
+        json!({
+            "work": work_arg(),
+            "scene": text_arg("One scene of the board, by its number or its id: read whole"),
+            "limit": limit_arg(100),
+            "offset": offset_arg(),
+            "summary": summary_arg("id, number, section, seconds, kind of shot, layer, the first words of the description and how much is written"),
+        }),
+        &["work"],
+    )
+}
 
 /// `scenes`: the storyboard of a work, in order - a page at a time, short
 /// or whole, or one scene by its number or id (v0.171).
@@ -68,6 +91,32 @@ fn scene_summary(scene: &Value) -> Value {
         "description": description.chars().take(120).collect::<String>(),
         "length": length_of(description) + written,
     })
+}
+
+/// What a client is told of `propose_scenes`.
+pub(super) fn propose_scenes_told() -> Told {
+    Told::new(
+        "Propose a storyboard for a work whose kind has one — a video, a short: a package \
+         of scenes, each with its number, the section of the text it plays against, its \
+         seconds, its kind of shot, a description and its prompt blocks. `change` says \
+         what happens to the board that is there: `add` (the default) puts the scenes \
+         after the last; `replace` makes them the whole board — a scene with the same \
+         number is rewritten in place, the rest of the old board goes to the trash; \
+         `revise` touches only the numbers named, and only in the fields given — a field \
+         left out is kept, `blocks` are set together. Read `scenes` first when the board \
+         is not empty, and the `context` and `plot` roles with `text` for what every \
+         scene shares. The kind of shot and the block keys are the kind's own words (see \
+         `workspace`); an unknown one refuses the whole package. The board lands in the \
+         chat on the work, rendered as a table, with an *add to the board*, *replace the \
+         board* or *revise the scenes* button; nothing is written until the person \
+         applies it.",
+        json!({
+            "work": work_arg(),
+            "scenes": scenes_arg("The scenes, in order"),
+            "change": { "type": "string", "enum": ["add", "replace", "revise"], "description": "What happens to the board that is there: add after the last (default), replace the whole board, or revise only the numbered scenes" },
+        }),
+        &["work", "scenes"],
+    )
 }
 
 /// `propose_scenes`: a storyboard added to the board, replacing it or

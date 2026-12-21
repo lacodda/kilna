@@ -7,8 +7,44 @@ use crate::assistant::proposal::Proposal;
 use crate::error::{Error, Result};
 use crate::mcp::call::{Call, Page, arg, compact, find_work, length_of, required};
 use crate::mcp::deliver::deliver;
+use crate::mcp::schema::{Told, limit_arg, offset_arg, summary_arg, text_arg, work_arg};
 use crate::note::{self, NoteFilter};
 use crate::profile;
+
+/// What a client is told of `notes`.
+pub(super) fn notes_told() -> Told {
+    Told::new(
+        "Notes in the profile, newest first — all of them, or those of one work, or the \
+         phrases of one shelf. A phrase and a note are notes of their kinds (see \
+         `workspace`: `note_kinds`): a kind marked `line` is a phrase - a word, a line, a \
+         quote with `attribution`, whose words it is - and comes with `shelves`, the \
+         owner's shelves it stands on, `sung_in`, how many works already say it, and \
+         `sung`, how its forms are sung where the record says so (the stress as a capital \
+         vowel: write a lyric with these spellings, the plain ones in public text). A kind \
+         marked `material` is spent by works, and each of its notes says where it stands \
+         in `state`: fresh, used (by the work it names), parked or dropped. An entry of \
+         the kind marked `library` is a work of culture: its `title`, its author as \
+         `attribution`, its other titles as `aliases`, its `medium` and `year`. Without \
+         arguments, also `shelves`: every shelf in the owner's order with how many \
+         phrases it holds. The notes come a page at a time, in `notes`, with `total`, \
+         `limit`, `offset` and `has_more`; `summary` leaves the bodies out; `note` reads \
+         one note whole, by its id or its exact title; `tags` keeps the notes that carry \
+         every one of the tags named.",
+        json!({
+            "work": work_arg(),
+            "query": text_arg("A substring of the title, the body or whose words they are"),
+            "kind": text_arg("Only notes of this kind, as `workspace` lists them"),
+            "state": text_arg("Only notes in this state: fresh, used, parked or dropped"),
+            "shelf": text_arg("Only the phrases on this shelf, by id or by name"),
+            "tags": { "type": "array", "items": { "type": "string" }, "description": "Only the notes carrying every one of these tags" },
+            "note": text_arg("One note, by its id or its exact title: read whole"),
+            "limit": limit_arg(50),
+            "offset": offset_arg(),
+            "summary": summary_arg("id, title (or the first words), kind, state, tags, the length of the body and when it was last touched"),
+        }),
+        &[],
+    )
+}
 
 /// `notes`: the notes and phrases, a page at a time, or one of them whole.
 pub(super) fn notes(call: &Call) -> Result<String> {
@@ -200,6 +236,45 @@ fn find_note(conn: &Connection, profile_id: &str, named: &str) -> Result<note::N
         (Some(_), Some(_)) => Err(Error::refused("mcp.ambiguousNote").param("note", named)),
         (None, _) => Err(Error::refused("mcp.unknownNote").param("note", named)),
     }
+}
+
+/// What a client is told of `propose_note`.
+pub(super) fn propose_note_told() -> Told {
+    Told::new(
+        "Propose a note — on a work, or on nothing in particular. Lands in the chat with an \
+         *add as note* button; the person decides. `kind` is the profile's kind of note (see \
+         `workspace`: `note_kinds`): a phrase - one line, a quote with `attribution` - or a \
+         note, the plain note when left out. A phrase may name the `shelf` it goes on, \
+         made when there is none. A note can carry `tags` and a `layer` (who may read it). \
+         `note` - the id or the exact title of a note that is there - proposes a CHANGE to \
+         it rather than a second note: give only what changes (a new `body`, `title`, \
+         `tags`), and the person reads was against becomes before agreeing. A change may \
+         also move the note - `to_work` names the work it goes to, `off_work: true` takes \
+         it off its work - and make it another `kind`; a card of the canon is neither \
+         moved nor made another kind (`propose_canon` changes it). `notes` \
+         proposes several at once, each an object of these same fields: they wait as one \
+         proposal, kept whole or note by note.",
+        json!({
+            "work": work_arg(),
+            "kind": text_arg("The kind of note, as `workspace` lists it; optional"),
+            "title": text_arg("A title for the note, optional; a phrase has none"),
+            "body": text_arg("The note itself"),
+            "attribution": text_arg("Whose words a phrase is - the author, the film; optional"),
+            "shelf": text_arg("The shelf a phrase goes on, by name; optional"),
+            "origin_work": text_arg("The work a new note or phrase arose at, by id or exact title - it stays fresh and remembers it; optional"),
+            "tags": { "type": "array", "items": { "type": "string" }, "description": "The note's tags; for a change, the tags it will have" },
+            "layer": text_arg("Who may read it: public, internal or inWorks; optional"),
+            "note": text_arg("A note that is there, by id or exact title: propose a change to it"),
+            "to_work": text_arg("With `note`: the work the note is moved to, by id or exact title"),
+            "off_work": { "type": "boolean", "description": "With `note`: take the note off its work, to stand on none" },
+            "notes": {
+                "type": "array",
+                "description": "Several notes in one proposal: [{body, title?, kind?, attribution?, shelf?, tags?, layer?, note?, to_work?, off_work?}]",
+                "items": {}
+            },
+        }),
+        &[],
+    )
 }
 
 /// `propose_note`: a note or a phrase, a change to one that is there, or
