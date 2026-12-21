@@ -30,7 +30,7 @@ publish = "release.yml"
 
 # What release.yml builds for the three platforms: the run waits for every one
 # of them before it calls the release out.
-# Windows ships as the setup alone (v0.259.0): an MSI's version holds a minor
+# Windows ships as the setup alone (v0.260.0): an MSI's version holds a minor
 # number of 255 at most, and kilna's went past it with v0.256.
 [page]
 assets = [

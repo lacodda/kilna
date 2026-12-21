@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.260.0] - 2026-12-21
+
+### Bug Fixes
+- Read a picture's colours in fixed-size chunks
+- Give held originals commands of their own beside the trash
+- Name the platform copy's error closure apart from refused
+
+### Features
+- Keep pictures of works out a while as WebP
+
+### Testing
+- Count the two tables of pictures kept as WebP
+
 ## [0.259.0] - 2026-12-21
 
 ### Features
