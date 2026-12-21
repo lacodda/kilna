@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ListedPack, OpenedPack, PackCatalogue, PackEntry, StyleBrick } from '@/lib/api/types'
@@ -8,6 +9,7 @@ import { ProfileContext } from '@/lib/useProfile'
 import { mockBackend } from '@/test/backend'
 import { studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
+import ru from '@/i18n/locales/ru.json'
 
 /*
  * The catalogue of style packs (v0.131, FR-06): narrowed by half, a pack
@@ -17,7 +19,7 @@ import en from '@/i18n/locales/en.json'
  * owner changed is read beside the pack's words.
  */
 
-function entry(id: string, half: string, title: string): PackEntry {
+function entry(id: string, half: string, title: string, category?: string): PackEntry {
   return {
     id,
     version: '1.0.0',
@@ -25,7 +27,7 @@ function entry(id: string, half: string, title: string): PackEntry {
     title: { en: title, ru: title },
     description: { en: `${title}, described`, ru: title },
     half,
-    category: half === 'sound' ? 'genres' : 'photo-trends',
+    category: category ?? (half === 'sound' ? 'genres' : 'photo-trends'),
     brick_count: 2,
     updated_at: '2026-11-18',
     manifest_url: `packs/${id}.json`,
@@ -163,6 +165,96 @@ describe('the catalogue of style packs', () => {
     fireEvent.click(screen.getByRole('radio', { name: en.packs.halves.sound }))
     expect(screen.queryByRole('heading', { name: /Film photography/ })).toBeNull()
     expect(screen.getByRole('heading', { name: /Lo-fi textures/ })).toBeVisible()
+  })
+
+  // v0.266: the categories were one select of every half's, so one chosen
+  // under Picture stayed chosen under Sound and the list came out empty.
+  it('offers the subcategories of the chosen half, and lets go of one with its half', async () => {
+    const light = entry('light-and-angle', 'picture', 'Light and angle', 'angles-light')
+    mounted({
+      shown: catalogue({
+        packs: [film, light, lofi].map((one) => ({
+          source: { kind: 'builtin' },
+          entry: one,
+          standing: 'absent',
+          off: false,
+        })),
+      }),
+    })
+    await screen.findByRole('heading', { name: /Film photography/ })
+    // Every half shown: no branch of any of them.
+    expect(screen.queryByRole('group', { name: /Subcategories/ })).toBeNull()
+
+    fireEvent.click(screen.getByRole('radio', { name: en.packs.halves.picture }))
+    const branch = screen.getByRole('group', { name: 'Subcategories of Picture' })
+    const offered = within(branch).getAllByRole('button')
+    expect(offered.map((one) => one.textContent)).toEqual([
+      `${en.packs.categories['photo-trends']} 1`,
+      `${en.packs.categories['angles-light']} 1`,
+    ])
+    expect(within(branch).queryByText(en.packs.categories.genres)).toBeNull()
+    expect(within(branch).getByText(en.packs.subcategoryHint)).toBeVisible()
+
+    fireEvent.click(within(branch).getByRole('button', { name: /Angles and light/ }))
+    expect(within(branch).getByRole('button', { name: /Angles and light/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(within(branch).getByText(en.packs.categoryNotes['angles-light'])).toBeVisible()
+    expect(screen.queryByRole('heading', { name: /Film photography/ })).toBeNull()
+    expect(screen.getByRole('heading', { name: /Light and angle/ })).toBeVisible()
+
+    // Another half: its own subcategories, none of them chosen.
+    fireEvent.click(screen.getByRole('radio', { name: en.packs.halves.sound }))
+    const sound = screen.getByRole('group', { name: 'Subcategories of Sound' })
+    expect(within(sound).getByRole('button', { name: /Genres/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(screen.getByRole('heading', { name: /Lo-fi textures/ })).toBeVisible()
+
+    // And back: what was chosen under Picture is not remembered against it.
+    fireEvent.click(screen.getByRole('radio', { name: en.packs.halves.picture }))
+    expect(screen.getByRole('heading', { name: /Film photography/ })).toBeVisible()
+    expect(screen.getByRole('heading', { name: /Light and angle/ })).toBeVisible()
+  })
+
+  // v0.266: the filters went up with the first pack scrolled past, and an
+  // opened pack's Back and Install with its first style.
+  it('holds the filters and the row of an opened pack out of what scrolls', async () => {
+    mounted()
+    await screen.findByRole('heading', { name: /Film photography/ })
+    const held = () => document.querySelector('[data-dialog-panel]')!
+    const scrolled = () => document.querySelector('[data-dialog-body]')!
+    expect(held()).toContainElement(screen.getByRole('radiogroup', { name: en.packs.half }))
+    expect(held()).toContainElement(screen.getByRole('searchbox', { name: en.packs.search }))
+    expect(scrolled()).toContainElement(screen.getByRole('heading', { name: /Film photography/ }))
+    expect(scrolled()).not.toContainElement(screen.getByRole('radiogroup', { name: en.packs.half }))
+
+    await openFilm()
+    await screen.findByText('Warm stock')
+    expect(held()).toContainElement(screen.getByRole('button', { name: en.packs.back }))
+    expect(held()).toContainElement(screen.getByRole('button', { name: en.packs.installPack }))
+    expect(scrolled()).toContainElement(screen.getByText('Warm stock'))
+    expect(scrolled()).not.toContainElement(screen.getByRole('button', { name: en.packs.back }))
+
+    fireEvent.click(screen.getByRole('button', { name: en.packs.back }))
+    expect(held()).toContainElement(screen.getByRole('radiogroup', { name: en.packs.half }))
+  })
+
+  // A subcategory the snapshot files a pack under is said in words, with a
+  // line of what it holds, in both languages: one without them is drawn by
+  // its key.
+  it('has a name and a line for every subcategory of the shipped registry', () => {
+    const index = JSON.parse(
+      readFileSync('src-tauri/resources/style-registry/index.json', 'utf8'),
+    ) as { packs: { category: string }[] }
+    const filed = [...new Set(index.packs.map((one) => one.category))].sort()
+    expect(filed.length).toBeGreaterThan(8)
+    for (const words of [en.packs, ru.packs]) {
+      expect(Object.keys(words.categories).sort()).toEqual(filed)
+      expect(Object.keys(words.categoryNotes).sort()).toEqual(filed)
+    }
   })
 
   it('opens a pack and installs it whole or one style at a time', async () => {

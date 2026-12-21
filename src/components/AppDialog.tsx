@@ -40,6 +40,9 @@ import { firstFocus, useTypedSinceOpen } from '@/lib/dialogGuard'
  *
  * - **Only the body scrolls.** The header and the actions stay whole; the
  *   style editor at a 1280x720 window used to put Save 137px below the edge.
+ *   What a long list is narrowed and acted on by stays too, in `panel`: the
+ *   filters of the style packs went up with the first pack scrolled past, and
+ *   an opened pack's Back and Install with its first style (v0.266).
  * - **The width is a size, not a class.** `className="max-w-2xl"` on a popup
  *   whose width is `w-[min(28rem,…)]` changed nothing, and three dialogs that
  *   meant to be wide came out 448px with their chips in three rows.
@@ -69,6 +72,12 @@ interface DialogProps {
   title: string
   description?: string
   children?: ReactNode
+  /**
+   * What stays under the header while the body scrolls: the filters a list
+   * is narrowed by, the row that goes back or acts on all of it. Not for
+   * content - a panel taller than the window leaves the body no room.
+   */
+  panel?: ReactNode
   /** The action row. Cancel is provided; this is the affirmative side. */
   footer?: ReactNode
   /**
@@ -98,6 +107,7 @@ export function Dialog({
   title,
   description,
   children,
+  panel,
   footer,
   aside,
   size = 'md',
@@ -131,13 +141,28 @@ export function Dialog({
           {description !== undefined && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
 
+        {/* Held between the header and the body, with the body's sides and
+            its own step, and a line under it: what scrolls goes under it. */}
+        {panel != null && panel !== false && (
+          <div
+            data-dialog-panel
+            className={`${DIALOG_STACK} shrink-0 border-b border-line px-5 pb-3`}
+          >
+            {panel}
+          </div>
+        )}
+
         {/* The body is dowel's part and takes no ref, so the ref sits on a
             box inside it - and the box is where the dialog's own step lives
             (FR-19 19.2): what a dialog holds stands a `gap-3` apart, whoever
             wrote it, where each dialog used to bring its own wrapper or none. */}
         {children !== undefined && (
           <DialogBody>
-            <div ref={body} className={DIALOG_STACK}>
+            {/* Under a panel the first row keeps clear of the panel's line. */}
+            <div
+              ref={body}
+              className={panel == null || panel === false ? DIALOG_STACK : `${DIALOG_STACK} pt-2`}
+            >
               {children}
             </div>
           </DialogBody>

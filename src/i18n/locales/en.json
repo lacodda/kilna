@@ -4185,11 +4185,12 @@
       "motion": "Motion",
       "sound": "Sound"
     },
-    "category": "Category",
-    "anyCategory": "Any category",
+    "subcategoriesOf": "Subcategories of {{half}}",
+    "subcategoryHint": "Pick one to narrow the list; press it again to show them all.",
     "search": "Find a pack",
     "categories": {
       "genres": "Genres",
+      "visual-genres": "Schools and genres",
       "artist-spirit": "In the spirit of",
       "frame-animation": "Frame animation",
       "photo-trends": "Photo trends",
@@ -4200,6 +4201,20 @@
       "people-places": "Looks, places and poses",
       "optics-grading": "Optics and grading",
       "voice-and-form": "Voice, rhythm and form"
+    },
+    "categoryNotes": {
+      "photo-trends": "Looks of photography: film stocks, flash, the way a decade shot its pictures.",
+      "visual-genres": "Whole schools of image-making: print, illustration, sculpture, science fiction, animation.",
+      "angles-light": "Where the camera stands and how the subject is lit.",
+      "people-places": "What the hero wears, where the scene is and how they stand.",
+      "optics-grading": "Lenses and what they do to a picture, and the grade laid over it.",
+      "fonts": "Letterings for a title: faces by school and by script.",
+      "dressing-ground": "Captions around a title, grounds and accent colours.",
+      "composition": "Frames saved whole: where the subject stands and where the title goes.",
+      "frame-animation": "Movements of an animated frame: air and weather, the subject, the world, the camera.",
+      "genres": "Genres of music, as phrases for a style prompt.",
+      "artist-spirit": "The sound of an artist in production words, naming nobody.",
+      "voice-and-form": "Voices, rhythm, the arrangement and the shape of a song."
     },
     "bricks_one": "one style",
     "bricks_other": "{{count}} styles",

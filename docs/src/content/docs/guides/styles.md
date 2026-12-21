@@ -165,12 +165,21 @@ style came from, and by where it stands, with the chips under the types.
 Since v0.131 the dictionary also grows from **packs**: themed sets of styles
 - film photography, light and angle, lo-fi textures, the sound of an era,
 camera moves - published in a registry. **Get styles** on the Styles screen
-opens the catalogue: packs by half (picture, motion, sound), category and
-words, each saying whether it is **Not installed**, **Installed** or has an
-**Update available**, or is **Not for this space** when its profile has no
-type for its styles. A pack opens into its styles; **Install the pack**
-puts them all in, under a family of the pack's own, and **Install only this
-style** one of them.
+opens the catalogue: packs by half (picture, motion, sound) and words, each
+saying whether it is **Not installed**, **Installed** or has an **Update
+available**, or is **Not for this space** when its profile has no type for
+its styles. A pack opens into its styles; **Install the pack** puts them all
+in, under a family of the pack's own, and **Install only this style** one of
+them.
+
+A half has **subcategories**, shown under it once it is chosen: *Photo
+trends*, *Angles and light* or *Optics and grading* under Picture, *Frame
+animation* under Motion, *Genres* or *In the spirit of* under Sound. Each
+says how many packs it holds and, pointed at or chosen, what is in it; press
+one to narrow the list and again to show the whole half. A subcategory
+belongs to one half, so choosing another half lets go of it. The filters stay
+where they are while the list scrolls, and so do **Back** and **Install the
+pack** over an opened pack's styles.
 
 A pack's style is a shipped entry like the starter set's: the same pack
 never installs twice, one you never touched takes a pack's newer words, one
