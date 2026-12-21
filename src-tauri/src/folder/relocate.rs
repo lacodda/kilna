@@ -10,10 +10,13 @@
 //! root and the templates change, and the folders move - all of them or
 //! none ([`super::shift`]). One undo puts everything back.
 //!
-//! Only what a work's folder holds moves. What lies under the old media
-//! folder in no work's folder - a shared library, a script, a folder of
-//! another tool - stays where it is, and the plan says how much of it there
-//! is: the media folder is the person's before it is kilna's.
+//! What a work's folder holds moves. What lies under the old media folder
+//! in no work's folder - a shared library, a script, a folder of another
+//! tool - stays where it is unless the person asks for the rest too
+//! (v0.264): the plan says how much of it there is, and the media folder is
+//! the person's before it is kilna's. Taken along, each of it keeps its
+//! place under the new folder, the rows naming files in it follow, and the
+//! old folder, left empty, goes.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -41,6 +44,10 @@ pub struct MediaMoveRequest {
     /// Only the kinds whose template changes; the rest keep theirs.
     #[serde(default)]
     pub templates: Vec<KindFolder>,
+    /// What lies in no work's folder goes too, each where it is under the
+    /// old folder (v0.264).
+    #[serde(default)]
+    pub rest: bool,
 }
 
 /// A kind of work and the template that names its folders.
@@ -100,7 +107,8 @@ pub struct MediaHeld {
     pub reason: HeldReason,
 }
 
-/// What lies under the old media folder in no work's folder, and stays.
+/// What lies under the old media folder in no work's folder: it stays,
+/// unless the move takes it along.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 pub struct LeftBehind {
     #[ts(type = "number")]
@@ -119,6 +127,9 @@ pub struct MediaMovePlan {
     pub from_root: String,
     pub to_root: String,
     pub moves: Vec<MediaShift>,
+    /// What lies in no work's folder, when the move takes it along: each
+    /// file or folder of it to the same place under the new one.
+    pub rest: Vec<MediaShift>,
     pub held: Vec<MediaHeld>,
     pub templates: Vec<TemplateEdit>,
     pub left: LeftBehind,
@@ -150,6 +161,7 @@ struct Step {
 
 struct Planned {
     plan: MediaMovePlan,
+    /// The works' folders, then what lies in none of them.
     steps: Vec<Step>,
     before: ProfileConfig,
     after: ProfileConfig,
@@ -225,6 +237,8 @@ fn planned(conn: &Connection, profile_id: &str, request: &MediaMoveRequest) -> R
         entry.1.push(work.title.clone());
     }
 
+    let works_folders: Vec<PathBuf> = folders.keys().cloned().collect();
+
     // Outer folders first: one inside a folder that moves is carried along,
     // and moves again only when that does not leave it where it goes.
     let mut ordered: Vec<_> = folders.into_iter().collect();
@@ -296,28 +310,88 @@ fn planned(conn: &Connection, profile_id: &str, request: &MediaMoveRequest) -> R
         });
     }
 
+    // What lies in no work's folder, after them, when it goes too: each
+    // to its place under the new folder, where nothing stands and no
+    // work's folder comes or leaves.
+    let mut rest = Vec::new();
+    if request.rest {
+        for (from, to) in outside(&from_root, &to_root, &works_folders) {
+            let reason = if steps
+                .iter()
+                .any(|step| same_place(&to, &step.at) || lies_under(&to, &step.at))
+            {
+                Some(HeldReason::Crossed)
+            } else if steps.iter().any(|step| {
+                same_place(&to, &step.to) || lies_under(&to, &step.to) || lies_under(&step.to, &to)
+            }) {
+                Some(HeldReason::Merged)
+            } else if to.exists() && !one_folder(&from, &to) && !is_empty_dir(&to) {
+                Some(HeldReason::Taken)
+            } else {
+                None
+            };
+            let (from_text, to_text) = (
+                from.to_string_lossy().into_owned(),
+                to.to_string_lossy().into_owned(),
+            );
+            if let Some(reason) = reason {
+                held.push(MediaHeld {
+                    from: from_text,
+                    to: Some(to_text),
+                    works: Vec::new(),
+                    reason,
+                });
+                continue;
+            }
+            rest.push(Step {
+                shown: MediaShift {
+                    from: from_text,
+                    to: to_text,
+                    works: Vec::new(),
+                    files: 0,
+                    bytes: 0,
+                },
+                at: from,
+                to,
+            });
+        }
+    }
+
     // How much each holds, not counting a folder inside it that moves on
-    // its own; and what stays behind under the old folder.
+    // its own; and what lies under the old folder in no work's.
     let froms: Vec<PathBuf> = steps
         .iter()
         .map(|step| PathBuf::from(&step.shown.from))
         .collect();
     let mut budget = MOST_FILES;
     let (mut files, mut bytes) = (0, 0);
-    for step in &mut steps {
+    for step in steps.iter_mut().chain(rest.iter_mut()) {
         let own = PathBuf::from(&step.shown.from);
         let others: Vec<&Path> = froms
             .iter()
             .filter(|other| lies_under(other, &own))
             .map(PathBuf::as_path)
             .collect();
-        let (count, size) = measure(&own, &others, &mut budget);
+        let (count, size) = if own.is_dir() {
+            measure(&own, &others, &mut budget)
+        } else {
+            budget = budget.saturating_sub(1);
+            (
+                1,
+                std::fs::metadata(&own)
+                    .map(|facts| facts.len())
+                    .unwrap_or(0),
+            )
+        };
         step.shown.files = count;
         step.shown.bytes = size;
         files += count;
         bytes += size;
     }
-    let left = left_behind(&from_root, &froms, &mut budget);
+    // The new place inside the old one is no part of what lies there.
+    let mut skip = froms.clone();
+    skip.push(to_root.clone());
+    let left = left_behind(&from_root, &skip, &mut budget);
 
     let same_volume = match (volume(&from_root), volume(&to_root)) {
         (Some(a), Some(b)) => a == b,
@@ -328,6 +402,7 @@ fn planned(conn: &Connection, profile_id: &str, request: &MediaMoveRequest) -> R
             from_root: from_root.to_string_lossy().into_owned(),
             to_root: to_root.to_string_lossy().into_owned(),
             moves: steps.iter().map(|step| step.shown.clone()).collect(),
+            rest: rest.iter().map(|step| step.shown.clone()).collect(),
             held,
             templates,
             left,
@@ -335,10 +410,44 @@ fn planned(conn: &Connection, profile_id: &str, request: &MediaMoveRequest) -> R
             files,
             bytes,
         },
-        steps,
+        steps: steps.into_iter().chain(rest).collect(),
         before,
         after,
     })
+}
+
+/// What lies under `root` in no work's folder, each with its place under
+/// `to_root`: a file or a folder whole where it holds no work's folder, and
+/// what one holds beside them where it does. The new place, when it lies in
+/// the old, is no part of it.
+fn outside(root: &Path, to_root: &Path, works: &[PathBuf]) -> Vec<(PathBuf, PathBuf)> {
+    let mut found = Vec::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(here) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&here) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if same_place(&path, to_root) || works.iter().any(|work| same_place(&path, work)) {
+                continue;
+            }
+            let holds =
+                lies_under(to_root, &path) || works.iter().any(|work| lies_under(work, &path));
+            if holds {
+                if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                    stack.push(path);
+                }
+                continue;
+            }
+            if let Ok(below) = path.strip_prefix(root) {
+                let to = to_root.join(below);
+                found.push((path, to));
+            }
+        }
+    }
+    found.sort();
+    found
 }
 
 /// Where `path` will be once the steps before it have been carried out.
@@ -433,6 +542,8 @@ fn volume(path: &Path) -> Option<u64> {
 pub(crate) struct Ready {
     pub plan: MediaMovePlan,
     pub shifts: Vec<Shift>,
+    /// The whole folder goes: what is left of it, empty, goes too.
+    pub whole: bool,
     pub before: ProfileConfig,
     pub after: ProfileConfig,
 }
@@ -461,7 +572,8 @@ pub(crate) fn ready(
             .map(|one| (one.from.clone(), one.to.clone()))
             .collect()
     };
-    if pairs(&plan.moves) != pairs(seen) {
+    let shown: Vec<MediaShift> = plan.moves.iter().chain(&plan.rest).cloned().collect();
+    if pairs(&shown) != pairs(seen) {
         return Err(Error::refused("media.planChanged"));
     }
     let shifts = steps
@@ -471,6 +583,7 @@ pub(crate) fn ready(
     Ok(Ready {
         plan,
         shifts,
+        whole: request.rest,
         before,
         after,
     })
@@ -508,13 +621,18 @@ pub(crate) fn carry_out(
 }
 
 /// What the folders left behind them empty goes: under the old folder, and
-/// under the new for one carried along and moved on.
+/// under the new for one carried along and moved on - and the old folder
+/// itself, left empty by a move that took the whole of it. An undo makes
+/// it again.
 pub(crate) fn tidy(ready: &Ready) {
     let from_root = PathBuf::from(&ready.plan.from_root);
     let to_root = PathBuf::from(&ready.plan.to_root);
     for one in &ready.shifts {
         super::leave_no_empty_parents(&one.from, &from_root);
         super::leave_no_empty_parents(&one.from, &to_root);
+    }
+    if ready.whole && is_empty_dir(&from_root) {
+        let _ = std::fs::remove_dir(&from_root);
     }
 }
 

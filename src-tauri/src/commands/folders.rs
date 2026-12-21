@@ -67,10 +67,14 @@ pub fn move_media_folder(
     request: MediaMoveRequest,
     seen: Vec<MediaShift>,
 ) -> Result<MediaMoved> {
-    let conn = state.conn();
-    let profile_id = active(&conn)?;
-    let moved =
-        crate::actions::media_folder::move_media_folder(&conn, &profile_id, &request, &seen)?;
+    let moved = {
+        let conn = state.conn();
+        let profile_id = active(&conn)?;
+        crate::actions::media_folder::move_media_folder(&conn, &profile_id, &request, &seen)
+    };
+    // Refused on a folder something holds: what holds it is asked with
+    // the space let go, for the search takes seconds (v0.264).
+    let moved = moved.map_err(crate::holders::named)?;
     allow(&app, &moved.root);
     Ok(moved)
 }
@@ -376,7 +380,10 @@ pub fn move_work_folders(
     work_id: String,
     old_title: String,
 ) -> Result<Vec<FolderMove>> {
-    folder::move_after_rename(&state.conn(), &work_id, &old_title)
+    let moved = folder::move_after_rename(&state.conn(), &work_id, &old_title);
+    // What holds a folder that would not move is asked with the space let
+    // go (v0.264).
+    moved.map_err(crate::holders::named)
 }
 
 fn work_and_config(

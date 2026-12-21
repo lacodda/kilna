@@ -61,9 +61,17 @@ pub fn undo_last(
     state: State<'_, AppState>,
     operation: String,
 ) -> Result<undo::Undoable> {
-    let conn = state.conn();
-    let undone = actions::trash::undo(&conn, &operation)?;
-    // A rename taken back takes its folder's name back (v0.258, ADR 0153).
-    super::assets::tell_if_moved(&app, crate::asset::home::follow_all_quietly(&conn));
-    Ok(undone)
+    let undone = {
+        let conn = state.conn();
+        let undone = actions::trash::undo(&conn, &operation);
+        if undone.is_ok() {
+            // A rename taken back takes its folder's name back (v0.258,
+            // ADR 0153).
+            super::assets::tell_if_moved(&app, crate::asset::home::follow_all_quietly(&conn));
+        }
+        undone
+    };
+    // A move taken back that a held folder refused: what holds it is
+    // asked with the space let go (v0.264).
+    undone.map_err(crate::holders::named)
 }

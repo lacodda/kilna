@@ -57,6 +57,7 @@ fn asked(to: &Path, templates: &[(&str, &str)]) -> MediaMoveRequest {
                 folder: (*folder).into(),
             })
             .collect(),
+        rest: false,
     }
 }
 
@@ -305,4 +306,127 @@ fn a_move_is_what_was_seen() {
         "{:?}",
         shown.held
     );
+}
+
+/// Everything the old folder holds goes when asked (v0.264): the library of
+/// no work's and a loose file each keep their place under the new folder,
+/// the row naming the loop follows it, and the old folder, empty, goes.
+/// One undo puts it all back, the old folder made again.
+#[test]
+fn the_rest_goes_along_when_asked_and_comes_back() {
+    let (conn, profile_id, dir, song) = space();
+    let (old, new) = (dir.path().join("old"), dir.path().join("new"));
+    std::fs::write(old.join("read me.txt"), b"notes").unwrap();
+    conn.execute(
+        "INSERT INTO asset (id, profile_id, work_id, kind, path, created_at)
+         VALUES ('loop', ?1, ?2, 'attachment', ?3, 't')",
+        rusqlite::params![
+            profile_id,
+            song.id,
+            old.join("_library").join("loop.wav").to_string_lossy()
+        ],
+    )
+    .unwrap();
+    let mut request = asked(&new, &[]);
+    request.rest = true;
+
+    let shown = plan(&conn, &profile_id, &request).unwrap();
+    let rest: Vec<(PathBuf, PathBuf, u64)> = shown
+        .rest
+        .iter()
+        .map(|one| (PathBuf::from(&one.from), PathBuf::from(&one.to), one.files))
+        .collect();
+    assert_eq!(
+        rest,
+        [
+            (old.join("_library"), new.join("_library"), 1),
+            (old.join("read me.txt"), new.join("read me.txt"), 1),
+        ]
+    );
+    assert!(shown.held.is_empty(), "{:?}", shown.held);
+    assert_eq!(shown.files, 4, "the works' two and the rest's two");
+
+    let seen: Vec<MediaShift> = shown.moves.iter().chain(&shown.rest).cloned().collect();
+    crate::actions::media_folder::move_media_folder(&conn, &profile_id, &request, &shown.moves)
+        .map(|_| ())
+        .expect_err("the rest was asked for and not seen");
+    crate::actions::media_folder::move_media_folder(&conn, &profile_id, &request, &seen).unwrap();
+    assert!(new.join("_library/loop.wav").is_file());
+    assert!(new.join("read me.txt").is_file());
+    assert!(new.join("Harbour lights/mix.wav").is_file());
+    assert!(!old.exists(), "the old folder, left empty, goes");
+    let path_of_loop = || -> String {
+        conn.query_row("SELECT path FROM asset WHERE id = 'loop'", [], |row| {
+            row.get(0)
+        })
+        .unwrap()
+    };
+    assert!(same_place(
+        Path::new(&path_of_loop()),
+        &new.join("_library/loop.wav")
+    ));
+
+    let offer = crate::undo::last(&conn).unwrap().unwrap();
+    crate::undo::undo(&conn, &offer.operation_id).unwrap();
+    assert!(old.join("_library/loop.wav").is_file());
+    assert!(old.join("read me.txt").is_file());
+    assert!(old.join("Harbour lights/mix.wav").is_file());
+    assert!(!new.join("_library").exists() && !new.join("read me.txt").exists());
+    assert!(same_place(
+        Path::new(&path_of_loop()),
+        &old.join("_library/loop.wav")
+    ));
+}
+
+/// What lies in no work's folder goes where nothing stands: a library of
+/// the same name at the new place holds the move, and so does a folder of
+/// it a work's folder would go into.
+#[test]
+fn the_rest_never_lands_on_what_is_there() {
+    let (conn, profile_id, dir, _) = space();
+    let (old, new) = (dir.path().join("old"), dir.path().join("new"));
+    std::fs::create_dir_all(new.join("_library")).unwrap();
+    std::fs::write(new.join("_library/theirs.wav"), b"theirs").unwrap();
+    let mut request = asked(&new, &[("song", "_library/{title}")]);
+    request.rest = true;
+
+    let shown = plan(&conn, &profile_id, &request).unwrap();
+    let held: Vec<(PathBuf, HeldReason)> = shown
+        .held
+        .iter()
+        .map(|one| (PathBuf::from(&one.from), one.reason))
+        .collect();
+    assert_eq!(held, [(old.join("_library"), HeldReason::Merged)]);
+
+    std::fs::create_dir_all(old.join("_loose")).unwrap();
+    std::fs::write(old.join("_loose/a.txt"), b"a").unwrap();
+    std::fs::create_dir_all(new.join("_loose")).unwrap();
+    std::fs::write(new.join("_loose/b.txt"), b"b").unwrap();
+    let shown = plan(&conn, &profile_id, &asked_with_rest(&new)).unwrap();
+    assert!(
+        shown.held.iter().any(|one| one.reason == HeldReason::Taken
+            && same_place(Path::new(&one.from), &old.join("_loose"))),
+        "{:?}",
+        shown.held
+    );
+    let seen: Vec<MediaShift> = shown.moves.iter().chain(&shown.rest).cloned().collect();
+    let refused = crate::actions::media_folder::move_media_folder(
+        &conn,
+        &profile_id,
+        &asked_with_rest(&new),
+        &seen,
+    )
+    .unwrap_err();
+    assert_eq!(
+        refused.refusal().map(|refusal| refusal.code),
+        Some("media.held")
+    );
+    assert!(old.join("_loose/a.txt").is_file() && old.join("Harbour lights/mix.wav").is_file());
+}
+
+fn asked_with_rest(to: &Path) -> MediaMoveRequest {
+    MediaMoveRequest {
+        rest: true,
+        ..asked(to, &[])
+    }
 }

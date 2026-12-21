@@ -27,11 +27,55 @@ impl Shift {
     }
 }
 
+/// Why one move failed: the system's words, and whether they are the ones
+/// it says when a program has the files open.
+#[derive(Debug)]
+struct Why {
+    text: String,
+    locked: bool,
+}
+
+impl From<std::io::Error> for Why {
+    fn from(cause: std::io::Error) -> Self {
+        // ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION and ERROR_LOCK_VIOLATION
+        // on Windows: a program with a file or a folder of it open is the
+        // usual reason for any of them.
+        let locked = cause.kind() == std::io::ErrorKind::PermissionDenied
+            || (cfg!(windows) && matches!(cause.raw_os_error(), Some(5 | 32 | 33)));
+        Self {
+            text: cause.to_string(),
+            locked,
+        }
+    }
+}
+
+impl From<String> for Why {
+    fn from(text: String) -> Self {
+        Self {
+            text,
+            locked: false,
+        }
+    }
+}
+
+impl Why {
+    /// The same reason told with more around it.
+    fn told(self, text: String) -> Self {
+        Self {
+            text,
+            locked: self.locked,
+        }
+    }
+}
+
 /// A move that failed, and the moves before it that could not be put back.
 #[derive(Debug)]
 pub struct Failed {
     pub path: PathBuf,
     pub cause: String,
+    /// The system refused as it does when a program holds the files: the
+    /// window then asks what holds them ([`crate::holders`]).
+    pub locked: bool,
     /// Done before it, and standing where they went: putting them back
     /// failed too.
     pub stuck: Vec<Shift>,
@@ -43,9 +87,14 @@ impl Failed {
     pub fn refusal(self) -> Error {
         let path = self.path.to_string_lossy().into_owned();
         if self.stuck.is_empty() {
-            return Error::refused("folder.moveFailed")
-                .param("path", path)
+            let refused = Error::refused("folder.moveFailed")
+                .param("path", path.clone())
                 .param("cause", self.cause);
+            return if self.locked {
+                refused.param("held", path)
+            } else {
+                refused
+            };
         }
         let stuck = self
             .stuck
@@ -75,10 +124,11 @@ pub fn all_or_none(shifts: &[Shift]) -> Result<(), Failed> {
     for shift in shifts {
         match one(shift) {
             Ok(one) => done.push(one),
-            Err(cause) => {
+            Err(why) => {
                 return Err(Failed {
                     path: shift.from.clone(),
-                    cause,
+                    cause: why.text,
+                    locked: why.locked,
                     stuck: put_back(done),
                 });
             }
@@ -121,22 +171,22 @@ fn put_back(done: Vec<Done>) -> Vec<Shift> {
     stuck
 }
 
-fn one(shift: &Shift) -> Result<Done, String> {
+fn one(shift: &Shift) -> Result<Done, Why> {
     let (from, to) = (shift.from.as_path(), shift.to.as_path());
     if !from.exists() {
-        return Err(format!("{} is not there", from.display()));
+        return Err(format!("{} is not there", from.display()).into());
     }
     if super::lies_under(to, from) {
-        return Err(format!("{} would go inside itself", from.display()));
+        return Err(format!("{} would go inside itself", from.display()).into());
     }
     // A name that changes only in case is the same folder on Windows: it
     // is there already, and the rename is what is asked.
     let mut emptied = false;
     if to.exists() && !super::one_folder(from, to) {
         if !is_empty_dir(to) {
-            return Err(format!("{} is already there", to.display()));
+            return Err(format!("{} is already there", to.display()).into());
         }
-        std::fs::remove_dir(to).map_err(|cause| cause.to_string())?;
+        std::fs::remove_dir(to)?;
         emptied = true;
     }
     let made = match make_parents(to) {
@@ -166,7 +216,7 @@ fn one(shift: &Shift) -> Result<Done, String> {
 
 /// Make the folders `path` lies in that are not there, and answer with
 /// them, outermost first.
-fn make_parents(path: &Path) -> Result<Vec<PathBuf>, String> {
+fn make_parents(path: &Path) -> Result<Vec<PathBuf>, Why> {
     let mut missing = Vec::new();
     let mut dir = path.parent();
     while let Some(here) = dir {
@@ -178,7 +228,7 @@ fn make_parents(path: &Path) -> Result<Vec<PathBuf>, String> {
     }
     missing.reverse();
     for here in &missing {
-        std::fs::create_dir(here).map_err(|cause| cause.to_string())?;
+        std::fs::create_dir(here)?;
     }
     Ok(missing)
 }
@@ -189,11 +239,11 @@ fn is_empty_dir(path: &Path) -> bool {
 
 /// Move a folder or a file: a rename, or across volumes a copy and the
 /// original taken away.
-pub(crate) fn move_path(from: &Path, to: &Path) -> Result<(), String> {
+fn move_path(from: &Path, to: &Path) -> Result<(), Why> {
     match std::fs::rename(from, to) {
         Ok(()) => Ok(()),
         Err(cause) if across_volumes(&cause) => copy_then_remove(from, to),
-        Err(cause) => Err(cause.to_string()),
+        Err(cause) => Err(cause.into()),
     }
 }
 
@@ -208,12 +258,12 @@ fn across_volumes(cause: &std::io::Error) -> bool {
 /// Copy beside the destination, check it, give it its name, then take the
 /// original away. An original that will not go is made whole again from
 /// the copy, and the copy goes: the move did not happen.
-fn copy_then_remove(from: &Path, to: &Path) -> Result<(), String> {
+fn copy_then_remove(from: &Path, to: &Path) -> Result<(), Why> {
     let mut part = to.as_os_str().to_owned();
     part.push(".part");
     let part = PathBuf::from(part);
     if part.exists() {
-        return Err(format!("{} is in the way", part.display()));
+        return Err(format!("{} is in the way", part.display()).into());
     }
     if let Err(cause) = copy_tree(from, &part) {
         let _ = remove_all(&part);
@@ -221,15 +271,17 @@ fn copy_then_remove(from: &Path, to: &Path) -> Result<(), String> {
     }
     if let Err(cause) = std::fs::rename(&part, to) {
         let _ = remove_all(&part);
-        return Err(cause.to_string());
+        return Err(cause.into());
     }
     if let Err(cause) = remove_all(from) {
+        let told = cause.text.clone();
         return match copy_missing(to, from).and_then(|()| remove_all(to)) {
-            Ok(()) => Err(format!("the original could not be taken away: {cause}")),
-            Err(again) => Err(format!(
-                "the original could not be taken away ({cause}), and its copy stays at {} ({again})",
-                to.display()
-            )),
+            Ok(()) => Err(cause.told(format!("the original could not be taken away: {told}"))),
+            Err(again) => Err(cause.told(format!(
+                "the original could not be taken away ({told}), and its copy stays at {} ({})",
+                to.display(),
+                again.text
+            ))),
         };
     }
     Ok(())
@@ -237,23 +289,24 @@ fn copy_then_remove(from: &Path, to: &Path) -> Result<(), String> {
 
 /// Copy a file, or a folder and all it holds, with each file's size checked
 /// and its time of change kept: which render is newest is read off it.
-fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
-    let facts = std::fs::metadata(from).map_err(|cause| cause.to_string())?;
+fn copy_tree(from: &Path, to: &Path) -> Result<(), Why> {
+    let facts = std::fs::metadata(from)?;
     if facts.is_dir() {
-        std::fs::create_dir(to).map_err(|cause| cause.to_string())?;
-        for entry in std::fs::read_dir(from).map_err(|cause| cause.to_string())? {
-            let entry = entry.map_err(|cause| cause.to_string())?;
+        std::fs::create_dir(to)?;
+        for entry in std::fs::read_dir(from)? {
+            let entry = entry?;
             copy_tree(&entry.path(), &to.join(entry.file_name()))?;
         }
         return Ok(());
     }
-    let copied = std::fs::copy(from, to).map_err(|cause| cause.to_string())?;
+    let copied = std::fs::copy(from, to)?;
     if copied != facts.len() {
         return Err(format!(
             "{}: copied {copied} of {} bytes",
             from.display(),
             facts.len()
-        ));
+        )
+        .into());
     }
     if let Ok(modified) = facts.modified() {
         let _ = std::fs::File::options()
@@ -265,26 +318,26 @@ fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
 }
 
 /// Copy what `from` holds that `to` lacks, leaving every file `to` has.
-fn copy_missing(from: &Path, to: &Path) -> Result<(), String> {
+fn copy_missing(from: &Path, to: &Path) -> Result<(), Why> {
     if !to.exists() {
         return copy_tree(from, to);
     }
     if from.is_dir() {
-        for entry in std::fs::read_dir(from).map_err(|cause| cause.to_string())? {
-            let entry = entry.map_err(|cause| cause.to_string())?;
+        for entry in std::fs::read_dir(from)? {
+            let entry = entry?;
             copy_missing(&entry.path(), &to.join(entry.file_name()))?;
         }
     }
     Ok(())
 }
 
-fn remove_all(path: &Path) -> Result<(), String> {
+fn remove_all(path: &Path) -> Result<(), Why> {
     let removed = if path.is_dir() {
         std::fs::remove_dir_all(path)
     } else {
         std::fs::remove_file(path)
     };
-    removed.map_err(|cause| cause.to_string())
+    removed.map_err(Why::from)
 }
 
 #[cfg(test)]

@@ -655,18 +655,30 @@ step - change any kind's template to name its folders differently there:
 `Music/{month}/DC - {month}` under a shared folder can become `{month}`
 under a folder of the channel's own. The dialog shows each work's folder
 from where it is to where it goes and how many files it holds, says whether
-the move is a rename on one disk or a copy to another, and lists what stays
-behind: files under the old folder in no work's folder are not moved.
+the move is a rename on one disk or a copy to another, and lists what lies
+under the old folder in no work's folder: it stays where it is, unless you
+tick **Take what lies in no work's folder too** (v0.264). Then a shared
+library, a folder of another tool or a loose file each go to the same place
+under the new folder, the records naming files in them follow, and the old
+folder, left empty, goes - one undo makes it again. Each of them is listed
+before it moves, and one that would land on something already there is held
+like a work's folder.
 
 A folder several works share moves once. A folder whose place is taken, or
 that cannot go where its works say, is held with the reason, and nothing
 moves until each is settled. The move is all or nothing: if one folder
 cannot move - a file open in a player, say - the ones before it go back.
+When the system refuses with no more than "access is denied", kilna asks
+what holds the folder and names it: a program with a file of it open, or
+File Explorer, which keeps watching a folder one of its windows showed even
+after the window moved on - close its windows, or restart Explorer from the
+Task Manager, and move again (v0.264).
 One undo puts every folder back, the records with them, and gives the space
 its old place and templates. **Change…** only points the space at another
 folder, for files you moved yourself.
 
-See [ADR 0112](https://github.com/lacodda/kilna/blob/main/docs/adr/0112-a-media-folder-moves-whole-or-not-at-all.md).
+See [ADR 0112](https://github.com/lacodda/kilna/blob/main/docs/adr/0112-a-media-folder-moves-whole-or-not-at-all.md)
+and [ADR 0159](https://github.com/lacodda/kilna/blob/main/docs/adr/0159-the-whole-media-folder-may-move-and-a-held-folder-is-named.md).
 
 ### Keeping files in a cloud
 

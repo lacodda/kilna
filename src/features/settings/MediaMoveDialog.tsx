@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { open as openDialog } from '@tauri-apps/plugin-dialog'
 import { ArrowRight } from 'lucide-react'
 import { moveMediaFolder } from '@/lib/api/folders'
-import type { MediaMovePlan, MediaMoveRequest } from '@/lib/api/types'
+import type { MediaMovePlan, MediaMoveRequest, MediaShift } from '@/lib/api/types'
 import { announceEdited } from '@/lib/edited'
 import { humanError, isRefusal } from '@/lib/errors'
 import { formatBytes } from '@/lib/format'
@@ -15,6 +15,7 @@ import { say } from '@/lib/toast'
 import { useDebounced } from '@/lib/useDebounced'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Dialog } from '@/components/AppDialog'
@@ -25,7 +26,9 @@ import { Dialog } from '@/components/AppDialog'
  * can change in the same step, so a layout and its place change together.
  * The plan is read as the place and templates are typed, and moved exactly
  * as shown, all or nothing, with one undo. What lies in no work's folder
- * stays where it is.
+ * stays where it is, unless the person asks for it too (v0.264): then each
+ * of it keeps its place under the new folder, and the old one, left empty,
+ * goes.
  */
 export function MediaMoveDialog({
   root,
@@ -41,6 +44,7 @@ export function MediaMoveDialog({
   const { config } = useProfile()
   const named = config.work_kinds.filter((kind) => (kind.folder ?? null) !== null)
   const [to, setTo] = useState('')
+  const [rest, setRest] = useState(false)
   const [folders, setFolders] = useState<Record<string, string>>(() =>
     Object.fromEntries(named.map((kind) => [kind.key, kind.folder ?? ''])),
   )
@@ -50,6 +54,7 @@ export function MediaMoveDialog({
     templates: named
       .filter((kind) => (folders[kind.key] ?? '').trim() !== (kind.folder ?? ''))
       .map((kind) => ({ kind: kind.key, folder: (folders[kind.key] ?? '').trim() })),
+    rest,
   }
   // Debounced by its text: a new object every render would never settle.
   const typed = JSON.stringify(request)
@@ -66,11 +71,12 @@ export function MediaMoveDialog({
   const changes =
     plan.data !== undefined &&
     (plan.data.moves.length > 0 ||
+      plan.data.rest.length > 0 ||
       plan.data.templates.length > 0 ||
       plan.data.to_root !== plan.data.from_root)
 
   const move = useAppMutation({
-    mutationFn: (seen: MediaMovePlan) => moveMediaFolder(asked, seen.moves),
+    mutationFn: (seen: MediaMovePlan) => moveMediaFolder(asked, [...seen.moves, ...seen.rest]),
     // Refused, the disk is as it was - or changed under the plan: either
     // way the plan is read again, so what is shown is what would move now.
     onError: (cause) => {
@@ -176,7 +182,7 @@ export function MediaMoveDialog({
             {isRefusal(plan.error) ? humanError(plan.error) : t('mediaMove.failed')}
           </p>
         ) : (
-          <PlanView plan={plan.data} />
+          <PlanView plan={plan.data} rest={rest} onRest={setRest} />
         )}
       </>
     </Dialog>
@@ -191,9 +197,41 @@ function under(root: string, path: string): string {
     : path
 }
 
-function PlanView({ plan }: { plan: MediaMovePlan }) {
+/** A folder or a file that moves: where it is, where it goes, and how many
+ *  files it takes along. */
+function ShiftRow({ plan, one }: { plan: MediaMovePlan; one: MediaShift }) {
+  const { t } = useTranslation()
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+      <span className="truncate font-mono text-xs text-dim" title={one.from}>
+        {under(plan.from_root, one.from)}
+      </span>
+      <ArrowRight aria-label={t('mediaMove.becomes')} className="size-3.5 text-faint" />
+      <span className="truncate font-mono text-xs text-text" title={one.to}>
+        {under(plan.to_root, one.to)}
+        <span className="ml-2 font-sans text-faint">
+          {t('mediaMove.files', { count: one.files })}
+        </span>
+      </span>
+    </li>
+  )
+}
+
+function PlanView({
+  plan,
+  rest,
+  onRest,
+}: {
+  plan: MediaMovePlan
+  /** What lies in no work's folder goes too. */
+  rest: boolean
+  onRest: (rest: boolean) => void
+}) {
   const { t } = useTranslation()
   const count = plan.moves.length
+  const outside = plan.left.files > 0 || plan.rest.length > 0
+  const restFiles = plan.rest.reduce((sum, one) => sum + one.files, 0)
+  const restBytes = plan.rest.reduce((sum, one) => sum + one.bytes, 0)
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-dim">
@@ -209,21 +247,7 @@ function PlanView({ plan }: { plan: MediaMovePlan }) {
           className="flex max-h-64 flex-col gap-1.5 overflow-y-auto"
         >
           {plan.moves.map((one) => (
-            <li
-              key={one.from}
-              className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2"
-            >
-              <span className="truncate font-mono text-xs text-dim" title={one.from}>
-                {under(plan.from_root, one.from)}
-              </span>
-              <ArrowRight aria-label={t('mediaMove.becomes')} className="size-3.5 text-faint" />
-              <span className="truncate font-mono text-xs text-text" title={one.to}>
-                {under(plan.to_root, one.to)}
-                <span className="ml-2 font-sans text-faint">
-                  {t('mediaMove.files', { count: one.files })}
-                </span>
-              </span>
-            </li>
+            <ShiftRow key={one.from} plan={plan} one={one} />
           ))}
         </ul>
       )}
@@ -236,20 +260,51 @@ function PlanView({ plan }: { plan: MediaMovePlan }) {
                 <span className="font-mono text-text" title={one.from}>
                   {under(plan.from_root, one.from)}
                 </span>
-                <span className="text-dim"> - {t(`mediaMove.held.${one.reason}`)}</span>
+                <span className="text-dim">
+                  {' - '}
+                  {one.works.length === 0 && one.reason !== 'split' && one.reason !== 'unfilled'
+                    ? t(`mediaMove.heldRest.${one.reason}`)
+                    : t(`mediaMove.held.${one.reason}`)}
+                </span>
               </li>
             ))}
           </ul>
         </div>
       )}
-      {plan.left.files > 0 && (
-        <p className="text-xs text-dim">
-          {t('mediaMove.left', {
-            count: plan.left.files,
-            size: formatBytes(plan.left.bytes),
-            names: plan.left.names.join(', ') + (plan.left.more ? ', …' : ''),
-          })}
-        </p>
+      {outside && (
+        <div className="flex flex-col gap-1.5">
+          <Checkbox checked={rest} onCheckedChange={onRest}>
+            {t('mediaMove.rest')}
+          </Checkbox>
+          {rest ? (
+            <>
+              <p className="text-xs text-dim">
+                {t('mediaMove.restGoes', {
+                  count: restFiles,
+                  size: formatBytes(restBytes),
+                })}
+              </p>
+              {plan.rest.length > 0 && (
+                <ul
+                  aria-label={t('mediaMove.restList')}
+                  className="flex max-h-40 flex-col gap-1.5 overflow-y-auto"
+                >
+                  {plan.rest.map((one) => (
+                    <ShiftRow key={one.from} plan={plan} one={one} />
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : (
+            <p className="text-xs text-dim">
+              {t('mediaMove.left', {
+                count: plan.left.files,
+                size: formatBytes(plan.left.bytes),
+                names: plan.left.names.join(', ') + (plan.left.more ? ', …' : ''),
+              })}
+            </p>
+          )}
+        </div>
       )}
     </div>
   )

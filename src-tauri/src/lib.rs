@@ -32,6 +32,7 @@ pub mod file_index;
 pub mod fixtures;
 pub mod focus;
 pub mod folder;
+pub mod holders;
 pub mod journal;
 pub mod karaoke;
 pub mod lab;

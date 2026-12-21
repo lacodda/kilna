@@ -186,8 +186,8 @@ export const keys = {
   duplicates: (workId?: string) => ['duplicates', workId ?? null] as const,
   /** The media folder of the open workspace on this machine. */
   mediaRoot: ['assets', 'mediaRoot'] as const,
-  mediaMovePlan: (toRoot: string, templates: string) =>
-    ['assets', 'mediaRoot', 'movePlan', toRoot, templates] as const,
+  mediaMovePlan: (toRoot: string, templates: string, rest: boolean) =>
+    ['assets', 'mediaRoot', 'movePlan', toRoot, templates, rest] as const,
   /** Where the workspace keeps its own files - what a note's `media/<name>`
    *  is read against. */
   mediaDirectory: ['mediaDirectory'] as const,

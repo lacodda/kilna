@@ -9,4 +9,9 @@ export type MediaMoveRequest = { to_root: string,
 /**
  * Only the kinds whose template changes; the rest keep theirs.
  */
-templates: Array<KindFolder>, };
+templates: Array<KindFolder>, 
+/**
+ * What lies in no work's folder goes too, each where it is under the
+ * old folder (v0.264).
+ */
+rest: boolean, };

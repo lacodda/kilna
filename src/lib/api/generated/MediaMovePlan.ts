@@ -7,7 +7,12 @@ import type { TemplateEdit } from "./TemplateEdit";
 /**
  * What a move of the media folder would do.
  */
-export type MediaMovePlan = { from_root: string, to_root: string, moves: Array<MediaShift>, held: Array<MediaHeld>, templates: Array<TemplateEdit>, left: LeftBehind, 
+export type MediaMovePlan = { from_root: string, to_root: string, moves: Array<MediaShift>, 
+/**
+ * What lies in no work's folder, when the move takes it along: each
+ * file or folder of it to the same place under the new one.
+ */
+rest: Array<MediaShift>, held: Array<MediaHeld>, templates: Array<TemplateEdit>, left: LeftBehind, 
 /**
  * Both places on one volume: every folder is renamed, at once.
  * Otherwise each is copied and checked first.

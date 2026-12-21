@@ -314,7 +314,11 @@ export const queries = {
   mediaRoot: () => queryOptions({ queryKey: keys.mediaRoot, queryFn: mediaRoot }),
   mediaMovePlan: (request: MediaMoveRequest) =>
     queryOptions({
-      queryKey: keys.mediaMovePlan(request.to_root, JSON.stringify(request.templates)),
+      queryKey: keys.mediaMovePlan(
+        request.to_root,
+        JSON.stringify(request.templates),
+        request.rest,
+      ),
       queryFn: () => mediaMovePlan(request),
     }),
   /** Never changes while the app runs. */

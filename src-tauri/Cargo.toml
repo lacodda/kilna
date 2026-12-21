@@ -110,6 +110,9 @@ percent-encoding = "2.3"
 windows = { version = "0.101", features = ["Win32_System_Threading"] }
 # Which names on a disk are one file: the volume and index a hard link shares.
 winapi-util = "0.1"
+# What holds a folder that will not move (v0.264): every handle on the
+# system read, in a `kilna --holders` process of its own.
+filelocksmith = "2.1"
 
 [dev-dependencies]
 tempfile = "3"

@@ -6,6 +6,20 @@ fn main() {
     // an agent on stdin/stdout. `--workspace <dir>` points it at another
     // application directory — a test's, or a copy kept for a rehearsal.
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // `kilna --holders <path>` names, as JSON, the programs holding a
+    // folder a move failed on (v0.264): the window asks a process of its
+    // own, for the search may stop a thread mid-way (`holders.rs`).
+    if let Some(at) = args.iter().position(|arg| arg == "--holders") {
+        let path = args.get(at + 1).map(std::path::PathBuf::from);
+        let found = path
+            .map(|path| kilna_lib::holders::search(&path))
+            .unwrap_or_default();
+        println!(
+            "{}",
+            serde_json::to_string(&found).unwrap_or_else(|_| "[]".into())
+        );
+        std::process::exit(0);
+    }
     if args.iter().any(|arg| arg == "--mcp") {
         std::process::exit(match serve_mcp(&args) {
             Ok(()) => 0,

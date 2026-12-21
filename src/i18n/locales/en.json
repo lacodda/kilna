@@ -4624,6 +4624,8 @@
       "trashFailed": "Could not move “{{path}}” to the recycle bin: {{cause}}",
       "moveFailed": "Could not move “{{path}}”: {{cause}}. Nothing was moved: what moved before it went back.",
       "moveStuck": "Could not move “{{path}}”: {{cause}}. What moved before it could not all go back, and stands where it went: {{stuck}}.",
+      "moveHeld": "Could not move “{{path}}”: {{holders}} has a file or a folder of it open. Close it there and try again. Nothing was moved: what moved before it went back.",
+      "moveHeldByExplorer": "Could not move “{{path}}”: File Explorer holds it - a window of it showed this folder or one inside it, and Explorer still watches it after the window moved on. Close Explorer's windows, or restart Explorer from the Task Manager, and try again. Nothing was moved: what moved before it went back.",
       "dragFailed": "The files could not be carried out of the window: {{cause}}"
     },
     "asset": {
@@ -7969,7 +7971,7 @@
   },
   "mediaMove": {
     "title": "Move the media folder",
-    "body": "The works' folders go to the new place, each where its kind's template puts it there. What lies in no work's folder stays where it is. One undo puts everything back.",
+    "body": "The works' folders go to the new place, each where its kind's template puts it there. What lies in no work's folder stays where it is, unless you take it too. One undo puts everything back.",
     "to": "Move to",
     "choose": "Choose…",
     "chooseTitle": "Where the media folder goes",
@@ -7993,6 +7995,16 @@
       "crossed": "a folder moved after it would carry it somewhere else",
       "unfilled": "the new template names no folder for one of its works"
     },
+    "heldRest": {
+      "taken": "something is already where it would go",
+      "merged": "a work's folder would go there, into it or around it",
+      "crossed": "it would land where a work's folder moves out of",
+      "inside": "it would go inside itself"
+    },
+    "rest": "Take what lies in no work's folder too",
+    "restGoes_one": "{{count}} file goes too ({{size}}), each to the same place under the new folder. The old folder, left empty, goes.",
+    "restGoes_other": "{{count}} files go too ({{size}}), each to the same place under the new folder. The old folder, left empty, goes.",
+    "restList": "What goes too",
     "left_one": "{{count}} file in no work's folder stays where it is ({{size}}): {{names}}",
     "left_other": "{{count}} files in no work's folder stay where they are ({{size}}): {{names}}",
     "confirm": "Move",

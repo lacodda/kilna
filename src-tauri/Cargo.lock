@@ -1056,6 +1056,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "filelocksmith"
+version = "2.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82260c149a81b94aa3049e18c495fce35350c9cab32b488987042a78c446ca07"
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2041,6 +2047,7 @@ name = "kilna"
 version = "0.263.0"
 dependencies = [
  "drag",
+ "filelocksmith",
  "fs4",
  "fst",
  "image",
