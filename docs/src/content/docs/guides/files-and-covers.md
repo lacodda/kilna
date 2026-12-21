@@ -708,7 +708,8 @@ file's menu, bring it back without opening it.
 
 What the cloud holds outside every work's folder - pictures many works
 share, fonts, the covers and shorts a tool keeps - has a screen of its own
-(v0.262): **Outside works**, under the title bar's cloud and beside
+(v0.262): **Cloud outside works** in the rail's Library, shown once the
+space is placed in a cloud - and under the title bar's cloud, and beside
 **Send everything** in Settings. The files stand as the tree of their
 folders, and each folder counts what lies under it and how much of it is
 only in the cloud. Opened, it lists its files with the same marks as a

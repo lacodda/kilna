@@ -34,6 +34,7 @@ export const SCREENS: [path: string, shows: string][] = [
   [`/styles/${IDS.brick}`, en.styles.describe],
   ['/journal', '“Harbour Lights” added.'],
   ['/trash', 'An old idea'],
+  ['/cloud', en.cloudOutside.noCloud],
   ['/settings', en.nav.data],
 ]
 

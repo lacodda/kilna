@@ -41,9 +41,11 @@ download a work's tiles have.**
   room on the disk they take: one press could ask for hundreds.
 - The mark a file wears is the one a work's tile wears: one component
   draws both, so the two cannot drift.
-- The screen is reached from the title bar's cloud and from Settings →
-  Files → Cloud, not from the rail: it is a corner of the cloud, not a
-  place a day's work starts from.
+- The screen has a door in the rail's Library, as every screen has but an
+  open work - and only for a space placed in a cloud, as Styles have one
+  only where the craft names style types: a door to an empty room is
+  worse than none. The title bar's cloud and Settings → Files → Cloud lead
+  there too.
 
 ## Consequences
 

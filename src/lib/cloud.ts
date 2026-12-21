@@ -1,6 +1,13 @@
 import { fileSrc } from '@/lib/api/assets'
 import { cloudPicturesFirst, cloudSend } from '@/lib/api/cloud'
-import type { CloudAsked, CloudMark, CloudPreview, Transfer, WorkCloud } from '@/lib/api/types'
+import type {
+  CloudAsked,
+  CloudMark,
+  CloudPreview,
+  ProfileConfig,
+  Transfer,
+  WorkCloud,
+} from '@/lib/api/types'
 import { categoryOf, type FileEntry } from '@/lib/fileList'
 import { extensionOf, mediaKindOf } from '@/lib/media'
 
@@ -105,6 +112,16 @@ export function watchForPicture(element: Element, path: string): () => void {
   watched.set(element, path)
   watcher.observe(element)
   return () => unwatch(element)
+}
+
+/** Whether a space is placed in a cloud: a plugin to carry its files and
+ *  a folder of the cloud's to keep them in - as the backend's
+ *  `CloudConfig::place` says. */
+export function cloudPlaced(config: ProfileConfig): boolean {
+  const cloud = config.files?.cloud
+  const plugin = (cloud?.plugin ?? '').trim()
+  const folder = (cloud?.folder ?? '').replaceAll('\\', '/').split('/')
+  return plugin !== '' && folder.some((step) => step.trim() !== '')
 }
 
 /** Whether a transfer is still to happen or happening. */

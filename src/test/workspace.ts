@@ -1299,6 +1299,9 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     // A space keeps its files in no cloud until it says (v0.193).
     work_cloud: () => ({ on: false, marks: [] }),
     cloud_transfers: () => [],
+    // What the cloud holds outside the works (v0.262): nothing, with no
+    // cloud to hold it.
+    cloud_outside_works: () => ({ on: false, root: true, marks: [] }),
     // The title bar's cloud (v0.261): a space placed in a cloud, with
     // nothing on its way.
     cloud_status: () => {

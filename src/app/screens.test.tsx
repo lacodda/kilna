@@ -64,8 +64,16 @@ describe('the screens', () => {
     const config = studio().profile.config
     const keys = (dev: boolean, craft: ProfileConfig) => onRail(dev, craft).map((s) => s.key)
 
+    // A space placed in a cloud has the door to what the cloud holds
+    // outside its works (v0.262); one placed in none has no such door.
+    const placed = {
+      ...config,
+      files: { ...config.files, cloud: { plugin: 'drive', folder: '/kilna' } },
+    } as ProfileConfig
+    expect(keys(true, config)).not.toContain('cloud')
+
     // Every screen with a door, none without one, in the list's own order.
-    expect(keys(true, config)).toEqual(
+    expect(keys(true, placed)).toEqual(
       SCREENS.filter((screen) => screen.rail !== undefined).map((screen) => screen.key),
     )
     expect(keys(false, config)).not.toContain('styleguide')

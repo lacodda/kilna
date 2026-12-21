@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import {
   BookOpen,
   Calendar,
+  Cloud,
   Disc,
   FileText,
   History,
@@ -18,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { ProfileConfig } from '@/lib/api/types'
+import { cloudPlaced } from '@/lib/cloud'
 import { hasCanon } from '@/lib/canon'
 import { hasPlaylists } from '@/lib/playlists'
 import { styleTypesOf } from '@/lib/useProfile'
@@ -232,11 +234,13 @@ export const SCREENS: readonly ScreenSpec[] = [
     render: () => <TrashView />,
   },
   {
-    // What the cloud holds outside the works' folders (v0.262): reached
-    // from the title bar's cloud and from Settings - Files, not the rail.
+    // What the cloud holds outside the works' folders (v0.262): only for a
+    // space placed in a cloud - a door to an empty room is worse than none.
+    // The title bar's cloud and Settings - Files lead here too.
     key: 'cloud',
     path: '/cloud',
     nav: 'nav.cloudOutside',
+    rail: { group: 'library', icon: Cloud, when: cloudPlaced },
     render: () => <CloudOutsideView />,
   },
   {
