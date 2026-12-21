@@ -11,6 +11,11 @@ export type Transfer = { id: string,
  */
 written: string, direction: Direction, 
 /**
+ * A move: the steps its copy in the cloud is at, as the disk wrote
+ * them (v0.257).
+ */
+moved_from?: string, 
+/**
  * Up, and its place freed once it is there.
  */
 free: boolean, size: number, state: TransferState, 

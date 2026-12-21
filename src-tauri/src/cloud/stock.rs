@@ -7,8 +7,12 @@
 //! of another size here is marked changed. What this machine thought was
 //! there and the listing no longer shows is forgotten, with the pictures
 //! kept of it - and said, when the disk does not have it either.
+//!
+//! A copy that waits for a move to bring it to the steps its file has now
+//! (v0.257) is that file's: it is matched with the file where the disk has
+//! it, and stays known where it is in the cloud.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 use rusqlite::Connection;
@@ -50,6 +54,17 @@ pub fn take(
     let below = format!("{}/", folder.trim_end_matches('/'));
     let mut stock = Stock::default();
     let mut seen = BTreeSet::new();
+    let known = record::all(conn, profile_id)?;
+    let away: HashMap<String, (String, String)> = known
+        .iter()
+        .filter(|one| remote_path(&one.remote) != remote_path(&format!("{below}{}", one.written)))
+        .map(|one| {
+            (
+                remote_path(&one.remote),
+                (one.key.clone(), one.written.clone()),
+            )
+        })
+        .collect();
     for entry in entries.iter().filter(|entry| !entry.folder) {
         let remote = remote_path(&entry.path);
         let Some(written) = remote.strip_prefix(&below) else {
@@ -60,13 +75,20 @@ pub fn take(
             continue;
         }
         let size = entry.size.unwrap_or(0);
-        let placed = Placed {
-            key: key_of(written),
-            written: written.to_owned(),
-            remote: remote.clone(),
+        let placed = match away.get(&remote) {
+            Some((key, written)) => Placed {
+                key: key.clone(),
+                written: written.clone(),
+                remote: remote.clone(),
+            },
+            None => Placed {
+                key: key_of(written),
+                written: written.to_owned(),
+                remote: remote.clone(),
+            },
         };
         seen.insert(placed.key.clone());
-        match stand_of(&local_of(root, written)) {
+        match stand_of(&local_of(root, &placed.written)) {
             Some(stand) if stand.size == size => {
                 record::up(conn, profile_id, &placed, stand, at)?;
                 stock.matched += 1;
@@ -81,12 +103,17 @@ pub fn take(
             }
         }
     }
-    for known in record::all(conn, profile_id)? {
+    for known in known {
         if seen.contains(&known.key) {
             continue;
         }
         record::forget(conn, profile_id, &known.key)?;
         pictures::forget(media, &known.key);
+        // The picture kept of a file moved on the disk keeps the name it was
+        // given at its old steps.
+        if let Some(name) = known.preview.as_deref() {
+            let _ = std::fs::remove_file(super::marks::preview_path(media, name));
+        }
         if stand_of(&local_of(root, &known.written)).is_none() {
             stock.lost.push(known.written);
         }

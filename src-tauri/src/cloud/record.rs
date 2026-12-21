@@ -196,6 +196,59 @@ pub fn back(conn: &Connection, profile_id: &str, key: &str, stand: Stand) -> Res
     Ok(())
 }
 
+/// The file `key` moved on the disk to `placed` (v0.257): what the cloud
+/// holds of it is known by its new steps, and is still where it went up -
+/// `remote` stays until a move in the cloud brings it to them.
+pub fn rekey(conn: &Connection, profile_id: &str, key: &str, placed: &Placed) -> Result<()> {
+    conn.execute(
+        "UPDATE cloud_file SET path = ?3, written = ?4 WHERE profile_id = ?1 AND path = ?2",
+        params![profile_id, key, placed.key, placed.written],
+    )?;
+    Ok(())
+}
+
+/// The cloud moved its copy at `from` to `to` (v0.257): the record that
+/// knew it there knows it here, whatever steps its file has on the disk by
+/// now. None knowing it - forgotten by a stock take meanwhile - is no
+/// failure: the next one finds it where it is.
+pub fn moved(conn: &Connection, profile_id: &str, from: &str, to: &str) -> Result<()> {
+    conn.execute(
+        "UPDATE cloud_file SET remote = ?3 WHERE profile_id = ?1 AND remote = ?2",
+        params![profile_id, from, to],
+    )?;
+    Ok(())
+}
+
+/// The record of another file than `key` whose copy is at `remote` still:
+/// a file moved on the disk whose copy waits to follow (v0.257).
+pub fn holding(
+    conn: &Connection,
+    profile_id: &str,
+    remote: &str,
+    key: &str,
+) -> Result<Option<CloudFile>> {
+    Ok(conn
+        .query_row(
+            &format!(
+                "SELECT {COLUMNS} FROM cloud_file
+                  WHERE profile_id = ?1 AND remote = ?2 AND path <> ?3"
+            ),
+            params![profile_id, remote, key],
+            of_row,
+        )
+        .optional()?)
+}
+
+/// The disk no longer has the file at its steps (v0.257): a move called
+/// off leaves its copy only there.
+pub fn away(conn: &Connection, profile_id: &str, key: &str) -> Result<()> {
+    conn.execute(
+        "UPDATE cloud_file SET here = 0, modified = NULL WHERE profile_id = ?1 AND path = ?2",
+        params![profile_id, key],
+    )?;
+    Ok(())
+}
+
 /// The cloud no longer holds it.
 pub fn forget(conn: &Connection, profile_id: &str, key: &str) -> Result<()> {
     conn.execute(

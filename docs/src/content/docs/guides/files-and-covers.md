@@ -198,7 +198,7 @@ held (v0.202; only a picture, and only onto the cover, before):
   group takes a file let go on it, and says so while one is held over it. The
   file moves into that folder as **Into a folder…** does, and **Undo** moves
   it back. The top of the work's folder takes one too. A file the cloud holds
-  stays where it is;
+  takes its copy there along, as below;
 - **out of the window** - past kilna's edge the carry becomes your system's
   own drag. Let go over a folder of the file manager, an editor's timeline
   or a chat, and that program takes a copy; kilna's file stays where it
@@ -232,8 +232,8 @@ of them says how many it takes.
 - **Into a folder…** - the files move into a folder inside the work's,
   `old/takes` two steps down, made when it is not there. What kilna records
   of them follows, and so does the choice of the finished file. **Undo**
-  moves them all back. A file the cloud holds stays where it is: its copy
-  there keeps the place it went up from.
+  moves them all back. A file the cloud holds takes its copy there along
+  (v0.257): see [a file moved, followed in the cloud](#a-file-moved-followed-in-the-cloud).
 - **To the recycle bin** - after asking, as for one file.
 
 ## Duplicates
@@ -632,6 +632,38 @@ file's menu, bring it back without opening it.
 
 See [ADR 0113](https://github.com/lacodda/kilna/blob/main/docs/adr/0113-a-cloud-is-a-plugin-and-a-file-leaves-the-disk-only-once-it-is-there.md)
 and [ADR 0122](https://github.com/lacodda/kilna/blob/main/docs/adr/0122-a-file-only-the-cloud-holds-is-drawn-by-the-picture-its-cloud-keeps.md).
+
+### A file moved, followed in the cloud
+
+A file the cloud holds moves on the disk as any file does (v0.257): renamed,
+named by the template, carried **Into a folder…** or onto a folder, or with
+its work's folder when the work is renamed or the media folder moves to
+another layout. Its copy in the cloud follows it to the same steps - moved
+there by the plugin, its bytes never coming down - so the cloud keeps
+reading like the disk.
+
+The file stands as **in the cloud** at its new place at once. The move in
+the cloud waits in the queue with the transfers and goes before them: each
+is a moment's work. Until it is done the tile says the copy is on its way;
+once done, nothing more. **Undo** takes the file back, and its copy with it
+- or, when the move had not gone yet, asks for none.
+
+- A file on its way to or from the cloud right now stays where it is until
+  it is there, and so does a file whose new place the cloud holds another
+  file at.
+- A move needs a plugin that offers it: kilna-plugin-mega does from v0.4.0.
+  An older plugin leaves the move failed, saying so, until a newer one is
+  there and **Try again** is pressed.
+- **Leave its copy where it is**, in the file's menu while the move waits or
+  after it failed, calls the move off: the copy stays at the old steps, and
+  shows there as only in the cloud; the file at its new place is one the
+  cloud does not hold.
+- The cloud is asked about both places before anything moves. A copy at the
+  new place already, of the same size, is taken as the file's, and the one
+  left at the old place goes into the service's bin; another file at the new
+  place stops the move rather than being moved over.
+
+See [ADR 0152](https://github.com/lacodda/kilna/blob/main/docs/adr/0152-a-file-moved-on-the-disk-moves-its-copy-in-the-cloud.md).
 
 ### Rules for what leaves the disk
 

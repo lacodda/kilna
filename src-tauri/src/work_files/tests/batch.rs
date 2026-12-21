@@ -60,7 +60,7 @@ fn files_move_into_a_folder_with_their_rows_and_come_back_on_undo() {
 
 /// A move is refused whole - nothing moves - when a name is taken where the
 /// files go, when the folder climbs out of the work's, and when the cloud
-/// holds one of the files at the place it has.
+/// holds another file of the name where one goes (v0.257).
 #[test]
 fn a_move_is_refused_whole_rather_than_done_in_part() {
     let at = place();
@@ -79,6 +79,31 @@ fn a_move_is_refused_whole_rather_than_done_in_part() {
     assert!(first.is_file() && second.is_file());
 
     let root = folder::root(&at.conn, &at.profile_id).unwrap().unwrap();
+    let only_there =
+        crate::cloud::place_of(Path::new(&root), "/", &at.folder.join("new").join("b.png"))
+            .unwrap();
+    crate::cloud::record::found(
+        &at.conn,
+        &at.profile_id,
+        &only_there,
+        9,
+        false,
+        "2030-01-01T00:00:00.000Z",
+    )
+    .unwrap();
+    assert_eq!(code("new").as_deref(), Some("cloud.nameTaken"));
+    assert!(first.is_file() && second.is_file());
+    assert!(!at.folder.join("new").join("a.png").exists());
+}
+
+/// A file the cloud holds moves with its copy there (v0.257, ADR 0152): the
+/// record follows at once, a move in the cloud waits, and the undo takes
+/// the file back with nothing left to move.
+#[test]
+fn a_file_the_cloud_holds_moves_with_its_copy_and_comes_back_on_undo() {
+    let at = place();
+    let first = at.lay("a.png", b"one");
+    let root = folder::root(&at.conn, &at.profile_id).unwrap().unwrap();
     let placed = crate::cloud::place_of(Path::new(&root), "/", &first).unwrap();
     let stand = crate::file_index::stand_of(&first).unwrap();
     crate::cloud::record::up(
@@ -89,9 +114,36 @@ fn a_move_is_refused_whole_rather_than_done_in_part() {
         "2030-01-01T00:00:00.000Z",
     )
     .unwrap();
-    assert_eq!(code("new").as_deref(), Some("cloud.movedUp"));
-    assert!(first.is_file() && second.is_file());
-    assert!(!at.folder.join("new").join("b.png").exists());
+
+    crate::actions::file::move_into(&at.conn, &at.work.id, &[text(&first)], "new").unwrap();
+
+    let moved = at.folder.join("new").join("a.png");
+    assert!(moved.is_file());
+    let there = crate::cloud::place_of(Path::new(&root), "/", &moved).unwrap();
+    let known = crate::cloud::record::get(&at.conn, &at.profile_id, &there.key)
+        .unwrap()
+        .expect("the record followed the file");
+    assert_eq!(known.remote, placed.remote, "the copy is where it went up");
+    let waiting = crate::cloud::queue::list(&at.conn, &at.profile_id).unwrap();
+    assert_eq!(waiting.len(), 1);
+    assert_eq!(waiting[0].direction, crate::cloud::queue::Direction::Move);
+    assert_eq!(waiting[0].written, there.written);
+
+    let offer = crate::undo::last(&at.conn).unwrap().expect("offered");
+    crate::undo::undo(&at.conn, &offer.operation_id).unwrap();
+
+    assert!(first.is_file());
+    assert!(
+        crate::cloud::queue::list(&at.conn, &at.profile_id)
+            .unwrap()
+            .is_empty(),
+        "back where its copy is: nothing to move"
+    );
+    assert!(
+        crate::cloud::record::get(&at.conn, &at.profile_id, &placed.key)
+            .unwrap()
+            .is_some()
+    );
 }
 
 /// Pictures of the folder are marked as candidates where they lie; one

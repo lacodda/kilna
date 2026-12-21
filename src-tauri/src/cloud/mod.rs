@@ -10,6 +10,7 @@
 pub mod carry;
 pub mod copies;
 pub mod due;
+pub mod follow;
 pub mod marks;
 pub mod pictures;
 pub mod queue;
@@ -29,14 +30,15 @@ use crate::plugin::Run;
 use crate::plugin::storage::{Entry, Keeper, remote_path};
 
 /// What keeps a space's files in a cloud: the five things the storage
-/// protocol asks. A storage plugin is one; a folder on the disk is another,
-/// for a test.
+/// protocol asks, and a move (v0.257) of one that offers it. A storage
+/// plugin is one; a folder on the disk is another, for a test.
 pub trait Cloud {
     fn put(&self, local: &Path, remote: &str, size: u64, run: Run<'_>) -> Result<Entry>;
     fn get(&self, remote: &str, local: &Path, size: u64, run: Run<'_>) -> Result<()>;
     fn list(&self, remote: &str, run: Run<'_>) -> Result<Vec<Entry>>;
     fn stat(&self, remote: &str, run: Run<'_>) -> Result<Option<Entry>>;
     fn remove(&self, remote: &str, run: Run<'_>) -> Result<()>;
+    fn move_file(&self, from: &str, to: &str, size: u64, run: Run<'_>) -> Result<Entry>;
 }
 
 impl Cloud for Keeper<'_> {
@@ -54,6 +56,9 @@ impl Cloud for Keeper<'_> {
     }
     fn remove(&self, remote: &str, run: Run<'_>) -> Result<()> {
         Keeper::remove(self, remote, run)
+    }
+    fn move_file(&self, from: &str, to: &str, size: u64, run: Run<'_>) -> Result<Entry> {
+        Keeper::move_file(self, from, to, size, run)
     }
 }
 

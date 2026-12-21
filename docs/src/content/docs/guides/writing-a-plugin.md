@@ -553,7 +553,7 @@ the last one left.
 (v0.221):
 
 ```jsonc
-"storage": { "service": "MEGA", "offers": ["picture"] }
+"storage": { "service": "MEGA", "offers": ["picture", "move"] }
 ```
 
 kilna asks only what `offers` names; a plugin that names nothing is asked the
@@ -588,6 +588,30 @@ down and does not ask again. A failure is for what may go right next time: no
 session, no connection. kilna takes the picture only once it reads it at
 `local` as a JPEG, PNG or WebP. It asks for one picture at a time, about the
 pictures and videos only the cloud holds, the ones on the screen first.
+
+`move` (v0.257) takes a file to other steps in the cloud, without its bytes
+coming down: kilna asks it when a file the cloud holds moves on the disk -
+renamed, carried into a folder, or with its work's folder.
+
+```jsonc
+{
+  "command": "move",
+  "target": "storage",
+  "subject": {
+    "from": "/Channels/Dusk/v1/take.wav",
+    "to": "/Channels/Dusk/v1/old/take.wav",
+  },
+}
+```
+
+Make the folders `to` needs, move the file, and answer with the entry at
+`to`, as `stat` would. Never move onto a file already at `to`: kilna asks
+`stat` of both places first, and asks for a move only when `from` is there
+and `to` is not. The file is taken as moved when the answer lists it at `to`
+with the size it had. A folder `from` leaves empty may stay. A move is
+asked with the time of a `stat`, is never called off, and one asked again
+after a lost answer finds the file at `to` already and is not asked of you
+at all.
 
 ## Putting releases out
 

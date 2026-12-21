@@ -7,7 +7,8 @@
 //! kilna stopped. Each answers with `entries` - the cloud as it stands after
 //! the command. A plugin may offer more, and names it in its manifest:
 //! `picture` writes the picture the service keeps of a file, without the
-//! file, and answers with it in `files` (v0.221).
+//! file, and answers with it in `files` (v0.221); `move` takes a file to
+//! other steps in the cloud, its bytes never coming down (v0.257).
 //!
 //! Nothing it says is taken on its word: a file sent is sent when the entry
 //! it answers with has the size of the file, and a file fetched when the file
@@ -93,6 +94,10 @@ const CALLING_OFF: Duration = Duration::from_secs(60);
 /// The storage command that brings a file's picture without the file, for a
 /// plugin that offers it (v0.221).
 pub const PICTURE: &str = "picture";
+
+/// The storage command that moves a file in the cloud, for a plugin that
+/// offers it (v0.257, ADR 0152).
+pub const MOVE: &str = "move";
 
 /// Which picture of a file is asked for (v0.221).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -247,6 +252,25 @@ impl Keeper<'_> {
     pub fn remove(&self, remote: &str, run: Run<'_>) -> Result<()> {
         self.call("remove", json!({ "remote": remote_path(remote) }), run)?;
         Ok(())
+    }
+
+    /// Move the file at `from` to `to` in the cloud, without its bytes coming
+    /// down (v0.257) - only of a plugin that offers [`MOVE`]. Said moved
+    /// only when the cloud lists it at `to` with the size it had.
+    pub fn move_file(&self, from: &str, to: &str, size: u64, run: Run<'_>) -> Result<Entry> {
+        let to = remote_path(to);
+        let entries = self.call(MOVE, json!({ "from": remote_path(from), "to": to }), run)?;
+        let there = entries
+            .into_iter()
+            .find(|entry| !entry.folder && remote_path(&entry.path) == to);
+        match there {
+            Some(entry) if entry.size == Some(size) => Ok(entry),
+            Some(entry) => Err(Error::refused("cloud.sizeDiffers")
+                .param("path", to)
+                .param("size", size)
+                .param("there", entry.size.unwrap_or(0))),
+            None => Err(Error::refused("cloud.notMoved").param("path", to)),
+        }
     }
 
     /// Write the picture the cloud keeps of `remote` to `local`, without the
@@ -507,6 +531,62 @@ mod tests {
         assert_eq!(
             silent.unwrap_err().refusal().map(|r| r.code),
             Some("cloud.notThere")
+        );
+    }
+
+    fn move_with(reply: &str) -> (Result<Entry>, String) {
+        let dir = tempfile::tempdir().unwrap();
+        let (path, handed) = scripted(dir.path(), reply);
+        let settings = Map::new();
+        let keeper = Keeper {
+            path: &path,
+            settings: &settings,
+            language: None,
+        };
+        let cancel = AtomicBool::new(false);
+        let moved = unbusy(|| {
+            keeper.move_file(
+                "Channels/Dawn Chorus/take.wav",
+                "/Channels/Dawn Chorus/takes//take.wav",
+                6,
+                Run {
+                    limit: Duration::from_secs(30),
+                    cancel: &cancel,
+                    on_progress: &mut |_| {},
+                },
+            )
+        });
+        (moved, std::fs::read_to_string(handed).unwrap_or_default())
+    }
+
+    /// A move is handed both places as the protocol writes them, and taken
+    /// only when the cloud lists the file at the new one, of its size
+    /// (v0.257).
+    #[test]
+    fn a_file_moved_is_moved_only_where_the_cloud_lists_it() {
+        let (moved, handed) =
+            move_with(r#"{"entries":[{"path":"/Channels/Dawn Chorus/takes/take.wav","size":6}]}"#);
+        assert_eq!(moved.unwrap().size, Some(6));
+        let handed: Value = serde_json::from_str(handed.trim()).unwrap();
+        assert_eq!(handed["command"], "move");
+        assert_eq!(handed["target"], "storage");
+        assert_eq!(handed["subject"]["from"], "/Channels/Dawn Chorus/take.wav");
+        assert_eq!(
+            handed["subject"]["to"],
+            "/Channels/Dawn Chorus/takes/take.wav"
+        );
+
+        let (still, _) =
+            move_with(r#"{"entries":[{"path":"/Channels/Dawn Chorus/take.wav","size":6}]}"#);
+        assert_eq!(
+            still.unwrap_err().refusal().map(|r| r.code),
+            Some("cloud.notMoved")
+        );
+        let (other, _) =
+            move_with(r#"{"entries":[{"path":"/Channels/Dawn Chorus/takes/take.wav","size":2}]}"#);
+        assert_eq!(
+            other.unwrap_err().refusal().map(|r| r.code),
+            Some("cloud.sizeDiffers")
         );
     }
 

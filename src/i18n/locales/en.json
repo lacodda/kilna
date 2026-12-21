@@ -1770,7 +1770,7 @@
       "moveTitle_one": "Move {{count}} file into a folder",
       "moveTitle_other": "Move {{count}} files into a folder",
       "moveLabel": "Folder inside the work’s",
-      "moveBody": "Made when it is not there: old/takes is two steps down. A file the cloud has a copy of stays where it is. One undo puts them all back.",
+      "moveBody": "Made when it is not there: old/takes is two steps down. A file the cloud has a copy of takes its copy along. One undo puts them all back.",
       "moveConfirm": "Move",
       "binned_one": "{{count}} file went to the recycle bin",
       "binned_other": "{{count}} files went to the recycle bin",
@@ -5208,7 +5208,14 @@
       "notFreed": "“{{path}}” is in the cloud, but its space could not be freed: {{cause}}",
       "noPlace": "The space keeps its files in no cloud. Choose a storage plugin and a folder in Settings, under Files.",
       "notStorage": "The plugin “{{plugin}}” keeps no files: choose a storage plugin, such as kilna-plugin-mega.",
-      "movedUp": "“{{name}}” is in the cloud: its copy there keeps the place it went up from, so it stays where it is. Choose the files the cloud has no copy of."
+      "cannotMove": "The plugin “{{plugin}}” cannot move files in the cloud. A newer version of it can: update it, then try again.",
+      "underWay": "“{{name}}” is on its way right now - to the cloud, from it, or to new steps in it. Move it once it has arrived.",
+      "nameTaken": "The cloud already holds another “{{name}}” there. Choose another name or another folder.",
+      "moveTaken": "Another file is already at “{{path}}” in the cloud, so the copy was not moved over it.",
+      "placeHeld": "The cloud still keeps the copy of a moved file at “{{path}}”. This one goes up once that copy has followed its file.",
+      "copyGone": "The cloud holds no copy at “{{path}}” to move. Press “Take what is there” in Settings, under Files, to see what it holds.",
+      "notMoved": "The cloud does not list “{{path}}” where the copy was moved to.",
+      "moving": "A move in the cloud is under way and cannot be stopped: it takes a moment."
     },
     "storage": {
       "unreadable": "The space could not be read for what its files take. Try again in a moment."
@@ -7949,7 +7956,10 @@
       "goingUp": "Going to the cloud",
       "comingDown": "Coming back from the cloud",
       "failedUp": "Did not go to the cloud: {{reason}}",
-      "failedDown": "Did not come back: {{reason}}"
+      "failedDown": "Did not come back: {{reason}}",
+      "waitingMove": "Its copy in the cloud waits to follow it here",
+      "goingMove": "Its copy in the cloud is following it here",
+      "failedMove": "Its copy in the cloud did not follow it: {{reason}}"
     },
     "menu": {
       "send": "Send to the cloud",
@@ -7958,6 +7968,7 @@
       "fetch": "Bring back from the cloud",
       "stopUp": "Stop sending",
       "stopDown": "Stop bringing back",
+      "stopMove": "Leave its copy where it is",
       "retry": "Try again"
     },
     "freeWorkKeepsCover": "The cover stays on the disk."

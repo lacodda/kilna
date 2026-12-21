@@ -907,6 +907,23 @@ function CloudBadge({ entry }: { entry: FileEntry }) {
   const { t } = useTranslation()
   const transfer = entry.transfer
   const mark = ((): { Icon: typeof File; said: string; tone: string; share?: number } | null => {
+    if (transfer?.direction === 'move') {
+      // The file is here and the cloud holds it; only its copy there is on
+      // its way to the same steps (v0.257).
+      if (transfer.state === 'failed') {
+        return {
+          Icon: CloudExclamationPoint,
+          said: t('cloud.mark.failedMove', { reason: humanError(transfer.error) }),
+          tone: 'text-bad',
+        }
+      }
+      const running = transfer.state === 'running'
+      return {
+        Icon: CloudSync,
+        said: running ? t('cloud.mark.goingMove') : t('cloud.mark.waitingMove'),
+        tone: running ? 'text-accent' : 'text-dim',
+      }
+    }
     if (transfer !== undefined) {
       const up = transfer.direction === 'up'
       if (transfer.state === 'failed') {

@@ -498,6 +498,14 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0080_channel_playlists.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 81,
+        name: "cloud_move",
+        sql: include_str!("../../migrations/0081_cloud_move.sql"),
+        // No row points at a transfer, so it is written anew with the keys
+        // checked as it goes: every row copied still names its profile.
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what
@@ -1127,6 +1135,49 @@ mod tests {
             .query_row("SELECT count(*) FROM search_index", [], |row| row.get(0))
             .unwrap();
         assert_eq!(left, 2, "the older text of the same note is gone");
+    }
+
+    /// 0081: a transfer waiting before it waits on, and one may now be a
+    /// move - which names where its copy is, as nothing else does.
+    #[test]
+    fn a_transfer_waits_on_and_a_move_names_where_its_copy_is() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "foreign_keys", false).unwrap();
+        for migration in MIGRATIONS.iter().filter(|m| m.version <= 80) {
+            conn.execute_batch(migration.sql).unwrap();
+        }
+        conn.pragma_update(None, "user_version", 80).unwrap();
+        conn.execute_batch(
+            "INSERT INTO transfer (id, profile_id, written, direction, free, size, state,
+                                   created_at, updated_at)
+             VALUES ('t1', 'p', 'a.wav', 'up', 1, 6, 'waiting', 'then', 'then');",
+        )
+        .unwrap();
+
+        apply(&mut conn).unwrap();
+
+        let kept: (String, i64, Option<String>) = conn
+            .query_row(
+                "SELECT direction, free, moved_from FROM transfer WHERE id = 't1'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(kept, ("up".into(), 1, None));
+        let write = |id: &str, direction: &str, from: Option<&str>| {
+            conn.execute(
+                "INSERT INTO transfer (id, profile_id, written, direction, moved_from, size,
+                                       state, created_at, updated_at)
+                 VALUES (?1, 'p', 'b/a.wav', ?2, ?3, 6, 'waiting', 'now', 'now')",
+                rusqlite::params![id, direction, from],
+            )
+        };
+        assert!(write("m1", "move", Some("a.wav")).is_ok());
+        assert!(write("m2", "move", None).is_err(), "a move from nowhere");
+        assert!(
+            write("u2", "up", Some("a.wav")).is_err(),
+            "an upload from somewhere"
+        );
     }
 
     /// 0077: the terms of a register written before it are in the index, by

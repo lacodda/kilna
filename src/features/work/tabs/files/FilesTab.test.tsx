@@ -1226,6 +1226,59 @@ describe("the space's cloud (v0.193)", () => {
     await waitFor(() => expect(backend.argsOf('cloud_cancel')).toEqual([{ id: 't-1' }]))
   })
 
+  it('marks a copy following its file, and leaves it where it is from its menu', async () => {
+    folder = FOUND
+    files = [onDisk('takes/notes.md')]
+    const move = (state: 'waiting' | 'running' | 'failed') => ({
+      id: 'm-1',
+      written: 'songs/Harbour lights/takes/notes.md',
+      direction: 'move' as const,
+      moved_from: 'songs/Harbour lights/notes.md',
+      free: false,
+      size: 1024,
+      state,
+      error:
+        state === 'failed'
+          ? { kind: 'refused', code: 'cloud.cannotMove', message: '', params: { plugin: 'mega' } }
+          : undefined,
+      path: `${FOLDER}\\takes\\notes.md`,
+    })
+    let now = move('waiting')
+    backend = mockBackend({
+      ...answers(),
+      work_cloud: () => ({ on: true, marks: [held('takes/notes.md', 'up')] }),
+      cloud_transfers: () => [now],
+      cloud_cancel: () => null,
+    })
+    const { client } = renderApp(`/works/${IDS.video}/files`)
+    await screen.findByText('notes.md')
+    await settled(client)
+
+    expect(
+      await within(tileOf('notes.md')).findByLabelText(en.cloud.mark.waitingMove),
+    ).toBeVisible()
+    fireEvent.contextMenu(tileOf('notes.md'))
+    expect(screen.queryByRole('menuitem', { name: en.cloud.menu.retry })).toBeNull()
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.cloud.menu.stopMove }))
+    await waitFor(() => expect(backend.argsOf('cloud_cancel')).toEqual([{ id: 'm-1' }]))
+
+    // Failed, it says why, and may be tried again.
+    now = move('failed')
+    await client.invalidateQueries()
+    await settled(client)
+    expect(
+      await within(tileOf('notes.md')).findByLabelText(
+        en.cloud.mark.failedMove.replace(
+          '{{reason}}',
+          en.refusal.cloud.cannotMove.replace('{{plugin}}', 'mega'),
+        ),
+      ),
+    ).toBeVisible()
+    fireEvent.contextMenu(tileOf('notes.md'))
+    expect(await screen.findByRole('menuitem', { name: en.cloud.menu.retry })).toBeVisible()
+    expect(screen.getByRole('menuitem', { name: en.cloud.menu.stopMove })).toBeVisible()
+  })
+
   it('offers no cloud to a space that keeps none', async () => {
     folder = FOUND
     files = [onDisk('notes.md')]
@@ -1360,14 +1413,9 @@ describe('files chosen together (v0.201)', () => {
     await settled(client)
     for (const name of ['a.png', 'c.md']) fireEvent.click(boxOf(name))
 
-    // In the cloud already, a.png is not sent again, and cannot be moved.
-    expect(
-      within(bar()).getByRole('button', {
-        name: en.files.select.some
-          .replace('{{action}}', en.files.select.move)
-          .replace('{{count}}', '1'),
-      }),
-    ).toBeVisible()
+    // In the cloud already, a.png is not sent again; it moves with its copy
+    // there (v0.257), so the move is for both.
+    expect(within(bar()).getByRole('button', { name: en.files.select.move })).toBeVisible()
     fireEvent.click(
       within(bar()).getByRole('button', {
         name: en.files.select.some

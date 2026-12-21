@@ -977,7 +977,13 @@ pub(crate) fn reverse(
             let to = required(params, "to")?;
             let names: crate::actions::file::Names = from_params(params, "names")?;
             apply(conn, |tx| {
-                crate::actions::file::rename_back(tx, &from, &to, &names)
+                crate::actions::file::rename_back(
+                    tx,
+                    entry.profile_id.as_deref(),
+                    &from,
+                    &to,
+                    &names,
+                )
             })?;
         }
         // The rows a merge pointed at the file kept name the files they
@@ -1013,7 +1019,7 @@ pub(crate) fn reverse(
         "file.renameAll" | "file.moveAll" => {
             let renamed: Vec<crate::actions::file::Renamed> = from_params(params, "renamed")?;
             apply(conn, |tx| {
-                crate::actions::file::rename_all_back(tx, &renamed)
+                crate::actions::file::rename_all_back(tx, entry.profile_id.as_deref(), &renamed)
             })?;
         }
         // A file is called what it was called before, or shown by the name

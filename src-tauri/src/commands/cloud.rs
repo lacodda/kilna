@@ -12,7 +12,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -28,7 +28,7 @@ use crate::cloud::{files_under, place_of, record};
 use crate::error::{Error, Result};
 use crate::folder;
 use crate::plugin::Progress;
-use crate::plugin::storage::{Keeper, asking};
+use crate::plugin::storage::{Keeper, MOVE, asking};
 use crate::state::AppState;
 
 /// Said whenever a transfer is asked for, begins, ends or fails, and when
@@ -47,9 +47,6 @@ struct InHand {
 
 static IN_HAND: Mutex<Option<InHand>> = Mutex::new(None);
 
-/// Raised to have the runner look for a transfer now, not at its next round.
-static NUDGE: (Mutex<bool>, Condvar) = (Mutex::new(false), Condvar::new());
-
 /// How long the runner rests when nothing waits, before it looks again by
 /// itself.
 const REST: Duration = Duration::from_secs(60);
@@ -67,24 +64,13 @@ pub fn running_count() -> usize {
     IN_HAND.lock().map_or(0, |held| usize::from(held.is_some()))
 }
 
+/// Have the runner look for a transfer now, not at its next round.
 fn nudge() {
-    let (asked, wake) = &NUDGE;
-    if let Ok(mut asked) = asked.lock() {
-        *asked = true;
-        wake.notify_one();
-    }
+    queue::call_runner();
 }
 
 fn rest() {
-    let (asked, wake) = &NUDGE;
-    let Ok(guard) = asked.lock() else {
-        std::thread::sleep(REST);
-        return;
-    };
-    let mut guard = wake
-        .wait_timeout_while(guard, REST, |asked| !*asked)
-        .map_or_else(|poisoned| poisoned.into_inner().0, |(guard, _)| guard);
-    *guard = false;
+    queue::rest(REST);
 }
 
 fn told(app: &AppHandle) {
@@ -98,6 +84,10 @@ fn kept(error: &Error) -> serde_json::Value {
 
 /// Start the runner. Called once, at setup.
 pub fn start(app: &AppHandle) {
+    queue::tell_with({
+        let app = app.clone();
+        move || told(&app)
+    });
     let app = app.clone();
     std::thread::spawn(move || {
         let mut woken: Option<PathBuf> = None;
@@ -284,7 +274,18 @@ pub(super) fn keeper(
 /// Move the file through the space's plugin, followed: stopped by
 /// [`cloud_cancel`], its progress said as it comes.
 fn carry_one(app: &AppHandle, state: &AppState, taken: &Taken) -> Result<carry::Carried> {
-    let ready = keeper(state, &taken.plugin, "put")?;
+    let moving = taken.job.transfer.direction == Direction::Move;
+    let ready = keeper(state, &taken.plugin, if moving { MOVE } else { "put" })?;
+    // A plugin written before v0.257 moves nothing: the move waits, failed
+    // with why, until a newer one is there to be asked again.
+    if moving
+        && !ready
+            .storage
+            .as_ref()
+            .is_some_and(|storage| storage.offers(MOVE))
+    {
+        return Err(Error::refused("cloud.cannotMove").param("plugin", taken.plugin.clone()));
+    }
     let cancel = Arc::new(AtomicBool::new(false));
     if let Ok(mut held) = IN_HAND.lock() {
         *held = Some(InHand {
@@ -666,7 +667,24 @@ pub fn cloud_transfers(state: State<'_, AppState>) -> Result<Vec<Transfer>> {
 pub fn cloud_cancel(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<()> {
     let conn = state.conn();
     let profile_id = active(&conn)?;
-    queue::drop(&conn, &profile_id, &id)?;
+    // A move under way is a moment's work, and one cut short would leave the
+    // copy where nothing knows it. One waiting, called off, leaves the
+    // record where the copy is (v0.257).
+    let asked = queue::get(&conn, &id)?.filter(|one| one.direction == Direction::Move);
+    if let Some(one) = &asked
+        && one.state == queue::TransferState::Running
+    {
+        return Err(Error::refused("cloud.moving"));
+    }
+    crate::db::unit::atomically(&conn, |conn| {
+        if let Some(one) = &asked
+            && let Some(from) = one.moved_from.as_deref()
+        {
+            crate::cloud::follow::called_off(conn, &profile_id, from, &one.written)?;
+        }
+        queue::drop(conn, &profile_id, &id)?;
+        Ok(())
+    })?;
     drop(conn);
     if let Ok(held) = IN_HAND.lock()
         && let Some(held) = held.as_ref()

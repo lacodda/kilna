@@ -1336,9 +1336,19 @@ pub fn move_after_rename(
     // All of them or none (wish 9723): a move that fails puts the ones
     // before it back, and so do rows that will not follow.
     shift::all_or_none(&shifts).map_err(shift::Failed::refusal)?;
+    let at = crate::time::now();
     let repointed = crate::db::unit::atomically(conn, |tx| {
         for one in &shifts {
             crate::asset::repoint(tx, &one.from, &one.to)?;
+            // What the cloud holds of the folder follows it (v0.257).
+            crate::cloud::follow::shifted(
+                tx,
+                &work.profile_id,
+                (&root, &root),
+                &one.from,
+                &one.to,
+                &at,
+            )?;
         }
         Ok(())
     });

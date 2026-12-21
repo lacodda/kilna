@@ -485,8 +485,15 @@ pub(crate) fn carry_out(
     ready: &Ready,
     at: &str,
 ) -> Result<MediaMoved> {
+    let roots = (
+        Path::new(&ready.plan.from_root),
+        Path::new(&ready.plan.to_root),
+    );
     for one in &ready.shifts {
         crate::asset::repoint(conn, &one.from, &one.to)?;
+        // What the cloud holds follows a folder whose steps the new layout
+        // changes (v0.257); under the same steps, it stays as it is.
+        crate::cloud::follow::shifted(conn, profile_id, roots, &one.from, &one.to, at)?;
     }
     super::set_root(conn, profile_id, Some(&ready.plan.to_root), at)?;
     if !ready.plan.templates.is_empty() {
@@ -553,6 +560,14 @@ pub fn back(
         .collect();
     for one in &shifts {
         crate::asset::repoint(conn, &one.from, &one.to)?;
+        crate::cloud::follow::shifted(
+            conn,
+            profile_id,
+            (Path::new(root_after), Path::new(root_before)),
+            &one.from,
+            &one.to,
+            at,
+        )?;
     }
     if !Path::new(root_before).is_dir() {
         std::fs::create_dir_all(root_before).map_err(|cause| {

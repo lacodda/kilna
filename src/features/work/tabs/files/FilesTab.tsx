@@ -566,13 +566,11 @@ export function FilesTab({ work }: Props) {
   // files of the choice it fits, the way each file's own menu offers it.
   const here = (entry: FileEntry) =>
     entry.lies === 'folder' && entry.missing !== true && !isGhost(entry)
-  // A file the cloud has a copy of stays where it is: its copy there keeps
-  // the place it went up from.
+  // A file the cloud has a copy of moves with it (v0.257): the copy follows
+  // through the queue. One on its way to or from the cloud right now stays
+  // until it is there.
   const canMoveOne = (entry: FileEntry) =>
-    folder?.state === 'found' &&
-    here(entry) &&
-    entry.cloud === undefined &&
-    !isPending(entry.transfer)
+    folder?.state === 'found' && here(entry) && entry.transfer?.state !== 'running'
   const batch: Batch = {
     send: chosen.filter(
       (entry) =>
@@ -760,6 +758,21 @@ export function FilesTab({ work }: Props) {
   function cloudActions(entry: FileEntry): RowAction[] {
     if (cloud?.on !== true || entry.lies !== 'folder') return []
     const transfer = entry.transfer
+    // A move in the cloud is a moment's work once it runs, and is not stopped;
+    // waiting or failed, its copy may be left where it is (v0.257).
+    if (transfer?.direction === 'move') {
+      if (transfer.state === 'running') return []
+      const leave: RowAction = {
+        key: 'cloudStop',
+        label: t('cloud.menu.stopMove'),
+        onSelect: () => stop.mutate(transfer.id),
+      }
+      if (transfer.state === 'waiting') return [leave]
+      return [
+        { key: 'cloudRetry', label: t('cloud.menu.retry'), onSelect: () => retry.mutate() },
+        leave,
+      ]
+    }
     if (transfer !== undefined && isPending(transfer)) {
       return [
         {

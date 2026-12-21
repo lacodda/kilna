@@ -45,11 +45,62 @@ pub fn rename(conn: &Connection, work_id: &str, path: &str, name: &str) -> Resul
         _ => None,
     };
     let from = PathBuf::from(path);
+    let cloud = Followed::of(conn, &work.profile_id)?;
 
     crate::db::unit::named(conn, "file.rename", |conn| {
         follow_the_finished_file(conn, &work, dir.as_deref(), &from, name)?;
-        rename_in_one(conn, work_id, dir.as_deref(), &from, path, name)
+        rename_in_one(conn, work_id, dir.as_deref(), &cloud, &from, path, name)
     })
+}
+
+/// What the cloud of a work's space keeps of the files a gesture moves on
+/// the disk (v0.257, ADR 0152): the media folder its places are read
+/// under. Before the move, a file the cloud is carrying right now, or
+/// another file the cloud holds where one goes, refuses it; inside the
+/// gesture, the records follow the files and the moves in the cloud are
+/// asked for - rolled back with the rest when the disk refuses.
+pub(crate) struct Followed {
+    profile_id: String,
+    root: Option<PathBuf>,
+}
+
+impl Followed {
+    pub(crate) fn of(conn: &Connection, profile_id: &str) -> Result<Self> {
+        Ok(Self {
+            profile_id: profile_id.to_owned(),
+            root: folder::root(conn, profile_id)?.map(PathBuf::from),
+        })
+    }
+
+    /// Why `from` may not move to `to`, for the cloud's sake.
+    fn hindrance(&self, conn: &Connection, from: &Path, to: &Path) -> Result<()> {
+        if let Some(root) = self.root.as_deref()
+            && let Some(refused) =
+                crate::cloud::follow::hindrance(conn, &self.profile_id, root, from, to)?
+        {
+            return Err(refused);
+        }
+        Ok(())
+    }
+
+    /// The cloud follows each file of `moves`, from and to.
+    fn follow(&self, conn: &Connection, moves: &[(&str, &str)]) -> Result<()> {
+        let Some(root) = self.root.as_deref() else {
+            return Ok(());
+        };
+        let at = crate::time::now();
+        for (from, to) in moves {
+            crate::cloud::follow::moved(
+                conn,
+                &self.profile_id,
+                root,
+                Path::new(from),
+                Path::new(to),
+                &at,
+            )?;
+        }
+        Ok(())
+    }
 }
 
 /// The work's finished file, when it is the file being renamed, chosen
@@ -92,6 +143,7 @@ fn rename_in_one(
     conn: &Connection,
     work_id: &str,
     dir: Option<&Path>,
+    cloud: &Followed,
     from: &Path,
     path: &str,
     name: &str,
@@ -117,6 +169,7 @@ fn rename_in_one(
             act.unchanged();
             return Ok(to_text);
         }
+        cloud.hindrance(act, from, &to)?;
         let new_name = to
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
@@ -146,6 +199,7 @@ fn rename_in_one(
         for (id, _, _) in &names {
             asset::set_names(act, id, Some(&new_name), None)?;
         }
+        cloud.follow(act, &[(path, to_text.as_str())])?;
         folder::rename_on_disk(from, &to)?;
         Ok(to_text)
     })
@@ -184,6 +238,7 @@ pub fn rename_by_template(
     else {
         return Err(Error::refused("folder.noTemplate"));
     };
+    let cloud = Followed::of(conn, &work.profile_id)?;
     let mut names = std::collections::HashSet::new();
     for one in plan {
         let (from, to) = (Path::new(&one.from), Path::new(&one.to));
@@ -201,6 +256,7 @@ pub fn rename_by_template(
         if to.exists() || !names.insert(one.to.to_lowercase()) {
             return Err(Error::refused("folder.nameTaken").param("name", name));
         }
+        cloud.hindrance(conn, from, to)?;
     }
     if plan.is_empty() {
         return Ok(0);
@@ -224,6 +280,7 @@ pub fn rename_by_template(
             .iter()
             .map(|one| (one.from.as_str(), one.to.as_str()))
             .collect();
+        cloud.follow(act, &moves)?;
         rename_each(&moves)?;
         Ok(renamed.len())
     })
@@ -241,9 +298,10 @@ pub fn rename_by_template(
 /// before one moves - it is there, in the work's folder, and nothing has
 /// its name where it goes - and the disk is written last.
 ///
-/// A file the space's cloud holds is refused, and so the whole move: its
-/// copy there keeps the steps it went up at, and the file moved would show
-/// as only in the cloud at its old place and as never sent at its new one.
+/// A file the space's cloud holds moves with its copy there (v0.257, ADR
+/// 0152): its record follows it at once, and a move in the cloud waits in
+/// the queue. A file the cloud is carrying right now, and another file the
+/// cloud holds where one goes, refuse the whole move.
 pub fn move_into(conn: &Connection, work_id: &str, paths: &[String], into: &str) -> Result<usize> {
     let work = crate::work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
     let config = crate::profile::config_for(conn, &work.profile_id)?;
@@ -264,7 +322,7 @@ pub fn move_into(conn: &Connection, work_id: &str, paths: &[String], into: &str)
         .split('/')
         .filter(|step| !step.is_empty())
         .fold(dir.clone(), |path, step| path.join(step));
-    let root = folder::root(conn, &work.profile_id)?.map(PathBuf::from);
+    let cloud = Followed::of(conn, &work.profile_id)?;
     let mut plan: Vec<(PathBuf, PathBuf)> = Vec::new();
     let mut names = std::collections::HashSet::new();
     for path in paths {
@@ -289,12 +347,7 @@ pub fn move_into(conn: &Connection, work_id: &str, paths: &[String], into: &str)
         if to.exists() || !names.insert(name.to_lowercase()) {
             return Err(Error::refused("folder.nameTaken").param("name", name));
         }
-        if let Some(root) = root.as_deref()
-            && let Some(placed) = crate::cloud::place_of(root, "/", &from)
-            && crate::cloud::record::get(conn, &work.profile_id, &placed.key)?.is_some()
-        {
-            return Err(Error::refused("cloud.movedUp").param("name", name));
-        }
+        cloud.hindrance(conn, &from, &to)?;
         plan.push((from, to));
     }
     if plan.is_empty() {
@@ -343,6 +396,7 @@ pub fn move_into(conn: &Connection, work_id: &str, paths: &[String], into: &str)
                 .iter()
                 .map(|one| (one.from.as_str(), one.to.as_str()))
                 .collect();
+            cloud.follow(act, &moves)?;
             rename_each(&moves)?;
             Ok(moved.len())
         })
@@ -353,13 +407,27 @@ pub fn move_into(conn: &Connection, work_id: &str, paths: &[String], into: &str)
 /// at them again: the undo of [`rename_by_template`]. Refused, with nothing
 /// moved, when a file is not where the rename put it or its old name is
 /// taken.
-pub fn rename_all_back(conn: &Connection, renamed: &[Renamed]) -> Result<()> {
+///
+/// What the cloud holds of the files follows them back, as it followed them
+/// there (v0.257): a move still waiting is called off, one carried is asked
+/// back.
+pub fn rename_all_back(
+    conn: &Connection,
+    profile_id: Option<&str>,
+    renamed: &[Renamed],
+) -> Result<()> {
+    let cloud = profile_id
+        .map(|profile_id| Followed::of(conn, profile_id))
+        .transpose()?;
     for one in renamed {
         if !Path::new(&one.to).is_file() {
             return Err(Error::refused("undo.fileMoved").param("path", one.to.clone()));
         }
         if Path::new(&one.from).exists() {
             return Err(Error::refused("undo.fileMoved").param("path", one.from.clone()));
+        }
+        if let Some(cloud) = &cloud {
+            cloud.hindrance(conn, Path::new(&one.to), Path::new(&one.from))?;
         }
     }
     for one in renamed {
@@ -369,6 +437,9 @@ pub fn rename_all_back(conn: &Connection, renamed: &[Renamed]) -> Result<()> {
         .iter()
         .map(|one| (one.to.as_str(), one.from.as_str()))
         .collect();
+    if let Some(cloud) = &cloud {
+        cloud.follow(conn, &moves)?;
+    }
     rename_each(&moves)
 }
 
@@ -390,7 +461,17 @@ fn rename_each(moves: &[(&str, &str)]) -> Result<()> {
 /// undo of [`rename`]. Refused rather than forced when the file is not where
 /// the rename put it, or something else now has its old name - putting a
 /// name back over somebody else's file would be a take lost.
-pub fn rename_back(conn: &Connection, from: &str, to: &str, names: &Names) -> Result<()> {
+pub fn rename_back(
+    conn: &Connection,
+    profile_id: Option<&str>,
+    from: &str,
+    to: &str,
+    names: &Names,
+) -> Result<()> {
+    let cloud = profile_id
+        .map(|profile_id| Followed::of(conn, profile_id))
+        .transpose()?;
+    let (from_text, to_text) = (from, to);
     let (from, to) = (Path::new(from), Path::new(to));
     if !to.is_file() {
         return Err(
@@ -402,11 +483,17 @@ pub fn rename_back(conn: &Connection, from: &str, to: &str, names: &Names) -> Re
             Error::refused("undo.fileMoved").param("path", from.to_string_lossy().into_owned())
         );
     }
+    if let Some(cloud) = &cloud {
+        cloud.hindrance(conn, to, from)?;
+    }
     asset::repoint_file(conn, to, from)?;
     for (id, original_name, label) in names {
         if asset::get(conn, id)?.is_some() {
             asset::set_names(conn, id, original_name.as_deref(), label.as_deref())?;
         }
+    }
+    if let Some(cloud) = &cloud {
+        cloud.follow(conn, &[(to_text, from_text)])?;
     }
     folder::rename_on_disk(to, from)
 }

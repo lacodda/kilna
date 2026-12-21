@@ -102,6 +102,12 @@ impl Cloud for FolderCloud {
         std::fs::remove_file(self.at(remote))?;
         Ok(())
     }
+    fn move_file(&self, from: &str, to: &str, _size: u64, _run: Run<'_>) -> Result<Entry> {
+        let at = self.at(to);
+        std::fs::create_dir_all(at.parent().unwrap())?;
+        std::fs::rename(self.at(from), &at)?;
+        Ok(self.entry(to).unwrap())
+    }
 }
 
 /// A space with a media folder, and a recycle bin of the test's own.
@@ -498,5 +504,6 @@ fn taking_stock_marks_what_is_there_without_sending_it() {
 }
 
 mod copies;
+mod follow;
 mod pictures;
 mod storage;

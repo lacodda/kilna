@@ -5,6 +5,9 @@
 //! transfer needs, [`carry`] moves the file through the cloud, and
 //! [`finish`] writes down what was done - and only then, for a file whose
 //! place is to be freed, takes it off the disk.
+//!
+//! A move (v0.257, ADR 0152) carries no bytes: the copy the cloud holds at
+//! the steps a file had goes to the steps it has now.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
@@ -29,6 +32,12 @@ pub struct Job {
     pub local: PathBuf,
     /// What the cloud is known to hold of it.
     pub record: Option<CloudFile>,
+    /// A move: where in the cloud its copy is.
+    pub from: Option<String>,
+    /// Its place in the cloud holds the copy of another file still, one
+    /// moved on the disk whose copy waits to follow (v0.257): nothing goes
+    /// up over it.
+    pub held: bool,
 }
 
 /// What a transfer needs, read from the space: the file's place on the disk
@@ -46,10 +55,18 @@ pub fn job(
         written: transfer.written.clone(),
         key: key.clone(),
     };
+    let from = transfer
+        .moved_from
+        .as_deref()
+        .map(|from| remote_path(&format!("{folder}/{from}")));
+    let held = transfer.direction == Direction::Up
+        && record::holding(conn, profile_id, &placed.remote, &key)?.is_some();
     Ok(Job {
         local: local_of(root, &transfer.written),
         record: record::get(conn, profile_id, &key)?,
         placed,
+        from,
+        held,
         transfer,
     })
 }
@@ -65,6 +82,20 @@ pub enum Carried {
     /// Nothing to send: the disk no longer has the file, and the cloud is
     /// known to.
     Gone,
+    /// The copy in the cloud is at the file's steps now (v0.257): moved
+    /// from `from`, or found there already.
+    Moved { found: Found },
+}
+
+/// Where a move found the copy it was to bring (v0.257).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Found {
+    /// Where it went up: moved from there now.
+    Moved,
+    /// At the new steps already - a move whose answer was lost.
+    There,
+    /// At both: the one at the old steps, of the same size, let go.
+    Twice,
 }
 
 /// The way a transfer is followed while it runs: stopped when `cancel` is
@@ -95,11 +126,52 @@ impl Following<'_> {
 /// sent.
 ///
 /// Down, it comes to a `.part` beside its place and takes the place only
-/// once all of it is here; a file already in the place is kept.
+/// once all of it is here; a file already in the place is kept. It comes
+/// from where the cloud is known to keep it: the copy of a file moved on
+/// the disk may wait at the steps it went up at.
+///
+/// A move asks the cloud about both places first: a copy at the new one
+/// already, of the size known, is this file's - a move done whose answer
+/// was lost - and the one left at the old place, of the same size, goes
+/// into the service's bin; a file of another size at the new place is
+/// another file, and the move is refused rather than made over it.
 pub fn carry(cloud: &dyn Cloud, job: &Job, following: &mut Following<'_>) -> Result<Carried> {
     let remote = &job.placed.remote;
     match job.transfer.direction {
+        Direction::Move => {
+            let from = job
+                .from
+                .as_deref()
+                .ok_or_else(|| Error::refused("cloud.notKnown").param("path", remote.clone()))?;
+            let size = job
+                .record
+                .as_ref()
+                .map_or(job.transfer.size, |known| known.size);
+            let old = cloud.stat(from, following.run(asking()))?;
+            let new = cloud.stat(remote, following.run(asking()))?;
+            let found = match (old, new) {
+                (Some(_), None) => {
+                    cloud.move_file(from, remote, size, following.run(asking()))?;
+                    Found::Moved
+                }
+                (None, Some(there)) if there.size == Some(size) => Found::There,
+                (Some(old), Some(there)) if there.size == Some(size) && old.size == there.size => {
+                    cloud.remove(from, following.run(asking()))?;
+                    Found::Twice
+                }
+                (_, Some(_)) => {
+                    return Err(Error::refused("cloud.moveTaken").param("path", remote.clone()));
+                }
+                (None, None) => {
+                    return Err(Error::refused("cloud.copyGone").param("path", from.to_owned()));
+                }
+            };
+            Ok(Carried::Moved { found })
+        }
         Direction::Up => {
+            if job.held {
+                return Err(Error::refused("cloud.placeHeld").param("path", remote.clone()));
+            }
             let Some(stand) = stand_of(&job.local) else {
                 if job.record.is_some() {
                     return Ok(Carried::Gone);
@@ -162,7 +234,7 @@ pub fn carry(cloud: &dyn Cloud, job: &Job, following: &mut Following<'_>) -> Res
             let part = part_of(&job.local);
             let _ = std::fs::remove_file(&part);
             if let Err(error) = cloud.get(
-                remote,
+                &known.remote,
                 &part,
                 known.size,
                 following.run(allowance(known.size)),
@@ -196,6 +268,7 @@ pub enum Finished {
     Up,
     Freed,
     Down,
+    Moved,
 }
 
 /// Write down what carrying did, and free the file's place when the
@@ -217,6 +290,12 @@ pub fn finish(
         Carried::Down { stand } => {
             record::back(conn, profile_id, &job.placed.key, stand)?;
             Ok(Finished::Down)
+        }
+        Carried::Moved { .. } => {
+            if let Some(from) = job.from.as_deref() {
+                record::moved(conn, profile_id, from, &job.placed.remote)?;
+            }
+            Ok(Finished::Moved)
         }
         Carried::Gone => {
             if job.transfer.free {

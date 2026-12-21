@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { CloudDownload, CloudUpload, RotateCcw, X } from 'lucide-react'
+import { CloudDownload, CloudSync, CloudUpload, RotateCcw, X } from 'lucide-react'
 import { cloudCancel, cloudRetry, cloudSendEverything, cloudTakeStock } from '@/lib/api/cloud'
 import type { CloudConfig, CopiesConfig, Freed, Stock, Transfer } from '@/lib/api/types'
 import i18n from '@/i18n'
@@ -321,16 +321,27 @@ function CloudQueue() {
   )
 }
 
+/** What stopping a transfer says it does, by which way it goes. */
+const STOP = {
+  up: 'cloud.menu.stopUp',
+  down: 'cloud.menu.stopDown',
+  move: 'cloud.menu.stopMove',
+} as const
+
 function TransferLine({ transfer, onStop }: { transfer: Transfer; onStop: () => void }) {
   const { t } = useTranslation()
-  const up = transfer.direction === 'up'
   const name = transfer.written.slice(transfer.written.lastIndexOf('/') + 1)
-  const Icon = up ? CloudUpload : CloudDownload
+  const Icon = { up: CloudUpload, down: CloudDownload, move: CloudSync }[transfer.direction]
+  // A move says where its copy comes from, as well as where it goes (v0.257).
+  const steps =
+    transfer.moved_from === undefined
+      ? transfer.written
+      : `${transfer.moved_from} → ${transfer.written}`
   return (
     <li className="flex min-w-0 flex-col gap-1 rounded-md border border-line px-2 py-1.5 text-xs">
       <span className="flex min-w-0 items-center gap-2">
         <Icon aria-hidden className="size-3.5 shrink-0 text-faint" />
-        <span className="min-w-0 truncate font-mono" title={transfer.written}>
+        <span className="min-w-0 truncate font-mono" title={steps}>
           {name}
         </span>
         <span className="shrink-0 text-faint">
@@ -340,15 +351,18 @@ function TransferLine({ transfer, onStop }: { transfer: Transfer; onStop: () => 
         <span className="ml-auto shrink-0 font-mono text-faint tabular-nums">
           {formatBytes(transfer.size)}
         </span>
-        <Button
-          size="icon-xs"
-          variant="icon"
-          title={up ? t('cloud.menu.stopUp') : t('cloud.menu.stopDown')}
-          aria-label={up ? t('cloud.menu.stopUp') : t('cloud.menu.stopDown')}
-          onClick={onStop}
-        >
-          <X aria-hidden />
-        </Button>
+        {/* A move under way is a moment's work, and is not stopped. */}
+        {!(transfer.direction === 'move' && transfer.state === 'running') && (
+          <Button
+            size="icon-xs"
+            variant="icon"
+            title={t(STOP[transfer.direction])}
+            aria-label={t(STOP[transfer.direction])}
+            onClick={onStop}
+          >
+            <X aria-hidden />
+          </Button>
+        )}
       </span>
       {transfer.state === 'running' && (
         <Progress
