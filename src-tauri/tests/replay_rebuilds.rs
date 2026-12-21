@@ -1497,6 +1497,7 @@ fn a_media_folder_moved_and_back_rebuilds_its_templates() {
             kind: "song".into(),
             folder: "songs/{title}".into(),
         }],
+        rest: false,
     };
     let shown = kilna_lib::folder::relocate::plan(&source, &profile_id, &request).unwrap();
     kilna_lib::actions::media_folder::move_media_folder(
