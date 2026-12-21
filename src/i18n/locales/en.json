@@ -186,6 +186,7 @@
     "collections": "Collections",
     "notes": "Notes",
     "trash": "Trash",
+    "cloudOutside": "Cloud outside works",
     "soon": "Coming in v{{version}}",
     "journal": "History",
     "styles": "Styles",
@@ -5219,7 +5220,8 @@
       "placeHeld": "The cloud still keeps the copy of a moved file at “{{path}}”. This one goes up once that copy has followed its file.",
       "copyGone": "The cloud holds no copy at “{{path}}” to move. Press “Take what is there” in Settings, under Files, to see what it holds.",
       "notMoved": "The cloud does not list “{{path}}” where the copy was moved to.",
-      "moving": "A move in the cloud is under way and cannot be stopped: it takes a moment."
+      "moving": "A move in the cloud is under way and cannot be stopped: it takes a moment.",
+      "unreadable": "The space could not be read for what its cloud holds. Try again in a moment."
     },
     "storage": {
       "unreadable": "The space could not be read for what its files take. Try again in a moment."
@@ -8563,5 +8565,28 @@
     "nothingWaits": "nothing waits",
     "stalled_one": "cannot carry files, {{count}} waits",
     "stalled_other": "cannot carry files, {{count}} wait"
+  },
+  "cloudOutside": {
+    "hint": "What the cloud holds of the space outside its works' folders: pictures shared by many works, fonts, covers and shorts a tool keeps.",
+    "reading": "Reading the folders…",
+    "readAgain": "Read again",
+    "noCloud": "The space keeps no files in a cloud.",
+    "noneTitle": "Nothing outside the works",
+    "noneBody": "Every file the cloud holds lies in a work's folder and shows in that work's Files tab.",
+    "files_one": "{{count}} file · {{size}}",
+    "files_other": "{{count}} files · {{size}}",
+    "onlyThere_one": "{{count}} only in the cloud",
+    "onlyThere_other": "{{count}} only in the cloud",
+    "downloadAll_one": "Download {{count}}",
+    "downloadAll_other": "Download {{count}}",
+    "downloadFolder_one": "Download {{count}} file of {{folder}}",
+    "downloadFolder_other": "Download {{count}} files of {{folder}}",
+    "downloadNamed": "Download {{name}}",
+    "downloadTitle_one": "Download {{count}} file ({{size}})?",
+    "downloadTitle_other": "Download {{count}} files ({{size}})?",
+    "downloadBody": "Everything under {{folder}} that only the cloud holds comes back to its place under the media folder, one file at a time, and takes that room on the disk.",
+    "askedDown_one": "{{count}} file is coming back from the cloud ({{size}})",
+    "askedDown_other": "{{count}} files are coming back from the cloud ({{size}})",
+    "open": "Outside works"
   }
 }

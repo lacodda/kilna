@@ -706,9 +706,19 @@ file back to where it was. The arrows page on through the folder, the files
 on the disk and in the cloud alike. The download button on the tile, and the
 file's menu, bring it back without opening it.
 
+What the cloud holds outside every work's folder - pictures many works
+share, fonts, the covers and shorts a tool keeps - has a screen of its own
+(v0.262): **Outside works**, under the title bar's cloud and beside
+**Send everything** in Settings. The files stand as the tree of their
+folders, and each folder counts what lies under it and how much of it is
+only in the cloud. Opened, it lists its files with the same marks as a
+work's tiles. **Download** brings back one file, or, after saying how much
+room it takes, everything under a folder that only the cloud holds.
+
 See [ADR 0113](https://github.com/lacodda/kilna/blob/main/docs/adr/0113-a-cloud-is-a-plugin-and-a-file-leaves-the-disk-only-once-it-is-there.md)
 [ADR 0122](https://github.com/lacodda/kilna/blob/main/docs/adr/0122-a-file-only-the-cloud-holds-is-drawn-by-the-picture-its-cloud-keeps.md)
-and [ADR 0156](https://github.com/lacodda/kilna/blob/main/docs/adr/0156-new-files-go-up-by-themselves-and-the-queue-is-on-the-title-bar.md).
+[ADR 0156](https://github.com/lacodda/kilna/blob/main/docs/adr/0156-new-files-go-up-by-themselves-and-the-queue-is-on-the-title-bar.md)
+and [ADR 0157](https://github.com/lacodda/kilna/blob/main/docs/adr/0157-what-the-cloud-holds-outside-the-works-has-a-screen-of-its-own.md).
 
 ### A file moved, followed in the cloud
 

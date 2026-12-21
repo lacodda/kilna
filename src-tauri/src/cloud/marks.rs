@@ -126,3 +126,92 @@ pub fn of_work(
     }
     Ok(cloud)
 }
+
+/// What the cloud holds of a space outside the folders of its works
+/// (v0.262).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct OutsideWorks {
+    /// Whether the space keeps its files in a cloud at all.
+    pub on: bool,
+    /// Whether the space has its media folder on this machine: without one
+    /// no work's folder can be told, and nothing is said to lie outside.
+    pub root: bool,
+    /// Each file as a work's tile marks it, `relative` its steps below the
+    /// media folder; sorted by them.
+    pub marks: Vec<CloudMark>,
+}
+
+/// The files the cloud holds of the space `profile_id` that lie in no
+/// work's folder (v0.262): the space's own folders - pictures shared by
+/// many works, fonts, covers and shorts a tool keeps - which no work's
+/// tiles show. Taking stock records them like any other; until v0.262 no
+/// screen said they were there. Every work's folder is placed to tell
+/// them apart: on a large space, a moment.
+pub fn outside_works(
+    conn: &Connection,
+    config: &ProfileConfig,
+    profile_id: &str,
+    media: &Path,
+) -> Result<OutsideWorks> {
+    let mut outside = OutsideWorks {
+        on: config.files().cloud.place().is_some(),
+        ..OutsideWorks::default()
+    };
+    let Some(root) = folder::root(conn, profile_id)?
+        .map(PathBuf::from)
+        .filter(|root| root.is_dir())
+    else {
+        return Ok(outside);
+    };
+    outside.root = true;
+    // The works' folders as keys, each with the step after it, so that
+    // `audios/a` does not take in `audios/ab`.
+    let mut folders: Vec<String> = Vec::new();
+    for work in crate::work::list(conn, profile_id, &crate::work::WorkFilter::default())? {
+        let placed = folder::place(conn, config, &work)?;
+        if let Some(at) = placed
+            .path
+            .as_deref()
+            .and_then(|path| place_of(&root, "/", Path::new(path)))
+            .filter(|at| !at.key.is_empty())
+        {
+            folders.push(format!("{}/", at.key));
+        }
+    }
+    let hidden = config.files().hidden;
+    let held = crate::as_webp::held::keys_under(conn, profile_id, &root)?;
+    for known in record::all(conn, profile_id)? {
+        if super::copies::is_own(&known.written)
+            || held.contains(&known.key)
+            || folders
+                .iter()
+                .any(|one| known.key.starts_with(one.as_str()))
+            || known
+                .written
+                .split('/')
+                .any(|step| crate::profile::config::is_hidden(step, &hidden))
+        {
+            continue;
+        }
+        let local = local_of(&root, &known.written);
+        let Some(standing) = record::standing(Some(&known), stand_of(&local)) else {
+            continue;
+        };
+        outside.marks.push(CloudMark {
+            path: local.to_string_lossy().into_owned(),
+            relative: known.written.clone(),
+            size: known.size,
+            standing,
+            preview: known
+                .preview
+                .as_deref()
+                .map(|name| preview_path(media, name))
+                .filter(|path| path.is_file())
+                .map(|path| path.to_string_lossy().into_owned()),
+        });
+    }
+    outside
+        .marks
+        .sort_by_cached_key(|mark| mark.relative.to_lowercase());
+    Ok(outside)
+}

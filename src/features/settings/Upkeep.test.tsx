@@ -222,8 +222,26 @@ describe('looking after the space', () => {
       expect(screen.getByText(new RegExp(en.data.copyWhere.both))).toBeVisible()
       expect(screen.getByText(new RegExp(en.data.copyWhere.sending))).toBeVisible()
       expect(screen.getByText(new RegExp(en.data.copyWhere.failed))).toBeVisible()
+      // A share is known for the copy going: the bar says how far.
       expect(screen.getByRole('progressbar')).toBeVisible()
       await waitFor(() => expect(backend.argsOf('space_copies_listed')).toHaveLength(1))
+    })
+
+    it('draws no bar for a copy going whose share nobody knows (v0.262)', async () => {
+      const unknown: SpaceCopies = {
+        ...COPIES,
+        copies: COPIES.copies.map((one) => {
+          const rest = { ...one }
+          delete rest.share
+          return rest
+        }),
+      }
+      backend.answer('space_copies', () => unknown)
+      backend.answer('space_copies_listed', () => unknown)
+      await openData()
+
+      expect(await screen.findByText(new RegExp(en.data.copyWhere.sending))).toBeVisible()
+      expect(screen.queryByRole('progressbar')).toBeNull()
     })
 
     it('brings a copy only the cloud holds back, once it is agreed', async () => {

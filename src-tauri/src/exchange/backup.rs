@@ -216,10 +216,17 @@ fn weight(database: &Path) -> u64 {
         .sum()
 }
 
-/// A moment as a copy's file says it, read from when the file was written:
-/// for a copy whose name holds none.
-fn written_at(path: &Path) -> Option<String> {
-    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+/// A moment as a copy's files say it, read from when they were last
+/// written: for a copy whose name holds none. The newer of the database and
+/// its log (v0.262): in WAL mode the database file changes only at a
+/// checkpoint, so two copies of one space taken 26 minutes apart were once
+/// given the same moment, and a copy's age was counted from the wrong one.
+fn written_at(database: &Path) -> Option<String> {
+    let [log, _] = beside(database);
+    let modified = [database, log.as_path()]
+        .iter()
+        .filter_map(|one| std::fs::metadata(one).ok()?.modified().ok())
+        .max()?;
     let format =
         time::macros::format_description!("[year]-[month]-[day]T[hour]:[minute]:[second]Z");
     time::OffsetDateTime::from(modified).format(&format).ok()
@@ -892,6 +899,36 @@ mod kept_tests {
             kept(dir.path()).unwrap().is_empty(),
             "something was kept aside for a refusal"
         );
+    }
+
+    /// A copy of the folder taken with the space open is dated by its log
+    /// when the log is newer (v0.262): in WAL mode the database file is
+    /// written only at a checkpoint, and two copies 26 minutes apart once
+    /// had the moment of that checkpoint both.
+    #[test]
+    fn a_copy_taken_outside_is_dated_by_the_newer_of_its_database_and_its_log() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join(KEPT_DIR).join("before-channels");
+        std::fs::create_dir_all(&folder).unwrap();
+        let database = folder.join(FOLDER_DATABASE);
+        std::fs::write(&database, b"a database").unwrap();
+        let log = folder.join("kilna.db-wal");
+        std::fs::write(&log, b"its log").unwrap();
+        let at = |file: &Path, moment: time::OffsetDateTime| {
+            std::fs::File::options()
+                .write(true)
+                .open(file)
+                .unwrap()
+                .set_modified(moment.into())
+                .unwrap();
+        };
+        at(&database, time::macros::datetime!(2026-12-15 16:11:59 UTC));
+        at(&log, time::macros::datetime!(2026-12-15 16:38:11 UTC));
+        assert_eq!(kept(dir.path()).unwrap()[0].made_at, "2026-12-15T16:38:11Z");
+
+        // A log older than its database - checkpointed since - says nothing.
+        at(&log, time::macros::datetime!(2026-12-15 15:00:00 UTC));
+        assert_eq!(kept(dir.path()).unwrap()[0].made_at, "2026-12-15T16:11:59Z");
     }
 
     /// Copies taken outside kilna are copies too (v0.222): a database by a

@@ -991,7 +991,7 @@ pub fn free_name(dir: &Path, name: &str) -> PathBuf {
 }
 
 /// Where a work's folder is, and whether it is there.
-fn place(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<WorkFolder> {
+pub(crate) fn place(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<WorkFolder> {
     let work = &with_month(conn, work);
     let Some(root) = root(conn, &work.profile_id)? else {
         return Ok(WorkFolder::stated(FolderState::NoRoot));

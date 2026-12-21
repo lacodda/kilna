@@ -576,6 +576,21 @@ pub fn work_cloud(state: State<'_, AppState>, work_id: String) -> Result<WorkClo
     marks::of_work(&conn, &config, &work, &state.media_dir()?)
 }
 
+/// What the cloud holds of the open space outside its works' folders
+/// (v0.262). Every work's folder is placed: off the main thread, on a
+/// connection of its own.
+#[tauri::command(async)]
+pub fn cloud_outside_works(state: State<'_, AppState>) -> Result<marks::OutsideWorks> {
+    let media = state.media_dir()?;
+    let conn = state
+        .alongside()
+        .open()
+        .ok_or_else(|| Error::refused("cloud.unreadable"))?;
+    let profile_id = active(&conn)?;
+    let config = crate::profile::config_for(&conn, &profile_id)?;
+    marks::outside_works(&conn, &config, &profile_id, &media)
+}
+
 /// The picture a file is kept by once its place is freed, drawn by the
 /// window: the picture itself, or a frame of the video, about 400 px.
 #[derive(Debug, Clone, Deserialize, ts_rs::TS)]

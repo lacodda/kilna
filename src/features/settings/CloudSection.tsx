@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { CloudDownload, CloudUpload } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { CloudDownload, CloudUpload, FolderOpen } from 'lucide-react'
 import { cloudSendEverything, cloudTakeStock } from '@/lib/api/cloud'
 import type { CloudConfig, CopiesConfig, Freed, Stock } from '@/lib/api/types'
 import i18n from '@/i18n'
@@ -41,6 +42,7 @@ export function CloudSection({
   onChange: (cloud: CloudConfig) => void
 }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const storages = useQuery(queries.cloudStorages()).data ?? []
   // What is done goes to the place saved, not the one being typed.
   const saved = useProfile().config.files?.cloud
@@ -150,6 +152,11 @@ export function CloudSection({
             <Button size="sm" disabled={everything.isPending} onClick={() => everything.mutate()}>
               <CloudUpload aria-hidden />
               {t('cloudSettings.everything')}
+            </Button>
+            {/* What taking stock found outside the works' folders (v0.262). */}
+            <Button size="sm" variant="ghost" onClick={() => void navigate('/cloud')}>
+              <FolderOpen aria-hidden />
+              {t('cloudOutside.open')}
             </Button>
           </div>
         ) : (

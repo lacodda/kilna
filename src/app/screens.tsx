@@ -25,6 +25,7 @@ import { Catalogue } from '@/features/catalogue/Catalogue'
 import { CalendarView } from '@/features/calendar/CalendarView'
 import { CanonView } from '@/features/canon/CanonView'
 import { CollectionsView } from '@/features/collections/CollectionsView'
+import { CloudOutsideView } from '@/features/cloud/CloudOutsideView'
 import { CommentsView } from '@/features/comments/CommentsView'
 import { DashboardView } from '@/features/dashboard/DashboardView'
 import { JournalView } from '@/features/journal/JournalView'
@@ -229,6 +230,14 @@ export const SCREENS: readonly ScreenSpec[] = [
     rail: { group: 'library', icon: Trash2 },
     jump: 't',
     render: () => <TrashView />,
+  },
+  {
+    // What the cloud holds outside the works' folders (v0.262): reached
+    // from the title bar's cloud and from Settings - Files, not the rail.
+    key: 'cloud',
+    path: '/cloud',
+    nav: 'nav.cloudOutside',
+    render: () => <CloudOutsideView />,
   },
   {
     // The living inventory of the design system, in development builds.

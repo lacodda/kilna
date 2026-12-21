@@ -138,15 +138,19 @@ export function KeptBackups() {
                   {t(BACKUP_KIND_KEYS[copy.kind])} · {formatBytes(copy.bytes)}
                   {clouded && <> · {whereCopy(copy, t)}</>}
                 </span>
+                {/* Under the line, across it, and only when the plugin says
+                    how far: beside the words it cut them short, and a bar
+                    that never moves says less than "going to the cloud"
+                    already does (v0.262). */}
+                {copy.going === 'sending' && copy.share !== undefined && (
+                  <Progress
+                    size="sm"
+                    className="mt-1"
+                    label={t('data.copySending', { when: formatStamp(copy.madeAt) })}
+                    value={copy.share * 100}
+                  />
+                )}
               </span>
-              {copy.going === 'sending' && (
-                <Progress
-                  size="sm"
-                  className="w-20"
-                  label={t('data.copySending', { when: formatStamp(copy.madeAt) })}
-                  value={copy.share === undefined ? null : copy.share * 100}
-                />
-              )}
               <Button
                 size="sm"
                 aria-label={t('data.restoreNamed', { when: formatStamp(copy.madeAt) })}

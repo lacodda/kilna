@@ -4,6 +4,7 @@ import type {
   CloudSend,
   CloudStatus,
   FileStorage,
+  OutsideWorks,
   Stock,
   StorageOffer,
   Transfer,
@@ -34,6 +35,9 @@ export interface CloudProgress {
 export const cloudStorages = () => invoke<StorageOffer[]>('cloud_storages')
 /** How the files the cloud holds under a work's folder stand. */
 export const workCloud = (workId: string) => invoke<WorkCloud>('work_cloud', { workId })
+/** What the cloud holds of the open space outside its works' folders
+ *  (v0.262): every work's folder is placed to tell them, a moment. */
+export const cloudOutsideWorks = () => invoke<OutsideWorks>('cloud_outside_works')
 /** Send files up - kept here, or their places freed once they are there. */
 export const cloudSend = (request: CloudSend) => invoke<CloudAsked>('cloud_send', { request })
 /** Bring files back from the cloud to their places. */

@@ -157,6 +157,9 @@ export const keys = {
   folderFor: (workId: string) => ['assets', 'folder', workId] as const,
   /** Under the work's folder: a file freed or brought back changes both. */
   workCloud: (workId: string) => ['assets', 'folder', workId, 'cloud'] as const,
+  /** What the cloud holds outside the works' folders (v0.262): under the
+   *  assets, so a transfer ending reads it again while it is shown. */
+  cloudOutside: ['assets', 'cloudOutside'] as const,
   /** What waits to go to the cloud or come back, in the open space. */
   cloudTransfers: ['cloudTransfers'] as const,
   /** The same, counted, for the title bar (v0.261): under the queue's key,

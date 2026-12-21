@@ -13,11 +13,6 @@ import {
   CircleCheck,
   Clapperboard,
   Cloud,
-  CloudCheck,
-  CloudDownload,
-  CloudExclamationPoint,
-  CloudSync,
-  CloudUpload,
   File,
   FileX,
   Film,
@@ -38,7 +33,6 @@ import type {
 } from '@/lib/fileList'
 import { thumbSrc } from '@/lib/api/assets'
 import { isGhost, mayHavePicture, watchForPicture } from '@/lib/cloud'
-import { humanError } from '@/lib/errors'
 import { formatBytes, formatMoment } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -56,6 +50,7 @@ import type { Sort } from '@/components/ui/table-sort'
 import { TileButton } from '@/components/ui/tile-button'
 import { MediaPreview } from '@/components/MediaPreview'
 import { RowContextMenu, type RowAction } from '@/components/RowMenu'
+import { CloudMark } from '@/features/cloud/CloudMark'
 import { FOLDER_DROP, useCarry } from '@/features/work/coverCarry'
 
 interface Props {
@@ -899,79 +894,7 @@ function Places({ entry }: { entry: FileEntry }) {
   )
 }
 
-/**
- * How a file stands with the space's cloud (v0.193), as a mark on it: on
- * its way up or back and how far, failed to go and why, up, changed since
- * it went, or only there. Nothing for a file the cloud has never held.
- */
+/** How a file stands with the space's cloud, as a mark on its tile. */
 function CloudBadge({ entry }: { entry: FileEntry }) {
-  const { t } = useTranslation()
-  const transfer = entry.transfer
-  const mark = ((): { Icon: typeof File; said: string; tone: string; share?: number } | null => {
-    if (transfer?.direction === 'move') {
-      // The file is here and the cloud holds it; only its copy there is on
-      // its way to the same steps (v0.257).
-      if (transfer.state === 'failed') {
-        return {
-          Icon: CloudExclamationPoint,
-          said: t('cloud.mark.failedMove', { reason: humanError(transfer.error) }),
-          tone: 'text-bad',
-        }
-      }
-      const running = transfer.state === 'running'
-      return {
-        Icon: CloudSync,
-        said: running ? t('cloud.mark.goingMove') : t('cloud.mark.waitingMove'),
-        tone: running ? 'text-accent' : 'text-dim',
-      }
-    }
-    if (transfer !== undefined) {
-      const up = transfer.direction === 'up'
-      if (transfer.state === 'failed') {
-        return {
-          Icon: CloudExclamationPoint,
-          said: t(up ? 'cloud.mark.failedUp' : 'cloud.mark.failedDown', {
-            reason: humanError(transfer.error),
-          }),
-          tone: 'text-bad',
-        }
-      }
-      const running = transfer.state === 'running'
-      return {
-        Icon: up ? CloudUpload : CloudDownload,
-        said: running
-          ? t(up ? 'cloud.mark.goingUp' : 'cloud.mark.comingDown')
-          : t(up ? 'cloud.mark.waitingUp' : 'cloud.mark.waitingDown'),
-        tone: running ? 'text-accent' : 'text-dim',
-        share: running ? transfer.share : undefined,
-      }
-    }
-    if (entry.cloud === 'up')
-      return { Icon: CloudCheck, said: t('cloud.mark.up'), tone: 'text-good' }
-    if (entry.cloud === 'changed') {
-      return { Icon: CloudSync, said: t('cloud.mark.changed'), tone: 'text-warn' }
-    }
-    if (entry.cloud === 'onlyThere') {
-      return { Icon: Cloud, said: t('cloud.mark.onlyThere'), tone: 'text-dim' }
-    }
-    return null
-  })()
-  if (mark === null) return null
-  const { Icon, said, tone, share } = mark
-  return (
-    <span
-      role="img"
-      aria-label={said}
-      title={said}
-      className={cn(
-        'flex h-5 shrink-0 items-center gap-0.5 rounded-sm bg-raise/90 px-1 shadow-lift',
-        tone,
-      )}
-    >
-      <Icon aria-hidden className="size-3.5" />
-      {share !== undefined && (
-        <span className="font-mono text-2xs tabular-nums">{Math.round(share * 100)}%</span>
-      )}
-    </span>
-  )
+  return <CloudMark standing={entry.cloud} transfer={entry.transfer} />
 }

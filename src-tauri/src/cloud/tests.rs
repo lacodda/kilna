@@ -795,3 +795,73 @@ fn a_failure_no_file_could_pass_stalls_the_queue_instead_of_failing_the_file() {
         "after its rest it tries again"
     );
 }
+
+/// The cloud's files no work's folder holds are told on a screen of their
+/// own (v0.262): a library shared by many works, a cover a tool keeps -
+/// and not a work's own files, kilna's corner, or a file the space hides.
+#[test]
+fn what_the_cloud_holds_outside_the_works_is_told_apart() {
+    let place = place();
+    let mut config = crate::profile::config_for(&place.conn, &place.profile_id).unwrap();
+    for kind in &mut config.work_kinds {
+        if kind.key == "song" {
+            kind.folder = Some("{title}".into());
+        }
+    }
+    config.files = Some({
+        let mut files = config.files();
+        files.hidden = vec!["Thumbs.db".into()];
+        files
+    });
+    crate::profile::update_config(&place.conn, &place.profile_id, &config).unwrap();
+    crate::fixtures::song(&place.conn, &place.profile_id, "Harbour");
+    // A second work whose name starts as the first's: its folder is not
+    // the first one's.
+    place.lay("Harbour lights/loop.wav", b"loop");
+    place.lay("_shared/fonts/Serif.otf", b"a font");
+    for (written, here) in [
+        ("Harbour/mix.wav", true),
+        ("Harbour lights/loop.wav", true),
+        ("_shared/fonts/Serif.otf", true),
+        ("_shared/characters/Onety.png", false),
+        ("_shared/Thumbs.db", false),
+        (".kilna/copies/daily.db.zst", false),
+    ] {
+        record::found(
+            &place.conn,
+            &place.profile_id,
+            &Placed {
+                key: key_of(written),
+                written: written.into(),
+                remote: format!("/Channels/Dawn Chorus/{written}"),
+            },
+            6,
+            here,
+            AT,
+        )
+        .unwrap();
+    }
+    if !place.root.join("Harbour").is_dir() {
+        std::fs::create_dir_all(place.root.join("Harbour")).unwrap();
+    }
+    std::fs::write(place.root.join("Harbour").join("mix.wav"), b"a mix!").unwrap();
+    let config = crate::profile::config_for(&place.conn, &place.profile_id).unwrap();
+
+    let outside =
+        marks::outside_works(&place.conn, &config, &place.profile_id, place.bin.path()).unwrap();
+
+    assert!(outside.root);
+    let told: Vec<(&str, Standing)> = outside
+        .marks
+        .iter()
+        .map(|mark| (mark.relative.as_str(), mark.standing))
+        .collect();
+    assert_eq!(
+        told,
+        [
+            ("_shared/characters/Onety.png", Standing::OnlyThere),
+            ("_shared/fonts/Serif.otf", Standing::Up),
+            ("Harbour lights/loop.wav", Standing::Changed),
+        ]
+    );
+}

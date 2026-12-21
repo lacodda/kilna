@@ -126,11 +126,22 @@ export function CloudIndicator() {
         >
           <CloudQueue listed={8} />
         </ScrollArea>
-        <footer className="border-t border-line p-2">
+        <footer className="flex gap-1 border-t border-line p-2">
           <Button
             variant="ghost"
             size="sm"
-            className="w-full"
+            className="flex-1"
+            onClick={() => {
+              setOpen(false)
+              void navigate('/cloud')
+            }}
+          >
+            {t('cloudOutside.open')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="flex-1"
             onClick={() => {
               setOpen(false)
               void navigate('/settings/files')

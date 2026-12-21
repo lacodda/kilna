@@ -703,6 +703,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::cloud::cloud_pause,
             commands::cloud::cloud_cancel_all,
             commands::cloud::cloud_try_now,
+            commands::cloud::cloud_outside_works,
             commands::cloud_pictures::cloud_pictures_first,
             commands::cloud_pictures::cloud_picture,
             commands::folders::work_folder,

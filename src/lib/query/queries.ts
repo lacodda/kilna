@@ -5,6 +5,7 @@ import i18n from '@/i18n'
 import { whatWorked } from '@/lib/api/analytics'
 import { listReleaseAssets, listWorkAssets, listCovers } from '@/lib/api/assets'
 import {
+  cloudOutsideWorks,
   cloudPicture,
   cloudStorages,
   cloudTransfers,
@@ -279,6 +280,12 @@ export const queries = {
       refetchOnWindowFocus: 'always',
     }),
   cloudTransfers: () => queryOptions({ queryKey: keys.cloudTransfers, queryFn: cloudTransfers }),
+  cloudOutside: () =>
+    queryOptions({
+      queryKey: keys.cloudOutside,
+      queryFn: cloudOutsideWorks,
+      refetchOnWindowFocus: false,
+    }),
   cloudStatus: () => queryOptions({ queryKey: keys.cloudStatus, queryFn: cloudStatus }),
   /** The large picture of a file only the cloud holds (v0.221): asked of
       the cloud once, and kept - the file there is the same until the cloud
