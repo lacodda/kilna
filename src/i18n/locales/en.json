@@ -3407,7 +3407,7 @@
       "markWithoutFile": "The mark {{code}} has no file to lay over the picture; attach one to it in the channel's card.",
       "slotEmpty": "Nothing fills {{slot}}: its phrase drops out of the prompt.",
       "detailNeedsTranslation": "The detail «{{name}}» has no English for a generator, so the prompt leaves it out. Write its template in the channel’s card.",
-      "typographyWithoutTitle": "A lettering is chosen and the cover has no title: there is nothing to letter, and the prompt leaves it out.",
+      "typographyWithoutTitle": "A lettering or a treatment is chosen and the cover has no title: there is nothing to letter, and the prompt leaves them out.",
       "titleOnMark": "The title and the channel’s mark are both in the lower left corner. Move one of them.",
       "heroOnTitle": "“{{title}}” stands where the title goes. Move them to another third, or move the title.",
       "noRoomBeside": "“{{title}}” fills the frame, and the other heroes have nowhere to stand. Pick a frame where the first is smaller, or take the others off.",
@@ -3611,6 +3611,9 @@
       "followSource": "As the song is called",
       "placeNeedsFrame": "Pick a frame to say where the title goes."
     },
+    "treatment": {
+      "title": "Title treatment"
+    },
     "dressing": {
       "title": "Dressing",
       "hint": "slots: this cover's captions, then the channel's",
@@ -3773,6 +3776,7 @@
     "placeName": {
       "style": "style",
       "typography": "lettering",
+      "treatment": "title treatment",
       "dressing": "dressing",
       "background": "ground",
       "motion": "movement",
@@ -5325,6 +5329,7 @@
       "subject": "subject",
       "title_colour": "title colour",
       "trial": "trial",
+      "treatment": "treatment",
       "typography": "lettering",
       "verdict": "verdict"
     },
@@ -6327,6 +6332,7 @@
       "idea": "an idea with no words",
       "style": "the style",
       "typography": "the lettering",
+      "treatment": "the title treatment",
       "dressing": "the dressing",
       "background": "the ground",
       "hero": "the hero",

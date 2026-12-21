@@ -687,6 +687,13 @@ fn resolve(
     } else {
         None
     };
+    // A treatment works a title's letters (v0.256): with no title there are
+    // none, as with a lettering.
+    let treatment = if lettering && !title.trim().is_empty() {
+        brick(cover.bricks.treatment.as_deref(), "treatment")?
+    } else {
+        None
+    };
     let dressing = if lettering {
         brick(cover.bricks.dressing.as_deref(), "dressing")?
     } else {
@@ -707,8 +714,8 @@ fn resolve(
     // One rule for every chosen brick (v0.134): read in their order against
     // the picture's tags; a brick left out stays in the cover and is said.
     let mut tags = picture_tags(cover, target, &title);
-    let (mut style, mut background, mut typography, mut dressing) =
-        (style, background, typography, dressing);
+    let (mut style, mut background, mut typography, mut treatment, mut dressing) =
+        (style, background, typography, treatment, dressing);
     {
         let mut chosen: Vec<(&str, &StyleBrick)> = Vec::new();
         for (place, found) in [
@@ -722,6 +729,7 @@ fn resolve(
         chosen.extend(layers.iter().map(|(place, found)| (*place, found)));
         for (place, found) in [
             ("typography", typography.as_ref()),
+            ("treatment", treatment.as_ref()),
             ("dressing", dressing.as_ref()),
         ] {
             if let Some(found) = found {
@@ -741,6 +749,7 @@ fn resolve(
                 "style" => style = None,
                 "background" => background = None,
                 "typography" => typography = None,
+                "treatment" => treatment = None,
                 "dressing" => dressing = None,
                 layer => layers.retain(|(one, _)| *one != layer),
             }
@@ -856,7 +865,10 @@ fn resolve(
             details.push(detail.template);
         }
     }
-    if lettering && title.trim().is_empty() && cover.bricks.typography.is_some() {
+    if lettering
+        && title.trim().is_empty()
+        && (cover.bricks.typography.is_some() || cover.bricks.treatment.is_some())
+    {
         problems.push(Problem::TypographyWithoutTitle);
     }
     if lettering
@@ -909,6 +921,9 @@ fn resolve(
         title_rules: rules,
         style: style.as_ref().and_then(|brick| brick.description.clone()),
         typography: typography
+            .as_ref()
+            .and_then(|brick| brick.description.clone()),
+        treatment: treatment
             .as_ref()
             .and_then(|brick| brick.description.clone()),
         dressing: dressing
@@ -1005,12 +1020,17 @@ fn card_bans(
     Ok(out)
 }
 
-/// The slots the chosen lettering and dressing ask the cover for.
+/// The slots the chosen lettering, its treatment and the dressing ask the
+/// cover for.
 fn slots_of(parts: &Ingredients) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for text in [parts.typography.as_deref(), parts.dressing.as_deref()]
-        .into_iter()
-        .flatten()
+    for text in [
+        parts.typography.as_deref(),
+        parts.treatment.as_deref(),
+        parts.dressing.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
     {
         for slot in crate::style_set::slots(text) {
             if !OWN_SLOTS.contains(&slot.as_str()) && !out.contains(&slot) {
@@ -1025,9 +1045,13 @@ fn slots_of(parts: &Ingredients) -> Vec<String> {
 /// brackets: only those are a problem when empty.
 fn required_slots_of(parts: &Ingredients) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for text in [parts.typography.as_deref(), parts.dressing.as_deref()]
-        .into_iter()
-        .flatten()
+    for text in [
+        parts.typography.as_deref(),
+        parts.treatment.as_deref(),
+        parts.dressing.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
     {
         for slot in crate::style_set::required_slots(text) {
             if !OWN_SLOTS.contains(&slot.as_str()) && !out.contains(&slot) {

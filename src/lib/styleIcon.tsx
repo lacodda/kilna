@@ -1,5 +1,6 @@
 import {
   AudioWaveform,
+  Brush,
   Camera,
   Cloud,
   Disc3,
@@ -57,6 +58,8 @@ const STYLE_ICONS: Record<string, LucideIcon> = {
   tag: Tag,
   square: Square,
   droplet: Droplet,
+  // A title's treatment (v0.256).
+  brush: Brush,
   // The types of sound (v0.94).
   disc: Disc3,
   mic: MicVocal,

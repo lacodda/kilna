@@ -50,6 +50,8 @@ pub struct Ingredients {
     /// The descriptions of the chosen bricks, slots not yet filled.
     pub style: Option<String>,
     pub typography: Option<String>,
+    /// How the title's letters are worked over the lettering (v0.256).
+    pub treatment: Option<String>,
     pub dressing: Option<String>,
     pub background: Option<String>,
     /// What the background is called, for a picture that takes it as its
@@ -431,12 +433,12 @@ fn lettering_paragraph(
                 )
             })
             .unwrap_or_default();
-        // The colour is said once: by the lettering, where it has a place
-        // for it, else here.
-        let inked = parts
-            .typography
-            .as_deref()
-            .is_some_and(|text| style_set::slots(text).iter().any(|slot| slot == "ink"));
+        // The colour is said once: by the lettering or its treatment,
+        // where one has a place for it, else here.
+        let inked = [parts.typography.as_deref(), parts.treatment.as_deref()]
+            .into_iter()
+            .flatten()
+            .any(|text| style_set::slots(text).iter().any(|slot| slot == "ink"));
         let colour = if inked {
             String::new()
         } else {
@@ -454,6 +456,11 @@ fn lettering_paragraph(
     }
     if let Some(typography) = parts.typography.as_deref() {
         words.push(fill(typography));
+    }
+    // The treatment after the face it works: "TYPOGRAPHY: tall capitals.
+    // TITLE TREATMENT: cut from worn metal…" (v0.256).
+    if let Some(treatment) = parts.treatment.as_deref() {
+        words.push(fill(treatment));
     }
     if let Some(dressing) = parts.dressing.as_deref() {
         words.push(fill(dressing));
@@ -1210,6 +1217,46 @@ mod tests {
         let flat = build(&cover, Target::Cover, wide(), &with_ground).picture;
         assert!(flat.contains("BACKGROUND: perfectly flat solid ink black, no scenery."));
         assert!(!flat.contains("PALETTE"));
+    }
+
+    /// A treatment works the letters the lettering draws (v0.256): said after
+    /// it, in the picture or in the title's own prompt when it goes apart;
+    /// its `{ink}` says the colour as a lettering's does, so the title's
+    /// sentence does not say it again; with no title it has no letters.
+    #[test]
+    fn a_treatment_follows_the_lettering_wherever_the_title_is_said() {
+        let treated = Ingredients {
+            typography: Some("TYPOGRAPHY: thin grotesque capitals.".into()),
+            treatment: Some("TITLE TREATMENT: cut from worn metal[, lit in {ink}].".into()),
+            background_colour: Some("#0E0D10".into()),
+            ..parts()
+        };
+        let mut cover = built();
+        let picture = build(&cover, Target::Cover, wide(), &treated).picture;
+        assert!(
+            picture.contains(
+                "TYPOGRAPHY: thin grotesque capitals. TITLE TREATMENT: cut from worn metal, lit in off-white."
+            ),
+            "{picture}"
+        );
+        assert!(picture.contains("spelled exactly, set as"), "{picture}");
+
+        cover.lettering.apart = true;
+        let prompts = build(&cover, Target::Cover, wide(), &treated);
+        assert!(
+            !prompts.picture.contains("TITLE TREATMENT"),
+            "{}",
+            prompts.picture
+        );
+        let typography = prompts.typography.unwrap();
+        assert!(
+            typography.contains("TITLE TREATMENT: cut from worn metal, lit in off-white."),
+            "{typography}"
+        );
+
+        // A frame carries no title, and so no treatment.
+        let frame = build(&built(), Target::Frame, wide(), &treated).picture;
+        assert!(!frame.contains("TITLE TREATMENT"), "{frame}");
     }
 
     /// The title's colour is said once (v0.173): through the lettering's

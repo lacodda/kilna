@@ -24,6 +24,13 @@ const PACKAGE: StylesPackage = {
       contract: { needs: ['subject:person', 'crop:min:waist'] },
     },
     { id: IDS.brick, description: 'Low sun, teal against amber.', was: 'Dusk over water' },
+    {
+      type: 'treatment',
+      name: 'Chalk',
+      description: 'TITLE TREATMENT: the letters drawn in dusty chalk on slate.',
+      colours: ['#2B2F2E'],
+      sample: 'color: #F4F1EA; letter-spacing: .1em',
+    },
   ],
 }
 
@@ -78,8 +85,14 @@ describe('styles proposed in a chat', () => {
     expect(within(card).getByText(en.assistant.proposedStyles)).toBeInTheDocument()
     expect(within(card).getByText('subject:person · crop:min:waist')).toBeInTheDocument()
     expect(within(card).getByText(en.styles.rewrite)).toBeInTheDocument()
+    // A treatment shows the look it will be drawn with once kept (v0.256);
+    // a style with no sample shows none.
+    const samples = within(card).getAllByText(en.styles.sampleWord)
+    expect(samples).toHaveLength(1)
+    expect(samples[0]!.style.letterSpacing).toBe('0.1em')
 
     fireEvent.click(within(card).getByRole('checkbox', { name: 'Keep “Dusk over water”' }))
+    fireEvent.click(within(card).getByRole('checkbox', { name: 'Keep “Chalk”' }))
     await act(async () => fireEvent.click(within(card).getByRole('button', { name: 'Keep 1' })))
     await settled(client)
     expect(backend.argsOf('apply_proposal')).toEqual([

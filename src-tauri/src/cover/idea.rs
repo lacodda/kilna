@@ -1222,6 +1222,7 @@ pub fn read(
         for (key, form) in [
             ("style", StyleForm::Picture),
             ("typography", StyleForm::Lettering),
+            ("treatment", StyleForm::Treatment),
             ("dressing", StyleForm::Dressing),
             ("background", StyleForm::Colour),
         ] {
@@ -1242,6 +1243,7 @@ pub fn read(
             let place = match form {
                 StyleForm::Picture => &mut concept.bricks.style,
                 StyleForm::Lettering => &mut concept.bricks.typography,
+                StyleForm::Treatment => &mut concept.bricks.treatment,
                 StyleForm::Dressing => &mut concept.bricks.dressing,
                 StyleForm::Colour => {
                     concept.bricks.background = Some(Background::Brick(brick.id.clone()));
@@ -1774,6 +1776,11 @@ pub fn choices(conn: &Connection, work: &Work) -> Result<Vec<Choices>> {
             "Lettering (`typography`)",
         ),
         (
+            "treatment",
+            StyleForm::Treatment,
+            "Treatments of the title's letters (`treatment`) - worked over whichever lettering: what the letters are made of, an outline, drips, depth; leave it out for plain letters",
+        ),
+        (
             "dressing",
             StyleForm::Dressing,
             "Dressing of small captions around the title (`dressing`) - its {slots} are filled from `captions`",
@@ -1960,7 +1967,7 @@ pub fn instruction(request: &IdeaRequest) -> String {
     format!(
         "\n\nEnd your answer with one fenced ```json block holding exactly {total} idea{plural}:\n\n\
 ```json\n\
-{{\"ideas\": [\n  {{\n    \"source\": \"ai\",\n    \"angle\": \"what sets this one apart, a few words\",\n    \"headline\": \"what the card is called\",\n    \"idea\": \"what the cover says, one or two sentences in the language of the work\",\n    \"scene\": \"what the picture shows, in English, for the generator: the hero, what they do, the objects around\",\n    \"avoid\": \"what this scene must keep out beyond the channel's bans, in English, or leave it out\",\n    \"hero\":\"a card id from the heroes, or leave it out\",\n    \"layout\": \"one of the layouts\",\n    \"size\": \"optional, moves the layout's frame; so do column, row, crop and place\",\n    \"subject\": \"person, object or none - leave it out with a hero\",\n    \"style\": \"a style id\",\n    \"layers\": {{\"lighting\": \"a brick id of a layer, by its name - so do composition, environment, look, pose, angle, layering, optics and grading\"}},\n    \"typography\": \"a lettering id\",\n    \"title_colour\": \"contrast, harmonious, or #RRGGBB\",\n    \"dressing\": \"a dressing id\",\n    \"background\": \"a ground id, or #RRGGBB\",\n    \"ground\": \"palette or flat\",\n    \"accent\": \"an accent id, or #RRGGBB\",\n    \"disc\": false,\n    \"mark\": \"a variant id of the mark\",\n    \"captions\": {{\"slot\": [\"a line\"]}}\n  }}\n]}}\n```\n\n\
+{{\"ideas\": [\n  {{\n    \"source\": \"ai\",\n    \"angle\": \"what sets this one apart, a few words\",\n    \"headline\": \"what the card is called\",\n    \"idea\": \"what the cover says, one or two sentences in the language of the work\",\n    \"scene\": \"what the picture shows, in English, for the generator: the hero, what they do, the objects around\",\n    \"avoid\": \"what this scene must keep out beyond the channel's bans, in English, or leave it out\",\n    \"hero\":\"a card id from the heroes, or leave it out\",\n    \"layout\": \"one of the layouts\",\n    \"size\": \"optional, moves the layout's frame; so do column, row, crop and place\",\n    \"subject\": \"person, object or none - leave it out with a hero\",\n    \"style\": \"a style id\",\n    \"layers\": {{\"lighting\": \"a brick id of a layer, by its name - so do composition, environment, look, pose, angle, layering, optics and grading\"}},\n    \"typography\": \"a lettering id\",\n    \"treatment\": \"a treatment id of the title's letters, or leave it out\",\n    \"title_colour\": \"contrast, harmonious, or #RRGGBB\",\n    \"dressing\": \"a dressing id\",\n    \"background\": \"a ground id, or #RRGGBB\",\n    \"ground\": \"palette or flat\",\n    \"accent\": \"an accent id, or #RRGGBB\",\n    \"disc\": false,\n    \"mark\": \"a variant id of the mark\",\n    \"captions\": {{\"slot\": [\"a line\"]}}\n  }}\n]}}\n```\n\n\
 - Use the ids from the lists exactly; a name that is not in a list is left out of the idea.\n\
 - `idea` and `scene` are required; every other key may be left out.{refined}",
         plural = if total == 1 { "" } else { "s" },
@@ -2276,6 +2283,49 @@ mod tests {
                 (2, "idea"),
                 (3, "layout"),
             ]
+        );
+    }
+
+    /// An idea names a treatment of the title's letters by its own form
+    /// (v0.256): one of the set lands beside the lettering, and a lettering
+    /// named as a treatment is not one - left out and said, as a name the
+    /// workspace does not hold. The choices list the treatments.
+    #[test]
+    fn an_idea_names_a_treatment_of_its_own_form() {
+        let (conn, profile_id) = studio();
+        let config = crate::profile::config_for(&conn, &profile_id).unwrap();
+        let treatment = set_brick(&conn, &profile_id, "treatment");
+        let lettering = set_brick(&conn, &profile_id, "typography");
+
+        let raw = serde_json::json!({ "ideas": [
+            {
+                "idea": "a keeper's last night",
+                "typography": lettering.id,
+                "treatment": treatment.name,
+            },
+            { "idea": "a second", "treatment": lettering.id },
+        ]});
+        let read = read(&conn, &profile_id, &config, &raw, None).unwrap();
+        let first = &read.ideas[0].concept.bricks;
+        assert_eq!(first.typography.as_deref(), Some(lettering.id.as_str()));
+        assert_eq!(first.treatment.as_deref(), Some(treatment.id.as_str()));
+        assert_eq!(read.ideas[1].concept.bricks.treatment, None);
+        let said: Vec<(usize, &str)> = read
+            .dropped
+            .iter()
+            .map(|dropped| (dropped.idea, dropped.part.as_str()))
+            .collect();
+        assert_eq!(said, [(2, "treatment")]);
+
+        let audio = fixtures::work(&conn, &profile_id, "audio", "Harbour lights — audio");
+        let sheet = choices_sheet(&conn, &audio).unwrap();
+        assert!(
+            sheet.contains("Treatments of the title's letters (`treatment`)"),
+            "{sheet}"
+        );
+        assert!(
+            sheet.contains(&format!("- `{}` {}", treatment.id, treatment.name)),
+            "{sheet}"
         );
     }
 

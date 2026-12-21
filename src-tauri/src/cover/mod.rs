@@ -178,6 +178,13 @@ pub struct Bricks {
     pub style: Option<String>,
     /// How the title is lettered: a brick of a lettering type.
     pub typography: Option<String>,
+    /// How the title's letters are worked over their lettering - a
+    /// material, an outline, drips, depth (v0.256): a brick of a treatment
+    /// type. Left out of a cover that has none, so one stored before it
+    /// reads and writes the same.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub treatment: Option<String>,
     /// The small captions around the title: a brick of a dressing type.
     pub dressing: Option<String>,
     /// The ground: a brick of a colour type, or a colour no brick holds
@@ -229,6 +236,7 @@ impl Bricks {
         Bricks {
             style: self.style.or_else(|| base.style.clone()),
             typography: self.typography.or_else(|| base.typography.clone()),
+            treatment: self.treatment.or_else(|| base.treatment.clone()),
             dressing: self.dressing.or_else(|| base.dressing.clone()),
             background: self.background.or_else(|| base.background.clone()),
             composition: self.composition.or_else(|| base.composition.clone()),
@@ -267,6 +275,7 @@ impl Bricks {
         [
             self.style.as_deref(),
             self.typography.as_deref(),
+            self.treatment.as_deref(),
             self.dressing.as_deref(),
             self.background_brick(),
         ]
@@ -283,6 +292,7 @@ impl Bricks {
         let mut one = |id: &Option<String>| id.as_deref().and_then(&mut to);
         let style = one(&self.style);
         let typography = one(&self.typography);
+        let treatment = one(&self.treatment);
         let dressing = one(&self.dressing);
         let composition = one(&self.composition);
         let look = one(&self.look);
@@ -300,6 +310,7 @@ impl Bricks {
         Bricks {
             style,
             typography,
+            treatment,
             dressing,
             background,
             composition,
@@ -335,6 +346,7 @@ impl Bricks {
         [
             (self.style.as_deref(), StyleForm::Picture),
             (self.typography.as_deref(), StyleForm::Lettering),
+            (self.treatment.as_deref(), StyleForm::Treatment),
             (self.dressing.as_deref(), StyleForm::Dressing),
             (self.background_brick(), StyleForm::Colour),
         ]

@@ -1512,6 +1512,21 @@ mod tests {
                     );
                 }
                 match style.form {
+                    // A treatment is shown as a lettering is (v0.256), and
+                    // says what it is: words a generator reads apart from
+                    // the face they work.
+                    StyleForm::Treatment => {
+                        assert!(entry.sample.is_some(), "{at} has no sample to show");
+                        assert_eq!(
+                            entry.colours.len(),
+                            1,
+                            "{at} names the ground of its sample"
+                        );
+                        assert!(
+                            entry.description.starts_with("TITLE TREATMENT:"),
+                            "{at} does not say it is a treatment of the title"
+                        );
+                    }
                     StyleForm::Lettering => {
                         assert!(entry.sample.is_some(), "{at} has no sample to show");
                         assert_eq!(

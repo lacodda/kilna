@@ -65,6 +65,13 @@ A type decides what its styles are made of, and so what their card shows:
 - **Lettering** - typography. The card draws a live sample of the typeface.
   The sample is for the eye only: on a picture the lettering is drawn by the
   generator from the description.
+- **A treatment of the title** (v0.256) - how the letters are worked,
+  whatever their typeface: what they are made of, an outline set off from
+  them, paint running down, depth and light, what lies under the words. Its
+  description begins *TITLE TREATMENT:*, and its card draws a sample as a
+  lettering's does - the CSS of an effect, an offset shadow or a glow, on a
+  ground of its own. A cover takes one beside its lettering, so any face can
+  be worked any way: brush capitals with drips, a serif cut from metal.
 - **A dressing** - the small furniture around a title: labels, numbers,
   stamps, stickers. Its description names captions as slots - `{brand}`,
   `{micro}`, `{micro.0}` for the first of several - and the editor says which

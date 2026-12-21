@@ -541,6 +541,40 @@ fn pictures() -> BTreeMap<&'static str, (Cover, Target, &'static str, Ingredient
         ),
     );
 
+    // 16. A treatment of the title's letters over the lettering (v0.256):
+    // the face first, then how its letters are worked, the accent filled
+    // into the treatment's offer.
+    all.insert(
+        "16-cover-title-treatment",
+        (
+            Cover {
+                scene: "a lighthouse keeper climbs the stairs with a lamp".into(),
+                heroes: vec![Hero {
+                    card: "card".into(),
+                    references: false,
+                    spot: None,
+                }],
+                framing: Some(Layout::EmblemRight.defaults()),
+                accent: pink(),
+                ..Cover::default()
+            },
+            Target::Cover,
+            "16:9",
+            Ingredients {
+                subject: Subject::Person,
+                heroes: vec![HeroText {
+                    description: Some("an old keeper with a white beard".into()),
+                    references: false,
+                    spot: None,
+                }],
+                treatment: Some(
+                    "TITLE TREATMENT: the letters are thick, fast brush strokes, each traced twice by outlines set a little down and to the right[ - in {accent} and a deeper shade of it]; wet paint runs down from the strokes in thin drips.".into(),
+                ),
+                ..channel()
+            },
+        ),
+    );
+
     all
 }
 
@@ -619,7 +653,7 @@ fn every_prompt_reads_as_it_was_agreed_to() {
     let dir = golden_dir();
     let bless = std::env::var_os("KILNA_BLESS").is_some();
     let pictures = pictures();
-    assert_eq!(pictures.len(), 15);
+    assert_eq!(pictures.len(), 16);
 
     if bless {
         let _ = std::fs::remove_dir_all(&dir);

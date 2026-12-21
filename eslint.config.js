@@ -33,6 +33,7 @@ export default tseslint.config(
       'src/lib/styleDraft.test.ts',
       'src/features/styles/StylesView.test.tsx',
       'src/features/styles/PacksDialog.test.tsx',
+      'src/features/assistant/ProposedStyles.test.tsx',
       'src/features/work/tabs/cover/CoverTab.test.tsx',
       'src/features/work/tabs/frame/FrameTab.test.tsx',
       'src/features/work/tabs/scenes/SceneFraming.test.tsx',

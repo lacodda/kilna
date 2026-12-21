@@ -192,12 +192,12 @@ own motifs to every prompt (symbolic objects interlocked, splatters and
 doodles around them, marks on the skin in a close-up); they do not since
 v0.115.
 
-**Styles.** The picture's style, the typography and the dressing - the small
-captions around the title - are bricks of the
+**Styles.** The picture's style, the typography, the title's treatment and
+the dressing - the small captions around the title - are bricks of the
 [style dictionary](/kilna/guides/styles/), and the background is one of its
 colours. A place asks for a kind of brick by what it is made of: the style is
-any picture brick, the typography a lettering, the dressing a dressing. The
-channel's house styles come first in the list.
+any picture brick, the typography a lettering, the treatment a treatment, the
+dressing a dressing. The channel's house styles come first in the list.
 
 A chosen background is the picture's **palette and mood** - its colours set
 the picture, and the scene keeps the place it describes - or, switched to
@@ -241,7 +241,18 @@ starts, as before; **Harmonious** takes colours from the picture's own
 palette; **Own colour** is a swatch of the channel's palette or of the
 dictionary's accents, or a colour typed. The colour is said once: through a
 lettering's `{ink}` where its words have a place for it, else in the title's
-own sentence.
+own sentence - or a treatment's, where it has one.
+
+**Title treatment** (v0.256): how the letters are worked, over whichever
+lettering - thick brush strokes traced by offset outlines with paint running
+down, solid letters cut from worn metal or stone, neon tubes, layered cut
+paper. It is a place of its own under the typography, so a face and a
+treatment are picked apart and any face can be worked any way; the prompt says
+the face first and then *TITLE TREATMENT: …*, in the picture or in the title's
+own prompt when it goes apart. Like a lettering it works a title: with no
+title it is left out. The starter set ships four, and an assistant can
+propose more, each with the sample it is drawn by (see
+[ADR 0151](https://github.com/lacodda/kilna/blob/main/docs/adr/0151-a-title-is-treated-apart-from-its-typeface.md)).
 
 **Captions.** A dressing names slots - `{brand}`, `{micro}`, `{num}` - and
 each is filled with the cover's own lines first and the channel's card
@@ -440,8 +451,8 @@ Three blocks, each copied on its own or all at once:
 - **picture** - the frame's shape, its framing in one paragraph (where the
   subject stands, how big, how the frame is composed, the accent, the part
   kept for a title), the style, the heroes, the scene, the ground, the
-  details, the mark when it is drawn, and the title with its lettering and
-  dressing. One hero is said as *HERO:*; with more, each after the first by
+  details, the mark when it is drawn, and the title with its lettering, its
+  treatment and dressing. One hero is said as *HERO:*; with more, each after the first by
   its place - *SECOND FIGURE, in the centre of the frame, vertically centred,
   a little smaller than the hero, a step behind: …* - and one sentence says
   the pictures handed over are of the hero and the figures, in the order they
@@ -457,10 +468,10 @@ Three blocks, each copied on its own or all at once:
 The tab warns when the title and the channel's mark are both sent to the
 same corner.
 
-How a prompt reads is held to the letter: fifteen pictures - with a hero,
+How a prompt reads is held to the letter: sixteen pictures - with a hero,
 two heroes, a thing, nobody, a disc, a title apart, a frame, a scene, a
 slanted title in its own colour on a ground of its own, a short whose place
-sets its title - are kept whole in
+sets its title, a title worked by a treatment - are kept whole in
 the repository and compared on every change, so a reworded sentence shows as
 a difference to read before it ships.
 

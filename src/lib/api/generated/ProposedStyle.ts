@@ -19,6 +19,12 @@ type?: string, name?: string,
  */
 description?: string, family?: string, when?: string, explanation?: Label, colours?: Array<string>, 
 /**
+ * The CSS a lettering or a treatment of a title's letters is drawn
+ * with in the window (v0.256): `font-family: 'Forum'; text-shadow: …`.
+ * For the eye only; the words a generator reads are the description.
+ */
+sample?: string, 
+/**
  * When it can go into a picture and what it brings.
  */
 contract?: BrickContract, 

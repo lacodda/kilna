@@ -23,6 +23,15 @@ export const HEX = /^#[0-9a-f]{6}$/i
 /** What a colour picker shows while the brick has no colour yet. */
 export const NO_COLOUR = '#000000'
 
+/**
+ * The forms whose bricks are shown by a sample drawn in the window: a
+ * lettering, and a treatment of a title's letters (v0.256) - the CSS of an
+ * effect rather than of a face, on a ground of its own.
+ */
+export function isSampleForm(form: StyleType['form'] | undefined): boolean {
+  return form === 'lettering' || form === 'treatment'
+}
+
 /** The forms whose bricks are their colours: a ground and an accent (v0.90.3). */
 export function isColourForm(form: StyleType['form'] | undefined): boolean {
   return form === 'colour' || form === 'accent'

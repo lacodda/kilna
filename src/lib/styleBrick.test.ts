@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { ProfileConfig, StyleBrick, StyleType } from '@/lib/api/types'
-import { byOffer, colourFill, isColourForm, isOffered, withFamilyOff } from '@/lib/styleBrick'
+import {
+  byOffer,
+  colourFill,
+  isColourForm,
+  isOffered,
+  isSampleForm,
+  withFamilyOff,
+} from '@/lib/styleBrick'
 
 describe('colourFill', () => {
   it('paints one colour as itself and several as a gradient in their order', () => {
@@ -24,6 +31,25 @@ describe('isColourForm', () => {
     expect(isColourForm('picture')).toBe(false)
     expect(isColourForm('lettering')).toBe(false)
     expect(isColourForm(undefined)).toBe(false)
+  })
+})
+
+describe('isSampleForm (v0.256)', () => {
+  it('draws a sample for a lettering and for a treatment of its letters, and for nothing else', () => {
+    expect(isSampleForm('lettering')).toBe(true)
+    expect(isSampleForm('treatment')).toBe(true)
+    for (const form of [
+      'picture',
+      'dressing',
+      'colour',
+      'accent',
+      'phrase',
+      'motion',
+      'framing',
+    ] as const) {
+      expect(isSampleForm(form), form).toBe(false)
+    }
+    expect(isSampleForm(undefined)).toBe(false)
   })
 })
 

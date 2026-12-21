@@ -228,6 +228,7 @@ export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }
           summary={said(
             cover.lettering.title ?? view?.source_title,
             nameOf(cover.bricks.typography),
+            nameOf(cover.bricks.treatment ?? null),
           )}
         >
           <TitleField
@@ -286,7 +287,9 @@ export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }
               {t('cover.prompt.reserve')}
             </Switch>
           )}
+          {/* Both named: two places side by side, each says which it is. */}
           <BrickPick
+            named
             label={t('cover.lettering.title')}
             form="lettering"
             brickId={cover.bricks.typography}
@@ -296,6 +299,22 @@ export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }
             }
           />
           <CoverProblems problems={problemsOf('typography')} onFix={fix} />
+          {/* How the letters are worked, over whichever face (v0.256). */}
+          <BrickPick
+            named
+            label={t('cover.treatment.title')}
+            form="treatment"
+            brickId={cover.bricks.treatment ?? null}
+            houseStyles={house}
+            onChange={(treatment) =>
+              change((c) => {
+                const bricks = { ...c.bricks, treatment: treatment ?? undefined }
+                if (treatment === null) delete bricks.treatment
+                return { ...c, bricks }
+              })
+            }
+          />
+          <CoverProblems problems={problemsOf('treatment')} onFix={fix} />
         </Section>
 
         <Section

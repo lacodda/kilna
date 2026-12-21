@@ -223,6 +223,55 @@ describe('the constructor', () => {
     })
   })
 
+  // v0.256: how the title's letters are worked is a place of its own, under
+  // the lettering, filled from the treatments of the dictionary.
+  it('works the title with a treatment of the dictionary, and takes it off again', async () => {
+    workspace.bricks.push({
+      trial_id: null,
+      id: 'treatment-drips',
+      profile_id: IDS.profile,
+      type_key: 'treatment',
+      name: 'Brush with drips',
+      description: 'TITLE TREATMENT: thick brush strokes with offset outlines and drips.',
+      hint: null,
+      status: 'ready',
+      created_at: NOW,
+      updated_at: NOW,
+      reference_count: 0,
+      label: null,
+      family: 'paint',
+      when_to_use: 'Raw, loud songs.',
+      explanation: null,
+      colours: ['#EFEBE3'],
+      sample: 'color: #121114; text-shadow: 3px 3px 0 #FF2E63',
+      set_key: null,
+      origin: 'own',
+    })
+    backend.answer('cover_view', () => builtView())
+    await openCover(IDS.audio, en.cover.lettering.title)
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: en.cover.brick.change.replace('{{place}}', en.cover.treatment.title),
+      }),
+    )
+    const list = await screen.findByRole('list', { name: en.cover.treatment.title })
+    // A lettering is not a treatment: only the treatment is offered.
+    expect(within(list).getAllByRole('button')).toHaveLength(1)
+    fireEvent.click(within(list).getByRole('button', { name: /Brush with drips/ }))
+    await waitFor(() => expect(sent()).toHaveLength(1))
+    expect(sent()[0]?.bricks.treatment).toBe('treatment-drips')
+
+    // Taken off, the place is gone from the cover, not kept empty.
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: en.cover.brick.clear.replace('{{place}}', en.cover.treatment.title),
+      }),
+    )
+    await waitFor(() => expect(sent()).toHaveLength(2))
+    expect(sent()[1]?.bricks).not.toHaveProperty('treatment')
+  })
+
   it('remembers a detail switched off on this cover, the channel keeping its own', async () => {
     backend.answer('cover_view', () => builtView())
     await openCover(IDS.audio, en.cover.details.title)

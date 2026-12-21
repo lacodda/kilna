@@ -8,6 +8,7 @@ import { useApplyProposal } from '@/lib/useApplyProposal'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ProposalCard } from '@/features/assistant/ProposalCard'
+import { sampleGround, sampleStyle } from '@/lib/styleBrick'
 
 interface Props {
   messageId: string
@@ -91,6 +92,16 @@ export function ProposedStyles({ messageId, proposal, applied, dismissed }: Prop
                     {style.was != null ? t('styles.rewrite') : (style.type ?? '')}
                   </span>
                 </b>
+                {/* A lettering's or a treatment's look, as the dictionary
+                    will draw it once kept (v0.256). */}
+                {style.sample != null && style.sample.trim() !== '' && (
+                  <span
+                    className="flex h-10 w-fit min-w-32 items-center justify-center overflow-hidden rounded-md px-3 text-xl whitespace-nowrap"
+                    style={sampleGround(style.colours ?? [])}
+                  >
+                    <span style={sampleStyle(style.sample)}>{t('styles.sampleWord')}</span>
+                  </span>
+                )}
                 {style.description != null && (
                   <span className="font-mono text-dim">{style.description}</span>
                 )}

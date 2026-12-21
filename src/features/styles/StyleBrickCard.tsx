@@ -8,6 +8,7 @@ import { queries } from '@/lib/query/queries'
 import {
   colourFill,
   isColourForm,
+  isSampleForm,
   sampleGround,
   sampleStyle,
   slotsOf,
@@ -170,7 +171,7 @@ export function BrickFace({
     enabled: brick.reference_count > 0,
   })
 
-  if (form === 'lettering') {
+  if (isSampleForm(form)) {
     return (
       <span
         className={cn(

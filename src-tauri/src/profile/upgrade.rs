@@ -222,6 +222,10 @@ pub(super) const UPGRADE: &[Step] = &[
         carry: style_types,
     },
     Step {
+        name: "style hints the line reworded, where they still read as shipped",
+        carry: reworded_style_hints,
+    },
+    Step {
         name: "the compositions a role is written out of the dictionary by",
         carry: compositions,
     },
@@ -1427,6 +1431,41 @@ pub(super) fn retirements_lifted(config: &mut ProfileConfig, shipped: &ProfileCo
             style.hint = shipped_style.hint.clone();
         }
         changed = true;
+    }
+    changed
+}
+
+/// The hints of style types the line has reworded, by type: the words a
+/// hint shipped with before, in English. A lettering's hint asked for its
+/// effects until a treatment of the title's letters became a type of its
+/// own (v0.256).
+const REWORDED_HINTS: [(&str, &str); 1] = [(
+    "typography",
+    "Describe the lettering: the character of the typeface, weight, the size accents, colour, effects, how the text sits in the frame.",
+)];
+
+/// A stored hint that still reads as the line shipped it before takes the
+/// words it ships with now; one the owner rewrote is theirs, and stays.
+pub(super) fn reworded_style_hints(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
+    let mut changed = false;
+    for style in &mut config.style_types {
+        let Some((_, before)) = REWORDED_HINTS.iter().find(|(key, _)| *key == style.key) else {
+            continue;
+        };
+        let Some(now) = shipped
+            .style_types
+            .iter()
+            .find(|s| s.key == style.key)
+            .and_then(|s| s.hint.clone())
+        else {
+            continue;
+        };
+        if style.hint.as_ref().map(config::Label::as_str) == Some(*before)
+            && style.hint.as_ref() != Some(&now)
+        {
+            style.hint = Some(now);
+            changed = true;
+        }
     }
     changed
 }

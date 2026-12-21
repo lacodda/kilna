@@ -248,6 +248,7 @@ fn every_part_an_idea_decides_has_its_name_in_propose_cover() {
         ("framing.depth", Idea("depth")),
         ("bricks.style", Idea("style")),
         ("bricks.typography", Idea("typography")),
+        ("bricks.treatment", Idea("treatment")),
         ("bricks.dressing", Idea("dressing")),
         ("bricks.background", Idea("background")),
         ("bricks.composition", Idea("layers.composition")),
@@ -308,6 +309,7 @@ fn every_part_an_idea_decides_has_its_name_in_propose_cover() {
         bricks: Bricks {
             style: Some("style".into()),
             typography: Some("lettering".into()),
+            treatment: Some("treatment".into()),
             dressing: Some("dressing".into()),
             background: Some(Background::Brick("ground".into())),
             composition: Some("composition".into()),

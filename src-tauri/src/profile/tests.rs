@@ -1600,6 +1600,71 @@ fn seed_brings_back_a_type_retired_in_the_shipped_words() {
     );
 }
 
+/// A workspace made before a title's letters had a treatment of their own
+/// (v0.256) gets the type, with its shipped form, and its four treatments;
+/// a lettering whose hint still asks for "effects" as it shipped takes the
+/// words that send them to the treatment, and one the owner rewrote stays.
+#[test]
+fn seed_brings_the_treatment_and_rewords_an_untouched_lettering_hint() {
+    let conn = db::open_in_memory().unwrap();
+    seed(&conn, DEFAULT_KIND).unwrap();
+    let id: String = conn
+        .query_row("SELECT id FROM profile WHERE key = 'music'", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    let before = |hint: &str| {
+        let mut config = config_for(&conn, &id).unwrap();
+        config.style_types.retain(|style| style.key != "treatment");
+        let lettering = config
+            .style_types
+            .iter_mut()
+            .find(|style| style.key == "typography")
+            .unwrap();
+        lettering.hint = Some(Label::One(hint.to_owned()));
+        conn.execute(
+            "UPDATE profile SET config = ?2 WHERE id = ?1",
+            params![id, serde_json::to_string(&config).unwrap()],
+        )
+        .unwrap();
+        conn.execute("DELETE FROM style_brick WHERE type_key = 'treatment'", [])
+            .unwrap();
+        seed(&conn, DEFAULT_KIND).unwrap();
+        crate::style_set::seed(&conn).unwrap();
+        config_for(&conn, &id).unwrap()
+    };
+
+    let config = before(
+        "Describe the lettering: the character of the typeface, weight, the size accents, colour, effects, how the text sits in the frame.",
+    );
+    let treatment = config.style_type("treatment").unwrap();
+    assert_eq!(treatment.form, config::StyleForm::Treatment);
+    let treatments: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM style_brick WHERE profile_id = ?1 AND type_key = 'treatment'",
+            [&id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(treatments, 4);
+    assert!(
+        config
+            .style_type("typography")
+            .and_then(|style| style.hint.as_ref())
+            .is_some_and(|hint| hint.as_str().ends_with("is a title treatment.")),
+        "{:?}",
+        config.style_type("typography").map(|style| &style.hint)
+    );
+
+    let own = before("Big, loud letters.");
+    assert_eq!(
+        own.style_type("typography")
+            .and_then(|style| style.hint.as_ref())
+            .map(Label::as_str),
+        Some("Big, loud letters.")
+    );
+}
+
 // Caught on the owner's own workspace during the live run of v0.72: every
 // real workspace predates the stage dial, so without this the craft's stops
 // never arrive and the dial silently falls back to the line's generic ones.

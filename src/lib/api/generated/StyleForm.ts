@@ -6,6 +6,7 @@
  * Five shapes, because a brick is shown and edited by what it is made of:
  * pictures to recognise a look by, a live sample of a typeface, slots filled
  * with the captions of the work and the channel, and colours - a ground's
- * or an accent's, one or a gradient.
+ * or an accent's, one or a gradient. A treatment of a title's letters is
+ * shown by a sample too, drawn over whichever typeface (v0.256).
  */
-export type StyleForm = "picture" | "lettering" | "dressing" | "colour" | "accent" | "phrase" | "motion" | "framing";
+export type StyleForm = "picture" | "lettering" | "treatment" | "dressing" | "colour" | "accent" | "phrase" | "motion" | "framing";

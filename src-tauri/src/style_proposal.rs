@@ -46,6 +46,12 @@ pub struct ProposedStyle {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub colours: Option<Vec<String>>,
+    /// The CSS a lettering or a treatment of a title's letters is drawn
+    /// with in the window (v0.256): `font-family: 'Forum'; text-shadow: …`.
+    /// For the eye only; the words a generator reads are the description.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub sample: Option<String>,
     /// When it can go into a picture and what it brings.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -226,6 +232,7 @@ pub fn keep(
                     when_to_use: style.when.map(Some),
                     explanation: style.explanation.map(Some),
                     colours: style.colours,
+                    sample: style.sample.map(Some),
                     contract: style.contract,
                     ..StyleBrickPatch::default()
                 },
@@ -240,6 +247,7 @@ pub fn keep(
                     when_to_use: style.when,
                     explanation: style.explanation,
                     colours: style.colours,
+                    sample: style.sample,
                     contract: style.contract,
                     ..NewStyleBrick::default()
                 },
@@ -354,6 +362,33 @@ mod tests {
         crate::undo::undo(&conn, &offer.operation_id).unwrap();
         let back = style_brick::get(&conn, &old.id).unwrap().unwrap();
         assert_eq!(back.description.as_deref(), Some("standing still"));
+    }
+
+    /// A treatment of the title's letters is proposed as any style is
+    /// (v0.256), with the sample the window draws it by and its ground.
+    #[test]
+    fn a_treatment_is_proposed_with_its_sample() {
+        let (conn, profile_id) = fixtures::workspace();
+        let read = package(
+            &conn,
+            &profile_id,
+            serde_json::json!({ "styles": [{
+                "type": "treatment",
+                "name": "Chalk",
+                "description": "TITLE TREATMENT: the letters drawn in dusty chalk on slate.",
+                "colours": ["#2B2F2E"],
+                "sample": "font-family: 'Marck Script'; color: #F4F1EA"
+            }]}),
+        );
+        assert!(read.dropped.is_empty(), "{:?}", read.dropped);
+        let written = keep(&conn, read, None).unwrap();
+        let made = style_brick::get(&conn, &written[0]).unwrap().unwrap();
+        assert_eq!(made.type_key, "treatment");
+        assert_eq!(
+            made.sample.as_deref(),
+            Some("font-family: 'Marck Script'; color: #F4F1EA")
+        );
+        assert_eq!(made.colours, ["#2B2F2E"]);
     }
 
     #[test]

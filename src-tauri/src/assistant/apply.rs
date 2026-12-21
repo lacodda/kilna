@@ -789,6 +789,7 @@ const PARTS: &[(&str, &str)] = &[
     ("style", "proposalBody.part.style"),
     ("subject", "proposalBody.part.subject"),
     ("title_colour", "proposalBody.part.title_colour"),
+    ("treatment", "proposalBody.part.treatment"),
     ("trial", "proposalBody.part.trial"),
     ("typography", "proposalBody.part.typography"),
     ("verdict", "proposalBody.part.verdict"),

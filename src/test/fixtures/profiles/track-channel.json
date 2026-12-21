@@ -1422,14 +1422,50 @@
         ],
         "form": "lettering",
         "hint": {
-          "en": "Describe the lettering: the character of the typeface, weight, the size accents, colour, effects, how the text sits in the frame.",
-          "ru": "Опиши шрифт: характер гарнитуры, начертание, акценты кегля, цвет, эффекты, как текст ложится в кадр."
+          "en": "Describe the lettering: the character of the typeface, weight, the size accents, colour, how the text sits in the frame. What the letters are made of and worked with - an outline, drips, depth - is a title treatment.",
+          "ru": "Опиши шрифт: характер гарнитуры, начертание, акценты кегля, цвет, как текст ложится в кадр. Из чего буквы и как обработаны - обводка, подтёки, объём - описывает обработка надписи."
         },
         "icon": "type",
         "key": "typography",
         "label": {
           "en": "Typography",
           "ru": "Типографика"
+        }
+      },
+      {
+        "families": [
+          {
+            "key": "paint",
+            "label": {
+              "en": "Paint and ink",
+              "ru": "Краска и тушь"
+            }
+          },
+          {
+            "key": "material",
+            "label": {
+              "en": "Material and depth",
+              "ru": "Материал и объём"
+            }
+          },
+          {
+            "key": "light",
+            "label": {
+              "en": "Light",
+              "ru": "Свет"
+            }
+          }
+        ],
+        "form": "treatment",
+        "hint": {
+          "en": "Describe how the title's letters are worked, whatever their typeface: what they are made of, an outline set off from them, paint running down, depth and light, what lies under the words. Begin with TITLE TREATMENT: - the typeface itself is a lettering's.",
+          "ru": "Опиши, как обработаны буквы заголовка, какой бы ни была гарнитура: из чего они, обводка со сдвигом, подтёки краски, объём и свет, что лежит под словами. Начинай с TITLE TREATMENT: - сама гарнитура описывается в типографике."
+        },
+        "icon": "brush",
+        "key": "treatment",
+        "label": {
+          "en": "Title treatment",
+          "ru": "Обработка надписи"
         }
       },
       {

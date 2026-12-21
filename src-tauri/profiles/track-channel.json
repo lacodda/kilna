@@ -1923,8 +1923,8 @@
           "ru": "Типографика"
         },
         "hint": {
-          "en": "Describe the lettering: the character of the typeface, weight, the size accents, colour, effects, how the text sits in the frame.",
-          "ru": "Опиши шрифт: характер гарнитуры, начертание, акценты кегля, цвет, эффекты, как текст ложится в кадр."
+          "en": "Describe the lettering: the character of the typeface, weight, the size accents, colour, how the text sits in the frame. What the letters are made of and worked with - an outline, drips, depth - is a title treatment.",
+          "ru": "Опиши шрифт: характер гарнитуры, начертание, акценты кегля, цвет, как текст ложится в кадр. Из чего буквы и как обработаны - обводка, подтёки, объём - описывает обработка надписи."
         },
         "icon": "type",
         "families": [
@@ -1999,6 +1999,42 @@
           }
         ],
         "form": "lettering"
+      },
+      {
+        "key": "treatment",
+        "label": {
+          "en": "Title treatment",
+          "ru": "Обработка надписи"
+        },
+        "hint": {
+          "en": "Describe how the title's letters are worked, whatever their typeface: what they are made of, an outline set off from them, paint running down, depth and light, what lies under the words. Begin with TITLE TREATMENT: - the typeface itself is a lettering's.",
+          "ru": "Опиши, как обработаны буквы заголовка, какой бы ни была гарнитура: из чего они, обводка со сдвигом, подтёки краски, объём и свет, что лежит под словами. Начинай с TITLE TREATMENT: - сама гарнитура описывается в типографике."
+        },
+        "icon": "brush",
+        "families": [
+          {
+            "key": "paint",
+            "label": {
+              "en": "Paint and ink",
+              "ru": "Краска и тушь"
+            }
+          },
+          {
+            "key": "material",
+            "label": {
+              "en": "Material and depth",
+              "ru": "Материал и объём"
+            }
+          },
+          {
+            "key": "light",
+            "label": {
+              "en": "Light",
+              "ru": "Свет"
+            }
+          }
+        ],
+        "form": "treatment"
       },
       {
         "key": "dressing",
@@ -7667,6 +7703,66 @@
         "#EFEBE3"
       ],
       "sample": "font-family: 'Old Standard TT'; transform: skewX(-8deg)"
+    },
+    {
+      "key": "brush-drips",
+      "type": "treatment",
+      "family": "paint",
+      "label": {
+        "en": "Brush with drips",
+        "ru": "Мазок с подтёками"
+      },
+      "description": "TITLE TREATMENT: the letters are thick, fast brush strokes, each traced twice by outlines set a little down and to the right[ - in {accent} and a deeper shade of it]; wet paint runs down from the strokes in thin drips, and splatters and blots of the same paint lie on the ground right behind the words. The drips stay below the letters, and every letter reads at thumbnail size.",
+      "when": "Raw, loud songs with a street or underground feel; one to three words.",
+      "colours": [
+        "#EFEBE3"
+      ],
+      "sample": "font-family: 'Rubik Wet Paint'; color: #121114; text-shadow: 3px 3px 0 #FF2E63, 6px 6px 0 #C8102E"
+    },
+    {
+      "key": "carved-material",
+      "type": "treatment",
+      "family": "material",
+      "label": {
+        "en": "Metal and stone",
+        "ru": "Металл и камень"
+      },
+      "description": "TITLE TREATMENT: the letters are solid three-dimensional forms cut from worn metal or weathered stone, with real thickness, bevelled edges catching a raking light and a soft shadow cast behind them onto the picture; widely spaced, their faces scratched and worn, without a glossy chrome or plastic sheen.",
+      "when": "Grave, epic or ancient songs; over a classic serif or a heavy capital lettering.",
+      "colours": [
+        "#1C1B1F"
+      ],
+      "sample": "font-family: 'Forum'; color: #B9B4AA; letter-spacing: .2em; text-shadow: 0 1px 0 #8A857C, 0 2px 0 #6F6B64, 0 3px 0 #57534E, 0 4px 0 #403D3A, 0 8px 10px rgba(0, 0, 0, .6)"
+    },
+    {
+      "key": "neon-tube",
+      "type": "treatment",
+      "family": "light",
+      "label": {
+        "en": "Neon tubes",
+        "ru": "Неоновые трубки"
+      },
+      "description": "TITLE TREATMENT: the letters are bent glass neon tubes glowing from within[ in {accent}], a white-hot core inside a soft halo that spills onto the surface behind them, with small mounting clips and a thin dark wire where a tube turns; one continuous line per stroke, every letter lit and readable.",
+      "when": "Night, city and synth songs; a thin or rounded lettering.",
+      "colours": [
+        "#121114"
+      ],
+      "sample": "font-family: 'Poiret One'; color: #FFF5FB; text-shadow: 0 0 3px #FF2E63, 0 0 9px #FF2E63, 0 0 20px #FF2E63"
+    },
+    {
+      "key": "cut-paper",
+      "type": "treatment",
+      "family": "material",
+      "label": {
+        "en": "Cut paper",
+        "ru": "Вырезанная бумага"
+      },
+      "description": "TITLE TREATMENT: the letters are cut from thick paper in a few stacked layers, each a little larger and darker than the one on top, with crisp cut edges, visible paper fibre and real shadows between the layers, as if lifted off the picture; flat colour, no gloss.",
+      "when": "Gentle, playful or nostalgic songs; short titles.",
+      "colours": [
+        "#3A5A7A"
+      ],
+      "sample": "font-family: 'Russo One'; color: #F2E8D5; text-shadow: 2px 2px 0 #C9A66B, 4px 4px 0 #8E6E3E, 6px 7px 6px rgba(0, 0, 0, .35)"
     },
     {
       "key": "clean",

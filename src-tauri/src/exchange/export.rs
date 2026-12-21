@@ -800,6 +800,7 @@ fn push_cover(conn: &Connection, page: &mut String, work: &work::Work) -> Result
     for (place, id) in [
         ("style", cover.bricks.style.as_deref()),
         ("typography", cover.bricks.typography.as_deref()),
+        ("treatment", cover.bricks.treatment.as_deref()),
         ("dressing", cover.bricks.dressing.as_deref()),
         ("background", cover.bricks.background_brick()),
     ] {

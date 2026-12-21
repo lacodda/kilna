@@ -655,7 +655,9 @@ pub(super) fn tools() -> Vec<Value> {
              `styles` - a rewrite changes only the fields it names). `description` is the words \
              a generator reads, in English; `family` a key of the type's families; `when` when \
              to reach for it; `explanation` what it gives, per language ({en, ru}); `colours` \
-             #RRGGBB hex; `contract` when it can go into a picture: `needs` (`subject:person`, \
+             #RRGGBB hex - for a lettering or a treatment of the title's letters, the one \
+             ground its sample is drawn on; `sample` the CSS that sample is drawn with \
+             (`font-family: 'Forum'; text-shadow: 3px 3px 0 #FF2E63`), for the eye only; `contract` when it can go into a picture: `needs` (`subject:person`, \
              `crop:min:bust` - crops run detail < head < bust < waist < full - `scenery:yes`, \
              `title:present`), `provides` (`color:mono`, `camera:moving`) and `conflicts` \
              (`camera:static`, `color:vivid`). A brick whose contract a picture does not meet is \
@@ -664,7 +666,7 @@ pub(super) fn tools() -> Vec<Value> {
             json!({
                 "styles": {
                     "type": "array",
-                    "description": "The styles: {id?, type?, name?, description?, family?, when?, explanation?, colours?, contract?}",
+                    "description": "The styles: {id?, type?, name?, description?, family?, when?, explanation?, colours?, sample?, contract?}",
                     "items": {}
                 },
                 "work": text_arg("The work they are for, by id or exact title; optional"),
@@ -1143,6 +1145,7 @@ pub(super) fn tools() -> Vec<Value> {
                         "depth": text_arg("Where the title stands against the subject: front, middle (beside it) or back (behind it - only where there is a subject)"),
                         "style": text_arg("An image style brick id"),
                         "typography": text_arg("A lettering brick id"),
+                        "treatment": text_arg("A treatment brick id: how the title's letters are worked over the lettering - a material, an outline, drips, depth. Left out, the letters are plain"),
                         "subject": text_arg("What the picture is of when no hero is named: person, object or none"),
                         "disc": { "type": "boolean", "description": "The accent on a flat disc behind the subject; off unless asked for" },
                         "ground": text_arg("What the background is to the picture: palette (its colours and mood) or flat (the whole ground, no scenery)"),

@@ -91,7 +91,8 @@ impl StyleType {
 /// Five shapes, because a brick is shown and edited by what it is made of:
 /// pictures to recognise a look by, a live sample of a typeface, slots filled
 /// with the captions of the work and the channel, and colours - a ground's
-/// or an accent's, one or a gradient.
+/// or an accent's, one or a gradient. A treatment of a title's letters is
+/// shown by a sample too, drawn over whichever typeface (v0.256).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
 pub enum StyleForm {
@@ -100,6 +101,12 @@ pub enum StyleForm {
     Picture,
     /// A sample of the lettering drawn with a typeface of the window.
     Lettering,
+    /// How a title's letters are worked, whatever their typeface (v0.256,
+    /// ADR 0151): what they are made of, an outline set off from them,
+    /// paint running down, depth, what lies under them. Words with a sample
+    /// of its own, as a lettering is shown - the CSS of an effect, not of a
+    /// face - and a place of its own on a cover, beside the lettering.
+    Treatment,
     /// A description with `{slots}`, filled from captions when the brick goes
     /// into a prompt (see `style_set::fill`).
     Dressing,

@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 import {
   MAX_STOPS,
   isColourForm,
+  isSampleForm,
   livingTypes,
   sampleGround,
   sampleStyle,
@@ -419,7 +420,7 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
           <StyleReferences brickId={brick.id} held={held} zone={zone} />
         )}
 
-        {form_ === 'lettering' && (
+        {isSampleForm(form_) && (
           <Field label={t('styles.sample')} help={t('styles.sampleHint')}>
             <div className="flex flex-col gap-2">
               <div
@@ -437,7 +438,7 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
           </Field>
         )}
 
-        {form_ === 'lettering' && (
+        {isSampleForm(form_) && (
           <ColoursField
             label={t('styles.sampleGround')}
             help={t('styles.sampleGroundHint')}

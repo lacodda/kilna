@@ -14,6 +14,13 @@ style: string | null,
  */
 typography: string | null, 
 /**
+ * How the title's letters are worked over their lettering - a
+ * material, an outline, drips, depth (v0.256): a brick of a treatment
+ * type. Left out of a cover that has none, so one stored before it
+ * reads and writes the same.
+ */
+treatment?: string, 
+/**
  * The small captions around the title: a brick of a dressing type.
  */
 dressing: string | null, 
