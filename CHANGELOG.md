@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.266.0] - 2026-12-21
+
+### Bug Fixes
+- Take only an image style for a picture's style
+- File motion packs under motion, a category in one half
+
+### Features
+- Show a half's subcategories and hold the pack filters
+
 ## [0.265.0] - 2026-12-21
 
 ### Bug Fixes
