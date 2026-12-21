@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.265.0] - 2026-12-21
+
+### Bug Fixes
+- Keep the text and the caret when typing mints a revision
+- Hold a selection to its column and copy the text's own characters
+
 ## [0.264.1] - 2026-12-21
 
 A refactoring release: nothing a user or an agent sees has changed. What a
