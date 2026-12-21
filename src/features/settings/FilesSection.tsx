@@ -29,6 +29,7 @@ import { useProfileDraft } from '@/features/settings/useProfileDraft'
 import { Choice, Row } from '@/features/settings/FieldRow'
 import { CloudSection } from '@/features/settings/CloudSection'
 import { StorageSection } from '@/features/settings/StorageSection'
+import { PicturesSection } from '@/features/settings/PicturesSection'
 
 /** The variables a template fills, by their English names. */
 const VARIABLES = ['title', 'kind', 'role', 'n', 'date', 'original'] as const
@@ -197,6 +198,8 @@ export function FilesSection() {
                 in (v0.191). */}
             <DuplicatesField />
           </Section>
+
+          <PicturesSection />
 
           <CloudSection
             cloud={files.cloud ?? fallback?.cloud}

@@ -506,6 +506,13 @@ pub const MIGRATIONS: &[Migration] = &[
         // checked as it goes: every row copied still names its profile.
         rebuilds: false,
     },
+    Migration {
+        version: 82,
+        name: "pictures_as_webp",
+        sql: include_str!("../../migrations/0082_pictures_as_webp.sql"),
+        // The transfer table again, as in 0081: nothing points at it.
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what
@@ -1178,6 +1185,68 @@ mod tests {
             write("u2", "up", Some("a.wav")).is_err(),
             "an upload from somewhere"
         );
+    }
+
+    /// 0082: a move waiting stays as it was, a transfer may now replace a
+    /// copy - naming the one it takes away, as only a move does besides -
+    /// and a picture kept as it is is remembered once.
+    #[test]
+    fn a_transfer_may_replace_a_copy_and_a_kept_picture_is_remembered() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "foreign_keys", false).unwrap();
+        for migration in MIGRATIONS.iter().filter(|m| m.version <= 81) {
+            conn.execute_batch(migration.sql).unwrap();
+        }
+        conn.pragma_update(None, "user_version", 81).unwrap();
+        conn.execute_batch(
+            "INSERT INTO transfer (id, profile_id, written, direction, moved_from, free, size,
+                                   state, created_at, updated_at)
+             VALUES ('m1', 'p', 'b/a.wav', 'move', 'a.wav', 0, 6, 'waiting', 'then', 'then');",
+        )
+        .unwrap();
+
+        apply(&mut conn).unwrap();
+
+        let kept: (String, Option<String>) = conn
+            .query_row(
+                "SELECT direction, moved_from FROM transfer WHERE id = 'm1'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(kept, ("move".into(), Some("a.wav".into())));
+        let write = |id: &str, direction: &str, from: Option<&str>| {
+            conn.execute(
+                "INSERT INTO transfer (id, profile_id, written, direction, moved_from, size,
+                                       state, created_at, updated_at)
+                 VALUES (?1, 'p', 'a.webp', ?2, ?3, 6, 'waiting', 'now', 'now')",
+                rusqlite::params![id, direction, from],
+            )
+        };
+        assert!(write("r1", "replace", Some("a.jpg")).is_ok());
+        assert!(
+            write("r2", "replace", None).is_err(),
+            "a replacement of nothing"
+        );
+        assert!(write("u1", "up", None).is_ok());
+
+        let remember = |path: &str| {
+            conn.execute(
+                "INSERT INTO picture_kept (profile_id, path, size, modified, why)
+                 VALUES ('p', ?1, 10, 20, 'words')",
+                rusqlite::params![path],
+            )
+        };
+        assert!(remember("C:/media/a.png").is_ok());
+        assert!(remember("C:/media/a.png").is_err(), "once");
+        conn.execute(
+            "INSERT INTO picture_original (id, profile_id, path, held, size, webp, webp_size,
+                                           webp_modified, repointed, converted_at)
+             VALUES ('o1', 'p', 'C:/media/b.jpg', 'C:/space/originals/o1.jpg', 30,
+                     'C:/media/b.webp', 10, 20, '{}', 'now')",
+            [],
+        )
+        .unwrap();
     }
 
     /// 0077: the terms of a register written before it are in the index, by

@@ -3,6 +3,7 @@ import { listen } from '@tauri-apps/api/event'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { Activity, Batch, Run, RunEmission, TaskQueue, Transfer } from '@/lib/api/types'
 import { CLOUD_CHANGED, CLOUD_PICTURED, CLOUD_PROGRESS, type CloudProgress } from '@/lib/api/cloud'
+import { PICTURES_CHANGED } from '@/lib/api/pictures'
 import { COPIES_CHANGED } from '@/lib/api/upkeep'
 import { MEDIA_MOVED } from '@/lib/api/assets'
 import { keys } from '@/lib/query/keys'
@@ -88,6 +89,15 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
       void client.invalidateQueries({ queryKey: keys.cloudTransfers })
       void client.invalidateQueries({ queryKey: ['assets'] })
     })
+    // A picture was written as WebP, or its original brought back or let
+    // go (v0.260): the switch's progress, the trash, and the files of the
+    // work it is of - which work is not said; a picture settles every few
+    // seconds at most.
+    const pictures = listen(PICTURES_CHANGED, () => {
+      void client.invalidateQueries({ queryKey: keys.webp, exact: true })
+      void client.invalidateQueries({ queryKey: keys.heldOriginals })
+      void client.invalidateQueries({ queryKey: ['assets'] })
+    })
     // The cloud gave the picture of a file only it holds (v0.221): a work's
     // tiles are read again, and nothing else - the pictures of an archive
     // come one every second or two for an hour.
@@ -129,6 +139,7 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
       void cloud.then((unlisten) => unlisten())
       void moved.then((unlisten) => unlisten())
       void pictured.then((unlisten) => unlisten())
+      void pictures.then((unlisten) => unlisten())
       void copies.then((unlisten) => unlisten())
       void carrying.then((unlisten) => unlisten())
       void runs.then((unlisten) => unlisten())

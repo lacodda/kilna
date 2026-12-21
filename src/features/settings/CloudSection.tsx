@@ -326,13 +326,22 @@ const STOP = {
   up: 'cloud.menu.stopUp',
   down: 'cloud.menu.stopDown',
   move: 'cloud.menu.stopMove',
+  // A replacement called off sends nothing, and the copy it was to replace
+  // stays where it is (v0.260).
+  replace: 'cloud.menu.stopUp',
 } as const
 
 function TransferLine({ transfer, onStop }: { transfer: Transfer; onStop: () => void }) {
   const { t } = useTranslation()
   const name = transfer.written.slice(transfer.written.lastIndexOf('/') + 1)
-  const Icon = { up: CloudUpload, down: CloudDownload, move: CloudSync }[transfer.direction]
-  // A move says where its copy comes from, as well as where it goes (v0.257).
+  const Icon = {
+    up: CloudUpload,
+    down: CloudDownload,
+    move: CloudSync,
+    replace: CloudUpload,
+  }[transfer.direction]
+  // A move says where its copy comes from, as well as where it goes (v0.257);
+  // a replacement, the copy it takes the place of (v0.260).
   const steps =
     transfer.moved_from === undefined
       ? transfer.written

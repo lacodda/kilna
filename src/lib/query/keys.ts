@@ -296,6 +296,13 @@ export const keys = {
   workRepeats: (workId: string, today: string) => ['register', 'repeats', today, workId] as const,
   workTags: ['workTags'] as const,
   deletions: ['deletions'] as const,
+  /** The originals of pictures written as WebP (v0.260): under the trash's
+   *  key, so what refreshes the trash refreshes them. */
+  heldOriginals: ['deletions', 'originals'] as const,
+  /** The WebP switch and its sweep (v0.260). */
+  webp: ['webp'] as const,
+  /** What turning the switch on would free: read each time it is asked. */
+  webpEstimate: ['webp', 'estimate'] as const,
   search: (query: string) => ['search', query] as const,
   /** The catalogue's own question: which works answer this text. */
   worksMatching: (query: string) => ['worksMatching', query] as const,

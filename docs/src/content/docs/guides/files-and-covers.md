@@ -757,6 +757,38 @@ if only the cloud holds them, and the newer copy is the one it keeps.
 
 See [ADR 0118](https://github.com/lacodda/kilna/blob/main/docs/adr/0118-rules-free-the-disk-and-a-booked-release-brings-its-files-back.md).
 
+### Pictures kept as WebP
+
+**Settings → Files → Pictures → Keep pictures as WebP** writes the
+pictures of a work again as WebP once the work has been out two weeks
+(v0.260): a photograph or a render at a quality the eye does not tell
+apart, about a fifth of its size; transparency and graphics without loss.
+Its colour profile and camera notes go with it, and the WebP keeps the
+original's date.
+
+Before it starts, a dialog says how many pictures it would write now, about
+how much it would free, and how many wait for their works. A work still
+being made keeps its pictures exactly as they are, since a video editor or
+a script may read them by name; so does a work with a release still to go.
+
+Never written again: what a work wears, its cover candidates, its finished
+file or anything its kind's rule could take for one, the channel's mark,
+pictures inside notes, and a picture with a second name on the disk. A PNG
+that carries a generator's words, an animation, a 16-bit picture, or one a
+WebP would not make smaller is left as it is, and looked at again only if it
+changes.
+
+The originals go to **Trash**, not away. Restore one there and it takes its
+place again, everything points at it, and it is kept as it is from then on.
+**Empty trash** frees the disk. In the cloud, the WebP replaces the
+original's copy once it is up. A platform is always handed a JPG or a PNG.
+
+kilna looks two minutes after it opens, every six hours after, and at once
+when the switch is turned on. Turning it off stops after the pictures in
+hand; what was written stays WebP.
+
+See [ADR 0155](https://github.com/lacodda/kilna/blob/main/docs/adr/0155-a-picture-of-a-work-out-a-while-is-kept-as-webp.md).
+
 ### Moving the folders to a new layout
 
 A folder is found by its template, so a template changed in the profile

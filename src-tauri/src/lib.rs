@@ -1,6 +1,7 @@
 pub mod actions;
 pub mod activity;
 pub mod analytics;
+pub mod as_webp;
 pub mod asset;
 pub mod assistant;
 pub mod batch;
@@ -310,6 +311,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             // Files on their way to the space's cloud and back go one at a
             // time, whatever the window shows (v0.193, ADR 0113).
             commands::cloud::start(app.handle());
+            commands::pictures::start(app.handle());
             commands::cloud_pictures::start(app.handle());
             commands::cloud_copies::start(app.handle());
             // A click on a notification brings the window back; what it then
@@ -732,6 +734,10 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::trash::restore_deletions,
             commands::trash::purge_deletions,
             commands::trash::empty_trash,
+            commands::pictures::pictures_state,
+            commands::pictures::pictures_estimate,
+            commands::pictures::pictures_set_webp,
+            commands::pictures::held_originals,
             commands::trash::last_undoable,
             commands::trash::undo_last,
             commands::assistant::assistant_status,

@@ -225,6 +225,10 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::commands::cloud::StorageOffer,
         kilna_lib::commands::cloud::CloudSend,
         kilna_lib::commands::cloud::CloudAsked,
+        // pictures.rs (v0.260)
+        kilna_lib::commands::pictures::PicturesState,
+        kilna_lib::as_webp::sweep::PictureEstimate,
+        kilna_lib::as_webp::held::HeldOriginal,
         kilna_lib::assistant::settings::AutoScore,
         kilna_lib::commands::assistant::CaughtUp,
         kilna_lib::folder::FolderState,

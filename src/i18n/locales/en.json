@@ -2795,6 +2795,7 @@
     "purge": "Delete for good",
     "purgeTitle": "Delete “{{label}}” for good?",
     "purgeBody": "It leaves the trash and cannot be restored.",
+    "purgeOriginalBody": "The original leaves the disk and cannot be restored. Its WebP stays where it lay.",
     "purgeFailed": "Could not delete that.",
     "empty": "Empty the trash",
     "emptyTitle": "Empty the trash?",
@@ -2821,7 +2822,8 @@
       "shelf": "Shelf of phrases",
       "card": "Board card",
       "file": "File",
-      "playlist": "Playlist"
+      "playlist": "Playlist",
+      "original": "Original picture"
     },
     "bulk": "What to do with what is ticked",
     "selectAll": "Tick all that is shown",
@@ -2833,7 +2835,8 @@
     "purgedMany_other": "{{count}} deleted for good.",
     "purgeManyTitle_one": "Delete {{count}} entry for good?",
     "purgeManyTitle_other": "Delete {{count}} entries for good?",
-    "purgeManyBody": "They leave the trash and cannot be restored."
+    "purgeManyBody": "They leave the trash and cannot be restored.",
+    "heldFrom": "{{size}} · WebP {{webp}}"
   },
   "outside": {
     "answered": "Answered: {{title}}",
@@ -5257,6 +5260,15 @@
       "gone": "The playlist “{{title}}” is not there any more.",
       "releaseGone": "The release of “{{title}}” is not there any more.",
       "channelNotRead": "Read the channel’s playlists first: there is nothing to compare with yet."
+    },
+    "pictures": {
+      "heldMissing": "The original of “{{path}}” is no longer in the trash's folder, so it cannot come back.",
+      "placeTaken": "Another file now lies at “{{path}}”. Move or rename it, then restore the original.",
+      "underWay": "“{{path}}” is on its way to the cloud. Restore its original once it is there.",
+      "restoreFailed": "Could not put the original back at “{{path}}”: {{cause}}",
+      "holdFailed": "Could not move the original of “{{path}}” to the trash, so it was left as it was: {{cause}}",
+      "platformCopy": "Could not write a JPG or PNG of “{{path}}” for the platform: {{cause}}",
+      "spaceChanged": "Another space was opened while the pictures were read."
     }
   },
   "proposalBody": {
@@ -7894,6 +7906,36 @@
       "link": "Link it in",
       "linkHint": "A hard link: the work gets a name of its own, the disk holds the file once."
     }
+  },
+  "picturesSettings": {
+    "title": "Pictures",
+    "hint": "How the space keeps the pictures in its works' folders.",
+    "webp": "Keep pictures as WebP",
+    "webpHint": "A picture of a work out for two weeks is written again as WebP: a photograph or a render at a quality the eye does not tell apart, transparency and graphics without loss. Pictures of works still being made are left alone, because other programs read them by name. The originals wait in kilna's trash.",
+    "running": "Writing pictures as WebP: {{done}} of {{total}}",
+    "freedSoFar": "{{size}} to free",
+    "idle": "Every picture of a work out two weeks is WebP. New ones are written within a few hours.",
+    "held_one": "{{count}} original in the trash · {{size}}",
+    "held_other": "{{count}} originals in the trash · {{size}}",
+    "openTrash": "Open the trash",
+    "setFailed": "Could not change how pictures are kept",
+    "askTitle": "Keep pictures as WebP?",
+    "askBody": "kilna writes each picture again beside itself, then points everything that named it at the new file.",
+    "reading": "Reading the pictures…",
+    "readFailed": "Could not read the pictures. Try again in a moment.",
+    "noneNow": "No picture can be written yet: every work with pictures is still being made, or went out less than two weeks ago.",
+    "now_one": "{{count}} picture ({{size}}) is written now.",
+    "now_other": "{{count}} pictures ({{size}}) are written now.",
+    "frees": "About {{size}} comes back once the originals leave the trash.",
+    "sampled_one": "Estimated by writing {{count}} of them.",
+    "sampled_other": "Estimated by writing {{count}} of them.",
+    "waiting_one": "{{count}} more picture ({{size}}) waits until its work has been out two weeks.",
+    "waiting_other": "{{count}} more pictures ({{size}}) wait until their works have been out two weeks.",
+    "untouched": "Covers, cover candidates, a work's finished file, the channel mark and pictures written into notes stay as they are. So do PNGs carrying a generator's words, animations and 16-bit pictures.",
+    "platform": "A platform is always handed a JPG or a PNG.",
+    "trash": "The originals go to kilna's trash, not away: restore any of them there, or empty it to free the space.",
+    "cloud": "In the cloud, the WebP takes the original's place once it is there.",
+    "confirm": "Write as WebP"
   },
   "mediaMove": {
     "title": "Move the media folder",

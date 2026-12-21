@@ -194,7 +194,7 @@ pub fn publish_release(
 ) -> Result<Published> {
     writable(&state)?;
     let space = state.space_id();
-    let (item, executable) = prepared(&state.conn(), &release, &today)?;
+    let (mut item, executable) = prepared(&state.conn(), &release, &today)?;
     let ready = ready(&state, &executable, publish::PUBLISH)?;
     if ready.publish.is_none() {
         return Err(Error::refused("publish.notAPublisher").param("plugin", executable));
@@ -205,6 +205,16 @@ pub fn publish_release(
         .and_then(|file| std::fs::metadata(file).ok())
         .map_or(0, |found| found.len());
     let folders = Folders::of(state.app_dir(), &ready.executable, &space)?;
+    // A platform takes a JPEG or a PNG: a cover kept as WebP, or brought in
+    // as one, goes out as a copy written for it (v0.260, ADR 0155).
+    if let Some(cover) = item.cover.as_deref() {
+        let copy = crate::as_webp::platform_copy(
+            std::path::Path::new(cover),
+            &folders.space.join("covers"),
+            &release,
+        )?;
+        item.cover = Some(copy.to_string_lossy().into_owned());
+    }
     let payload = publish::payload(
         publish::PUBLISH,
         serde_json::to_value(&item)?,

@@ -59,7 +59,7 @@ pub fn job(
         .moved_from
         .as_deref()
         .map(|from| remote_path(&format!("{folder}/{from}")));
-    let held = transfer.direction == Direction::Up
+    let held = matches!(transfer.direction, Direction::Up | Direction::Replace)
         && record::holding(conn, profile_id, &placed.remote, &key)?.is_some();
     Ok(Job {
         local: local_of(root, &transfer.written),
@@ -168,52 +168,19 @@ pub fn carry(cloud: &dyn Cloud, job: &Job, following: &mut Following<'_>) -> Res
             };
             Ok(Carried::Moved { found })
         }
-        Direction::Up => {
-            if job.held {
-                return Err(Error::refused("cloud.placeHeld").param("path", remote.clone()));
-            }
-            let Some(stand) = stand_of(&job.local) else {
-                if job.record.is_some() {
-                    return Ok(Carried::Gone);
-                }
+        Direction::Up => send(cloud, job, following),
+        // Up first, then the copy it replaces: never a moment with neither
+        // in the cloud (v0.260).
+        Direction::Replace => {
+            let Carried::Up { stand, sent } = send(cloud, job, following)? else {
                 return Err(Error::refused("cloud.fileMissing")
                     .param("path", job.local.to_string_lossy().into_owned()));
             };
-            let there = cloud.stat(remote, following.run(asking()))?;
-            let sent = match there {
-                Some(entry) if entry.size == Some(stand.size) => false,
-                Some(_) => {
-                    cloud.remove(remote, following.run(asking()))?;
-                    cloud.put(
-                        &job.local,
-                        remote,
-                        stand.size,
-                        following.run(allowance(stand.size)),
-                    )?;
-                    true
-                }
-                None => {
-                    cloud.put(
-                        &job.local,
-                        remote,
-                        stand.size,
-                        following.run(allowance(stand.size)),
-                    )?;
-                    true
-                }
-            };
-            // Read back, apart from what sending said: a client that answers
-            // for an upload it never checked is caught by a second reading
-            // before anything is written down, let alone taken off the disk.
-            if sent {
-                let there = cloud.stat(remote, following.run(asking()))?;
-                if there.as_ref().and_then(|entry| entry.size) != Some(stand.size) {
-                    return Err(Error::refused("cloud.notThere").param("path", remote.clone()));
-                }
-            }
-            if stand_of(&job.local) != Some(stand) {
-                return Err(Error::refused("cloud.changedWhileSending")
-                    .param("path", job.local.to_string_lossy().into_owned()));
+            if let Some(from) = job.from.as_deref()
+                && from != remote
+                && cloud.stat(from, following.run(asking()))?.is_some()
+            {
+                cloud.remove(from, following.run(asking()))?;
             }
             Ok(Carried::Up { stand, sent })
         }
@@ -262,6 +229,60 @@ pub fn part_of(local: &Path) -> PathBuf {
     local.with_file_name(name)
 }
 
+/// Send the file up to its place, as an upload and a replacement do: the
+/// cloud asked first what it holds there, what was sent read back, and the
+/// file still standing as it was read.
+fn send(cloud: &dyn Cloud, job: &Job, following: &mut Following<'_>) -> Result<Carried> {
+    let remote = &job.placed.remote;
+    if job.held {
+        return Err(Error::refused("cloud.placeHeld").param("path", remote.clone()));
+    }
+    let Some(stand) = stand_of(&job.local) else {
+        if job.record.is_some() {
+            return Ok(Carried::Gone);
+        }
+        return Err(Error::refused("cloud.fileMissing")
+            .param("path", job.local.to_string_lossy().into_owned()));
+    };
+    let there = cloud.stat(remote, following.run(asking()))?;
+    let sent = match there {
+        Some(entry) if entry.size == Some(stand.size) => false,
+        Some(_) => {
+            cloud.remove(remote, following.run(asking()))?;
+            cloud.put(
+                &job.local,
+                remote,
+                stand.size,
+                following.run(allowance(stand.size)),
+            )?;
+            true
+        }
+        None => {
+            cloud.put(
+                &job.local,
+                remote,
+                stand.size,
+                following.run(allowance(stand.size)),
+            )?;
+            true
+        }
+    };
+    // Read back, apart from what sending said: a client that answers
+    // for an upload it never checked is caught by a second reading
+    // before anything is written down, let alone taken off the disk.
+    if sent {
+        let there = cloud.stat(remote, following.run(asking()))?;
+        if there.as_ref().and_then(|entry| entry.size) != Some(stand.size) {
+            return Err(Error::refused("cloud.notThere").param("path", remote.clone()));
+        }
+    }
+    if stand_of(&job.local) != Some(stand) {
+        return Err(Error::refused("cloud.changedWhileSending")
+            .param("path", job.local.to_string_lossy().into_owned()));
+    }
+    Ok(Carried::Up { stand, sent })
+}
+
 /// What finishing did with the file on the disk.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Finished {
@@ -306,6 +327,13 @@ pub fn finish(
         }
         Carried::Up { stand, .. } => {
             record::up(conn, profile_id, &job.placed, stand, at)?;
+            // A replacement: the copy it took away is known no longer.
+            if job.transfer.direction == Direction::Replace
+                && let Some(replaced) = job.transfer.moved_from.as_deref()
+                && replaced != job.transfer.written
+            {
+                record::forget(conn, profile_id, &key_of(replaced))?;
+            }
             if !job.transfer.free {
                 return Ok(Finished::Up);
             }

@@ -90,9 +90,11 @@ pub fn of_work(
     let depth = at.written.split('/').count();
     let named = folder::named_prefix(conn, config, work);
     let hidden = config.files().hidden;
+    let held = crate::as_webp::held::keys_under(conn, &work.profile_id, &root)?;
     for known in record::under(conn, &work.profile_id, &at.key)? {
         let name = known.written.rsplit('/').next().unwrap_or_default();
-        if crate::profile::config::is_hidden(name, &hidden)
+        if held.contains(&known.key)
+            || crate::profile::config::is_hidden(name, &hidden)
             || named
                 .as_deref()
                 .is_some_and(|prefix| !folder::is_named_after(name, prefix))

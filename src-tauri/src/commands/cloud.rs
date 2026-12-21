@@ -69,6 +69,12 @@ fn nudge() {
     queue::call_runner();
 }
 
+/// Have the runner look for a transfer now: one asked from outside the
+/// cloud's own commands - a picture written as WebP replacing its copy.
+pub fn wake() {
+    nudge();
+}
+
 fn rest() {
     queue::rest(REST);
 }

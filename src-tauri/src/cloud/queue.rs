@@ -67,13 +67,16 @@ pub fn rest(longest: Duration) {
     *guard = false;
 }
 
-/// Which way a file goes: up, down, or across the cloud to its new steps.
+/// Which way a file goes: up, down, across the cloud to its new steps, or
+/// up in place of another's copy (v0.260): a picture written again as WebP
+/// replacing the copy of the picture it was.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 pub enum Direction {
     Up,
     Down,
     Move,
+    Replace,
 }
 
 impl Direction {
@@ -82,6 +85,7 @@ impl Direction {
             Self::Up => "up",
             Self::Down => "down",
             Self::Move => "move",
+            Self::Replace => "replace",
         }
     }
 
@@ -89,6 +93,7 @@ impl Direction {
         match text {
             "down" => Self::Down,
             "move" => Self::Move,
+            "replace" => Self::Replace,
             _ => Self::Up,
         }
     }
@@ -181,7 +186,10 @@ pub fn ask(
     language: Option<&str>,
     at: &str,
 ) -> Result<String> {
-    debug_assert!(direction != Direction::Move, "a move is asked by ask_move");
+    debug_assert!(
+        !matches!(direction, Direction::Move | Direction::Replace),
+        "a move is asked by ask_move, a replacement by ask_replace"
+    );
     let there: Option<String> = conn
         .query_row(
             "SELECT id FROM transfer
@@ -281,6 +289,59 @@ pub fn ask_move(
     )?;
     changed();
     Ok(Some(id))
+}
+
+/// Ask for the file at `written` to go up in place of the copy of the file
+/// that was at `replaced` (v0.260, ADR 0155): a picture written again as
+/// WebP, its copy taking the place of the picture's. The copy at `replaced`
+/// is taken away only once the new one is there. A replacement asked again
+/// is asked once. Gives its id.
+pub fn ask_replace(
+    conn: &Connection,
+    profile_id: &str,
+    written: &str,
+    replaced: &str,
+    size: u64,
+    language: Option<&str>,
+    at: &str,
+) -> Result<String> {
+    let there: Option<String> = conn
+        .query_row(
+            "SELECT id FROM transfer
+              WHERE profile_id = ?1 AND written = ?2 AND direction = 'replace'",
+            params![profile_id, written],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if let Some(id) = there {
+        conn.execute(
+            "UPDATE transfer SET moved_from = ?2, size = ?3,
+                    state = CASE WHEN state = 'failed' THEN 'waiting' ELSE state END,
+                    error = CASE WHEN state = 'failed' THEN NULL ELSE error END,
+                    updated_at = ?4
+              WHERE id = ?1",
+            params![id, replaced, i64::try_from(size).unwrap_or(i64::MAX), at],
+        )?;
+        changed();
+        return Ok(id);
+    }
+    let id = uuid::Uuid::new_v4().to_string();
+    conn.execute(
+        "INSERT INTO transfer (id, profile_id, written, direction, moved_from, free, size, state,
+                               language, created_at, updated_at)
+         VALUES (?1, ?2, ?3, 'replace', ?4, 0, ?5, 'waiting', ?6, ?7, ?7)",
+        params![
+            id,
+            profile_id,
+            written,
+            replaced,
+            i64::try_from(size).unwrap_or(i64::MAX),
+            language,
+            at
+        ],
+    )?;
+    changed();
+    Ok(id)
 }
 
 /// The transfers waiting to send or fetch the file at `from` follow it to

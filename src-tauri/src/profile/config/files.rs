@@ -31,6 +31,18 @@ pub struct FilesConfig {
     pub duplicates: DuplicatesRule,
     /// Where in a cloud the space keeps its files (v0.193, ADR 0113).
     pub cloud: CloudConfig,
+    /// How the space keeps its pictures (v0.260, ADR 0155).
+    pub pictures: PicturesConfig,
+}
+
+/// How a space keeps its pictures (v0.260, ADR 0155).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(default)]
+pub struct PicturesConfig {
+    /// Whether the pictures of a work out a while are written again as
+    /// WebP, their originals held in kilna's trash. Off until a person has
+    /// read what it would free and turned it on.
+    pub webp: bool,
 }
 
 impl Default for FilesConfig {
@@ -43,6 +55,7 @@ impl Default for FilesConfig {
             naming: Naming::default(),
             duplicates: DuplicatesRule::default(),
             cloud: CloudConfig::default(),
+            pictures: PicturesConfig::default(),
         }
     }
 }

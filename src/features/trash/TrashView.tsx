@@ -9,7 +9,7 @@ import {
   restoreDeletions,
 } from '@/lib/api/trash'
 import type { TFunction } from 'i18next'
-import type { DeletedEntity, Deletion, ProfileConfig } from '@/lib/api/types'
+import type { DeletedEntity, Deletion, HeldOriginal, ProfileConfig } from '@/lib/api/types'
 import { coverStyle } from '@/lib/cover'
 import { clearDraftsFor } from '@/lib/drafts'
 import { keys } from '@/lib/query/keys'
@@ -40,7 +40,7 @@ import { RowMenu } from '@/components/RowMenu'
 import { RowTick } from '@/components/RowTick'
 import { SelectionBar } from '@/components/SelectionBar'
 import { cn } from '@/lib/utils'
-import { formatStamp } from '@/lib/format'
+import { formatBytes, formatStamp } from '@/lib/format'
 import { useEntryState, useKeptScroll } from '@/lib/trail'
 import { useDebounced } from '@/lib/useDebounced'
 import { useProfile } from '@/lib/useProfile'
@@ -56,7 +56,7 @@ import { Input } from '@/components/ui/input'
  * spelled out at run time is invisible both to the compiler and to the locale
  * check. Written out, a new kind is a type error here until it has a word.
  */
-const ENTITY_KEYS: Record<DeletedEntity, string> = {
+const ENTITY_KEYS: Record<Kind, string> = {
   work: 'trash.entity.work',
   version: 'trash.entity.version',
   score: 'trash.entity.score',
@@ -75,10 +75,60 @@ const ENTITY_KEYS: Record<DeletedEntity, string> = {
   trial: 'trash.entity.trial',
   card: 'trash.entity.card',
   file: 'trash.entity.file',
+  original: 'trash.entity.original',
 }
 
-function entityLabel(entity: DeletedEntity, t: (key: string) => string): string {
+/** What an entry is: a thing deleted, or the original of a picture written
+ *  as WebP (v0.260) - a file of this machine the trash holds as well. */
+type Kind = DeletedEntity | 'original'
+
+function entityLabel(entity: Kind, t: (key: string) => string): string {
   return t(ENTITY_KEYS[entity])
+}
+
+/** One line of the trash, whichever it holds. */
+interface Line {
+  id: string
+  kind: Kind
+  /** The thing's own id: a work's, for the drafts that go with it. */
+  entityId: string
+  name: string
+  origin: string | null
+  workId: string | null
+  at: string
+  restorable: boolean
+  /** What else is worth reading: an original's size, and its WebP's. */
+  note?: string
+}
+
+function lineOfDeletion(entry: Deletion, config: ProfileConfig, t: TFunction): Line {
+  return {
+    id: entry.id,
+    kind: entry.entity,
+    entityId: entry.entity_id,
+    name: nameOf(entry, config, t),
+    origin: entry.origin,
+    workId: entry.work_id,
+    at: entry.deleted_at,
+    restorable: entry.restorable,
+  }
+}
+
+function lineOfOriginal(held: HeldOriginal, t: TFunction): Line {
+  return {
+    id: held.id,
+    kind: 'original',
+    entityId: held.id,
+    name: held.name,
+    origin: held.title,
+    workId: held.work_id,
+    at: held.converted_at,
+    restorable: held.restorable,
+    note: t('trash.heldFrom', {
+      size: formatBytes(held.size),
+      webp: formatBytes(held.webp_size),
+    }),
+  }
 }
 
 /*
@@ -86,12 +136,9 @@ function entityLabel(entity: DeletedEntity, t: (key: string) => string): string 
  * the kinds carry a prefix.
  */
 const ALL_KINDS = 'all'
-const chipOfKind = (kind: DeletedEntity | undefined) =>
-  kind === undefined ? ALL_KINDS : `kind:${kind}`
+const chipOfKind = (kind: Kind | undefined) => (kind === undefined ? ALL_KINDS : `kind:${kind}`)
 const kindOfChip = (chip: string | undefined) =>
-  chip === undefined || chip === ALL_KINDS
-    ? undefined
-    : (chip.slice('kind:'.length) as DeletedEntity)
+  chip === undefined || chip === ALL_KINDS ? undefined : (chip.slice('kind:'.length) as Kind)
 
 /**
  * What an entry is called: in the profile's words when the record names it
@@ -103,9 +150,9 @@ function nameOf(entry: Deletion, config: ProfileConfig, t: TFunction): string {
 }
 
 /** Whether an entry is the one looked for: its name or what it came from. */
-function matches(entry: Deletion, needle: string, config: ProfileConfig, t: TFunction): boolean {
+function matches(entry: Line, needle: string): boolean {
   if (needle === '') return true
-  const said = `${nameOf(entry, config, t)} ${entry.origin ?? ''}`.toLocaleLowerCase()
+  const said = `${entry.name} ${entry.origin ?? ''}`.toLocaleLowerCase()
   return said.includes(needle.toLocaleLowerCase())
 }
 
@@ -118,7 +165,7 @@ function Row({
   onPurge,
   busy,
 }: {
-  entry: Deletion
+  entry: Line
   /** The picture of the work it belongs to, when that work has one. */
   cover: string | undefined
   ticked: boolean
@@ -128,8 +175,7 @@ function Row({
   busy: boolean
 }) {
   const { t } = useTranslation()
-  const { config } = useProfile()
-  const name = nameOf(entry, config, t)
+  const name = entry.name
 
   return (
     <TableRow>
@@ -149,10 +195,10 @@ function Row({
             aria-hidden
             className={cn(
               'size-5 shrink-0 rounded-sm border border-line/60',
-              entry.work_id === null && 'bg-soft',
+              entry.workId === null && 'bg-soft',
               !entry.restorable && 'opacity-50',
             )}
-            style={entry.work_id === null ? undefined : coverStyle(entry.work_id, cover)}
+            style={entry.workId === null ? undefined : coverStyle(entry.workId, cover)}
           />
           {/* The whole of it on hover, since a narrow window cuts it short. */}
           <span
@@ -167,13 +213,16 @@ function Row({
                 {t('trash.from', { origin: entry.origin })}
               </span>
             )}
+            {entry.note !== undefined && (
+              <span className="ml-1 font-mono text-xs text-faint tabular-nums">{entry.note}</span>
+            )}
           </span>
         </span>
       </TableCell>
-      <TableCell className="whitespace-nowrap text-dim">{entityLabel(entry.entity, t)}</TableCell>
+      <TableCell className="whitespace-nowrap text-dim">{entityLabel(entry.kind, t)}</TableCell>
       <TableCell className="font-mono text-xs whitespace-nowrap text-dim tabular-nums">
-        <time dateTime={entry.deleted_at} title={entry.deleted_at}>
-          {formatStamp(entry.deleted_at)}
+        <time dateTime={entry.at} title={entry.at}>
+          {formatStamp(entry.at)}
         </time>
       </TableCell>
       <TableCell>
@@ -218,31 +267,41 @@ export function TrashView() {
   const [confirmingEmpty, setConfirmingEmpty] = useState(false)
   // The entry waiting on "delete for good?". Kept as the entry rather than an
   // id so the question can name it.
-  const [purging, setPurging] = useState<Deletion | null>(null)
+  const [purging, setPurging] = useState<Line | null>(null)
 
   const entries = useQuery(queries.deletions())
+  // The originals of pictures written as WebP, held beside what was deleted
+  // (v0.260): one trash, one way back.
+  const originals = useQuery(queries.heldOriginals())
+  const lines = useMemo(
+    () =>
+      [
+        ...(entries.data ?? []).map((entry) => lineOfDeletion(entry, config, t)),
+        ...(originals.data ?? []).map((held) => lineOfOriginal(held, t)),
+      ].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)),
+    [entries.data, originals.data, config, t],
+  )
   // Found by name and narrowed by kind (v0.197): the owner's trash held 151
   // entries - works, notes, files, versions - in one table with neither, and
   // a work thrown away last month was a scroll through all of them. Kept on
   // the entry of the history, as every screen's filters.
-  const [kind, setKind] = useEntryState<DeletedEntity | undefined>('trash.kind', undefined)
+  const [kind, setKind] = useEntryState<Kind | undefined>('trash.kind', undefined)
   const [text, setText] = useEntryState('trash.text', '')
   const needle = useDebounced(text.trim(), 150)
   // The kinds there are, the most held first, with how many of each.
   const kinds = useMemo(() => {
-    const counted = new Map<DeletedEntity, number>()
-    for (const entry of entries.data ?? []) {
-      counted.set(entry.entity, (counted.get(entry.entity) ?? 0) + 1)
+    const counted = new Map<Kind, number>()
+    for (const entry of lines) {
+      counted.set(entry.kind, (counted.get(entry.kind) ?? 0) + 1)
     }
     return [...counted].sort((a, b) => b[1] - a[1])
-  }, [entries.data])
+  }, [lines])
   const found = useMemo(
     () =>
-      (entries.data ?? []).filter(
-        (entry) =>
-          (kind === undefined || entry.entity === kind) && matches(entry, needle, config, t),
+      lines.filter(
+        (entry) => (kind === undefined || entry.kind === kind) && matches(entry, needle),
       ),
-    [entries.data, kind, needle, config, t],
+    [lines, kind, needle],
   )
   const narrowed = kind !== undefined || needle !== ''
   // What is ticked, for the acts that take several at once (v0.239): three
@@ -282,8 +341,8 @@ export function TrashView() {
       say.ok(t('trash.restoredMany', { count: outcome.changed }))
       say.skipped(
         outcome.skipped.map((one) => {
-          const entry = entries.data?.find((held) => held.id === one.id)
-          return entry === undefined ? one : { ...one, title: nameOf(entry, config, t) }
+          const entry = lines.find((held) => held.id === one.id)
+          return entry === undefined ? one : { ...one, title: entry.name }
         }),
       )
     },
@@ -293,13 +352,13 @@ export function TrashView() {
   // are the only ones that still ask — there is no trash behind the trash.
   // Both ask through ConfirmAction: an alert a stray click cannot dismiss.
   const purge = useAppMutation({
-    mutationFn: (entry: Deletion) => purgeDeletion(entry.id),
+    mutationFn: (entry: Line) => purgeDeletion(entry.id),
     failure: 'trash.purgeFailed',
     refresh: [keys.deletions],
     onSuccess: (_result, entry) => {
       // Unsaved drafts are keyed by the work they belong to. Once the work is
       // gone for good nothing can ever reach them again, so they go with it.
-      if (entry.entity === 'work') clearDraftsFor(entry.entity_id)
+      if (entry.kind === 'work') clearDraftsFor(entry.entityId)
       setPurging(null)
     },
   })
@@ -309,8 +368,8 @@ export function TrashView() {
     failure: 'trash.purgeFailed',
     refresh: [keys.deletions],
     onSuccess: (count) => {
-      for (const entry of entries.data ?? []) {
-        if (entry.entity === 'work' && ticked.has(entry.id)) clearDraftsFor(entry.entity_id)
+      for (const entry of lines) {
+        if (entry.kind === 'work' && ticked.has(entry.id)) clearDraftsFor(entry.entityId)
       }
       setPurgingMany(false)
       ticks.clear()
@@ -324,8 +383,8 @@ export function TrashView() {
     refresh: [keys.deletions],
     onSuccess: (count) => {
       // Same reasoning as purge, for everything at once.
-      for (const entry of entries.data ?? []) {
-        if (entry.entity === 'work') clearDraftsFor(entry.entity_id)
+      for (const entry of lines) {
+        if (entry.kind === 'work') clearDraftsFor(entry.entityId)
       }
       setConfirmingEmpty(false)
       say.ok(t('trash.emptied', { count }))
@@ -338,7 +397,7 @@ export function TrashView() {
     purge.isPending ||
     purgeMany.isPending ||
     empty.isPending
-  const count = entries.data?.length ?? 0
+  const count = lines.length
 
   return (
     <Frame
@@ -410,7 +469,7 @@ export function TrashView() {
         query={entries}
         fill
         skeleton={<SkeletonList rows={5} />}
-        isEmpty={(data) => data.length === 0}
+        isEmpty={() => lines.length === 0}
         emptyState={
           <EmptyState
             title={t('empty.trashTitle')}
@@ -461,7 +520,7 @@ export function TrashView() {
                     <Row
                       key={entry.id}
                       entry={entry}
-                      cover={entry.work_id === null ? undefined : covers.get(entry.work_id)}
+                      cover={entry.workId === null ? undefined : covers.get(entry.workId)}
                       busy={busy}
                       ticked={ticked.has(entry.id)}
                       onTick={(extend) => ticks.toggle(entry.id, extend)}
@@ -487,9 +546,11 @@ export function TrashView() {
           if (!open) setPurging(null)
         }}
         title={t('trash.purgeTitle', {
-          label: purging === null ? '' : nameOf(purging, config, t),
+          label: purging === null ? '' : purging.name,
         })}
-        description={t('trash.purgeBody')}
+        description={t(
+          purging?.kind === 'original' ? 'trash.purgeOriginalBody' : 'trash.purgeBody',
+        )}
         actionLabel={t('trash.purge')}
         pending={purge.isPending}
         onConfirm={() => {

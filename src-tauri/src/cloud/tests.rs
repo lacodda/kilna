@@ -507,3 +507,101 @@ mod copies;
 mod follow;
 mod pictures;
 mod storage;
+
+/// A picture written again as WebP takes the place of its copy in the
+/// cloud (v0.260, ADR 0155): the new copy goes up first, the old one goes
+/// only once it is there, and the old one is known no longer.
+#[test]
+fn a_picture_written_again_replaces_its_copy_in_the_cloud() {
+    let place = place();
+    let cloud = FolderCloud::new();
+    let jpeg = place.lay("2026-12/Harbour.jpg", b"a large picture");
+    place.ask("2026-12/Harbour.jpg", Direction::Up, false);
+    place.carry_next(&cloud, Freed::Delete).unwrap();
+    std::fs::remove_file(&jpeg).unwrap();
+    place.lay("2026-12/Harbour.webp", b"smaller");
+
+    queue::ask_replace(
+        &place.conn,
+        &place.profile_id,
+        "2026-12/Harbour.webp",
+        "2026-12/Harbour.jpg",
+        7,
+        None,
+        AT,
+    )
+    .unwrap();
+    // Asked twice, it is one.
+    queue::ask_replace(
+        &place.conn,
+        &place.profile_id,
+        "2026-12/Harbour.webp",
+        "2026-12/Harbour.jpg",
+        7,
+        None,
+        AT,
+    )
+    .unwrap();
+    assert_eq!(
+        queue::list(&place.conn, &place.profile_id).unwrap().len(),
+        1
+    );
+
+    let finished = place.carry_next(&cloud, Freed::Delete).unwrap();
+
+    assert_eq!(finished, Finished::Up);
+    assert_eq!(
+        std::fs::read(cloud.at("/Channels/Dawn Chorus/2026-12/Harbour.webp")).unwrap(),
+        b"smaller"
+    );
+    assert!(
+        !cloud
+            .at("/Channels/Dawn Chorus/2026-12/Harbour.jpg")
+            .exists(),
+        "the copy replaced is gone"
+    );
+    assert_eq!(place.standing("2026-12/Harbour.webp"), Some(Standing::Up));
+    assert_eq!(
+        place.standing("2026-12/Harbour.jpg"),
+        None,
+        "the picture it was is known no longer"
+    );
+}
+
+/// A replacement whose new copy cannot go up takes nothing away: the copy
+/// of the picture it was stays in the cloud.
+#[test]
+fn a_replacement_that_cannot_send_keeps_the_old_copy() {
+    let place = place();
+    let cloud = FolderCloud::new();
+    place.lay("2026-12/Harbour.jpg", b"a large picture");
+    place.ask("2026-12/Harbour.jpg", Direction::Up, false);
+    place.carry_next(&cloud, Freed::Delete).unwrap();
+
+    queue::ask_replace(
+        &place.conn,
+        &place.profile_id,
+        "2026-12/Harbour.webp",
+        "2026-12/Harbour.jpg",
+        7,
+        None,
+        AT,
+    )
+    .unwrap();
+
+    assert!(place.carry_next(&cloud, Freed::Delete).is_err());
+    assert!(
+        cloud
+            .at("/Channels/Dawn Chorus/2026-12/Harbour.jpg")
+            .exists()
+    );
+    assert!(
+        record::get(
+            &place.conn,
+            &place.profile_id,
+            &key_of("2026-12/Harbour.jpg")
+        )
+        .unwrap()
+        .is_some()
+    );
+}

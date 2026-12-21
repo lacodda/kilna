@@ -4,6 +4,7 @@ import type { CloudConfig } from "./CloudConfig";
 import type { DuplicatesRule } from "./DuplicatesRule";
 import type { FilesView } from "./FilesView";
 import type { Naming } from "./Naming";
+import type { PicturesConfig } from "./PicturesConfig";
 import type { Subfolders } from "./Subfolders";
 
 /**
@@ -27,4 +28,8 @@ bring: Bringing, subfolders: Subfolders, naming: Naming, duplicates: DuplicatesR
 /**
  * Where in a cloud the space keeps its files (v0.193, ADR 0113).
  */
-cloud: CloudConfig, };
+cloud: CloudConfig, 
+/**
+ * How the space keeps its pictures (v0.260, ADR 0155).
+ */
+pictures: PicturesConfig, };

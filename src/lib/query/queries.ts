@@ -129,6 +129,7 @@ import { coverBoard } from '@/lib/api/ideas'
 import { trialBoard } from '@/lib/api/trials'
 import { workBoards } from '@/lib/api/boards'
 import { listDeletions } from '@/lib/api/trash'
+import { heldOriginals, picturesEstimate, picturesState } from '@/lib/api/pictures'
 import type {
   CardFilter,
   CommentFilter,
@@ -550,6 +551,15 @@ export const queries = {
   sinceVisit: () => queryOptions({ queryKey: keys.sinceVisit, queryFn: sinceVisit }),
   journalUnread: () => queryOptions({ queryKey: keys.journalUnread, queryFn: unreadJournal }),
   deletions: () => queryOptions({ queryKey: keys.deletions, queryFn: listDeletions }),
+  heldOriginals: () => queryOptions({ queryKey: keys.heldOriginals, queryFn: heldOriginals }),
+  webp: () => queryOptions({ queryKey: keys.webp, queryFn: picturesState }),
+  webpEstimate: () =>
+    queryOptions({
+      queryKey: keys.webpEstimate,
+      queryFn: picturesEstimate,
+      staleTime: 0,
+      gcTime: 0,
+    }),
 
   dismissals: () => queryOptions({ queryKey: keys.dismissals, queryFn: dismissedFindings }),
   focusNotes: () => queryOptions({ queryKey: keys.focusNotes, queryFn: listFocusNotes }),

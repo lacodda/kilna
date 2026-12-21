@@ -1481,6 +1481,13 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       runs_failed: 0,
     }),
     list_deletions: () => studio.deletions,
+    // Pictures kept as WebP (v0.260): off, nothing held.
+    held_originals: () => [],
+    pictures_state: () => ({
+      on: false,
+      sweep: { running: false, done: 0, total: 0, freed: 0, kept: 0, failed: 0 },
+      held: { pictures: 0, bytes: 0 },
+    }),
 
     dismissed_findings: () => [],
     list_focus_notes: () => [],
@@ -1662,6 +1669,7 @@ export function filesConfig(): FilesConfig {
       automatic: false,
       copies: { onDisk: 2, days: 30 },
     },
+    pictures: { webp: false },
   }
 }
 

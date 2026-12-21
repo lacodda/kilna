@@ -33,6 +33,7 @@ pub mod matcher;
 pub mod notes;
 pub mod numbers;
 pub mod packs;
+pub mod pictures;
 pub mod pins;
 pub mod playlists;
 pub mod plugins;

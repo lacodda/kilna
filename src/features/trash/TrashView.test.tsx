@@ -179,4 +179,42 @@ describe('the trash', () => {
     const [sent] = backend.argsOf('purge_deletions') as { ids: string[] }[]
     expect(sent!.ids).toEqual(expect.arrayContaining(['d-work', 'd-draft', 'd-old-note']))
   })
+
+  it('holds the originals of pictures written as WebP beside what was deleted (v0.260)', async () => {
+    backend.answer('held_originals', () => [
+      {
+        id: 'o-still',
+        path: 'C:/Channels/Dusk/Low Tide/raw/still 01.jpg',
+        name: 'still 01.jpg',
+        size: 3_200_000,
+        webp: 'C:/Channels/Dusk/Low Tide/raw/still 01.webp',
+        webp_size: 410_000,
+        work_id: GONE,
+        title: 'Low Tide',
+        converted_at: NOW,
+        restorable: true,
+      },
+    ])
+    const { client } = renderApp('/trash')
+    await settled(client)
+
+    const row = await rowOf('still 01.jpg')
+    expect(within(row).getByText(en.trash.entity.original)).toBeInTheDocument()
+    expect(within(row).getByText('· from “Low Tide”')).toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^${en.trash.entity.original}`) }),
+    )
+    const main = await screen.findByRole('main')
+    await vi.waitFor(() => expect(within(main).queryByText('Third pass')).toBeNull())
+
+    fireEvent.click(within(row).getByRole('button', { name: en.trash.restore }))
+    await settled(client)
+    expect(backend.argsOf('restore_deletion')).toEqual([{ id: 'o-still' }])
+
+    // Deleted for good, it says the file leaves the disk and the WebP stays.
+    fireEvent.click(within(row).getByRole('button', { name: /^More for/ }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.trash.purge }))
+    const question = await screen.findByRole('alertdialog')
+    expect(question).toHaveTextContent(en.trash.purgeOriginalBody)
+  })
 })

@@ -73,6 +73,16 @@ into it. Works you moved to another collection in the meantime keep the
 collection you moved them to — restoring returns the collection, it does not
 overrule decisions you made afterwards.
 
+### Originals of pictures written as WebP
+
+With **Keep pictures as WebP** on (v0.260), each picture kilna writes again
+leaves its original here, as an **Original picture**: its name, the work it
+lay in, its size and its WebP's. **Restore** puts it back where it lay, points
+everything at it again and removes the WebP, unless you changed the WebP
+since; the picture is then kept as it is for good. Its place must be free -
+a file you put there since is never written over. The originals take their
+room on the disk until you delete them for good or empty the trash.
+
 ### Restoring a child needs its parent
 
 If you delete a version and then delete the work it belonged to, that version

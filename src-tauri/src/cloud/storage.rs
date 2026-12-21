@@ -253,7 +253,7 @@ pub fn read(
 
 /// Whether the work, or anything made from it, still has a release to go
 /// out: its files may be wanted for it, and no rule frees them.
-fn holds_back(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<bool> {
+pub(crate) fn holds_back(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<bool> {
     let pending = |status: &str| status != crate::release::RELEASED;
     if crate::release::of_work(conn, &work.id)?.is_some_and(|release| pending(&release.status)) {
         return Ok(true);
@@ -271,6 +271,16 @@ fn holds_back(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<
 /// When the work last went out - itself, or anything made from it - or,
 /// never out, when it last changed.
 fn went_out(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<String> {
+    Ok(last_out(conn, config, work)?.unwrap_or_else(|| work.updated_at.clone()))
+}
+
+/// When the work last went out - itself, or anything made from it - when
+/// anything has.
+pub(crate) fn last_out(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+) -> Result<Option<String>> {
     let own = crate::release::of_work(conn, &work.id)?
         .filter(|release| release.status == crate::release::RELEASED)
         .and_then(|release| release.released_at);
@@ -280,16 +290,12 @@ fn went_out(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<St
         .filter_map(|item| item.release)
         .filter(|going| going.status == crate::release::RELEASED)
         .filter_map(|going| going.released_at);
-    Ok(own
-        .into_iter()
-        .chain(made)
-        .max()
-        .unwrap_or_else(|| work.updated_at.clone()))
+    Ok(own.into_iter().chain(made).max())
 }
 
 /// Whole days from the day `moment` falls on to `today`, both read by their
 /// first ten letters; none passed when either is no day.
-fn days_since(moment: &str, today: &str) -> i64 {
+pub(crate) fn days_since(moment: &str, today: &str) -> i64 {
     let format = time::macros::format_description!("[year]-[month]-[day]");
     let day = |text: &str| time::Date::parse(text.get(..10)?, &format).ok();
     match (day(moment), day(today)) {
