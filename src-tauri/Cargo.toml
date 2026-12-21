@@ -96,6 +96,14 @@ fs4 = { version = "1.1", default-features = false, features = ["sync"] }
 # A file carried out of the window to another program (v0.202): the drag
 # is the system's own - OLE, AppKit, GTK - started from the window.
 drag = "2.1"
+# The small pictures the window's tiles and chips draw instead of the
+# originals (v0.259, ADR 0154): read by a decoder in Rust, written as lossy
+# WebP by libwebp. GIF is left out on purpose - an animated one is shown as
+# it is - and so is AVIF, whose decoder is a C library of its own.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "tiff"] }
+webp = { version = "0.3", default-features = false }
+# The path a small picture is asked for by, as the window's URL carries it.
+percent-encoding = "2.3"
 
 [target.'cfg(windows)'.dependencies]
 # The flags a plugin is started with, kept beside its job object.
@@ -116,3 +124,19 @@ all = { level = "deny", priority = -1 }
 # that dominates target/debug. Full debug info is a one-line revert when needed.
 [profile.dev]
 debug = 1
+
+# Decoding a picture unoptimised takes seconds where it takes a tenth of one:
+# the decoders and the encoder of the small pictures are built for speed in
+# development and tests too, the rest of the code as it was.
+[profile.dev.package.image]
+opt-level = 3
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+[profile.dev.package.png]
+opt-level = 3
+[profile.dev.package.fdeflate]
+opt-level = 3
+[profile.dev.package.image-webp]
+opt-level = 3
+[profile.dev.package.libwebp-sys]
+opt-level = 3

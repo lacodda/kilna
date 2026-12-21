@@ -396,6 +396,9 @@ fn arrive(
         }
         return Err(cause.into());
     }
+    // Its small pictures are made now, off this thread: the chip and the
+    // tile that show it first find them ready (v0.259).
+    crate::thumb::warm(&stored);
 
     // A cover attached is the cover chosen: the one before it is a
     // candidate from now on, as [`choose_cover`] leaves it (v0.189). Until

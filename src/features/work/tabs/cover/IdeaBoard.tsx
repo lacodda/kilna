@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Eye, Sparkles } from 'lucide-react'
-import { fileSrc } from '@/lib/api/assets'
+import { thumbSrc } from '@/lib/api/assets'
 import {
   addOwnIdea,
   deleteIdea,
@@ -296,7 +296,9 @@ export function IdeaBoard({ work, board, onTaken }: Props) {
                 headline={card.sibling.title}
                 idea={card.sibling.concept.idea}
                 look={card.sibling.look}
-                picture={card.sibling.picture === null ? null : fileSrc(card.sibling.picture.path)}
+                picture={
+                  card.sibling.picture === null ? null : thumbSrc(card.sibling.picture.path, 192)
+                }
                 verdict={null}
                 busy={busy}
                 onVerdict={(verdict) => {

@@ -123,7 +123,7 @@ export function StyleReferences({ brickId, held, zone }: Props) {
                   <ul className="flex flex-wrap gap-2">
                     {assets.map((asset) => (
                       <Tile key={asset.id} render={<li />}>
-                        <Picture of={shownAsset(asset)} className="size-24" />
+                        <Picture of={shownAsset(asset)} across={96} className="size-24" />
                         <TileAction
                           label={t('styles.removeReference')}
                           onClick={() => detach.mutate(asset.id)}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AudioLines } from 'lucide-react'
-import { fileSrc } from '@/lib/api/assets'
+import { fileSrc, thumbSrc } from '@/lib/api/assets'
 import { extensionOf, mediaKindOf } from '@/lib/media'
 import { cn } from '@/lib/utils'
 
@@ -13,12 +13,19 @@ import { cn } from '@/lib/utils'
 export function MediaPreview({
   path,
   alt,
+  across,
   className,
   controls = false,
   plays = false,
 }: {
   path: string
   alt: string
+  /** The shorter side a picture is drawn at, at most, in CSS pixels: it is
+   *  drawn from its small copy of that size (v0.259, ADR 0154). For a box
+   *  the picture fills, the box's longer side; for one it is shown whole
+   *  in, the shorter. `original` where the picture is judged, not glanced
+   *  at - a result to keep or throw away. */
+  across: number | 'original'
   className?: string
   /** A player's own controls - for looking at a clip, not for a thumbnail. */
   controls?: boolean
@@ -32,7 +39,7 @@ export function MediaPreview({
     // tab that decodes all of them before it scrolls is a tab that stalls.
     return (
       <img
-        src={fileSrc(path)}
+        src={across === 'original' ? fileSrc(path) : thumbSrc(path, across)}
         alt={alt}
         className={className}
         draggable={false}

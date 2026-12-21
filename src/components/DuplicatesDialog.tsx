@@ -265,6 +265,7 @@ function Group({
     >
       {picture && (
         <MediaPreview
+          across={64}
           path={first.path}
           alt=""
           className="size-16 shrink-0 rounded-sm object-cover"

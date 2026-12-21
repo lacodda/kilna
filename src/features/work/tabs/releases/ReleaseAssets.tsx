@@ -102,6 +102,7 @@ export function ReleaseAssets({ release }: Props) {
                   <div className="flex h-20 items-center justify-center bg-soft">
                     <MediaPreview
                       path={asset.path}
+                      across={80}
                       alt={name}
                       className="max-h-full max-w-full object-contain"
                     />

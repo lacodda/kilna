@@ -9,7 +9,7 @@ import { ClosedMark } from '@/components/ClosedMark'
 
 /** The picture a release's work goes by, as a list of releases draws it. */
 export function ReleaseFace({ item }: { item: PlaylistItem }) {
-  const covers = useCovers()
+  const covers = useCovers(24)
   return (
     <span
       aria-hidden

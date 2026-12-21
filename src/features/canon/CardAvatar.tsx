@@ -1,4 +1,4 @@
-import { fileSrc } from '@/lib/api/assets'
+import { thumbSrc } from '@/lib/api/assets'
 import { initialOf } from '@/lib/canon'
 import { cn } from '@/lib/utils'
 
@@ -36,7 +36,7 @@ export function CardAvatar({
   if (portrait !== null) {
     return (
       <img
-        src={fileSrc(portrait)}
+        src={thumbSrc(portrait, size === 'sm' ? 22 : size === 'md' ? 32 : 44)}
         alt=""
         className={cn('shrink-0 object-cover', box)}
         draggable={false}

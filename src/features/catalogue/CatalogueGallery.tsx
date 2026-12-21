@@ -1,7 +1,7 @@
 import type { ComponentProps, PointerEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { fileSrc } from '@/lib/api/assets'
+import { fileSrc, thumbSrc } from '@/lib/api/assets'
 import {
   ALL_COLUMNS,
   isColumnFiltered,
@@ -328,14 +328,20 @@ function CoverTile({
   )
 }
 
-/** The picture whole, never cropped: what is looked at is the cover. */
+/** How tall a gallery's tile is drawn, at most, in CSS pixels - the shorter
+ *  side of a picture shown whole in it: a column is at least 14rem and less
+ *  than twice that wide, and its tile is 16:9 of it. */
+const TILE_PICTURE = 252
+
+/** The picture whole, never cropped: what is looked at is the cover - its
+ *  small copy (v0.259, ADR 0154). */
 function Picture({ path }: { path: string }) {
   const className = 'pointer-events-none size-full object-contain'
   return mediaKindOf(path) === 'clip' ? (
     <video src={fileSrc(path)} muted playsInline preload="metadata" className={className} />
   ) : (
     <img
-      src={fileSrc(path)}
+      src={thumbSrc(path, TILE_PICTURE)}
       alt=""
       draggable={false}
       loading="lazy"

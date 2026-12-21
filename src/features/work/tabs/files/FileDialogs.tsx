@@ -87,6 +87,7 @@ export function CoverPicker({
                   >
                     <MediaPreview
                       path={picture.path}
+                      across={132}
                       alt={picture.name}
                       className="max-h-full max-w-full object-contain"
                     />

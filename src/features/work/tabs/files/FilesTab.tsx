@@ -1283,7 +1283,12 @@ function CarriedPicture({ workId }: { workId: string }) {
       style={{ left: x + 14, top: y + 14 }}
     >
       {carried.picture ? (
-        <MediaPreview path={carried.path} alt="" className="min-h-0 w-full flex-1 object-cover" />
+        <MediaPreview
+          path={carried.path}
+          alt=""
+          across={80}
+          className="min-h-0 w-full flex-1 object-cover"
+        />
       ) : (
         <span className="flex min-h-0 flex-1 items-center justify-center text-faint">
           <FileIcon className="size-7" />

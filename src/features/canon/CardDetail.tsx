@@ -241,6 +241,7 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
             ) : (
               <Pictures entries={[shownPath(portrait, card.title ?? undefined)]}>
                 <Picture
+                  across={44}
                   of={shownPath(portrait, card.title ?? undefined)}
                   className="size-11 shrink-0 rounded-xl"
                 />

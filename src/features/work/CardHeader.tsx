@@ -75,6 +75,10 @@ interface Props {
   onUnfold?: () => void
 }
 
+/** The band's cover is drawn the window wide and forty pixels tall: the
+ *  largest small copy there is, not the original (v0.259, ADR 0154). */
+const COVER_BAND = 768
+
 /**
  * The top of a work's card: what this is, at a glance, and the way between
  * its tabs.
@@ -113,7 +117,7 @@ function BackLink() {
 
 export function CardHeader({ work, tabs, counts, onDelete, folded = false, onUnfold }: Props) {
   const { t } = useTranslation()
-  const cover = useCovers().get(work.id)
+  const cover = useCovers(COVER_BAND).get(work.id)
   // Folding is a height, so it can be eased; not under reduced motion.
   const easing =
     'transition-[height,grid-template-rows] duration-160 ease-out motion-reduce:transition-none'

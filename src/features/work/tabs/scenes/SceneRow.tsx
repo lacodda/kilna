@@ -140,7 +140,14 @@ export function SceneRow({
               this scene" in the same glance - what the predecessor could
               not do. A thumbnail rather than a column, so a board without
               pictures costs no width. */}
-          {chosen && <Picture of={shownFrame(chosen)} fit="contain" className="size-8 shrink-0" />}
+          {chosen && (
+            <Picture
+              of={shownFrame(chosen)}
+              across={32}
+              fit="contain"
+              className="size-8 shrink-0"
+            />
+          )}
           {/* The number is where the board is reordered from, because the
               number IS the order: typing 3 on scene 12 says "this one
               happens third" in the same place the person is already reading

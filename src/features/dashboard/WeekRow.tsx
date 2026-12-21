@@ -19,7 +19,7 @@ export function WeekRow({
   entry: Slot
   onSelect: (workId: string, tab?: string) => void
 }) {
-  const covers = useCovers()
+  const covers = useCovers(22)
   const profile = useProfile()
   const { release, daysLeft } = entry
 

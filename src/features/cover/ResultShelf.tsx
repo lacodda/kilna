@@ -38,8 +38,10 @@ export function ResultShelf({ pictures, shown, onShow, mark, actions, extra }: P
       loops
     >
       <div className="flex min-w-0 flex-col gap-1.5">
+        {/* Judged, not glanced at: the picture itself. */}
         <Picture
           of={shownAsset(large)}
+          across="original"
           fit="contain"
           plays
           className="w-full items-center"
@@ -57,6 +59,7 @@ export function ResultShelf({ pictures, shown, onShow, mark, actions, extra }: P
             {entries.map((entry) => (
               <li key={entry.key}>
                 <Picture
+                  across={80}
                   of={entry}
                   selected={entry.key === large.id}
                   press={{

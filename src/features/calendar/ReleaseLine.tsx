@@ -82,6 +82,11 @@ export function tallIn(room: number, held: number, closed: boolean): keyof typeo
 
 /* The picture's width at each of those heights: a crop while the chip is
  * narrow, and the whole of a wide picture once it is wide enough for both. */
+/** The longer side, in CSS pixels, of the largest box a cover fills on the
+ *  calendar: a day's card in the week view is its column wide. One size for
+ *  every box, so that a cover is fetched once however it is drawn. */
+const CALENDAR_COVER = 192
+
 const COVER_WIDTH: Record<Tall, string> = {
   line: 'w-5 @min-[12rem]:w-9',
   row: 'w-8 @min-[12rem]:w-14',
@@ -203,7 +208,7 @@ export function ReleaseLine({
   tall = 'line',
   card = false,
 }: Props) {
-  const cover = useCovers().get(slot.work_id)
+  const cover = useCovers(CALENDAR_COVER).get(slot.work_id)
   const { t, i18n } = useTranslation()
   const profile = useProfile()
   const releaseKinds = allOf(profile.config, 'release_kinds')
@@ -465,7 +470,7 @@ export function WorkPlanLine({
   onOpen: () => void
 }) {
   const { t } = useTranslation()
-  const cover = useCovers().get(shown.plan.work_id)
+  const cover = useCovers(CALENDAR_COVER).get(shown.plan.work_id)
   const profile = useProfile()
   const held = cn('cursor-grab', dragging && 'opacity-30')
   const marker = (
@@ -549,7 +554,7 @@ export function PlannedLine({
   card?: boolean
 }) {
   const profile = useProfile()
-  const cover = useCovers().get(ghost.workId)
+  const cover = useCovers(CALENDAR_COVER).get(ghost.workId)
   const releaseKinds = allOf(profile.config, 'release_kinds')
   const kind = releaseKinds.find((entry) => entry.key === ghost.kind)
 

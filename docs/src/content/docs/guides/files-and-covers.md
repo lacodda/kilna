@@ -456,6 +456,32 @@ from its id, so a row of works reads as one family. The picture is laid
 one whose file went missing, shows the work's own colour instead of a white
 hole.
 
+### Drawn from a small copy
+
+A cover four thousand pixels across is not drawn at four thousand pixels to
+fill a chip of sixty. Wherever a picture is drawn small - a chip, a tile in
+the gallery, an avatar, a card's pictures, the Files tab - kilna draws it
+from a small copy: the picture scaled down to the size of the box and saved
+as WebP. On a space of five hundred works the calendar's month went from
+about two gigabytes of the window's memory to under one, and its covers
+arrive in a third of a second.
+
+- A picture attached gets its copies at once, in the background. A picture
+  attached before is copied the first time a screen shows it, the once: that
+  first showing is a moment slower.
+- The viewer still opens the picture itself, and so does everything where
+  the picture is judged rather than glanced at: a generator's result, the
+  cover's stage, the frame of a short.
+- A picture changed on the disk is copied again; an animated GIF, an AVIF
+  or an SVG is drawn as it is.
+- The copies are the machine's, not the space's: they lie in the system's
+  cache folder (`%LOCALAPPDATA%\com.lacodda.kilna\thumbs` on Windows), not
+  in the space, so nothing backs them up or sends them to a cloud. Deleting
+  the folder costs only the time to make them again; a copy no screen has
+  asked for in sixty days is deleted by itself.
+
+See [ADR 0154](https://github.com/lacodda/kilna/blob/main/docs/adr/0154-a-picture-drawn-small-is-drawn-from-a-small-copy.md).
+
 ## A file on more than one work
 
 A file may belong to more than one work: copying a board points the copy at

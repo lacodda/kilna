@@ -92,7 +92,7 @@ function SlotMonth({
   const { t, i18n } = useTranslation()
   const now = today()
   const taken = useTakenDays(except)
-  const covers = useCovers()
+  const covers = useCovers(48)
   const timeOff = useQuery(queries.timeOff())
 
   // The day the keyboard is on, and the month shown, which is its month.

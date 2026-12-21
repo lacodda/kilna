@@ -14,6 +14,7 @@ vi.mock('@/lib/api/folders', async (original) => ({
 vi.mock('@/lib/api/assets', async (original) => ({
   ...(await original<typeof import('@/lib/api/assets')>()),
   fileSrc: (path: string) => path,
+  thumbSrc: (path: string) => path,
 }))
 vi.mock('@/lib/pictureCanvas', () => ({ pictureCanvas: vi.fn() }))
 
@@ -35,6 +36,7 @@ function shelf(roleOf?: (name: string) => string) {
           <Picture
             key={entry.key}
             of={entry}
+            across={96}
             actions={[{ key: 'own', label: 'Take it off', onSelect: () => undefined }]}
           />
         ))}

@@ -20,7 +20,7 @@ export function SlotCard({
   slot: Slot
   onSelect: (workId: string, tab?: string) => void
 }) {
-  const covers = useCovers()
+  const covers = useCovers(320)
   const profile = useProfile()
   const { release } = slot
 

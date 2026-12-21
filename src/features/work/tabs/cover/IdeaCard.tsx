@@ -1,7 +1,7 @@
 import { type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pencil, Star, Trash2, X } from 'lucide-react'
-import { fileSrc } from '@/lib/api/assets'
+import { thumbSrc } from '@/lib/api/assets'
 import type { IdeaLook, IdeaSource, IdeaVerdict } from '@/lib/api/types'
 import { placeName } from '@/lib/coverPlace'
 import { styleName } from '@/lib/styleBrick'
@@ -136,7 +136,7 @@ export function IdeaCard({
         </div>
         {look.style?.picture != null && (
           <img
-            src={fileSrc(look.style.picture.path)}
+            src={thumbSrc(look.style.picture.path, 34)}
             alt=""
             className="absolute right-1.5 bottom-1.5 size-8.5 rounded-md object-cover ring-2 ring-raise"
             draggable={false}

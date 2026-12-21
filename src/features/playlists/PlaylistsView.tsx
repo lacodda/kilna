@@ -325,7 +325,7 @@ function Row({
   actions: RowAction[]
 }) {
   const { t } = useTranslation()
-  const covers = useCovers()
+  const covers = useCovers(24)
   const { config } = useProfile()
   const [first] = playlist.items
   // The open one is in sight: one just made stands last, and a release's card

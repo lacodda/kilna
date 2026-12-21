@@ -110,7 +110,7 @@ export function CoverReferences({ references }: { references: CoverReference[] }
                 key={`${reference.role}:${reference.asset.id}`}
                 className="flex min-w-0 flex-col gap-1"
               >
-                <Picture of={entry} className="aspect-square w-full" />
+                <Picture of={entry} across={176} className="aspect-square w-full" />
                 <span className="flex items-center">
                   <span className="min-w-0 flex-1 truncate text-2xs text-faint">
                     {captionOf(reference)}

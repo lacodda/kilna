@@ -201,7 +201,7 @@ function Contents({ onOpenChange, onPick, title, kinds, day }: Omit<Props, 'open
 /** One work, with the stage it has reached beside it. */
 function Row({ row }: { row: ScoredWork }) {
   const profile = useProfile()
-  const covers = useCovers()
+  const covers = useCovers(24)
   const stop = stageAt(profile.config, row.stage)
 
   return (

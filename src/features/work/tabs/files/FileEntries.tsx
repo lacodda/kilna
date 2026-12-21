@@ -36,7 +36,7 @@ import type {
   FilesLook,
   SortBy,
 } from '@/lib/fileList'
-import { fileSrc } from '@/lib/api/assets'
+import { thumbSrc } from '@/lib/api/assets'
 import { isGhost, mayHavePicture, watchForPicture } from '@/lib/cloud'
 import { humanError } from '@/lib/errors'
 import { formatBytes, formatMoment } from '@/lib/format'
@@ -404,7 +404,7 @@ function EntryTile({
           // kind. The click opens it, with the way back beside it.
           entry.preview !== undefined ? (
             <img
-              src={fileSrc(entry.preview)}
+              src={thumbSrc(entry.preview, large ? 176 : 104)}
               alt={entry.name}
               className="pointer-events-none max-h-full max-w-full object-contain grayscale"
               draggable={false}
@@ -424,6 +424,7 @@ function EntryTile({
           <MediaPreview
             path={entry.path}
             alt={entry.name}
+            across={large ? 176 : 104}
             className="pointer-events-none max-h-full max-w-full object-contain"
           />
         )}

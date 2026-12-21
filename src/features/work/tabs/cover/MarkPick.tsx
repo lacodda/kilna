@@ -6,7 +6,7 @@ import type {
   CoverMarkPlace,
   CoverMarkWay,
 } from '@/lib/api/types'
-import { fileSrc } from '@/lib/api/assets'
+import { thumbSrc } from '@/lib/api/assets'
 import { TileButton } from '@/components/ui/tile-button'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 
@@ -59,7 +59,7 @@ export function MarkPick({ mark, options, disabled, onChange }: Props) {
                   </span>
                 ) : (
                   <img
-                    src={fileSrc(option.file.path)}
+                    src={thumbSrc(option.file.path, 96)}
                     alt=""
                     className="aspect-square w-full rounded-sm object-contain"
                     draggable={false}

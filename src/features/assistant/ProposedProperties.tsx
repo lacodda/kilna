@@ -84,7 +84,12 @@ function Covers({ change }: { change: Extract<PropertyChange, { property: 'cover
         {shown.map((entry, index) => (
           <span key={entry.key} className="contents">
             {index > 0 && <span aria-hidden>→</span>}
-            <Picture of={entry} fit="contain" className="h-16 w-24 shrink-0 rounded-md" />
+            <Picture
+              of={entry}
+              across={64}
+              fit="contain"
+              className="h-16 w-24 shrink-0 rounded-md"
+            />
           </span>
         ))}
       </Pictures>

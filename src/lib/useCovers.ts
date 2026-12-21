@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { fileSrc } from '@/lib/api/assets'
+import { thumbSrc } from '@/lib/api/assets'
 import { queries } from '@/lib/query/queries'
 
 /**
@@ -9,12 +9,16 @@ import { queries } from '@/lib/query/queries'
  * draws two hundred rows, the calendar a month of chips, and asking per row
  * is the shape that made the predecessor's screens slow. A work with no
  * cover is simply absent from the map, and the gradient stands in.
+ *
+ * Each is the cover's small copy (v0.259, ADR 0154), `across` CSS pixels on
+ * its longer side at most - the box it fills - never the original a screen
+ * of forty covers would hold decoded.
  */
-export function useCovers(): Map<string, string> {
+export function useCovers(across: number): Map<string, string> {
   const covers = useQuery(queries.covers())
 
   const found = new Map<string, string>()
-  for (const [workId, path] of covers.data ?? []) found.set(workId, fileSrc(path))
+  for (const [workId, path] of covers.data ?? []) found.set(workId, thumbSrc(path, across))
   return found
 }
 

@@ -94,7 +94,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
 }
 
 function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
-  const covers = useCovers()
+  const covers = useCovers(24)
   const { t } = useTranslation()
   // A note of a kind of card opens on the Canon screen, where it lives.
   const cardKinds = cardKindsOf(useProfile().config)

@@ -50,6 +50,7 @@ export function CardPicture({
   return (
     <Tile render={<figure />} className={cn('shrink-0', small ? 'size-12' : 'aspect-square')}>
       <Picture
+        across={small ? 48 : 192}
         of={entry}
         selected={chosen}
         actions={actions}

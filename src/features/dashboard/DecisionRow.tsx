@@ -31,7 +31,7 @@ interface Props {
  */
 export function DecisionRow({ decision, onSelect, onDismiss, dismissing = false }: Props) {
   const { t } = useTranslation()
-  const covers = useCovers()
+  const covers = useCovers(32)
   const profile = useProfile()
 
   const reason = (() => {

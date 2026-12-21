@@ -36,7 +36,7 @@ export function CoverWidget({ work }: { work: Work }) {
       />
     ) : (
       <Pictures entries={[worn]}>
-        <Picture of={worn} className={box} />
+        <Picture of={worn} across={presentation === 'card' ? 480 : 64} className={box} />
       </Pictures>
     )
 

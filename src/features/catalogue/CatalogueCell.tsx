@@ -65,7 +65,7 @@ export function CatalogueCell({
   const { t } = useTranslation()
   const profile = useProfile()
   const vocabulary = vocabularyOf(profile.config, row.kind)
-  const covers = useCovers()
+  const covers = useCovers(20)
 
   switch (column) {
     case 'id':

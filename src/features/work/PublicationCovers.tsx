@@ -27,7 +27,8 @@ import { PublicationFactChip } from '@/features/work/PublicationFactChip'
 export function PublicationCovers({ work }: { work: Work }) {
   const { t } = useTranslation()
   const profile = useProfile()
-  const covers = useCovers()
+  // One size for the strip and the large one its hover opens: one fetch.
+  const covers = useCovers(384)
   // A work that goes out itself has releases, not publications.
   const publications = useQuery({
     ...queries.publications(work.id),

@@ -58,6 +58,9 @@ interface PictureProps {
   actions?: RowAction[]
   /** Under the pointer; its name unless the place has more to say. */
   title?: string
+  /** The shorter side the picture is drawn at, at most, in CSS pixels -
+   *  the size of the small copy it is drawn from (`MediaPreview`). */
+  across: number | 'original'
   /** The tile. */
   className?: string
   /** The picture in it, where the tile does not have a size of its own. */
@@ -68,6 +71,7 @@ interface PictureProps {
 
 export function Picture({
   of: entry,
+  across,
   fit = 'cover',
   plays = false,
   selected = false,
@@ -117,6 +121,7 @@ export function Picture({
       <MediaPreview
         path={entry.path}
         alt=""
+        across={across}
         plays={plays}
         className={cn(fit === 'cover' ? 'object-cover' : 'object-contain', pictureClassName)}
       />

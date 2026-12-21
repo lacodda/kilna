@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowUp, X } from 'lucide-react'
-import { fileSrc } from '@/lib/api/assets'
+import { thumbSrc } from '@/lib/api/assets'
 import type { StyleBrick } from '@/lib/api/types'
 import { styleName } from '@/lib/styleBrick'
 import { queries } from '@/lib/query/queries'
@@ -204,7 +204,7 @@ function Cover({ brick }: { brick: StyleBrick }) {
   if (cover === undefined) return <span className="size-8 shrink-0 rounded bg-soft" />
   return (
     <img
-      src={fileSrc(cover.path)}
+      src={thumbSrc(cover.path, 32)}
       alt=""
       className="size-8 shrink-0 rounded object-cover"
       draggable={false}

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ImageOff, Move, type LucideIcon } from 'lucide-react'
-import { fileSrc } from '@/lib/api/assets'
+import { thumbSrc } from '@/lib/api/assets'
 import type { StyleBrick, StyleBrickStatus, StyleType } from '@/lib/api/types'
 import { queries } from '@/lib/query/queries'
 import {
@@ -296,7 +296,7 @@ export function BrickFace({
         ) : (
           <img
             key={asset.id}
-            src={fileSrc(asset.path)}
+            src={thumbSrc(asset.path, 320)}
             alt=""
             className="size-full min-h-0 min-w-0 object-cover"
             draggable={false}

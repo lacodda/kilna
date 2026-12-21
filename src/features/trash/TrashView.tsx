@@ -214,7 +214,7 @@ export function TrashView() {
   const { config } = useProfile()
   const kept = useKeptScroll('trash')
   const client = useQueryClient()
-  const covers = useCovers()
+  const covers = useCovers(20)
   const [confirmingEmpty, setConfirmingEmpty] = useState(false)
   // The entry waiting on "delete for good?". Kept as the entry rather than an
   // id so the question can name it.

@@ -164,7 +164,7 @@ function MakeMenu({ make }: { make: MakePublication }) {
 /** A work's cover at the size of a row, as the Links tab draws it: what tells
  *  two rows apart before their titles are read. */
 function Thumb({ workId }: { workId: string }) {
-  const cover = useCovers().get(workId)
+  const cover = useCovers(28).get(workId)
   return (
     <span aria-hidden className="size-7 shrink-0 rounded-sm" style={coverStyle(workId, cover)} />
   )

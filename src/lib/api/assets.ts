@@ -63,3 +63,18 @@ export const savePicture = (path: string, bytes: Uint8Array) =>
     asset protocol, whose scope is granted at startup for the workspace's own
     files directory and nothing else. */
 export const fileSrc = (path: string) => convertFileSrc(path)
+
+/**
+ * A picture drawn small, by a URL the window may fetch: its small copy,
+ * made once and kept in the machine's cache (v0.259, ADR 0154), so that a
+ * tile does not hold a cover of four thousand pixels to show it at sixty.
+ * `across` is the shorter side the picture is drawn at, at most, in CSS
+ * pixels - for a box it fills (`cover`), the box's longer side. A file no
+ * small copy is made of, an animation or a picture already as small, comes
+ * as it is. Only for drawing: what reads the pixels, or opens the picture
+ * large, takes `fileSrc`.
+ */
+export function thumbSrc(path: string, across: number): string {
+  const side = Math.ceil(across * (globalThis.devicePixelRatio || 1))
+  return `${convertFileSrc(path, 'thumb')}?side=${side}`
+}

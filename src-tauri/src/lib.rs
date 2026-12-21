@@ -81,6 +81,7 @@ pub mod style_brick;
 pub mod style_proposal;
 pub mod style_set;
 pub mod take;
+pub mod thumb;
 pub mod time;
 pub mod time_off;
 pub mod tombstone;
@@ -187,6 +188,37 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
         .manage(tray::Words::default())
         // Closed with something going, the window hides behind the tray.
         .on_window_event(tray::close_requested)
+        // The small pictures tiles and chips draw instead of the originals
+        // (v0.259, ADR 0154), of the files the window may see and no other.
+        // Made off the thread that serves the window: a decoding takes a
+        // tenth of a second, and a screen asks for forty.
+        .register_asynchronous_uri_scheme_protocol(thumb::SCHEME, |ctx, request, responder| {
+            let app = ctx.app_handle().clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                let response = match thumb::cache() {
+                    Some(cache) => {
+                        let scope = app.asset_protocol_scope();
+                        let known = request
+                            .headers()
+                            .get(tauri::http::header::IF_NONE_MATCH)
+                            .and_then(|value| value.to_str().ok());
+                        thumb::answer(
+                            cache,
+                            request.uri().path(),
+                            request.uri().query(),
+                            known,
+                            |path| scope.is_allowed(path),
+                        )
+                    }
+                    None => {
+                        let mut refused = tauri::http::Response::new(Vec::new());
+                        *refused.status_mut() = tauri::http::StatusCode::SERVICE_UNAVAILABLE;
+                        refused
+                    }
+                };
+                responder.respond(response);
+            });
+        })
         .setup(move |app| {
             // The application's own directory - beside the executable for a
             // portable copy, per-user data otherwise - unless the command
@@ -197,6 +229,17 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             };
             // First, so that anything the opening says lands in the file.
             log::init(&data_dir, log::APP_FILE);
+            // The small pictures are kept where the system keeps what may be
+            // thrown away - beside the folder of data for a portable copy or
+            // a rehearsal on a folder of its own, which carry nothing out.
+            thumb::start(match (&workspace, space::portable_dir()) {
+                (None, None) => app
+                    .path()
+                    .app_cache_dir()
+                    .unwrap_or_else(|_| data_dir.join("cache"))
+                    .join("thumbs"),
+                _ => data_dir.join("cache").join("thumbs"),
+            });
 
             // A space's file the start was handed opens straight away; a link
             // waits for the window, which goes where it points.

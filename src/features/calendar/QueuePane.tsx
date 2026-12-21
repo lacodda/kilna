@@ -124,7 +124,7 @@ export function QueuePane({
 }: Props) {
   const { t } = useTranslation()
   const profile = useProfile()
-  const covers = useCovers()
+  const covers = useCovers(26)
   const releaseKinds = allOf(profile.config, 'release_kinds')
   const tiers = allOf(profile.config, 'tiers')
 

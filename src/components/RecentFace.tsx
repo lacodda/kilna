@@ -6,7 +6,7 @@ import type { RecentWork } from '@/lib/useRecentWorks'
 /** A work opened lately as it is recognised: its cover, its title, what kind
  *  of work it is where the craft has more than one. */
 export function RecentFace({ work }: { work: RecentWork }) {
-  const covers = useCovers()
+  const covers = useCovers(32)
   const { config } = useProfile()
   return (
     <>

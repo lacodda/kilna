@@ -15,7 +15,7 @@ import {
   type WidgetId,
 } from '@/lib/overview'
 import { queries } from '@/lib/query/queries'
-import { useCovers } from '@/lib/useCovers'
+import { useCoverPath } from '@/lib/useCovers'
 import { fieldsFor, hasDoors, hasScenes, useProfile, vocabularyOf } from '@/lib/useProfile'
 import { Frame } from '@/components/ui/frame'
 import { Scroll } from '@/components/Scroll'
@@ -105,7 +105,7 @@ export function OverviewTab({ work }: Props) {
   const profile = useProfile()
   const vocabulary = vocabularyOf(profile.config, work.kind)
   const standing = useWorkFindings(work.id)
-  const covers = useCovers()
+  const coverPath = useCoverPath(work.id)
   // What the guard of repeats says about the work's song (ADR 0054); asked
   // here as well as in its widget, which shares the answer, to know whether
   // the widget is drawn at all.
@@ -137,7 +137,7 @@ export function OverviewTab({ work }: Props) {
     scenes: hasScenes(profile.config, work.kind),
     // A song's picture is its publications'; one it already holds - from
     // before v0.86, or an import - is still shown.
-    cover: hasDoors(profile.config, work.kind) || covers.has(work.id),
+    cover: hasDoors(profile.config, work.kind) || coverPath !== undefined,
     findings: standing.length > 0,
     repeats: (repeats.data?.findings.length ?? 0) > 0,
     reviews: documentsOf(attached.data ?? [], documentKindsOf(profile.config)).length > 0,

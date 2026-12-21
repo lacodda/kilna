@@ -68,7 +68,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
   const client = useQueryClient()
   const quotas = useHasQuotas()
   const { config } = useProfile()
-  const covers = useCovers()
+  const covers = useCovers(20)
   const { add, arrange } = useCollectionGestures()
   const [picking, setPicking] = useState(false)
   // Its works checked against the space's rules (v0.151): a month's pack is

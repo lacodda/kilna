@@ -226,6 +226,7 @@ export function SceneFrames({ workId, sceneId, number, kind, frames }: Props) {
                   {/* Contained, never cropped: a frame may be wide or tall and
                     a common crop would misrepresent one of them. */}
                   <Picture
+                    across={80}
                     of={shownFrame(frame)}
                     fit="contain"
                     selected={frame.is_selected}

@@ -172,7 +172,7 @@ function Nothing({ children }: { children: ReactNode }) {
 /** A work's cover at the size of a row: what tells two rows apart before
  *  their titles are read, as it does on the card's own band. */
 function Thumb({ workId }: { workId: string }) {
-  const cover = useCovers().get(workId)
+  const cover = useCovers(22).get(workId)
   return (
     <span aria-hidden className="size-5.5 shrink-0 rounded-sm" style={coverStyle(workId, cover)} />
   )
