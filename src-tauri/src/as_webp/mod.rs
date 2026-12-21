@@ -231,12 +231,12 @@ fn png_kept(bytes: &[u8]) -> Option<Kept> {
 /// its pixels.
 fn colours_at_most(picture: &image::DynamicImage, most: usize) -> bool {
     let pixels = picture.to_rgb8();
-    let all = pixels.as_raw().chunks_exact(3);
+    let (all, _) = pixels.as_raw().as_chunks::<3>();
     let count = all.len().max(1);
     let step = count.div_ceil(SAMPLED).max(1);
     let mut seen = std::collections::HashSet::new();
-    for pixel in all.step_by(step) {
-        seen.insert([pixel[0], pixel[1], pixel[2]]);
+    for pixel in all.iter().step_by(step) {
+        seen.insert(*pixel);
         if seen.len() > most {
             return false;
         }
