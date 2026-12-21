@@ -1184,6 +1184,53 @@ mod tests {
         }
     }
 
+    /// A pack stands in the half its styles fill, and a category in one half
+    /// (v0.266). Eight packs of movements were listed under the picture, so
+    /// "Motion" showed three of eleven; and `genres` named the genres of
+    /// music and the schools of a picture alike, so one word in the window
+    /// meant two lists.
+    #[test]
+    fn a_pack_stands_in_the_half_of_its_styles_and_a_category_in_one_half() {
+        use crate::profile::config::StyleForm;
+        use std::collections::{BTreeMap, BTreeSet};
+
+        let shipped = profile::builtin().unwrap();
+        let music = shipped
+            .iter()
+            .find(|profile| profile.key == "music")
+            .expect("the music profile is shipped");
+        let index = index(&registry(), &Source::Builtin).unwrap();
+        let mut halves: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+        for entry in &index.packs {
+            halves
+                .entry(entry.category.as_str())
+                .or_default()
+                .insert(entry.half.as_str());
+            for brick in manifest(&registry(), &Source::Builtin, entry)
+                .unwrap()
+                .bricks
+            {
+                let kind = music
+                    .config
+                    .style_type(&brick.type_key)
+                    .unwrap_or_else(|| panic!("{}: no type `{}`", entry.id, brick.type_key));
+                let half = match kind.form {
+                    StyleForm::Motion => "motion",
+                    StyleForm::Phrase => "sound",
+                    _ => "picture",
+                };
+                assert_eq!(
+                    entry.half, half,
+                    "{}: `{}` is a `{}`",
+                    entry.id, brick.key, brick.type_key
+                );
+            }
+        }
+        for (category, halves) in halves {
+            assert_eq!(halves.len(), 1, "`{category}` is listed under {halves:?}");
+        }
+    }
+
     /// Whether `name` stands in `text` as words of its own: "moderate" does
     /// not name Moderat (v0.208).
     fn names_a_word(text: &str, name: &str) -> bool {

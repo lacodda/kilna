@@ -428,7 +428,7 @@
         "ru": "Шесть решений советской печати: научно-фантастический журнал, конверт пластинки, книжная линогравюра, диафильм, офорт и туристический значок."
       },
       "half": "picture",
-      "category": "genres",
+      "category": "visual-genres",
       "brick_count": 6,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/soviet-retro-press.json"
@@ -572,7 +572,7 @@
         "ru": "Ещё пять тёмных миров к двум, что есть в каждом пространстве: облако точек лазерного скана, неоновый город под дождём, тёмное фэнтези карточного арта, биомеханика аэрографом и испорченная хоррор-кассета."
       },
       "half": "picture",
-      "category": "genres",
+      "category": "visual-genres",
       "brick_count": 5,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/dark-scifi.json"
@@ -590,7 +590,7 @@
         "ru": "Пять таблиц старой научной книги: ботаническая литография, гербарный лист, анатомическая гравюра на меди, портулан и таблица минералов."
       },
       "half": "picture",
-      "category": "genres",
+      "category": "visual-genres",
       "brick_count": 5,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/botanical-atlas.json"
@@ -608,7 +608,7 @@
         "ru": "Пять странных пространств: метафизические аркады, невозможные лестницы, бруталистские руины под луной, монолит и зиккурат в тумане."
       },
       "half": "picture",
-      "category": "genres",
+      "category": "visual-genres",
       "brick_count": 5,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/metaphysical-space.json"
@@ -626,7 +626,7 @@
         "ru": "Пять ремёсел, в которых сделана картинка: батик на шёлке, жаккардовая вязка, керамика раку, чеканка по меди и фьюзинг."
       },
       "half": "picture",
-      "category": "genres",
+      "category": "visual-genres",
       "brick_count": 5,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/textile-craft-luxury.json"
@@ -662,7 +662,7 @@
         "ru": "Семь материалов, из которых вылеплена картинка: феррожидкость и ртуть, фарфор кинцуги, амигуруми, оригами, архитектурный макет, вышивка, лёд и смола."
       },
       "half": "picture",
-      "category": "genres",
+      "category": "visual-genres",
       "brick_count": 7,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/sculpture-material.json"
@@ -680,7 +680,7 @@
         "ru": "Ещё четыре способа рисовать и писать к двум, что есть в каждом пространстве: комиксная анимация, живописная акварель, пастозная живопись мастихином и силуэтная анимация."
       },
       "half": "picture",
-      "category": "genres",
+      "category": "visual-genres",
       "brick_count": 4,
       "updated_at": "2026-12-15",
       "manifest_url": "packs/animation-era.json"
@@ -1543,7 +1543,7 @@
         "en": "Four movements of the air itself: rising steam, curling smoke, heat haze and sea spray.",
         "ru": "Четыре движения самого воздуха: поднимающийся пар, вьющийся дым, марево и морская взвесь."
       },
-      "half": "picture",
+      "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
       "updated_at": "2026-12-15",
@@ -1561,7 +1561,7 @@
         "en": "Four things the weather moves: waves in the grass, falling leaves, swaying branches and drips from the eaves.",
         "ru": "Четыре вещи, которые двигает погода: волны по траве, падающие листья, качающиеся ветви и капли с карниза."
       },
-      "half": "picture",
+      "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
       "updated_at": "2026-12-15",
@@ -1579,7 +1579,7 @@
         "en": "Four small movements of a hand and what it holds: an umbrella in the rain, a page, tapping fingers and a cigarette.",
         "ru": "Четыре мелких движения руки и того, что она держит: зонт под дождём, страница, стук пальцами и сигарета."
       },
-      "half": "picture",
+      "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
       "updated_at": "2026-12-15",
@@ -1597,7 +1597,7 @@
         "en": "Three movements close to the face: a billowing veil, a single tear and lips murmuring under the breath.",
         "ru": "Три движения у самого лица: вздымающаяся вуаль, одна слеза и губы, шепчущие беззвучно."
       },
-      "half": "picture",
+      "half": "motion",
       "category": "frame-animation",
       "brick_count": 3,
       "updated_at": "2026-12-15",
@@ -1615,7 +1615,7 @@
         "en": "Four lights that move: a fluorescent tube that stutters, a neon hum, a trembling candle and a projector beam.",
         "ru": "Четыре живых света: мигающая лампа дневного света, гудящий неон, дрожащая свеча и луч проектора."
       },
-      "half": "picture",
+      "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
       "updated_at": "2026-12-15",
@@ -1633,7 +1633,7 @@
         "en": "Four movements of water: a distant swell, a wiped window fogging over, water light on a wall and rising bubbles.",
         "ru": "Четыре движения воды: далёкая зыбь, запотевающее стекло, блики воды на стене и поднимающиеся пузырьки."
       },
-      "half": "picture",
+      "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
       "updated_at": "2026-12-15",
@@ -1651,7 +1651,7 @@
         "en": "Four steady mechanical movements: a turning record, a pendulum, the scanlines of a screen and traffic passing behind.",
         "ru": "Четыре ровных механических движения: вращающаяся пластинка, маятник, строки кинескопа и машины на заднем плане."
       },
-      "half": "picture",
+      "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
       "updated_at": "2026-12-15",
@@ -1669,7 +1669,7 @@
         "en": "Four camera movements that show more than the first frame: a pull-back, a tilt up, a dolly zoom and a drift from above.",
         "ru": "Четыре движения камеры, показывающих больше первого кадра: отъезд, подъём, наезд с зумом и дрейф сверху."
       },
-      "half": "picture",
+      "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
       "updated_at": "2026-12-15",
