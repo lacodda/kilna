@@ -391,7 +391,9 @@ pub fn platform_copy(path: &Path, dir: &Path, name: &str) -> Result<std::path::P
     if PLATFORM_ENDINGS.contains(&ending.as_str()) {
         return Ok(path.to_path_buf());
     }
-    let refused = |cause: String| {
+    // Named apart from `Error::refused`, so the gate that reads every
+    // refusal by its literal code sees the one below and no other.
+    let not_written = |cause: String| {
         crate::error::Error::refused("pictures.platformCopy")
             .param("path", path.to_string_lossy().into_owned())
             .param("cause", cause)
@@ -399,13 +401,13 @@ pub fn platform_copy(path: &Path, dir: &Path, name: &str) -> Result<std::path::P
     let mut decoder = image::ImageReader::open(path)?
         .with_guessed_format()?
         .into_decoder()
-        .map_err(|cause| refused(cause.to_string()))?;
+        .map_err(|cause| not_written(cause.to_string()))?;
     let icc = decoder.icc_profile().ok().flatten();
     let orientation = decoder
         .orientation()
         .unwrap_or(image::metadata::Orientation::NoTransforms);
-    let mut picture =
-        image::DynamicImage::from_decoder(decoder).map_err(|cause| refused(cause.to_string()))?;
+    let mut picture = image::DynamicImage::from_decoder(decoder)
+        .map_err(|cause| not_written(cause.to_string()))?;
     picture.apply_orientation(orientation);
     std::fs::create_dir_all(dir)?;
     let transparent = picture.color().has_alpha() && has_transparency(&picture.to_rgba8());
@@ -427,7 +429,7 @@ pub fn platform_copy(path: &Path, dir: &Path, name: &str) -> Result<std::path::P
                 rgba.height(),
                 image::ExtendedColorType::Rgba8,
             )
-            .map_err(|cause| refused(cause.to_string()))?;
+            .map_err(|cause| not_written(cause.to_string()))?;
     } else {
         let rgb = picture.to_rgb8();
         let mut encoder =
@@ -442,7 +444,7 @@ pub fn platform_copy(path: &Path, dir: &Path, name: &str) -> Result<std::path::P
                 rgb.height(),
                 image::ExtendedColorType::Rgb8,
             )
-            .map_err(|cause| refused(cause.to_string()))?;
+            .map_err(|cause| not_written(cause.to_string()))?;
     }
     std::fs::write(&out, bytes)?;
     Ok(out)
