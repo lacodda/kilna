@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.261.0] - 2026-12-21
+
+### Features
+- Send new files by themselves and show the queue up top
+
 ## [0.260.0] - 2026-12-21
 
 ### Bug Fixes
