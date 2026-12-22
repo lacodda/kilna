@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.9.1] - 2026-12-22
+
+### Bug Fixes
+- Offer every change back where it was made
+
 ## [1.9.0] - 2026-12-22
 
 ### Bug Fixes
