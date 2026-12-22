@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.0] - 2026-12-22
+
+### Documentation
+- Say what a version number promises, and stop calling kilna early
+
+### Features
+- Turn the month with the wheel
+- One row of a song and what is made from it on every card
+- Give every item of a menu its icon
+- Keep the shortlist as squares beside the constructor's button
+- Find a style by its era, genre, technique and script
+
+### wip
+- Facets
+
 ## [0.268.0] - 2026-12-22
 
 ### Bug Fixes
