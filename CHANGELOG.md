@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.268.0] - 2026-12-22
+
+### Bug Fixes
+- Keep a requirement the owner took off
+
+### Features
+- Name what a kind of work is not to be reminded of
+
 ## [0.267.0] - 2026-12-22
 
 ### Bug Fixes
