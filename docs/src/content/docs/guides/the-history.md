@@ -51,11 +51,40 @@ first. kilna never overwrites the later edit to reach the earlier one.
 
 ## The bell
 
-The bell in the top bar counts only entries that need a look, never ordinary
-ones. Adding a work or saving a version is recorded but never lights it: a
-bell lit by everything is a bell nobody reads.
+The bell in the top bar gathers what asks to be looked at, whatever said it
+and in whichever of your spaces (v1.11). Adding a work or saving a version is
+recorded but never lights it: a bell lit by everything is a bell nobody reads.
 
-Four things light it today:
+A line says what stands, what it is about and when it came, and a press leads
+to where it is dealt with - opening another space first when it is of
+another. In the list:
+
+| Line | Leads to |
+| --- | --- |
+| Comments with no answer, one line however many | The comments |
+| A question the assistant stopped to ask | The chat |
+| Each thing proposed for a work, a style, the profile | The chat it is applied in |
+| Something proposed for the canon; facts still drafts | The canon, or the card |
+| Files the cloud did not take | Settings, Files |
+| A warning of the history | The release, the setting, or the history |
+
+**Seen is not done.** Pressing a line, or **Mark all as seen**, puts the bell
+out; the line stays while the thing does, and goes by itself when the comment
+is answered or the proposal applied or turned down. A comment that arrives
+afterwards lights the line again, and it says how many are new. *Mark all*
+marks what is listed: narrow to **Waiting for you**, **Went wrong** or **This
+space** first to leave the rest lit. The cross on a proposal turns it down.
+
+**Not hearing of something.** The crossed-out bell on a line silences its
+source in every space; **Settings → Reminders → What the bell tells of** lists
+the sources, ticked while they are heard. On a release that is not ready it
+silences one gap for one kind of work instead, see
+[Not being reminded](/kilna/guides/planning-a-release/#not-being-reminded).
+
+A proposal an agent sends while kilna is open shows within a couple of
+seconds.
+
+The history's own warnings are:
 
 - **A release losing its calendar slot** to a stronger work. That is the case
   where something happened *to* you rather than because of you, and the

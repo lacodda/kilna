@@ -31,6 +31,7 @@ pub mod journal;
 pub mod links;
 pub mod matcher;
 pub mod notes;
+pub mod notices;
 pub mod numbers;
 pub mod packs;
 pub mod pictures;

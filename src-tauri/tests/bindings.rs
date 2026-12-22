@@ -327,6 +327,9 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::actions::proposal::Overrides,
         kilna_lib::actions::proposal::Outcome,
         kilna_lib::assistant::apply::Pending,
+        // notices.rs
+        kilna_lib::notices::Notice,
+        kilna_lib::notices::Seen,
         kilna_lib::assistant::apply::CommentProposal,
         kilna_lib::assistant::run::Run,
         kilna_lib::assistant::run::Emission,
@@ -546,7 +549,7 @@ fn every_type_a_command_names_is_generated() {
     // `Response` is Tauri's raw answer - bytes, which arrive in the window as
     // an `ArrayBuffer` and have no shape to generate. `Launch` is managed state
     // like `AppState`: the link the start was handed, kept for the window.
-    const NOT_ON_THE_WIRE: [&str; 13] = [
+    const NOT_ON_THE_WIRE: [&str; 14] = [
         "State",
         "AppState",
         "AppHandle",
@@ -558,6 +561,7 @@ fn every_type_a_command_names_is_generated() {
         "Vec",
         "String",
         "BTreeMap",
+        "BTreeSet",
         "Value",
         "Response",
         // The raw request of a command that takes bytes as its body (v0.243).

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import type { Applied, PendingProposal } from '@/lib/api/types'
+import type { Applied, Notice } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
@@ -26,21 +26,27 @@ let backend: Backend
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
-  const waiting: PendingProposal[] = [
+  const waiting: Notice[] = [
     {
-      message_id: MESSAGE,
-      chat_id: CHAT,
-      chat_title: 'Dusk over water',
-      work_id: null,
-      board: null,
-      note: null,
+      id: `space:proposals:${MESSAGE}`,
+      source: 'proposals',
+      group: 'waiting',
+      screen: 'styles',
+      space_id: 'space',
+      space: '',
+      here: true,
+      count: 1,
+      fresh: 1,
+      at: NOW,
+      names: ['Dusk over water'],
       kind: 'description',
-      created_at: NOW,
+      chat_id: CHAT,
+      message_id: MESSAGE,
     },
   ]
   backend = mockBackend({
     ...answersFor(studio()),
-    pending_proposals: () => waiting,
+    list_notices: () => waiting,
     // The drawer lists the chats about nothing; the style's is one of them.
     list_chat_summaries: ({ workId }) =>
       workId === undefined
@@ -96,7 +102,7 @@ describe("a style's description", () => {
     // The bell is named by its label and then by the count it shows.
     fireEvent.click(
       await screen.findByRole('button', {
-        name: (name) => name.startsWith(en.journal.open),
+        name: (name) => name.startsWith(en.notices.title),
       }),
     )
     const line = await screen.findByText(en.assistant.proposed.description)

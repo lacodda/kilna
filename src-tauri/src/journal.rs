@@ -295,6 +295,29 @@ pub fn mark_read(conn: &Connection, profile_id: &str) -> Result<usize> {
     )?)
 }
 
+/// Mark one line as seen, as seeing its notice in the bell does (v1.11).
+pub fn mark_one_read(conn: &Connection, id: &str) -> Result<()> {
+    conn.execute(
+        "UPDATE journal SET read_at = ?2 WHERE id = ?1 AND read_at IS NULL",
+        params![id, now()],
+    )?;
+    Ok(())
+}
+
+/// Every warning still kept, newest first, seen or not: what the bell lists
+/// (v1.11).
+pub fn warnings(conn: &Connection, profile_id: &str) -> Result<Vec<Entry>> {
+    query(
+        conn,
+        "SELECT id, action, params, level, entity, entity_id, occurrences, created_at, read_at
+           FROM journal
+          WHERE profile_id = ?1 AND level = 'warn'
+          ORDER BY created_at DESC, rowid DESC
+          LIMIT ?2",
+        params![profile_id, PAGE],
+    )
+}
+
 /// Mark seen the unread warnings that a release of `kind` is not ready and
 /// lacks nothing but `silenced` needs (v0.268). A line that names anything
 /// else, or was written before needs rode with it, stays as it is.

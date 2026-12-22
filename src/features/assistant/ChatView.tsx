@@ -66,11 +66,9 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
 
   const transcript = useQuery({
     ...queries.transcript(chatId ?? ''),
+    // A proposal from outside the window - `kilna --mcp` - is heard of by
+    // the notices' event (v1.11).
     enabled: chatId !== null,
-    // A proposal from outside the window — `kilna --mcp` — lands in this
-    // chat without an event; while the chat is open it appears within a
-    // few seconds rather than on the next click.
-    refetchInterval: 10_000,
   })
 
   // The run events' bridge lands every event on its run here, so a run reads

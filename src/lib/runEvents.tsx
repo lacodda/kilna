@@ -14,6 +14,7 @@ import { CLOUD_CHANGED, CLOUD_PICTURED, CLOUD_PROGRESS, type CloudProgress } fro
 import { PICTURES_CHANGED } from '@/lib/api/pictures'
 import { COPIES_CHANGED } from '@/lib/api/upkeep'
 import { MEDIA_MOVED } from '@/lib/api/assets'
+import { NOTICES_CHANGED } from '@/lib/api/notices'
 import { keys } from '@/lib/query/keys'
 import { withEvent } from '@/lib/runs'
 import { movesTaskList } from '@/lib/tasks'
@@ -137,6 +138,14 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
         void client.invalidateQueries({ queryKey: key })
       }
     })
+    // What asks to be looked at changed, in this space or another (v1.11):
+    // an agent beside the window proposed, a comment came in, a file failed.
+    // The chats go with the bell - a proposal arrives in one.
+    const notices = listen(NOTICES_CHANGED, () => {
+      for (const key of [keys.journal, keys.pendingProposals, keys.allChats, keys.transcripts]) {
+        void client.invalidateQueries({ queryKey: key })
+      }
+    })
     // How far the file in hand is, kept on its transfer.
     const carrying = listen<CloudProgress>(CLOUD_PROGRESS, ({ payload }) => {
       client.setQueryData<Transfer[]>(keys.cloudTransfers, (previous) =>
@@ -152,6 +161,7 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
     return () => {
       void cloud.then((unlisten) => unlisten())
       void moved.then((unlisten) => unlisten())
+      void notices.then((unlisten) => unlisten())
       void pictured.then((unlisten) => unlisten())
       void pictures.then((unlisten) => unlisten())
       void copies.then((unlisten) => unlisten())

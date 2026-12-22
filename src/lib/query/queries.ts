@@ -85,7 +85,8 @@ import {
   spaceCopiesListed,
   storageReport,
 } from '@/lib/api/upkeep'
-import { listJournal, sinceVisit, unreadJournal } from '@/lib/api/journal'
+import { listJournal, sinceVisit } from '@/lib/api/journal'
+import { listNotices, quietedNotices } from '@/lib/api/notices'
 import { listLinks, listPublications, resolveLinks } from '@/lib/api/links'
 import { listLines, listNotes, listShelves, listTags } from '@/lib/api/notes'
 import {
@@ -568,7 +569,8 @@ export const queries = {
 
   journalFeed: () => queryOptions({ queryKey: keys.journalFeed, queryFn: listJournal }),
   sinceVisit: () => queryOptions({ queryKey: keys.sinceVisit, queryFn: sinceVisit }),
-  journalUnread: () => queryOptions({ queryKey: keys.journalUnread, queryFn: unreadJournal }),
+  notices: () => queryOptions({ queryKey: keys.notices, queryFn: listNotices }),
+  quietedNotices: () => queryOptions({ queryKey: keys.quietedNotices, queryFn: quietedNotices }),
   deletions: () => queryOptions({ queryKey: keys.deletions, queryFn: listDeletions }),
   heldOriginals: () => queryOptions({ queryKey: keys.heldOriginals, queryFn: heldOriginals }),
   webp: () => queryOptions({ queryKey: keys.webp, queryFn: picturesState }),

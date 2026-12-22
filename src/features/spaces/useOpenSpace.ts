@@ -57,6 +57,16 @@ export function useOpenSpace(route: string | null = null) {
   })
 }
 
+/** Open a space at the screen a notice of it leads to (v1.11). */
+export function useOpenSpaceAt() {
+  const arrive = useArrive()
+  return useAppMutation({
+    mutationFn: ({ id }: { id: string; route: string }) => openSpace(id),
+    failure: 'spaces.openFailed',
+    onSuccess: (current, { route }) => void arrive(current, route),
+  })
+}
+
 /** Open what a link or a double-clicked `space.kilna` names, and go where it
  *  points. */
 export function useOpenTarget() {

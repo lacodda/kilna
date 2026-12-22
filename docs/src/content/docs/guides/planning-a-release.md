@@ -432,7 +432,8 @@ warning already under the bell that spoke only of it is marked seen. Silence
 the **score** of a kind and the dashboard stops listing its works to score,
 and scores to renew, too.
 
-**Settings → Reminders** lists everything each kind of work is asked for, with
+**Settings → Reminders** lists, under what the bell tells of at all, everything
+each kind of work is asked for, with
 a tick on what is silenced; take the tick off to be reminded again. This is
 the space's own, kept in its profile. To say that a place does not need the
 thing at all, untick it in **Settings → Profile** instead.

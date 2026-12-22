@@ -330,7 +330,11 @@ export const keys = {
   timeline: (workId: string) => ['journal', 'timeline', workId] as const,
   /** What of a work can be taken back: every write adds to it. */
   workChanges: (workId: string) => ['journal', 'changes', workId] as const,
-  journalUnread: ['journal', 'unread'] as const,
+  /** What the bell and the menu count (v1.11). Read off what stands, so any
+   *  write may move them: under the journal's prefix. */
+  notices: ['journal', 'notices'] as const,
+  /** The sources of notices the person silenced. */
+  quietedNotices: ['quietedNotices'] as const,
   // The numbers beside a card's tabs, under the journal's prefix on purpose.
   // Each counts rows that only a write makes or takes away, every write is an
   // entry (ADR 0033), and every write refreshes the journal - so the counters

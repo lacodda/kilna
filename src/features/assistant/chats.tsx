@@ -40,12 +40,9 @@ export function useChats(
     // Installing the CLI mid-session is rare; asking once a minute is plenty.
     staleTime: 60_000,
   })
-  const summaries = useQuery({
-    ...queries.chats(workId),
-    // A chat an agent opened from outside the window (`kilna --mcp`) shows
-    // up while the list is open, not on the next visit.
-    refetchInterval: 30_000,
-  })
+  // A chat an agent opened from outside the window (`kilna --mcp`) comes with
+  // a proposal, and the backend says when one arrives (v1.11).
+  const summaries = useQuery(queries.chats(workId))
   // Kept current by the run events' bridge on every run's start and end.
   const active = useQuery({ ...queries.activeRuns(), staleTime: 0 })
 

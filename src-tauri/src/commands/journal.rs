@@ -14,13 +14,6 @@ pub fn list_journal(state: State<'_, AppState>) -> Result<Vec<Entry>> {
     journal::list(&conn, &active(&conn)?)
 }
 
-/// How many entries are asking to be looked at.
-#[tauri::command]
-pub fn unread_journal(state: State<'_, AppState>) -> Result<i64> {
-    let conn = state.conn();
-    journal::unread_count(&conn, &active(&conn)?)
-}
-
 /// Mark everything currently unread as seen. Returns how many were.
 #[tauri::command]
 pub fn mark_journal_read(state: State<'_, AppState>) -> Result<usize> {

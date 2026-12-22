@@ -290,20 +290,31 @@ pub fn others_to_count(
     app_dir: &Path,
     except: &str,
 ) -> Vec<rusqlite::Connection> {
-    let Ok(spaces) = registry::list(app, app_dir, None) else {
-        return Vec::new();
-    };
-    spaces
+    others(app, app_dir, except)
+        .iter()
+        .filter_map(peek)
+        .collect()
+}
+
+/// The spaces of this machine besides `except` whose folder is in reach, the
+/// ones put aside too.
+pub fn others(app: &rusqlite::Connection, app_dir: &Path, except: &str) -> Vec<Space> {
+    registry::list(app, app_dir, None)
+        .unwrap_or_default()
         .into_iter()
         .filter(|space| space.id != except && space.reachable)
-        .filter_map(|space| {
-            rusqlite::Connection::open_with_flags(
-                Path::new(&space.path).join(crate::db::DATABASE_FILE),
-                rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-            )
-            .ok()
-        })
         .collect()
+}
+
+/// A space that is not open, for reading only; none when its database cannot
+/// be opened. Nothing is migrated: what reads it takes an older schema as it
+/// is, or goes without.
+pub fn peek(space: &Space) -> Option<rusqlite::Connection> {
+    rusqlite::Connection::open_with_flags(
+        Path::new(&space.path).join(crate::db::DATABASE_FILE),
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .ok()
 }
 
 /// Give a space another name, in its own file.

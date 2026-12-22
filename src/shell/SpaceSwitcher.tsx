@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronsUpDown, Plus, Settings2 } from 'lucide-react'
+import { isUnseen } from '@/lib/notices'
 import { queries } from '@/lib/query/queries'
 import { Button } from '@/components/ui/button'
 import {
@@ -36,9 +37,11 @@ export function SpaceSwitcher({ compact }: Props) {
   const spaces = useQuery(queries.spaces())
   const open = useOpenSpace()
   const [making, setMaking] = useState(false)
+  const news = (useQuery(queries.notices()).data ?? []).filter(isUnseen)
 
   if (current.data === undefined) return null
   const here = current.data.space
+  const elsewhere = news.filter((notice) => !notice.here).length
   const others = (spaces.data ?? []).filter(
     (space) => !space.open && space.trashed_at === null && space.reachable,
   )
@@ -51,7 +54,11 @@ export function SpaceSwitcher({ compact }: Props) {
             <Button
               variant="ghost"
               className={compact ? 'size-9 justify-center p-0' : 'w-full justify-start gap-2 px-2'}
-              aria-label={t('spaces.switch', { name: here.name })}
+              aria-label={
+                elsewhere === 0
+                  ? t('spaces.switch', { name: here.name })
+                  : `${t('spaces.switch', { name: here.name })} · ${t('notices.elsewhere', { count: elsewhere })}`
+              }
               title={compact ? here.name : undefined}
             />
           }
@@ -60,6 +67,14 @@ export function SpaceSwitcher({ compact }: Props) {
           {!compact && (
             <>
               <span className="min-w-0 flex-1 truncate text-left text-text">{here.name}</span>
+              {elsewhere > 0 && (
+                <span
+                  className="shrink-0 text-xs text-warn"
+                  title={t('notices.elsewhere', { count: elsewhere })}
+                >
+                  {t('notices.more', { count: elsewhere })}
+                </span>
+              )}
               <ChevronsUpDown aria-hidden className="size-3.5 text-dim" />
             </>
           )}
@@ -76,6 +91,7 @@ export function SpaceSwitcher({ compact }: Props) {
                   onClick={() => open.mutate(space.id)}
                 >
                   <span className="min-w-0 flex-1 truncate">{space.name}</span>
+                  <SpaceNews count={news.filter((notice) => notice.space_id === space.id).length} />
                   <span className="text-dim">
                     {space.kind !== null ? t(`spaces.kinds.${space.kind}`) : ''}
                   </span>
@@ -94,5 +110,17 @@ export function SpaceSwitcher({ compact }: Props) {
       </Menu>
       <NewSpaceDialog open={making} onOpenChange={setMaking} />
     </>
+  )
+}
+
+/** How many notices of a space nobody has seen; nothing at none. */
+function SpaceNews({ count }: { count: number }) {
+  const { t } = useTranslation()
+  if (count === 0) return null
+  return (
+    <span className="text-xs text-warn" title={t('notices.fresh', { count })}>
+      <span aria-hidden>{count}</span>
+      <span className="sr-only">{t('notices.fresh', { count })}</span>
+    </span>
   )
 }

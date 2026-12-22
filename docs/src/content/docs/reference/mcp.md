@@ -230,9 +230,9 @@ write by hand, so undo takes each back on its own.
 
 Each proposal leaves a line in the [history](/kilna/guides/the-history/) —
 *Claude Code proposed a version for "Harbour lights"*, *Claude Code
-proposed a new work, "Winter road"* — so the bell in the title bar counts
-it, and the chat it went into is one click away from any screen through the
-assistant's button beside it.
+proposed a new work, "Winter road"* — and a line under the bell while it
+waits for an answer, in whichever space it is, which opens the chat it went
+into.
 
 This is the rule the assistant panel has followed since v0.28, applied to an
 assistant outside the window: it proposes, you apply. See

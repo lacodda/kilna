@@ -586,6 +586,12 @@ pub const APP_MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../app-migrations/0006_registry_cache.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 7,
+        name: "notices",
+        sql: include_str!("../../app-migrations/0007_notices.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The newest schema this build understands.
@@ -722,10 +728,12 @@ mod tests {
             tables,
             [
                 "assistant_settings",
+                "notice_quiet",
+                "notice_seen",
                 "registry_cache",
                 "space",
                 "space_type",
-                "style_source"
+                "style_source",
             ]
         );
         assert_eq!(apply_app(&mut conn).unwrap(), latest_app_version());

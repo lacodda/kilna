@@ -1,12 +1,16 @@
 import { Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import { Languages, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { nextTheme, useTheme, type Theme } from '@/lib/theme'
 import { nextLanguage, useLanguage } from '@/lib/language'
 import { useProfile } from '@/lib/useProfile'
 import { onRail, railAt, SOON, type ScreenSpec } from '@/app/screens'
+import { freshByScreen } from '@/lib/notices'
+import { queries } from '@/lib/query/queries'
 import { doorTo, homeOf } from '@/lib/trail'
 import { NavColumn, NavGroup, NavRail, NavSpacer, type NavRailItem } from '@/components/ui/nav-rail'
+import { StatusDot } from '@/components/ui/status-dot'
 import { SpaceSwitcher } from '@/shell/SpaceSwitcher'
 
 const THEME_ICONS: Record<Theme, LucideIcon> = {
@@ -22,11 +26,9 @@ const THEME_ICONS: Record<Theme, LucideIcon> = {
 // inside it drop their own frames - which kilna used to strip from each run by
 // hand, with its own scrolling column around them.
 
-/** A screen as an entry of the rail. */
-function entryOf(screen: ScreenSpec, label: string): NavRailItem {
-  const Icon = screen.rail!.icon
-  return { id: screen.key, label, icon: <Icon /> }
-}
+/** Screens whose news is that there is some: a number beside the settings or
+ *  the styles would count things of different kinds. */
+const DOTTED: readonly string[] = ['styles', 'settings']
 
 interface Props {
   /** Icons only: the words and the version chips are dropped, the names move
@@ -50,10 +52,35 @@ export function Sidebar({ compact }: Props) {
   // The rail is the screens' own list (`app/screens.tsx`): a screen joins its
   // group the day it is added there, in the order it is listed.
   const screens = onRail(import.meta.env.DEV, config)
+  // What the bell has new about each screen of the open space (v1.11).
+  const fresh = freshByScreen(useQuery(queries.notices()).data ?? [])
+  const entryOf = (screen: ScreenSpec): NavRailItem => {
+    const Icon = screen.rail!.icon
+    const name = t(screen.nav)
+    const count = fresh.get(screen.key) ?? 0
+    const entry = { id: screen.key, label: name, icon: <Icon /> }
+    if (count === 0) return entry
+    const news = DOTTED.includes(screen.key) ? t('notices.news') : t('notices.fresh', { count })
+    // Folded to icons there is no end of the row: the news moves into the
+    // name, as a promised screen's version does.
+    if (compact) return { ...entry, label: `${name} · ${news}` }
+    return {
+      ...entry,
+      end: DOTTED.includes(screen.key) ? (
+        <StatusDot status="info" label={news} title={news} />
+      ) : (
+        <span
+          title={news}
+          className="inline-flex min-w-4.5 justify-center rounded-full bg-accent-soft px-1.5 font-semibold text-accent"
+        >
+          <span aria-hidden>{count > 99 ? '99+' : count}</span>
+          <span className="sr-only">{news}</span>
+        </span>
+      ),
+    }
+  }
   const group = (name: 'work' | 'library' | 'foot') =>
-    screens
-      .filter((screen) => screen.rail?.group === name)
-      .map((screen) => entryOf(screen, t(screen.nav)))
+    screens.filter((screen) => screen.rail?.group === name).map(entryOf)
 
   // A door to a screen the plan promises and the build does not have yet. The
   // chip says which version brings it; folded to icons there is no chip, so

@@ -1507,7 +1507,11 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     },
 
     list_journal: () => studio.journal,
-    unread_journal: () => studio.journal.filter((e) => e.read_at === null).length,
+    // Nothing asks to be looked at until a test says so (v1.11).
+    list_notices: () => [],
+    see_notices: () => null,
+    quiet_notices: () => null,
+    quieted_notices: () => [],
     since_visit: () => ({
       since: null,
       unread: studio.journal.filter((e) => e.read_at === null).length,

@@ -1205,9 +1205,6 @@
     "applyAll": "Apply all",
     "appliedAll_one": "{{count}} proposal applied.",
     "appliedAll_other": "{{count}} proposals applied.",
-    "waitingOnYou_one": "{{count}} waiting on you",
-    "waitingOnYou_other": "{{count}} waiting on you",
-    "openToApply": "Open it to apply",
     "dismiss": "Turn it down",
     "dismissFailed": "turn the proposal down",
     "proposed": {
@@ -1227,7 +1224,18 @@
       "cards": "Cards for a board were proposed",
       "trials": "Trials were proposed",
       "batch": "Several things were proposed at once",
-      "profile": "Changes of the profile were proposed"
+      "profile": "Changes of the profile were proposed",
+      "canon": "Facts for the canon were proposed",
+      "cardPrompt": "A prompt for a card was written",
+      "cardNote": "A note on a card was written",
+      "notes": "Notes were proposed",
+      "styles": "Styles were proposed",
+      "bricks": "Styles for a prompt were picked",
+      "short": "A look for a short was proposed",
+      "discard": "Something was proposed for the trash",
+      "playlists": "Changes of playlists were proposed",
+      "month": "A month's plan was proposed",
+      "media": "Files for works were proposed"
     },
     "keepAsNote": "Keep as a note",
     "keepAsNoteTitle": "Keep as a note",
@@ -4162,7 +4170,7 @@
       "about": "The version, updates, and what to send when something breaks.",
       "shorts": "What a short looks like: the blocks of its frame and its variants.",
       "files": "The media folder, how files come into a work, and what they are called there.",
-      "reminders": "What not to remind you of, by kind of work."
+      "reminders": "What the bell tells of, and what to keep quiet about."
     },
     "groups": {
       "app": "Application",
@@ -8894,5 +8902,56 @@
     "askedDown_one": "{{count}} file is coming back from the cloud ({{size}})",
     "askedDown_other": "{{count}} files are coming back from the cloud ({{size}})",
     "open": "Outside works"
+  },
+  "notices": {
+    "title": "Notices",
+    "from": "From",
+    "here": "This space",
+    "everywhere": "All",
+    "which": "Which",
+    "group": {
+      "all": "All",
+      "waiting": "Waiting for you",
+      "failed": "Went wrong"
+    },
+    "seeAll": "Mark all as seen",
+    "nothing": "Nothing asks to be looked at.",
+    "unseen": "Not seen yet",
+    "fresh_one": "{{count}} new",
+    "fresh_other": "{{count}} new",
+    "news": "Something new",
+    "elsewhere_one": "{{count}} more elsewhere",
+    "elsewhere_other": "{{count}} more elsewhere",
+    "andMore_one": "{{list}} and {{count}} more",
+    "andMore_other": "{{list}} and {{count}} more",
+    "mute": "Do not tell me of this",
+    "quieted": "You will hear no more of: {{source}}",
+    "hearAgain": "Hear it again",
+    "quietFailed": "change what the bell tells of",
+    "settings": "What the bell tells of",
+    "settingsHelp": "Untick what should not light the bell, in any space. The thing itself stays where it is: a comment on its screen, a proposal in its chat.",
+    "source": {
+      "comments": "Comments with no answer",
+      "questions": "Questions of the assistant",
+      "proposals": "What the assistant proposed",
+      "canon": "What was proposed for the canon",
+      "drafts": "Draft facts of the canon",
+      "releases": "Releases that go out unready",
+      "cloud": "Files the cloud did not take",
+      "budget": "The week's cost of runs",
+      "history": "Other warnings of the history"
+    },
+    "line": {
+      "comments_one": "{{count}} comment waits for an answer",
+      "comments_other": "{{count}} comments wait for an answer",
+      "questions_one": "The assistant asked a question",
+      "questions_other": "The assistant asked a question",
+      "drafts_one": "{{count}} draft fact to settle",
+      "drafts_other": "{{count}} draft facts to settle",
+      "cloud_one": "{{count}} file did not get through to the cloud",
+      "cloud_other": "{{count}} files did not get through to the cloud"
+    },
+    "history": "The whole history",
+    "more": "+{{count}}"
   }
 }

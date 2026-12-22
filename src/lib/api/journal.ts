@@ -4,7 +4,6 @@ import type { JournalEntry, SinceVisit, WeekReport } from '@/lib/api/types'
 // The journal: what happened here, in sentences.
 
 export const listJournal = () => invoke<JournalEntry[]>('list_journal')
-export const unreadJournal = () => invoke<number>('unread_journal')
 export const markJournalRead = () => invoke<number>('mark_journal_read')
 /** What happened since the history was last marked seen: unread entries and
     the assistant runs that ended since (v0.105). */

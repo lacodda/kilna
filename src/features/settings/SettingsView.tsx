@@ -18,6 +18,7 @@ import { PluginsSection } from '@/features/settings/PluginsSection'
 import { ProfileDraftBar } from '@/features/settings/ProfileDraftBar'
 import { SkillsSection } from '@/features/settings/SkillsSection'
 import { ProfileSection } from '@/features/settings/ProfileSection'
+import { NoticeSources } from '@/features/settings/NoticeSources'
 import { RemindersSection } from '@/features/settings/RemindersSection'
 import { ShortsSection } from '@/features/settings/ShortsSection'
 import { SpacesSection } from '@/features/settings/SpacesSection'
@@ -87,7 +88,12 @@ function Body({ section }: { section: Section }) {
     case 'shorts':
       return <ShortsSection />
     case 'reminders':
-      return <RemindersSection />
+      return (
+        <div className="flex flex-col gap-6">
+          <NoticeSources />
+          <RemindersSection />
+        </div>
+      )
     case 'files':
       return <FilesSection />
     case 'assistant':

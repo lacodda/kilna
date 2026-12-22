@@ -30,15 +30,10 @@ interface Props {
  */
 export function WaitingStrip({ workId, kind, board, title, putFailed, refresh }: Props) {
   const { t } = useTranslation()
-  // Asked afresh whenever the board is opened, and every half minute while it
-  // is, as the bell asks: an agent proposes from another process, and the
-  // window hears of it only by asking - a cached "nothing" hid ideas an agent
-  // had just proposed (found by the live run of v0.89).
-  const pending = useQuery({
-    ...queries.pendingProposals(),
-    staleTime: 0,
-    refetchInterval: 30_000,
-  })
+  // Asked afresh whenever the board is opened: a cached "nothing" hid ideas
+  // an agent had just proposed (found by the live run of v0.89). While it is
+  // open, the backend says when one arrives (v1.11).
+  const pending = useQuery({ ...queries.pendingProposals(), staleTime: 0 })
   const waiting = (pending.data ?? []).filter(
     (one) =>
       one.kind === kind && one.work_id === workId && (board === undefined || one.board === board),
