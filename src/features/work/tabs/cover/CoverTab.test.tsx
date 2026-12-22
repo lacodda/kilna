@@ -257,7 +257,7 @@ describe('the constructor', () => {
     )
     const list = await screen.findByRole('list', { name: en.cover.treatment.title })
     // A lettering is not a treatment: only the treatment is offered.
-    expect(within(list).getAllByRole('button')).toHaveLength(1)
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
     fireEvent.click(within(list).getByRole('button', { name: /Brush with drips/ }))
     await waitFor(() => expect(sent()).toHaveLength(1))
     expect(sent()[0]?.bricks.treatment).toBe('treatment-drips')

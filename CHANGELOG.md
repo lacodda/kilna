@@ -14,9 +14,6 @@ All notable changes to this project are documented in this file.
 - Keep the shortlist as squares beside the constructor's button
 - Find a style by its era, genre, technique and script
 
-### wip
-- Facets
-
 ## [0.268.0] - 2026-12-22
 
 ### Bug Fixes

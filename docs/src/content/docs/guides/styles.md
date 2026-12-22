@@ -116,6 +116,30 @@ set's facets once, and what you tag it with after that is yours. A pack you
 installed earlier brings its facets with its next update. Facets are for
 finding: none of them goes into a prompt.
 
+## Choosing a style
+
+A place that holds a style - on a cover, a frame or a scene of a clip - opens
+a window to choose it in (v1.6):
+
+- **On the left, where to look**: all of them, your **favorites**, the ones
+  taken **recently** on this machine, the channel's styles, the **packs** and
+  the families.
+- **In the middle, the grid**, each style by its picture or its palette, and
+  a lettering by a sample of your publication's own title. The facets those
+  styles have stand over it: values of one axis widen, another axis narrows.
+- **On the right, the style you stand on**: its description, when to reach for
+  it, its facets.
+
+A click stands on a style; **Choose**, or a click on it again, takes it. The
+search looks in the name first, then in what a style is filed under - its
+type, family and facets - and in its description last, and every word you
+type has to be there; the best answer is stood on, so Enter takes it. From
+the search the down arrow goes into the grid, the arrows walk it, `Enter`
+takes a style, `F` stars it where it is, and `Ctrl+F` goes back to the search.
+
+The **Styles** screen searches the same way, narrows to the **Recent** ones,
+and its cards take the arrows and `F` too.
+
 ## The starter set
 
 A new workspace does not open on an empty dictionary. Studio ships three

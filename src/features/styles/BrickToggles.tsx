@@ -8,6 +8,46 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 
+/** Star a style, or take its star off, from wherever it is shown. */
+export function useStar() {
+  return useAppMutation({
+    mutationFn: ({ id, favorite }: { id: string; favorite: boolean }) =>
+      updateStyleBrick(id, { favorite }),
+    refresh: [keys.styles],
+    failure: 'styles.saveFailed',
+  })
+}
+
+/** The star that lifts a style in every picker. */
+export function StarToggle({
+  brick,
+  tabIndex,
+  className,
+}: {
+  brick: StyleBrick
+  tabIndex?: number
+  className?: string
+}) {
+  const { t } = useTranslation()
+  const star = useStar()
+  const starred = brick.favorite === true
+  return (
+    <Button
+      variant="icon"
+      size="icon-sm"
+      tabIndex={tabIndex}
+      aria-pressed={starred}
+      aria-label={t('styles.favorite')}
+      title={t('styles.favorite')}
+      disabled={star.isPending}
+      onClick={() => star.mutate({ id: brick.id, favorite: !starred })}
+      className={className}
+    >
+      <Star aria-hidden className={starred ? 'fill-current text-warn' : undefined} />
+    </Button>
+  )
+}
+
 /**
  * The two things done to a style without opening it (v0.132, FR-05 5.2): a
  * star that lifts it in every picker, and a switch that takes it out of them
@@ -26,26 +66,14 @@ export function BrickToggles({
 }) {
   const { t } = useTranslation()
   const save = useAppMutation({
-    mutationFn: (patch: { favorite?: boolean; status?: string }) =>
-      updateStyleBrick(brick.id, patch),
+    mutationFn: (patch: { status: string }) => updateStyleBrick(brick.id, patch),
     refresh: [keys.styles],
     failure: 'styles.saveFailed',
   })
-  const starred = brick.favorite === true
 
   return (
     <span className={cn('flex items-center gap-1.5', className)}>
-      <Button
-        variant="icon"
-        size="icon-sm"
-        aria-pressed={starred}
-        aria-label={t('styles.favorite')}
-        title={t('styles.favorite')}
-        disabled={save.isPending}
-        onClick={() => save.mutate({ favorite: !starred })}
-      >
-        <Star aria-hidden className={starred ? 'fill-current text-warn' : undefined} />
-      </Button>
+      <StarToggle brick={brick} />
       {withSwitch && (
         // The switch takes no title of its own: the hint is said around it.
         <span

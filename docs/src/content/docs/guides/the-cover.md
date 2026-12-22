@@ -197,7 +197,9 @@ the dressing - the small captions around the title - are bricks of the
 [style dictionary](/kilna/guides/styles/), and the background is one of its
 colours. A place asks for a kind of brick by what it is made of: the style is
 an image style, the typography a lettering, the treatment a treatment, the
-dressing a dressing. The channel's house styles come first in the list.
+dressing a dressing. Each is chosen in [one window](/kilna/guides/styles/#choosing-a-style),
+with the letterings written in this cover's own title and the channel's house
+styles first.
 
 A light, a look, a place, an angle, a pose, a lens and a grade are drawn as
 pictures too, and until v0.266 the style's list offered them beside the image
@@ -369,9 +371,10 @@ The frame's layouts are searched, a starred layout comes first on every
 work, and **No frame** clears the frame in one press. How big the subject is
 and how much of it shows are two scales of named stops; the second starts at
 **No subject**, a picture of the scene alone. **Scene, look and optics**
-holds a picker per layer the craft makes - look, environment, angle, pose,
-lighting, optics, grading - each list filed under its sets, starred styles
-first, opening on the one chosen, with what the contract says beside it.
+holds a place per layer the craft makes - look, environment, angle, pose,
+lighting, optics, grading - each chosen in the same window as the style,
+starred styles first, opening on the one chosen, with what the contract says
+beside the place.
 The **Lettering** section says everything about the words in one place: the
 title, where it goes and at what depth, whether a second prompt letters it
 and whether its room is kept, its colour, and the typeface.

@@ -47,6 +47,7 @@ export function ConceptColumn({ cover, view, change, onAllIdeas }: Props) {
   const { t } = useTranslation()
   const { config } = useProfile()
   const house = view?.house_styles ?? []
+  const title = cover.lettering.title ?? view?.source_title
   // Names for the folded sections' one-line summaries.
   const bricks = useQuery(queries.styleBricksMatching(null, ''))
   const nameOf = (id: string | null | undefined) => {
@@ -182,6 +183,7 @@ export function ConceptColumn({ cover, view, change, onAllIdeas }: Props) {
             form="picture"
             brickId={cover.bricks.style}
             houseStyles={house}
+            title={title}
             onChange={(style) => change((c) => ({ ...c, bricks: { ...c.bricks, style } }))}
           />
           <CoverProblems problems={problemsOf('style')} onFix={fix} />
@@ -205,6 +207,7 @@ export function ConceptColumn({ cover, view, change, onAllIdeas }: Props) {
                   typeKey={type.key}
                   brickId={cover.bricks[type.key as Layer] ?? null}
                   houseStyles={house}
+                  title={title}
                   onChange={(id) =>
                     change((c) => ({ ...c, bricks: { ...c.bricks, [type.key]: id } }))
                   }
@@ -288,6 +291,7 @@ export function ConceptColumn({ cover, view, change, onAllIdeas }: Props) {
             form="lettering"
             brickId={cover.bricks.typography}
             houseStyles={house}
+            title={title}
             onChange={(typography) =>
               change((c) => ({ ...c, bricks: { ...c.bricks, typography } }))
             }
@@ -300,6 +304,7 @@ export function ConceptColumn({ cover, view, change, onAllIdeas }: Props) {
             form="treatment"
             brickId={cover.bricks.treatment ?? null}
             houseStyles={house}
+            title={title}
             onChange={(treatment) =>
               change((c) => {
                 const bricks = { ...c.bricks, treatment: treatment ?? undefined }
@@ -322,6 +327,7 @@ export function ConceptColumn({ cover, view, change, onAllIdeas }: Props) {
             form="dressing"
             brickId={cover.bricks.dressing}
             houseStyles={house}
+            title={title}
             onChange={(dressing) => change((c) => ({ ...c, bricks: { ...c.bricks, dressing } }))}
           />
           <CaptionSlots

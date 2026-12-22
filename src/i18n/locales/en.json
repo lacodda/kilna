@@ -2329,7 +2329,40 @@
         "script_cyrillic": "Holds in Cyrillic",
         "script_latin": "Latin only"
       }
-    }
+    },
+    "chooser": {
+      "for": "for “{{title}}”",
+      "search": "Name, a word of the description, a facet: brush, 1980s, metal",
+      "found": "{{shown}} of {{all}}",
+      "none": "Nothing answers all of it",
+      "noneBody": "Let go of a facet, or clear the word in the search.",
+      "where": "Where to look",
+      "shelf": {
+        "all": "All",
+        "favorite": "Favorites",
+        "recent": "Recent",
+        "house": "The channel's styles"
+      },
+      "packs": "Packs",
+      "starter": "Starter set",
+      "mine": "Your own",
+      "families": "Families",
+      "more": "{{count}} more",
+      "fewer": "Fewer",
+      "told": "The chosen style",
+      "channel": "the channel's style",
+      "when": "When to reach for it",
+      "open": "Open in Styles",
+      "keys": {
+        "arrows": "Arrows: over the grid",
+        "pick": "choose",
+        "star": "to favorites",
+        "search": "to the search",
+        "close": "close"
+      }
+    },
+    "recent": "Recent",
+    "recentHint": "Taken into a picture last, on this machine"
   },
   "editor": {
     "parts": "Parts of the profile",
@@ -3770,7 +3803,6 @@
       "change": "Change: {{place}}",
       "choose": "Choose",
       "swap": "Change",
-      "search": "Find a style",
       "nothing": "No ready style of this kind matches.",
       "clear": "Take off: {{place}}",
       "house": "house"

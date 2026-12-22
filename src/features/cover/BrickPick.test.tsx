@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import type { ProfileConfig, StyleBrick, StyleType } from '@/lib/api/types'
 import { Providers } from '@/app/Providers'
 import { BrickPick } from '@/features/cover/BrickPick'
@@ -51,28 +52,29 @@ function mounted(place: { form: 'picture' | 'lettering'; typeKey?: string }) {
   }
   mockBackend({ list_style_bricks: () => BRICKS })
   render(
-    <Providers client={createQueryClient()}>
-      <ProfileContext.Provider value={profile}>
-        <BrickPick
-          label="Image style"
-          form={place.form}
-          typeKey={place.typeKey}
-          brickId={null}
-          houseStyles={[]}
-          onChange={() => {}}
-        />
-      </ProfileContext.Provider>
-    </Providers>,
+    <MemoryRouter>
+      <Providers client={createQueryClient()}>
+        <ProfileContext.Provider value={profile}>
+          <BrickPick
+            label="Image style"
+            form={place.form}
+            typeKey={place.typeKey}
+            brickId={null}
+            houseStyles={[]}
+            onChange={() => {}}
+          />
+        </ProfileContext.Provider>
+      </Providers>
+    </MemoryRouter>,
   )
 }
 
 async function offered(): Promise<string[]> {
-  fireEvent.click(screen.getByRole('button', { name: /Image style/ }))
+  const button = screen.getByRole('button', { name: /Image style/ })
+  await waitFor(() => expect(button).toBeEnabled())
+  fireEvent.click(button)
   const list = await screen.findByRole('list', { name: 'Image style' })
-  await within(list).findAllByRole('button')
-  return within(list)
-    .getAllByRole('button')
-    .map((one) => one.querySelector('b')?.textContent ?? '')
+  return [...list.querySelectorAll('[data-style-card] b')].map((one) => one.textContent ?? '')
 }
 
 describe('a place of the cover that the style dictionary fills', () => {

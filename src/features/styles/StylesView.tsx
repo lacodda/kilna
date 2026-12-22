@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { BookPlus, PackageOpen, Plus, Sparkles, Star } from 'lucide-react'
+import { BookPlus, History, PackageOpen, Plus, Sparkles, Star } from 'lucide-react'
 import type { StyleBrick, StyleOrigin, StyleType } from '@/lib/api/types'
 import { picturesAmong } from '@/lib/drop'
 import { queries } from '@/lib/query/queries'
@@ -14,6 +14,8 @@ import { useDebounced } from '@/lib/useDebounced'
 import { NEW } from '@/lib/useDraftRow'
 import { livingTypes } from '@/lib/styleBrick'
 import { answersFacets, packOf } from '@/lib/facets'
+import { placesOf, stepIn } from '@/lib/gridKeys'
+import { ranked, recentStyles } from '@/lib/styleChoice'
 import { MOTION, PICTURE, halfOfType, halvesOf } from '@/lib/phrases'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
@@ -25,6 +27,8 @@ import { Frame, ListDetail } from '@/components/ui/frame'
 import { Scroll } from '@/components/Scroll'
 import { Loaded } from '@/components/Loaded'
 import { pictureIn, readPicture } from '@/lib/pastedPicture'
+import { useStar } from '@/features/styles/BrickToggles'
+import { useStyleWords } from '@/features/styles/useStyleWords'
 import { StyleBrickCard } from '@/features/styles/StyleBrickCard'
 import { StyleDropCard } from '@/features/styles/StyleDropCard'
 import { StyleEditor } from '@/features/styles/StyleEditor'
@@ -58,13 +62,15 @@ interface Narrowing {
   origin: StyleOrigin | undefined
   status: string | undefined
   favorite: boolean
+  /** The ones taken last on this machine, by id, when only those are asked. */
+  recent: readonly string[] | undefined
   /** What it is found by (v1.0): facets, and the packs styles came in. */
   facets: readonly string[]
 }
 
 function narrowed(
   rows: StyleBrick[],
-  { family, origin, status, favorite, facets }: Narrowing,
+  { family, origin, status, favorite, recent, facets }: Narrowing,
 ): StyleBrick[] {
   return rows.filter(
     (brick) =>
@@ -73,6 +79,7 @@ function narrowed(
       (origin === undefined || brick.origin === origin) &&
       (status === undefined || brick.status === status) &&
       (!favorite || brick.favorite === true) &&
+      (recent === undefined || recent.includes(brick.id)) &&
       answersFacets(brick, facets),
   )
 }
@@ -112,10 +119,11 @@ export function StylesView() {
   const [origin, setOrigin] = useEntryState<StyleOrigin | undefined>('styles.origin', undefined)
   const [status, setStatus] = useEntryState<string | undefined>('styles.status', undefined)
   const [favorite, setFavorite] = useEntryState('styles.favorite', false)
+  const [recent, setRecent] = useEntryState('styles.recent', false)
   const [facets, setFacets] = useEntryState<string[]>('styles.facets', [])
   const [text, setText] = useEntryState('styles.text', '')
   const kept = useKeptScroll('styles')
-  // The list is a query; typing into it unthrottled would refetch per letter.
+  // Ranked per search, and the canon beside it is a query: not per letter.
   const query = useDebounced(text, 200)
   // A style just made opens with its name ready to be typed over.
   const [fresh, setFresh] = useState<string | null>(null)
@@ -125,16 +133,19 @@ export function StylesView() {
   const [page, setPage] = useState(0)
   const [made, setMade] = useState<StyleBrick | null>(null)
 
-  const bricks = useQuery(queries.styleBricksMatching(typeKey ?? null, query))
   const house = useQuery(queries.houseStyles())
   const houseSet = new Set(house.data ?? [])
   const [fromTexts, setFromTexts] = useState(false)
   const [packs, setPacks] = useState(false)
-  // Every style, whatever the filters: the open one is found here, so
-  // narrowing the dictionary never closes the style being edited, and a new
+  // Every style, whatever the filters: the search is the window's own
+  // (v1.6), by what a style is filed under too, the best answer first - the
+  // one its chooser has. The open one is found here, so narrowing the dictionary never closes the style being edited, and a new
   // style's name is kept apart from every other of its type.
   const everything = useQuery(queries.styleBricksMatching(null, ''))
   const counts = useQuery(queries.styleCounts())
+  const filed = useStyleWords(allTypes)
+  const star = useStar()
+  const grid = useRef<HTMLUListElement>(null)
 
   // The open style's half is the half shown: a link to a phrase opens the
   // sound, a link to an image style the picture.
@@ -251,7 +262,6 @@ export function StylesView() {
       : styleId === NEW
         ? blank
         : ((everything.data ?? []).find((one) => one.id === styleId) ??
-          (bricks.data ?? []).find((one) => one.id === styleId) ??
           // Made a moment ago, and the lists have yet to hear of it.
           justMade)
   const writing = styleId === NEW || justMade !== undefined
@@ -262,18 +272,51 @@ export function StylesView() {
     origin !== undefined ||
     status !== undefined ||
     favorite ||
+    recent ||
     facets.length > 0
+
+  const onCardKeys = (event: KeyboardEvent, rows: readonly StyleBrick[]) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return
+    const cards = [...(grid.current?.querySelectorAll<HTMLElement>('[data-style-card]') ?? [])]
+    const at = cards.indexOf(event.target as HTMLElement)
+    const brick = rows[at]
+    if (brick === undefined) return
+    // By the key's place, not its letter: a Russian layout types "а" there.
+    if (event.code === 'KeyF') {
+      event.preventDefault()
+      star.mutate({ id: brick.id, favorite: brick.favorite !== true })
+      return
+    }
+    const next = stepIn(placesOf(cards), at, event.key)
+    if (next === undefined) return
+    event.preventDefault()
+    cards[next]?.focus()
+  }
 
   const dictionary = (
     <Loaded
-      query={bricks}
+      query={everything}
       fill
       skeleton={<SkeletonGrid cells={6} columns={3} cellClassName="h-37.5" />}
     >
       {(all) => {
         const rows = narrowed(
-          all.filter((brick) => inHalf.has(brick.type_key)),
-          { family, origin, status, favorite, facets },
+          ranked(
+            all.filter(
+              (brick) =>
+                inHalf.has(brick.type_key) && (typeKey === undefined || brick.type_key === typeKey),
+            ),
+            query,
+            filed,
+          ),
+          {
+            family,
+            origin,
+            status,
+            favorite,
+            recent: recent ? recentStyles() : undefined,
+            facets,
+          },
         )
         return (
           // A hair of room around the grid, so a card's focus ring is not cut
@@ -297,7 +340,13 @@ export function StylesView() {
               ) : (
                 <EmptyState plain title={t('styles.empty')} body={t('styles.emptyBody')} />
               ))}
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] items-start gap-2.5">
+            {/* The arrows walk the cards and F stars one, as in the window a
+                style is chosen in; the keys are the cards', not the list's. */}
+            <ul
+              ref={grid}
+              onKeyDown={(event) => onCardKeys(event, rows)}
+              className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] items-start gap-2.5"
+            >
               {rows.map((brick) => {
                 const type = types.find((one) => one.key === brick.type_key)
                 return (
@@ -421,12 +470,20 @@ export function StylesView() {
           <div className="flex w-full flex-wrap items-center gap-1.5">
             <ChipGroup
               aria-label={t('styles.favorites')}
-              value={favorite ? ['favorite'] : []}
-              onValueChange={(next) => setFavorite(next.includes('favorite'))}
+              multiple
+              value={[...(favorite ? ['favorite'] : []), ...(recent ? ['recent'] : [])]}
+              onValueChange={(next) => {
+                setFavorite(next.includes('favorite'))
+                setRecent(next.includes('recent'))
+              }}
             >
               <Chip value="favorite">
                 <Star aria-hidden className="size-3.5" />
                 {t('styles.favorites')}
+              </Chip>
+              <Chip value="recent" title={t('styles.recentHint')}>
+                <History aria-hidden className="size-3.5" />
+                {t('styles.recent')}
               </Chip>
             </ChipGroup>
             {/* By what they are (v1.0): any of the values of an axis, every

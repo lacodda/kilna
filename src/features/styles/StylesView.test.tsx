@@ -7,6 +7,7 @@ import { renderApp, settled } from '@/test/render'
 import { typeInto } from '@/test/typing'
 import { answersFor, IDS, NOW, studio, type Studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
+import { keepRecent } from '@/lib/styleChoice'
 
 /*
  * The style dictionary: a grid of cards, the open style as a panel beside
@@ -158,6 +159,25 @@ describe('the sets, the star and the switch (v0.132)', () => {
     await settled(client)
     expect(screen.getByRole('button', { name: /Gouache cover/ })).toBeVisible()
     expect(screen.queryByRole('button', { name: /Dusk over water/ })).toBeNull()
+  })
+
+  it('narrows to the ones taken last, and stars one by its key', async () => {
+    filed()
+    keepRecent(workspace.bricks[1]!.id)
+    const { client } = renderApp('/styles')
+    await settled(client)
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(en.styles.recent) }))
+    await settled(client)
+    const card = screen.getByRole('button', { name: /Gouache cover/ })
+    expect(screen.queryByRole('button', { name: /Dusk over water/ })).toBeNull()
+    fireEvent.keyDown(card, { key: 'а', code: 'KeyF' })
+    await waitFor(() =>
+      expect(backend.argsOf('update_style_brick')).toContainEqual({
+        id: workspace.bricks[1]!.id,
+        patch: { favorite: true },
+      }),
+    )
+    localStorage.clear()
   })
 })
 

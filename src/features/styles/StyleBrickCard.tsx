@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge'
 import { TileButton } from '@/components/ui/tile-button'
 import { Chip } from '@/components/ui/chip'
 import { BrickToggles } from '@/features/styles/BrickToggles'
+import { FittedSample, sampleWords } from '@/features/styles/FittedSample'
 // The typefaces the lettering samples are drawn with; the window fetches a
 // file only when a sample needs it.
 import '@/assets/fonts/samples.css'
@@ -97,6 +98,7 @@ export function StyleBrickCard({ brick, type, icon: Icon, open, house = false, o
       {/* A card rather than a row of a list: the top, two lines of what it
           says and the chips do not fit a row's slots. */}
       <TileButton
+        data-style-card
         selected={open}
         onClick={onOpen}
         className={cn('w-full rounded-lg bg-raise', brick.status === 'dropped' && 'set-aside')}
@@ -151,14 +153,18 @@ export function StyleBrickCard({ brick, type, icon: Icon, open, house = false, o
  * What a brick looks like, by what it is made of: the top of its card, and
  * the face the cover constructor shows it by. `className` sets its height
  * where the card's would not fit - a square beside a name, a tile in a list.
+ * `title` is what a lettering's sample is written in, where it is chosen for
+ * a publication (v1.6).
  */
 export function BrickFace({
   brick,
   type,
+  title,
   className,
 }: {
   brick: StyleBrick
   type: StyleType | undefined
+  title?: string
   className?: string
 }) {
   const { t } = useTranslation()
@@ -180,7 +186,11 @@ export function BrickFace({
         )}
         style={sampleGround(brick.colours)}
       >
-        <span style={sampleStyle(brick.sample)}>{t('styles.sampleWord')}</span>
+        {title === undefined || title.trim() === '' ? (
+          <span style={sampleStyle(brick.sample)}>{t('styles.sampleWord')}</span>
+        ) : (
+          <FittedSample words={sampleWords(title)} css={brick.sample} />
+        )}
       </span>
     )
   }
