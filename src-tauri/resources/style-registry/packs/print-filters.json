@@ -1,6 +1,6 @@
 {
   "id": "print-filters",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "cross-process-grade",
@@ -10,7 +10,7 @@
         "ru": "Кросс-процесс"
       },
       "family": "print-filters",
-      "description": "GRADING: cross-processed look, yellow-green pushed into the highlights and cyan into the shadows, strongly saturated colour with unnatural shifts, high contrast with crushed darks, slightly blown bright areas and visible grain; no natural skin tones and no gentle muted palette.",
+      "description": "GRADING: cross-processed look. Tone: high contrast, crushed darks, slightly blown brights. Colour: yellow-green highlights, cyan shadows, unnatural shifts. Finish: visible grain, hard and glossy. Never: natural skin tones, a gentle muted palette, neutral whites.",
       "when": "Street, summer chaos, a lo-fi or indie picture.",
       "colours": [
         "#C9D63A",
@@ -38,7 +38,7 @@
         "ru": "Тонирование сепией"
       },
       "family": "print-filters",
-      "description": "GRADING: toned monochrome print, a single warm brown sepia tone over a black-and-white image, soft aged highlights the colour of old paper, mid-browns blending into deep umber blacks, gentle contrast and a faint grain; no true colour, no cool tones and no clean white.",
+      "description": "GRADING: sepia-toned monochrome print. Tone: gentle contrast, aged paper highlights, umber blacks. Colour: one warm brown over the whole range. Finish: faint grain, slightly aged surface. Never: true colour, cool tones, clean white.",
       "when": "History, an old letter, a vintage or nostalgic song.",
       "colours": [
         "#E3CDA3",
@@ -63,7 +63,7 @@
         "ru": "Цианотипия"
       },
       "family": "print-filters",
-      "description": "GRADING: cyanotype print, the picture reduced to deep blue tones only, from rich dark ink-blue shadows through mid-blues to pale paper-white highlights, soft chalky contrast and a faint paper grain; no other hue, no warm colour and no true black.",
+      "description": "GRADING: cyanotype print. Tone: soft chalky contrast from ink-blue darks to paper white. Colour: one deep blue in all its depths. Finish: faint paper grain. Never: any other hue, warm colour, true black.",
       "when": "Botanical, dreamy or old-science pictures, a quiet ambient song.",
       "colours": [
         "#E8F0F5",
@@ -89,7 +89,7 @@
         "ru": "Ризограф-дуотон"
       },
       "family": "print-filters",
-      "description": "GRADING: flat two-ink duotone, only hot pink and bright blue, overlapping into a deeper violet where they meet, solid grainy halftone texture, slightly misregistered layers and bare paper-white highlights; no third colour, no smooth gradients and no photographic realism.",
+      "description": "GRADING: flat two-ink duotone. Tone: solid shapes with grainy halftone between, bare paper for the lights. Colour: hot pink and bright blue only, violet where they overlap. Finish: misregistered layers, coarse print texture. Never: a third colour, smooth gradients, photographic realism.",
       "when": "Zines, indie pop, a playful print-style cover.",
       "colours": [
         "#FF5C9A",

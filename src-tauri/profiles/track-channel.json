@@ -9232,7 +9232,7 @@
         "en": "Paper",
         "ru": "Бумага"
       },
-      "description": "BACKGROUND: perfectly flat solid plain off-white matte paper stock (#EFEBE3) with fine even paper tooth and faint pulp fibres, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid plain off-white matte paper stock (#EFEBE3). Surface: fine even paper tooth and faint pulp fibres. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Light ground: dark ink styles read best on it.",
       "colours": [
         "#EFEBE3"
@@ -9249,7 +9249,7 @@
         "en": "Cream",
         "ru": "Крем"
       },
-      "description": "BACKGROUND: perfectly flat solid warm cream parchment sheet (#E8DCC4) with soft fibrous tooth and tiny natural flecks, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid warm cream parchment sheet (#E8DCC4). Surface: soft fibrous tooth and tiny natural flecks. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Light ground: dark ink styles read best on it.",
       "colours": [
         "#E8DCC4"
@@ -9266,7 +9266,7 @@
         "en": "Newsprint",
         "ru": "Газетная"
       },
-      "description": "BACKGROUND: perfectly flat solid pale grey newsprint stock (#D9D6CE) with coarse recycled pulp fibre and faint speckle, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid pale grey newsprint stock (#D9D6CE). Surface: coarse recycled pulp fibre and faint speckle. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Light ground: dark ink styles read best on it.",
       "colours": [
         "#D9D6CE"
@@ -9285,7 +9285,7 @@
         "en": "Kraft",
         "ru": "Крафт"
       },
-      "description": "BACKGROUND: perfectly flat solid brown kraft wrapping paper (#B48A5A) with visible long fibres and a fine ribbed tooth, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid brown kraft wrapping paper (#B48A5A). Surface: visible long fibres and a fine ribbed tooth. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dark or strong ground: light and neon styles read best on it.",
       "colours": [
         "#B48A5A"
@@ -9303,7 +9303,7 @@
         "en": "Dusty rose",
         "ru": "Пыльная роза"
       },
-      "description": "BACKGROUND: perfectly flat solid dusty rose pastel paper (#D9A9A1) with soft cotton-rag tooth and a delicate grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid dusty rose pastel paper (#D9A9A1). Surface: soft cotton-rag tooth and a delicate grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Light ground: dark ink styles read best on it.",
       "colours": [
         "#D9A9A1"
@@ -9320,7 +9320,7 @@
         "en": "Lavender",
         "ru": "Лаванда"
       },
-      "description": "BACKGROUND: perfectly flat solid muted lavender pastel paper (#B7A8D6) with fine velvety tooth and a faint fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid muted lavender pastel paper (#B7A8D6). Surface: fine velvety tooth and a faint fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Light ground: dark ink styles read best on it.",
       "colours": [
         "#B7A8D6"
@@ -9337,7 +9337,7 @@
         "en": "Sage",
         "ru": "Шалфей"
       },
-      "description": "BACKGROUND: perfectly flat solid muted sage green pastel paper (#A7B59B) with soft cotton-rag tooth and faint fibres, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid muted sage green pastel paper (#A7B59B). Surface: soft cotton-rag tooth and faint fibres. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Light ground: dark ink styles read best on it.",
       "colours": [
         "#A7B59B"
@@ -9354,7 +9354,7 @@
         "en": "Olive",
         "ru": "Олива"
       },
-      "description": "BACKGROUND: perfectly flat solid dark olive green cardstock (#5E6337) with dense matte tooth and fine fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid dark olive green cardstock (#5E6337). Surface: dense matte tooth and fine fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dark or strong ground: light and neon styles read best on it.",
       "colours": [
         "#5E6337"
@@ -9371,7 +9371,7 @@
         "en": "Mustard",
         "ru": "Горчица"
       },
-      "description": "BACKGROUND: perfectly flat solid mustard yellow coated card (#D8A42B) with smooth matte surface and a fine paper grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid mustard yellow coated card (#D8A42B). Surface: smooth matte surface and a fine paper grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Light ground: dark ink styles read best on it.",
       "colours": [
         "#D8A42B"
@@ -9388,7 +9388,7 @@
         "en": "Acid lime",
         "ru": "Кислотный"
       },
-      "description": "BACKGROUND: perfectly flat solid acid lime coated card (#D3F03B) with smooth matte surface and a fine paper grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid acid lime coated card (#D3F03B). Surface: smooth matte surface and a fine paper grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Light ground: dark ink styles read best on it.",
       "colours": [
         "#D3F03B"
@@ -9405,7 +9405,7 @@
         "en": "Terracotta",
         "ru": "Терракота"
       },
-      "description": "BACKGROUND: perfectly flat solid terracotta clay-toned card (#B8563A) with earthy matte tooth and a fine fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid terracotta clay-toned card (#B8563A). Surface: earthy matte tooth and a fine fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dark or strong ground: light and neon styles read best on it.",
       "colours": [
         "#B8563A"
@@ -9422,7 +9422,7 @@
         "en": "Signal red",
         "ru": "Сигнальный"
       },
-      "description": "BACKGROUND: perfectly flat solid signal red coated card (#D7262E) with dense matte surface and a fine paper grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid signal red coated card (#D7262E). Surface: dense matte surface and a fine paper grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dark or strong ground: light and neon styles read best on it.",
       "colours": [
         "#D7262E"
@@ -9439,7 +9439,7 @@
         "en": "Oxblood",
         "ru": "Бордо"
       },
-      "description": "BACKGROUND: perfectly flat solid deep oxblood red cardstock (#5C1622) with dense matte tooth and a fine fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid deep oxblood red cardstock (#5C1622). Surface: dense matte tooth and a fine fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dark or strong ground: light and neon styles read best on it.",
       "colours": [
         "#5C1622"
@@ -9456,7 +9456,7 @@
         "en": "Cobalt",
         "ru": "Кобальт"
       },
-      "description": "BACKGROUND: perfectly flat solid cobalt blue coated card (#2446C4) with dense matte surface and a fine paper grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid cobalt blue coated card (#2446C4). Surface: dense matte surface and a fine paper grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dark or strong ground: light and neon styles read best on it.",
       "colours": [
         "#2446C4"
@@ -9473,7 +9473,7 @@
         "en": "Midnight",
         "ru": "Полночь"
       },
-      "description": "BACKGROUND: perfectly flat solid midnight navy cardstock (#16203A) with dense matte tooth and a fine fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid midnight navy cardstock (#16203A). Surface: dense matte tooth and a fine fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dark or strong ground: light and neon styles read best on it.",
       "colours": [
         "#16203A"
@@ -9490,7 +9490,7 @@
         "en": "Concrete",
         "ru": "Бетон"
       },
-      "description": "BACKGROUND: perfectly flat solid poured concrete grey plaster wall (#9D9A94) with fine matte pore texture and soft mineral speckle, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid poured concrete grey plaster wall (#9D9A94). Surface: fine matte pore texture and soft mineral speckle. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dark or strong ground: light and neon styles read best on it.",
       "colours": [
         "#9D9A94"
@@ -9508,7 +9508,7 @@
         "en": "Asphalt",
         "ru": "Асфальт"
       },
-      "description": "BACKGROUND: perfectly flat solid asphalt grey-black matte board (#2A292E) with fine gritty aggregate speckle and a dry matte tooth, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid asphalt grey-black matte board (#2A292E). Surface: fine gritty aggregate speckle and a dry matte tooth. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dark or strong ground: light and neon styles read best on it.",
       "colours": [
         "#2A292E"
@@ -9526,7 +9526,7 @@
         "en": "Ink black",
         "ru": "Чернила"
       },
-      "description": "BACKGROUND: perfectly flat solid ink black matte cardstock (#0E0D10) with fine dry tooth and a faint fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid ink black matte cardstock (#0E0D10). Surface: fine dry tooth and a faint fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dark or strong ground: light and neon styles read best on it.",
       "colours": [
         "#0E0D10"
@@ -9543,7 +9543,7 @@
         "en": "Salmon",
         "ru": "Лосось"
       },
-      "description": "BACKGROUND: perfectly flat solid salmon pink pastel paper (#FA8072) with soft cotton-rag tooth and a delicate grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid salmon pink pastel paper (#FA8072). Surface: soft cotton-rag tooth and a delicate grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Warm, tender and summer songs; under ink, Art Nouveau and city-pop styles.",
       "colours": [
         "#FA8072"
@@ -9560,7 +9560,7 @@
         "en": "Peach",
         "ru": "Персик"
       },
-      "description": "BACKGROUND: perfectly flat solid soft peach pastel paper (#F6B89A) with fine velvety tooth and a faint fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid soft peach pastel paper (#F6B89A). Surface: fine velvety tooth and a faint fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Gentle, nostalgic and morning songs; under engraving and paper-cut styles.",
       "colours": [
         "#F6B89A"
@@ -9577,7 +9577,7 @@
         "en": "Apricot",
         "ru": "Абрикос"
       },
-      "description": "BACKGROUND: perfectly flat solid apricot orange pastel paper (#F4A261) with soft cotton-rag tooth and a delicate grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid apricot orange pastel paper (#F4A261). Surface: soft cotton-rag tooth and a delicate grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Warm, sunny and road songs; under woodcut, poster and folk styles.",
       "colours": [
         "#F4A261"
@@ -9594,7 +9594,7 @@
         "en": "Coral",
         "ru": "Коралл"
       },
-      "description": "BACKGROUND: perfectly flat solid living coral coated card (#FF6F61) with smooth matte surface and a fine paper grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid living coral coated card (#FF6F61). Surface: smooth matte surface and a fine paper grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Bright, playful and summer songs; under pop-art and claymation styles.",
       "colours": [
         "#FF6F61"
@@ -9611,7 +9611,7 @@
         "en": "Blush",
         "ru": "Румяна"
       },
-      "description": "BACKGROUND: perfectly flat solid pale blush pink pastel paper (#F2C4C0) with fine velvety tooth and a faint fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid pale blush pink pastel paper (#F2C4C0). Surface: fine velvety tooth and a faint fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Tender, romantic and quiet songs; under fine-line and copperplate.",
       "colours": [
         "#F2C4C0"
@@ -9628,7 +9628,7 @@
         "en": "Butter",
         "ru": "Сливочное масло"
       },
-      "description": "BACKGROUND: perfectly flat solid soft butter yellow pastel paper (#F5E3A3) with gentle cotton-rag tooth and faint fibres, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid soft butter yellow pastel paper (#F5E3A3). Surface: gentle cotton-rag tooth and faint fibres. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Light, sunny and kind songs; under ink, nianhua and storybook styles.",
       "colours": [
         "#F5E3A3"
@@ -9645,7 +9645,7 @@
         "en": "Pistachio",
         "ru": "Фисташка"
       },
-      "description": "BACKGROUND: perfectly flat solid pale pistachio green pastel paper (#B9D5A0) with soft cotton-rag tooth and a delicate grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid pale pistachio green pastel paper (#B9D5A0). Surface: soft cotton-rag tooth and a delicate grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Fresh, spring and garden songs; under botanical and folk styles.",
       "colours": [
         "#B9D5A0"
@@ -9662,7 +9662,7 @@
         "en": "Mint",
         "ru": "Мята"
       },
-      "description": "BACKGROUND: perfectly flat solid pale mint pastel paper (#BFE3D0) with fine velvety tooth and a faint fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid pale mint pastel paper (#BFE3D0). Surface: fine velvety tooth and a faint fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Cool, fresh and dreamy songs; under 1-bit, porcelain and pastel styles.",
       "colours": [
         "#BFE3D0"
@@ -9679,7 +9679,7 @@
         "en": "Powder blue",
         "ru": "Пудрово-голубой"
       },
-      "description": "BACKGROUND: perfectly flat solid powder blue pastel paper (#B8D4E8) with soft cotton-rag tooth and a delicate grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid powder blue pastel paper (#B8D4E8). Surface: soft cotton-rag tooth and a delicate grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Airy, calm and longing songs; under engraving, sumi-e and dreamcore.",
       "colours": [
         "#B8D4E8"
@@ -9696,7 +9696,7 @@
         "en": "Periwinkle",
         "ru": "Барвинок"
       },
-      "description": "BACKGROUND: perfectly flat solid periwinkle blue pastel paper (#A9B4F0) with fine velvety tooth and a faint fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid periwinkle blue pastel paper (#A9B4F0). Surface: fine velvety tooth and a faint fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dreamy, night-soft and nostalgic songs; under anime and paper diorama styles.",
       "colours": [
         "#A9B4F0"
@@ -9713,7 +9713,7 @@
         "en": "Lilac",
         "ru": "Сирень"
       },
-      "description": "BACKGROUND: perfectly flat solid soft lilac pastel paper (#C8A2C8) with gentle cotton-rag tooth and faint fibres, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid soft lilac pastel paper (#C8A2C8). Surface: gentle cotton-rag tooth and faint fibres. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Romantic, wistful and spring songs; under Art Nouveau and Rococo.",
       "colours": [
         "#C8A2C8"
@@ -9730,7 +9730,7 @@
         "en": "Mauve",
         "ru": "Мов"
       },
-      "description": "BACKGROUND: perfectly flat solid dusty mauve pastel paper (#B78C9B) with soft matte tooth and a delicate fibre grain, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid dusty mauve pastel paper (#B78C9B). Surface: soft matte tooth and a delicate fibre grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Melancholic, vintage and intimate songs; under oil and fresco styles.",
       "colours": [
         "#B78C9B"
@@ -9747,7 +9747,7 @@
         "en": "Sand",
         "ru": "Песок"
       },
-      "description": "BACKGROUND: perfectly flat solid warm sand beige textured paper (#D9C3A0) with slightly rough tooth and fine grain like sifted sand, one even colour from edge to edge and no vignette or gradient; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid warm sand beige textured paper (#D9C3A0). Surface: slightly rough tooth and fine grain like sifted sand. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Desert, road and ancient-world songs; under Egyptian and cave styles.",
       "colours": [
         "#D9C3A0"
@@ -9764,7 +9764,7 @@
         "en": "Mocha mousse",
         "ru": "Мокко-мусс"
       },
-      "description": "BACKGROUND: mocha mousse brown matte art paper (#A47864) in one perfectly flat, even tone, fine even tooth with faint pressed fibres, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid mocha mousse brown matte art paper (#A47864). Surface: fine even tooth with faint pressed fibres. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Warm, earthy and grown-up songs; a fashion colour of the mid-2020s.",
       "colours": [
         "#A47864"
@@ -9781,7 +9781,7 @@
         "en": "Cloud white",
         "ru": "Облачный белый"
       },
-      "description": "BACKGROUND: soft cloud white uncoated drawing paper (#F0EEE9) in one perfectly flat, even tone, delicate even grain and barely visible fibres, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid soft cloud white uncoated drawing paper (#F0EEE9). Surface: delicate even grain and barely visible fibres. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Clean, minimal and editorial songs; under fine-line and Didone lettering.",
       "colours": [
         "#F0EEE9"
@@ -9798,7 +9798,7 @@
         "en": "Ivory",
         "ru": "Слоновая кость"
       },
-      "description": "BACKGROUND: warm ivory laid paper stock (#F3EEDC) in one perfectly flat, even tone, fine chain-line fibres and a soft toothy grain, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid warm ivory laid paper stock (#F3EEDC). Surface: fine chain-line fibres and a soft toothy grain. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Classic, literary and solemn songs; under engraving and illumination.",
       "colours": [
         "#F3EEDC"
@@ -9815,7 +9815,7 @@
         "en": "Ochre",
         "ru": "Охра"
       },
-      "description": "BACKGROUND: yellow ochre hand-pigmented craft card (#C88B2C) in one perfectly flat, even tone, gentle mottled grain and tiny fibre flecks, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid yellow ochre hand-pigmented craft card (#C88B2C). Surface: gentle mottled grain and tiny fibre flecks. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Earthy, folk and ancient songs; under woodcut, Gond and mosaic styles.",
       "colours": [
         "#C88B2C"
@@ -9832,7 +9832,7 @@
         "en": "Tangerine",
         "ru": "Мандарин"
       },
-      "description": "BACKGROUND: tangerine orange screen-printed poster paper (#F28500) in one perfectly flat, even tone, dense ink coverage over a subtle paper tooth, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid tangerine orange screen-printed poster paper (#F28500). Surface: dense ink coverage over a subtle paper tooth. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Loud, hot and festive songs; under graffiti and 70s styles.",
       "colours": [
         "#F28500"
@@ -9849,7 +9849,7 @@
         "en": "Shocking pink",
         "ru": "Шокирующий розовый"
       },
-      "description": "BACKGROUND: shocking pink flood of ink on smooth card (#E4007C) in one perfectly flat, even tone, fine paper grain showing faintly through the ink, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid shocking pink flood of ink on smooth card (#E4007C). Surface: fine paper grain showing faintly through the ink. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Provocative, pop and club songs; under black ink and chrome.",
       "colours": [
         "#E4007C"
@@ -9866,7 +9866,7 @@
         "en": "Cherry",
         "ru": "Вишня"
       },
-      "description": "BACKGROUND: deep cherry red matte lacquered card (#9E1B32) in one perfectly flat, even tone, soft velvety grain and a very faint fibre tooth, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid deep cherry red matte lacquered card (#9E1B32). Surface: soft velvety grain and a very faint fibre tooth. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Passion, desire and danger songs; under black-and-grey and gold styles.",
       "colours": [
         "#9E1B32"
@@ -9883,7 +9883,7 @@
         "en": "Deep teal",
         "ru": "Глубокий бирюзовый"
       },
-      "description": "BACKGROUND: deep teal dyed cotton paper (#1F6F6B) in one perfectly flat, even tone, a fine felted grain with subtle fibre variation, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid deep teal dyed cotton paper (#1F6F6B). Surface: a fine felted grain with subtle fibre variation. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Calm, deep and sea songs; under gold, cream and Iznik styles.",
       "colours": [
         "#1F6F6B"
@@ -9900,7 +9900,7 @@
         "en": "Emerald",
         "ru": "Изумруд"
       },
-      "description": "BACKGROUND: emerald green coloured art paper (#0F7B5A) in one perfectly flat, even tone, a smooth fine tooth with faint pressed texture, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid emerald green coloured art paper (#0F7B5A). Surface: a smooth fine tooth with faint pressed texture. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Rich, magic and forest songs; under gold, Mughal and Art Deco styles.",
       "colours": [
         "#0F7B5A"
@@ -9917,7 +9917,7 @@
         "en": "Forest green",
         "ru": "Лесной"
       },
-      "description": "BACKGROUND: dark forest green matte card stock (#1F3D2B) in one perfectly flat, even tone, a quiet velvety grain with slight fibre tooth, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid dark forest green matte card stock (#1F3D2B). Surface: a quiet velvety grain with slight fibre tooth. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Folk-horror, forest and northern songs; under engraving and Norse styles.",
       "colours": [
         "#1F3D2B"
@@ -9934,7 +9934,7 @@
         "en": "Klein blue",
         "ru": "Синий Кляйна"
       },
-      "description": "BACKGROUND: ultramarine Klein blue pure matte pigment on paper (#002FA7) in one perfectly flat, even tone, a fine chalky grain absorbing the light, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid ultramarine Klein blue pure matte pigment on paper (#002FA7). Surface: a fine chalky grain absorbing the light. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Bold, artistic and deep songs; under white line, Bauhaus and cut-outs.",
       "colours": [
         "#002FA7"
@@ -9951,7 +9951,7 @@
         "en": "Plum",
         "ru": "Слива"
       },
-      "description": "BACKGROUND: deep plum dyed paper (#5B2A4E) in one perfectly flat, even tone, a soft felted grain with faint fibre flecks, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid deep plum dyed paper (#5B2A4E). Surface: a soft felted grain with faint fibre flecks. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Nocturnal, sensual and mystical songs; under gold and neon.",
       "colours": [
         "#5B2A4E"
@@ -9968,7 +9968,7 @@
         "en": "Chocolate",
         "ru": "Шоколад"
       },
-      "description": "BACKGROUND: dark chocolate brown matte kraft-like card (#4A2C21) in one perfectly flat, even tone, a fine even tooth and tiny fibre specks, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid dark chocolate brown matte kraft-like card (#4A2C21). Surface: a fine even tooth and tiny fibre specks. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Warm, soul and vintage songs; under cream lettering and gold.",
       "colours": [
         "#4A2C21"
@@ -9985,7 +9985,7 @@
         "en": "Charcoal",
         "ru": "Уголь"
       },
-      "description": "BACKGROUND: soft charcoal grey matte pastel paper (#36363A) in one perfectly flat, even tone, a gentle toothy grain that holds a dry powdery texture, lit by an even studio wash without vignette; strictly no gradient, scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: perfectly flat solid soft charcoal grey matte pastel paper (#36363A). Surface: a gentle toothy grain that holds a dry powdery texture. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Serious, urban and minimal songs; under chalk and neon lettering.",
       "colours": [
         "#36363A"
@@ -10002,7 +10002,7 @@
         "en": "Sunset",
         "ru": "Закат"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on fine art paper running top to bottom from salmon (#FA8072) through apricot (#F4A261) to butter yellow (#F5E3A3), with a subtle paper grain and an even warm wash of light; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on fine art paper running top to bottom from salmon (#FA8072) through apricot (#F4A261) to butter yellow (#F5E3A3). Surface: a subtle paper grain and an even warm wash of light. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Summer, road and goodbye songs; under silhouettes, city pop and synthwave.",
       "colours": [
         "#FA8072",
@@ -10022,7 +10022,7 @@
         "en": "Peach sky",
         "ru": "Персиковое небо"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on soft paper running top to bottom from peach (#F6B89A) to lilac (#C8A2C8), with a subtle paper grain and an even, airy wash of light; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on soft paper running top to bottom from peach (#F6B89A) to lilac (#C8A2C8). Surface: a subtle paper grain and an even, airy wash of light. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dreamy, tender and evening songs; under anime, paper and line styles.",
       "colours": [
         "#F6B89A",
@@ -10041,7 +10041,7 @@
         "en": "Dawn",
         "ru": "Рассвет"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on watercolour paper running top to bottom from powder blue (#B8D4E8) through pale blush (#F2C4C0) to butter yellow (#F5E3A3), with a subtle paper grain and a gentle luminous wash; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on watercolour paper running top to bottom from powder blue (#B8D4E8) through pale blush (#F2C4C0) to butter yellow (#F5E3A3). Surface: a subtle paper grain and a gentle luminous wash. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Hope, morning and new-beginning songs; under ink and engraving.",
       "colours": [
         "#B8D4E8",
@@ -10061,7 +10061,7 @@
         "en": "Dusk",
         "ru": "Сумерки"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on matte paper running top to bottom from salmon pink (#F28B82) through violet (#6A4C93) to midnight navy (#16203A), with a subtle paper grain and a soft darkening falloff toward the bottom; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on matte paper running top to bottom from salmon pink (#F28B82) through violet (#6A4C93) to midnight navy (#16203A). Surface: a subtle paper grain and a soft darkening falloff toward the bottom. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Evening, longing and nightfall songs; under silhouettes and neon.",
       "colours": [
         "#F28B82",
@@ -10081,7 +10081,7 @@
         "en": "Aurora",
         "ru": "Северное сияние"
       },
-      "description": "BACKGROUND: a soft diagonal gradient on matte paper running from deep night blue (#0B1E3A) through teal (#1E9E95) to pale green (#A6E3A1), with gently blurred ribbon-like northern-light transitions and a subtle paper grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a soft diagonal gradient on matte paper running from deep night blue (#0B1E3A) through teal (#1E9E95) to pale green (#A6E3A1). Surface: gently blurred ribbon-like northern-light transitions and a subtle paper grain. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Northern, cosmic and quiet-wonder songs; under white line and Norse styles.",
       "colours": [
         "#0B1E3A",
@@ -10101,7 +10101,7 @@
         "en": "Lagoon",
         "ru": "Лагуна"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on matte paper running top to bottom from deep sea blue (#0F3B5F) to turquoise (#1E9E95), with a subtle paper grain and a soft, even wash of light; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on matte paper running top to bottom from deep sea blue (#0F3B5F) to turquoise (#1E9E95). Surface: a subtle paper grain and a soft, even wash of light. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Sea, depth and calm songs; under porcelain, azulejo and ink styles.",
       "colours": [
         "#0F3B5F",
@@ -10120,7 +10120,7 @@
         "en": "Mint lemonade",
         "ru": "Мятный лимонад"
       },
-      "description": "BACKGROUND: a smooth diagonal gradient on soft paper running from pale mint (#BFE3D0) to butter yellow (#F5E3A3), with a subtle paper grain and a fresh, even wash of light; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth diagonal gradient on soft paper running from pale mint (#BFE3D0) to butter yellow (#F5E3A3). Surface: a subtle paper grain and a fresh, even wash of light. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Fresh, light and summer-day songs; under pastel and claymation styles.",
       "colours": [
         "#BFE3D0",
@@ -10139,7 +10139,7 @@
         "en": "Rose gold",
         "ru": "Розовое золото"
       },
-      "description": "BACKGROUND: a soft metallic diagonal gradient on satin-coated paper running from pale blush (#F2C4C0) to rose gold (#D4A373), with a faint sheen, a subtle paper grain and no hard reflections; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a soft metallic diagonal gradient on satin-coated paper running from pale blush (#F2C4C0) to rose gold (#D4A373). Surface: a faint sheen, a subtle paper grain and no hard reflections. Light: a faint satin sheen, no hard reflections. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Glamour, love and luxury songs; under Didone, copperplate and gold styles.",
       "colours": [
         "#F2C4C0",
@@ -10158,7 +10158,7 @@
         "en": "Aura",
         "ru": "Аура"
       },
-      "description": "BACKGROUND: a soft blurred mesh gradient on matte paper, a glowing centre fading outwards radially from pink (#F49AC1) through periwinkle (#A9B4F0) to cream (#FDF6EC) at the edges, with a subtle paper grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a soft blurred mesh gradient on matte paper, a glowing centre fading outwards radially from pink (#F49AC1) through periwinkle (#A9B4F0) to cream (#FDF6EC) at the edges. Surface: a subtle paper grain. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dreamy, spiritual and soft-pop songs; under fine line and inflated letters.",
       "colours": [
         "#F49AC1",
@@ -10179,7 +10179,7 @@
         "en": "Embers",
         "ru": "Угли"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on dark matte paper running top to bottom from near black (#121114) through cherry red (#9E1B32) to tangerine (#F28500), glowing like cooling embers, with a subtle paper grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on dark matte paper running top to bottom from near black (#121114) through cherry red (#9E1B32) to tangerine (#F28500), glowing like cooling embers. Surface: a subtle paper grain. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Fire, anger and burning-bridges songs; under black ink and gothic lettering.",
       "colours": [
         "#121114",
@@ -10199,7 +10199,7 @@
         "en": "Smoke",
         "ru": "Дым"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on matte paper running top to bottom from ink black (#0E0D10) to smoky grey (#5A5860), with soft hazy transitions and a subtle paper grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on matte paper running top to bottom from ink black (#0E0D10) to smoky grey (#5A5860). Surface: soft hazy transitions and a subtle paper grain. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Noir, night and serious songs; under white line, chrome and chalk.",
       "colours": [
         "#0E0D10",
@@ -10218,7 +10218,7 @@
         "en": "Lavender haze",
         "ru": "Лавандовая дымка"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on soft paper running top to bottom from lavender (#B7A8D6) to pale pink (#F2C6D6), with a subtle paper grain and a hazy, even wash of light; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on soft paper running top to bottom from lavender (#B7A8D6) to pale pink (#F2C6D6). Surface: a subtle paper grain and a hazy, even wash of light. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Dream, love and haze songs; under anime, dreamcore and script lettering.",
       "colours": [
         "#B7A8D6",
@@ -10237,7 +10237,7 @@
         "en": "Sage mist",
         "ru": "Шалфейный туман"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on uncoated paper running top to bottom from muted sage (#A7B59B) to off-white (#EFEBE3), like mist lifting, with a subtle paper grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on uncoated paper running top to bottom from muted sage (#A7B59B) to off-white (#EFEBE3), like mist lifting. Surface: a subtle paper grain. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Quiet, natural and healing songs; under botanical, sumi-e and line styles.",
       "colours": [
         "#A7B59B",
@@ -10256,7 +10256,7 @@
         "en": "Neon night",
         "ru": "Неоновая ночь"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on matte paper running top to bottom from deep indigo (#1B1464) to hot magenta (#FF2E8A), with a subtle paper grain and a soft glow rising toward the bottom; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on matte paper running top to bottom from deep indigo (#1B1464) to hot magenta (#FF2E8A). Surface: a subtle paper grain and a soft glow rising toward the bottom. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Club, night-drive and retro-future songs; under chrome and outrun lettering.",
       "colours": [
         "#1B1464",
@@ -10276,7 +10276,7 @@
         "en": "Desert",
         "ru": "Пустыня"
       },
-      "description": "BACKGROUND: a smooth vertical gradient on warm matte paper running top to bottom from sand (#D9C3A0) to terracotta (#B8563A), with a subtle paper grain and a sun-baked even wash; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a smooth vertical gradient on warm matte paper running top to bottom from sand (#D9C3A0) to terracotta (#B8563A). Surface: a subtle paper grain and a sun-baked even wash. Light: even over the whole sheet, the colours passing into each other without bands. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Desert, journey and heat songs; under Egyptian, western and woodcut styles.",
       "colours": [
         "#D9C3A0",
@@ -10295,7 +10295,7 @@
         "en": "Holographic",
         "ru": "Голография"
       },
-      "description": "BACKGROUND: a soft iridescent gradient on pearly paper running diagonally from pale violet (#E0C3FC) through sky blue (#8EC5FC) and mint (#C2FFD8) to cream (#FDF6EC), with a subtle paper grain and a faint pearlescent sheen; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: a soft iridescent gradient on pearly paper running diagonally from pale violet (#E0C3FC) through sky blue (#8EC5FC) and mint (#C2FFD8) to cream (#FDF6EC). Surface: a subtle paper grain and a faint pearlescent sheen. Light: a faint pearly sheen shifting along the diagonal. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "Y2K, pop, future and shiny songs; under chrome and inflated letters.",
       "colours": [
         "#E0C3FC",
@@ -10318,7 +10318,7 @@
         "en": "Salmon",
         "ru": "Лосось"
       },
-      "description": "ACCENT: salmon pink (#FA8072) as soft matte gouache pigment with a faint chalky bloom, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: salmon pink (#FA8072) as soft matte gouache pigment with a faint chalky bloom. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Warm and tender songs; on ink, navy, cream and sage grounds.",
       "colours": [
         "#FA8072"
@@ -10335,7 +10335,7 @@
         "en": "Coral",
         "ru": "Коралл"
       },
-      "description": "ACCENT: living coral (#FF6F61) as opaque poster paint with a satin sheen and clean flat edges, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: living coral (#FF6F61) as opaque poster paint with a satin sheen and clean flat edges. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Bright and playful songs; on teal, navy and cream grounds.",
       "colours": [
         "#FF6F61"
@@ -10352,7 +10352,7 @@
         "en": "Peach",
         "ru": "Персик"
       },
-      "description": "ACCENT: soft peach (#FFB38A) as translucent watercolour pigment with delicate tonal pooling, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: soft peach (#FFB38A) as translucent watercolour pigment with delicate tonal pooling. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Gentle and nostalgic songs; on dark brown, plum and navy grounds.",
       "colours": [
         "#FFB38A"
@@ -10369,7 +10369,7 @@
         "en": "Tangerine",
         "ru": "Мандарин"
       },
-      "description": "ACCENT: tangerine orange (#F28500) as saturated screen-print ink with a crisp flat finish, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: tangerine orange (#F28500) as saturated screen-print ink with a crisp flat finish. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Hot, loud and festive songs; on cobalt, black and cream grounds.",
       "colours": [
         "#F28500"
@@ -10386,7 +10386,7 @@
         "en": "Marigold",
         "ru": "Бархатцы"
       },
-      "description": "ACCENT: marigold yellow (#F2A900) as warm opaque enamel paint with a slight glossy depth, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: marigold yellow (#F2A900) as warm opaque enamel paint with a slight glossy depth. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Warm, folk and festive songs; on black, plum and teal grounds.",
       "colours": [
         "#F2A900"
@@ -10403,7 +10403,7 @@
         "en": "Lemon",
         "ru": "Лимон"
       },
-      "description": "ACCENT: lemon yellow (#F7E733) as sharp fluorescent ink with a clean flat finish, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: lemon yellow (#F7E733) as sharp fluorescent ink with a clean flat finish. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Sharp, pop and electric songs; on black, cobalt and grey grounds.",
       "colours": [
         "#F7E733"
@@ -10420,7 +10420,7 @@
         "en": "Acid lime",
         "ru": "Кислотный лайм"
       },
-      "description": "ACCENT: acid lime (#D3F03B) as electric neon-tinted ink with a slightly glowing edge, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: acid lime (#D3F03B) as electric neon-tinted ink with a slightly glowing edge. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Rave, digital and toxic songs; on black and concrete grounds.",
       "colours": [
         "#D3F03B"
@@ -10437,7 +10437,7 @@
         "en": "Mint",
         "ru": "Мята"
       },
-      "description": "ACCENT: mint green (#3EB489) as cool matte gouache pigment with a smooth velvety finish, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: mint green (#3EB489) as cool matte gouache pigment with a smooth velvety finish. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Fresh, cool and calm songs; on black, navy and blush grounds.",
       "colours": [
         "#3EB489"
@@ -10454,7 +10454,7 @@
         "en": "Teal",
         "ru": "Бирюза"
       },
-      "description": "ACCENT: teal (#1E9E95) as deep glazed ceramic enamel with a soft wet gloss, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: teal (#1E9E95) as deep glazed ceramic enamel with a soft wet gloss. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Cold, deep and sea songs; on cream, salmon and black grounds.",
       "colours": [
         "#1E9E95"
@@ -10471,7 +10471,7 @@
         "en": "Turquoise",
         "ru": "Яркая бирюза"
       },
-      "description": "ACCENT: bright turquoise (#1ECBE1) as vivid glossy lacquer paint with crisp reflective edges, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: bright turquoise (#1ECBE1) as vivid glossy lacquer paint with crisp reflective edges. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Electric, digital and summer songs; on black and navy grounds.",
       "colours": [
         "#1ECBE1"
@@ -10488,7 +10488,7 @@
         "en": "Sky blue",
         "ru": "Небесно-голубой"
       },
-      "description": "ACCENT: sky blue (#4FB3E8) as clear airy acrylic pigment with a clean semi-matte finish, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: sky blue (#4FB3E8) as clear airy acrylic pigment with a clean semi-matte finish. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Light, free and flying songs; on cream, peach and navy grounds.",
       "colours": [
         "#4FB3E8"
@@ -10505,7 +10505,7 @@
         "en": "Klein blue",
         "ru": "Синий Кляйна"
       },
-      "description": "ACCENT: ultramarine Klein blue (#002FA7) as dense matte pigment with a rich powdery depth, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: ultramarine Klein blue (#002FA7) as dense matte pigment with a rich powdery depth. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Bold and artistic songs; on cream, white and orange grounds.",
       "colours": [
         "#002FA7"
@@ -10522,7 +10522,7 @@
         "en": "Periwinkle",
         "ru": "Барвинок"
       },
-      "description": "ACCENT: periwinkle (#8C9EFF) as soft chalk pastel pigment with a gentle powdery grain, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: periwinkle (#8C9EFF) as soft chalk pastel pigment with a gentle powdery grain. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Dreamy and nocturnal songs; on black, plum and cream grounds.",
       "colours": [
         "#8C9EFF"
@@ -10539,7 +10539,7 @@
         "en": "Electric violet",
         "ru": "Электрик-фиолетовый"
       },
-      "description": "ACCENT: electric violet (#7A5CFF) as vivid saturated ink with a slight luminous sheen, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: electric violet (#7A5CFF) as vivid saturated ink with a slight luminous sheen. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Cyber, club and night songs; on black and acid grounds.",
       "colours": [
         "#7A5CFF"
@@ -10556,7 +10556,7 @@
         "en": "Lilac",
         "ru": "Сирень"
       },
-      "description": "ACCENT: soft lilac (#C8A2C8) as muted matte pastel pigment with a delicate paper-soft finish, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: soft lilac (#C8A2C8) as muted matte pastel pigment with a delicate paper-soft finish. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Romantic and wistful songs; on black, sage and navy grounds.",
       "colours": [
         "#C8A2C8"
@@ -10573,7 +10573,7 @@
         "en": "Hot pink",
         "ru": "Горячий розовый"
       },
-      "description": "ACCENT: hot pink (#FF2E63) as loud saturated screen-print ink with a crisp glossy finish, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: hot pink (#FF2E63) as loud saturated screen-print ink with a crisp glossy finish. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Loud, young and rebellious songs; on black, concrete and cream grounds.",
       "colours": [
         "#FF2E63"
@@ -10590,7 +10590,7 @@
         "en": "Bubblegum",
         "ru": "Жвачка"
       },
-      "description": "ACCENT: bubblegum pink (#FF8FC7) as sweet opaque gouache paint with a smooth satin finish, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: bubblegum pink (#FF8FC7) as sweet opaque gouache paint with a smooth satin finish. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Playful, pop and ironic songs; on black, mint and blue grounds.",
       "colours": [
         "#FF8FC7"
@@ -10607,7 +10607,7 @@
         "en": "Blush",
         "ru": "Румяна"
       },
-      "description": "ACCENT: pale blush pink (#F2C4C0) as powdery matte pigment with a faint soft bloom, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: pale blush pink (#F2C4C0) as powdery matte pigment with a faint soft bloom. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Tender and quiet songs; on charcoal, plum and forest grounds.",
       "colours": [
         "#F2C4C0"
@@ -10624,7 +10624,7 @@
         "en": "Signal red",
         "ru": "Сигнальный красный"
       },
-      "description": "ACCENT: signal red (#D7262E) as hard opaque enamel paint with a clean semi-gloss finish, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: signal red (#D7262E) as hard opaque enamel paint with a clean semi-gloss finish. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Alarm, passion and protest songs; on cream, black and grey grounds.",
       "colours": [
         "#D7262E"
@@ -10641,7 +10641,7 @@
         "en": "Cherry",
         "ru": "Вишня"
       },
-      "description": "ACCENT: deep cherry red (#9E1B32) as rich glossy lacquer with dark wet depth, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: deep cherry red (#9E1B32) as rich glossy lacquer with dark wet depth. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Desire and danger songs; on cream, blush and black grounds.",
       "colours": [
         "#9E1B32"
@@ -10658,7 +10658,7 @@
         "en": "Emerald",
         "ru": "Изумруд"
       },
-      "description": "ACCENT: emerald green (#0F7B5A) as deep jewel-toned enamel with a polished sheen, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: emerald green (#0F7B5A) as deep jewel-toned enamel with a polished sheen. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Rich, magic and forest songs; on cream, gold and black grounds.",
       "colours": [
         "#0F7B5A"
@@ -10675,7 +10675,7 @@
         "en": "Gold",
         "ru": "Золото"
       },
-      "description": "ACCENT: warm gold (#D4A537) as thin hand-laid gold leaf with fine crinkled reflections, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: warm gold (#D4A537) as thin hand-laid gold leaf with fine crinkled reflections. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Sacred, royal and triumphant songs; on black, navy and oxblood grounds.",
       "colours": [
         "#D4A537"
@@ -10693,7 +10693,7 @@
         "en": "Silver",
         "ru": "Серебро"
       },
-      "description": "ACCENT: cool silver (#C0C4CC) as brushed silver foil with fine directional grain, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: cool silver (#C0C4CC) as brushed silver foil with fine directional grain. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Cold, future and winter songs; on black and navy grounds.",
       "colours": [
         "#C0C4CC"
@@ -10711,7 +10711,7 @@
         "en": "Copper",
         "ru": "Медь"
       },
-      "description": "ACCENT: burnished copper (#B87333) as hand-polished copper metal with a faint warm patina, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: burnished copper (#B87333) as hand-polished copper metal with a faint warm patina. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Warm, industrial and autumn songs; on black, teal and cream grounds.",
       "colours": [
         "#B87333"
@@ -10729,7 +10729,7 @@
         "en": "Cream",
         "ru": "Сливки"
       },
-      "description": "ACCENT: warm cream (#F3EEDC) as aged bone and ivory enamel with a soft satin glow, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: warm cream (#F3EEDC) as aged bone and ivory enamel with a soft satin glow. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Quiet accents on dark grounds; vintage and merch-like covers.",
       "colours": [
         "#F3EEDC"
@@ -10746,7 +10746,7 @@
         "en": "Mocha mousse",
         "ru": "Мокко-мусс"
       },
-      "description": "ACCENT: mocha mousse brown (#A47864) as smooth matte clay-like pigment with a soft stone texture, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: mocha mousse brown (#A47864) as smooth matte clay-like pigment with a soft stone texture. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Earthy, warm and grown-up songs; on cream and blush grounds.",
       "colours": [
         "#A47864"
@@ -10763,7 +10763,7 @@
         "en": "Sunset gradient",
         "ru": "Закатный градиент"
       },
-      "description": "ACCENT: a sunset gradient from coral to amber (#FF5F6D to #FFC371) as warm glowing light that blends smoothly, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: a sunset gradient from coral to amber (#FF5F6D to #FFC371) as warm glowing light that blends smoothly. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Summer, road and goodbye songs; on black, navy and cream grounds.",
       "colours": [
         "#FF5F6D",
@@ -10782,7 +10782,7 @@
         "en": "Peach to lilac",
         "ru": "Персик в сирень"
       },
-      "description": "ACCENT: a soft gradient from peach to lilac (#FFB38A to #C8A2C8) as gentle diffused glow with a misty blend, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: a soft gradient from peach to lilac (#FFB38A to #C8A2C8) as gentle diffused glow with a misty blend. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Dreamy and tender songs; on black, plum and navy grounds.",
       "colours": [
         "#FFB38A",
@@ -10801,7 +10801,7 @@
         "en": "Neon gradient",
         "ru": "Неоновый градиент"
       },
-      "description": "ACCENT: a neon gradient from hot magenta through electric violet to turquoise (#FF2E8A to #7A5CFF to #1ECBE1) as luminous tube-light glow with a soft halo, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: a neon gradient from hot magenta through electric violet to turquoise (#FF2E8A to #7A5CFF to #1ECBE1) as luminous tube-light glow with a soft halo. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Club, cyber and night-drive songs; on black and indigo grounds.",
       "colours": [
         "#FF2E8A",
@@ -10821,7 +10821,7 @@
         "en": "Fire gradient",
         "ru": "Огненный градиент"
       },
-      "description": "ACCENT: a fire gradient from red through orange to yellow (#D7262E to #F28500 to #F7E733) as hot flickering glow with an ember-bright core, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: a fire gradient from red through orange to yellow (#D7262E to #F28500 to #F7E733) as hot flickering glow with an ember-bright core. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Rage, heat and burning songs; on black and charcoal grounds.",
       "colours": [
         "#D7262E",
@@ -10841,7 +10841,7 @@
         "en": "Lagoon gradient",
         "ru": "Лагуна"
       },
-      "description": "ACCENT: a cool gradient from turquoise to mint (#1ECBE1 to #3EB489) as clear shimmering light like sunlit shallow water, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: a cool gradient from turquoise to mint (#1ECBE1 to #3EB489) as clear shimmering light like sunlit shallow water. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Sea, summer and fresh songs; on navy, black and white grounds.",
       "colours": [
         "#1ECBE1",
@@ -10860,7 +10860,7 @@
         "en": "Holographic",
         "ru": "Голографический"
       },
-      "description": "ACCENT: an iridescent holographic gradient of pink (#FF8FC7), periwinkle (#8C9EFF), aqua (#7FE7E0) and butter (#F5E3A3), shifting like foil under changing light, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: an iridescent holographic gradient of pink (#FF8FC7), periwinkle (#8C9EFF), aqua (#7FE7E0) and butter (#F5E3A3), shifting like foil under changing light. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Y2K, pop and shiny-future songs; on black, silver and white grounds.",
       "colours": [
         "#FF8FC7",
@@ -10883,7 +10883,7 @@
         "en": "Gold foil",
         "ru": "Золотая фольга"
       },
-      "description": "ACCENT: metallic gold foil in bronze (#8A5A1E), gold (#D4A537), pale gold (#F7E7A6) and deep gold (#B8862B), with bright crinkled reflections, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: metallic gold foil in bronze (#8A5A1E), gold (#D4A537), pale gold (#F7E7A6) and deep gold (#B8862B), with bright crinkled reflections. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Luxury, sacred and triumphant songs; on black, navy and oxblood grounds.",
       "colours": [
         "#8A5A1E",
@@ -10905,7 +10905,7 @@
         "en": "Chrome",
         "ru": "Хром"
       },
-      "description": "ACCENT: polished chrome in white (#FDFDFD), steel grey (#8A8F99), near black (#2B2F36) and silver (#C9CED6), with a hard horizon reflection, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: polished chrome in white (#FDFDFD), steel grey (#8A8F99), near black (#2B2F36) and silver (#C9CED6), with a hard horizon reflection. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Cold, future, Y2K and car songs; on black and blue grounds.",
       "colours": [
         "#FDFDFD",
@@ -10927,7 +10927,7 @@
         "en": "Rose gold gradient",
         "ru": "Розовое золото"
       },
-      "description": "ACCENT: a metallic rose-gold gradient from pale rose to dusky rose (#E8B4A6 to #B76E79) as satin burnished metal with a soft sheen, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: a metallic rose-gold gradient from pale rose to dusky rose (#E8B4A6 to #B76E79) as satin burnished metal with a soft sheen. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Glamour, love and soft-luxury songs; on cream, black and plum grounds.",
       "colours": [
         "#E8B4A6",
@@ -10947,7 +10947,7 @@
         "en": "Toxic gradient",
         "ru": "Токсичный градиент"
       },
-      "description": "ACCENT: a toxic gradient from acid lime to teal (#D3F03B to #1E9E95) as eerie radioactive glow with a faint haze, used only on secondary details such as light rims, thin edges and small graphic marks, never flooding the scene.",
+      "description": "ACCENT: a toxic gradient from acid lime to teal (#D3F03B to #1E9E95) as eerie radioactive glow with a faint haze. Where: only secondary details: light rims, thin edges and small graphic marks. Amount: a few small places, under a tenth of the picture. Never: flooding the scene, tinting the whole picture.",
       "when": "Rave, digital and poison songs; on black and concrete grounds.",
       "colours": [
         "#D3F03B",
@@ -10966,7 +10966,7 @@
         "en": "Candy gradient",
         "ru": "Леденец"
       },
-      "description": "ACCENT: a candy gradient from bubblegum pink to sunny yellow (#FF8FC7 to #FFD23F) as glossy sugar-glass light with a bright sheen, kept strictly to small highlights, thin edges and tiny graphic marks, never spreading across the background.",
+      "description": "ACCENT: a candy gradient from bubblegum pink to sunny yellow (#FF8FC7 to #FFD23F) as glossy sugar-glass light with a bright sheen. Where: only small highlights, thin edges and tiny graphic marks. Amount: a few small places, under a tenth of the picture. Never: spreading across the background, tinting the whole picture.",
       "when": "Playful, pop and sweet songs; on black, blue and mint grounds.",
       "colours": [
         "#FF8FC7",
@@ -10985,7 +10985,7 @@
         "en": "Twilight gradient",
         "ru": "Сумеречный градиент"
       },
-      "description": "ACCENT: a twilight gradient from violet to coral (#7A5CFF to #FF6F61) as soft dusky glow with a smooth blend, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: a twilight gradient from violet to coral (#7A5CFF to #FF6F61) as soft dusky glow with a smooth blend. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "Evening, longing and dreamy songs; on navy, black and cream grounds.",
       "colours": [
         "#7A5CFF",
@@ -11004,7 +11004,7 @@
         "en": "Worn denim and knit",
         "ru": "Потёртый деним и вязка"
       },
-      "description": "LOOK: a faded indigo denim jacket with soft white wear at the seams and cuffs over a chunky oatmeal cable-knit sweater with slightly stretched sleeves, loose dark straight jeans, hair tousled and left natural, bare skin with no visible make-up; relaxed lived-in everyday styling, zero modern logos or glossy fast-fashion finishes.",
+      "description": "LOOK: worn denim over a chunky knit. Clothes: a faded indigo denim jacket over an oatmeal cable-knit sweater, loose dark straight jeans. Fabric: soft washed denim, thick wool with raised cables. Hair and face: hair tousled and natural, no visible make-up. Wear: white wear at seams and cuffs, sleeves slightly stretched. Never: logos, glossy fast-fashion finishes, new stiff denim.",
       "when": "Quiet everyday songs about home, memory and small ordinary days.",
       "colours": [
         "#3B5B84",
@@ -11029,7 +11029,7 @@
         "en": "Oversized hoodie",
         "ru": "Оверсайз-худи"
       },
-      "description": "LOOK: a heavy washed-black cotton fleece hoodie two sizes too large, hood down and bunched at the neck, drawstrings uneven, cuffs pulled over the knuckles, soft pilling on the sleeves, loose grey sweatpants, messy unstyled hair, bare face; comfortable sleepy styling, zero printed slogans or bright brand logos.",
+      "description": "LOOK: an oversized washed hoodie. Clothes: a washed-black hoodie two sizes too large, hood down, cuffs over the knuckles, loose grey sweatpants. Fabric: heavy brushed cotton fleece, matte. Hair and face: messy unstyled hair, bare face. Wear: soft pilling on the sleeves, drawstrings uneven. Never: printed slogans, bright logos, a tight fit.",
       "when": "Lazy, introverted or late-night songs; a hero hiding in comfort.",
       "colours": [
         "#2A2B2F",
@@ -11054,7 +11054,7 @@
         "en": "Wool greatcoat, 1900s",
         "ru": "Суконная шинель 1900-х"
       },
-      "description": "LOOK: a long double-breasted charcoal wool greatcoat of the 1900s with a high collar, horn buttons and a slightly worn hem, a dark knitted muffler, leather gloves, a flat cloth cap, neatly parted hair, matte period grooming; zero zippers, plastic buttons or modern synthetic sheen.",
+      "description": "LOOK: a greatcoat of the 1900s. Clothes: a long double-breasted charcoal coat with a high collar, dark knitted muffler, leather gloves, flat cloth cap. Fabric: dense matte wool, horn buttons. Hair and face: neatly parted hair, plain period grooming. Wear: a slightly worn hem, creases at the elbows. Never: zippers, plastic buttons, synthetic sheen.",
       "when": "Period ballads, literary and wartime-era songs of departure or longing.",
       "colours": [
         "#3A3D42",
@@ -11079,7 +11079,7 @@
         "en": "Techwear shell",
         "ru": "Техвир"
       },
-      "description": "LOOK: a matte black waterproof technical shell jacket with a storm collar, taped seams, angled zip pockets and adjustable cuff straps, tapered cargo trousers, a slim utility harness, short cropped hair, minimal styling; sleek urban-futurist outfit, zero visible brand logos or neon glow strips.",
+      "description": "LOOK: a black technical shell. Clothes: a waterproof shell jacket with a storm collar and angled zip pockets, tapered cargo trousers, a slim harness. Fabric: matte laminated fabric with taped seams. Hair and face: short cropped hair, minimal styling. Wear: clean, a few drops of rain on the shoulders. Never: visible logos, neon strips, bulky armour.",
       "when": "Cold electronic, cyberpunk and night-city songs; a hero on a mission.",
       "colours": [
         "#0F1114",
@@ -11105,7 +11105,7 @@
         "en": "Kitchen at night",
         "ru": "Кухня ночью"
       },
-      "description": "ENVIRONMENT: a small home kitchen at night, a single warm lamp over the stove, a worn wooden table with a cooling mug, dark window glass reflecting the room, tiled backsplash and the soft shadow of a humming fridge, quiet air and long gentle shadows; intimate lived-in depth, no dish clutter or modern gadgets.",
+      "description": "ENVIRONMENT: a small home kitchen at night. Near: a worn wooden table with a cooling mug, a stove, a tiled backsplash. Far: dark window glass reflecting the room, the soft bulk of a fridge. Space: close and lived-in, a few steps from wall to wall. Air: one warm lamp, long gentle shadows, still quiet air. Never: dish clutter, modern gadgets, people in the background.",
       "when": "Insomnia, confessions and tender late-night songs.",
       "colours": [
         "#1E1A17",
@@ -11129,7 +11129,7 @@
         "en": "Birches in fog",
         "ru": "Берёзы в тумане"
       },
-      "description": "ENVIRONMENT: a stand of slender white birches in dense early morning fog, pale trunks with dark bark scars fading into milky depth, damp leaf litter and wet grass underfoot, soft cold diffuse air with distant trees dissolving to grey; quiet layered stillness, no buildings, paths or signs.",
+      "description": "ENVIRONMENT: a stand of birches in morning fog. Near: slender white trunks with dark bark scars, damp leaf litter and wet grass. Far: trees dissolving to grey, layer behind layer. Space: quiet layered depth, no more than thirty steps visible. Air: dense cold mist, soft diffuse light. Never: buildings, paths, signs, green summer foliage.",
       "when": "Misty, melancholic folk and ambient songs about waiting and loss.",
       "colours": [
         "#E3E6E4",
@@ -11153,7 +11153,7 @@
         "en": "Winter shore",
         "ru": "Зимний берег"
       },
-      "description": "ENVIRONMENT: a bleak winter shore at dusk, grey sea lapping a pebble beach edged with thin ice and frost-bitten dune grass, driftwood and patches of snow, a low pale horizon under heavy overcast cloud with drifting sea haze; cold wide empty air, no boats, piers or beach furniture.",
+      "description": "ENVIRONMENT: a bleak winter shore at dusk. Near: a pebble beach edged with thin ice, frost-bitten dune grass, driftwood, patches of snow. Far: grey sea and a low pale horizon. Space: wide and empty, the sky taking most of it. Air: heavy overcast, drifting sea haze, cold empty wind. Never: boats, piers, beach furniture, blue sky.",
       "when": "Cold, spacious songs of solitude, farewell and northern longing.",
       "colours": [
         "#6E7C86",
@@ -11177,7 +11177,7 @@
         "en": "Night train compartment",
         "ru": "Купе ночного поезда"
       },
-      "description": "ENVIRONMENT: a narrow mid-century night train compartment, two facing velvet bench seats, a small folding table with a glass in a metal holder, a curtained window streaming dark blurred lights, a dim brass wall lamp and worn wood panelling; swaying hush, no modern screens or luggage clutter.",
+      "description": "ENVIRONMENT: a mid-century night train compartment. Near: two facing velvet benches, a folding table with a glass in a metal holder. Far: a curtained window streaming dark blurred lights. Space: narrow, knees almost touching across the table. Air: a dim brass lamp on worn wood panelling, a swaying hush. Never: modern screens, luggage clutter, a daylight view.",
       "when": "Road, transit and parting songs; a hero travelling through the night.",
       "colours": [
         "#2B1F1C",
@@ -11201,7 +11201,7 @@
         "en": "At eye level",
         "ru": "На уровне глаз"
       },
-      "description": "ANGLE: an eye-level camera at the subject's own height, held level with no tilt, a natural 50mm field of view with gentle true-to-life perspective, giving a direct, conversational feel without wide-angle distortion or a looming view from above or below.",
+      "description": "ANGLE: an eye-level camera. Camera: at the subject's own eye height, perfectly level. Lens: a natural 50 mm field of view. View: direct and conversational, faces undistorted, the horizon behind the head. Never: wide-angle distortion, a looming view from above or below, a tilted horizon.",
       "when": "Confessional, personal songs that speak straight to the listener.",
       "colours": [
         "#C9B8A6",
@@ -11221,7 +11221,7 @@
         "en": "From above",
         "ru": "Сверху вниз"
       },
-      "description": "ANGLE: a high camera position about two metres above the subject looking down roughly 40 degrees, a moderate 35mm perspective compressing the figure slightly toward the ground and lending a small, vulnerable feel, without fisheye or extreme top-down distortion.",
+      "description": "ANGLE: a high camera looking down. Camera: about two metres above the subject, tilted down roughly 40 degrees. Lens: a moderate 35 mm. View: the figure slightly shortened against the ground, small and vulnerable. Never: fisheye, a straight top-down view, the horizon in frame.",
       "when": "Songs of loneliness, doubt and smallness against a larger world.",
       "colours": [
         "#5C6670",
@@ -11241,7 +11241,7 @@
         "en": "Over the shoulder",
         "ru": "Из-за плеча"
       },
-      "description": "ANGLE: an over-the-shoulder viewpoint from just behind and beside the subject's shoulder, the camera at shoulder height with a slight tilt and a 40mm lens, the near shoulder softly out of focus in the foreground framing the view ahead, without a warped wide-angle stretch.",
+      "description": "ANGLE: a view over a shoulder. Camera: just behind and beside one person, at shoulder height, slightly tilted. Lens: about 40 mm. View: the near shoulder soft in the foreground, framing what is ahead. Never: a warped wide-angle stretch, the near person's face, both planes sharp.",
       "when": "Journey and anticipation songs; the listener sees what the hero sees.",
       "colours": [
         "#4A4F57",
@@ -11264,7 +11264,7 @@
         "en": "Looking over the shoulder",
         "ru": "Взгляд через плечо"
       },
-      "description": "POSE: the body turned away in three-quarter view while the head turns back over the near shoulder, chin slightly lowered, one arm loose at the side, eyes meeting the viewer with a quiet unhurried look, ease in the neck and shoulders; no stiff mannequin posture.",
+      "description": "POSE: a look back over the shoulder. Body: turned away in three-quarter view, weight at rest. Head: head turned back over the near shoulder, chin slightly lowered, eyes meeting the viewer. Hands: one arm loose at the side, the other out of view. Energy: quiet and unhurried, ease in neck and shoulders. Never: a stiff mannequin posture, a twisted neck, a wide smile.",
       "when": "Parting, nostalgic and half-remembered songs; a last glance back.",
       "colours": [
         "#B79E8C",
@@ -11289,7 +11289,7 @@
         "en": "Eyes closed",
         "ru": "Глаза закрыты"
       },
-      "description": "POSE: the head tilted slightly back or to one side with eyelids gently closed, face relaxed and jaw soft, shoulders dropped, hands resting loose and still in the lap or at the sides, breath slow and calm; no clenched brow or theatrical sleeping pose.",
+      "description": "POSE: a calm moment with the eyes closed. Body: upright or seated, shoulders dropped. Head: tilted slightly back or to one side, eyelids gently closed, jaw soft. Hands: loose and still in the lap or at the sides. Energy: slow breath, no effort anywhere. Never: a clenched brow, a theatrical sleeping pose, praying hands.",
       "when": "Lullabies, ambient and meditative songs of rest and surrender.",
       "colours": [
         "#D9CFC4",
@@ -11314,7 +11314,7 @@
         "en": "Hands to the face",
         "ru": "Руки у лица"
       },
-      "description": "POSE: both hands raised to the face, fingertips resting lightly against the cheeks or covering the mouth, elbows drawn in, head tipped slightly forward, gaze lowered or looking through the fingers, tension held in the wrists; no stiff splayed fingers or hidden anatomy.",
+      "description": "POSE: hands raised to the face. Body: drawn in, elbows close to the body. Head: tipped slightly forward, gaze lowered or looking through the fingers. Hands: fingertips resting lightly on the cheeks or over the mouth, five clear fingers each. Energy: tension held in the wrists. Never: stiff splayed fingers, hidden or extra fingers, a scream.",
       "when": "Grief, shame, shock and restrained emotional songs.",
       "colours": [
         "#C4A894",
@@ -11339,7 +11339,7 @@
         "en": "Window light",
         "ru": "Свет из окна"
       },
-      "description": "LIGHTING: soft window light from one side, wide and diffused through a pale sheer, wrapping gently across the near side of the subject and falling off slowly into soft shadow on the other, neutral daylight with a faint cool cast; low contrast, without hard shadow edges or clipped highlights.",
+      "description": "LIGHTING: soft window light from one side. Source: a wide window at the side, diffused through a pale sheer. Quality: soft and wrapping, falling off slowly across the subject. Colour: neutral daylight with a faint cool cast. Shadow: the far side goes into soft open shadow with no visible edge. Never: hard shadow edges, clipped highlights, a second source, high contrast.",
       "when": "A quiet, close picture indoors.",
       "colours": [
         "#E8DCC4",
@@ -11360,7 +11360,7 @@
         "en": "Golden hour",
         "ru": "Золотой час"
       },
-      "description": "LIGHTING: low golden-hour sun just above the horizon, warm amber light raking in from the side, long soft-edged shadows stretching across the ground, a thin glowing rim along every edge and a gentle warm haze in the air; smooth gradual falloff without blown-out highlights or overhead midday glare.",
+      "description": "LIGHTING: low golden-hour sun. Source: the sun just above the horizon, raking in from the side or behind. Quality: direct but softened by haze, a thin glowing rim along every edge. Colour: warm amber, slightly cooler in the shade. Shadow: long soft-edged shadows stretching across the ground. Never: overhead midday glare, blown-out highlights, white or blue main light.",
       "when": "Outdoors, warmth, the end of a day.",
       "colours": [
         "#F4A261",
@@ -11384,7 +11384,7 @@
         "en": "Neon spill",
         "ru": "Неоновые блики"
       },
-      "description": "LIGHTING: mixed neon tube light, hot magenta from one side and cyan-teal from the other, spilling across faces and wet reflective surfaces in hard coloured edges, shadows sinking into deep indigo, quick falloff between the pools of colour; no white daylight fill and no flat even exposure.",
+      "description": "LIGHTING: mixed neon tube light at night. Source: neon tubes out of frame, one colour from each side. Quality: hard coloured edges with quick falloff, doubled in wet surfaces. Colour: hot magenta on one side, cyan-teal on the other. Shadow: shadows sink into deep indigo between the pools of colour. Never: white daylight fill, flat even exposure, a single blended purple.",
       "when": "Night, a city, a synth-heavy track.",
       "colours": [
         "#FF2E8A",
@@ -11411,7 +11411,7 @@
         "en": "Hard flash",
         "ru": "Жёсткая вспышка"
       },
-      "description": "LIGHTING: hard direct on-camera flash, flat and frontal, a bright specular hotspot on skin and shiny surfaces, detail flattened in the lit planes, a crisp dark shadow dropping close behind the subject and the background falling off fast into darkness; no soft fill, bounce or ambient glow.",
+      "description": "LIGHTING: hard direct on-camera flash. Source: one small flash beside the lens, straight at the subject. Quality: flat and frontal, bright hot spots on skin and shiny surfaces. Colour: clean cold white. Shadow: a crisp dark shadow close behind the subject, the background dropping into black. Never: soft fill, bounce, ambient glow, side modelling.",
       "when": "A raw, documentary or party picture.",
       "colours": [
         "#F5F5F0",
@@ -11432,7 +11432,7 @@
         "en": "Chiaroscuro",
         "ru": "Кьяроскуро"
       },
-      "description": "LIGHTING: chiaroscuro with one small hard key light from high above and to the side, carving the forms with crisp edges and deep modelling, a faint warm bounce in the half-tones, most of the frame falling into near-black; steep falloff without any fill light or rim light.",
+      "description": "LIGHTING: chiaroscuro from one small key. Source: a hard key high above and to the side. Quality: crisp and carving, steep falloff. Colour: warm white with a faint warm bounce in the half-tones. Shadow: most of the frame in near-black, the form cut out by its lit planes. Never: fill light, rim light, an evenly lit background.",
       "when": "Drama, a confession, a dark verse.",
       "colours": [
         "#D9C3A0",
@@ -11453,7 +11453,7 @@
         "en": "35 mm lens",
         "ru": "Объектив 35 мм"
       },
-      "description": "OPTICS: a 35 mm lens with natural true-to-life perspective and moderate depth of field, the subject sharp and the surrounding place still readable behind it, gentle edge softness and minimal distortion; no creamy portrait bokeh and no wide-angle stretching at the frame edges.",
+      "description": "OPTICS: a 35 mm lens. Lens: natural perspective, close to what the eye takes in, minimal distortion. Focus: the subject sharp, the place behind it softer but readable. Rendering: gentle softness at the edges, plain unobtrusive blur. Never: creamy portrait bokeh, wide-angle stretching at the edges.",
       "when": "When the place matters as much as the subject.",
       "colours": [
         "#7A8B99",
@@ -11473,7 +11473,7 @@
         "en": "85 mm portrait lens",
         "ru": "Портретник 85 мм"
       },
-      "description": "OPTICS: an 85 mm portrait lens wide open, a compressed background melted into creamy round bokeh, razor-thin depth of field with the subject in critical focus, flattering perspective and gentle falloff of sharpness toward the edges; no distortion, no busy background detail and no wide-angle stretching.",
+      "description": "OPTICS: an 85 mm portrait lens wide open. Lens: flattering compressed perspective. Focus: razor-thin, on the eyes or the nearest detail. Rendering: background melted into creamy round bokeh, sharpness falling off to the edges. Never: distortion, busy background detail, wide-angle stretching.",
       "when": "A portrait that should feel close and separate from the world.",
       "colours": [
         "#C8A2C8",
@@ -11493,7 +11493,7 @@
         "en": "Macro lens",
         "ru": "Макрообъектив"
       },
-      "description": "OPTICS: a macro lens at extreme close focus, a paper-thin plane of sharpness on the detail revealing fine magnified texture, everything in front of and behind it dissolving into smooth soft blur, slight light falloff at the corners; no wide-angle distortion and no sharp background.",
+      "description": "OPTICS: a macro lens at its closest. Lens: a small thing filling the frame, larger than life. Focus: a paper-thin plane, everything before and behind dissolved. Rendering: fine magnified texture inside the plane, slight light falloff in the corners. Never: wide-angle distortion, a sharp background, a full figure.",
       "when": "An eye, a drop, a texture - the detail is the picture.",
       "colours": [
         "#BFE3D0",
@@ -11516,7 +11516,7 @@
         "en": "Fisheye",
         "ru": "Рыбий глаз"
       },
-      "description": "OPTICS: a fisheye lens with strong barrel distortion, a curved horizon and a bulging centre, the edges stretching and bending away, slight chromatic fringing toward a dark circular vignette at the corners, deep focus throughout; no straight perspective and no shallow-focus bokeh.",
+      "description": "OPTICS: a fisheye lens. Lens: strong barrel distortion, bulging centre, curved horizon. Focus: deep, near and far both sharp. Rendering: edges bending away, slight colour fringing, a dark circular vignette. Never: straight lines near the edges, shallow-focus bokeh.",
       "when": "Skate, punk, a dizzy or comic picture.",
       "colours": [
         "#D3F03B",
@@ -11537,7 +11537,7 @@
         "en": "Tilt-shift",
         "ru": "Тилт-шифт"
       },
-      "description": "OPTICS: a tilt-shift lens with a thin band of sharp focus across the scene and smooth graduated blur above and below it, making the real place read as a tiny miniature model, crisp micro-detail inside the sharp band; no portrait bokeh and no fisheye distortion.",
+      "description": "OPTICS: a tilt-shift lens. Lens: a real place seen as a tiny model, usually from above. Focus: one thin band sharp across the scene, graduated blur above and below. Rendering: crisp micro-detail in the band, smooth blur outside. Never: portrait bokeh, fisheye distortion, blur that follows depth instead of the band.",
       "when": "A town, a crowd, a landscape seen from above.",
       "colours": [
         "#A7B59B",
@@ -11560,7 +11560,7 @@
         "en": "Bleach bypass",
         "ru": "Отбеливание"
       },
-      "description": "GRADING: bleach bypass print look, colour pulled down to a desaturated silvery wash, high contrast with metallic highlights, heavy crushed blacks and coarse visible grain, skin turning pale and cool; no saturated colour and no soft lifted shadows.",
+      "description": "GRADING: bleach bypass print look. Tone: high contrast, heavy crushed blacks, metallic highlights. Colour: pulled down to a silvery wash, skin pale and cool. Finish: coarse visible grain. Never: saturated colour, soft lifted shadows, warm glow.",
       "when": "War, steel, a cold hard song.",
       "colours": [
         "#9D9A94",
@@ -11584,7 +11584,7 @@
         "en": "Faded film",
         "ru": "Выцветшая плёнка"
       },
-      "description": "GRADING: faded film emulation with lifted milky blacks, soft low contrast, a gentle warm amber cast over the mid-tones, creamy rolled-off highlights and fine soft grain, colours slightly sun-bleached as if the print has aged; no crushed blacks and no cold digital tint.",
+      "description": "GRADING: faded film emulation. Tone: soft low contrast, milky lifted blacks, creamy rolled-off highlights. Colour: gentle warm amber over the mid-tones, everything slightly sun-bleached. Finish: fine soft grain. Never: crushed blacks, a cold digital tint, vivid colour.",
       "when": "Nostalgia, a memory, an old photograph.",
       "colours": [
         "#E8DCC4",
@@ -11605,7 +11605,7 @@
         "en": "Black and white",
         "ru": "Чёрно-белая"
       },
-      "description": "GRADING: strictly black and white, every tone a neutral grey across a full range from paper-white highlights to deep clean blacks, firm local contrast and fine film grain; no sepia, no colour cast and no tint of any kind.",
+      "description": "GRADING: strict black and white. Tone: a full range from paper white to deep clean black, firm local contrast. Colour: every tone a neutral grey. Finish: fine film grain. Never: sepia, a colour cast, tint of any kind.",
       "when": "A timeless or stark picture; an accent then becomes the only colour.",
       "colours": [
         "#F0EEE9",
@@ -11632,7 +11632,7 @@
         "en": "Teal and orange",
         "ru": "Бирюза и оранж"
       },
-      "description": "GRADING: cinematic teal-and-orange split, cool teal pushed into the shadows and warm orange held on skin tones and highlights, deep blue-black darks, firm contrast and light fine grain; no green skin cast and no flat muddy mid-tones.",
+      "description": "GRADING: cinematic teal-and-orange split. Tone: firm contrast, deep blue-black darks. Colour: cool teal in the shadows, warm orange on skin and highlights. Finish: light fine grain. Never: a green skin cast, muddy mid-tones, orange backgrounds.",
       "when": "A blockbuster look, an action or a road song.",
       "colours": [
         "#1F6F6B",
@@ -11659,7 +11659,7 @@
         "en": "Neon pop",
         "ru": "Неоновый поп"
       },
-      "description": "GRADING: saturated neon pop, every hue pushed to its brightest and cleanest, high contrast with luminous highlights that hold their detail and vivid coloured shadows, a crisp finish with little grain; no muddy greys, no muted tones and no faded film look.",
+      "description": "GRADING: saturated neon pop. Tone: high contrast, luminous highlights that hold their detail. Colour: every hue at its brightest and cleanest, shadows coloured too. Finish: crisp, with little grain. Never: muddy greys, muted tones, a faded film look.",
       "when": "Hyperpop, club, a loud bright cover.",
       "colours": [
         "#FF2E63",

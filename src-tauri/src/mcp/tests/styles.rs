@@ -207,7 +207,7 @@ fn a_style_below_the_standard_of_its_type_is_said_to_the_agent() {
         &args(json!({ "styles": [
             { "type": "typography", "name": "Harbour capitals",
               "description": "TYPOGRAPHY: bold capitals. Stroke: heavy and even throughout." },
-            { "type": "pose", "name": "Arms crossed", "description": "arms crossed" }
+            { "type": "motion-subject", "name": "Slow nod", "description": "MOTION: a slow nod" }
         ]})),
     )
     .unwrap();
@@ -216,7 +216,7 @@ fn a_style_below_the_standard_of_its_type_is_said_to_the_agent() {
         answer.contains("Harbour capitals lacks `Proportions:`") && !answer.contains("`Stroke:`"),
         "{answer}"
     );
-    assert!(!answer.contains("Arms crossed"), "{answer}");
+    assert!(!answer.contains("Slow nod"), "{answer}");
 
     let types: Value = serde_json::from_str(
         &run_tool(

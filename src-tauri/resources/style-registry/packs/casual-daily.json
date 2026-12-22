@@ -1,6 +1,6 @@
 {
   "id": "casual-daily",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "linen-summer-shirt",
@@ -10,7 +10,7 @@
         "ru": "Летняя льняная рубашка"
       },
       "family": "casual-daily",
-      "description": "LOOK: a loose off-white linen shirt creased at the elbows and waist with sleeves rolled to the forearm, top buttons open, light stone-coloured cotton trousers faded by sun and washing, worn leather sandals, a thin braided cord bracelet, hair left breezy and natural; easy warm-weather styling, zero stiff pressing or glossy synthetic fabrics.",
+      "description": "LOOK: a loose summer linen shirt. Clothes: an off-white shirt with sleeves rolled and top buttons open, stone cotton trousers, leather sandals, a thin cord bracelet. Fabric: light breathable linen and cotton. Hair and face: breezy natural hair, sun on the skin. Wear: creased at elbows and waist, faded by washing. Never: stiff pressing, synthetic gloss, bright prints.",
       "when": "Sunny road songs, lazy summer days and warm nostalgic memories of holidays.",
       "colours": [
         "#E8E0CF",
@@ -39,7 +39,7 @@
         "ru": "Жёлтый дождевик"
       },
       "family": "casual-daily",
-      "description": "LOOK: a glossy saturated yellow rubberised raincoat with a deep hood pulled up, wide storm flap and snap fasteners, droplets beading on the shoulders and sleeves, dark waterproof trousers, black rubber boots, wet strands of hair escaping the hood; bright playful rainy-day styling, zero logos or reflective safety strips.",
+      "description": "LOOK: a yellow raincoat. Clothes: a deep-hooded raincoat with a storm flap and snap fasteners, dark waterproof trousers, black rubber boots. Fabric: glossy rubberised cloth in saturated yellow. Hair and face: wet strands escaping the raised hood. Wear: droplets beading on shoulders and sleeves. Never: logos, reflective strips, a dull or orange yellow.",
       "when": "Rainy-day songs, childlike wonder and bright pop that cuts through grey weather.",
       "colours": [
         "#F2C318",
@@ -69,7 +69,7 @@
         "ru": "Олимпийка"
       },
       "family": "casual-daily",
-      "description": "LOOK: a zip-up retro track jacket in faded navy nylon-cotton with a high ribbed collar and bold contrast stripes down both sleeves, a plain white tee underneath, straight washed jeans, clean worn trainers, short tidy hair; sporty vintage styling, zero printed words, badges or modern logos.",
+      "description": "LOOK: a retro track jacket. Clothes: a zip-up jacket in faded navy with a high ribbed collar and contrast stripes down the sleeves, white tee, straight washed jeans, clean trainers. Fabric: nylon-cotton with a slight sheen. Hair and face: short tidy hair. Wear: gently worn and faded. Never: printed words, badges, modern logos.",
       "when": "Upbeat nostalgic pop, youth and street songs from sunny courtyards and school years.",
       "colours": [
         "#1F3A5F",
@@ -99,7 +99,7 @@
         "ru": "Фланель и рабочая одежда"
       },
       "family": "casual-daily",
-      "description": "LOOK: a soft checked flannel shirt in rust and charcoal worn open over a grey henley, a stiff canvas work jacket with scuffed cuffs and paint-dulled pockets, heavy dark trousers, a leather belt, unkempt hair and a few days of stubble or plain bare skin; rugged hardworking styling, zero fashion polish or visible brand tags.",
+      "description": "LOOK: flannel and canvas workwear. Clothes: a rust-and-charcoal checked shirt open over a grey henley, a canvas work jacket, heavy dark trousers, a leather belt. Fabric: brushed flannel, stiff canvas. Hair and face: unkempt hair, plain skin or a few days of stubble. Wear: scuffed cuffs, paint-dulled pockets. Never: fashion polish, brand tags, clean new cloth.",
       "when": "Blue-collar ballads, country and rock songs about labour, roads and honest tiredness.",
       "colours": [
         "#8C4B34",
@@ -128,7 +128,7 @@
         "ru": "Зимний пуховик"
       },
       "family": "casual-daily",
-      "description": "LOOK: a quilted matte charcoal puffer jacket zipped to the chin with a soft collar, a chunky knitted hat pulled low, a long wool scarf wound twice, thick gloves, fine frost crystals on the fabric and a little breath-dampened fur at the hood edge; bundled cold-weather styling, zero shiny nylon or visible logos.",
+      "description": "LOOK: a quilted winter puffer. Clothes: a matte charcoal puffer zipped to the chin, a chunky hat pulled low, a long scarf wound twice, thick gloves. Fabric: soft quilted down, thick wool knit. Hair and face: only the face showing, cheeks reddened by cold. Wear: fine frost crystals, breath-damp fur at the hood. Never: shiny nylon, visible logos, an open coat.",
       "when": "Frosty winter songs, quiet city walks and bittersweet holiday-season moods.",
       "colours": [
         "#3C4047",

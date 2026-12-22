@@ -351,8 +351,8 @@ fn every_shipped_style_of_a_type_with_a_standard_says_all_its_parts() {
         }
     }
     assert!(
-        held >= 309,
-        "the letterings and the image styles are read: {held}"
+        held >= 599,
+        "every type of picture with a standard is read: {held}"
     );
     assert!(short.is_empty(), "{}", short.join("\n"));
 }

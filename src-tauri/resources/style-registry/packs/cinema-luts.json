@@ -1,6 +1,6 @@
 {
   "id": "cinema-luts",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "day-for-night",
@@ -10,7 +10,7 @@
         "ru": "День за ночь"
       },
       "family": "cinema-luts",
-      "description": "GRADING: day-for-night treatment, the whole picture pulled down to a deep blue underexposure, bright areas darkened to dim silver-blue, highlights held pale and cool like moonlit surfaces, shadows dense and inky, colour muted and low in saturation, soft smooth grain; no warm daylight tones and no bright white skies.",
+      "description": "GRADING: day-for-night treatment. Tone: pulled down into deep underexposure, dense inky shadows. Colour: blue, low in saturation, bright areas dimmed to silver-blue. Finish: soft smooth grain. Never: warm daylight tones, bright white skies, a visible sun.",
       "when": "Night scenes, a lonely drive, a dreamlike midnight song.",
       "colours": [
         "#1B2A4A",
@@ -36,7 +36,7 @@
         "ru": "Болезненный зелёный"
       },
       "family": "cinema-luts",
-      "description": "GRADING: sickly green cast washed over the entire picture, colour drained to a low desaturated level, skin turning cold and pallid, mid-tones tinted bilious, blacks slightly lifted and murky, highlights dull and flat, light grain; no healthy warm skin and no clean neutral whites.",
+      "description": "GRADING: a sickly green cast. Tone: blacks slightly lifted and murky, highlights dull. Colour: drained colour, bilious mid-tones, pallid skin. Finish: light grain, a tired dull surface. Never: healthy warm skin, clean neutral whites, bright emerald green.",
       "when": "Horror, illness, a queasy or paranoid song.",
       "colours": [
         "#8FA56B",
@@ -62,7 +62,7 @@
         "ru": "Пыльные земляные тона"
       },
       "family": "cinema-luts",
-      "description": "GRADING: dusty earth tones, warm desaturated ochre and brown across the mid-tones, a soft dry haze lifting the blacks, blues muted to grey-slate, highlights creamy and slightly sun-baked, gentle contrast and fine dry grain; no vivid saturated colour and no cold clean blues.",
+      "description": "GRADING: dusty earth tones. Tone: gentle contrast, blacks lifted by a dry haze, sun-baked highlights. Colour: desaturated ochre and brown, blues muted to slate. Finish: fine dry grain. Never: vivid saturated colour, clean cold blues, glossy blacks.",
       "when": "Deserts, dust roads, a sun-worn country or folk song.",
       "colours": [
         "#C29A5B",
@@ -88,7 +88,7 @@
         "ru": "Холодная сталь"
       },
       "family": "cinema-luts",
-      "description": "GRADING: cold steel-blue grade, colour desaturated to a restrained grey-blue, firm contrast with deep clean blacks, highlights crisp and slightly icy, skin pale and cool, fine tight grain; no warm tones, no saturated colour and no soft lifted shadows.",
+      "description": "GRADING: a cold steel-blue grade. Tone: firm contrast, deep clean blacks, icy highlights. Colour: restrained grey-blue, skin pale and cool. Finish: fine tight grain. Never: warm tones, saturated colour, lifted shadows.",
       "when": "Cold cities, machines, a distant or austere song.",
       "colours": [
         "#7C93A8",

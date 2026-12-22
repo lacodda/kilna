@@ -531,6 +531,27 @@ drawing from cover to cover. Where a cover has a frame, the prompt says after
 such a style that sizes and places are the framing's, so a poster style of
 tiny silhouettes still gives a close portrait when you ask for one.
 
+Since v1.9 the layers of a picture have theirs, shorter, because up to eight
+of them stand in one prompt:
+
+| Type | Parts, after the line that names it |
+| --- | --- |
+| Look | Clothes, Fabric, Hair and face, Wear, Never |
+| Environment | Near, Far, Space, Air, Never |
+| Pose | Body, Head, Hands, Energy, Never |
+| Angle | Camera, Lens, View, Never |
+| Light | Source, Quality, Colour, Shadow, Never |
+| Optics | Lens, Focus, Rendering, Never |
+| Grading | Tone, Colour, Finish, Never |
+| Background | Surface, Light, Never |
+| Accent | Where, Amount, Never |
+
+A **movement** has no labels: it is one clause of the loop's single sentence,
+and says in it what moves, how far, how often and what holds still. A
+**dressing** has none either, since its captions stand in brackets that drop
+out; it says what is added, how it is printed, where it stands and what it
+never covers. A layer you wrote yourself in a few words works as before.
+
 What makes such a description work:
 
 - **Write what can be seen and measured.** "Strokes two or three times wider

@@ -1,6 +1,6 @@
 {
   "id": "editorial-surfaces",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "bg-graph-paper",
@@ -10,7 +10,7 @@
         "ru": "Миллиметровка"
       },
       "family": "editorial-surfaces",
-      "description": "BACKGROUND: pale graph paper (#F2F0E6) with a fine printed grid of pale green lines (#B9D3B0) at even intervals, one even tone from edge to edge and a matte paper tooth; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: pale graph paper (#F2F0E6). Surface: a fine printed grid of pale green lines (#B9D3B0) at even intervals and a matte paper tooth. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For technical, nerdy and sketchbook covers; goes with dark ink and one bright accent.",
       "colours": [
         "#F2F0E6",
@@ -33,7 +33,7 @@
         "ru": "Синька"
       },
       "family": "editorial-surfaces",
-      "description": "BACKGROUND: deep blueprint paper in cyanotype blue (#1B3F7A) with a faint white grid of thin lines (#DCE8F5), slightly uneven chalky ink coverage and a matte paper tooth; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: deep blueprint paper in cyanotype blue (#1B3F7A). Surface: a faint white grid of thin lines (#DCE8F5), slightly uneven chalky ink coverage and a matte paper tooth. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For engineered, architectural and plan-like covers; goes with white ink and yellow accents.",
       "colours": [
         "#1B3F7A",
@@ -58,7 +58,7 @@
         "ru": "Бухгалтерская книга"
       },
       "family": "editorial-surfaces",
-      "description": "BACKGROUND: ruled ledger paper in warm cream (#F0E8D2) with pale blue horizontal lines (#A9C4DA) and one vertical red margin rule (#C0392B), a matte aged paper tooth with faint fibres; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: ruled ledger paper in warm cream (#F0E8D2). Surface: pale blue horizontal lines (#A9C4DA) and one vertical red margin rule (#C0392B), a matte aged paper tooth with faint fibres. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For bookkeeping, memory and old-world songs; goes with dark ink and muted accents.",
       "colours": [
         "#F0E8D2",
@@ -83,7 +83,7 @@
         "ru": "Мелованная бумага"
       },
       "family": "editorial-surfaces",
-      "description": "BACKGROUND: smooth coated glossy magazine paper in bright white (#F7F7F5) with a soft reflected sheen that rolls across the surface in one broad highlight, one even tone and no visible fibre; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: smooth coated glossy magazine paper in bright white (#F7F7F5). Surface: a soft reflected sheen that rolls across the surface in one broad highlight, no visible fibre. Light: one broad soft highlight rolling across the surface. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For fashion, pop and magazine-style covers; goes with bold ink and saturated accents.",
       "colours": [
         "#F7F7F5"
@@ -107,7 +107,7 @@
         "ru": "Калька"
       },
       "family": "editorial-surfaces",
-      "description": "BACKGROUND: translucent milky tracing paper in soft off-white (#ECEAE4) with faint visible fibres, gentle cloudy variations in opacity and delicate crinkled edges, matte and slightly papery; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: translucent milky tracing paper in soft off-white (#ECEAE4). Surface: faint visible fibres, gentle cloudy variations in opacity and delicate crinkled edges, matte and slightly papery. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For delicate, draft-like and quiet covers; goes with fine dark ink and pastel accents.",
       "colours": [
         "#ECEAE4"

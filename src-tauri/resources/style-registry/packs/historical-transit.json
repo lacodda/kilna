@@ -1,6 +1,6 @@
 {
   "id": "historical-transit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "rural-bus-stop",
@@ -10,7 +10,7 @@
         "ru": "Остановка у дороги"
       },
       "family": "historical-transit",
-      "description": "ENVIRONMENT: a lonely concrete bus shelter beside an empty country road, cracked tarmac with faded verge, flat fields of tall grass, a lone utility pole and a wide pale overcast sky; windblown stillness and open distance, no vehicles, crowds or legible timetables.",
+      "description": "ENVIRONMENT: a lonely rural bus stop. Near: a concrete shelter, cracked tarmac with a faded verge. Far: flat fields of tall grass, one utility pole, a very wide sky. Space: flat open distance, the shelter small in it. Air: pale overcast light, steady wind, stillness. Never: vehicles, crowds, legible timetables, hills.",
       "when": "Songs of waiting, small-town boredom, distance and leaving.",
       "colours": [
         "#6B7468",
@@ -39,7 +39,7 @@
         "ru": "Вокзал эпохи пара"
       },
       "family": "historical-transit",
-      "description": "ENVIRONMENT: a steam-era railway station, a soot-darkened iron and glass roof with riveted arches, a long worn platform of stone slabs, wooden benches and lamp posts, thick white steam and smoke curling through hazy shafts of light; grand layered depth, no trains in motion, crowds or legible boards.",
+      "description": "ENVIRONMENT: a steam-era railway station. Near: a long platform of stone slabs, wooden benches, lamp posts. Far: a soot-dark iron and glass roof with riveted arches. Space: grand and high, arches repeating into haze. Air: thick white steam in hazy shafts of light. Never: trains in motion, crowds, legible boards, modern fittings.",
       "when": "Nostalgic songs of journeys, farewells, old times and travellers parting.",
       "colours": [
         "#2D2A28",
@@ -68,7 +68,7 @@
         "ru": "Придорожный мотель"
       },
       "family": "historical-transit",
-      "description": "ENVIRONMENT: a mid-century roadside motel at night, a single low row of numberless doors under a flat roof, a cracked empty car park with oil stains, buzzing amber bulbs, a dark highway and desert-dry air beyond; lonely wide depth, no crowds, cars or legible sign.",
+      "description": "ENVIRONMENT: a mid-century roadside motel at night. Near: a cracked empty car park with oil stains, a low row of numberless doors. Far: a dark highway and flat desert beyond. Space: one long low line under a huge black sky. Air: buzzing amber bulbs, dry air. Never: crowds, cars, a legible sign, a swimming pool.",
       "when": "Road-trip noir, lonely wanderers, fugitives and midnight stopovers.",
       "colours": [
         "#1B2230",
@@ -97,7 +97,7 @@
         "ru": "Палуба парома в тумане"
       },
       "family": "historical-transit",
-      "description": "ENVIRONMENT: the open deck of a ferry in thick fog, wet steel railings beaded with droplets, faded orange lifebuoys on hooks, slick painted planking and coiled ropes, flat grey water fading into pale nothing and cold salty air; muffled shrinking depth, no crowds, other vessels or legible names.",
+      "description": "ENVIRONMENT: the open deck of a ferry in fog. Near: wet steel railings, faded orange lifebuoys, painted planking, coiled ropes. Far: grey water fading into pale nothing. Space: close railings, then nothing behind them. Air: thick salty mist, muffled flat light. Never: crowds, other vessels, legible names, a visible coast.",
       "when": "Songs of crossing, uncertainty, farewell and drifting between places.",
       "colours": [
         "#4F5D66",

@@ -1,6 +1,6 @@
 {
   "id": "light-and-angle",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bricks": [
     {
       "key": "low-angle-hero",
@@ -10,7 +10,7 @@
         "ru": "Нижний ракурс"
       },
       "family": "light-and-angle",
-      "description": "ANGLE: a low camera at knee height looking up roughly 30 degrees, with a moderate wide-angle lens that stretches height and adds scale, lending strength and quiet monumentality without fisheye barrel distortion.",
+      "description": "ANGLE: a low heroic camera. Camera: knee height, looking up roughly 30 degrees. Lens: a moderate wide angle, about 28 mm. View: height stretched, the figure strong against sky or ceiling. Never: fisheye barrel distortion, a worm's-eye extreme, a tilted horizon.",
       "when": "For strength, defiance, or a subject that should feel bigger than the viewer.",
       "explanation": {
         "en": "The camera sits low and looks up, so everything in front of it gains height, scale and authority.",
@@ -29,7 +29,7 @@
         "ru": "Строго сверху"
       },
       "family": "light-and-angle",
-      "description": "ANGLE: a camera placed straight above looking down at exactly 90 degrees, a flat plan view with a normal lens and no perspective convergence, parallel lines staying parallel, without any tilt or keystone distortion.",
+      "description": "ANGLE: a camera straight above. Camera: looking down at exactly 90 degrees. Lens: a normal lens with no convergence. View: a flat plan, parallel lines staying parallel. Never: any tilt, keystone distortion, the horizon, side faces of objects.",
       "when": "For objects, a table, or a still life of what the song is about.",
       "explanation": {
         "en": "The camera hangs directly overhead and looks straight down, giving a flat, map-like view with no perspective.",
@@ -48,7 +48,7 @@
         "ru": "Заваленный горизонт"
       },
       "family": "light-and-angle",
-      "description": "ANGLE: a camera rotated about fifteen degrees around its lens axis so the horizon runs at a slant, at standing eye height with a normal lens, creating unease without extreme wide-angle distortion.",
+      "description": "ANGLE: a tilted camera. Camera: standing eye height, rolled about fifteen degrees round the lens axis. Lens: a normal lens. View: the horizon and all verticals at one slant, uneasy. Never: extreme wide-angle distortion, a level horizon, a different slant for the subject.",
       "when": "For unease, tension or a world slightly out of balance.",
       "explanation": {
         "en": "The camera is rolled to one side so the horizon runs at a slant, which feels off-balance and uneasy.",
@@ -67,7 +67,7 @@
         "ru": "Силуэт в контровом свете"
       },
       "family": "light-and-angle",
-      "description": "LIGHTING: a strong light source directly behind the subject, hard and bright, tracing a thin glowing rim along the whole outline while the front falls into deep shadow and the subject stays a dark shape; crisp falloff without front fill.",
+      "description": "LIGHTING: a strong light directly behind the subject. Source: hard and bright, hidden by the subject itself. Quality: a thin glowing rim along the whole outline. Colour: white or faintly warm. Shadow: the front falls into deep shadow and stays a dark shape. Never: front fill, visible facial detail, a broad glow washing over the outline.",
       "when": "For mystery, anonymity, a figure rather than a face.",
       "explanation": {
         "en": "Strong light from behind draws a bright line around the outline while the front stays dark, so we see a shape, not a face.",
@@ -86,7 +86,7 @@
         "ru": "Боковой свет из окна"
       },
       "family": "light-and-angle",
-      "description": "LIGHTING: a single narrow window beam of daylight at a steep side angle, a defined patch of cool neutral light striking one half of the subject while the other half sinks into deep shadow and the room beyond stays dark; high contrast, without soft fill.",
+      "description": "LIGHTING: one narrow window beam. Source: daylight at a steep side angle through a small opening. Quality: clear and direct, a defined patch. Colour: cool neutral white. Shadow: one half of the subject lit, the other half and the room deep in shadow. Never: soft fill, a second window, low contrast.",
       "when": "For intimacy, stillness, or a quiet painterly interior moment.",
       "explanation": {
         "en": "One narrow beam of daylight from the side lights half the scene and leaves the rest in deep shadow, quiet and dramatic.",

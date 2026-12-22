@@ -1,6 +1,6 @@
 {
   "id": "lofi-signal",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "vhs-capture",
@@ -10,7 +10,7 @@
         "ru": "Запись VHS"
       },
       "family": "lofi-signal",
-      "description": "OPTICS: captured on a tape camcorder, soft low-resolution detail, colour bleeding sideways from edges, a wavering horizontal tracking-noise band along the bottom and slight interlace jitter; no sharp high-definition detail and no clean digital finish.",
+      "description": "OPTICS: a tape camcorder. Lens: a plain zoom-lens view. Focus: soft, low in resolution. Rendering: colour bleeding sideways, a noise band along the bottom, interlace jitter. Never: high-definition detail, a clean digital finish, film grain.",
       "when": "A nostalgic home-video feel, a retro or synthwave track.",
       "colours": [
         "#7F8FB0",
@@ -37,7 +37,7 @@
         "ru": "Старая веб-камера"
       },
       "family": "lofi-signal",
-      "description": "OPTICS: an early low-resolution webcam, blocky compression artefacts, smeared fine detail, harshly blown highlights and coloured noise crawling in the dark areas, a slightly stuttering soft image; no sharp detail, no clean shadows and no cinematic depth of field.",
+      "description": "OPTICS: an early webcam. Lens: a fixed slightly wide view from the top of a screen. Focus: everything equally soft. Rendering: compression blocks, blown highlights, coloured noise in the dark. Never: sharp detail, clean shadows, cinematic depth of field.",
       "when": "Internet-era loneliness, a glitchy or bedroom-pop picture.",
       "colours": [
         "#9AA8A0",
@@ -64,7 +64,7 @@
         "ru": "Снято с экрана ЭЛТ"
       },
       "family": "lofi-signal",
-      "description": "OPTICS: the picture photographed off a curved cathode-ray tube screen, fine horizontal scanlines across the frame, a soft phosphor glow blooming around bright areas, slight moire banding, gentle barrel curvature and rounded corners, a faint screen-glass sheen; no crisp digital sharpness and no perfectly flat straight edges.",
+      "description": "OPTICS: a picture photographed off a cathode-ray screen. Lens: gentle barrel curve and rounded corners. Focus: on the screen's surface. Rendering: fine horizontal scan lines, phosphor bloom, slight moire, a sheen of glass. Never: crisp digital sharpness, straight edges, the television set itself.",
       "when": "Old broadcasts, tape-era memories, a glitchy retro-tech song.",
       "colours": [
         "#8FD6C4",
@@ -91,7 +91,7 @@
         "ru": "Цифровой зум телефона"
       },
       "family": "lofi-signal",
-      "description": "OPTICS: a small phone sensor pushed to heavy digital zoom, detail smeared and oversharpened with crunchy halos along edges, aggressive noise reduction turning textures into soft watercolour-like patches, slightly mushy fine detail and a flat deep focus; no optical bokeh and no clean natural texture.",
+      "description": "OPTICS: a phone at heavy digital zoom. Lens: narrow distant view with flat perspective. Focus: deep and mushy. Rendering: oversharpened halos, noise reduction turning texture into watercolour patches. Never: optical bokeh, clean natural texture, wide-angle view.",
       "when": "A shaky memory, a far-off stage, an unpolished found-footage feel.",
       "colours": [
         "#B8C4B0",

@@ -1,6 +1,6 @@
 {
   "id": "poetic-contrasts",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "warm-against-cold",
@@ -10,7 +10,7 @@
         "ru": "Тёплое против холодного"
       },
       "family": "poetic-contrasts",
-      "description": "LIGHTING: a warm tungsten lamp key from one side against a cold blue window fill from the other, the two colours meeting softly across the middle of the face, amber shadows on one side and steel-blue on the other, moderate falloff; no single colour wash and no flat frontal light.",
+      "description": "LIGHTING: warm lamp against cold window. Source: a tungsten lamp on one side, a blue window on the other. Quality: both soft, about equal, meeting across the middle of the face. Colour: amber against steel blue. Shadow: each side's shadow filled by the other colour. Never: a single colour wash, flat frontal light, a white light between them.",
       "when": "Two moods in one picture; love, doubt, a quiet argument.",
       "colours": [
         "#F0A860",
@@ -34,7 +34,7 @@
         "ru": "Свет снизу"
       },
       "family": "poetic-contrasts",
-      "description": "LIGHTING: a single source low and in front pointing upward, hard-edged light climbing the face and form, uncanny upward shadows under brow and nose, a dark ceiling-side beyond and sharp falloff above the lit planes; no top light, no soft fill and no natural daylight.",
+      "description": "LIGHTING: one light from below. Source: a single source low in front, pointing up. Quality: hard-edged, climbing face and form. Colour: neutral or slightly warm. Shadow: upward shadows over brow and nose, dark above. Never: top light, soft fill, natural daylight, a comic horror grin.",
       "when": "A ghost story, a threat, a campfire tale or a horror verse.",
       "colours": [
         "#E8D8B8",
@@ -58,7 +58,7 @@
         "ru": "Огонь в темноте"
       },
       "family": "poetic-contrasts",
-      "description": "LIGHTING: flickering firelight from a low open fire, warm orange glowing on the near side with unsteady moving shadows, deep blue night beyond, embers drifting in the air and rapid falloff from hot orange into cold darkness; no steady lamp light and no daylight.",
+      "description": "LIGHTING: open firelight at night. Source: a low fire near the subject, in or just out of the frame. Quality: flickering, rapid falloff, embers in the air. Colour: hot orange against deep blue night. Shadow: large unsteady shadows behind, the far side lost in the dark. Never: steady lamp light, daylight, an evenly lit background.",
       "when": "Camp nights, warmth against the cold, folk and storytelling songs.",
       "colours": [
         "#F08030",

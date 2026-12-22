@@ -1,6 +1,6 @@
 {
   "id": "atmospheric-beams",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "shafts-through-leaves",
@@ -10,7 +10,7 @@
         "ru": "Лучи сквозь листву"
       },
       "family": "atmospheric-beams",
-      "description": "LIGHTING: strong sun shafts slanting down through a canopy in hazy air, visible beams with soft glowing edges, warm gold against cooler shaded depth, drifting particles lit inside each ray and gentle falloff into green-tinted shade; no flat overcast light and no hard clipped glare.",
+      "description": "LIGHTING: sun shafts through a canopy. Source: strong sun from high behind the leaves. Quality: visible slanting beams with soft glowing edges, particles lit inside them. Colour: warm gold against green-tinted shade. Shadow: broken shade with gentle falloff, darker towards the trunks. Never: flat overcast light, hard clipped glare, beams from several directions.",
       "when": "A forest, a clearing, a hopeful or sacred moment outdoors.",
       "colours": [
         "#F5E3A0",
@@ -38,7 +38,7 @@
         "ru": "Прожектор в дыму"
       },
       "family": "atmospheric-beams",
-      "description": "LIGHTING: one hard stage spotlight from above cutting a clean visible cone through thick smoke, a bright pool on the subject with crisp edges, dark all around, fine haze glowing along the beam and falling off sharply into black; no fill light and no ambient glow.",
+      "description": "LIGHTING: one stage spotlight in smoke. Source: a single hard spot high above, its cone clearly visible. Quality: bright crisp-edged pool, haze glowing along the beam. Colour: clean white, slightly cool in the smoke. Shadow: black all around, a short hard shadow at the feet. Never: fill light, ambient glow, coloured washes, a second beam.",
       "when": "A performance, a solo, a dramatic reveal on a dark stage.",
       "colours": [
         "#F2F2EA",
@@ -63,7 +63,7 @@
         "ru": "Лучи в пыли"
       },
       "family": "atmospheric-beams",
-      "description": "LIGHTING: narrow beams of bright daylight slipping through small gaps into a dark dusty interior, each beam sharp-edged and glowing, floating motes caught in the rays, warm pale shafts against deep brown-black shadow and sharp falloff away from the beams; no general fill light and no even exposure.",
+      "description": "LIGHTING: daylight slipping into a dark dusty interior. Source: small gaps in a wall or roof, bright day outside. Quality: narrow sharp-edged beams, motes shining in them. Colour: pale warm shafts against brown-black. Shadow: everything off the beams falls away fast into darkness. Never: general fill light, even exposure, a visible window front.",
       "when": "Abandoned places, secrets, memory and a slow, hushed track.",
       "colours": [
         "#F0D8A0",

@@ -1,6 +1,6 @@
 {
   "id": "artificial-practical",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "fluorescent-overhead",
@@ -10,7 +10,7 @@
         "ru": "Лампы дневного света"
       },
       "family": "artificial-practical",
-      "description": "LIGHTING: flat greenish-white fluorescent tubes directly overhead, a cold even top light with dull shadows pooling under brows and chins, no warmth anywhere, faint harsh sheen on shiny surfaces and a sterile institutional mood; no warm glow, no side light and no soft falloff.",
+      "description": "LIGHTING: the ceiling light of an office or a ward. Source: rows of fluorescent tubes straight overhead. Quality: flat and even, a slight flicker. Colour: cold white with a faint green cast. Shadow: weak doubled shadows, eyes slightly hollow under the brow. Never: warm lamps, window light, dramatic contrast.",
       "when": "A bleak, sterile or uneasy picture; waiting rooms and late shifts.",
       "colours": [
         "#D6E3D3",
@@ -35,7 +35,7 @@
         "ru": "Свет свечей"
       },
       "family": "artificial-practical",
-      "description": "LIGHTING: a few small candle flames close by, warm low light flickering softly, a golden pool around the flames with quick falloff into deep darkness, gentle moving shadows and a faint amber glow on nearby planes; no cool fill, no daylight and no even exposure.",
+      "description": "LIGHTING: the light of a few small candles. Source: flames low and close to the subject, visible or just out of frame. Quality: soft and unsteady, a small pool with quick falloff. Colour: golden amber, nothing cool in it. Shadow: large soft shadows rising behind, deep darkness a step away. Never: cool fill, daylight, even exposure, a bright room.",
       "when": "Intimate, quiet, tender or ritual songs.",
       "colours": [
         "#F2B45C",
@@ -61,7 +61,7 @@
         "ru": "Свет экрана"
       },
       "family": "artificial-practical",
-      "description": "LIGHTING: cold bluish light of a phone or monitor from below and in front, lighting only the face and hands, a pale soft glow with quick falloff, shadows rising above the eyes and the rest sinking into darkness; no warm light, no room fill and no overhead source.",
+      "description": "LIGHTING: the light of a phone or monitor. Source: a small screen below and in front of the face. Quality: soft and weak, reaching only face and hands. Colour: cold bluish white. Shadow: shadows climb above the brows, the rest sinks into dark. Never: warm light, room fill, any overhead source.",
       "when": "Late-night loneliness, scrolling, online and lonely songs.",
       "colours": [
         "#9FC4F0",

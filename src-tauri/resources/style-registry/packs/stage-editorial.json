@@ -1,6 +1,6 @@
 {
   "id": "stage-editorial",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "noir-trench",
@@ -10,7 +10,7 @@
         "ru": "Нуарный тренч"
       },
       "family": "stage-editorial",
-      "description": "LOOK: a dark heavyweight waterproof gabardine trench coat with the collar turned up against the wind, a damp matte wool scarf tucked under the lapels, rain-darkened fabric on the shoulders showing the twill texture; restrained moody styling, no bright logos or neon zippers.",
+      "description": "LOOK: a noir trench coat. Clothes: a dark trench coat with the collar turned up, a wool scarf tucked under the lapels, plain dark trousers. Fabric: heavy waterproof gabardine showing its twill. Hair and face: damp hair or a plain felt hat, no visible make-up. Wear: rain-darkened shoulders, a creased belt. Never: bright logos, neon zippers, a pale summer raincoat.",
       "when": "A detective, a stranger, a rainy goodbye.",
       "colours": [
         "#2B2A28",
@@ -35,7 +35,7 @@
         "ru": "Оверсайз-костюм"
       },
       "family": "stage-editorial",
-      "description": "LOOK: an oversized tailored suit in a muted neutral wool, wide soft shoulders and fluid trousers, a plain T-shirt underneath, minimal accessories; relaxed confident styling, no shiny fabrics.",
+      "description": "LOOK: oversized tailoring. Clothes: a suit with wide soft shoulders and fluid trousers over a plain T-shirt, almost no accessories. Fabric: matte neutral wool with a soft drape. Hair and face: simple natural hair, bare or nearly bare face. Wear: well kept, folding loosely. Never: shiny fabrics, a tight fit, a tie, padded power shoulders.",
       "when": "A modern, calm, self-assured hero.",
       "colours": [
         "#8E8576",
@@ -60,7 +60,7 @@
         "ru": "Сценический пиджак в пайетках"
       },
       "family": "stage-editorial",
-      "description": "LOOK: a stage jacket covered in small sequins catching the light in sparks, dark trousers, a slightly theatrical silhouette; glamorous but worn, no costume-party cheapness.",
+      "description": "LOOK: a sequined stage jacket. Clothes: a jacket covered in small sequins with a slightly theatrical cut, dark plain trousers and shirt. Fabric: dense small sequins catching light in sparks. Hair and face: styled hair, a little stage make-up. Wear: glamorous but used, a few sequins dulled. Never: costume-party cheapness, large plastic sequins, a full sequined suit.",
       "when": "A performer, a star, a last show.",
       "colours": [
         "#C9A227",
@@ -86,7 +86,7 @@
         "ru": "Потёртая косуха"
       },
       "family": "stage-editorial",
-      "description": "LOOK: a worn black leather biker jacket with creased elbows and scuffed edges, a faded band T-shirt underneath, silver zips dulled with age; rough honest styling, no new shiny leather.",
+      "description": "LOOK: a worn biker jacket. Clothes: a black leather biker jacket with silver zips over a faded T-shirt, dark jeans. Fabric: thick matte leather. Hair and face: natural loose hair, plain face. Wear: creased elbows, scuffed edges, dulled zips. Never: new shiny leather, readable prints, studs and patches all over.",
       "when": "Rock, rebellion, a road.",
       "colours": [
         "#141414",

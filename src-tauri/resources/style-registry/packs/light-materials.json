@@ -1,6 +1,6 @@
 {
   "id": "light-materials",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "accent-neon-tube",
@@ -10,7 +10,7 @@
         "ru": "Неоновая трубка"
       },
       "family": "light-materials",
-      "description": "ACCENT: hot pink-red (#FF3B5C) as glowing neon gas in a bent glass tube with a soft halo, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: hot pink-red (#FF3B5C) as glowing neon gas in a bent glass tube with a soft halo. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For club, night-city and heartbreak songs; on black, indigo and deep plum grounds.",
       "colours": [
         "#FF3B5C"
@@ -32,7 +32,7 @@
         "ru": "Зелёный люминофор"
       },
       "family": "light-materials",
-      "description": "ACCENT: phosphor green (#39FF88) as green CRT phosphor glow with faint scanline bloom, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: phosphor green (#39FF88) as green CRT phosphor glow with faint scanline bloom. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For cyber, machine and late-night songs; on black, charcoal and midnight grounds.",
       "colours": [
         "#39FF88"
@@ -55,7 +55,7 @@
         "ru": "Лазерный красный"
       },
       "family": "light-materials",
-      "description": "ACCENT: laser red (#FF1A2B) as a thin coherent beam of pinpoint brightness with a tiny bloom, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: laser red (#FF1A2B) as a thin coherent beam of pinpoint brightness with a tiny bloom. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For tense, electronic and surveillance songs; on black, smoke and dark navy grounds.",
       "colours": [
         "#FF1A2B"
@@ -77,7 +77,7 @@
         "ru": "Ультрафиолет"
       },
       "family": "light-materials",
-      "description": "ACCENT: blacklight violet (#7B2CFF) as ultraviolet blacklight fluorescence with a faint powdery glow, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: blacklight violet (#7B2CFF) as ultraviolet blacklight fluorescence with a faint powdery glow. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For rave, mystical and nocturnal songs; on black, charcoal and deep teal grounds.",
       "colours": [
         "#7B2CFF"
@@ -99,7 +99,7 @@
         "ru": "Ледяной светодиод"
       },
       "family": "light-materials",
-      "description": "ACCENT: ice blue (#BFE9FF) as cold blue-white LED light with a crisp clean edge, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: ice blue (#BFE9FF) as cold blue-white LED light with a crisp clean edge. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For cold, futuristic and lonely songs; on black, navy and charcoal grounds.",
       "colours": [
         "#BFE9FF"
@@ -122,7 +122,7 @@
         "ru": "Натриевый янтарь"
       },
       "family": "light-materials",
-      "description": "ACCENT: sodium amber (#FFA63A) as sodium-vapour street lamp light with a warm hazy glow, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: sodium amber (#FFA63A) as sodium-vapour street lamp light with a warm hazy glow. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For night-road, city and nostalgic songs; on black, navy and dark brown grounds.",
       "colours": [
         "#FFA63A"
@@ -145,7 +145,7 @@
         "ru": "Расплав"
       },
       "family": "light-materials",
-      "description": "ACCENT: molten orange (#FF6A1A) as the orange glow of molten metal with a bright core and soft heat haze, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: molten orange (#FF6A1A) as the orange glow of molten metal with a bright core and soft heat haze. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For heavy, industrial and fiery songs; on black, charcoal and oxblood grounds.",
       "colours": [
         "#FF6A1A"
@@ -167,7 +167,7 @@
         "ru": "Биолюминесценция"
       },
       "family": "light-materials",
-      "description": "ACCENT: cyan-green (#2FF2C0) as cool bioluminescent glow with a soft watery halo, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: cyan-green (#2FF2C0) as cool bioluminescent glow with a soft watery halo. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For deep-sea, dreamy and mysterious songs; on black, midnight and deep teal grounds.",
       "colours": [
         "#2FF2C0"

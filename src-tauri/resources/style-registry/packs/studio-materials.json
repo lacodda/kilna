@@ -1,6 +1,6 @@
 {
   "id": "studio-materials",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "bg-cyclorama-dark",
@@ -10,7 +10,7 @@
         "ru": "Тёмная циклорама"
       },
       "family": "studio-materials",
-      "description": "BACKGROUND: deep matte charcoal cyclorama backdrop (#141519) with a seamless curved floor-to-wall gradient and a gentle central studio vignette, subtle velvety micro-grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: deep matte charcoal cyclorama backdrop (#141519). Surface: a seamless curved floor-to-wall gradient and a gentle central studio vignette, subtle velvety micro-grain. Light: a gentle central pool falling off to a soft vignette. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For moody studio covers; goes with light, chrome or neon lettering and glossy subjects.",
       "colours": [
         "#141519"
@@ -33,7 +33,7 @@
         "ru": "Белая циклорама"
       },
       "family": "studio-materials",
-      "description": "BACKGROUND: seamless white studio cyclorama (#F4F4F2) in soft even light, with a faint curve where floor meets wall and a barely visible shadow gradient, smooth matte finish; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: seamless white studio cyclorama (#F4F4F2) in soft even light. Surface: a faint curve where floor meets wall and a barely visible shadow gradient, smooth matte finish. Light: soft and even, a barely visible shadow gradient in the curve. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For clean product-like covers; goes with dark ink and saturated accents.",
       "colours": [
         "#F4F4F2"
@@ -57,7 +57,7 @@
         "ru": "Льняной фон"
       },
       "family": "studio-materials",
-      "description": "BACKGROUND: flat stretched natural linen cloth in warm flax beige (#CDBFA6) with a clearly visible woven thread texture and small slubs, one even tone from edge to edge and a soft matte sheen; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: flat stretched natural linen cloth in warm flax beige (#CDBFA6). Surface: a clearly visible woven thread texture and small slubs and a soft matte sheen. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For warm, handmade and acoustic covers; goes with dark ink and muted accents.",
       "colours": [
         "#CDBFA6"
@@ -80,7 +80,7 @@
         "ru": "Шлифованный алюминий"
       },
       "family": "studio-materials",
-      "description": "BACKGROUND: flat brushed aluminium sheet in cool silver grey (#B9BEC4) with fine directional grain running in one direction and a soft broad sheen that brightens gently toward the centre; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: flat brushed aluminium sheet in cool silver grey (#B9BEC4). Surface: fine directional grain running in one direction and a soft broad sheen that brightens gently toward the centre. Light: a soft broad sheen, a little brighter at the centre. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For technical, cold and industrial covers; goes with black ink and electric accents.",
       "colours": [
         "#B9BEC4"
@@ -103,7 +103,7 @@
         "ru": "Терраццо"
       },
       "family": "studio-materials",
-      "description": "BACKGROUND: flat polished terrazzo slab with small irregular chips of stone in terracotta (#C46A4A), dark green (#2F4A3E) and black scattered evenly across a pale cement ground (#E3DDD2), smooth glossy finish; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: flat polished terrazzo slab. Surface: small irregular chips of stone in terracotta (#C46A4A), dark green (#2F4A3E) and black scattered evenly across a pale cement ground (#E3DDD2), smooth glossy finish. Light: soft and even with a faint gloss. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For playful, retro and design-minded covers; goes with black ink and one bold accent.",
       "colours": [
         "#C46A4A",
@@ -128,7 +128,7 @@
         "ru": "Бархат"
       },
       "family": "studio-materials",
-      "description": "BACKGROUND: flat deep velvet fabric in dark bottle green (#12302A) with a short soft pile, a gentle nap sheen that catches light unevenly, and a soft darkening falloff toward the edges; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: flat deep velvet fabric in dark bottle green (#12302A). Surface: a short soft pile, a gentle nap sheen that catches light unevenly, and a soft darkening falloff toward the edges. Light: a nap sheen caught unevenly, darker towards the edges. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For rich, nocturnal and theatrical covers; goes with gold, cream and neon accents.",
       "colours": [
         "#12302A"
@@ -151,7 +151,7 @@
         "ru": "Пробка"
       },
       "family": "studio-materials",
-      "description": "BACKGROUND: flat cork board surface in warm tan brown (#B58B5A) with dense granular texture, small darker flecks and pale pores, one even tone from edge to edge and a dry matte finish; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: flat cork board surface in warm tan brown (#B58B5A). Surface: dense granular texture, small darker flecks and pale pores and a dry matte finish. Light: flat and even from edge to edge, no vignette and no gradient. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For homemade, pinned-up and notebook-like covers; goes with dark ink and bright accents.",
       "colours": [
         "#B58B5A"
@@ -173,7 +173,7 @@
         "ru": "Мрамор"
       },
       "family": "studio-materials",
-      "description": "BACKGROUND: flat white marble slab (#F1F0EE) with soft grey veins (#9A9CA1) drifting diagonally across it, a smooth polished surface and a soft sheen; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: flat white marble slab (#F1F0EE). Surface: soft grey veins (#9A9CA1) drifting diagonally across it, a smooth polished surface and a soft sheen. Light: soft and even with a faint polished sheen. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For elegant, classical and luxury covers; goes with black or gold lettering.",
       "colours": [
         "#F1F0EE",

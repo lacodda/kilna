@@ -1,6 +1,6 @@
 {
   "id": "historical-literary",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "victorian-mourning",
@@ -10,7 +10,7 @@
         "ru": "Викторианский траур"
       },
       "family": "historical-literary",
-      "description": "LOOK: a dark mourning outfit of black crape and dull silk from the 1880s, a high stiff collar, rows of small jet buttons, long fitted sleeves, a sombre veil or a black silk cravat, black gloves, hair pinned severely back; sober formal grief styling, zero bright colours, modern zips or glossy trim.",
+      "description": "LOOK: mourning dress of the 1880s. Clothes: a black dress or suit with a high stiff collar and long fitted sleeves, rows of small jet buttons, black gloves, a veil or a silk cravat. Fabric: dull silk and matte black crape. Hair and face: hair pinned severely back, pale plain face. Wear: formal and immaculate, a slight dustiness in the black. Never: bright colours, zips, glossy trim, bare arms.",
       "when": "Funeral laments, gothic ballads and literary songs of loss and sorrow.",
       "colours": [
         "#141416",
@@ -39,7 +39,7 @@
         "ru": "Бисер эпохи джаза"
       },
       "family": "historical-literary",
-      "description": "LOOK: a 1920s dropped-waist dress covered in fine glass beads and fringe, long strands of pearls, a beaded headband over sleek finger waves, or a sharp three-piece suit with a watch chain and a pocket square, slicked parting, dark lips; glamorous period styling, zero modern sequins or stretch fabrics.",
+      "description": "LOOK: evening dress of the 1920s. Clothes: a dropped-waist beaded and fringed dress with long pearls, or a sharp three-piece suit with a watch chain. Fabric: fine glass beads, silk, smooth wool. Hair and face: sleek finger waves under a beaded band or a slicked parting, dark lips. Wear: polished, beads catching small lights. Never: modern sequins, stretch fabric, costume-party feathers.",
       "when": "Swing, speakeasy and decadent party songs with champagne and fading glamour.",
       "colours": [
         "#1C2B2A",
@@ -70,7 +70,7 @@
         "ru": "Авиатор 1930-х"
       },
       "family": "historical-literary",
-      "description": "LOOK: a scuffed brown leather flight jacket with a thick shearling collar and knit cuffs, a snug leather helmet with round goggles pushed up on the forehead, a long cream silk scarf trailing at the neck, canvas trousers; adventurous period styling, zero modern nylon, bright patches or tactical gear.",
+      "description": "LOOK: a pilot's outfit of the 1930s. Clothes: a brown leather flight jacket with a shearling collar, a leather helmet with goggles pushed up, a long cream silk scarf, canvas trousers. Fabric: thick leather, sheepskin, silk. Hair and face: hair flattened by the helmet, wind-burnt skin. Wear: scuffed seams, oil marks, creased sleeves. Never: modern nylon, bright patches, tactical gear.",
       "when": "Adventure, wanderlust and daring songs of flight, distance and early-century courage.",
       "colours": [
         "#6B4A32",
@@ -99,7 +99,7 @@
         "ru": "Вышитая рубаха"
       },
       "family": "historical-literary",
-      "description": "LOOK: a loose white linen folk shirt with dense red cross-stitch embroidery along the collar, placket and cuffs, gathered sleeves, a hand-woven striped belt tied at the waist, plain dark trousers or skirt, a simple braid or a bare head; honest rural festive styling, zero printed fabric or factory-made lace.",
+      "description": "LOOK: an embroidered folk shirt. Clothes: a loose white shirt with gathered sleeves and red cross-stitch at collar, placket and cuffs, a woven striped belt, plain dark trousers or skirt. Fabric: hand-woven linen, dense cotton embroidery. Hair and face: a simple braid or a bare head, no make-up. Wear: softened by washing, festive but used. Never: printed fabric, factory lace, synthetic shine.",
       "when": "Folk, village and ancestral songs about roots, rituals, harvest and home.",
       "colours": [
         "#F0EADB",
@@ -129,7 +129,7 @@
         "ru": "Поэт шестидесятых"
       },
       "family": "historical-literary",
-      "description": "LOOK: a fitted black turtleneck under a worn grey tweed jacket with leather elbow patches, slim dark trousers, round wire-framed glasses, a rumpled paperback tucked in a pocket, hair slightly shaggy; bookish coffee-house styling of the 1960s, zero bright colours, logos or sporty fabrics.",
+      "description": "LOOK: a poet's turtleneck of the 1960s. Clothes: a fitted black turtleneck under a grey tweed jacket with elbow patches, slim dark trousers, round wire-framed glasses, a paperback in the pocket. Fabric: fine wool knit, rough tweed. Hair and face: slightly shaggy hair. Wear: worn elbows, a rumpled collar. Never: bright colours, logos, sporty fabrics.",
       "when": "Intimate poetic songs, jazz-tinged folk and thoughtful stories of writers and dreamers.",
       "colours": [
         "#17181A",

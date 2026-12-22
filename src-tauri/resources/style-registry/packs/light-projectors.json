@@ -1,6 +1,6 @@
 {
   "id": "light-projectors",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "blind-shadows",
@@ -10,7 +10,7 @@
         "ru": "Тени жалюзи"
       },
       "family": "light-projectors",
-      "description": "LIGHTING: hard low sunlight through slatted blinds, parallel stripes of bright light and dark shadow laid across everything, crisp edges, warm light bands and cool shadow bands, slight dust glow in the beams and no softness at the stripe borders; no even light and no diffuse fill.",
+      "description": "LIGHTING: sunlight through slatted blinds. Source: low hard sun outside a window with blinds. Quality: parallel stripes with crisp edges, slight dust glow. Colour: warm bands of light, cool bands of shadow. Shadow: stripes laid across everything and bending over each form. Never: even light, diffuse fill, soft or crossed stripes.",
       "when": "Noir, suspense, a detective mood, a restless afternoon.",
       "colours": [
         "#F2D8A8",
@@ -35,7 +35,7 @@
         "ru": "Тени листвы"
       },
       "family": "light-projectors",
-      "description": "LIGHTING: dappled sunlight through foliage, soft shifting patches of warm light and cool leaf-shaped shadow scattered across the subject and ground, gentle edges, a lively mottled rhythm and a calm summer warmth; no flat even light and no hard stripes.",
+      "description": "LIGHTING: dappled sunlight through foliage. Source: sun high behind nearby leaves. Quality: scattered patches with gentle edges. Colour: warm light, cool green-grey shade. Shadow: leaf-shaped shadows mottled over the subject and the ground. Never: flat even light, hard stripes, a single solid shadow.",
       "when": "A summer afternoon, a walk, a light and carefree song.",
       "colours": [
         "#F0E0A0",
@@ -61,7 +61,7 @@
         "ru": "Проекция узора"
       },
       "family": "light-projectors",
-      "description": "LIGHTING: a projector throwing a soft abstract pattern of light, drifting bands and gentle mottled shapes, across the subject and the surfaces behind, glowing in transparent colour with blurred edges, the dark unlit areas staying deep; no readable words, no recognisable pictures and no even exposure.",
+      "description": "LIGHTING: a pattern of light from a projector. Source: a projector in front, thrown on subject and wall alike. Quality: blurred abstract bands and mottled shapes. Colour: transparent mixed colours. Shadow: unlit areas stay deep, the pattern bends over the body. Never: readable words, recognisable pictures, even exposure.",
       "when": "Dreamy, psychedelic or clubby songs and a hazy digital mood.",
       "colours": [
         "#7A5CFF",
@@ -86,7 +86,7 @@
         "ru": "Блики воды"
       },
       "family": "light-projectors",
-      "description": "LIGHTING: rippling caustic light reflected from water, wavering bright lines and net-like patterns dancing across every surface, cool blue-green sparkle with white-gold crests, slow shimmering movement and soft falloff into shade; no static even light and no hard flat shadows.",
+      "description": "LIGHTING: light reflected from rippling water. Source: sun or a lamp bounced up from water below or beside. Quality: wavering bright lines in a net-like pattern. Colour: blue-green with white-gold crests. Shadow: soft falloff into cool shade between the lines. Never: static even light, hard flat shadows, visible splashes.",
       "when": "Summer, pools, the sea, a shimmering light song.",
       "colours": [
         "#BDF0E8",

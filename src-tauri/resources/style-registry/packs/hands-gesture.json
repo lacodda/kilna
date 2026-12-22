@@ -1,6 +1,6 @@
 {
   "id": "hands-gesture",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "hand-toward-light",
@@ -10,7 +10,7 @@
         "ru": "Рука к свету"
       },
       "family": "hands-gesture",
-      "description": "POSE: one arm lifted high and reaching upward, the open hand spread with fingers apart and palm turned up, the other arm hanging loose, head tilted back to follow the hand, gaze fixed above, tension running along the stretched arm; no clenched fist or bent-back fingers.",
+      "description": "POSE: a hand reaching up to the light. Body: stretched upward on one side, standing or kneeling. Head: tilted back, gaze fixed on the raised hand. Hands: one arm high with open spread fingers, palm up, the other hanging loose. Energy: tension running along the stretched arm. Never: a clenched fist, bent-back fingers, both arms raised.",
       "when": "Hopeful, yearning and uplifting songs of reaching for something better.",
       "colours": [
         "#3A3F4A",
@@ -38,7 +38,7 @@
         "ru": "Руки в карманах"
       },
       "family": "hands-gesture",
-      "description": "POSE: both hands pushed deep into side pockets, shoulders slightly raised and rolled forward, weight on one leg with the other knee softly bent, head level or dipped a little, gaze direct yet casual, tension held in the shoulders; no stiff straight arms or crossed anatomy.",
+      "description": "POSE: hands pushed into the pockets. Body: weight on one leg, the other knee softly bent, shoulders raised and rolled forward. Head: level or dipped a little, gaze direct yet casual. Hands: both deep in the side pockets, only the wrists visible. Energy: relaxed legs, a little tension in the shoulders. Never: stiff straight arms, crossed anatomy, hands half out.",
       "when": "Cool, understated songs of indifference, swagger and easy confidence.",
       "colours": [
         "#2F3135",
@@ -67,7 +67,7 @@
         "ru": "В руках что-то маленькое"
       },
       "family": "hands-gesture",
-      "description": "POSE: both hands cupped together close to the chest, fingers curled gently around a small unseen thing, elbows tucked in, head bowed with the gaze lowered onto it, shoulders softly rounded, tension held in the careful fingers; no clenched grip or hidden hands.",
+      "description": "POSE: something small held in cupped hands. Body: shoulders rounded, elbows tucked in. Head: bowed, gaze lowered onto the hands. Hands: cupped together close to the chest, fingers curled round an unseen thing. Energy: careful and protective. Never: a clenched grip, hidden hands, the object shown.",
       "when": "Tender songs about a keepsake, a fragile hope or a secret kept close.",
       "colours": [
         "#3F3A38",
@@ -95,7 +95,7 @@
         "ru": "Руки скрещены"
       },
       "family": "hands-gesture",
-      "description": "POSE: arms crossed firmly over the chest with the hands tucked at the elbows, shoulders squared and level, weight planted evenly, chin held level, a guarded steady gaze straight ahead, tension held across the forearms; no slouch, no raised fists and no distorted limbs.",
+      "description": "POSE: arms firmly crossed. Body: squared to the viewer, weight planted evenly. Head: chin level, a guarded steady gaze straight ahead. Hands: tucked at the elbows, forearms across the chest. Energy: held tension, no movement. Never: a slouch, raised fists, distorted or doubled arms.",
       "when": "Defiant, wary and self-protective songs; a hero holding their ground.",
       "colours": [
         "#2E2F33",

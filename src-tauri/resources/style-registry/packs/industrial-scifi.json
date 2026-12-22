@@ -1,6 +1,6 @@
 {
   "id": "industrial-scifi",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "abandoned-factory-hall",
@@ -10,7 +10,7 @@
         "ru": "Заброшенный цех"
       },
       "family": "industrial-scifi",
-      "description": "ENVIRONMENT: a huge abandoned factory hall, shattered skylights high overhead, rusted gantries and dangling chains, a cracked concrete floor with shallow puddles, peeling paint on iron columns, weeds in the seams and dusty cold air; vast echoing depth, no machinery in use, crowds or legible signs.",
+      "description": "ENVIRONMENT: a huge abandoned factory hall. Near: a cracked concrete floor with puddles and weeds in the seams, peeling iron columns. Far: rusted gantries and dangling chains under shattered skylights. Space: vast and echoing, as tall as a cathedral. Air: dusty cold air, pale light from above. Never: working machinery, crowds, legible signs, graffiti.",
       "when": "Heavy, decaying songs about the end of eras, ruins and industrial memory.",
       "colours": [
         "#2E3532",
@@ -38,7 +38,7 @@
         "ru": "Серверная"
       },
       "family": "industrial-scifi",
-      "description": "ENVIRONMENT: a cold aisle between tall server racks, tiny status lights blinking in rows, a raised perforated floor, overhead cable trays and bundled wires, brushed metal doors and dry chilled air; strict repeating perspective receding into darkness, no crowds, screens with text or legible labels.",
+      "description": "ENVIRONMENT: a cold aisle between server racks. Near: brushed metal doors, rows of tiny blinking lights, a perforated raised floor. Far: the aisle repeating to a dark vanishing point, cable trays overhead. Space: strict repeating perspective, just wide enough for one person. Air: dry chilled air, dim bluish light. Never: crowds, screens with text, legible labels, loose cables on the floor.",
       "when": "Cold, cybernetic songs about data, surveillance, machines and digital isolation.",
       "colours": [
         "#0F1A24",
@@ -66,7 +66,7 @@
         "ru": "Градирни"
       },
       "family": "industrial-scifi",
-      "description": "ENVIRONMENT: the base of giant curved concrete cooling towers rising out of frame, weathered streaked walls, thick steam drifting from their rims into a flat sky, a chain-link fence and bare gravel ground in the near depth, damp heavy air; monumental industrial scale, no crowds, vehicles or legible markings.",
+      "description": "ENVIRONMENT: the foot of giant cooling towers. Near: bare gravel and a chain-link fence. Far: curved streaked concrete rising out of the frame. Space: monumental, the towers far too large for the frame. Air: thick steam drifting into a flat sky, damp heavy air. Never: crowds, vehicles, legible markings, green landscape.",
       "when": "Bleak, monumental songs about industry, working towns and quiet dread.",
       "colours": [
         "#4A4F52",
@@ -94,7 +94,7 @@
         "ru": "Модуль космической станции"
       },
       "family": "industrial-scifi",
-      "description": "ENVIRONMENT: a cramped orbital station module, padded cream wall panels, metal handrails, velcro strips and tied cable bundles, a small round window showing the curved blue planet and black space, recycled stale air; tight weightless depth, no crowds, floating clutter or legible labels.",
+      "description": "ENVIRONMENT: a cramped orbital station module. Near: padded cream panels, metal handrails, velcro strips, tied cable bundles. Far: a small round window with the curved blue planet and black space. Space: tight, equipment on all sides, no floor or ceiling. Air: even artificial light, weightless stillness. Never: crowds, floating clutter, legible labels, a wide gleaming bridge.",
       "when": "Weightless, lonely songs about space, distance and isolation far from home.",
       "colours": [
         "#2A3340",
@@ -122,7 +122,7 @@
         "ru": "Портовые краны"
       },
       "family": "industrial-scifi",
-      "description": "ENVIRONMENT: a shipyard at dusk, tall steel gantry cranes against a fading sky, a half-built hull of riveted plates on blocks, a wet stone quay with rope coils and bollards, dark water and low harbour haze; heavy industrial perspective, no crowds, ships under way or legible lettering.",
+      "description": "ENVIRONMENT: a shipyard at dusk. Near: a wet stone quay with rope coils and bollards. Far: tall gantry cranes and a half-built riveted hull against a fading sky. Space: heavy and tall, cranes standing one behind another. Air: low harbour haze over dark water. Never: crowds, ships under way, legible lettering, containers.",
       "when": "Songs of labour, departure, the sea and quiet industrial evenings.",
       "colours": [
         "#26303A",
@@ -150,7 +150,7 @@
         "ru": "Бетонный бункер"
       },
       "family": "industrial-scifi",
-      "description": "ENVIRONMENT: a raw concrete bunker corridor, board-marked walls stained by seepage, a heavy riveted steel door at the far end, caged bulb lamps on the ceiling, pipes and conduit along one side and cold stale air; claustrophobic receding depth, no crowds, signage or furniture.",
+      "description": "ENVIRONMENT: a raw concrete bunker corridor. Near: board-marked walls stained by seepage, pipes along one side. Far: a heavy riveted steel door at the far end. Space: claustrophobic, a long low tunnel. Air: caged bulbs on the ceiling, cold stale air. Never: crowds, signage, furniture, daylight.",
       "when": "Tense, oppressive songs about confinement, secrets, siege and waiting underground.",
       "colours": [
         "#2B2D2E",

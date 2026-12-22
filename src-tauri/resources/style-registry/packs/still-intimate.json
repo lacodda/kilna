@@ -1,6 +1,6 @@
 {
   "id": "still-intimate",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "knees-drawn-up",
@@ -10,7 +10,7 @@
         "ru": "Колени к груди"
       },
       "family": "still-intimate",
-      "description": "POSE: seated low with both knees drawn up to the chest, arms wrapped around the shins and fingers loosely linked, chin resting on the knees, back rounded, head tilted slightly to one side, gaze drifting past the viewer, tension held in the folded shoulders; no stiff mannequin posture or broken limbs.",
+      "description": "POSE: seated with the knees drawn up. Body: low on the ground, back rounded, knees against the chest. Head: chin on the knees, tilted slightly, gaze drifting past the viewer. Hands: arms round the shins, fingers loosely linked. Energy: folded and quiet, a little tension in the shoulders. Never: a mannequin posture, broken limbs, crossed ankles hiding the feet.",
       "when": "Quiet, fragile songs of solitude, comfort and thoughts turned inward.",
       "colours": [
         "#4A4543",
@@ -39,7 +39,7 @@
         "ru": "Лёжа на спине"
       },
       "family": "still-intimate",
-      "description": "POSE: lying flat on the back with the spine long and relaxed, arms loose and slightly open at the sides, palms turned up, legs resting easy, head turned neutral and gaze lifted straight upward, breath slow, weight fully released; no rigid corpse-like stiffness or twisted anatomy.",
+      "description": "POSE: lying flat on the back. Body: spine long, legs resting easy, full weight on the ground. Head: neutral, gaze straight up. Hands: arms slightly open at the sides, palms up. Energy: slow breath, everything released. Never: corpse-like stiffness, twisted anatomy, folded hands on the chest.",
       "when": "Dreamy, drifting songs of rest, stargazing and quiet surrender.",
       "colours": [
         "#3C3A3D",
@@ -68,7 +68,7 @@
         "ru": "Прислонившись к стене"
       },
       "family": "still-intimate",
-      "description": "POSE: a shoulder or the upper back leaning against a flat vertical surface, one foot crossed over the other, hips relaxed, weight fully settled and carried by the support, head tipped slightly toward it, arms loose or folded low, gaze unhurried; no stiff straight-up stance or floating limbs.",
+      "description": "POSE: leaning on a wall. Body: a shoulder or the upper back carried by the wall, hips relaxed, one foot crossed over the other. Head: tipped slightly towards the wall, gaze unhurried. Hands: loose at the sides or folded low. Energy: settled, no effort. Never: a straight-up stance, floating limbs, a gap between body and wall.",
       "when": "Waiting, idle and street-corner songs with a calm, unhurried mood.",
       "colours": [
         "#46423F",

@@ -1,6 +1,6 @@
 {
   "id": "editorial-inks",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "accent-risograph-fluo-pink",
@@ -10,7 +10,7 @@
         "ru": "Ризограф: флуоресцентный розовый"
       },
       "family": "editorial-inks",
-      "description": "ACCENT: tactile fluorescent risograph pink pigment (#FF48B0), applied strictly to secondary key details, small printed seals, light rims and typography accents, without flooding the overall scene.",
+      "description": "ACCENT: tactile fluorescent risograph pink pigment (#FF48B0). Where: only secondary key details, small printed seals, light rims and typography accents. Amount: a few small places, under a tenth of the picture. Never: flooding the overall scene, tinting the whole picture.",
       "when": "For zine-like, pop and indie songs; on cream, paper and black grounds.",
       "colours": [
         "#FF48B0"
@@ -34,7 +34,7 @@
         "ru": "Ризограф: синий"
       },
       "family": "editorial-inks",
-      "description": "ACCENT: medium blue (#3A5FCD) as risograph medium soy ink with a grainy uneven fill, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: medium blue (#3A5FCD) as risograph medium soy ink with a grainy uneven fill. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For zine, indie and calm songs; on cream, paper and pink grounds.",
       "colours": [
         "#3A5FCD"
@@ -58,7 +58,7 @@
         "ru": "Штемпельный красный"
       },
       "family": "editorial-inks",
-      "description": "ACCENT: stamp-pad red (#C8202F) as rubber stamp pad ink with an uneven, slightly blotchy impression, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: stamp-pad red (#C8202F) as rubber stamp pad ink with an uneven, slightly blotchy impression. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For documentary, bureaucratic and verdict songs; on paper, cream and kraft grounds.",
       "colours": [
         "#C8202F"
@@ -81,7 +81,7 @@
         "ru": "Жёлтый маркер"
       },
       "family": "editorial-inks",
-      "description": "ACCENT: highlighter yellow (#F5FF3D) as a translucent fluorescent highlighter marker stroke that lets the page show through, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: highlighter yellow (#F5FF3D) as a translucent fluorescent highlighter marker stroke that lets the page show through. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For study, note and scribbled-memory songs; on paper, dark navy and charcoal grounds.",
       "colours": [
         "#F5FF3D"
@@ -104,7 +104,7 @@
         "ru": "Чернильный индиго"
       },
       "family": "editorial-inks",
-      "description": "ACCENT: deep indigo (#2B2F8F) as fountain pen ink, slightly pooled at the stroke ends with a faint darker edge, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: deep indigo (#2B2F8F) as fountain pen ink, slightly pooled at the stroke ends with a faint darker edge. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For letter, diary and quiet literary songs; on cream, paper and sand grounds.",
       "colours": [
         "#2B2F8F"
@@ -127,7 +127,7 @@
         "ru": "Типографская киноварь"
       },
       "family": "editorial-inks",
-      "description": "ACCENT: vermilion (#E34234) as letterpress ink pressed deep into the paper with a slight bite and uneven coverage, used only for highlights, light rims and small key details, never flooding the background.",
+      "description": "ACCENT: vermilion (#E34234) as letterpress ink pressed deep into the paper with a slight bite and uneven coverage. Where: only highlights, light rims and small key details. Amount: a few small places, under a tenth of the picture. Never: flooding the background, tinting the whole picture.",
       "when": "For classic, ceremonial and bookish songs; on cream, paper and black grounds.",
       "colours": [
         "#E34234"

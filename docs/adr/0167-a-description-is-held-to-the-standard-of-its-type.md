@@ -33,13 +33,19 @@ picture of a series.
   between two covers of one style. A built prompt closes such a style with
   one sentence: the framing and the scene decide who and what is in the
   picture, how large and where.
-- **The other types follow one by one.** A type with no standard yet is held
-  to nothing new.
+- **A layer has three to five parts** (v1.9): look, environment, pose, angle,
+  lighting, optics, grading, background, accent. Up to eight of them stand in
+  one prompt, so each is short.
+- **A movement and a dressing have no labels.** A movement is a clause of the
+  loop's single sentence, a dressing a line whose captions drop out with
+  their brackets; labels would break both. They stay under the points they
+  have been held to since v0.208, and their texts were left as they are.
 
 ## Consequences
 
 - All 117 letterings were rewritten - 80 of the set and 37 of seven packs -
-  and then all 192 image styles, 135 and 57; the packs' versions rose. A style nobody touched takes the new words; a reworded
+  and then all 192 image styles, 135 and 57, and
+  all 290 layers, grounds and accents; the packs' versions rose. A style nobody touched takes the new words; a reworded
   one keeps its owner's.
 - A cover's prompt is a few hundred characters longer.
 - Adding a part to a standard is a rewrite of everything shipped of its type.

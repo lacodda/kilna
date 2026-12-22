@@ -1,6 +1,6 @@
 {
   "id": "cinema-glass",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "anamorphic-flare",
@@ -10,7 +10,7 @@
         "ru": "Анаморфот"
       },
       "family": "cinema-glass",
-      "description": "OPTICS: wide cinema anamorphic glass rendering tall oval bokeh in the background, subtle edge softness, natural micro-halations and one restrained horizontal cool-blue streak flaring only off strong point light sources; no spherical round bokeh, no heavy lens dirt and no streaks across the whole frame.",
+      "description": "OPTICS: wide cinema anamorphic glass. Lens: wide field with slightly bowed lines at the edges. Focus: shallow, the subject sharp. Rendering: tall oval bokeh, one restrained horizontal cool-blue streak from strong point lights, small halations. Never: round spherical bokeh, heavy lens dirt, streaks across the whole frame.",
       "when": "A cinematic night scene, a wide moody frame, a slow film-like song.",
       "colours": [
         "#2B3F5C",
@@ -35,7 +35,7 @@
         "ru": "Мягкая винтажная оптика"
       },
       "family": "cinema-glass",
-      "description": "OPTICS: an old uncoated vintage lens with low micro-contrast, a dreamy glow bleeding around bright highlights, softly swirling bokeh toward the edges and gently smeared corner sharpness, a faint veiling haze across the glass; no clinical sharpness, no crisp modern rendering and no clean flat bokeh.",
+      "description": "OPTICS: an old uncoated lens. Lens: normal view with low micro-contrast. Focus: sharp only in the middle, corners smeared. Rendering: swirling bokeh towards the edges, highlights glowing, a faint veil of haze. Never: clinical sharpness, crisp modern rendering, clean flat bokeh.",
       "when": "Dreamy memories, a gentle ballad, a hazy summer picture.",
       "colours": [
         "#D8CDB8",
@@ -61,7 +61,7 @@
         "ru": "Сплит-диоптрий"
       },
       "family": "cinema-glass",
-      "description": "OPTICS: a split-field diopter in front of the lens, a near object on one side and a far one on the other both held in sharp focus, with a soft blurred seam where the two zones meet down the frame; no single focal plane and no uniform shallow focus.",
+      "description": "OPTICS: a split-field diopter on the lens. Lens: normal view, one near object and one far one side by side. Focus: both sharp at once, one on each side of the frame. Rendering: a soft blurred seam between the two zones. Never: a single focal plane, everything sharp, a visible hard line.",
       "when": "Tension between two people or two worlds, a tense story verse.",
       "colours": [
         "#8EA3B5",
@@ -87,7 +87,7 @@
         "ru": "Туманный фильтр"
       },
       "family": "cinema-glass",
-      "description": "OPTICS: a diffusion mist filter over the lens, highlights blooming softly into a gentle halo, fine detail slightly veiled, blacks lifted a little and a delicate haze spreading through the whole frame; no hard edges, no crushed contrast and no clinical sharpness.",
+      "description": "OPTICS: a diffusion mist filter. Lens: a normal undistorted view. Focus: true focus under a light veil. Rendering: highlights blooming into a halo, blacks lifted, fine detail softened. Never: hard edges, crushed contrast, fog lying in the scene itself.",
       "when": "Romance, a soft ballad, a portrait that should feel tender.",
       "colours": [
         "#E6E1DA",

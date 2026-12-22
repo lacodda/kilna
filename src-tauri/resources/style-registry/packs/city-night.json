@@ -1,6 +1,6 @@
 {
   "id": "city-night",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bricks": [
     {
       "key": "wet-neon-alley",
@@ -10,7 +10,7 @@
         "ru": "Мокрый неоновый переулок"
       },
       "family": "city-night",
-      "description": "ENVIRONMENT: a narrow wet asphalt alley at night after steady rain, dark brick and shuttered storefronts on both sides, shallow puddles reflecting blurred distant signage, damp fire-escape shadows and mist near the streetlights; atmospheric depth with little clutter, no crowds and no legible signs.",
+      "description": "ENVIRONMENT: a narrow alley at night after rain. Near: wet asphalt with shallow puddles, dark brick, shuttered shopfronts, a fire escape. Far: blurred coloured light at the far end. Space: a tight corridor drawing the eye to its far end. Air: mist round the streetlights, damp air. Never: crowds, legible signs, cars, dry ground.",
       "when": "A noir story, a chase, a goodbye in the rain.",
       "colours": [
         "#1C2230",
@@ -34,7 +34,7 @@
         "ru": "Пустая платформа метро"
       },
       "family": "city-night",
-      "description": "ENVIRONMENT: an empty underground metro platform late at night, long tiled walls and columns receding into the distance, cold fluorescent light, a polished floor reflecting it, no crowd.",
+      "description": "ENVIRONMENT: an empty underground platform late at night. Near: a polished floor, tiled walls and a row of columns. Far: the platform receding to a dark tunnel mouth. Space: long and repeating, one strong vanishing point. Air: cold fluorescent light, stale still air. Never: crowds, a train at the platform, legible signs, daylight.",
       "when": "Waiting, loneliness, the last train.",
       "colours": [
         "#C8CFC6",
@@ -58,7 +58,7 @@
         "ru": "Крыша города"
       },
       "family": "city-night",
-      "description": "ENVIRONMENT: a flat city rooftop at night with an old water tower and antennas, the city lights spread below to the horizon, a hazy orange sky glow, wind and open space; no daylight and no cluttered rooftop machinery.",
+      "description": "ENVIRONMENT: a flat city rooftop at night. Near: gravel roofing, a low parapet, an old water tower and thin antennas. Far: city lights spread to the horizon. Space: open on every side, the tower the only tall thing. Air: hazy orange sky glow, open wind. Never: daylight, cluttered machinery, a rooftop bar, readable billboards.",
       "when": "Freedom, a promise, looking at the city.",
       "colours": [
         "#D9893B",
@@ -82,7 +82,7 @@
         "ru": "Ночная прачечная"
       },
       "family": "city-night",
-      "description": "ENVIRONMENT: a small laundromat open late, rows of round washing-machine doors, flat fluorescent light, a plastic chair, the dark street visible through the big window; no legible signs or logos and no piles of clutter.",
+      "description": "ENVIRONMENT: a small laundromat open late. Near: rows of round washing-machine doors, a plastic chair, a worn linoleum floor. Far: a big window with the dark street outside. Space: a shallow bright box looking out into the dark. Air: flat fluorescent light, warm dry air. Never: legible signs, logos, piles of laundry, crowds.",
       "when": "An ordinary night, a small sadness.",
       "colours": [
         "#E6EDE8",
@@ -107,7 +107,7 @@
         "ru": "Под эстакадой"
       },
       "family": "city-night",
-      "description": "ENVIRONMENT: the concrete underside of a city overpass at night, heavy pillars, sodium-vapour light, layered paint marks on the walls and cars passing above as streaks of light; no legible words on the walls and no daylight.",
+      "description": "ENVIRONMENT: the underside of a city overpass at night. Near: heavy concrete pillars, bare ground, layered paint marks on the walls. Far: cars passing above and beyond as streaks of light. Space: low and heavy overhead, open at both ends. Air: sodium-vapour orange, cold dusty air. Never: legible words on the walls, daylight, crowds.",
       "when": "For the street, rap, a hard place.",
       "colours": [
         "#C98A2E",

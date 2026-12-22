@@ -1,6 +1,6 @@
 {
   "id": "nature-liminal",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "salt-flat-mirror",
@@ -10,7 +10,7 @@
         "ru": "Солончак"
       },
       "family": "nature-liminal",
-      "description": "ENVIRONMENT: a vast salt flat covered by a thin sheet of still water, cracked white crust at the edges, the pale sky mirrored perfectly to a razor-sharp horizon, faint hexagonal salt ridges in the near ground and thin cold air; boundless empty symmetry, no crowds, vehicles or structures.",
+      "description": "ENVIRONMENT: a salt flat under a sheet of still water. Near: white crust with faint hexagonal ridges. Far: the sky mirrored to a razor-sharp horizon. Space: boundless, perfectly symmetrical above and below. Air: thin cold air, pale wide light. Never: crowds, vehicles, structures, waves.",
       "when": "Dreamlike, weightless songs about infinity, emptiness and floating between worlds.",
       "colours": [
         "#7C93A8",
@@ -38,7 +38,7 @@
         "ru": "Камыши на рассвете"
       },
       "family": "nature-liminal",
-      "description": "ENVIRONMENT: a still marsh at dawn, tall reeds and bent seed heads in the near ground, dark glassy water with drifting low mist, clumps of wet grass, a pale pink-grey sky and a distant dim tree line; hushed layered depth, no boats, paths or birds.",
+      "description": "ENVIRONMENT: a still marsh at dawn. Near: tall reeds, bent seed heads and wet grass. Far: dark glassy water and a dim distant tree line. Space: hushed, soft layers opening behind the reeds. Air: low drifting mist under a pale pink-grey sky. Never: boats, paths, birds, bright sun.",
       "when": "Gentle, misty songs about waking, waiting and quiet new beginnings.",
       "colours": [
         "#33403F",
@@ -66,7 +66,7 @@
         "ru": "Перевал в облаках"
       },
       "family": "nature-liminal",
-      "description": "ENVIRONMENT: a high rocky mountain pass swallowed by drifting cloud, loose grey scree slopes, sparse wind-flattened grass and lichen-covered boulders, a faint narrow ridge dissolving into mist and thin cold damp air; remote layered height, no trails, buildings or snow.",
+      "description": "ENVIRONMENT: a high mountain pass in cloud. Near: grey scree, lichen-covered boulders, sparse wind-flattened grass. Far: a narrow ridge dissolving into mist. Space: remote and high, the drop felt but not seen. Air: thin cold damp air, flat grey light. Never: trails, buildings, snow, a clear panorama.",
       "when": "Epic, lonely songs about journeys, endurance and crossing a threshold.",
       "colours": [
         "#47525A",
@@ -94,7 +94,7 @@
         "ru": "Поле в летний зной"
       },
       "family": "nature-liminal",
-      "description": "ENVIRONMENT: a wide field of dry golden grass in midday summer heat, seed heads bending in a faint breeze, shimmering haze lifting off the ground, a few dusty wildflowers and a far dark tree line under a bleached sky; open dry airy depth, no crop rows, fences or buildings.",
+      "description": "ENVIRONMENT: a wide dry field in midday heat. Near: golden grass with bending seed heads, a few dusty wildflowers. Far: a far dark tree line under a bleached sky. Space: broad and level, open to the horizon. Air: shimmering haze, open dry air. Never: crop rows, fences, buildings, lush green.",
       "when": "Warm, drowsy songs about summer, nostalgia, long afternoons and idle youth.",
       "colours": [
         "#8A6B33",

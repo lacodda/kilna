@@ -1,6 +1,6 @@
 {
   "id": "dramatic-cinema",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bricks": [
     {
       "key": "split-cyan-magenta",
@@ -10,7 +10,7 @@
         "ru": "Раздельный циан и маджента"
       },
       "family": "dramatic-cinema",
-      "description": "LIGHTING: controlled theatrical split lighting: a cool cyan-slate key grazing one side of the frame against a restrained deep magenta-amber rim separating shoulders and silhouette from dark shadows; crisp falloff without clipping skin highlights.",
+      "description": "LIGHTING: theatrical split lighting. Source: a key grazing one side and a rim from behind the other. Quality: controlled and crisp, a dark strip left between the two. Colour: cool cyan-slate key, restrained deep magenta-amber rim. Shadow: dark shadow down the middle and behind, the silhouette kept separate. Never: clipped skin highlights, equal strength on both sides, coloured fog over everything.",
       "when": "A night club, a dream, a duality.",
       "colours": [
         "#1F6F8B",
@@ -38,7 +38,7 @@
         "ru": "Рембрандтовский ключ"
       },
       "family": "dramatic-cinema",
-      "description": "LIGHTING: a single soft key from high to one side, leaving a small triangle of light on the shadow cheek, deep warm shadows and a dark background; painterly, quiet and sculptural, with no flat frontal fill and no hard rim light.",
+      "description": "LIGHTING: a painterly Rembrandt key. Source: one soft key high to one side. Quality: gentle and sculptural. Colour: warm white fading to brown. Shadow: a small triangle of light on the shadow cheek, dark warm background. Never: flat frontal fill, a hard rim, a bright backdrop.",
       "when": "A portrait with weight and dignity.",
       "colours": [
         "#C8955A",
@@ -60,7 +60,7 @@
         "ru": "Пятно лампы"
       },
       "family": "dramatic-cinema",
-      "description": "LIGHTING: the only light is a practical lamp in the scene, throwing a warm pool on the nearest surfaces and leaving the room around it in soft darkness; gentle falloff, no fill light.",
+      "description": "LIGHTING: the pool of a single lamp in the scene. Source: a lamp seen in the frame, the only light there is. Quality: soft near the shade, falling off gently. Colour: warm tungsten, yellow at the edge. Shadow: the nearest surfaces lit, the room around in soft darkness. Never: fill light, ceiling light, daylight in the windows.",
       "when": "Loneliness at night, a desk, a kitchen.",
       "colours": [
         "#E8A64A",
@@ -81,7 +81,7 @@
         "ru": "Жёсткое полуденное солнце"
       },
       "family": "dramatic-cinema",
-      "description": "LIGHTING: hard overhead noon sunlight: short black shadows under every form, bleached highlights, saturated sky and heat; no soft fill, no golden glow.",
+      "description": "LIGHTING: hard noon sunlight. Source: the sun straight overhead. Quality: harsh and direct, bleached highlights. Colour: white light, saturated sky. Shadow: short black shadows under every form, eyes in shade. Never: soft fill, golden glow, long shadows, haze.",
       "when": "Heat, a desert, a harsh truth.",
       "colours": [
         "#F4E1A1",
@@ -104,7 +104,7 @@
         "ru": "Синий час"
       },
       "family": "dramatic-cinema",
-      "description": "LIGHTING: blue-hour ambient light after sunset: soft shadowless cool sky light, first warm windows and streetlights glowing, low contrast and a calm deep-blue cast; no direct sunlight and no hard shadows.",
+      "description": "LIGHTING: blue-hour light after sunset. Source: the whole darkening sky, with the first windows and streetlights lit. Quality: soft, low in contrast. Colour: deep calm blue with small warm points. Shadow: nearly shadowless, forms darker but still readable. Never: direct sunlight, hard shadows, a black sky.",
       "when": "An ending day, a quiet longing.",
       "colours": [
         "#2C4A73",

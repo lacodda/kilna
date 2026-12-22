@@ -1,6 +1,6 @@
 {
   "id": "glass-optics-layers",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "through-wet-glass",
@@ -10,7 +10,7 @@
         "ru": "Сквозь мокрое стекло"
       },
       "family": "glass-optics-layers",
-      "description": "OPTICS: photographed through a cool dark windowpane dotted with fine condensation droplets and thin rain streaks in the immediate foreground slightly out of focus, framing the clear interior subject beyond the glass barrier; no fogged-over subject, no sharp focus on the droplets and no wide-angle distortion.",
+      "description": "OPTICS: a view through a wet windowpane. Lens: glass close to the lens, the subject beyond it. Focus: the subject clear, the drops slightly out of focus. Rendering: fine condensation droplets and thin rain streaks framing the subject. Never: a fogged-over subject, sharp focus on the drops, wide-angle distortion.",
       "when": "Rain, longing, a lonely scene seen from outside.",
       "colours": [
         "#8FA3B5",
@@ -35,7 +35,7 @@
         "ru": "Сквозь призму"
       },
       "family": "glass-optics-layers",
-      "description": "OPTICS: a glass prism held at the edge of the lens, rainbow fractures of spectral colour streaking in from one side, a doubled ghost of the subject offset along that edge, the rest of the frame left clear and sharp; no full-frame kaleidoscope and no blur over the centre.",
+      "description": "OPTICS: a glass prism at the edge of the lens. Lens: normal view with one side broken. Focus: centre clear and sharp. Rendering: rainbow streaks from one side and an offset ghost of the subject along that edge. Never: a full-frame kaleidoscope, blur over the centre.",
       "when": "Dreamy, psychedelic or shimmering songs about light and wonder.",
       "colours": [
         "#F06FB0",
@@ -60,7 +60,7 @@
         "ru": "Сквозь матовое стекло"
       },
       "family": "glass-optics-layers",
-      "description": "OPTICS: photographed through a partly frosted pane, a soft milky diffusion veiling much of the frame and swallowing fine detail, with one clear patch where the subject shows through sharply, faint grain of the glass surface and smooth gradual transitions between hazy and clear; no uniform blur and no fully clear view.",
+      "description": "OPTICS: a view through a partly frosted pane. Lens: glass between the lens and the subject. Focus: sharp only through one clear patch. Rendering: milky diffusion swallowing detail elsewhere, faint grain of the glass, gradual transitions. Never: uniform blur, a fully clear view, drawn ice patterns.",
       "when": "Secrets, privacy, a half-hidden figure or a muted memory.",
       "colours": [
         "#E6EEF0",
@@ -85,7 +85,7 @@
         "ru": "Размытый передний план"
       },
       "family": "glass-optics-layers",
-      "description": "OPTICS: shot through leaves or a fence held close to the lens, soft out-of-focus shapes drifting across the edges and corners of the frame, large creamy blurred bars and blobs framing the sharp subject in the middle, shallow depth of field; no sharp foreground objects and no blur on the subject.",
+      "description": "OPTICS: a view past something held close to the lens. Lens: leaves or a fence at the edges and corners. Focus: the subject in the middle sharp, the near things completely soft. Rendering: large creamy bars and blobs framing the middle. Never: sharp foreground objects, blur over the subject.",
       "when": "A secret watched from afar, a voyeuristic or intimate scene.",
       "colours": [
         "#6E8F4E",
@@ -109,7 +109,7 @@
         "ru": "Отражение в стекле"
       },
       "family": "glass-optics-layers",
-      "description": "OPTICS: shot through a shop or car window, a faint transparent reflection of the street laid over the scene, ghostly shapes of lamps and windows mingling with the subject, slight glass sheen and a soft loss of contrast where the reflection is strongest; no opaque reflection, no mirror-clear view and no legible signs.",
+      "description": "OPTICS: a view through a shop or car window. Lens: glass square to the lens, a street behind the camera. Focus: the subject sharp, the reflection a little soft. Rendering: lamps and windows laid faintly over the scene, contrast lost where they are strongest. Never: an opaque reflection, a mirror, legible signs.",
       "when": "City loneliness, a ride at night, a double-exposed urban mood.",
       "colours": [
         "#B7C4CC",

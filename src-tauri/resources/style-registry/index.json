@@ -21,8 +21,8 @@
     },
     {
       "id": "light-and-angle",
-      "version": "1.2.0",
-      "digest": "5c48e77092be15b1c25a2964cb84c0e80c010cf706cc827bd00cec4b265af60b",
+      "version": "1.3.0",
+      "digest": "c37b96243e955a0bda539bfd472eb8a5ad13515a77e6dc3c8bfc240231673d7c",
       "title": {
         "en": "Light and angle",
         "ru": "Свет и ракурс"
@@ -435,8 +435,8 @@
     },
     {
       "id": "dramatic-cinema",
-      "version": "1.2.0",
-      "digest": "7a609a335bb16ebfd144739417b245c3c94d78c3799effd69189514d038ca7a8",
+      "version": "1.3.0",
+      "digest": "90e07031442107ba189ecaf86ecb140f2cee0aed1e0e6ed701f225dc04ddc56f",
       "title": {
         "en": "Cinematic light",
         "ru": "Кинематографичный свет"
@@ -453,8 +453,8 @@
     },
     {
       "id": "city-night",
-      "version": "1.2.0",
-      "digest": "f214a0f67c97dd2f63b56ec999113057548f21b73bc4f5325d829c1a347fc9a6",
+      "version": "1.3.0",
+      "digest": "51abf96053344c9418a8319547bd9906ff9517766c452b46d45a986f28b36700",
       "title": {
         "en": "City at night",
         "ru": "Ночной город"
@@ -471,8 +471,8 @@
     },
     {
       "id": "film-stocks",
-      "version": "1.2.0",
-      "digest": "d7a65a8fb970dd26bc164ea2c730cccc0905fc12927a3c906d694262334b8c35",
+      "version": "1.3.0",
+      "digest": "c09ad6ec5fb6cb5cbecd38d1042a39a6677aec20fd903377ba2ef3294b98c56b",
       "title": {
         "en": "Film stocks",
         "ru": "Плёнки"
@@ -489,8 +489,8 @@
     },
     {
       "id": "stage-editorial",
-      "version": "1.1.0",
-      "digest": "a6c9ca8818245cab2fb91797224149f271acf075538631a159b6baf8bce4b7a9",
+      "version": "1.2.0",
+      "digest": "39b22b3e0aab31cd5f9e5e6051d2bff8e3bb30351eaf4259d5654cd22332db48",
       "title": {
         "en": "Stage and editorial looks",
         "ru": "Сценические и эдиториал-образы"
@@ -921,8 +921,8 @@
     },
     {
       "id": "studio-materials",
-      "version": "1.1.0",
-      "digest": "695d9f92cb12f737a46883dc11ac39e2e6c0e0ffa38d3a53de8b0b771dca3241",
+      "version": "1.2.0",
+      "digest": "00d0d5e9e45c0e2892e892f14809941fa4b1a2d34a01050ba873e7f430f38c20",
       "title": {
         "en": "Studio materials",
         "ru": "Студийные материалы"
@@ -939,8 +939,8 @@
     },
     {
       "id": "analog-glare",
-      "version": "1.1.0",
-      "digest": "361d8d0115d413dfe4d1f9b318e7fc76f77648a4346c1f551f663f84654473a1",
+      "version": "1.2.0",
+      "digest": "0a31feb588ff9007efbd7cea7d8a6ce3c0a64386aeabc272ff9bbd1424d242ad",
       "title": {
         "en": "Analog glare",
         "ru": "Аналоговые засветки"
@@ -957,8 +957,8 @@
     },
     {
       "id": "editorial-surfaces",
-      "version": "1.1.0",
-      "digest": "a4428484b0531766e2dddb9b9e5e5843fae516f927d7f2534c31452b3ac7619f",
+      "version": "1.2.0",
+      "digest": "366a10c9ffe92fd6d2699267c14ed65338b2281871939f6566e7d118607b3573",
       "title": {
         "en": "Editorial surfaces",
         "ru": "Редакционные поверхности"
@@ -975,8 +975,8 @@
     },
     {
       "id": "light-materials",
-      "version": "1.1.0",
-      "digest": "70814f8cbfc8271db65656b9c1a07bf8ec688bbba5d0bdd2ca03a89f80c5798c",
+      "version": "1.2.0",
+      "digest": "8ab47ef45c6f8693560b84d7d7de906df61cc773a980d6d01e13029fda081bc1",
       "title": {
         "en": "Light materials",
         "ru": "Световые материалы"
@@ -993,8 +993,8 @@
     },
     {
       "id": "editorial-inks",
-      "version": "1.1.0",
-      "digest": "e56dab25b243e9a0bb5b4c5bbe0d877de11f605d6b346aaa121c0b2beb5c6696",
+      "version": "1.2.0",
+      "digest": "3c0876d8037a776964433a8742396cf883ded74532135d299514537d2325d161",
       "title": {
         "en": "Editorial inks",
         "ru": "Типографские краски"
@@ -1011,8 +1011,8 @@
     },
     {
       "id": "casual-daily",
-      "version": "1.1.0",
-      "digest": "3cad23c5409c83aa927dc79a6d7c99e618374c07b40425db6dc3065f9e4e1531",
+      "version": "1.2.0",
+      "digest": "bd55a4855b95b96e52f2b01a91a88ea53fcca4536d5e6e104a56ee65d0b23b2b",
       "title": {
         "en": "Everyday",
         "ru": "Повседневное"
@@ -1029,8 +1029,8 @@
     },
     {
       "id": "historical-literary",
-      "version": "1.1.0",
-      "digest": "637da802f14d1d11ccf672911cd0fded3226b45a0b1e8283769ac6def4bf7965",
+      "version": "1.2.0",
+      "digest": "65a9a7a74dc9cc37ee0d7c177f24f4e9574f030567d1c6d27a82db1975a6e86e",
       "title": {
         "en": "Historical and literary",
         "ru": "Историческое и литературное"
@@ -1047,8 +1047,8 @@
     },
     {
       "id": "sci-fi-subculture",
-      "version": "1.1.0",
-      "digest": "c0c42ec7553277b826fedec490d3a14d0bf0cea5f79fc3da56e004075c2929df",
+      "version": "1.2.0",
+      "digest": "69434754497ae93fa70d6a553a3658b6fdf1f6c970bed064f670044c1531b733",
       "title": {
         "en": "Sci-fi and subcultures",
         "ru": "Фантастика и субкультуры"
@@ -1065,8 +1065,8 @@
     },
     {
       "id": "interiors-intimate",
-      "version": "1.1.0",
-      "digest": "7098a77eb8691762439ff307e2e840003885a3ae12b4b474591209bf47984425",
+      "version": "1.2.0",
+      "digest": "715bdd906b247de807841d29a762b3d1463df97459a29d52b7509f764079dc27",
       "title": {
         "en": "Intimate interiors",
         "ru": "Камерные интерьеры"
@@ -1083,8 +1083,8 @@
     },
     {
       "id": "nature-liminal",
-      "version": "1.1.0",
-      "digest": "70e3a32a35c9c0410a0c97518c9dfebcc3e1746d6a718067bc0b6d828f6f7e22",
+      "version": "1.2.0",
+      "digest": "5dbcc3bffda310d4c314db09169161e197cab8efde159b16471d49d7c54e6eff",
       "title": {
         "en": "Liminal nature",
         "ru": "Пограничная природа"
@@ -1101,8 +1101,8 @@
     },
     {
       "id": "industrial-scifi",
-      "version": "1.1.0",
-      "digest": "6a966ffaf4dc61a6fe43b9bb9b9f7a615bc0806ad198581381425f6b5ff7c266",
+      "version": "1.2.0",
+      "digest": "bd4ca42c84cc85882bfede0e9c8642b91764b5afa8549cd06cad8e0df27062f7",
       "title": {
         "en": "Industrial and sci-fi",
         "ru": "Индустриальное и фантастическое"
@@ -1119,8 +1119,8 @@
     },
     {
       "id": "historical-transit",
-      "version": "1.1.0",
-      "digest": "9236433652777a9b9d48f83ea1ad82d5f7eeb4ca8f2a630682657aa605efee85",
+      "version": "1.2.0",
+      "digest": "ecf9bee88584fc13cef1751f3642b25c87cd01f8e468e51cbdc88c4adee9b589",
       "title": {
         "en": "Transit and past eras",
         "ru": "Дорога и прошлые эпохи"
@@ -1137,8 +1137,8 @@
     },
     {
       "id": "lens-position",
-      "version": "1.1.0",
-      "digest": "8c2475c331a976f95cdfd0d9361964d10cb7ce52377a2e3305d59f1895619e03",
+      "version": "1.2.0",
+      "digest": "4d06c6b58b222aaa8d6984fad6810fa2418434e8805fd8dc5b665a68bb3b573d",
       "title": {
         "en": "Camera position",
         "ru": "Положение камеры"
@@ -1155,8 +1155,8 @@
     },
     {
       "id": "framing-optics",
-      "version": "1.1.0",
-      "digest": "f915d756a99d2486ced133f4ea65675e91e72919836296270d08ad4d80020803",
+      "version": "1.2.0",
+      "digest": "1c9ffc2e256bd6b22db1df3a089cee72e8b9f81c46477adb005ef0df2f907b9c",
       "title": {
         "en": "Lens and distance",
         "ru": "Объектив и дистанция"
@@ -1173,8 +1173,8 @@
     },
     {
       "id": "cinematic-pov",
-      "version": "1.1.0",
-      "digest": "7a6fff2e5cb99755e15e68613ef55132bb458233548de6a7db76d51a7907359a",
+      "version": "1.2.0",
+      "digest": "8f88c7240984971ef31d63892c0de6ef6e9ef695014d8b2e38d8f4074979cddd",
       "title": {
         "en": "Cinematic point of view",
         "ru": "Кинематографичная точка зрения"
@@ -1191,8 +1191,8 @@
     },
     {
       "id": "still-intimate",
-      "version": "1.1.0",
-      "digest": "337340392d38e9de6c0ea09964d0485bd092a781c93bd9335ae2421816b969ca",
+      "version": "1.2.0",
+      "digest": "660820e211f4ed6bb5840c32ae3e43dd6627fce3b3bf05abaab39da495a77ab8",
       "title": {
         "en": "Stillness",
         "ru": "Покой"
@@ -1209,8 +1209,8 @@
     },
     {
       "id": "hands-gesture",
-      "version": "1.1.0",
-      "digest": "6b37ad270bd9fb99c4bc8a22172b72ebba46dbd82196f91b170f218e58db3660",
+      "version": "1.2.0",
+      "digest": "2387de86882f758ea73b3a80af5c42ffae5647c7c615e901e7a5b0022c1ba4e1",
       "title": {
         "en": "Hands and gesture",
         "ru": "Руки и жест"
@@ -1227,8 +1227,8 @@
     },
     {
       "id": "motion-energy",
-      "version": "1.1.0",
-      "digest": "a37ea0beff98c1b2e275617fc2b2cc7d0911c86ebe4d0d86eae0103b0c9f2d77",
+      "version": "1.2.0",
+      "digest": "71ce601ca2cb6706be6085be12bd7e9761507f44b60cc113ebc6e8c9e664c27e",
       "title": {
         "en": "Motion and energy",
         "ru": "Движение и энергия"
@@ -1245,8 +1245,8 @@
     },
     {
       "id": "natural-time",
-      "version": "1.1.0",
-      "digest": "fa51a8e4d983f39aab60e33ece07966f946c7d14412e6779be3a91cb9c2fcf23",
+      "version": "1.2.0",
+      "digest": "058c2d7718c55bc4ffc8e193e40f64bffb7fae0b986ff92e83f299820539b591",
       "title": {
         "en": "Times of day",
         "ru": "Время суток"
@@ -1263,8 +1263,8 @@
     },
     {
       "id": "artificial-practical",
-      "version": "1.1.0",
-      "digest": "5d25b29e5b0fc8f225101dc1c65c51accd7b127b8fe7b0d28f73d3410579078a",
+      "version": "1.2.0",
+      "digest": "29dd408355abb68e0cc0b098921a2f7972b2579886d4c181a40843423eb6e6e3",
       "title": {
         "en": "Lamps in the scene",
         "ru": "Лампы в кадре"
@@ -1281,8 +1281,8 @@
     },
     {
       "id": "atmospheric-beams",
-      "version": "1.1.0",
-      "digest": "c407340b9b23925831f55d9643a09c4e6c74744c69b0a05b02e3db2935bbaf7c",
+      "version": "1.2.0",
+      "digest": "0ba86743f808b43b7dbfeb37c9f488bfe4bad0582970205bf71d11ae59c03ec3",
       "title": {
         "en": "Beams and haze",
         "ru": "Лучи и дымка"
@@ -1299,8 +1299,8 @@
     },
     {
       "id": "poetic-contrasts",
-      "version": "1.1.0",
-      "digest": "6cafa60c40ccc4ee918320816cf8d79db139e331cfb1ccb9b31d62e35623f474",
+      "version": "1.2.0",
+      "digest": "353a515d0f9916a9dcae880e806ae3e6a4f2b58a35b7ed73fc81ea3a435b720d",
       "title": {
         "en": "Poetic contrasts",
         "ru": "Поэтические контрасты"
@@ -1317,8 +1317,8 @@
     },
     {
       "id": "light-projectors",
-      "version": "1.1.0",
-      "digest": "cc218f6b8e75af926b5fa01feeb58c8da20b74492118fee082b0570a09a1dd23",
+      "version": "1.2.0",
+      "digest": "61426f1402a39ab181511b74c24d719f3bcfe37063fc367a13f134ce10f31bd3",
       "title": {
         "en": "Projected light",
         "ru": "Проекции света"
@@ -1335,8 +1335,8 @@
     },
     {
       "id": "cinema-glass",
-      "version": "1.1.0",
-      "digest": "6d8d60a0c523f4b26df328bf4b91bf716eaaca2a1a61b8c3608786bf071aae17",
+      "version": "1.2.0",
+      "digest": "2c3ec2121e121c787e36705a2c1f5167b63c71cedaaca5d3ba94d1260193d511",
       "title": {
         "en": "Cinema glass",
         "ru": "Кинооптика"
@@ -1353,8 +1353,8 @@
     },
     {
       "id": "film-artifacts",
-      "version": "1.1.0",
-      "digest": "cf1a65a555091cad409cfe51cc41a93a9472fe3c9919fbcefa9d4741b259fce4",
+      "version": "1.2.0",
+      "digest": "df1d3302111ad8b5134bd5d4c284cf29f544260437bb32156c6003b82dafaacc",
       "title": {
         "en": "Film artifacts",
         "ru": "Следы плёнки"
@@ -1371,8 +1371,8 @@
     },
     {
       "id": "lofi-signal",
-      "version": "1.1.0",
-      "digest": "29b95ba277810629ad6c1a32b3f9f0ab4d938b474013b102b25d796953e025b6",
+      "version": "1.2.0",
+      "digest": "211e53820507ee9f15b050c04143c4d77dd877ae8e3a86709b2704f8c8f160bf",
       "title": {
         "en": "Lo-fi signal",
         "ru": "Слабый сигнал"
@@ -1389,8 +1389,8 @@
     },
     {
       "id": "experimental-capture",
-      "version": "1.1.0",
-      "digest": "df41b00f53c813c539deb4b30b1f80ec6c10737d0c9fb33b15f56d934aa38e1c",
+      "version": "1.2.0",
+      "digest": "5881b02d44d78958616fd01f28552e47b84d8184612a0b802fbb8ea35a291cad",
       "title": {
         "en": "Experimental capture",
         "ru": "Экспериментальная съёмка"
@@ -1407,8 +1407,8 @@
     },
     {
       "id": "glass-optics-layers",
-      "version": "1.1.0",
-      "digest": "28c6e03e5c86396d7d7a5d222fdc646def01c5d69272c3168d2e6d747e403a95",
+      "version": "1.2.0",
+      "digest": "e49b01988b63b013e6aeb0488ec9969fcc75d32f634509570d2ed6b4e5f81ae2",
       "title": {
         "en": "Through glass",
         "ru": "Сквозь стекло"
@@ -1425,8 +1425,8 @@
     },
     {
       "id": "cinema-luts",
-      "version": "1.1.0",
-      "digest": "f470aed3e23abe5de51b701897a168812b5d3f0282f0307116c713ee87efaa66",
+      "version": "1.2.0",
+      "digest": "426b4dac0697cb39d80d757494f3fddd955f4745867009e1ad6a2d859faa2c57",
       "title": {
         "en": "Cinema grades",
         "ru": "Кинокоррекция"
@@ -1443,8 +1443,8 @@
     },
     {
       "id": "print-filters",
-      "version": "1.1.0",
-      "digest": "cd9b1f32777061d557e7c1df7fd2b4a9ee616e36c20be329c9ee5323718d5152",
+      "version": "1.2.0",
+      "digest": "def87d72c6e31a7a36c27c74f67bac4db8b28e4f4df519251d829ae8668d6983",
       "title": {
         "en": "Print processes",
         "ru": "Печатные процессы"
@@ -1461,8 +1461,8 @@
     },
     {
       "id": "cinematic-authors",
-      "version": "1.1.0",
-      "digest": "cbdb435beace9f1c8190664a64a835ce195008e57538eefcadf31035a5e8ba37",
+      "version": "1.2.0",
+      "digest": "910d9c5a6c5b0270707fb40e48331a037ccfed020506498e2ec6066130cec16c",
       "title": {
         "en": "Auteur looks",
         "ru": "Авторское кино"

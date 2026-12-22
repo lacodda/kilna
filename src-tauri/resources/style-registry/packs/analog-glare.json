@@ -1,6 +1,6 @@
 {
   "id": "analog-glare",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "bg-light-leak",
@@ -10,7 +10,7 @@
         "ru": "Засветка"
       },
       "family": "analog-glare",
-      "description": "BACKGROUND: dark film-stock black (#0F0D0C) with a warm orange-red light leak (#E8541E) bleeding in from one edge as a soft glow that fades quickly into the dark, fine film grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: dark film-stock black (#0F0D0C). Surface: a warm orange-red light leak (#E8541E) bleeding in from one edge as a soft glow that fades quickly into the dark, fine film grain. Light: only the leak itself glows, the rest stays dark. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For nostalgic, analogue and road songs; goes with cream ink and warm accents.",
       "colours": [
         "#0F0D0C",
@@ -34,7 +34,7 @@
         "ru": "Прожжённая плёнка"
       },
       "family": "analog-glare",
-      "description": "BACKGROUND: overexposed film emulsion burning from deep amber (#D9822B) through hot orange (#F2A33A) to blown-out white (#FFF4DC) toward one side, soft blotchy edges and visible film grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: overexposed film emulsion burning from deep amber (#D9822B) through hot orange (#F2A33A) to blown-out white (#FFF4DC) toward one side. Surface: soft blotchy edges and visible film grain. Light: burnt out towards one side, fading back to amber. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For hot, nostalgic and burnt-out songs; goes with dark ink and black lettering.",
       "colours": [
         "#D9822B",
@@ -59,7 +59,7 @@
         "ru": "Ксерокс-чёрный"
       },
       "family": "analog-glare",
-      "description": "BACKGROUND: photocopied black ground (#1A1A1A) with uneven toner noise, faint horizontal streaks and scattered grey speckle (#5A5A5A), a rough dry texture like a worn copy; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: photocopied black ground (#1A1A1A). Surface: uneven toner noise, faint horizontal streaks and scattered grey speckle (#5A5A5A), a rough dry texture like a worn copy. Light: flat copier black, no source of its own. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For punk, zine and underground songs; goes with white ink and one loud accent.",
       "colours": [
         "#1A1A1A",
@@ -83,7 +83,7 @@
         "ru": "Свет сканера"
       },
       "family": "analog-glare",
-      "description": "BACKGROUND: matte black of an open flatbed scanner lid (#0B0C0F) crossed by one soft cold streak of pale cyan light (#8FE3F0) that fades smoothly into the dark on both sides, with a faint dust grain; strictly no scenery, horizon, room corners, furniture or props.",
+      "description": "BACKGROUND: matte black of an open flatbed scanner lid (#0B0C0F) crossed by one soft cold streak of pale cyan light (#8FE3F0) that fades smoothly into the dark on both sides. Surface: a faint dust grain. Light: one streak and nothing else, dark on both sides. Never: scenery, a horizon, room corners, furniture, props.",
       "when": "For digital, cold and night songs; goes with white ink and cyan or magenta accents.",
       "colours": [
         "#0B0C0F",

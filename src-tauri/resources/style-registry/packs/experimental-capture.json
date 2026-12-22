@@ -1,6 +1,6 @@
 {
   "id": "experimental-capture",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "pinhole",
@@ -10,7 +10,7 @@
         "ru": "Камера-обскура"
       },
       "family": "experimental-capture",
-      "description": "OPTICS: a pinhole camera with no lens, softness everywhere and no truly sharp plane, very deep but gently blurry focus from near to far, a strong dark vignette closing in around a round bright centre, faint dreamy glow and soft blooming edges; no crisp detail and no shallow-focus bokeh.",
+      "description": "OPTICS: a pinhole camera with no lens. Lens: wide and slightly curved view. Focus: even from near to far and nowhere truly sharp. Rendering: strong dark vignette round a bright centre, blooming edges. Never: crisp detail, shallow-focus bokeh, lens flare.",
       "when": "A hazy dream, early memory, a handmade or ghostly picture.",
       "colours": [
         "#D8D2C6",
@@ -36,7 +36,7 @@
         "ru": "Длинная выдержка"
       },
       "family": "experimental-capture",
-      "description": "OPTICS: a long exposure on a locked-off tripod, moving lights drawn out into smooth glowing trails, moving figures and water softened into ghostly blur, anything still held perfectly sharp, silky motion against crisp stillness; no frozen motion and no handheld shake.",
+      "description": "OPTICS: a long exposure on a tripod. Lens: a fixed level view. Focus: what stands still is perfectly sharp. Rendering: lights drawn into smooth trails, moving people and water turned to ghostly blur. Never: frozen motion, handheld shake, doubled edges on still things.",
       "when": "City nights, traffic, rivers, a song about time passing.",
       "colours": [
         "#F2E6B8",
@@ -62,7 +62,7 @@
         "ru": "Инфракрасная съёмка"
       },
       "family": "experimental-capture",
-      "description": "OPTICS: infrared capture, foliage and grass glowing pale and milky white, skies rendered dark and heavy, skin turning smooth, pale and porcelain-like, a soft ethereal bloom around bright leaves and a strange dreamlike tonal inversion of the natural world; no ordinary natural foliage tones and no harsh skin texture.",
+      "description": "OPTICS: infrared capture. Lens: normal view of a changed world. Focus: deep and clear. Rendering: leaves and grass milky white, sky dark and heavy, skin pale and smooth, bloom round bright foliage. Never: natural green foliage, blue sky, harsh skin texture.",
       "when": "A surreal landscape, a ghostly dreamlike song, the unreal in nature.",
       "colours": [
         "#F4EFE8",

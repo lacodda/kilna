@@ -1,6 +1,6 @@
 {
   "id": "cinematic-authors",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "storybook-pastels",
@@ -10,7 +10,7 @@
         "ru": "Пастельная сказка"
       },
       "family": "cinematic-authors",
-      "description": "GRADING: soft storybook pastels, pink, mint and mustard in balanced harmony, gentle low contrast, clean bright whites, airy lifted shadows and smooth tidy colour with almost no grain; no dark crushed blacks, no harsh saturation and no gritty texture.",
+      "description": "GRADING: soft storybook pastels. Tone: low contrast, airy shadows, clean bright whites. Colour: pink, mint and mustard in even balance. Finish: smooth and tidy, almost no grain. Never: crushed blacks, harsh saturation, gritty texture.",
       "when": "A whimsical, tender or nostalgic song, a children's tale.",
       "colours": [
         "#F6B8C8",
@@ -36,7 +36,7 @@
         "ru": "Влажный неон"
       },
       "family": "cinematic-authors",
-      "description": "GRADING: humid neon grade, saturated smeared greens and reds bleeding into each other, a warm damp murk in the mid-tones, glowing highlights with soft bloom, deep green-black shadows and heavy visible grain; no clean neutral colour and no dry crisp finish.",
+      "description": "GRADING: a humid neon grade. Tone: deep green-black shadows, highlights in soft bloom. Colour: saturated greens and reds bleeding into each other, warm damp mid-tones. Finish: heavy visible grain. Never: clean neutral colour, a dry crisp finish, pastel tones.",
       "when": "Night streets, longing, a sultry or nostalgic city song.",
       "colours": [
         "#2FE08A",
@@ -66,7 +66,7 @@
         "ru": "Нуар чёрно-белый"
       },
       "family": "cinematic-authors",
-      "description": "GRADING: strictly black and white, hard high contrast, deep inky blacks swallowing the shadows, bright silver highlights and a narrow band of mid-greys, crisp tonal separation with fine grain; no colour, no tint and no soft lifted blacks.",
+      "description": "GRADING: hard black and white. Tone: very high contrast, inky blacks, silver highlights, few mid-greys. Colour: none: neutral black, grey and white. Finish: crisp separation, fine grain. Never: colour, tint, soft lifted blacks.",
       "when": "Crime, a dark confession, a smoky late-night song.",
       "colours": [
         "#E6E6E6",

@@ -1,6 +1,6 @@
 {
   "id": "natural-time",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "overcast-day",
@@ -10,7 +10,7 @@
         "ru": "Пасмурный день"
       },
       "family": "natural-time",
-      "description": "LIGHTING: soft shadowless overcast skylight, a vast even diffusion from the whole sky above, neutral grey-white and quiet, forms read by gentle tonal change rather than shadow, a flat calm luminosity with no bright spot anywhere; very low contrast, without direct sun, cast shadows or glowing highlights.",
+      "description": "LIGHTING: overcast skylight. Source: the whole clouded sky from above. Quality: even and fully diffused, very low contrast. Colour: neutral grey-white, slightly cool. Shadow: no cast shadows, forms read by gentle change of tone. Never: direct sun, a bright spot, glowing highlights.",
       "when": "A calm, restrained picture outdoors on a plain grey day.",
       "colours": [
         "#C9CDD0",
@@ -34,7 +34,7 @@
         "ru": "Первый свет"
       },
       "family": "natural-time",
-      "description": "LIGHTING: cool blue pre-dawn light, dim and wide from a sky not yet lit, turning faintly pink low on the horizon side, shadows barely formed and very low contrast, a still hushed air with a thin cold haze; no direct sun, no warm glare and no hard shadow edges.",
+      "description": "LIGHTING: light before sunrise. Source: a wide dim sky, faintly brighter along the horizon. Quality: very soft and weak, a thin cold haze. Colour: cool blue with a trace of pink low down. Shadow: shadows barely formed. Never: direct sun, warm glare, hard shadow edges, deep black.",
       "when": "A quiet morning before sunrise, a waking, a slow opening verse.",
       "colours": [
         "#6F8FBF",
@@ -61,7 +61,7 @@
         "ru": "Лунный свет"
       },
       "family": "natural-time",
-      "description": "LIGHTING: cold silver-blue moonlight falling from high to one side, soft-edged deep shadows, a dark night around with only the lit planes glowing pale, slow gentle falloff into blue-black and a faint chill in the air; no warm lamp light and no daylight fill.",
+      "description": "LIGHTING: cold moonlight. Source: the moon high to one side. Quality: direct but dim, slow gentle falloff. Colour: cold silver-blue, nearly drained. Shadow: soft-edged deep shadows, blue-black around the lit planes. Never: warm lamp light, daylight fill, a brightly lit sky.",
       "when": "Night, a lullaby, a lonely or dreamlike song.",
       "colours": [
         "#A9BCD6",

@@ -1,6 +1,6 @@
 {
   "id": "framing-optics",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "long-lens-compression",
@@ -10,7 +10,7 @@
         "ru": "Сжатие длиннофокусником"
       },
       "family": "framing-optics",
-      "description": "ANGLE: a 200mm telephoto camera at standing height placed very far from the subject, with no tilt, the long focal length flattening depth so distant planes press close behind the subject and sizes between near and far layers look nearly equal; no wide-angle distortion, no fisheye, without a tilted horizon.",
+      "description": "ANGLE: a telephoto from far away. Camera: standing height, level, a long way from the subject. Lens: a 200 mm. View: distant planes pressed close behind the subject, near and far almost equal in size. Never: wide-angle distortion, open space round the subject, a tilted horizon.",
       "when": "Crowded, dreamy or yearning songs where distance feels pressed into one layer.",
       "colours": [
         "#5B6670",
@@ -35,7 +35,7 @@
         "ru": "Широкий угол вплотную"
       },
       "family": "framing-optics",
-      "description": "ANGLE: a 21mm wide lens held very close to the subject at chest height with a slight upward tilt of about 5 degrees, near parts looming large while space stretches away behind, creating an intimate, immersive and slightly exaggerated depth; no fisheye bulge, no heavy edge warping, without a tilted horizon.",
+      "description": "ANGLE: a wide lens very close. Camera: chest height, tilted up about 5 degrees, within arm's reach. Lens: a 21 mm. View: near parts loom, space stretches away behind. Never: a fisheye bulge, heavily warped edges, a tilted horizon.",
       "when": "Energetic, intimate or restless songs that pull the listener into the scene.",
       "colours": [
         "#3A4650",
@@ -60,7 +60,7 @@
         "ru": "Макро"
       },
       "family": "framing-optics",
-      "description": "ANGLE: a 100mm macro lens held about a hand-width from a tiny detail that fills the whole frame, camera level with that detail and no tilt, depth of field only a hair thick so focus falls away into soft blur; no wide-angle stretch, no full figure in view, without a tilted horizon.",
+      "description": "ANGLE: a camera a hand's width from a detail. Camera: level with it, no tilt. Lens: a 100 mm macro. View: the detail fills the frame, focus a hair thick. Never: a full figure in view, wide-angle stretch, a sharp background.",
       "when": "Tender, intimate songs about small things, textures and held breaths.",
       "colours": [
         "#3B3A36",
@@ -85,7 +85,7 @@
         "ru": "Крошечный в огромном кадре"
       },
       "family": "framing-optics",
-      "description": "ANGLE: an extreme long shot from very far away at a standing height of about two metres, level and untilted, a normal 40mm lens, the subject reduced to a small figure while the surrounding space dominates the frame; no close-up, no wide-angle distortion, without a tilted horizon.",
+      "description": "ANGLE: an extreme long shot. Camera: very far away, about two metres high, level. Lens: a normal 40 mm. View: the subject a small figure, the space around it dominant. Never: a close-up, wide-angle distortion, a second subject of equal size.",
       "when": "Songs of loneliness, wandering and smallness against a vast world.",
       "colours": [
         "#2E3B47",
@@ -110,7 +110,7 @@
         "ru": "Строго в лоб"
       },
       "family": "framing-optics",
-      "description": "ANGLE: a camera square to the subject at exactly its centre height, perfectly frontal with zero tilt or roll, a 50mm lens at a measured distance, so the view is rigidly symmetrical with a flat, deliberate, confrontational stillness; no three-quarter turn, no wide-angle stretch, without a tilted horizon.",
+      "description": "ANGLE: a camera square to the subject. Camera: exactly at its centre height, no tilt and no roll. Lens: a 50 mm at a measured distance. View: rigidly symmetrical, flat and confrontational. Never: a three-quarter turn, wide-angle stretch, a tilted horizon.",
       "when": "Stark, deadpan or confrontational songs that stare straight at the listener.",
       "colours": [
         "#46433F",
@@ -135,7 +135,7 @@
         "ru": "Над самой землёй"
       },
       "family": "framing-optics",
-      "description": "ANGLE: a camera resting directly on the ground with the lens skimming the surface at zero degrees tilt, a 35mm lens so the near ground fills the lower frame large and soft while the distance recedes flat toward a low horizon; no fisheye curvature, no raised viewpoint, without a tilted horizon.",
+      "description": "ANGLE: a camera lying on the ground. Camera: the lens skimming the surface, no tilt. Lens: a 35 mm. View: near ground large and soft across the bottom, the distance flat under a low horizon. Never: a raised viewpoint, fisheye curvature, a tilted horizon.",
       "when": "Slow, earthy songs of crawling, searching and humble perspective.",
       "colours": [
         "#4B4137",

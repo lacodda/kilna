@@ -1,6 +1,6 @@
 {
   "id": "lens-position",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "worms-eye",
@@ -10,7 +10,7 @@
         "ru": "С земли"
       },
       "family": "lens-position",
-      "description": "ANGLE: a camera placed on the ground looking almost straight up at roughly 70 degrees, a wide 24mm lens exaggerating height so verticals converge steeply overhead and the subject towers above the frame, giving a dramatic, overwhelming scale; no fisheye curvature, no tilted horizon, zero warped stretching at the edges.",
+      "description": "ANGLE: a camera on the ground looking up. Camera: almost straight up, roughly 70 degrees. Lens: a wide 24 mm. View: verticals converging steeply, the subject towering overhead. Never: fisheye curvature, warped stretching at the edges, the horizon in frame.",
       "when": "Songs of awe, rising power and towering figures seen from far below.",
       "colours": [
         "#2C3A4A",
@@ -34,7 +34,7 @@
         "ru": "С пояса"
       },
       "family": "lens-position",
-      "description": "ANGLE: a camera held at waist height looking slightly up, about 10 degrees, with a short 80mm telephoto lens at a modest distance, like an old waist-level viewfinder, so the subject rises gently above the lens with soft, respectful proportions; no extreme upward distortion, no tilted horizon, without wide-angle stretch.",
+      "description": "ANGLE: a camera held at the waist. Camera: waist height, looking up about 10 degrees. Lens: a short 80 mm at a modest distance. View: the subject rising gently above the lens, in respectful proportions. Never: extreme upward distortion, a tilted horizon, wide-angle stretch.",
       "when": "Gentle, nostalgic songs about memory, family and quiet admiration.",
       "colours": [
         "#4A4038",
@@ -59,7 +59,7 @@
         "ru": "Строго сбоку"
       },
       "family": "lens-position",
-      "description": "ANGLE: a level camera at the subject's own height placed at exactly 90 degrees to its facing direction, a flat side-on view through an 85mm lens, with no tilt and compressed, undistorted depth so the silhouette reads cleanly as a profile; no wide-angle distortion, no three-quarter turn, without any converging verticals.",
+      "description": "ANGLE: an exact side view. Camera: the subject's own height, at 90 degrees to where it faces. Lens: an 85 mm, no tilt. View: a clean flat profile, depth compressed. Never: a three-quarter turn, wide-angle distortion, converging verticals.",
       "when": "Songs of walking, passing time and a calm, detached gaze.",
       "colours": [
         "#3F454D",

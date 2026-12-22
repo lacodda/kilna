@@ -1,6 +1,6 @@
 {
   "id": "cinematic-pov",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "first-person-view",
@@ -10,7 +10,7 @@
         "ru": "От первого лица"
       },
       "family": "cinematic-pov",
-      "description": "ANGLE: the camera as the viewer's own eyes at standing height of about 1.6 metres, looking straight ahead with a level 35mm field of view and natural peripheral depth, no hands, arms or body in the frame; no wide-angle distortion, no visible camera gear, without a tilted horizon.",
+      "description": "ANGLE: the viewer's own eyes. Camera: standing height, about 1.6 metres, looking straight ahead. Lens: a level 35 mm field of view. View: the scene met head-on, as if walking into it. Never: hands, arms or body in frame, camera gear, wide-angle distortion, a tilted horizon.",
       "when": "Journey, memory and dream songs where the listener walks inside the scene.",
       "colours": [
         "#33404B",
@@ -34,7 +34,7 @@
         "ru": "Камера наблюдения"
       },
       "family": "cinematic-pov",
-      "description": "ANGLE: a fixed camera mounted in a high ceiling corner looking down at about 35 degrees, a cheap wide 18mm lens with a flat static viewpoint and a slight barrel bend toward the edges, the whole room seen from above at a distance; no handheld motion, no close-up, without any shallow depth of field.",
+      "description": "ANGLE: a fixed security camera. Camera: high in a ceiling corner, looking down about 35 degrees. Lens: a cheap wide 18 mm with a slight barrel bend. View: the whole room at a distance, people small. Never: handheld motion, close-ups, shallow depth of field.",
       "when": "Paranoid, cold or voyeuristic songs about being watched and surveillance.",
       "colours": [
         "#2F3A36",
@@ -59,7 +59,7 @@
         "ru": "С пассажирского сиденья"
       },
       "family": "cinematic-pov",
-      "description": "ANGLE: a camera inside a car at seated height, about one metre above the ground, looking out through the side window or across the cabin at a slight 5 degree tilt, a 28mm lens with shallow cabin depth and the world sliding past outside; no exterior viewpoint, no wide-angle bulge, without a tilted horizon.",
+      "description": "ANGLE: a camera in the passenger seat. Camera: seated height inside a car, looking out or across, tilted about 5 degrees. Lens: a 28 mm. View: the edge of the door or dashboard near, the world sliding past outside. Never: an exterior view of the car, a wide-angle bulge, a strongly tilted horizon.",
       "when": "Road songs, drifting reveries and quiet rides through the night.",
       "colours": [
         "#2E3338",
@@ -84,7 +84,7 @@
         "ru": "С высоты дрона"
       },
       "family": "cinematic-pov",
-      "description": "ANGLE: a camera hovering about 60 metres up and looking down at a steep oblique angle near 50 degrees, a 24mm lens that flattens the land below into a map-like pattern of shapes and lines with the horizon far at the top edge; no fisheye curvature, no ground-level viewpoint, without warped edges.",
+      "description": "ANGLE: a drone view. Camera: about 60 metres up, looking down steeply near 50 degrees. Lens: a 24 mm. View: land flattened into a map-like pattern, the horizon far at the top edge. Never: fisheye curvature, a ground-level viewpoint, warped edges.",
       "when": "Epic, expansive songs of landscapes, journeys and seeing the bigger picture.",
       "colours": [
         "#26343F",

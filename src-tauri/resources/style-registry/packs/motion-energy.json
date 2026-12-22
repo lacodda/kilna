@@ -1,6 +1,6 @@
 {
   "id": "motion-energy",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "mid-stride",
@@ -10,7 +10,7 @@
         "ru": "На ходу"
       },
       "family": "motion-energy",
-      "description": "POSE: walking mid-stride with one foot lifting off the ground and the other planted, the opposite arm swinging forward in natural counter-rhythm, torso upright and slightly leaning ahead, head level, gaze on the way ahead, loose easy tension; no frozen march or crossed legs.",
+      "description": "POSE: walking in mid-stride. Body: one foot lifting and the other planted, torso upright and leaning slightly ahead. Head: level, gaze on the way ahead. Hands: arms swinging in natural counter-rhythm, fingers loose. Energy: easy and steady. Never: a frozen march, crossed legs, a look into the lens.",
       "when": "Journey, wandering and everyday songs of moving steadily forward.",
       "colours": [
         "#4B4540",
@@ -39,7 +39,7 @@
         "ru": "Бег"
       },
       "family": "motion-energy",
-      "description": "POSE: running hard with the body leaning far forward, arms pumping bent at the elbows, one foot driving off the ground and the other knee high, head forward, jaw set and eyes locked ahead, tension surging through the legs; no stiff jog, no sprawled limbs and no broken anatomy.",
+      "description": "POSE: running hard. Body: leaning far forward, one foot driving off, the other knee high. Head: forward, jaw set, eyes locked ahead. Hands: arms bent and pumping, hands half closed. Energy: full effort through the legs. Never: a stiff jog, sprawled limbs, both feet flat, broken anatomy.",
       "when": "Urgent, driving and escape songs; a hero racing toward or away from something.",
       "colours": [
         "#2A2D33",
@@ -68,7 +68,7 @@
         "ru": "В прыжке"
       },
       "family": "motion-energy",
-      "description": "POSE: caught high in the air mid-jump with the knees bent and tucked, arms thrown up and open, back slightly arched, head lifted and eyes bright, both feet clear of the ground, tension released at the peak of the leap; no awkward crouch, no twisted limbs and no stiff drop.",
+      "description": "POSE: caught at the top of a jump. Body: clear of the ground, knees bent and tucked, back slightly arched. Head: lifted, eyes bright. Hands: arms thrown up and open, fingers spread. Energy: released and weightless at the peak. Never: an awkward crouch, twisted limbs, a foot touching the ground.",
       "when": "Joyful, explosive and liberating songs; a leap of freedom or triumph.",
       "colours": [
         "#2F3B52",
@@ -97,7 +97,7 @@
         "ru": "Кружение"
       },
       "family": "motion-energy",
-      "description": "POSE: spinning on the spot on the balls of the feet, arms flung out to the sides, torso twisting with the turn, head whipped round and eyes soft with joy, hair swept outward by the motion, tension flowing through the extended arms; no stiff pivot or tangled limbs.",
+      "description": "POSE: spinning on the spot. Body: on the balls of the feet, torso twisting with the turn. Head: whipped round after the shoulders, eyes soft with joy. Hands: arms flung out to the sides, hands trailing. Energy: flowing, hair and clothes swept outward. Never: a stiff pivot, tangled limbs, a dizzy stumble.",
       "when": "Whirling, giddy and carefree songs of dance, joy and losing track of time.",
       "colours": [
         "#33344A",
@@ -126,7 +126,7 @@
         "ru": "Голова запрокинута"
       },
       "family": "motion-energy",
-      "description": "POSE: head thrown fully back with the throat open and the chin pointing up, eyes closed, mouth loose in laughter or release, shoulders dropped and chest lifted, arms hanging loose or slightly open, tension let go through the neck; no strained neck or theatrical grimace.",
+      "description": "POSE: head thrown back. Body: chest lifted, shoulders dropped. Head: fully back, throat open, chin up, eyes closed, mouth loose in laughter or release. Hands: hanging loose or slightly open. Energy: tension let go through the neck. Never: a strained neck, a theatrical grimace, hands at the throat.",
       "when": "Cathartic, laughing and ecstatic songs of release, relief and abandon.",
       "colours": [
         "#4A3C3A",
@@ -155,7 +155,7 @@
         "ru": "Танец, руки в стороны"
       },
       "family": "motion-energy",
-      "description": "POSE: dancing freely with both arms flung wide at different heights, torso twisting from the waist, hips swaying, one knee lifted, head tipped back or to the side, eyes half closed, hair swinging with the beat, loose energy across the whole body; no stiff choreography or tangled limbs.",
+      "description": "POSE: dancing with the arms wide. Body: twisting from the waist, hips swaying, one knee lifted. Head: tipped back or to one side, eyes half closed. Hands: both arms flung wide at different heights, fingers open. Energy: loose energy through the whole body, hair swinging. Never: stiff choreography, tangled limbs, symmetrical arms.",
       "when": "Euphoric dance, festival and celebration songs full of movement and abandon.",
       "colours": [
         "#3A2E4A",

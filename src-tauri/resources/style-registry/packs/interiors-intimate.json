@@ -1,6 +1,6 @@
 {
   "id": "interiors-intimate",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "rainy-window-bedroom",
@@ -10,7 +10,7 @@
         "ru": "Спальня с дождливым окном"
       },
       "family": "interiors-intimate",
-      "description": "ENVIRONMENT: a small bedroom in grey daylight, a rumpled bed with creased linen and a heavy blanket, a tall window streaked with running raindrops and a blurred wet street beyond, worn floorboards, a bedside shelf of books, cool damp air and soft muted depth; no crowds, clutter or legible signs.",
+      "description": "ENVIRONMENT: a small bedroom on a rainy day. Near: a rumpled bed with creased linen and a heavy blanket, worn floorboards, a shelf of books. Far: a tall window streaked with rain, the wet street blurred outside. Space: small and sheltered, the bed close to the window. Air: grey daylight, cool damp air. Never: crowds, clutter, legible signs, sunshine.",
       "when": "Quiet, wistful songs about mornings after, loneliness and slow rainy days.",
       "colours": [
         "#3B424A",
@@ -38,7 +38,7 @@
         "ru": "Мастерская художника"
       },
       "family": "interiors-intimate",
-      "description": "ENVIRONMENT: a cluttered painter's studio, tall canvases leaning against bare plaster walls, a floor spattered with dried paint, jars of brushes on a battered table, a stained easel, and a large skylight pouring cool even daylight into dusty air; creative disorder in layered depth, no crowds or legible text.",
+      "description": "ENVIRONMENT: a painter's studio. Near: a battered table with jars of brushes, a stained easel, a paint-spattered floor. Far: tall canvases leaning against bare plaster. Space: high-ceilinged, crowded low and empty above. Air: cool even light from a large skylight, dusty air. Never: crowds, legible text, a tidy gallery, recognisable paintings.",
       "when": "Songs about craft, obsession, creative struggle and restless inspiration.",
       "colours": [
         "#4A3F36",
@@ -66,7 +66,7 @@
         "ru": "Бар поздно вечером"
       },
       "family": "interiors-intimate",
-      "description": "ENVIRONMENT: a dim bar booth late at night, a cracked worn leather bench and a scarred wooden table, empty glasses with dried rings, amber lamps glowing on dark panelled walls, a blurred bar counter in the far depth and stale smoky air; no crowds or legible signs.",
+      "description": "ENVIRONMENT: a bar booth late at night. Near: a cracked leather bench, a scarred table, empty glasses with dried rings. Far: a blurred bar counter deep in the room. Space: intimate, dark beyond the table. Air: amber lamps on dark panelling, stale smoky air. Never: crowds, legible signs, bright television screens.",
       "when": "Last-call ballads, regret, confessions and smoky late-night blues.",
       "colours": [
         "#1F1512",
@@ -94,7 +94,7 @@
         "ru": "Подъезд"
       },
       "family": "interiors-intimate",
-      "description": "ENVIRONMENT: an old apartment block stairwell, peeling painted walls with a darker lower band, worn concrete steps and a scuffed metal banister, a row of identical doors, a tall dusty window on the landing and cool stale air; narrow vertical depth, no crowds or legible numbers.",
+      "description": "ENVIRONMENT: an old apartment stairwell. Near: worn concrete steps, a scuffed metal banister, painted walls with a darker lower band. Far: identical doors and a tall dusty window on the landing. Space: narrow and vertical, flights turning out of sight. Air: pale window light, cool stale air. Never: crowds, legible numbers, a lift, fresh paint.",
       "when": "Songs of everyday life, memory, neighbours, youth and things left behind.",
       "colours": [
         "#4B5A52",
@@ -122,7 +122,7 @@
         "ru": "Ванная в кафеле"
       },
       "family": "interiors-intimate",
-      "description": "ENVIRONMENT: a small old bathroom, glossy cream tiles with darkened grout, a deep clawfoot tub with chipped enamel, a steamed mirror above a stained sink, a bare hanging bulb and drifting warm steam on the damp air; cramped enclosed depth, no crowds, toiletries clutter or legible labels.",
+      "description": "ENVIRONMENT: a small old bathroom. Near: a deep clawfoot tub with chipped enamel, a stained sink, damp floor. Far: cream tiles with darkened grout, a steamed mirror. Space: cramped and enclosed, every wall within reach. Air: a bare hanging bulb, drifting warm steam. Never: crowds, rows of toiletries, legible labels, modern fittings.",
       "when": "Private, tender or anxious songs about solitude, washing away and quiet breakdowns.",
       "colours": [
         "#3E4A47",

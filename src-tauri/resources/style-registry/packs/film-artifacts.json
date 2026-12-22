@@ -1,6 +1,6 @@
 {
   "id": "film-artifacts",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "halation-and-grain",
@@ -10,7 +10,7 @@
         "ru": "Ореол и зерно"
       },
       "family": "film-artifacts",
-      "description": "OPTICS: red-orange halation glowing around bright edges where light bleeds through the film base, with visible organic film grain across the frame, slightly soft edge detail and a tactile analogue texture; no clean digital sharpness and no smooth noiseless surfaces.",
+      "description": "OPTICS: light bleeding through film. Lens: a normal undistorted view. Focus: slightly soft in fine detail. Rendering: red-orange halation round bright edges, visible organic grain everywhere. Never: digital sharpness, noiseless surfaces, coloured flares away from bright edges.",
       "when": "A gritty night, a rock song, anything that should feel shot on film.",
       "colours": [
         "#E5603A",
@@ -34,7 +34,7 @@
         "ru": "Засветка края"
       },
       "family": "film-artifacts",
-      "description": "OPTICS: a warm light leak burning in from one edge of the frame, a soft glowing wash of orange and red bleeding inward over the picture and fading toward the centre, as if the camera back let light in; no leak across the whole frame and no hard geometric shapes.",
+      "description": "OPTICS: a light leak in the camera back. Lens: a normal undistorted view. Focus: untouched in the centre. Rendering: a warm orange-red wash burning in from one edge and fading inwards. Never: a leak across the whole frame, hard geometric shapes, leaks from every side.",
       "when": "A road trip, a summer memory, a lo-fi or indie cover.",
       "colours": [
         "#FF8A3D",
@@ -59,7 +59,7 @@
         "ru": "Пыль и царапины"
       },
       "family": "film-artifacts",
-      "description": "OPTICS: the look of an old worn film print, fine dust specks and hairs, thin vertical scratches running through the frame, a slight flicker and gentle gate weave in the edges; no clean pristine image and no heavy damage hiding the subject.",
+      "description": "OPTICS: an old worn film print. Lens: normal view, edges weaving slightly. Focus: as filmed, a little soft. Rendering: dust specks, hairs, thin vertical scratches, slight flicker. Never: a pristine image, damage heavy enough to hide the subject.",
       "when": "Old footage, a silent-film mood, a nostalgic archive picture.",
       "colours": [
         "#CFC8B8",
@@ -84,7 +84,7 @@
         "ru": "Двойная экспозиция"
       },
       "family": "film-artifacts",
-      "description": "OPTICS: a double exposure on one frame, a second image faintly overlapping the first and showing through its darker areas, translucent layers merging at the edges with soft blending; no hard collage cut-outs and no second image overpowering the first.",
+      "description": "OPTICS: two exposures on one frame. Lens: two views laid over one another. Focus: the first sharp, the second fainter. Rendering: the second image showing through the darker parts, translucent edges. Never: collage cut-outs, a second image stronger than the first, hard masks.",
       "when": "Dreams, memory, a song about two selves or two places.",
       "colours": [
         "#9DB4C0",

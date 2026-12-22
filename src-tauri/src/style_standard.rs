@@ -116,11 +116,238 @@ const IMAGE: Standard = Standard {
     at_least: 500,
 };
 
-/// The standard a type's descriptions are held to, where there is one.
+const LIGHTING: Standard = Standard {
+    opens: "LIGHTING:",
+    parts: &[
+        Part {
+            label: "Source",
+            asks: "what gives the light, where it stands, whether it is seen",
+        },
+        Part {
+            label: "Quality",
+            asks: "hard or soft, how fast it falls off",
+        },
+        Part {
+            label: "Colour",
+            asks: "its colour, and the colour of a second light",
+        },
+        Part {
+            label: "Shadow",
+            asks: "where the shadows fall, how deep and how sharp",
+        },
+        Part {
+            label: "Never",
+            asks: "what it never has: the nearest wrong pictures",
+        },
+    ],
+    at_least: 240,
+};
+
+const OPTICS: Standard = Standard {
+    opens: "OPTICS:",
+    parts: &[
+        Part {
+            label: "Lens",
+            asks: "what the glass sees: its width, its perspective, what stands before it",
+        },
+        Part {
+            label: "Focus",
+            asks: "what is sharp and how fast sharpness is lost",
+        },
+        Part {
+            label: "Rendering",
+            asks: "blur, flare, edges, the marks the glass or the medium leaves",
+        },
+        Part {
+            label: "Never",
+            asks: "what it never has: the nearest wrong pictures",
+        },
+    ],
+    at_least: 220,
+};
+
+const GRADING: Standard = Standard {
+    opens: "GRADING:",
+    parts: &[
+        Part {
+            label: "Tone",
+            asks: "contrast, the blacks and the highlights",
+        },
+        Part {
+            label: "Colour",
+            asks: "what is pushed where, how saturated, what happens to skin",
+        },
+        Part {
+            label: "Finish",
+            asks: "grain and surface",
+        },
+        Part {
+            label: "Never",
+            asks: "what it never has: the nearest wrong pictures",
+        },
+    ],
+    at_least: 190,
+};
+
+const ANGLE: Standard = Standard {
+    opens: "ANGLE:",
+    parts: &[
+        Part {
+            label: "Camera",
+            asks: "its height, its tilt, how far away",
+        },
+        Part {
+            label: "Lens",
+            asks: "the focal length",
+        },
+        Part {
+            label: "View",
+            asks: "what that does to the subject and the space",
+        },
+        Part {
+            label: "Never",
+            asks: "what it never has: the nearest wrong pictures",
+        },
+    ],
+    at_least: 210,
+};
+
+const POSE: Standard = Standard {
+    opens: "POSE:",
+    parts: &[
+        Part {
+            label: "Body",
+            asks: "how the body stands, sits or moves, where the weight is",
+        },
+        Part {
+            label: "Head",
+            asks: "how the head is held and where the eyes look",
+        },
+        Part {
+            label: "Hands",
+            asks: "where both hands and arms are",
+        },
+        Part {
+            label: "Energy",
+            asks: "tension or ease, stillness or motion",
+        },
+        Part {
+            label: "Never",
+            asks: "what it never has: the nearest wrong pictures",
+        },
+    ],
+    at_least: 260,
+};
+
+const LOOK: Standard = Standard {
+    opens: "LOOK:",
+    parts: &[
+        Part {
+            label: "Clothes",
+            asks: "every garment, from the outside in, with its cut",
+        },
+        Part {
+            label: "Fabric",
+            asks: "what it is made of and how it takes the light",
+        },
+        Part {
+            label: "Hair and face",
+            asks: "hair and make-up, never who the person is",
+        },
+        Part {
+            label: "Wear",
+            asks: "new or used, wet, creased, faded",
+        },
+        Part {
+            label: "Never",
+            asks: "what it never has: the nearest wrong pictures",
+        },
+    ],
+    at_least: 290,
+};
+
+const ENVIRONMENT: Standard = Standard {
+    opens: "ENVIRONMENT:",
+    parts: &[
+        Part {
+            label: "Near",
+            asks: "what stands close: ground, objects, walls",
+        },
+        Part {
+            label: "Far",
+            asks: "what is behind, down to the horizon or the last wall",
+        },
+        Part {
+            label: "Space",
+            asks: "how large and how open the place is",
+        },
+        Part {
+            label: "Air",
+            asks: "weather, time of day, what hangs in the air",
+        },
+        Part {
+            label: "Never",
+            asks: "what it never has: the nearest wrong pictures",
+        },
+    ],
+    at_least: 250,
+};
+
+const GROUND: Standard = Standard {
+    opens: "BACKGROUND:",
+    parts: &[
+        Part {
+            label: "Surface",
+            asks: "the material, its grain, any print on it",
+        },
+        Part {
+            label: "Light",
+            asks: "even or not, where it brightens or darkens",
+        },
+        Part {
+            label: "Never",
+            asks: "what it never has: the nearest wrong pictures",
+        },
+    ],
+    at_least: 230,
+};
+
+const ACCENT: Standard = Standard {
+    opens: "ACCENT:",
+    parts: &[
+        Part {
+            label: "Where",
+            asks: "the details it is allowed on",
+        },
+        Part {
+            label: "Amount",
+            asks: "how much of the picture it takes",
+        },
+        Part {
+            label: "Never",
+            asks: "what it never has: the nearest wrong pictures",
+        },
+    ],
+    at_least: 240,
+};
+
+/// The standard a type's descriptions are held to, where there is one. A
+/// movement and a dressing have none here: a movement is one clause of the
+/// loop's single sentence and a dressing a line with slots, and labels would
+/// break both. `tests/style_standard.rs` holds them in their own way.
 pub fn of(type_key: &str) -> Option<&'static Standard> {
     match type_key {
         "typography" => Some(&LETTERING),
         "image-style" => Some(&IMAGE),
+        "lighting" => Some(&LIGHTING),
+        "optics" => Some(&OPTICS),
+        "grading" => Some(&GRADING),
+        "angle" => Some(&ANGLE),
+        "pose" => Some(&POSE),
+        "look" => Some(&LOOK),
+        "environment" => Some(&ENVIRONMENT),
+        "background" => Some(&GROUND),
+        "accent" => Some(&ACCENT),
         _ => None,
     }
 }
