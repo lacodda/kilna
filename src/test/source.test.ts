@@ -337,7 +337,7 @@ describe('every component', () => {
       'src/features/catalogue/CatalogueGallery.tsx': 'a work: pressed, it opens the work',
       'src/features/styles/StyleBrickCard.tsx': 'a style: pressed, it opens the style',
       'src/features/styles/StylePickerDialog.tsx': 'a style: pressed, it is picked',
-      'src/features/work/tabs/build/ShortBuildTab.tsx': 'the player of what was built',
+      'src/features/work/tabs/build/BuiltShort.tsx': 'the player of what was built',
       'src/features/work/tabs/build/VideoEditor.tsx': 'the screen of the editor',
       'src/features/work/tabs/cover/CoverStage.tsx': 'the mark laid over the scheme',
       'src/features/work/tabs/cover/IdeaCard.tsx': 'an idea: its card is pressed',

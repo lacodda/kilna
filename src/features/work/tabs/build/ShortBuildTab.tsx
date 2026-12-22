@@ -124,7 +124,11 @@ function Body({ work, view }: { work: Work; view: ShortView }) {
 
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <Column label={t('shorts.variant')} className="w-60 shrink-0">
+      <Column
+        label={t('shorts.variant')}
+        // No taller than the tab: the list inside scrolls against this.
+        className="max-h-[max(20rem,100cqh)] w-60 shrink-0"
+      >
         {view.style.variants.length === 0 ? (
           <p className="text-xs text-dim">{t('shorts.styleHasNoVariants')}</p>
         ) : (
