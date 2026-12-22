@@ -1,6 +1,6 @@
 {
   "id": "ambient-cinema",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "dark-ambient",
@@ -15,7 +15,12 @@
       "explanation": {
         "en": "A beatless soundscape of deep drones and faint, far-off metallic scrapes that sound like a huge empty space, slow, heavy and quietly threatening.",
         "ru": "Безритмичный звуковой пейзаж из глубоких дронов и слабых далёких металлических скрежетов, похожий на огромное пустое пространство: медленный, тяжёлый и тихо угрожающий."
-      }
+      },
+      "facets": [
+        "genre:ambient",
+        "genre:dark",
+        "technique:synth"
+      ]
     },
     {
       "key": "cinematic-score",
@@ -30,7 +35,13 @@
       "explanation": {
         "en": "Slow, wide orchestral ambience: strings and brass swell and fade like film underscore, punctuated by huge, low percussion hits that land with weight and space.",
         "ru": "Медленная широкая оркестровая атмосфера: струнные и медные нарастают и тают, как музыка к фильму, а огромные низкие удары перкуссии падают с весом и пространством."
-      }
+      },
+      "facets": [
+        "genre:ambient",
+        "genre:cinema",
+        "genre:classical",
+        "technique:orchestra"
+      ]
     },
     {
       "key": "drone-ambient",
@@ -45,7 +56,12 @@
       "explanation": {
         "en": "One long, unbroken tone whose overtones slowly shift and bloom over many minutes, with no rhythm and no melody, so time seems to stretch and stand still.",
         "ru": "Один длинный непрерывный тон, обертоны которого медленно сдвигаются и раскрываются на протяжении минут, без ритма и мелодии: время словно растягивается и замирает."
-      }
+      },
+      "facets": [
+        "genre:ambient",
+        "genre:experimental",
+        "technique:synth"
+      ]
     },
     {
       "key": "space-ambient",
@@ -60,7 +76,13 @@
       "explanation": {
         "en": "Wide, calm synth ambience with slowly evolving pads and sparkling high textures that twinkle far above, so the music feels weightless, clear and endlessly open.",
         "ru": "Широкий спокойный синтезаторный эмбиент с медленно меняющимися пэдами и искрящимися высокими фактурами, мерцающими где-то вверху: музыка звучит невесомо, чисто и бесконечно открыто."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:ambient",
+        "genre:sci-fi",
+        "technique:synth"
+      ]
     },
     {
       "key": "ambient-dub",
@@ -75,7 +97,14 @@
       "explanation": {
         "en": "Chords that dissolve into long echoes over a deep, round dub bass and slow, spacious drums, so the track sways gently inside a big, smoky space.",
         "ru": "Аккорды растворяются в длинных эхо над глубоким округлым даб-басом и медленными просторными барабанами: трек мягко покачивается внутри большого дымного пространства."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:ambient",
+        "genre:club",
+        "technique:effects",
+        "technique:synth"
+      ]
     }
   ]
 }

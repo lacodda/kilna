@@ -1,6 +1,6 @@
 {
   "id": "precipitation",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "rain-steady-streaks",
@@ -11,7 +11,12 @@
       },
       "family": "precipitation",
       "description": "MOTION: steady diagonal rain streaks fall at an even natural pace across the foreground, middle and background planes, with tiny crisp splashes where drops strike dark pavement and roof edges and puddles rippling softly, while everything the rain does not touch holds still.",
-      "when": "Any rainy night picture that must breathe."
+      "when": "Any rainy night picture that must breathe.",
+      "facets": [
+        "genre:calm",
+        "technique:water",
+        "technique:weather"
+      ]
     },
     {
       "key": "downpour-sheets",
@@ -22,7 +27,12 @@
       },
       "family": "precipitation",
       "description": "MOTION: a heavy downpour moves in dense sheets that sweep across the frame every few seconds, water running off edges in thin streams, while everything solid the water does not run over holds completely still.",
-      "when": "A storm, a breakdown, a climax."
+      "when": "A storm, a breakdown, a climax.",
+      "facets": [
+        "genre:tense",
+        "technique:water",
+        "technique:weather"
+      ]
     },
     {
       "key": "snow-three-planes",
@@ -37,7 +47,12 @@
       "explanation": {
         "en": "Snow drifts down in three layers of depth, big flakes close, medium ones in the middle, fine dust far away, each at its own speed.",
         "ru": "Снег медленно падает тремя слоями глубины: крупные хлопья близко, средние в середине, мелкая пыль вдали, у каждого слоя своя скорость."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "genre:nature",
+        "technique:weather"
+      ]
     },
     {
       "key": "ash-embers-drift",
@@ -48,7 +63,12 @@
       },
       "family": "precipitation",
       "description": "MOTION: grey ash flakes and a few glowing orange embers drift slowly upward and sideways on warm air, flickering faintly as they rise, while everything the ash does not touch holds still.",
-      "when": "After a fire, a war, an ending."
+      "when": "After a fire, a war, an ending.",
+      "facets": [
+        "genre:dark",
+        "technique:light",
+        "technique:weather"
+      ]
     }
   ]
 }

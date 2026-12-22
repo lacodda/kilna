@@ -1,6 +1,6 @@
 {
   "id": "print-filters",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "cross-process-grade",
@@ -23,6 +23,11 @@
       },
       "provides": [
         "color:vivid"
+      ],
+      "facets": [
+        "era:1990s",
+        "genre:fashion",
+        "technique:film"
       ]
     },
     {
@@ -43,7 +48,12 @@
       "explanation": {
         "en": "Tints a black-and-white picture in warm brown with creamy aged highlights, like an old toned print.",
         "ru": "Окрашивает чёрно-белый кадр в тёплый коричневый с кремовыми состаренными светами, как старый тонированный отпечаток."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:nostalgic",
+        "technique:photo"
+      ]
     },
     {
       "key": "cyanotype",
@@ -63,7 +73,13 @@
       "explanation": {
         "en": "Reduces everything to deep blue on pale paper white, like a classic blueprint-style photographic print with soft chalky contrast.",
         "ru": "Сводит всё к глубокому синему на бледно-белой бумаге, как классический синий фотоотпечаток с мягким меловым контрастом."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:scientific",
+        "technique:photo",
+        "technique:print"
+      ]
     },
     {
       "key": "riso-duotone",
@@ -83,7 +99,12 @@
       "explanation": {
         "en": "Limits the picture to two flat inks, pink and blue, with grainy texture and slightly shifted layers like a hand-printed poster.",
         "ru": "Ограничивает кадр двумя плоскими красками, розовой и синей, с зернистой текстурой и слегка сдвинутыми слоями, как на печатном плакате."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:editorial",
+        "technique:print"
+      ]
     }
   ]
 }

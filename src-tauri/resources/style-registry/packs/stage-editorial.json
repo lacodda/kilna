@@ -1,6 +1,6 @@
 {
   "id": "stage-editorial",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "noir-trench",
@@ -20,6 +20,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1940s",
+        "genre:noir",
+        "technique:fabric"
       ]
     },
     {
@@ -40,6 +45,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1980s",
+        "genre:fashion",
+        "technique:fabric"
       ]
     },
     {
@@ -60,6 +70,12 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1970s",
+        "genre:music",
+        "technique:fabric",
+        "technique:ornament"
       ]
     },
     {
@@ -80,6 +96,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1950s",
+        "genre:rock",
+        "technique:fabric"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "id": "editorial-surfaces",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "bg-graph-paper",
@@ -19,7 +19,11 @@
       "explanation": {
         "en": "Pale graph paper with a fine printed pale green grid, even from edge to edge, with a matte paper tooth.",
         "ru": "Светлая миллиметровая бумага с тонкой печатной бледно-зелёной сеткой, ровная от края до края, матовая фактура бумаги."
-      }
+      },
+      "facets": [
+        "genre:scientific",
+        "technique:paper"
+      ]
     },
     {
       "key": "bg-blueprint",
@@ -38,7 +42,13 @@
       "explanation": {
         "en": "Deep cyanotype blue blueprint paper with a faint white grid of thin lines and slightly uneven chalky coverage.",
         "ru": "Глубокая синяя бумага чертежа цвета цианотипии с бледной сеткой из тонких белых линий и слегка неровной меловой заливкой."
-      }
+      },
+      "facets": [
+        "era:1900s",
+        "genre:scientific",
+        "technique:drawing",
+        "technique:paper"
+      ]
     },
     {
       "key": "bg-ledger",
@@ -58,7 +68,12 @@
       "explanation": {
         "en": "Cream ledger paper ruled with pale blue lines and one red vertical margin rule, matte and faintly aged.",
         "ru": "Кремовая бухгалтерская бумага в бледно-голубую линейку с одной красной вертикальной линией поля, матовая и слегка состаренная."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:documentary",
+        "technique:paper"
+      ]
     },
     {
       "key": "bg-coated-gloss",
@@ -76,7 +91,13 @@
       "explanation": {
         "en": "Smooth bright white coated magazine paper with a soft reflected sheen rolling across it in one broad highlight.",
         "ru": "Гладкая ярко-белая мелованная журнальная бумага с мягким отражённым блеском, который одним широким бликом скользит по поверхности."
-      }
+      },
+      "facets": [
+        "genre:editorial",
+        "genre:fashion",
+        "technique:paper",
+        "technique:print"
+      ]
     },
     {
       "key": "bg-tracing-paper",
@@ -94,7 +115,12 @@
       "explanation": {
         "en": "Translucent milky tracing paper with faint fibres, gentle cloudy shifts in opacity and softly crinkled edges.",
         "ru": "Полупрозрачная молочная калька с едва заметными волокнами, мягкими облачными переходами плотности и слегка смятыми краями."
-      }
+      },
+      "facets": [
+        "genre:editorial",
+        "technique:drawing",
+        "technique:paper"
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "editorial-inks",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "accent-risograph-fluo-pink",
@@ -18,7 +18,13 @@
       "explanation": {
         "en": "Fluorescent pink print ink in a tactile risograph look, applied only to small seals, rims and key details.",
         "ru": "Флуоресцентно-розовая печатная краска с фактурой ризографа - только мелкие печати, кромки и ключевые детали."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:editorial",
+        "technique:ink",
+        "technique:print"
+      ]
     },
     {
       "key": "accent-risograph-blue",
@@ -36,7 +42,13 @@
       "explanation": {
         "en": "Grainy medium-blue soy ink, used only for small highlights, light rims and key details.",
         "ru": "Зернистая синяя соевая краска ризографа - только в мелких акцентах, кромках и ключевых деталях."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:editorial",
+        "technique:ink",
+        "technique:print"
+      ]
     },
     {
       "key": "accent-stamp-red",
@@ -54,7 +66,12 @@
       "explanation": {
         "en": "Stamp-pad red with an uneven rubber impression, kept to small marks, rims and key details.",
         "ru": "Штемпельный красный с неровным оттиском резины - только мелкие знаки, кромки и ключевые детали."
-      }
+      },
+      "facets": [
+        "genre:documentary",
+        "technique:ink",
+        "technique:print"
+      ]
     },
     {
       "key": "accent-highlighter-yellow",
@@ -72,7 +89,12 @@
       "explanation": {
         "en": "Translucent fluorescent marker yellow, used only for small highlights, light rims and key details.",
         "ru": "Полупрозрачный флуоресцентный жёлтый маркер - только мелкие выделения, кромки и ключевые детали."
-      }
+      },
+      "facets": [
+        "genre:everyday",
+        "technique:ink",
+        "technique:pen"
+      ]
     },
     {
       "key": "accent-fountain-indigo",
@@ -90,7 +112,12 @@
       "explanation": {
         "en": "Pooled fountain-pen indigo ink appears only as small highlights, light rims and key details.",
         "ru": "Чернильный индиго пера с лёгкими натёками - только мелкие акценты, кромки и ключевые детали."
-      }
+      },
+      "facets": [
+        "genre:romance",
+        "technique:ink",
+        "technique:pen"
+      ]
     },
     {
       "key": "accent-letterpress-vermilion",
@@ -108,7 +135,12 @@
       "explanation": {
         "en": "Vermilion letterpress ink pressed into the paper, used only for small highlights, rims and key details.",
         "ru": "Киноварь типографской краски, вдавленная в бумагу - только мелкие акценты, кромки и ключевые детали."
-      }
+      },
+      "facets": [
+        "genre:luxury",
+        "technique:ink",
+        "technique:print"
+      ]
     }
   ]
 }

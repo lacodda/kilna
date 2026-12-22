@@ -1,6 +1,6 @@
 {
   "id": "cinematic-pov",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "first-person-view",
@@ -20,7 +20,11 @@
       "explanation": {
         "en": "Makes the camera the viewer's own eyes at standing height, looking ahead with a natural 35mm view and no body in sight, so you step into the scene.",
         "ru": "Камера становится глазами зрителя на высоте роста: естественный взгляд вперёд на 35 мм, тела в кадре нет. Создаётся ощущение, что вы сами идёте внутри сцены."
-      }
+      },
+      "facets": [
+        "genre:action",
+        "technique:camera"
+      ]
     },
     {
       "key": "security-camera",
@@ -40,7 +44,12 @@
       "explanation": {
         "en": "Mounts the camera in a high corner looking down through a wide lens, with a static, slightly bent view of the whole room. Cold and watchful.",
         "ru": "Камера закреплена под потолком в углу и смотрит вниз через широкий объектив: неподвижный, чуть выгнутый обзор всей комнаты. Холодно и с ощущением слежки."
-      }
+      },
+      "facets": [
+        "genre:documentary",
+        "genre:tense",
+        "technique:camera"
+      ]
     },
     {
       "key": "passenger-seat",
@@ -60,7 +69,12 @@
       "explanation": {
         "en": "Places the camera in a car at seated height, looking out through the side window or across the cabin, with the world sliding past beyond the glass.",
         "ru": "Камера внутри машины на высоте сидящего человека, смотрит в боковое окно или через салон, а мир за стеклом проплывает мимо. Дорожное, задумчивое настроение."
-      }
+      },
+      "facets": [
+        "genre:cinema",
+        "genre:travel",
+        "technique:camera"
+      ]
     },
     {
       "key": "drone-height",
@@ -80,7 +94,12 @@
       "explanation": {
         "en": "Lifts the camera about sixty metres up at a steep oblique angle, so the land below reads like a map of shapes and lines. Expansive and detached.",
         "ru": "Камера поднята метров на шестьдесят и смотрит вниз под крутым углом: земля внизу читается как карта из форм и линий. Просторно и отстранённо."
-      }
+      },
+      "facets": [
+        "genre:nature",
+        "genre:travel",
+        "technique:camera"
+      ]
     }
   ]
 }

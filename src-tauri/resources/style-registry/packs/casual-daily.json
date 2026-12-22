@@ -1,6 +1,6 @@
 {
   "id": "casual-daily",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "linen-summer-shirt",
@@ -24,6 +24,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "genre:calm",
+        "genre:everyday",
+        "technique:fabric"
       ]
     },
     {
@@ -48,6 +53,12 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "genre:bright",
+        "genre:everyday",
+        "technique:fabric",
+        "technique:weather"
       ]
     },
     {
@@ -72,6 +83,12 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1980s",
+        "genre:everyday",
+        "genre:street",
+        "technique:fabric"
       ]
     },
     {
@@ -96,6 +113,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1990s",
+        "genre:everyday",
+        "technique:fabric"
       ]
     },
     {
@@ -120,6 +142,12 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1990s",
+        "genre:everyday",
+        "genre:street",
+        "technique:fabric"
       ]
     }
   ]

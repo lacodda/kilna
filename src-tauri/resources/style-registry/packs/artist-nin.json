@@ -1,6 +1,6 @@
 {
   "id": "artist-nin",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "industrial-rock",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "Distorted guitars and thumping programmed drums mixed with harsh synths, noise and metallic textures - the sound is dense, abrasive and mechanical, with a cold, hard-edged power.",
         "ru": "Перегруженные гитары и бухающие программные барабаны, смешанные с резкими синтезаторами, шумом и металлическими фактурами - звук плотный, шершавый и механический, с холодной жёсткой силой."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:industrial",
+        "genre:rock",
+        "technique:guitar",
+        "technique:synth"
+      ]
     },
     {
       "key": "mechanical-distorted-drum-loops",
@@ -30,7 +37,13 @@
       "explanation": {
         "en": "Repeating electronic drum patterns, crushed and overdriven until they buzz, with rigid timing and no human swing - they pound like a machine in a factory.",
         "ru": "Повторяющиеся электронные барабанные рисунки, сплющенные и перегруженные до жужжания, с жёстким таймингом и без живого свинга - бьют, как станок на заводе."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:industrial",
+        "technique:drum-machine",
+        "technique:effects"
+      ]
     },
     {
       "key": "abrasive-noise-layers-and-crushed-synths",
@@ -45,7 +58,13 @@
       "explanation": {
         "en": "Layers of harsh static, buzzing feedback and bit-crushed, degraded synth tones sitting under the song - they rasp and grind, creating a constant uneasy friction.",
         "ru": "Слои жёсткого статического шума, жужжащей обратной связи и деградировавших синтезаторных тонов с понижением разрядности под песней - скрежещут и трутся, создавая постоянное тревожное трение."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:industrial",
+        "technique:glitch",
+        "technique:synth"
+      ]
     },
     {
       "key": "whispered-verses-exploding-into-a-shout",
@@ -60,7 +79,13 @@
       "explanation": {
         "en": "Verses sung in a close, hushed whisper that suddenly burst into a loud, raw shout in the chorus - the jump from private to violent is sharp and startling.",
         "ru": "Куплеты, спетые близким приглушённым шёпотом, которые внезапно взрываются громким сырым криком в припеве - скачок от личного к яростному резкий и ошарашивающий."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:rock",
+        "genre:tense",
+        "technique:voice"
+      ]
     },
     {
       "key": "sudden-cut-to-a-quiet-piano-coda",
@@ -75,7 +100,13 @@
       "explanation": {
         "en": "The loud band stops mid-flow and leaves a soft, bare piano playing alone to close the song - the abrupt silence and fragile tone feel like the aftermath of a crash.",
         "ru": "Громкая группа обрывается на полном ходу, и песню завершает одно мягкое голое фортепиано - резкая тишина и хрупкий тон похожи на последствия аварии."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:dark",
+        "technique:arrangement",
+        "technique:keys"
+      ]
     }
   ]
 }

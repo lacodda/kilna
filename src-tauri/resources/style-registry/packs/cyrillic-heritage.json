@@ -1,6 +1,6 @@
 {
   "id": "cyrillic-heritage",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "soviet-scifi-masthead",
@@ -22,6 +22,13 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "era:1960s",
+        "genre:sci-fi",
+        "technique:print",
+        "technique:type",
+        "script:cyrillic"
       ]
     },
     {
@@ -44,6 +51,13 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "era:1970s",
+        "genre:everyday",
+        "technique:print",
+        "technique:type",
+        "script:cyrillic"
       ]
     },
     {
@@ -66,6 +80,13 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "era:1920s",
+        "genre:propaganda",
+        "technique:stencil",
+        "technique:type",
+        "script:cyrillic"
       ]
     },
     {
@@ -88,6 +109,13 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "era:1960s",
+        "genre:city",
+        "technique:light",
+        "technique:type",
+        "script:cyrillic"
       ]
     },
     {
@@ -110,6 +138,13 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "era:1900s",
+        "genre:luxury",
+        "technique:drawing",
+        "technique:type",
+        "script:cyrillic"
       ]
     }
   ]

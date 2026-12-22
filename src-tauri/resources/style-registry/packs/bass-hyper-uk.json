@@ -1,6 +1,6 @@
 {
   "id": "bass-hyper-uk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "uk-garage",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "Skipping, swung two-step drums with chopped, pitched-up vocal snippets over a warm, rounded sub bass, giving a light, nocturnal and quietly danceable bounce.",
         "ru": "Подскакивающие свинговые двухшаговые барабаны с рублеными поднятыми по высоте вокальными обрывками поверх тёплого округлого саб-баса: лёгкий ночной ритм, под который тихо танцуется."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:club",
+        "genre:electronic",
+        "technique:sampling"
+      ]
     },
     {
       "key": "deep-dubstep",
@@ -30,7 +37,13 @@
       "explanation": {
         "en": "Sparse half-step drums at about 140 BPM leave room for a slow, wobbling sub bass and dub-style echo, so the sound is dark, heavy and wide open.",
         "ru": "Разреженные халфстеп-барабаны около 140 BPM оставляют место медленному качающемуся саб-басу и даб-эхо: звучание тёмное, тяжёлое и широко открытое."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "genre:club",
+        "genre:electronic",
+        "technique:bass"
+      ]
     },
     {
       "key": "grime",
@@ -45,7 +58,15 @@
       "explanation": {
         "en": "Icy square-wave synth lines at about 140 BPM over a sparse, hard-hitting beat with plenty of gaps, leaving space for a fast, rhythmic and confrontational voice.",
         "ru": "Ледяные синтезаторные линии с прямоугольной волной около 140 BPM поверх скупого жёсткого бита с множеством пауз: остаётся место быстрому ритмичному и напористому голосу."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "genre:club",
+        "genre:electronic",
+        "genre:hip-hop",
+        "technique:synth",
+        "technique:voice"
+      ]
     },
     {
       "key": "hyperpop",
@@ -60,7 +81,16 @@
       "explanation": {
         "en": "Pop pushed to the limit: glossy, pitch-shifted vocals, blown-out 808 bass, piles of bright synths and sudden glitches, so everything sounds loud, artificial and thrilling.",
         "ru": "Поп, доведённый до предела: глянцевые вокалы со сдвигом высоты, перегруженный бас 808, груды ярких синтезаторов и внезапные глитчи: всё звучит громко, искусственно и захватывающе."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "era:2020s",
+        "genre:club",
+        "genre:electronic",
+        "genre:pop",
+        "technique:effects",
+        "technique:synth"
+      ]
     },
     {
       "key": "uk-bass",
@@ -75,7 +105,14 @@
       "explanation": {
         "en": "Busy rolling percussion under a wobbling, rubbery mid bass, with short chopped vocal hooks that repeat, so the track feels fluid, bouncy and made for the club.",
         "ru": "Суетливая катящаяся перкуссия под качающимся резиновым средним басом и короткими рублеными вокальными хуками, которые повторяются: трек звучит текуче, упруго и создан для клуба."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:club",
+        "genre:electronic",
+        "technique:bass",
+        "technique:sampling"
+      ]
     }
   ]
 }

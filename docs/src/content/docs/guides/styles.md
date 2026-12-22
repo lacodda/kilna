@@ -97,6 +97,25 @@ The channel's own - its mark, signature details, captions and palette - is
 not a style: it lives on the **Channel** card of the
 [canon](/kilna/guides/the-canon/).
 
+## What a style is found by
+
+A family is one drawer; a style is usually many things at once. Since v1.5
+each carries **facets** - its **era**, from antiquity to the 2020s, its
+**genre**, which takes in the mood, its **technique**, and for a lettering
+its **script**: whether it holds in Cyrillic or in Latin letters only. The
+box **Narrow by facets** above the dictionary takes any of them, and the
+**packs** its styles came in beside them. Several values of one axis widen -
+*1970s* and *1980s* - and another axis narrows: *1980s* and *Club* and *Holds
+in Cyrillic*.
+
+Every style of the starter set and of the packs comes with its facets, and
+yours are given in the open style, under **Facets**, picked from the same
+list. The list is closed: a word typed a little apart from its neighbour
+would find nothing. A style of the set whose words you changed was given the
+set's facets once, and what you tag it with after that is yours. A pack you
+installed earlier brings its facets with its next update. Facets are for
+finding: none of them goes into a prompt.
+
 ## The starter set
 
 A new workspace does not open on an empty dictionary. Studio ships three
@@ -224,7 +243,7 @@ pack's file, `title` and `description` in every language, `half`,
 the starter set (`key`, `type`, `label`, `family`, `description` - in
 English, naming no artist - `when`, `explanation`, `colours`, `sample`), with
 an optional `preview_webp`, what a style `needs`, `provides` and
-`conflicts` with, and the `framing` a frame holds. A pack whose file does not match its digest is refused.
+`conflicts` with, its `facets`, and the `framing` a frame holds. A pack whose file does not match its digest is refused.
 
 Since v0.137 the snapshot holds thirty packs: black and white, a photo studio,
 Soviet print, cinematic light, the city at night, film stocks, stage looks,

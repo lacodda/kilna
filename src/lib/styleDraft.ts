@@ -7,6 +7,7 @@ import type {
   StyleBrickStatus,
 } from '@/lib/api/types'
 import { firstProblem, normalTags } from '@/lib/contractTags'
+import { orderedFacets } from '@/lib/facets'
 import { HEX, styleName } from '@/lib/styleBrick'
 
 /*
@@ -79,6 +80,8 @@ export interface StyleForm {
   /** What it needs, gives and cannot sit beside (v0.175): set by hand
    *  here, where until now only a pack or the assistant could. */
   contract: ContractForm
+  /** What it is found by (v1.5): facets of the vocabulary. */
+  facets: string[]
 }
 
 type Field = Exclude<keyof StyleForm, 'explanationStored'>
@@ -95,6 +98,7 @@ const FIELDS: readonly Field[] = [
   'colours',
   'explanation',
   'contract',
+  'facets',
 ]
 
 /** The language the window shows, as a label's key. */
@@ -154,6 +158,7 @@ export function formOf(brick: StyleBrick): StyleForm {
       provides: [...(brick.contract?.provides ?? [])],
       conflicts: [...(brick.contract?.conflicts ?? [])],
     },
+    facets: [...(brick.facets ?? [])],
     // `status` is a plain `string` on the backend (ADR 0003); the editor only
     // ever writes one of the three this form knows, so a stored brick is
     // always one of them in practice.
@@ -188,6 +193,8 @@ function meaning(form: StyleForm, field: Field): string | null {
       return colourList(form.colours).join(' ') || null
     case 'contract':
       return JSON.stringify(CONTRACT_LISTS.map((list) => normalTags(form.contract[list])))
+    case 'facets':
+      return orderedFacets(form.facets).join(' ') || null
     default:
       return form[field]
   }
@@ -277,6 +284,9 @@ export function patchOf(
           conflicts: normalTags(form.contract.conflicts),
         }
         break
+      case 'facets':
+        patch.facets = orderedFacets(form.facets)
+        break
     }
   }
   return any ? patch : null
@@ -353,6 +363,7 @@ export function newStyleOf(brick: StyleBrick, patch: StyleBrickPatch): NewStyleB
     sample: patch.sample ?? undefined,
     explanation: patch.explanation ?? undefined,
     contract: patch.contract ?? undefined,
+    facets: patch.facets ?? undefined,
   }
 }
 

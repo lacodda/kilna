@@ -26,7 +26,11 @@ pub(super) fn styles_told() -> Told {
          explanation, in any language). Without any of them: each type with its branch and \
          how many bricks it has. The bricks come a page at a time (`bricks`, with `total`, \
          `limit`, `offset`, `has_more`); `summary` leaves the phrases and explanations \
-         out; `brick` reads one whole by its id.",
+         out; `brick` reads one whole by its id. Every shipped style has its `facets`, \
+         `axis:value` tags of its `era`, its `genre`, its `technique` and, for a lettering, \
+         the `script` it holds in (`script:cyrillic` takes Russian words, `script:latin` does \
+         not): `facets` narrows by them - any of the values named on an axis, and every axis \
+         named - and the answer with no arguments lists the vocabulary.",
         json!({
             "brick": text_arg("One brick, by its id: read whole"),
             "limit": limit_arg(100),
@@ -35,6 +39,11 @@ pub(super) fn styles_told() -> Told {
             "branch": text_arg("`picture`, `motion` or a composition key"),
             "type": text_arg("A style type key, as `workspace` lists them"),
             "composition": text_arg("A composition key, as `workspace` lists them"),
+            "facets": {
+                "type": "array",
+                "description": "Facets to narrow by, `axis:value` each: any of one axis, all of the axes named",
+                "items": { "type": "string" }
+            },
             "query": text_arg("A case-insensitive substring of the name, the phrase or the explanation"),
         }),
         &[],
@@ -73,6 +82,17 @@ fn read_styles(
     let query = arg(args, "query").map(str::to_lowercase);
     let branch = arg(args, "branch");
     let brick = arg(args, "brick");
+    let facets: Vec<String> = args
+        .get("facets")
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default();
+    let facets = crate::style_facet::checked(&facets)?;
     if let Some(named) = brick
         && !all.iter().any(|b| b.id == named)
     {
@@ -83,6 +103,7 @@ fn read_styles(
         && query.is_none()
         && branch.is_none()
         && brick.is_none()
+        && facets.is_empty()
     {
         let types: Vec<Value> = config
             .style_types
@@ -96,7 +117,11 @@ fn read_styles(
                 })
             })
             .collect();
-        return compact(&json!({ "types": types, "compose": config.compose }));
+        let axes: Map<String, Value> = crate::style_facet::AXES
+            .iter()
+            .map(|(axis, values)| ((*axis).to_owned(), json!(values)))
+            .collect();
+        return compact(&json!({ "types": types, "compose": config.compose, "facets": axes }));
     }
     let house = crate::phrase::house(conn, profile_id)?;
     let mut rows: Vec<&crate::style_brick::StyleBrick> = all
@@ -104,6 +129,7 @@ fn read_styles(
         .filter(|b| brick.is_none_or(|id| b.id == id))
         .filter(|b| type_key.is_none_or(|key| b.type_key == key))
         .filter(|b| branch.is_none_or(|branch| config.branch_of(&b.type_key) == branch))
+        .filter(|b| crate::style_facet::answers(&b.facets, &facets))
         .filter(|b| composition.is_none_or(|c| c.types().any(|key| key == b.type_key)))
         .filter(|b| {
             query.as_ref().is_none_or(|q| {
@@ -142,6 +168,7 @@ fn read_styles(
             json!({
                 "id": b.id, "type": b.type_key, "name": b.name, "family": b.family,
                 "phrase": b.description, "explanation": b.explanation, "when": b.when_to_use,
+                "facets": b.facets,
                 "house": house.contains(&b.id), "origin": b.origin, "status": b.status,
                 "favorite": b.favorite, "branch": config.branch_of(&b.type_key),
             })
@@ -217,12 +244,14 @@ pub(super) fn propose_style_told() -> Told {
          `crop:min:bust` - crops run detail < head < bust < waist < full - `scenery:yes`, \
          `title:present`), `provides` (`color:mono`, `camera:moving`) and `conflicts` \
          (`camera:static`, `color:vivid`). A brick whose contract a picture does not meet is \
-         left out of that picture's prompt and said, never erased. It waits in the chat on \
+         left out of that picture's prompt and said, never erased. `facets` is what the style \
+         is found by: `axis:value` tags of the vocabulary `styles` lists with no arguments - \
+         give a new style its era, its genre and its technique, and a lettering its script. It waits in the chat on \
          `work` when one is named, or in the chat named after you.",
         json!({
             "styles": {
                 "type": "array",
-                "description": "The styles: {id?, type?, name?, description?, family?, when?, explanation?, colours?, sample?, contract?}",
+                "description": "The styles: {id?, type?, name?, description?, family?, when?, explanation?, colours?, sample?, contract?, facets?}",
                 "items": {}
             },
             "work": text_arg("The work they are for, by id or exact title; optional"),

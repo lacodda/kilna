@@ -14,6 +14,7 @@ export interface BrickWords {
   needs: string
   provides: string
   conflicts: string
+  facets: string
 }
 
 const WORD_FIELDS = [
@@ -25,6 +26,7 @@ const WORD_FIELDS = [
   'needs',
   'provides',
   'conflicts',
+  'facets',
 ] as const satisfies readonly (keyof BrickWords)[]
 
 type WordField = (typeof WORD_FIELDS)[number]
@@ -50,6 +52,7 @@ export function wordsOfBrick(brick: StyleBrick, say: Say): BrickWords {
     explanation: say(brick.explanation),
     colours: listed(brick.colours),
     ...contractWords(brick.contract),
+    facets: listed(brick.facets),
   }
 }
 
@@ -62,6 +65,7 @@ export function wordsOfShipped(shipped: ShippedStyle, say: Say): BrickWords {
     explanation: say(shipped.explanation),
     colours: listed(shipped.colours),
     ...contractWords(shipped.contract),
+    facets: listed(shipped.facets),
   }
 }
 
@@ -76,6 +80,7 @@ export function wordsOfPackBrick(brick: PackBrick, say: Say): BrickWords {
     needs: listed(brick.needs),
     provides: listed(brick.provides),
     conflicts: listed(brick.conflicts),
+    facets: listed(brick.facets),
   }
 }
 

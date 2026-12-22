@@ -1,6 +1,6 @@
 {
   "id": "interiors-intimate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "rainy-window-bedroom",
@@ -23,6 +23,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:interior",
+        "genre:melancholic",
+        "technique:natural-light"
       ]
     },
     {
@@ -46,6 +51,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:calm",
+        "genre:interior",
+        "technique:natural-light"
       ]
     },
     {
@@ -69,6 +79,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:interior",
+        "genre:noir",
+        "technique:practical-light"
       ]
     },
     {
@@ -92,6 +107,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:everyday",
+        "genre:interior",
+        "technique:practical-light"
       ]
     },
     {
@@ -115,6 +135,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:everyday",
+        "genre:interior",
+        "technique:practical-light"
       ]
     }
   ]

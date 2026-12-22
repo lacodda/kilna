@@ -1,6 +1,6 @@
 {
   "id": "soviet-retro-press",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "tnm-scifi-mag",
@@ -17,6 +17,12 @@
         "#2F4F8F",
         "#C2432E",
         "#4F6B5E"
+      ],
+      "facets": [
+        "era:1960s",
+        "genre:editorial",
+        "genre:sci-fi",
+        "technique:print"
       ]
     },
     {
@@ -37,7 +43,12 @@
       "explanation": {
         "en": "A Soviet record-sleeve print: flat two or three screen-printed colours, bold simple shapes and slightly shifted ink on matte card.",
         "ru": "Печать как на советском конверте пластинки: два-три плоских цвета, смелые простые формы и слегка сдвинутая краска на матовом картоне."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:music",
+        "technique:print"
+      ]
     },
     {
       "key": "thaw-linocut-book",
@@ -57,7 +68,12 @@
       "explanation": {
         "en": "A 1960s linocut in two colours: carved black lines, one warm flat colour and paper texture showing through.",
         "ru": "Линогравюра шестидесятых в два цвета: резные чёрные линии, один тёплый плоский цвет и проступающая фактура бумаги."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "genre:editorial",
+        "technique:print"
+      ]
     },
     {
       "key": "soviet-diafilm-frame",
@@ -77,7 +93,13 @@
       "explanation": {
         "en": "A Soviet children's filmstrip frame: soft gouache, gentle faded colours, slightly soft focus and a rounded projected frame.",
         "ru": "Кадр советского детского диафильма: мягкая гуашь, нежные выцветшие цвета, слегка мягкий фокус и скруглённая рамка кадра."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "genre:children",
+        "technique:drawing",
+        "technique:film"
+      ]
     },
     {
       "key": "nii-modernist-etching",
@@ -100,7 +122,12 @@
       "explanation": {
         "en": "A technical copper etching: fine cross-hatched lines, precise forms and crisp black ink on warm paper, no colour.",
         "ru": "Техническая офортная гравюра: тонкая перекрёстная штриховка, точные формы и чёткая чёрная краска на тёплой бумаге, без цвета."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "genre:scientific",
+        "technique:print"
+      ]
     },
     {
       "key": "tourism-badge-80s",
@@ -121,7 +148,12 @@
       "explanation": {
         "en": "A 1980s Soviet souvenir enamel badge: glossy colour fields inside thin gold outlines with stamped metal relief.",
         "ru": "Советский сувенирный значок восьмидесятых: глянцевые цветные эмалевые поля в тонких золотых контурах и штампованный рельеф."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:travel",
+        "technique:metalwork"
+      ]
     }
   ]
 }

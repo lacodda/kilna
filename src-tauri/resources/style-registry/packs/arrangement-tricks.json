@@ -1,6 +1,6 @@
 {
   "id": "arrangement-tricks",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "strings-last-chorus",
@@ -15,7 +15,12 @@
       "explanation": {
         "en": "The strings stay silent until the final chorus, then sweep in and lift the melody, so the ending feels bigger and more emotional than everything before it.",
         "ru": "Струнные молчат до последнего припева, а затем вступают широким потоком и поднимают мелодию, так что финал звучит крупнее и эмоциональнее всего, что было раньше."
-      }
+      },
+      "facets": [
+        "genre:pop",
+        "technique:arrangement",
+        "technique:orchestra"
+      ]
     },
     {
       "key": "bridge-one-instrument",
@@ -30,7 +35,11 @@
       "explanation": {
         "en": "In the bridge the whole band drops out and a single instrument carries the song alone, leaving a lot of space, so the return of everything afterwards hits harder.",
         "ru": "В бридже вся группа уходит, и песню ведёт один инструмент, оставляя много пространства, поэтому возвращение всего состава после него звучит сильнее."
-      }
+      },
+      "facets": [
+        "genre:minimal",
+        "technique:arrangement"
+      ]
     },
     {
       "key": "counter-melody",
@@ -45,7 +54,12 @@
       "explanation": {
         "en": "A second melody line weaves around the main tune in the final chorus, played by a guitar, keys or strings, adding richness and forward motion while the vocal stays the same.",
         "ru": "В последнем припеве вокруг основной мелодии вплетается вторая линия - гитары, клавиш или струнных - и добавляет богатства и движения, а вокал остаётся прежним."
-      }
+      },
+      "facets": [
+        "genre:classical",
+        "genre:pop",
+        "technique:arrangement"
+      ]
     },
     {
       "key": "guitar-voice-answer",
@@ -60,7 +74,13 @@
       "explanation": {
         "en": "After every sung line the guitar plays a short melodic phrase in reply, as if talking back to the singer, so the gaps between lines become part of the song.",
         "ru": "После каждой спетой строки гитара отвечает короткой мелодической фразой, как будто возражая певцу, и паузы между строками становятся частью песни."
-      }
+      },
+      "facets": [
+        "genre:rock",
+        "technique:arrangement",
+        "technique:guitar",
+        "technique:voice"
+      ]
     },
     {
       "key": "unison-riff",
@@ -75,7 +95,13 @@
       "explanation": {
         "en": "A guitar or synth riff plays exactly the same notes as the sung melody, so voice and instrument lock into one strong, memorable hook that is hard to forget.",
         "ru": "Рифф гитары или синтезатора играет те же ноты, что и спетая мелодия, и голос с инструментом смыкаются в один сильный запоминающийся хук, который трудно забыть."
-      }
+      },
+      "facets": [
+        "genre:rock",
+        "technique:arrangement",
+        "technique:bass",
+        "technique:guitar"
+      ]
     }
   ]
 }

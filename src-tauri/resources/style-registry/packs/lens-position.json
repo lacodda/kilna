@@ -1,6 +1,6 @@
 {
   "id": "lens-position",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "worms-eye",
@@ -20,7 +20,11 @@
       "explanation": {
         "en": "Puts the camera on the ground looking steeply up through a wide lens, so the scene towers and verticals lean inward. Dramatic, overwhelming scale.",
         "ru": "Камера лежит на земле и смотрит почти вертикально вверх через широкий угол: всё вытягивается ввысь, вертикали сходятся. Эффект грандиозного, подавляющего масштаба."
-      }
+      },
+      "facets": [
+        "genre:tense",
+        "technique:camera"
+      ]
     },
     {
       "key": "waist-level-camera",
@@ -40,7 +44,12 @@
       "explanation": {
         "en": "Lowers the camera to the waist with a slight upward look and a mild telephoto, so the subject stands gently tall and proportions stay natural, like an old family snapshot.",
         "ru": "Камера на уровне пояса смотрит чуть снизу вверх через мягкий телеобъектив: герой слегка возвышается, пропорции остаются естественными, как на старом домашнем снимке."
-      }
+      },
+      "facets": [
+        "era:1950s",
+        "genre:documentary",
+        "technique:camera"
+      ]
     },
     {
       "key": "side-on-profile",
@@ -60,7 +69,11 @@
       "explanation": {
         "en": "Places the camera exactly beside the subject at its own height, giving a flat, clean profile with little depth distortion. Calm, graphic and observational.",
         "ru": "Камера стоит точно сбоку на высоте героя, кадр получается плоским и чистым, как профиль, почти без искажений глубины. Спокойно, графично, со стороны."
-      }
+      },
+      "facets": [
+        "genre:portrait",
+        "technique:camera"
+      ]
     }
   ]
 }

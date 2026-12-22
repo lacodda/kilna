@@ -1,6 +1,6 @@
 {
   "id": "air-mist",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "steam-rising",
@@ -15,7 +15,11 @@
       "explanation": {
         "en": "White steam curls up slowly from a vent, a cup or the ground, thinning as it climbs, while everything else in the picture stays put.",
         "ru": "Белый пар медленно поднимается от трубы, чашки или земли, завивается и тает на высоте, а всё остальное в кадре остаётся неподвижным."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "technique:weather"
+      ]
     },
     {
       "key": "smoke-curling",
@@ -30,7 +34,11 @@
       "explanation": {
         "en": "A thin ribbon of smoke rises in a calm room, folds into soft loops and melts away, and nothing else in the picture moves.",
         "ru": "Тонкая лента дыма поднимается в неподвижном воздухе, складывается в мягкие петли и растворяется, а остальное в кадре замирает."
-      }
+      },
+      "facets": [
+        "genre:noir",
+        "technique:weather"
+      ]
     },
     {
       "key": "heat-haze",
@@ -45,7 +53,11 @@
       "explanation": {
         "en": "The air above hot ground shimmers and the distant background wavers gently, like a mirage, while the near scene stays steady.",
         "ru": "Воздух над раскалённой землёй дрожит, и дальний фон мягко колеблется, как марево, а ближний план остаётся спокойным."
-      }
+      },
+      "facets": [
+        "genre:nature",
+        "technique:weather"
+      ]
     },
     {
       "key": "sea-spray-mist",
@@ -60,7 +72,12 @@
       "explanation": {
         "en": "Fine spray and mist drift in from the surf, thicken every few seconds and thin out again, so the air by the sea feels alive.",
         "ru": "Мелкая водяная взвесь и дымка летят от прибоя, каждые несколько секунд густеют и снова редеют, и морской воздух кажется живым."
-      }
+      },
+      "facets": [
+        "genre:nature",
+        "technique:water",
+        "technique:weather"
+      ]
     }
   ]
 }

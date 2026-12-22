@@ -1,6 +1,6 @@
 {
   "id": "monochrome",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bricks": [
     {
       "key": "charcoal-chiaroscuro",
@@ -19,6 +19,11 @@
       ],
       "provides": [
         "color:mono"
+      ],
+      "facets": [
+        "era:19c",
+        "genre:dark",
+        "technique:drawing"
       ]
     },
     {
@@ -37,6 +42,11 @@
       ],
       "provides": [
         "color:mono"
+      ],
+      "facets": [
+        "era:1920s",
+        "genre:folk",
+        "technique:print"
       ]
     },
     {
@@ -60,7 +70,12 @@
       "explanation": {
         "en": "A medical X-ray look: glowing white structures on deep black, soft density layers and faint film scratches, no colour.",
         "ru": "Вид рентгеновского снимка: светящиеся белые структуры на глубоком чёрном, мягкие слои плотности и лёгкие царапины плёнки, без цвета."
-      }
+      },
+      "facets": [
+        "era:1900s",
+        "genre:scientific",
+        "technique:photo"
+      ]
     },
     {
       "key": "halftone-newsprint",
@@ -83,7 +98,12 @@
       "explanation": {
         "en": "A coarse newspaper print: round halftone dots, ink bleeding into grey paper and hard contrast, in black only.",
         "ru": "Грубая газетная печать: круглый растр, чернила впитываются в серую бумагу, жёсткий контраст, только чёрный цвет."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "genre:documentary",
+        "technique:print"
+      ]
     },
     {
       "key": "cyanotype-botanical",
@@ -106,7 +126,14 @@
       "explanation": {
         "en": "A sun print in Prussian blue: pale shapes on deep blue paper, soft exposure edges and brush-coated borders, one colour only.",
         "ru": "Солнечная печать в берлинской лазури: светлые силуэты на глубоком синем, мягкие края экспозиции и следы кисти, только синий."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:nature",
+        "genre:scientific",
+        "technique:photo",
+        "technique:print"
+      ]
     }
   ]
 }

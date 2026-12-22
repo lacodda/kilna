@@ -1,6 +1,6 @@
 {
   "id": "heavy-alt",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "post-metal",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "Slow, crushing guitar riffs that bloom into clean, atmospheric passages and back again, building across many minutes into a huge, patient and cathartic climax.",
         "ru": "Медленные сокрушительные гитарные риффы, которые раскрываются в чистые атмосферные фрагменты и снова возвращаются, нарастая многими минутами до огромной терпеливой кульминации-катарсиса."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "genre:ambient",
+        "genre:metal",
+        "technique:guitar"
+      ]
     },
     {
       "key": "sludge-doom",
@@ -30,7 +36,13 @@
       "explanation": {
         "en": "Very slow, downtuned riffs smothered in thick fuzz and dragged across heavy drums, with a ragged, howled voice, so everything sounds crushing, filthy and bleak.",
         "ru": "Очень медленные риффы в низком строе, укутанные густым фаззом, на тяжёлых барабанах, с рваным воющим голосом: всё звучит давяще, грязно и беспросветно."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:dark",
+        "genre:metal",
+        "technique:guitar"
+      ]
     },
     {
       "key": "blackgaze",
@@ -45,7 +57,13 @@
       "explanation": {
         "en": "Tremolo-picked guitars blur into a shimmering, glowing wall over blast beats, while a shrieked voice sits far back, making the noise sound both violent and radiant.",
         "ru": "Гитары с тремоло-пикингом сливаются в мерцающую светящуюся стену над бластбитом, а визжащий голос стоит далеко позади: шум звучит одновременно яростно и сияюще."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:ambient",
+        "genre:metal",
+        "technique:guitar"
+      ]
     },
     {
       "key": "stoner-rock",
@@ -60,7 +78,13 @@
       "explanation": {
         "en": "Fuzzy, groove-heavy riffs over a warm, round bass and a loose, swinging drum feel, so the music is thick and heavy but relaxed, rolling like a slow wave.",
         "ru": "Фаззовые риффы с упором на грув над тёплым округлым басом и свободным качающимся ритмом барабанов: музыка густая и тяжёлая, но расслабленная, катится как медленная волна."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:metal",
+        "genre:rock",
+        "technique:guitar"
+      ]
     },
     {
       "key": "noise-rock",
@@ -75,7 +99,14 @@
       "explanation": {
         "en": "Abrasive, scraping guitars and a pounding bass over blunt drums, with a shouted voice and bursts of feedback, so the sound is grating, tense and physically loud.",
         "ru": "Резкие скребущие гитары и бьющий бас над грубыми барабанами, выкрикиваемый голос и всплески обратной связи: звук режет слух, напряжён и физически громок."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:1990s",
+        "genre:experimental",
+        "genre:rock",
+        "technique:guitar"
+      ]
     }
   ]
 }

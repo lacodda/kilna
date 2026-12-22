@@ -73,6 +73,11 @@ pub struct StyleBrick {
     #[serde(default)]
     #[ts(optional, as = "Option<Contract>")]
     pub contract: Contract,
+    /// What it is found by (v1.5): `axis:value` tags of
+    /// [`crate::style_facet::AXES`].
+    #[serde(default)]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub facets: Vec<String>,
     /// Where it came from and whether it was changed since - see [`Origin`].
     pub origin: Origin,
     /// The fingerprint of the set entry last written into it. Bookkeeping of
@@ -133,6 +138,9 @@ pub struct Content<'a> {
     /// The frame a preset holds (v0.173), left out while there is none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub framing: Option<&'a crate::cover::Framing>,
+    /// The facets (v1.5), left out while there are none.
+    #[serde(skip_serializing_if = "<[String]>::is_empty")]
+    pub facets: &'a [String],
 }
 
 impl Content<'_> {
@@ -164,6 +172,7 @@ impl StyleBrick {
             provides: &self.contract.provides,
             conflicts: &self.contract.conflicts,
             framing: self.framing.as_ref(),
+            facets: &self.facets,
         }
     }
 }
@@ -268,7 +277,7 @@ const SELECT: &str = "SELECT b.id, b.profile_id, b.type_key, b.name, b.descripti
      b.status, b.created_at, b.updated_at, \
      (SELECT count(*) FROM asset a WHERE a.style_brick_id = b.id), \
      b.label, b.family, b.when_to_use, b.colours, b.sample, b.set_key, b.set_digest, \
-     b.explanation, b.trial_id, b.source, b.favorite, b.contract, b.framing \
+     b.explanation, b.trial_id, b.source, b.favorite, b.contract, b.framing, b.facets \
      FROM style_brick b";
 
 /// What to make a brick out of.
@@ -314,6 +323,10 @@ pub struct NewStyleBrick {
     #[serde(default)]
     #[ts(optional)]
     pub contract: Option<Contract>,
+    /// What it is found by (v1.5).
+    #[serde(default)]
+    #[ts(optional)]
+    pub facets: Option<Vec<String>>,
     /// The frame a brick of the form `framing` holds (v0.173).
     #[serde(default)]
     #[ts(optional)]
@@ -377,6 +390,8 @@ pub struct StyleBrickPatch {
     pub favorite: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub contract: Option<Contract>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facets: Option<Vec<String>>,
     /// The frame, for a brick of a type made of frames (v0.214): a pack's
     /// newer frame is given to a brick nobody changed, as its words are.
     #[serde(
@@ -501,8 +516,8 @@ pub fn create_minted(
     conn.execute(
         "INSERT INTO style_brick (id, profile_id, type_key, name, description, hint, status, created_at, updated_at,
                                   family, when_to_use, colours, sample, explanation, trial_id,
-                                  label, set_key, set_digest, source, contract, framing)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)",
+                                  label, set_key, set_digest, source, contract, framing, facets)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)",
         params![
             minted.id(),
             profile_id,
@@ -523,7 +538,8 @@ pub fn create_minted(
             new.set_digest,
             new.source,
             new.contract.as_ref().map(Contract::stored).transpose()?.flatten(),
-            new.framing.as_ref().map(serde_json::to_string).transpose()?
+            new.framing.as_ref().map(serde_json::to_string).transpose()?,
+            crate::style_facet::stored(new.facets.as_deref().unwrap_or_default())?
         ],
     )
     .map_err(|error| taken(error, &new.type_key, name))?;
@@ -710,6 +726,16 @@ pub fn update_at(
             &mut values,
             "contract",
             Box::new(next.stored()?),
+        );
+    }
+    if let Some(next) = patch.facets {
+        set(
+            &mut assignments,
+            &mut values,
+            "facets",
+            // An empty list is said, and not left out: facets their owner
+            // took off are not given back by the next start.
+            Box::new(serde_json::to_string(&next)?),
         );
     }
     if let Some(next) = patch.name {
@@ -901,6 +927,9 @@ fn read(row: &rusqlite::Row<'_>) -> rusqlite::Result<StyleBrick> {
         framing: row
             .get::<_, Option<String>>(22)?
             .and_then(|text| serde_json::from_str(&text).ok()),
+        facets: json(23)?
+            .and_then(|value| serde_json::from_value(value).ok())
+            .unwrap_or_default(),
     };
     brick.origin = match (&brick.set_key, &brick.set_digest) {
         (Some(_), Some(digest)) if *digest == brick.content().digest() => Origin::Set,

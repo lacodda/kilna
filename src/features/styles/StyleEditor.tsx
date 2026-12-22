@@ -40,6 +40,7 @@ import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
 import { BrickDiff } from '@/features/styles/BrickDiff'
 import { ColoursField } from '@/features/styles/ColoursField'
 import { ContractField } from '@/features/styles/ContractField'
+import { FacetBox } from '@/features/styles/FacetBox'
 import { StyleReferences } from '@/features/styles/StyleReferences'
 import { useStyleDraft } from '@/features/styles/useStyleDraft'
 import { ORIGIN_TONE } from '@/features/styles/StyleBrickCard'
@@ -542,6 +543,17 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
             onChange={(event) => edit({ when_to_use: event.target.value })}
           />
         </Field>
+
+        {/* What it is found by (v1.5): the one drawer above says where it
+            lies, these every other way to reach it. */}
+        <FieldGroup label={t('styles.facets.title')} help={t('styles.facets.help')}>
+          <FacetBox
+            label={t('styles.facets.add')}
+            placeholder={t('styles.facets.add')}
+            value={form.facets}
+            onChange={(facets) => edit({ facets }, true)}
+          />
+        </FieldGroup>
 
         {/* What it needs, gives and cannot sit beside in a picture (v0.175):
             a phrase is no picture, and has none. */}

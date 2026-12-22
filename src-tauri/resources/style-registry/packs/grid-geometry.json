@@ -1,6 +1,6 @@
 {
   "id": "grid-geometry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "thirds-left",
@@ -24,7 +24,11 @@
         "crop": "waist",
         "place": "right",
         "depth": "middle"
-      }
+      },
+      "facets": [
+        "genre:editorial",
+        "technique:layout"
+      ]
     },
     {
       "key": "thirds-right-low",
@@ -48,7 +52,11 @@
         "crop": "waist",
         "place": "topLeft",
         "depth": "middle"
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "technique:layout"
+      ]
     },
     {
       "key": "small-in-the-corner",
@@ -72,7 +80,11 @@
         "crop": "full",
         "place": "topLeft",
         "depth": "middle"
-      }
+      },
+      "facets": [
+        "genre:minimal",
+        "technique:layout"
+      ]
     },
     {
       "key": "figure-up-high",
@@ -96,7 +108,11 @@
         "crop": "full",
         "place": "bottomRight",
         "depth": "middle"
-      }
+      },
+      "facets": [
+        "genre:minimal",
+        "technique:layout"
+      ]
     },
     {
       "key": "half-and-half",
@@ -120,7 +136,11 @@
         "crop": "waist",
         "place": "vertical",
         "depth": "middle"
-      }
+      },
+      "facets": [
+        "genre:editorial",
+        "technique:layout"
+      ]
     },
     {
       "key": "grid-label",
@@ -144,7 +164,12 @@
         "crop": "bust",
         "place": "bottomRight",
         "depth": "middle"
-      }
+      },
+      "facets": [
+        "era:1950s",
+        "genre:editorial",
+        "technique:layout"
+      ]
     }
   ]
 }

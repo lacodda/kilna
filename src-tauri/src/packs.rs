@@ -117,6 +117,15 @@ pub struct PackBrick {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub framing: Option<crate::cover::Framing>,
+    /// What it is found by (v1.5); a word this version does not know is left
+    /// out as the file is read.
+    #[serde(
+        default,
+        deserialize_with = "crate::style_facet::known",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub facets: Vec<String>,
 }
 
 impl PackBrick {
@@ -136,6 +145,7 @@ impl PackBrick {
             provides: &self.provides,
             conflicts: &self.conflicts,
             framing: self.framing.as_ref(),
+            facets: &self.facets,
         }
     }
 
@@ -171,6 +181,7 @@ impl PackBrick {
             colours: self.colours.clone(),
             sample: self.sample.clone(),
             contract: self.contract(),
+            facets: self.facets.clone(),
             framing: self.framing,
             newer: given.is_some_and(|given| given != digest),
             digest,
@@ -707,7 +718,24 @@ pub fn install(
         let id = brick_id(&profile.key, &entry.id, &brick.key);
         match standing(conn, &entry.id, brick)? {
             BrickStanding::Unfit => done.unfit += 1,
-            BrickStanding::Installed | BrickStanding::Changed => done.kept += 1,
+            found @ (BrickStanding::Installed | BrickStanding::Changed) => {
+                // The words are the owner's; what the style is found by comes
+                // with the pack where they said nothing of it (v1.5).
+                if found == BrickStanding::Changed
+                    && !brick.facets.is_empty()
+                    && style_brick::get(conn, &id)?.is_some_and(|own| own.facets.is_empty())
+                {
+                    crate::actions::style::update(
+                        conn,
+                        &id,
+                        StyleBrickPatch {
+                            facets: Some(brick.facets.clone()),
+                            ..StyleBrickPatch::default()
+                        },
+                    )?;
+                }
+                done.kept += 1;
+            }
             BrickStanding::Deleted if only.is_none() => done.kept += 1,
             found @ (BrickStanding::Absent | BrickStanding::Deleted) => {
                 // Asked for by hand while it waits in the trash: that very
@@ -750,6 +778,7 @@ pub fn install(
                         set_digest: Some(brick.digest()),
                         source: Some(source.clone()),
                         contract: Some(brick.contract()),
+                        facets: Some(brick.facets.clone()),
                         framing: brick.framing,
                         ..NewStyleBrick::default()
                     },
@@ -1309,7 +1338,22 @@ mod tests {
                 "{}",
                 entry.id
             );
-            for brick in manifest_of(&entry.id).bricks {
+            // Read raw as well: a facet the vocabulary does not have is left
+            // out on reading, and would be missed here otherwise (v1.5).
+            let raw: serde_json::Value = serde_json::from_slice(
+                &std::fs::read(snapshot_in_tree().join(&entry.manifest_url)).unwrap(),
+            )
+            .unwrap();
+            for (at, brick) in manifest_of(&entry.id).bricks.into_iter().enumerate() {
+                let written: Vec<String> =
+                    serde_json::from_value(raw["bricks"][at]["facets"].clone()).unwrap_or_default();
+                assert_eq!(
+                    crate::style_facet::lacking(&brick.type_key, &written),
+                    None,
+                    "{}: {}",
+                    entry.id,
+                    brick.key
+                );
                 for tag in brick
                     .needs
                     .iter()
@@ -1407,9 +1451,19 @@ mod tests {
             },
         )
         .unwrap();
+        // As a brick installed before there were facets stands.
+        conn.execute("UPDATE style_brick SET facets = NULL", [])
+            .unwrap();
         copy("newer words");
         let done = install_from(&conn, &registry(), &source, "film-photo", None).unwrap();
         assert_eq!(done.renewed, 1, "{done:?}");
+        let reworded = style_brick::get(&conn, &second).unwrap().unwrap();
+        assert_eq!(reworded.description.as_deref(), Some("my own words"));
+        assert_eq!(
+            reworded.facets,
+            manifest_of("film-photo").bricks[1].facets,
+            "found as the pack's are, in its owner's words"
+        );
         let first = brick_id(&key, "film-photo", &entry_keys()[0]);
         assert_eq!(
             style_brick::get(&conn, &first)

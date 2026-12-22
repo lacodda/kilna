@@ -1,6 +1,6 @@
 {
   "id": "subject-micro",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "blink-natural-periodic",
@@ -15,6 +15,10 @@
       "needs": [
         "subject:person",
         "crop:min:head"
+      ],
+      "facets": [
+        "genre:portrait",
+        "technique:body"
       ]
     },
     {
@@ -30,6 +34,11 @@
       "needs": [
         "subject:person",
         "crop:min:head"
+      ],
+      "facets": [
+        "genre:romance",
+        "technique:body",
+        "technique:weather"
       ]
     },
     {
@@ -45,6 +54,11 @@
       "needs": [
         "subject:person",
         "crop:min:head"
+      ],
+      "facets": [
+        "genre:calm",
+        "technique:body",
+        "technique:weather"
       ]
     },
     {
@@ -60,6 +74,12 @@
       "needs": [
         "subject:person",
         "crop:min:waist"
+      ],
+      "facets": [
+        "genre:fashion",
+        "technique:body",
+        "technique:fabric",
+        "technique:weather"
       ]
     }
   ]

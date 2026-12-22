@@ -13,6 +13,7 @@ import { blankStyle, untitledName } from '@/lib/styleDraft'
 import { useDebounced } from '@/lib/useDebounced'
 import { NEW } from '@/lib/useDraftRow'
 import { livingTypes } from '@/lib/styleBrick'
+import { answersFacets, packOf } from '@/lib/facets'
 import { MOTION, PICTURE, halfOfType, halvesOf } from '@/lib/phrases'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
@@ -27,6 +28,7 @@ import { pictureIn, readPicture } from '@/lib/pastedPicture'
 import { StyleBrickCard } from '@/features/styles/StyleBrickCard'
 import { StyleDropCard } from '@/features/styles/StyleDropCard'
 import { StyleEditor } from '@/features/styles/StyleEditor'
+import { FacetBox } from '@/features/styles/FacetBox'
 import { FromStylesDialog } from '@/features/styles/FromStylesDialog'
 import { PacksDialog } from '@/features/styles/PacksDialog'
 import { CanonMirror } from '@/features/styles/CanonMirror'
@@ -56,11 +58,13 @@ interface Narrowing {
   origin: StyleOrigin | undefined
   status: string | undefined
   favorite: boolean
+  /** What it is found by (v1.5): facets, and the packs styles came in. */
+  facets: readonly string[]
 }
 
 function narrowed(
   rows: StyleBrick[],
-  { family, origin, status, favorite }: Narrowing,
+  { family, origin, status, favorite, facets }: Narrowing,
 ): StyleBrick[] {
   return rows.filter(
     (brick) =>
@@ -68,7 +72,8 @@ function narrowed(
         (family === NO_SET ? brick.family === null : brick.family === family)) &&
       (origin === undefined || brick.origin === origin) &&
       (status === undefined || brick.status === status) &&
-      (!favorite || brick.favorite === true),
+      (!favorite || brick.favorite === true) &&
+      answersFacets(brick, facets),
   )
 }
 
@@ -107,6 +112,7 @@ export function StylesView() {
   const [origin, setOrigin] = useEntryState<StyleOrigin | undefined>('styles.origin', undefined)
   const [status, setStatus] = useEntryState<string | undefined>('styles.status', undefined)
   const [favorite, setFavorite] = useEntryState('styles.favorite', false)
+  const [facets, setFacets] = useEntryState<string[]>('styles.facets', [])
   const [text, setText] = useEntryState('styles.text', '')
   const kept = useKeptScroll('styles')
   // The list is a query; typing into it unthrottled would refetch per letter.
@@ -255,7 +261,8 @@ export function StylesView() {
     family !== undefined ||
     origin !== undefined ||
     status !== undefined ||
-    favorite
+    favorite ||
+    facets.length > 0
 
   const dictionary = (
     <Loaded
@@ -266,7 +273,7 @@ export function StylesView() {
       {(all) => {
         const rows = narrowed(
           all.filter((brick) => inHalf.has(brick.type_key)),
-          { family, origin, status, favorite },
+          { family, origin, status, favorite, facets },
         )
         return (
           // A hair of room around the grid, so a card's focus ring is not cut
@@ -422,6 +429,19 @@ export function StylesView() {
                 {t('styles.favorites')}
               </Chip>
             </ChipGroup>
+            {/* By what they are (v1.5): any of the values of an axis, every
+                axis asked - and by the pack that brought them. */}
+            <FacetBox
+              label={t('styles.facets.filter')}
+              placeholder={t('styles.facets.filterAdd')}
+              value={facets}
+              onChange={setFacets}
+              packs={packsOf(
+                (everything.data ?? []).filter((brick) => inHalf.has(brick.type_key)),
+                types,
+              )}
+              className="min-w-64 flex-1 md:max-w-xl"
+            />
             <ChipGroup
               aria-label={t('styles.originLabel')}
               value={origin === undefined ? [] : [origin]}
@@ -529,6 +549,25 @@ export function StylesView() {
       <PacksDialog open={packs} onOpenChange={setPacks} />
     </Frame>
   )
+}
+
+/**
+ * The packs the styles came in, each called what its set is: a pack files
+ * its styles under a family named after it.
+ */
+function packsOf(bricks: readonly StyleBrick[], types: readonly StyleType[]) {
+  const packs = new Map<string, string>()
+  for (const brick of bricks) {
+    const pack = packOf(brick)
+    if (pack === null || packs.has(pack)) continue
+    const family = types
+      .find((type) => type.key === brick.type_key)
+      ?.families?.find((one) => one.key === brick.family)
+    packs.set(pack, family === undefined ? pack.slice('pack:'.length) : sayLabel(family.label))
+  }
+  return [...packs]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label))
 }
 
 /**

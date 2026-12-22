@@ -1,6 +1,6 @@
 {
   "id": "telemetry-hud",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "viewfinder-brackets",
@@ -15,7 +15,12 @@
       "explanation": {
         "en": "Four thin corner brackets inside the frame like a camera viewfinder, with small monospace readouts in one corner.",
         "ru": "Четыре тонкие угловые скобки внутри кадра, как в видоискателе камеры, и мелкие моноширинные показания в одном из углов."
-      }
+      },
+      "facets": [
+        "genre:cinema",
+        "technique:camera",
+        "technique:layout"
+      ]
     },
     {
       "key": "coordinate-ticker",
@@ -30,7 +35,12 @@
       "explanation": {
         "en": "One thin line of small monospace text along the bottom edge, with coordinates and a number split by tiny tick marks.",
         "ru": "Одна тонкая строка мелкого моноширинного текста вдоль нижнего края: координаты и номер, разделённые крошечными засечками."
-      }
+      },
+      "facets": [
+        "genre:sci-fi",
+        "technique:digital",
+        "technique:layout"
+      ]
     },
     {
       "key": "scale-ruler-edge",
@@ -45,7 +55,11 @@
       "explanation": {
         "en": "A ruler of fine tick marks and tiny numerals along one edge, with a small label beside it, like a measuring scale on a plan.",
         "ru": "Мерная линейка из тонких делений с мелкими цифрами вдоль одного края и небольшая подпись рядом - как масштаб на чертеже."
-      }
+      },
+      "facets": [
+        "genre:scientific",
+        "technique:layout"
+      ]
     },
     {
       "key": "callout-leader-tags",
@@ -60,7 +74,11 @@
       "explanation": {
         "en": "Two or three small tags with thin leader lines run toward the title, like callouts on a technical drawing, with short notes inside.",
         "ru": "Две-три небольшие прямоугольные метки с тонкими линиями-выносками, ведущими к названию, как на техническом чертеже, с короткими пометками внутри."
-      }
+      },
+      "facets": [
+        "genre:scientific",
+        "technique:layout"
+      ]
     }
   ]
 }

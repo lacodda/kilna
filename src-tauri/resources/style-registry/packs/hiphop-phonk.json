@@ -1,6 +1,6 @@
 {
   "id": "hiphop-phonk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "phonk",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "A looping cowbell melody over a heavily distorted 808, with chopped, murky vocal samples and a lo-fi, hazy finish, so the sound is dark, hypnotic and swaggering.",
         "ru": "Зацикленная мелодия на ковбелле поверх сильно искажённого 808, с рублеными мутными вокальными сэмплами и лоу-фай дымкой: звучание тёмное, гипнотичное и наглое."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:dark",
+        "genre:hip-hop",
+        "technique:sampling",
+        "technique:tape"
+      ]
     },
     {
       "key": "drift-phonk",
@@ -30,7 +37,13 @@
       "explanation": {
         "en": "Fast, aggressive phonk with sharp cowbell riffs and a bass distorted into a roar, driving relentlessly forward with the feel of a speeding car.",
         "ru": "Быстрый агрессивный фонк с резкими риффами на ковбелле и басом, искажённым до рёва: он неудержимо рвётся вперёд с ощущением несущейся машины."
-      }
+      },
+      "facets": [
+        "era:2020s",
+        "genre:club",
+        "genre:hip-hop",
+        "technique:drum-machine"
+      ]
     },
     {
       "key": "boom-bap-rap",
@@ -45,7 +58,12 @@
       "explanation": {
         "en": "A dusty, sampled loop under a punchy kick and snare, with a talking rhythmic flow that keeps the words in front, giving a classic, gritty, head-nodding sound.",
         "ru": "Пыльный сэмплированный луп под бьющей бочкой и малым барабаном, с речитативной подачей, которая держит слова на переднем плане: классическое шершавое звучание, под которое кивают головой."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:hip-hop",
+        "technique:sampling"
+      ]
     },
     {
       "key": "cloud-rap",
@@ -60,7 +78,13 @@
       "explanation": {
         "en": "Soft, floating pads and a slow trap beat under a half-sung, mumbled voice that melts into the mix, so the whole track feels hazy, dreamy and weightless.",
         "ru": "Мягкие парящие пэды и медленный трэп-бит под полупропетым бормочущим голосом, растворяющимся в миксе: весь трек звучит туманно, мечтательно и невесомо."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:ambient",
+        "genre:hip-hop",
+        "technique:synth"
+      ]
     },
     {
       "key": "dark-trap",
@@ -75,7 +99,13 @@
       "explanation": {
         "en": "Ominous bell tones and cold pads over booming 808 bass and rapid, ticking hi-hats, leaving the beat sparse, heavy and quietly threatening.",
         "ru": "Зловещие колокольные тона и холодные пэды над гулким басом 808 и быстрыми тикающими хэтами: бит остаётся скупым, тяжёлым и тихо угрожающим."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:dark",
+        "genre:hip-hop",
+        "technique:drum-machine"
+      ]
     }
   ]
 }

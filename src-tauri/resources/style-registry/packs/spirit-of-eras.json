@@ -1,6 +1,6 @@
 {
   "id": "spirit-of-eras",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "late-night-jazz-club",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "A small club after midnight: brushed drums, a walking upright bass, a muted trumpet and a close, low vocal, all in a dim, smoky room sound.",
         "ru": "Маленький клуб после полуночи: щёточные барабаны, шагающий контрабас, труба с сурдиной и близкий низкий вокал - всё в тусклом, прокуренном звучании комнаты."
-      }
+      },
+      "facets": [
+        "era:1950s",
+        "genre:calm",
+        "genre:jazz",
+        "technique:live-room"
+      ]
     },
     {
       "key": "nineties-trip-hop",
@@ -30,7 +36,13 @@
       "explanation": {
         "en": "Slow, smoky beats of the nineties: a dusty breakbeat, deep bass, sweeping cinematic strings and a breathy vocal in a dark, hazy mix.",
         "ru": "Медленные дымные биты девяностых: пыльный брейкбит, глубокий бас, плывущие кинематографичные струнные и воздушный вокал в тёмном туманном миксе."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:electronic",
+        "genre:hip-hop",
+        "technique:sampling"
+      ]
     },
     {
       "key": "seventies-soul-strings",
@@ -45,7 +57,12 @@
       "explanation": {
         "en": "A warm soul record with an orchestra in the room: lush strings, a chirping wah guitar and a tight live rhythm section that grooves in a relaxed pocket.",
         "ru": "Тёплая соул-пластинка с оркестром в комнате: пышные струнные, квакающая гитара с вау-педалью и собранная живая ритм-секция, которая играет в расслабленном кармане."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:soul",
+        "technique:orchestra"
+      ]
     },
     {
       "key": "eighties-synth-pop",
@@ -60,7 +77,13 @@
       "explanation": {
         "en": "The shine of eighties synthesizers: glossy analogue pads, a punchy synth bass and large drums with gated reverb, all polished, bright and wide.",
         "ru": "Блеск синтезаторов восьмидесятых: глянцевые аналоговые пэды, ударный синтезаторный бас и большие барабаны с гейтовой реверберацией - всё отполированное, яркое и широкое."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:electronic",
+        "genre:pop",
+        "technique:synth"
+      ]
     },
     {
       "key": "sixties-garage-fuzz",
@@ -75,7 +98,12 @@
       "explanation": {
         "en": "A band in a garage with a fuzz pedal: buzzing guitar, a cheap-sounding organ, loose, energetic drums and a shouted vocal, all recorded raw and loud.",
         "ru": "Группа в гараже с фузз-педалью: жужжащая гитара, дешёвый по звуку орган, свободные энергичные барабаны и выкрикиваемый вокал - всё записано грубо и громко."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "genre:rock",
+        "technique:guitar"
+      ]
     }
   ]
 }

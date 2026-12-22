@@ -1,6 +1,6 @@
 {
   "id": "vocal-fx-filter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "telephone-filter",
@@ -15,7 +15,12 @@
       "explanation": {
         "en": "The voice is squeezed through a narrow band-pass filter, with no lows and no highs, so it sounds thin, boxy and distant, like a call from far away on an old line.",
         "ru": "Голос пропущен через узкий полосовой фильтр, без низов и без верхов, поэтому звучит тонко, коробчато и далеко, как звонок издалека по старой линии."
-      }
+      },
+      "facets": [
+        "genre:nostalgic",
+        "technique:effects",
+        "technique:voice"
+      ]
     },
     {
       "key": "vocoder-lead",
@@ -30,7 +35,14 @@
       "explanation": {
         "en": "A lead voice run through a vocoder so it turns into robotic, harmonised synth tones that still carry the words, giving a cold, futuristic and slightly playful machine character.",
         "ru": "Ведущий голос пропущен через вокодер и превращается в роботизированные гармонизированные синтезаторные тона, которые всё же несут слова, получается холодный, футуристичный и чуть игривый машинный характер."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "era:1980s",
+        "genre:electronic",
+        "technique:effects",
+        "technique:voice"
+      ]
     },
     {
       "key": "hard-autotune",
@@ -45,7 +57,15 @@
       "explanation": {
         "en": "Pitch correction set to its hardest, so each note snaps to the grid with audible stepping and a glassy, warbling edge, giving the voice a bright, artificial and emotionally exposed shine.",
         "ru": "Коррекция высоты выставлена на максимум: каждая нота щёлкает по сетке с слышимыми ступеньками и стеклянным дрожащим краем, и голос получает яркий, искусственный и эмоционально открытый блеск."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:hip-hop",
+        "genre:pop",
+        "technique:effects",
+        "technique:voice"
+      ]
     },
     {
       "key": "megaphone-vocal",
@@ -60,7 +80,12 @@
       "explanation": {
         "en": "The lead voice is squashed and distorted as if sung through a megaphone: nasal, harsh and honky in the midrange with no depth, which sounds urgent, rough and rebellious.",
         "ru": "Ведущий голос сплющен и искажён, будто поёт в мегафон: гнусавый, резкий и гудящий в середине и без глубины, что звучит срочно, грубо и бунтарски."
-      }
+      },
+      "facets": [
+        "genre:punk",
+        "technique:effects",
+        "technique:voice"
+      ]
     },
     {
       "key": "reverse-reverb-vocal",
@@ -75,7 +100,12 @@
       "explanation": {
         "en": "A vocal where the reverb is played backwards, so a soft wash swells up just before each phrase begins and then drops away, adding a ghostly, floating and slightly uneasy glow.",
         "ru": "Вокал с реверберацией, проигранной задом наперёд: мягкая волна нарастает прямо перед каждой фразой и затем исчезает, добавляя призрачное, парящее и слегка тревожное свечение."
-      }
+      },
+      "facets": [
+        "genre:horror",
+        "technique:effects",
+        "technique:voice"
+      ]
     }
   ]
 }

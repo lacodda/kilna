@@ -1,6 +1,6 @@
 {
   "id": "cinema-glass",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "anamorphic-flare",
@@ -20,7 +20,12 @@
       "explanation": {
         "en": "Wide cinema glass: tall oval bokeh and a thin cool-blue streak off bright lights, a widescreen film feel.",
         "ru": "Широкоформатная кинооптика: вытянутое боке и тонкая холодно-синяя полоса от ярких огней, ощущение широкого экрана."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:cinema",
+        "technique:lens"
+      ]
     },
     {
       "key": "vintage-soft-lens",
@@ -40,7 +45,13 @@
       "explanation": {
         "en": "An old uncoated lens: low contrast, a glow around bright spots and swirling blur at the edges for a dreamy softness.",
         "ru": "Старый объектив без просветления: низкий контраст, свечение у ярких мест и закрученное размытие по краям, мечтательная мягкость."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:cinema",
+        "genre:romance",
+        "technique:lens"
+      ]
     },
     {
       "key": "split-diopter",
@@ -60,7 +71,13 @@
       "explanation": {
         "en": "Two depths in focus at once, near on one side and far on the other, divided by a soft blurred seam.",
         "ru": "Две глубины в резкости одновременно: близкое с одной стороны и далёкое с другой, между ними мягкий размытый шов."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:cinema",
+        "genre:tense",
+        "technique:lens"
+      ]
     },
     {
       "key": "mist-filter",
@@ -80,7 +97,13 @@
       "explanation": {
         "en": "A diffusion filter: highlights glow softly, fine detail is veiled and the whole frame gets a gentle haze.",
         "ru": "Диффузионный фильтр: света мягко светятся, мелкие детали затянуты, по всему кадру лёгкая дымка."
-      }
+      },
+      "facets": [
+        "genre:cinema",
+        "genre:tender",
+        "technique:effects",
+        "technique:lens"
+      ]
     }
   ]
 }

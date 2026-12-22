@@ -1,6 +1,6 @@
 {
   "id": "sculpture-material",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "ferrofluid-mercury",
@@ -21,7 +21,13 @@
       "explanation": {
         "en": "Black glossy spikes and mirror-bright liquid metal, lit like a studio product shot, with sharp reflections and cold clean shadows.",
         "ru": "Глянцевые чёрные шипы и зеркальный жидкий металл, снятые как студийный предмет: резкие блики, холодные чистые тени."
-      }
+      },
+      "facets": [
+        "era:2020s",
+        "genre:abstract",
+        "technique:3d",
+        "technique:metalwork"
+      ]
     },
     {
       "key": "porcelain-kintsugi",
@@ -42,7 +48,13 @@
       "explanation": {
         "en": "White glazed porcelain with cracks joined by shining gold seams, soft quiet light and a calm, mended, precious feel.",
         "ru": "Белый глазурованный фарфор с трещинами, скреплёнными сияющим золотом: мягкий тихий свет и ощущение бережной починки."
-      }
+      },
+      "facets": [
+        "era:early-modern",
+        "genre:calm",
+        "genre:luxury",
+        "technique:craft"
+      ]
     },
     {
       "key": "knitted-amigurumi",
@@ -63,7 +75,13 @@
       "explanation": {
         "en": "Everything looks crocheted from yarn, with visible stitches, plump stuffed shapes, button details and soft warm light.",
         "ru": "Всё словно связано крючком из пряжи: видны петли, мягкие набитые формы, пуговицы и тёплый мягкий свет."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:children",
+        "technique:craft",
+        "technique:fabric"
+      ]
     },
     {
       "key": "origami-faceted",
@@ -84,7 +102,12 @@
       "explanation": {
         "en": "Shapes folded from paper with crisp creases and flat facets, each catching soft light, with visible paper fibre and gentle shadows.",
         "ru": "Формы сложены из бумаги: чёткие сгибы, плоские грани, заметные волокна и мягкие тени от направленного света."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:minimal",
+        "technique:paper"
+      ]
     },
     {
       "key": "architectural-maquette",
@@ -105,7 +128,13 @@
       "explanation": {
         "en": "A tiny scale model in white card and light wood, with small trees and a blurred miniature look under even soft light.",
         "ru": "Крошечный архитектурный макет из белого картона и светлого дерева, с маленькими деревьями и размытым эффектом миниатюры."
-      }
+      },
+      "facets": [
+        "era:1950s",
+        "genre:minimal",
+        "technique:craft",
+        "technique:paper"
+      ]
     },
     {
       "key": "embroidery-stitch",
@@ -126,7 +155,12 @@
       "explanation": {
         "en": "The picture appears sewn in thread on linen, with shiny satin stitches, little knots, raised texture and visible fabric weave.",
         "ru": "Картинка словно вышита нитками по льну: блестящая гладь, узелки, рельефная фактура и заметное плетение ткани."
-      }
+      },
+      "facets": [
+        "genre:folk",
+        "technique:craft",
+        "technique:fabric"
+      ]
     },
     {
       "key": "ice-resin-encased",
@@ -147,7 +181,13 @@
       "explanation": {
         "en": "Shapes sealed inside clear ice or resin, with trapped bubbles, bent refraction, frosted edges and cold blue light.",
         "ru": "Формы застыли внутри прозрачного льда или смолы: пузырьки, преломление света, заиндевевшие края и холодный голубой свет."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:calm",
+        "genre:nature",
+        "technique:material"
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "still-intimate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "knees-drawn-up",
@@ -24,6 +24,11 @@
       "needs": [
         "subject:person",
         "crop:min:waist"
+      ],
+      "facets": [
+        "genre:calm",
+        "genre:melancholic",
+        "technique:body"
       ]
     },
     {
@@ -48,6 +53,11 @@
       "needs": [
         "subject:person",
         "crop:min:waist"
+      ],
+      "facets": [
+        "genre:calm",
+        "genre:tender",
+        "technique:body"
       ]
     },
     {
@@ -72,6 +82,11 @@
       "needs": [
         "subject:person",
         "crop:min:waist"
+      ],
+      "facets": [
+        "genre:calm",
+        "genre:portrait",
+        "technique:body"
       ]
     }
   ]

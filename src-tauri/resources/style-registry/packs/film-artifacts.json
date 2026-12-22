@@ -1,6 +1,6 @@
 {
   "id": "film-artifacts",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "halation-and-grain",
@@ -20,7 +20,11 @@
       "explanation": {
         "en": "Red-orange glow around bright edges and coarse organic grain, so the picture feels shot on real film.",
         "ru": "Красно-оранжевый ореол вокруг ярких краёв и заметное органичное зерно: картинка выглядит снятой на настоящую плёнку."
-      }
+      },
+      "facets": [
+        "genre:nostalgic",
+        "technique:film"
+      ]
     },
     {
       "key": "edge-light-leak",
@@ -40,7 +44,12 @@
       "explanation": {
         "en": "A warm orange glow burns in from one edge, as if light had leaked into the camera.",
         "ru": "Тёплое оранжевое свечение врезается в кадр с одного края, как будто в камеру попал посторонний свет."
-      }
+      },
+      "facets": [
+        "genre:nostalgic",
+        "technique:film",
+        "technique:light"
+      ]
     },
     {
       "key": "dust-and-scratches",
@@ -60,7 +69,12 @@
       "explanation": {
         "en": "The wear of an old film print: dust specks, thin vertical scratches and a slight unsteady flicker.",
         "ru": "Следы старой киноплёнки: пылинки, тонкие вертикальные царапины и лёгкое неровное мерцание кадра по краям."
-      }
+      },
+      "facets": [
+        "era:1930s",
+        "genre:nostalgic",
+        "technique:film"
+      ]
     },
     {
       "key": "in-camera-double-exposure",
@@ -80,7 +94,12 @@
       "explanation": {
         "en": "Two images laid over each other on one frame, the second faintly showing through the first.",
         "ru": "Два изображения наложены на одном кадре, и второе слабо просвечивает сквозь первое, как во сне."
-      }
+      },
+      "facets": [
+        "genre:surreal",
+        "technique:film",
+        "technique:photo"
+      ]
     }
   ]
 }

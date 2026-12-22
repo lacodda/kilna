@@ -1,6 +1,6 @@
 {
   "id": "artist-bmth-lp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "nu-metal-crossover-with-electronic-layers",
@@ -15,7 +15,15 @@
       "explanation": {
         "en": "Heavy, downtuned guitars and a hard groove fused with synth layers, samples and programmed beats, with a big sung hook on top - aggressive, but built to be sung along.",
         "ru": "Тяжёлые низко строенные гитары и жёсткий грув, сплавленные с синтезаторными слоями, сэмплами и программированными ритмами, а сверху большой запоминающийся припев - агрессивно, но под подпевку."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:electronic",
+        "genre:metal",
+        "technique:guitar",
+        "technique:synth"
+      ]
     },
     {
       "key": "down-tuned-chugging-guitars",
@@ -30,7 +38,13 @@
       "explanation": {
         "en": "Thick, low-tuned electric guitars played in tight, palm-muted, rhythmic bursts - the riff works like a percussion instrument, heavy and chunky, anchoring the low end of the song.",
         "ru": "Толстые низко настроенные электрогитары, играющие плотными глушёными ритмичными очередями - рифф работает как ударный инструмент, тяжёлый и рубленый, и держит низ песни."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:metal",
+        "technique:guitar"
+      ]
     },
     {
       "key": "sung-verses-breaking-into-screamed-choruses",
@@ -45,7 +59,13 @@
       "explanation": {
         "en": "Clean, melodic verses that stay restrained and then tear into harsh screamed choruses - the contrast builds tension in the verse and lets the chorus release it as a burst.",
         "ru": "Чистые мелодичные куплеты, сдержанные, а затем срывающиеся в жёсткий крик в припевах - контраст создаёт напряжение в куплете, а припев разряжает его взрывом."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:metal",
+        "technique:voice"
+      ]
     },
     {
       "key": "electronic-breakdown-before-the-final-chorus",
@@ -60,7 +80,14 @@
       "explanation": {
         "en": "Just before the last chorus the guitars and drums fall away, leaving synths, glitches and a bare pulse - the stripped moment builds suspense so the full band returns with more impact.",
         "ru": "Перед последним припевом гитары и барабаны уходят, остаются синтезаторы, глитчи и голый пульс - обнажённый момент создаёт ожидание, и группа возвращается с большей силой."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:electronic",
+        "genre:metal",
+        "technique:arrangement"
+      ]
     },
     {
       "key": "punchy-hybrid-rock-electronic-drums",
@@ -75,7 +102,14 @@
       "explanation": {
         "en": "Acoustic drums doubled with sampled and electronic hits - a snappy live snare and kick with a tight, synthetic edge, pushed forward in the mix and slightly polished.",
         "ru": "Акустические барабаны, усиленные сэмплами и электронными ударами - хлёсткие живые малая и бочка с плотной синтетической кромкой, выдвинутые вперёд в миксе и слегка отполированные."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:rock",
+        "technique:drum-machine",
+        "technique:drums"
+      ]
     }
   ]
 }

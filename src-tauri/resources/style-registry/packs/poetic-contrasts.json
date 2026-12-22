@@ -1,6 +1,6 @@
 {
   "id": "poetic-contrasts",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "warm-against-cold",
@@ -20,7 +20,11 @@
       "explanation": {
         "en": "A warm lamp on one side and a cold blue window on the other, meeting in the middle of the face. Two temperatures, one picture.",
         "ru": "Тёплая лампа с одной стороны и холодное синее окно с другой, свет сходится на лице. Две температуры в одном кадре."
-      }
+      },
+      "facets": [
+        "genre:cinema",
+        "technique:light"
+      ]
     },
     {
       "key": "light-from-below",
@@ -40,7 +44,11 @@
       "explanation": {
         "en": "One low light shining upward. Shadows fall the wrong way, climbing over brow and nose, and the picture turns uncanny and tense.",
         "ru": "Один низкий источник светит вверх. Тени ложатся не так, как привычно, поднимаясь по лбу и носу, и кадр становится жутковатым."
-      }
+      },
+      "facets": [
+        "genre:horror",
+        "technique:light"
+      ]
     },
     {
       "key": "fire-in-the-dark",
@@ -60,7 +68,12 @@
       "explanation": {
         "en": "Flickering orange firelight on the near side, deep blue night beyond, sparks in the air and unsteady shadows that dance.",
         "ru": "Мерцающий оранжевый свет костра с ближней стороны, за ним глубокая синяя ночь, в воздухе искры, а тени пляшут."
-      }
+      },
+      "facets": [
+        "genre:dark",
+        "technique:light",
+        "technique:practical-light"
+      ]
     }
   ]
 }

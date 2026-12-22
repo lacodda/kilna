@@ -1,6 +1,6 @@
 {
   "id": "cinema-luts",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "day-for-night",
@@ -20,7 +20,13 @@
       "explanation": {
         "en": "Turns the picture into a deep blue night: underexposed, dim silvery highlights, dense shadows and muted colour, as if daytime were darkened.",
         "ru": "Превращает кадр в глубокую синюю ночь: недодержка, тусклые серебристые блики, плотные тени и приглушённые цвета, будто день затемнили."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "genre:cinema",
+        "genre:noir",
+        "technique:digital"
+      ]
     },
     {
       "key": "sickly-green",
@@ -40,7 +46,13 @@
       "explanation": {
         "en": "Washes everything in a cold, unhealthy green with drained colour and pale skin, giving the picture a sick, uneasy mood.",
         "ru": "Заливает всё холодным болезненным зелёным, выцветшим цветом и бледной кожей: кадр выглядит нездоровым и тревожным."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:cinema",
+        "genre:horror",
+        "technique:digital"
+      ]
     },
     {
       "key": "dusty-earth",
@@ -60,7 +72,13 @@
       "explanation": {
         "en": "Gives an arid, sun-baked palette of dusty ochre and brown with muted blues and a soft dry haze over the whole picture.",
         "ru": "Даёт сухую выжженную палитру пыльной охры и коричневого, приглушённые синие и мягкую сухую дымку по всему кадру."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:cinema",
+        "genre:nostalgic",
+        "technique:digital"
+      ]
     },
     {
       "key": "cold-steel",
@@ -80,7 +98,13 @@
       "explanation": {
         "en": "Pulls colour down to a grey-blue steel tone with firm contrast and cold, pale skin, for a hard and detached feel.",
         "ru": "Приглушает цвет до серо-голубой стали с жёстким контрастом и холодной бледной кожей: ощущение твёрдое и отстранённое."
-      }
+      },
+      "facets": [
+        "genre:cinema",
+        "genre:dark",
+        "genre:industrial",
+        "technique:digital"
+      ]
     }
   ]
 }

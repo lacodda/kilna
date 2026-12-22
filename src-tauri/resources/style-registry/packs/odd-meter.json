@@ -1,6 +1,6 @@
 {
   "id": "odd-meter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "seven-eight",
@@ -15,7 +15,12 @@
       "explanation": {
         "en": "A drum pattern in seven beats to the bar, grouped unevenly, so the rhythm limps and pushes forward at once, with firm kick and snare accents that keep the stride locked in.",
         "ru": "Барабанный рисунок на семь долей в такте с неровной группировкой: ритм хромает и одновременно прёт вперёд, а чёткие акценты бочки и малого барабана держат шаг."
-      }
+      },
+      "facets": [
+        "genre:experimental",
+        "technique:arrangement",
+        "technique:drums"
+      ]
     },
     {
       "key": "five-four",
@@ -30,7 +35,12 @@
       "explanation": {
         "en": "A drum pattern with five beats to the bar, which rolls forward with a gently uneven lilt, so the listener feels a rolling sway that is never quite regular, yet remains relaxed.",
         "ru": "Барабанный рисунок на пять долей в такте: он катится вперёд с мягкой неровной качкой, и слушатель чувствует покачивание, которое никогда не бывает полностью правильным, но остаётся спокойным."
-      }
+      },
+      "facets": [
+        "genre:jazz",
+        "technique:arrangement",
+        "technique:drums"
+      ]
     },
     {
       "key": "three-over-four",
@@ -45,7 +55,12 @@
       "explanation": {
         "en": "Two rhythm layers run against each other, one in groups of three and one in groups of four, so the drums interlock, cross and drift apart before landing together on the downbeat.",
         "ru": "Два ритмических слоя идут навстречу друг другу, один группами по три, другой по четыре, поэтому барабаны сцепляются, перекрещиваются и расходятся, а затем сходятся вместе на сильной доле."
-      }
+      },
+      "facets": [
+        "genre:experimental",
+        "technique:arrangement",
+        "technique:drums"
+      ]
     },
     {
       "key": "shifting-meter",
@@ -60,7 +75,12 @@
       "explanation": {
         "en": "The drums change time signature from one section to the next, for example from four beats to five or seven, so the rhythm keeps shifting under the song and never settles.",
         "ru": "Барабаны меняют размер от части к части, например с четырёх долей на пять или семь, и ритм всё время сдвигается под песней, так и не успокаиваясь."
-      }
+      },
+      "facets": [
+        "genre:experimental",
+        "technique:arrangement",
+        "technique:drums"
+      ]
     },
     {
       "key": "six-eight-sway",
@@ -75,7 +95,13 @@
       "explanation": {
         "en": "A gentle six-eight rhythm that rocks from side to side, with a soft kick, rolling toms and a light brushed snare, giving a waltz-like, swaying and slightly nostalgic motion.",
         "ru": "Нежный ритм шесть восьмых, который качается из стороны в сторону, с мягкой бочкой, перекатывающимися томами и лёгким малым барабаном щётками, дающий вальсовое, покачивающееся и чуть ностальгическое движение."
-      }
+      },
+      "facets": [
+        "genre:folk",
+        "genre:romance",
+        "technique:arrangement",
+        "technique:drums"
+      ]
     }
   ]
 }

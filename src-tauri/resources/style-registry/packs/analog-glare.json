@@ -1,6 +1,6 @@
 {
   "id": "analog-glare",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "bg-light-leak",
@@ -19,7 +19,12 @@
       "explanation": {
         "en": "A near-black film ground with a warm orange-red light leak glowing in from one edge and fading into the dark.",
         "ru": "Почти чёрный плёночный фон, в который с одного края просачивается тёплая оранжево-красная засветка и растворяется во тьме."
-      }
+      },
+      "facets": [
+        "genre:nostalgic",
+        "technique:film",
+        "technique:light"
+      ]
     },
     {
       "key": "bg-film-burn",
@@ -39,7 +44,12 @@
       "explanation": {
         "en": "An overexposed film ground that burns from amber through orange to blown-out white at one side, with blotchy edges and grain.",
         "ru": "Переэкспонированная плёнка, которая с одной стороны выгорает от янтарного через оранжевый к пересвеченному белому, пятнистые края и зерно."
-      }
+      },
+      "facets": [
+        "genre:nostalgic",
+        "technique:film",
+        "technique:light"
+      ]
     },
     {
       "key": "bg-xerox-black",
@@ -58,7 +68,12 @@
       "explanation": {
         "en": "A black photocopy ground, uneven and noisy, with toner streaks and grey speckle like a worn copy.",
         "ru": "Чёрный фон ксерокопии, неровный и шумный, с полосами тонера и серой крапчатостью, как у затёртой копии."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:punk",
+        "technique:print"
+      ]
     },
     {
       "key": "bg-scanner-glow",
@@ -77,7 +92,12 @@
       "explanation": {
         "en": "A matte black scanner-lid ground crossed by one soft cold streak of pale cyan light, with a faint dust grain.",
         "ru": "Матовый чёрный фон крышки сканера, который пересекает одна мягкая холодная полоса бледно-голубого света, с лёгкой пылевой зернистостью."
-      }
+      },
+      "facets": [
+        "genre:electronic",
+        "technique:digital",
+        "technique:light"
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "artist-portishead",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "slow-trip-hop",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "Slow, heavy hip-hop drums over deep bass, dusty samples and a cold cinematic haze - the beat crawls, the space is dark, and the whole track sounds like a city at night.",
         "ru": "Медленные тяжёлые хип-хоп барабаны поверх глубокого баса, пыльных сэмплов и холодной кинематографичной дымки - бит ползёт, пространство тёмное, и весь трек звучит как ночной город."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:dark",
+        "genre:hip-hop",
+        "technique:sampling"
+      ]
     },
     {
       "key": "dusty-sampled-hip-hop-break-at-a-crawling-tempo",
@@ -30,7 +36,13 @@
       "explanation": {
         "en": "A sampled drum break from an old record, slowed down and thick, with a heavy kick, a dry snare and a layer of vinyl dust that makes it drag.",
         "ru": "Сэмплированный барабанный брейк со старой пластинки, замедленный и плотный, с тяжёлой бочкой, сухим малым барабаном и слоем виниловой пыли, из-за которого ритм тянется."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:hip-hop",
+        "technique:drums",
+        "technique:sampling"
+      ]
     },
     {
       "key": "theremin-like-whining-synth-and-scratched-vinyl",
@@ -45,7 +57,13 @@
       "explanation": {
         "en": "A thin, wavering synth lead that glides between pitches like a theremin, cut by short turntable scratches - eerie and cold, hovering above the beat.",
         "ru": "Тонкая дрожащая партия синтезатора, скользящая между высотами как терменвокс, и короткие скретчи вертушки - жутковатый холодный слой, парящий над битом."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:noir",
+        "technique:sampling",
+        "technique:synth"
+      ]
     },
     {
       "key": "fragile-torch-song-female-vocal",
@@ -60,7 +78,13 @@
       "explanation": {
         "en": "A soft, vulnerable female voice with a slight tremble, sung close and almost under the breath in the manner of an old torch ballad - aching and exposed.",
         "ru": "Мягкий ранимый женский голос с лёгкой дрожью, спетый близко и почти шёпотом, как в старой торч-балладе - щемящий и беззащитный."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:jazz",
+        "genre:tender",
+        "technique:voice"
+      ]
     },
     {
       "key": "warped-vinyl-sample-texture",
@@ -75,7 +99,12 @@
       "explanation": {
         "en": "A wobbling, slightly detuned layer of sampled sound with surface crackle, as if played from a bent record - it blurs the edges and makes everything feel aged.",
         "ru": "Плывущий, чуть расстроенный слой сэмплированного звука с треском поверхности, как будто играет покоробленная пластинка - он размывает края и делает всё состаренным."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:nostalgic",
+        "technique:sampling"
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "artist-burial-moderat",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "UK-garage-inflected-ambient-electronica",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "Dark, hazy electronic music with soft pads, a muffled low end and a skipping garage pulse far underneath - it feels nocturnal, lonely and spacious, more atmosphere than tune.",
         "ru": "Тёмная туманная электроника с мягкими пэдами, приглушённым низом и едва ощутимым прыгающим гаражным пульсом - звучит ночным, одиноким и просторным, больше атмосферой, чем мелодией."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:ambient",
+        "genre:electronic",
+        "technique:sampling"
+      ]
     },
     {
       "key": "shuffling-2-step-beat-with-ghost-percussion",
@@ -30,7 +37,14 @@
       "explanation": {
         "en": "A skipping, swung beat with off-grid kicks and crisp snaps, plus faint ghost hits filling the gaps - it moves with a limping, hesitant groove that feels soft rather than hard.",
         "ru": "Подпрыгивающий свингованный бит со смещёнными бочками и чёткими щелчками, а в паузах едва слышные призрачные удары - движется прихрамывающим, неуверенным грувом, мягким, а не жёстким."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:club",
+        "technique:drums",
+        "technique:sampling"
+      ]
     },
     {
       "key": "pitched-and-chopped-vocal-fragments",
@@ -45,7 +59,14 @@
       "explanation": {
         "en": "Short slices of a voice, pitched up and down and cut into syllables, repeated like half-remembered words - they act as a melody and a texture rather than a clear lyric.",
         "ru": "Короткие обрезки голоса, сдвинутые вверх и вниз по высоте и нарезанные на слоги, повторяются как наполовину забытые слова - работают как мелодия и фактура, а не внятный текст."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:electronic",
+        "technique:sampling",
+        "technique:voice"
+      ]
     },
     {
       "key": "rain-and-vinyl-hiss-under-the-beat",
@@ -60,7 +81,13 @@
       "explanation": {
         "en": "A bed of recorded rain, street air and the crackle and hiss of a worn record, placed quietly beneath the beat - it adds damp, grainy warmth and a sense of distance.",
         "ru": "Подложка из записанного дождя, уличного воздуха, треска и шипения заезженной пластинки, тихо лежащая под битом - добавляет сырое зернистое тепло и ощущение расстояния."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:ambient",
+        "technique:sampling"
+      ]
     },
     {
       "key": "nocturnal-longing",
@@ -75,7 +102,13 @@
       "explanation": {
         "en": "Slow, dim, softly aching sound - low pads, spare notes and long tails - that feels like missing someone in the small hours, tender and a little numb.",
         "ru": "Медленное тусклое тихо ноющее звучание - низкие пэды, редкие ноты и длинные хвосты - как тоска по кому-то в предрассветные часы, нежная и слегка оцепенелая."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:city",
+        "genre:melancholic"
+      ]
     }
   ]
 }

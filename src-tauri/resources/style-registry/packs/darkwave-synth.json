@@ -1,6 +1,6 @@
 {
   "id": "darkwave-synth",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "darkwave",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "Gloomy electronic music built on cold synth pads and steady sequences, with a deep, solemn voice and a gothic, nocturnal feel that stays dark but melodic.",
         "ru": "Мрачная электронная музыка на холодных синтезаторных пэдах и ровных секвенциях, с глубоким торжественным голосом и готической ночной атмосферой: тёмно, но мелодично."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:dark",
+        "genre:electronic",
+        "genre:punk",
+        "technique:synth"
+      ]
     },
     {
       "key": "coldwave",
@@ -30,7 +37,14 @@
       "explanation": {
         "en": "Brittle, minimal wave with thin ringing guitar lines, a cheap-sounding drum machine and a faint cold synth far in the back, so the song sounds bare and detached.",
         "ru": "Хрупкая минималистичная волна с тонкими звенящими гитарными линиями, дешёвой на слух драм-машиной и далёким холодным синтезатором на заднем плане: звучание голое и отстранённое."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:dark",
+        "genre:electronic",
+        "genre:punk",
+        "technique:synth"
+      ]
     },
     {
       "key": "minimal-synth",
@@ -45,7 +59,14 @@
       "explanation": {
         "en": "Almost nothing but a few looping analog sequences and a bare drum machine, recorded at home, so the song feels small, lonely and handmade with lots of empty space.",
         "ru": "Почти ничего, кроме нескольких зацикленных аналоговых секвенций и голой драм-машины, записанных дома: песня звучит маленькой, одинокой и самодельной, с множеством пустого места."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:dark",
+        "genre:electronic",
+        "genre:minimal",
+        "technique:synth"
+      ]
     },
     {
       "key": "synth-goth",
@@ -60,7 +81,15 @@
       "explanation": {
         "en": "Gothic rock where shimmering chorus guitars meet synthesizers over a drum machine that leans on booming toms, with a dramatic, sweeping voice on top.",
         "ru": "Готик-рок, где мерцающие гитары с хорусом встречаются с синтезаторами поверх драм-машины с упором на гулкие томы, а сверху звучит драматичный размашистый голос."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:dark",
+        "genre:electronic",
+        "genre:punk",
+        "technique:guitar",
+        "technique:synth"
+      ]
     },
     {
       "key": "witch-house",
@@ -75,7 +104,15 @@
       "explanation": {
         "en": "Slow, occult-sounding electronic music with pitched-down, smeared voices, heavy reverb, skittering trap hi-hats and eerie choirs that make the track feel like a dark ritual.",
         "ru": "Медленная оккультная электроника с опущенными по высоте размазанными голосами, тяжёлой реверберацией, трещащими трэп-хэтами и жутковатыми хорами: трек звучит как тёмный ритуал."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:dark",
+        "genre:electronic",
+        "genre:hip-hop",
+        "technique:synth"
+      ]
     }
   ]
 }

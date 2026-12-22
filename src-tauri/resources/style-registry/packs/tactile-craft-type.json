@@ -1,6 +1,6 @@
 {
   "id": "tactile-craft-type",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "embossed-foil-press",
@@ -22,6 +22,12 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "genre:luxury",
+        "technique:paper",
+        "technique:print",
+        "script:cyrillic"
       ]
     },
     {
@@ -44,6 +50,13 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "era:1970s",
+        "genre:everyday",
+        "genre:nostalgic",
+        "technique:material",
+        "script:cyrillic"
       ]
     },
     {
@@ -66,6 +79,12 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "genre:everyday",
+        "genre:street",
+        "technique:craft",
+        "script:cyrillic"
       ]
     },
     {
@@ -88,6 +107,12 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "era:1940s",
+        "genre:industrial",
+        "technique:stencil",
+        "script:cyrillic"
       ]
     },
     {
@@ -110,6 +135,14 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "era:1940s",
+        "genre:documentary",
+        "genre:noir",
+        "technique:print",
+        "technique:type",
+        "script:cyrillic"
       ]
     },
     {
@@ -132,6 +165,12 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "genre:romance",
+        "technique:carving",
+        "technique:material",
+        "script:cyrillic"
       ]
     },
     {
@@ -154,6 +193,12 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "era:1950s",
+        "genre:city",
+        "technique:light",
+        "script:cyrillic"
       ]
     }
   ]

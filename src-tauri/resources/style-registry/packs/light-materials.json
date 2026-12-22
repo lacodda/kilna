@@ -1,6 +1,6 @@
 {
   "id": "light-materials",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "accent-neon-tube",
@@ -18,7 +18,11 @@
       "explanation": {
         "en": "Hot pink-red neon tube glow appears only as small highlights, light rims and key details, with a soft halo.",
         "ru": "Горячий розово-красный неон в стеклянной трубке появляется только в бликах, световых кромках и мелких деталях, с мягким ореолом."
-      }
+      },
+      "facets": [
+        "genre:city",
+        "technique:light"
+      ]
     },
     {
       "key": "accent-phosphor-green",
@@ -36,7 +40,12 @@
       "explanation": {
         "en": "Green phosphor glow like an old monitor, kept to small highlights, light rims and tiny details on the cover.",
         "ru": "Зелёное свечение люминофора, как у старого монитора, только в мелких бликах, кромках и деталях обложки."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:electronic",
+        "technique:light"
+      ]
     },
     {
       "key": "accent-laser-red",
@@ -54,7 +63,11 @@
       "explanation": {
         "en": "A thin pinpoint laser red used for sharp small highlights, light rims and key details only.",
         "ru": "Тонкий точечный лазерный красный - только резкие мелкие блики, световые кромки и ключевые детали."
-      }
+      },
+      "facets": [
+        "genre:club",
+        "technique:light"
+      ]
     },
     {
       "key": "accent-uv-violet",
@@ -72,7 +85,11 @@
       "explanation": {
         "en": "Fluorescent blacklight violet glow, limited to small highlights, light rims and key details.",
         "ru": "Флуоресцентное фиолетовое свечение ультрафиолета - только в мелких бликах, кромках и ключевых деталях."
-      }
+      },
+      "facets": [
+        "genre:club",
+        "technique:light"
+      ]
     },
     {
       "key": "accent-led-ice",
@@ -90,7 +107,12 @@
       "explanation": {
         "en": "Cold blue-white LED light appears only in small crisp highlights, light rims and key details.",
         "ru": "Холодный сине-белый свет светодиода - только в чётких мелких бликах, кромках и ключевых деталях."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:electronic",
+        "technique:light"
+      ]
     },
     {
       "key": "accent-sodium-amber",
@@ -108,7 +130,12 @@
       "explanation": {
         "en": "Warm sodium street-lamp amber kept to small highlights, light rims and key details.",
         "ru": "Тёплый янтарный свет натриевого уличного фонаря - только в мелких бликах, кромках и ключевых деталях."
-      }
+      },
+      "facets": [
+        "genre:city",
+        "genre:nostalgic",
+        "technique:light"
+      ]
     },
     {
       "key": "accent-molten-glow",
@@ -126,7 +153,11 @@
       "explanation": {
         "en": "Orange molten metal glow, used only for small highlights, light rims and key details.",
         "ru": "Оранжевое свечение расплавленного металла - только в мелких бликах, световых кромках и деталях."
-      }
+      },
+      "facets": [
+        "genre:industrial",
+        "technique:light"
+      ]
     },
     {
       "key": "accent-bioluminescent",
@@ -144,7 +175,12 @@
       "explanation": {
         "en": "Cool cyan-green bioluminescent glow appears only as small highlights, light rims and key details.",
         "ru": "Холодное сине-зелёное биолюминесцентное свечение - только мелкие блики, световые кромки и ключевые детали."
-      }
+      },
+      "facets": [
+        "genre:fantasy",
+        "genre:nature",
+        "technique:light"
+      ]
     }
   ]
 }

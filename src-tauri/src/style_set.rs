@@ -57,6 +57,9 @@ pub struct SetBrick {
     /// `provides` and `conflicts` beside the other fields.
     #[serde(flatten)]
     pub contract: crate::style_brick::Contract,
+    /// What it is found by (v1.5): every entry has some.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub facets: Vec<String>,
 }
 
 impl SetBrick {
@@ -80,6 +83,7 @@ impl SetBrick {
             provides: &self.contract.provides,
             conflicts: &self.contract.conflicts,
             framing: None,
+            facets: &self.facets,
         }
     }
 
@@ -286,6 +290,15 @@ pub fn seed_profile(conn: &Connection, profile_key: &str, set: &[SetBrick]) -> R
                 }
                 _ => {}
             }
+            // What a style is found by is not what it says either (v1.5): one
+            // the owner changed is found as the rest of the set is, until
+            // they tag it themselves.
+            if brick.facets.is_empty() && !entry.facets.is_empty() {
+                conn.execute(
+                    "UPDATE style_brick SET facets = ?2 WHERE id = ?1 AND facets IS NULL",
+                    params![id, crate::style_facet::stored(&entry.facets)?],
+                )?;
+            }
             continue;
         }
         let deleted: bool = conn
@@ -302,8 +315,8 @@ pub fn seed_profile(conn: &Connection, profile_key: &str, set: &[SetBrick]) -> R
         let inserted = conn.execute(
             "INSERT INTO style_brick (id, profile_id, type_key, name, description, status, created_at, updated_at,
                                       label, family, when_to_use, colours, sample, set_key, set_digest, explanation,
-                                      contract)
-             VALUES (?1, ?2, ?3, ?4, ?5, 'ready', ?6, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
+                                      contract, facets)
+             VALUES (?1, ?2, ?3, ?4, ?5, 'ready', ?6, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)
              ON CONFLICT DO NOTHING",
             params![
                 id,
@@ -321,6 +334,7 @@ pub fn seed_profile(conn: &Connection, profile_key: &str, set: &[SetBrick]) -> R
                 digest,
                 explanation_of(entry)?,
                 contract_of(entry)?,
+                crate::style_facet::stored(&entry.facets)?,
             ],
         )?;
         if inserted == 1 {
@@ -358,7 +372,7 @@ fn write_entry(
     let result = conn.execute(
         "UPDATE style_brick SET type_key = ?2, name = ?3, description = ?4, label = ?5, family = ?6,
                 when_to_use = ?7, colours = ?8, sample = ?9, set_digest = ?10, updated_at = ?11,
-                explanation = ?12, contract = ?13
+                explanation = ?12, contract = ?13, facets = ?14
          WHERE id = ?1",
         params![
             id,
@@ -374,6 +388,7 @@ fn write_entry(
             at,
             explanation_of(entry)?,
             contract_of(entry)?,
+            crate::style_facet::stored(&entry.facets)?,
         ],
     );
     match result {
@@ -473,6 +488,7 @@ pub struct Shipped {
     pub colours: Vec<String>,
     pub sample: Option<String>,
     pub contract: crate::style_brick::Contract,
+    pub facets: Vec<String>,
     /// The frame a pack's brick of a frame type holds (v0.214); the set
     /// ships none.
     pub framing: Option<crate::cover::Framing>,
@@ -504,6 +520,7 @@ impl Shipped {
             colours: entry.colours.clone(),
             sample: entry.sample.clone(),
             contract: entry.contract.clone(),
+            facets: entry.facets.clone(),
             framing: None,
             newer: given.is_some_and(|given| given != digest),
             digest,
@@ -525,6 +542,7 @@ impl Shipped {
             sample: Some(self.sample.clone()),
             explanation: Some(self.explanation.clone()),
             contract: Some(self.contract.clone()),
+            facets: Some(self.facets.clone()),
             framing: Some(self.framing),
             set_digest: Some(Some(self.digest.clone())),
             ..StyleBrickPatch::default()
@@ -1218,6 +1236,37 @@ mod tests {
         let _ = profile_id;
     }
 
+    /// Facets reach a style whose words the owner changed, once: what they
+    /// tag it with, or take off it, is theirs from then on (v1.5).
+    #[test]
+    fn a_reworded_set_brick_is_given_the_sets_facets_until_its_owner_tags_it() {
+        let (conn, _) = fixtures::workspace();
+        let mut set = a_set();
+        seed_profile(&conn, "music", &set).unwrap();
+        let id = set[0].id("music");
+        let edit = |patch: StyleBrickPatch| {
+            crate::actions::style::update(&conn, &id, patch).unwrap();
+        };
+        let read = || style_brick::get(&conn, &id).unwrap().unwrap();
+        edit(StyleBrickPatch {
+            description: Some(Some("My ink.".into())),
+            ..Default::default()
+        });
+
+        set[0].facets = vec!["era:19c".into(), "technique:ink".into()];
+        seed_profile(&conn, "music", &set).unwrap();
+        assert_eq!(read().facets, set[0].facets);
+        assert_eq!(read().description.as_deref(), Some("My ink."));
+        assert_eq!(read().origin, style_brick::Origin::Changed);
+
+        edit(StyleBrickPatch {
+            facets: Some(Vec::new()),
+            ..Default::default()
+        });
+        seed_profile(&conn, "music", &set).unwrap();
+        assert!(read().facets.is_empty(), "taken off is taken off");
+    }
+
     #[test]
     fn an_edit_typed_back_is_no_edit() {
         let (conn, _) = fixtures::workspace();
@@ -1428,6 +1477,12 @@ mod tests {
                     .style_type(&entry.type_key)
                     .unwrap_or_else(|| panic!("{at} is of a type the profile does not name"));
                 assert!(style.retired.is_none(), "{at} is of a retired type");
+                // A style nobody can find by what it is is not shipped (v1.5).
+                assert_eq!(
+                    crate::style_facet::lacking(&entry.type_key, &entry.facets),
+                    None,
+                    "{at}"
+                );
                 // A contract speaks the resolver's tags (v0.134): a tag of no
                 // namespace it knows would never meet anything, silently.
                 for tag in entry

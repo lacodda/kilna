@@ -1,6 +1,6 @@
 {
   "id": "japanese-brush",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "japanese-brush-bold",
@@ -22,6 +22,12 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "genre:action",
+        "technique:brush",
+        "technique:ink",
+        "script:cyrillic"
       ]
     },
     {
@@ -44,6 +50,12 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "genre:calm",
+        "technique:brush",
+        "technique:ink",
+        "script:cyrillic"
       ]
     },
     {
@@ -66,6 +78,12 @@
       },
       "needs": [
         "title:present"
+      ],
+      "facets": [
+        "genre:dark",
+        "technique:brush",
+        "technique:ink",
+        "script:cyrillic"
       ]
     }
   ]

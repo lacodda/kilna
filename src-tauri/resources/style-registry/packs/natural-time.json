@@ -1,6 +1,6 @@
 {
   "id": "natural-time",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "overcast-day",
@@ -20,7 +20,11 @@
       "explanation": {
         "en": "Even, shadowless skylight from the whole sky: nothing glows, nothing is cast, and the picture stays quiet, soft and low in contrast.",
         "ru": "Ровный рассеянный свет всего неба: без теней и бликов, картинка выходит тихой, мягкой и малоконтрастной."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "technique:natural-light"
+      ]
     },
     {
       "key": "first-light",
@@ -43,6 +47,10 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:tender",
+        "technique:natural-light"
       ]
     },
     {
@@ -63,7 +71,12 @@
       "explanation": {
         "en": "Cold silver-blue light from a high moon on one side. Deep soft shadows, a dark night, and only the lit surfaces glow pale.",
         "ru": "Холодный серебристо-синий свет высокой луны сбоку. Глубокие мягкие тени, тёмная ночь, бледно светятся только освещённые плоскости."
-      }
+      },
+      "facets": [
+        "genre:noir",
+        "genre:romance",
+        "technique:natural-light"
+      ]
     }
   ]
 }

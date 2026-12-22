@@ -1,6 +1,6 @@
 {
   "id": "jazz-cabaret",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "dark-cabaret",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "A theatrical, slightly crooked mix of piano and accordion in a swaying waltz rhythm, with a dramatic, acted-out voice that gives the song a dark, stagey humour.",
         "ru": "Театральная, слегка кривая смесь пианино и аккордеона в качающемся вальсовом ритме, с драматичным, почти сыгранным голосом, придающим песне тёмный сценический юмор."
-      }
+      },
+      "facets": [
+        "era:1920s",
+        "era:2000s",
+        "genre:dark",
+        "genre:jazz",
+        "technique:keys"
+      ]
     },
     {
       "key": "jazz-noir",
@@ -30,7 +37,13 @@
       "explanation": {
         "en": "Slow brushed drums, a muted trumpet and a walking double bass play softly and sparsely, so the song sounds like wet streets, low light and a long night.",
         "ru": "Медленные щётки на барабанах, труба с сурдиной и идущий контрабас играют тихо и скупо: песня звучит как мокрые улицы, неяркий свет и долгая ночь."
-      }
+      },
+      "facets": [
+        "era:1950s",
+        "genre:jazz",
+        "genre:noir",
+        "technique:orchestra"
+      ]
     },
     {
       "key": "nu-jazz",
@@ -45,7 +58,14 @@
       "explanation": {
         "en": "Live, jazz-flavoured keys and bass play over electronic, programmed beats, with a warm Rhodes tone, so the track feels smooth, modern and gently groovy.",
         "ru": "Живые клавиши и бас с джазовой окраской играют поверх электронных запрограммированных битов, с тёплым тембром Rhodes: трек звучит гладко, современно и мягко грувит."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "genre:electronic",
+        "genre:jazz",
+        "technique:keys",
+        "technique:sampling"
+      ]
     },
     {
       "key": "gypsy-swing",
@@ -60,7 +80,13 @@
       "explanation": {
         "en": "A fast, driving acoustic rhythm guitar with a chopping strum, flying violin runs and a bouncing upright bass, so the song sounds lively, hand-played and swinging.",
         "ru": "Быстрая напористая акустическая ритм-гитара с рубящим боем, летящие скрипичные пассажи и подпрыгивающий контрабас: песня звучит живо, вручную и со свингом."
-      }
+      },
+      "facets": [
+        "era:1930s",
+        "genre:folk",
+        "genre:jazz",
+        "technique:guitar"
+      ]
     },
     {
       "key": "bossa-lounge",
@@ -75,7 +101,13 @@
       "explanation": {
         "en": "A nylon-string guitar plays an easy syncopated pattern over soft brushed percussion, with a gentle, close voice, so the song sounds relaxed, warm and breezy.",
         "ru": "Нейлоновая гитара ведёт лёгкий синкопированный рисунок над мягкой перкуссией щётками, с нежным близким голосом: песня звучит расслабленно, тепло и воздушно."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "genre:calm",
+        "genre:jazz",
+        "technique:guitar"
+      ]
     }
   ]
 }

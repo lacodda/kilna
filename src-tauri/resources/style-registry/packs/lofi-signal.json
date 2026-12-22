@@ -1,6 +1,6 @@
 {
   "id": "lofi-signal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "vhs-capture",
@@ -20,7 +20,14 @@
       "explanation": {
         "en": "Home-camcorder tape: soft low resolution, smeared colour and a band of tracking noise along the bottom.",
         "ru": "Запись с кассетной видеокамеры: низкое разрешение, расплывающийся цвет и полоса шума внизу кадра."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:nostalgic",
+        "technique:digital",
+        "technique:glitch",
+        "technique:tape"
+      ]
     },
     {
       "key": "old-webcam",
@@ -40,7 +47,14 @@
       "explanation": {
         "en": "A cheap early webcam: blocky compression, smeared detail, blown highlights and noise crawling in the dark.",
         "ru": "Дешёвая ранняя веб-камера: блочное сжатие, смазанные детали, пересвеченные света и шум в тёмных местах."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "genre:everyday",
+        "genre:nostalgic",
+        "technique:digital",
+        "technique:glitch"
+      ]
     },
     {
       "key": "filmed-off-a-crt",
@@ -60,7 +74,14 @@
       "explanation": {
         "en": "Makes the picture look re-photographed from an old tube screen, with scanlines, glowing phosphor and slightly curved edges.",
         "ru": "Картинка будет выглядеть как снимок со старого лампового экрана: строчки развёртки, свечение люминофора и слегка выпуклые края."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:electronic",
+        "genre:nostalgic",
+        "technique:digital",
+        "technique:glitch"
+      ]
     },
     {
       "key": "phone-digital-zoom",
@@ -80,7 +101,14 @@
       "explanation": {
         "en": "Gives the look of a distant phone shot blown up: mushy smeared detail, crunchy edges and painterly noise cleanup.",
         "ru": "Картинка выглядит как снятая издалека на телефон с сильным цифровым зумом: смазанные детали, жёсткие контуры и мягкая подчистка шума."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:documentary",
+        "genre:nostalgic",
+        "technique:digital",
+        "technique:glitch"
+      ]
     }
   ]
 }

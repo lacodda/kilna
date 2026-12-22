@@ -31,11 +31,16 @@ pub fn create_given(conn: &Connection, id: &str, new: NewStyleBrick) -> Result<S
     })
 }
 
-/// A new brick with its contract as a gesture writes one (v0.175).
+/// A new brick with its contract and its facets as a gesture writes them
+/// (v0.175, v1.5).
 fn checked(mut new: NewStyleBrick) -> Result<NewStyleBrick> {
     new.contract = new
         .contract
         .map(style_brick::Contract::checked)
+        .transpose()?;
+    new.facets = new
+        .facets
+        .map(|facets| crate::style_facet::checked(&facets))
         .transpose()?;
     Ok(new)
 }
@@ -46,6 +51,10 @@ pub fn update(conn: &Connection, id: &str, mut patch: StyleBrickPatch) -> Result
     patch.contract = patch
         .contract
         .map(style_brick::Contract::checked)
+        .transpose()?;
+    patch.facets = patch
+        .facets
+        .map(|facets| crate::style_facet::checked(&facets))
         .transpose()?;
     gesture(conn, "style.update", |act| {
         let before = style_brick::get(act, id)?;

@@ -1,6 +1,6 @@
 {
   "id": "release-cover-formats",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "cassette-jcard-vintage",
@@ -21,7 +21,14 @@
       "explanation": {
         "en": "A worn tape insert: faded cheap print, folded creases, scuffed edges and a faint glare from the plastic case.",
         "ru": "Потрёпанный вкладыш от кассеты: выцветшая дешёвая печать, сгибы, затёртые края и лёгкий блик от пластикового бокса."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:music",
+        "genre:nostalgic",
+        "technique:layout",
+        "technique:print"
+      ]
     },
     {
       "key": "ethereal-label-sleeve",
@@ -42,7 +49,14 @@
       "explanation": {
         "en": "A quiet, foggy sleeve: a blurred soft photograph, a lot of empty cool grey-blue space and a matte paper feel.",
         "ru": "Тихий туманный конверт: размытая мягкая фотография, много пустого холодного серо-голубого пространства и матовая бумага."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:calm",
+        "genre:music",
+        "technique:layout",
+        "technique:photo"
+      ]
     }
   ]
 }

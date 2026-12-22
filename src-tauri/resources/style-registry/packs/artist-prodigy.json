@@ -1,6 +1,6 @@
 {
   "id": "artist-prodigy",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "big-beat-breakbeat-with-punk-energy",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "Fast, heavily compressed breakbeat dance music with fat bass and gritty distortion, played with the shove and sneer of a punk band.",
         "ru": "Быстрая, сильно сжатая танцевальная музыка на брейкбите с жирным басом и злой дисторшн-грязью, сыгранная с напором и ухмылкой панк-группы, жёстко и весело."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:electronic",
+        "genre:punk",
+        "technique:sampling"
+      ]
     },
     {
       "key": "chopped-breakbeats-with-distorted-kicks",
@@ -30,7 +36,13 @@
       "explanation": {
         "en": "Sampled drum breaks cut into stuttering pieces and pushed hard, with a kick that clips on purpose - the low end is crunchy, loud and slightly out of control.",
         "ru": "Сэмплированные барабанные брейки, нарезанные на заикающиеся кусочки и выжатые до предела, с намеренно перегруженной бочкой - низ хрустит, громкий и чуть выходит из-под контроля."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:club",
+        "technique:drums",
+        "technique:sampling"
+      ]
     },
     {
       "key": "acid-synth-riffs-and-gritty-rave-stabs",
@@ -45,7 +57,12 @@
       "explanation": {
         "en": "A squelching, resonant 303-style synth line that twists as its filter opens, joined by short, dirty chord hits - harsh, hypnotic and built for a warehouse floor.",
         "ru": "Хлюпающая резонансная линия синтезатора в духе 303, которая извивается при открытии фильтра, и короткие грязные аккорды - жёсткий, гипнотичный звук для складского танцпола."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:club",
+        "technique:synth"
+      ]
     },
     {
       "key": "shouted-punk-vocal-hooks",
@@ -60,7 +77,12 @@
       "explanation": {
         "en": "Short, hoarse phrases barked rather than sung, with almost no melody and plenty of attitude, repeated again and again until they stick like a football chant.",
         "ru": "Короткие хриплые фразы, которые выкрикивают, а не поют, почти без мелодии и с большим напором, повторяются снова и снова, пока не прилипнут, как кричалка болельщиков."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:punk",
+        "technique:voice"
+      ]
     },
     {
       "key": "siren-risers-into-a-breakbeat-drop",
@@ -75,7 +97,13 @@
       "explanation": {
         "en": "Rising alarm-like synth sweeps and sirens that stack up pressure for a few bars, then cut out and slam into a full breakbeat - release after tension.",
         "ru": "Нарастающие тревожные синтезаторные взлёты и сирены, которые несколько тактов копят напряжение, затем обрываются и врезаются в полноценный брейкбит - разрядка после натяжения."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:club",
+        "technique:arrangement",
+        "technique:synth"
+      ]
     }
   ]
 }

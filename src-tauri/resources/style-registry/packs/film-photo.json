@@ -1,6 +1,6 @@
 {
   "id": "film-photo",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "warm-portrait-stock",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "Warm colour negative film made for faces: soft pastel skin, gentle highlights and fine grain, forgiving and kind.",
         "ru": "Тёплая цветная негативная плёнка, созданная для лиц: мягкие пастельные тона кожи, нежные света и мелкое зерно."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:portrait",
+        "genre:tender",
+        "technique:film",
+        "technique:photo"
+      ]
     },
     {
       "key": "hard-mono-grain",
@@ -30,7 +37,14 @@
       "explanation": {
         "en": "Black-and-white film developed harder than it was made for: coarse grain, deep blacks, gritty street-photo contrast.",
         "ru": "Чёрно-белая плёнка, проявленная жёстче, чем рассчитана: крупное зерно, глубокие чёрные и резкий контраст уличной съёмки."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:documentary",
+        "genre:street",
+        "technique:film",
+        "technique:photo"
+      ]
     },
     {
       "key": "expired-film",
@@ -45,7 +59,13 @@
       "explanation": {
         "en": "Old colour film gone off: shifted magenta and teal colours, uneven density, soft focus and light leaks at the edges.",
         "ru": "Просроченная цветная плёнка: цвета уходят в пурпур и бирюзу, плотность неровная, фокус мягкий, по краям засветы."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:nostalgic",
+        "technique:film",
+        "technique:photo"
+      ]
     },
     {
       "key": "cross-processed",
@@ -60,7 +80,13 @@
       "explanation": {
         "en": "Slide film developed in the wrong chemistry: yellow-green highlights, cyan shadows, punchy and oversaturated colour.",
         "ru": "Слайдовая плёнка, проявленная не в тех реактивах: жёлто-зелёные света, голубые тени, яркие перенасыщенные цвета."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:fashion",
+        "technique:film",
+        "technique:photo"
+      ]
     },
     {
       "key": "slide-reds",
@@ -75,7 +101,14 @@
       "explanation": {
         "en": "Vintage colour slide film: deep saturated reds and blues, crisp detail and dark rich shadows, like a mid-century transparency.",
         "ru": "Старинная цветная слайдовая плёнка: глубокие насыщенные красные и синие, чёткие детали и тёмные плотные тени."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "genre:bright",
+        "genre:travel",
+        "technique:film",
+        "technique:photo"
+      ]
     }
   ]
 }

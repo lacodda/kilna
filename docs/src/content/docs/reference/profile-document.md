@@ -1393,6 +1393,7 @@ yours. A profile you made yourself has none.
 | `colours` | `#RRGGBB`: a background's or an accent's one, or the stops of its gradient in order (up to four); an image style's palette; the ground of a lettering sample. |
 | `sample` | CSS declarations for the live sample of a lettering style. |
 | `explanation` | What it is and what it gives, per language - what a person reads, never part of a prompt. Every phrase of sound carries one in English and Russian, and its name is its phrase. |
+| `facets` | What it is found by (v1.5): `axis:value` tags of the axes `era`, `genre`, `technique` and `script`, in the vocabulary's order. Every shipped style has at least one; an image style and a lettering name a technique, and a lettering its `script:cyrillic` or `script:latin`. |
 
 A style nobody touched since it was seeded takes a newer wording at the next
 start; one you changed keeps yours and offers **Restore as in the set**.

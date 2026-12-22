@@ -1,6 +1,6 @@
 {
   "id": "artist-tame-impala",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "psychedelic-pop",
@@ -15,7 +15,15 @@
       "explanation": {
         "en": "Catchy, sweet melodies wrapped in swirling phasers, soft reverb and warm, slightly blurred mixing - bright and dreamy, as if the song were heard through a haze.",
         "ru": "Цепкие сладкие мелодии в оболочке кружащихся фазеров, мягкой реверберации и тёплого, чуть размытого сведения - светло и мечтательно, будто песню слышишь сквозь дымку."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "era:2010s",
+        "genre:pop",
+        "genre:surreal",
+        "technique:guitar",
+        "technique:synth"
+      ]
     },
     {
       "key": "melodic-fuzzy-bass-groove",
@@ -30,7 +38,15 @@
       "explanation": {
         "en": "A round, warm bass with a slight fuzz that plays a real tune instead of root notes, bouncing along the beat and filling the low middle of the mix.",
         "ru": "Круглый тёплый бас с лёгким фуззом, играющий настоящую мелодию вместо опорных нот, подпрыгивающий вместе с битом и заполняющий низкую середину микса."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "era:2010s",
+        "genre:rock",
+        "genre:soul",
+        "technique:bass",
+        "technique:guitar"
+      ]
     },
     {
       "key": "phased-dreamy-synths-and-flanged-guitars",
@@ -45,7 +61,15 @@
       "explanation": {
         "en": "Synth pads and guitars passed through phaser and flanger, so the tone sweeps and swirls in slow waves - lush, spinning and slightly seasick.",
         "ru": "Синтезаторные пэды и гитары, пропущенные через фэйзер и флэнжер, так что тембр медленными волнами нарастает и кружится - густой, вращающийся и слегка укачивающий."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "era:2010s",
+        "genre:surreal",
+        "technique:effects",
+        "technique:guitar",
+        "technique:synth"
+      ]
     },
     {
       "key": "airy-falsetto-with-heavy-reverb",
@@ -60,7 +84,14 @@
       "explanation": {
         "en": "A light, breathy high voice drenched in reverb and a touch of echo, so it floats far back in a big space like a voice in a dream.",
         "ru": "Лёгкий воздушный высокий голос, залитый реверберацией и каплей эха, так что он парит далеко в большом пространстве, как голос во сне."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "era:2010s",
+        "genre:pop",
+        "technique:effects",
+        "technique:voice"
+      ]
     },
     {
       "key": "punchy-compressed-vintage-drums",
@@ -75,7 +106,14 @@
       "explanation": {
         "en": "Drums squashed hard by compression, with a dull, round kick and a snappy snare, so the whole kit thumps like a worn record from decades ago.",
         "ru": "Барабаны, сильно сжатые компрессией, с глухой круглой бочкой и звонким малым барабаном, так что вся установка бухает, как потёртая пластинка прошлых десятилетий."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "era:2010s",
+        "genre:rock",
+        "technique:drums",
+        "technique:effects"
+      ]
     }
   ]
 }

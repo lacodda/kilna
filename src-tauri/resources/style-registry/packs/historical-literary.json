@@ -1,6 +1,6 @@
 {
   "id": "historical-literary",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "victorian-mourning",
@@ -24,6 +24,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:19c",
+        "genre:dark",
+        "technique:fabric"
       ]
     },
     {
@@ -48,6 +53,13 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1920s",
+        "genre:jazz",
+        "genre:luxury",
+        "technique:fabric",
+        "technique:ornament"
       ]
     },
     {
@@ -72,6 +84,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1930s",
+        "genre:travel",
+        "technique:fabric"
       ]
     },
     {
@@ -96,6 +113,12 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:19c",
+        "genre:folk",
+        "technique:fabric",
+        "technique:ornament"
       ]
     },
     {
@@ -120,6 +143,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1960s",
+        "genre:minimal",
+        "technique:fabric"
       ]
     }
   ]

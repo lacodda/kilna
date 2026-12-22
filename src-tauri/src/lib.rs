@@ -80,6 +80,7 @@ pub mod speech;
 pub mod state;
 pub mod studio;
 pub mod style_brick;
+pub mod style_facet;
 pub mod style_proposal;
 pub mod style_set;
 pub mod take;

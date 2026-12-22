@@ -1,6 +1,6 @@
 {
   "id": "artist-carpenter-brut",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "aggressive-darksynth",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "Pounding, distorted analog-style synth basses and sharp leads over a hard, fast beat, with the heaviness of metal - it feels like a night chase through a neon city.",
         "ru": "Бьющие, перегруженные синтезаторные басы в аналоговом духе и острые лиды поверх жёсткого быстрого бита, с тяжестью метала - ощущается как ночная погоня по неоновому городу."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:dark",
+        "genre:electronic",
+        "technique:synth"
+      ]
     },
     {
       "key": "distorted-saw-bass-at-a-driving-tempo",
@@ -30,7 +37,14 @@
       "explanation": {
         "en": "A buzzing sawtooth synth bass, overdriven and gritty, played in relentless fast eighth notes - it fills the low and mid range and pushes the track forward without pause.",
         "ru": "Жужжащий пилообразный синт-бас, перегруженный и грязный, в безостановочных быстрых восьмых - заполняет низ и середину и гонит трек вперёд без передышки."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:electronic",
+        "technique:bass",
+        "technique:synth"
+      ]
     },
     {
       "key": "horror-movie-synth-leads",
@@ -45,7 +59,13 @@
       "explanation": {
         "en": "Cold, wavering synth melodies in minor keys with a thin, glassy or reedy tone and slow vibrato - they sound like the score of an old horror film, ominous and stylish.",
         "ru": "Холодные дрожащие синтезаторные мелодии в миноре с тонким стеклянным или язычковым тембром и медленным вибрато - звучат как музыка из старого фильма ужасов, зловеще и стильно."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:horror",
+        "technique:synth"
+      ]
     },
     {
       "key": "gated-reverb-80s-drums-at-high-tempo",
@@ -60,7 +80,14 @@
       "explanation": {
         "en": "Big, bright snares and toms with a huge reverb tail that is chopped off abruptly, played at a fast tempo - the sound is dense, punchy and unmistakably eighties.",
         "ru": "Большие яркие малый и томы с огромным хвостом ревербератора, резко обрубленным, на быстром темпе - звук плотный, ударный и безошибочно восьмидесятых."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:electronic",
+        "technique:drum-machine",
+        "technique:effects"
+      ]
     },
     {
       "key": "neon-menace",
@@ -75,7 +102,13 @@
       "explanation": {
         "en": "Glossy, cold synths and a pulsing low end with sharp accents - it sounds stylish and threatening at once, like glowing signs above a dangerous street at night.",
         "ru": "Глянцевые холодные синтезаторы и пульсирующий низ с резкими акцентами - звучит стильно и угрожающе одновременно, как светящиеся вывески над опасной улицей ночью."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:dark",
+        "genre:tense"
+      ]
     }
   ]
 }

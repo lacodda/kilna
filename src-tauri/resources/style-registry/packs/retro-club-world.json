@@ -1,6 +1,6 @@
 {
   "id": "retro-club-world",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "italo-disco",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "Eighties European dance pop: a rolling arpeggiated synth bass, sparkling melodic leads and a touch of vocoder over a steady drum machine, bright, romantic and a little kitsch.",
         "ru": "Европейский танцевальный поп восьмидесятых: бегущий арпеджио-бас на синтезаторе, искрящиеся мелодии и лёгкий вокодер над ровной драм-машиной, ярко, романтично и чуть кичево."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:club",
+        "genre:romance",
+        "technique:synth"
+      ]
     },
     {
       "key": "eurodance",
@@ -30,7 +36,13 @@
       "explanation": {
         "en": "Nineties dance-floor pop: a pumping four-on-the-floor kick, a huge synth riff, a sung female hook and a rapped verse, loud, bright, catchy and made to be sung along.",
         "ru": "Танцевальный поп девяностых: качающая бочка на каждую долю, огромный синтезаторный рифф, женский поющий хук и читаемый куплет, громко, ярко, цепко и легко подпевать."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:club",
+        "genre:pop",
+        "technique:synth"
+      ]
     },
     {
       "key": "french-house",
@@ -45,7 +57,14 @@
       "explanation": {
         "en": "Filtered, looped disco samples pumped by heavy side-chain compression over a funky bass and a straight kick, so the groove breathes, sweeps and feels warm, glossy and hypnotic.",
         "ru": "Фильтрованные зацикленные диско-сэмплы, накачанные сильной сайдчейн-компрессией, поверх фанкового баса и ровной бочки: грув дышит, плывёт и звучит тепло, глянцево и гипнотично."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:club",
+        "technique:effects",
+        "technique:sampling"
+      ]
     },
     {
       "key": "balearic-beat",
@@ -60,7 +79,14 @@
       "explanation": {
         "en": "A laid-back, sun-soaked dance sound: bright clean guitar licks and warm pads float over a slow house groove with soft percussion, easy, open and gently euphoric.",
         "ru": "Расслабленное залитое солнцем танцевальное звучание: яркие чистые гитарные фразы и тёплые пэды плывут над медленным хаус-грувом с мягкой перкуссией, легко, открыто и тихо-эйфорично."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:1990s",
+        "genre:calm",
+        "genre:club",
+        "technique:synth"
+      ]
     },
     {
       "key": "disco-funk",
@@ -75,7 +101,14 @@
       "explanation": {
         "en": "A live-band dance groove: a steady four-on-the-floor kick, popping slap bass, chicken-scratch guitar, lush strings and punchy horn stabs, joyful, full and made to move to.",
         "ru": "Танцевальный грув живой группы: ровная бочка на каждую долю, хлопающий слэп-бас, скребущая ритм-гитара, пышные струнные и резкие удары духовых, радостно, полно и хочется двигаться."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:club",
+        "genre:soul",
+        "technique:bass",
+        "technique:guitar"
+      ]
     }
   ]
 }

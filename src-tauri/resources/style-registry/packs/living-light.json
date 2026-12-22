@@ -1,6 +1,6 @@
 {
   "id": "living-light",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "fluorescent-flicker",
@@ -15,7 +15,12 @@
       "explanation": {
         "en": "A fluorescent tube stutters off and on briefly every few seconds, then burns steadily again, while the rest of the picture stays calm.",
         "ru": "Лампа дневного света коротко моргает раз в несколько секунд и снова горит ровно, а остальная картинка остаётся спокойной."
-      }
+      },
+      "facets": [
+        "genre:horror",
+        "technique:light",
+        "technique:practical-light"
+      ]
     },
     {
       "key": "neon-hum-pulse",
@@ -30,7 +35,12 @@
       "explanation": {
         "en": "A neon sign breathes gently, a little brighter and a little dimmer at a slow rhythm, and never goes out.",
         "ru": "Неоновая вывеска мягко дышит: чуть ярче, чуть тусклее в медленном ритме, и никогда не гаснет."
-      }
+      },
+      "facets": [
+        "genre:city",
+        "technique:light",
+        "technique:practical-light"
+      ]
     },
     {
       "key": "candle-tremor",
@@ -45,7 +55,12 @@
       "explanation": {
         "en": "Candle flames tremble and lean a little, and their glow wavers on nearby surfaces without pause, while the rest stays still.",
         "ru": "Огоньки свечей дрожат и чуть клонятся, а их свет непрерывно колеблется на соседних поверхностях, всё остальное неподвижно."
-      }
+      },
+      "facets": [
+        "genre:romance",
+        "technique:light",
+        "technique:practical-light"
+      ]
     },
     {
       "key": "projector-shimmer",
@@ -60,7 +75,12 @@
       "explanation": {
         "en": "The beam of a film projector shimmers in the air and flickers faintly at a steady frame rhythm, with tiny specks floating in it.",
         "ru": "Луч кинопроектора мерцает в воздухе и слабо подрагивает в ровном кадровом ритме, а в нём плывут мелкие пылинки."
-      }
+      },
+      "facets": [
+        "genre:cinema",
+        "genre:nostalgic",
+        "technique:light"
+      ]
     }
   ]
 }

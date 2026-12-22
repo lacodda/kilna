@@ -1,6 +1,6 @@
 {
   "id": "duet-choir",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "male-female-duet",
@@ -15,7 +15,11 @@
       "explanation": {
         "en": "A man and a woman trade verse lines like a dialogue, then join in close harmony on the chorus, so the song sounds shared, answered and warmly personal.",
         "ru": "Мужчина и женщина перебрасываются строками куплета, как в диалоге, а в припеве сходятся в тесной гармонии, и песня звучит общей, отвеченной и тепло личной."
-      }
+      },
+      "facets": [
+        "genre:romance",
+        "technique:voice"
+      ]
     },
     {
       "key": "call-and-response",
@@ -30,7 +34,12 @@
       "explanation": {
         "en": "The lead sings a line and a group of voices answers it, back and forth through the verse, so the vocal sounds like a gathering of people rather than a single singer.",
         "ru": "Солист поёт строку, а группа голосов отвечает ей, и так по очереди весь куплет, поэтому вокал звучит как собрание людей, а не как один певец."
-      }
+      },
+      "facets": [
+        "genre:folk",
+        "genre:soul",
+        "technique:voice"
+      ]
     },
     {
       "key": "gospel-choir",
@@ -45,7 +54,12 @@
       "explanation": {
         "en": "A full gospel choir behind the lead: big, warm, stacked harmonies that swell and soar, with handclaps marking the beat, giving the song a joyful, uplifting and spiritual lift.",
         "ru": "Полный госпел-хор за спиной солиста: большие тёплые наслоённые гармонии то набухают, то взмывают, а хлопки отмечают ритм, и песня получает радостный, вдохновляющий духовный подъём."
-      }
+      },
+      "facets": [
+        "genre:sacred",
+        "genre:soul",
+        "technique:voice"
+      ]
     },
     {
       "key": "chamber-choir",
@@ -60,7 +74,12 @@
       "explanation": {
         "en": "A small group of trained voices singing clean, close harmonies with a pure tone and long held notes, which sounds hushed, reverent and spacious, like a choir in a stone room.",
         "ru": "Небольшая группа поставленных голосов поёт чистые тесные гармонии с ясным тоном и долгими выдержанными нотами, звучит тихо, благоговейно и просторно, как хор в каменном зале."
-      }
+      },
+      "facets": [
+        "genre:classical",
+        "genre:sacred",
+        "technique:voice"
+      ]
     },
     {
       "key": "gang-vocals",
@@ -75,7 +94,11 @@
       "explanation": {
         "en": "Several rough voices shout the hook together in unison, loose and loud, like friends in a pub or a crowd at a gig, which makes the chorus feel big, raw and easy to join.",
         "ru": "Несколько грубоватых голосов выкрикивают хук в унисон, вольно и громко, как друзья в пабе или толпа на концерте, и припев звучит большим, сырым, к нему легко присоединиться."
-      }
+      },
+      "facets": [
+        "genre:punk",
+        "technique:voice"
+      ]
     }
   ]
 }

@@ -738,6 +738,7 @@ mod tests {
             source: None,
             favorite: false,
             contract: Default::default(),
+            facets: Vec::new(),
             id: id.into(),
             profile_id: "p".into(),
             type_key: "groove".into(),

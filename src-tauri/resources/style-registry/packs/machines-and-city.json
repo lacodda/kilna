@@ -1,6 +1,6 @@
 {
   "id": "machines-and-city",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "vinyl-spin",
@@ -15,7 +15,12 @@
       "explanation": {
         "en": "A vinyl record turns on a turntable at a constant speed, with a sheen sliding round the grooves, while everything else stays still.",
         "ru": "Виниловая пластинка вращается на проигрывателе с постоянной скоростью, по бороздкам скользит блик, всё остальное неподвижно."
-      }
+      },
+      "facets": [
+        "genre:music",
+        "genre:nostalgic",
+        "technique:machine"
+      ]
     },
     {
       "key": "pendulum-swing",
@@ -30,7 +35,11 @@
       "explanation": {
         "en": "A clock pendulum swings in an even slow arc, once each way with every beat, while the clock and everything else stays still.",
         "ru": "Маятник часов качается ровной медленной дугой, по разу в каждую сторону на каждый такт, а всё остальное неподвижно."
-      }
+      },
+      "facets": [
+        "genre:tense",
+        "technique:machine"
+      ]
     },
     {
       "key": "crt-scanlines",
@@ -45,7 +54,13 @@
       "explanation": {
         "en": "Faint scanlines and a soft bar crawl slowly down an old tube screen at a steady pace, while everything else stays still.",
         "ru": "Тонкие строки и мягкая полоса медленно ползут вниз по экрану старого кинескопа в ровном темпе, всё остальное неподвижно."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:electronic",
+        "technique:glitch",
+        "technique:machine"
+      ]
     },
     {
       "key": "traffic-bokeh",
@@ -60,7 +75,12 @@
       "explanation": {
         "en": "Soft blurred headlights and taillights slide past in the background every few seconds, while the foreground stays still.",
         "ru": "Мягкие расплывчатые фары и задние огни скользят мимо на заднем плане раз в несколько секунд, передний план неподвижен."
-      }
+      },
+      "facets": [
+        "genre:city",
+        "technique:light",
+        "technique:machine"
+      ]
     }
   ]
 }

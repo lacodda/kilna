@@ -1,6 +1,6 @@
 {
   "id": "retro-electronic-world",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "kosmische",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "Long, slowly shifting analog synth sequences over a steady motorik pulse, with floating pads and no hurry to resolve, so the music feels weightless, hypnotic and like a drift through deep space.",
         "ru": "Длинные медленно меняющиеся аналоговые секвенции над ровным моторик-пульсом, плывущие пэды и никакой спешки с разрешением - музыка звучит невесомо, гипнотично, как дрейф сквозь глубокий космос."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:ambient",
+        "genre:electronic",
+        "technique:synth"
+      ]
     },
     {
       "key": "electro-funk",
@@ -30,7 +36,13 @@
       "explanation": {
         "en": "Eighties funk made by machines: a snappy robotic drum machine, a bouncing synth bass, vocoder or talk-box voices and bright synth stabs, all tight, playful and a little futuristic.",
         "ru": "Фанк восьмидесятых, сделанный машинами: чёткая роботизированная драм-машина, подпрыгивающий синтезаторный бас, вокодер или токбокс и яркие синтезаторные удары - всё собранное, игривое и слегка футуристичное."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:electronic",
+        "genre:soul",
+        "technique:drum-machine"
+      ]
     },
     {
       "key": "acid-house",
@@ -45,7 +57,13 @@
       "explanation": {
         "en": "A squelching, resonant bassline that twists as its filter opens, over a raw, steady drum machine, so the sound is stripped, repetitive and sweaty, like a long night in a warehouse.",
         "ru": "Хлюпающая резонансная басовая линия, которая извивается по мере открытия фильтра, над сырой ровной драм-машиной - звук голый, повторяющийся и потный, как долгая ночь на складе."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:club",
+        "genre:electronic",
+        "technique:synth"
+      ]
     },
     {
       "key": "chillwave",
@@ -60,7 +78,15 @@
       "explanation": {
         "en": "Washed-out, softly blurred synths and a gentle, low-key beat wrapped in lo-fi warmth and reverb, so it sounds nostalgic, sleepy and slightly faded, like a half-remembered summer on old tape.",
         "ru": "Размытые мягкие синтезаторы и неторопливый негромкий бит в лоу-фай тепле и реверберации - звучит ностальгично, сонно и слегка выцветше, как полузабытое лето на старой плёнке."
-      }
+      },
+      "facets": [
+        "era:2000s",
+        "era:2010s",
+        "genre:electronic",
+        "genre:nostalgic",
+        "technique:synth",
+        "technique:tape"
+      ]
     },
     {
       "key": "vaporwave-sound",
@@ -75,7 +101,13 @@
       "explanation": {
         "en": "Slowed, pitched-down samples of smooth music, glossy pads and a soft, sluggish beat with heavy reverb, so the sound is dreamy, plastic and a little uncanny, like an empty shopping mall at night.",
         "ru": "Замедленные сэмплы гладкой музыки с пониженным тоном, глянцевые пэды и мягкий вялый бит с тяжёлой реверберацией - звук мечтательный, пластиковый и чуть жутковатый, как пустой торговый центр ночью."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:electronic",
+        "genre:nostalgic",
+        "technique:sampling"
+      ]
     }
   ]
 }

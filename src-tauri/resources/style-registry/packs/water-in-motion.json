@@ -1,6 +1,6 @@
 {
   "id": "water-in-motion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "sea-swell",
@@ -18,6 +18,10 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:nature",
+        "technique:water"
       ]
     },
     {
@@ -33,7 +37,11 @@
       "explanation": {
         "en": "Mist slowly creeps back over a clear patch wiped on a window, once during the loop, then the patch returns to where it began.",
         "ru": "Запотевшее стекло медленно затягивается обратно над протёртым пятном, один раз за цикл, а затем пятно возвращается к исходному виду."
-      }
+      },
+      "facets": [
+        "genre:interior",
+        "technique:water"
+      ]
     },
     {
       "key": "caustics-on-wall",
@@ -48,7 +56,12 @@
       "explanation": {
         "en": "Rippling water reflections dance slowly across a wall or ceiling, folding and drifting without pause, while everything else stays still.",
         "ru": "Рябые отражения воды медленно танцуют по стене или потолку, складываясь и плывя без остановки, всё остальное неподвижно."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "technique:light",
+        "technique:water"
+      ]
     },
     {
       "key": "bubbles-rising",
@@ -63,7 +76,11 @@
       "explanation": {
         "en": "Small bubbles rise through water or a glass in thin steady lines that never break, while the rest of the picture stays still.",
         "ru": "Мелкие пузырьки поднимаются в воде или в стакане тонкими ровными нитями, не прерываясь, а остальная картинка неподвижна."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "technique:water"
+      ]
     }
   ]
 }

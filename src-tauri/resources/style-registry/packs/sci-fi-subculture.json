@@ -1,6 +1,6 @@
 {
   "id": "sci-fi-subculture",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "goth-velvet-lace",
@@ -24,6 +24,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1980s",
+        "genre:dark",
+        "technique:fabric"
       ]
     },
     {
@@ -48,6 +53,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1970s",
+        "genre:punk",
+        "technique:fabric"
       ]
     },
     {
@@ -72,6 +82,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:1960s",
+        "genre:sci-fi",
+        "technique:fabric"
       ]
     },
     {
@@ -96,6 +111,12 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:2010s",
+        "genre:sci-fi",
+        "technique:fabric",
+        "technique:metalwork"
       ]
     },
     {
@@ -120,6 +141,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "era:2000s",
+        "genre:club",
+        "technique:fabric"
       ]
     }
   ]

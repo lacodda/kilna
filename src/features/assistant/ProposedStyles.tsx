@@ -8,6 +8,7 @@ import { useApplyProposal } from '@/lib/useApplyProposal'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ProposalCard } from '@/features/assistant/ProposalCard'
+import { facetKey } from '@/lib/facets'
 import { sampleGround, sampleStyle } from '@/lib/styleBrick'
 
 interface Props {
@@ -107,6 +108,13 @@ export function ProposedStyles({ messageId, proposal, applied, dismissed }: Prop
                 )}
                 {contract.length > 0 && (
                   <span className="font-mono text-faint">{contract.join(' · ')}</span>
+                )}
+                {(style.facets ?? []).length > 0 && (
+                  <span className="text-faint">
+                    {(style.facets ?? [])
+                      .map((facet) => t(`styles.facets.values.${facetKey(facet)}`))
+                      .join(' · ')}
+                  </span>
                 )}
               </span>
             </li>

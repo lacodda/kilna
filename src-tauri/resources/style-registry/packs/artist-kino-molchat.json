@@ -1,6 +1,6 @@
 {
   "id": "artist-kino-molchat",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "chorused-mid-focused-bassline",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "A melodic bass guitar with a shimmering chorus effect and a rounded, midrange tone - it plays a clear tune that sits in the middle of the mix, not just in the low end.",
         "ru": "Мелодичная бас-гитара с мерцающим эффектом хоруса и округлым средним тембром - играет ясную мелодию, которая живёт в середине микса, а не только в низу."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:punk",
+        "technique:bass",
+        "technique:guitar"
+      ]
     },
     {
       "key": "crisp-80s-drum-machine",
@@ -30,7 +36,12 @@
       "explanation": {
         "en": "A dry, tight, clean programmed beat with a clipped snare, sharp hi-hats and a simple steady kick, like early drum machines - it sounds cold, exact and slightly robotic.",
         "ru": "Сухой плотный чистый программный бит с отрывистой малой, резкими хэтами и простой ровной бочкой, как у ранних драм-машин - звучит холодно, точно и слегка роботизированно."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:electronic",
+        "technique:drum-machine"
+      ]
     },
     {
       "key": "jangly-chorus-electric-guitar-with-tape-delay",
@@ -45,7 +56,13 @@
       "explanation": {
         "en": "A bright, clean electric guitar with a bell-like ring, shimmered by chorus and bounced by a tape echo - it plays light, flowing lines that sparkle above the bass and drums.",
         "ru": "Яркая чистая электрогитара с колокольным звоном, мерцающая от хоруса и отражённая ленточным эхом - играет лёгкие текучие линии, которые искрятся над басом и барабанами."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:rock",
+        "technique:guitar",
+        "technique:tape"
+      ]
     },
     {
       "key": "monotone-baritone-vocal-in-the-low-register",
@@ -60,7 +77,12 @@
       "explanation": {
         "en": "A low male voice that stays on just a few close notes with a flat, calm, detached delivery - it sounds more spoken than sung, cool and emotionally restrained.",
         "ru": "Низкий мужской голос, держащийся на нескольких близких нотах с ровной спокойной отстранённой подачей - звучит скорее говорком, чем пением, прохладно и эмоционально сдержанно."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:dark",
+        "technique:voice"
+      ]
     },
     {
       "key": "analog-cassette-warmth",
@@ -75,7 +97,12 @@
       "explanation": {
         "en": "The soft saturation, gentle high-end roll-off, hiss and slight wobble of a recording made on cassette tape - it makes everything sound warm, slightly blurred and aged.",
         "ru": "Мягкое насыщение, плавный спад верхов, шип и лёгкое плавание записи на кассетной ленте - всё звучит тепло, чуть размыто и как будто состарено."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:nostalgic",
+        "technique:tape"
+      ]
     }
   ]
 }

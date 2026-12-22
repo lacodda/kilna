@@ -1,6 +1,6 @@
 {
   "id": "atmospheric-beams",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "shafts-through-leaves",
@@ -23,6 +23,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:nature",
+        "technique:light",
+        "technique:natural-light"
       ]
     },
     {
@@ -43,7 +48,12 @@
       "explanation": {
         "en": "One hard overhead spotlight carves a visible cone through smoke. The subject sits in a bright pool and the surroundings go black.",
         "ru": "Один жёсткий прожектор сверху прорезывает дым видимым конусом. Герой в ярком круге света, всё вокруг уходит в черноту."
-      }
+      },
+      "facets": [
+        "genre:music",
+        "technique:light",
+        "technique:studio-light"
+      ]
     },
     {
       "key": "dusty-beams",
@@ -66,6 +76,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:nostalgic",
+        "technique:light",
+        "technique:natural-light"
       ]
     }
   ]

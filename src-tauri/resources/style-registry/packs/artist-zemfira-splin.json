@@ -1,6 +1,6 @@
 {
   "id": "artist-zemfira-splin",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "Russian-guitar-rock-ballad",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "A song carried by acoustic and electric guitars at a medium pace, with a plain structure and a sung Russian lyric that stays in front of everything else.",
         "ru": "Песня на акустических и электрических гитарах в умеренном темпе, с простой структурой и русским текстом, который остаётся впереди всего остального."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:rock",
+        "technique:guitar"
+      ]
     },
     {
       "key": "hoarse-confessional-vocal",
@@ -30,7 +36,14 @@
       "explanation": {
         "en": "A rough, slightly husky voice recorded close and left unpolished, with breaths and small cracks audible, so the singing sounds like telling the truth to one person.",
         "ru": "Шершавый, чуть хрипловатый голос, записанный близко и оставленный без лоска, с слышимым дыханием и небольшими надломами, так что пение звучит как правда, сказанная одному человеку."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:rock",
+        "genre:tender",
+        "technique:voice"
+      ]
     },
     {
       "key": "overdriven-guitar-riff-with-a-simple-melodic-hook",
@@ -45,7 +58,13 @@
       "explanation": {
         "en": "A mid-gain electric guitar with a crunchy edge playing a short, singable riff that repeats and is easy to hum - direct, warm and a little rough.",
         "ru": "Электрогитара со средним перегрузом и хрустящим краем играет короткий поющийся рифф, который повторяется и легко напевается - прямой, тёплый и чуть грубоватый."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:rock",
+        "technique:guitar"
+      ]
     },
     {
       "key": "quiet-verse-building-into-an-anthemic-chorus",
@@ -60,7 +79,13 @@
       "explanation": {
         "en": "Sparse, soft verses with a few instruments that grow as the song moves, until drums, guitars and voices open into a wide, loud, singalong chorus.",
         "ru": "Редкие мягкие куплеты с несколькими инструментами, которые разрастаются по ходу песни, пока барабаны, гитары и голоса не раскрываются в широкий громкий припев для хорового пения."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:rock",
+        "technique:arrangement"
+      ]
     },
     {
       "key": "urban-loneliness",
@@ -75,7 +100,13 @@
       "explanation": {
         "en": "A mood of being alone in a busy city at night: cool, distant sounds with a little reverb, steady and quiet, like neon lights and strangers passing by.",
         "ru": "Настроение одиночества в оживлённом городе ночью: прохладные далёкие звуки с небольшой реверберацией, ровные и тихие, как неоновые огни и проходящие мимо незнакомцы."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:city",
+        "genre:melancholic"
+      ]
     }
   ]
 }

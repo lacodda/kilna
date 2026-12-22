@@ -537,6 +537,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0086_idea_picture.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 87,
+        name: "style_facets",
+        sql: include_str!("../../migrations/0087_style_facets.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

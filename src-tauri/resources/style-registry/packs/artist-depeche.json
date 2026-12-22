@@ -1,6 +1,6 @@
 {
   "id": "artist-depeche",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "dark-synth-pop-with-industrial-edges",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "Catchy electronic pop with a clear melodic hook, a steady drum machine and a cold, metallic edge from clanging, clipped sounds - it is danceable but serious and grim.",
         "ru": "Цепкий электронный поп с ясным мелодичным крючком, ровной драм-машиной и холодной металлической кромкой от лязгающих рубленых звуков - танцевальный, но серьёзный и мрачный."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:dark",
+        "genre:industrial",
+        "genre:pop",
+        "technique:synth"
+      ]
     },
     {
       "key": "cold-analog-synth-arpeggios-and-sampled-metallic-percussion",
@@ -30,7 +37,13 @@
       "explanation": {
         "en": "Precise, repeating analog synth patterns that run like clockwork, joined by sharp hits sampled from metal objects such as pipes and sheets - the sound is cold, mechanical and exact.",
         "ru": "Точные повторяющиеся аналоговые синтезаторные узоры, идущие как часы, а рядом резкие удары, снятые с металлических предметов вроде труб и листов - звук холодный, механический и выверенный."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:industrial",
+        "technique:sampling",
+        "technique:synth"
+      ]
     },
     {
       "key": "deep-brooding-baritone-lead",
@@ -45,7 +58,12 @@
       "explanation": {
         "en": "A low, dark male voice sung with control and a slow, heavy delivery, little vibrato and no strain - it sounds serious and a little weary, anchoring the verse with authority.",
         "ru": "Низкий тёмный мужской голос, ведущий сдержанно и медленно, с тяжёлой подачей, почти без вибрато и без надрыва - звучит серьёзно и немного устало, удерживая куплет своей весомостью."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:dark",
+        "technique:voice"
+      ]
     },
     {
       "key": "sequenced-synth-bass-pulse",
@@ -60,7 +78,13 @@
       "explanation": {
         "en": "A steady, repeating synth bass pattern programmed in a sequencer, with a tight, even attack - it drives the track like a motor, firm but quiet and never showy.",
         "ru": "Ровный повторяющийся басовый рисунок синтезатора, запрограммированный в секвенсоре, с плотной одинаковой атакой - ведёт трек как мотор, твёрдо, но негромко и без показной яркости."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:electronic",
+        "technique:bass",
+        "technique:synth"
+      ]
     },
     {
       "key": "sensual-melancholy",
@@ -75,7 +99,12 @@
       "explanation": {
         "en": "Slow, warm, minor-key sound with soft, close vocals and smooth synths - sad and seductive at once, the kind of tenderness that leaves a faint ache.",
         "ru": "Медленное тёплое звучание в миноре с мягким близким голосом и гладкими синтезаторами - грустное и соблазнительное одновременно, нежность, после которой остаётся лёгкая боль."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:melancholic",
+        "genre:romance"
+      ]
     }
   ]
 }

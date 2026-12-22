@@ -1,6 +1,6 @@
 {
   "id": "dark-scifi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "lidar-point-cloud",
@@ -21,7 +21,13 @@
       "explanation": {
         "en": "The picture built from glowing laser-scan dots on black: forms appear only as dense points, with colour showing depth and holes where the scan missed.",
         "ru": "Изображение собрано из светящихся точек лазерного скана на чёрном: формы видны только как плотные точки, цвет показывает глубину, а пробелы - там, где скан не достал."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:sci-fi",
+        "genre:scientific",
+        "technique:digital"
+      ]
     },
     {
       "key": "cyberpunk-rain",
@@ -42,7 +48,13 @@
       "explanation": {
         "en": "A rainy neon city at night as a cinematic painting: wet reflections, drifting haze, soft holographic glow and deep teal and magenta shadows.",
         "ru": "Дождливый неоновый город ночью как кинематографичная живопись: мокрые отражения, плывущая дымка, мягкое голографическое сияние и глубокие бирюзово-пурпурные тени."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:city",
+        "genre:sci-fi",
+        "technique:digital"
+      ]
     },
     {
       "key": "dark-fantasy-card-art",
@@ -63,7 +75,13 @@
       "explanation": {
         "en": "A grim painted fantasy illustration like collectible-card art: thick oil-style brushwork, deep shadows, sharp cold rim light and muted blood and bone colours.",
         "ru": "Мрачная живописная фэнтези-иллюстрация вроде коллекционной карты: плотные мазки под масло, глубокие тени, резкий холодный контровой свет и приглушённые цвета крови и кости."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:dark",
+        "genre:fantasy",
+        "technique:painting"
+      ]
     },
     {
       "key": "biomechanical-airbrush",
@@ -84,7 +102,13 @@
       "explanation": {
         "en": "Smooth airbrushed art of fused flesh and machine: ribbed tubes, polished metal shine and soft gradients in cold metallic greys.",
         "ru": "Гладкий аэрографический рисунок слитых плоти и механизма: рёбристые трубки, блеск полированного металла и мягкие градиенты в холодных металлических серых тонах."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:horror",
+        "genre:sci-fi",
+        "technique:painting"
+      ]
     },
     {
       "key": "analog-horror-tape",
@@ -105,7 +129,12 @@
       "explanation": {
         "en": "A frame from a worn-out VHS tape: wavy tracking lines, smeared colours, crushed blacks and a dim, murky, unsettling picture.",
         "ru": "Кадр с потрёпанной кассеты VHS: волнистые полосы, размазанные цвета, провалы в чёрное и тусклая мутная тревожная картинка."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:horror",
+        "technique:glitch"
+      ]
     }
   ]
 }

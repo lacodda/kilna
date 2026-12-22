@@ -1,6 +1,6 @@
 {
   "id": "animation-era",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "comic-halftone-animation",
@@ -21,7 +21,14 @@
       "explanation": {
         "en": "Animation that looks printed: bold ink outlines, halftone dots, slightly shifted colour layers and jerky comic-page energy.",
         "ru": "Анимация, будто напечатанная как комикс: жирные чернильные контуры, растровые точки, чуть сдвинутые цветовые слои и резкая энергия страницы."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:action",
+        "genre:pop",
+        "technique:animation",
+        "technique:print"
+      ]
     },
     {
       "key": "painterly-watercolor",
@@ -42,7 +49,13 @@
       "explanation": {
         "en": "A loose watercolour painting: soft melting edges, pigment blooms, visible paper grain and bare white paper left as light.",
         "ru": "Свободная акварель: мягкие расплывающиеся края, цветочные разводы пигмента, видна фактура бумаги, а белый лист работает как свет."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "genre:children",
+        "technique:animation",
+        "technique:painting"
+      ]
     },
     {
       "key": "impasto-palette-knife",
@@ -63,7 +76,12 @@
       "explanation": {
         "en": "Paint so thick you could touch it: knife-scraped colour planes, sculpted ridges and strong shadows cast by the paint itself.",
         "ru": "Краска такой толщины, что хочется потрогать: плоскости цвета, снятые мастихином, лепные гребни и густые тени от самой краски."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "technique:animation",
+        "technique:painting"
+      ]
     },
     {
       "key": "silhouette-shadow-play",
@@ -84,7 +102,13 @@
       "explanation": {
         "en": "Black cut-paper shapes with lace-like holes against a bright backlit coloured background, like a shadow theatre.",
         "ru": "Чёрные вырезные силуэты с кружевными прорезями на ярком светящемся цветном фоне, как в театре теней."
-      }
+      },
+      "facets": [
+        "era:1920s",
+        "genre:fantasy",
+        "technique:animation",
+        "technique:paper"
+      ]
     }
   ]
 }

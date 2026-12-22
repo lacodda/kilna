@@ -1,6 +1,6 @@
 {
   "id": "russian-story-stage",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "bard-song",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "A Russian author-song tradition: a single steel-string guitar with plain chords under a close, talking vocal, so every word is clear and the song feels told across a kitchen table.",
         "ru": "Русская авторская песня: одна гитара с простыми аккордами под близким, почти разговорным голосом, каждое слово разборчиво, и песня звучит как рассказ за кухонным столом."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "era:1970s",
+        "genre:folk",
+        "genre:tender",
+        "technique:guitar"
+      ]
     },
     {
       "key": "city-romance",
@@ -30,7 +37,13 @@
       "explanation": {
         "en": "A sentimental urban ballad in waltz time: strummed guitar and soft piano accompany a voice sung with open heartache, with an old-fashioned, wistful and slightly theatrical feel.",
         "ru": "Сентиментальная городская баллада в вальсовом ритме: гитарный перебор и мягкое пианино сопровождают голос, поющий с открытой сердечной болью, звучит старомодно, грустно и чуть театрально."
-      }
+      },
+      "facets": [
+        "era:1900s",
+        "genre:folk",
+        "genre:romance",
+        "technique:guitar"
+      ]
     },
     {
       "key": "russian-folk-rock",
@@ -45,7 +58,14 @@
       "explanation": {
         "en": "Rock band energy with folk instruments on top: a bright balalaika or wheezing accordion doubles the riffs, while the chorus is chanted by many voices like a village song.",
         "ru": "Энергия рок-группы с народными инструментами сверху: яркая балалайка или сиплый аккордеон дублируют риффы, а припев скандируют хором голосов, как деревенскую песню."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:folk",
+        "genre:rock",
+        "technique:guitar"
+      ]
     },
     {
       "key": "doomer-wave",
@@ -60,7 +80,13 @@
       "explanation": {
         "en": "Grey, hopeless post-punk: a cold drum machine ticks under a thin, chorus-washed guitar and a flat, monotone voice, so the song sounds tired, empty and darkly ironic.",
         "ru": "Серый безнадёжный пост-панк: холодная драм-машина тикает под тонкой гитарой с хорусом и ровным монотонным голосом, песня звучит устало, пусто и мрачно-иронично."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:melancholic",
+        "genre:punk",
+        "technique:synth"
+      ]
     },
     {
       "key": "stage-rock-ballad",
@@ -75,7 +101,13 @@
       "explanation": {
         "en": "A dramatic ballad built for the stage: piano opens it, strings and band join, and the chorus rises step by step to a big, emotional peak sung with full theatrical conviction.",
         "ru": "Драматичная баллада, созданная для сцены: начинается с пианино, затем вступают струнные и группа, а припев ступень за ступенью растёт к большой эмоциональной вершине с театральной убеждённостью."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:rock",
+        "genre:romance",
+        "technique:guitar"
+      ]
     }
   ]
 }

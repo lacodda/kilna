@@ -1,6 +1,6 @@
 {
   "id": "artificial-practical",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "fluorescent-overhead",
@@ -20,7 +20,12 @@
       "explanation": {
         "en": "Flat greenish-white light from tubes right overhead. Dull shadows under brows and chins, no warmth, a cold and slightly sickly mood.",
         "ru": "Плоский зеленовато-белый свет ламп прямо сверху. Тусклые тени под бровями и подбородком, ни капли тепла, холодное и чуть болезненное настроение."
-      }
+      },
+      "facets": [
+        "genre:interior",
+        "genre:tense",
+        "technique:practical-light"
+      ]
     },
     {
       "key": "candlelight",
@@ -40,7 +45,13 @@
       "explanation": {
         "en": "A few close candle flames: warm low light, a small golden pool and a fast fall into darkness. Soft flickering shadows, very intimate.",
         "ru": "Несколько свечей рядом: тёплый приглушённый свет, небольшое золотое пятно и быстрый уход в темноту. Мягкие дрожащие тени, очень камерно."
-      }
+      },
+      "facets": [
+        "era:early-modern",
+        "genre:interior",
+        "genre:romance",
+        "technique:practical-light"
+      ]
     },
     {
       "key": "screen-light",
@@ -63,6 +74,11 @@
       },
       "needs": [
         "subject:person"
+      ],
+      "facets": [
+        "genre:electronic",
+        "genre:interior",
+        "technique:practical-light"
       ]
     }
   ]

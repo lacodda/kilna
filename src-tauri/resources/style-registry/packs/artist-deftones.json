@@ -1,6 +1,6 @@
 {
   "id": "artist-deftones",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "dreamy-alternative-metal",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "Heavy, downtuned riffs softened by hazy chorus and reverb, with a sensual, floating vocal and slow, weighty drums - the sound is crushing but also dreamlike and almost tender.",
         "ru": "Тяжёлые низко строенные риффы, смягчённые туманным хорусом и ревербератором, с чувственным парящим голосом и медленными увесистыми барабанами - звучит сокрушительно, но и по-сонному, почти нежно."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:ambient",
+        "genre:metal",
+        "technique:guitar"
+      ]
     },
     {
       "key": "wall-of-down-tuned-shoegaze-guitars",
@@ -30,7 +37,14 @@
       "explanation": {
         "en": "Several layers of low-tuned, heavily distorted and chorused guitars stacked into one thick blur with soft edges - it fills the whole stereo field like a dense cloud.",
         "ru": "Несколько слоёв низко настроенных, сильно перегруженных гитар с хорусом, сложенных в одно густое размытое пятно с мягкими краями - заполняет всю стереопанораму, как плотное облако."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:metal",
+        "technique:effects",
+        "technique:guitar"
+      ]
     },
     {
       "key": "airy-croon-cutting-into-a-scream",
@@ -45,7 +59,13 @@
       "explanation": {
         "en": "A light, breathy, floating singing voice that suddenly breaks into a raw scream and then falls back - the shift from soft to harsh feels like a wound opening.",
         "ru": "Лёгкий придыхательный парящий певческий голос, внезапно срывающийся в сырой крик и снова отступающий - переход от мягкого к жёсткому похож на открывающуюся рану."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:metal",
+        "technique:voice"
+      ]
     },
     {
       "key": "washed-out-reverb-haze-over-heavy-riffs",
@@ -60,7 +80,14 @@
       "explanation": {
         "en": "A long, soft wash of reverb and delay spread over thick, heavy guitar riffs - the hard attack of the playing stays, but its edges melt into a hazy, floating glow.",
         "ru": "Длинная мягкая волна реверберации и дилея поверх толстых тяжёлых гитарных риффов - жёсткая атака игры остаётся, но её края тают в туманном парящем сиянии."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:ambient",
+        "technique:effects",
+        "technique:guitar"
+      ]
     },
     {
       "key": "sensual-dread",
@@ -75,7 +102,13 @@
       "explanation": {
         "en": "Slow, low, humid sound with soft, slightly detuned tones and a creeping bass - warm and tempting, but with a thin cold thread of fear running through it.",
         "ru": "Медленное низкое душное звучание с мягкими чуть расстроенными тонами и ползущим басом - тёплое и манящее, но с тонкой холодной нитью страха внутри."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:dark",
+        "genre:romance"
+      ]
     }
   ]
 }

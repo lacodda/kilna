@@ -1,6 +1,6 @@
 {
   "id": "light-projectors",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "blind-shadows",
@@ -20,7 +20,12 @@
       "explanation": {
         "en": "Hard sun through slatted blinds lays parallel stripes of light and shadow across everything. Crisp, tense and graphic.",
         "ru": "Жёсткое солнце сквозь жалюзи кладёт на всё параллельные полосы света и тени. Чёткий, напряжённый, графичный свет."
-      }
+      },
+      "facets": [
+        "era:1940s",
+        "genre:noir",
+        "technique:light"
+      ]
     },
     {
       "key": "leaf-shadows",
@@ -40,7 +45,13 @@
       "explanation": {
         "en": "Sun filtered through leaves scatters soft moving patches of light and shadow over everything. Lively, warm and relaxed.",
         "ru": "Солнце, прошедшее сквозь листву, рассыпает по кадру мягкие движущиеся пятна света и тени. Живо, тепло и спокойно."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "genre:nature",
+        "technique:light",
+        "technique:natural-light"
+      ]
     },
     {
       "key": "projected-pattern",
@@ -60,7 +71,12 @@
       "explanation": {
         "en": "A soft abstract pattern of coloured light, with no words or images, drifts over the subject and the surfaces behind it.",
         "ru": "Мягкий абстрактный узор цветного света, без слов и картинок, скользит по герою и поверхностям позади."
-      }
+      },
+      "facets": [
+        "genre:experimental",
+        "technique:light",
+        "technique:studio-light"
+      ]
     },
     {
       "key": "water-caustics",
@@ -80,7 +96,12 @@
       "explanation": {
         "en": "Light reflected off rippling water throws wavering bright lines across everything. Cool, shimmering and alive.",
         "ru": "Свет, отражённый от ряби на воде, бросает на всё дрожащие яркие линии. Прохладно, переливчато и живо."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "technique:light",
+        "technique:water"
+      ]
     }
   ]
 }

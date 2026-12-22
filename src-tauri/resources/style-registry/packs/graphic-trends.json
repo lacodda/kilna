@@ -1,6 +1,6 @@
 {
   "id": "graphic-trends",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "brutalist-poster",
@@ -21,7 +21,14 @@
       "explanation": {
         "en": "A raw poster look: heavy black blocks, a visible grid, one loud colour and rough photocopy grain, as if printed cheaply and in a hurry.",
         "ru": "Грубый плакатный вид: тяжёлые чёрные блоки, видимая сетка, один кричащий цвет и шершавое ксероксное зерно, будто напечатано дёшево и наспех."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:editorial",
+        "genre:experimental",
+        "technique:layout",
+        "technique:type"
+      ]
     },
     {
       "key": "mixed-media-overlay",
@@ -42,7 +49,12 @@
       "explanation": {
         "en": "A photograph painted and drawn over by hand: brush strokes, strips of tape, pencil marks and scanned paper layers on top of a photo base.",
         "ru": "Фотография, поверх которой от руки нанесены мазки краски, полоски скотча, карандашные пометки и слои отсканированной бумаги."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:editorial",
+        "technique:collage"
+      ]
     },
     {
       "key": "glass-refraction",
@@ -63,7 +75,12 @@
       "explanation": {
         "en": "The scene as if seen through ribbed glass and prisms: soft stretched stripes, bent edges and thin rainbow colour fringes on the lights.",
         "ru": "Сцена, будто увиденная сквозь рифлёное стекло и призмы: мягкие растянутые полосы, изогнутые края и тонкие радужные каймы на бликах."
-      }
+      },
+      "facets": [
+        "era:2020s",
+        "genre:abstract",
+        "technique:3d"
+      ]
     },
     {
       "key": "weirdcore-liminal",
@@ -84,7 +101,13 @@
       "explanation": {
         "en": "A cheap early-digital flash photo look: flat harsh light, garish colours, blocky compression and an uncanny, slightly wrong feeling of emptiness.",
         "ru": "Вид дешёвой ранней цифровой фотографии со вспышкой: плоский жёсткий свет, кричащие цвета, блочное сжатие и жутковатое чувство пустоты."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:horror",
+        "genre:surreal",
+        "technique:digital"
+      ]
     },
     {
       "key": "neo-illustrative-anime",
@@ -105,7 +128,13 @@
       "explanation": {
         "en": "Modern anime drawn like a printed poster: flat bold shapes, a few strong colours, clean lines and a light print grain.",
         "ru": "Современное аниме, нарисованное как печатный плакат: плоские смелые формы, несколько сильных цветов, чистые линии и лёгкое печатное зерно."
-      }
+      },
+      "facets": [
+        "era:2020s",
+        "genre:pop",
+        "technique:animation",
+        "technique:digital"
+      ]
     }
   ]
 }

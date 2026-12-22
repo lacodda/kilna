@@ -1,6 +1,6 @@
 {
   "id": "vocal-theatrical-narrative",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "narrator-voice",
@@ -15,7 +15,11 @@
       "explanation": {
         "en": "A low, calm voice that tells the story over the music in a near-spoken, even tone, close to the microphone, so the words stay clear and the song feels like a spoken tale.",
         "ru": "Низкий спокойный голос рассказывает историю поверх музыки почти речью, ровным тоном и близко к микрофону, слова остаются ясными, а песня звучит как устный рассказ."
-      }
+      },
+      "facets": [
+        "genre:documentary",
+        "technique:voice"
+      ]
     },
     {
       "key": "operatic-soprano",
@@ -30,7 +34,12 @@
       "explanation": {
         "en": "A trained soprano sings in a high, powerful, vibrato-rich voice that soars above the band, bringing a grand and dramatic, almost heavenly weight to the melody.",
         "ru": "Поставленное сопрано поёт высоким, мощным голосом с насыщенным вибрато, который парит над группой и придаёт мелодии величественный, драматичный и почти небесный вес."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:classical",
+        "technique:voice"
+      ]
     },
     {
       "key": "half-sung-recitative",
@@ -45,7 +54,11 @@
       "explanation": {
         "en": "Verses placed between speech and song: the words follow a loose rhythm and a rough melodic contour without holding long notes, so the delivery feels natural, narrative and close.",
         "ru": "Куплеты на границе речи и пения: слова идут в свободном ритме с лёгким мелодическим контуром без долгих нот, поэтому подача звучит естественно, повествовательно и близко."
-      }
+      },
+      "facets": [
+        "genre:experimental",
+        "technique:voice"
+      ]
     },
     {
       "key": "character-voices",
@@ -60,7 +73,11 @@
       "explanation": {
         "en": "Two singers play two different characters, each with its own tone and attitude, answering each other in a dialogue, so the song sounds like a small scene with acting.",
         "ru": "Два исполнителя играют двух разных персонажей, у каждого свой тон и характер, и они отвечают друг другу в диалоге, поэтому песня звучит как маленькая сцена с игрой."
-      }
+      },
+      "facets": [
+        "genre:experimental",
+        "technique:voice"
+      ]
     },
     {
       "key": "crooner-baritone",
@@ -75,7 +92,13 @@
       "explanation": {
         "en": "A smooth, warm baritone in the old crooning style: relaxed phrasing, soft attack and a rich, round tone sung close to the microphone, easy, polished and romantic.",
         "ru": "Гладкий тёплый баритон в старой манере крунеров: расслабленная фразировка, мягкая атака и богатый округлый тон у самого микрофона, легко, отточенно и романтично."
-      }
+      },
+      "facets": [
+        "era:1950s",
+        "genre:jazz",
+        "genre:romance",
+        "technique:voice"
+      ]
     }
   ]
 }

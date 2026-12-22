@@ -1,6 +1,6 @@
 {
   "id": "camera-moves",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bricks": [
     {
       "key": "slow-push",
@@ -21,6 +21,11 @@
       ],
       "conflicts": [
         "camera:static"
+      ],
+      "facets": [
+        "genre:cinema",
+        "genre:tense",
+        "technique:camera"
       ]
     },
     {
@@ -42,6 +47,10 @@
       ],
       "conflicts": [
         "camera:static"
+      ],
+      "facets": [
+        "genre:documentary",
+        "technique:camera"
       ]
     },
     {
@@ -63,6 +72,10 @@
       ],
       "conflicts": [
         "camera:static"
+      ],
+      "facets": [
+        "genre:cinema",
+        "technique:camera"
       ]
     },
     {
@@ -84,6 +97,10 @@
       ],
       "conflicts": [
         "camera:static"
+      ],
+      "facets": [
+        "genre:action",
+        "technique:camera"
       ]
     },
     {
@@ -105,6 +122,10 @@
       ],
       "conflicts": [
         "camera:static"
+      ],
+      "facets": [
+        "genre:cinema",
+        "technique:camera"
       ]
     }
   ]

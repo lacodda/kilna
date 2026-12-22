@@ -39,6 +39,44 @@ fn the_dictionary_says_each_brick_s_branch_and_is_read_by_it() {
     ));
 }
 
+/// By what a style is (v1.5): any value of an axis, every axis named, and the
+/// vocabulary said where the dictionary is summed up.
+#[test]
+fn the_dictionary_is_read_by_facets() {
+    let (conn, _) = workspace();
+    crate::style_set::seed(&conn).unwrap();
+    let read = |asked: Value| -> Value {
+        serde_json::from_str(&run_tool(&conn, &claude(), "styles", &args(asked)).unwrap()).unwrap()
+    };
+    assert_eq!(
+        read(json!({}))["facets"]["script"],
+        json!(["cyrillic", "latin"])
+    );
+    let found = read(json!({
+        "type": "typography", "facets": ["script:cyrillic", "era:1970s", "era:1980s"], "limit": 100
+    }));
+    let rows = found["bricks"].as_array().unwrap();
+    assert!(!rows.is_empty());
+    for row in rows {
+        let facets = row["facets"].as_array().unwrap();
+        assert!(facets.contains(&json!("script:cyrillic")), "{row}");
+        assert!(
+            facets.contains(&json!("era:1970s")) || facets.contains(&json!("era:1980s")),
+            "{row}"
+        );
+    }
+    let wrong = run_tool(
+        &conn,
+        &claude(),
+        "styles",
+        &args(json!({ "facets": ["genre:vaporwave"] })),
+    );
+    assert_eq!(
+        wrong.unwrap_err().refusal().map(|r| r.code),
+        Some("style.unknownFacet")
+    );
+}
+
 #[test]
 fn the_dictionary_is_read_by_type_by_composition_and_by_meaning() {
     let (conn, _) = workspace();

@@ -1,6 +1,6 @@
 {
   "id": "lofi-textures",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bricks": [
     {
       "key": "vinyl-crackle",
@@ -15,7 +15,12 @@
       "explanation": {
         "en": "A soft layer of pops, crackle and fine dust noise sitting quietly beneath the music, like the surface of an old record, adding warmth without covering the notes.",
         "ru": "Мягкий слой щелчков, треска и мелкой пыльной шумовой дорожки, тихо лежащий под музыкой, как поверхность старой пластинки - добавляет тепла и не закрывает ноты."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:nostalgic",
+        "technique:sampling"
+      ]
     },
     {
       "key": "tape-wobble",
@@ -30,7 +35,12 @@
       "explanation": {
         "en": "Slow, gentle drifts in pitch and speed on held notes, like an old cassette running on tired motors - the tone sways softly and sounds dreamy, never perfectly steady.",
         "ru": "Медленные мягкие колебания высоты и скорости на долгих нотах, как на старой кассете с усталым мотором - тембр слегка покачивается и звучит мечтательно, никогда не бывая ровным."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:nostalgic",
+        "technique:tape"
+      ]
     },
     {
       "key": "room-hiss",
@@ -45,7 +55,12 @@
       "explanation": {
         "en": "A low background hiss and the faint tone of a small room, caught by the microphone and left in the recording, so the performance feels close and unprocessed.",
         "ru": "Тихое фоновое шипение и слабый тон маленькой комнаты, пойманные микрофоном и оставленные в записи, так что исполнение звучит близко и необработанно."
-      }
+      },
+      "facets": [
+        "genre:nostalgic",
+        "technique:live-room",
+        "technique:tape"
+      ]
     },
     {
       "key": "muffled-drums",
@@ -60,7 +75,12 @@
       "explanation": {
         "en": "A dusty drum break with the high end rolled off and a soft, round kick, so the beat sounds dull and warm and sits well back behind the other parts.",
         "ru": "Пыльный барабанный брейк со срезанными верхами и мягкой круглой бочкой, так что бит звучит глухо и тепло и держится далеко позади остальных партий."
-      }
+      },
+      "facets": [
+        "genre:nostalgic",
+        "technique:drums",
+        "technique:effects"
+      ]
     },
     {
       "key": "bitcrushed-keys",
@@ -75,7 +95,13 @@
       "explanation": {
         "en": "Electric piano chords with a lowered bit depth and the highs cut, giving a grainy, slightly crunchy, mellow tone like a worn sample from an old sampler.",
         "ru": "Аккорды электропиано с пониженной разрядностью и срезанными верхами дают зернистый, чуть хрустящий, мягкий тембр, как потёртый сэмпл из старого сэмплера."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "genre:nostalgic",
+        "technique:glitch",
+        "technique:keys"
+      ]
     }
   ]
 }

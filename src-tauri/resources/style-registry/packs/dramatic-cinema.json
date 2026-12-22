@@ -1,6 +1,6 @@
 {
   "id": "dramatic-cinema",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "split-cyan-magenta",
@@ -22,6 +22,12 @@
       ],
       "conflicts": [
         "color:mono"
+      ],
+      "facets": [
+        "era:1980s",
+        "genre:cinema",
+        "genre:club",
+        "technique:practical-light"
       ]
     },
     {
@@ -38,6 +44,12 @@
         "#C8955A",
         "#5A3A22",
         "#120D09"
+      ],
+      "facets": [
+        "era:early-modern",
+        "genre:dark",
+        "genre:portrait",
+        "technique:studio-light"
       ]
     },
     {
@@ -54,6 +66,11 @@
         "#E8A64A",
         "#5C3B1E",
         "#0F0C0A"
+      ],
+      "facets": [
+        "genre:interior",
+        "genre:noir",
+        "technique:practical-light"
       ]
     },
     {
@@ -73,6 +90,10 @@
       ],
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:documentary",
+        "technique:natural-light"
       ]
     },
     {
@@ -92,6 +113,11 @@
       ],
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:calm",
+        "genre:city",
+        "technique:natural-light"
       ]
     }
   ]

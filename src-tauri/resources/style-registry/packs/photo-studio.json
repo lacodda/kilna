@@ -1,6 +1,6 @@
 {
   "id": "photo-studio",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bricks": [
     {
       "key": "polaroid-sx70",
@@ -20,7 +20,14 @@
       "explanation": {
         "en": "An instant-film photograph: soft dreamy focus, washed pastel colours with a cyan-green cast and uneven chemistry at the edges.",
         "ru": "Снимок на моментальную плёнку: мягкий мечтательный фокус, блёклые пастельные цвета с зеленоватым оттенком и неровная химия по краям."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:everyday",
+        "genre:nostalgic",
+        "technique:film",
+        "technique:photo"
+      ]
     },
     {
       "key": "macro-still-life",
@@ -43,7 +50,13 @@
       "explanation": {
         "en": "A macro still-life photograph: razor-thin focus, melting soft background and side light that shows every surface detail.",
         "ru": "Макро-натюрморт: предельно тонкая зона резкости, мягко тающий фон и боковой свет, подчёркивающий фактуру поверхности."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:advertising",
+        "genre:luxury",
+        "technique:photo"
+      ]
     },
     {
       "key": "wet-plate-collodion",
@@ -66,7 +79,12 @@
       "explanation": {
         "en": "A wet-plate tintype: silvery tones on dark metal, swirling chemical marks and ghostly soft focus, in silver monochrome.",
         "ru": "Тинтайп мокрым коллодием: серебристые тона на тёмной пластине, разводы реактивов и призрачный мягкий фокус, только серебро."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:portrait",
+        "technique:photo"
+      ]
     }
   ]
 }

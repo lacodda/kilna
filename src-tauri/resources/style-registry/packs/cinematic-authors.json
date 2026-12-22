@@ -1,6 +1,6 @@
 {
   "id": "cinematic-authors",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "storybook-pastels",
@@ -20,7 +20,13 @@
       "explanation": {
         "en": "Softens the palette into pink, mint and mustard pastels with clean whites and gentle contrast, for a tidy fairytale mood.",
         "ru": "Смягчает палитру до розовых, мятных и горчичных пастельных тонов с чистыми белыми и мягким контрастом: сказочное настроение."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:cinema",
+        "genre:nostalgic",
+        "technique:film"
+      ]
     },
     {
       "key": "humid-neon",
@@ -43,6 +49,13 @@
       },
       "provides": [
         "color:vivid"
+      ],
+      "facets": [
+        "era:1990s",
+        "genre:cinema",
+        "genre:city",
+        "genre:romance",
+        "technique:film"
       ]
     },
     {
@@ -66,6 +79,12 @@
       },
       "provides": [
         "color:mono"
+      ],
+      "facets": [
+        "era:1940s",
+        "genre:cinema",
+        "genre:noir",
+        "technique:film"
       ]
     }
   ]

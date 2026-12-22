@@ -1,6 +1,6 @@
 {
   "id": "poster-ephemera",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "ticket-stub",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "A torn, perforated ticket stub in a lower corner with a short line and a seat number, like a kept souvenir of a show.",
         "ru": "Надорванный перфорированный корешок билета в нижнем углу с короткой строкой и номером места - как сохранённая память о вечере."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:nostalgic",
+        "genre:travel",
+        "technique:paper",
+        "technique:print"
+      ]
     },
     {
       "key": "tape-corners",
@@ -30,7 +37,12 @@
       "explanation": {
         "en": "Strips of yellowed tape across all four corners, as if the cover were stuck to a wall, one with a handwritten note.",
         "ru": "Полоски пожелтевшего скотча на всех четырёх углах, будто обложку приклеили к стене, и на одной - рукописная пометка."
-      }
+      },
+      "facets": [
+        "genre:everyday",
+        "technique:craft",
+        "technique:paper"
+      ]
     },
     {
       "key": "flyer-info-strip",
@@ -45,7 +57,14 @@
       "explanation": {
         "en": "A band along the bottom edge like a gig flyer, with condensed lines of information separated by small dots.",
         "ru": "Полоса вдоль нижнего края, как на афише концерта, с плотными строками сведений, разделёнными маленькими точками."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "genre:club",
+        "technique:layout",
+        "technique:paper",
+        "technique:print"
+      ]
     },
     {
       "key": "wheatpaste-torn-edge",
@@ -60,7 +79,12 @@
       "explanation": {
         "en": "Scraps of older torn posters peek in from the frame edges, wrinkled by glue, with only halftone and colour fragments and no words.",
         "ru": "Обрывки старых афиш выглядывают из-за краёв кадра, смятые клеем: только растр и цветные фрагменты, без читаемых слов."
-      }
+      },
+      "facets": [
+        "genre:street",
+        "technique:collage",
+        "technique:paper"
+      ]
     }
   ]
 }

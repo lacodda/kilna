@@ -1,6 +1,6 @@
 {
   "id": "light-and-angle",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "low-angle-hero",
@@ -15,7 +15,11 @@
       "explanation": {
         "en": "The camera sits low and looks up, so everything in front of it gains height, scale and authority.",
         "ru": "Камера стоит низко и смотрит снизу вверх, поэтому всё перед ней становится выше, крупнее и значительнее."
-      }
+      },
+      "facets": [
+        "genre:action",
+        "technique:camera"
+      ]
     },
     {
       "key": "overhead-flat",
@@ -30,7 +34,11 @@
       "explanation": {
         "en": "The camera hangs directly overhead and looks straight down, giving a flat, map-like view with no perspective.",
         "ru": "Камера висит прямо над сценой и смотрит строго вниз, давая плоский картографический вид без перспективы."
-      }
+      },
+      "facets": [
+        "genre:editorial",
+        "technique:camera"
+      ]
     },
     {
       "key": "dutch-tilt",
@@ -45,7 +53,11 @@
       "explanation": {
         "en": "The camera is rolled to one side so the horizon runs at a slant, which feels off-balance and uneasy.",
         "ru": "Камера наклонена набок, горизонт идёт по диагонали, и кадр кажется неустойчивым и тревожным."
-      }
+      },
+      "facets": [
+        "genre:tense",
+        "technique:camera"
+      ]
     },
     {
       "key": "rim-silhouette",
@@ -60,7 +72,11 @@
       "explanation": {
         "en": "Strong light from behind draws a bright line around the outline while the front stays dark, so we see a shape, not a face.",
         "ru": "Сильный свет сзади рисует яркую линию вдоль контура, а передняя часть остаётся тёмной: виден силуэт, а не лицо."
-      }
+      },
+      "facets": [
+        "genre:dark",
+        "technique:studio-light"
+      ]
     },
     {
       "key": "window-side-light",
@@ -75,7 +91,12 @@
       "explanation": {
         "en": "One narrow beam of daylight from the side lights half the scene and leaves the rest in deep shadow, quiet and dramatic.",
         "ru": "Один узкий луч дневного света сбоку освещает половину сцены, а остальное тонет в глубокой тени: тихо и драматично."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "genre:portrait",
+        "technique:natural-light"
+      ]
     }
   ]
 }

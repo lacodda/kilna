@@ -1,6 +1,6 @@
 {
   "id": "industrial-scifi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "abandoned-factory-hall",
@@ -23,6 +23,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:dark",
+        "genre:industrial",
+        "technique:natural-light"
       ]
     },
     {
@@ -46,6 +51,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:electronic",
+        "genre:industrial",
+        "technique:practical-light"
       ]
     },
     {
@@ -69,6 +79,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:dark",
+        "genre:industrial",
+        "technique:natural-light"
       ]
     },
     {
@@ -92,6 +107,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:industrial",
+        "genre:sci-fi",
+        "technique:practical-light"
       ]
     },
     {
@@ -115,6 +135,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:city",
+        "genre:industrial",
+        "technique:natural-light"
       ]
     },
     {
@@ -138,6 +163,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:dark",
+        "genre:industrial",
+        "technique:practical-light"
       ]
     }
   ]

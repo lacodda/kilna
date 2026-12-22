@@ -1,6 +1,6 @@
 {
   "id": "textile-craft-luxury",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "silk-batik-bleed",
@@ -21,7 +21,13 @@
       "explanation": {
         "en": "A picture like dyed silk: soft colour edges that bleed into each other, thin crackle veins from the wax, and a glowing fabric look.",
         "ru": "Картинка как крашеный шёлк: мягкие края цвета перетекают друг в друга, по воску бегут тонкие трещинки, а ткань будто светится изнутри."
-      }
+      },
+      "facets": [
+        "genre:abstract",
+        "genre:folk",
+        "technique:craft",
+        "technique:fabric"
+      ]
     },
     {
       "key": "jacquard-knit-macro",
@@ -42,7 +48,12 @@
       "explanation": {
         "en": "The whole picture looks knitted: visible woolly stitches, stepped pattern edges, fuzzy fibres and only a few yarn colours.",
         "ru": "Вся картинка выглядит связанной: видны шерстяные петли, ступенчатые края узора, пушистые ворсинки и всего несколько цветов пряжи."
-      }
+      },
+      "facets": [
+        "genre:everyday",
+        "technique:craft",
+        "technique:fabric"
+      ]
     },
     {
       "key": "raku-iridescent-ceramic",
@@ -63,7 +74,13 @@
       "explanation": {
         "en": "Looks like hand-fired raku pottery: a web of black crackle lines, smoky patches and a shimmering copper glaze that flashes pink and green.",
         "ru": "Похоже на глиняную вещь раку: сеть чёрных трещинок, дымные пятна и переливающаяся медная глазурь с розовыми и зелёными вспышками."
-      }
+      },
+      "facets": [
+        "era:early-modern",
+        "genre:luxury",
+        "technique:craft",
+        "technique:material"
+      ]
     },
     {
       "key": "embossed-copper-chase",
@@ -84,7 +101,13 @@
       "explanation": {
         "en": "A picture hammered out of copper: raised relief, tool marks, dark green patina in the hollows and warm shining highlights.",
         "ru": "Картинка, выбитая из меди: рельеф, следы чекана, тёмная зелёная патина во впадинах и тёплые блики на выпуклостях."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:luxury",
+        "technique:craft",
+        "technique:metalwork"
+      ]
     },
     {
       "key": "stained-fusing-glass",
@@ -105,7 +128,13 @@
       "explanation": {
         "en": "Looks like a panel of melted glass: smooth fused pieces, overlapping see-through colours, small bubbles and a glow from behind.",
         "ru": "Похоже на панно из сплавленного стекла: гладкие стыки, просвечивающие друг через друга цвета, мелкие пузырьки и свечение изнутри."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "genre:abstract",
+        "technique:craft",
+        "technique:light"
+      ]
     }
   ]
 }

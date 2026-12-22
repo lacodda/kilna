@@ -1,6 +1,6 @@
 {
   "id": "nature-liminal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "salt-flat-mirror",
@@ -23,6 +23,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:nature",
+        "genre:surreal",
+        "technique:natural-light"
       ]
     },
     {
@@ -46,6 +51,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:calm",
+        "genre:nature",
+        "technique:natural-light"
       ]
     },
     {
@@ -69,6 +79,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:nature",
+        "genre:travel",
+        "technique:natural-light"
       ]
     },
     {
@@ -92,6 +107,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:nature",
+        "genre:nostalgic",
+        "technique:natural-light"
       ]
     }
   ]

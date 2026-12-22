@@ -1,6 +1,6 @@
 {
   "id": "club-modern",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "melodic-techno",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "A pounding four-on-the-floor kick under bright, aching arpeggios and a deep bass, so layers are added slowly, so tension and emotion swell over long, patient builds toward a euphoric release.",
         "ru": "Мощная бочка на каждую долю под яркими щемящими арпеджио и глубоким басом - слои добавляются медленно, и напряжение с эмоцией нарастают долгими терпеливыми подъёмами к эйфорической разрядке."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:club",
+        "genre:electronic",
+        "technique:synth"
+      ]
     },
     {
       "key": "afro-house",
@@ -30,7 +36,14 @@
       "explanation": {
         "en": "A deep house groove with rolling congas, shakers and hand drums, chanted call-and-response hooks and a warm, round bassline, so it feels earthy, hypnotic and made for dancing in a crowd.",
         "ru": "Глубокий хаус-грув с катящимися конгами, шейкерами и ручными барабанами, скандируемыми хуками в форме зова и ответа и тёплым округлым басом - звучит землисто, гипнотично и рассчитано на танцы в толпе."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:club",
+        "genre:electronic",
+        "genre:folk",
+        "technique:drums"
+      ]
     },
     {
       "key": "deep-house",
@@ -45,7 +58,15 @@
       "explanation": {
         "en": "A gentle four-on-the-floor kick with warm, jazzy chords, a smooth rounded bass and light hats, so the groove stays relaxed, velvety and spacious, inviting a slow sway more than a jump.",
         "ru": "Мягкая бочка на каждую долю, тёплые джазовые аккорды, гладкий округлый бас и лёгкие хэты - грув остаётся расслабленным, бархатным и просторным и зовёт скорее к плавному покачиванию, чем к прыжкам."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:1990s",
+        "genre:calm",
+        "genre:club",
+        "genre:electronic",
+        "technique:keys"
+      ]
     },
     {
       "key": "hard-techno",
@@ -60,7 +81,15 @@
       "explanation": {
         "en": "Fast, heavily distorted kicks at a driving tempo with rumbling off-beat bass, metallic hats and harsh noise, so the track is cold, dark and relentless, with almost no melodic relief.",
         "ru": "Быстрые сильно перегруженные бочки в гонящем темпе, гудящий бас на слабых долях, металлические хэты и резкий шум - трек холодный, тёмный и беспощадный, почти без мелодической передышки."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2020s",
+        "genre:club",
+        "genre:dark",
+        "genre:electronic",
+        "technique:drum-machine"
+      ]
     },
     {
       "key": "amapiano",
@@ -75,7 +104,15 @@
       "explanation": {
         "en": "A laid-back house sound built on a deep, percussive log-drum bass, jazzy piano chords and shuffled shakers at a relaxed tempo, so the groove feels sunny, loose and gently bouncing.",
         "ru": "Расслабленный хаус на глубоком ударном басе лог-драма, джазовых аккордах пианино и шаффл-шейкерах в неспешном темпе - грув кажется солнечным, свободным и мягко подпрыгивающим."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "era:2020s",
+        "genre:club",
+        "genre:electronic",
+        "technique:bass",
+        "technique:keys"
+      ]
     }
   ]
 }

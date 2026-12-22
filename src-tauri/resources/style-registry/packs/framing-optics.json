@@ -1,6 +1,6 @@
 {
   "id": "framing-optics",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "long-lens-compression",
@@ -20,7 +20,12 @@
       "explanation": {
         "en": "Shoots from far away with a 200mm lens, so depth flattens and distant things crowd close behind the subject. A stacked, painterly sense of space.",
         "ru": "Съёмка издалека на 200 мм: глубина сплющивается, дальние планы словно придвигаются вплотную к герою. Получается плотное, почти живописное ощущение пространства."
-      }
+      },
+      "facets": [
+        "genre:cinema",
+        "technique:camera",
+        "technique:lens"
+      ]
     },
     {
       "key": "close-wide-angle",
@@ -40,7 +45,12 @@
       "explanation": {
         "en": "Brings a 21mm lens very close so near parts grow large and space stretches behind. Intimate, immersive and a little exaggerated, without fisheye bending.",
         "ru": "Широкий объектив 21 мм вплотную: ближние части становятся крупными, а пространство позади растягивается. Эффект близости и погружения, без выпуклой рыбьей линзы."
-      }
+      },
+      "facets": [
+        "genre:tense",
+        "technique:camera",
+        "technique:lens"
+      ]
     },
     {
       "key": "macro-detail",
@@ -60,7 +70,12 @@
       "explanation": {
         "en": "Moves a macro lens a hand-width from one tiny detail that fills the frame, with razor-thin focus and soft blur beyond. Quiet, tactile and intimate.",
         "ru": "Макрообъектив в ладони от крошечной детали, которая занимает весь кадр; резкость тонкая, как волос, остальное тает в мягком размытии. Тихо, тактильно, близко."
-      }
+      },
+      "facets": [
+        "genre:scientific",
+        "technique:camera",
+        "technique:lens"
+      ]
     },
     {
       "key": "tiny-in-vast-frame",
@@ -80,7 +95,12 @@
       "explanation": {
         "en": "Pulls the camera far back so the subject becomes a tiny figure low in the frame, dwarfed by the space around it. Vast, lonely and quiet.",
         "ru": "Камера отъезжает очень далеко, и герой становится крошечной фигурой в нижней части кадра, затерянной в огромном пространстве. Просторно, одиноко, тихо."
-      }
+      },
+      "facets": [
+        "genre:minimal",
+        "genre:nature",
+        "technique:camera"
+      ]
     },
     {
       "key": "dead-on-frontal",
@@ -100,7 +120,12 @@
       "explanation": {
         "en": "Faces the subject perfectly square at its own centre height with no tilt, giving a symmetrical, deadpan and confrontational frame with natural 50mm proportions.",
         "ru": "Камера строго напротив героя на высоте его центра, без наклона: кадр симметричный, прямой и чуть вызывающий, с естественными пропорциями объектива 50 мм."
-      }
+      },
+      "facets": [
+        "genre:minimal",
+        "genre:portrait",
+        "technique:camera"
+      ]
     },
     {
       "key": "ground-skim",
@@ -120,7 +145,11 @@
       "explanation": {
         "en": "Rests the camera on the ground so the lens skims the surface, with the near ground large and soft and the distance running flat to a low horizon.",
         "ru": "Камера лежит прямо на земле, объектив скользит по поверхности: ближний грунт крупный и мягкий, даль уходит плоской линией к низкому горизонту."
-      }
+      },
+      "facets": [
+        "genre:action",
+        "technique:camera"
+      ]
     }
   ]
 }

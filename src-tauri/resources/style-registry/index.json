@@ -3,8 +3,8 @@
   "packs": [
     {
       "id": "film-photo",
-      "version": "1.1.0",
-      "digest": "15f4adff5ad008706a5bd1db522c7ef55a769abfb8ac61ea9bb7e6b82d01e66d",
+      "version": "1.2.0",
+      "digest": "68caa18f00646fb1110b3e25ff583e1fd8067ec13fb9390acba4df98c58d70d2",
       "title": {
         "en": "Film photography",
         "ru": "Плёночная фотография"
@@ -16,13 +16,13 @@
       "half": "picture",
       "category": "photo-trends",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/film-photo.json"
     },
     {
       "id": "light-and-angle",
-      "version": "1.1.0",
-      "digest": "c7ab9f04e090521827a7dc92cda94f98a21706464be563e16ddffa9dbec8bac2",
+      "version": "1.2.0",
+      "digest": "5c48e77092be15b1c25a2964cb84c0e80c010cf706cc827bd00cec4b265af60b",
       "title": {
         "en": "Light and angle",
         "ru": "Свет и ракурс"
@@ -34,13 +34,13 @@
       "half": "picture",
       "category": "angles-light",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/light-and-angle.json"
     },
     {
       "id": "lofi-textures",
-      "version": "1.2.0",
-      "digest": "4586ec1cf8b1b264d90988aee25dd4443c0c3e6e171ee5aa0fd7fe4ed30ef1be",
+      "version": "1.3.0",
+      "digest": "96cef08ce056731ab3e8bc721b7354633af8a8a50616d587eadafaed4bdf0576",
       "title": {
         "en": "Lo-fi textures",
         "ru": "Лоу-фай фактуры"
@@ -52,13 +52,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/lofi-textures.json"
     },
     {
       "id": "spirit-of-eras",
-      "version": "1.1.0",
-      "digest": "6ea0e4aff2ccad5ecd701ba2da37708fb6b6c3bec5fadd17169d0b1ead2b0cc9",
+      "version": "1.2.0",
+      "digest": "ccc0db0409580628fa27846ef4dcd111c3c0c89bdc0ae0ff7ecb15dbfcc11b3a",
       "title": {
         "en": "In the spirit of an era",
         "ru": "В духе эпохи"
@@ -70,13 +70,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/spirit-of-eras.json"
     },
     {
       "id": "camera-moves",
-      "version": "1.2.0",
-      "digest": "f60b0282eae751c4e2704a6393b9b396a037b7bc9eb395cd8a9998188747a91f",
+      "version": "1.3.0",
+      "digest": "0ea1f380e62231292483b69de651b01260ba591a36753563e616592c245d94eb",
       "title": {
         "en": "Camera moves",
         "ru": "Движения камеры"
@@ -88,13 +88,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/camera-moves.json"
     },
     {
       "id": "artist-prodigy",
-      "version": "1.1.0",
-      "digest": "5f5dbed37baac2be2cb8e75c5d640f815aaa09af3f64b9a4b2b469f72d41f1e6",
+      "version": "1.2.0",
+      "digest": "3bb9f04e1b7c20e3d45c55b6eac79195ae521a9165e254332be54d8d944cae77",
       "title": {
         "en": "In the spirit of The Prodigy",
         "ru": "В духе The Prodigy"
@@ -106,13 +106,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-prodigy.json"
     },
     {
       "id": "artist-depeche",
-      "version": "1.1.0",
-      "digest": "b90e616e32d88dd01c20efe6dfa0f5012e1a73e6f3bc66b79d4ac2209bcd7b70",
+      "version": "1.2.0",
+      "digest": "859da79bc858aa4a78c8bb2f21a37813185b00b2f03894129b846f915b8aea6f",
       "title": {
         "en": "In the spirit of Depeche Mode",
         "ru": "В духе Depeche Mode"
@@ -124,13 +124,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-depeche.json"
     },
     {
       "id": "artist-kino-molchat",
-      "version": "1.1.0",
-      "digest": "99a1f12f2a1e946a8a8ada642d7fb957b1490deee9d3f4ce813861664044f111",
+      "version": "1.2.0",
+      "digest": "f9a09849d3289f7b4470fe9f0303102de9a1a8e5861ad6f48f32dc1ba7fa0387",
       "title": {
         "en": "In the spirit of Kino / Molchat Doma",
         "ru": "В духе Кино / Молчат Дома"
@@ -142,13 +142,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-kino-molchat.json"
     },
     {
       "id": "artist-portishead",
-      "version": "1.1.0",
-      "digest": "7392bfdedfed244ba40dac6d62ae105f62cc3130c7227919ed68914917832598",
+      "version": "1.2.0",
+      "digest": "972dc1d0ad50c7f51b08317b45635566e0f9b20f50def319eb0a3118834d5611",
       "title": {
         "en": "In the spirit of Portishead / Massive Attack",
         "ru": "В духе Portishead / Massive Attack"
@@ -160,13 +160,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-portishead.json"
     },
     {
       "id": "artist-radiohead",
-      "version": "1.1.0",
-      "digest": "37ce393002116ef74b7d271dc2eebbf752e9709e33e260eb42f6ea25d74a930d",
+      "version": "1.2.0",
+      "digest": "7bfe750e20658333c0270a17c80652467a0cdbda5118bfd0b94ab3e9bcbb7b45",
       "title": {
         "en": "In the spirit of Radiohead",
         "ru": "В духе Radiohead"
@@ -178,13 +178,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-radiohead.json"
     },
     {
       "id": "artist-billie-finneas",
-      "version": "1.1.0",
-      "digest": "d529b1e6f86c78b3000250d8730b8b8cd1d5ab9771cd77fde698429f25f17312",
+      "version": "1.2.0",
+      "digest": "dcaebe46ceadf2aa89a3c5805beda0c7d9ffa2996752475bd503feabfd6a8f0a",
       "title": {
         "en": "In the spirit of Billie Eilish / Finneas",
         "ru": "В духе Billie Eilish / Finneas"
@@ -196,13 +196,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-billie-finneas.json"
     },
     {
       "id": "artist-bmth-lp",
-      "version": "1.1.0",
-      "digest": "f8c69fcc2a23c293bf06ada56a968eb61098561a632dd4235e98c912289cfe0f",
+      "version": "1.2.0",
+      "digest": "7bd2b07fda9f3ddb456fc55a5c496c052cfdbf365b808693711f46ee416a884b",
       "title": {
         "en": "In the spirit of Linkin Park / Bring Me The Horizon",
         "ru": "В духе Linkin Park / Bring Me The Horizon"
@@ -214,13 +214,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-bmth-lp.json"
     },
     {
       "id": "artist-carpenter-brut",
-      "version": "1.1.0",
-      "digest": "65d6f308226c0eaadfd244a7ab3c9f1f7134c9d8c6c052fdd41200a030c046ed",
+      "version": "1.2.0",
+      "digest": "c80aff775281c4af509e665a56804a222790d0b5915308d68c7000f5dcb9e5b2",
       "title": {
         "en": "In the spirit of Carpenter Brut / Perturbator",
         "ru": "В духе Carpenter Brut / Perturbator"
@@ -232,13 +232,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-carpenter-brut.json"
     },
     {
       "id": "artist-zemfira-splin",
-      "version": "1.1.0",
-      "digest": "7a81a0bbe06b2fdf2186fef79c590ce7d6ef733abd41e96014d3bfacd7b613cc",
+      "version": "1.2.0",
+      "digest": "37c17897255eb8c4335583b78be25682490956b73b93a7fd81accfb8cce6f173",
       "title": {
         "en": "In the spirit of Zemfira / Splin",
         "ru": "В духе Земфиры / Сплина"
@@ -250,13 +250,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-zemfira-splin.json"
     },
     {
       "id": "artist-richter-arnalds",
-      "version": "1.1.0",
-      "digest": "f0f2685d4ca9ffe28e32582ff889dd85d0b5fe4164a04d8edf96f359763a5c47",
+      "version": "1.2.0",
+      "digest": "e7c499d419388cfc41fc055c9a47c9422dd546c2079dfd8ea691ccb11b1b373b",
       "title": {
         "en": "In the spirit of Max Richter / Ólafur Arnalds",
         "ru": "В духе Max Richter / Ólafur Arnalds"
@@ -268,13 +268,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-richter-arnalds.json"
     },
     {
       "id": "artist-deftones",
-      "version": "1.1.0",
-      "digest": "ca3a92f60792e832dda6f2ae982abdb107056a7486b633addd7ab076ced99751",
+      "version": "1.2.0",
+      "digest": "a1b7628462646ff570ab6ce8714d7fc0fa2171efff674368159e85c77f1d9344",
       "title": {
         "en": "In the spirit of Deftones",
         "ru": "В духе Deftones"
@@ -286,13 +286,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-deftones.json"
     },
     {
       "id": "artist-nin",
-      "version": "1.1.0",
-      "digest": "035bc43f74ee2addd538f86bfa0d058ee4bb0785f14ee2d4254de600ede352d0",
+      "version": "1.2.0",
+      "digest": "f03e9e09a7c21a3478b7198d3586f5bc03841987692cb7a8391c209cd2bc7f5d",
       "title": {
         "en": "In the spirit of Nine Inch Nails",
         "ru": "В духе Nine Inch Nails"
@@ -304,13 +304,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-nin.json"
     },
     {
       "id": "artist-m83-kavinsky",
-      "version": "1.1.0",
-      "digest": "46ccf5705d16fa0a1dbf00bc51d2e36d52f42d443a2e99bc49bfb162a94b92a2",
+      "version": "1.2.0",
+      "digest": "ed9df1522a081bd2001441eec07c760cb9700d8f6a72c2553b8921ca406ac110",
       "title": {
         "en": "In the spirit of M83 / Kavinsky",
         "ru": "В духе M83 / Kavinsky"
@@ -322,13 +322,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-m83-kavinsky.json"
     },
     {
       "id": "artist-burial-moderat",
-      "version": "1.1.0",
-      "digest": "bcd7f0b7be3a99818ed4bf369df6ed78d38104c568324c98779aba9ab9d9efa5",
+      "version": "1.2.0",
+      "digest": "c61765ca6b80ec88fcfc0874fdfac6157e7db498d689a0b6b93203c7806a840e",
       "title": {
         "en": "In the spirit of Burial / Moderat",
         "ru": "В духе Burial / Moderat"
@@ -340,13 +340,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-burial-moderat.json"
     },
     {
       "id": "artist-tame-impala",
-      "version": "1.1.0",
-      "digest": "75d7f8bab656bc99bdbb9100f2a9f4050ea2523ddfdde622b6775d81c31f0ca2",
+      "version": "1.2.0",
+      "digest": "31a2b786f36d4f654a7f2b33dbd937dd460620acf55c81dd76c12dbf0e1429f5",
       "title": {
         "en": "In the spirit of Tame Impala",
         "ru": "В духе Tame Impala"
@@ -358,13 +358,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-tame-impala.json"
     },
     {
       "id": "artist-shortparis-auktyon",
-      "version": "1.1.0",
-      "digest": "4976f7c8a6e6ca9f088b92cf76cb1216cb21f0425e851a06e6a43e398d2145a3",
+      "version": "1.2.0",
+      "digest": "021f0285a590f3d1795ab983714850aa25cf0464178024fb4a0fdef242f8a594",
       "title": {
         "en": "In the spirit of Shortparis / AuktYon",
         "ru": "В духе Shortparis / АукцЫон"
@@ -376,13 +376,13 @@
       "half": "sound",
       "category": "artist-spirit",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artist-shortparis-auktyon.json"
     },
     {
       "id": "monochrome",
-      "version": "1.2.0",
-      "digest": "c635ad241f9229387435dc559aacad839d754f99bcc1a9a2b2c88ba53ba3e6fb",
+      "version": "1.3.0",
+      "digest": "87fcb64d6c26ff9d4ea18e7323313d37277337584953142ad4e23465c43b192c",
       "title": {
         "en": "Black and white",
         "ru": "Чёрно-белое"
@@ -394,13 +394,13 @@
       "half": "picture",
       "category": "photo-trends",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/monochrome.json"
     },
     {
       "id": "photo-studio",
-      "version": "1.2.0",
-      "digest": "0366f61f6bf3764db5d52b385996502dae57e32d89fe1920b9348e2c9e3e937a",
+      "version": "1.3.0",
+      "digest": "43ec0d4ef928b77d883bdd7b653fb963ec269661816e429f6a7244dce85956a6",
       "title": {
         "en": "Photo studio",
         "ru": "Фотостудия"
@@ -412,13 +412,13 @@
       "half": "picture",
       "category": "photo-trends",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/photo-studio.json"
     },
     {
       "id": "soviet-retro-press",
-      "version": "1.1.0",
-      "digest": "58447979cdb78fee2ed7a18d2e4b7f3327ec058b896b17a45438f578f549dd01",
+      "version": "1.2.0",
+      "digest": "247f772bc9fc6f72111cb17974afccd548010717ac79551464faf812fbbfa458",
       "title": {
         "en": "Soviet print",
         "ru": "Советский принт"
@@ -430,13 +430,13 @@
       "half": "picture",
       "category": "visual-genres",
       "brick_count": 6,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/soviet-retro-press.json"
     },
     {
       "id": "dramatic-cinema",
-      "version": "1.1.0",
-      "digest": "8c31c0308f68a0537943da32e9cba3dfb37752ab106ebdada5a5141f35e622bb",
+      "version": "1.2.0",
+      "digest": "7a609a335bb16ebfd144739417b245c3c94d78c3799effd69189514d038ca7a8",
       "title": {
         "en": "Cinematic light",
         "ru": "Кинематографичный свет"
@@ -448,13 +448,13 @@
       "half": "picture",
       "category": "angles-light",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/dramatic-cinema.json"
     },
     {
       "id": "city-night",
-      "version": "1.1.0",
-      "digest": "c30040760fb0dcd4c9ac4b2baab910961dbf4c3215ed0a6956a5ce3baa3be349",
+      "version": "1.2.0",
+      "digest": "f214a0f67c97dd2f63b56ec999113057548f21b73bc4f5325d829c1a347fc9a6",
       "title": {
         "en": "City at night",
         "ru": "Ночной город"
@@ -466,13 +466,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/city-night.json"
     },
     {
       "id": "film-stocks",
-      "version": "1.1.0",
-      "digest": "e3bd0c55ff3670759407b7bd24e901986980f83091f5b7a856dfe7511c0cee2c",
+      "version": "1.2.0",
+      "digest": "d7a65a8fb970dd26bc164ea2c730cccc0905fc12927a3c906d694262334b8c35",
       "title": {
         "en": "Film stocks",
         "ru": "Плёнки"
@@ -484,13 +484,13 @@
       "half": "picture",
       "category": "optics-grading",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/film-stocks.json"
     },
     {
       "id": "stage-editorial",
-      "version": "1.0.0",
-      "digest": "56f3e0cd8d9da96deb0312359a4d1d5dcee5bce699daa1ace39f630d7efe9302",
+      "version": "1.1.0",
+      "digest": "a6c9ca8818245cab2fb91797224149f271acf075538631a159b6baf8bce4b7a9",
       "title": {
         "en": "Stage and editorial looks",
         "ru": "Сценические и эдиториал-образы"
@@ -502,13 +502,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 4,
-      "updated_at": "2026-11-18",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/stage-editorial.json"
     },
     {
       "id": "precipitation",
-      "version": "1.1.0",
-      "digest": "6dbfd9b4ed147aca89dc5cfd47f69bfdc9d7e4073c90a40677b8f05dcf880bc2",
+      "version": "1.2.0",
+      "digest": "85bde355f440218aea07ce7caba0ec38e7ae020c1e388252925873a7ad551681",
       "title": {
         "en": "Rain, snow and ash",
         "ru": "Дождь, снег и пепел"
@@ -520,13 +520,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/precipitation.json"
     },
     {
       "id": "subject-micro",
-      "version": "1.1.0",
-      "digest": "684b1040e5bf505fa126bf23ce7443857c72f79c469ef7bf4f9fd26fb42bb58b",
+      "version": "1.2.0",
+      "digest": "e49f81f107cf3c7be2903929046deac378ff26306d5cf1be8f427859e9a7c9fe",
       "title": {
         "en": "Small movements of a hero",
         "ru": "Мелкие движения героя"
@@ -538,13 +538,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/subject-micro.json"
     },
     {
       "id": "graphic-trends",
-      "version": "1.0.0",
-      "digest": "a98a3e97db9aa8cae25f4a153bdcd18314d8e6ffa00142846c6d0d0c23d29708",
+      "version": "1.1.0",
+      "digest": "c727135faa09cbb8d7272e4a741b407a1bc75f0852d40d578cff1aa866c18b28",
       "title": {
         "en": "Design trends and posters",
         "ru": "Тренды дизайна и постеры"
@@ -556,13 +556,13 @@
       "half": "picture",
       "category": "photo-trends",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/graphic-trends.json"
     },
     {
       "id": "dark-scifi",
-      "version": "1.0.0",
-      "digest": "c0421beb6841e512131b4f2485c3bafa9410e92157c90ad3726b0f0760c2898f",
+      "version": "1.1.0",
+      "digest": "fb840d3717e3560459a6e8c0dabb9461921b362278e5e5ca426fa117341b652d",
       "title": {
         "en": "Dark sci-fi and mystic",
         "ru": "Тёмная фантастика и мистика"
@@ -574,13 +574,13 @@
       "half": "picture",
       "category": "visual-genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/dark-scifi.json"
     },
     {
       "id": "botanical-atlas",
-      "version": "1.0.0",
-      "digest": "2dafdf134b2b7f1183595893b0e681b9bfe6fb74331a1112951a19685c827388",
+      "version": "1.1.0",
+      "digest": "df3b867ce188332876ef654405f1fc6d186ac58f852aefd6be1cce9f2438e386",
       "title": {
         "en": "Herbarium and scientific atlas",
         "ru": "Гербарий и научный атлас"
@@ -592,13 +592,13 @@
       "half": "picture",
       "category": "visual-genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/botanical-atlas.json"
     },
     {
       "id": "metaphysical-space",
-      "version": "1.0.0",
-      "digest": "c5b5196bb9f23c470c28f8c422d8891a2e735c2082fa20bfcafe60a473ecb5f2",
+      "version": "1.1.0",
+      "digest": "231e07731fb468197f0f0355c40b0e741af9d8cb4844314e202efdd0c18ce427",
       "title": {
         "en": "Metaphysics and architecture",
         "ru": "Метафизика и архитектура"
@@ -610,13 +610,13 @@
       "half": "picture",
       "category": "visual-genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/metaphysical-space.json"
     },
     {
       "id": "textile-craft-luxury",
-      "version": "1.0.0",
-      "digest": "ab61a65dab629cab94bc325b0a1133dc3699bb12f020d39e35a90f19d32a8a1e",
+      "version": "1.1.0",
+      "digest": "26f29127c879d8638fa5e5eb15e897c73fa08aed229cda48d0f5647c06a2472c",
       "title": {
         "en": "Ceramics, glass and textile",
         "ru": "Керамика, стекло и текстиль"
@@ -628,13 +628,13 @@
       "half": "picture",
       "category": "visual-genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/textile-craft-luxury.json"
     },
     {
       "id": "release-cover-formats",
-      "version": "1.0.0",
-      "digest": "4cfdb50576fc43af1dc164d4c3477870a802d959cd4b3a54dbffbe8d4e8abf97",
+      "version": "1.1.0",
+      "digest": "36688489dc8ab6434798d8d39bec06da4ce13eb1915c657ff6bdb7003a13e414",
       "title": {
         "en": "Cover formats",
         "ru": "Форматы обложек"
@@ -646,13 +646,13 @@
       "half": "picture",
       "category": "photo-trends",
       "brick_count": 2,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/release-cover-formats.json"
     },
     {
       "id": "sculpture-material",
-      "version": "1.0.0",
-      "digest": "54ce103f360698ab879cc63f6594d99e365db81ed31dbe60a417c802aa0a6846",
+      "version": "1.1.0",
+      "digest": "3f8dd432dd4f7e7cd20b7c3c0fbcd224150dfbc9555d3f117b993997889330e1",
       "title": {
         "en": "Sculpture and 3D materials",
         "ru": "Скульптура и 3D-материалы"
@@ -664,13 +664,13 @@
       "half": "picture",
       "category": "visual-genres",
       "brick_count": 7,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/sculpture-material.json"
     },
     {
       "id": "animation-era",
-      "version": "1.0.0",
-      "digest": "318fe4deb77be2f94ff251ef762a3e5e704047ad120f49fdbdd25e32adcdab15",
+      "version": "1.1.0",
+      "digest": "1ce068c84fbe641bf05a7e58baee77a8a8564b05c493c4606f5cba86ff353330",
       "title": {
         "en": "Animation and painting",
         "ru": "Анимация и живопись"
@@ -682,13 +682,13 @@
       "half": "picture",
       "category": "visual-genres",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/animation-era.json"
     },
     {
       "id": "neo-editorial",
-      "version": "1.0.0",
-      "digest": "27c876b2953d89a1bc1b74fca1afe8415a57eed729edf154319d99de494e1afd",
+      "version": "1.1.0",
+      "digest": "17f536ba2b878136b9eb915ebf85b39ef9d8b78e14cebeb1ee7c517bc515d60a",
       "title": {
         "en": "Neo-editorial",
         "ru": "Нео-эдиториал"
@@ -700,13 +700,13 @@
       "half": "picture",
       "category": "fonts",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/neo-editorial.json"
     },
     {
       "id": "kinetic-distorted",
-      "version": "1.0.0",
-      "digest": "0cda8622c36d06699d16d9472b263e4050ccec60533030a044b6e8fcc5011996",
+      "version": "1.1.0",
+      "digest": "ffaff18a36d8e66198839e205c5571fa67557639e50d3d8a6bd97c52e92552c9",
       "title": {
         "en": "Kinetic and distorted",
         "ru": "Кинетика и искажения"
@@ -718,13 +718,13 @@
       "half": "picture",
       "category": "fonts",
       "brick_count": 6,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/kinetic-distorted.json"
     },
     {
       "id": "tactile-craft-type",
-      "version": "1.0.0",
-      "digest": "5053a27a287aa017aaf37b05e3ffa748c1f2b64eb414b141977999c23073019c",
+      "version": "1.1.0",
+      "digest": "5fc3ac37f1ae190b6672d3ab1ebacdf857a04034c409917dde1429afa87740db",
       "title": {
         "en": "Tactile craft lettering",
         "ru": "Осязаемые буквы"
@@ -736,13 +736,13 @@
       "half": "picture",
       "category": "fonts",
       "brick_count": 7,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/tactile-craft-type.json"
     },
     {
       "id": "hud-tech-spec",
-      "version": "1.0.0",
-      "digest": "06588180387f2e5e8fa86a5c2381375b1ce33fe54bbd300a0b9471fd00fdff4b",
+      "version": "1.1.0",
+      "digest": "f013cd31ac32894609b07a899a96d01e1a3e51f25dbb3527896ed1d8d22eba88",
       "title": {
         "en": "HUD and tech spec",
         "ru": "Интерфейс и техпаспорт"
@@ -754,13 +754,13 @@
       "half": "picture",
       "category": "fonts",
       "brick_count": 7,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/hud-tech-spec.json"
     },
     {
       "id": "cyrillic-heritage",
-      "version": "1.0.0",
-      "digest": "8a733c7c7576f66aa31d90f582228ec2df489e138b2e4a90157d173008661981",
+      "version": "1.1.0",
+      "digest": "d592a3f117310eaa0c606cd67f6dd8f8b7bc46cd966204c3773d773a77df7f5d",
       "title": {
         "en": "Cyrillic heritage",
         "ru": "Наследие кириллицы"
@@ -772,13 +772,13 @@
       "half": "picture",
       "category": "fonts",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/cyrillic-heritage.json"
     },
     {
       "id": "editorial-experimental",
-      "version": "1.0.0",
-      "digest": "d8fd9985cb9b8794bed314ee4ce3dcfa7effb23f3d52362ff6ac39608d6d3559",
+      "version": "1.1.0",
+      "digest": "9d6a641cfb7c698f5d1af2ee6edb90316a3eef9ec57d61f62e1e3325b4aa6d33",
       "title": {
         "en": "Experimental layouts",
         "ru": "Экспериментальная вёрстка"
@@ -790,13 +790,13 @@
       "half": "picture",
       "category": "fonts",
       "brick_count": 6,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/editorial-experimental.json"
     },
     {
       "id": "japanese-brush",
-      "version": "1.0.0",
-      "digest": "1e4b784b98ce54857343d101b1b6f7eebd379a612bc3df230d8dc592dcd2e35c",
+      "version": "1.1.0",
+      "digest": "25e272e05b5f2fa6ae26e887aee7c9502af0247531fc3132d76063cecd31cac0",
       "title": {
         "en": "Japanese brush",
         "ru": "Японская кисть"
@@ -808,13 +808,13 @@
       "half": "picture",
       "category": "fonts",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/japanese-brush.json"
     },
     {
       "id": "vinyl-edition",
-      "version": "1.0.0",
-      "digest": "cb189c44e06310f165e8664c18640fae76e24be86cf340b4f83c3ea0d18842eb",
+      "version": "1.1.0",
+      "digest": "5870354cd4dcb787036bb06612f76cff4cbb0c9eb105310989157822a125df09",
       "title": {
         "en": "Vinyl edition",
         "ru": "Виниловое издание"
@@ -826,13 +826,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/vinyl-edition.json"
     },
     {
       "id": "telemetry-hud",
-      "version": "1.0.0",
-      "digest": "b9740ff85a8e7756887e0a7cbcae6675015807472cd5fbe40bc5a7e50f42454c",
+      "version": "1.1.0",
+      "digest": "7cc79fdd3b194723941019d0c0fc5acadcee27960b5492e2d156b802b1d3871d",
       "title": {
         "en": "Telemetry and HUD",
         "ru": "Телеметрия и интерфейс"
@@ -844,13 +844,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/telemetry-hud.json"
     },
     {
       "id": "poster-ephemera",
-      "version": "1.0.0",
-      "digest": "41a7a1cce56c69de35c2afd0480a81d22cbfc8abfdc399857600a92cafb4867c",
+      "version": "1.1.0",
+      "digest": "fad3d5a8b06e5dfbe1ef33c92f79bd334426822b58d9f24915efb2a833745337",
       "title": {
         "en": "Poster ephemera",
         "ru": "Афишные мелочи"
@@ -862,13 +862,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/poster-ephemera.json"
     },
     {
       "id": "clean-variants",
-      "version": "1.0.0",
-      "digest": "56ef219abbe068b5aa50f7df135885e947af2717c8398bba1c57eeaea2b3574b",
+      "version": "1.1.0",
+      "digest": "36163f08abb61b9f129edffd8bf5a44604d43526767885663b57c50a1f3c46ae",
       "title": {
         "en": "Clean variants",
         "ru": "Чистые варианты"
@@ -880,13 +880,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/clean-variants.json"
     },
     {
       "id": "analog-proofs",
-      "version": "1.0.0",
-      "digest": "75162e9a24c2dd60612280f6b0680c9c5dde4f0f54742ff3860e12be8baf6ffc",
+      "version": "1.1.0",
+      "digest": "d5a2bc7fcb1b4c26c6dbf5c419d40f1b2196773944aed7e665fbd0361914f051",
       "title": {
         "en": "Analog proofs",
         "ru": "Аналоговые оттиски"
@@ -898,13 +898,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/analog-proofs.json"
     },
     {
       "id": "book-exhibition",
-      "version": "1.0.0",
-      "digest": "03757cc028be75935a63bc85eeaef5e204bd55e849ba9219fd4ad223491b65be",
+      "version": "1.1.0",
+      "digest": "20389f969b268cecbfde24a089bd69728f272080548157f1182edaae067a8cb0",
       "title": {
         "en": "Book and exhibition",
         "ru": "Книга и выставка"
@@ -916,13 +916,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/book-exhibition.json"
     },
     {
       "id": "studio-materials",
-      "version": "1.0.0",
-      "digest": "878355616242be2ea44c58d52e0338aa82c094d4368628242d9a024c44b64002",
+      "version": "1.1.0",
+      "digest": "695d9f92cb12f737a46883dc11ac39e2e6c0e0ffa38d3a53de8b0b771dca3241",
       "title": {
         "en": "Studio materials",
         "ru": "Студийные материалы"
@@ -934,13 +934,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 8,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/studio-materials.json"
     },
     {
       "id": "analog-glare",
-      "version": "1.0.0",
-      "digest": "5460b661e85af7be4da47e5d38303726b8458a513e8615016915c69413be003a",
+      "version": "1.1.0",
+      "digest": "361d8d0115d413dfe4d1f9b318e7fc76f77648a4346c1f551f663f84654473a1",
       "title": {
         "en": "Analog glare",
         "ru": "Аналоговые засветки"
@@ -952,13 +952,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/analog-glare.json"
     },
     {
       "id": "editorial-surfaces",
-      "version": "1.0.0",
-      "digest": "f77103f201cf2bd8d3b429571836df1be333d4871c6c73bdf52c02f640d8766c",
+      "version": "1.1.0",
+      "digest": "a4428484b0531766e2dddb9b9e5e5843fae516f927d7f2534c31452b3ac7619f",
       "title": {
         "en": "Editorial surfaces",
         "ru": "Редакционные поверхности"
@@ -970,13 +970,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/editorial-surfaces.json"
     },
     {
       "id": "light-materials",
-      "version": "1.0.0",
-      "digest": "f2338581a58c4f66cfbbbe8f956c344340521a4eac98f84dd5899fc1c6c0e056",
+      "version": "1.1.0",
+      "digest": "70814f8cbfc8271db65656b9c1a07bf8ec688bbba5d0bdd2ca03a89f80c5798c",
       "title": {
         "en": "Light materials",
         "ru": "Световые материалы"
@@ -988,13 +988,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 8,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/light-materials.json"
     },
     {
       "id": "editorial-inks",
-      "version": "1.0.0",
-      "digest": "5cb7e4e343e2a96576b4d209429e46be890e9e6d23a0321566018bded9b5da41",
+      "version": "1.1.0",
+      "digest": "e56dab25b243e9a0bb5b4c5bbe0d877de11f605d6b346aaa121c0b2beb5c6696",
       "title": {
         "en": "Editorial inks",
         "ru": "Типографские краски"
@@ -1006,13 +1006,13 @@
       "half": "picture",
       "category": "dressing-ground",
       "brick_count": 6,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/editorial-inks.json"
     },
     {
       "id": "casual-daily",
-      "version": "1.0.0",
-      "digest": "82522efced395d646ed7beb93aa6f6545fa7d7e555a546a100827368184fa726",
+      "version": "1.1.0",
+      "digest": "3cad23c5409c83aa927dc79a6d7c99e618374c07b40425db6dc3065f9e4e1531",
       "title": {
         "en": "Everyday",
         "ru": "Повседневное"
@@ -1024,13 +1024,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/casual-daily.json"
     },
     {
       "id": "historical-literary",
-      "version": "1.0.0",
-      "digest": "413d8d2659b6598a485002d0e90eb6f7a4c65b40ec4024a1c08fd8e3efd68073",
+      "version": "1.1.0",
+      "digest": "637da802f14d1d11ccf672911cd0fded3226b45a0b1e8283769ac6def4bf7965",
       "title": {
         "en": "Historical and literary",
         "ru": "Историческое и литературное"
@@ -1042,13 +1042,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/historical-literary.json"
     },
     {
       "id": "sci-fi-subculture",
-      "version": "1.0.0",
-      "digest": "d982565ba947c464e28b7d89dc5e03f3e892c355aa6f0d2050d3e58147fe2496",
+      "version": "1.1.0",
+      "digest": "c0c42ec7553277b826fedec490d3a14d0bf0cea5f79fc3da56e004075c2929df",
       "title": {
         "en": "Sci-fi and subcultures",
         "ru": "Фантастика и субкультуры"
@@ -1060,13 +1060,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/sci-fi-subculture.json"
     },
     {
       "id": "interiors-intimate",
-      "version": "1.0.0",
-      "digest": "c1fed8c7ace328da614955e8ab95f5a76a119c4976a782bac9d56edd033b67f4",
+      "version": "1.1.0",
+      "digest": "7098a77eb8691762439ff307e2e840003885a3ae12b4b474591209bf47984425",
       "title": {
         "en": "Intimate interiors",
         "ru": "Камерные интерьеры"
@@ -1078,13 +1078,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/interiors-intimate.json"
     },
     {
       "id": "nature-liminal",
-      "version": "1.0.0",
-      "digest": "18aa9e1e1d3d9368f0f1a4e027f3e5d146f684f99b2a61b6f177e8c2d08cba60",
+      "version": "1.1.0",
+      "digest": "70e3a32a35c9c0410a0c97518c9dfebcc3e1746d6a718067bc0b6d828f6f7e22",
       "title": {
         "en": "Liminal nature",
         "ru": "Пограничная природа"
@@ -1096,13 +1096,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/nature-liminal.json"
     },
     {
       "id": "industrial-scifi",
-      "version": "1.0.0",
-      "digest": "ef7257517acf0115186e8ef8b2ed2d1d3cc76d7432772bcbfbb8c7a5881204cc",
+      "version": "1.1.0",
+      "digest": "6a966ffaf4dc61a6fe43b9bb9b9f7a615bc0806ad198581381425f6b5ff7c266",
       "title": {
         "en": "Industrial and sci-fi",
         "ru": "Индустриальное и фантастическое"
@@ -1114,13 +1114,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 6,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/industrial-scifi.json"
     },
     {
       "id": "historical-transit",
-      "version": "1.0.0",
-      "digest": "a489caaece210fc1d300509878a00f23964eb2b67f3478a9a6d75dab29f0c792",
+      "version": "1.1.0",
+      "digest": "9236433652777a9b9d48f83ea1ad82d5f7eeb4ca8f2a630682657aa605efee85",
       "title": {
         "en": "Transit and past eras",
         "ru": "Дорога и прошлые эпохи"
@@ -1132,13 +1132,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/historical-transit.json"
     },
     {
       "id": "lens-position",
-      "version": "1.0.0",
-      "digest": "baecce055ae71a11cb2fcc354d0333fbe04c1d98de9a7fb59c817be005672d43",
+      "version": "1.1.0",
+      "digest": "8c2475c331a976f95cdfd0d9361964d10cb7ce52377a2e3305d59f1895619e03",
       "title": {
         "en": "Camera position",
         "ru": "Положение камеры"
@@ -1150,13 +1150,13 @@
       "half": "picture",
       "category": "angles-light",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/lens-position.json"
     },
     {
       "id": "framing-optics",
-      "version": "1.0.0",
-      "digest": "82624aa7fc296d732681ab393e5f5bb63a021f50c541168c9305ffe90bdd2757",
+      "version": "1.1.0",
+      "digest": "f915d756a99d2486ced133f4ea65675e91e72919836296270d08ad4d80020803",
       "title": {
         "en": "Lens and distance",
         "ru": "Объектив и дистанция"
@@ -1168,13 +1168,13 @@
       "half": "picture",
       "category": "angles-light",
       "brick_count": 6,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/framing-optics.json"
     },
     {
       "id": "cinematic-pov",
-      "version": "1.0.0",
-      "digest": "7dd11dc0d1c7baff9388d2794d78f75b7fe3c226dc3ce5a67b88916d2085d0d5",
+      "version": "1.1.0",
+      "digest": "7a6fff2e5cb99755e15e68613ef55132bb458233548de6a7db76d51a7907359a",
       "title": {
         "en": "Cinematic point of view",
         "ru": "Кинематографичная точка зрения"
@@ -1186,13 +1186,13 @@
       "half": "picture",
       "category": "angles-light",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/cinematic-pov.json"
     },
     {
       "id": "still-intimate",
-      "version": "1.0.0",
-      "digest": "44eef75042de77af4d10c92cc04c2f84caf295a426c12f69c5649ee18674062e",
+      "version": "1.1.0",
+      "digest": "337340392d38e9de6c0ea09964d0485bd092a781c93bd9335ae2421816b969ca",
       "title": {
         "en": "Stillness",
         "ru": "Покой"
@@ -1204,13 +1204,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/still-intimate.json"
     },
     {
       "id": "hands-gesture",
-      "version": "1.0.0",
-      "digest": "01ebf10c340f4513e5c212ce363ec2d37c2db1da8904e6729ba82f414bf8de8c",
+      "version": "1.1.0",
+      "digest": "6b37ad270bd9fb99c4bc8a22172b72ebba46dbd82196f91b170f218e58db3660",
       "title": {
         "en": "Hands and gesture",
         "ru": "Руки и жест"
@@ -1222,13 +1222,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/hands-gesture.json"
     },
     {
       "id": "motion-energy",
-      "version": "1.0.0",
-      "digest": "701cbe578ce8f1acde7793d17e1c768c967f0ce963880ef58982030115b27045",
+      "version": "1.1.0",
+      "digest": "a37ea0beff98c1b2e275617fc2b2cc7d0911c86ebe4d0d86eae0103b0c9f2d77",
       "title": {
         "en": "Motion and energy",
         "ru": "Движение и энергия"
@@ -1240,13 +1240,13 @@
       "half": "picture",
       "category": "people-places",
       "brick_count": 6,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/motion-energy.json"
     },
     {
       "id": "natural-time",
-      "version": "1.0.0",
-      "digest": "95ad9dc40dddc6589a6402747fa246ca51a38f5c3b0706d6d2bbe37990b66c45",
+      "version": "1.1.0",
+      "digest": "fa51a8e4d983f39aab60e33ece07966f946c7d14412e6779be3a91cb9c2fcf23",
       "title": {
         "en": "Times of day",
         "ru": "Время суток"
@@ -1258,13 +1258,13 @@
       "half": "picture",
       "category": "angles-light",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/natural-time.json"
     },
     {
       "id": "artificial-practical",
-      "version": "1.0.0",
-      "digest": "2dca26d47c36cbb5ae137a8e8d7509453b90386104a384f7060a987fa60c4672",
+      "version": "1.1.0",
+      "digest": "5d25b29e5b0fc8f225101dc1c65c51accd7b127b8fe7b0d28f73d3410579078a",
       "title": {
         "en": "Lamps in the scene",
         "ru": "Лампы в кадре"
@@ -1276,13 +1276,13 @@
       "half": "picture",
       "category": "angles-light",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/artificial-practical.json"
     },
     {
       "id": "atmospheric-beams",
-      "version": "1.0.0",
-      "digest": "46e11ff9824e568568641a53a4bee62ed5eb3f802456c7d88e863cc0a362428a",
+      "version": "1.1.0",
+      "digest": "c407340b9b23925831f55d9643a09c4e6c74744c69b0a05b02e3db2935bbaf7c",
       "title": {
         "en": "Beams and haze",
         "ru": "Лучи и дымка"
@@ -1294,13 +1294,13 @@
       "half": "picture",
       "category": "angles-light",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/atmospheric-beams.json"
     },
     {
       "id": "poetic-contrasts",
-      "version": "1.0.0",
-      "digest": "7e9940f09ce7996c1b560f1e8dd55e2759a7940daef30f587230b8fe2261d0ea",
+      "version": "1.1.0",
+      "digest": "6cafa60c40ccc4ee918320816cf8d79db139e331cfb1ccb9b31d62e35623f474",
       "title": {
         "en": "Poetic contrasts",
         "ru": "Поэтические контрасты"
@@ -1312,13 +1312,13 @@
       "half": "picture",
       "category": "angles-light",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/poetic-contrasts.json"
     },
     {
       "id": "light-projectors",
-      "version": "1.0.0",
-      "digest": "70b2d901757ab54f1fcc074f163deed3a92c3a597febe7b5906193ddeb2f57c0",
+      "version": "1.1.0",
+      "digest": "cc218f6b8e75af926b5fa01feeb58c8da20b74492118fee082b0570a09a1dd23",
       "title": {
         "en": "Projected light",
         "ru": "Проекции света"
@@ -1330,13 +1330,13 @@
       "half": "picture",
       "category": "angles-light",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/light-projectors.json"
     },
     {
       "id": "cinema-glass",
-      "version": "1.0.0",
-      "digest": "ef4413ca98441f6293307a2bac326c463b28741ab221ebd3a716eb3dc95f27e7",
+      "version": "1.1.0",
+      "digest": "6d8d60a0c523f4b26df328bf4b91bf716eaaca2a1a61b8c3608786bf071aae17",
       "title": {
         "en": "Cinema glass",
         "ru": "Кинооптика"
@@ -1348,13 +1348,13 @@
       "half": "picture",
       "category": "optics-grading",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/cinema-glass.json"
     },
     {
       "id": "film-artifacts",
-      "version": "1.0.0",
-      "digest": "c328155e127b06df6c1ce620d6524c801d43b2586ff736b3127686511f31f691",
+      "version": "1.1.0",
+      "digest": "cf1a65a555091cad409cfe51cc41a93a9472fe3c9919fbcefa9d4741b259fce4",
       "title": {
         "en": "Film artifacts",
         "ru": "Следы плёнки"
@@ -1366,13 +1366,13 @@
       "half": "picture",
       "category": "optics-grading",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/film-artifacts.json"
     },
     {
       "id": "lofi-signal",
-      "version": "1.0.0",
-      "digest": "25aa0ef5c4a11d2e2ac3f7e8be57800568f45ee28deee322837fff4f83511f2b",
+      "version": "1.1.0",
+      "digest": "29b95ba277810629ad6c1a32b3f9f0ab4d938b474013b102b25d796953e025b6",
       "title": {
         "en": "Lo-fi signal",
         "ru": "Слабый сигнал"
@@ -1384,13 +1384,13 @@
       "half": "picture",
       "category": "optics-grading",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/lofi-signal.json"
     },
     {
       "id": "experimental-capture",
-      "version": "1.0.0",
-      "digest": "259ed7869f6def5e478fcd3a009c73ddad169a4f205342473ec9f08543d9156b",
+      "version": "1.1.0",
+      "digest": "df41b00f53c813c539deb4b30b1f80ec6c10737d0c9fb33b15f56d934aa38e1c",
       "title": {
         "en": "Experimental capture",
         "ru": "Экспериментальная съёмка"
@@ -1402,13 +1402,13 @@
       "half": "picture",
       "category": "optics-grading",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/experimental-capture.json"
     },
     {
       "id": "glass-optics-layers",
-      "version": "1.0.0",
-      "digest": "35a0e1d8262fed8830bb514de3eaf7ac9468260974a21c10859831aeed50ad64",
+      "version": "1.1.0",
+      "digest": "28c6e03e5c86396d7d7a5d222fdc646def01c5d69272c3168d2e6d747e403a95",
       "title": {
         "en": "Through glass",
         "ru": "Сквозь стекло"
@@ -1420,13 +1420,13 @@
       "half": "picture",
       "category": "optics-grading",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/glass-optics-layers.json"
     },
     {
       "id": "cinema-luts",
-      "version": "1.0.0",
-      "digest": "3d87d827d47a0ac2e40302ffde806d3389018afe9719410365dad3b18db1820d",
+      "version": "1.1.0",
+      "digest": "f470aed3e23abe5de51b701897a168812b5d3f0282f0307116c713ee87efaa66",
       "title": {
         "en": "Cinema grades",
         "ru": "Кинокоррекция"
@@ -1438,13 +1438,13 @@
       "half": "picture",
       "category": "optics-grading",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/cinema-luts.json"
     },
     {
       "id": "print-filters",
-      "version": "1.0.0",
-      "digest": "aa7744c07d863a1cfe0938abf0f672720a9ac3e565bd59f8f9f3b8818c47f584",
+      "version": "1.1.0",
+      "digest": "cd9b1f32777061d557e7c1df7fd2b4a9ee616e36c20be329c9ee5323718d5152",
       "title": {
         "en": "Print processes",
         "ru": "Печатные процессы"
@@ -1456,13 +1456,13 @@
       "half": "picture",
       "category": "optics-grading",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/print-filters.json"
     },
     {
       "id": "cinematic-authors",
-      "version": "1.0.0",
-      "digest": "6186d02c2dfcaf48a88f7d585023b5bd6a1710e3e0d90febc8018ce2ce354533",
+      "version": "1.1.0",
+      "digest": "cbdb435beace9f1c8190664a64a835ce195008e57538eefcadf31035a5e8ba37",
       "title": {
         "en": "Auteur looks",
         "ru": "Авторское кино"
@@ -1474,13 +1474,13 @@
       "half": "picture",
       "category": "optics-grading",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/cinematic-authors.json"
     },
     {
       "id": "grid-geometry",
-      "version": "1.0.0",
-      "digest": "b3c18905466d6626077028b31c44f5ebd3f5d8534ea1c3a13e4da0a93e41a9cc",
+      "version": "1.1.0",
+      "digest": "ebd7d169498450a2a1d858d3c7c64d19f783361da187bbe2837edc085358604a",
       "title": {
         "en": "Grids and thirds",
         "ru": "Сетки и трети"
@@ -1492,13 +1492,13 @@
       "half": "picture",
       "category": "composition",
       "brick_count": 6,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/grid-geometry.json"
     },
     {
       "id": "dramatic-symmetry",
-      "version": "1.0.0",
-      "digest": "ad967645af0a18196005e21cda10939bc8e1304df7ad7a91db405db6e37740d7",
+      "version": "1.1.0",
+      "digest": "a3dd62e288bb04b5a0510100cbf01ad06642573cdfb35625e0f929710572919d",
       "title": {
         "en": "Symmetry and drama",
         "ru": "Симметрия и драма"
@@ -1510,13 +1510,13 @@
       "half": "picture",
       "category": "composition",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/dramatic-symmetry.json"
     },
     {
       "id": "poster-framing",
-      "version": "1.0.0",
-      "digest": "21efc2a8b7542af13c581c04fc20bad419cb1782676bd4528a9284b2c0f43320",
+      "version": "1.1.0",
+      "digest": "48501e237cf4ec591f5ff32b326862ecde269d37f3f8a6a76dbd85c26a011311",
       "title": {
         "en": "Poster frames",
         "ru": "Афишные кадры"
@@ -1528,13 +1528,13 @@
       "half": "picture",
       "category": "composition",
       "brick_count": 6,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/poster-framing.json"
     },
     {
       "id": "air-mist",
-      "version": "1.0.0",
-      "digest": "665502825f8ea1686460ced0a9ece574b4043db625d1bc080ef207f583d16ecb",
+      "version": "1.1.0",
+      "digest": "f69bae80724a54a8de48fd3ecd56721feeeabbca8cc744049b4157f50ae30e43",
       "title": {
         "en": "Air and mist",
         "ru": "Воздух и дымка"
@@ -1546,13 +1546,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/air-mist.json"
     },
     {
       "id": "wind-nature",
-      "version": "1.0.0",
-      "digest": "d2960c7cd28dca7e02d1cd7eec815c3de33ffebddfe633ed580e37beefadb2d5",
+      "version": "1.1.0",
+      "digest": "7f84579c95f461177196bbf022183ead27140cd58bb54b83ea481b49b6dd8946",
       "title": {
         "en": "Wind and nature",
         "ru": "Ветер и природа"
@@ -1564,13 +1564,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/wind-nature.json"
     },
     {
       "id": "hands-and-objects",
-      "version": "1.0.0",
-      "digest": "bac238416a91942116cbdb6999d308fc91bfbe7ae72e8fb3532c732cb3c84e14",
+      "version": "1.1.0",
+      "digest": "b33ab4e209c76ba4b75962d7d31ea1ce06cdc4294584e5c0878be7031676997b",
       "title": {
         "en": "Hands and things",
         "ru": "Руки и вещи"
@@ -1582,13 +1582,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/hands-and-objects.json"
     },
     {
       "id": "veil-and-tears",
-      "version": "1.0.0",
-      "digest": "a6e93209e2c5f02e99be85b625650f603963921194da41881c3d05d83f8a8b62",
+      "version": "1.1.0",
+      "digest": "b3c44e997312199ec55d390900e696b404986a227e75a10aa5a23523eb94d34e",
       "title": {
         "en": "Veil, tear and lips",
         "ru": "Вуаль, слеза и губы"
@@ -1600,13 +1600,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 3,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/veil-and-tears.json"
     },
     {
       "id": "living-light",
-      "version": "1.0.0",
-      "digest": "436e7c6f7d477d2677abeabfe4902fddb0ee45ff77498c88474efd66ed24e9f3",
+      "version": "1.1.0",
+      "digest": "e0c8c5d9532d8567a78fc4e1506180f03b46f28ff79d81afd36649b09dba6db5",
       "title": {
         "en": "Living light",
         "ru": "Живой свет"
@@ -1618,13 +1618,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/living-light.json"
     },
     {
       "id": "water-in-motion",
-      "version": "1.0.0",
-      "digest": "b930c76c6549541404ab1eff2f8c3ac202fd8d79b96ad0eac5a15c6becf2a8d1",
+      "version": "1.1.0",
+      "digest": "a061aa88e72836ce597bba50e8f7a5f3ec32aeacde31c323d4b75c4a02273877",
       "title": {
         "en": "Water in motion",
         "ru": "Вода в движении"
@@ -1636,13 +1636,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/water-in-motion.json"
     },
     {
       "id": "machines-and-city",
-      "version": "1.0.0",
-      "digest": "93d9bee448dba5b910eb8b83374122fa977ee9feadb3d84dd76f658942e4287c",
+      "version": "1.1.0",
+      "digest": "b0b17c7be8616aa30d8368d9f294c173c76ca504f82c658c8a34150be227de91",
       "title": {
         "en": "Machines and the city",
         "ru": "Механизмы и город"
@@ -1654,13 +1654,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/machines-and-city.json"
     },
     {
       "id": "camera-reveals",
-      "version": "1.0.0",
-      "digest": "ad293a4b8800a9642e407961c9f540bea933715ce059f0f36b0a5915b9cab946",
+      "version": "1.1.0",
+      "digest": "8da363bf78d5a9efb71c95e4a761c6d26cab96ed678af0b054567e13dade7f39",
       "title": {
         "en": "Camera reveals",
         "ru": "Раскрытия камерой"
@@ -1672,13 +1672,13 @@
       "half": "motion",
       "category": "frame-animation",
       "brick_count": 4,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/camera-reveals.json"
     },
     {
       "id": "darkwave-synth",
-      "version": "1.0.0",
-      "digest": "0539aca3dfdcc5363b4685cd943c007bbb35154722151742198340d19fc649ec",
+      "version": "1.1.0",
+      "digest": "2d8e7c7d7fc6ede17cf3fc476df328e090985c31af0e0ec6fedf2306abf201f4",
       "title": {
         "en": "Darkwave and synth",
         "ru": "Дарквейв и синти"
@@ -1690,13 +1690,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/darkwave-synth.json"
     },
     {
       "id": "ambient-cinema",
-      "version": "1.0.0",
-      "digest": "2268ec82dc6d0ec278c4997f5d742266f27da22423a9a0a4baabe55e7ef5418a",
+      "version": "1.1.0",
+      "digest": "9f98c8c42f35735bde6bb188ea15228354b7d4c3348cc43067c98d3799473c49",
       "title": {
         "en": "Ambient and score",
         "ru": "Эмбиент и кино"
@@ -1708,13 +1708,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/ambient-cinema.json"
     },
     {
       "id": "bass-hyper-uk",
-      "version": "1.0.0",
-      "digest": "4a8352f92c2c27368e61f91ec5881176a8644b3a38d2e09351c24662e3fcef71",
+      "version": "1.1.0",
+      "digest": "940b446eb98d6ec1f5df31e7d2dd453ecbeb606a61a507b795fc878850426fae",
       "title": {
         "en": "UK bass and hyperpop",
         "ru": "Британский бас и гиперпоп"
@@ -1726,13 +1726,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/bass-hyper-uk.json"
     },
     {
       "id": "hiphop-phonk",
-      "version": "1.0.0",
-      "digest": "262173cf5167d4cc2042fd05701d714e4e74738a4d4b92d87d1b8a0a8606bebe",
+      "version": "1.1.0",
+      "digest": "92b1282f221140ed32136657288d1399299bf47d1dc1e1e245a4cd66828bebc4",
       "title": {
         "en": "Hip-hop and phonk",
         "ru": "Хип-хоп и фонк"
@@ -1744,13 +1744,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/hiphop-phonk.json"
     },
     {
       "id": "heavy-alt",
-      "version": "1.0.0",
-      "digest": "808cc368a479445f7f92a2554d167de7516e622aec6194fb4fd95406cfa6ceb4",
+      "version": "1.1.0",
+      "digest": "7499c88da9841cd79b01ebbdb37a83469457779d6e61b8b57ce07ba35c41f4c0",
       "title": {
         "en": "Heavy alternative",
         "ru": "Тяжёлая альтернатива"
@@ -1762,13 +1762,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/heavy-alt.json"
     },
     {
       "id": "jazz-cabaret",
-      "version": "1.0.0",
-      "digest": "09c83851aea12cb0646d7c3c2eb72ed55dfaefa81fc8b84f58464bc37cc9950d",
+      "version": "1.1.0",
+      "digest": "bb4b9a0cc35fa4a8d4b4a1ed10073fade2b31fb783ca45d63404b94bf12c4128",
       "title": {
         "en": "Jazz and cabaret",
         "ru": "Джаз и кабаре"
@@ -1780,13 +1780,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/jazz-cabaret.json"
     },
     {
       "id": "russian-story-stage",
-      "version": "1.0.0",
-      "digest": "1c8ea6064bd5c60db67b9188439b4e42d445349addf89960fd43438cddd679c4",
+      "version": "1.1.0",
+      "digest": "a69aebed504820c8e613d7f31f6496ad808211c88f327116b675fc84e243282c",
       "title": {
         "en": "Russian song and stage",
         "ru": "Русская песня и сцена"
@@ -1798,13 +1798,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/russian-story-stage.json"
     },
     {
       "id": "retro-club-world",
-      "version": "1.0.0",
-      "digest": "722f75ca29c370a56bb8724a5b854155659642e762c2ea81f74d7e243112e2a8",
+      "version": "1.1.0",
+      "digest": "ab54b20e2b9aefb0964e4c821fd3e310649bc36c3d15d649a5cf83a539f1695d",
       "title": {
         "en": "Retro club",
         "ru": "Ретро-клуб"
@@ -1816,13 +1816,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/retro-club-world.json"
     },
     {
       "id": "duet-choir",
-      "version": "1.0.0",
-      "digest": "16b0b03db2e5000bf3b4b3bc2ea4d133f1096b28e7d46f0d3bf0e2e57c79f944",
+      "version": "1.1.0",
+      "digest": "7a2496c5aac319237bedc825d6d7eea2af6dd441c30e28ee9bdd4462974f986d",
       "title": {
         "en": "Duets and choirs",
         "ru": "Дуэты и хоры"
@@ -1834,13 +1834,13 @@
       "half": "sound",
       "category": "voice-and-form",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/duet-choir.json"
     },
     {
       "id": "vocal-fx-filter",
-      "version": "1.0.0",
-      "digest": "8bce1f4e247bbefaf4bfd3dc51289cdddc5833bd69a7557d50044ebcf82b6c97",
+      "version": "1.1.0",
+      "digest": "6a90369c2018c9deeb828e4e7295177ecbc946c95da76a0fb6a52f002d41db75",
       "title": {
         "en": "Vocal effects",
         "ru": "Эффекты голоса"
@@ -1852,13 +1852,13 @@
       "half": "sound",
       "category": "voice-and-form",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/vocal-fx-filter.json"
     },
     {
       "id": "vocal-theatrical-narrative",
-      "version": "1.0.0",
-      "digest": "27fdc4f8683297ea08382408bfbb3f5bf9fc656f7c5a7e616a38ee1dd4cd86a1",
+      "version": "1.1.0",
+      "digest": "d0d005f12467e4eebfe879c33ea0fdc172fa495fa330f8ec778acc174cdc401b",
       "title": {
         "en": "Voices of a story",
         "ru": "Голоса истории"
@@ -1870,13 +1870,13 @@
       "half": "sound",
       "category": "voice-and-form",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/vocal-theatrical-narrative.json"
     },
     {
       "id": "odd-meter",
-      "version": "1.0.0",
-      "digest": "67b7f732dc511ba9ccb107b07b0bf369cd7275937b550e41943d917756f7ccf4",
+      "version": "1.1.0",
+      "digest": "e14fa54572e09f1f4105fe341008d01c37b5bae154fe06ca1fc65426790929d2",
       "title": {
         "en": "Odd meters",
         "ru": "Нечётные размеры"
@@ -1888,13 +1888,13 @@
       "half": "sound",
       "category": "voice-and-form",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/odd-meter.json"
     },
     {
       "id": "club-modern",
-      "version": "1.0.0",
-      "digest": "ce8740693328e0fb41a58bcc29d06aa1f26460627f3de4b3c8a013eba36fc24a",
+      "version": "1.1.0",
+      "digest": "d93147c7041200c288d09048193ad4fa3252d517912d79364e0f1a4bec26f0a1",
       "title": {
         "en": "Modern club",
         "ru": "Современный клуб"
@@ -1906,13 +1906,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/club-modern.json"
     },
     {
       "id": "retro-electronic-world",
-      "version": "1.0.0",
-      "digest": "46243f46aea4c7e4605122dda43a6c1619e48b5577a9060f3b7c7c1f1e66f0ba",
+      "version": "1.1.0",
+      "digest": "505e6d2801910f22fe80f801d05b5258446dcf38cecbecb8082ffccc7c860d0e",
       "title": {
         "en": "Retro electronic",
         "ru": "Ретро-электроника"
@@ -1924,13 +1924,13 @@
       "half": "sound",
       "category": "genres",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/retro-electronic-world.json"
     },
     {
       "id": "atmospheric-shades",
-      "version": "1.0.0",
-      "digest": "7c05f78228e3a051bfbea91475676b8333fe6ac6b0c241ec51bb5e77ff1673ae",
+      "version": "1.1.0",
+      "digest": "ef230b2e39df8e9adaf9a59efee2fcae0b858d746a2811360441c04fb734c8a9",
       "title": {
         "en": "Shades of mood",
         "ru": "Оттенки настроения"
@@ -1942,13 +1942,13 @@
       "half": "sound",
       "category": "voice-and-form",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/atmospheric-shades.json"
     },
     {
       "id": "tempo-feel",
-      "version": "1.0.0",
-      "digest": "d791b34d4793b6175c4747c58d5e09163833c740215819bded77fb6638ae2934",
+      "version": "1.1.0",
+      "digest": "e3dbc842f4c675818be6ce030eecefced2320d2f2b224d4228fed5effdbf19ae",
       "title": {
         "en": "Feel of time",
         "ru": "Ощущение времени"
@@ -1960,13 +1960,13 @@
       "half": "sound",
       "category": "voice-and-form",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/tempo-feel.json"
     },
     {
       "id": "dramaturgy",
-      "version": "1.0.0",
-      "digest": "bf6e06e0c04a172d52157cb3e65ceb01e495304f2c91b4fcb1af88db01923d26",
+      "version": "1.1.0",
+      "digest": "c170c013861c7426c77d932d714bc0d49f1075aeb3fc40c368c6940cfbb40941",
       "title": {
         "en": "Song dramaturgy",
         "ru": "Драматургия песни"
@@ -1978,13 +1978,13 @@
       "half": "sound",
       "category": "voice-and-form",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/dramaturgy.json"
     },
     {
       "id": "arrangement-tricks",
-      "version": "1.0.0",
-      "digest": "19e41624f17db82e91e5cc7e6757f32c63aaa9341261335a66b99a71ff73b128",
+      "version": "1.1.0",
+      "digest": "d916dccd5895c7166e3d4c7db87c8577696dd6f1fbadb63581df853d5cea47b9",
       "title": {
         "en": "Arrangement tricks",
         "ru": "Приёмы аранжировки"
@@ -1996,7 +1996,7 @@
       "half": "sound",
       "category": "voice-and-form",
       "brick_count": 5,
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "manifest_url": "packs/arrangement-tricks.json"
     }
   ]

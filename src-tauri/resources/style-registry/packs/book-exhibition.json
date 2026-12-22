@@ -1,6 +1,6 @@
 {
   "id": "book-exhibition",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "exhibition-poster-band",
@@ -15,7 +15,13 @@
       "explanation": {
         "en": "A solid band runs across the top of the cover in the title ink, with small exhibition-style lines on it when given.",
         "ru": "Сверху через всю обложку идёт сплошная полоса цвета названия, а на ней мелкие строки в духе афиши выставки, если они заданы."
-      }
+      },
+      "facets": [
+        "era:1960s",
+        "genre:editorial",
+        "technique:layout",
+        "technique:paper"
+      ]
     },
     {
       "key": "library-card-pocket",
@@ -30,7 +36,13 @@
       "explanation": {
         "en": "A paper pocket with a due-date card and faint stamps is glued in a lower corner, with a typed number when set.",
         "ru": "В нижний угол приклеен бумажный кармашек с формуляром и бледными штампами, а при заданном номере - с напечатанным номером."
-      }
+      },
+      "facets": [
+        "era:1950s",
+        "genre:editorial",
+        "genre:nostalgic",
+        "technique:paper"
+      ]
     },
     {
       "key": "colophon-block",
@@ -45,7 +57,13 @@
       "explanation": {
         "en": "A tiny block of colophon text with a small printer's mark sits in the bottom margin, as at the end of a book.",
         "ru": "В нижнем поле стоит крошечный абзац выходных данных с маленьким знаком типографии, как в конце книги."
-      }
+      },
+      "facets": [
+        "era:early-modern",
+        "genre:editorial",
+        "technique:paper",
+        "technique:type"
+      ]
     }
   ]
 }

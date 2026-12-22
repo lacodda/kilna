@@ -1,6 +1,6 @@
 {
   "id": "dramatic-symmetry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "dead-centre",
@@ -24,7 +24,11 @@
         "crop": "bust",
         "place": "bottom",
         "depth": "middle"
-      }
+      },
+      "facets": [
+        "genre:portrait",
+        "technique:layout"
+      ]
     },
     {
       "key": "title-behind-the-face",
@@ -48,7 +52,12 @@
         "crop": "head",
         "place": "centre",
         "depth": "back"
-      }
+      },
+      "facets": [
+        "genre:editorial",
+        "genre:portrait",
+        "technique:layout"
+      ]
     },
     {
       "key": "eye-line",
@@ -72,7 +81,12 @@
         "crop": "detail",
         "place": "centre",
         "depth": "front"
-      }
+      },
+      "facets": [
+        "genre:portrait",
+        "genre:tense",
+        "technique:layout"
+      ]
     },
     {
       "key": "rising-diagonal",
@@ -96,7 +110,11 @@
         "crop": "full",
         "place": "diagonal",
         "depth": "middle"
-      }
+      },
+      "facets": [
+        "genre:action",
+        "technique:layout"
+      ]
     }
   ]
 }

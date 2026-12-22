@@ -56,6 +56,11 @@ pub struct ProposedStyle {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub contract: Option<Contract>,
+    /// What it is found by (v1.5): `axis:value` tags of the vocabulary
+    /// `styles` lists.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub facets: Option<Vec<String>>,
     /// The name the rewritten brick has now, for the chat to say what
     /// changes - filled on reading, never sent.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -179,6 +184,19 @@ pub fn read(
             // not a reason to lose the style.
             style.family = None;
         }
+        if let Some(facets) = &style.facets {
+            // Nor is a facet there is none of - but it is said, so the agent
+            // that guessed can name one there is.
+            let (known, unknown) = crate::style_facet::split(facets);
+            if !unknown.is_empty() {
+                package.dropped.push(
+                    Reason::of("refusal.styles.unknownFacets")
+                        .param("index", at)
+                        .param("facets", unknown.join(", ")),
+                );
+            }
+            style.facets = (!known.is_empty() || facets.is_empty()).then_some(known);
+        }
         package.styles.push(style);
     }
     Ok(package)
@@ -234,6 +252,7 @@ pub fn keep(
                     colours: style.colours,
                     sample: style.sample.map(Some),
                     contract: style.contract,
+                    facets: style.facets,
                     ..StyleBrickPatch::default()
                 },
             )?,
@@ -249,6 +268,7 @@ pub fn keep(
                     colours: style.colours,
                     sample: style.sample,
                     contract: style.contract,
+                    facets: style.facets,
                     ..NewStyleBrick::default()
                 },
             )?,
@@ -325,7 +345,8 @@ mod tests {
             &profile_id,
             serde_json::json!({ "styles": [
                 { "type": "pose", "name": "Arms crossed", "description": "arms crossed, weight on one leg",
-                  "contract": { "needs": ["subject:person", "crop:min:waist"] } },
+                  "contract": { "needs": ["subject:person", "crop:min:waist"] },
+                  "facets": ["technique:body", "genre:portrait", "genre:vaporwave"] },
                 { "id": old.id, "description": "standing still, hands in pockets" },
                 { "type": "no-such-type", "name": "X" },
                 { "description": "a new one with no name" },
@@ -338,6 +359,7 @@ mod tests {
         assert_eq!(
             codes,
             [
+                "refusal.styles.unknownFacets",
                 "refusal.styles.unknownType",
                 "refusal.styles.newNeedsTypeAndName",
                 "refusal.styles.unknownStyle"
@@ -349,6 +371,7 @@ mod tests {
         assert_eq!(written.len(), 2);
         let made = style_brick::get(&conn, &written[0]).unwrap().unwrap();
         assert_eq!(made.contract.needs, ["subject:person", "crop:min:waist"]);
+        assert_eq!(made.facets, ["genre:portrait", "technique:body"]);
         let rewritten = style_brick::get(&conn, &old.id).unwrap().unwrap();
         assert_eq!(
             rewritten.name, "Standing",

@@ -1,6 +1,6 @@
 {
   "id": "clean-variants",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "hairline-frame",
@@ -15,7 +15,12 @@
       "explanation": {
         "en": "A single hairline border runs around the cover in the title ink, with your name small in a gap of the line if one is set.",
         "ru": "Тонкая линия-рамка по всему периметру обложки тем же цветом, что и название; если задано имя, оно мелко стоит в разрыве линии."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "genre:minimal",
+        "technique:layout"
+      ]
     },
     {
       "key": "signature-corner",
@@ -30,7 +35,13 @@
       "explanation": {
         "en": "Only a tiny pen signature appears in a lower corner of the cover; everything else stays clean.",
         "ru": "В нижнем углу обложки появляется только маленькая подпись пером; всё остальное остаётся чистым."
-      }
+      },
+      "facets": [
+        "genre:minimal",
+        "genre:portrait",
+        "technique:layout",
+        "technique:pen"
+      ]
     },
     {
       "key": "title-underline-rule",
@@ -45,7 +56,12 @@
       "explanation": {
         "en": "A short rule sits under the title, and one small line of text under the rule when a phrase is given.",
         "ru": "Короткая линейка под названием и, если задана фраза, одна мелкая строка под ней. Больше ничего."
-      }
+      },
+      "facets": [
+        "genre:editorial",
+        "genre:minimal",
+        "technique:layout"
+      ]
     },
     {
       "key": "edition-numeral",
@@ -60,7 +76,13 @@
       "explanation": {
         "en": "One small edition number sits in a top corner in the title ink, and the rest of the cover stays free of extra marks.",
         "ru": "В верхнем углу стоит небольшой номер выпуска тем же цветом, что и название; остальная обложка свободна от лишних знаков."
-      }
+      },
+      "facets": [
+        "genre:editorial",
+        "genre:minimal",
+        "technique:layout",
+        "technique:type"
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "dramaturgy",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "false-ending",
@@ -15,7 +15,11 @@
       "explanation": {
         "en": "The song seems to finish on a last chord and drops into a short silence, then the band comes back for one more round. The return catches the listener off guard.",
         "ru": "Песня будто завершается последним аккордом и проваливается в короткую тишину, а затем группа возвращается ещё на один круг. Возвращение застаёт слушателя врасплох."
-      }
+      },
+      "facets": [
+        "genre:pop",
+        "technique:arrangement"
+      ]
     },
     {
       "key": "key-change-lift",
@@ -30,7 +34,12 @@
       "explanation": {
         "en": "Before the last chorus the whole song steps up to a higher key, usually by a semitone or a tone, so the same melody suddenly sounds brighter, more urgent and more triumphant.",
         "ru": "Перед последним припевом вся песня поднимается в более высокую тональность, обычно на полтона или тон, и та же мелодия вдруг звучит ярче, настойчивее и триумфальнее."
-      }
+      },
+      "facets": [
+        "genre:bright",
+        "genre:pop",
+        "technique:arrangement"
+      ]
     },
     {
       "key": "a-cappella-ending",
@@ -45,7 +54,12 @@
       "explanation": {
         "en": "All instruments fall away at the end and the singer delivers the final line alone, with no accompaniment. The sudden bareness feels intimate, fragile and final.",
         "ru": "В конце все инструменты уходят, и певец исполняет последнюю строку один, без сопровождения. Внезапная обнажённость звучит интимно, хрупко и окончательно."
-      }
+      },
+      "facets": [
+        "genre:tender",
+        "technique:arrangement",
+        "technique:voice"
+      ]
     },
     {
       "key": "through-composed",
@@ -60,7 +74,12 @@
       "explanation": {
         "en": "Every section brings new music and new words, with no chorus coming back, so the arrangement follows the story and keeps moving forward. The song feels like one long unfolding scene.",
         "ru": "Каждая часть приносит новую музыку и новые слова, припев не возвращается, и аранжировка следует за сюжетом, всё время двигаясь вперёд. Песня звучит как одна длинная разворачивающаяся сцена."
-      }
+      },
+      "facets": [
+        "genre:classical",
+        "genre:experimental",
+        "technique:arrangement"
+      ]
     },
     {
       "key": "spoken-bridge-climax",
@@ -75,7 +94,12 @@
       "explanation": {
         "en": "The bridge drops the melody and the voice speaks the words over a thin backing, building pressure until the last chorus arrives as the loudest, fullest moment of the song.",
         "ru": "В бридже пропадает мелодия, голос произносит слова поверх скупой подложки и копит давление, пока последний припев не приходит самым громким и плотным моментом песни."
-      }
+      },
+      "facets": [
+        "genre:tense",
+        "technique:arrangement",
+        "technique:voice"
+      ]
     }
   ]
 }

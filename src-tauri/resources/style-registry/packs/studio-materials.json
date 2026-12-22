@@ -1,6 +1,6 @@
 {
   "id": "studio-materials",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "bg-cyclorama-dark",
@@ -18,7 +18,12 @@
       "explanation": {
         "en": "A seamless dark charcoal studio backdrop with a soft curve and a gentle central glow, finely grained and velvety, without any visible room.",
         "ru": "Бесшовный тёмно-угольный студийный фон с мягким изгибом и лёгким центральным свечением, тонкое бархатистое зерно, комнаты не видно."
-      }
+      },
+      "facets": [
+        "genre:fashion",
+        "technique:material",
+        "technique:studio-light"
+      ]
     },
     {
       "key": "bg-cyclorama-white",
@@ -36,7 +41,13 @@
       "explanation": {
         "en": "A seamless white studio backdrop lit softly and evenly, with only a faint curve and a hint of shadow where floor meets wall.",
         "ru": "Бесшовный белый студийный фон с мягким ровным светом, лишь слабый изгиб и намёк на тень там, где пол переходит в стену."
-      }
+      },
+      "facets": [
+        "genre:fashion",
+        "genre:minimal",
+        "technique:material",
+        "technique:studio-light"
+      ]
     },
     {
       "key": "bg-linen-backdrop",
@@ -54,7 +65,12 @@
       "explanation": {
         "en": "A flat stretched natural linen cloth in warm flax beige, its woven threads and small slubs clearly visible, one even tone.",
         "ru": "Ровно натянутое натуральное льняное полотно тёплого бежевого цвета, хорошо видны переплетение нитей и мелкие узелки, один ровный тон."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "technique:fabric",
+        "technique:material"
+      ]
     },
     {
       "key": "bg-brushed-aluminium",
@@ -72,7 +88,12 @@
       "explanation": {
         "en": "A flat sheet of brushed aluminium in cool silver grey, with fine grain in one direction and a soft sheen brightening toward the centre.",
         "ru": "Ровный лист шлифованного алюминия холодного серебристо-серого цвета, тонкая направленная фактура и мягкий блеск, светлеющий к центру."
-      }
+      },
+      "facets": [
+        "genre:industrial",
+        "technique:material",
+        "technique:metalwork"
+      ]
     },
     {
       "key": "bg-terrazzo",
@@ -92,7 +113,12 @@
       "explanation": {
         "en": "A flat polished terrazzo slab: small chips of terracotta, green and black stone scattered evenly over a pale cement ground.",
         "ru": "Ровная полированная плита терраццо: мелкие осколки терракотового, зелёного и чёрного камня равномерно рассыпаны по светлому цементному основанию."
-      }
+      },
+      "facets": [
+        "era:1950s",
+        "genre:bright",
+        "technique:material"
+      ]
     },
     {
       "key": "bg-velvet",
@@ -110,7 +136,12 @@
       "explanation": {
         "en": "Flat deep bottle green velvet with a soft pile and a gentle nap sheen, darker toward the edges.",
         "ru": "Ровный глубокий бархат цвета тёмного бутылочного стекла, мягкий ворс и нежный блеск ворса, к краям темнее."
-      }
+      },
+      "facets": [
+        "genre:luxury",
+        "technique:fabric",
+        "technique:material"
+      ]
     },
     {
       "key": "bg-cork",
@@ -128,7 +159,11 @@
       "explanation": {
         "en": "A flat cork board surface in warm tan brown, dense and granular, with small darker flecks and pores.",
         "ru": "Ровная поверхность пробковой доски тёплого коричневого цвета, плотная и зернистая, с мелкими тёмными вкраплениями и порами."
-      }
+      },
+      "facets": [
+        "genre:everyday",
+        "technique:material"
+      ]
     },
     {
       "key": "bg-marble",
@@ -147,7 +182,12 @@
       "explanation": {
         "en": "A flat polished white marble slab with soft grey veins drifting across it diagonally.",
         "ru": "Ровная полированная плита белого мрамора с мягкими серыми прожилками, идущими по диагонали."
-      }
+      },
+      "facets": [
+        "era:ancient",
+        "genre:luxury",
+        "technique:material"
+      ]
     }
   ]
 }

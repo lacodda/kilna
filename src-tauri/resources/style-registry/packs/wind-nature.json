@@ -1,6 +1,6 @@
 {
   "id": "wind-nature",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "grass-waves",
@@ -18,6 +18,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:calm",
+        "genre:nature",
+        "technique:weather"
       ]
     },
     {
@@ -33,7 +38,12 @@
       "explanation": {
         "en": "A few dry leaves come down one at a time, turning slowly on their own paths, and the rest of the scene does not move.",
         "ru": "Несколько сухих листьев опускаются по одному, медленно кружась каждый по своей дорожке, а остальная сцена не двигается."
-      }
+      },
+      "facets": [
+        "genre:melancholic",
+        "genre:nature",
+        "technique:weather"
+      ]
     },
     {
       "key": "branches-swaying",
@@ -51,6 +61,11 @@
       },
       "needs": [
         "scenery:yes"
+      ],
+      "facets": [
+        "genre:nature",
+        "genre:tense",
+        "technique:weather"
       ]
     },
     {
@@ -66,7 +81,13 @@
       "explanation": {
         "en": "Single drops gather on the edge of the eaves or an umbrella and fall one by one at a slow, uneven rhythm after the rain.",
         "ru": "Отдельные капли собираются на краю карниза или зонта и падают одна за другой в медленном неровном ритме после дождя."
-      }
+      },
+      "facets": [
+        "genre:calm",
+        "genre:nature",
+        "technique:water",
+        "technique:weather"
+      ]
     }
   ]
 }

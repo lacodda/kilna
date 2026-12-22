@@ -1,6 +1,6 @@
 {
   "id": "artist-m83-kavinsky",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "cinematic-synthwave",
@@ -15,7 +15,14 @@
       "explanation": {
         "en": "Wide, glowing synth pads, driving arpeggios and big drums built into long, rising, emotional crescendos - it sounds like the score of a film and feels nostalgic and vast.",
         "ru": "Широкие светящиеся синтезаторные пэды, гонящие арпеджио и большие барабаны, выстроенные в долгие нарастающие эмоциональные кульминации - звучит как музыка к фильму, ностальгично и масштабно."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:cinema",
+        "genre:electronic",
+        "technique:synth"
+      ]
     },
     {
       "key": "soaring-retro-synth-pads-and-arpeggios",
@@ -30,7 +37,13 @@
       "explanation": {
         "en": "Broad, warm analog-style chords that swell and hold, with sparkling, rapid arpeggios running through them - they open the mix upward and give it a bright, floating lift.",
         "ru": "Широкие тёплые аккорды в аналоговом духе, которые нарастают и держатся, а сквозь них бегут искрящиеся быстрые арпеджио - раскрывают микс вверх и дают ему яркий парящий подъём."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:nostalgic",
+        "technique:synth"
+      ]
     },
     {
       "key": "driving-four-on-the-floor-with-big-snares",
@@ -45,7 +58,13 @@
       "explanation": {
         "en": "A steady kick on every beat with huge snares drenched in reverb on the backbeat - the pulse is danceable and forward-leaning, and the snares add an epic, stadium-sized crack.",
         "ru": "Ровная бочка на каждую долю и огромные малые, утопленные в ревербераторе, на слабых долях - пульс танцевальный и устремлённый вперёд, а малые добавляют эпичный, стадионный хлопок."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:club",
+        "technique:drum-machine"
+      ]
     },
     {
       "key": "distant-reverb-drenched-vocal",
@@ -60,7 +79,14 @@
       "explanation": {
         "en": "A voice set far back in the mix and soaked in long reverb and echo, so the words blur into a wash - it sounds dreamy and remote, like something heard from another room.",
         "ru": "Голос, отодвинутый далеко вглубь микса и пропитанный долгим ревербератором и эхом, так что слова расплываются - звучит мечтательно и отдалённо, как из соседней комнаты."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:ambient",
+        "technique:effects",
+        "technique:voice"
+      ]
     },
     {
       "key": "nostalgic-euphoria",
@@ -75,7 +101,13 @@
       "explanation": {
         "en": "Bright, rising, wide-open sound with glowing synths and a sweeping tune that sounds joyful but tinged with wistfulness - the high of a happy memory that cannot be returned to.",
         "ru": "Яркое нарастающее распахнутое звучание со светящимися синтезаторами и широкой мелодией, радостное, но с оттенком грусти - подъём от счастливого воспоминания, в которое не вернуться."
-      }
+      },
+      "facets": [
+        "era:1980s",
+        "era:2010s",
+        "genre:bright",
+        "genre:nostalgic"
+      ]
     }
   ]
 }

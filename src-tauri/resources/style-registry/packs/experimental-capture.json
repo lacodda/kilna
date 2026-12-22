@@ -1,6 +1,6 @@
 {
   "id": "experimental-capture",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "pinhole",
@@ -20,7 +20,13 @@
       "explanation": {
         "en": "Everything turns softly blurred at the same depth, with dark corners pulling the eye to a glowing centre like a homemade camera.",
         "ru": "Всё в кадре станет мягким и чуть размытым на любой глубине, а тёмные углы будут вести взгляд к светлому центру, как у самодельной камеры."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:calm",
+        "genre:experimental",
+        "technique:photo"
+      ]
     },
     {
       "key": "long-exposure",
@@ -40,7 +46,13 @@
       "explanation": {
         "en": "Lets moving things melt into light trails and soft ghosts while everything standing still stays razor sharp.",
         "ru": "Движущиеся огни растянутся в светящиеся полосы, а люди и вода станут призрачно размытыми; неподвижное останется чётким."
-      }
+      },
+      "facets": [
+        "genre:ambient",
+        "genre:experimental",
+        "technique:light",
+        "technique:photo"
+      ]
     },
     {
       "key": "infrared",
@@ -60,7 +72,13 @@
       "explanation": {
         "en": "Turns plants white and skies dark, smooths skin to porcelain and gives the world a strange dreamlike inverted feel.",
         "ru": "Растения станут белёсыми, небо тёмным, кожа гладкой, как фарфор, а весь мир получит странный, словно вывернутый, сновидческий вид."
-      }
+      },
+      "facets": [
+        "genre:experimental",
+        "genre:nature",
+        "genre:surreal",
+        "technique:photo"
+      ]
     }
   ]
 }

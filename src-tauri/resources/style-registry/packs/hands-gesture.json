@@ -1,6 +1,6 @@
 {
   "id": "hands-gesture",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "hand-toward-light",
@@ -24,6 +24,10 @@
       "needs": [
         "subject:person",
         "crop:min:waist"
+      ],
+      "facets": [
+        "genre:sacred",
+        "technique:body"
       ]
     },
     {
@@ -48,6 +52,11 @@
       "needs": [
         "subject:person",
         "crop:min:waist"
+      ],
+      "facets": [
+        "genre:everyday",
+        "genre:street",
+        "technique:body"
       ]
     },
     {
@@ -72,6 +81,10 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "genre:tender",
+        "technique:body"
       ]
     },
     {
@@ -96,6 +109,11 @@
       "needs": [
         "subject:person",
         "crop:min:bust"
+      ],
+      "facets": [
+        "genre:portrait",
+        "genre:tense",
+        "technique:body"
       ]
     }
   ]

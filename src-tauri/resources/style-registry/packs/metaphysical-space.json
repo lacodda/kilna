@@ -1,6 +1,6 @@
 {
   "id": "metaphysical-space",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "metaphysical-arcades",
@@ -21,7 +21,13 @@
       "explanation": {
         "en": "Flat, smooth oil paint with hard-edged arches, long clean shadows and a still green-dark sky, so the scene feels calm, empty and slightly wrong.",
         "ru": "Гладкая плоская масляная живопись с чёткими арками, длинными резкими тенями и неподвижным тёмно-зелёным небом: картина спокойная, пустая и слегка тревожная."
-      }
+      },
+      "facets": [
+        "era:1900s",
+        "genre:calm",
+        "genre:surreal",
+        "technique:painting"
+      ]
     },
     {
       "key": "impossible-stairs",
@@ -42,7 +48,13 @@
       "explanation": {
         "en": "A razor-sharp black ink print of stairs and walls built from fine hatching, with perspective that folds back on itself, on plain cream paper.",
         "ru": "Очень резкий чёрно-белый оттиск лестниц и стен из тонкой штриховки, где перспектива сворачивается сама в себя, на простой кремовой бумаге."
-      }
+      },
+      "facets": [
+        "era:1950s",
+        "genre:abstract",
+        "genre:surreal",
+        "technique:print"
+      ]
     },
     {
       "key": "moonlit-ruin-brutalism",
@@ -63,7 +75,13 @@
       "explanation": {
         "en": "A soft, calm night painting of grey concrete with moss, mist and cold silver light, where shapes fade gently into blue shadow.",
         "ru": "Мягкая спокойная ночная живопись: серый бетон, мох, дымка и холодный серебристый свет, формы плавно тонут в синей тени."
-      }
+      },
+      "facets": [
+        "era:1970s",
+        "genre:dark",
+        "genre:surreal",
+        "technique:3d"
+      ]
     },
     {
       "key": "monolith-megastructure",
@@ -84,7 +102,13 @@
       "explanation": {
         "en": "A smooth, quiet, minimal render of one enormous plain surface with soft haze and pale light, so everything else feels tiny.",
         "ru": "Гладкий тихий минималистичный рендер одной огромной ровной поверхности с мягкой дымкой и бледным светом, рядом с которой всё остальное кажется крошечным."
-      }
+      },
+      "facets": [
+        "era:2010s",
+        "genre:sci-fi",
+        "genre:surreal",
+        "technique:3d"
+      ]
     },
     {
       "key": "spiral-ziggurat-mist",
@@ -105,7 +129,13 @@
       "explanation": {
         "en": "Soft misty painting of ancient stepped stone fading into fog, with muted earth colours, pale light and edges that melt away.",
         "ru": "Мягкая туманная живопись древних ступенчатых каменных масс, тающих в дымке: приглушённые земляные цвета, бледный свет и расплывающиеся края."
-      }
+      },
+      "facets": [
+        "era:ancient",
+        "genre:fantasy",
+        "genre:surreal",
+        "technique:painting"
+      ]
     }
   ]
 }

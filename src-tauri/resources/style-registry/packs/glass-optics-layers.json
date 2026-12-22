@@ -1,6 +1,6 @@
 {
   "id": "glass-optics-layers",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "through-wet-glass",
@@ -20,7 +20,12 @@
       "explanation": {
         "en": "Puts a rainy, beaded window between the viewer and the subject, with soft droplets up front and a clear view beyond.",
         "ru": "Между зрителем и героем окажется мокрое окно с каплями и струйками дождя, размытыми на переднем плане, а за ним всё чётко."
-      }
+      },
+      "facets": [
+        "genre:melancholic",
+        "technique:lens",
+        "technique:water"
+      ]
     },
     {
       "key": "through-a-prism",
@@ -40,7 +45,12 @@
       "explanation": {
         "en": "Adds rainbow streaks and a faint doubled ghost along one edge, while the centre of the picture stays clear.",
         "ru": "С одного края появятся радужные лучи и слабый двойник изображения, а центр кадра останется чистым и резким."
-      }
+      },
+      "facets": [
+        "genre:surreal",
+        "technique:lens",
+        "technique:light"
+      ]
     },
     {
       "key": "through-frosted-glass",
@@ -60,7 +70,12 @@
       "explanation": {
         "en": "Veils most of the picture in milky frosted haze and leaves one clear spot where the subject can be seen.",
         "ru": "Большая часть кадра скроется за молочной матовой дымкой, и лишь в одном чистом месте будет отчётливо виден герой."
-      }
+      },
+      "facets": [
+        "genre:tender",
+        "technique:lens",
+        "technique:material"
+      ]
     },
     {
       "key": "foreground-blur",
@@ -80,7 +95,11 @@
       "explanation": {
         "en": "Frames the sharp subject with big soft blurred shapes at the edges, as if peering through leaves or a fence.",
         "ru": "По краям кадра появятся крупные мягкие размытые силуэты, будто смотришь сквозь листву или забор, а сам герой останется чётким."
-      }
+      },
+      "facets": [
+        "genre:cinema",
+        "technique:lens"
+      ]
     },
     {
       "key": "window-reflection",
@@ -100,7 +119,11 @@
       "explanation": {
         "en": "Lays a faint ghostly reflection of the street over the subject, as if seen through a shop or car window.",
         "ru": "Поверх героя ляжет слабое призрачное отражение улицы, будто смотришь через витрину или окно машины."
-      }
+      },
+      "facets": [
+        "genre:city",
+        "technique:lens"
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "camera-reveals",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "pull-back-reveal",
@@ -21,6 +21,10 @@
       ],
       "conflicts": [
         "camera:static"
+      ],
+      "facets": [
+        "genre:cinema",
+        "technique:camera"
       ]
     },
     {
@@ -42,6 +46,10 @@
       ],
       "conflicts": [
         "camera:static"
+      ],
+      "facets": [
+        "genre:cinema",
+        "technique:camera"
       ]
     },
     {
@@ -63,6 +71,11 @@
       ],
       "conflicts": [
         "camera:static"
+      ],
+      "facets": [
+        "era:1950s",
+        "genre:tense",
+        "technique:camera"
       ]
     },
     {
@@ -84,6 +97,10 @@
       ],
       "conflicts": [
         "camera:static"
+      ],
+      "facets": [
+        "genre:calm",
+        "technique:camera"
       ]
     }
   ]

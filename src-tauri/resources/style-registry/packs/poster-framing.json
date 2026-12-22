@@ -1,6 +1,6 @@
 {
   "id": "poster-framing",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "full-bleed-headline",
@@ -24,7 +24,11 @@
         "crop": "waist",
         "place": "top",
         "depth": "front"
-      }
+      },
+      "facets": [
+        "genre:advertising",
+        "technique:layout"
+      ]
     },
     {
       "key": "bottom-banner",
@@ -48,7 +52,11 @@
         "crop": "bust",
         "place": "bottom",
         "depth": "front"
-      }
+      },
+      "facets": [
+        "genre:cinema",
+        "technique:layout"
+      ]
     },
     {
       "key": "scattered-letters",
@@ -72,7 +80,11 @@
         "crop": "bust",
         "place": "chaotic",
         "depth": "back"
-      }
+      },
+      "facets": [
+        "genre:experimental",
+        "technique:layout"
+      ]
     },
     {
       "key": "figure-between-the-lines",
@@ -96,7 +108,11 @@
         "crop": "full",
         "place": "poster",
         "depth": "middle"
-      }
+      },
+      "facets": [
+        "genre:editorial",
+        "technique:layout"
+      ]
     },
     {
       "key": "head-over-the-edge",
@@ -120,7 +136,12 @@
         "crop": "head",
         "place": "bottom",
         "depth": "front"
-      }
+      },
+      "facets": [
+        "genre:editorial",
+        "genre:fashion",
+        "technique:layout"
+      ]
     },
     {
       "key": "title-in-front",
@@ -144,7 +165,11 @@
         "crop": "bust",
         "place": "centre",
         "depth": "front"
-      }
+      },
+      "facets": [
+        "genre:advertising",
+        "technique:layout"
+      ]
     }
   ]
 }

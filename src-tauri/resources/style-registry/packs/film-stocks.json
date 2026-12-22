@@ -1,6 +1,6 @@
 {
   "id": "film-stocks",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "cinestill-800t",
@@ -16,6 +16,11 @@
         "#1F3A4A",
         "#D9A07A",
         "#C7372F"
+      ],
+      "facets": [
+        "era:2010s",
+        "genre:city",
+        "technique:film"
       ]
     },
     {
@@ -38,6 +43,10 @@
       ],
       "conflicts": [
         "color:vivid"
+      ],
+      "facets": [
+        "genre:documentary",
+        "technique:film"
       ]
     },
     {
@@ -54,6 +63,10 @@
         "#E2C2A0",
         "#8FAE9A",
         "#4E5A63"
+      ],
+      "facets": [
+        "genre:portrait",
+        "technique:film"
       ]
     },
     {
@@ -70,6 +83,12 @@
         "#B32E25",
         "#2B4F8C",
         "#E8C77A"
+      ],
+      "facets": [
+        "era:1960s",
+        "genre:nostalgic",
+        "genre:travel",
+        "technique:film"
       ]
     },
     {
@@ -92,6 +111,11 @@
       ],
       "conflicts": [
         "color:mono"
+      ],
+      "facets": [
+        "era:1990s",
+        "genre:nature",
+        "technique:film"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "id": "botanical-atlas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "bricks": [
     {
       "key": "botanical-lithograph",
@@ -21,7 +21,13 @@
       "explanation": {
         "en": "A fine inked plant-plate look: thin brown outlines, light transparent colour washes and stippled shading on aged cream paper, like a page from an old botany book.",
         "ru": "Вид старинной ботанической таблицы: тонкий коричневый контур, прозрачные акварельные заливки и точечная тушёвка на состаренной кремовой бумаге, как страница из старой книги."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:nature",
+        "genre:scientific",
+        "technique:print"
+      ]
     },
     {
       "key": "pressed-herbarium-specimen",
@@ -42,7 +48,13 @@
       "explanation": {
         "en": "Real dried plants flattened and fixed with paper strips on an old yellowed sheet, with faded olive and rose tones and soft little shadows.",
         "ru": "Настоящие засушенные растения, прижатые бумажными полосками к старому пожелтевшему листу: выцветшие оливковые и розовые тона, мягкие маленькие тени."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:nature",
+        "genre:scientific",
+        "technique:paper"
+      ]
     },
     {
       "key": "anatomical-copperplate",
@@ -63,7 +75,12 @@
       "explanation": {
         "en": "A sepia engraved look built from fine hatching and dots, with exact contours and a pressed plate edge on old toned paper, like an antique medical atlas.",
         "ru": "Гравюрный вид из тонкой штриховки и точек цвета сепии, точные контуры и вдавленный край доски на старой тонированной бумаге, как в античном медицинском атласе."
-      }
+      },
+      "facets": [
+        "era:early-modern",
+        "genre:scientific",
+        "technique:print"
+      ]
     },
     {
       "key": "maritime-portolan-map",
@@ -84,7 +101,13 @@
       "explanation": {
         "en": "An old parchment sea chart: thin inked coasts, crossing compass lines, faded red, green and blue washes and touches of gold on creased vellum.",
         "ru": "Старинная морская карта на пергаменте: тонкие чернильные берега, сетка пересекающихся румбов, выцветшие красные, зелёные и синие заливки и золотые акценты на мятом материале."
-      }
+      },
+      "facets": [
+        "era:early-modern",
+        "genre:scientific",
+        "genre:travel",
+        "technique:ink"
+      ]
     },
     {
       "key": "mineral-crystallography",
@@ -105,7 +128,13 @@
       "explanation": {
         "en": "Carefully painted crystals with sharp facets, flat colour planes and bright white glints on clean paper, with fine pencil guide lines still showing.",
         "ru": "Аккуратно написанные кристаллы с чёткими гранями, плоскими цветовыми плоскостями и яркими белыми бликами на чистой бумаге, тонкие карандашные направляющие остаются видны."
-      }
+      },
+      "facets": [
+        "era:19c",
+        "genre:nature",
+        "genre:scientific",
+        "technique:print"
+      ]
     }
   ]
 }

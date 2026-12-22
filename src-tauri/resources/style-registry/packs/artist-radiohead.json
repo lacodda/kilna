@@ -1,6 +1,6 @@
 {
   "id": "artist-radiohead",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "art-rock-with-electronic-glitches",
@@ -15,7 +15,15 @@
       "explanation": {
         "en": "Guitar, bass and drums played with an art-school ear and broken by clicks, stutters and processed electronic textures - familiar rock that keeps falling slightly out of shape.",
         "ru": "Гитара, бас и барабаны, сыгранные с оглядкой на искусство и прерываемые щелчками, заиканиями и обработанными электронными текстурами - знакомый рок, который то и дело слегка теряет форму."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:experimental",
+        "genre:rock",
+        "technique:glitch",
+        "technique:guitar"
+      ]
     },
     {
       "key": "layered-clean-guitar-arpeggios-in-odd-patterns",
@@ -30,7 +38,14 @@
       "explanation": {
         "en": "Several clean, bright guitar arpeggios interlocking in uneven groupings, so the notes shimmer and circle without landing where the ear expects.",
         "ru": "Несколько чистых ярких гитарных арпеджио, переплетающихся в неровных группировках, так что ноты мерцают и кружат, не приземляясь там, где их ждёт слух."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:experimental",
+        "genre:rock",
+        "technique:guitar"
+      ]
     },
     {
       "key": "falsetto-leaning-plaintive-male-vocal",
@@ -45,7 +60,13 @@
       "explanation": {
         "en": "A high, thin, aching male voice that keeps slipping up into falsetto, sung softly with a slight crack - fragile, searching and a little lost.",
         "ru": "Высокий тонкий щемящий мужской голос, то и дело соскальзывающий в фальцет, спетый тихо и с лёгким надломом - хрупкий, ищущий и немного потерянный."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:melancholic",
+        "technique:voice"
+      ]
     },
     {
       "key": "skittering-programmed-drums",
@@ -60,7 +81,14 @@
       "explanation": {
         "en": "Fast, nervous electronic drum patterns with tiny hi-hat ticks, broken snares and shifting accents - the rhythm twitches and never settles into a plain groove.",
         "ru": "Быстрые нервные электронные барабанные рисунки с мелкими щелчками хай-хэта, рваным малым барабаном и смещающимися акцентами - ритм подёргивается и не складывается в ровный грув."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:electronic",
+        "technique:drum-machine",
+        "technique:glitch"
+      ]
     },
     {
       "key": "anxious-beauty",
@@ -75,7 +103,13 @@
       "explanation": {
         "en": "A mood where gentle, lovely sounds are shadowed by tension: soft melody and warm harmony, but with a nervous undercurrent that never quite lets the listener relax.",
         "ru": "Настроение, в котором нежные красивые звуки омрачены напряжением: мягкая мелодия и тёплая гармония, но с нервной подкладкой, которая не даёт слушателю расслабиться."
-      }
+      },
+      "facets": [
+        "era:1990s",
+        "era:2000s",
+        "genre:melancholic",
+        "genre:tense"
+      ]
     }
   ]
 }
