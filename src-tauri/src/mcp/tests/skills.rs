@@ -249,3 +249,68 @@ fn guide_gives_the_boards_and_style_types_whole() {
     assert!(style.get("form").is_some(), "a style type's form: {style}");
     assert!(style["families"].is_array());
 }
+
+/// With a work named the message comes filled, whatever the skill is about;
+/// without one an agent is told it reads a template (v1.23).
+#[test]
+fn guide_gives_no_message_with_holes_for_a_work() {
+    let (conn, work_id) = workspace();
+    let clip = video(&conn);
+    fixtures::release(&conn, &clip, "youtube", Some("2027-07-15"));
+    let config = profile::active(&conn).unwrap().unwrap().config;
+    let mut filled = 0;
+    for skill in config.prompts.iter().filter(|skill| skill.sends()) {
+        use crate::assistant::prompt::Scope;
+        let work = if skill.applies_to("song") {
+            &work_id
+        } else {
+            &clip
+        };
+        let kind = work::get(&conn, work).unwrap().unwrap().kind;
+        if !skill.applies_to(&kind)
+            || !matches!(
+                skill.scope(),
+                Scope::Work | Scope::Release | Scope::Cover | Scope::Board
+            )
+        {
+            continue;
+        }
+        let work = if matches!(skill.scope(), Scope::Release | Scope::Cover) {
+            &clip
+        } else {
+            work
+        };
+        let Ok(told) = run_tool(
+            &conn,
+            &claude(),
+            "guide",
+            &args(json!({ "skill": skill.key, "work": work, "today": "2027-07-10" })),
+        ) else {
+            // One made from nothing is refused, rather than sent with a hole.
+            continue;
+        };
+        let told: Value = serde_json::from_str(&told).unwrap();
+        let message = told["message"].as_str().unwrap();
+        for hole in skill.placeholders() {
+            assert!(
+                !message.contains(&format!("{{{hole}}}")),
+                "{} leaves {{{hole}}}",
+                skill.key
+            );
+        }
+        assert!(told.get("message_reads").is_none());
+        filled += 1;
+    }
+    assert!(filled > 5, "{filled}");
+
+    let asked = config
+        .prompts
+        .iter()
+        .find(|skill| skill.sends() && !skill.placeholders().is_empty())
+        .unwrap();
+    let told = read(&conn, "guide", json!({ "skill": asked.key }));
+    assert_eq!(
+        told["message_reads"]["placeholders"],
+        json!(asked.placeholders())
+    );
+}

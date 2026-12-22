@@ -873,6 +873,7 @@ pub(super) fn propose_work_told() -> Told {
                 ],
             },
             "cover": text_arg("With `work`: a picture the work has, to be its cover - one attached to it by id, or a file of its folder by its place inside it (`covers/final.png`), its whole path, or its name when only one file is so called. For a picture that lies elsewhere use `propose_media`"),
+            "file": text_arg("With `work`: the file of its folder that is its finished one (v1.23) - the video just rendered, the track sung again - named as `cover` is. The length the work says is set to the file's, so what is cut from it is held to the new one"),
             "idea": {
                 "type": "object",
                 "description": "One idea for its cover, shaped as an idea of `propose_cover` (`idea` and `scene` required); for a kind with a cover",

@@ -1,5 +1,10 @@
+// The arguments of `propose_work` are one `json!`, and it reads them one token
+// a step.
+#![recursion_limit = "256"]
+
 pub mod actions;
 pub mod activity;
+pub mod ahead;
 pub mod analytics;
 pub mod as_webp;
 pub mod asset;

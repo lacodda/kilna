@@ -46,7 +46,13 @@ pub(super) fn calendar_told() -> Told {
          releases were watched more than the usual of their door, best first, each with \
          `times` (1.8 is eighty hundredths over the usual) and `works`, how many works it \
          rests on; `releases` is how many releases have numbers, `read_at` when they were \
-         last read, and `groups` is empty while there is too little to compare.",
+         last read, and `groups` is empty while there is too little to compare. \
+         `expected` (v1.23): releases nobody has booked yet that the space's habit puts on \
+         a day - the short that has followed most of the last clips the day after - each \
+         with its `date`, `kind`, the work it follows and `days_after`. `free_days`: the days \
+         ahead a release could be given, by the rhythm, with nothing booked, planned, \
+         expected or closed on them; of the days asked for, else of the next thirty. Plan on \
+         these.",
         json!({
             "from": text_arg("The first day, YYYY-MM-DD"),
             "to": text_arg("The last day, YYYY-MM-DD"),
@@ -74,6 +80,7 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
         args,
     } = *call;
     let (from, to) = days_named(args)?;
+    let ahead = days_ahead(config, from, to)?;
     let from = from.map(|day| day.to_string());
     let to = to.map(|day| day.to_string());
     let within = |at: &str| {
@@ -159,6 +166,21 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
     // dashboard's "What worked", for an agent planning the next month. Each
     // value says how many works it rests on, so two is weighed as two.
     let worked = crate::analytics::what_worked(conn, config, &profile.id)?;
+    // What no row says yet: the shorts the habit brings, and the days left.
+    let mut expected = crate::ahead::expected(conn, &profile.id, config, ahead.today)?;
+    let free = crate::ahead::free(
+        conn,
+        &profile.id,
+        config,
+        ahead.first,
+        ahead.last,
+        &expected,
+    )?;
+    expected.retain(|one| within(one.date.as_str()));
+    answer.insert("expected".into(), serde_json::to_value(expected)?);
+    if let Some(free) = free {
+        answer.insert("free_days".into(), json!(free));
+    }
     answer.insert("closed".into(), serde_json::to_value(closed)?);
     answer.insert("work_plans".into(), Value::Array(plans));
     answer.insert("what_worked".into(), serde_json::to_value(worked)?);
@@ -182,6 +204,31 @@ pub(super) fn calendar(call: &Call) -> Result<String> {
         answer.insert("cross_spaces_queue".into(), Value::Array(queued));
     }
     compact(&answer)
+}
+
+/// The days `calendar` looks for free ones among.
+struct DaysAhead {
+    today: time::Date,
+    first: time::Date,
+    last: time::Date,
+}
+
+/// The days asked for, none before tomorrow: today is already under way. With
+/// no end said, thirty days.
+fn days_ahead(
+    config: &crate::profile::config::ProfileConfig,
+    from: Option<jiff::civil::Date>,
+    to: Option<jiff::civil::Date>,
+) -> Result<DaysAhead> {
+    let day = |day: jiff::civil::Date| crate::layout::parse_date(&day.to_string());
+    let today = day(today_for(config))?;
+    let tomorrow = today + time::Duration::DAY;
+    let first = from.map(day).transpose()?.unwrap_or(tomorrow).max(tomorrow);
+    let last = match to {
+        Some(to) => day(to)?,
+        None => first + time::Duration::days(29),
+    };
+    Ok(DaysAhead { today, first, last })
 }
 
 /// A release as `calendar` tells it unless asked for the whole (v0.238): what
@@ -239,7 +286,7 @@ pub(super) fn outgoing_told() -> Told {
          is `from`..`to`, both inside, or a `month`; without either, 31 days from today \
          on the rhythm's clock. `out: true` reads the releases that are out as steps too - \
          their link, texts and cover - and `undated: true` adds the ones with no day yet, \
-         after the rest; `every: true` is every release of the space, any day or none, out \
+         after the rest; `title` keeps what is called so, or made from what is; `every: true` is every release of the space, any day or none, out \
          or not, file or none. `door` keeps one kind of release, `works` some works. Paged like the \
          other long readings.",
         json!({
@@ -251,6 +298,7 @@ pub(super) fn outgoing_told() -> Told {
             "every": { "type": "boolean", "description": "Every release of the space, instead of a span, each read whether or not its file is here" },
             "door": text_arg("Only releases of this kind, by key (`short`, `youtube`)"),
             "works": { "type": "array", "items": { "type": "string" }, "description": "Only these works, by id or exact title" },
+            "title": text_arg("Only works whose title holds this, or that are made from one whose title does: a song's name gives its clip and its shorts"),
             "limit": limit_arg(100),
             "offset": { "type": "integer", "description": "How many to skip" },
         }),
@@ -327,18 +375,24 @@ pub(super) fn outgoing(call: &Call) -> Result<String> {
         ),
         Some(_) => return Err(Error::refused("mcp.worksNotArray")),
     };
+    let called = match arg(args, "title")
+        .map(str::trim)
+        .filter(|said| !said.is_empty())
+    {
+        Some(said) => Some(called(conn, &profile.id, said)?),
+        None => None,
+    };
+    let of_these = |work_id: &String| {
+        works.as_ref().is_none_or(|works| works.contains(work_id))
+            && called.as_ref().is_none_or(|works| works.contains(work_id))
+    };
     let keep = |release: &release::Release| {
-        door.is_none_or(|door| release.kind == door)
-            && works
-                .as_ref()
-                .is_none_or(|works| works.contains(&release.work_id))
+        door.is_none_or(|door| release.kind == door) && of_these(&release.work_id)
     };
     let mut pack = crate::studio::outgoing(conn, &profile.id, &reach, &today)?;
     pack.items.retain(|item| keep(&item.release));
     pack.skipped.retain(|skip| {
-        works
-            .as_ref()
-            .is_none_or(|works| works.contains(&skip.work_id))
+        of_these(&skip.work_id)
             && door.is_none_or(|door| skip.release_kind.as_deref() == Some(door))
     });
     let items = pack
@@ -353,6 +407,28 @@ pub(super) fn outgoing(call: &Call) -> Result<String> {
     }
     answer.insert("skipped".into(), serde_json::to_value(&pack.skipped)?);
     compact(&answer)
+}
+
+/// The works whose title holds `said`, in any case, and everything made from
+/// them (v1.23): asked by a song's name, its clip and its shorts answer.
+fn called(conn: &Connection, profile_id: &str, said: &str) -> Result<BTreeSet<String>> {
+    let wanted = crate::search::fold(said);
+    let mut found: BTreeSet<String> = conn
+        .prepare("SELECT id, title FROM work WHERE profile_id = ?1")?
+        .query_map([profile_id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?
+        .into_iter()
+        .filter(|(_, title)| crate::search::fold(title).contains(&wanted))
+        .map(|(id, _)| id)
+        .collect();
+    for (work_id, above) in crate::link::ancestors_by_work(conn, profile_id)? {
+        if above.iter().any(|source| found.contains(source)) {
+            found.insert(work_id);
+        }
+    }
+    Ok(found)
 }
 
 /// Today on the rhythm's clock, the day a channel lives by; on this

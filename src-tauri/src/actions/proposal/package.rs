@@ -351,6 +351,15 @@ pub(super) fn keep(
             .releases
             .push(release::put(conn, &work_id, packaged)?);
     }
+    // A new work cut from another is rendered next, and its folder waits for
+    // the file (v1.23). On disk only once the rows are there for good.
+    if fresh && !cuts.is_empty() {
+        let made = work_id.clone();
+        crate::db::unit::after_commit(conn, move |conn| {
+            // Best effort: the short is made whether or not its folder is.
+            let _ = crate::folder::ensure_for_render(conn, &made);
+        });
+    }
     // The stretches it is cut from, after the last it has (v0.186).
     for packaged in cuts {
         let made = actions::cut::create(

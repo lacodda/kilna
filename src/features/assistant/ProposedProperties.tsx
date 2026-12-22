@@ -163,6 +163,13 @@ function changeText(
       )
     case 'cover':
       return arrow(change.was?.name ?? none, change.becomes.name)
+    case 'file':
+      return arrow(
+        change.was ?? none,
+        change.duration === undefined
+          ? change.becomes
+          : `${change.becomes} (${formatSeconds(change.duration)})`,
+      )
     case 'source': {
       const cuts = (change.cuts ?? []).map(stretch).join('; ')
       return arrow(

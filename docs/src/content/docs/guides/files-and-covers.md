@@ -602,7 +602,10 @@ renamed, and a file is moved to the recycle bin
 The one thing kilna makes there is the folder itself, and only when it is
 needed. A work is made without one - a year of planned works does not leave a
 few hundred empty folders on the disk - and **Open the folder** makes it and
-opens it in the file manager, there to drop the first file in. (Until v0.120
+opens it in the file manager, there to drop the first file in. A short an
+agent proposed with the stretches it is cut from has its folder made when you
+accept it, with the folder its finished file is looked for in - `video` of
+`video/*.mp4` - since a script renders into it next (v1.23). (Until v0.120
 a work whose folder was not there offered **Make the folder** first.)
 
 And the one thing kilna removes is a folder with nothing in it: when a work

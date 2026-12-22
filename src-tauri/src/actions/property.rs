@@ -170,6 +170,20 @@ pub(super) fn keep(conn: &Connection, work_id: &str, change: PropertyChange) -> 
             )
             .map(|_| ())
         }
+        PropertyChange::File {
+            becomes, duration, ..
+        } => patch(WorkPatch {
+            file: Some(Some(becomes)),
+            meta: duration.map(|seconds| {
+                [(
+                    crate::scene::DURATION.to_owned(),
+                    serde_json::json!(seconds),
+                )]
+                .into_iter()
+                .collect()
+            }),
+            ..WorkPatch::default()
+        }),
         PropertyChange::Source { becomes, cuts, .. } => {
             // Whatever it is made from now gives way: the person may have
             // linked it anew since this was proposed.

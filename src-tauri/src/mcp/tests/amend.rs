@@ -290,8 +290,8 @@ fn a_picture_of_the_folder_is_made_the_cover() {
     );
 
     for (said, why) in [
-        ("final.png", "property.ambiguousCover"),
-        ("gone.png", "property.unknownCover"),
+        ("final.png", "property.ambiguousFile"),
+        ("gone.png", "property.unknownFile"),
         ("Harbour lights.mp3", "property.coverNotPicture"),
     ] {
         let error = propose(
@@ -437,7 +437,7 @@ fn a_kept_copy_is_named_as_it_arrived() {
     assert!(
         serde_json::to_string(&error.reason())
             .unwrap()
-            .contains("property.ambiguousCover")
+            .contains("property.ambiguousFile")
     );
     propose(
         &conn,
@@ -1019,4 +1019,154 @@ fn an_agent_withdraws_its_own_waiting_proposal() {
     keep(&conn, &kept, Overrides::default()).unwrap();
     let late = refused(&conn, "withdraw_proposal", json!({ "proposal": kept }));
     assert!(late == "mcp.proposalAnswered", "{late}");
+}
+
+/// A sound file of `seconds`, silent.
+fn sound(path: &std::path::Path, seconds: u32) {
+    let mut body = b"WAVEfmt ".to_vec();
+    body.extend_from_slice(&16u32.to_le_bytes());
+    body.extend_from_slice(&1u16.to_le_bytes());
+    body.extend_from_slice(&1u16.to_le_bytes());
+    body.extend_from_slice(&8_000u32.to_le_bytes());
+    body.extend_from_slice(&8_000u32.to_le_bytes());
+    body.extend_from_slice(&1u16.to_le_bytes());
+    body.extend_from_slice(&8u16.to_le_bytes());
+    body.extend_from_slice(b"data");
+    body.extend_from_slice(&(8_000 * seconds).to_le_bytes());
+    body.resize(body.len() + (8_000 * seconds) as usize, 0);
+    let mut bytes = b"RIFF".to_vec();
+    bytes.extend_from_slice(&u32::try_from(body.len()).unwrap().to_le_bytes());
+    bytes.extend(body);
+    std::fs::write(path, bytes).unwrap();
+}
+
+/// A space on disk with a media folder of its own.
+fn with_folders() -> (Connection, String, tempfile::TempDir, tempfile::TempDir) {
+    let (conn, profile_id, media) = fixtures::workspace_on_disk();
+    let root = tempfile::tempdir().unwrap();
+    folder::set_root(
+        &conn,
+        &profile_id,
+        Some(&root.path().to_string_lossy()),
+        "2030-01-01T00:00:00.000Z",
+    )
+    .unwrap();
+    (conn, profile_id, media, root)
+}
+
+/// "The source is this file now" (v1.23): the file is chosen by one change,
+/// with the length it runs, and one undo takes both back.
+#[test]
+fn a_file_of_the_folder_is_made_the_finished_one_with_its_length() {
+    let (conn, profile_id, _media, _root) = with_folders();
+    let clip = fixtures::video(&conn, &profile_id, "Harbour lights - the clip");
+    let config = profile::config_for(&conn, &profile_id).unwrap();
+    let place =
+        std::path::PathBuf::from(folder::locate(&conn, &config, &clip).unwrap().path.unwrap());
+    std::fs::create_dir_all(place.join("takes")).unwrap();
+    sound(&place.join("takes/second.wav"), 7);
+
+    let error = propose(
+        &conn,
+        "propose_work",
+        json!({ "work": clip.id, "file": "gone.mp4" }),
+    )
+    .unwrap_err();
+    let told = serde_json::to_string(&error.reason()).unwrap();
+    assert!(told.contains("property.unknownFile"), "{told}");
+    propose(
+        &conn,
+        "propose_work",
+        json!({ "work": clip.id, "file": "second.wav" }),
+    )
+    .unwrap();
+    let message = first_message(&conn, &clip.id);
+    assert!(
+        message.body.contains("none → takes/second.wav (0:07)"),
+        "{}",
+        message.body
+    );
+    keep(&conn, &message.id, Overrides::default()).unwrap();
+
+    let now = work::get(&conn, &clip.id).unwrap().unwrap();
+    assert_eq!(now.file.as_deref(), Some("takes/second.wav"));
+    assert_eq!(scene::duration_of(&now), Some(7.0));
+    assert_eq!(
+        refused(
+            &conn,
+            "propose_work",
+            json!({ "work": clip.id, "file": "second.wav" })
+        ),
+        "mcp.nothingToChange"
+    );
+}
+
+/// A file gone between the proposal and the click is said, not recorded.
+#[test]
+fn a_finished_file_gone_since_is_refused() {
+    let (conn, profile_id, _media, _root) = with_folders();
+    let clip = fixtures::video(&conn, &profile_id, "Harbour lights - the clip");
+    let config = profile::config_for(&conn, &profile_id).unwrap();
+    let place =
+        std::path::PathBuf::from(folder::locate(&conn, &config, &clip).unwrap().path.unwrap());
+    std::fs::create_dir_all(place.join("takes")).unwrap();
+    sound(&place.join("takes/second.wav"), 7);
+    propose(
+        &conn,
+        "propose_work",
+        json!({ "work": clip.id, "file": "second.wav" }),
+    )
+    .unwrap();
+    std::fs::remove_file(place.join("takes/second.wav")).unwrap();
+
+    let message = first_message(&conn, &clip.id);
+    let error = keep(&conn, &message.id, Overrides::default()).unwrap_err();
+    let told = serde_json::to_string(&error.reason()).unwrap();
+    assert!(told.contains("property.fileGone"), "{told}");
+    assert_eq!(work::get(&conn, &clip.id).unwrap().unwrap().file, None);
+}
+
+/// A short made with its stretches is rendered next: its folder is there for
+/// the script, with the one its file is looked for in (v1.23). One made with
+/// nothing to cut has none until it is opened, as any work.
+#[test]
+fn a_short_proposed_with_its_stretches_has_its_folder_made() {
+    let (conn, profile_id, _media, _root) = with_folders();
+    let clip = fixtures::video(&conn, &profile_id, "Harbour lights - the clip");
+    let config = profile::config_for(&conn, &profile_id).unwrap();
+    let folder_of = |said: Value| {
+        let before: Vec<String> = made_from(&conn, &clip.id);
+        propose(&conn, "propose_work", said).unwrap();
+        let message: String = conn
+            .query_row(
+                "SELECT id FROM chat_message ORDER BY rowid DESC LIMIT 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        keep(&conn, &message, Overrides::default()).unwrap();
+        let made = made_from(&conn, &clip.id)
+            .into_iter()
+            .find(|id| !before.contains(id))
+            .unwrap();
+        let made = work::get(&conn, &made).unwrap().unwrap();
+        folder::of_work(&conn, &config, &made).unwrap()
+    };
+    let bare = folder_of(json!({
+        "kind": "short", "title": "Bare", "from": { "work": clip.id }
+    }));
+    assert_ne!(bare.state, folder::FolderState::Found);
+    let cut = folder_of(json!({
+        "kind": "short", "title": "Cut", "from": { "work": clip.id },
+        "cuts": [{ "starts_at": 1, "ends_at": 9 }]
+    }));
+    assert_eq!(cut.state, folder::FolderState::Found);
+}
+
+fn made_from(conn: &Connection, source: &str) -> Vec<String> {
+    crate::link::derived(conn, source)
+        .unwrap()
+        .into_iter()
+        .map(|link| link.work_id)
+        .collect()
 }

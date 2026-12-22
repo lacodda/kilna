@@ -9,7 +9,15 @@ import type { Vibe } from "./Vibe";
 /**
  * One property of a work a package changes, with what it is now.
  */
-export type PropertyChange = { "property": "title", was: string, becomes: string, } | { "property": "marks", was: Array<string>, add?: Array<string>, remove?: Array<string>, } | { "property": "tags", was: Array<string>, add?: Array<string>, remove?: Array<string>, } | { "property": "stage", was: number, becomes: number, } | { "property": "vibe", was?: Vibe, becomes: Vibe, } | { "property": "star", was: boolean, becomes: boolean, } | { "property": "status", was: string, becomes?: string, } | { "property": "tier", was?: PinnedTier, becomes?: PinnedTier, } | { "property": "collection", was?: Named, becomes?: Named, } | { "property": "plan", was?: string, becomes?: string, } | { "property": "current", role: string, was?: Revision, becomes: Revision, } | { "property": "cover", was?: CoverFile, becomes: CoverFile, } | { "property": "source", was?: Named, becomes: Named, cuts?: Array<PackagedCut>, } | { "property": "cut", id: string, 
+export type PropertyChange = { "property": "title", was: string, becomes: string, } | { "property": "marks", was: Array<string>, add?: Array<string>, remove?: Array<string>, } | { "property": "tags", was: Array<string>, add?: Array<string>, remove?: Array<string>, } | { "property": "stage", was: number, becomes: number, } | { "property": "vibe", was?: Vibe, becomes: Vibe, } | { "property": "star", was: boolean, becomes: boolean, } | { "property": "status", was: string, becomes?: string, } | { "property": "tier", was?: PinnedTier, becomes?: PinnedTier, } | { "property": "collection", was?: Named, becomes?: Named, } | { "property": "plan", was?: string, becomes?: string, } | { "property": "current", role: string, was?: Revision, becomes: Revision, } | { "property": "cover", was?: CoverFile, becomes: CoverFile, } | { "property": "file", was?: string, 
+/**
+ * Its place inside the work's folder, `/` between the steps.
+ */
+becomes: string, 
+/**
+ * Seconds.
+ */
+duration?: number, } | { "property": "source", was?: Named, becomes: Named, cuts?: Array<PackagedCut>, } | { "property": "cut", id: string, 
 /**
  * Where it stands in the splice, from 1.
  */

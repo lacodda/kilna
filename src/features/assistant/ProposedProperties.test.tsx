@@ -168,6 +168,7 @@ describe('a package that corrects a splice and picks a cover', () => {
           was: { name: 'covers/old.png', path: 'C:/kilna/Breaks/covers/old.png' },
           becomes: { name: 'covers/final.png', path: 'C:/kilna/Breaks/covers/final.png' },
         },
+        { property: 'file', was: 'first.mp4', becomes: 'video/second.mp4', duration: 95 },
       ],
     }
     const { client } = renderApp(`/works/${IDS.lab}/assistant`)
@@ -178,6 +179,7 @@ describe('a package that corrects a splice and picks a cover', () => {
     expect(card.textContent).toContain('1. 0:12 - 0:41.5 · the hook → 0:12 - 0:40 · the hook')
     expect(card.textContent).toContain(`${en.assistant.property.none} → 0:05 - 0:25`)
     expect(card.textContent).toContain('covers/old.png → covers/final.png')
+    expect(card.textContent).toContain('first.mp4 → video/second.mp4 (1:35)')
     expect(
       within(card)
         .getAllByRole('button', { name: /covers\// })

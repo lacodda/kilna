@@ -1408,7 +1408,8 @@
       "scoreSpeaks": "the score decides",
       "plan": "Day in the plan",
       "unplanned": "off the plan",
-      "source": "Made from"
+      "source": "Made from",
+      "file": "Finished file"
     },
     "propertiesLeftOut": "Left out: {{reasons}}",
     "keepProperty": "Keep the change: {{property}}",
@@ -5540,12 +5541,14 @@
       "blankTitle": "A work's title cannot be blank.",
       "planBooked": "A day in the plan is for a work with no day of its own; this one goes out on {{day}}.",
       "planReleased": "A day in the plan is for a work that has not gone out; this one is out.",
-      "unknownCover": "This work has no picture “{{cover}}” - neither attached nor in its folder.",
-      "ambiguousCover": "{{count}} files of this work are called “{{cover}}”: name the one by its place in the folder.",
       "coverNotPicture": "“{{cover}}” is not a picture, so it cannot be a cover.",
       "coverGone": "The picture “{{cover}}” is not there any more.",
       "unknownCut": "This work has no stretch “{{cut}}”; it has {{count}}.",
-      "cutGone": "Stretch {{cut}} is not in this work any more."
+      "cutGone": "Stretch {{cut}} is not in this work any more.",
+      "ambiguousFile": "{{count}} files of this work are called “{{file}}”: name the one by its place in the folder.",
+      "unknownFile": "This work has no file “{{file}}” - neither attached nor in its folder.",
+      "fileOutside": "“{{file}}” does not lie in the folder of this work, where its finished file is looked for.",
+      "fileGone": "The file “{{file}}” is not in the folder of this work any more."
     },
     "naming": {
       "noTemplate": "The space names no files by a template.",
@@ -5739,7 +5742,8 @@
       "leftOut": "Left out: {{reason}}",
       "plan": "Day in the plan",
       "unplanned": "off the plan",
-      "source": "Made from"
+      "source": "Made from",
+      "file": "Finished file"
     },
     "madeFrom": "Made from “{{title}}”",
     "cuts": "Cut from",

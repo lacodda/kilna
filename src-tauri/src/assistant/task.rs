@@ -1471,6 +1471,95 @@ pub fn prepare_for_cover(
     )
 }
 
+/// The message `template` would send about a work, filled as its button fills
+/// it and without the shape the button asks the answer in (v1.23): for an
+/// agent, who answers through a tool of its own. What only the work's release,
+/// its cover's board, its trials or a board of its conception can say is read
+/// from there; a placeholder nothing about the work can fill stays as written.
+pub fn message_about(
+    conn: &Connection,
+    work_id: &str,
+    template: &super::prompt::PromptTemplate,
+    context: Context<'_>,
+) -> Result<String> {
+    let work = work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
+    let config = profile::config_for(conn, &work.profile_id)?;
+    let mut message = super::prompt::for_work(conn, work_id, &template.template, context)?;
+    // After the work's own, so texts that hold braces are not read again.
+    match template.scope() {
+        Scope::Release => {
+            if let Some(release) = crate::release::of_work(conn, work_id)? {
+                message = message
+                    .replace(
+                        "{releases}",
+                        &crate::release_meta::history(
+                            conn,
+                            &release.id,
+                            crate::release_meta::HISTORY,
+                        )?,
+                    )
+                    .replace("{release}", &crate::release_meta::sheet(conn, &release.id)?);
+            }
+        }
+        Scope::Cover if config.vocabulary(&work.kind).cover => {
+            let asked = crate::cover::idea::IdeaRequest {
+                count: crate::cover::idea::ON_MAKE,
+                ..Default::default()
+            };
+            message = message
+                .replace(
+                    "{ideas}",
+                    &crate::cover::idea::request_sheet(conn, &work, &asked)?,
+                )
+                .replace(
+                    "{choices}",
+                    &crate::cover::idea::choices_sheet(conn, &work)?,
+                );
+        }
+        Scope::Lab if config.lab(&work.kind).is_some() => {
+            let asked = crate::lab::answer::TrialRequest {
+                count: 3,
+                ..Default::default()
+            };
+            message = message
+                .replace(
+                    "{trials}",
+                    &crate::lab::answer::request_sheet(conn, &work, &asked)?,
+                )
+                .replace(
+                    "{choices}",
+                    &crate::lab::answer::choices_sheet(conn, &work)?,
+                );
+        }
+        Scope::Board => {
+            if let Produces::Cards(key) = template.produces()
+                && let Ok(board) = config.require_board(&work.kind, &key)
+            {
+                let others = if board.links_the_library() {
+                    crate::library::others_sheet(conn, &config, work_id, OTHERS_AT_MOST)?
+                } else {
+                    String::new()
+                };
+                message = message.replace(
+                    "{cards}",
+                    &crate::board::answer::request_sheet(
+                        board,
+                        config.library(),
+                        &crate::board::for_board(conn, work_id, &board.key)?,
+                        &crate::board::answer::CardRequest {
+                            count: 3,
+                            ..Default::default()
+                        },
+                        &others,
+                    ),
+                );
+            }
+        }
+        _ => {}
+    }
+    Ok(message)
+}
+
 /// The key of a task about an experiment's board: this action, on this
 /// board, asked this. What was asked travels in the key - the trial asked
 /// about, whether it is a fix, the series - because the answer is read by

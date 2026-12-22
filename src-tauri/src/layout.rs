@@ -509,12 +509,12 @@ fn stale(reason: &str) -> Error {
     Error::LayoutStale(format!("the calendar changed since the preview: {reason}"))
 }
 
-fn parse_date(date: &str) -> Result<Date> {
+pub(crate) fn parse_date(date: &str) -> Result<Date> {
     let iso = format_description!("[year]-[month]-[day]");
     Date::parse(date, iso).map_err(|_| Error::refused("layout.badDate").param("value", date))
 }
 
-fn iso(date: Date) -> Result<String> {
+pub(crate) fn iso(date: Date) -> Result<String> {
     let iso = format_description!("[year]-[month]-[day]");
     date.format(iso)
         .map_err(|cause| Error::Internal(format!("could not format a layout date: {cause}")))

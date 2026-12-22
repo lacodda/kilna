@@ -1405,6 +1405,41 @@ pub fn ensure(conn: &Connection, config: &ProfileConfig, work: &Work) -> Result<
     }
 }
 
+/// Make a work's folder with the subfolder its finished file is looked for
+/// in - `video` of `video/*.mp4` (v1.23): a short an agent's proposal made with
+/// its stretches is rendered next, by a script that writes there and falls on
+/// a folder nobody made. The one work whose folder is made with it (FR-04).
+/// Best effort: a space with no media folder has nowhere to make one.
+pub fn ensure_for_render(conn: &Connection, work_id: &str) -> Result<()> {
+    let Some(work) = crate::work::get(conn, work_id)? else {
+        return Ok(());
+    };
+    let config = crate::profile::config_for(conn, &work.profile_id)?;
+    let Some(folder) = ensure(conn, &config, &work)?.path else {
+        return Ok(());
+    };
+    let steps = config
+        .work_kinds
+        .iter()
+        .find(|kind| kind.key == work.kind)
+        .and_then(|kind| kind.file.as_deref())
+        .and_then(|rule| steps_of(rule).ok())
+        .unwrap_or_default();
+    let mut path = PathBuf::from(folder);
+    // Up to the first step that names many: `v*` is a version nobody has made.
+    for step in steps.iter().take(steps.len().saturating_sub(1)) {
+        if step.contains(['*', '?']) {
+            break;
+        }
+        path.push(step);
+    }
+    std::fs::create_dir_all(&path).map_err(|cause| {
+        Error::refused("folder.createFailed")
+            .param("path", path.to_string_lossy().into_owned())
+            .param("cause", cause.to_string())
+    })
+}
+
 /// Where a work's folder is, when it is there - read while the work still
 /// is, for [`remove_if_empty`] once it has gone to the trash. Nothing when
 /// there is no folder, or no telling where it would be.

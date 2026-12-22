@@ -318,10 +318,10 @@ pub(super) fn get_prompt(conn: &Connection, params: &Value) -> std::result::Resu
             let found = find_work(conn, &profile.id, &named).map_err(|err| failed(err.to_string()))?;
             let beside =
                 Beside::read(conn, &found.id, argument).map_err(|err| failed(err.to_string()))?;
-            let rendered = crate::assistant::prompt::for_work(
+            let rendered = crate::assistant::task::message_about(
                 conn,
                 &found.id,
-                &prompt.template,
+                prompt,
                 beside.context(),
             )
             .map_err(|err| failed(err.to_string()))?;
@@ -407,19 +407,26 @@ pub(super) fn guide(call: &Call) -> Result<String> {
                 let found = find_work(call.conn, &call.profile.id, named)?;
                 let message = if skill.sends() {
                     let beside = Beside::read(call.conn, &found.id, |key| text_of(args.get(key)))?;
-                    Some(crate::assistant::prompt::for_work(
+                    Some(crate::assistant::task::message_about(
                         call.conn,
                         &found.id,
-                        &skill.template,
+                        skill,
                         beside.context(),
                     )?)
                 } else {
                     None
                 };
+                // Read once, filled (v1.23): with the template beside it an
+                // agent took the holes for the message.
+                document["message"] = json!(message);
                 document["work_context"] = json!({
                     "id": found.id, "title": found.title, "kind": found.kind,
-                    "message": message,
                     "short": crate::short::sheet(call.conn, &found.id)?,
+                });
+            } else if skill.sends() && !skill.placeholders().is_empty() {
+                document["message_reads"] = json!({
+                    "placeholders": skill.placeholders(),
+                    "note": "A template: name a `work` and `message` comes filled from it",
                 });
             }
             compact(&document)

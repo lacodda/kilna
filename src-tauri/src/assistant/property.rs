@@ -8,7 +8,7 @@
 //! driving the window, twelve songs meant twelve of those. Each change here is
 //! the edit a hand makes on the card, so an undo takes it back like one.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -122,6 +122,20 @@ pub enum PropertyChange {
         was: Option<CoverFile>,
         becomes: CoverFile,
     },
+    /// A file of the work's folder as its finished one (v1.23): the video a
+    /// short is cut from, the track a clip is made on. With how long it runs,
+    /// when that is not the length the work says.
+    File {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        was: Option<String>,
+        /// Its place inside the work's folder, `/` between the steps.
+        becomes: String,
+        /// Seconds.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        duration: Option<f64>,
+    },
     /// The work it is made from, another than it was (v1.22): a short cut
     /// from the new clip. Its stretches go with it, since a stretch is of a
     /// source: these, in this order, of the new one.
@@ -199,6 +213,7 @@ impl PropertyChange {
             Self::Plan { .. } => "plan",
             Self::Current { .. } => "current",
             Self::Cover { .. } => "cover",
+            Self::File { .. } => "file",
             Self::Source { .. } => "from",
             Self::Cut { .. } | Self::Cuts { .. } => "cuts",
         }
@@ -206,7 +221,8 @@ impl PropertyChange {
 }
 
 /// The arguments of `propose_work` that change a work's properties.
-pub const ARGUMENTS: [&str; 13] = [
+pub const ARGUMENTS: [&str; 14] = [
+    "file",
     "from",
     "marks",
     "tags",
@@ -514,6 +530,18 @@ pub fn read(
         }
         skip(cover_of(conn, config, work, said), &mut changes)?;
     }
+    if let Some(raw) = args.get("file").filter(|raw| !raw.is_null()) {
+        if fresh {
+            return Err(Error::refused("mcp.propertyNeedsWork").param("key", "file"));
+        }
+        let said = raw.as_str().map(str::trim).unwrap_or_default();
+        if said.is_empty() {
+            return Err(Error::refused("mcp.badProperty")
+                .param("key", "file")
+                .param("shape", "`\"<file>\"`"));
+        }
+        skip(finished_of(conn, config, work, said), &mut changes)?;
+    }
     Ok((changes, left_out))
 }
 
@@ -611,14 +639,73 @@ fn cover_of(
     said: &str,
 ) -> Result<Option<PropertyChange>> {
     let files = files_of(conn, config, work)?;
+    let chosen = named_file(&files, said)?;
+    if !chosen.picture {
+        return Err(Error::refused("property.coverNotPicture").param("cover", said));
+    }
+    let was = files
+        .iter()
+        .find(|known| known.cover)
+        .map(|known| known.file.clone());
+    let becomes = chosen.file.clone();
+    Ok((was.as_ref() != Some(&becomes)).then_some(PropertyChange::Cover { was, becomes }))
+}
+
+/// The file an agent said is the work's finished one (v1.23), named as a cover
+/// is, against the one kilna reads now. It has to lie in the work's folder,
+/// where the finished file is looked for. Its length goes with it: what is cut
+/// from the work is held to the length it says, and a file made anew runs
+/// longer or shorter than the last.
+fn finished_of(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+    said: &str,
+) -> Result<Option<PropertyChange>> {
+    let files = files_of(conn, config, work)?;
+    let path = PathBuf::from(&named_file(&files, said)?.file.path);
+    let located = crate::folder::locate(conn, config, work)?;
+    let becomes = located
+        .path
+        .as_deref()
+        .and_then(|folder| crate::work_files::relative_in(&path, Path::new(folder)))
+        .ok_or_else(|| Error::refused("property.fileOutside").param("file", said))?;
+    let timed = config
+        .work_meta_fields
+        .iter()
+        .any(|field| field.key == crate::scene::DURATION && field.applies_to(&work.kind));
+    let duration = crate::media_facts::read(&path)
+        .ok()
+        .and_then(|facts| facts.duration_ms)
+        .filter(|_| timed)
+        // To the tenth: nobody cuts finer, and a header's milliseconds would
+        // read as a change of every file.
+        .map(|ms| (ms as f64 / 100.0).round() / 10.0)
+        .filter(|seconds| {
+            crate::scene::duration_of(work).is_none_or(|own| (own - seconds).abs() >= 1.0)
+        });
+    let was = located.file.relative;
+    Ok(
+        (was.as_ref() != Some(&becomes) || duration.is_some()).then_some(PropertyChange::File {
+            was,
+            becomes,
+            duration,
+        }),
+    )
+}
+
+/// The file of the work an agent named: exactly - by the id it is attached
+/// under, its whole path, its place inside the folder - or by a bare name only
+/// one of them has.
+fn named_file<'a>(files: &'a [Known], said: &str) -> Result<&'a Known> {
     let place = said.replace('\\', "/");
     let exact = files.iter().find(|known| {
         known.asset_id.as_deref() == Some(said)
             || crate::folder::same_place(Path::new(&known.file.path), Path::new(said))
             || (place.contains('/') && known.file.name.eq_ignore_ascii_case(&place))
     });
-    let chosen = match exact {
-        Some(known) => known,
+    match exact {
+        Some(known) => Ok(known),
         None => {
             let mut called = files.iter().filter(|known| {
                 let own = Path::new(&known.file.path)
@@ -631,27 +718,14 @@ fn cover_of(
                         .is_some_and(|name| name.eq_ignore_ascii_case(said))
             });
             match (called.next(), called.count()) {
-                (Some(known), 0) => known,
-                (Some(_), more) => {
-                    return Err(Error::refused("property.ambiguousCover")
-                        .param("cover", said)
-                        .param("count", more + 1));
-                }
-                (None, _) => {
-                    return Err(Error::refused("property.unknownCover").param("cover", said));
-                }
+                (Some(known), 0) => Ok(known),
+                (Some(_), more) => Err(Error::refused("property.ambiguousFile")
+                    .param("file", said)
+                    .param("count", more + 1)),
+                (None, _) => Err(Error::refused("property.unknownFile").param("file", said)),
             }
         }
-    };
-    if !chosen.picture {
-        return Err(Error::refused("property.coverNotPicture").param("cover", said));
     }
-    let was = files
-        .iter()
-        .find(|known| known.cover)
-        .map(|known| known.file.clone());
-    let becomes = chosen.file.clone();
-    Ok((was.as_ref() != Some(&becomes)).then_some(PropertyChange::Cover { was, becomes }))
 }
 
 /// What a file of a work is called: its place inside the work's folder, `/`
@@ -1031,6 +1105,17 @@ pub fn check(
             }
             _ => Err(Error::refused("property.cutGone").param("cut", *number)),
         },
+        PropertyChange::File { becomes, .. } => {
+            let located = crate::folder::locate(conn, config, work)?;
+            let there = located
+                .path
+                .is_some_and(|folder| Path::new(&folder).join(becomes).is_file());
+            if there {
+                Ok(())
+            } else {
+                Err(Error::refused("property.fileGone").param("file", becomes.clone()))
+            }
+        }
         PropertyChange::Source { becomes, cuts, .. } => {
             check_source(conn, work, &becomes.id, &becomes.name)?;
             cuts.iter()
@@ -1276,6 +1361,19 @@ pub fn say(
             span(becomes),
             None,
         ),
+        PropertyChange::File {
+            was,
+            becomes,
+            duration,
+        } => (
+            None,
+            Some(was.clone().unwrap_or_else(|| none.clone())),
+            match duration {
+                Some(seconds) => format!("{becomes} ({})", crate::scene::timecode(*seconds)),
+                None => becomes.clone(),
+            },
+            None,
+        ),
         PropertyChange::Source { was, becomes, cuts } => (
             None,
             Some(was.as_ref().map_or(none.clone(), |was| was.name.clone())),
@@ -1335,6 +1433,7 @@ fn label_key(change: &PropertyChange) -> &'static str {
         PropertyChange::Plan { .. } => "proposalBody.property.plan",
         PropertyChange::Current { .. } => "proposalBody.property.current",
         PropertyChange::Cover { .. } => "proposalBody.property.cover",
+        PropertyChange::File { .. } => "proposalBody.property.file",
         PropertyChange::Source { .. } => "proposalBody.property.source",
         PropertyChange::Cut { .. } => "proposalBody.property.cut",
         PropertyChange::Cuts { .. } => "proposalBody.property.cuts",

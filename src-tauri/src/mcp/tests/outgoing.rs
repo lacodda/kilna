@@ -287,3 +287,50 @@ fn a_text_is_read_by_its_version_alone() {
     ));
     assert_eq!(code(&refused(&conn, "text", json!({}))), "mcp.missingArg");
 }
+
+/// Asked by a song's name, what is made from it answers too (v1.23): a clip
+/// and a short carry titles of their own.
+#[test]
+fn a_title_keeps_what_is_called_so_and_what_is_made_from_it() {
+    let (conn, _) = workspace();
+    let (clip, _) = booked(&conn, "Harbour - the clip", "2027-07-15", None);
+    booked(&conn, "Lanterns - the clip", "2027-07-16", None);
+    let short = crate::actions::work::derive(&conn, &clip, "short", None, None, None)
+        .unwrap()
+        .work;
+    crate::actions::work::update(
+        &conn,
+        &short.id,
+        work::WorkPatch {
+            title: Some("Three seconds of fog".into()),
+            ..work::WorkPatch::default()
+        },
+    )
+    .unwrap();
+    let out = crate::release::of_work(&conn, &short.id).unwrap().unwrap();
+    crate::actions::release::update(
+        &conn,
+        &out.id,
+        ReleasePatch {
+            scheduled_at: Some(Some("2027-07-17".into())),
+            ..ReleasePatch::default()
+        },
+    )
+    .unwrap();
+
+    let named = |said: &str| {
+        let told = read(&conn, "outgoing", json!({ "every": true, "title": said }));
+        told["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| item["work_title"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        named("harbour"),
+        ["Harbour - the clip", "Three seconds of fog"]
+    );
+    assert_eq!(named("FOG"), ["Three seconds of fog"]);
+    assert!(named("no such").is_empty());
+}
