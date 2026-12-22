@@ -1,6 +1,6 @@
 {
   "id": "metaphysical-space",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "metaphysical-arcades",
@@ -10,7 +10,7 @@
         "ru": "Метафизические аркады"
       },
       "family": "metaphysical-space",
-      "description": "STYLE: a metaphysical oil painting in the manner of early twentieth-century Italian dream realism: thinly scumbled, flat opaque oil on primed canvas with smooth, almost invisible brushwork, hard-edged masses and ruled architectural lines, slightly wrong perspectives that disagree with one another. Long raking shadows cut cleanly across empty ground under a still, low afternoon sun, with a heavy green-black sky. Fine canvas weave and subtle craquelure. Ochre, terracotta, viridian, ultramarine and dusty lemon. Avoid photographic depth of field, soft atmospheric haze, expressive impasto or digital gradients.",
+      "description": "STYLE: metaphysical oil painting in the manner of early twentieth-century Italian dream realism. Medium: thinly scumbled opaque oil on primed canvas. Line: hard-edged masses, ruled architectural lines. Shading: flat planes, one light and one dark side. Palette: ochre, terracotta, viridian, ultramarine and dusty lemon under a green-black sky. Light: still low afternoon sun, long raking shadows. Texture: canvas weave, subtle craquelure, almost invisible brushwork. Figures: statues, mannequins or one tiny distant figure, faceless. Space: empty squares and arcades with perspectives that slightly disagree. Never: photographic depth of field, atmospheric haze, expressive impasto, digital gradients.",
       "when": "When a song feels eerie, empty and suspended, like waiting in a quiet town at four in the afternoon.",
       "colours": [
         "#D9A25B",
@@ -37,7 +37,7 @@
         "ru": "Невозможные лестницы"
       },
       "family": "metaphysical-space",
-      "description": "STYLE: a precise black-ink lithograph of paradoxical architecture printed on smooth cream paper: crisp engraved-looking hatching and cross-hatching built from razor-sharp parallel lines, meticulous mathematical perspective that deliberately contradicts itself, flat tonal planes of stone and stair separated by dense line patterns. Fine litho-crayon grain in the darks, clean unprinted paper highlights, slight ink bite at line ends. Directional hard light with crisp shadow shapes. Strictly monochrome grey-black ink on warm off-white. Avoid colour tint, painterly blur, 3D CGI render or soft airbrushed gradients.",
+      "description": "STYLE: black-ink lithograph of paradoxical architecture. Medium: litho crayon and ink on smooth cream paper. Line: razor-sharp parallel lines and exact contours. Shading: hatching and cross-hatching, one density to a plane. Palette: grey-black ink on warm off-white only. Light: hard directional light with crisp shadow shapes. Texture: fine crayon grain in the darks. Figures: small plain identical figures walking, faces not detailed. Space: meticulous perspective that contradicts itself, stairs and arches joining where they cannot. Never: colour tint, painterly blur, 3D CGI, airbrushed gradients.",
       "when": "For a looping, hypnotic or obsessive piece about being stuck, repetition or a mind going in circles.",
       "colours": [
         "#EFE8D8",
@@ -64,7 +64,7 @@
         "ru": "Бруталистские руины под луной"
       },
       "family": "metaphysical-space",
-      "description": "STYLE: a calm atmospheric matte painting of weathered board-formed concrete, built in layered digital paint that imitates thin oil glazes: soft misty depth planes, subtle blue-grey tonal gradation, fine concrete pitting and water streaks, dense moss and creeper softened to dark silhouettes. Gentle film-like grain and faint bloom around the moon-cool highlights, shadows kept deep but readable. Cold silver moonlight with a trace of green. Slate blue, concrete grey, moss green and pale moon white. Avoid hyperreal CGI sharpness, neon glow, gritty comic contrast or grim horror lighting.",
+      "description": "STYLE: atmospheric matte painting of a weathered concrete ruin. Medium: digital paint in thin oil-like glazes. Line: broad edges softened by mist. Shading: subtle blue-grey gradation, deep but readable shadow. Palette: slate blue, concrete grey, moss green and pale moon white. Light: cold silver moonlight with a trace of green, faint bloom. Texture: board-formed concrete, pitting, water streaks, film-like grain. Figures: one small quiet silhouette at the most. Space: misty planes one behind another, moss and creeper as dark shapes. Never: CGI sharpness, neon glow, gritty comic contrast, grim horror lighting.",
       "when": "For a quiet, melancholic night track about abandoned places, slow decay and nature taking back what was built.",
       "colours": [
         "#1E2A36",
@@ -91,7 +91,7 @@
         "ru": "Мегаструктура-монолит"
       },
       "family": "metaphysical-space",
-      "description": "STYLE: a minimal sublime architectural rendering in smooth matte digital painting: a single immense unbroken surface with ruler-straight edges, large quiet planes of gentle tonal gradation, almost no surface detail, tiny scale cues stressing vastness. Fine uniform grain over the whole image, soft aerial haze at the far base, subtle gradient sky. Pale diffused overcast light with one long faint shadow. Bone white, basalt grey, dusty blue and a thin band of warm sand. Avoid ornamental detail, busy sci-fi greebling, glossy chrome or harsh dramatic lighting.",
+      "description": "STYLE: minimal sublime architectural rendering. Medium: smooth matte digital painting. Line: ruler-straight clean edges. Shading: large quiet planes of gentle gradation. Palette: bone white, basalt grey, dusty blue and a thin band of warm sand. Light: pale overcast light with one long faint shadow. Texture: fine uniform grain, almost no surface detail. Figures: a speck of a figure for scale. Space: a single immense unbroken form, low horizon, haze at its far base. Never: ornament, busy sci-fi detail, glossy chrome, harsh dramatic lighting.",
       "when": "When a song is vast, austere and awe-inspiring, about something much larger than a person.",
       "colours": [
         "#D8D6CE",
@@ -118,7 +118,7 @@
         "ru": "Зиккурат в тумане"
       },
       "family": "metaphysical-space",
-      "description": "STYLE: a dreamlike atmospheric landscape painting in soft gouache and dry-brushed oil on rough-grain paper: stepped masses blurred by layered mist, receding planes separated by cool tonal washes, edges lost and found, faint scumbled grain on weathered stone. Fine paper grain and gentle granulation in the washes, muted low-contrast values. Diffuse pale dawn light glowing through fog, no hard shadows. Umber, dusty ochre, sage green, soft rose-grey and milky blue. Avoid crisp digital sharpness, saturated fantasy colour, hard outlines or glossy 3D rendering.",
+      "description": "STYLE: dreamlike landscape painting of stepped ruins in mist. Medium: soft gouache and dry-brushed oil on rough paper. Line: edges lost and found. Shading: low-contrast tonal washes, cooler with distance. Palette: umber, dusty ochre, sage green, rose-grey and milky blue. Light: pale dawn glowing through fog, no hard shadows. Texture: paper grain, granulation, scumbled stone. Figures: tiny robed travellers or none. Space: receding planes separated by layers of mist, stepped masses rising out of them. Never: digital sharpness, saturated fantasy colour, hard outlines, glossy 3D rendering.",
       "when": "If a song is slow, ancient and hazy, like a half-remembered dream or a ritual far away.",
       "colours": [
         "#B8A98E",

@@ -3,8 +3,8 @@
   "packs": [
     {
       "id": "film-photo",
-      "version": "1.2.0",
-      "digest": "68caa18f00646fb1110b3e25ff583e1fd8067ec13fb9390acba4df98c58d70d2",
+      "version": "1.3.0",
+      "digest": "5a0144eb98c8213e569e65ffb7a1ef4d846d02b9b47388afcd9f8046394b132a",
       "title": {
         "en": "Film photography",
         "ru": "Плёночная фотография"
@@ -381,8 +381,8 @@
     },
     {
       "id": "monochrome",
-      "version": "1.3.0",
-      "digest": "87fcb64d6c26ff9d4ea18e7323313d37277337584953142ad4e23465c43b192c",
+      "version": "1.4.0",
+      "digest": "b179e2ab42dd47d4dcc79a221e3cfaf19b5ace943c7b686567987f9b9655854b",
       "title": {
         "en": "Black and white",
         "ru": "Чёрно-белое"
@@ -399,8 +399,8 @@
     },
     {
       "id": "photo-studio",
-      "version": "1.3.0",
-      "digest": "43ec0d4ef928b77d883bdd7b653fb963ec269661816e429f6a7244dce85956a6",
+      "version": "1.4.0",
+      "digest": "62f41a53d1fb81478228c8546ec8a861d87ef074bc037ea639aefda191beb794",
       "title": {
         "en": "Photo studio",
         "ru": "Фотостудия"
@@ -417,8 +417,8 @@
     },
     {
       "id": "soviet-retro-press",
-      "version": "1.2.0",
-      "digest": "247f772bc9fc6f72111cb17974afccd548010717ac79551464faf812fbbfa458",
+      "version": "1.3.0",
+      "digest": "982a9a83d43fac44751f2c721c7c634aeaba536ae7300e2db450bc2519635dff",
       "title": {
         "en": "Soviet print",
         "ru": "Советский принт"
@@ -543,8 +543,8 @@
     },
     {
       "id": "graphic-trends",
-      "version": "1.1.0",
-      "digest": "c727135faa09cbb8d7272e4a741b407a1bc75f0852d40d578cff1aa866c18b28",
+      "version": "1.2.0",
+      "digest": "60bc5d26c8d211402e26010b09cf0641a2707285b2b8755929d2ed39e7962c84",
       "title": {
         "en": "Design trends and posters",
         "ru": "Тренды дизайна и постеры"
@@ -561,8 +561,8 @@
     },
     {
       "id": "dark-scifi",
-      "version": "1.1.0",
-      "digest": "fb840d3717e3560459a6e8c0dabb9461921b362278e5e5ca426fa117341b652d",
+      "version": "1.2.0",
+      "digest": "32081af6e2c4f3c035436d872ccbb1d8a362aec1fac3983379586af7fe8e612f",
       "title": {
         "en": "Dark sci-fi and mystic",
         "ru": "Тёмная фантастика и мистика"
@@ -579,8 +579,8 @@
     },
     {
       "id": "botanical-atlas",
-      "version": "1.1.0",
-      "digest": "df3b867ce188332876ef654405f1fc6d186ac58f852aefd6be1cce9f2438e386",
+      "version": "1.2.0",
+      "digest": "12f5c6e677f51b2aa2297bdb69154c16c449d3eb526b3be090002be09e4f6c4e",
       "title": {
         "en": "Herbarium and scientific atlas",
         "ru": "Гербарий и научный атлас"
@@ -597,8 +597,8 @@
     },
     {
       "id": "metaphysical-space",
-      "version": "1.1.0",
-      "digest": "231e07731fb468197f0f0355c40b0e741af9d8cb4844314e202efdd0c18ce427",
+      "version": "1.2.0",
+      "digest": "307f6ce2f0bdf5f0c251b94c6bb3bbee6345e9309ea4b42df4a95b183b705690",
       "title": {
         "en": "Metaphysics and architecture",
         "ru": "Метафизика и архитектура"
@@ -615,8 +615,8 @@
     },
     {
       "id": "textile-craft-luxury",
-      "version": "1.1.0",
-      "digest": "26f29127c879d8638fa5e5eb15e897c73fa08aed229cda48d0f5647c06a2472c",
+      "version": "1.2.0",
+      "digest": "ed2a723433b6c67583c7df9b7fbb6738d6b58d962e2cf3a872adc45f559c4a4c",
       "title": {
         "en": "Ceramics, glass and textile",
         "ru": "Керамика, стекло и текстиль"
@@ -633,8 +633,8 @@
     },
     {
       "id": "release-cover-formats",
-      "version": "1.1.0",
-      "digest": "36688489dc8ab6434798d8d39bec06da4ce13eb1915c657ff6bdb7003a13e414",
+      "version": "1.2.0",
+      "digest": "bd4f52422811960211576994212bc2e9d64f33a0809cbfbe23ec1220fc000475",
       "title": {
         "en": "Cover formats",
         "ru": "Форматы обложек"
@@ -651,8 +651,8 @@
     },
     {
       "id": "sculpture-material",
-      "version": "1.1.0",
-      "digest": "3f8dd432dd4f7e7cd20b7c3c0fbcd224150dfbc9555d3f117b993997889330e1",
+      "version": "1.2.0",
+      "digest": "dca0b1a07ae05ee86b6c5740b5e27799ff5e6c6a07f99cc7b41c0dc241a7f769",
       "title": {
         "en": "Sculpture and 3D materials",
         "ru": "Скульптура и 3D-материалы"
@@ -669,8 +669,8 @@
     },
     {
       "id": "animation-era",
-      "version": "1.1.0",
-      "digest": "1ce068c84fbe641bf05a7e58baee77a8a8564b05c493c4606f5cba86ff353330",
+      "version": "1.2.0",
+      "digest": "9e1fd935fffd1efcb8ed3e24fce82d5e95be4adab75e7fe1d4437041a78d3a39",
       "title": {
         "en": "Animation and painting",
         "ru": "Анимация и живопись"

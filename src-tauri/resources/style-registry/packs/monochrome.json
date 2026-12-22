@@ -1,6 +1,6 @@
 {
   "id": "monochrome",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "bricks": [
     {
       "key": "charcoal-chiaroscuro",
@@ -10,7 +10,7 @@
         "ru": "Угольное кьяроскуро"
       },
       "family": "monochrome",
-      "description": "STYLE: a charcoal drawing on rough toothy paper in strong chiaroscuro: soft smudged blacks built in layers, kneaded-eraser highlights lifting light out of the dark, visible paper grain and finger smears. Monochrome charcoal only; no ink lines, no colour, no digital brushes.",
+      "description": "STYLE: charcoal drawing in strong chiaroscuro. Medium: willow and compressed charcoal on rough toothy paper. Line: broken contour lines, mostly lost in the shadow. Shading: smudged blacks built in layers, highlights lifted with an eraser. Palette: charcoal black and paper white only. Light: one strong side light. Texture: paper grain, finger smears, dust. Figures: solid and expressive, faces modelled in a few large tones. Space: the subject emerging from a dark rubbed ground, edges of the sheet left raw. Never: ink lines, colour, digital brushes, smooth airbrushed greys.",
       "when": "Drama, a face out of darkness, a heavy verse.",
       "colours": [
         "#0F0F0F",
@@ -34,7 +34,7 @@
         "ru": "Жирная линогравюра"
       },
       "family": "monochrome",
-      "description": "STYLE: a bold relief linocut print: carved white gouge marks cutting through flat black ink, chunky simplified shapes, slight ink-starved texture and paper show-through at the edges. Pure black ink on off-white paper only; no greys, no shading gradients, no colour.",
+      "description": "STYLE: bold relief linocut print. Medium: carved lino printed in black ink. Line: carved white gouge marks and chunky black contours. Shading: black or white, tone only by the spacing of cuts. Palette: pure black on off-white paper. Light: strong simple light, big shadow shapes. Texture: ink-starved patches, paper showing at the edges. Figures: simplified and blocky, large hands, faces of a few cuts. Space: flat, large shapes filling the sheet, gouge marks radiating in the ground. Never: greys, shading gradients, colour, fine pen detail.",
       "when": "For a protest, a myth, a stark poster.",
       "colours": [
         "#0A0A0A",
@@ -57,7 +57,7 @@
         "ru": "Рентгенограмма"
       },
       "family": "monochrome",
-      "description": "STYLE: a medical X-ray radiograph on translucent film viewed over a light box: glowing white bone-like structures and soft internal density layers emerging from a deep black field, subtle gradations where thick and thin matter overlap, faint film scratches, dust specks and slight edge fog, cool neutral grey tone, soft diffuse glow of transmitted light. Strictly monochrome; no colour tint, no anatomical gore, no illustration lines, no sharp digital rendering.",
+      "description": "STYLE: medical X-ray radiograph. Medium: translucent film viewed over a light box. Line: soft glowing contours, brightest along the edges of dense parts. Shading: densities adding up where layers overlap. Palette: neutral cool grey, white and deep black. Light: transmitted light from behind. Texture: film scratches, dust specks, slight edge fog. Figures: inner structure showing through a faint outer shape, bones and metal white. Space: flat and depthless, the subject floating in black. Never: colour tint, gore, illustration lines, sharp digital rendering.",
       "when": "For what lies inside, a hidden truth or fragility.",
       "colours": [
         "#030303",
@@ -85,7 +85,7 @@
         "ru": "Газетный растр"
       },
       "family": "monochrome",
-      "description": "STYLE: a coarse black halftone print on cheap newsprint: visible round dot screen of varying size, slight misregistration and ink bleed into absorbent grey paper, mechanical high contrast with crushed midtones, rough uneven inking, faint creases and paper fibre, soft ink spread at dot edges. Strictly black ink on grey paper; no colour, no smooth photographic gradients, no glossy finish, no clean vector shapes.",
+      "description": "STYLE: coarse black halftone print. Medium: one black ink on cheap absorbent newsprint. Line: edges made of dots, no drawn line. Shading: round dots of varying size, crushed middle tones. Palette: black ink on grey paper only. Light: the hard flat light of a news photograph. Texture: ink bleed, uneven inking, creases, paper fibre. Figures: photographic people, readable from afar and dissolving into dots up close. Space: tight press-photo cropping, plain ground. Never: colour, smooth photographic gradients, glossy finish, clean vector shapes.",
       "when": "For news, propaganda or a scandal that should look printed in haste.",
       "colours": [
         "#111111",
@@ -113,7 +113,7 @@
         "ru": "Цианотипия"
       },
       "family": "monochrome",
-      "description": "STYLE: a cyanotype sun print on watercolour paper: deep Prussian-blue ground with pale white silhouettes where objects blocked the light, soft exposure falloff and gentle gradients, uneven brush-coated edges, visible paper fibres and subtle streaks from hand-applied sensitiser, delicate fine detail in contact-printed forms. Strictly blue monochrome in tones of one blue; no other colours, no black-and-white greys, no sharp digital edges, no glossy gradients.",
+      "description": "STYLE: cyanotype sun print. Medium: hand-coated sensitiser on watercolour paper. Line: crisp where the object touched the paper, soft where it stood off. Shading: silhouettes with gentle exposure falloff. Palette: Prussian blue and paper white, tones of one blue. Light: sunlight through and around the objects. Texture: uneven brush-coated edges, paper fibre, streaks. Figures: people and things as pale contact silhouettes, fine details only in thin parts. Space: flat, objects laid across a deep blue ground. Never: other colours, neutral greys, sharp digital edges, glossy gradients.",
       "when": "For botany, memory or a dream in blue.",
       "colours": [
         "#0E2F5A",

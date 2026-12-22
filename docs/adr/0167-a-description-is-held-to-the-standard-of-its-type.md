@@ -27,13 +27,19 @@ picture of a series.
 - **A person's words are not refused.** The assistant is told the standard
   when it describes a style; an agent's proposal below it is delivered, and
   the agent is told what it lacks.
+- **An image style has nine** (v1.8): medium, line, shading, palette, light,
+  texture, figures, space, never. *Figures* says how the style draws people
+  and things, not who they are: without it the same hero changed proportions
+  between two covers of one style. A built prompt closes such a style with
+  one sentence: the framing and the scene decide who and what is in the
+  picture, how large and where.
 - **The other types follow one by one.** A type with no standard yet is held
   to nothing new.
 
 ## Consequences
 
-- All 117 letterings were rewritten: 80 of the set and 37 of seven packs,
-  whose versions rose. A style nobody touched takes the new words; a reworded
+- All 117 letterings were rewritten - 80 of the set and 37 of seven packs -
+  and then all 192 image styles, 135 and 57; the packs' versions rose. A style nobody touched takes the new words; a reworded
   one keeps its owner's.
 - A cover's prompt is a few hundred characters longer.
 - Adding a part to a standard is a rewrite of everything shipped of its type.

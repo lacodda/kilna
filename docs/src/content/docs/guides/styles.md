@@ -509,6 +509,28 @@ to it:
 | `Colour:` | How colour lies on the letters, with its slots in brackets |
 | `Never:` | What the style never has |
 
+An **image style** has a standard too, since v1.8, and all 192 kilna ships
+are written to it:
+
+| Part | What it says |
+| --- | --- |
+| `STYLE:` | The style in one line |
+| `Medium:` | What it is made with and on - paint, film, print, thread |
+| `Line:` | Outlines or none, how thick and even; what an edge looks like |
+| `Shading:` | How form is modelled - blended, stepped, hatched, flat |
+| `Palette:` | The colours by name, how many, how strong |
+| `Light:` | Where it comes from, how hard it is, what the shadows do |
+| `Texture:` | The grain, the surface, the wear |
+| `Figures:` | How people and things are drawn - proportions, faces, detail |
+| `Space:` | Flat or deep, how the ground is treated, how much stays empty |
+| `Never:` | What the style never has |
+
+`Figures` is about the hand, never about who is in the picture: the hero and
+the scene are other styles. It is what keeps one hero looking like the same
+drawing from cover to cover. Where a cover has a frame, the prompt says after
+such a style that sizes and places are the framing's, so a poster style of
+tiny silhouettes still gives a close portrait when you ask for one.
+
 What makes such a description work:
 
 - **Write what can be seen and measured.** "Strokes two or three times wider
@@ -526,9 +548,9 @@ What makes such a description work:
 agent over MCP reads it in `workspace` and is told which parts its proposal
 leaves out. Your own words are never refused for it.
 
-A lettering of the set you never touched takes the fuller words when kilna
+A style of the set you never touched takes the fuller words when kilna
 starts; one you reworded keeps yours, with the set's beside them. The packs'
-letterings come as an **Update available**.
+styles come as an **Update available**.
 
 ## Where it stands
 

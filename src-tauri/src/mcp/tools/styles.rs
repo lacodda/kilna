@@ -237,7 +237,7 @@ pub(super) fn propose_style_told() -> Told {
          any type (`type` and `name` needed) and rewrites of bricks it has (`id` from \
          `styles` - a rewrite changes only the fields it names). `description` is the words \
          a generator reads, in English - where its type has a `standard` in `workspace` (a \
-         lettering has), every part of it under its label, or two pictures of the style will \
+         lettering and an image style have), every part of it under its label, or two pictures of the style will \
          not match; `family` a key of the type's families; `when` when \
          to reach for it; `explanation` what it gives, per language ({en, ru}); `colours` \
          #RRGGBB hex - for a lettering or a treatment of the title's letters, the one \

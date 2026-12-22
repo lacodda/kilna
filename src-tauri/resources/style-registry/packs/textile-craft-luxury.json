@@ -1,6 +1,6 @@
 {
   "id": "textile-craft-luxury",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "silk-batik-bleed",
@@ -10,7 +10,7 @@
         "ru": "Батик на шёлке"
       },
       "family": "textile-craft-luxury",
-      "description": "STYLE: wax-resist batik dye on stretched habotai silk: molten beeswax lines drawn with a tjanting pen, then translucent dye washed over, so colour blooms and bleeds softly against the wax edges. Fine crackle veins of darker dye run through the waxed areas, silk weave shows as a faint sheen, and the dyed fabric glows as if lit from behind. Saturated indigo, madder red, turmeric yellow and deep teal. Avoid digital gradients, airbrushed smoothness, hard vector outlines or flat printed patterns.",
+      "description": "STYLE: wax-resist batik. Medium: dye and molten beeswax on stretched habotai silk. Line: pale wax lines drawn with a tjanting pen. Shading: colour blooming softly up to the wax edge, overlapping dye baths. Palette: indigo, madder red, turmeric yellow and deep teal. Light: glowing as if lit from behind. Texture: fine crackle veins, silk weave and sheen. Figures: flowing outlined shapes, faces in a few wax lines. Space: flat, large motifs over a dyed ground with no horizon. Never: digital gradients, airbrushed smoothness, hard vector outlines, printed patterns.",
       "when": "For a dreamy, flowing song with warm texture, where colour should melt and drift like dye in water.",
       "colours": [
         "#1F3A93",
@@ -37,7 +37,7 @@
         "ru": "Жаккардовая вязка"
       },
       "family": "textile-craft-luxury",
-      "description": "STYLE: a jacquard knitted fabric photographed in macro: every stitch is a tiny V-shaped loop of plied wool yarn, the image built from two to four flat yarn colours in a stranded colourwork pattern, with stepped pixel-like edges where colour changes. Soft wool fuzz and stray fibres catch the light, the ribbing puckers slightly, and shallow depth of field blurs the far rows. Cream, brick red, forest green and navy. Avoid smooth gradients, printed fabric flatness, photographic detail inside the knit or glossy synthetic sheen.",
+      "description": "STYLE: jacquard knit in macro. Medium: plied wool yarn in stranded colourwork. Line: stepped pixel-like edges where the colour changes. Shading: none, two to four flat yarn colours. Palette: cream, brick red, forest green and navy. Light: soft side light catching the fuzz. Texture: V-shaped stitches, stray fibres, slight puckering. Figures: people and animals as small knitted pictograms. Space: a flat repeating pattern, far rows blurring out of focus. Never: smooth gradients, printed fabric, photographic detail inside the knit, synthetic sheen.",
       "when": "If the song is cozy, nostalgic and homemade, like a winter evening by the fire.",
       "colours": [
         "#F1E6D0",
@@ -63,7 +63,7 @@
         "ru": "Керамика раку"
       },
       "family": "textile-craft-luxury",
-      "description": "STYLE: raku-fired stoneware with a crackled glaze, pulled red-hot from the kiln and smothered in sawdust: a network of fine craquelure lines stained smoky carbon black, unglazed clay burnished matte, and a copper lustre that flashes iridescent pink, green and violet across the glaze. Surfaces are uneven, hand-formed and slightly glossy where glaze pooled. Soft diffuse studio light. Smoky black, oxidised copper, bone white and ember orange. Avoid uniform factory glaze, plastic gloss, smooth digital gradients or perfect symmetry.",
+      "description": "STYLE: raku-fired stoneware. Medium: hand-formed clay, crackled glaze and copper lustre. Line: soft hand-made edges, scratched or carved lines. Shading: real volume, glaze pooling darker in the hollows. Palette: smoky black, oxidised copper, bone white and ember orange with iridescent pink, green and violet. Light: soft diffuse studio light. Texture: carbon-stained craquelure, matte burnished clay beside glossy glaze. Figures: simple sculpted figures or reliefs with pressed features. Space: one vessel or tile on a plain ground. Never: uniform factory glaze, plastic gloss, digital gradients, perfect symmetry.",
       "when": "When a song is earthy, ritual and slightly dark, with a shimmer of fire and smoke in it.",
       "colours": [
         "#16110F",
@@ -90,7 +90,7 @@
         "ru": "Чеканка по меди"
       },
       "family": "textile-craft-luxury",
-      "description": "STYLE: repousse and chased sheet copper relief: forms hammered up from behind and refined from the front with chasing punches, leaving tool marks, dimpled background texture and crisp raised ridges. Green-brown verdigris patina settles in the recesses while the high points are burnished to warm metallic highlights, with specular glints on every hammered facet. Raking side light. Burnt orange, rose copper, dark brown and verdigris green. Avoid flat paint imitation, chrome mirror finish, smooth plastic bevels or clean 3D render surfaces.",
+      "description": "STYLE: repousse and chased copper relief. Medium: sheet copper hammered from behind and refined from the front. Line: crisp raised ridges and punched contour lines. Shading: real relief: burnished heights, dark recesses. Palette: burnt orange, rose copper, dark brown and verdigris green. Light: raking side light, glints on every hammered facet. Texture: tool marks, dimpled ground, patina in the recesses. Figures: sturdy stylised figures in half relief, heavy eyelids, simplified folds. Space: one shallow panel, ground textured by punches. Never: flat paint imitation, chrome mirror finish, plastic bevels, clean 3D surfaces.",
       "when": "For a heavy, forged and old-world song, where the cover should feel hammered by hand out of metal.",
       "colours": [
         "#B86A3C",
@@ -117,7 +117,7 @@
         "ru": "Фьюзинг"
       },
       "family": "textile-craft-luxury",
-      "description": "STYLE: kiln-fused art glass panel: cut sheets and frit of coloured glass stacked and melted together until the edges round off and fuse smooth. Translucent colours overlap into new tones, trapped air bubbles hang as tiny silver spheres, and fine devitrification haze and thin dark seams mark where pieces met. Light passes through the panel, glowing from behind with soft glassy refraction and bright specular edges. Ruby red, cobalt, amber and emerald. Avoid opaque paint, lead-came cartoon outlines, plastic gloss or flat vector colour blocks.",
+      "description": "STYLE: kiln-fused art glass panel. Medium: stacked sheets and frit of coloured glass melted together. Line: soft rounded edges, thin dark seams where pieces met. Shading: overlapping translucent colours making new tones. Palette: ruby red, cobalt, amber and emerald. Light: light from behind, bright specular edges. Texture: trapped silver bubbles, fine haze, gentle ripples. Figures: simplified to a few glass shapes, faces blank or two or three marks. Space: one flat panel, layers a few millimetres deep. Never: opaque paint, lead lines, plastic gloss, flat vector colour blocks.",
       "when": "If the song is luminous, hopeful or sacred, and the cover should glow like colour held up to a window.",
       "colours": [
         "#B3202F",

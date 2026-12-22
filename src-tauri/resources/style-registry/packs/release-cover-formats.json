@@ -1,6 +1,6 @@
 {
   "id": "release-cover-formats",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "cassette-jcard-vintage",
@@ -10,7 +10,7 @@
         "ru": "Вкладыш кассеты"
       },
       "family": "release-cover-formats",
-      "description": "STYLE: a vintage cassette J-card insert printed by cheap offset lithography on thin folded card: slightly off-register colour plates, coarse halftone rosettes, flat spot inks and muddy overprints. The card shows worn fold creases across the panel, whitened edges, small scuffs and yellowed paper tone, with a faint plastic case reflection and soft glare across one corner. Faded cyan, magenta, mustard yellow and warm black. Avoid clean digital vector sharpness, glossy modern print, perfect alignment or heavy 3D mockup shadows.",
+      "description": "STYLE: vintage cassette J-card insert. Medium: cheap offset print on thin folded card. Line: slightly doubled edges from plates off register. Shading: coarse halftone rosettes and flat spot inks. Palette: faded cyan, magenta, mustard yellow and warm black. Light: the print's own, with soft glare across one corner. Texture: fold creases, whitened edges, scuffs, yellowed paper, faint plastic reflection. Figures: a simple photograph or airbrushed figure of the time, reproduced small and rough. Space: a tall flat panel divided into image and colour bands. Never: vector sharpness, glossy modern print, perfect alignment, heavy 3D mockup shadows.",
       "when": "For a nostalgic, lo-fi or underground tape-era song, as if found in a shoebox from the eighties.",
       "colours": [
         "#2BA3B8",
@@ -38,7 +38,7 @@
         "ru": "Эфирный конверт пластинки"
       },
       "family": "release-cover-formats",
-      "description": "STYLE: an austere record sleeve in a soft-focus photographic print on uncoated matte card: a single hazy photograph dissolved by long exposure and shallow focus, drifting into vast empty muted space, with fine silver grain, faint paper tooth and gentle vignetting. Light is cold, diffuse and misty, with no hard highlights. Pale grey-blue, slate, fog white and a trace of dusty violet. Avoid saturated colour, sharp digital clarity, glossy lamination, decorative ornament or busy collage layering.",
+      "description": "STYLE: austere soft-focus record sleeve. Medium: one hazy photograph printed on uncoated matte card. Line: dissolved edges, nothing drawn or sharp. Shading: very low contrast, tones sliding into each other. Palette: pale grey-blue, slate, fog white and a trace of dusty violet. Light: cold diffuse mist, no hard highlights. Texture: fine silver grain, faint paper tooth, gentle vignetting. Figures: a blurred half-seen presence, a gesture rather than a face. Space: a small dissolving subject in vast empty space. Never: saturated colour, digital clarity, glossy lamination, ornament, busy layering.",
       "when": "When a song is slow, atmospheric and hushed, like breath on a cold window.",
       "colours": [
         "#C9D1D9",

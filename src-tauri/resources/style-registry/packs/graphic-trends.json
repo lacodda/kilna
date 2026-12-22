@@ -1,6 +1,6 @@
 {
   "id": "graphic-trends",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "brutalist-poster",
@@ -10,7 +10,7 @@
         "ru": "Бруталистский плакат"
       },
       "family": "graphic-trends",
-      "description": "STYLE: raw brutalist graphic design printed as a photocopied offset poster on cheap uncoated newsprint: heavy slab-like black blocks, hard exposed grid rules and rigid hairline structure, flat overprinted ink with one loud saturated colour, xerox toner speckle, crushed contrast, misregistered plates and dirty photocopy streaks, paper fibre and fold creases showing through. Palette of dense ink black, bare paper off-white and a single shouting fluorescent red-orange. Avoid soft gradients, glossy 3D rendering, rounded friendly vector shapes or polished corporate minimalism.",
+      "description": "STYLE: raw brutalist graphic poster. Medium: photocopied offset on cheap uncoated newsprint. Line: heavy blocks with hard edges, exposed hairline rules. Shading: crushed to black and paper, no middle tones. Palette: dense ink black, off-white and one fluorescent red-orange. Light: none real, flat copier exposure. Texture: toner speckle, dirty streaks, misregistered plates, fold creases. Figures: a photographic figure coarsely copied, cropped without mercy. Space: flat rigid grid, slabs of black pushing the image aside. Never: soft gradients, 3D rendering, rounded friendly shapes, corporate polish.",
       "when": "For a harsh, confrontational song with industrial or punk energy that wants an unpolished, shouting cover.",
       "colours": [
         "#0A0A0A",
@@ -38,7 +38,7 @@
         "ru": "Смешанная техника с наложением"
       },
       "family": "graphic-trends",
-      "description": "STYLE: layered mixed-media collage built on a photographic print base, worked over by hand: loose opaque acrylic and gouache brushstrokes, torn strips of masking tape, soft graphite and coloured-pencil scribbles, scanned paper scraps and ink smudges stacked in translucent layers. Visible paper tooth, halftone dots from scanned prints, creased edges and slightly uneven scanner light. Palette of faded photographic tones broken by chalky white, cadmium yellow and cerulean marks. Avoid clean digital compositing, glossy filters, vector shapes or seamless airbrushed blending.",
+      "description": "STYLE: layered mixed-media collage over a photograph. Medium: acrylic, gouache, pencil and tape worked onto a printed photo. Line: loose brush edges and scribbled pencil lines over photographic ones. Shading: the photograph's own, partly painted out in flat strokes. Palette: faded photographic tones with chalky white, cadmium yellow and cerulean marks. Light: the photograph's light, plus slightly uneven scanner light. Texture: paper tooth, halftone dots, torn tape, smudges, creases. Figures: real people partly painted over, eyes or hands left clear. Space: photographic depth interrupted by flat scraps on the surface. Never: clean compositing, glossy filters, vector shapes, seamless airbrushed blending.",
       "when": "When a song feels personal and unfinished, like a diary page or memory pieced together by hand.",
       "colours": [
         "#C9BBA3",
@@ -64,7 +64,7 @@
         "ru": "Преломление в стекле"
       },
       "family": "graphic-trends",
-      "description": "STYLE: the image photographed through ribbed, fluted and prismatic glass: vertical reeded panels slicing the scene into repeating stretched strips, soft optical distortion and bent edges, chromatic splitting that fringes highlights into red and cyan bands, rainbow caustic glints from prism facets, a faint frosted glass bloom. Smooth continuous tones with very fine optical grain and gentle specular light catching each glass ridge. Palette of cool milky blues, pearl whites and prismatic spectrum accents. Avoid sharp undistorted focus, hard digital glitch, plastic 3D gloss or flat mirror reflections.",
+      "description": "STYLE: photograph through ribbed and prismatic glass. Medium: a real scene shot through reeded glass panels. Line: edges broken into repeating vertical strips. Shading: smooth continuous tones. Palette: cool milky blues, pearl whites and prismatic spectrum accents. Light: gentle light catching each glass ridge, small rainbow caustics. Texture: very fine optical grain, a faint frosted bloom. Figures: people stretched and repeated, still recognisable as a whole. Space: the scene close behind the glass, depth flattened into bands. Never: undistorted focus, digital glitch, plastic 3D gloss, flat mirror reflections.",
       "when": "If a song is dreamy, shimmering and a little unreal, with blurred emotion seen at one remove.",
       "colours": [
         "#DCE8F2",
@@ -90,7 +90,7 @@
         "ru": "Вирдкор и лиминальность"
       },
       "family": "graphic-trends",
-      "description": "STYLE: low-fi weirdcore liminal imagery imitating an amateur point-and-shoot digital camera from the early 2000s: harsh direct on-camera flash flattening every surface, oversaturated sickly colours, heavy JPEG compression blocks and banding, soft smeared low resolution, blown hotspots and dim sodium-lit corners, faint noise. Empty fluorescent-lit surfaces and carpet hues feel uncanny and slightly wrong. Palette of dingy yellow, institutional teal and bruised magenta. Avoid cinematic lighting, sharp modern sensor detail, painterly stylisation or polished horror effects.",
+      "description": "STYLE: low-fi weirdcore liminal image. Medium: amateur early-2000s point-and-shoot digital camera. Line: smeared low-resolution edges. Shading: flat, blown hotspots beside dim corners. Palette: dingy yellow, institutional teal and bruised magenta. Light: harsh on-camera flash or buzzing fluorescent tubes. Texture: JPEG blocks, banding, faint noise. Figures: absent, or one still figure too far away to read. Space: empty carpeted halls and rooms with slightly wrong proportions. Never: cinematic lighting, modern sensor detail, painterly stylisation, polished horror effects.",
       "when": "When a song is eerie, empty and nostalgic, like a half-remembered place at 3 a.m.",
       "colours": [
         "#C9B44A",
@@ -117,7 +117,7 @@
         "ru": "Нео-иллюстративное аниме"
       },
       "family": "graphic-trends",
-      "description": "STYLE: contemporary illustrator-led anime artwork in a flat graphic poster idiom: simplified bold shapes with crisp clean edges, thin confident coloured linework, a restrained limited palette in flat fills with little modelling, and subtle risograph-like print grain, halftone dots and slight ink misregistration across matte paper. Light is graphic and shadow reduced to a few blocks of colour. Palette of dusty pink, ultramarine, warm cream and one saturated orange. Avoid 3D rendering, glossy airbrushed shading, heavy cel gradients or photorealistic detail.",
+      "description": "STYLE: contemporary illustrator-led anime poster art. Medium: flat digital colour with a printed matte finish. Line: thin confident coloured lines, crisp shape edges. Shading: flat fills with one block of shadow. Palette: dusty pink, ultramarine, warm cream and one saturated orange. Light: graphic light from one side, no glow. Texture: risograph-like grain, halftone dots, slight misregistration. Figures: stylish and slim, small calm faces, half-lidded eyes, fashionable loose clothes. Space: flat colour ground with a few large objects, generous empty area. Never: 3D rendering, airbrushed shading, heavy cel gradients, photorealistic detail.",
       "when": "For a bright, stylish pop or indie song that suits a modern anime poster feel.",
       "colours": [
         "#E8A5B3",

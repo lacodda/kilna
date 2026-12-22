@@ -73,10 +73,54 @@ const LETTERING: Standard = Standard {
     at_least: 500,
 };
 
+const IMAGE: Standard = Standard {
+    opens: "STYLE:",
+    parts: &[
+        Part {
+            label: "Medium",
+            asks: "what it is made with and on: paint, film, print, thread, render",
+        },
+        Part {
+            label: "Line",
+            asks: "whether there are outlines, how thick and how even, and what an edge looks like without them",
+        },
+        Part {
+            label: "Shading",
+            asks: "how form is modelled: blended, stepped, hatched, dotted, or flat",
+        },
+        Part {
+            label: "Palette",
+            asks: "the colours by name, how many and how strong; an accent slot stays in its brackets",
+        },
+        Part {
+            label: "Light",
+            asks: "where it comes from, how hard it is, what the shadows do",
+        },
+        Part {
+            label: "Texture",
+            asks: "the grain, the surface and the wear of the medium",
+        },
+        Part {
+            label: "Figures",
+            asks: "how people and things are drawn in it: proportions, faces, how much detail - never who they are",
+        },
+        Part {
+            label: "Space",
+            asks: "depth and layout: flat or deep, how the ground is treated, how much stays empty",
+        },
+        Part {
+            label: "Never",
+            asks: "what the style never has: the nearest wrong looks a generator slips into",
+        },
+    ],
+    at_least: 500,
+};
+
 /// The standard a type's descriptions are held to, where there is one.
 pub fn of(type_key: &str) -> Option<&'static Standard> {
     match type_key {
         "typography" => Some(&LETTERING),
+        "image-style" => Some(&IMAGE),
         _ => None,
     }
 }

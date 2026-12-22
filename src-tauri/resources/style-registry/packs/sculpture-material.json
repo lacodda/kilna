@@ -1,6 +1,6 @@
 {
   "id": "sculpture-material",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "ferrofluid-mercury",
@@ -10,7 +10,7 @@
         "ru": "Феррожидкость и ртуть"
       },
       "family": "sculpture-material",
-      "description": "STYLE: macro studio product photograph of ferrofluid and liquid mercury sculpture: glossy black magnetic spikes rising in regular crowns, pooled quicksilver with perfect mirror-chrome surfaces, razor-sharp specular reflections of softbox strips, deep depth of field on a polished dark acrylic sheet, clean noiseless sensor detail, gunmetal, graphite, chrome white and a faint cold blue cast. Avoid matte clay look, soft cartoon blobs, plastic CGI gloss or painterly brushwork.",
+      "description": "STYLE: macro studio photograph of ferrofluid and liquid mercury. Medium: real liquids on polished dark acrylic. Line: razor-sharp spikes and clean liquid edges. Shading: told by reflections alone. Palette: gunmetal, graphite, chrome white and a faint cold blue. Light: softbox strips mirrored along every curve. Texture: glossy black and mirror surfaces, noiseless. Figures: any subject shaped as a liquid-metal sculpture, features simplified and spiked. Space: a single form close up, deep focus on a black ground. Never: matte clay, cartoon blobs, plastic CGI gloss, painterly brushwork.",
       "when": "For tense electronic, industrial or cold futuristic songs that feel liquid, magnetic and precise.",
       "colours": [
         "#0B0B0F",
@@ -37,7 +37,7 @@
         "ru": "Фарфор кинцуги"
       },
       "family": "sculpture-material",
-      "description": "STYLE: studio photograph of a glazed white porcelain sculpture, shattered and mended with kintsugi: smooth translucent high-fired glaze with fine crackle, crisp fracture edges joined by hand-applied lacquer seams dusted in real gold, slightly uneven raised metallic veins, subtle bisque texture at chipped rims, soft diffused window light with gentle glaze reflections, bone white, warm gold and charcoal grey. Avoid plastic toy sheen, flat vector gold, painted-on cracks or heavy digital noise.",
+      "description": "STYLE: studio photograph of kintsugi-mended porcelain. Medium: glazed white porcelain sculpture with lacquer and gold seams. Line: crisp fracture edges joined by raised gold veins. Shading: smooth soft modelling on white. Palette: bone white, warm gold and charcoal grey. Light: diffused window light with gentle glaze reflections. Texture: fine crackle, bisque at chipped rims, slightly uneven seams. Figures: serene and doll-smooth, faces and hands of porcelain crossed by gold cracks. Space: one object on a dark plain ground, shallow depth. Never: plastic toy sheen, flat vector gold, painted-on cracks, digital noise.",
       "when": "If the song is about healing, loss that became beauty, or fragile things repaired and loved more for it.",
       "colours": [
         "#F4F1EA",
@@ -64,7 +64,7 @@
         "ru": "Вязаные амигуруми"
       },
       "family": "sculpture-material",
-      "description": "STYLE: handmade crocheted amigurumi toy photograph: tight single-crochet stitches in soft cotton and acrylic yarn, every loop and V-shaped stitch visible, plump stuffed polyfill volumes with gentle puckers at seams, fuzzy yarn halo of loose fibres, glossy button and bead details, shallow tabletop depth of field, warm soft daylight, pastel peach, mint, butter yellow and dusty rose. Avoid smooth plastic vinyl, 3D render gloss, airbrushed fur or sharp hard shadows.",
+      "description": "STYLE: photograph of a crocheted amigurumi toy. Medium: cotton and acrylic yarn over polyfill stuffing. Line: soft fuzzy outline, seams puckered. Shading: real plump volume. Palette: pastel peach, mint, butter yellow and dusty rose. Light: warm soft daylight. Texture: tight single-crochet stitches, loose fibre halo, buttons and beads. Figures: big round head, short limbs, bead eyes, a stitched mouth, crocheted clothes. Space: a tabletop scene with shallow depth of field. Never: plastic vinyl, 3D render gloss, airbrushed fur, sharp hard shadows.",
       "when": "When the song is cosy, tender, playful or childlike and should feel soft, handmade and hugged.",
       "colours": [
         "#F2B8A8",
@@ -91,7 +91,7 @@
         "ru": "Гранёное оригами"
       },
       "family": "sculpture-material",
-      "description": "STYLE: folded paper sculpture photographed in a studio: single sheets of uncoated paper turned into crisp geometric planes, sharp mountain and valley creases, visible paper fibre and fine tooth, slightly translucent thin edges, flat facets each catching a different tone from one soft directional light with clean cast shadows, off-white, kraft beige, vermilion and deep indigo accents. Avoid glossy plastic polygons, low-poly 3D render look, cloth drape or hand-drawn outlines.",
+      "description": "STYLE: photograph of a folded paper sculpture. Medium: single sheets of uncoated paper. Line: sharp mountain and valley creases, clean straight edges. Shading: one tone to a facet. Palette: off-white, kraft beige, vermilion and deep indigo. Light: one soft directional light, clean cast shadow. Texture: paper fibre and tooth, thin translucent edges. Figures: people and animals reduced to folded planes, no drawn faces. Space: a single object on a plain paper sweep. Never: glossy polygons, low-poly 3D look, cloth drape, hand-drawn outlines.",
       "when": "For clean, thoughtful, minimal or delicate songs, where careful structure matters more than noise.",
       "colours": [
         "#F5F1E8",
@@ -117,7 +117,7 @@
         "ru": "Архитектурный макет"
       },
       "family": "sculpture-material",
-      "description": "STYLE: scale architectural model photograph: white foam board and laser-cut chipboard walls, thin basswood beams, acrylic glazing, tiny flocked-sponge trees and sand-grain ground, visible knife-cut edges and glue-clean joints, tilt-shift miniature optics with a narrow focus band and soft falloff, even overcast studio light with pale soft shadows, chalk white, pale timber, moss green and light grey. Avoid real full-scale building photography, glossy toy plastic, dramatic night lighting or painterly texture.",
+      "description": "STYLE: photograph of a scale architectural model. Medium: foam board, chipboard, basswood and acrylic. Line: knife-cut edges and neat glued joints. Shading: plain planes with pale shadow. Palette: chalk white, pale timber, moss green and light grey. Light: even overcast studio light. Texture: board edges, flocked-sponge trees, sand-grain ground. Figures: tiny plain white scale figures without faces. Space: seen from above through tilt-shift optics, a narrow band in focus. Never: real full-size buildings, glossy toy plastic, dramatic night light, painterly texture.",
       "when": "For calm, orderly, contemplative or dreamlike songs that want a miniature, designed, quietly staged world.",
       "colours": [
         "#F3F3F0",
@@ -144,7 +144,7 @@
         "ru": "Вышивка"
       },
       "family": "sculpture-material",
-      "description": "STYLE: hand embroidery on natural linen stretched hoop-tight: dense satin stitch fills with directional silk sheen, split stitch outlines, French knots and seed stitch for grain, individual strands of stranded cotton floss visible, raised padded relief casting tiny shadows, linen weave showing through gaps, soft raking daylight, madder red, indigo, ochre, olive and cream thread. Avoid printed-fabric flatness, smooth digital gradients, plastic sequin gloss or watercolour bleeding.",
+      "description": "STYLE: hand embroidery on natural linen. Medium: stranded cotton and silk floss on hoop-tight cloth. Line: split-stitch outlines, one thread wide. Shading: directional satin stitch, threads changing tone row by row. Palette: madder red, indigo, ochre, olive and cream. Light: soft raking daylight, tiny shadows under raised parts. Texture: French knots, seed stitch, visible strands, linen weave in the gaps. Figures: clear simplified forms, faces in a few stitches. Space: flat motif on bare linen, padding for the nearest parts. Never: printed-fabric flatness, digital gradients, sequin gloss, watercolour bleeding.",
       "when": "If the song is folk-like, intimate, nostalgic or patient, like something stitched slowly by hand.",
       "colours": [
         "#B5483A",
@@ -170,7 +170,7 @@
         "ru": "Во льду и смоле"
       },
       "family": "sculpture-material",
-      "description": "STYLE: forms encased in clear block ice and cast epoxy resin, photographed in cold studio light: trapped air bubbles and suspended micro-fractures, glassy refraction bending the inner shapes, frosted white edges and rime, smooth polished faces with sharp internal reflections, faint caustic glow on the surface below, soft condensation sheen, glacial cyan, pale steel blue, milky white and a touch of amber. Avoid opaque plastic, flat glass-effect overlays, warm candle haze or painterly smudging.",
+      "description": "STYLE: studio photograph of forms encased in ice and resin. Medium: clear block ice and cast epoxy. Line: sharp outer faces, inner edges bent by refraction. Shading: light and dark by thickness of the block. Palette: glacial cyan, pale steel blue, milky white and a touch of amber. Light: cold studio light, faint caustic glow below. Texture: air bubbles, micro-fractures, frosted rims, condensation. Figures: the subject whole and still inside, slightly magnified and distorted. Space: one block on a pale surface, close view. Never: opaque plastic, flat glass overlays, warm candle haze, painterly smudging.",
       "when": "When the song is frozen, suspended, preserved or distant, and memories feel locked behind cold clear glass.",
       "colours": [
         "#CFE8F2",

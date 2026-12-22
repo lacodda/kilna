@@ -5953,7 +5953,7 @@
         "ru": "Нео-трад"
       },
       "family": "tattoo",
-      "description": "STYLE: neo-traditional tattoo flash painted in layered digital ink on pale skin-toned paper: bold black outlines with deliberate swelling and tapering line weight, painterly gradient shading built from fine hatching, crisp glossy white highlight dashes, saturated jewel-tone fills of deep violet, magenta, teal and warm gold set against dense solid blacks, clean ornamental filler motifs such as roses, daggers and serpents. Avoid photoreal skin rendering, 3D plastic CGI gloss, soft airbrushed blur or watercolour bleeding.",
+      "description": "STYLE: neo-traditional tattoo flash painted in layered digital ink. Medium: ink and paint on pale skin-toned flash paper, built from a black drawing up to colour. Line: bold black outlines that swell and taper on purpose, thinner lines inside the form. Shading: painterly gradients made of fine hatching, set against dense solid blacks. Palette: jewel tones of deep violet, magenta, teal and warm gold with black. Light: soft front light with crisp glossy white highlight dashes on every rounded edge. Texture: smooth, saturated ink with a trace of paper tooth. Figures: stylised and full-bodied, simplified features, large eyes, ornamental roses, daggers and leaves filling the gaps. Space: shallow, motifs layered like cut-outs on a plain ground. Never: photoreal skin, 3D plastic gloss, soft airbrushed blur, watercolour bleeding.",
       "when": "Heroic or tender songs with one strong central figure; works on light and paper grounds.",
       "colours": [
         "#5B2A86",
@@ -5975,7 +5975,7 @@
         "ru": "Ч/б реализм"
       },
       "family": "tattoo",
-      "description": "STYLE: photorealistic black-and-grey tattoo realism worked as needle-and-wash on skin: smooth diluted grey-wash gradients, deep velvety solid blacks, crisp scalpel-white highlights left as bare skin, fine stippled transitions and sculptural single-source lighting that models form like carved stone. Neutral graphite greys and ink black with a tendency to cool tone, used with only one sparing accent. [ The one accent colour is {accent}.] Avoid cartoon outlines, flat colour fills, sepia tint or glossy digital airbrush sheen.",
+      "description": "STYLE: photorealistic black-and-grey tattoo realism. Medium: needle and diluted grey wash on skin, highlights left as bare skin. Line: no outlines: edges come from tone meeting tone, only the deepest shadows are drawn hard. Shading: smooth wash gradients with fine stippled transitions, forms modelled like carved stone. Palette: neutral graphite greys and ink black, leaning cool.[ The one accent colour is {accent}.] Light: one hard sculptural source from the side, scalpel-white highlights, velvety blacks. Texture: fine pepper grain of the needle over skin. Figures: true proportions, portrait-grade detail in faces, hands and cloth, detail fading out towards the edges. Space: shallow, the form emerging from black or from bare skin. Never: cartoon outlines, flat colour fills, sepia tint, glossy digital airbrush sheen.",
       "when": "Serious, weighty songs; when the face must carry the feeling.",
       "colours": [
         "#121114",
@@ -5997,7 +5997,7 @@
         "ru": "Трэш-полька"
       },
       "family": "tattoo",
-      "description": "STYLE: trash polka tattoo collage on skin: a realistic black-and-grey photographic fragment fused with bold red brush strokes, smears and splatters, thick red bars and circles, torn geometric shapes, abstract torn-newsprint marks in coarse halftone, rough dry ink texture and scratchy pen scrawl, hard graphic contrast. Strictly black, grey, off-white and one signal red. Avoid soft pastel colour, clean vector shapes, glossy 3D rendering or tidy symmetrical ornament.",
+      "description": "STYLE: trash polka tattoo collage. Medium: a realistic black-and-grey photographic fragment fused with red paint on skin. Line: hard graphic edges, thick bars and circles, scratchy pen scrawl over them. Shading: photographic greys in the fragment, flat unshaded red and black everywhere else. Palette: strictly black, grey, off-white and one signal red. Light: contrasty flat light, blown whites beside solid blacks. Texture: rough dry ink, coarse halftone, smears, splatters and torn-newsprint marks. Figures: realistic but broken off mid-form, cut by bars, never complete. Space: flat collage, pieces overlapping at sharp diagonals with bare skin between. Never: pastel colour, clean vector shapes, glossy 3D rendering, tidy symmetrical ornament.",
       "when": "Loud, angry or fractured songs; collage-like lyrics; paper and cream grounds.",
       "colours": [
         "#121114",
@@ -6019,7 +6019,7 @@
         "ru": "Олд-скул"
       },
       "family": "tattoo",
-      "description": "STYLE: American traditional old-school tattoo flash in hand-inked style: heavy uniform black outlines of constant weight, a limited solid palette of saturated red, mustard yellow, kelly green and black, simple confident whip shading and flat packed colour with no gradients, slightly worn pigment on aged flash-sheet paper, classic motifs like swallows, roses and daggers as a light hint. Avoid painterly gradients, photorealistic shading, 3D gloss or thin delicate linework.",
+      "description": "STYLE: American traditional old-school tattoo flash. Medium: hand-inked flash sheet, black outline first, then a few packed colours. Line: heavy uniform black outlines of one constant weight. Shading: simple whip shading from black to nothing, colour packed flat with no gradient. Palette: saturated red, mustard yellow, kelly green and black, bare paper for the lights. Light: no light source: the black shading sits on the same side of every shape. Texture: slightly worn pigment on aged flash paper, soft stains at the edges. Figures: bold simplified icons with few details, faces reduced to clean planes, swallows, roses and daggers as a light hint. Space: flat, each motif apart on plain paper. Never: painterly gradients, photorealistic shading, 3D gloss, thin delicate linework.",
       "when": "Songs about loyalty, the road, the sea, a keepsake; cream and kraft grounds.",
       "colours": [
         "#C8352E",
@@ -6041,7 +6041,7 @@
         "ru": "Ирэдзуми"
       },
       "family": "tattoo",
-      "description": "STYLE: traditional Japanese irezumi tattoo art in the manner of an Edo ukiyo-e woodblock print: bold confident keyblock outlines, flat mineral colours of vermilion, indigo, ochre and jade green with soft bokashi gradients, stylized rolling waves, swirling clouds, wind bars and falling leaves, subtle washi paper fibre and slight block registration drift. Avoid Western painterly shading, photoreal skin, neon colour, 3D rendering or tapering Art Nouveau curves.",
+      "description": "STYLE: traditional Japanese irezumi tattoo art in the manner of an Edo woodblock print. Medium: tattoo ink laid out like a keyblock print with flat colour blocks. Line: confident keyblock outlines, thick on the contour and thin inside. Shading: soft bokashi gradients at the edge of flat colour, large black wind-bar grounds. Palette: vermilion, indigo, ochre and jade green with ink black. Light: even and shadowless. Texture: subtle washi fibre and slight block registration drift. Figures: dynamic stylised bodies and beasts, mask-like faces, scales, cloth and hair drawn as pattern. Space: flattened, the subject wrapped in rolling waves, swirling clouds and falling leaves. Never: Western painterly shading, photoreal skin, neon colour, 3D rendering, tapering Art Nouveau curves.",
       "when": "Songs of water, wind, fate and struggle; strong movement around the hero.",
       "colours": [
         "#C8352E",
@@ -6063,7 +6063,7 @@
         "ru": "Орнаментальный блэкворк"
       },
       "family": "tattoo",
-      "description": "STYLE: ornamental blackwork tattoo in pure ink on skin: solid saturated black fills, meticulous dotwork stippling, fine-needle linework of mandala rings and lace filigree, bold negative space left as bare skin, slight ink pooling at line starts, no tonal gradient. Black ink with one small touch of accent. [ The one accent colour is {accent}.] No colour beyond the single accent, no grey wash, no tint, no photoreal shading or glossy rendering.",
+      "description": "STYLE: ornamental blackwork tattoo. Medium: pure black ink on skin, one needle for line and one for dots. Line: exact fine-needle linework, mandala rings and lace filigree, bold outer contours. Shading: by density of dots only, from sparse stipple to solid fill, no wash. Palette: black ink with one small touch of accent.[ The one accent colour is {accent}.] Light: none: tone is pattern, not light. Texture: matte skin with slight ink pooling where a line starts. Figures: reduced to clean symbolic silhouettes filled with ornament. Space: flat and mostly symmetrical, wide negative space left as bare skin. Never: a second colour, grey wash, tint, photoreal shading, glossy rendering.",
       "when": "Ritual, cyclical or meditative songs; light grounds.",
       "colours": [
         "#121114",
@@ -6087,7 +6087,7 @@
         "ru": "Гравюра"
       },
       "family": "classic",
-      "description": "STYLE: fine-line copperplate engraving and etching reinterpreted as blackwork tattoo: dense cross-hatching, stippling and swelling contour lines cut in pure black ink, dramatic chiaroscuro from hatch density, crisp burin-sharp line ends on off-white ground, with one flat block of accent colour behind the figure. [ The one accent colour is {accent}.] No colour beyond the single accent block, no grey wash, no tint, no soft gradients or digital airbrushing.",
+      "description": "STYLE: fine-line copperplate engraving and etching reinterpreted as blackwork. Medium: burin and etched line in pure black ink on an off-white ground. Line: swelling contour lines with crisp burin-sharp ends. Shading: dense cross-hatching and stippling, dark built only from line density. Palette: black on off-white with one flat block of accent colour behind the figure.[ The one accent colour is {accent}.] Light: dramatic chiaroscuro from one side, unprinted paper for the highlights. Texture: clean hard ink with a hint of plate pressure. Figures: realistic antique drawing, exact anatomy, folds and feathers followed by the hatching. Space: the figure cut out against its colour block, no scenery blur. Never: a second colour, grey wash, tint, soft gradients, digital airbrushing.",
       "when": "Epic, mythic or literary songs; paper, cream and kraft grounds.",
       "colours": [
         "#121114",
@@ -6111,7 +6111,7 @@
         "ru": "Тёмное масло"
       },
       "family": "classic",
-      "description": "STYLE: dark fantasy oil painting on primed canvas in a baroque tenebrist manner: thick visible impasto brushstrokes, translucent layered glazes, fine craquelure in varnish, one dramatic candle-like light source raking across form, deep umber shadows swallowing the edges, gilded warm highlights. Palette of burnt umber, raw sienna, lead white, deep crimson and tarnished gold. Avoid glossy digital concept-art polish, airbrushed smoothness, neon colour or flat cel shading.",
+      "description": "STYLE: dark fantasy oil painting in a baroque tenebrist manner. Medium: oil on primed canvas, impasto lights over translucent dark glazes. Line: no drawn outline: edges sharp in the light and lost in the shadow. Shading: thick visible brushstrokes on lit forms, thin transparent darks. Palette: burnt umber, raw sienna, lead white, deep crimson and tarnished gold. Light: one candle-like source raking across the form, most of the picture in umber shadow. Texture: canvas weave, ridged paint and fine craquelure in the varnish. Figures: solid, weighty and naturalistic, faces and hands the most finished, clothing broad. Space: deep and murky, the background swallowed a step behind the subject. Never: glossy concept-art polish, airbrushed smoothness, neon colour, flat cel shading.",
       "when": "Grave, tragic or sacred songs; dark grounds.",
       "colours": [
         "#1A1410",
@@ -6133,7 +6133,7 @@
         "ru": "Витраж"
       },
       "family": "classic",
-      "description": "STYLE: Gothic stained-glass window made of cut pieces of coloured pot-metal glass held by thick black lead cames: ruby, cobalt, emerald and amber panes with uneven bubbly translucency, fine grisaille paint detailing on the glass, strong backlight glowing through the panes and casting soft coloured bloom, flat leaded zones with no perspective depth. Avoid soft gradients across a pane, photoreal 3D rendering, thin outlines instead of lead, or opaque paint fills.",
+      "description": "STYLE: Gothic stained-glass window. Medium: cut pieces of coloured pot-metal glass joined by black lead cames. Line: thick black lead lines around every piece, thin painted lines inside. Shading: flat panes; only fine grisaille paint models faces and folds. Palette: ruby, cobalt, emerald and amber with black lead. Light: strong daylight from behind, colour glowing and spilling a soft bloom. Texture: uneven bubbly glass, small streaks, dust in the corners of the lead. Figures: elongated and hieratic, simple frontal poses, large eyes, drapery in angular folds. Space: none: one leaded plane with ornamental borders. Never: gradients across a pane, photoreal 3D rendering, thin outlines instead of lead, opaque paint fills.",
       "when": "Songs of faith, hope and light through darkness.",
       "colours": [
         "#9B1B30",
@@ -6155,7 +6155,7 @@
         "ru": "Модерн"
       },
       "family": "classic",
-      "description": "STYLE: Art Nouveau lithographic poster printed in several flat stone-drawn colour passes on cream paper: elegant flowing whiplash outlines of even brown-black weight, a large ornamental circular halo, decorative floral borders, soft flat tonal shading, subtle paper grain and slight registration offset. Palette of muted gold, sage, dusty rose and cream. Avoid hard digital gradients, glossy 3D rendering, neon colour or heavy black comic outlines.",
+      "description": "STYLE: Art Nouveau lithographic poster. Medium: several flat stone-drawn colour passes on cream paper. Line: flowing whiplash outlines of even brown-black weight, heavier round the silhouette. Shading: soft flat tones, one step of shadow at most. Palette: muted gold, sage, dusty rose and cream. Light: even and gentle, no cast shadows. Texture: subtle paper grain and slight registration offset. Figures: graceful and idealised, long hair and drapery turned into ornament, calm faces with little modelling. Space: flat, the figure before a large ornamental circular halo and floral borders. Never: hard digital gradients, glossy 3D rendering, neon colour, heavy black comic outlines.",
       "when": "Gentle, romantic or seasonal songs; one graceful figure.",
       "colours": [
         "#A7B59B",
@@ -6178,7 +6178,7 @@
         "ru": "Золотая мозаика"
       },
       "family": "classic",
-      "description": "STYLE: Vienna Secession golden-period painting in oil with real gold leaf on canvas: delicately modelled soft faces and hands surrounded by flat decorative gold-leaf mosaics, spirals, eye motifs and geometric patterns of tiny square tesserae, crackled shimmering metallic gold catching raking light, small jewel-coloured enamel accents of turquoise, ruby and emerald. Avoid glossy digital gradients, 3D metallic rendering, comic outlines or photoreal depth of field.",
+      "description": "STYLE: Vienna Secession golden-period painting. Medium: oil with real gold leaf on canvas. Line: fine soft contours round the figure, crisp edges in the ornament. Shading: faces and hands delicately modelled, everything else flat. Palette: gold in several tones with small enamel accents of turquoise, ruby and emerald. Light: soft frontal light on skin, raking light shimmering on the metal. Texture: crackled gold leaf, raised spirals, tiny square tesserae. Figures: elongated, faces and hands naturalistic, bodies dissolving into patterned robes. Space: none: figure and ground merge into one decorative sheet of eyes, spirals and squares. Never: glossy digital gradients, 3D metallic rendering, comic outlines, photoreal depth of field.",
       "when": "Love songs, intimacy, two figures close together.",
       "colours": [
         "#C9A227",
@@ -6199,7 +6199,7 @@
         "ru": "Лаковая миниатюра"
       },
       "family": "classic",
-      "description": "STYLE: Russian lacquer miniature painted in egg tempera on a glossy pitch-black lacquered papier-mache ground: extremely fine sable-brush strokes, elongated elegant figures, a flowing folk-tale landscape, ornate gold-leaf filigree and hair-thin gold highlights, mirror-like varnish sheen with tiny dust-free depth. Palette of vermilion, emerald and ochre glowing from the black. Avoid photoreal rendering, thick impasto, soft airbrushed gradients or pale paper grounds.",
+      "description": "STYLE: Russian lacquer miniature. Medium: egg tempera on a glossy pitch-black lacquered papier-mache ground. Line: extremely fine sable-brush lines, hair-thin gold contours over the colour. Shading: thin tempera layers with gold hatching for the lights. Palette: vermilion, emerald and ochre glowing out of black, with gold. Light: no single source: the forms shine by themselves out of darkness. Texture: mirror-like varnish with dust-free depth. Figures: small, elongated and elegant, flowing gestures, tiny precise faces. Space: a flowing folk-tale landscape of curling hills and trees set on pure black, framed with gold filigree. Never: photoreal rendering, thick impasto, airbrushed gradients, pale paper grounds.",
       "when": "Fairy-tale, folk or story songs; a whole little world in one picture.",
       "colours": [
         "#0B0A0A",
@@ -6222,7 +6222,7 @@
         "ru": "Лубок"
       },
       "family": "classic",
-      "description": "STYLE: Russian lubok folk print: a naive hand-carved woodcut printed in bold uneven black lines on coarse grey paper, hand-coloured afterwards in flat patches of red, yellow and green that slightly miss the outlines, wobbly carved contours, rough ink coverage with paper showing through, decorative borders, no tonal gradation. Avoid refined digital linework, smooth gradients, photoreal shading or precise vector fills.",
+      "description": "STYLE: Russian lubok folk print. Medium: a naive hand-carved woodcut on coarse grey paper, coloured afterwards by hand. Line: bold, uneven, wobbling black contours. Shading: none: no tone, a few carved strokes for folds. Palette: flat patches of red, yellow and green over black line. Light: flat and even, no cast shadows. Texture: rough ink coverage with paper showing, colour missing its outlines. Figures: naive and stocky, big heads, plain round faces, important figures drawn larger. Space: flat and stacked, everything facing the viewer inside a decorative border. Never: refined digital linework, smooth gradients, photoreal shading, precise vector fills.",
       "when": "Ironic, playful or folk songs; a story told in one frame.",
       "colours": [
         "#C8352E",
@@ -6244,7 +6244,7 @@
         "ru": "Ксилография"
       },
       "family": "classic",
-      "description": "STYLE: medieval woodcut and linocut relief print inked by hand on rough paper: bold gouged lines, uneven black ink with speckled voids, visible carved chisel texture and wood grain, strong black-and-white shapes with one flat spot colour printed slightly off register. [ The one accent colour is {accent}.] No colour beyond the single spot colour, no grey tones, no tint, no smooth digital gradients or fine pen hatching.",
+      "description": "STYLE: medieval woodcut and linocut relief print. Medium: gouged block inked by hand and pressed on rough paper. Line: bold gouged lines with pointed ends and angular turns. Shading: black and white only, tone from parallel cuts. Palette: black on paper with one flat spot colour printed off register.[ The one accent colour is {accent}.] Light: strong and simple, light areas carved clean away. Texture: speckled voids in the ink, chisel marks and wood grain. Figures: blunt and expressive, angular faces, thick hands, few details. Space: shallow, figures large against a bare or line-filled ground. Never: a second colour, grey tones, tint, smooth gradients, fine pen hatching.",
       "when": "Raw, earthy or old-sounding songs; cream and kraft grounds.",
       "colours": [
         "#121114",
@@ -6268,7 +6268,7 @@
         "ru": "Рукописная миниатюра"
       },
       "family": "classic",
-      "description": "STYLE: a modern take on an illuminated manuscript painted in gouache on distressed vellum: an ornate border, heraldic crests, gargoyles and griffins as marginalia, burnished gold leaf with chrome accents, fine pen contour lines, stained parchment with halftone texture and ink foxing, one accent colour. [ The one accent colour is {accent}.] Avoid glossy 3D rendering, soft digital gradients, plain white paper or photoreal depth of field.",
+      "description": "STYLE: modern take on an illuminated manuscript. Medium: gouache, ink and burnished gold on distressed vellum. Line: fine pen contours of even weight. Shading: flat colour with small white highlights, gold laid flat. Palette: ink brown, vellum cream and gold with chrome touches and one accent colour.[ The one accent colour is {accent}.] Light: even, the gold leaf catching a warm glint. Texture: stained parchment, halftone texture and ink foxing. Figures: small, flat and expressive, medieval gestures, simple faces. Space: a framed scene inside an ornate border with heraldic crests, gargoyles and griffins in the margins. Never: glossy 3D rendering, soft digital gradients, plain white paper, photoreal depth of field.",
       "when": "Songs as legends or chronicles; a title that wants to be a heading on a page.",
       "colours": [
         "#E8DCC4",
@@ -6291,7 +6291,7 @@
         "ru": "Стрит-граффити"
       },
       "family": "street",
-      "description": "STYLE: streetwear graphic art mixing a detailed painted illustration with graffiti on a concrete-like wall: spray-paint mist and drips, hard stencil edges, marker scribbles, sticker-bomb doodles of small crowns, stars and X marks, coarse halftone dots, grunge scuffs and worn paper layers. Black and white with two loud spot colours. [ The one accent colour is {accent}.] Avoid clean vector shapes, soft watercolour washes, glossy 3D rendering or tidy gallery polish.",
+      "description": "STYLE: streetwear graphic art mixing a detailed painted illustration with graffiti. Medium: spray paint, marker and stencil over a painted image on a concrete-like wall. Line: hard stencil edges beside loose marker scribbles. Shading: the main form fully painted, everything around it flat or sprayed. Palette: black and white with two loud spot colours.[ The one accent colour is {accent}.] Light: contrasty front light on the painted form, none on the graffiti. Texture: overspray mist, drips, coarse halftone dots, scuffs and worn paper layers. Figures: realistic face and hands with stylised contour, confident attitude. Space: flat wall behind, doodles of small crowns, stars and X marks layered around the figure. Never: clean vector shapes, watercolour washes, glossy 3D rendering, tidy gallery polish.",
       "when": "Young, loud, city songs; concrete and mustard grounds.",
       "colours": [
         "#121114",
@@ -6313,7 +6313,7 @@
         "ru": "Мрамор и граффити"
       },
       "family": "street",
-      "description": "STYLE: gritty streetwear art: a highly detailed greyscale classical marble sculpture look with cracked veined stone and chiselled curls, set against grunge halftone textures, torn paper, bold red spray-paint tags and splatters with overspray mist and drips, cream dry-brush strokes. Palette of greyscale, off-white and signal red. Avoid soft pastel colour, clean vector fills, glossy plastic CGI rendering or polished museum lighting.",
+      "description": "STYLE: gritty streetwear art of classical marble and street paint. Medium: a greyscale marble sculpture look with real spray paint thrown over it. Line: chiselled contours on the stone, torn and sprayed edges around it. Shading: full sculptural modelling in greys, flat red on top. Palette: greyscale, off-white and signal red. Light: one hard side light cutting folds and curls out of the stone. Texture: cracked veined marble, grunge halftone, torn paper, overspray mist and drips. Figures: classical ideal proportions, blank stone eyes, chiselled curls, broken edges. Space: the sculpture cut out large against flat torn layers and cream dry-brush strokes. Never: pastel colour, clean vector fills, plastic CGI rendering, polished museum lighting.",
       "when": "Songs where the old meets the street; pride, rigour, a fall. A popular look - use it for a reason.",
       "colours": [
         "#8F8C97",
@@ -6334,7 +6334,7 @@
         "ru": "Аниме-постер"
       },
       "family": "street",
-      "description": "STYLE: hype anime streetwear art in cel-shaded digital ink: sharp variable-width manga linework, hard two-tone cel shading, explosive speed lines, graffiti drips, floating debris and geometric shards, thin HUD crosshairs, glowing rim light on black. Palette of neon hot pink, electric teal and orange. Avoid soft painterly shading, 3D plastic CGI rendering, photoreal textures or muted pastel colour.",
+      "description": "STYLE: hype anime streetwear art. Medium: cel-shaded digital ink. Line: sharp manga linework of variable width, thick on the silhouette. Shading: hard two-tone cel shading, no blends. Palette: neon hot pink, electric teal and orange on black. Light: glowing rim light from behind, dark front planes. Texture: clean fills broken by graffiti drips and a thin grain. Figures: lean angular anime proportions, large sharp eyes, spiked hair, extreme foreshortening. Space: explosive: speed lines, floating debris and geometric shards, thin crosshairs over all. Never: painterly shading, plastic CGI rendering, photoreal textures, muted pastel colour.",
       "when": "Fast, energetic, fighting songs; dark grounds.",
       "colours": [
         "#121114",
@@ -6356,7 +6356,7 @@
         "ru": "Зин-ксерокс"
       },
       "family": "street",
-      "description": "STYLE: punk zine collage made on a photocopier: black-and-white xerox cut-outs, coarse halftone photographs, torn paper edges, tape and staples, toner noise and streaks, hand-scrawled pen marks, high-contrast crushed blacks on cheap off-white stock, one spot colour. [ The one accent colour is {accent}.] No colour beyond the single spot colour, no grey digital smoothness, no tint, no glossy polish or clean vector shapes.",
+      "description": "STYLE: punk zine collage made on a photocopier. Medium: xeroxed cut-outs taped and stapled to cheap off-white stock. Line: torn and scissor-cut edges, hand-scrawled pen marks. Shading: crushed to black and white with coarse halftone for the middle tones. Palette: black and off-white with one spot colour.[ The one accent colour is {accent}.] Light: flat copier light, blown highlights, solid shadows. Texture: toner noise and streaks, tape, staples, creases. Figures: photographic people cut out roughly, eyes or mouths enlarged or masked. Space: flat overlapping scraps at odd angles, gaps of bare paper. Never: a second colour, smooth digital greys, tint, glossy polish, clean vector shapes.",
       "when": "Protest, DIY and underground songs; newsprint grounds.",
       "colours": [
         "#121114",
@@ -6381,7 +6381,7 @@
         "ru": "Поп-арт комикс"
       },
       "family": "street",
-      "description": "STYLE: 1960s pop-art comic panel mass-printed on newsprint: bold uniform black outlines, Ben-Day dot shading in visible coarse halftone, flat primary colours of red, yellow and cyan with slight offset misregistration, hard-edged comic-book light with no soft gradients, faint paper yellowing. Avoid airbrushed gradients, painterly brushwork, 3D CGI rendering or muted naturalistic colour.",
+      "description": "STYLE: 1960s pop-art comic panel. Medium: mass-printed on newsprint from flat colour separations. Line: bold uniform black outlines. Shading: Ben-Day dots in visible coarse halftone, solid blacks in the folds. Palette: flat primary red, yellow and cyan with black. Light: hard comic-book light in clean shapes. Texture: slight offset misregistration and paper yellowing. Figures: idealised comic faces in close-up, strong gestures, hair as flat black and colour shapes. Space: shallow, tightly cropped, a plain dotted or flat ground. Never: airbrushed gradients, painterly brushwork, 3D CGI rendering, muted natural colour.",
       "when": "Ironic or bright songs; a single loud moment.",
       "colours": [
         "#E23B2E",
@@ -6403,7 +6403,7 @@
         "ru": "Глитч-плакат"
       },
       "family": "digital",
-      "description": "STYLE: glitch-art cyber render of a highly detailed monochrome image distorted by digital faults: horizontal pixel displacement, RGB channel split, scan lines, corrupted pixel blocks, datamosh smearing, thin HUD frames and crosshairs, cold CRT phosphor glow. Mostly black, white and grey with one electric accent. [ The one accent colour is {accent}.] Avoid clean undistorted rendering, warm film grain, painterly brushwork or full-colour rainbow noise.",
+      "description": "STYLE: glitch-art cyber render. Medium: a highly detailed monochrome image broken by digital faults. Line: sharp edges sliced and shifted sideways in bands. Shading: full photographic modelling between the faults. Palette: black, white and grey with one electric accent.[ The one accent colour is {accent}.] Light: cold CRT phosphor glow, dark surroundings. Texture: horizontal pixel displacement, RGB channel split, scan lines, corrupted blocks, datamosh smears. Figures: realistic and readable, the face mostly intact, damage running off to one side. Space: shallow, thin HUD frames and crosshairs floating in front. Never: clean undistorted rendering, warm film grain, painterly brushwork, full-colour rainbow noise.",
       "when": "Songs about control, memory, a broken signal; dark or concrete grounds.",
       "colours": [
         "#121114",
@@ -6426,7 +6426,7 @@
         "ru": "Тепловизор"
       },
       "family": "digital",
-      "description": "STYLE: thermal-imaging camera capture on a low-resolution infrared sensor: the whole scene in a false-colour heat palette, deep blue and violet for cold, magenta and orange for warm, white-hot for the hottest points, soft blooming heat glow, blocky sensor pixels, faint banding and noise, a thin crosshair reticle. Avoid natural colour photography, painterly texture, sharp optical detail, cartoon outlines or smooth studio lighting.",
+      "description": "STYLE: thermal-imaging camera capture. Medium: a low-resolution infrared sensor in a false-colour heat palette. Line: no lines: soft edges where warm meets cold. Shading: temperature instead of light, smooth steps from cold to hot. Palette: deep blue and violet for cold, magenta and orange for warm, white for the hottest points. Light: none: the warm bodies glow by themselves. Texture: blocky sensor pixels, faint banding and noise, a thin crosshair reticle. Figures: recognisable silhouettes with hot faces and hands, cool hair and clothes, no fine features. Space: flat, cold background with little detail. Never: natural colour photography, painterly texture, sharp optical detail, cartoon outlines, studio light.",
       "when": "Songs of fever, closeness, being watched; night scenes.",
       "colours": [
         "#1B1464",
@@ -6448,7 +6448,7 @@
         "ru": "Чертёж"
       },
       "family": "digital",
-      "description": "STYLE: technical blueprint cyanotype drawing: precise thin white line work on deep Prussian blue paper, cross-sections, exploded views, dimension lines, a faint drafting grid, fine technical-pen consistency, slightly uneven chemical coating with paper crease and light fading at the edges. Palette of cyan blue and chalk white only. Avoid colour fills, soft shading, photoreal rendering, painterly brushwork or sketchy loose lines.",
+      "description": "STYLE: technical blueprint cyanotype drawing. Medium: thin white technical-pen line on Prussian blue paper. Line: precise lines of two or three fixed weights, dashed lines for what is hidden. Shading: none: only sparse parallel hatching in the cut sections. Palette: cyan blue and chalk white only. Light: no light and no cast shadows. Texture: slightly uneven chemical coating, paper creases, fading at the edges. Figures: drawn as constructions, contour and axis lines over simplified bodies. Space: orthographic views, cross-sections and exploded parts on a faint drafting grid with unlabelled dimension lines. Never: colour fills, soft shading, photoreal rendering, painterly brushwork, loose sketchy lines.",
       "when": "Songs about plans, machines, how a thing is made or taken apart.",
       "colours": [
         "#1F3F8F",
@@ -6468,7 +6468,7 @@
         "ru": "1-бит"
       },
       "family": "digital",
-      "description": "STYLE: 1-bit dithered pixel art on a vintage computer screen: only two colours, black and one accent, ordered Bayer dithering patterns for all shading, crisp hard-edged visible square pixels, slight CRT scan-line softness and phosphor glow, no anti-aliasing. [ The one accent colour is {accent}.] No third colour, no grey tones, no smooth gradients, no anti-aliased vector curves or photoreal rendering.",
+      "description": "STYLE: 1-bit dithered pixel art on a vintage computer screen. Medium: square pixels, each fully on or fully off. Line: crisp hard edges one or two pixels wide, stair-stepped curves. Shading: ordered Bayer dithering patterns only. Palette: two colours: black and one accent.[ The one accent colour is {accent}.] Light: strong and simple, so that shapes read in two tones. Texture: slight scan-line softness and phosphor glow. Figures: clear silhouettes with few features, eyes and mouth a handful of pixels. Space: shallow, background as an even dither pattern or solid black. Never: a third colour, grey tones, smooth gradients, anti-aliased curves, photoreal rendering.",
       "when": "Nostalgic, lonely or digital songs; small scenes.",
       "colours": [
         "#121114",
@@ -6491,7 +6491,7 @@
         "ru": "Хром Y2K"
       },
       "family": "digital",
-      "description": "STYLE: Y2K liquid chrome and cyber-sigilism: glossy mirror-chrome surfaces with iridescent reflections, ray-traced specular rims, sharp thorny symmetrical chrome line ornaments, sleek futuristic forms on dark ground, smoky soft bloom around the metal, one accent glow. [ The one accent colour is {accent}.] Avoid matte flat colour, hand-drawn brushwork, vintage film grain or soft pastel gradients.",
+      "description": "STYLE: turn-of-the-millennium liquid chrome and cyber-sigilism. Medium: ray-traced render of mirror metal. Line: sharp thorny symmetrical chrome line ornaments around smooth forms. Shading: reflections do the modelling: dark horizon bands and white rims. Palette: silver, black and iridescent oil-film tints with one accent glow.[ The one accent colour is {accent}.] Light: studio strips reflected in the metal, smoky soft bloom around it. Texture: flawless glossy surface. Figures: sleek, idealised and mannequin-smooth, parts of the body turning to metal. Space: a dark empty ground with haze, the subject floating centred. Never: matte flat colour, hand-drawn brushwork, film grain, pastel gradients.",
       "when": "Cold, glossy, future songs. Overused - pick it only when the song is about surfaces.",
       "colours": [
         "#0B0B10",
@@ -6512,7 +6512,7 @@
         "ru": "Камера наблюдения"
       },
       "family": "digital",
-      "description": "STYLE: a CCTV security-camera still from a cheap low-resolution sensor: face-recognition bounding boxes, a crosshair reticle, interlaced scan lines, monochrome compression grain with infrared red accents, wide-angle lens distortion, blown-out hot highlights and murky crushed shadows. Avoid cinematic colour grading, sharp studio lighting, painterly texture, clean high-resolution detail or cartoon rendering.",
+      "description": "STYLE: security-camera still. Medium: a cheap low-resolution sensor seen from high in a corner. Line: soft smeared edges with interlaced combing on anything that moves. Shading: crushed murky shadows and clipped lights, little between. Palette: monochrome grey-green with small infrared red accents. Light: flat infrared or fluorescent light from the camera, eyes shining back. Texture: compression blocks, scan lines and noise. Figures: small, unposed, seen from above, faces barely resolved, thin detection boxes around them. Space: wide-angle barrel distortion, deep empty room or street. Never: cinematic grading, studio lighting, painterly texture, clean high-resolution detail, cartoon rendering.",
       "when": "Songs about being watched, a crime, a night street, a stranger.",
       "colours": [
         "#2A292E",
@@ -6534,7 +6534,7 @@
         "ru": "Конструктивизм"
       },
       "family": "era",
-      "description": "STYLE: 1920s constructivist photomontage printed in letterpress on rough paper: black-and-white coarse halftone photo cut-outs, bold diagonal geometry, flat blocks of red and black, circles and arrows, paper collage edges with cut shadows, slight print misregistration and worn ink. Palette of red, black and cream only. Avoid gradients, glossy digital polish, soft painterly shading, 3D rendering or extra colours.",
+      "description": "STYLE: 1920s constructivist photomontage. Medium: black-and-white photo cut-outs and flat letterpress colour on rough paper. Line: hard scissor and ruler edges, no drawn contours. Shading: coarse halftone inside the photographs, flat ink outside. Palette: red, black and cream only. Light: hard daylight in the photographs, thin cut-paper shadows. Texture: worn ink and slight misregistration. Figures: heroic, seen from below, looking or pointing out of the frame, cut out sharply. Space: bold diagonals, circles and arrows, sharp jumps of scale. Never: gradients, digital polish, painterly shading, 3D rendering, extra colours.",
       "when": "Songs as a call or a manifesto; crowds, labour, the future.",
       "colours": [
         "#D7262E",
@@ -6556,7 +6556,7 @@
         "ru": "Космоплакат 60-х"
       },
       "family": "era",
-      "description": "STYLE: 1960s space-age poster printed in flat silkscreen passes: bold flat shapes, heroic diagonals, stylized rockets, stars and orbits, crisp hard edges with no outlines, a limited palette of red, cream, teal and dark blue, subtle print texture and slight ink misregistration on matte paper. Avoid airbrushed gradients, photoreal rendering, glossy 3D CGI or neon colour.",
+      "description": "STYLE: 1960s space-age poster. Medium: flat silkscreen passes on matte paper. Line: no outlines: crisp hard edges between colours. Shading: two flat tones to a form at the most. Palette: red, cream, teal and dark blue. Light: one clear direction, shadow as a flat darker shape. Texture: subtle print grain and slight ink misregistration. Figures: streamlined and heroic, small heads, simple profiles, faces of a few shapes. Space: sweeping diagonals, big planets and orbits behind small rockets and stars. Never: airbrushed gradients, photoreal rendering, 3D CGI, neon colour.",
       "when": "Songs of flight, distance, dreams and old futures.",
       "colours": [
         "#C8352E",
@@ -6578,7 +6578,7 @@
         "ru": "Ар-деко"
       },
       "family": "era",
-      "description": "STYLE: 1930s Art Deco travel poster printed by stone lithography on matte paper: streamlined geometric forms, smooth airbrushed gradients, crisp hard-edged stylized shapes, elegant symmetry, bold flat colours of teal, ochre, cream and deep red with metallic gold accents, fine paper grain and slight ink wear. Avoid photoreal rendering, rough brushwork, comic outlines, grunge texture or modern glossy 3D gradients.",
+      "description": "STYLE: 1930s Art Deco travel poster. Medium: stone lithography on matte paper. Line: crisp hard-edged stylised shapes with no outline. Shading: smooth airbrushed gradients from one edge of a shape to the other. Palette: teal, ochre, cream and deep red with metallic gold. Light: low clean sunlight, long simple shadows. Texture: fine paper grain and slight ink wear. Figures: tall, elegant and streamlined, faces reduced to smooth planes. Space: monumental, low viewpoint, large simple masses in elegant symmetry. Never: photoreal rendering, rough brushwork, comic outlines, grunge, glossy 3D gradients.",
       "when": "Songs of cities, trains, departures and glamour.",
       "colours": [
         "#16203A",
@@ -6600,7 +6600,7 @@
         "ru": "Блэк-метал"
       },
       "family": "era",
-      "description": "STYLE: stark dark-art drawing in graphite pencil and india ink on rough cartridge paper: hard contrast, dense cross-hatching, scratchy nib lines, smudged charcoal-like shadows and paper tooth, gothic atmosphere from heavy black masses against bare white, pure black and white with a single touch of accent colour. [ The one accent colour is {accent}.] No colour beyond the single accent, no tint, no grey digital gradients, no clean vector lines or glossy rendering.",
+      "description": "STYLE: stark dark-art drawing. Medium: graphite pencil and india ink on rough cartridge paper. Line: scratchy nib lines, broken and overlapping. Shading: dense cross-hatching and smudged charcoal-like shadow, hard contrast. Palette: black and white with a single touch of accent.[ The one accent colour is {accent}.] Light: cold light from behind or above, faces half lost in black. Texture: paper tooth, smudges, ink scratches. Figures: gaunt and gothic, hollow eyes, long hands and cloth hanging in rags. Space: heavy black masses against bare white, bare trees and mist only hinted at. Never: a second colour, tint, grey digital gradients, clean vector lines, glossy rendering.",
       "when": "Dark, heavy, winter or funeral songs; ink-black grounds.",
       "colours": [
         "#121114",
@@ -6624,7 +6624,7 @@
         "ru": "Манга-хоррор"
       },
       "family": "era",
-      "description": "STYLE: black-and-white horror manga inked on smooth white bristol board: meticulous dip-pen and brush linework with hairline cross-hatching, mechanical screentone dot shading, obsessive spiral and organic textures, uncanny wide-eyed expressions, deep solid ink blacks with razor-sharp edges, stark flat chiaroscuro in ink black, paper white and screen grey.[ The one accent colour is {accent}.] No colour tint beyond that single accent, no soft digital gradients, no painterly rendering, no glossy 3D shading.",
+      "description": "STYLE: black-and-white horror manga. Medium: dip pen and brush on smooth white bristol board. Line: hairline contours, meticulous and slightly trembling, thickening into solid black. Shading: fine cross-hatching and mechanical screentone dots. Palette: ink black, paper white and screen grey.[ The one accent colour is {accent}.] Light: stark flat chiaroscuro, light from below or straight on. Texture: razor-clean ink edges, obsessive spiral and organic textures. Figures: slim realistic bodies, delicate faces with uncanny wide eyes, hair drawn strand by strand. Space: tight close framing, backgrounds either exact or gone to pure black. Never: tint beyond the accent, soft gradients, painterly rendering, 3D shading.",
       "when": "Uncanny, obsessive or nightmare songs.",
       "colours": [
         "#121114",
@@ -6648,7 +6648,7 @@
         "ru": "Аниме 90-х"
       },
       "family": "era",
-      "description": "STYLE: 1990s anime cel animation: hand-painted acrylic cels with crisp dark-ink outlines and hard two-tone cel shading over airbrushed painted backgrounds, slightly soft VHS-transfer bloom, fine OVA film grain, subtle chromatic fringing and halation around bright lights, a muted palette of magenta, teal, amber and deep violet typical of late-90s science-fiction films.[ The one accent colour is {accent}.] Avoid modern clean digital gradients, 3D CGI rendering, glossy vector fills or ultra-sharp HD smoothness.",
+      "description": "STYLE: 1990s anime cel animation. Medium: hand-painted acrylic cels over airbrushed painted backgrounds. Line: crisp dark-ink outlines of nearly even width. Shading: hard two-tone cel shading with a third tone only in the hair. Palette: muted magenta, teal, amber and deep violet.[ The one accent colour is {accent}.] Light: night light from signs and windows, halation around every lamp. Texture: film grain, VHS-transfer bloom, subtle chromatic fringing. Figures: realistic adult proportions, sharp noses, angular eyes, detailed hair in thick locks. Space: detailed painted city or machinery behind flat figures, slightly soft. Never: clean modern gradients, 3D CGI, vector fills, ultra-sharp HD smoothness.",
       "when": "Melancholic, nostalgic or sci-fi songs; sunsets and cities.",
       "colours": [
         "#2B1B5A",
@@ -6670,7 +6670,7 @@
         "ru": "Палп 50-х"
       },
       "family": "era",
-      "description": "STYLE: 1950s pulp science-fiction magazine cover painted in opaque gouache and oil on illustration board: bold dry brushwork with crisp hard-edged forms, heroic dynamic modelling, saturated cadmium red, rocket orange, turquoise and mustard yellow, offset print texture with coarse halftone dots, slightly yellowed newsprint tone, scuffed edges and faint fold creases, flat theatrical light. Avoid modern digital painting gloss, photorealistic rendering, neon glow or clean vector fills.",
+      "description": "STYLE: 1950s pulp science-fiction magazine cover. Medium: opaque gouache and oil on illustration board, printed in offset. Line: hard-edged painted forms without drawn outline. Shading: bold dry brushwork in clear planes of light and dark. Palette: cadmium red, rocket orange, turquoise and mustard yellow. Light: flat theatrical light from one side, coloured fill from the other. Texture: coarse halftone dots, yellowed newsprint, scuffed edges and fold creases. Figures: heroic and dramatic, clean-cut faces, strong gestures, tight costumes. Space: the figure large in front, a vast simple landscape or machine behind. Never: digital painting gloss, photorealism, neon glow, vector fills.",
       "when": "Adventure, danger and wonder songs; a title that wants to shout.",
       "colours": [
         "#F2C21B",
@@ -6692,7 +6692,7 @@
         "ru": "Укиё-э"
       },
       "family": "japan",
-      "description": "STYLE: Edo-period ukiyo-e woodblock print on warm washi paper with visible fibres: crisp carved key-block lines, flat areas of colour printed from separate blocks with a slight registration shift, soft bokashi gradients in sky and water, subtle embossed paper grain, flat even light, Prussian blue, vermilion and pale ochre with ink black, stylised wave and rain-line conventions, flattened space. Avoid photographic depth, airbrushed gradients, glossy digital finish or western perspective shading.",
+      "description": "STYLE: Edo-period ukiyo-e woodblock print. Medium: carved key-block and separate colour blocks on warm washi. Line: crisp carved lines that swell gently, black or dark blue. Shading: flat colour areas, bokashi gradient only in sky and water. Palette: Prussian blue, vermilion, pale ochre and ink black. Light: flat even light, no cast shadows. Texture: washi fibres, embossed grain, slight registration shift. Figures: faces of a few lines, small eyes and mouth, bodies hidden in patterned cloth. Space: flattened space, high horizon, bold cropping, stylised waves and rain lines. Never: photographic depth, airbrushed gradients, glossy finish, western perspective shading.",
       "when": "Songs of journeys, weather and the sea; a small figure in a big landscape; cream and paper grounds.",
       "colours": [
         "#24406E",
@@ -6715,7 +6715,7 @@
         "ru": "Син-ханга"
       },
       "family": "japan",
-      "description": "STYLE: 1920s Japanese shin-hanga woodblock print on thick washi paper: fine carved key-block lines, many overprinted soft layered gradients, delicate bokashi dusk skies, glowing lantern and window light against deep indigo night, wood grain showing through the colour, subtle embossed paper texture, a muted palette of Prussian blue, indigo, warm amber and grey-rose, poetic stillness. Avoid flat vector fills, hard digital outlines, photographic realism or garish saturation.",
+      "description": "STYLE: 1920s Japanese shin-hanga woodblock print. Medium: many overprinted soft colour layers on thick washi. Line: fine carved key-block lines, often in grey or blue instead of black. Shading: delicate layered gradients, soft-edged shadows. Palette: Prussian blue, indigo, warm amber and grey-rose, muted. Light: dusk or night, lantern and window light glowing against indigo. Texture: wood grain through the colour, embossed paper. Figures: small quiet figures seen from behind or in profile, natural proportions. Space: deep calm views with layered distance, rain, snow or mist, poetic stillness. Never: flat vector fills, hard digital outlines, photographic realism, garish saturation.",
       "when": "Nocturnes, rain, snow and longing; evening and winter songs; midnight and cream grounds.",
       "colours": [
         "#1E2A4A",
@@ -6737,7 +6737,7 @@
         "ru": "Суми-э"
       },
       "family": "japan",
-      "description": "STYLE: Japanese sumi-e ink painting: black sumi ink on thin white rice paper, a few confident brushstrokes of varied pressure, wet washes bleeding into the fibres, dry-brush edges with broken streaks, vast unpainted paper left empty, ink tones from soot black to pale grey, flat even light. One small red seal stamp in a corner and no other colour. Avoid digital brush smoothness, uniform line width, colour washes or airbrushed gradients.",
+      "description": "STYLE: Japanese sumi-e ink painting. Medium: black sumi ink on thin white rice paper. Line: a few confident brushstrokes of varied pressure, one stroke for one form. Shading: wet washes bleeding into the fibres, from soot black to pale grey. Palette: ink only, with one small red seal stamp in a corner. Light: flat and even. Texture: dry-brush edges with broken streaks, soft bleeding halos. Figures: suggested by gesture, face and hands a stroke or two. Space: vast unpainted paper, the subject off centre, distance as a paler wash. Never: digital brush smoothness, uniform line width, colour washes, airbrushed gradients.",
       "when": "Sparse, meditative or grieving songs; when silence says more; paper grounds.",
       "colours": [
         "#121114",
@@ -6761,7 +6761,7 @@
         "ru": "Ринпа, золотая ширма"
       },
       "family": "japan",
-      "description": "STYLE: Rinpa-school folding screen painting: a flat burnished gold-leaf ground with faint square leaf seams and the vertical creases of panel hinges, mineral pigments of malachite green and azurite ultramarine laid flat in bold simplified shapes, pooled wet-pigment blots, rhythmic decorative repetition of irises, waves and plum branches, soft diffuse reflective glow of the gold. Avoid realistic shading, glossy 3D metal rendering, thin outlines or photographic depth.",
+      "description": "STYLE: Rinpa-school folding screen painting. Medium: mineral pigment on burnished gold leaf. Line: no outlines or a faint gold one, shapes cut clean against the gold. Shading: flat colour, pooled wet-pigment blots inside leaves and trunks. Palette: malachite green, azurite ultramarine and white on gold. Light: soft diffuse glow reflected by the gold. Texture: faint square leaf seams and the vertical creases of panel hinges. Figures: bold simplified shapes, figures few and small, plants enlarged. Space: no depth: rhythmic repetition of irises, waves and plum branches across a bare gold field. Never: realistic shading, 3D metal rendering, thin outlines everywhere, photographic depth.",
       "when": "Festive, seasonal or ceremonial songs; luxury, nature, wind; dark and ink grounds bring out the gold.",
       "colours": [
         "#C9A227",
@@ -6783,7 +6783,7 @@
         "ru": "Свиток эмаки"
       },
       "family": "japan",
-      "description": "STYLE: Heian-era yamato-e emaki hand scroll: soft mineral pigments of malachite, azurite and cinnabar with chalk-white highlights on aged paper, fine thin ink lines with simple line-and-hook faces, flat colour areas, drifting bands of gold-flecked cloud, roofs removed in a flattened oblique perspective, subtle stains, foxing and fibre texture, even soft light. Avoid cast shadows, western perspective, digital gradients or glossy polish.",
+      "description": "STYLE: Heian-era yamato-e hand scroll. Medium: mineral pigment and ink on aged paper. Line: fine thin even ink lines. Shading: flat colour areas, chalk-white highlights, no modelling. Palette: malachite, azurite and cinnabar with chalk white and gold flecks. Light: even soft light, no cast shadows. Texture: stains, foxing and fibre texture. Figures: small, wrapped in broad layered robes, faces with line eyes and hook noses. Space: flattened oblique view from above, roofs removed, bands of gold-flecked cloud drifting between scenes. Never: cast shadows, western perspective, digital gradients, glossy polish.",
       "when": "Story songs, court intrigue, love letters; several moments in one picture; cream grounds.",
       "colours": [
         "#D9B44A",
@@ -6806,7 +6806,7 @@
         "ru": "Свиток ёкаев"
       },
       "family": "japan",
-      "description": "STYLE: Edo-period yokai picture scroll painted in sumi ink and pale mineral washes on aged paper: fluid brush outlines of varying weight, loosely filled translucent colour, playful yet eerie creatures, fox-fire glow rendered as a faint orange wash, foxing stains, creases and soft fibre texture, pale ochre, faded vermilion, grey-green and indigo. Avoid slick digital horror rendering, 3D CGI creatures, heavy shadows or saturated modern colour.",
+      "description": "STYLE: Edo-period yokai picture scroll. Medium: sumi ink and pale mineral washes on aged paper. Line: fluid brush outlines of varying weight. Shading: loosely filled translucent colour, no modelling. Palette: pale ochre, faded vermilion, grey-green and indigo. Light: flat, with fox-fire as a faint orange wash. Texture: foxing stains, creases and soft fibres. Figures: playful yet eerie creatures, exaggerated eyes, tongues and limbs, lively walking poses. Space: a bare paper ground, creatures in a loose procession, no scenery behind. Never: slick digital horror, 3D CGI creatures, heavy shadows, saturated modern colour.",
       "when": "Folk-horror, night and trickster songs; spirits, dreams, superstitions; cream and kraft grounds.",
       "colours": [
         "#2A2440",
@@ -6829,7 +6829,7 @@
         "ru": "Афиша Сёва"
       },
       "family": "japan",
-      "description": "STYLE: 1960s Japanese Showa-era film poster painted in opaque gouache and airbrush on board, then lithographed: dramatic foreshortened perspective, hard painterly rim light with deep black shadows, saturated vermilion and yellow with inky teal, coarse offset halftone dots, slight mis-registration, fading, fold creases and paper tooth. Avoid glossy digital compositing, photographic realism, smooth modern gradients or clean vector shapes.",
+      "description": "STYLE: 1960s Japanese Showa-era film poster. Medium: opaque gouache and airbrush on board, then lithographed. Line: painted edges, hard on the lit side, no ink outline. Shading: dramatic painterly modelling with deep black shadow. Palette: saturated vermilion and yellow with inky teal. Light: hard rim light from behind, coloured light on faces. Texture: coarse offset dots, slight misregistration, fading and fold creases. Figures: intense realistic faces, shouting or staring, one of them huge. Space: foreshortened, several scales in one montage, fire or city behind. Never: digital compositing, photographic realism, smooth modern gradients, vector shapes.",
       "when": "Big, cinematic, catastrophic or tough songs; a hero against a giant; mustard and paper grounds.",
       "colours": [
         "#D7262E",
@@ -6851,7 +6851,7 @@
         "ru": "Сити-поп"
       },
       "family": "japan",
-      "description": "STYLE: 1980s Japanese city-pop record sleeve illustration in airbrushed acrylic: clean flat colour fields with smooth airbrush gradients, masking-tape-sharp edges, crisp hard shadows of a summer afternoon, pastel sky blue, pink, white and aqua, a glossy offset print finish with fine halftone, deliberately empty and nostalgic calm, resort pool and palm motifs at most as a hint. Avoid gritty film grain, painterly brushstrokes, neon cyberpunk glow or vaporwave glitch.",
+      "description": "STYLE: 1980s Japanese city-pop record sleeve illustration. Medium: airbrushed acrylic with masking tape. Line: masking-tape-sharp edges, no outlines. Shading: clean flat fields with a smooth airbrush fade, crisp hard shadows. Palette: pastel sky blue, pink, white and aqua. Light: high summer afternoon sun, short clear shadows. Texture: glossy offset print with fine halftone. Figures: few and small, relaxed, faces simple or turned away, sunglasses. Space: wide, empty and orderly: pool, terrace, sea and sky in flat bands, palms at most a hint. Never: film grain, painterly brushstrokes, neon cyberpunk glow, vaporwave glitch.",
       "when": "Summer, nostalgia, night drives and light love songs; dusty rose and lavender grounds.",
       "colours": [
         "#4FB3E8",
@@ -6874,7 +6874,7 @@
         "ru": "Аниме-пейзаж"
       },
       "family": "japan",
-      "description": "STYLE: hand-painted animation background in watercolour and gouache on thick paper: lush layered landscapes with soft wet-edged washes, towering volumetric cumulus clouds, dry-brush grass and tiled roofs, soft warm afternoon light with gentle atmospheric haze, delicate paper tooth, sky blue, leaf green, warm cream and ochre, any figure kept in clean thin cel outlines. Avoid 3D CGI, hard digital gradients, airbrushed gloss or heavy black outlines on the scenery.",
+      "description": "STYLE: hand-painted animation background. Medium: watercolour and gouache on thick paper. Line: no contours in the scenery, clean thin cel outlines on any figure. Shading: soft wet-edged washes under dry-brush detail. Palette: sky blue, leaf green, warm cream and ochre. Light: soft warm afternoon light, gentle haze. Texture: delicate paper tooth, visible dabs in grass and roof tiles. Figures: small against the landscape, simple rounded features, plain clothes in flat colour. Space: lush layered distance under towering cumulus clouds, low horizon. Never: 3D CGI, hard digital gradients, airbrushed gloss, black outlines on the scenery.",
       "when": "Gentle, nostalgic, childhood and summer songs; sage and cream grounds.",
       "colours": [
         "#6FA8DC",
@@ -6898,7 +6898,7 @@
         "ru": "Шань-шуй"
       },
       "family": "china",
-      "description": "STYLE: Chinese shan shui ink landscape painting on aged silk: layered ink washes from deep black to pale grey, texture strokes on the rocks, dry-brush pine needles, generous empty mist left as bare silk, soft azurite blue-green mineral tints, one small red seal, silk weave faintly visible, flat diffuse light. Avoid photographic depth, hard digital gradients, saturated colour or western chiaroscuro landscape shading.",
+      "description": "STYLE: Chinese shan shui ink landscape. Medium: layered ink on aged silk. Line: varied brush contours, texture strokes following the rock. Shading: washes from deep black to pale grey, built wet over dry. Palette: ink with soft azurite blue-green tints and one small red seal. Light: flat and diffuse. Texture: silk weave, dry-brush pine needles, slight age toning. Figures: tiny travellers or none, a few strokes each. Space: tall stacked mountains, distance rising up the picture, generous mist left as bare silk. Never: photographic depth, digital gradients, saturated colour, western chiaroscuro.",
       "when": "Epic, philosophical or wandering songs; a small person and a great world; paper and cream grounds.",
       "colours": [
         "#2B2B2B",
@@ -6921,7 +6921,7 @@
         "ru": "Гунби"
       },
       "family": "china",
-      "description": "STYLE: Chinese gongbi fine-brush painting on aged silk: meticulous hair-thin ink outlines, layer upon layer of translucent mineral colour built up in thin washes, silk weave visible, faint craquelure, even soft light without cast shadows, peony pink, malachite green, cinnabar red and gold on a warm silk tone. Avoid bold impasto brushwork, airbrushed gradients, 3D rendering or western chiaroscuro.",
+      "description": "STYLE: Chinese gongbi fine-brush painting. Medium: ink and mineral colour on aged silk. Line: meticulous hair-thin ink outlines of even strength. Shading: many translucent washes, darkest along the line and paling outward. Palette: peony pink, malachite green, cinnabar red and gold on a warm silk tone. Light: even and soft, no cast shadows. Texture: silk weave and faint craquelure. Figures: graceful and calm, oval faces, small features, each hair and petal drawn. Space: plain silk ground with much empty space, few objects set apart. Never: bold impasto, airbrushed gradients, 3D rendering, western chiaroscuro.",
       "when": "Tender, courtly, love and beauty songs; one graceful figure among flowers; cream and dusty rose grounds.",
       "colours": [
         "#C2414B",
@@ -6943,7 +6943,7 @@
         "ru": "Цзяньчжи"
       },
       "family": "china",
-      "description": "STYLE: Chinese jianzhi paper-cut made from a single sheet of red paper: lace-like symmetrical knife-cut patterns, crescent and sawtooth cuts, crisp edges, interlocking negative space, a slight soft shadow cast on the ground behind the sheet, flat saturated vermilion paper with fine fibre texture, even light, cut flowers, fish and clouds as motifs. No painted shading, ink outlines, gradients or 3D rendering.",
+      "description": "STYLE: Chinese jianzhi paper-cut. Medium: a single sheet of red paper cut with a knife. Line: crisp knife-cut edges, everything joined into one sheet. Shading: none: crescent and sawtooth cuts stand for folds, feathers and petals. Palette: flat saturated vermilion on a plain pale ground. Light: even, with a slight soft shadow under the sheet. Texture: fine paper fibre. Figures: profile silhouettes with lace-like cut-out features. Space: flat and symmetrical, interlocking positive and negative shapes, flowers, fish and clouds between. Never: painted shading, ink outlines, gradients, a second paper colour, 3D rendering.",
       "when": "Festive, folk and good-luck songs; family, spring, the new year; paper and cream grounds.",
       "colours": [
         "#C8102E",
@@ -6963,7 +6963,7 @@
         "ru": "Няньхуа"
       },
       "family": "china",
-      "description": "STYLE: Chinese nianhua New Year woodblock print on thin rice paper: bold black carved key lines, flat bright colours of peach pink, emerald, yellow and vermilion printed slightly off register, hand-coloured touches, visible wood grain, soft ink bleed, ornate folk border patterning with carp and lotus motifs. Avoid smooth gradients, photographic shading, digital vector polish or a muted fine-art palette.",
+      "description": "STYLE: Chinese nianhua New Year print. Medium: woodblock on thin rice paper with hand-coloured touches. Line: bold black carved key lines. Shading: flat colour, a blush of pink on cheeks as the only gradient. Palette: peach pink, emerald, yellow and vermilion with black. Light: flat and even, no cast shadows. Texture: visible wood grain, soft ink bleed, colour off register. Figures: plump, cheerful and frontal, round faces, big patterned costumes. Space: full to the edges, carp and lotus motifs around, an ornate folk border. Never: smooth gradients, photographic shading, vector polish, a muted palette.",
       "when": "Joyful, folk or ironic songs about luck and wishes; mustard and paper grounds.",
       "colours": [
         "#E23B5A",
@@ -6986,7 +6986,7 @@
         "ru": "Сине-белый фарфор"
       },
       "family": "china",
-      "description": "STYLE: Ming blue-and-white porcelain painting: cobalt underglaze brushwork on glossy white porcelain, washes from deep indigo-blue to pale sky blue, fine lines softly blurred by the glaze, scrolling lotus and cloud-collar ornament bands, tiny pinholes and crackle in the glaze, a curved specular sheen as if on a vase, cool soft studio light. Avoid any colour beyond blue and white, flat digital fills, matte paper texture or photographic realism.",
+      "description": "STYLE: Ming blue-and-white porcelain painting. Medium: cobalt underglaze brushwork on glossy white porcelain. Line: fine lines softly blurred by the glaze, darker where the brush paused. Shading: washes from deep indigo to pale sky blue inside the lines. Palette: cobalt blue and white only. Light: cool soft studio light with a curved specular sheen, as on a vase. Texture: tiny pinholes and crackle in the glaze. Figures: small elegant figures of quick strokes, robes in wash. Space: the scene wrapped around a curved body between scrolling lotus and cloud-collar bands. Never: any other colour, flat digital fills, matte paper, photographic realism.",
       "when": "Cool, delicate, fragile songs; memory and inheritance; paper and cobalt grounds.",
       "colours": [
         "#1F3F8F",
@@ -7008,7 +7008,7 @@
         "ru": "Фрески Дуньхуана"
       },
       "family": "china",
-      "description": "STYLE: Dunhuang cave mural painted in mineral pigment on mud plaster: malachite green, lapis blue, cinnabar red and ochre, flowing darkened iron-red outlines, oxidised lead-white gone grey, faded and flaking plaster, cracks and soot-dimmed colour, a matte chalky surface, weightless ribbons and floating flowers, dim lamplit glow. Avoid glossy digital painting, clean crisp edges, photographic realism or neon colour.",
+      "description": "STYLE: Dunhuang cave mural. Medium: mineral pigment on mud plaster. Line: flowing iron-red outlines, darkened with age. Shading: flat colour with a single band of shading along the contour, oxidised to grey. Palette: malachite green, lapis blue, cinnabar red, ochre and greyed white. Light: dim lamplit glow, no cast shadows. Texture: faded flaking plaster, cracks, soot, a chalky matte surface. Figures: slender floating figures, half-closed eyes, weightless ribbons and swaying hips. Space: flat, filled with drifting flowers, haloes and clouds. Never: glossy digital painting, clean crisp edges, photographic realism, neon colour.",
       "when": "Songs of flight, freedom, dance and the sacred; terracotta and cream grounds.",
       "colours": [
         "#3E8C7A",
@@ -7030,7 +7030,7 @@
         "ru": "Шанхайский плакат 30-х"
       },
       "family": "china",
-      "description": "STYLE: 1930s Shanghai calendar poster in rubbed-charcoal-and-watercolour technique: soft smudged charcoal modelling blended under thin translucent watercolour, gentle pastel rose, jade and powder blue, rosy cheeks, Art Deco ornament and frames, a slightly faded commercial chromolithograph with fine dot screen on yellowed paper, soft frontal light. Avoid hard digital outlines, photographic realism, harsh contrast or glossy CGI skin.",
+      "description": "STYLE: 1930s Shanghai calendar poster. Medium: rubbed charcoal under thin translucent watercolour, then chromolithographed. Line: almost no line, edges softly rubbed. Shading: gentle smudged modelling, very smooth on skin. Palette: pastel rose, jade and powder blue. Light: soft frontal light, no harsh shadow. Texture: fine dot screen on yellowed paper, slight fading. Figures: graceful modern sitters with rosy cheeks, waved hair and a poised smile. Space: a shallow interior or garden inside an Art Deco frame. Never: hard digital outlines, photographic realism, harsh contrast, glossy CGI skin.",
       "when": "Glamour, jazz, nostalgia and city romance songs; cream and dusty rose grounds.",
       "colours": [
         "#D98A8A",
@@ -7053,7 +7053,7 @@
         "ru": "Уся"
       },
       "family": "china",
-      "description": "STYLE: modern guofeng wuxia digital painting: loose gestural ink splashes and wet-edged washes blended with soft painterly realism, rain and mist as depth haze, flowing fabric motion with trailing brush streaks, desaturated jade green and ink black with one vivid red, subtle rice-paper grain texture, cold diffuse light. Avoid 3D game rendering, glossy plastic skin, neon fantasy glow or western comic shading.",
+      "description": "STYLE: modern guofeng wuxia painting. Medium: digital paint imitating ink and wash on rice paper. Line: loose gestural strokes, sharp only at face, hand and blade. Shading: wet-edged washes blended with soft painterly realism. Palette: desaturated jade green and ink black with one vivid red. Light: cold diffuse light through rain and mist. Texture: rice-paper grain, ink splashes, trailing brush streaks. Figures: lithe naturalistic figures, long hair and robes streaming with the movement. Space: depth by haze: dark near forms, pale mountains or bamboo behind. Never: 3D game rendering, plastic skin, neon fantasy glow, western comic shading.",
       "when": "Duel, loyalty, exile and honour songs; fast movement; concrete and paper grounds.",
       "colours": [
         "#1C1E1D",
@@ -7076,7 +7076,7 @@
         "ru": "Теневой театр"
       },
       "family": "china",
-      "description": "STYLE: Chinese piying shadow-puppet theatre: flat jointed figures cut from translucent dyed donkey-hide leather with intricate perforated patterns, rich red, green and amber glowing through a backlit paper screen, fine control rods, dark silhouetted edges, warm lamplight halation and soft translucent glow, fibrous screen texture. Avoid volumetric 3D shading, outlined cartoon fills, photographic realism or cool daylight.",
+      "description": "STYLE: Chinese piying shadow-puppet theatre. Medium: flat jointed figures cut from translucent dyed hide. Line: dark cut edges, intricate perforated patterns inside. Shading: none: colour is lit from behind and does not model. Palette: rich red, green and amber with black. Light: warm lamplight through a paper screen, halation around the shapes. Texture: fibrous screen, slight unevenness in the dyed hide. Figures: strict profile, jointed arms, large single eye, fine control rods visible. Space: one flat plane pressed to the screen, soft where a piece stands off it. Never: volumetric 3D shading, cartoon fills, photographic realism, cool daylight.",
       "when": "Fairy tales, legends and stories told at night; ink and oxblood grounds.",
       "colours": [
         "#B3202E",
@@ -7099,7 +7099,7 @@
         "ru": "Могольская миниатюра"
       },
       "family": "india",
-      "description": "STYLE: Mughal court miniature painting: opaque watercolour and gold on burnished paper, exquisitely fine single-hair-brush detail, flattened perspective, delicate stippled modelling, even light with no cast shadows, jewel tones of lapis blue, vermilion and malachite with real gold-leaf highlights, a gold floral border on a coloured margin, subtle paper burnish. Avoid western perspective shading, thick impasto, digital gradients or photographic realism.",
+      "description": "STYLE: Mughal court miniature. Medium: opaque watercolour and gold on burnished paper. Line: exquisitely fine single-hair-brush contours. Shading: delicate stippled modelling in faces, flat colour elsewhere. Palette: lapis blue, vermilion and malachite with real gold. Light: even, no cast shadows. Texture: burnished smooth paper, slightly raised gold. Figures: faces in exact profile, calm, small hands, jewels and textiles drawn in full. Space: flattened, several views in one scene, high horizon, a gold floral border on a coloured margin. Never: western perspective shading, impasto, digital gradients, photographic realism.",
       "when": "Royal, romantic or story songs; a whole court in one picture; cream grounds.",
       "colours": [
         "#2E5E3E",
@@ -7121,7 +7121,7 @@
         "ru": "Пахари"
       },
       "family": "india",
-      "description": "STYLE: Pahari Kangra miniature painting in opaque watercolour on burnished handmade paper: very fine lyrical lines, soft delicate modelling, rolling hills and flowering trees in flat colour fields, cool greens and pale blues with touches of rose and gold, a gentle moonlit glow with lightning-lit clouds, a plain red border, subtle paper burnish. Avoid heavy shadows, thick impasto, photographic realism or saturated digital colour.",
+      "description": "STYLE: Pahari Kangra miniature. Medium: opaque watercolour on burnished handmade paper. Line: very fine lyrical lines, soft in colour. Shading: delicate, barely shaded, flat fields behind. Palette: cool greens and pale blues with touches of rose and gold. Light: a gentle moonlit glow, clouds lit by thin lightning. Texture: subtle burnish, slight unevenness of flat grounds. Figures: slender, tender figures in profile, large lotus eyes, flowing veils. Space: rolling hills and flowering trees rising in flat bands inside a plain red border. Never: heavy shadows, impasto, photographic realism, saturated digital colour.",
       "when": "Love, waiting and monsoon songs; tender and longing; sage and cream grounds.",
       "colours": [
         "#6F9C6A",
@@ -7143,7 +7143,7 @@
         "ru": "Мадхубани"
       },
       "family": "india",
-      "description": "STYLE: Madhubani Mithila folk painting on handmade paper: double black outlines filled with fine parallel hatching and dotted patterns, every gap packed with ornament, stylised profile figures with large eyes, natural pigments of turmeric yellow, red, indigo and green, flat colour without shading, a slightly uneven hand-drawn line, patterned border, rough paper tooth. Avoid smooth gradients, 3D shading, photographic realism or empty plain areas.",
+      "description": "STYLE: Madhubani Mithila folk painting. Medium: natural pigment and pen on handmade paper. Line: double black outlines filled with fine parallel hatching. Shading: none: flat colour and pattern only. Palette: turmeric yellow, red, indigo and green with black. Light: flat, no shadows. Texture: slightly uneven hand-drawn line, rough paper tooth. Figures: stylised profile figures with one large frontal eye, pointed noses, patterned clothes. Space: no depth, every gap packed with leaves, dots and fish inside a patterned border. Never: smooth gradients, 3D shading, photographic realism, empty plain areas.",
       "when": "Festive, family, fertility and folk songs; mustard and paper grounds.",
       "colours": [
         "#E2A31B",
@@ -7166,7 +7166,7 @@
         "ru": "Каламкари"
       },
       "family": "india",
-      "description": "STYLE: Kalamkari hand-painted textile on cotton cloth: slightly irregular pen-drawn black outlines made with a bamboo kalam, natural dyes of madder red, indigo and myrobalan yellow bleeding gently into the cloth, dense floral ornament, visible woven cotton texture, mordant-dyed matte colour, flat even light. Avoid smooth digital gradients, glossy surfaces, western shading or crisp vector lines.",
+      "description": "STYLE: Kalamkari hand-painted textile. Medium: bamboo pen and natural dye on cotton cloth. Line: slightly irregular pen-drawn black outlines. Shading: flat dye, a second pass for the darker parts. Palette: madder red, indigo and myrobalan yellow on unbleached cloth. Light: flat and even. Texture: woven cotton visible, dye bleeding gently past the line. Figures: graceful figures in three-quarter or profile view, large eyes, dense jewellery and folds. Space: flat, filled with flowering vines, borders above and below. Never: digital gradients, glossy surfaces, western shading, crisp vector lines.",
       "when": "Epic, storytelling and earthy songs; kraft and cream grounds.",
       "colours": [
         "#8E2B1E",
@@ -7188,7 +7188,7 @@
         "ru": "Гонд"
       },
       "family": "india",
-      "description": "STYLE: Gond tribal painting in poster colour on handmade paper: bold flat silhouettes filled with dense patterns of dots, dashes and fine parallel lines, rhythmic hand-drawn marks, vivid saturated red, yellow, blue and green against a plain ground, a matte surface with slight paper tooth, flat shadowless light. Avoid gradients, 3D shading, photographic realism or sleek vector precision.",
+      "description": "STYLE: Gond tribal painting. Medium: poster colour on handmade paper. Line: bold silhouettes edged by a thin dark line. Shading: none: dense dots, dashes and fine parallel lines give each form its tone. Palette: vivid red, yellow, blue and green on a plain ground. Light: flat and even, no shadows. Texture: matte paint with slight paper tooth, marks rhythmic but hand-made. Figures: animals and trees grown into each other, people simple and small, one round eye. Space: one plane, a large central form on an empty single-colour ground. Never: gradients, 3D shading, photographic realism, sleek vector precision.",
       "when": "Songs of nature, animals, the forest and the soul of things; paper and terracotta grounds.",
       "colours": [
         "#E07A1F",
@@ -7211,7 +7211,7 @@
         "ru": "Паттачитра"
       },
       "family": "india",
-      "description": "STYLE: Pattachitra scroll painting from Odisha on treated cloth: crisp brush outlines in black, large almond-shaped eyes, flat colour fields of red, yellow and white on black, mineral and lamp-black pigments, elaborate floral borders, a lacquered gum finish with fine crackle, stiffened cloth texture, flat even light. Avoid soft digital gradients, western shading, photographic realism or thin sketchy lines.",
+      "description": "STYLE: Pattachitra scroll painting from Odisha. Medium: mineral and lamp-black pigment on treated cloth. Line: crisp black brush outlines, fine and firm. Shading: flat colour with white and black line ornament. Palette: red, yellow and white on black or red. Light: flat and even. Texture: lacquered gum finish with fine crackle, stiffened cloth. Figures: profile faces with long almond eyes and sharp chins, full rounded bodies, tall crowns. Space: flat rows and panels inside elaborate floral borders. Never: digital gradients, western shading, photographic realism, thin sketchy lines.",
       "when": "Myth, legend and dance songs; ink and oxblood grounds.",
       "colours": [
         "#C8352E",
@@ -7234,7 +7234,7 @@
         "ru": "Танджор"
       },
       "family": "india",
-      "description": "STYLE: Tanjore Thanjavur painting on a wooden panel: rich flat opaque colour, raised gesso relief covered in gold foil, embedded glass gems and cut stones glinting, deep red and green with gold highlights, an arched ornamental niche, the look of a dark wooden frame, warm glowing reflective light. Avoid matte flat finish, thin watercolour washes, digital gradients or photographic realism.",
+      "description": "STYLE: Tanjore Thanjavur painting. Medium: opaque colour, gesso relief and gold foil on a wooden panel. Line: firm dark outlines around rounded forms. Shading: soft darkening at the edges of the skin, all else flat. Palette: deep red and green with gold. Light: warm reflective glow of the foil. Texture: raised gold relief, embedded glass gems and cut stones glinting. Figures: plump, frontal and serene, wide eyes, heavy jewellery. Space: the figure large in an arched ornamental niche, dark wooden frame look. Never: matte flat finish, thin watercolour washes, digital gradients, photographic realism.",
       "when": "Solemn, ceremonial or grand songs; one central figure; oxblood and ink grounds.",
       "colours": [
         "#9B1B30",
@@ -7257,7 +7257,7 @@
         "ru": "Болливуд-афиша"
       },
       "family": "india",
-      "description": "STYLE: hand-painted 1970s Bollywood film poster in bold opaque gouache and oil on board: huge emotional painted faces beside small action vignettes, hot pink, orange, turquoise and yellow, dramatic painted rim light, airbrushed glow, rough brushy edges, slight offset print wear and paper creases. Avoid photographic collage, clean digital gradients, 3D rendering or a muted palette.",
+      "description": "STYLE: hand-painted 1970s Bollywood film poster. Medium: opaque gouache and oil on board. Line: rough brushy edges, no ink outline. Shading: broad painted modelling with coloured shadows. Palette: hot pink, orange, turquoise and yellow. Light: dramatic painted rim light and airbrushed glow. Texture: visible strokes, offset print wear, paper creases. Figures: huge emotional faces with glistening eyes beside small figures in action. Space: a montage of scales, flames, skies and city melting into each other. Never: photographic collage, clean digital gradients, 3D rendering, a muted palette.",
       "when": "Melodrama, passion and over-the-top songs; a love triangle or a revenge; mustard and acid grounds.",
       "colours": [
         "#E5397E",
@@ -7280,7 +7280,7 @@
         "ru": "Трак-арт"
       },
       "family": "india",
-      "description": "STYLE: South Asian truck art: hand-painted glossy enamel on steel panels, ornate patterns of peacocks, eyes, flowers and miniature landscapes, blazing saturated red, yellow, green and turquoise, thick confident sign-painter brushwork, reflective mirror and chrome trims, scalloped borders, chains and tassels, hard specular highlights, joyful excess. Avoid matte paper textures, minimalist design, digital vector fills or a muted palette.",
+      "description": "STYLE: South Asian truck art. Medium: glossy enamel hand-painted on steel panels. Line: thick confident sign-painter strokes, white highlights along each contour. Shading: flat colour with one stroke of light and one of dark. Palette: blazing red, yellow, green and turquoise. Light: hard specular highlights from the enamel and mirror trims. Texture: glossy paint, rivets, chrome, slight chips. Figures: cheerful simplified faces, large painted eyes, peacocks and lions. Space: flat panels within scalloped borders, miniature landscapes, chains and tassels at the edges. Never: matte paper, minimalism, vector fills, a muted palette.",
       "when": "Road, celebration, luck and loud joyful songs; signal red and mustard grounds.",
       "colours": [
         "#E23B2E",
@@ -7304,7 +7304,7 @@
         "ru": "Персидская миниатюра"
       },
       "family": "orient",
-      "description": "STYLE: Safavid Persian manuscript miniature in opaque watercolour and gouache on burnished, lightly sized paper: hair-fine brush contours, flat jewel-bright colour fields, tilted tiered space with no cast shadows, gold leaf and gold-dust skies, intricate tilework and floral patterning, illuminated margin panels, a smooth polished surface with faint pigment crackle. Palette of lapis blue, turquoise, vermilion and burnished gold. Avoid linear perspective, soft digital gradients, airbrushed glow or photographic lighting.",
+      "description": "STYLE: Safavid Persian manuscript miniature. Medium: opaque watercolour, gouache and gold on burnished sized paper. Line: hair-fine brush contours of even strength. Shading: flat jewel colour with minute patterning instead of shade. Palette: lapis blue, turquoise, vermilion and burnished gold. Light: even, no cast shadows, gold skies. Texture: smooth polished paper, faint pigment crackle. Figures: small slender figures, round moon faces, tilted heads, turbans and robes in full pattern. Space: tilted tiered space, distant things higher and not smaller, illuminated margins. Never: linear perspective, digital gradients, airbrushed glow, photographic lighting.",
       "when": "Fairy tales, poems of love and longing, wise old stories; cream and midnight grounds.",
       "colours": [
         "#1F3F8F",
@@ -7326,7 +7326,7 @@
         "ru": "Тысяча и одна ночь"
       },
       "family": "orient",
-      "description": "STYLE: golden-age gift-book watercolour and gouache illustration on cream paper: delicate pen contours washed with translucent glazes, soft glowing lamplight bleeding into deep night skies, rich jewel colour, fine gold highlights, intricately patterned textiles drawn stroke by stroke, a faint tipped-in colour-plate printing grain. Palette of ultramarine, violet, emerald, ruby red and gold. Avoid glossy 3D rendering, harsh digital lighting, comic-book inking or flat vector shapes.",
+      "description": "STYLE: golden-age gift-book illustration of eastern tales. Medium: watercolour and gouache with pen on cream paper. Line: delicate pen contours, broken where the light falls. Shading: translucent glazes laid over one another. Palette: ultramarine, violet, emerald, ruby red and gold. Light: soft lamplight bleeding into a deep night sky. Texture: fine colour-plate grain, paper tooth, small gold highlights. Figures: slender, expressive and romantic, textiles drawn stroke by stroke. Space: layered terraces and arches receding into dusk, detail thinning with distance. Never: 3D rendering, harsh digital lighting, comic-book inking, flat vector shapes.",
       "when": "Magic, wishes, treasure and night-time tales; midnight and ink grounds.",
       "colours": [
         "#1B2457",
@@ -7348,7 +7348,7 @@
         "ru": "Османская миниатюра"
       },
       "family": "orient",
-      "description": "STYLE: sixteenth-century Ottoman court miniature in opaque gouache and gold on burnished paper: flat, bright, unshaded colour fields, firm fine ink outlines in gold and black, map-like tilted space with figures stacked in clear rows, stylized little trees, plain coloured grounds with no cast shadow, a smooth polished surface with faint pigment crackle. Palette of vermilion, cobalt, emerald, saffron and gold. Avoid linear perspective, soft gradients, volumetric shading or photographic lighting.",
+      "description": "STYLE: sixteenth-century Ottoman court miniature. Medium: opaque gouache and gold on burnished paper. Line: firm fine outlines in black and gold. Shading: none: bright unshaded colour fields. Palette: vermilion, cobalt, emerald, saffron and gold. Light: even, no cast shadow. Texture: smooth polished surface, faint pigment crackle. Figures: upright figures in clear rows, plain faces, tall turbans, robes as large flat shapes. Space: map-like tilted space, plain coloured hills, stylised little trees. Never: linear perspective, soft gradients, volumetric shading, photographic lighting.",
       "when": "Songs about crowds, journeys, sieges and festivities; a story of many people; cream grounds.",
       "colours": [
         "#C8352E",
@@ -7370,7 +7370,7 @@
         "ru": "Изник"
       },
       "family": "orient",
-      "description": "STYLE: Iznik fritware tile painting, underglaze pigment on a brilliant white slip beneath a clear glossy glaze: confident hand-brushed outlines, flat fields of colour, tomato red slightly raised in relief, fine black contour lines, slight pooling and pinholes in the glaze, hairline crazing across fired tiles, rhythmic mirrored scrolling repeats. Palette of cobalt blue, turquoise, tomato red and emerald green. Avoid digital gradients, photographic shadows, metallic foil effects or smooth vector perfection.",
+      "description": "STYLE: Iznik fritware tile painting. Medium: underglaze pigment on a brilliant white slip under clear glaze. Line: fine black contours, confidently brushed. Shading: flat colour, a paler wash at the most. Palette: cobalt blue, turquoise, tomato red and emerald green on white. Light: even, with a clean gloss on the glaze. Texture: tomato red slightly raised, pinholes, pooled glaze, hairline crazing. Figures: any figure or animal reduced to an outlined flat motif among tulips and saz leaves. Space: flat mirrored repeats running over square tile joints. Never: digital gradients, photographic shadows, metallic foil, smooth vector perfection.",
       "when": "Bright, spring, garden and love songs; paper and cobalt grounds.",
       "colours": [
         "#1F3F8F",
@@ -7393,7 +7393,7 @@
         "ru": "Мавританский орнамент"
       },
       "family": "orient",
-      "description": "STYLE: Moorish zellige mosaic and carved stucco, hand-chipped glazed ceramic tiles set into interlocking star lattices: crisp hairline grout joints, slight irregularity in every cut piece, glossy enamel glaze catching soft courtyard light, shallow carved plaster relief with honeycomb shadow, mirrored geometric repeats. Palette of emerald, cobalt, ochre, terracotta and white. Avoid digital gradients, photoreal 3D rendering, perfect vector tessellation or painterly brushwork.",
+      "description": "STYLE: Moorish zellige mosaic and carved stucco. Medium: hand-chipped glazed tiles set in plaster. Line: crisp hairline grout joints. Shading: none in the tiles, shallow honeycomb shadow in the stucco. Palette: emerald, cobalt, ochre, terracotta and white. Light: soft courtyard light slanting over the glaze. Texture: glossy uneven enamel, small chips, dry carved plaster. Figures: subjects translated into flat tile shapes with stepped contours, only the largest features kept. Space: interlocking star lattices in mirrored repeats, no depth. Never: digital gradients, photoreal 3D rendering, perfect vector tessellation, painterly brushwork.",
       "when": "Songs of palaces, gardens, the geometry of fate, quiet splendour; terracotta and cream grounds.",
       "colours": [
         "#1E7F5A",
@@ -7416,7 +7416,7 @@
         "ru": "Персидский ковёр"
       },
       "family": "orient",
-      "description": "STYLE: hand-knotted Persian wool carpet seen as woven textile: every shape built from tiny visible knots in a soft pile, stepped, slightly serrated edges to curves, wool with a gentle sheen and abrash colour variation, flat dense ornament with no shadows, worn fringe and selvedge at the borders. Palette of madder red, indigo and ivory with saffron. Avoid smooth painted fills, photographic depth of field, digital gradients or glossy vector shapes.",
+      "description": "STYLE: hand-knotted Persian carpet. Medium: dyed wool knots in a short soft pile. Line: stepped, slightly serrated edges, one row of dark knots as outline. Shading: flat colour, no shade. Palette: madder red, indigo and ivory with saffron. Light: even, with a gentle sheen on the wool. Texture: visible knots, abrash bands of uneven dye, worn fringe and selvedge. Figures: people and animals as small stiff woven silhouettes repeated through the field. Space: flat, symmetrical about the centre, medallion and nested borders. Never: smooth painted fills, depth of field, digital gradients, glossy vector shapes.",
       "when": "Songs of home, heritage and patterns that repeat; oxblood and cream grounds.",
       "colours": [
         "#8E1B22",
@@ -7439,7 +7439,7 @@
         "ru": "Сюзане"
       },
       "family": "orient",
-      "description": "STYLE: Central Asian suzani needlework, silk thread in couched and chain stitch on unbleached handwoven cotton: visible stitch direction and thread sheen, puckered fabric between dense embroidered shapes, slightly irregular hand-drawn contours, flat colour with no shading, the natural warm cream of raw cotton left showing. Palette of crimson, plum, saffron and leaf green. Avoid smooth digital fills, printed-fabric patterns, photographic lighting or glossy vector shapes.",
+      "description": "STYLE: Central Asian suzani needlework. Medium: silk thread on unbleached handwoven cotton. Line: hand-drawn contours in chain stitch, slightly irregular. Shading: none: stitch direction alone turns the form. Palette: crimson, plum, saffron and leaf green on warm cream. Light: soft daylight with a silk sheen. Texture: couched and chain stitch, puckered cloth between dense shapes. Figures: reduced to round medallions, pomegranates and leaves, any figure a flat stitched shape. Space: flat, big roundels ringed by vines, raw cotton left showing. Never: smooth digital fills, printed fabric, photographic lighting, glossy vector shapes.",
       "when": "Warm, folk, wedding and dowry songs; Silk Road tales; cream and kraft grounds.",
       "colours": [
         "#A3202E",
@@ -7462,7 +7462,7 @@
         "ru": "Каджарский портрет"
       },
       "family": "orient",
-      "description": "STYLE: nineteenth-century Qajar court oil painting on canvas: thin, smooth, enamel-like paint layers, dark delicate contours, flat decorative backgrounds with almost no cast shadow, minutely rendered brocade, jewels and pearls, slightly naive stiff modelling, a warm varnish with fine craquelure. Palette of deep madder red, black, gold and cream flesh tones. Avoid photoreal skin rendering, dramatic chiaroscuro, loose impasto brushwork or digital airbrush gloss.",
+      "description": "STYLE: nineteenth-century Qajar court portrait. Medium: thin enamel-like oil on canvas. Line: dark delicate contours. Shading: smooth, slightly stiff modelling in the face, flat elsewhere. Palette: deep madder red, black, gold and cream flesh. Light: even frontal light, almost no cast shadow. Texture: warm varnish with fine craquelure. Figures: joined eyebrows, large dark eyes, narrow waist, formal frontal pose, brocade and pearls rendered minutely. Space: a shallow niche or window with a flat decorative ground. Never: photoreal skin, dramatic chiaroscuro, loose impasto, digital airbrush gloss.",
       "when": "Love, beauty, vanity and portrait songs; oxblood and ink grounds.",
       "colours": [
         "#7A1220",
@@ -7485,7 +7485,7 @@
         "ru": "Сказка Билибина"
       },
       "family": "folk",
-      "description": "STYLE: Russian fairy-tale book illustration in ink and watercolour on cream paper: firm, even black pen contours, flat transparent watercolour fills with no cast shadows, dense folk-ornament borders, carved wood and birch bark patterns, stylized clouds and trees drawn as decorative shapes, a slight tipped-in lithograph grain. Palette of vermilion, cobalt, forest green and ochre. Avoid soft airbrush shading, photoreal depth, 3D rendering or thick digital painterly gradients.",
+      "description": "STYLE: Russian fairy-tale book illustration. Medium: ink and watercolour on cream paper. Line: firm even black pen contours, like leaded glass. Shading: flat transparent fills, darker tone as a second flat shape. Palette: vermilion, cobalt, forest green and ochre. Light: even, no cast shadows. Texture: slight lithograph grain, paper tooth. Figures: sturdy folk types in embroidered costume, clear profiles, expressive hands. Space: layered like stage flats, stylised clouds and trees, a dense ornament border. Never: airbrush shading, photoreal depth, 3D rendering, thick painterly gradients.",
       "when": "Russian fairy tales, epics and folk-story songs; cream and paper grounds.",
       "colours": [
         "#B3202E",
@@ -7508,7 +7508,7 @@
         "ru": "Хохлома"
       },
       "family": "folk",
-      "description": "STYLE: Russian Khokhloma painting on turned wood, silvery tin powder rubbed in and fired under amber oil varnish to give the look of gold: swift, confident brush strokes with tapering curls, thick and thin lines, flat fields of scarlet and black, a deep glossy lacquer surface with warm metallic gleam and tiny pooled highlights. Palette of cinnabar red, lamp black and warm gold. Avoid cool silver tones, digital gradients, flat matte fills or photoreal shadow.",
+      "description": "STYLE: Russian Khokhloma painting. Medium: oil on tinned wood fired under amber varnish. Line: swift tapering strokes, thick and thin, no separate outline. Shading: none: single strokes and flat fields. Palette: cinnabar red, lamp black and warm gold. Light: warm gleam from under the lacquer. Texture: deep glossy lacquer with tiny pooled highlights. Figures: birds, berries and leaves of a few strokes, any figure a flat gold silhouette. Space: flat curling branches spreading over a round turned form. Never: cool silver tones, digital gradients, matte fills, photoreal shadow.",
       "when": "Folk, feast and bright songs with a dark heart; ink and oxblood grounds.",
       "colours": [
         "#121114",
@@ -7531,7 +7531,7 @@
         "ru": "Гжель"
       },
       "family": "folk",
-      "description": "STYLE: Russian Gzhel underglaze porcelain painting: cobalt oxide brushed onto white clay and fired beneath a clear glaze, each single brush stroke loaded so it shades from deep ink-blue at the belly to pale sky-blue at the tip, a milky glossy porcelain surface with faint pooling in the glaze, fine hairline outlines. Palette strictly cobalt blue on white. Avoid added colours, digital gradients, outline-and-fill vector shapes or photoreal shadow.",
+      "description": "STYLE: Russian Gzhel underglaze porcelain painting. Medium: cobalt oxide brushed on white clay under clear glaze. Line: fine hairline outlines and veins over broad strokes. Shading: each loaded stroke shades from deep ink-blue to pale sky-blue. Palette: cobalt blue on white only. Light: soft gloss of the glaze. Texture: milky glaze with faint pooling. Figures: round-faced simple figures, birds and roses built from pressed strokes. Space: white ground left open, the motif centred within a small border. Never: added colours, digital gradients, outline-and-fill vector shapes, photoreal shadow.",
       "when": "Cold, clear, winter or tender songs; paper grounds.",
       "colours": [
         "#1E3FA0",
@@ -7553,7 +7553,7 @@
         "ru": "Петриковская роспись"
       },
       "family": "folk",
-      "description": "STYLE: Ukrainian Petrykivka decorative painting in tempera and gouache on a flat ground: each petal and leaf laid with a single pressed and curling brush stroke from a soft cat-hair brush, fingertip dots for berries, rhythmic repeating forms, saturated opaque colour with slight stroke ridges, a matte surface lightly finished with varnish. Palette of vivid red, orange, yellow and green against white or black. Avoid fine pen outlines, airbrush shading, photoreal depth or digital gradients.",
+      "description": "STYLE: Ukrainian Petrykivka decorative painting. Medium: tempera and gouache with a soft cat-hair brush. Line: no outlines, each petal ends in a tapered stroke. Shading: two colours loaded on one brush, blending inside the stroke. Palette: vivid red, orange, yellow and green on white or black. Light: flat, no shadows. Texture: slight stroke ridges, light varnish, fingertip dots. Figures: birds and flowers in rhythmic repeating strokes, figures naive and few. Space: a growing bouquet or branch on a flat ground. Never: fine pen outlines, airbrush shading, photoreal depth, digital gradients.",
       "when": "Spring, love and gardens; joyful folk songs; paper and ink grounds.",
       "colours": [
         "#D7262E",
@@ -7576,7 +7576,7 @@
         "ru": "Польская вырезанка"
       },
       "family": "folk",
-      "description": "STYLE: Polish Lowicz wycinanki paper-cut: layered sheets of coloured paper cut with sheep shears, folded so forms mirror exactly, shapes glued colour stacked on colour over a contrasting sheet, crisp scissor edges with tiny nicks, matte paper tooth and soft fibre texture, no outlines and no shading. Palette of bright magenta, green, orange, blue and yellow. Avoid brush painting, drop shadows, glossy digital vector fills or photographic lighting.",
+      "description": "STYLE: Polish Lowicz wycinanki paper-cut. Medium: sheets of coloured paper cut with sheep shears and glued in layers. Line: crisp scissor edges with tiny nicks. Shading: none: colour stacked on colour. Palette: bright magenta, green, orange, blue and yellow. Light: flat and even. Texture: matte paper tooth, soft fibres. Figures: roosters, people and flowers as simple mirrored silhouettes with layered details. Space: flat, folded symmetry on a contrasting sheet. Never: brush painting, drop shadows, glossy vector fills, photographic lighting.",
       "when": "Folk-dance, village and celebration songs; ink and paper grounds.",
       "colours": [
         "#D7262E",
@@ -7598,7 +7598,7 @@
         "ru": "Скандинавская резьба"
       },
       "family": "folk",
-      "description": "STYLE: Viking-age Urnes and Ringerike ornament carved in weathered oak and runestone: shallow chiselled grooves, long ribbon-like curves of interlaced beasts and serpents tapering to thin tendrils, worn edges and cracks, faded red and black pigment left in the grooves, wood grain and lichen-grey stone texture, flat raking light on the carved relief. Palette of faded red, soot black, iron grey and amber. Avoid polished metal 3D rendering, fantasy-game gloss, digital gradients or painterly brushwork.",
+      "description": "STYLE: Viking-age Urnes and Ringerike carving. Medium: shallow relief in weathered oak and runestone. Line: long ribbon-like chiselled grooves that taper into tendrils. Shading: by the depth of the cut. Palette: faded red, soot black, iron grey and amber. Light: flat raking light across the relief. Texture: wood grain, cracks, lichen-grey stone, pigment left in the grooves. Figures: slender interlaced beasts with almond eyes, people as small stiff profiles. Space: one flat plane filled by looping interlace inside a carved band. Never: polished metal rendering, fantasy-game gloss, digital gradients, painterly brushwork.",
       "when": "Saga, war, sea and northern songs; concrete and kraft grounds.",
       "colours": [
         "#4A3B2C",
@@ -7621,7 +7621,7 @@
         "ru": "Кельтская книжность"
       },
       "family": "folk",
-      "description": "STYLE: Insular Celtic manuscript illumination in pigment and ink on calfskin vellum: even hair-fine ruled and compass-drawn lines, endless knotwork, spirals and interlaced beasts filled with flat opaque colour, slight fold and pore texture of the vellum, tiny red-lead dot outlines, a faint warm patina with rubbed edges. Palette of verdigris, orpiment yellow, lapis blue and red lead. Avoid gradient shading, glossy digital metallics, photoreal depth or loose painterly brushwork.",
+      "description": "STYLE: Insular Celtic manuscript illumination. Medium: pigment and ink on calfskin vellum. Line: hair-fine ruled and compass-drawn lines, tiny red-lead dots around them. Shading: none: flat opaque colour in each compartment. Palette: verdigris, orpiment yellow, lapis blue and red lead. Light: even, no cast shadows. Texture: fold and pore texture of the vellum, rubbed edges, warm patina. Figures: frontal, symmetrical and mask-like, hair and robes turned into ribbons. Space: flat carpet of knotwork, spirals and interlaced beasts in framed panels. Never: gradient shading, digital metallics, photoreal depth, loose brushwork.",
       "when": "Mystic, pagan, sea-crossing and old-island songs; cream grounds.",
       "colours": [
         "#2E7D6B",
@@ -7644,7 +7644,7 @@
         "ru": "Азулежу"
       },
       "family": "folk",
-      "description": "STYLE: Portuguese azulejo tin-glazed ceramic tile panel painted in cobalt oxide on glossy white: soft hand-brushed blue washes with darker fine contours, a grid of square tiles with slightly uneven joints, baroque scroll and shell frames, softly crackled glaze, chipped corners and gentle wear on the surface. Palette strictly cobalt blue on white glaze. Avoid added colours, digital gradients, photoreal lighting or smooth vector perfection.",
+      "description": "STYLE: Portuguese azulejo tile panel. Medium: cobalt oxide on glossy white tin glaze. Line: darker fine contours over the wash. Shading: soft hand-brushed blue washes in three or four depths. Palette: cobalt blue on white only. Light: soft even daylight with a glaze sheen. Texture: crackled glaze, chipped corners, uneven tile joints. Figures: lively baroque figures sketched with the brush, faces simple. Space: a clear scene with pale distance inside scroll and shell frames, cut by the tile grid. Never: added colours, digital gradients, photoreal lighting, smooth vector perfection.",
       "when": "Sea, city, saudade and memory songs; cobalt and paper grounds.",
       "colours": [
         "#1F4FA0",
@@ -7666,7 +7666,7 @@
         "ru": "Вышивка отоми"
       },
       "family": "folk",
-      "description": "STYLE: Mexican Tenango (Otomi) embroidery in dense satin stitch and fine outline stitch on white cotton: flat silhouettes of animals, flowers and fantastic creatures filled with visible thread direction and sheen, naive hand-drawn shapes mirrored loosely, slight puckering of the cloth, no shading, one to three vivid thread colours. Palette of magenta, turquoise and orange. Avoid painted brushwork, printed-fabric patterns, glossy digital gradients or photographic depth.",
+      "description": "STYLE: Mexican Tenango (Otomi) embroidery. Medium: dense satin stitch on white cotton. Line: fine outline stitch around each silhouette. Shading: none: the direction of the thread fills the form. Palette: magenta, turquoise and orange, one to three colours at a time. Light: flat daylight with a thread sheen. Texture: visible stitches, slight puckering of the cloth. Figures: fantastic animals, birds and small people in naive flat profile. Space: motifs scattered evenly and loosely mirrored on bare white cloth. Never: painted brushwork, printed fabric, digital gradients, photographic depth.",
       "when": "Joyful, animal, fertile and folk songs; paper grounds.",
       "colours": [
         "#D6246E",
@@ -7689,7 +7689,7 @@
         "ru": "Калавера"
       },
       "family": "folk",
-      "description": "STYLE: Mexican broadside relief print on cheap newsprint: bold, wiry black lines cut in metal or etched plate, cross-hatched and stippled shading, slightly uneven ink coverage, paper fibre and foxing, visible plate edge pressure, flat hand-applied marigold orange and magenta tints misregistered over the black linework. Avoid smooth digital inking, soft airbrush gradients, glossy 3D rendering or full-colour photographic painting.",
+      "description": "STYLE: Mexican calavera broadside print. Medium: relief cut or etched metal plate on cheap newsprint. Line: bold wiry black lines. Shading: cross-hatching and stippling, solid blacks. Palette: black with flat marigold orange and magenta tints. Light: plain front light, no soft shadow. Texture: uneven ink, plate-edge pressure, paper fibre and foxing, tint off register. Figures: lively skeletons in everyday dress and hats, grinning, gesturing, slightly comic. Space: shallow stage, figures crowded to the front on bare paper. Never: digital inking, airbrush gradients, 3D rendering, full-colour painting.",
       "when": "Songs that laugh at death, carnival and satire; paper and mustard grounds.",
       "colours": [
         "#121114",
@@ -7712,7 +7712,7 @@
         "ru": "Алебрихе"
       },
       "family": "folk",
-      "description": "STYLE: Oaxacan alebrije folk sculpture, carved copal wood painted in acrylic and enamel: tiny precise dots, stripes, zigzags and flame patterns laid with fine brushes over smooth coloured fields, glossy lacquered finish with specular highlights, visible knife-cut facets under the paint, wildly dense surface ornament. Palette of neon pink, lime, turquoise, orange and violet. Avoid muted naturalistic colour, photoreal fur or skin, plastic CGI sheen or soft airbrushed gradients.",
+      "description": "STYLE: Oaxacan alebrije folk sculpture. Medium: carved copal wood painted in acrylic and enamel. Line: tiny precise dots, stripes and zigzags instead of contours. Shading: the carved volume itself, pattern wrapped around it. Palette: neon pink, lime, turquoise, orange and violet. Light: clear soft studio light with specular highlights. Texture: glossy lacquer over knife-cut facets. Figures: fantastic hybrid creatures, long necks, wings and horns, alert painted eyes. Space: a single object standing free on a plain ground. Never: muted natural colour, photoreal fur or skin, plastic CGI sheen, airbrushed gradients.",
       "when": "Dream, spirit-guide and wild-imagination songs; ink and midnight grounds.",
       "colours": [
         "#FF2E8A",
@@ -7735,7 +7735,7 @@
         "ru": "Ндебеле"
       },
       "family": "folk",
-      "description": "STYLE: South African Ndebele house painting in matte acrylic and gouache on plastered walls: thick even black outlines laid by hand with a slightly wobbling edge, flat saturated fields of colour with no shading, stepped shapes, chevrons and strict geometric repeats, a chalky whitewashed ground with fine plaster texture. Palette of cobalt blue, red, yellow and green. Avoid gradients, soft shadows, perfect ruler-straight vector lines or photoreal depth.",
+      "description": "STYLE: South African Ndebele house painting. Medium: matte acrylic and gouache on plastered wall. Line: thick even black outlines with a slightly wobbling edge. Shading: none: flat colour only. Palette: cobalt blue, red, yellow and green on whitewash. Light: flat bright daylight. Texture: chalky ground, fine plaster texture. Figures: everything translated into stepped shapes, chevrons and triangles, people as geometric silhouettes. Space: flat, strictly symmetrical panels, no depth. Never: gradients, soft shadows, perfect vector lines, photoreal depth.",
       "when": "Bright, proud and rhythmic songs; home, ancestry, identity; paper grounds.",
       "colours": [
         "#121114",
@@ -7758,7 +7758,7 @@
         "ru": "Тингатинга"
       },
       "family": "folk",
-      "description": "STYLE: Tanzanian Tingatinga painting in glossy bicycle enamel on square masonite board: thick flat saturated paint, exaggerated naive animal shapes with big round eyes, dense decorative dots and stripes laid with a small brush, one solid colour for the ground, small brush wobble and enamel ridges, slightly glossy chipped surface. Palette of acid yellow, turquoise, scarlet and mustard. Avoid soft shading, photoreal fur, airbrush gradients or fine pen outlining.",
+      "description": "STYLE: Tanzanian Tingatinga painting. Medium: glossy bicycle enamel on masonite board. Line: shapes edged with a thin brushed line of another colour. Shading: flat paint with rows of dots and stripes for form. Palette: acid yellow, turquoise, scarlet and mustard. Light: flat, no shadows. Texture: enamel ridges, brush wobble, slightly chipped gloss. Figures: naive animals with long bodies and big round eyes, people simple and cheerful. Space: one solid colour for the ground, a branch or a strip of grass, the subject filling the square. Never: soft shading, photoreal fur, airbrush gradients, fine pen outlining.",
       "when": "Animal, children's and joyful songs; acid and mustard grounds.",
       "colours": [
         "#F2C21B",
@@ -7781,7 +7781,7 @@
         "ru": "Минхва"
       },
       "family": "folk",
-      "description": "STYLE: Korean minhwa folk painting in mineral pigments and ink on aged mulberry paper (hanji): loose confident brush outlines, soft flat earthy colour washes with uneven density, humorous naive drawing, deliberately odd flattened perspective, visible paper fibres, a warm yellowed patina and slight foxing. Palette of ochre, celadon green, faded indigo, rust red and ink black. Avoid photoreal depth, heavy shading, digital gradients or crisp vector outlines.",
+      "description": "STYLE: Korean minhwa folk painting. Medium: mineral pigment and ink on aged mulberry paper. Line: loose confident brush outlines. Shading: soft flat washes of uneven density. Palette: ochre, celadon green, faded indigo, rust red and ink black. Light: flat and even, no cast shadows. Texture: paper fibres, yellowed patina, slight foxing. Figures: humorous and naive, tigers with goggling eyes, stiff friendly people. Space: deliberately odd flattened perspective, pine, rocks and clouds stacked around. Never: photoreal depth, heavy shading, digital gradients, crisp vector outlines.",
       "when": "Humorous, lucky and folk songs; wishes, protection, play; cream grounds.",
       "colours": [
         "#D9822B",
@@ -7803,7 +7803,7 @@
         "ru": "Ваянг"
       },
       "family": "folk",
-      "description": "STYLE: Javanese wayang kulit shadow puppet in perforated and chiselled buffalo hide: elongated stylized figures with filigree openwork cut with fine tools, thin applied gold leaf and red and black pigment, lit from behind so the screen glows and cut holes throw tiny speckled light, hide grain and translucent amber edges. Palette of gold, deep red, black and warm lamp amber. Avoid 3D volumetric shading, naturalistic anatomy, digital gradients or frontal photographic lighting.",
+      "description": "STYLE: Javanese wayang kulit shadow puppet. Medium: perforated and chiselled buffalo hide with gold leaf and pigment. Line: filigree openwork edges. Shading: none: light through the holes draws the detail. Palette: gold, deep red, black and warm lamp amber. Light: lit from behind, the screen glowing, cut holes throwing tiny specks of light. Texture: hide grain and translucent amber edges. Figures: elongated profiles, long thin jointed arms, bowed heads, slit eyes. Space: one plane against a glowing cloth, a tree-of-life shape at the side at most. Never: volumetric 3D shading, naturalistic anatomy, digital gradients, frontal light.",
       "when": "Epic, myth and night-tale songs; ink and midnight grounds.",
       "colours": [
         "#D4A537",
@@ -7826,7 +7826,7 @@
         "ru": "Тайская золотая роспись"
       },
       "family": "folk",
-      "description": "STYLE: Thai lai thai gold-and-lacquer mural painting: delicate flowing patterns laid in gold leaf and fine gold line on a dark lacquered ground, pigment applied flat with hair-fine contours, curling flame and vine forms, a slightly rubbed gleaming surface with tiny cracks, soft lamp-glow on the gold. Palette of gold leaf, deep cinnabar red and lacquer black. Avoid photoreal modelling, cast shadows, plastic metallic CGI or soft airbrushed gradients.",
+      "description": "STYLE: Thai lai thai gold-and-lacquer painting. Medium: gold leaf and fine gold line on dark lacquer. Line: hair-fine contours, curling and pointed. Shading: flat pigment and gold, no modelling. Palette: gold, deep cinnabar red and lacquer black. Light: soft lamp-glow on the gold. Texture: rubbed gleaming surface with tiny cracks. Figures: celestial dancers with tapering fingers, serene faces and tall spired crowns. Space: flat, every gap filled by flame and vine scrolls. Never: photoreal modelling, cast shadows, metallic CGI, airbrushed gradients.",
       "when": "Epic, ceremonial and dreamlike songs; oxblood and ink grounds.",
       "colours": [
         "#8E1B22",
@@ -7849,7 +7849,7 @@
         "ru": "Египетская роспись"
       },
       "family": "ancient",
-      "description": "STYLE: Ancient Egyptian tomb wall painting in tempera and gum-bound mineral pigments on fine gypsum plaster over limestone: flat unshaded colour fields, firm fine black contour lines, strict profile-and-frontal drawing flattened into stacked horizontal registers, fine cracks, flaking plaster and faded patches, a warm dry matte surface. Palette of Egyptian blue, ochre, malachite green, red earth and carbon black. Avoid perspective depth, soft gradients, glossy digital sheen or photoreal lighting.",
+      "description": "STYLE: Ancient Egyptian tomb wall painting. Medium: gum-bound mineral pigment on gypsum plaster. Line: firm fine black or red contour lines. Shading: none: flat fields. Palette: Egyptian blue, ochre, malachite green, red earth and carbon black. Light: even, no shadows. Texture: warm dry matte plaster with cracks, flakes and faded patches. Figures: head and legs in profile, eye and shoulders frontal, important figures larger. Space: stacked horizontal registers on a pale ground, no depth. Never: perspective, gradients, glossy sheen, photoreal lighting, invented hieroglyphs.",
       "when": "Songs of eternity, death, power and rite; terracotta and cream grounds.",
       "colours": [
         "#1F5FA8",
@@ -7871,7 +7871,7 @@
         "ru": "Греческая ваза"
       },
       "family": "ancient",
-      "description": "STYLE: Attic red-figure vase painting in fired slip and glaze on terracotta: figures reserved in the warm orange of the clay, fine raised black glaze lines for muscles and drapery, a gleaming black glaze ground with slight brown firing variation, meander borders, the gentle curve and small chips and abrasions of the pot. Palette of terracotta orange and glossy black with sparing white. Avoid soft shading, photoreal skin, extra colours, perspective depth or digital gradients.",
+      "description": "STYLE: Attic red-figure vase painting. Medium: fired slip on terracotta. Line: fine raised black glaze lines for muscles, faces and drapery. Shading: none: figures reserved in the clay colour. Palette: terracotta orange and glossy black with sparing white. Light: soft gleam on the curve of the pot. Texture: slight brown firing variation, small chips and abrasions. Figures: athletic bodies in profile, almond eyes, straight noses, pleated cloth. Space: figures on a single ground line against black, meander borders above and below. Never: soft shading, photoreal skin, extra colours, perspective, digital gradients.",
       "when": "Myth, heroes, wine and tragedy songs; ink and terracotta grounds.",
       "colours": [
         "#C8622E",
@@ -7892,7 +7892,7 @@
         "ru": "Помпейская фреска"
       },
       "family": "ancient",
-      "description": "STYLE: Roman Pompeian wall fresco, pigment applied on wet lime plaster and burnished smooth: soft painterly modelling with loose visible brushwork, deep cinnabar red and black wall panels, painted architectural columns and garlands, cracked and flaking plaster, faded edges, salt bloom and the warm patina of two thousand years. Palette of Pompeian red, black, ochre yellow and muted green. Avoid glossy digital finish, crisp vector edges, modern saturation or photographic sharpness.",
+      "description": "STYLE: Roman Pompeian wall fresco. Medium: pigment on wet lime plaster, burnished smooth. Line: soft brushed edges, a few darker accents. Shading: loose painterly modelling, light strokes over mid tones. Palette: Pompeian red, black, ochre yellow and muted green. Light: warm light from one side, soft. Texture: cracked flaking plaster, faded edges, salt bloom. Figures: natural, slightly heavy-lidded figures with dark eyes and relaxed poses. Space: figures floating on red or black panels between painted columns and garlands. Never: glossy digital finish, vector edges, modern saturation, photographic sharpness.",
       "when": "Feast, desire, ruin and last-days songs; oxblood grounds.",
       "colours": [
         "#9B2D20",
@@ -7914,7 +7914,7 @@
         "ru": "Римская мозаика"
       },
       "family": "ancient",
-      "description": "STYLE: Roman floor mosaic of small square stone and glass tesserae set in lime mortar: each piece slightly irregular and hand-cut, andamento lines following contours, visible grout joints, guilloche and wave borders built in the same pieces, worn and uneven surface with chipped and missing tiles, dull stone sheen. Palette of ochre, terracotta, black, cream and muted green. Avoid smooth painted gradients, photoreal depth, soft shadows or perfect pixel-grid digital uniformity.",
+      "description": "STYLE: Roman floor mosaic. Medium: small stone and glass tesserae in lime mortar. Line: rows of pieces following every contour, one dark row as outline. Shading: stepped tones, three or four stones from light to dark. Palette: ochre, terracotta, black, cream and muted green. Light: flat daylight, dull stone sheen. Texture: irregular hand-cut pieces, visible grout, chipped and missing tiles. Figures: sturdy figures with large outlined eyes, folds in bands of stone. Space: a pale plain ground, guilloche and wave borders. Never: smooth painted gradients, photoreal depth, soft shadows, a perfect pixel grid.",
       "when": "Games, gods, the arena and ancient-world songs; cream and terracotta grounds.",
       "colours": [
         "#B8563A",
@@ -7936,7 +7936,7 @@
         "ru": "Наскальная живопись"
       },
       "family": "ancient",
-      "description": "STYLE: Palaeolithic cave painting in red ochre, charcoal and yellow earth on rough limestone: smeared and blown pigment, broad finger and moss-pad strokes, outlines that follow the bulges and cracks of the rock, spray-stencilled hand prints, a calcite sheen and chalky grain, lit by a flickering firelight glow with deep surrounding dark. Palette of red ochre, charcoal black and yellow earth. Avoid clean digital lines, brush-perfect modelling, photoreal fur or modern colour saturation.",
+      "description": "STYLE: Palaeolithic cave painting. Medium: red ochre, charcoal and yellow earth on rough limestone. Line: broad finger and charcoal strokes following the bulges of the rock. Shading: smeared and blown pigment thinning towards the belly. Palette: red ochre, charcoal black and yellow earth. Light: flickering firelight in deep surrounding dark. Texture: calcite sheen, cracks, chalky grain. Figures: powerful running animals in profile, people as thin stick-like hunters, stencilled hands. Space: no ground line, figures overlapping across the bare rock. Never: clean digital lines, polished modelling, photoreal fur, modern saturated colour.",
       "when": "Primal, ancestral, hunt and fire songs; kraft and terracotta grounds.",
       "colours": [
         "#A0442A",
@@ -7958,7 +7958,7 @@
         "ru": "Кодекс майя"
       },
       "family": "ancient",
-      "description": "STYLE: Maya codex painting on bark paper coated with white lime stucco: confident thick red-brown outlines, flat fields of colour with no shading, figures in rigid profile, folding-screen page creases, a slightly cracked, chalky stucco surface with abraded edges and faded patches. Palette of Maya blue turquoise, ochre, cinnabar red and carbon black. Avoid soft gradients, perspective depth, photoreal modelling or glossy digital sheen.",
+      "description": "STYLE: Maya codex painting. Medium: pigment on bark paper coated with white lime stucco. Line: confident thick red-brown outlines. Shading: none: flat colour. Palette: Maya blue, ochre, cinnabar red and carbon black. Light: flat and even, no cast shadows. Texture: cracked chalky stucco, abraded edges, folding-screen creases. Figures: rigid profile, sloping foreheads, hooked noses, huge feather headdresses, bent knees. Space: flat panels divided by red lines on a pale ground. Never: soft gradients, perspective, photoreal modelling, glossy sheen, invented glyph text.",
       "when": "Ritual, time, prophecy and sun songs; cream and terracotta grounds.",
       "colours": [
         "#B3202E",
@@ -7980,7 +7980,7 @@
         "ru": "Скифское золото"
       },
       "family": "ancient",
-      "description": "STYLE: Scythian animal-style goldwork in hammered and chased gold relief on a dark leather and felt backing: curled, twisting beasts such as stags, griffins and panthers worked with repousse modelling, incised contour lines and fine granulation beads, tiny tool marks and soft wear on the raised edges, warm specular glints rolling over the curves, deep shadow in the recesses, burnished yellow gold against oxblood, ink black and dull bronze green. Avoid cartoon gold gradients, plastic 3D jewellery rendering, smooth airbrushed metal or flat vector fills.",
+      "description": "STYLE: Scythian animal-style goldwork. Medium: hammered and chased gold relief on dark leather and felt. Line: incised contour lines on the raised forms. Shading: real relief: burnished heights and deep recesses. Palette: yellow gold against oxblood, ink black and dull bronze green. Light: low warm light, glints rolling over the curves. Texture: tool marks, granulation beads, soft wear on raised edges. Figures: curled and twisting stags, griffins and panthers, antlers turned into scrolls. Space: a compact plaque on a plain dark backing. Never: cartoon gold gradients, plastic jewellery rendering, airbrushed metal, flat vector fills.",
       "when": "Steppe, nomad, warrior and treasure songs; ink and oxblood grounds.",
       "colours": [
         "#D4A537",
@@ -8001,7 +8001,7 @@
         "ru": "Пластилин"
       },
       "family": "trend",
-      "description": "STYLE: stop-motion claymation with every form hand-sculpted from plasticine over a wire armature on a miniature handmade set: soft rounded volumes, visible fingerprints, thumb dents and tool marks, slightly lopsided proportions, a waxy matte surface with tiny dust specks and seams, warm tungsten studio light with soft contact shadows, saturated but chalky modelling-clay colours in mustard, tomato red, teal and cream. Avoid glossy 3D CGI rendering, smooth digital subsurface skin, hard vector outlines or photoreal surfaces.",
+      "description": "STYLE: stop-motion claymation. Medium: plasticine over wire armature on a miniature handmade set. Line: soft rounded edges, no drawn lines. Shading: real volume with soft shadow. Palette: mustard, tomato red, teal and cream, saturated but chalky. Light: warm tungsten studio light with soft contact shadows. Texture: fingerprints, thumb dents, tool marks, dust specks and seams. Figures: big heads, short limbs, bead eyes, slightly lopsided faces. Space: a small tabletop set with shallow depth of field. Never: glossy 3D CGI, smooth subsurface skin, vector outlines, photoreal surfaces.",
       "when": "Funny, tender, childlike or absurd songs; light grounds.",
       "colours": [
         "#F28C28",
@@ -8024,7 +8024,7 @@
         "ru": "Валяние"
       },
       "family": "trend",
-      "description": "STYLE: needle-felted and knitted miniature crafted from fuzzy carded wool: dense felted volumes with stray fibres catching the light, visible knit stitches on small garments and landscapes, button and bead details, yarn and embroidery thread seams, a handmade tabletop diorama in soft diffuse daylight with gentle wool-soft shadows, muted sage, cream, dusty rose and faded denim blue. Avoid smooth plastic 3D rendering, glossy vinyl surfaces, flat vector fills or airbrushed digital painting.",
+      "description": "STYLE: needle-felted and knitted miniature. Medium: carded wool, yarn and embroidery thread. Line: fuzzy edges, seams in visible stitches. Shading: real soft volume. Palette: muted sage, cream, dusty rose and faded denim blue. Light: diffuse daylight, wool-soft shadows. Texture: stray fibres catching the light, knit stitches, buttons and beads. Figures: small rounded dolls and animals, dot eyes, hardly any mouth, knitted clothes. Space: a handmade tabletop diorama with a blurred far edge. Never: plastic 3D rendering, glossy vinyl, flat vector fills, airbrushed painting.",
       "when": "Cosy, warm, winter and childhood songs; sage, cream and dusty rose grounds.",
       "colours": [
         "#D9A9A1",
@@ -8047,7 +8047,7 @@
         "ru": "Бумажная диорама"
       },
       "family": "trend",
-      "description": "STYLE: layered paper-cut shadow box built from many sheets of cut cardstock stacked in real depth, each layer a shade lighter towards the back, crisp hand-cut edges with a slight bevel and visible paper fibre, soft cast shadows between layers, warm light glowing from behind the last sheet, matte flat colour with only the slightest tooth, palette of midnight blue, lavender, indigo and pale gold. Avoid glossy 3D CGI rendering, painted brush texture, photographic blur or flat vector gradients.",
+      "description": "STYLE: layered paper-cut shadow box. Medium: many sheets of cut cardstock stacked in real depth. Line: crisp hand-cut edges with a slight bevel. Shading: flat sheets, tone changing from layer to layer. Palette: midnight blue, lavender, indigo and pale gold, lighter towards the back. Light: warm light from behind the last sheet, soft shadows between layers. Texture: matte card with visible fibre. Figures: flat silhouettes with a few cut-out details, faces plain. Space: five or more planes framing a glowing centre like a stage. Never: 3D CGI, painted brush texture, photographic blur, vector gradients.",
       "when": "Dreamy, fairy-tale and night songs; depth, distance, layers of memory; midnight and lavender grounds.",
       "colours": [
         "#1B2457",
@@ -8069,7 +8069,7 @@
         "ru": "Ризограф"
       },
       "family": "trend",
-      "description": "STYLE: risograph print on uncoated cream paper with two or three overprinted spot inks in fluorescent pink, cornflower blue and sunflower yellow: visible misregistration between plates, coarse stochastic grain and grainy halftone dots, uneven ink coverage with pinholes and banding, multiply-blended overlaps that create third colours, paper speckle and fibre, bold simplified cut shapes with no gradients or smooth blends. Avoid clean vector gradients, glossy digital shading, photographic realism or soft airbrushing.",
+      "description": "STYLE: risograph print. Medium: two or three overprinted spot inks on uncoated cream paper. Line: no outlines: bold simplified cut shapes. Shading: coarse grain and halftone dots, overlaps making a third colour. Palette: fluorescent pink, cornflower blue and sunflower yellow. Light: simple graphic light, shadow as a second ink. Texture: misregistration, pinholes, banding, paper speckle. Figures: simplified to large shapes, faces of a few marks. Space: flat layers, large and small shapes set against bare paper. Never: vector gradients, glossy shading, photographic realism, soft airbrushing.",
       "when": "Indie, zine-like and lightly ironic songs; paper and newsprint grounds.",
       "colours": [
         "#FF48B0",
@@ -8091,7 +8091,7 @@
         "ru": "Двойная экспозиция"
       },
       "family": "trend",
-      "description": "STYLE: in-camera double-exposure photograph on fine-grain black-and-white film: one silhouette filled by a second image - forest, city or stormy sea - blended with additive density so highlights glow through and shadows merge, soft monochrome with a single cool tint, visible film grain, gentle halation at bright edges, clean pale surroundings, low-contrast silky midtones.[ The one accent colour is {accent}.] Avoid hard-edged Photoshop masking, 3D CGI rendering, oversaturated multicolour blends or heavy digital vignette.",
+      "description": "STYLE: in-camera double-exposure photograph. Medium: two frames on one piece of fine-grain black-and-white film. Line: edges drawn only by the silhouette, dissolving where it is light. Shading: additive density: highlights glow through, shadows merge. Palette: soft monochrome with a single cool tint.[ The one accent colour is {accent}.] Light: bright pale backdrop behind the silhouette, low contrast. Texture: visible grain, gentle halation at bright edges. Figures: one real person or object in clean profile, features half lost in the second image. Space: the second image - forest, city or sea - living only inside the silhouette, empty pale surroundings. Never: hard-edged masking, 3D CGI, oversaturated multicolour blends, heavy digital vignette.",
       "when": "Inner-world, memory and identity songs; paper and concrete grounds.",
       "colours": [
         "#2A292E",
@@ -8113,7 +8113,7 @@
         "ru": "Плёнка 35 мм"
       },
       "family": "trend",
-      "description": "STYLE: candid 35 mm colour negative film photograph on a portrait-type stock, shot with a compact lens: warm natural skin and sky tones, lifted shadows, gentle halation around bright highlights, visible organic film grain, slight vignetting and soft edge falloff, soft window or open-shade daylight, honest imperfect snapshot rendering in muted amber, faded green and cool teal shadows. Avoid HDR digital sharpness, plastic skin smoothing, heavy teal-and-orange grading, flash glare or date stamps.",
+      "description": "STYLE: candid 35 mm film photograph. Medium: colour negative portrait stock in a compact camera. Line: natural optical edges, slightly soft at the corners. Shading: gentle film contrast with lifted shadows. Palette: muted amber, faded green and cool teal shadows, warm natural skin. Light: soft window light or open shade. Texture: organic grain, halation round highlights, slight vignetting. Figures: real unposed people, imperfect skin, caught between two expressions. Space: ordinary places at eye level, moderate depth of field, slightly careless framing. Never: HDR sharpness, plastic skin smoothing, teal-and-orange grading, flash glare, date stamps.",
       "when": "Honest, everyday, youth and friendship songs; any grounds.",
       "colours": [
         "#D9A26B",
@@ -8136,7 +8136,7 @@
         "ru": "Фрутигер-аэро"
       },
       "family": "trend",
-      "description": "STYLE: Frutiger Aero glossy late-2000s digital illustration with a stock-photo gloss: translucent glassy bubbles with bright specular rims, aqua water droplets, saturated lawn green, sky blue with soft white clouds, rounded glossy gel shapes, soft lens flares and sparkles, clean gradients with crisp reflections, fish and butterflies as light hints, palette of aqua, grass green, sky blue and white. Avoid flat matte minimalism, dark grunge grading, hand-drawn line texture or muted film grain.",
+      "description": "STYLE: Frutiger Aero late-2000s digital illustration. Medium: glossy vector and 3D shapes mixed with stock-photo nature. Line: clean edges with bright specular rims. Shading: smooth gradients and crisp reflections. Palette: aqua, grass green, sky blue and white. Light: bright clear daylight, lens flares and sparkles. Texture: glass, gel and water droplets, no grain. Figures: clean, friendly and optimistic, people as smooth stock-photo figures or glossy icons. Space: wide airy space, meadow, sky and floating bubbles. Never: flat matte minimalism, dark grunge, hand-drawn line, film grain.",
       "when": "Optimistic, nostalgic-tech and summer songs; cobalt and sage grounds.",
       "colours": [
         "#2FA8E0",
@@ -8159,7 +8159,7 @@
         "ru": "Лоу-поли PS1"
       },
       "family": "trend",
-      "description": "STYLE: late-1990s console 3D graphics as rendered by a first-generation PlayStation: low-polygon flat-shaded and Gouraud-shaded models, blurry 128-pixel textures with affine warping, wobbling snapping vertices, short foggy draw distance, ordered colour dithering, a low-resolution CRT scanline haze and slight colour bleed, murky muted greens, greys and sickly purples. Avoid smooth high-polygon rendering, ray-traced reflections, modern HD textures or clean anti-aliased edges.",
+      "description": "STYLE: late-1990s console 3D graphics. Medium: low-polygon models with 128-pixel textures. Line: jagged aliased polygon edges, vertices snapping. Shading: flat and Gouraud shading with ordered dithering. Palette: murky muted greens, greys and sickly purples. Light: simple baked light, dark corners. Texture: blurry warped textures, scanline haze, slight colour bleed. Figures: angular bodies, blocky hands, faces painted on as a flat texture. Space: short draw distance fading into fog, a fixed game-camera angle. Never: high-polygon models, ray-traced reflections, HD textures, anti-aliased edges.",
       "when": "Lonely, uncanny, nostalgic and game-like songs; asphalt and midnight grounds.",
       "colours": [
         "#3B4A5A",
@@ -8182,7 +8182,7 @@
         "ru": "Дримкор"
       },
       "family": "trend",
-      "description": "STYLE: dreamcore liminal photograph in the look of a low-quality early-2000s digital camera or scanned snapshot: hazy pastel light, soft focus, blown highlights and bloom, faint chromatic fringing, noisy compressed shadows, washed-out colour with a dreamy glow, one subtly wrong detail, palette of lavender, pale peach, faded pool-blue and dusty rose. Avoid sharp HDR clarity, gritty horror grading, heavy 3D CGI polish or saturated neon colour.",
+      "description": "STYLE: dreamcore liminal photograph. Medium: an early-2000s digital camera or a scanned snapshot. Line: soft-focus edges with faint chromatic fringing. Shading: washed-out, blown highlights, noisy shadows. Palette: lavender, pale peach, faded pool-blue and dusty rose. Light: hazy pastel light with a dreamy bloom and no clear source. Texture: compression noise, scan dust. Figures: absent or alone and small, face turned away or unclear. Space: familiar empty places, too large or too quiet, with one subtly wrong detail. Never: sharp HDR clarity, gritty horror grading, CGI polish, saturated neon colour.",
       "when": "Dream, nostalgia, anxiety and memory songs; lavender and dusty rose grounds.",
       "colours": [
         "#B7A8D6",
@@ -8205,7 +8205,7 @@
         "ru": "Надувной 3D"
       },
       "family": "trend",
-      "description": "STYLE: inflated 3D render in which every form looks blown up like a balloon: puffy soft volumes with taut seams and pinched creases, glossy vinyl and soft plastic surfaces, subsurface glow, smooth specular highlights and rounded reflections, bright candy colours in bubblegum pink, lime, sky blue and sunny yellow, soft diffuse studio light with gentle contact shadows. Avoid sharp hard-surface modelling, gritty realism, flat vector fills or hand-drawn line texture.",
+      "description": "STYLE: inflated 3D render. Medium: glossy vinyl and soft plastic blown up like balloons. Line: rounded silhouettes with taut seams and pinched creases. Shading: smooth subsurface glow and round reflections. Palette: bubblegum pink, lime, sky blue and sunny yellow. Light: diffuse studio light, gentle contact shadows. Texture: flawless shiny skin, small wrinkles at the seams. Figures: everything puffed up: thick limbs, no fingers to speak of, faces of simple bumps. Space: a single toy-like group on a plain pastel sweep. Never: hard-surface modelling, gritty realism, flat vector fills, hand-drawn line.",
       "when": "Playful, pop and light songs; one object or one word as the hero; acid and dusty rose grounds.",
       "colours": [
         "#FF7AB6",
@@ -8227,7 +8227,7 @@
         "ru": "Сюрреалистичный коллаж"
       },
       "family": "trend",
-      "description": "STYLE: surreal vintage cut-and-paste collage made from scissor-cut fragments of old engravings and halftone photographs glued onto aged paper: crisp clean cut edges, yellowed foxed paper tone, fine engraved hatching and coarse halftone dots, small soft drop shadows under each piece, impossible shifts of scale, one flat modern block of saturated colour, palette of sepia, cream and bone with a single bright accent. Avoid smooth digital compositing, photoreal blending, 3D CGI rendering or gradient glows.",
+      "description": "STYLE: surreal vintage cut-and-paste collage. Medium: scissor-cut old engravings and halftone photographs on aged paper. Line: crisp clean cut edges. Shading: the printed hatching and dots of each source. Palette: sepia, cream and bone with a single bright accent. Light: each piece keeps its own light, small soft shadow under it. Texture: yellowed foxed paper, coarse halftone, engraved lines. Figures: period figures with heads or limbs replaced by objects, calm poses. Space: impossible shifts of scale on a wide empty ground, one flat block of saturated colour. Never: smooth digital compositing, photoreal blending, 3D CGI, gradient glows.",
       "when": "Absurd, ironic and dreamlike songs; paper and cream grounds.",
       "colours": [
         "#E8DCC4",
@@ -8249,7 +8249,7 @@
         "ru": "Баухаус"
       },
       "family": "era",
-      "description": "STYLE: 1920s Bauhaus printed poster: geometry reduced to circles, squares and triangles, flat opaque primary red, yellow and blue with black on off-white paper, thick bars and rules, strict asymmetric balance, subtle letterpress ink texture with slight paper tooth and mild misregistration, no gradients or shading. Avoid glossy 3D rendering, soft airbrushed gradients, ornamental decoration, photographic realism or hand-painted brush texture.",
+      "description": "STYLE: 1920s Bauhaus printed poster. Medium: flat letterpress ink on off-white paper. Line: ruler and compass edges, no outlines. Shading: none: flat ink only. Palette: primary red, yellow and blue with black. Light: none: no light and no shadow. Texture: slight ink texture, paper tooth, mild misregistration. Figures: reduced to circles, squares and triangles, a face as a profile of three shapes. Space: flat asymmetric balance of large and small forms, thick bars and rules, much empty paper. Never: 3D rendering, airbrushed gradients, ornament, photographic realism, brush texture.",
       "when": "Rational, constructive and rhythmic songs; paper grounds.",
       "colours": [
         "#D7262E",
@@ -8272,7 +8272,7 @@
         "ru": "Польская школа плаката"
       },
       "family": "era",
-      "description": "STYLE: 1960s Polish School poster painted by hand in gouache and torn-paper collage on rough paper: loose expressive brushwork with dry-brush edges, rough cut shapes, unexpected flat colour fields, a single surreal visual metaphor, visible paper grain and screen-print ink texture, deliberate imperfection, restrained palette of mustard, brick red, deep blue and black. Avoid slick digital polish, photographic realism, 3D CGI rendering or busy decorative filler.",
+      "description": "STYLE: 1960s Polish School poster. Medium: gouache and torn-paper collage on rough paper. Line: rough cut and dry-brush edges. Shading: flat fields with a few loose strokes for form. Palette: mustard, brick red, deep blue and black. Light: none to speak of, contrast of colour instead. Texture: paper grain, screen-print ink, visible corrections. Figures: distorted and poetic, one feature exaggerated, faces like masks. Space: one surreal visual metaphor alone on a flat colour field. Never: digital polish, photographic realism, 3D CGI, busy decorative filler.",
       "when": "Theatrical, metaphorical and bittersweet songs; one strong idea; any grounds.",
       "colours": [
         "#D7262E",
@@ -8296,7 +8296,7 @@
         "ru": "Психоделический плакат"
       },
       "family": "era",
-      "description": "STYLE: 1960s psychedelic concert poster hand-drawn and printed by silkscreen on uncoated stock: swirling melting forms with thick wavy outlines, vibrating complementary colours such as orange on blue and magenta on green, Art Nouveau curves stretched to the limit, op-art patterns, slightly uneven ink layers, registration drift and paper grain, saturated acid palette. Avoid smooth 3D CGI rendering, muted corporate colour, photographic realism or clean airbrushed gradients.",
+      "description": "STYLE: 1960s psychedelic concert poster. Medium: hand-drawn silkscreen on uncoated stock. Line: thick wavy outlines that echo outward in bands. Shading: flat colour, contour lines instead of shade. Palette: vibrating pairs: orange on blue, magenta on green, acid yellow. Light: none: colours glow against each other. Texture: uneven ink layers, registration drift, paper grain. Figures: melting faces, hair flowing out into waves that fill the sheet. Space: no depth, every space filled by swirling forms and op-art pattern. Never: 3D CGI, muted corporate colour, photographic realism, airbrushed gradients.",
       "when": "Trip, love, festival and altered-state songs; acid and lavender grounds.",
       "colours": [
         "#FF8A00",
@@ -8319,7 +8319,7 @@
         "ru": "Советская мозаика"
       },
       "family": "era",
-      "description": "STYLE: 1960s-70s Soviet modernist monumental mosaic panel built from hand-set smalt and stone tesserae: stylized heroic figures in bold geometric planes, visible grout lines between uneven tiles, glints of gold smalt against deep cobalt blue, brick red and white, sunlit specular sparkle on the glass facets, rough concrete wall behind. Avoid smooth digital gradients, photographic realism, glossy 3D CGI rendering or painted brush texture.",
+      "description": "STYLE: 1960s-70s Soviet monumental mosaic. Medium: hand-set smalt and stone tesserae on a concrete wall. Line: grout lines and rows of dark pieces mark the contours. Shading: broad geometric planes of two or three tones. Palette: deep cobalt blue, brick red and white with glints of gold. Light: sunlight sparkling on the glass facets. Texture: uneven tiles, visible grout, rough concrete around. Figures: heroic stylised figures, square shoulders, simple strong faces, arms raised. Space: flat, large figures before suns, orbits and wheat in geometric bands. Never: digital gradients, photographic realism, 3D CGI, painted brush texture.",
       "when": "Space, labour and the future that did not come; grand and nostalgic songs; concrete grounds.",
       "colours": [
         "#1F3F8F",
@@ -8341,7 +8341,7 @@
         "ru": "Плакат нацпарков"
       },
       "family": "era",
-      "description": "STYLE: 1930s national-park silkscreen poster printed in a few flat opaque inks on slightly textured paper: big simplified landforms with crisp screen-printed edges, soft stepped gradients made by overprinting, strong dark silhouettes, warm sunset tones in burnt orange, ochre, forest green and deep teal, light ink grain, mild misregistration and paper tooth. Avoid photographic detail, smooth digital airbrushing, 3D CGI rendering or fussy line-art ornament.",
+      "description": "STYLE: 1930s national-park silkscreen poster. Medium: a few flat opaque inks on lightly textured paper. Line: crisp screen-printed edges, no outlines. Shading: stepped tones made by overprinting. Palette: burnt orange, ochre, forest green and deep teal. Light: low sunset light, long simple shadows. Texture: light ink grain, mild misregistration, paper tooth. Figures: tiny dark silhouettes to give scale. Space: dark foreground, middle distance and pale far peaks as separate flat layers. Never: photographic detail, airbrushing, 3D CGI, fussy line ornament.",
       "when": "Road, nature, freedom and journey songs; cream and sage grounds.",
       "colours": [
         "#E07A1F",
@@ -8364,7 +8364,7 @@
         "ru": "Синтвейв"
       },
       "family": "era",
-      "description": "STYLE: 1980s synthwave and outrun digital illustration with the glow of an airbrushed album cover: chrome and neon night, a glowing striped sun sinking behind a magenta wireframe grid, palm silhouettes, a purple-to-orange gradient sky, soft bloom, scan lines and a faint VHS tape haze, palette of hot magenta, electric cyan, violet and orange. Avoid photoreal realism, muted natural colour, hand-painted brush texture or grim dystopian grime.",
+      "description": "STYLE: 1980s synthwave illustration. Medium: digital paint with the finish of an airbrushed album cover. Line: clean edges with thin neon rims. Shading: smooth gradients, chrome reflections. Palette: hot magenta, electric cyan, violet and orange. Light: a glowing striped sun low behind the scene, everything else back-lit. Texture: soft bloom, scan lines, faint tape haze. Figures: dark silhouettes edged in neon, sunglasses, big hair. Space: a magenta wireframe grid running to a low horizon, palms at the sides. Never: photoreal realism, muted natural colour, brush texture, dystopian grime.",
       "when": "Night-drive, nostalgia and retro-future songs; midnight and ink grounds.",
       "colours": [
         "#FF2E8A",
@@ -8387,7 +8387,7 @@
         "ru": "Вейпорвейв"
       },
       "family": "era",
-      "description": "STYLE: vaporwave digital collage with a deliberately low-resolution early-internet look: classical white marble busts, chunky operating-system window frames, pastel gradients, checkerboard floors, low-polygon 3D elements, glitch artefacts and JPEG compression blocks, soft CRT bloom, palette of pastel pink, teal, lavender and pale violet. Avoid photoreal sharpness, gritty film grain, hand-painted brush texture or dark horror grading.",
+      "description": "STYLE: vaporwave digital collage. Medium: early-internet cut-outs, low-polygon 3D and window frames. Line: hard pixel edges beside soft photographic ones. Shading: crude 3D shading and flat pastel gradients. Palette: pastel pink, teal, lavender and pale violet. Light: soft CRT bloom, no consistent light. Texture: JPEG blocks, glitch lines, low resolution. Figures: classical white marble busts and mannequin-like figures, blank-eyed. Space: a checkerboard floor into an empty gradient sky, objects floating at odd scales. Never: photoreal sharpness, gritty grain, hand-painted texture, dark horror grading.",
       "when": "Ironic, melancholic, consumer and internet-age songs; dusty rose and lavender grounds.",
       "colours": [
         "#FF9ED8",
@@ -8410,7 +8410,7 @@
         "ru": "Мемфис"
       },
       "family": "era",
-      "description": "STYLE: 1980s Memphis design graphic in flat opaque screen-printed colour: clashing geometry, squiggles, confetti dots, zigzags and terrazzo speckle, bold primaries with pastel pink, mint and lilac, thick black outlines, hard offset drop shadows, laminate-like matte surfaces with slight halftone grain. Avoid soft gradients, glossy 3D CGI rendering, photographic realism or restrained minimalist neutrals.",
+      "description": "STYLE: 1980s Memphis design graphic. Medium: flat opaque screen-printed colour. Line: thick black outlines on part of the shapes. Shading: none, hard offset drop shadows only. Palette: bold primaries with pastel pink, mint and lilac. Light: no light source, no soft shadow. Texture: laminate-like matte surface, slight halftone grain. Figures: reduced to playful geometric parts, faces as simple shapes. Space: flat scatter of squiggles, confetti dots, zigzags and terrazzo around the subject. Never: soft gradients, 3D CGI, photographic realism, restrained neutrals.",
       "when": "Party, playful and ironic pop songs; acid and dusty rose grounds.",
       "colours": [
         "#FF5FA2",
@@ -8433,7 +8433,7 @@
         "ru": "Нуар"
       },
       "family": "era",
-      "description": "STYLE: 1940s film-noir still shot on black-and-white sheet film with a hard tungsten key light: high-contrast silver-gelatin tonality, crushed ink-black shadows, light cut into stripes by venetian blinds, long raking shadows, drifting smoke, rain-slick glints, visible organic film grain and slight halation. No colour of any kind, no sepia tint, no digital smoothness or modern HDR clarity; strictly black-and-white.",
+      "description": "STYLE: 1940s film-noir still. Medium: black-and-white sheet film. Line: sharp optical edges, figures cut out by light. Shading: high-contrast silver-gelatin tones, crushed blacks. Palette: black, white and silver grey only. Light: one hard tungsten key, stripes from venetian blinds, long raking shadows. Texture: organic grain, slight halation, drifting smoke and rain-slick glints. Figures: hats, coats and half-lit faces, tense stillness. Space: deep dark rooms and wet streets, low or tilted camera. Never: colour of any kind, sepia tint, digital smoothness, HDR clarity.",
       "when": "Crime, betrayal, night and fatal-love songs; ink and asphalt grounds.",
       "colours": [
         "#0E0D10",
@@ -8459,7 +8459,7 @@
         "ru": "Советская мультипликация"
       },
       "family": "era",
-      "description": "STYLE: 1970s Soviet hand-painted cel animation: soft gouache and watercolour backgrounds with visible brush grain, gentle rounded characters with thin ink outlines, cut-out paper layers with torn-edge textures, muted warm palette of ochre, sage green, dusty blue and cream, slight film grain, dust specks and soft flicker. Avoid glossy 3D CGI rendering, razor-sharp digital vector lines, anime cel shading or saturated neon colour.",
+      "description": "STYLE: 1970s Soviet hand-painted cel animation. Medium: gouache and watercolour backgrounds, painted cels and cut-out paper. Line: thin ink outlines, soft and slightly uneven. Shading: flat colour with a rubbed blush. Palette: ochre, sage green, dusty blue and cream. Light: gentle and even. Texture: brush grain, film grain, dust specks, torn paper edges. Figures: gentle rounded characters, small dot eyes, modest gestures. Space: shallow storybook scenes, misty painted distance. Never: 3D CGI, sharp digital vector lines, anime cel shading, saturated neon colour.",
       "when": "Childhood, kindness, winter and fairy-tale songs; cream and sage grounds.",
       "colours": [
         "#D98A5A",
@@ -8481,7 +8481,7 @@
         "ru": "Ренессансная фреска"
       },
       "family": "classic",
-      "description": "STYLE: Italian Renaissance buon fresco painted in mineral pigments into wet lime plaster: matte chalky surface, soft sfumato modelling without hard contours, gentle atmospheric perspective, visible giornata seams, fine craquelure cracks, salt bloom and gentle fading, ultramarine, rose madder, terra verde and ochre palette in even diffused light. Avoid glossy oil varnish, smooth digital airbrushing, hard outlines or 3D CGI rendering.",
+      "description": "STYLE: Italian Renaissance buon fresco. Medium: mineral pigment in wet lime plaster. Line: soft contours, firmer around faces. Shading: gentle sfumato in fine parallel strokes. Palette: ultramarine, rose madder, terra verde and ochre. Light: even diffused daylight from one side. Texture: chalky matte surface, giornata seams, craquelure, salt bloom. Figures: noble calm figures, balanced poses, full drapery. Space: clear perspective with pale atmospheric distance, architecture framing the group. Never: oil varnish gloss, digital airbrushing, hard outlines, 3D CGI.",
       "when": "Solemn, harmonious and timeless songs; cream grounds.",
       "colours": [
         "#2E4A8F",
@@ -8503,7 +8503,7 @@
         "ru": "Средневековый гобелен"
       },
       "family": "classic",
-      "description": "STYLE: medieval millefleur tapestry woven in wool and silk on a deep red or blue ground: countless tiny scattered flower sprigs, visible warp and weft threads, slightly stepped woven edges, flattened perspective with no cast shadows, faded natural dyes in madder red, woad blue, weld yellow and moss green, soft worn nap with a dusty matte sheen. Avoid smooth digital gradients, photographic realism, glossy surfaces or painterly brush texture.",
+      "description": "STYLE: medieval millefleur tapestry. Medium: wool and silk woven on the loom. Line: slightly stepped woven edges with a dark thread outline. Shading: hatched threads of two tones. Palette: madder red, woad blue, weld yellow and moss green, faded. Light: even, no cast shadows. Texture: visible warp and weft, worn nap, dusty matte sheen. Figures: slender courtly figures, small pale faces, heavy patterned robes, gentle animals. Space: flat red or blue ground covered in tiny flower sprigs. Never: smooth gradients, photographic realism, glossy surfaces, painterly brushwork.",
       "when": "Legends, courtly love and hunts; mysteries with a unicorn in them; oxblood and midnight grounds.",
       "colours": [
         "#8E1B22",
@@ -8525,7 +8525,7 @@
         "ru": "Прерафаэлиты"
       },
       "family": "classic",
-      "description": "STYLE: Pre-Raphaelite oil painting on a white-primed panel with wet-white-ground luminosity: thin transparent glazes, jewel-bright saturated colour in emerald, ruby, cobalt and gold, botanical precision in each leaf and petal, fine small-brush detail with no visible broad strokes, luminous skin, rich textile folds, clear even light. Avoid dim muddy chiaroscuro, loose impressionist brushwork, glossy 3D CGI rendering or smooth airbrushed digital painting.",
+      "description": "STYLE: Pre-Raphaelite oil painting. Medium: thin transparent oil glazes over a wet white ground on panel. Line: fine precise edges, no visible broad strokes. Shading: clear full modelling in bright tones. Palette: emerald, ruby, cobalt and gold. Light: clear even daylight, luminous even in the shade. Texture: smooth surface, tiny brush detail in each leaf and thread. Figures: pensive people with long loose hair, strong features, rich textile folds. Space: the whole depth in focus, plants and water pressed close around the figure. Never: muddy chiaroscuro, loose impressionist brushwork, 3D CGI, airbrushed digital painting.",
       "when": "Tragic love, poetry and literary ballads; sage and oxblood grounds.",
       "colours": [
         "#2E5E3E",
@@ -8547,7 +8547,7 @@
         "ru": "Романтизм"
       },
       "family": "classic",
-      "description": "STYLE: Romantic sublime oil painting with thin atmospheric glazes over a dark ground: immense luminous skies, soft layered fog, stormy or moonlit light breaking through cloud, deep atmospheric perspective with cool distances, fine canvas weave and subtle craquelure, palette of slate blue, umber, storm grey and molten amber. Avoid flat vector fills, glossy 3D CGI rendering, neon colour or hard cartoon outlines.",
+      "description": "STYLE: Romantic sublime oil painting. Medium: thin atmospheric glazes over a dark ground on canvas. Line: edges lost in mist, sharp only against the light. Shading: soft layered tones from dark near to pale far. Palette: slate blue, umber, storm grey and molten amber. Light: stormy or moonlit light breaking through cloud. Texture: canvas weave, subtle craquelure. Figures: one or two tiny figures seen from behind. Space: immense luminous sky, deep atmospheric perspective, cliffs, sea or ruins. Never: flat vector fills, 3D CGI, neon colour, hard cartoon outlines.",
       "when": "Solitude, awe, storm and destiny songs; midnight and concrete grounds.",
       "colours": [
         "#2B3A55",
@@ -8570,7 +8570,7 @@
         "ru": "Ванитас"
       },
       "family": "classic",
-      "description": "STYLE: Dutch Golden Age vanitas oil painting on dark panel, fine-glazed hyperreal textures: a single raking light with deep chiaroscuro, glowing highlights on glass and metal, wilting petals and peeled citrus rendered in precise glazes, a fine web of craquelure and varnish yellowing, palette of deep brown, black, bone white and old gold. Avoid bright flat colour, glossy 3D CGI rendering, loose sketchy brushwork or modern digital sharpness.",
+      "description": "STYLE: Dutch Golden Age vanitas still life. Medium: fine-glazed oil on dark panel. Line: precise edges in the light, lost in the dark. Shading: deep chiaroscuro, every surface told apart. Palette: deep brown, black, bone white and old gold. Light: a single raking light from the left. Texture: craquelure, varnish yellowing, glowing highlights on glass and metal. Figures: people rarely, and then as solid and still as the objects, wilting petals, peeled citrus and bone in exact detail. Space: a table edge close to the viewer, black behind. Never: bright flat colour, 3D CGI, sketchy brushwork, digital sharpness.",
       "when": "Songs about time, transience and death; ink and olive grounds.",
       "colours": [
         "#1A1410",
@@ -8592,7 +8592,7 @@
         "ru": "Рококо"
       },
       "family": "classic",
-      "description": "STYLE: Rococo oil painting with airy feathery brushwork: frothy pastel pinks, baby blues and cream, thin translucent glazes over a warm light ground, soft blended edges, sparkling dashes of impasto highlight on silk, gilded shell-shaped scrollwork, fine canvas weave and slight craquelure, warm hazy golden light. Avoid dark Baroque chiaroscuro, hard outlines, glossy 3D CGI rendering or saturated modern colour.",
+      "description": "STYLE: Rococo oil painting. Medium: thin translucent glazes on a warm light ground. Line: soft blended edges, feathery strokes. Shading: light airy modelling with no black. Palette: frothy pink, baby blue and cream with gold. Light: warm hazy golden light. Texture: dashes of impasto on silk, canvas weave, slight craquelure. Figures: playful, rosy and light-limbed, powdered hair, ribbons and lace. Space: a garden or boudoir melting into cloudlike foliage, gilded shell scrollwork at the edges. Never: dark Baroque chiaroscuro, hard outlines, 3D CGI, saturated modern colour.",
       "when": "Flirtation, frivolity and ironic-luxury songs; dusty rose and lavender grounds.",
       "colours": [
         "#F2C6C2",
@@ -8615,7 +8615,7 @@
         "ru": "Книжная сказка"
       },
       "family": "classic",
-      "description": "STYLE: golden-age fairy-tale book illustration drawn in sepia pen and ink with fine crosshatching over muted transparent watercolour washes on cream paper: gnarled twisting lines, delicate scratchy contour work, tinted translucent colour kept low in saturation, soft mist built from layered washes, visible paper tooth and light foxing, palette of sepia, moss green, ochre and slate. Avoid flat vector fills, glossy 3D CGI rendering, cel shading or bright saturated colour.",
+      "description": "STYLE: golden-age fairy-tale book illustration. Medium: sepia pen and ink under muted transparent watercolour. Line: delicate scratchy contours, gnarled and twisting. Shading: fine crosshatching with layered washes. Palette: sepia, moss green, ochre and slate. Light: soft misty light, no hard shadow. Texture: visible paper tooth and light foxing. Figures: small expressive figures, thin limbs, goblin-like trees and roots with faces barely hinted. Space: tangled foreground, pale mist behind, vignetted edges. Never: flat vector fills, 3D CGI, cel shading, bright saturated colour.",
       "when": "Fairy tales, forests and lullabies with a shadow in them; cream and kraft grounds.",
       "colours": [
         "#6B5A3E",
@@ -8638,7 +8638,7 @@
         "ru": "Эдиториал на среднем формате"
       },
       "family": "photo-studio",
-      "description": "STYLE: a medium-format editorial studio photograph on 120 colour negative film with an 80mm lens: authentic skin micro-texture and pores (zero plastic airbrushing), crisp weave of wool and denim, soft diffused key light with gentle falloff into dark neutral shadows, calm desaturated natural colour. Avoid HDR oversharpening, glossy beauty retouching, neon glow, or painterly illustration.",
+      "description": "STYLE: medium-format editorial studio photograph. Medium: 120 colour negative film with an 80mm lens. Line: crisp natural edges in the plane of focus. Shading: soft long tones into dark neutral shadow. Palette: calm desaturated natural colour. Light: one soft diffused key with gentle falloff. Texture: true skin micro-texture, crisp weave of wool and denim, fine grain. Figures: real sitters with a self-possessed look, natural proportions, clothes with weight and folds. Space: plain studio ground, moderate depth of field, still composition. Never: plastic airbrushing, HDR oversharpening, beauty retouching, neon glow, painterly illustration.",
       "when": "A grounded, adult portrait for a calm song.",
       "colours": [
         "#C9B8A6",
@@ -8659,7 +8659,7 @@
         "ru": "Прямая вспышка ночью"
       },
       "family": "photo-studio",
-      "description": "STYLE: a candid night photograph shot on a compact 35mm camera with direct on-camera flash: harsh frontal light that flattens every form, glossy specular hot spots on skin and surfaces, a hard dark flash shadow cast close behind, the background dropping into near-black, slightly saturated party colour on consumer colour negative film, visible grain and a little flash falloff at the corners. Avoid soft studio light, cinematic colour grading, painterly rendering or HDR clarity.",
+      "description": "STYLE: candid flash photograph at night. Medium: compact 35mm camera, consumer colour negative film, on-camera flash. Line: hard clean edges on the near subject. Shading: flattened form with almost no middle tones. Palette: slightly saturated party colour against near-black. Light: harsh frontal flash, hard dark shadow close behind, falloff at the corners. Texture: visible grain, glossy hot spots on skin and surfaces. Figures: unposed people, caught laughing or blinking, sometimes red-eyed. Space: subject close and large, the background dropping into black. Never: soft studio light, cinematic grading, painterly rendering, HDR clarity.",
       "when": "A party, a confession at 3 a.m., a snapshot.",
       "colours": [
         "#F2E6D8",
@@ -8681,7 +8681,7 @@
         "ru": "Среднеформатный портрет"
       },
       "family": "photo-studio",
-      "description": "STYLE: a medium-format photograph on 6x7 colour negative film with a fast portrait lens wide open: very shallow depth of field, one tack-sharp plane of focus, creamy smooth falloff into a soft background, gentle north-window light wrapping slowly into shadow, fine even film grain and true natural colour with soft, honest skin tones. Avoid wide-angle distortion, heavy filters, glossy beauty smoothing or HDR oversharpening.",
+      "description": "STYLE: medium-format portrait photograph. Medium: 6x7 colour negative film, fast portrait lens wide open. Line: one tack-sharp plane at the eyes, everything else melting. Shading: creamy smooth falloff, light wrapping into shadow. Palette: true natural colour with honest skin tones. Light: gentle north-window light from one side. Texture: fine even grain, visible pores. Figures: a quiet direct gaze, natural unretouched face, simple clothes. Space: very shallow depth of field, soft plain background. Never: wide-angle distortion, heavy filters, beauty smoothing, HDR oversharpening.",
       "when": "A close, honest face.",
       "colours": [
         "#D8C3A5",
@@ -8703,7 +8703,7 @@
         "en": "Shutter drag",
         "ru": "Протяжка затвора"
       },
-      "description": "STYLE: a night photograph made with a dragged shutter and rear-curtain flash on 35mm colour negative film: the flash freezes a crisp core while the slow shutter smears ambient light into long streaks and ghosted trails, warm tungsten and cold neon casts mixing at the edges, visible film grain, slight halation around every light source, deep inky shadows. Avoid clean daylight sharpness, HDR clarity, painterly brushwork or synthetic CGI motion blur.",
+      "description": "STYLE: dragged-shutter night photograph. Medium: 35mm colour negative film with rear-curtain flash. Line: a crisp frozen core inside smeared edges. Shading: flash-lit form over dark streaked ground. Palette: warm tungsten and cold neon mixing at the edges, inky shadows. Light: flash from the camera and long streaks of ambient light. Texture: visible grain, slight halation round every lamp. Figures: people in motion, a sharp face with ghosted trails behind it. Space: close and tilted, the street or club dissolved into lines of light. Never: daylight sharpness, HDR clarity, brushwork, synthetic CGI motion blur.",
       "when": "Restless night songs about motion, clubs and the city.",
       "colours": [
         "#1A1622",
@@ -8725,7 +8725,7 @@
         "ru": "Уличная плёнка с пуш-проявкой"
       },
       "family": "monochrome",
-      "description": "STYLE: raw monochrome 35mm black-and-white street photograph shot on pushed ISO 3200 film with silver-gelatin darkroom contrast: coarse organic silver grain, crushed ink-black shadows swallowing background clutter, chalk-white blown highlights under direct compact flash, slight motion blur and candid asymmetrical framing, zero grey digital smoothness. Strictly black-and-white; no colour tint, no sepia, no CGI polish.",
+      "description": "STYLE: raw monochrome street photograph. Medium: 35mm black-and-white film pushed to ISO 3200, printed hard. Line: rough edges, slightly blurred by movement. Shading: crushed ink-black shadows and chalk-white highlights, few greys. Palette: strictly black and white. Light: direct compact flash or bare street light. Texture: coarse organic silver grain. Figures: strangers caught in passing, faces half lost, no posing. Space: tilted, asymmetrical, too close, clutter swallowed by black. Never: colour tint, sepia, smooth digital greys, CGI polish.",
       "when": "A raw night, a city, a song without comfort.",
       "colours": [
         "#0B0B0B",
@@ -8751,7 +8751,7 @@
         "ru": "Серебряно-желатиновый отпечаток"
       },
       "family": "monochrome",
-      "description": "STYLE: a fine-art silver gelatin darkroom print on fibre paper: long smooth tonal range from deep velvet blacks to soft paper whites, fine even grain, gentle edge burning and a faint warm paper base. Strictly monochrome; no colour, no harsh digital contrast, no HDR.",
+      "description": "STYLE: fine-art silver gelatin print. Medium: darkroom print on fibre paper from a large negative. Line: clean fine edges. Shading: long smooth range from velvet black to soft paper white. Palette: neutral black, grey and white on a faintly warm paper base. Light: soft directional natural light. Texture: fine even grain, gentle edge burning. Figures: dignified and still, texture of skin, cloth and stone shown in full. Space: deep focus, balanced classical framing, quiet background. Never: colour, harsh digital contrast, HDR, soft-focus haze.",
       "when": "A quiet, timeless portrait or still life.",
       "colours": [
         "#141210",
@@ -8776,7 +8776,7 @@
         "ru": "Лит-печать"
       },
       "family": "monochrome",
-      "description": "STYLE: a lith darkroom print: grainy infectious-developer blacks with sharp contrast, soft creamy highlights and slightly peppery shadow texture, a subtle warm-brown tone in the midtones only. Black-and-white with a faint chemical warmth; no colour objects, no clean digital gradients.",
+      "description": "STYLE: lith darkroom print. Medium: infectious development on warm-tone paper. Line: sharp dark edges, soft light ones. Shading: grainy hard blacks against creamy open highlights. Palette: black and white with a subtle warm brown in the midtones only. Light: low side light, shadows blocking up early. Texture: peppery shadow grain, uneven chemical bloom. Figures: reduced to dark shapes with a few delicate light details. Space: dark heavy foreground, pale vanishing distance. Never: coloured objects, clean digital gradients, neutral cold greys, HDR detail.",
       "when": "For melancholy with a handmade, chemical feel.",
       "colours": [
         "#1A1310",
@@ -8801,7 +8801,7 @@
         "en": "Acid graphics",
         "ru": "Кислотная графика"
       },
-      "description": "STYLE: an acid graphic design poster built from vector shapes and scanned textures: liquid chrome-like gradients cut by hard black outlines, distorted grids and warped wireframe meshes, tiny stars and crosshairs as ornament, high-contrast acid lime, ultraviolet and black on a raw grey ground, overprinted risograph grain and slight photocopy noise. Avoid soft painterly brushwork, photoreal rendering, pastel softness or retro vaporwave nostalgia.",
+      "description": "STYLE: acid graphic design poster. Medium: vector shapes and scanned textures, overprinted. Line: hard black outlines cutting through warped forms. Shading: liquid chrome-like gradients inside flat shapes. Palette: acid lime, ultraviolet and black on raw grey. Light: none real: metallic sheen only. Texture: risograph grain and slight photocopy noise. Figures: distorted, stretched and half abstract, faces solarised or masked. Space: flat, warped wireframe meshes, tiny stars and crosshairs around a large centre form. Never: painterly brushwork, photoreal rendering, pastel softness, retro vaporwave nostalgia.",
       "when": "Electronic, club and experimental tracks that want an edge.",
       "colours": [
         "#C6FF1A",
@@ -8823,7 +8823,7 @@
         "en": "Swiss modernist cover",
         "ru": "Швейцарский модернизм"
       },
-      "description": "STYLE: a Swiss International Style record sleeve printed in flat offset inks on smooth matte stock: a strict modular grid, bold geometric shapes and a high-contrast black-and-white photograph set in flush rectangular blocks, generous empty space, two flat spot colours of signal red and black on off-white, fine paper grain and crisp ink edges. Avoid ornament, gradients, painterly texture, 3D rendering or busy collage.",
+      "description": "STYLE: Swiss International Style record sleeve. Medium: flat offset ink and one photograph on smooth matte stock. Line: exact straight edges, no outlines. Shading: only inside the photograph, high contrast. Palette: signal red and black on off-white. Light: plain studio light in the photograph. Texture: fine paper grain, crisp ink edges. Figures: a real person or object in black and white, cropped hard into a rectangle. Space: a strict modular grid, flush blocks, generous empty space. Never: ornament, gradients, painterly texture, 3D rendering, busy collage.",
       "when": "Cool, cerebral or minimal music; a cover that should look designed.",
       "colours": [
         "#E3271B",
@@ -8846,7 +8846,7 @@
         "en": "Indie scrapbook",
         "ru": "Инди-скрапбук"
       },
-      "description": "STYLE: an indie scrapbook collage assembled by hand and scanned flat: torn magazine paper, faded instant photos, washi tape and staples, pressed flowers, pencil and ballpoint doodles, uneven glue shadows and curling paper edges, warm scanner light with a soft vignette, palette of faded denim blue, mustard, dusty pink and cream. Avoid glossy digital compositing, clean vector shapes, 3D rendering or neon saturation.",
+      "description": "STYLE: indie scrapbook collage scanned flat. Medium: torn magazine paper, faded instant photos, tape and pressed flowers. Line: torn and scissored edges, pencil and ballpoint doodles. Shading: photographic within each scrap, flat around it. Palette: faded denim blue, mustard, dusty pink and cream. Light: warm scanner light, soft vignette. Texture: curling paper edges, glue shadows, staples, tape shine. Figures: casual snapshot people, partly covered or drawn over. Space: flat overlapping layers, slightly crooked, crowded in the middle and loose at the edges. Never: digital compositing, clean vector shapes, 3D rendering, neon saturation.",
       "when": "Bedroom pop, diaries and songs about one summer.",
       "colours": [
         "#5B7FA6",
@@ -8869,7 +8869,7 @@
         "en": "Cosmic brutalism",
         "ru": "Космический брутализм"
       },
-      "description": "STYLE: a brutalist science-fiction matte painting: monolithic raw-concrete megastructures with board-formed texture and stained weathering under an alien sky, a sense of tiny human scale against vast slabs, cold volumetric haze, one hard light source raking across the concrete, muted slate grey, bone and rust with a sickly teal glow, fine film grain. Avoid glossy spaceship chrome, neon cyberpunk signage, cartoon outlines or bright fantasy colour.",
+      "description": "STYLE: brutalist science-fiction matte painting. Medium: layered digital paint with photographic texture. Line: massive straight edges softened by haze. Shading: large plain planes, light side against dark side. Palette: slate grey, bone and rust with a sickly teal glow. Light: one hard source raking across the concrete, cold volumetric haze. Texture: board-formed concrete, stains and weathering, fine film grain. Figures: tiny lone figures, suited or cloaked, no visible faces. Space: monolithic megastructures under an alien sky, seen from very low. Never: spaceship chrome, neon cyberpunk signage, cartoon outlines, bright fantasy colour.",
       "when": "Cold, monumental or dystopian songs; post-rock and dark ambient.",
       "colours": [
         "#5E636B",
@@ -8892,7 +8892,7 @@
         "en": "Cassette futurism",
         "ru": "Кассетный футуризм"
       },
-      "description": "STYLE: cassette futurism photographed on worn 35mm film: chunky beige and graphite hardware, CRT monitors with green phosphor glow, ribbed plastic panels, toggle switches, coiled cables and tape reels, dim practical fluorescent and monitor light, warm halation, dust and scratches across the frame, palette of putty beige, olive drab, amber and phosphor green. Avoid sleek modern minimalism, touchscreen glass, holograms or clean CGI rendering.",
+      "description": "STYLE: cassette futurism film still. Medium: worn 35mm film of real sets and props. Line: natural optical edges, slightly soft. Shading: medium contrast with deep corners. Palette: putty beige, olive drab, amber and phosphor green. Light: dim fluorescent tubes and monitor glow, warm halation. Texture: dust and scratches, scuffed plastic, fingerprints on glass. Figures: technicians in plain overalls, tired natural faces lit by screens. Space: cramped rooms of chunky hardware, CRT monitors, toggle switches, coiled cables. Never: sleek minimalism, touchscreen glass, holograms, clean CGI.",
       "when": "Synthwave without the neon, analogue electronics, retro sci-fi.",
       "colours": [
         "#CFC3A6",
@@ -8915,7 +8915,7 @@
         "en": "Contact sheet",
         "ru": "Контактный лист"
       },
-      "description": "STYLE: a darkroom contact sheet printed from 35mm negative strips onto glossy silver-gelatin paper: a grid of small consecutive frames with black film-rebate borders and sprocket holes, one frame circled in red grease pencil, crop marks, fine organic grain and slightly uneven exposure from strip to strip. Black-and-white apart from the one red mark. Avoid digital collage borders, clean vector frames, colour film tints or glossy 3D polish.",
+      "description": "STYLE: darkroom contact sheet. Medium: 35mm negative strips printed on glossy silver-gelatin paper. Line: sharp small frames divided by black rebate and sprocket holes. Shading: full photographic tone, uneven from strip to strip. Palette: black and white apart from one red grease-pencil mark. Light: the same light through a whole strip. Texture: fine grain, crop marks, slight dust. Figures: one sitter or scene repeated with small changes from frame to frame. Space: a flat grid of consecutive frames, one of them circled in red. Never: digital collage borders, clean vector frames, colour film tints, 3D polish.",
       "when": "A documentary feel: a live record, a band portrait, a diary of a tour.",
       "colours": [
         "#141414",
@@ -8937,7 +8937,7 @@
         "en": "Festival film poster",
         "ru": "Фестивальный киноплакат"
       },
-      "description": "STYLE: an independent festival film one-sheet: a single restrained cinematic photograph shot on 35mm in soft natural light with a muted, slightly desaturated grade, generous calm negative space of flat colour around it, fine film grain, the matte paper finish of a printed poster, palette of muted sage, bone and one deep accent. Avoid blockbuster montage, glossy teal-and-orange grading, lens-flare spectacle or busy collage.",
+      "description": "STYLE: independent festival film one-sheet. Medium: one restrained 35mm photograph printed on matte paper. Line: natural photographic edges. Shading: soft low contrast. Palette: muted sage, bone and one deep accent. Light: soft natural light, often overcast or dusk. Texture: fine grain, paper finish. Figures: one or two people, small or turned away, quiet expression. Space: a calm image inside wide flat negative space of a single colour. Never: blockbuster montage, teal-and-orange grading, lens flares, busy collage.",
       "when": "Quiet, cinematic songs; a single that should look like a film.",
       "colours": [
         "#8E9C86",
@@ -8959,7 +8959,7 @@
         "en": "Seventies hand-drawn cel",
         "ru": "Рисованный цел 70-х"
       },
-      "description": "STYLE: a frame of 1970s hand-drawn cel animation: hand-inked xerox lines with slight wobble and broken edges, flat opaque cel paint with no gradients, lush watercolour and gouache painted backgrounds with visible brush texture, gentle film grain, dust specks and a little gate weave, warm faded colour of ochre, olive, burnt orange and teal. Avoid modern digital vector lines, 3D CGI, glossy anime highlights or HD sharpness.",
+      "description": "STYLE: 1970s hand-drawn cel animation frame. Medium: xeroxed ink lines and opaque cel paint over painted backgrounds. Line: slightly wobbling lines with broken edges, never perfectly closed. Shading: flat colour, no gradients. Palette: ochre, olive, burnt orange and teal, warmly faded. Light: soft painted daylight in the background only. Texture: gentle grain, dust specks, visible background brushwork. Figures: loose expressive characters, long limbs, simple faces, a few lines left from the sketch. Space: flat figures over a lush watercolour and gouache setting. Never: digital vector lines, 3D CGI, glossy anime highlights, HD sharpness.",
       "when": "Nostalgic, folk or psychedelic songs; a fairy tale told warmly.",
       "colours": [
         "#C98E2B",
@@ -8981,7 +8981,7 @@
         "en": "Theatrical anime",
         "ru": "Театральное аниме"
       },
-      "description": "STYLE: theatrical cel-shaded digital anime illustration in a high-budget feature-film finish: razor-clean variable-width dark brown-ink lineart with no muddy sketch lines, multi-tone painted backgrounds with luminous cumulus clouds and power lines, subtle anamorphic blue-amber lens halation, painted specular rim highlights along hair and cheekbones, soft bloom around bright windows, deep teal-slate shadow washes against warm tungsten practicals. Avoid 3D plastic CGI rendering, airbrushed Western comic shading, chibi proportions or flat vector fills.",
+      "description": "STYLE: theatrical anime feature film still. Medium: cel-shaded digital paint with a high-budget finish. Line: razor-clean variable-width dark brown lines, no sketch marks. Shading: two or three clear tones on figures, richly blended backgrounds. Palette: deep teal-slate shadow against warm tungsten amber. Light: low sun or lit windows, bright rims along hair and cheekbones, soft bloom. Texture: clean surface with subtle anamorphic halation. Figures: natural adult proportions, large detailed eyes, fine hair strands, restrained acting. Space: deep painted settings, luminous cumulus clouds and power lines, wide-lens framing. Never: plastic CGI, airbrushed Western comic shading, chibi proportions, flat vector fills.",
       "when": "Bittersweet, youthful songs; summer, longing, the last train home.",
       "colours": [
         "#2E5E73",

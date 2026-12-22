@@ -1,6 +1,6 @@
 {
   "id": "botanical-atlas",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "botanical-lithograph",
@@ -10,7 +10,7 @@
         "ru": "Ботаническая литография"
       },
       "family": "botanical-atlas",
-      "description": "STYLE: a nineteenth-century hand-coloured botanical lithograph on cream rag paper: fine greasy-crayon contour line drawn on stone and printed in warm grey-brown ink, finished by hand with thin transparent watercolour washes that stop just short of the outline, stippled shading and delicate hatched veins. Visible paper tooth, faint foxing and a soft plate-mark impression, slight ink spread at line edges. Even diffuse daylight, no cast shadow. Sap green, madder rose, ochre yellow and soft umber on warm ivory. Avoid glossy digital gradients, photographic realism, thick impasto or vector-clean outlines.",
+      "description": "STYLE: nineteenth-century hand-coloured botanical lithograph. Medium: crayon line on stone printed on cream rag paper, tinted by hand. Line: fine grey-brown contours, slightly spread. Shading: stippling and delicate hatching, thin washes over it. Palette: sap green, madder rose, ochre yellow and soft umber on warm ivory. Light: even diffuse daylight, no cast shadow. Texture: paper tooth, faint foxing, soft plate-mark, colour stopping just short of the line. Figures: drawn as a specimen: exact, complete, every vein and hair in its place, any figure treated as calmly. Space: a single subject centred on empty paper, details set apart beside it. Never: digital gradients, photographic realism, thick impasto, vector-clean outlines.",
       "when": "For a gentle folk or chamber song about gardens, seasons, memory and quiet, patient looking.",
       "colours": [
         "#F1E6CC",
@@ -37,7 +37,7 @@
         "ru": "Гербарный лист"
       },
       "family": "botanical-atlas",
-      "description": "STYLE: a real pressed and dried plant specimen mounted on aged herbarium sheet, documented as a flat museum record: brittle translucent leaves and petals faded to dusty olive, tan and bruised rose, thin gummed paper strips and fine thread stitches holding the stems, soft cast shadows of the lifted edges. Visible paper fibres, tide-line stains, foxing and slight yellowing of the sheet, even soft scanner-like daylight. Warm cream, straw, dried-sage green and rust brown. Avoid fresh saturated botanical colour, 3D rendered leaves, glossy studio photography or hand-painted illustration.",
+      "description": "STYLE: pressed and dried herbarium specimen. Medium: real plant matter mounted on an aged sheet, scanned flat. Line: natural brittle edges, torn and curled. Shading: translucent thin layers darker where they overlap. Palette: warm cream, straw, dried-sage green, bruised rose and rust brown. Light: even scanner-like daylight, soft shadows only under lifted edges. Texture: paper fibres, tide-line stains, foxing, gummed strips and thread stitches. Figures: any subject pressed flat as if made of leaves and petals. Space: one flat plane, the specimen spread out with wide margins. Never: fresh saturated plant colour, 3D rendered leaves, glossy studio photography, painted illustration.",
       "when": "When a song is about something dried, kept and remembered, a love or a summer pressed between pages.",
       "colours": [
         "#E9DDBE",
@@ -64,7 +64,7 @@
         "ru": "Анатомическая гравюра на меди"
       },
       "family": "botanical-atlas",
-      "description": "STYLE: an eighteenth-century anatomical copperplate engraving printed in sepia-brown ink on laid paper: burin-cut parallel hatching and cross-hatching that follows form, dense stipple for soft tissue, hairline contours and exact scientific precision. Pronounced plate-mark embossing, slight ink pooling in the deepest cuts, visible chain lines and warm paper toning with faint foxing. Light is described only by line density, with a pale unprinted paper highlight. Sepia, iron-gall brown and aged cream. Avoid colour washes, airbrushed gradients, photographic shading or smooth digital vector strokes.",
+      "description": "STYLE: eighteenth-century anatomical copperplate engraving. Medium: burin-cut plate printed in sepia-brown on laid paper. Line: hairline contours of exact precision. Shading: parallel hatching and cross-hatching following form, dense stipple for soft tissue. Palette: sepia, iron-gall brown and aged cream. Light: told by line density alone, unprinted paper for highlights. Texture: plate-mark embossing, chain lines, ink pooled in the deepest cuts, faint foxing. Figures: scientifically exact, calm classical poses even when shown opened or in section. Space: isolated on blank paper, at most a low strip of ground. Never: colour washes, airbrushed gradients, photographic shading, smooth vector strokes.",
       "when": "For a dark, clinical or solemn track about the body, mortality, science or cold inner examination.",
       "colours": [
         "#EADBBB",
@@ -90,7 +90,7 @@
         "ru": "Портулан"
       },
       "family": "botanical-atlas",
-      "description": "STYLE: a hand-drawn medieval portolan sea chart on stretched vellum: fine pen-and-ink coastlines with dense rhumb-line webs radiating from compass roses, tiny script-free coast hatching, flat mineral washes of red, green and blue, and burnished gold leaf accents. Natural calfskin surface with wrinkles, pinhole marks, water stains, fold creases and rubbed, faded ink. Soft even candle-warm light, no depth modelling. Vermilion, verdigris, lapis blue, iron-gall black and gold on yellowed parchment. Avoid clean modern cartography, digital gradients, satellite imagery or smooth vector linework.",
+      "description": "STYLE: medieval portolan sea chart. Medium: pen, mineral wash and gold leaf on stretched vellum. Line: fine ink coastlines with dense short hatching, webs of straight rhumb lines. Shading: none, flat washes only. Palette: vermilion, verdigris, lapis blue, iron-gall black and gold on yellowed parchment. Light: soft even candle-warm light. Texture: calfskin wrinkles, pinholes, water stains, folds and rubbed ink. Figures: small naive ships, beasts and crowned figures as map ornaments. Space: seen from straight above like a chart, compass roses, no labels. Never: modern cartography, digital gradients, satellite imagery, smooth vector linework, invented lettering.",
       "when": "If a song is about voyages, distance, longing, exile or the pull of an unknown horizon.",
       "colours": [
         "#E6D3A3",
@@ -117,7 +117,7 @@
         "ru": "Таблица минералов"
       },
       "family": "botanical-atlas",
-      "description": "STYLE: a scientific mineral and crystal illustration plate painted in opaque gouache over fine pencil construction lines on heavy white paper: precise faceted crystals with crisp planar edges, flat tonal planes per facet, glassy transparency suggested by thin glazes and sharp white highlights, delicate cross-section diagrams in ink. Smooth paper tooth, matte pigment, faint graphite guidelines left visible. Even neutral museum light. Amethyst violet, malachite green, azurite blue, sulphur yellow and graphite grey. Avoid 3D gem renders, glossy jewellery photography, glow effects or loose expressive brushwork.",
+      "description": "STYLE: scientific mineral and crystal plate. Medium: opaque gouache over pencil construction on heavy white paper. Line: crisp planar edges, thin graphite guidelines left visible. Shading: one flat tone per facet, thin glazes for transparency. Palette: amethyst violet, malachite green, azurite blue, sulphur yellow and graphite grey. Light: even neutral museum light with sharp white highlights. Texture: smooth paper tooth, matte pigment. Figures: any subject translated into clean facets and exact edges. Space: objects apart on white paper with small ink cross-sections beside them. Never: 3D gem renders, jewellery photography, glow effects, loose expressive brushwork.",
       "when": "For a crisp, crystalline electronic or ambient piece about structure, clarity, cold beauty and slow growth.",
       "colours": [
         "#F4F1EA",

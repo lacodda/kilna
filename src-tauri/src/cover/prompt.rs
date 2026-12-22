@@ -203,6 +203,10 @@ const NO_TEXT_YET: &str =
 /// The sentence a picture with no words at all closes with.
 const NO_TEXT: &str = "No text, letters or numbers in this picture.";
 
+/// What closes a style that speaks of figures and space: how the picture is
+/// drawn, never what is in it or how large.
+const STYLE_IS_THE_HAND: &str = "The style is only how the picture is drawn; the framing and the scene decide who and what is in it, how large and where.";
+
 /// Write the prompt of `cover` for `target`, in `shape`.
 pub fn build(cover: &Cover, target: Target, shape: Shape, parts: &Ingredients) -> Prompts {
     // A cover written by hand is its words, and nothing is added to them.
@@ -259,7 +263,16 @@ pub fn build(cover: &Cover, target: Target, shape: Shape, parts: &Ingredients) -
     if !rules.cut.is_none() {
         picture.push(safe_area(rules.cut, parts.subject, words));
     }
-    picture.extend(parts.style.as_deref().map(fill));
+    picture.extend(parts.style.as_deref().map(|style| {
+        let style = fill(style);
+        // A style that says how it draws people and space (v1.8) says it of
+        // every picture; this one's sizes and places are the framing's.
+        if framing.is_some() && (style.contains("Figures:") || style.contains("Space:")) {
+            format!("{} {STYLE_IS_THE_HAND}", style.trim())
+        } else {
+            style
+        }
+    }));
     picture.extend(
         parts
             .layers
@@ -727,6 +740,26 @@ mod tests {
             prompts.typography, None,
             "the title is inside the picture by default"
         );
+    }
+
+    /// A style's own habits of size and place give way to the framing, and a
+    /// style that has none is said as it is written.
+    #[test]
+    fn a_style_that_speaks_of_space_gives_way_to_the_framing() {
+        let said = |style: &str, cover: &Cover| {
+            let parts = Ingredients {
+                style: Some(style.into()),
+                ..parts()
+            };
+            build(cover, Target::Cover, wide(), &parts).picture
+        };
+        let spacious = "STYLE: a park poster. Figures: tiny silhouettes. Space: flat layers.";
+        let picture = said(spacious, &built());
+        assert!(
+            picture.contains(&format!("{spacious} {STYLE_IS_THE_HAND}")),
+            "{picture}"
+        );
+        assert!(!said("STYLE: a park poster.", &built()).contains(STYLE_IS_THE_HAND));
     }
 
     /// A generator draws the marks it is handed: guillemets around a title

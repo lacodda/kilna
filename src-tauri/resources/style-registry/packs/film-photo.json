@@ -1,6 +1,6 @@
 {
   "id": "film-photo",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bricks": [
     {
       "key": "warm-portrait-stock",
@@ -10,7 +10,7 @@
         "ru": "Тёплая портретная плёнка"
       },
       "family": "film-photo",
-      "description": "STYLE: a photograph on warm colour negative portrait film, scanned with a gentle lab finish: soft pastel skin tones, creamy highlight rolloff that never clips, fine even organic grain, slightly lifted shadows and a faint peach-amber cast, forgiving low-contrast tonality with natural halation around bright edges, palette of apricot, cream, soft rose and muted sage. Avoid HDR crispness, digital over-sharpening, teal-orange grading or plastic skin retouching.",
+      "description": "STYLE: photograph on warm colour negative portrait film. Medium: medium-speed negative with a gentle lab scan. Line: natural optical edges, softly sharp. Shading: low contrast, creamy highlights that never clip, lifted shadows. Palette: apricot, cream, soft rose and muted sage. Light: soft golden daylight or open shade, halation round bright edges. Texture: fine even organic grain. Figures: real relaxed people, kind to skin, natural expression. Space: shallow depth of field, simple soft background. Never: HDR crispness, over-sharpening, teal-orange grading, plastic skin retouching.",
       "when": "For a person in natural light that should feel close, kind and unhurried.",
       "explanation": {
         "en": "Warm colour negative film made for faces: soft pastel skin, gentle highlights and fine grain, forgiving and kind.",
@@ -32,7 +32,7 @@
         "ru": "Жёсткое ч/б зерно"
       },
       "family": "film-photo",
-      "description": "STYLE: a black-and-white photograph on film pushed two stops and printed on hard silver-gelatin paper: coarse visible clumped grain, deep ink-black shadows, bright chalky highlights, steep contrast with few midtones, gritty documentary texture and slight vignetting from an old lens. Strictly black-and-white monochrome; no colour tint, no sepia, no smooth digital greys, no soft-focus glow.",
+      "description": "STYLE: hard black-and-white photograph. Medium: film pushed two stops, printed on hard silver-gelatin paper. Line: rough grainy edges. Shading: steep contrast with few middle tones. Palette: strictly black, white and a little grey. Light: plain available light turned harsh. Texture: coarse clumped grain, slight vignetting from an old lens. Figures: real people as found, lines and pores exaggerated. Space: close documentary framing, background sinking into black. Never: colour tint, sepia, smooth digital greys, soft-focus glow.",
       "when": "For a raw, urgent picture, when the song is tense or defiant rather than gentle.",
       "explanation": {
         "en": "Black-and-white film developed harder than it was made for: coarse grain, deep blacks, gritty street-photo contrast.",
@@ -54,7 +54,7 @@
         "ru": "Просроченная плёнка"
       },
       "family": "film-photo",
-      "description": "STYLE: a photograph on expired colour negative film stored too long: colours drifting toward magenta and teal, uneven density with blotchy patches, soft low-resolution focus, coarse faded grain, orange-red light leaks bleeding in from the edges of the frame, lifted milky blacks and weak contrast, palette of dusty magenta, murky teal and faded amber. Avoid clean modern colour, digital sharpness, vector-like gradients or deliberate neon filters.",
+      "description": "STYLE: photograph on expired colour negative film. Medium: film stored too long, developed as normal. Line: soft low-resolution edges. Shading: weak contrast, milky lifted blacks. Palette: dusty magenta, murky teal and faded amber. Light: ordinary daylight gone dull, orange-red leaks from the frame edges. Texture: coarse faded grain, blotchy uneven density. Figures: real people, features softened, skin shifted towards pink. Space: simple snapshot framing, distance going hazy. Never: clean modern colour, digital sharpness, vector-like gradients, neon filters.",
       "when": "For memory and nostalgia, a picture that seems found in a drawer.",
       "explanation": {
         "en": "Old colour film gone off: shifted magenta and teal colours, uneven density, soft focus and light leaks at the edges.",
@@ -75,7 +75,7 @@
         "ru": "Кросс-процесс"
       },
       "family": "film-photo",
-      "description": "STYLE: a photograph on slide film cross-processed in negative chemistry: harsh yellow-green highlights, cyan-blue shadows, punchy steep contrast, oversaturated colour with crossed curves, visible grain and slight vignetting, glowing halation on bright areas, palette of acid lemon, grass green, cyan and warm orange. Avoid natural skin balance, soft pastel grading, HDR smoothness or clean digital sensor look.",
+      "description": "STYLE: cross-processed slide film photograph. Medium: reversal film in negative chemistry. Line: crisp edges with glowing highlights. Shading: punchy steep contrast, tones crossed between light and dark. Palette: acid lemon, grass green, cyan and warm orange, highlights yellow-green, shadows cyan-blue. Light: hard sun or flash, halation on bright areas. Texture: visible grain, slight vignetting. Figures: real people with bleached skin and dark eyes, fashion-snapshot attitude. Space: bold simple framing, strong colour blocks behind. Never: natural skin balance, pastel grading, HDR smoothness, clean sensor look.",
       "when": "For an electric, sunny, slightly wrong summer picture.",
       "explanation": {
         "en": "Slide film developed in the wrong chemistry: yellow-green highlights, cyan shadows, punchy and oversaturated colour.",
@@ -96,7 +96,7 @@
         "ru": "Насыщенные слайдовые красные"
       },
       "family": "film-photo",
-      "description": "STYLE: a photograph on vintage colour reversal slide film projected or scanned directly: deep saturated reds and cobalt blues, crisp fine detail, dark rich shadows with dense black, clean fine grain, glowing transparent colour from backlit emulsion, mid-century palette of lacquer red, ultramarine, mustard and cream. Avoid faded pastel tones, lifted blacks, muddy digital grading or heavy grain and light leaks.",
+      "description": "STYLE: photograph on vintage colour reversal film. Medium: slow slide film, projected or scanned directly. Line: crisp fine detail. Shading: rich dense shadows, clear bright lights. Palette: lacquer red, ultramarine, mustard and cream. Light: strong clean sunlight, colour glowing as if backlit. Texture: very fine grain, no dust. Figures: neat mid-century poses, tanned skin, a red accent in the clothes. Space: deep focus, tidy postcard composition. Never: faded pastels, lifted blacks, muddy grading, heavy grain, light leaks.",
       "when": "For a bold, classic, colourful picture with a mid-century glow.",
       "explanation": {
         "en": "Vintage colour slide film: deep saturated reds and blues, crisp detail and dark rich shadows, like a mid-century transparency.",

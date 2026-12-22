@@ -330,7 +330,7 @@ fn every_shipped_style_is_held_to_the_standard() {
 }
 
 /// A type with a standard of its own (v1.7, ADR 0167) is held to all its
-/// parts: a lettering that is silent about one is drawn anew every time.
+/// parts: what a style is silent about is drawn anew every time.
 #[test]
 fn every_shipped_style_of_a_type_with_a_standard_says_all_its_parts() {
     let mut held = 0;
@@ -350,7 +350,10 @@ fn every_shipped_style_of_a_type_with_a_standard_says_all_its_parts() {
             ));
         }
     }
-    assert!(held >= 117, "the letterings are read: {held}");
+    assert!(
+        held >= 309,
+        "the letterings and the image styles are read: {held}"
+    );
     assert!(short.is_empty(), "{}", short.join("\n"));
 }
 

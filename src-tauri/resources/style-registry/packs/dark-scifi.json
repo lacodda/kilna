@@ -1,6 +1,6 @@
 {
   "id": "dark-scifi",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "lidar-point-cloud",
@@ -10,7 +10,7 @@
         "ru": "Облако точек лидара"
       },
       "family": "dark-scifi",
-      "description": "STYLE: a scene reconstructed as a terrestrial laser-scan point cloud: millions of tiny luminous points floating in pure black void, surfaces implied only by point density, depth-coded colour ramping from near to far, hollow scan shadows and ragged gaps where beams never reached, faint banded sweep lines and sensor noise. Points glow as crisp pinpricks with soft additive bloom, no solid surfaces. Palette of electric cyan, magenta and amber on deep black. Avoid solid polygon meshes, smooth shaded 3D surfaces, photographic textures or painterly brushwork.",
+      "description": "STYLE: terrestrial laser-scan point cloud. Medium: millions of tiny luminous points in a black void. Line: none: edges appear only where points crowd together. Shading: density and depth-coded colour instead of light. Palette: electric cyan, magenta and amber on deep black, near to far. Light: the points glow by themselves with a soft additive bloom. Texture: banded sweep lines, sensor noise, ragged gaps. Figures: recognisable but hollow, faces a sparse shell of dots, scan shadows behind. Space: true measured perspective, transparent, far things thinning into nothing. Never: solid meshes, smooth shaded surfaces, photographic textures, painterly brushwork.",
       "when": "If a song is cold, technological and ghostly, with a sense of a world being measured and remembered.",
       "colours": [
         "#050608",
@@ -37,7 +37,7 @@
         "ru": "Киберпанк под дождём"
       },
       "family": "dark-scifi",
-      "description": "STYLE: cinematic digital matte painting of a dense neon-lit night city in heavy rain: layered atmospheric haze, wet asphalt and glass mirroring streaks of coloured light, fine falling rain with soft motion streaks, volumetric fog glowing around signage-like light sources, translucent holographic glow, painterly blended brushwork with subtle film grain and anamorphic flare. Deep shadows lit by teal and magenta. Palette of cyan, hot magenta, sodium amber and blue-black. Avoid flat cel shading, clean daylight, cartoon outlines or plastic CGI sheen.",
+      "description": "STYLE: cinematic matte painting of a neon night city in rain. Medium: layered digital paint with photographic grain. Line: painted edges, sharp only near the viewer. Shading: deep shadows with coloured light on wet planes. Palette: cyan, hot magenta, sodium amber and blue-black. Light: many neon sources from the sides and behind, volumetric fog. Texture: falling rain streaks, wet mirrors on asphalt and glass, anamorphic flare, subtle grain. Figures: natural proportions, coats and hoods, faces lit in two colours. Space: dense towers closing in, layered haze, low wide view. Never: flat cel shading, clean daylight, cartoon outlines, plastic CGI sheen, readable signs.",
       "when": "When a song is moody, urban and nocturnal, full of neon loneliness and rain.",
       "colours": [
         "#0B1020",
@@ -64,7 +64,7 @@
         "ru": "Тёмное фэнтези, карточный арт"
       },
       "family": "dark-scifi",
-      "description": "STYLE: painted dark fantasy trading-card illustration in an oil-like digital painting finish: layered glazes and visible bristle brushwork on a rich canvas weave, sculpted forms modelled in chiaroscuro, dramatic cold rim light carving edges against murky depth, drifting smoke and ember particles, fine craquelure and subtle grain. Grim muted palette of bone ochre, oxblood red, verdigris green and soot black with a single glowing highlight. Avoid cartoon outlines, flat vector fills, glossy 3D render look or bright cheerful colour.",
+      "description": "STYLE: dark fantasy trading-card illustration. Medium: digital painting with an oil finish on canvas weave. Line: sculpted edges cut by rim light, lost in the murk elsewhere. Shading: chiaroscuro in layered glazes with visible bristle strokes. Palette: bone ochre, oxblood red, verdigris green and soot black with one glowing highlight. Light: cold rim light from behind, a small warm glow in front. Texture: craquelure, subtle grain, smoke and ember particles. Figures: heroic and grim, heavy armour and cloth, scarred expressive faces. Space: one dominant figure close to the viewer, murky ruins behind. Never: cartoon outlines, flat vector fills, glossy 3D look, bright cheerful colour.",
       "when": "For a heavy, ominous or epic song about battle, ruin and ancient dread.",
       "colours": [
         "#14110F",
@@ -91,7 +91,7 @@
         "ru": "Биомеханика аэрографом"
       },
       "family": "dark-scifi",
-      "description": "STYLE: airbrushed biomechanical surrealism on smooth board: fused organic and mechanical forms, ribbed tubes, vertebral cables and piston-like joints sprayed in seamless gradients, razor-sharp masked edges, polished chrome and wet metal highlights, fine spray stipple and soft vignette shadows. Strictly near-monochrome metallic palette of gunmetal, cold silver and bone grey with a trace of oxidised green. Avoid colourful pop palettes, hand-drawn brush marks, flat cel shading or toy-like plastic 3D rendering.",
+      "description": "STYLE: airbrushed biomechanical surrealism. Medium: acrylic airbrush on smooth board with masks. Line: razor-sharp masked edges beside seamless fades. Shading: smooth sprayed gradients modelling every tube and bone. Palette: gunmetal, cold silver and bone grey with a trace of oxidised green. Light: dim even light with wet metallic highlights, vignette shadows. Texture: fine spray stipple, no brush marks. Figures: elongated bodies fused with ribbed tubes, vertebral cables and piston-like joints, blank faces. Space: symmetrical and airless, machinery filling the ground behind. Never: colourful pop palettes, brush marks, flat cel shading, toy-like plastic rendering.",
       "when": "When a song is cold, obsessive and body-horror dark, where flesh and machine blur together.",
       "colours": [
         "#1C1F22",
@@ -118,7 +118,7 @@
         "ru": "Аналоговый хоррор на плёнке"
       },
       "family": "dark-scifi",
-      "description": "STYLE: a frame from a degraded VHS found-footage tape: interlaced scanlines, horizontal tracking bands and head-switching noise at the bottom edge, heavy chroma bleed with smeared red and blue fringes, crushed black levels, low resolution soft focus, tape dropout flecks and static grain. Dim consumer camcorder light flattens depth with a muddy underexposed cast. Palette of sickly desaturated green, faded magenta and murky brown. Avoid crisp high-definition clarity, clean digital video, cinematic grading or glossy modern effects.",
+      "description": "STYLE: frame from a degraded VHS found-footage tape. Medium: consumer camcorder video copied many times. Line: smeared edges with red and blue chroma fringes. Shading: crushed blacks, muddy middle tones. Palette: sickly desaturated green, faded magenta and murky brown. Light: a dim on-camera light, falling off after a few steps. Texture: interlaced scan lines, tracking bands, head-switching noise at the bottom, dropout flecks. Figures: half seen, too far or too still, faces smeared beyond recognition. Space: dark ordinary rooms and corridors, handheld tilt, flattened depth. Never: high-definition clarity, clean digital video, cinematic grading, modern glossy effects.",
       "when": "If a song is unsettling and eerie, like a forgotten tape of something that should not be watched.",
       "colours": [
         "#1A1C18",

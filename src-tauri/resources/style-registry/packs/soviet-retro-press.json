@@ -1,6 +1,6 @@
 {
   "id": "soviet-retro-press",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bricks": [
     {
       "key": "tnm-scifi-mag",
@@ -10,7 +10,7 @@
         "ru": "Научно-фантастический журнал"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: a mid-century retro-futuristic gouache and tempera magazine illustration on slightly matte paper: bold heroic diagonal geometry, visible dry opaque brushstrokes over clean underdrawing, warm ochre, cobalt blue, vermilion and slate-green mineral pigments, subtle offset halftone registration and paper tooth. No modern glossy digital painting, no anime lineart, no neon cyberpunk.",
+      "description": "STYLE: mid-century retro-futuristic magazine illustration. Medium: gouache and tempera on slightly matte paper. Line: clean underdrawing, shapes edged by paint and not ink. Shading: dry opaque strokes in three or four clear tones. Palette: warm ochre, cobalt blue, vermilion and slate green. Light: strong single sunlight or planet-light. Texture: offset halftone, paper tooth, visible brush marks. Figures: purposeful explorers and scientists, simple strong faces, bulky suits. Space: heroic diagonals, huge machines and planets, wide horizon. Never: glossy digital painting, anime lineart, neon cyberpunk, photorealism.",
       "when": "For space, the future as it was imagined, hope.",
       "colours": [
         "#C8892E",
@@ -33,7 +33,7 @@
         "ru": "Графика конверта пластинки"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: a Soviet-era vinyl record sleeve design printed on matte card: flat two- or three-colour screen-printed shapes, simple bold geometry and stylised figures, slight ink misregistration and overprint where colours overlap, visible paper tooth and light wear at the corners, palette of aged cream, brick red and deep navy. Avoid gradients, photorealism, glossy vector polish or digital drop shadows.",
+      "description": "STYLE: Soviet-era vinyl record sleeve design. Medium: two or three flat screen-printed inks on matte card. Line: clean cut edges, no outlines. Shading: none, overprint makes the only extra tone. Palette: aged cream, brick red and deep navy. Light: no light source and no shadow. Texture: slight misregistration, paper tooth, wear at the corners. Figures: stylised to a few geometric shapes, long necks, simple profiles. Space: flat balanced layout with one large motif and quiet margins. Never: gradients, photorealism, glossy vector polish, digital drop shadows.",
       "when": "For a song that should feel like an old vinyl record sleeve.",
       "colours": [
         "#D9C9A3",
@@ -58,7 +58,7 @@
         "ru": "Книжная линогравюра"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: a 1960s book-illustration linocut printed in two colours: carved black lines with gouged cuts, one warm flat terracotta colour laid slightly off register, lyrical simplified figures and landscapes, uneven ink coverage and paper texture showing through, rough hand-cut edges, palette of black, burnt orange and unbleached cream. Avoid shading gradients, photographs, airbrush or smooth digital lines.",
+      "description": "STYLE: 1960s book-illustration linocut. Medium: two-colour relief print on unbleached paper. Line: carved black lines with gouged tapering ends. Shading: black and white cuts over one flat colour. Palette: black, burnt orange or terracotta and unbleached cream. Light: simple side light carved as white strokes. Texture: uneven ink, colour slightly off register, rough edges. Figures: lyrical and simplified, slender young figures, calm profiles. Space: open landscapes and streets with much blank paper. Never: shading gradients, photographs, airbrush, smooth digital lines.",
       "when": "For a lyrical story, a childhood or a village.",
       "colours": [
         "#1A1A1A",
@@ -83,7 +83,7 @@
         "ru": "Кадр диафильма"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: a frame from a Soviet children's filmstrip: soft gouache illustration on translucent film, gentle colours faded by projection light, slightly soft focus, fine film grain and dust, a rounded-corner projected frame with light vignetting, warm projector glow and subtle colour fringing, palette of sand, dusty blue and faded brick. Avoid modern crispness, neon colours, 3D rendering or glossy digital paint.",
+      "description": "STYLE: frame from a Soviet children's filmstrip. Medium: gouache illustration copied on translucent film and projected. Line: soft painted edges with a few thin ink lines. Shading: gentle gouache modelling. Palette: sand, dusty blue and faded brick. Light: warm projector glow, light vignetting. Texture: fine film grain, dust, subtle colour fringing, slightly soft focus. Figures: kind round-faced characters, clear gestures. Space: a simple stage-like scene inside a rounded-corner frame. Never: modern crispness, neon colours, 3D rendering, glossy digital paint, caption text.",
       "when": "For childhood memory, a fairy tale or nostalgia.",
       "colours": [
         "#E3C79A",
@@ -109,7 +109,7 @@
         "ru": "Модернистский офорт"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: a modernist technical etching printed from copper: fine cross-hatched lines bitten by acid, precise architectural and scientific forms, crisp black ink on warm cream paper, soft plate tone and a faint plate-mark impression, thin even line weight with engraved shading, subtle wiping residue in the recesses. Strictly black ink on cream paper; no colour, no painterly brushwork, no digital vector lines, no photographic gradients.",
+      "description": "STYLE: modernist technical etching. Medium: acid-bitten copper plate on warm cream paper. Line: thin even precise lines. Shading: fine cross-hatching and soft plate tone. Palette: black ink on cream only. Light: clear light from one side in hatched planes. Texture: plate-mark, wiping residue in the recesses. Figures: small schematic people beside large apparatus. Space: exact architectural and scientific forms in clean perspective, blank paper around. Never: colour, painterly brushwork, vector lines, photographic gradients.",
       "when": "For science, a research institute or cold reason.",
       "colours": [
         "#141414",
@@ -137,7 +137,7 @@
         "ru": "Туристический значок"
       },
       "family": "soviet-retro-press",
-      "description": "STYLE: an 1980s Soviet souvenir enamel badge in cloisonne style: glossy coloured enamel fields set inside thin gold-toned metal outlines, a tiny emblem of a city or mountain, stamped relief with slight metallic shine and small scratches, bright but limited palette of gold, signal red, cobalt blue and ivory. Avoid realism, gradients outside the enamel, plastic CGI or soft painterly blending.",
+      "description": "STYLE: 1980s Soviet souvenir enamel badge. Medium: cloisonne enamel in stamped metal. Line: thin raised gold-toned outlines around every field. Shading: none in the enamel, slight relief in the metal. Palette: gold, signal red, cobalt blue and ivory. Light: soft light with a glint on enamel and rim. Texture: glossy enamel, small scratches, slight metal wear. Figures: reduced to a tiny emblem: a mountain, a tower, a skier in three shapes. Space: one compact badge shape on a plain ground. Never: realism, gradients in the enamel, plastic CGI, painterly blending, inscriptions.",
       "when": "For a trip, a city or a kitsch memory.",
       "colours": [
         "#C9A227",

@@ -1,6 +1,6 @@
 {
   "id": "photo-studio",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "bricks": [
     {
       "key": "polaroid-sx70",
@@ -10,7 +10,7 @@
         "ru": "Моментальная плёнка"
       },
       "family": "photo-studio",
-      "description": "STYLE: an instant-film photograph with a dreamy soft lens: washed pastel colours with a slight cyan-green cast, gently lifted milky blacks, low contrast, fine chemical grain, unevenly developed patches and faint streaks near the edges, gentle bloom on highlights, palette of cream, sage, faded teal and warm sand. Avoid crisp digital sharpness, HDR, saturated modern grading or hard flash contrast.",
+      "description": "STYLE: instant-film photograph. Medium: integral instant film in a folding camera. Line: soft dreamy lens edges. Shading: low contrast, milky lifted blacks. Palette: cream, sage, faded teal and warm sand with a slight cyan-green cast. Light: soft daylight, gentle bloom on highlights. Texture: fine chemical grain, uneven patches, faint streaks near the edges. Figures: real people close by, relaxed, features gently softened. Space: simple centred framing at arm's length, shallow depth. Never: digital sharpness, HDR, saturated modern grading, hard flash contrast.",
       "when": "For summer, a memory, a love that is over.",
       "colours": [
         "#E8D9C0",
@@ -37,7 +37,7 @@
         "ru": "Макро-натюрморт"
       },
       "family": "photo-studio",
-      "description": "STYLE: a macro studio still-life photograph with a macro lens: razor-thin plane of focus, everything beyond melting into soft creamy bokeh, controlled low side light revealing fine surface texture and tiny specular highlights, clean shallow depth, subtle natural grain, muted earthy palette of umber, antique brass and warm bone. Avoid busy backgrounds, deep-focus sharpness everywhere, illustration, painterly smoothing or harsh flash.",
+      "description": "STYLE: macro studio still-life photograph. Medium: macro lens on a tripod. Line: one razor-thin sharp plane, everything else melted. Shading: smooth creamy transitions. Palette: umber, antique brass and warm bone. Light: low controlled side light, tiny specular highlights. Texture: fine real surface texture, subtle natural grain. Figures: small objects seen larger than life, of a person only a detail such as a fingertip or an eye. Space: extremely shallow depth, dark soft background. Never: busy backgrounds, deep focus, illustration, painterly smoothing, harsh flash.",
       "when": "When one small object carries the whole song.",
       "colours": [
         "#2E2A24",
@@ -66,7 +66,7 @@
         "ru": "Мокрый коллодион"
       },
       "family": "photo-studio",
-      "description": "STYLE: a wet-plate collodion tintype on a blackened metal plate: silvery metallic tones against deep dark brown-black, swirling chemical flow marks and uneven pour edges, dust specks and oxidised spots, very shallow focus with ghostly falloff, long-exposure stillness with soft blur, mirror-like sheen on the highlights. Strictly monochrome silver; no modern colour, no crisp digital grain, no clean sharp detail, no warm sepia tint.",
+      "description": "STYLE: wet-plate collodion tintype. Medium: hand-poured emulsion on a blackened metal plate. Line: sharp at the eyes, ghostly soft around. Shading: silvery lights against deep brown-black. Palette: monochrome silver only. Light: soft window light through a long exposure, mirror-like sheen. Texture: swirling flow marks, pour edges, dust and oxidised spots. Figures: formal and very still, pale staring eyes, dark skin tones. Space: very shallow focus, plain dark backdrop. Never: modern colour, digital grain, clean sharp detail, warm sepia tint.",
       "when": "For the past, the dead or a ghost story.",
       "colours": [
         "#1B1A17",

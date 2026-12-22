@@ -1,6 +1,6 @@
 {
   "id": "animation-era",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "comic-halftone-animation",
@@ -10,7 +10,7 @@
         "ru": "Комиксная анимация"
       },
       "family": "animation-era",
-      "description": "STYLE: a modern animated feature rendered as a printed comic book: thick uneven ink outlines, visible Ben-Day halftone dot screens in the shadows, offset colour plates misregistered by a pixel or two, and hatching lines drawn over painted flat colour. Motion feels held on twos with sudden smeared frames and sketchy extra linework. Saturated magenta, electric cyan, yellow and deep black ink on slightly rough newsprint grain. Avoid smooth 3D CGI shading, soft airbrush gradients, photoreal lighting or clean vector fills.",
+      "description": "STYLE: a modern animated feature rendered as a printed comic book. Medium: painted flat colour under drawn ink and print screens on newsprint. Line: thick uneven ink outlines, some lines missing or doubled. Shading: Ben-Day dots in the shadows, hatching drawn over the colour. Palette: saturated magenta, electric cyan, yellow and deep black. Light: hard graphic light in two steps, coloured shadows. Texture: rough newsprint grain, plates off register by a pixel or two. Figures: springy stylised figures, angular faces, limbs smeared in fast movement as if held on twos. Space: bold depth with sketchy distant shapes and tilted framing. Never: smooth 3D CGI shading, soft airbrush gradients, photoreal lighting, clean vector fills.",
       "when": "If the song is loud, kinetic and youthful, with the punch of a comic page in motion.",
       "colours": [
         "#E4278D",
@@ -38,7 +38,7 @@
         "ru": "Живописная акварель"
       },
       "family": "animation-era",
-      "description": "STYLE: loose wet-in-wet watercolour on heavy cold-pressed paper: washes of transparent pigment dropped into damp paper so edges melt, blooms and backruns open like soft flowers, and granulating pigment settles into the paper tooth. Bare white paper is left as highlight, with a few crisp dry-brush strokes on top and faint pencil traces underneath. Light is the paper glowing through the glaze. Ultramarine, quinacridone rose, sap green and burnt sienna. Avoid hard digital outlines, opaque flat fills, airbrushed gradients or plastic gloss.",
+      "description": "STYLE: loose wet-in-wet watercolour. Medium: transparent pigment on heavy cold-pressed paper. Line: almost none: a few crisp dry-brush strokes and faint pencil traces. Shading: washes melting into each other, blooms and backruns, bare paper for the lights. Palette: ultramarine, quinacridone rose, sap green and burnt sienna. Light: the paper glowing through the glaze, soft and without a clear source. Texture: granulating pigment in the paper tooth, hard tide lines at the edge of a wash. Figures: suggested in a few soft shapes, faces barely stated. Space: the subject clear in the middle, surroundings dissolving into white paper. Never: hard digital outlines, opaque flat fills, airbrushed gradients, plastic gloss.",
       "when": "For a gentle, wistful or pastoral song, where soft edges and open space feel like morning light.",
       "colours": [
         "#3F5FB3",
@@ -65,7 +65,7 @@
         "ru": "Пастозная живопись мастихином"
       },
       "family": "animation-era",
-      "description": "STYLE: thick oil impasto laid on with a palette knife on stretched canvas: slabs of undiluted paint dragged into sharp ridges, flat knife-scraped planes and sculpted peaks that stand off the surface, with colours mixed partly on the canvas so streaks of another hue show through. Raking light throws long shadows from every ridge and gives a wet glossy shine on the highest crests. Cadmium red, cobalt blue, lemon yellow and titanium white. Avoid smooth blended brushwork, digital gradients, fine detail rendering or flat matte poster colour.",
+      "description": "STYLE: palette-knife oil impasto. Medium: slabs of undiluted oil dragged onto stretched canvas. Line: no lines: edges are the ridges of the paint. Shading: flat scraped planes set side by side, each its own tone. Palette: cadmium red, cobalt blue, lemon yellow and titanium white, partly mixed on the canvas. Light: raking light, long shadows from every ridge, wet shine on the crests. Texture: sculpted peaks, streaks of another hue, canvas showing in the scrapes. Figures: built from a few broad planes, faces without small features. Space: simplified, foreground and background in the same thick paint. Never: smooth blended brushwork, digital gradients, fine detail, flat matte poster colour.",
       "when": "When a song is bold, raw and emotional, and colour should hit with the weight of real paint.",
       "colours": [
         "#C8322B",
@@ -91,7 +91,7 @@
         "ru": "Силуэтная анимация"
       },
       "family": "animation-era",
-      "description": "STYLE: cut-paper silhouette animation in the shadow-theatre tradition: intricate black figures and foliage cut from thin card with a scalpel, edges crisp and lace-like with tiny pierced holes and filigree cutouts, pressed flat against a translucent glowing ground lit from behind. Depth comes only from layered cut sheets, with slight soft glow bleeding around each edge and faint paper fibre in the backlit colour. Amber, rose pink, turquoise and deep ink black. Avoid gradients inside the black shapes, visible outlines, 3D shading or photographic detail.",
+      "description": "STYLE: cut-paper silhouette animation in the shadow-theatre tradition. Medium: thin black card cut with a scalpel over a backlit translucent ground. Line: crisp lace-like edges, tiny pierced holes and filigree. Shading: none inside the figures, solid black throughout. Palette: deep ink black on amber, rose pink and turquoise. Light: everything lit from behind, a slight glow bleeding round each edge. Texture: faint paper fibre in the coloured light. Figures: elegant profiles, long fingers, jointed limbs, costume told by its outline. Space: layered cut sheets, nearer ones blacker and sharper, foliage framing the scene. Never: gradients inside the black, visible outlines, 3D shading, photographic detail.",
       "when": "If the song is a fairy tale or quiet legend, told with delicate shadows against a glowing sky.",
       "colours": [
         "#0E0B12",
