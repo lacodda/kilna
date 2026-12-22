@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { CardSummary, Character, ShelfView } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
-import { answersFor, castOf, studio } from '@/test/workspace'
+import { answersFor, castOf, IDS, studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -149,5 +149,57 @@ describe('the characters', () => {
     await opened()
     fireEvent.click(face(wren))
     await waitFor(() => expect(backend.argsOf('read_card')).toMatchObject([{ id: 'c-wren' }]))
+  })
+
+  it('say on the card who they are, and take a group there', async () => {
+    const { client } = renderApp(`/characters/${IDS.character}`)
+    await settled(client)
+    const role = await screen.findByRole('textbox', { name: en.characters.role })
+    fireEvent.change(role, { target: { value: 'Lights the bridge' } })
+    fireEvent.blur(role)
+    await waitFor(() =>
+      expect(backend.argsOf('set_character')).toMatchObject([
+        { id: IDS.character, patch: { role: 'Lights the bridge' }, groups: null },
+      ]),
+    )
+    fireEvent.click(screen.getByRole('button', { name: en.characters.addGroup }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Crew' }))
+    await waitFor(() =>
+      expect(backend.argsOf('set_character')[1]).toMatchObject({ groups: ['Crew'] }),
+    )
+  })
+
+  it('lead from the card to the facts proposed for it', async () => {
+    backend.answer('pending_canon_proposals', () => [
+      {
+        message_id: 'm-facts',
+        chat_id: 'ch',
+        chat_title: null,
+        work_id: null,
+        body: '',
+        cards: [IDS.character],
+        created_at: '2026-01-01T00:00:00Z',
+        proposal: {
+          kind: 'canon',
+          package: {
+            cards: [],
+            facts: [
+              { card: IDS.character, body: 'Hums', change: 'add' },
+              { card: 'c-moss', body: 'Barks', change: 'add' },
+            ],
+            links: [],
+            relations: [],
+            pictures: [],
+            descriptions: [],
+            dropped: [],
+          },
+        },
+      },
+    ])
+    const { client } = renderApp(`/characters/${IDS.character}`)
+    await settled(client)
+    expect(await screen.findByText('The assistant proposed 1 fact')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: en.canon.toQueue }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: en.canon.toQueue })).toBeNull())
   })
 })

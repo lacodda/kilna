@@ -26,11 +26,11 @@ The switch at the top right has five, and the space keeps the one you chose:
   many references they have. Resting on a name shows the face and what is
   known.
 - **Map of relations** - who is what to whom, from the relations on their
-  cards. Grouped, each group stands in a frame of its own; a character in two
-  groups stands in the first.
+  cards, each with their face. Grouped, each group stands in a frame of its
+  own; a character in two groups stands in the first.
 
 A number on a face says how many facts the assistant proposed and nobody has
-settled yet.
+answered or settled yet.
 
 ## Finding somebody
 
@@ -49,6 +49,28 @@ pictures only, in the words only, or nowhere yet.
 - **Out of date** - a fact it was written from has changed since.
 - **Not written** - there are references and no text.
 - **No references** - there is no picture to draw them by.
+
+## A character's card
+
+Pressing a character opens its card, the same one the canon has, at the width
+of the window (v1.21). Over the facts it says who they are among the others:
+
+- **the face**, large, with the number of facts waiting for you;
+- **who they are**, written in place under the name; the star; the part and
+  the kind;
+- **the groups**, each let go of by its cross, and **+ Group** to add one;
+- **whether they can be drawn** as they are now. When a fact of their looks is
+  newer than the description, **Write again from the facts** has the assistant
+  write it anew, and it is yours to keep or not.
+
+Under that, once there is enough to sum up: the first settled fact of each
+section and where they have appeared. Then the summary, and the **reference
+sheet** - every picture of them, the portraits first, each with its role.
+Drop, paste or choose a file to add one.
+
+When the assistant proposed facts for a card, a line over it says how many,
+and **Go through** opens them among the
+[proposals](/kilna/guides/proposals/).
 
 ## Who they are
 

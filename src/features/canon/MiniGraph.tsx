@@ -1,3 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
+import { queries } from '@/lib/query/queries'
+import { NodeFace } from '@/features/canon/NodeFace'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CardView, Relation } from '@/lib/api/types'
@@ -54,6 +57,8 @@ export function MiniGraph({
         return at < 0 ? order.length : at
       }),
     )
+  const cards = useQuery(queries.cardsMatching({})).data
+  const faceOf = (id: string) => cards?.find((one) => one.id === id)?.portrait ?? null
   const over = others.length > ROUND
   const shown = over
     ? others.toSorted((a, b) => near(a.relations) - near(b.relations)).slice(0, ROUND - 1)
@@ -137,20 +142,25 @@ export function MiniGraph({
           strokeWidth={2}
           className={toneOf(view.card.kind, kinds)}
         />
-        <CanonGlyph
-          kind={config.note_kinds?.find((kind) => kind.key === view.card.kind)}
-          x={middle.x - 8}
-          y={middle.y - 8}
-          width={16}
-          height={16}
-          className="text-text"
-        />
+        {faceOf(view.card.id) !== null ? (
+          <NodeFace portrait={faceOf(view.card.id)!} x={middle.x} y={middle.y} radius={17} />
+        ) : (
+          <CanonGlyph
+            kind={config.note_kinds?.find((kind) => kind.key === view.card.kind)}
+            x={middle.x - 8}
+            y={middle.y - 8}
+            width={16}
+            height={16}
+            className="text-text"
+          />
+        )}
       </g>
       {shown.map((other, at) => {
         const spot = spots[at]!
         const first = other.relations[0]!
         const kind = config.note_kinds?.find((one) => one.key === first.other_kind)
         const title = first.other_title ?? t('canon.untitled')
+        const face = faceOf(other.id)
         const said = other.relations
           .map((relation) =>
             [relation.label, t(`canon.layer.long.${relation.link.layer}`)]
@@ -176,14 +186,18 @@ export function MiniGraph({
               strokeWidth={1.5}
               className={toneOf(first.other_kind, kinds)}
             />
-            <CanonGlyph
-              kind={kind}
-              x={spot.x - 7}
-              y={spot.y - 7}
-              width={14}
-              height={14}
-              className="text-text"
-            />
+            {face !== null ? (
+              <NodeFace portrait={face} x={spot.x} y={spot.y} radius={NODE} />
+            ) : (
+              <CanonGlyph
+                kind={kind}
+                x={spot.x - 7}
+                y={spot.y - 7}
+                width={14}
+                height={14}
+                className="text-text"
+              />
+            )}
             <text x={spot.x} y={spot.y + 24} textAnchor="middle" className="fill-dim text-2xs">
               {names[at]!.text}
             </text>

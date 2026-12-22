@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
   ArrowUpRight,
@@ -54,8 +54,10 @@ import { Cast } from '@/features/characters/Cast'
 import { CastFilters } from '@/features/characters/CastFilters'
 import { CastMap } from '@/features/characters/CastMap'
 import { CharacterDialog } from '@/features/characters/CharacterDialog'
+import { CharacterView } from '@/features/characters/CharacterView'
 import { GroupsDialog } from '@/features/characters/GroupsDialog'
 import { useGroupNames } from '@/features/characters/useGroupNames'
+import { useWaiting } from '@/features/characters/useWaiting'
 
 const VIEWS = ['gallery', 'chips', 'small', 'table', 'map'] as const
 type View = (typeof VIEWS)[number]
@@ -71,12 +73,17 @@ const ICONS = {
  * The characters (v1.20, ADR 0179): everybody the works are about, by their
  * faces, as chips, as a table or as a map of what they are to each other - all
  * of them, or the ones the filters leave, together or by groups. Pressed, a
- * character is its card in the canon, the one place it is written.
+ * character is its card, the canon's own, at the width of the window.
  *
  * How the list is looked at is kept for the space; what it is narrowed to
  * belongs to the visit, as every screen's filters do.
  */
 export function CharactersView() {
+  const { cardId } = useParams()
+  return cardId === undefined ? <Everybody /> : <CharacterView key={cardId} id={cardId} />
+}
+
+function Everybody() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const cast = useQuery(queries.characters())
@@ -90,14 +97,24 @@ export function CharactersView() {
   const kept = useKeptScroll('characters')
   const { nameOf, groupsOf } = useGroupNames(by, groups)
 
+  const waiting = useWaiting()
+  // What waits on a face counts the facts still in proposals too (v1.21).
+  const people = useMemo(
+    () =>
+      (cast.data ?? []).map((one) => ({
+        ...one,
+        card: { ...one.card, drafts: waiting(one.card.id, one.card.drafts) },
+      })),
+    [cast.data, waiting],
+  )
   const asked = useDeferredValue(filter)
-  const shown = useMemo(() => narrowed(cast.data ?? [], asked), [cast.data, asked])
+  const shown = useMemo(() => narrowed(people, asked), [people, asked])
   const parted = useMemo(
     () => companies(shown, by, groups, view === 'map'),
     [shown, by, groups, view],
   )
 
-  const open = (one: Character) => void navigate(`/canon/${one.card.id}`)
+  const open = (one: Character) => void navigate(`/characters/${one.card.id}`)
   const star = useAppMutation({
     mutationFn: (one: Character) => setCharacter(one.card.id, { starred: !one.starred }),
     failure: 'characters.saveFailed',
@@ -194,9 +211,9 @@ export function CharactersView() {
         plain
         fill
       >
-        {(data) => (
+        {() => (
           <div className="flex min-h-0 flex-1 flex-col gap-2.5">
-            <CastFilters cast={data} groups={groups} filter={filter} onChange={setFilter} />
+            <CastFilters cast={people} groups={groups} filter={filter} onChange={setFilter} />
             {shown.length === 0 ? (
               <EmptyState
                 variant="filtered"
@@ -249,7 +266,7 @@ export function CharactersView() {
         <CharacterDialog
           one={editing}
           onClose={() => setEditing(undefined)}
-          onMade={(id) => void navigate(`/canon/${id}`)}
+          onMade={(id) => void navigate(`/characters/${id}`)}
         />
       )}
       {managing && <GroupsDialog onClose={() => setManaging(false)} />}

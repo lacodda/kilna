@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { Maximize2, Minimize2, Minus, Plus, Scan } from 'lucide-react'
 import type { CardSummary, Layer, NoteKind } from '@/lib/api/types'
 import { cardKindsOf, LAYERS } from '@/lib/canon'
+import { NodeFace } from '@/features/canon/NodeFace'
 import { CanonGlyph } from '@/lib/canonIcon'
 import { useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
@@ -471,7 +472,8 @@ const Scene = memo(function Scene({
           title: card.title ?? t('canon.untitled'),
           x: spot.x * scale,
           y: spot.y * scale,
-          radius: radiusOf(degrees.get(card.id) ?? 0, scale),
+          // A face needs room a glyph does not (v1.21).
+          radius: radiusOf(degrees.get(card.id) ?? 0, scale) * (card.portrait === null ? 1 : 1.4),
         },
       ]
     })
@@ -582,6 +584,7 @@ const Scene = memo(function Scene({
           y={node.y}
           radius={node.radius}
           name={names.get(node.id)?.text}
+          face={node.card.portrait}
           label={t('canon.graphNode', {
             title: node.title,
             count: degrees.get(node.id) ?? 0,
@@ -605,6 +608,8 @@ interface NodeProps {
   /** Its name, where there is room for it. */
   name: string | undefined
   label: string
+  /** The card's portrait: drawn in the node in place of its kind's glyph. */
+  face: string | null
   kind: NoteKind | undefined
   tone: string
   picked: boolean
@@ -621,6 +626,7 @@ const CardNode = memo(function CardNode({
   radius,
   name,
   label,
+  face,
   kind,
   tone,
   picked,
@@ -628,6 +634,7 @@ const CardNode = memo(function CardNode({
   stop,
 }: NodeProps) {
   const glyph = radius * 1.05
+  const faced = face !== null && radius >= 9
   return (
     <g
       data-card={id}
@@ -659,7 +666,8 @@ const CardNode = memo(function CardNode({
       />
       {/* Small, a node is told by its colour: a glyph of eight pixels is a
           smudge. */}
-      {glyph >= 9 && (
+      {faced && <NodeFace portrait={face} x={x} y={y} radius={radius} quiet={quiet} />}
+      {!faced && glyph >= 9 && (
         <CanonGlyph
           kind={kind}
           x={x - glyph / 2}

@@ -7015,7 +7015,16 @@
       },
       "used_few": "Использован в {{count}} работах, последний раз {{last}}",
       "used_many": "Использован в {{count}} работах, последний раз {{last}}"
-    }
+    },
+    "factsProposed_one": "Ассистент предложил {{count}} факт",
+    "factsProposed_few": "Ассистент предложил фактов: {{count}}",
+    "factsProposed_many": "Ассистент предложил фактов: {{count}}",
+    "factsProposed_other": "Ассистент предложил фактов: {{count}}",
+    "changesProposed_one": "Ассистент предложил {{count}} изменение карточки",
+    "changesProposed_few": "Ассистент предложил изменений карточки: {{count}}",
+    "changesProposed_many": "Ассистент предложил изменений карточки: {{count}}",
+    "changesProposed_other": "Ассистент предложил изменений карточки: {{count}}",
+    "toQueue": "Разобрать"
   },
   "register": {
     "new": "Термин",
@@ -10189,6 +10198,16 @@
     "groupDeleted": "Группа «{{name}}» удалена. Персонажи остались.",
     "groupFailed": "Не удалось изменить группу.",
     "groupsNone": "Групп пока нет",
-    "everyKind": "Также места и вещи"
+    "everyKind": "Также места и вещи",
+    "sheet": "Лист референсов",
+    "passport": "Главное",
+    "addGroup": "Группа",
+    "otherGroup": "Другая группа…",
+    "describe": "Собрать из фактов",
+    "describeAgain": "Пересобрать из фактов",
+    "inWorks_one": "{{count}} работа",
+    "inWorks_few": "{{count}} работы",
+    "inWorks_many": "{{count}} работ",
+    "inWorks_other": "{{count}} работы"
   }
 }

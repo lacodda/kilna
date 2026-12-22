@@ -203,9 +203,9 @@ export const SCREENS: readonly ScreenSpec[] = [
   {
     // Who the works are about (v1.20, ADR 0179): the cards of the canon that
     // are somebody, by their faces - under the canon they are written in, and
-    // only where the craft has any. A character opened is its card there.
+    // only where the craft has any. The open one is in the address (v1.21).
     key: 'characters',
-    path: '/characters',
+    path: '/characters/:cardId?',
     nav: 'nav.characters',
     rail: { group: 'library', icon: UsersRound, when: hasCharacters },
     render: () => <CharactersView />,

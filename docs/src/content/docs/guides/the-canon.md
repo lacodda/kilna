@@ -319,6 +319,7 @@ that is related to another, every relation a line. A card is larger the more it
 is related to. The cards land in the same places every time, so you can learn
 where someone stands.
 
+- **A card with a portrait** wears it; the ring round it says its kind (v1.21).
 - **Press a card** to open it beside the map - the card itself, to read and to
   write in. Its relations light up and say what they are. **Press it twice**,
   or **Open the card**, to go into it; the way back finds the map as you left it.

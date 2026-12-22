@@ -36,6 +36,9 @@ import { Markdown } from '@/components/Markdown'
 import { RowMenu, type RowAction } from '@/components/RowMenu'
 import { Pane } from '@/components/ui/frame'
 import { CardAvatar } from '@/features/canon/CardAvatar'
+import { CardPictures } from '@/features/canon/CardPictures'
+import { CharacterFace, CharacterHead } from '@/features/characters/CharacterHead'
+import { Passport } from '@/features/characters/Passport'
 import { Picture, Pictures } from '@/components/Pictures'
 import { shownPath } from '@/lib/shown'
 import { ChannelView } from '@/features/canon/ChannelView'
@@ -47,6 +50,7 @@ import { NoteBodyEditor } from '@/features/notes/NoteBodyEditor'
 import { useNoteBody } from '@/features/notes/useNoteBody'
 import { useEntryState, useKeptScroll } from '@/lib/trail'
 import { useFollowedDraft } from '@/lib/useFollowedDraft'
+import { cn } from '@/lib/utils'
 
 interface Props {
   view: CardView
@@ -135,6 +139,11 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
     () => [...view.pictures].reverse().find((picture) => picture.kind === 'portrait')?.path ?? null,
     [view.pictures],
   )
+
+  // A character's card says who it is among the others, over the facts
+  // (v1.21): the large face, the groups, a passport, the reference sheet.
+  const somebody = kind?.character === true
+  const describe = describeAction === undefined ? undefined : () => task.mutate(describeAction.key)
 
   if (kind?.root === true) {
     return <ChannelView view={view} lens={lens} onOpen={onOpen} onGone={onGone} />
@@ -241,8 +250,10 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
       bodyClassName="flex flex-col px-3.5 pb-4"
       head={
         <div className="flex w-full flex-col gap-2">
-          <div className="flex items-center gap-2.5">
-            {portrait === null ? (
+          <div className={cn('flex gap-2.5', somebody ? 'items-start' : 'items-center')}>
+            {somebody ? (
+              <CharacterFace id={card.id} />
+            ) : portrait === null ? (
               <CardAvatar title={card.title} portrait={null} size="lg" />
             ) : (
               <Pictures entries={[shownPath(portrait, card.title ?? undefined)]}>
@@ -304,6 +315,9 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
                   </Button>
                 )}
               </div>
+              {somebody && (
+                <CharacterHead view={view} onDescribe={describe} describing={task.isPending} />
+              )}
             </div>
             <SaveState
               savingLabel={t('save.saving')}
@@ -380,6 +394,7 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
         </div>
       }
     >
+      {somebody && !searching && <Passport view={view} sections={sections} />}
       {/* The summary first, under the name (v0.142, FR-18 18.3): what the
           card is, read before its facts - written by hand, or gathered from
           the facts by the assistant; and the facts gathered out of it. */}
@@ -462,6 +477,12 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
           ))}
       </section>
 
+      {somebody && !searching && (
+        <div className="mt-3">
+          <CardPictures view={view} sheet />
+        </div>
+      )}
+
       <Detailed.Provider value={detailed}>
         {shown.map((one) => (
           <div key={one.key}>
@@ -476,13 +497,7 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
               onFold={searching ? undefined : (fold) => setFolds([foldId(one.key)], fold)}
             />
             {one.key === describedUnder && (
-              <PromptBox
-                view={view}
-                onDescribe={
-                  describeAction === undefined ? undefined : () => task.mutate(describeAction.key)
-                }
-                describing={task.isPending}
-              />
+              <PromptBox view={view} onDescribe={describe} describing={task.isPending} />
             )}
           </div>
         ))}

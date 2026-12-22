@@ -6577,7 +6577,12 @@
         "cooldown": "Resting",
         "locked": "Locked"
       }
-    }
+    },
+    "factsProposed_one": "The assistant proposed {{count}} fact",
+    "factsProposed_other": "The assistant proposed {{count}} facts",
+    "changesProposed_one": "The assistant proposed {{count}} change to the card",
+    "changesProposed_other": "The assistant proposed {{count}} changes to the card",
+    "toQueue": "Go through"
   },
   "register": {
     "new": "Term",
@@ -9319,6 +9324,14 @@
     "groupDeleted": "Group “{{name}}” deleted. Its characters stay.",
     "groupFailed": "Could not change the group.",
     "groupsNone": "No groups yet",
-    "everyKind": "Places and things too"
+    "everyKind": "Places and things too",
+    "sheet": "Reference sheet",
+    "passport": "At a glance",
+    "addGroup": "Group",
+    "otherGroup": "Another group…",
+    "describe": "Write from the facts",
+    "describeAgain": "Write again from the facts",
+    "inWorks_one": "{{count}} work",
+    "inWorks_other": "{{count}} works"
   }
 }
