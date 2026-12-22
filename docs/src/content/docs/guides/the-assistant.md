@@ -593,8 +593,9 @@ as it lands.
 
 When everything has finished the icon stays, saying so, until you open the
 window or quit: the answers are waiting, and an icon that vanished would leave
-you to guess. Closing the window with nothing going closes kilna, as it always
-has.
+you to guess. Since v1.13 kilna stays in the tray with nothing going as well,
+unless you say otherwise: see
+[With the window closed](/kilna/concepts/the-interface/#with-the-window-closed).
 
 ## When kilna stops mid-run
 

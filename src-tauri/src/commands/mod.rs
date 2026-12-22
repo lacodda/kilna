@@ -13,6 +13,7 @@ pub mod analytics;
 pub mod assets;
 pub mod assistant;
 pub mod availability;
+pub mod background;
 pub mod boards;
 pub mod canon;
 pub mod channel_playlists;

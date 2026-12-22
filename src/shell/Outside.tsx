@@ -6,28 +6,20 @@ import { listen } from '@tauri-apps/api/event'
 import { TrayIcon } from '@tauri-apps/api/tray'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { setTrayWords } from '@/lib/api/shell'
-import { useAutoOffload } from '@/lib/autoOffload'
+import { useBackgroundNews } from '@/lib/background'
 import { badgeDisc, badgedIcon, trayLine } from '@/lib/badge'
-import { useDueSweep } from '@/lib/dueSweep'
-import { today } from '@/lib/month'
 import { hearNoticeClicks, watchPresence } from '@/lib/outward'
 import { queries } from '@/lib/query/queries'
-import { say } from '@/lib/toast'
-import { useWeekSweep } from '@/lib/weekSweep'
 
 /** The tray's id, as the backend builds it (`tray::ID`). */
 const TRAY = 'kilna'
-
-/** How often the window looks whether its day has turned. */
-const DAY_CHECK_MS = 60_000
 
 /** Whether there is a Tauri window around the page - not in a browser tab. */
 const inTauri = () => '__TAURI_INTERNALS__' in window
 
 /**
  * What the window says outside itself (v0.107): the tray's words and badge,
- * the number on the taskbar, the releases found unready the day before their
- * slot, and the click on a notification that brings back what it was about.
+ * the number on the taskbar, what kilna did by itself, and the click on a notification that brings back what it was about.
  *
  * Mounted once, at the shell. It draws nothing: everything it says is in the
  * system's places, which the page reaches through Tauri. The door back to the
@@ -36,10 +28,8 @@ const inTauri = () => '__TAURI_INTERNALS__' in window
 export function Outside() {
   useTrayWords()
   useBadges()
-  useDaySweep()
-  useGoingOut()
   useNoticeClicks()
-  useAutoOffload()
+  useBackgroundNews()
   return null
 }
 
@@ -104,66 +94,6 @@ function useBadges() {
       gone = true
     }
   }, [busy, hidden, t])
-}
-
-/**
- * The sweep of the coming week at start, and again whenever the window's day
- * turns - a window left open, or waiting behind the tray, overnight notices
- * tomorrow's gaps on the new day (`lib/weekSweep`).
- */
-function useDaySweep() {
-  const { t } = useTranslation()
-  const sweepWeek = useWeekSweep()
-
-  useEffect(() => {
-    let day = today()
-    // A sweep that fails says so: the week's gaps would otherwise go
-    // unnoticed until the day, which is the one thing the sweep is for.
-    const sweep = () => {
-      sweepWeek(day).catch((cause: unknown) => say.failedTo(t('toast.sweepFailed'), cause))
-    }
-    sweep()
-    const tick = setInterval(() => {
-      const now = today()
-      if (now === day) return
-      day = now
-      sweep()
-    }, DAY_CHECK_MS)
-    return () => clearInterval(tick)
-    // Per profile: the shell mounts this once for each (its key). A change of
-    // the profile's words or of the language sweeps again, which writes
-    // nothing new - every warning is written once.
-  }, [sweepWeek, t])
-}
-
-/**
- * What is booked on its platform, marked out as its moment passes: looked
- * for at start - the moment may have come while kilna was closed - and every
- * minute after.
- */
-function useGoingOut() {
-  const { t } = useTranslation()
-  const markDue = useDueSweep()
-
-  useEffect(() => {
-    // Said once, not once a minute: a space that cannot be written to
-    // answers the same every time.
-    let failed = false
-    const sweep = () => {
-      markDue().then(
-        () => {
-          failed = false
-        },
-        (cause: unknown) => {
-          if (!failed) say.failedTo(t('toast.dueFailed'), cause)
-          failed = true
-        },
-      )
-    }
-    sweep()
-    const tick = setInterval(sweep, DAY_CHECK_MS)
-    return () => clearInterval(tick)
-  }, [markDue, t])
 }
 
 /**

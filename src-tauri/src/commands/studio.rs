@@ -80,27 +80,3 @@ pub fn studio_link(
         released: false,
     })
 }
-
-/// A release that went out by itself, for the window to say so.
-#[derive(Debug, Clone, Serialize, ts_rs::TS)]
-pub struct WentOut {
-    pub work_id: String,
-    pub title: String,
-}
-
-/// Mark out the releases booked on their platforms whose moment has come
-/// (ADR 0099), and name them for the window. The window asks as its clock
-/// goes on; with nothing due it costs a look.
-#[tauri::command(async)]
-pub fn mark_due_releases(state: State<'_, AppState>, today: String) -> Result<Vec<WentOut>> {
-    let conn = state.conn();
-    Ok(
-        actions::release::mark_due(&conn, &crate::time::now(), &today)?
-            .into_iter()
-            .map(|release| WentOut {
-                title: crate::journal::work_title(&conn, &release.work_id).unwrap_or_default(),
-                work_id: release.work_id,
-            })
-            .collect(),
-    )
-}

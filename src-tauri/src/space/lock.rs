@@ -90,6 +90,15 @@ pub fn check(folder: &Folder) -> Hold {
     }
 }
 
+/// Whether a window of this machine holds the space and still says so. A file
+/// that went stale is what a crash left, and holds nothing.
+pub fn holds_here(folder: &Folder) -> bool {
+    read(folder).is_some_and(|holder| {
+        holder.machine == machine()
+            && seconds_now().saturating_sub(holder.beat) < STALE_AFTER.as_secs()
+    })
+}
+
 /// Take the space for this window, unless another machine holds it.
 pub fn take(folder: &Folder) -> Result<Hold> {
     take_as(folder, &machine(), seconds_now())

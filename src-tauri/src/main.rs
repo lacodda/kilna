@@ -168,7 +168,9 @@ fn main() {
     // A `space.kilna` double-clicked, or a `kilna://` link followed, arrives
     // as an argument (ADR 0077).
     let target = kilna_lib::commands::spaces::target_in(&args);
-    kilna_lib::run_in(workspace_arg(&args), target)
+    // `--background`: started by the system at sign-in, behind the tray.
+    let quiet = target.is_none() && args.iter().any(|arg| arg == "--background");
+    kilna_lib::run_in(workspace_arg(&args), target, quiet)
 }
 
 /// The directory `--workspace <dir>` names, when it does.

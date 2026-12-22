@@ -419,7 +419,9 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::studio::StudioSkip,
         kilna_lib::studio::StudioPack,
         kilna_lib::commands::studio::StudioDone,
-        kilna_lib::commands::studio::WentOut,
+        kilna_lib::background::WentOut,
+        kilna_lib::background::Told,
+        kilna_lib::commands::background::Background,
         kilna_lib::commands::matcher::MediaPick,
         kilna_lib::commands::matcher::MediaBatchReport,
         kilna_lib::commands::matcher::MediaBatchFailure,
@@ -550,13 +552,15 @@ fn every_type_a_command_names_is_generated() {
     // `Response` is Tauri's raw answer - bytes, which arrive in the window as
     // an `ArrayBuffer` and have no shape to generate. `Launch` is managed state
     // like `AppState`: the link the start was handed, kept for the window.
-    const NOT_ON_THE_WIRE: [&str; 14] = [
+    const NOT_ON_THE_WIRE: [&str; 15] = [
         "State",
         "AppState",
         "AppHandle",
         // The window a command acts on, handed in by Tauri (v0.202).
         "WebviewWindow",
         "Launch",
+        // What waits for the window, managed state too (v1.13).
+        "Outbox",
         "Result",
         "Option",
         "Vec",

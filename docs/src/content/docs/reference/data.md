@@ -127,8 +127,8 @@ same way: the copy kept before the restore is in the list.
 If kilna does not start at all, a backup goes back in **by hand, with kilna
 closed**. In the folder of the space:
 
-1. **Close kilna.** If it is working behind the tray, choose **Quit kilna** on its
-   icon: closing the window does not close it while something goes.
+1. **Quit kilna**, on its icon in the tray or from the search box: closing the
+   window leaves it running.
 2. **Move `kilna.db` and the `media` folder somewhere safe,** and delete
    `kilna.db-wal` and `kilna.db-shm` if they are there. Those two belong to the
    file you moved: SQLite keeps them beside an open database, and one left beside

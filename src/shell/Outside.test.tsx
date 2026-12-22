@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import i18n from '@/i18n'
-import type { ScheduledRelease, WentOut } from '@/lib/api/types'
-import { wentOutNotice } from '@/lib/dueSweep'
+import type { BackgroundNews, ScheduledRelease } from '@/lib/api/types'
+import { wentOutNotice } from '@/lib/background'
 import { tomorrowNotice } from '@/lib/weekSweep'
 import { mockBackend } from '@/test/backend'
 import { renderApp } from '@/test/render'
@@ -13,6 +13,16 @@ const t = i18n.t.bind(i18n)
 afterEach(() => {
   vi.restoreAllMocks()
 })
+
+const here = (news: BackgroundNews['news']): BackgroundNews => ({
+  space_id: 'here',
+  space: '',
+  here: true,
+  news,
+})
+
+/** The background has this for the window, handed over once. */
+const once = (...news: BackgroundNews[]) => ({ take_background_news: () => news.splice(0) })
 
 /** A release of the studio, due on `date` and lacking its cover. */
 function unready(date: string): ScheduledRelease {
@@ -53,13 +63,13 @@ describe('the day before a slot (v0.107)', () => {
     expect(go).toHaveBeenCalledWith('/calendar')
   })
 
-  it('is said when the sweep at start finds it first, and the tray learns its words', async () => {
+  it('is said when the background finds it, and the tray learns its words', async () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true)
     const s = studio()
     const release = unready('2026-09-16')
     const backend = mockBackend({
       ...answersFor(s),
-      warn_unready_releases: () => ({ standing: 1, tomorrow: [release] }),
+      ...once(here({ kind: 'unready', tomorrow: [release] })),
     })
     renderApp('/dashboard')
 
@@ -85,23 +95,47 @@ describe('what went out by itself (v0.180)', () => {
     expect(go).toHaveBeenCalledWith('/works/w-1')
   })
 
-  it('is looked for at start, said, and shown afresh', async () => {
+  it('is said, and what shows it is read afresh', async () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true)
-    const asked: ((out: WentOut[]) => void)[] = []
+    let hand: (news: BackgroundNews[]) => void = () => undefined
     const backend = mockBackend({
       ...answersFor(studio()),
-      mark_due_releases: () => new Promise((resolve) => asked.push(resolve)),
+      take_background_news: () => new Promise((resolve) => (hand = resolve)),
     })
     renderApp('/calendar')
-    await waitFor(() => expect(asked).toHaveLength(1))
+    await waitFor(() => expect(backend.argsOf('take_background_news')).toHaveLength(1))
     await waitFor(() => expect(backend.argsOf('calendar').length).toBeGreaterThan(0))
     const before = backend.argsOf('calendar').length
 
-    asked[0]!([
-      { work_id: 'w-1', title: 'Paper Lanterns' },
-      { work_id: 'w-2', title: 'Harbour Lights' },
+    hand([
+      here({
+        kind: 'wentOut',
+        works: [
+          { work_id: 'w-1', title: 'Paper Lanterns' },
+          { work_id: 'w-2', title: 'Harbour Lights' },
+        ],
+      }),
     ])
     expect(await screen.findByText('2 releases went out')).toBeInTheDocument()
     await waitFor(() => expect(backend.argsOf('calendar').length).toBeGreaterThan(before))
+  })
+
+  it('in another space names it, and opens it at the work', async () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+    const answers = answersFor(studio())
+    const backend = mockBackend({
+      ...answers,
+      ...once({
+        ...here({ kind: 'wentOut', works: [{ work_id: 'w-1', title: 'Paper Lanterns' }] }),
+        space_id: 'north',
+        space: 'North coast',
+        here: false,
+      }),
+      open_space: answers.current_space!,
+    })
+    renderApp('/calendar')
+    expect(await screen.findByText('North coast: “Paper Lanterns” went out')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('assistant.taskOpen') }))
+    await waitFor(() => expect(backend.argsOf('open_space')).toEqual([{ id: 'north' }]))
   })
 })

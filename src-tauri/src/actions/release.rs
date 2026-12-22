@@ -984,9 +984,9 @@ pub fn shift(conn: &Connection, moves: &[layout::Move]) -> Result<usize> {
 /// Warn about every release inside the coming week that could not go out
 /// today — once per release and date.
 ///
-/// The window calls this at startup and after calendar changes, passing the
-/// person's local date: the backend only knows UTC, which at a negative offset
-/// is already tomorrow. The entry uses once-semantics — a warning the person
+/// The background calls this for every space once a day (v1.13), the window
+/// after calendar changes, passing the person's local date: UTC at a negative
+/// offset is already tomorrow. The entry uses once-semantics — a warning the person
 /// already dismissed is not re-lit by the same sweep noticing the same gap,
 /// but the release moving to a new date is a new situation and warns afresh.
 ///

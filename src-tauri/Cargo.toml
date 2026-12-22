@@ -41,6 +41,9 @@ tauri-plugin-window-state = "2.5"
 # Saying outside the window that a task ended, and hearing the click on it
 # that brings the window back (v0.107).
 tauri-plugin-notification = "2.8"
+# Starting with the system, behind the tray (v1.13): the registry on Windows,
+# a launch agent on macOS, a desktop entry on Linux.
+tauri-plugin-autostart = "2.7"
 # kilna started again while it waits behind the tray brings the window back
 # rather than opening a second one on the same workspace (v0.107).
 # ... and hands it a `kilna://` link followed meanwhile (v0.109).

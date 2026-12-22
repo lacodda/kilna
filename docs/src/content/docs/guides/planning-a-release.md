@@ -414,7 +414,8 @@ tomorrow that is still not ready writes a second line, and kilna tells you
 with what it still lacks: a message in the window, or a notification when the
 window is not in front, whose click opens the work. Once, like the first
 warning; a window left open overnight, or waiting behind the tray, notices it
-when the day turns.
+when the day turns. Since v1.13 the week is looked over in every space of this
+machine, open or not: what is said of another names it, and its click opens it.
 
 ### Not being reminded
 
@@ -635,7 +636,9 @@ it is marked out here the same way. When a planned release holds a link of
 its place and its moment is past - its day and time in its zone, or its day
 when no time is set - kilna marks it released on the day it was booked for,
 with the same line in the history and the same use of the bank a mark by hand
-makes, and says so. It looks at start and every minute while it is open.
+makes, and says so. It looks at start and every half minute while kilna runs,
+its window open or [behind the tray](/kilna/concepts/the-interface/#with-the-window-closed)
+- and since v1.13 in every space, not only in the one on the screen.
 
 Undo takes the mark back, and a release taken back is not marked by itself
 again: if it did not go out, kilna does not argue. A release with no link, or

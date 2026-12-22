@@ -27,6 +27,10 @@ pub enum Role {
     /// leaves the runs alone - one may be going in the window this minute
     /// (wish 6646).
     Companion,
+    /// The background, looking after a space the window does not show (v1.13,
+    /// [`visit`]): it holds the space while it is there, and leaves the runs
+    /// alone.
+    Visitor,
 }
 
 /// The space the window has open.
@@ -460,6 +464,51 @@ pub(crate) fn first_space(app: &Connection, app_dir: &Path) -> Result<String> {
     Ok(made.id)
 }
 
+/// A space opened by the background, held for as long as it is there.
+pub struct Visit {
+    conn: Connection,
+    folder: Folder,
+    /// The hold this visit took, when the space was not held from here
+    /// already: let go with it.
+    since: Option<u64>,
+}
+
+impl Visit {
+    pub fn conn(&self) -> &Connection {
+        &self.conn
+    }
+}
+
+impl Drop for Visit {
+    fn drop(&mut self) {
+        // The window may have opened the space meanwhile, with a hold of its
+        // own: that one stays.
+        if self.since.is_some() && lock::read(&self.folder).map(|hold| hold.since) == self.since {
+            lock::release(&self.folder);
+        }
+    }
+}
+
+/// Open a space the window does not show, to do in it what has come due
+/// (v1.13): with a copy kept first and brought up to date, as the window
+/// opens one. None when another machine holds it - it is looked after there.
+pub fn visit(folder: &Folder) -> Result<Option<Visit>> {
+    let held = lock::holds_here(folder);
+    if matches!(lock::check(folder), Hold::Elsewhere(_)) {
+        return Ok(None);
+    }
+    let (conn, elsewhere) = open_space(folder, Role::Visitor)?;
+    if elsewhere.is_some() {
+        return Ok(None);
+    }
+    let since = lock::read(folder).filter(|_| !held).map(|hold| hold.since);
+    Ok(Some(Visit {
+        conn,
+        folder: folder.clone(),
+        since,
+    }))
+}
+
 /// Open the database of the space at `folder`: for writing, prepared, when
 /// nobody else holds it; for reading only when another machine does.
 pub fn open_space(folder: &Folder, role: Role) -> Result<(Connection, Option<Holder>)> {
@@ -470,7 +519,7 @@ pub fn open_space(folder: &Folder, role: Role) -> Result<(Connection, Option<Hol
         );
     }
     let hold = match role {
-        Role::Window => lock::take(folder)?,
+        Role::Window | Role::Visitor => lock::take(folder)?,
         Role::Companion => lock::check(folder),
     };
     match hold {
@@ -487,11 +536,11 @@ pub fn open_space(folder: &Folder, role: Role) -> Result<(Connection, Option<Hol
         }
         Hold::Ours => {
             // A copy of what is there before anything changes it: before a
-            // newer kilna's migrations, and once a day (v0.114). The window's
-            // alone - a companion opens a space the window already opened.
+            // newer kilna's migrations, and once a day (v0.114). Not a
+            // companion's: it opens a space the window already opened.
             // A copy that could not be taken is said and does not keep the
             // space shut: a full disk would stop the migration as well.
-            if role == Role::Window {
+            if role != Role::Companion {
                 match crate::exchange::backup::before_open(
                     folder.path(),
                     &folder.database(),
@@ -510,7 +559,7 @@ pub fn open_space(folder: &Folder, role: Role) -> Result<(Connection, Option<Hol
             }
             let mut conn = db::open(&folder.database())?;
             prepare(&mut conn, &manifest.kind, folder, role)?;
-            if role == Role::Window {
+            if role != Role::Companion {
                 rotate_copies(&conn, folder);
             }
             Ok((conn, None))

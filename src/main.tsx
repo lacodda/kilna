@@ -2,10 +2,10 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { overlayScrollbars } from 'dowel-ui'
-import { getCurrentWindow } from '@tauri-apps/api/window'
 import App from '@/app/App'
 import { Providers } from '@/app/Providers'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { showPainted } from '@/lib/api/background'
 import { initTheme } from '@/lib/theme'
 import { initContrast } from '@/lib/contrast'
 import { initDensity } from '@/lib/density'
@@ -36,9 +36,10 @@ overlayScrollbars()
 // had, the webview flashed white for as long as the bundle took to arrive -
 // which was the whole of the owner's first impression every morning. Outside
 // Tauri (vitest, a browser tab) there is no window to show, and that is fine.
-getCurrentWindow()
-  .show()
-  .catch(() => undefined)
+//
+// Asked of the backend, which knows whether kilna was started to stay behind
+// the tray (v1.13).
+showPainted().catch(() => undefined)
 
 /*
  * The webview's own right-click menu does not belong in a desktop app.

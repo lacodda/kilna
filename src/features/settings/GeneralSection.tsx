@@ -1,3 +1,4 @@
+import { BackgroundField } from '@/features/settings/BackgroundField'
 import { PackSources } from '@/features/settings/PackSources'
 import { ReceiverSettingsField } from '@/features/settings/ReceiverSettingsField'
 import { say } from '@/lib/toast'
@@ -136,6 +137,7 @@ export function GeneralSection() {
           }))}
         />
       </FieldGroup>
+      <BackgroundField />
       <PackSources />
       <ReceiverSettingsField />
       <div className="flex flex-col gap-1">

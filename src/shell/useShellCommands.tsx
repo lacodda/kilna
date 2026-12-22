@@ -12,6 +12,7 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Power,
   Star,
   Sun,
   type LucideIcon,
@@ -23,6 +24,7 @@ import { queries } from '@/lib/query/queries'
 import { openWorkId } from '@/lib/route'
 import { THEMES, useTheme, type Theme } from '@/lib/theme'
 import { useAssistant } from '@/lib/useAssistant'
+import { quit } from '@/lib/api/background'
 import { useProfile } from '@/lib/useProfile'
 import { useOpenSpace } from '@/features/spaces/useOpenSpace'
 import { doorTo } from '@/lib/trail'
@@ -150,6 +152,14 @@ export function useShellCommands(shell: ShellCommands): void {
       group: actions,
       icon: <RailIcon aria-hidden />,
       run: shell.toggleRail,
+    },
+    {
+      // A window closed only goes behind the tray (v1.13).
+      id: 'quit',
+      label: t('outside.trayQuit'),
+      group: actions,
+      icon: <Power aria-hidden />,
+      run: () => void quit(),
     },
     ...onRail(import.meta.env.DEV, config).map((screen): Command => {
       const Icon = screen.rail!.icon

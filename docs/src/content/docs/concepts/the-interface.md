@@ -378,3 +378,24 @@ The frame serves the same five steps everywhere: a work gains versions, a
 version earns a score, a score wins a calendar slot, and the slot ends in a
 release you mark by hand. See [The loop](/kilna/concepts/the-loop/) for why
 each step exists.
+
+## With the window closed
+
+Closing the window leaves kilna in the tray (v1.13), where it goes on looking
+after your spaces: it marks out what went out, looks over the week ahead once
+a day and keeps the bell - in every space of this machine, not only the one
+that was open. What it finds is told by a notification whose click opens the
+space at the thing.
+
+- **Click the icon** to bring the window back; **Quit kilna** in its menu, or
+  in the search box (`Ctrl+K`), leaves altogether.
+- **Settings → General → With the window closed** switches it off: the close
+  button then closes kilna, unless something is
+  [still going](/kilna/guides/the-assistant/#closing-the-window-while-it-works).
+  On Linux it starts switched off, since many desktops show no tray.
+- **Start with the system, in the tray** in the same place is off until you
+  turn it on. kilna then starts at sign-in without showing its window.
+
+A space open on another machine is left to that machine. One looked after
+here is opened for the moment it takes, with the same copy kept first as when
+you open it yourself.

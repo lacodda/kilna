@@ -13,13 +13,13 @@ import { useProfile } from '@/lib/useProfile'
 import { JUMP } from '@/lib/trail'
 
 /**
- * The sweep of the coming week, whoever runs it: the shell at start and when
- * the day turns, the calendar after every change (v0.107).
+ * The sweep of the coming week, whoever runs it: the background
+ * once a day (v1.13), the calendar after every change (v0.107).
  *
  * The backend writes each warning once and hands back the releases due
  * tomorrow that this sweep warned about first. Those are said - in the window
  * or through the system - by whichever sweep found them. Said only by the
- * shell's, a release moved onto tomorrow from the calendar would have its
+ * background's, a release moved onto tomorrow from the calendar would have its
  * line written there and its news swallowed: the next sweep finds it already
  * written, and says nothing.
  */

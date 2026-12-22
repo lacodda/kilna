@@ -4,6 +4,7 @@ pub mod analytics;
 pub mod as_webp;
 pub mod asset;
 pub mod assistant;
+pub mod background;
 pub mod batch;
 pub mod board;
 pub mod build;
@@ -109,7 +110,7 @@ use tauri::Manager;
 
 /// Build and run the desktop application on the usual workspace.
 pub fn run() {
-    run_in(None, None)
+    run_in(None, None, false)
 }
 
 /// The identifier an instance of kilna on another folder of data runs under:
@@ -144,7 +145,9 @@ pub const OPEN_EVENT: &str = "app:open";
 /// The override exists for the same reason `--mcp --workspace` does: a live
 /// run on a *copy* of a real workspace, before a change that migrates it is
 /// let near the original.
-pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
+///
+/// `quiet` starts it behind the tray, as the system does at sign-in.
+pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, quiet: bool) {
     let mut builder = tauri::Builder::default();
     // kilna started again while it is open - or waiting behind the tray -
     // brings that window forward instead of opening a second one on the same
@@ -193,6 +196,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
         // said outside the window when the window is not in front (v0.107).
         .plugin(tauri_plugin_notification::init())
         .manage(tray::Words::default())
+        .manage(background::Outbox::default())
+        .plugin(commands::background::autostart(copy.as_deref()))
         // Closed with something going, the window hides behind the tray.
         .on_window_event(tray::close_requested)
         // The small pictures tiles and chips draw instead of the originals
@@ -311,11 +316,19 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::spaces::grant(app.handle(), &state);
 
             app.manage(state);
+            // Started with the system, kilna waits behind the tray.
+            if quiet && !tray::hide_main(app.handle()) {
+                log::warn(
+                    "tray",
+                    "started in the background with no tray: the window is shown",
+                );
+            }
             // The runs and the queue say when they change, and the window
             // hears the count: its close button, its badge and the tray's.
             commands::activity::watch(app.handle());
             commands::notices::watch(app.handle());
             commands::updates::start(app.handle());
+            commands::background::start(app.handle());
             // Files on their way to the space's cloud and back go one at a
             // time, whatever the window shows (v0.193, ADR 0113).
             commands::cloud::start(app.handle());
@@ -413,6 +426,11 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::activity::activity,
             commands::activity::batches,
             tray::set_tray_words,
+            tray::show_painted,
+            commands::background::background_settings,
+            commands::background::set_background_settings,
+            commands::background::take_background_news,
+            commands::background::quit,
             commands::works::list_works,
             commands::works::get_work,
             commands::works::create_work,
@@ -884,7 +902,6 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::pins::put_pins,
             commands::studio::studio_pack,
             commands::studio::studio_link,
-            commands::studio::mark_due_releases,
             commands::analytics::read_analytics,
             commands::analytics::keep_analytics,
             commands::analytics::what_worked,
@@ -911,6 +928,12 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             // window unless they are stopped: a run left going answers into a
             // workspace nobody is reading, on the user's tokens. Exit is the
             // last chance to end them.
+            // The icon in the dock is the door on macOS, where a window that
+            // was closed is asked for by a click on it.
+            #[cfg(target_os = "macos")]
+            if matches!(event, tauri::RunEvent::Reopen { .. }) {
+                tray::show_main(app);
+            }
             if matches!(event, tauri::RunEvent::ExitRequested { .. }) {
                 // The space is let go, so another machine need not wait for
                 // the hold to go stale.

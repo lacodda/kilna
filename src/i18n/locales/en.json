@@ -1206,7 +1206,7 @@
     "appliedAll_one": "{{count}} proposal applied.",
     "appliedAll_other": "{{count}} proposals applied.",
     "dismiss": "Turn it down",
-    "dismissFailed": "turn the proposal down",
+    "dismissFailed": "Could not turn the proposal down.",
     "proposed": {
       "version": "A version was proposed",
       "score": "A score was proposed",
@@ -1242,7 +1242,7 @@
     "keepAsNoteBody": "The answer is kept word for word. Say what kind it is and what to call it.",
     "noteKind": "Kind of note",
     "noteTitlePlaceholder": "A name for it",
-    "noteKeepFailed": "keep the note",
+    "noteKeepFailed": "Could not keep the note.",
     "commentKept": "Kept on the comments.",
     "openComments": "Open the comments",
     "proposedDescription": "A description for the style",
@@ -1531,7 +1531,7 @@
     "contextFold": "Show less",
     "moveFrame": "Drag to reorder the pictures. Alt with an arrow does it from the keyboard.",
     "renumbered": "The board is renumbered.",
-    "renumberFailed": "renumber the board",
+    "renumberFailed": "Could not renumber the board.",
     "check": {
       "title": "What the board still owes",
       "tally": "{{scenes}} scenes · {{written}} written · {{framed}} with a picture · {{filmed}} with a clip",
@@ -2965,7 +2965,7 @@
     "versionDerived": "The text is in the editor. Saving makes it the next revision.",
     "releaseUnreleased": "No longer marked as released.",
     "linkCopied": "Link copied.",
-    "linkCopyFailed": "copy the link",
+    "linkCopyFailed": "Could not copy the link.",
     "workEdited": "Work updated",
     "workRenamed": "Title changed",
     "starred": "Starred.",
@@ -2974,7 +2974,7 @@
     "tagsEdited": "Tags updated",
     "tierPinned": "Tier held by hand",
     "tierUnpinned": "The score has its say again",
-    "tierPinFailed": "hold the tier",
+    "tierPinFailed": "Could not hold the tier.",
     "stageSet": "Stage set",
     "dueFailed": "Could not mark out what went out by itself.",
     "sweepFailed": "Could not check this week's releases.",
@@ -3068,7 +3068,9 @@
     "trayQueued_other": "{{count}} waiting",
     "trayIdle": "kilna: everything has finished",
     "trayOpen": "Open kilna",
-    "trayQuit": "Quit kilna"
+    "trayQuit": "Quit kilna",
+    "stayed": "kilna is still here",
+    "stayedHint": "It looks after your spaces from the tray. Quit it from the tray's menu; Settings → General says whether closing the window keeps it."
   },
   "journal": {
     "title": "History",
@@ -3376,7 +3378,7 @@
     "nothing": "Nothing to undo",
     "done": "Taken back: {{what}}",
     "doneWith": "Taken back: {{what}}, and {{count}} more with it",
-    "failed": "take that back",
+    "failed": "Could not take that back.",
     "work.create": "adding a work",
     "work.update": "an edit to a work",
     "work.number": "giving codes",
@@ -5547,6 +5549,9 @@
       "holdFailed": "Could not move the original of “{{path}}” to the trash, so it was left as it was: {{cause}}",
       "platformCopy": "Could not write a JPG or PNG of “{{path}}” for the platform: {{cause}}",
       "spaceChanged": "Another space was opened while the pictures were read."
+    },
+    "background": {
+      "autostart": "The system did not let kilna change what starts with it: {{cause}}."
     }
   },
   "proposalBody": {
@@ -6956,19 +6961,19 @@
     "placed": "The text from the dictionary is in the form."
   },
   "trials": {
-    "askFailed": "ask for trials",
-    "stopFailed": "stop the run",
-    "saveFailed": "save the trial",
-    "judgeFailed": "judge the trial",
-    "takeFailed": "add the takes",
-    "createFailed": "put the trial on the board",
-    "varyFailed": "vary the trial",
-    "deleteFailed": "take the trial off the board",
-    "harvestFailed": "take the trial anywhere",
-    "putFailed": "put the trials on the board",
-    "renameFailed": "rename the series",
-    "arrangeFailed": "move the trial",
-    "makeExperimentFailed": "make the experiment",
+    "askFailed": "Could not ask for trials.",
+    "stopFailed": "Could not stop the run.",
+    "saveFailed": "Could not save the trial.",
+    "judgeFailed": "Could not judge the trial.",
+    "takeFailed": "Could not add the takes.",
+    "createFailed": "Could not put the trial on the board.",
+    "varyFailed": "Could not vary the trial.",
+    "deleteFailed": "Could not take the trial off the board.",
+    "harvestFailed": "Could not take the trial anywhere.",
+    "putFailed": "Could not put the trials on the board.",
+    "renameFailed": "Could not rename the series.",
+    "arrangeFailed": "Could not move the trial.",
+    "makeExperimentFailed": "Could not make the experiment.",
     "makeExperimentHint": "A board of trials that reworks this one’s style, starting from it.",
     "noSeries": "No series",
     "renameSeries": "Rename the series",
@@ -7000,7 +7005,7 @@
     "copy": "Copy",
     "copyHint": "Copy the text, to run it in the generator",
     "copied": "The trial’s text is on the clipboard.",
-    "copyFailed": "copy the text",
+    "copyFailed": "Could not copy the text.",
     "more": "More about the trial",
     "vary": "Vary",
     "around": "Variations around this",
@@ -8965,7 +8970,7 @@
     "mute": "Do not tell me of this",
     "quieted": "You will hear no more of: {{source}}",
     "hearAgain": "Hear it again",
-    "quietFailed": "change what the bell tells of",
+    "quietFailed": "Could not change what the bell tells of.",
     "settings": "What the bell tells of",
     "settingsHelp": "Untick what should not light the bell, in any space. The thing itself stays where it is: a comment on its screen, a proposal in its chat. With packs or versions unticked kilna does not go looking for them.",
     "source": {
@@ -8998,5 +9003,12 @@
     },
     "history": "The whole history",
     "more": "+{{count}}"
+  },
+  "background": {
+    "title": "With the window closed",
+    "help": "kilna marks out what went out, looks over the week ahead and keeps the bell in every space. Quit it from the tray's menu or from the search box.",
+    "tray": "Stay in the tray",
+    "autostart": "Start with the system, in the tray",
+    "failed": "Could not change how kilna runs in the background."
   }
 }

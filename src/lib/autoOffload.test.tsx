@@ -6,9 +6,9 @@ import { renderApp, settled } from '@/test/render'
 import { answersFor, filesConfig, studio } from '@/test/workspace'
 
 /*
- * The space's rules for the cloud, kept by themselves (v0.201): a minute
- * after the window opens, what they name goes up and leaves the disk. The
- * minute is the window's timer, taken from it here rather than waited out.
+ * The space's rules for the cloud, kept by themselves (v0.201): when
+ * the background says it is time (v1.13), what they name goes up and leaves
+ * the disk.
  */
 
 afterEach(() => {
@@ -41,6 +41,7 @@ const STORAGE: FileStorage = {
 }
 
 function space(automatic: boolean) {
+  const due = [{ space_id: 'here', space: '', here: true, news: { kind: 'offload' } }]
   const s = studio()
   s.profile.config = {
     ...s.profile.config,
@@ -60,24 +61,15 @@ function space(automatic: boolean) {
   return mockBackend({
     ...answersFor(s),
     storage_summary: () => STORAGE,
+    take_background_news: () => due.splice(0),
     cloud_send: () => ({ count: 1, bytes: 2048, skipped: [] }),
   })
 }
 
-/** The look the window waits a minute for, when it has put one off. */
-const minuteOf = (timers: { mock: { calls: unknown[][] } }) =>
-  timers.mock.calls.find((call) => call[1] === 60_000)?.[0] as (() => void) | undefined
-
 describe('the rules kept by themselves (v0.201)', () => {
-  it('frees what the rules name a minute after the window opens', async () => {
-    const timers = vi.spyOn(window, 'setTimeout')
+  it('frees what the rules name when it is time', async () => {
     const backend = space(true)
-    const { client } = renderApp('/')
-    await settled(client)
-    await waitFor(() => expect(minuteOf(timers)).toBeDefined())
-    expect(backend.argsOf('storage_summary'), 'nothing read before the minute').toHaveLength(0)
-
-    minuteOf(timers)!()
+    renderApp('/')
     await waitFor(() => expect(backend.argsOf('cloud_send')).toHaveLength(1))
     const [{ request }] = backend.argsOf('cloud_send') as [{ request: CloudSend }]
     expect(request.paths).toEqual(['D:\\media\\h\\raw\\take.wav'])
@@ -85,11 +77,10 @@ describe('the rules kept by themselves (v0.201)', () => {
   })
 
   it('reads nothing while the space frees by hand', async () => {
-    const timers = vi.spyOn(window, 'setTimeout')
     const backend = space(false)
     const { client } = renderApp('/')
+    await waitFor(() => expect(backend.argsOf('take_background_news')).toHaveLength(1))
     await settled(client)
-    expect(minuteOf(timers)).toBeUndefined()
     expect(backend.argsOf('storage_summary')).toHaveLength(0)
   })
 })

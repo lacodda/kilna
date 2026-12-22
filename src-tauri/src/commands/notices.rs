@@ -8,6 +8,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use tauri::{AppHandle, Emitter, Manager, State};
 
+use crate::background::others;
 use crate::error::Result;
 use crate::journal;
 use crate::news::{self, Found, Shelf};
@@ -24,14 +25,6 @@ pub const EVENT: &str = "app:notices";
 /// How often the databases are looked at. A look is two file stamps for each
 /// space; a database is read only when its stamp moved.
 const LOOK_EVERY: Duration = Duration::from_secs(2);
-
-/// The spaces besides the open one that the bell gathers.
-fn others(state: &AppState) -> Vec<Space> {
-    space::others(&state.app(), state.app_dir(), &state.space_id())
-        .into_iter()
-        .filter(|space| space.trashed_at.is_none())
-        .collect()
-}
 
 fn of_other(space: &Space) -> Vec<Notice> {
     space::peek(space).map_or_else(Vec::new, |conn| {
@@ -320,8 +313,7 @@ fn find(state: &AppState, id: &str, folder: &Path) -> Result<bool> {
         rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
     )?;
     let packs = super::updates::packs_read();
-    let now = crate::time::now();
-    let looked = findings(&conn, packs.as_deref(), now.get(..10).unwrap_or_default());
+    let looked = findings(&conn, packs.as_deref(), &crate::time::today(&conn));
     drop(conn);
     let app = state.app();
     let mut changed = false;
@@ -349,7 +341,7 @@ impl Finding {
     /// Read whole the spaces that wait and were let be long enough. Whether
     /// what was found changed.
     fn step(&mut self, state: &AppState) -> bool {
-        let today = crate::time::now().get(..10).unwrap_or_default().to_owned();
+        let today = crate::time::today(&state.app());
         let mut spaces: Vec<(String, std::path::PathBuf)> = others(state)
             .into_iter()
             .map(|space| (space.id, space.path.into()))

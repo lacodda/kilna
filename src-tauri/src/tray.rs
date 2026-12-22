@@ -5,8 +5,9 @@
 //! with something going hides the window instead ([`close_requested`]), and
 //! the tray icon appears in its place: a click on it, Open in its menu, a
 //! click on a notification, or starting kilna again brings the window back
-//! ([`show_main`]); Quit in its menu leaves, stopping what is left. With
-//! nothing going a close is a close, as before.
+//! ([`show_main`]); Quit in its menu leaves, stopping what is left. Since
+//! v1.13 a close with nothing going does the same unless the person switched
+//! it off, and kilna started with the system starts here ([`crate::background`]).
 //!
 //! The door is here rather than in the page because it must open whatever
 //! the page is doing: a hidden webview still runs, but a door that depends on
@@ -67,8 +68,9 @@ impl Words {
 }
 
 /// The window was asked to close: by its own button, by the keyboard, by the
-/// taskbar. With something going it hides behind the tray instead, and the
-/// work carries on; otherwise the close goes ahead and the application ends.
+/// taskbar. It hides behind the tray, where kilna looks after the spaces
+/// (v1.13); with that switched off, only while something is going - otherwise
+/// the close goes ahead and the application ends.
 pub fn close_requested(window: &tauri::Window, event: &WindowEvent) {
     let WindowEvent::CloseRequested { api, .. } = event else {
         return;
@@ -77,10 +79,20 @@ pub fn close_requested(window: &tauri::Window, event: &WindowEvent) {
         return;
     }
     let app = window.app_handle();
-    let busy = !crate::commands::activity::current(app.state::<AppState>().inner()).is_idle();
-    if busy {
+    let state = app.state::<AppState>();
+    let busy = !crate::commands::activity::current(state.inner()).is_idle();
+    let stays = crate::background::settings(state.app_dir()).tray;
+    if !busy && !stays {
+        return;
+    }
+    let hidden = hide_main(app);
+    // With no tray to go behind, a window with work going stays where it is;
+    // one with nothing going closes, or it could never be closed at all.
+    if hidden || busy {
         api.prevent_close();
-        hide_main(app);
+    }
+    if hidden && !busy {
+        crate::commands::background::stayed(app);
     }
 }
 
@@ -101,19 +113,31 @@ pub fn watchdog_shows(visible: bool, put_away: bool) -> bool {
     !visible && !put_away
 }
 
-/// Put the window behind the tray.
-pub fn hide_main<R: Runtime>(app: &AppHandle<R>) {
-    PUT_AWAY.store(true, Ordering::SeqCst);
+/// Put the window behind the tray. Whether there was one to put it behind.
+pub fn hide_main<R: Runtime>(app: &AppHandle<R>) -> bool {
     if let Err(cause) = tray(app).and_then(|tray| tray.set_visible(true)) {
         // Hiding a window nobody can bring back would lose it: with no tray,
         // the window stays where it is.
         crate::log::error("tray", &format!("no tray to hide behind: {cause}"));
-        return;
+        return false;
     }
+    PUT_AWAY.store(true, Ordering::SeqCst);
     if let Some(window) = app.get_webview_window(MAIN) {
         let _ = window.hide();
     }
     let _ = app.emit(EVENT, true);
+    true
+}
+
+/// The page has painted: show the window, unless kilna was started to stay
+/// behind the tray.
+#[tauri::command]
+pub fn show_painted(app: AppHandle) {
+    if !put_away()
+        && let Some(window) = app.get_webview_window(MAIN)
+    {
+        let _ = window.show();
+    }
 }
 
 /// Bring the window back, in front, and take the tray away.
