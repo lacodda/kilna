@@ -33,7 +33,7 @@ import {
   STUCK_RIGHT_MENU,
 } from './columns'
 import { GroupBand } from './GroupBand'
-import { RowStar } from './RowStar'
+import { RowStar } from '@/components/RowStar'
 import { GROUPLESS, useCatalogueList, type CatalogueListProps } from './useCatalogueList'
 import { WorkRow } from './WorkRow'
 

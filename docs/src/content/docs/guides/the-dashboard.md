@@ -1,16 +1,16 @@
 ---
 title: The dashboard
-description: The screen that says what needs you — what needs a decision, what goes out this week, and what is closest to being worth releasing.
+description: The screen you start from — what goes out this week, what is being made, and what is worth doing.
 ---
 
-![The dashboard of a demo space: the releases of the next seven days, what needs a decision, works nobody has scored yet, and what happened since the last visit](/kilna/screens/dashboard.png)
+![The dashboard of a demo space: the releases of the next seven days, the works in hand kind by kind, and what happened since the last visit](/kilna/screens/dashboard.png)
 
-The dashboard is the first screen of the menu, and it asks one question: **what needs you
-right now?** Not what exists — the [catalogue](/kilna/guides/the-catalogue/)
-answers that — but what is waiting.
+The dashboard is the first screen of the menu, and it asks one question: **what
+do I go on with?** Not what exists — the [catalogue](/kilna/guides/the-catalogue/)
+answers that — but what goes out next and what is being made.
 
-Nothing on this screen changes anything. Every row is a way into somewhere
-else.
+Almost nothing on this screen changes anything: a row or a tile is a way into
+somewhere else.
 
 The screen is two columns, each scrolling on its own. In the side column —
 the catalogue in figures, what is running, what the workspace noticed, your
@@ -30,8 +30,8 @@ not offered.
 
 Everything holding a slot inside the week, soonest first, ready or not — the
 week as it actually stands. A release that is ready appears here with a tick
-and nothing else to do; that is the point of seeing it. Above whatever waits
-for you since v0.239. Each row carries the
+and nothing else to do; that is the point of seeing it. A release that is not ready shows
+what it lacks by its marks, and the bell says it in words. Each row carries the
 mark of what its work feels like, as the cards of **Closest to release** do:
 a week reads as a run of moods before it reads as a run of titles.
 
@@ -54,40 +54,28 @@ off is given a day again. This is the one place on the dashboard that changes
 anything - there is no single place these are answered, there are as many as
 there are releases.
 
-## Needs a decision
-
-Releases whose date is close and whose work is not ready for it: whatever the
-place's [checklist](/kilna/guides/planning-a-release/#ready-marks) still
-misses - a version, a score, a cover, a field nobody wrote. Each row says what
-is lacking in words, says how close the date is, and its button opens the work
-on the tab that closes the first gap: the score, the versions, the cover, or
-the overview where the release's fields are written. The six most pressing are
-on show, and the button under them opens the rest (v0.239).
-
-Overdue slots sort to the top and are drawn in red. A date that has passed with
-the work still unfinished is the loudest thing kilna has to say.
-
-A gap further off than a week is not listed here. It is real, but it is not a
-decision yet, and a dashboard that lists everything eventually gets ignored.
-
-The crossed-out bell on a row takes a gap you do not want to hear of off this
-list, for every work of the kind: see
-[Not being reminded](/kilna/guides/planning-a-release/#not-being-reminded).
-
 ## Closest to release
 
 The nearest booked releases, when the next seven days hold none: what the week
 would show, further off. Four at most.
 
-## Nothing has judged these yet
+## In hand
 
-Works with no score at all, listed as names. Nothing can rank them until
-something does, so they cannot appear anywhere else on this screen. Clicking one
-opens it on the Score tab.
+A panel for each kind of work with something being made - songs, videos,
+shorts - in the profile's order (v1.18). A kind with nothing in hand has no
+panel. A tile says what the work is called, how far along it is, its status, its
+mood and the day it goes out; pressing it opens the work, and the star is
+switched right there. Six stand at once, and the button under them opens the
+rest.
 
-Already-released work is left out of every section, including this one. The
-rule holds across kilna: **the automation shows what can still be done**, never
-what is finished.
+A work is in hand when nothing of it has gone out and its
+[stage](/kilna/guides/statuses/) is between the first and the last. One at the
+first stage is here when you starred it or gave it a day. A work you put aside
+with a status of your own, such as *Shelved*, is not. The nearest day comes
+first, then the starred, then the last one touched.
+
+A song goes out as its audio and its clips, so its day is the nearest of
+theirs, and once one of them is out the song is no longer in hand.
 
 ## Worth doing
 
@@ -136,7 +124,9 @@ action in a chat of its own, exactly as it would from the work's own card. The
 answer arrives as a proposal you apply or ignore. The assistant never writes to
 your workspace.
 
-Findings the sections above already show are left out rather than said twice.
+Works with no score are not listed here: a young catalogue has nothing else.
+The figure at the top of the column counts them, and the catalogue's funnel
+lists them.
 
 A finding says nothing about a slot you settled by hand, or about work that has
 gone out or a date that has passed - except to ask for the mark or the link
@@ -198,14 +188,9 @@ one by one.
 
 ## When it is quiet
 
-A workspace where everything is scored, booked or shipped — and where nothing
-was found worth doing — says so in a single line. That is the screen working,
-not failing: there is genuinely nothing waiting on you, and inventing something
-to show would be worse than saying so.
-
-One standing finding is enough to keep the screen busy. A scored, booked work
-whose draft moved after the score appears in no section above, and claiming
-nothing is waiting while that stands would be a confident lie.
+A workspace where nothing is begun and nothing is booked — and where nothing
+was found worth doing — says so in a single line. One standing finding is
+enough to keep the screen from saying it.
 
 The board stays on a quiet morning even when the sections are gone: your own
 lines and the way back to what you put away are the parts of this screen that

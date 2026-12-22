@@ -32,7 +32,7 @@ import { MarksCell } from './CatalogueCell'
 import { ColumnFunnel } from './ColumnFunnel'
 import { COLUMN_SPECS } from './columns'
 import { GroupBand } from './GroupBand'
-import { RowStar } from './RowStar'
+import { RowStar } from '@/components/RowStar'
 import { GROUPLESS, useCatalogueList, type CatalogueListProps } from './useCatalogueList'
 
 interface Props extends CatalogueListProps {

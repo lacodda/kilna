@@ -1,12 +1,7 @@
-import type { Need, ProfileConfig, ScheduledRelease, ScoredWork } from '@/lib/api/types'
-import { identify, type Finding, type FindingKind } from '@/lib/findings'
-import {
-  answeredOn,
-  daysBetween,
-  isQuiet as silenced,
-  missing,
-  type AnsweredOn,
-} from '@/lib/readiness'
+import type { ProfileConfig, ScheduledRelease, ScoredWork, WorkKind } from '@/lib/api/types'
+import { withNextReleases, type CatalogueRow } from '@/lib/catalogue'
+import type { Finding, FindingKind } from '@/lib/findings'
+import { daysBetween } from '@/lib/readiness'
 
 /**
  * What the first screen shows, worked out from the catalogue and the calendar.
@@ -24,14 +19,6 @@ import {
 /** How far ahead "this week" reaches. Matches the journal's warning horizon. */
 const WEEK_AHEAD_DAYS = 7
 
-/**
- * How many judged, unbooked works are put forward to be scheduled.
- *
- * The strongest few are a decision; forty of them are a list, and the
- * catalogue is where lists are read.
- */
-export const SCHEDULE_LIMIT = 6
-
 /** How many of the coming slots "closest to going out" shows: one row of covers, two at most. */
 export const NEAREST_LIMIT = 4
 
@@ -43,33 +30,23 @@ export interface Slot {
 }
 
 export interface Dashboard {
-  /** Unready releases whose date is close, soonest first. */
-  decisions: Slot[]
   /** Everything with a slot inside the week, soonest first. */
   week: Slot[]
   /** The next slots still to come, ready or not, soonest first. */
   nearest: Slot[]
-  /** Works nothing has judged, so nothing can rank them. */
-  unscored: ScoredWork[]
   /** Planned releases whose day has passed, ready or not, longest overdue
    *  first: each went out unmarked, or did not go out (v0.111). */
   overdue: Slot[]
 }
 
 /**
- * Read the two lists into the questions the screen asks.
+ * Read the calendar into the questions the screen asks of it.
  *
  * `today` is passed in rather than taken from the clock: the backend only
  * knows UTC, and every date decision in kilna is made against the user's own
  * day — the v0.23 lesson.
  */
-export function summarise(
-  works: readonly ScoredWork[],
-  calendar: readonly ScheduledRelease[],
-  today: string,
-  /** Whose kinds say what not to remind of (v0.268). */
-  config: Pick<ProfileConfig, 'work_kinds'>,
-): Dashboard {
+export function summarise(calendar: readonly ScheduledRelease[], today: string): Dashboard {
   const dated = calendar
     .filter((entry) => entry.scheduled_at !== null)
     .map((entry) => ({
@@ -85,28 +62,14 @@ export function summarise(
     .filter(({ daysLeft }) => daysLeft >= 0 && daysLeft <= WEEK_AHEAD_DAYS)
     .sort(bySoonest)
 
-  // Overdue slots are decisions too, and the loudest kind: the date passed and
-  // the work still is not ready. They sort ahead of everything by being the
-  // most negative.
-  const decisions = pending
-    .filter(({ release }) => !release.readiness.ready)
-    .filter(({ daysLeft }) => daysLeft <= WEEK_AHEAD_DAYS)
-    .sort(bySoonest)
-
   // Slots, not works. Until v0.79 this was the strongest scored work with
   // nothing booked, under a heading that promised what goes out next - and
   // what goes out next is whatever holds the nearest date. A passed date is
-  // not going out any more: it is late, and a late one that is not ready is
-  // already a decision above.
+  // not going out any more: it is late, and is asked about apart.
   const nearest = pending
     .filter(({ daysLeft }) => daysLeft >= 0)
     .sort(bySoonest)
     .slice(0, NEAREST_LIMIT)
-
-  const unscored = works
-    .filter((work) => work.total === null && work.released === 0)
-    .filter((work) => !silenced(config, work.kind, { kind: 'score' }))
-    .sort((a, b) => a.title.localeCompare(b.title))
 
   // Every plan dated in the past, whether or not it could have gone out: the
   // question it asks is not "what does it lack" but "did it go out". Fifty-
@@ -117,7 +80,7 @@ export function summarise(
     .filter(({ release, daysLeft }) => release.status === 'planned' && daysLeft < 0)
     .sort(bySoonest)
 
-  return { decisions, week, nearest, unscored, overdue }
+  return { week, nearest, overdue }
 }
 
 /** Soonest first, and a passed date before an approaching one. */
@@ -125,156 +88,87 @@ function bySoonest(a: Slot, b: Slot): number {
   return a.daysLeft - b.daysLeft || a.release.work_title.localeCompare(b.release.work_title)
 }
 
+/** The works of one kind being made now. */
+export interface InHand {
+  kind: WorkKind
+  works: CatalogueRow[]
+}
+
 /**
- * Whether the lead column has nothing to say.
+ * What is being made, kind by kind in the profile's order (v1.18). A kind with
+ * nothing in hand is left out.
  *
- * Not the same as an empty workspace: a person whose work is all scored,
- * scheduled and shipped sees this too, and that is the screen doing its job
- * rather than failing to.
+ * In hand is what has begun and is not done: the author's own stage says so,
+ * at any stop between the first and the last. At the first stop a work counts
+ * when it is starred or has a day - it was chosen, and only not started.
+ * What went out is done, and so is what a person set aside with a status of
+ * their own that no fact stands behind.
+ *
+ * The nearest day first, then the starred, then the last one touched.
+ */
+export function inHand(
+  works: readonly ScoredWork[],
+  calendar: readonly ScheduledRelease[],
+  config: Pick<ProfileConfig, 'work_kinds'>,
+): InHand[] {
+  const rows = withNextReleases(works, calendar)
+  return config.work_kinds.flatMap((kind) => {
+    const aside = setAside(kind)
+    const held = rows
+      .filter((row) => row.kind === kind.key && !aside.has(row.status))
+      .filter((row) => row.released === 0 && (row.out ?? []).length === 0)
+      .filter(
+        (row) =>
+          (row.stage > 0 && row.stage < 100) ||
+          (row.stage === 0 && (row.bookmarked_at !== null || row.next_release !== null)),
+      )
+      .sort(byPressing)
+    return held.length === 0 ? [] : [{ kind, works: held }]
+  })
+}
+
+/** The statuses that put a work aside: the ones only a hand sets. A kind all
+ *  of whose statuses are set by hand says nothing by it. */
+function setAside(kind: WorkKind): Set<string> {
+  const statuses = kind.statuses ?? []
+  if (statuses.every((status) => status.derive === 'manual')) return new Set()
+  return new Set(statuses.filter((one) => one.derive === 'manual').map((one) => one.key))
+}
+
+function byPressing(a: CatalogueRow, b: CatalogueRow): number {
+  // Compared by locale, a letter sorts after the digits and a sign before.
+  const day = (row: CatalogueRow) => row.next_release?.scheduled_at ?? 'none'
+  const star = (row: CatalogueRow) => (row.bookmarked_at === null ? 1 : 0)
+  return (
+    day(a).localeCompare(day(b)) ||
+    star(a) - star(b) ||
+    b.updated_at.localeCompare(a.updated_at) ||
+    a.title.localeCompare(b.title)
+  )
+}
+
+/**
+ * Whether the calendar has nothing to say.
+ *
+ * Not the same as an empty workspace: a person whose work is all scheduled and
+ * shipped sees this too, and that is the screen doing its job rather than
+ * failing to.
  */
 export function isQuiet(dashboard: Dashboard): boolean {
   return (
-    dashboard.decisions.length === 0 &&
-    dashboard.overdue.length === 0 &&
-    dashboard.week.length === 0 &&
-    dashboard.nearest.length === 0 &&
-    dashboard.unscored.length === 0
+    dashboard.overdue.length === 0 && dashboard.week.length === 0 && dashboard.nearest.length === 0
   )
 }
 
 /**
- * The one move a decision's button makes, and so the word on it.
+ * The findings that stand in the side column.
  *
- * Each is a way to the place the thing is done, never the thing done from
- * here: the dashboard changes nothing (since v0.28), and a score, a date or a
- * missing draft are each made on a tab that shows what they are made from.
+ * All but the unscored: every work begins without a score, so the list is as
+ * long as the catalogue is young. The catalogue's own figures count them, and
+ * its funnel lists them.
  */
-export type Move = 'score' | 'open' | 'rescore' | 'schedule'
-
-interface DecisionBase {
-  /** Stable across renders and unique on the screen. */
-  key: string
-  workId: string
-  title: string
-  move: Move
-  /** The tab of the work the move is made on. */
-  tab: AnsweredOn
-}
-
-/**
- * Something only the person can settle, with the move that settles it.
- *
- * Two sources. A release whose date is close and whose work is not ready -
- * its reason is what it lacks. And the two findings that have exactly one
- * answer: a score the draft has outgrown is re-scored, judged work with
- * nothing booked is scheduled. Their reason is the complaint itself, and a
- * dismissal hides them here as it does anywhere.
- */
-export type Decision =
-  | (DecisionBase & {
-      kind: 'release'
-      slot: Slot
-      /** What the release still lacks, in the order its kind asks for it. */
-      gaps: Need[]
-    })
-  | (DecisionBase & {
-      kind: 'finding'
-      finding: Finding
-      /** The work's score, for the sentence that gives the reason. */
-      total: number | null
-    })
-
-/**
- * The decisions, most pressing first: dated ones by their date, then scores
- * to redo, then the strongest work waiting for a slot.
- *
- * One card per work. A work whose release lacks a cover and whose score went
- * stale has two things wrong and one next step - the date is the one that will
- * not wait - and two cards with the same cover read as the same card drawn
- * twice. The complaint left out is not lost: it is not on a card, so the
- * findings beside the decisions say it (`aside`).
- *
- * `standing` is the findings left after the person's dismissals.
- */
-export function decide(
-  dashboard: Dashboard,
-  standing: readonly Finding[],
-  works: readonly ScoredWork[],
-  config: ProfileConfig,
-): Decision[] {
-  const decided: Decision[] = dashboard.decisions.map((slot) => {
-    const { release } = slot
-    // Straight to the tab that closes the first gap: an unscored work to its
-    // score, a missing role to the versions, a cover to where it is made, a
-    // field to the overview where the release is written (v0.97). The row
-    // this replaced opened the overview for a missing role while its comment
-    // promised the versions.
-    const gaps = missing(release.readiness)
-    const first = gaps[0]
-    return {
-      kind: 'release',
-      key: `release:${release.id}`,
-      workId: release.work_id,
-      title: release.work_title,
-      move: first?.kind === 'score' ? 'score' : 'open',
-      tab: first === undefined ? 'overview' : answeredOn(first, config, release.work_kind),
-      slot,
-      gaps,
-    }
-  })
-
-  const held = new Set(decided.map((decision) => decision.workId))
-  const totals = new Map(works.map((work) => [work.work_id, work.total]))
-  const card = (finding: Finding, move: 'rescore' | 'schedule'): Decision => ({
-    kind: 'finding',
-    key: identify(finding),
-    workId: finding.workId,
-    title: finding.title,
-    move,
-    tab: move === 'rescore' ? 'score' : 'overview',
-    finding,
-    total: totals.get(finding.workId) ?? null,
-  })
-
-  // Re-scoring comes before scheduling, for the same work too: a date given
-  // on a score the draft has outgrown is given on the wrong evidence.
-  for (const finding of standing) {
-    if (finding.kind !== 'stale-score' || held.has(finding.workId)) continue
-    decided.push(card(finding, 'rescore'))
-    held.add(finding.workId)
-  }
-
-  const waiting = standing
-    .filter((finding) => finding.kind === 'ready-unscheduled' && !held.has(finding.workId))
-    .sort(
-      (a, b) =>
-        (totals.get(b.workId) ?? 0) - (totals.get(a.workId) ?? 0) || a.title.localeCompare(b.title),
-    )
-    .slice(0, SCHEDULE_LIMIT)
-  for (const finding of waiting) decided.push(card(finding, 'schedule'))
-
-  return decided
-}
-
-/**
- * Kinds the lead column accounts for whole, so the findings beside it leave
- * them out: every unscored work is listed there, and judged work waiting for a
- * slot is put forward strongest first - the ones past the limit are the
- * catalogue's to list, not forty complaints in a column.
- */
-const ACCOUNTED_FOR: readonly FindingKind[] = ['unscored', 'ready-unscheduled']
-
-/**
- * The findings that stand beside the decisions: everything not already said
- * on the screen. Said once, somewhere - never twice, never nowhere.
- */
-export function aside(standing: readonly Finding[], decisions: readonly Decision[]): Finding[] {
-  const carded = new Set(
-    decisions.flatMap((decision) => (decision.kind === 'finding' ? [decision.key] : [])),
-  )
-  return standing.filter(
-    (finding) => !ACCOUNTED_FOR.includes(finding.kind) && !carded.has(identify(finding)),
-  )
+export function aside(standing: readonly Finding[]): Finding[] {
+  return standing.filter((finding) => finding.kind !== 'unscored')
 }
 
 /**
@@ -325,7 +219,7 @@ export interface FindingGroup {
 }
 
 /**
- * The findings beside the decisions, one group per reason, most pressing
+ * The findings of the side column, one group per reason, most pressing
  * first (v0.197): a hundred and fifty complaints in one column were read as
  * none. Each group keeps its findings in the order they were found.
  */
@@ -350,7 +244,7 @@ export interface Tally {
   works: number
   /** Something has judged it. */
   scored: number
-  /** Nothing has, and it has not gone out - the unscored the lead column lists. */
+  /** Nothing has, and it has not gone out. */
   unscored: number
   /** At least one of its releases has gone out. */
   released: number

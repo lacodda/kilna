@@ -7,13 +7,12 @@ import type { ScheduledRelease, ScoredWork } from '@/lib/api/types'
 import en from '@/i18n/locales/en.json'
 
 /*
- * The dashboard's buttons go where their names say, and "Heard it" puts away
+ * The dashboard shows the work in hand kind by kind, and "Heard it" puts away
  * the complaint it stands beside.
  *
  * The studio is changed in two ways: the song's audio release loses its date,
- * so the scored song has nothing booked and becomes a decision to schedule;
- * and the song has not been touched since July, so a stalled-draft complaint
- * stands beside the decisions.
+ * so the scored song has nothing booked; and the song has not been touched
+ * since July, so a stalled-draft complaint stands beside.
  */
 
 let backend: Backend
@@ -48,35 +47,30 @@ function widget(title: string): HTMLElement {
 }
 
 describe('the dashboard', () => {
-  it('sends a decision to the tab its move is made on', async () => {
+  it('shows the work in hand, and opens it from anywhere on its tile (v1.18)', async () => {
     const { client } = renderApp('/dashboard')
     await settled(client)
 
-    fireEvent.click(await screen.findByRole('button', { name: en.dashboard.move.schedule }))
-    await settled(client)
+    const songs = await screen.findByRole('region', { name: 'In hand · Song' })
+    const tile = within(songs).getByRole('button', { name: 'Paper Lanterns' }).closest('li')!
+    expect(within(tile).getByRole('progressbar', { name: /^50%/ })).toBeVisible()
+    expect(within(tile).getByText(en.dashboard.noDay)).toBeVisible()
 
-    // A song has no Releases tab since v0.86: it is booked through what is
-    // made from it, so the move lands on its overview, where they are listed.
+    fireEvent.click(within(tile).getByRole('button', { name: en.work.star }))
+    await vi.waitFor(() =>
+      expect(backend.argsOf('update_work')).toEqual([
+        { id: IDS.song, patch: { bookmarked: true } },
+      ]),
+    )
+    expect(screen.getByRole('region', { name: 'In hand · Song' })).toBeVisible()
+
+    fireEvent.click(within(tile).getByRole('button', { name: 'Paper Lanterns' }))
     expect(
       await screen.findByRole('link', { name: new RegExp(en.card.tab.overview), current: 'page' }),
     ).toBeTruthy()
   })
 
-  // Walk of 15.12 (v0.204): a press on a card's name left /dashboard.
-  it("goes where a decision's button goes from its name too", async () => {
-    const { client } = renderApp('/dashboard')
-    await settled(client)
-    const move = await screen.findByRole('button', { name: en.dashboard.move.schedule })
-    const card = move.closest('[data-goes]') as HTMLElement
-    const name = within(card).getByRole('heading', { level: 3 })
-    fireEvent.click(within(name).getByRole('button'))
-    await settled(client)
-    expect(
-      await screen.findByRole('link', { name: new RegExp(en.card.tab.overview), current: 'page' }),
-    ).toBeTruthy()
-  })
-
-  it('puts a complaint away with "Heard it", from the list and from a decision', async () => {
+  it('puts a complaint away with "Heard it"', async () => {
     const { client } = renderApp('/dashboard')
     await settled(client)
 
@@ -88,20 +82,12 @@ describe('the dashboard', () => {
     fireEvent.click(within(line).getByRole('button', { name: en.findings.dismiss }))
     await settled(client)
 
-    // The decision's own is at the end of its row, named the same way.
-    const row = screen.getByRole('heading', { name: 'Paper Lanterns', level: 3 }).closest('li')!
-    fireEvent.click(within(row).getByRole('button', { name: en.findings.dismiss }))
-    await settled(client)
-
     expect(backend.argsOf('dismiss_finding')).toEqual([
       { key: { kind: 'stale-draft', work_id: IDS.song, complaint: 'stale-draft:2' } },
-      { key: { kind: 'ready-unscheduled', work_id: IDS.song, complaint: 'ready-unscheduled' } },
     ])
   })
 
-  // Walk of 19.12 (v0.239): the week lay under twenty-eight decisions, four
-  // screens down.
-  it('draws the week over the decisions, and six of them before the rest', async () => {
+  it('draws the week over the work in hand, and six of a kind before the rest', async () => {
     const { catalogue, calendar } = answersFor(studio())
     backend.answer('calendar', (args) => {
       const [first] = calendar!(args) as ScheduledRelease[]
@@ -114,9 +100,8 @@ describe('the dashboard', () => {
         ...rows,
         ...Array.from({ length: 8 }, (_, at) => ({
           ...song,
-          work_id: `waiting-${at}`,
-          title: `Waiting ${at}`,
-          stale: true,
+          work_id: `making-${at}`,
+          title: `Making ${at}`,
           scheduled: 0,
           released: 0,
         })),
@@ -125,16 +110,15 @@ describe('the dashboard', () => {
     const { client } = renderApp('/dashboard')
     await settled(client)
 
-    const week = await screen.findByText(en.dashboard.week)
-    const decisions = screen.getByText(en.dashboard.decisions)
-    expect(week.compareDocumentPosition(decisions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    const moves = () => screen.getAllByRole('button', { name: en.dashboard.move.rescore })
-    expect(moves().length).toBeLessThanOrEqual(6)
-    const before = moves().length
-    fireEvent.click(screen.getByRole('button', { name: /^\d+ more$/ }))
-    expect(moves().length).toBeGreaterThan(before)
-    fireEvent.click(screen.getByRole('button', { name: en.dashboard.decisionsFewer }))
-    expect(moves()).toHaveLength(before)
+    const week = await screen.findByRole('region', { name: en.dashboard.week })
+    const songs = screen.getByRole('region', { name: 'In hand · Song' })
+    expect(week.compareDocumentPosition(songs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const tiles = () => within(songs).getAllByRole('listitem')
+    expect(tiles()).toHaveLength(6)
+    fireEvent.click(within(songs).getByRole('button', { name: /^\d+ more$/ }))
+    expect(tiles().length).toBeGreaterThan(8)
+    fireEvent.click(within(songs).getByRole('button', { name: en.dashboard.fewer }))
+    expect(tiles()).toHaveLength(6)
   })
 
   it('remembers a reason opened, and one folded, the next time it is drawn (v0.197)', async () => {
@@ -231,7 +215,7 @@ describe('the dashboard', () => {
 })
 
 describe('a month short of the rhythm', () => {
-  it('is said beside the decisions and opens the calendar on its month', async () => {
+  it('is said beside the work and opens the calendar on its month', async () => {
     const { client } = renderApp('/dashboard')
     // 15 September, a rhythm of every three days, and nothing booked for
     // October: eleven releases short of it, thirty-one days at one in three.
