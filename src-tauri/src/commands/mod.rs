@@ -33,6 +33,7 @@ pub mod ideas;
 pub mod journal;
 pub mod links;
 pub mod matcher;
+pub mod messages;
 pub mod notes;
 pub mod notices;
 pub mod numbers;

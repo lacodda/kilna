@@ -152,9 +152,8 @@ impl Shortage {
 }
 
 /// A day of a month a release is meant for.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MonthSlot {
-    #[ts(type = "string")]
     pub date: time::Date,
     /// Not one of the grid's days: added for a month short of its target.
     pub floating: bool,

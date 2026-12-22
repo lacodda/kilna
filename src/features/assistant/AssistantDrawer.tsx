@@ -57,6 +57,7 @@ export function AssistantLauncher({ children }: { children?: React.ReactNode }) 
     const chatId = endings.length === 1 ? (endings[0]?.chatId ?? null) : null
     notify({
       ...said,
+      asked: true,
       open: { label: t('assistant.taskOpen'), run: () => setOpen({ chatId }) },
     })
   }, [t])

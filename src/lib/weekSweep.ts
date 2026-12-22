@@ -57,6 +57,7 @@ export function tomorrowNotice(
       }),
       body: gaps.length === 0 ? undefined : t('calendar.notReadyHint', { list: gaps.join(', ') }),
       warn: true,
+      waits: true,
       open: { label: t('assistant.taskOpen'), run: () => go(`/works/${release.work_id}`) },
     }
   }
@@ -64,6 +65,7 @@ export function tomorrowNotice(
     title: t('outside.tomorrowMany', { count: tomorrow.length }),
     body: tomorrow.map((entry) => entry.work_title).join(', '),
     warn: true,
+    waits: true,
     open: { label: t('assistant.taskOpen'), run: () => go('/calendar') },
   }
 }

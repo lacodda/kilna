@@ -561,6 +561,25 @@ pub fn read_since(conn: &Connection, profile_id: &str, source: &str) -> Result<O
     )?)
 }
 
+/// The comments `source` read since the moment `since` that wait for an
+/// answer, the latest written first.
+pub fn waiting_since(
+    conn: &Connection,
+    profile_id: &str,
+    source: &str,
+    since: &str,
+) -> Result<Vec<Comment>> {
+    let mut statement = conn.prepare(&format!(
+        "{SELECT_COMMENT} WHERE profile_id = ?1 AND source = ?2 AND state = 'open'
+                            AND created_at >= ?3
+         ORDER BY commented_on DESC, created_at DESC, rowid DESC"
+    ))?;
+    let rows = statement
+        .query_map(params![profile_id, source, since], read_row)?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows)
+}
+
 /// The threads `source` read that still wait for an answer, newest first:
 /// the ones its next read looks at again, to see whether the channel
 /// answered them on the platform meanwhile.

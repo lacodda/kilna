@@ -263,6 +263,59 @@ impl Drop for Turn {
     }
 }
 
+/// A picture in a message the system shows (v1.15).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MessagePicture {
+    pub path: PathBuf,
+    /// Wide enough to lie across the message rather than stand beside it.
+    pub wide: bool,
+}
+
+/// The shorter side a message's picture is made at: twice what Windows draws, for
+/// a dense screen.
+const MESSAGE_SIDE: u32 = 360;
+
+/// The picture at `path` as a message shows it, kept among the small ones; none
+/// when it cannot be read. JPEG: the systems' messages do not draw WebP.
+pub fn for_message(path: &Path) -> Option<MessagePicture> {
+    let cache = cache()?;
+    match message_in(cache, path) {
+        Ok(made) => made,
+        Err(cause) => {
+            crate::log::warn(
+                "thumbs",
+                &format!("no picture for a message of {}: {cause}", path.display()),
+            );
+            None
+        }
+    }
+}
+
+fn message_in(cache: &Path, path: &Path) -> Result<Option<MessagePicture>> {
+    // One that lives in the cloud alone is not worth a download.
+    let Ok(meta) = std::fs::metadata(path) else {
+        return Ok(None);
+    };
+    if !makes(path) {
+        return Ok(None);
+    }
+    let picture = decoded(path)?;
+    let small = scaled(
+        &picture,
+        MESSAGE_SIDE.min(picture.width().min(picture.height())),
+    );
+    let wide = small.width() * 2 >= small.height() * 3;
+    let at = kept_at(cache, &tag_of(path, &meta, MESSAGE_SIDE)).with_extension("jpg");
+    if let Some(dir) = at.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    small
+        .to_rgb8()
+        .save_with_format(&at, image::ImageFormat::Jpeg)
+        .map_err(|cause| Error::Internal(cause.to_string()))?;
+    Ok(Some(MessagePicture { path: at, wide }))
+}
+
 /// The picture at `path`, turned as its camera says.
 fn decoded(path: &Path) -> Result<image::DynamicImage> {
     use image::ImageDecoder;
@@ -450,6 +503,33 @@ mod tests {
             .unwrap();
         }
         path
+    }
+
+    #[test]
+    fn a_message_is_given_a_small_jpeg_and_told_how_it_lies() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = dir.path().join("cache");
+        let wide = a_picture(dir.path(), "video.png", 1280, 720, false);
+        let square = a_picture(dir.path(), "cover.png", 200, 200, true);
+
+        let made = message_in(&cache, &wide).unwrap().unwrap();
+        assert!(made.wide);
+        let kept = image::open(&made.path).unwrap();
+        assert_eq!((kept.width(), kept.height()), (640, 360));
+        assert_eq!(made.path.extension().unwrap(), "jpg");
+
+        let made = message_in(&cache, &square).unwrap().unwrap();
+        assert!(!made.wide);
+        assert_eq!(
+            image::open(&made.path).unwrap().width(),
+            200,
+            "not blown up"
+        );
+
+        assert_eq!(
+            message_in(&cache, &dir.path().join("gone.png")).unwrap(),
+            None
+        );
     }
 
     fn small(drawn: Drawn) -> PathBuf {

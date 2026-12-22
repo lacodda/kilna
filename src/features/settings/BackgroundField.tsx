@@ -12,6 +12,8 @@ import { TimeField } from '@/components/ui/time-field'
 
 /** How often comments may be read, in minutes; nought is never. */
 const EVERY = [0, 30, 60, 180]
+/** How many messages the system is given an hour; nought is no limit. */
+const MESSAGES = [5, 10, 20, 0]
 const NIGHT = { from: '23:00', to: '08:00' }
 
 /**
@@ -98,6 +100,19 @@ export function BackgroundField() {
             </>
           )}
         </div>
+      </FieldGroup>
+      <FieldGroup label={t('background.messages')} help={t('background.messagesHelp')}>
+        <SegmentedControl
+          aria-label={t('background.messages')}
+          value={String(kept.messages)}
+          onValueChange={(next) => set({ messages: Number(next) })}
+        >
+          {MESSAGES.map((count) => (
+            <Segment key={count} value={String(count)}>
+              {count === 0 ? t('background.noLimit') : count}
+            </Segment>
+          ))}
+        </SegmentedControl>
       </FieldGroup>
     </>
   )

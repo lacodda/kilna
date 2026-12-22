@@ -21,4 +21,8 @@ comments: number,
 /**
  * The hours nothing is read or put up in.
  */
-quiet: QuietHours | null, };
+quiet: QuietHours | null, 
+/**
+ * How many messages the system is given an hour; nought is no limit.
+ */
+messages: number, };

@@ -7,7 +7,14 @@ import { answersFor, studio } from '@/test/workspace'
 
 /** The settings of the background, kept as the backend keeps them. */
 function opened(kept: Partial<Background> = {}) {
-  let now: Background = { tray: true, autostart: false, comments: 60, quiet: null, ...kept }
+  let now: Background = {
+    tray: true,
+    autostart: false,
+    comments: 60,
+    quiet: null,
+    messages: 10,
+    ...kept,
+  }
   const backend = mockBackend({
     ...answersFor(studio()),
     background_settings: () => now,
@@ -24,7 +31,7 @@ describe('what kilna does by itself (v1.14)', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Never' }))
     await waitFor(() =>
       expect(backend.argsOf('set_background_settings').at(-1)).toEqual({
-        wanted: { tray: true, autostart: false, comments: 0, quiet: null },
+        wanted: { tray: true, autostart: false, comments: 0, quiet: null, messages: 10 },
       }),
     )
   })
@@ -44,6 +51,7 @@ describe('what kilna does by itself (v1.14)', () => {
           autostart: false,
           comments: 60,
           quiet: { from: '22:30', to: '08:00' },
+          messages: 10,
         },
       }),
     )

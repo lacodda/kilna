@@ -40,8 +40,8 @@ const WINDOW: Record<string, Handler> = {
   // The badge on the taskbar, and the clicks on notifications (v0.107).
   'plugin:window|set_overlay_icon': () => null,
   'plugin:window|set_badge_count': () => null,
-  'plugin:notification|register_listener': () => null,
-  'plugin:notification|remove_listener': () => null,
+  show_message: () => null,
+  is_behind_tray: () => false,
 }
 
 export function mockBackend(handlers: Record<string, Handler>): Backend {

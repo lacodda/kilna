@@ -13,7 +13,8 @@ use super::pins::{Ask, PinChoice, pins_run, went_out_since};
 use super::publish::through;
 use super::{comments, desk};
 use crate::audience::{self, Turns};
-use crate::background::{self, BackgroundSettings, Chore, News, Told, WentOut};
+use crate::background::{self, BackgroundSettings, Chore, HeardComment, News, Told, WentOut};
+use crate::comment;
 use crate::error::Result;
 use crate::plugin::settings::quotas;
 use crate::state::AppState;
@@ -214,6 +215,7 @@ impl Turn<'_> {
     }
 
     fn read(&self, today: &str, language: &str) -> Result<Option<News>> {
+        let before = crate::time::now();
         let read = comments::read_into(
             self.app,
             self.state,
@@ -224,7 +226,21 @@ impl Turn<'_> {
             Some(language),
         )?;
         let changed = read.new + read.answered + read.edited + read.linked > 0;
-        Ok(changed.then_some(News::Comments { new: read.new }))
+        if !changed {
+            return Ok(None);
+        }
+        // Those that wait, not all that came: a first read brings in years of
+        // comments the channel answered long ago.
+        let conn = desk::to_read(self.state, self.space)?;
+        let profile_id = crate::actions::active_profile_id(&conn)?;
+        let waiting = comment::waiting_since(&conn, &profile_id, self.plugin, &before)?;
+        Ok(Some(News::Comments {
+            waiting: u32::try_from(waiting.len()).unwrap_or(u32::MAX),
+            latest: waiting
+                .into_iter()
+                .next()
+                .map(|one| HeardComment::of(&conn, one)),
+        }))
     }
 
     /// Put up the pinned comments that are not there yet, of what went out
@@ -267,10 +283,7 @@ impl Turn<'_> {
             .into_iter()
             .filter_map(|pin| {
                 let release = crate::release::get(&conn, &pin.release).ok().flatten()?;
-                Some(WentOut {
-                    work_id: release.work_id,
-                    title: pin.title,
-                })
+                Some(WentOut::of(&conn, &release))
             })
             .collect();
         Ok((!works.is_empty()).then_some(News::Pinned { works }))

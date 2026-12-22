@@ -53,11 +53,12 @@ channel's voice from. One undo takes a read back.
 **They are read by themselves, too** (v1.14): every hour, in every space of
 this machine that has something out through such a plugin, while kilna runs -
 with its window closed as well. New ones are counted on the bell and beside
-**Comments** in the menu, and told by a notification.
+**Comments** in the menu, and told by a [message of the system](/kilna/concepts/the-interface/#with-the-window-closed)
+with **Reply** on it.
 
 - **Settings → General → Read comments** says how often: every 30 minutes,
   every hour, every 3 hours or never. **Quiet hours**, below it, are the hours
-  nothing is read or put up in.
+  nothing is read, put up or said in.
 - A read spends a little of the platform's allowance. Where the plugin says
   how much a month has, the last tenth of it is left to you.
 - A plugin that fails is asked half as often after each failure, down to once

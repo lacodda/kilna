@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { listen } from '@tauri-apps/api/event'
 import type { TFunction } from 'i18next'
 import { takeBackgroundNews } from '@/lib/api/background'
-import type { BackgroundNews, WentOut } from '@/lib/api/types'
+import type { BackgroundNews, HeardComment, WentOut } from '@/lib/api/types'
 import { useOffload } from '@/lib/autoOffload'
 import { humanError } from '@/lib/errors'
 import { notify, tell, type Notice } from '@/lib/outward'
@@ -66,11 +66,8 @@ export function useBackgroundNews(): void {
           if (here) {
             for (const queryKey of refresh.comment) void client.invalidateQueries({ queryKey })
           }
-          if (news.new > 0) {
-            announce({
-              title: t('outside.comments', { count: news.new }),
-              open: { label: t('assistant.taskOpen'), run: () => go('/comments') },
-            })
+          if (news.latest !== null) {
+            announce(heardNotice(news.waiting, news.latest, t, go))
           }
           break
         case 'pinned':
@@ -84,13 +81,17 @@ export function useBackgroundNews(): void {
               label: t('assistant.taskOpen'),
               run: () => go(`/works/${news.works[0]!.work_id}`),
             },
+            // Up, and still to be pinned by hand, on its own page.
+            picture: news.works[0]!.picture,
+            link: news.works.length === 1 ? news.works[0]!.url : null,
+            waits: true,
           })
           break
         case 'offload':
           if (here) void offload()
           break
         case 'stayed':
-          notify({ title: t('outside.stayed'), body: t('outside.stayedHint') })
+          notify({ title: t('outside.stayed'), body: t('outside.stayedHint'), asked: true })
           break
         case 'failed':
           announce({
@@ -127,6 +128,36 @@ const FAILED = {
 } as const satisfies Record<Chore, string>
 
 /**
+ * What is said of the comments that came in (v1.15): the one there is, in the
+ * viewer's own words with the answer a button away, or how many there are and
+ * the latest of them.
+ */
+export function heardNotice(
+  waiting: number,
+  latest: HeardComment,
+  t: TFunction,
+  go: (path: string) => unknown,
+): Notice {
+  const author = latest.author ?? t('outside.someone')
+  const only = waiting === 1
+  return {
+    title: only
+      ? latest.title === null
+        ? t('outside.comment', { author })
+        : t('outside.commentOn', { author, title: latest.title })
+      : t('outside.comments', { count: waiting }),
+    body: only ? latest.body : `${author}: ${latest.body}`,
+    open: {
+      label: t('outside.reply'),
+      run: () => go(only ? `/comments/${latest.id}` : '/comments'),
+    },
+    picture: latest.picture,
+    link: only ? latest.url : null,
+    waits: true,
+  }
+}
+
+/**
  * What is said of the releases marked out by themselves (v0.180, ADR 0099):
  * one booked on its platform - the link it gave back kept on the release - is
  * out there once its moment comes, with nobody pressing anything.
@@ -141,6 +172,8 @@ export function wentOutNotice(
     return {
       title: t('outside.wentOut', { title: only.title }),
       open: { label: t('assistant.taskOpen'), run: () => go(`/works/${only.work_id}`) },
+      picture: only.picture,
+      link: only.url,
     }
   }
   return {

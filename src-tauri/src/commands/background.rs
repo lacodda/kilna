@@ -95,6 +95,8 @@ pub struct Background {
     pub comments: u32,
     /// The hours nothing is read or put up in.
     pub quiet: Option<QuietHours>,
+    /// How many messages the system is given an hour; nought is no limit.
+    pub messages: u32,
 }
 
 #[tauri::command(async)]
@@ -105,6 +107,7 @@ pub fn background_settings(app: AppHandle, state: State<'_, AppState>) -> Backgr
         autostart: app.autolaunch().is_enabled().ok(),
         comments: kept.comments,
         quiet: kept.quiet,
+        messages: kept.messages,
     }
 }
 
@@ -119,6 +122,7 @@ pub fn set_background_settings(
         autostart,
         comments,
         quiet,
+        messages,
     } = wanted;
     crate::audience::check(comments, quiet.as_ref())?;
     let kept = background::settings(state.app_dir());
@@ -128,6 +132,7 @@ pub fn set_background_settings(
             tray,
             comments,
             quiet,
+            messages,
             ..kept
         },
     )?;

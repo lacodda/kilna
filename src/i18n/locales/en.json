@@ -3071,12 +3071,20 @@
     "trayQuit": "Quit kilna",
     "stayed": "kilna is still here",
     "stayedHint": "It looks after your spaces from the tray. Quit it from the tray's menu; Settings → General says whether closing the window keeps it.",
-    "comments_one": "{{count}} new comment",
-    "comments_other": "{{count}} new comments",
+    "comments_one": "{{count}} comment waits for an answer",
+    "comments_other": "{{count}} comments wait for an answer",
     "pinned_one": "A pinned comment went up",
     "pinned_other": "{{count}} pinned comments went up",
     "commentsFailed": "Comments can no longer be read by themselves",
-    "pinsFailed": "Pinned comments can no longer be put up by themselves"
+    "pinsFailed": "Pinned comments can no longer be put up by themselves",
+    "comment": "{{author}} wrote a comment",
+    "commentOn": "{{author}} on “{{title}}”",
+    "someone": "Somebody",
+    "reply": "Reply",
+    "link": "Open the page",
+    "later": "In an hour",
+    "held_one": "{{count}} message was held",
+    "held_other": "{{count}} messages were held"
   },
   "journal": {
     "title": "History",
@@ -9029,10 +9037,13 @@
     },
     "quiet": {
       "title": "Quiet hours",
-      "help": "In these hours comments are not read and nothing is put up.",
+      "help": "In these hours comments are not read, nothing is put up and the system is given no messages: they are said when the hours end.",
       "keep": "Keep them",
       "from": "From",
       "to": "Until"
-    }
+    },
+    "messages": "System messages an hour",
+    "messagesHelp": "Past this many, the rest are held and said together. An answer you asked for is always said.",
+    "noLimit": "No limit"
   }
 }

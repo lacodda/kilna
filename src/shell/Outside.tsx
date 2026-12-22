@@ -8,7 +8,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { setTrayWords } from '@/lib/api/shell'
 import { useBackgroundNews } from '@/lib/background'
 import { badgeDisc, badgedIcon, trayLine } from '@/lib/badge'
-import { hearNoticeClicks, watchPresence } from '@/lib/outward'
+import { hearMessages, setMessageRules, watchPresence } from '@/lib/outward'
 import { queries } from '@/lib/query/queries'
 
 /** The tray's id, as the backend builds it (`tray::ID`). */
@@ -104,6 +104,10 @@ function useBadges() {
  * system's own word, which decides between a toast and a notification.
  */
 function useNoticeClicks() {
+  const kept = useQuery(queries.background()).data
+  useEffect(() => {
+    if (kept !== undefined) setMessageRules(kept)
+  }, [kept])
   useEffect(() => {
     if (!inTauri()) return
     const stops: (() => void)[] = []
@@ -112,7 +116,7 @@ function useNoticeClicks() {
       if (gone) unlisten()
       else stops.push(unlisten)
     }
-    hearNoticeClicks()
+    hearMessages()
       .then(keep)
       .catch(() => undefined)
     watchPresence()

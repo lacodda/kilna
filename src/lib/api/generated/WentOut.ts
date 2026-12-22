@@ -3,4 +3,12 @@
 /**
  * A release that went out by itself, for the window to say so.
  */
-export type WentOut = { work_id: string, title: string, };
+export type WentOut = { work_id: string, title: string, 
+/**
+ * Where it is, when it has its link.
+ */
+url: string | null, 
+/**
+ * The file of the work's cover.
+ */
+picture: string | null, };

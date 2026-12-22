@@ -114,6 +114,16 @@ pub fn put_away() -> bool {
     PUT_AWAY.load(Ordering::SeqCst)
 }
 
+/// Whether the window is behind the tray now, for a page that was not there to
+/// hear it go: kilna started with the system hides it before the page loads.
+#[tauri::command]
+pub fn is_behind_tray(app: AppHandle) -> bool {
+    put_away()
+        && app
+            .get_webview_window(MAIN)
+            .is_some_and(|window| !window.is_visible().unwrap_or(true))
+}
+
 /// Whether the start's watchdog should show the window: it never appeared -
 /// it is not visible and was not put away. A window hidden behind the tray
 /// within the first seconds stays hidden.

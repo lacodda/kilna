@@ -2,23 +2,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, render, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { emit } from '@tauri-apps/api/event'
-import { sendNotification } from '@tauri-apps/plugin-notification'
-import type { Activity, RunEmission, SpendCheck } from '@/lib/api/types'
+import type { Activity, RunEmission, SpendCheck, SystemMessage } from '@/lib/api/types'
 import { Providers } from '@/app/Providers'
 import { AssistantLauncher } from '@/features/assistant/AssistantDrawer'
 import { createQueryClient } from '@/lib/query/client'
 import { toastManager } from '@/lib/toast'
-import { mockBackend, type Handler } from '@/test/backend'
-
-vi.mock('@tauri-apps/plugin-notification', () => ({
-  sendNotification: vi.fn(),
-  onAction: vi.fn(),
-}))
+import { mockBackend, type Backend, type Handler } from '@/test/backend'
 
 const UNDER: SpendCheck = { spend: { today: 0.2, week: 1, budget: 10 }, crossed: false }
 
+let backend: Backend
+
 function mount(busy: Activity, handlers: Record<string, Handler> = {}) {
-  const backend = mockBackend({
+  backend = mockBackend({
     active_runs: () => [],
     activity: () => busy,
     check_spend: () => UNDER,
@@ -42,17 +38,16 @@ const ended = (kind: 'finished' | 'failed', task?: string): RunEmission => ({
 })
 
 const shownTitles = () =>
-  vi.mocked(sendNotification).mock.calls.map(([options]) => (options as { title: string }).title)
+  backend.argsOf('show_message').map(({ message }) => (message as SystemMessage).title)
 
 afterEach(() => {
   vi.restoreAllMocks()
-  vi.mocked(sendNotification).mockReset()
 })
 
 describe('a run ending while nobody is looking (v0.107)', () => {
   it('is said by the system at once when nothing else is going', async () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(false)
-    const backend = mount({ running: 0, queued: 0 })
+    mount({ running: 0, queued: 0 })
     await waitFor(() => expect(backend.argsOf('activity')).toHaveLength(1))
 
     await act(() => emit('assistant:run', ended('finished', 'critique:w1')))
@@ -64,12 +59,12 @@ describe('a run ending while nobody is looking (v0.107)', () => {
 
   it('is held while a batch goes on, and said together when the last ends', async () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(false)
-    const backend = mount({ running: 2, queued: 3 })
+    mount({ running: 2, queued: 3 })
     await waitFor(() => expect(backend.argsOf('activity')).toHaveLength(1))
 
     await act(() => emit('assistant:run', ended('finished', 'critique:w1')))
     await act(() => emit('assistant:run', ended('failed', 'critique:w2')))
-    expect(sendNotification).not.toHaveBeenCalled()
+    expect(shownTitles()).toEqual([])
 
     await act(() => emit('app:activity', { running: 0, queued: 0 } satisfies Activity))
 
@@ -98,7 +93,7 @@ describe('a run ending while nobody is looking (v0.107)', () => {
     expect(added).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'The assistant finished.' }),
     )
-    expect(sendNotification).not.toHaveBeenCalled()
+    expect(shownTitles()).toEqual([])
   })
 
   it('says a week gone over its budget, once it is seen', async () => {

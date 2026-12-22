@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import i18n from '@/i18n'
-import type { BackgroundNews, ScheduledRelease } from '@/lib/api/types'
-import { wentOutNotice } from '@/lib/background'
+import type { BackgroundNews, HeardComment, ScheduledRelease } from '@/lib/api/types'
+import { heardNotice, wentOutNotice } from '@/lib/background'
 import { tomorrowNotice } from '@/lib/weekSweep'
 import { mockBackend } from '@/test/backend'
 import { renderApp } from '@/test/render'
@@ -86,10 +86,49 @@ describe('the day before a slot (v0.107)', () => {
   })
 })
 
+describe('the comments that came in (v1.15)', () => {
+  const latest: HeardComment = {
+    id: 'c-1',
+    author: '@ann',
+    body: 'Which key is it in?',
+    title: 'Paper Lanterns',
+    url: 'https://example.com/c-1',
+    picture: 'C:/covers/lanterns.png',
+  }
+
+  it('says the one there is in its own words, the answer a button away', () => {
+    const go = vi.fn()
+    const notice = heardNotice(1, latest, t, go)
+    expect(notice).toMatchObject({
+      title: '@ann on “Paper Lanterns”',
+      body: 'Which key is it in?',
+      picture: 'C:/covers/lanterns.png',
+      link: 'https://example.com/c-1',
+      waits: true,
+    })
+    notice.open?.run()
+    expect(go).toHaveBeenCalledWith('/comments/c-1')
+  })
+
+  it('counts several, shows the latest and opens the list', () => {
+    const go = vi.fn()
+    const notice = heardNotice(4, { ...latest, author: null }, t, go)
+    expect(notice.title).toBe('4 comments wait for an answer')
+    expect(notice.body).toBe('Somebody: Which key is it in?')
+    expect(notice.link).toBeNull()
+    notice.open?.run()
+    expect(go).toHaveBeenCalledWith('/comments')
+  })
+})
+
 describe('what went out by itself (v0.180)', () => {
   it('names the one that did and opens it', () => {
     const go = vi.fn()
-    const notice = wentOutNotice([{ work_id: 'w-1', title: 'Paper Lanterns' }], t, go)
+    const notice = wentOutNotice(
+      [{ work_id: 'w-1', title: 'Paper Lanterns', url: null, picture: null }],
+      t,
+      go,
+    )
     expect(notice.title).toBe('“Paper Lanterns” went out')
     notice.open?.run()
     expect(go).toHaveBeenCalledWith('/works/w-1')
@@ -111,8 +150,8 @@ describe('what went out by itself (v0.180)', () => {
       here({
         kind: 'wentOut',
         works: [
-          { work_id: 'w-1', title: 'Paper Lanterns' },
-          { work_id: 'w-2', title: 'Harbour Lights' },
+          { work_id: 'w-1', title: 'Paper Lanterns', url: null, picture: null },
+          { work_id: 'w-2', title: 'Harbour Lights', url: null, picture: null },
         ],
       }),
     ])
@@ -126,7 +165,10 @@ describe('what went out by itself (v0.180)', () => {
     const backend = mockBackend({
       ...answers,
       ...once({
-        ...here({ kind: 'wentOut', works: [{ work_id: 'w-1', title: 'Paper Lanterns' }] }),
+        ...here({
+          kind: 'wentOut',
+          works: [{ work_id: 'w-1', title: 'Paper Lanterns', url: null, picture: null }],
+        }),
         space_id: 'north',
         space: 'North coast',
         here: false,

@@ -1,7 +1,10 @@
 import { focusManager } from '@tanstack/react-query'
 import { listen } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { onAction, sendNotification } from '@tauri-apps/plugin-notification'
+import i18n from '@/i18n'
+import { isBehindTray, showMessage } from '@/lib/api/shell'
+import type { Background, SystemMessagePress } from '@/lib/api/types'
+import { openExternal } from '@/lib/link'
 import { say } from '@/lib/toast'
 
 /**
@@ -10,9 +13,9 @@ import { say } from '@/lib/toast'
  * In front, the window says it the way it says everything: a toast, with a
  * way to go and look. Not in front - hidden behind the tray, minimised, under
  * another program - a toast would come and go unseen, so the system says it
- * instead: a notification, which a click brings back to the window and onto
- * what it was about. The backend shows the window on that click
- * (`tray::show_main`); what to open is kept here, by the notification's id.
+ * instead: a message with a picture and buttons, which a click brings back to
+ * the window and onto what it was about (v1.15, ADR 0172). The backend shows
+ * the window on that click; what to do is kept here, by the message's id.
  *
  * Only what was *news* goes out: a task that ended, a release found unready
  * the day before its slot, a week that went over its budget - each written
@@ -27,6 +30,15 @@ export interface Notice {
   warn?: boolean
   /** Where to go and look, with the toast's word for going there. */
   open?: { label: string; run: () => void }
+  /** The file of a picture of what it is about, for the system's message. */
+  picture?: string | null
+  /** A page out there, for the browser. */
+  link?: string | null
+  /** Something to be done, not only known: the message offers to say it again
+   *  in an hour. */
+  waits?: boolean
+  /** The answer to what the person did just now: said whatever the hour. */
+  asked?: boolean
 }
 
 /**
@@ -58,6 +70,9 @@ export async function watchPresence(): Promise<() => void> {
   const background = await listen<boolean>('app:background', ({ payload }) => {
     presence.hidden = payload
   })
+  // Started with the system, the window went behind the tray before there was
+  // a page to hear of it (v1.15).
+  if (await isBehindTray().catch(() => false)) presence.hidden = true
   return () => {
     focus()
     background()
@@ -73,22 +88,98 @@ export function inFront(): boolean {
   return document.visibilityState === 'visible' && document.hasFocus()
 }
 
-/** What a click on each notification opens, by the notification's id. */
-const opens = new Map<number, () => void>()
+/** What a press on each message does, by the message's id. */
+const said = new Map<number, Notice>()
 let lastId = 0
 
-/** Say it through the system, whatever the window is doing. */
-export function notify(notice: Notice): void {
+const HOUR = 60 * 60 * 1000
+
+/** When the system may be given a message, as Settings say. */
+type Rules = Pick<Background, 'quiet' | 'messages'>
+let rules: Rules = { quiet: null, messages: 0 }
+
+export function setMessageRules(next: Rules): void {
+  rules = next
+}
+
+/** When each message of the last hour was given. */
+let given: number[] = []
+/** What the hour or the limit held back. */
+let held: Notice[] = []
+/** What the person put off, and until when. */
+let putOff: { notice: Notice; until: number }[] = []
+
+/** Whether `now` falls into the quiet hours, over midnight or not. */
+function isQuiet(now: Date): boolean {
+  if (rules.quiet === null) return false
+  const { from, to } = rules.quiet
+  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  return from <= to ? from <= time && time < to : time >= from || time < to
+}
+
+function isOverLimit(now: Date): boolean {
+  // One from the future was given before the clock was set back.
+  given = given.filter((at) => at <= now.getTime() && now.getTime() - at < HOUR)
+  return rules.messages > 0 && given.length >= rules.messages
+}
+
+/** Hand it to the system now. */
+function give(notice: Notice): void {
   lastId += 1
   const id = lastId
-  if (notice.open !== undefined) opens.set(id, notice.open.run)
-  try {
-    sendNotification({ id, title: notice.title, body: notice.body })
-  } catch {
-    // No notifications here - a browser tab, a test. The history holds
+  said.set(id, notice)
+  const buttons = [
+    ...(notice.open === undefined ? [] : [{ key: 'open', label: notice.open.label }]),
+    ...(notice.link == null ? [] : [{ key: 'link', label: i18n.t('outside.link') }]),
+    ...(notice.waits === true ? [{ key: 'later', label: i18n.t('outside.later') }] : []),
+  ]
+  showMessage({
+    id,
+    title: notice.title,
+    body: notice.body,
+    picture: notice.picture ?? undefined,
+    buttons,
+  }).catch(() => {
+    // No messages here - a browser tab, a system without them. The bell holds
     // what mattered; the toast would not have been seen either.
-    opens.delete(id)
+    said.delete(id)
+  })
+}
+
+/**
+ * Say it through the system, whatever the window is doing - unless the hours
+ * are quiet or the hour has had enough: then it is held, and said with the
+ * rest when it may be.
+ */
+export function notify(notice: Notice): void {
+  const now = new Date()
+  if (notice.asked === true) give(notice)
+  else if (isQuiet(now) || isOverLimit(now)) held.push(notice)
+  else {
+    given.push(now.getTime())
+    give(notice)
   }
+}
+
+/** Say what was held or put off, once it may be said. */
+function sayHeld(): void {
+  const now = new Date()
+  if (isQuiet(now)) return
+  const due = putOff.filter(({ until }) => until <= now.getTime())
+  putOff = putOff.filter(({ until }) => until > now.getTime())
+  // Asked for again by the person, so past the limit.
+  for (const { notice } of due) tell(notice)
+
+  if (held.length === 0 || isOverLimit(now)) return
+  const waiting = held
+  held = []
+  const [first] = waiting
+  if (waiting.length === 1 && first !== undefined) tell(first)
+  else
+    tell({
+      title: i18n.t('outside.held', { count: waiting.length }),
+      body: waiting.map((one) => one.title).join('\n'),
+    })
 }
 
 /** Say it inside the window when it is in front, outside it when not. */
@@ -107,18 +198,21 @@ export function tell(notice: Notice): void {
 }
 
 /**
- * Hear clicks on the notifications this window raised. Once, at the shell;
- * the returned function stops listening.
+ * Hear the presses on the messages this window gave, and say what was held
+ * when its time comes. Once, at the shell; the returned function stops.
  */
-export async function hearNoticeClicks(): Promise<() => void> {
-  const listener = await onAction((performed) => {
-    if (performed.actionId !== 'tap') return
-    const id = performed.notification?.id
-    if (id === undefined) return
-    opens.get(id)?.()
-    opens.delete(id)
+export async function hearMessages(): Promise<() => void> {
+  const timer = setInterval(sayHeld, 60_000)
+  const pressed = await listen<SystemMessagePress>('app:message-pressed', ({ payload }) => {
+    const notice = said.get(payload.id)
+    if (notice === undefined) return
+    said.delete(payload.id)
+    if (payload.button === 'later') putOff.push({ notice, until: Date.now() + HOUR })
+    else if (payload.button === 'link') void openExternal(notice.link ?? '')
+    else notice.open?.run()
   })
   return () => {
-    void listener.unregister()
+    clearInterval(timer)
+    pressed()
   }
 }

@@ -173,6 +173,12 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             }
         }));
     }
+    // What is said outside the window, where the system is asked through the
+    // plugin; Windows is asked directly (`commands::messages`).
+    #[cfg(not(windows))]
+    {
+        builder = builder.plugin(tauri_plugin_notification::init());
+    }
     builder
         // `kilna://<space>/work/<id>` opens a work from anywhere a link can
         // be followed (#15); the scheme is registered by the installer, and a
@@ -193,9 +199,6 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
                 )
                 .build(),
         )
-        // A task that ended, a release due tomorrow, a week over its budget,
-        // said outside the window when the window is not in front (v0.107).
-        .plugin(tauri_plugin_notification::init())
         .manage(tray::Words::default())
         .manage(background::Outbox::default())
         .plugin(commands::background::autostart(copy.as_deref()))
@@ -337,17 +340,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::pictures::start(app.handle());
             commands::cloud_pictures::start(app.handle());
             commands::cloud_copies::start(app.handle());
-            // A click on a notification brings the window back; what it then
-            // opens is the page's, which hears the same click.
-            {
-                use tauri_plugin_notification::NotificationExt;
-                let handle = app.handle().clone();
-                let _ = app.notification().on_action(move |performed| {
-                    if performed.action_id() == "tap" {
-                        tray::show_main(&handle);
-                    }
-                });
-            }
+            #[cfg(not(windows))]
+            commands::messages::listen(app.handle());
 
             // The window says, once a minute, that it still holds its space
             // (`kilna.lock`): another machine finding the hold fresh opens the
@@ -429,10 +423,12 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::activity::batches,
             tray::set_tray_words,
             tray::show_painted,
+            tray::is_behind_tray,
             commands::background::background_settings,
             commands::background::set_background_settings,
             commands::background::take_background_news,
             commands::background::quit,
+            commands::messages::show_message,
             commands::audience::pins_by_themselves,
             commands::audience::set_pins_by_themselves,
             commands::works::list_works,

@@ -399,6 +399,14 @@ space at the thing.
   audience's [comments](/kilna/guides/comments/) are read, and when not to
   (v1.14).
 
+What it says through the system has buttons (v1.15). A comment that came in is
+shown in the viewer's words with the work's cover: **Reply** opens it,
+**Open the page** shows it on the platform without bringing kilna forward, and
+**In an hour** puts it off. In the quiet hours nothing is said, and **System
+messages an hour**, in the same settings, says how many there may be - ten,
+unless you choose otherwise. What is held comes later as one message; an answer
+of the assistant you are waiting for always comes.
+
 A space open on another machine is left to that machine. One looked after
 here is opened for the moment it takes, with the same copy kept first as when
 you open it yourself.

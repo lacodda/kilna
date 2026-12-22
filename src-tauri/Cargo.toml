@@ -38,9 +38,6 @@ tauri-plugin-opener = "2.7"
 # The window comes back the size and place it was closed at: a maximised
 # window opens maximised, a 1200x1200 one opens at 1200x1200.
 tauri-plugin-window-state = "2.5"
-# Saying outside the window that a task ended, and hearing the click on it
-# that brings the window back (v0.107).
-tauri-plugin-notification = "2.8"
 # Starting with the system, behind the tray (v1.13): the registry on Windows,
 # a launch agent on macOS, a desktop entry on Linux.
 tauri-plugin-autostart = "2.7"
@@ -108,9 +105,16 @@ webp = { version = "0.3", default-features = false }
 # The path a small picture is asked for by, as the window's URL carries it.
 percent-encoding = "2.3"
 
+[target.'cfg(not(windows))'.dependencies]
+# Messages of the system, where it is asked through the plugin.
+tauri-plugin-notification = "2.8"
+
 [target.'cfg(windows)'.dependencies]
 # The flags a plugin is started with, kept beside its job object.
 windows = { version = "0.101", features = ["Win32_System_Threading"] }
+# Messages of the system with a picture and buttons (v1.15): what the notification
+# plugin itself stands on, asked directly for what it does not pass on.
+tauri-winrt-notification = "0.8"
 # Which names on a disk are one file: the volume and index a hard link shares.
 winapi-util = "0.1"
 # What holds a folder that will not move (v0.264): every handle on the

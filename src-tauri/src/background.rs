@@ -47,6 +47,9 @@ pub struct BackgroundSettings {
     /// The hours nothing is read or put up in.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quiet: Option<QuietHours>,
+    /// How many messages the system is given an hour; nought is no limit
+    /// (v1.15).
+    pub messages: u32,
     /// The spaces whose pinned comments go up by themselves: by space and
     /// plugin, the day it was asked for.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -86,6 +89,7 @@ impl Default for BackgroundSettings {
             told: false,
             comments: crate::audience::EVERY,
             quiet: None,
+            messages: 10,
             pins: BTreeMap::new(),
         }
     }
@@ -112,6 +116,55 @@ pub fn set_settings(app_dir: &Path, wanted: &BackgroundSettings) -> Result<()> {
 pub struct WentOut {
     pub work_id: String,
     pub title: String,
+    /// Where it is, when it has its link.
+    pub url: Option<String>,
+    /// The file of the work's cover.
+    pub picture: Option<String>,
+}
+
+impl WentOut {
+    pub fn of(conn: &Connection, release: &crate::release::Release) -> Self {
+        Self {
+            title: crate::journal::work_title(conn, &release.work_id).unwrap_or_default(),
+            url: release.url.clone(),
+            picture: picture_of(conn, &release.work_id),
+            work_id: release.work_id.clone(),
+        }
+    }
+}
+
+/// The file of a work's cover, for a message to show.
+pub fn picture_of(conn: &Connection, work_id: &str) -> Option<String> {
+    crate::asset::cover_of(conn, work_id)
+        .ok()
+        .flatten()
+        .map(|cover| cover.path)
+}
+
+/// A comment that came in and waits, for the window to say so (v1.15).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct HeardComment {
+    pub id: String,
+    pub author: Option<String>,
+    pub body: String,
+    /// The work it is under, by its title.
+    pub title: Option<String>,
+    pub url: Option<String>,
+    pub picture: Option<String>,
+}
+
+impl HeardComment {
+    pub fn of(conn: &Connection, comment: crate::comment::Comment) -> Self {
+        let work = comment.work_id.as_deref();
+        Self {
+            title: work.and_then(|id| crate::journal::work_title(conn, id)),
+            picture: work.and_then(|id| picture_of(conn, id)),
+            id: comment.id,
+            author: comment.author,
+            body: comment.body,
+            url: comment.url,
+        }
+    }
 }
 
 /// What a look in the background could not do.
@@ -142,8 +195,11 @@ pub enum News {
     /// releases go out tomorrow unready.
     Unready { tomorrow: Vec<ScheduledRelease> },
     /// The audience's comments were read, and something came of it: so many
-    /// are new.
-    Comments { new: u32 },
+    /// came in and wait, and this is the latest of them.
+    Comments {
+        waiting: u32,
+        latest: Option<HeardComment>,
+    },
     /// Pinned comments were put up under these.
     Pinned { works: Vec<WentOut> },
     /// It is time to look at the rules for the cloud. The window's to do: a
@@ -323,10 +379,7 @@ impl Rounds {
         {
             let works = out
                 .into_iter()
-                .map(|release| WentOut {
-                    title: crate::journal::work_title(conn, &release.work_id).unwrap_or_default(),
-                    work_id: release.work_id,
-                })
+                .map(|release| WentOut::of(conn, &release))
                 .collect();
             news.push(News::WentOut { works });
         }
