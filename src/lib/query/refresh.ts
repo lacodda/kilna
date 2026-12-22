@@ -18,7 +18,8 @@ export const refresh = {
   work: [keys.works, keys.catalogue, keys.pictures] as readonly QueryKey[],
   /** A work's own words - its title and its fields: the lists that show
    *  them, the register, which reads the title and the fields marked for it,
-   *  and what is measured of them, the quotas and the bank. */
+   *  what is measured of them, the quotas and the bank, and the shorts: one
+   *  letters the title of its song, and keeps its variant in its fields. */
   words: [
     keys.works,
     keys.catalogue,
@@ -26,6 +27,7 @@ export const refresh = {
     keys.pictures,
     keys.register,
     keys.measured,
+    keys.cuts,
   ] as readonly QueryKey[],
   /** A work's finished file or its number (ADR 0070): the work, its folder,
    *  and every shot list - a short cut from it hands its file to a cutter. */
@@ -95,6 +97,8 @@ export const refresh = {
     // bank's item rests from them.
     keys.register,
     keys.measured,
+    // A short's variant goes round by the day it goes out.
+    keys.cuts,
   ] as readonly QueryKey[],
   /** Closed days: the month that draws them, and what a day says under a
    *  carried release. The calendar's prefix holds both. */
@@ -150,5 +154,6 @@ export const refresh = {
     keys.pictures,
   ] as readonly QueryKey[],
   focus: [keys.focus] as readonly QueryKey[],
-  profile: [keys.workspace] as readonly QueryKey[],
+  /** The profile: the space's words, and the look its shorts are built in. */
+  profile: [keys.workspace, keys.cuts] as readonly QueryKey[],
 }
