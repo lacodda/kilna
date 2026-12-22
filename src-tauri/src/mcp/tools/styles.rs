@@ -236,7 +236,9 @@ pub(super) fn propose_style_told() -> Told {
         "Propose styles for the dictionary, kept in one click or one by one: new bricks of \
          any type (`type` and `name` needed) and rewrites of bricks it has (`id` from \
          `styles` - a rewrite changes only the fields it names). `description` is the words \
-         a generator reads, in English; `family` a key of the type's families; `when` when \
+         a generator reads, in English - where its type has a `standard` in `workspace` (a \
+         lettering has), every part of it under its label, or two pictures of the style will \
+         not match; `family` a key of the type's families; `when` when \
          to reach for it; `explanation` what it gives, per language ({en, ru}); `colours` \
          #RRGGBB hex - for a lettering or a treatment of the title's letters, the one \
          ground its sample is drawn on; `sample` the CSS that sample is drawn with \
@@ -286,6 +288,7 @@ pub(super) fn propose_style(call: &Call) -> Result<String> {
     let body = crate::style_proposal::render(&package);
     let count = package.styles.len();
     let dropped = package.dropped.len();
+    let below = below_standard(&package, conn)?;
     deliver(
         conn,
         &profile.id,
@@ -307,5 +310,49 @@ pub(super) fn propose_style(call: &Call) -> Result<String> {
     if dropped > 0 {
         answer.push_str(&format!(" {dropped} left out - the chat says why."));
     }
+    if !below.is_empty() {
+        answer.push_str(&format!(
+            " Below the standard of its type, so a generator will draw it differently each time: {}. \
+             Propose it again with those parts said.",
+            below.join("; ")
+        ));
+    }
     Ok(answer)
+}
+
+/// The proposed descriptions that leave out parts of their type's standard,
+/// each with what it lacks. Told, never refused: the words are the person's
+/// to keep or not.
+fn below_standard(
+    package: &crate::style_proposal::StylesPackage,
+    conn: &Connection,
+) -> Result<Vec<String>> {
+    let mut below = Vec::new();
+    for style in &package.styles {
+        let Some(description) = style.description.as_deref() else {
+            continue;
+        };
+        // A rewrite need not name its type or its name: the brick knows both.
+        let brick = match &style.id {
+            Some(id) => crate::style_brick::get(conn, id)?,
+            None => None,
+        };
+        let type_key = style
+            .type_key
+            .as_deref()
+            .or(brick.as_ref().map(|b| b.type_key.as_str()));
+        let Some(standard) = type_key.and_then(crate::style_standard::of) else {
+            continue;
+        };
+        let lacks = standard.lacks(description);
+        if !lacks.is_empty() {
+            let name = style
+                .name
+                .as_deref()
+                .or(brick.as_ref().map(|b| b.name.as_str()))
+                .unwrap_or_default();
+            below.push(format!("{name} lacks {}", lacks.join(", ")));
+        }
+    }
+    Ok(below)
 }

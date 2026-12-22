@@ -289,6 +289,7 @@ pub(in crate::mcp) fn style_types(config: &crate::profile::config::ProfileConfig
             json!({
                 "key": style.key, "label": style.label, "form": style.form,
                 "hint": style.hint,
+                "standard": crate::style_standard::of(&style.key).map(crate::style_standard::Standard::told),
                 "families": style.families.iter().map(|f| json!({ "key": f.key, "label": f.label })).collect::<Vec<_>>(),
             })
         })

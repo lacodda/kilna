@@ -488,6 +488,48 @@ of gluing three together.
 The hint shows under the type picker while you are choosing, because it is
 what the description will be held to.
 
+## Describing a style so it is drawn the same
+
+A generator fills in whatever a description leaves out, and fills it in anew
+every time. *"Bold brush letters, expressive"* gives five pictures with five
+different letterings. Since v1.7 a type can have a **standard**: the parts a
+description says, each under its own label, in one order. Lettering has one,
+and all 117 letterings kilna ships - the set's and the packs' - are written
+to it:
+
+| Part | What it says |
+| --- | --- |
+| `TYPOGRAPHY:` | The style in one line |
+| `Proportions:` | How wide, tall and heavy the letters stand, their case, which are larger |
+| `Stroke:` | How thick the stroke is, and how much it changes |
+| `Terminals:` | How a stroke ends - a serif, a flat cut, a point, a drip |
+| `Spacing:` | How close the letters stand; whether they touch, join or overlap |
+| `Baseline:` | Level, rising, arched, bouncing, vertical |
+| `Texture:` | The surface and the edges, or that there is none |
+| `Colour:` | How colour lies on the letters, with its slots in brackets |
+| `Never:` | What the style never has |
+
+What makes such a description work:
+
+- **Write what can be seen and measured.** "Strokes two or three times wider
+  than a pen's" is drawn the same twice; "powerful" is not.
+- **Leave no part out.** Where a style has no texture, say so: silence is
+  read as permission.
+- **Never** names the *nearest* wrong looks - for a neon tube doubled glyphs
+  and a filled letter body, not "bad quality".
+- **Keep colour in its slots.** `[, in {ink}]` lets the cover choose the
+  colour, and the bracket leaves with the slot when nothing is chosen.
+- **Describe the letters, not the picture around them.** The place, the light
+  and the hero are other styles' business.
+
+**Describe from the references** gives the assistant this standard, and an
+agent over MCP reads it in `workspace` and is told which parts its proposal
+leaves out. Your own words are never refused for it.
+
+A lettering of the set you never touched takes the fuller words when kilna
+starts; one you reworded keeps yours, with the set's beside them. The packs'
+letterings come as an **Update available**.
+
 ## Where it stands
 
 A style is a **draft** until it carries a description, **ready** once it

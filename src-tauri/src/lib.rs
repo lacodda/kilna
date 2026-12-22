@@ -83,6 +83,7 @@ pub mod style_brick;
 pub mod style_facet;
 pub mod style_proposal;
 pub mod style_set;
+pub mod style_standard;
 pub mod take;
 pub mod thumb;
 pub mod time;

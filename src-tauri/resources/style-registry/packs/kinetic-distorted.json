@@ -1,6 +1,6 @@
 {
   "id": "kinetic-distorted",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "kinetic-stretch-echo",
@@ -10,7 +10,7 @@
         "ru": "Растяжение и эхо"
       },
       "family": "kinetic-distorted",
-      "description": "TYPOGRAPHY: bold wide sans-serif letters stretched horizontally and leaning forward with speed, trailed by several fading echo copies of the same word behind them in decreasing opacity[, in {ink}], giving a sense of fast motion; crisp leading edge, the letters stay legible at thumbnail size, with no extra words.",
+      "description": "TYPOGRAPHY: a word caught at full speed. Proportions: wide sans letters stretched sideways and leaning forward. Stroke: bold and uniform. Terminals: crisp at the leading edge, dissolving at the trailing one. Spacing: tight, the letters almost touching. Baseline: level and racing, several echo copies of the word trailing behind it. Texture: smooth motion trails, each copy fainter than the one before. Colour: one bright tone[, in {ink}], fading only in the echoes. Never: echoes in front of the word, blur on the leading edge, speed lines, upright letters. Every letter of the title stays spelled as given and readable.",
       "when": "For fast drum and bass, racing, phonk or any high-speed track that needs a title in motion.",
       "colours": [
         "#101522"
@@ -39,7 +39,7 @@
         "ru": "Люминофор ЭЛТ"
       },
       "family": "kinetic-distorted",
-      "description": "TYPOGRAPHY: crisp monospace display lettering rendered like glowing amber or white phosphor on an aged curved CRT screen, traversed by ultra-fine horizontal scanlines with delicate RGB subpixel fringing and soft cathode bloom[, in {ink}], staying completely readable at thumbnail size, with no extra words.",
+      "description": "TYPOGRAPHY: display lettering burning on an aged CRT screen. Proportions: monospaced letters of medium width. Stroke: medium, slightly thickened by the glow. Terminals: square and softened by light. Spacing: equal cells, one to a letter. Baseline: level lines following the screen's slight curve. Texture: ultra-fine scan lines, delicate RGB fringing and soft cathode bloom. Colour: amber or white phosphor[, in {ink}] on near black. Never: glitch tears, a television set around the title, heavy blur, prompts and code. Every letter of the title stays spelled as given and readable.",
       "when": "If the song is synthwave, cyberpunk, hacker or retro-computer themed and the title should glow like an old monitor.",
       "colours": [
         "#0A0F0A"
@@ -68,7 +68,7 @@
         "ru": "Матовое стекло"
       },
       "family": "kinetic-distorted",
-      "description": "TYPOGRAPHY: thick rounded sans-serif letters made as frosted translucent glass panels that blur whatever lies behind them, with soft bright edge highlights, a faint inner glow and thin pale rims[, in {ink}], evenly spaced on a straight baseline; the letters stay legible at thumbnail size, with no extra words.",
+      "description": "TYPOGRAPHY: letters made of thick frosted glass panels. Proportions: rounded sans letters, wide and generous. Stroke: thick and even. Terminals: round and polished. Spacing: even, clear gaps for the picture to show between. Baseline: straight and level. Texture: translucent glass blurring whatever lies behind it, bright pale rims and a faint inner glow. Colour: near-white glass tinted by the picture[, in {ink}]. Never: opaque fills, hard black outlines, cracks, thin letters, glass so clear that the word is lost. Every letter of the title stays spelled as given and readable.",
       "when": "When the cover is dreamy, ambient or modern pop and the title should float like a pane of glass.",
       "colours": [
         "#3B5B8C"
@@ -97,7 +97,7 @@
         "ru": "Кислотная деформация сетки"
       },
       "family": "kinetic-distorted",
-      "description": "TYPOGRAPHY: heavy rounded display letters bent and bulged along a distorted mesh grid, liquid acid-graphics warping that swells the middle of the word and pinches its ends, glossy smooth fills[, in {ink}] with visible faint grid lines through them; the letters stay readable at thumbnail size, with no extra words.",
+      "description": "TYPOGRAPHY: acid-graphics lettering bent along a distorted mesh. Proportions: heavy rounded letters swelling in the middle of the word and pinched at its ends. Stroke: thick, stretching with the mesh. Terminals: smooth and round. Spacing: tight, letters squeezed together where the grid narrows. Baseline: bulging, the line bowing up and down with the warp. Texture: glossy smooth fills with thin grid lines visible through them. Colour: one acid tone[, in {ink}] with dark grid lines. Never: melted drips, noise, straight undistorted letters, a warp that folds a letter over itself. Every letter of the title stays spelled as given and readable.",
       "when": "For rave, acid house, hyperpop or glitch-pop covers where the title should bend like liquid graphics.",
       "colours": [
         "#1B0A33"
@@ -126,7 +126,7 @@
         "ru": "Смазанный ксерокс"
       },
       "family": "kinetic-distorted",
-      "description": "TYPOGRAPHY: coarse photocopy lettering in bold grotesk capitals dragged across the scanner glass mid-scan, with smeared horizontal streaks, doubled ghost edges, speckled toner noise and broken dropouts[, in {ink}]; the letters stay readable at thumbnail size, with no extra words, marks or borders.",
+      "description": "TYPOGRAPHY: a word dragged across the glass of a photocopier mid-scan. Proportions: condensed bold grotesque capitals, stretched where the hand moved. Stroke: heavy, thinning into streaks. Terminals: clean at one side and smeared at the other. Spacing: tight, closing up where the smear begins. Baseline: level at first and slipping sideways partway through the word. Texture: smeared horizontal streaks, doubled ghost edges, speckled toner noise, broken dropouts. Colour: toner black[, in {ink}] on white copy paper. Never: colour fringes, scan lines, borders, staples, a smear across the whole word. Every letter of the title stays spelled as given and readable.",
       "when": "If the release is punk, zine-style, lo-fi or underground and the title should look photocopied and smeared.",
       "colours": [
         "#E9E7E0"
@@ -155,7 +155,7 @@
         "ru": "Разрезанные буквы"
       },
       "family": "kinetic-distorted",
-      "description": "TYPOGRAPHY: bold geometric sans-serif capitals sliced horizontally into thin bands, each band shifted sideways by a different small amount like spliced film strips, with hairline gaps between slices[, in {ink}]; clean sharp cuts, the letters stay legible at thumbnail size, with no extra words or glitch noise.",
+      "description": "TYPOGRAPHY: a word cut into strips and spliced back out of line. Proportions: bold geometric sans capitals, wide and plain. Stroke: thick and uniform. Terminals: cut flat, every slice perfectly straight. Spacing: even, slices crossing the gaps. Baseline: level, each horizontal band shifted sideways by its own small amount. Texture: clean, hairline gaps between the slices. Colour: one flat colour[, in {ink}]. Never: noise, colour channels, diagonal cuts, shifts wider than a stroke. Every letter of the title stays spelled as given and readable.",
       "when": "When the cover is experimental, electronic or cinematic and the title should look cut and re-joined like film.",
       "colours": [
         "#0F172A"

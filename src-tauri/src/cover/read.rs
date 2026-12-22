@@ -1984,7 +1984,7 @@ mod tests {
             "DETAIL: a small black cat hides somewhere.",
             "CHANNEL MARK: a cat head with a tear in its eye, hidden somewhere in the picture, small.",
             "TITLE: the words \"Northern Light\", spelled exactly, set huge across the full width of the top of the frame, behind the hero's head",
-            "scattered ink splatter around the edges, in off-white; strokes stay confident",
+            "Colour: one paint, in off-white, solid where the brush was wet",
             "Accent colour: hot pink (#FF2E63), used for highlights",
         ] {
             assert!(picture.contains(part), "`{part}` in: {picture}");

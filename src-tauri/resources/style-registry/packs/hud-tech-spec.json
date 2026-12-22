@@ -1,6 +1,6 @@
 {
   "id": "hud-tech-spec",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "tech-spec-monospace",
@@ -10,7 +10,7 @@
         "ru": "Техпаспорт моноширинный"
       },
       "family": "hud-tech-spec",
-      "description": "TYPOGRAPHY: monospace technical capitals set like an equipment spec sheet, light uniform weight, wide even tracking and perfect alignment to an invisible grid, with thin hairline rules above and below the title[, in {ink}]; edges are precise and flat, and the letters stay legible at thumbnail size, with no extra words, no numbers and no codes.",
+      "description": "TYPOGRAPHY: a title set like the heading of an equipment spec sheet. Proportions: monospaced capitals, narrow and squared. Stroke: light and uniform. Terminals: flat and precise. Spacing: wide and equal, each letter in its own cell. Baseline: perfectly level on an invisible grid, thin hairline rules above and below. Texture: none: precise flat print. Colour: one ink[, in {ink}]. Never: numbers, codes, extra labels, bold weight, slant. Every letter of the title stays spelled as given and readable.",
       "when": "For an electronic, instrumental or concept cover that should feel engineered and exact.",
       "colours": [
         "#E6EAEE"
@@ -39,7 +39,7 @@
         "ru": "Экранные надписи видеокамеры"
       },
       "family": "hud-tech-spec",
-      "description": "TYPOGRAPHY: blocky white on-screen-display capitals of an old camcorder overlaid on the picture, uniform stroke, squared corners, a thin dark edge around each letter[, in {ink}]; slight scanline wobble and soft video bleed touch the edges, and the letters stay legible at thumbnail size, with no extra words and no symbols besides the title.",
+      "description": "TYPOGRAPHY: the on-screen display of an old camcorder. Proportions: blocky capitals of medium size, wide and low-resolution. Stroke: uniform, about one eighth of the letter's height. Terminals: squared with stepped corners. Spacing: even and mechanical. Baseline: level, trembling slightly along the scan lines. Texture: slight scanline wobble and soft video bleed at the right-hand edges. Colour: plain video white[, in {ink}] with a thin dark edge. Never: record symbols, times, dates, batteries, smooth vector curves. Every letter of the title stays spelled as given and readable.",
       "when": "When the track has a nostalgic home-video or 90s feel and the cover should look like a camcorder frame.",
       "colours": [
         "#2A3340"
@@ -68,7 +68,7 @@
         "ru": "Янтарный терминал"
       },
       "family": "hud-tech-spec",
-      "description": "TYPOGRAPHY: amber monospace terminal characters in lowercase, each glyph on a fixed cell with a block-cursor feel and faint phosphor smear behind the strokes[, in {ink}]; a warm bloom glows around the letters on black, and the letters stay readable at thumbnail size, with no extra words, no prompts and no code lines.",
+      "description": "TYPOGRAPHY: text on an amber phosphor terminal. Proportions: monospaced lower case, every glyph in a fixed cell. Stroke: thin to medium, uniform. Terminals: square with a little glow rounding the corners. Spacing: one cell to a letter, a block cursor after the last. Baseline: strictly level on the text grid. Texture: faint phosphor smear and barely visible scan lines, a warm bloom around the strokes. Colour: one amber light[, in {ink}] on black. Never: prompts, code lines, other colours, proportional letters, a curved screen border. Every letter of the title stays spelled as given and readable.",
       "when": "For a synthwave, hacker or sci-fi track whose cover should glow like an old computer screen.",
       "colours": [
         "#0A0600"
@@ -97,7 +97,7 @@
         "ru": "Шапка со штрихкодом"
       },
       "family": "hud-tech-spec",
-      "description": "TYPOGRAPHY: compact technical title in small-caps monospaced sans with wide even tracking, set flat on one baseline beside a thin barcode-like band of vertical bars and fine hairline rules, printed crisp and flat on a label[, in {ink}]; the letters stay legible at thumbnail size, with no extra words or numbers.",
+      "description": "TYPOGRAPHY: the heading of a printed technical label. Proportions: small monospaced sans capitals, compact. Stroke: medium and uniform. Terminals: cut flat, no serifs. Spacing: wide and even. Baseline: level, on one line with a thin band of vertical bars and fine hairline rules. Texture: crisp thermal print on a flat label. Colour: one dark ink[, in {ink}] on the label's plain ground. Never: digits under the bars, extra data, a large title, tilt, shine. Every letter of the title stays spelled as given and readable.",
       "when": "For a precise electronic or ambient track whose cover wants the cold look of a product label.",
       "colours": [
         "#EEF0EC"
@@ -126,7 +126,7 @@
         "ru": "Чертёжные прописные"
       },
       "family": "hud-tech-spec",
-      "description": "TYPOGRAPHY: hand-lettered engineering drafting capitals, single-weight upright strokes of uniform width with open round forms and slightly uneven joins, drawn with a technical pen[, in {ink}] along faint pencil guide lines at an even height; the letters stay readable at thumbnail size, with no extra words, dimensions or numbers.",
+      "description": "TYPOGRAPHY: engineering capitals lettered by a draughtsman. Proportions: upright open capitals with round forms, all drawn to one height. Stroke: a single even pen weight. Terminals: plain, slightly overshooting where strokes join. Spacing: even by eye, not by ruler. Baseline: between two faint pencil guide lines. Texture: technical pen on drafting film or blueprint paper, tiny differences between equal letters. Colour: one line colour[, in {ink}]. Never: dimensions, arrows, numbers, a drawing around the title, a typeset look. Every letter of the title stays spelled as given and readable.",
       "when": "If the song is analytical or instrumental and the cover should feel like an engineer's working drawing.",
       "colours": [
         "#1C4C8C"
@@ -155,7 +155,7 @@
         "ru": "Пиксельный субпиксельный шрифт"
       },
       "family": "hud-tech-spec",
-      "description": "TYPOGRAPHY: tiny bitmap pixel letters in a blocky uppercase grid, scaled up so every square pixel shows thin red, green and blue subpixel stripes[, in {ink}] with a faint screen-door texture and crisp stepped edges; the letters stay legible at thumbnail size, with no extra words or numbers.",
+      "description": "TYPOGRAPHY: a tiny bitmap word enlarged until its subpixels show. Proportions: small square capitals, five pixels wide and seven high. Stroke: exactly one pixel. Terminals: square steps of a whole pixel. Spacing: one empty pixel between letters. Baseline: on the grid. Texture: every pixel split into thin red, green and blue stripes, a faint screen-door mesh over all. Colour: white made of three colours[, in {ink}] on a dark screen. Never: smoothing, curves, stripes wider than the pixel, bloom that hides the grid. Every letter of the title stays spelled as given and readable.",
       "when": "When a retro-digital or chiptune cover should look like a magnified display.",
       "colours": [
         "#0B0B10"
@@ -184,7 +184,7 @@
         "ru": "Жидкая ртуть"
       },
       "family": "hud-tech-spec",
-      "description": "TYPOGRAPHY: heavy rounded three-dimensional letters poured from liquid mercury, bulging smooth forms with swollen soft corners and no sharp edges, in mirror-polished metal[, in {ink}], with sky and horizon reflections rolling across each curve and tight even spacing; the letters stay readable at thumbnail size, with no extra words.",
+      "description": "TYPOGRAPHY: letters poured out of liquid mercury. Proportions: heavy, rounded and wide, small round counters. Stroke: swollen and full, deepest in the middle. Terminals: soft bulging ends with no edge anywhere. Spacing: tight and even, drops nearly merging. Baseline: level, resting on the surface like beads. Texture: mirror-polished metal with sky and horizon rolling over each curve. Colour: silver to near black[, in {ink}]. Never: sharp corners, spikes, thin strokes, letters merged into one puddle, matte grey. Every letter of the title stays spelled as given and readable.",
       "when": "For a glossy futuristic or synth track whose cover needs a liquid metal title.",
       "colours": [
         "#14171C"

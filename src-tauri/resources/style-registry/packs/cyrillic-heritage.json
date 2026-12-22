@@ -1,6 +1,6 @@
 {
   "id": "cyrillic-heritage",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "soviet-scifi-masthead",
@@ -10,7 +10,7 @@
         "ru": "Шапка научно-фантастического журнала"
       },
       "family": "cyrillic-heritage",
-      "description": "TYPOGRAPHY: bold dynamic masthead lettering of a 1960s-70s popular-science magazine, heavy slanted sans capitals in tight spacing with sharp wedge terminals[, in {ink}] printed flat, and a few horizontal speed lines trailing from the first letters; the letters stay legible at thumbnail size, with no extra words, issue numbers or slogans.",
+      "description": "TYPOGRAPHY: the masthead of a 1960s-70s popular-science magazine. Proportions: heavy slanted sans capitals, wide and dynamic, the first letter a little larger. Stroke: bold and nearly uniform, horizontals slightly thinner. Terminals: sharp wedge cuts at the leading edge. Spacing: tight, the slant of one letter running into the next. Baseline: level, with a few horizontal speed lines trailing off the first letters. Texture: flat offset print with a trace of paper grain. Colour: one flat print ink[, in {ink}]. Never: issue numbers, slogans, chrome, glow, upright letters. Every letter of the title stays spelled as given and readable.",
       "when": "If the song has a space-age, hopeful or science-fiction feel and the cover should echo a vintage magazine.",
       "colours": [
         "#F1E8D2"
@@ -39,7 +39,7 @@
         "ru": "Гротеск пластинки"
       },
       "family": "cyrillic-heritage",
-      "description": "TYPOGRAPHY: plain friendly geometric sans lettering of a 1970s state record label sleeve, medium-weight rounded lowercase and capitals with open even spacing[, in {ink}] printed in a single flat colour with slight ink spread, set level on one baseline; the letters stay readable at thumbnail size, with no extra words, catalogue codes or marks.",
+      "description": "TYPOGRAPHY: the plain friendly lettering of a 1970s state record label sleeve. Proportions: rounded geometric letters of medium width, capitals with lower case. Stroke: medium and even, with no contrast. Terminals: cut straight, corners barely softened. Spacing: open and even, a little wider than in a text. Baseline: set level on one baseline, nothing jumping. Texture: slight ink spread at the edges, uncoated sleeve paper. Colour: one flat colour[, in {ink}]. Never: catalogue codes, marks, heavy black weight, slant, effects. Every letter of the title stays spelled as given and readable.",
       "when": "When the cover should look like a modest, warm sleeve from a vintage record shop.",
       "colours": [
         "#EFE6CF"
@@ -68,7 +68,7 @@
         "ru": "Конструктивистский трафарет"
       },
       "family": "cyrillic-heritage",
-      "description": "TYPOGRAPHY: constructivist block capitals, massive square heavy forms in tight stacked spacing with stencil cuts through the strokes and one bold diagonal arrow-shaped wedge slicing under the title[, in {ink}] in flat poster ink with rough print edges; the letters stay legible at thumbnail size, with no extra words or symbols.",
+      "description": "TYPOGRAPHY: constructivist block capitals cut as a stencil. Proportions: massive square forms, as wide as they are tall. Stroke: extra heavy and uniform, split by straight stencil cuts. Terminals: flat and square, corners exact. Spacing: tight, lines stacked with almost no gap. Baseline: level or tilted by a few degrees, one bold arrow-shaped wedge slicing under the title on a diagonal. Texture: flat poster ink with rough print edges. Colour: black and one red[, in {ink}] on bare paper. Never: curves for ornament, gradients, thin letters, symbols other than the wedge. Every letter of the title stays spelled as given and readable.",
       "when": "For a loud, driving or protest track whose cover wants a red and black agitprop poster look.",
       "colours": [
         "#EDE3CC"
@@ -97,7 +97,7 @@
         "ru": "Неон книжного магазина"
       },
       "family": "cyrillic-heritage",
-      "description": "TYPOGRAPHY: a 1960s shop-front neon sign of joined script-like letters bent from glass tube in one continuous line[, in {ink}] with a bright inner core and soft halo, mounted on a thin metal frame with small standoff clips, slightly tilted and evenly tracked; the letters stay legible at thumbnail size, with no extra words or arrows.",
+      "description": "TYPOGRAPHY: a 1960s shop-front neon sign. Proportions: rounded joined script-like letters with one large capital. Stroke: a single tube thickness from the first letter to the last. Terminals: turned back softly, the tube never cut. Spacing: even, joined by the tube itself. Baseline: tilted up slightly, one continuous line. Texture: glass tube on a thin metal frame with small standoff clips, a soft halo on the wall behind. Colour: a bright inner core in coloured light[, in {ink}]. Never: arrows, sharp corners, filled letters, a second colour of gas, broken tubes. Every letter of the title stays spelled as given and readable.",
       "when": "If the song is nostalgic and nocturnal and the cover should glow like an old street sign.",
       "colours": [
         "#101216"
@@ -126,7 +126,7 @@
         "ru": "Кириллический модерн"
       },
       "family": "cyrillic-heritage",
-      "description": "TYPOGRAPHY: 1910s Art Nouveau lettering adapted to Cyrillic and Latin, tall elongated stems with whiplash curves, swelling thin-to-thick strokes and decorative flared serifs[, in {ink}] in flat inked print with delicate vine-like tails on a few letters, tightly fitted along a gentle baseline; the letters stay readable at thumbnail size, with no extra words or ornaments.",
+      "description": "TYPOGRAPHY: Art Nouveau lettering of the 1910s, drawn for Cyrillic as fully as for Latin. Proportions: tall elongated letters with very high or very low waists. Stroke: swelling strokes, thin at the waist and full at the foot. Terminals: flared serifs and whiplash curves, vine-like tails on a few letters. Spacing: tightly fitted, curves tucked into curves. Baseline: gentle, rising and falling very slightly. Texture: flat inked print with soft edges. Colour: one muted ink[, in {ink}]. Never: straight geometric bars, separate ornaments, 3D effects, tails on every letter. Every letter of the title stays spelled as given and readable.",
       "when": "When the song is romantic, ornate or old-world and the cover should recall a Russian poster from 1910.",
       "colours": [
         "#F0E2C4"

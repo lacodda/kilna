@@ -329,6 +329,31 @@ fn every_shipped_style_is_held_to_the_standard() {
     assert_eq!(missing, 0, "{}", report(&styles));
 }
 
+/// A type with a standard of its own (v1.7, ADR 0167) is held to all its
+/// parts: a lettering that is silent about one is drawn anew every time.
+#[test]
+fn every_shipped_style_of_a_type_with_a_standard_says_all_its_parts() {
+    let mut held = 0;
+    let mut short = Vec::new();
+    for style in shipped() {
+        let Some(standard) = kilna_lib::style_standard::of(&style.type_key) else {
+            continue;
+        };
+        held += 1;
+        let lacks = standard.lacks(&style.description);
+        if !lacks.is_empty() {
+            short.push(format!(
+                "{}: {} lacks {}",
+                style.source,
+                style.key,
+                lacks.join(", ")
+            ));
+        }
+    }
+    assert!(held >= 117, "the letterings are read: {held}");
+    assert!(short.is_empty(), "{}", short.join("\n"));
+}
+
 /// The points are the catalogue's own samples' points: each of them passes.
 #[test]
 fn the_catalogues_samples_meet_the_standard() {

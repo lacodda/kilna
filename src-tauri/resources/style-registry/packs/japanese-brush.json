@@ -1,6 +1,6 @@
 {
   "id": "japanese-brush",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "japanese-brush-bold",
@@ -10,7 +10,7 @@
         "ru": "Японская кисть, жирная"
       },
       "family": "japanese-brush",
-      "description": "TYPOGRAPHY: bold Japanese brush calligraphy shaped to the title's own letters: thick sumi-ink strokes pressed hard and lifted fast, dry-brush tails and a few ink splashes, written in one breath[, in {ink}]; only the title's own letters, spelled as given and legible at thumbnail size - no kanji, kana or other hieroglyphs, no seal stamp or red square anywhere in the frame.",
+      "description": "TYPOGRAPHY: bold Japanese brush calligraphy shaped to the title's own letters. Proportions: large, compact letters of few strokes, broad and well weighted. Stroke: thick sumi strokes pressed hard and lifted fast, weight falling inside each stroke. Terminals: blunt wet starts and dry split tails. Spacing: close, written in one breath. Baseline: nearly level, letters swaying slightly. Texture: bristle lines at the lifts and a few ink splashes. Colour: dense black ink[, in {ink}] on bare paper. Never: kanji, kana or other hieroglyphs, a seal stamp or red square anywhere in the frame, clean vector edges, even line weight. Every letter of the title stays spelled as given and readable.",
       "when": "For dramatic, martial or intense songs that suit a strong, confident ink-brush title.",
       "colours": [
         "#EFE8D8"
@@ -38,7 +38,7 @@
         "ru": "Японская кисть, текучая"
       },
       "family": "japanese-brush",
-      "description": "TYPOGRAPHY: flowing Japanese grass-script brush calligraphy shaped to the title's own letters: one continuous stroke runs from letter to letter, swelling from a hairline to full weight and thinning out again, streaks of flying white where the brush runs dry, a long tail off the last letter[, in {ink}]; only the title's own letters, spelled as given and legible at thumbnail size - no kanji, kana or other hieroglyphs, no seal stamp or red square anywhere in the frame.",
+      "description": "TYPOGRAPHY: flowing Japanese grass-script brush calligraphy shaped to the title's own letters. Proportions: soft, elongated letters simplified to their movement, still told apart. Stroke: one continuous stroke swelling from a hairline to full weight and thinning out again. Terminals: drawn out, a long tail off the last letter. Spacing: joined, the brush never leaving the paper inside a word. Baseline: a slow wave that climbs a little. Texture: streaks of flying white where the brush runs dry. Colour: one ink[, in {ink}], lighter in the dry streaks. Never: kanji, kana or other hieroglyphs, a seal stamp or red square anywhere in the frame, stiff upright letters, splashes, knots that hide a letter. Every letter of the title stays spelled as given and readable.",
       "when": "If the song is calm, lyrical or wistful and the title should flow like one gesture of the brush.",
       "colours": [
         "#F0EADB"
@@ -66,7 +66,7 @@
         "ru": "Японская кисть, мокрая тушь"
       },
       "family": "japanese-brush",
-      "description": "TYPOGRAPHY: soft Japanese wet-brush calligraphy shaped to the title's own letters: sumi ink bleeding into the fibres as if laid on damp washi, feathered edges, each stroke fading from deep black into a pale grey wash, quiet and unhurried[, in {ink}]; only the title's own letters, spelled as given and legible at thumbnail size - no kanji, kana or other hieroglyphs, no seal stamp or red square anywhere in the frame.",
+      "description": "TYPOGRAPHY: soft Japanese wet-brush calligraphy shaped to the title's own letters. Proportions: calm, rounded letters of medium width. Stroke: full and soft, spreading wider than the brush. Terminals: feathered, dissolving into the damp paper. Spacing: open, so that the bleeding edges do not meet. Baseline: level and unhurried. Texture: sumi ink bleeding into the fibres of damp washi, pale tide lines around each stroke. Colour: deep black fading to a pale grey wash[, in {ink}]. Never: kanji, kana or other hieroglyphs, a seal stamp or red square anywhere in the frame, sharp edges, dry streaks, splatter. Every letter of the title stays spelled as given and readable.",
       "when": "When a misty, rainy or melancholic song needs a title that looks soaked into the paper.",
       "colours": [
         "#EDE6D6"

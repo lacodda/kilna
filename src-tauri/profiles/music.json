@@ -9004,7 +9004,7 @@
         "en": "Dry brush",
         "ru": "Сухая кисть"
       },
-      "description": "TYPOGRAPHY: huge hand-lettered capitals in heavy dry-brush strokes, fast and uneven, with rough bristle drag leaving broken streaks inside the letters and scattered ink splatter around the edges[, in {ink}]; strokes stay confident and every letter legible at thumbnail size, without clean vector edges or digital gloss.",
+      "description": "TYPOGRAPHY: huge hand-lettered capitals painted fast with a wide flat brush that is running out of paint. Proportions: large, wide letters of slightly different heights, two or three times wider in stroke than a pen would make them. Stroke: heavy and almost even in weight, the direction of every pull visible, corners turned without lifting the brush. Terminals: torn off rather than finished: a full wet start and a ragged, streaked end. Spacing: tight, neighbouring strokes nearly touching, gaps uneven by hand. Baseline: rises a little to the right, each letter sitting a touch higher or lower than the last. Texture: rough bristle drag leaves broken streaks inside the letters, a few ink splatters at the edges. Colour: one paint[, in {ink}], solid where the brush was wet and broken where it was dry, with no outline and no shadow. Never: clean vector edges, digital gloss, drips, thin strokes. Every letter of the title stays spelled as given and readable.",
       "when": "Loud, fast songs; one or two words.",
       "colours": [
         "#EFEBE3"
@@ -9023,7 +9023,7 @@
         "en": "Drip graffiti",
         "ru": "Граффити с потёками"
       },
-      "description": "TYPOGRAPHY: bold graffiti throw-up capitals, fat and rounded with slightly uneven edges, painted in spray paint with soft overspray mist[, in {ink}][, filled with {accent}], a thick black outline and long paint drips running down from the letters; keep every letter legible, without 3D bevels or glossy shadows.",
+      "description": "TYPOGRAPHY: bold graffiti throw-up capitals sprayed in one go on a wall. Proportions: fat, rounded and squat, bowls nearly closed, counters small. Stroke: very thick and even, the width of a fat spray cap. Terminals: round and blunt, with long paint runs hanging from the lower edges at different lengths. Spacing: overlapping: each letter leans on the one before it. Baseline: roughly level with a small bounce. Texture: soft overspray mist around the forms, slightly uneven edges, paint pooling at the top of each drip. Colour: a flat fill[, in {ink}][, filled with {accent}] inside a thick black outline. Never: 3D bevels, glossy shadows, thin letters, drips long enough to cross another letter. Every letter of the title stays spelled as given and readable.",
       "when": "Street and protest songs.",
       "colours": [
         "#EFEBE3"
@@ -9044,7 +9044,7 @@
         "en": "Metal halo",
         "ru": "Метал-нимб"
       },
-      "description": "TYPOGRAPHY: a symmetrical black-metal band logo of tall, thorny, interlocking letters with sharp spikes and branching tendrils mirrored on a vertical axis, fanning outward like a crown, drawn in solid ink with crisp edges[, in {ink}]; the letters stay recognisable and readable at thumbnail size, with no extra words or random glyphs.",
+      "description": "TYPOGRAPHY: a symmetrical black-metal band logo grown out of the title. Proportions: tall, narrow interlocking letters, the first and the last the largest, the whole word fanning outward like a crown. Stroke: solid at the stems and thinning into thorns, mirrored on a vertical axis. Terminals: long sharp spikes and branching tendrils above, below and to both sides. Spacing: letters grown into each other, sharing stems and barbs. Baseline: straight and hidden inside the symmetry, the middle letters slightly lower. Texture: crisp hard-edged ink with no wear. Colour: one solid colour[, in {ink}] on an empty ground. Never: random glyphs, soft curves, gradients, spikes that cross out a letter. Every letter of the title stays spelled as given and readable.",
       "when": "Heavy, dark songs; a hero in the centre.",
       "colours": [
         "#121114"
@@ -9065,7 +9065,7 @@
         "en": "Blackletter",
         "ru": "Готика"
       },
-      "description": "TYPOGRAPHY: bold tattoo-style Old English blackletter capitals that also work for Cyrillic, with heavy broken strokes, sharp diamond terminals, high contrast and ornate hairline flourishes[, in {ink}]; keep every letter legible and unbent, without blur, distressed noise or extra characters.",
+      "description": "TYPOGRAPHY: bold Old English blackletter as drawn for a tattoo, shaped as firmly in Cyrillic as in Latin. Proportions: upright, compact and tall, with narrow counters and large ornate capitals. Stroke: heavy broken verticals set against hairlines, very high contrast. Terminals: sharp diamond feet and heads, hairline flourishes curling off the capitals only. Spacing: close and rhythmic, black and white stripes of equal width. Baseline: dead level, all stems of one height. Texture: clean solid ink with sharp edges. Colour: one dense colour[, in {ink}], no inline and no shadow. Never: blur, distressed noise, bent letters, round modern forms. Every letter of the title stays spelled as given and readable.",
       "when": "Tattoo styles, legends, old-sounding titles.",
       "colours": [
         "#EFEBE3"
@@ -9086,7 +9086,7 @@
         "en": "Old Russian vyaz",
         "ru": "Вязь"
       },
-      "description": "TYPOGRAPHY: ornate Old Russian vyaz ligature lettering crossed with a black-metal logo, tall condensed Cyrillic letters tied into interlocking ligatures with thorny spikes and symmetrical flourishes, hard-edged solid strokes[, in {ink}]; the letters stay recognisable and readable at thumbnail size, with no random glyphs.",
+      "description": "TYPOGRAPHY: ornate Old Russian vyaz ligature lettering crossed with a black-metal logo. Proportions: very tall and condensed, small letters tucked into the gaps of large ones. Stroke: thick verticals joined by thin bridges, neighbouring letters sharing a stem. Terminals: thorny spikes and short symmetrical flourishes at the top and the foot. Spacing: none to speak of: the word is one continuous woven band. Baseline: level, the band of one height from end to end. Texture: hard-edged and solid, as if cut from sheet metal. Colour: one colour[, in {ink}], the pattern made by the ground showing through. Never: random glyphs, wide gaps, lower-case roundness, ornament that hides a letter. Every letter of the title stays spelled as given and readable.",
       "when": "Folk, epic or dark Russian titles.",
       "colours": [
         "#EFEBE3"
@@ -9108,7 +9108,7 @@
         "en": "Roman capitals",
         "ru": "Римская антиква"
       },
-      "description": "TYPOGRAPHY: classical Roman inscriptional capitals, thin and monumental with sharp triangular serifs and high stroke contrast, very widely letter-spaced, appearing carved into polished marble with crisp chiselled edges and fine stone grain[, in {ink}]; every letter stays clearly legible, without 3D bevels, decoration or extra words.",
+      "description": "TYPOGRAPHY: classical Roman inscriptional capitals carved into polished marble. Proportions: monumental and wide, round letters close to a full circle, E, F and S narrow. Stroke: thin with clear thick-and-thin contrast, stems swelling slightly in the middle. Terminals: small sharp triangular serifs, bracketed and crisp. Spacing: very wide and optically even, each letter standing alone. Baseline: strict and level, all capitals of one height. Texture: crisp V-cut edges with fine stone grain inside the cuts. Colour: a single calm tone[, in {ink}], the cut itself giving a narrow line of shade. Never: 3D bevels, lower case, decoration, slanted letters. Every letter of the title stays spelled as given and readable.",
       "when": "Grave, classical or mythic songs; short titles.",
       "colours": [
         "#EFEBE3"
@@ -9130,7 +9130,7 @@
         "en": "Quill calligraphy",
         "ru": "Перо летописца"
       },
-      "description": "TYPOGRAPHY: flowing medieval chronicle calligraphy written with a goose quill, slanted pointed-pen letterforms with thick-thin contrast and looping ascenders[, in {ink}], with a few natural ink blots, slight ink bleed into parchment and one red drop cap; every letter stays legible, without digital font polish or extra words.",
+      "description": "TYPOGRAPHY: medieval chronicle handwriting set down with a goose quill. Proportions: slanted, medium-tall letters with long looping ascenders and small bodies. Stroke: pointed-pen contrast: hairline upstrokes and pressed downstrokes. Terminals: tapered, some ending in a small drop of ink or a short flick. Spacing: easy and written, letters joined in places, words clearly apart. Baseline: follows a ruled line with the small wobble of a hand. Texture: slight ink bleed into parchment, a few natural blots, one red drop cap. Colour: iron-gall ink[, in {ink}], darker where the quill was just dipped. Never: digital font polish, uniform line weight, blots over a letter. Every letter of the title stays spelled as given and readable.",
       "when": "Chronicles, letters, confessions.",
       "colours": [
         "#EFEBE3"
@@ -9151,7 +9151,7 @@
         "en": "Paper tag",
         "ru": "Бирка с печатью"
       },
-      "description": "TYPOGRAPHY: elegant vertical brush calligraphy in a single column of tapering strokes with wet ink edges and fine dry-brush tails[, in {ink}], written on a narrow paper tag hanging on a string, with a small square red seal below; the characters stay readable and unbent, with no extra words.",
+      "description": "TYPOGRAPHY: elegant vertical brush calligraphy on a narrow paper tag hanging on a string. Proportions: small, upright letters stacked one under another in a single column. Stroke: supple, swelling at the press of the brush and tapering as it lifts. Terminals: fine dry-brush tails and wet rounded starts. Spacing: even steps down the column, each letter with air around it. Baseline: a vertical axis, held straight, every letter upright and never rotated. Texture: wet ink edges soaking into soft paper, a small square red seal below the last letter. Colour: one ink[, in {ink}] on pale paper, the seal the only second colour. Never: bent or sideways letters, a second column, heavy splashes. Every letter of the title stays spelled as given and readable.",
       "when": "Quiet, literary or East-leaning songs.",
       "colours": [
         "#EFEBE3"
@@ -9173,7 +9173,7 @@
         "en": "Rubber stamp",
         "ru": "Штамп"
       },
-      "description": "TYPOGRAPHY: bold stencil-cut capitals in heavy condensed grotesk, printed like an official rubber stamp with uneven ink pressure, slight misregistration and speckled ink gaps[, in {ink}], enclosed in a double-bordered rectangle; the letters stay legible at thumbnail size, with no extra words or random glyphs.",
+      "description": "TYPOGRAPHY: bold stencil-cut capitals printed by an official rubber stamp. Proportions: condensed and heavy, all letters one height, filling the frame around them. Stroke: thick and uniform, with narrow stencil bridges. Terminals: square and blunt, corners slightly rounded by worn rubber. Spacing: tight and mechanical, equal gaps. Baseline: level inside the frame, the whole stamp tilted a few degrees. Texture: uneven ink pressure, slight misregistration, speckled gaps where the rubber missed. Colour: one stamp ink[, in {ink}], lighter at one side, the double-ruled rectangle in the same ink. Never: clean solid fills, a second colour, dates or signatures, curved text. Every letter of the title stays spelled as given and readable.",
       "when": "Songs about rules, refusal, bureaucracy, a verdict.",
       "colours": [
         "#EFEBE3"
@@ -9194,7 +9194,7 @@
         "en": "Redacted",
         "ru": "Цензура"
       },
-      "description": "TYPOGRAPHY: monospace typewriter capitals with slightly uneven strikes and faint ink bleed, typed between thick black redaction bars that blot out the lines above and below the title but never its own letters[, in {ink}]; the title stays fully readable at thumbnail size, with no extra words or random glyphs.",
+      "description": "TYPOGRAPHY: a typed line from a censored document. Proportions: monospaced typewriter capitals of medium size, every letter in an equal cell. Stroke: medium and nearly even, a little heavier where the key struck hard. Terminals: short slab serifs, blunt and slightly swollen with ink. Spacing: mechanical and equal, one cell to a letter. Baseline: level, single letters jumping a hair above or below. Texture: faint ink bleed and uneven strikes, thick black bars blotting out the lines above and below the title. Colour: typewriter ink[, in {ink}], the bars pure flat black. Never: a bar over any letter of the title, legible text in the other lines, coloured bars. Every letter of the title stays spelled as given and readable.",
       "when": "Songs about secrets, silence and what may not be said.",
       "colours": [
         "#EFEBE3"
@@ -9217,7 +9217,7 @@
         "en": "Burning letters",
         "ru": "Горящие буквы"
       },
-      "description": "TYPOGRAPHY: bold sans capitals cut out of old yellowed paper that is burning, with charred black crumbling edges, glowing orange embers along the cut and thin wisps of smoke[, in {ink}]; the letters stay legible and whole at thumbnail size, without cartoon flames or melted shapes.",
+      "description": "TYPOGRAPHY: bold capitals cut out of old yellowed paper that is on fire. Proportions: wide, simple sans letters, large enough for their edges to burn without losing the form. Stroke: thick and even, eaten a little thinner where the fire has reached. Terminals: charred and crumbling at the outer corners, clean-cut inside. Spacing: open enough for each letter to burn alone. Baseline: level, a corner or two curling away from it. Texture: black crumbling edges, a line of glowing orange embers along the cut, thin wisps of smoke. Colour: aged paper[, in {ink}], browning towards the burn, the embers the only bright light. Never: cartoon flames, melted shapes, letters burnt through, thick smoke over the word. Every letter of the title stays spelled as given and readable.",
       "when": "Songs of loss, anger, burnt bridges.",
       "colours": [
         "#EFEBE3"
@@ -9238,7 +9238,7 @@
         "en": "Ransom note",
         "ru": "Вырезанные буквы"
       },
-      "description": "TYPOGRAPHY: ransom-note collage lettering, each letter cut from a different newspaper or magazine in mixed typefaces, colours and sizes, glued slightly crooked with torn paper edges, tape and print halftone texture[, in {ink}]; the title stays legible in a clear reading order, without clean digital type or extra words.",
+      "description": "TYPOGRAPHY: a ransom note glued from cut-out letters. Proportions: every letter of its own size and width, capitals mixed with lower case. Stroke: from hairline to extra bold, a different face on each scrap. Terminals: whatever the source face had, cropped by the scissors. Spacing: scraps nearly touching, some overlapping at the corners. Baseline: jumps up and down, each scrap turned a few degrees. Texture: torn and scissored paper edges, print halftone, small pieces of tape and glue shine. Colour: mixed scraps in newsprint white, black and two loud colours[, in {ink}], each letter dark on light or light on dark. Never: one repeated typeface, clean digital type, a reading order that has to be guessed. Every letter of the title stays spelled as given and readable.",
       "when": "Zine and collage styles; threatening or ironic titles.",
       "colours": [
         "#EFEBE3"
@@ -9260,7 +9260,7 @@
         "en": "Constructivist blocks",
         "ru": "Конструктивизм"
       },
-      "description": "TYPOGRAPHY: heavy geometric block capitals in an extra-bold constructivist grotesk, set on a steep diagonal baseline with flat solid red and black fills, cut into by circles and bars, like a 1920s Soviet poster with rough print grain[, in {ink}]; keep every letter legible, without gradients or 3D bevels.",
+      "description": "TYPOGRAPHY: block lettering of a 1920s Soviet constructivist poster. Proportions: heavy square capitals built with ruler and compass, wide and nearly solid. Stroke: extra bold and uniform, counters reduced to slots. Terminals: cut flat at right angles or along the diagonal of the layout. Spacing: packed tight into one block. Baseline: a steep diagonal that the whole title climbs, every letter square to it. Texture: rough print grain with a slight shift between the inks. Colour: flat red and black[, in {ink}] on bare paper, bars and circles cutting into the word in the same two inks. Never: gradients, 3D bevels, thin letters, serifs, a level calm layout. Every letter of the title stays spelled as given and readable.",
       "when": "Calls, slogans, crowds.",
       "colours": [
         "#EFEBE3"
@@ -9282,7 +9282,7 @@
         "en": "Glitch",
         "ru": "Глитч"
       },
-      "description": "TYPOGRAPHY: massive distressed bold sans-serif capitals broken by horizontal glitch displacement slices, fine scan lines and an RGB channel split[, in {ink}][ with a {accent} echo]; the letters stay readable at thumbnail size, without melted glyphs, extra characters or smooth clean edges.",
+      "description": "TYPOGRAPHY: massive sans-serif capitals torn by a failing digital signal. Proportions: wide and heavy, simple forms that survive being cut. Stroke: thick and uniform, sliced into horizontal strips of unequal height. Terminals: square, with stepped edges where a strip has slipped sideways. Spacing: tight, slipped strips crossing into the next letter by no more than a third of its width. Baseline: level, although the strips shift left and right along it. Texture: fine scan lines, small dropped blocks and a narrow red-and-cyan split at the edges. Colour: one bright tone[, in {ink}][ with a {accent} echo], the colour split only at the edges. Never: melted glyphs, smooth waves, blur, slices that remove a whole letter. Every letter of the title stays spelled as given and readable.",
       "when": "Digital styles; songs about a broken signal.",
       "colours": [
         "#EFEBE3"
@@ -9304,7 +9304,7 @@
         "en": "Pixel",
         "ru": "Пиксель"
       },
-      "description": "TYPOGRAPHY: chunky 8-bit bitmap pixel-font capitals built from crisp square pixels on a strict grid with hard stair-stepped edges and no anti-aliasing[, in {ink}][, one pixel glowing {accent}]; every letter stays legible at thumbnail size, without smooth curves or blur.",
+      "description": "TYPOGRAPHY: chunky 8-bit bitmap capitals from an early game console. Proportions: square letters about seven pixels high, every form drawn on one strict grid. Stroke: one or two whole pixels thick, never in between. Terminals: hard stair-stepped corners, diagonals built from steps. Spacing: exactly one pixel between letters. Baseline: locked to the grid, all letters of one height. Texture: flat square pixels of one size, with no smoothing between them. Colour: one flat colour[, in {ink}][, one pixel glowing {accent}]. Never: anti-aliasing, curves, pixels of different sizes, blur, drop shadows. Every letter of the title stays spelled as given and readable.",
       "when": "1-bit and game-like styles.",
       "colours": [
         "#EFEBE3"
@@ -9326,7 +9326,7 @@
         "en": "Liquid chrome",
         "ru": "Жидкий хром"
       },
-      "description": "TYPOGRAPHY: glossy Y2K liquid-chrome 3D letters, inflated and rounded in bold wide sans forms, polished mirror metal with sharp white highlights and warped reflections[, in {ink}]; keep every letter correctly spelled and legible, without melted shapes, extra characters or muddy reflections.",
+      "description": "TYPOGRAPHY: glossy turn-of-the-millennium letters cast in liquid chrome. Proportions: bold, wide and inflated sans forms with small rounded counters. Stroke: swollen and full, thickest in the middle of each stroke. Terminals: round and closed like drops, with no corners. Spacing: close, neighbouring letters reflected in each other. Baseline: level, all letters of equal height. Texture: polished mirror metal with a dark horizon band and sharp white highlights that follow every curve. Colour: cool silver from white to near black[, in {ink}], the colour living only in the reflections. Never: melted or dripping shapes, muddy grey reflections, matte metal, spikes. Every letter of the title stays spelled as given and readable.",
       "when": "Chrome and future styles; dark grounds.",
       "colours": [
         "#121114"
@@ -9348,7 +9348,7 @@
         "en": "Cyber-sigilism",
         "ru": "Кибер-сигилизм"
       },
-      "description": "TYPOGRAPHY: cyber-sigilism lettering of thin razor-sharp chrome lines forming thorny spikes and flowing tribal curves, mirrored symmetrically, with glossy metallic highlights on hairline strokes[, in {ink}]; the letters stay recognisable and readable at thumbnail size, with no extra glyphs or heavy blobs.",
+      "description": "TYPOGRAPHY: cyber-sigilism lettering drawn with razor-thin chrome lines. Proportions: tall and stretched, small letter bodies with extensions several times their height. Stroke: hairline throughout, swelling briefly into a blade and thinning out again. Terminals: long needle points and thorny hooks above and below the word. Spacing: the letters far apart, joined by the lines that sweep between them. Baseline: level at the centre, the spikes mirrored around a vertical axis. Texture: glossy metallic highlights running along the hairlines. Colour: polished metal[, in {ink}] on a dark, empty ground. Never: heavy blobs, filled shapes, soft brush texture, lines that turn the word into pattern. Every letter of the title stays spelled as given and readable.",
       "when": "Chrome, tattoo and dark-future styles.",
       "colours": [
         "#121114"
@@ -9371,7 +9371,7 @@
         "en": "Neon sign",
         "ru": "Неон"
       },
-      "description": "TYPOGRAPHY: single-stroke rounded neon tube lettering[, in {ink}], the glass tube lit[, in {accent}] with a soft halo and gentle bloom, mounted on thin metal brackets with small dark tube joints; the letters stay crisp and legible at thumbnail size, without warped or doubled glyphs.",
+      "description": "TYPOGRAPHY: a wall sign bent from rounded single-stroke neon tube. Proportions: round, open capitals of medium width with no closed corners. Stroke: one tube thickness everywhere, no contrast at all. Terminals: soft round ends where the tube turns back into its fitting. Spacing: wide and even, room for the glow between letters. Baseline: level, the letters mounted on two thin rails. Texture: glass tube with small dark joints and metal brackets, a soft halo and gentle bloom on the wall. Colour: a white-hot core inside coloured gas[, in {ink}], the glass tube lit[, in {accent}]. Never: doubled or broken glyphs, sharp corners, a filled letter body, bloom strong enough to blur the form. Every letter of the title stays spelled as given and readable.",
       "when": "Night, bar and city songs; dark grounds.",
       "colours": [
         "#121114"
@@ -9392,7 +9392,7 @@
         "en": "Circus marquee",
         "ru": "Цирковая афиша"
       },
-      "description": "TYPOGRAPHY: circus marquee sign lettering in bold slab-serif capitals[, in {ink}], framed with rows of glowing round light bulbs, a warm gold metallic sheen and a deep red painted backing; the letters stay legible at thumbnail size, with no extra words or random glyphs.",
+      "description": "TYPOGRAPHY: a circus marquee sign studded with light bulbs. Proportions: bold slab-serif capitals, wide and showy, the first letter larger. Stroke: thick stems with a slightly thinner crossbar. Terminals: square slab serifs with a small notch cut in the middle. Spacing: roomy, one bulb's width at the least between letters. Baseline: gently arched like a sign over an entrance. Texture: rows of round bulbs along the centre of every stroke, some brighter than others, warm metallic sheen on the rims. Colour: gold rims and warm light[, in {ink}] over a deep red painted backing. Never: unlit empty sockets, cold white light, thin letters, a second sign. Every letter of the title stays spelled as given and readable.",
       "when": "Showy, ironic or carnival songs.",
       "colours": [
         "#EFEBE3"
@@ -9414,7 +9414,7 @@
         "en": "Tattoo banner",
         "ru": "Тату-лента"
       },
-      "description": "TYPOGRAPHY: old-school tattoo banner ribbon carrying the title in bold flowing script capitals with thick-thin strokes and small flourishes[, in {ink}], the ribbon folded back at both ends with clean heavy outlines; the letters stay legible at thumbnail size, without shading gradients or extra words.",
+      "description": "TYPOGRAPHY: an old-school tattoo ribbon with the title written along it. Proportions: bold flowing script capitals and lower case that fill the height of the ribbon. Stroke: strong thick-and-thin contrast, downstrokes three times the upstrokes. Terminals: rounded, with small teardrop flourishes on the first and the last letter. Spacing: joined and even, the word centred between the folds. Baseline: bends with the gentle wave of the ribbon. Texture: clean heavy outlines, both ends of the ribbon folded back, simple black shading in the folds. Colour: flat ink lettering[, in {ink}] on a plain ribbon, outlined in black. Never: soft gradients, realistic cloth, distressed print, a ribbon folded over a letter. Every letter of the title stays spelled as given and readable.",
       "when": "Old-school tattoo styles; a name or a date.",
       "colours": [
         "#EFEBE3"
@@ -9435,7 +9435,7 @@
         "en": "Varsity",
         "ru": "Варсити"
       },
-      "description": "TYPOGRAPHY: varsity college lettering, bold slab-serif capitals[, in {ink}], slightly arched like on a sports jersey, with stitched twill embroidery texture, a thick black outline and a second offset outline[, in {accent}]; every letter stays legible, without 3D bevels or glossy shadows.",
+      "description": "TYPOGRAPHY: college varsity lettering sewn on a sports jersey. Proportions: bold block capitals with clipped corners, broad and sturdy. Stroke: very thick and uniform. Terminals: chunky slab serifs cut square, corners chamfered. Spacing: tight, outlines nearly touching. Baseline: a shallow arch, the middle letters slightly taller. Texture: stitched twill with visible embroidery threads along the edge. Colour: a solid fill[, in {ink}] inside a thick black outline and a second offset outline[, in {accent}]. Never: 3D bevels, glossy shadows, script letters, worn edges that eat the outline. Every letter of the title stays spelled as given and readable.",
       "when": "Young, team or pride songs.",
       "colours": [
         "#EFEBE3"
@@ -9457,7 +9457,7 @@
         "en": "Melting",
         "ru": "Плавящиеся"
       },
-      "description": "TYPOGRAPHY: bold rounded liquid letters melting like warm wax or wet paint, with thick drips sliding down and small puddles pooling beneath[, in {ink}], glossy wet highlights; the letters stay legible and recognisable at thumbnail size, without dissolving into abstract blobs or extra characters.",
+      "description": "TYPOGRAPHY: bold rounded letters softening like warm wax. Proportions: wide and heavy, still upright in the upper half and sagging below. Stroke: thick, swelling at the foot where the material gathers. Terminals: heavy drips sliding down from every lower edge, each of its own length. Spacing: close, drips passing in front of the gaps. Baseline: firm along the top edge, dissolving into small puddles at the bottom. Texture: smooth and wet, glossy highlights on every bulge. Colour: one glossy material[, in {ink}], darker where it is thick. Never: thin strokes, sharp corners, abstract blobs, drips that join two letters into one. Every letter of the title stays spelled as given and readable.",
       "when": "Heat, decay, dream songs.",
       "colours": [
         "#EFEBE3"
@@ -9479,7 +9479,7 @@
         "en": "Extended grotesk",
         "ru": "Растянутый гротеск"
       },
-      "description": "TYPOGRAPHY: ultra-wide extended grotesk capitals, massive and very tightly tracked, heavy weight with flat uniform strokes and razor-clean edges in brutalist Swiss poster manner[, in {ink}]; every letter stays crisp and readable, without outlines, shadows, effects or decorative additions.",
+      "description": "TYPOGRAPHY: ultra-wide grotesque capitals in the manner of a brutalist Swiss poster. Proportions: stretched to nearly twice the usual width at a low height, round letters flattened into wide ovals. Stroke: massive and uniform, horizontals as heavy as verticals. Terminals: cut flat, square and exact. Spacing: very tight, the letters standing almost edge to edge. Baseline: dead level, the word running the full width of the frame in one or two lines. Texture: none: razor-clean flat shapes. Colour: one flat colour[, in {ink}] from edge to edge. Never: outlines, shadows, slant, condensed letters, rough edges, any decoration. Every letter of the title stays spelled as given and readable.",
       "when": "Modern, cold or architectural songs; one short word.",
       "colours": [
         "#EFEBE3"
@@ -9500,7 +9500,7 @@
         "en": "Marker scrawl",
         "ru": "Маркер от руки"
       },
-      "description": "TYPOGRAPHY: fast hand-written marker lettering in loose uneven capitals, slightly messy and slanted, with streaky felt-tip ink, double-pass overlaps and ink saturation at stroke ends[, in {ink}]; the words stay legible, without neat font regularity or extra scribbles.",
+      "description": "TYPOGRAPHY: a note scrawled in a hurry with a thick felt marker. Proportions: loose, uneven capitals of mixed width, slightly narrow. Stroke: medium-thick, one felt tip's width, doubled where a stroke was gone over twice. Terminals: round and saturated, a dark dot where the pen stopped. Spacing: irregular, words pulled together and letters a little apart. Baseline: slants a few degrees upward and drifts. Texture: streaky felt ink with visible overlaps and small dry gaps on fast strokes. Colour: one marker ink[, in {ink}], darker at overlaps and stroke ends. Never: neat font regularity, thick-and-thin contrast, extra scribbles, splashes. Every letter of the title stays spelled as given and readable.",
       "when": "Personal, diary-like songs.",
       "colours": [
         "#EFEBE3"
@@ -9522,7 +9522,7 @@
         "en": "Stencil",
         "ru": "Трафарет"
       },
-      "description": "TYPOGRAPHY: industrial stencil capitals in bold condensed grotesk, spray-painted with crisp bridges breaking the closed counters, soft overspray mist at the edges and slight uneven paint density[, in {ink}]; keep letterforms legible and unbent, without 3D bevels or glossy shadows.",
+      "description": "TYPOGRAPHY: industrial stencil capitals sprayed through a metal plate. Proportions: bold, condensed and upright, all of one height. Stroke: heavy and uniform, broken by narrow vertical bridges in every closed form. Terminals: square and hard, held by the edge of the plate. Spacing: even and mechanical, each letter its own plate. Baseline: level, single plates out of line by a hair. Texture: soft overspray mist at the edges, slightly uneven paint density, bare gaps at the bridges. Colour: one coat of flat paint[, in {ink}]. Never: 3D bevels, glossy shadows, drips, bridges wide enough to split a letter in two. Every letter of the title stays spelled as given and readable.",
       "when": "Street, army or factory songs.",
       "colours": [
         "#EFEBE3"
@@ -9543,7 +9543,7 @@
         "en": "Comic boom",
         "ru": "Комикс-бум"
       },
-      "description": "TYPOGRAPHY: 3D comic-book sound-effect lettering, fat jagged capitals bursting from a spiky speech burst with a thick black outline, bold drop shadow and halftone dots[, in {ink}], plus yellow and red fills; the letters stay legible, without melted shapes or extra words.",
+      "description": "TYPOGRAPHY: a comic-book sound effect bursting off the page. Proportions: fat, jagged capitals, the middle letters the largest. Stroke: extra heavy with wedge-shaped strokes that widen outward. Terminals: sharp zigzag corners pointing away from the centre. Spacing: overlapping, each letter in front of the next. Baseline: an arc thrown upward, letters fanning out from one point. Texture: halftone dots in the shadows, a spiky speech burst behind. Colour: yellow and red fills[, in {ink}] inside a thick black outline, a bold black drop shadow. Never: melted shapes, soft shading, thin letters, a second sound word. Every letter of the title stays spelled as given and readable.",
       "when": "Pop-art styles; one loud word.",
       "colours": [
         "#EFEBE3"
@@ -9565,7 +9565,7 @@
         "en": "Folk lettering",
         "ru": "Лубочная"
       },
-      "description": "TYPOGRAPHY: hand-painted Russian folk lettering, naive uneven capitals that work for Cyrillic, painted in flat red and black gouache with slightly wobbly strokes[, in {ink}] and small floral ornaments between the words; every letter stays legible, without polished digital finish.",
+      "description": "TYPOGRAPHY: hand-painted Russian folk lettering, as on a painted chest or a broadside print. Proportions: naive uneven capitals, broad and friendly, some letters taller than their neighbours. Stroke: medium-thick and slightly wobbly, a loaded soft brush pulled slowly. Terminals: rounded, with small curls or drops on a few letters. Spacing: generous and uneven, small flowers and berries set between the words. Baseline: roughly level, letters leaning a little either way. Texture: matte gouache with visible brush edges and no print texture. Colour: flat red and black[, in {ink}], the ornament in the same two paints. Never: polished digital finish, sharp serifs, gradients, ornament growing over the letters. Every letter of the title stays spelled as given and readable.",
       "when": "Folk print styles; playful titles.",
       "colours": [
         "#EFEBE3"
@@ -9587,7 +9587,7 @@
         "en": "Stacked word",
         "ru": "Слово стопкой"
       },
-      "description": "TYPOGRAPHY: the title repeated in four to six stacked rows of tight condensed uppercase grotesk, each row fainter than the last, flat ink with crisp edges and minimal line spacing[, in {ink}]; the first row stays fully legible and every row is spelled identically, without distortion or extra words.",
+      "description": "TYPOGRAPHY: the title repeated in four to six stacked rows. Proportions: tight condensed capitals, every row of exactly one width and height. Stroke: heavy and uniform. Terminals: cut flat and square. Spacing: very tight between letters, with almost no space between the rows. Baseline: dead level, the rows aligned at both sides. Texture: none: flat ink with crisp edges. Colour: one colour[, in {ink}], the first row at full strength and every next row fainter. Never: different spelling in any row, slant, outlines, rows that overlap. Every letter of the title stays spelled as given and readable.",
       "when": "Obsessive, repetitive songs; a one-word title.",
       "colours": [
         "#EFEBE3"
@@ -9609,7 +9609,7 @@
         "en": "Calligraffiti",
         "ru": "Каллиграффити"
       },
-      "description": "TYPOGRAPHY: flowing calligraffiti, fast calligraphic graffiti strokes with thick-thin pen contrast and long looping connecting swashes that sweep like a ribbon[, in {ink}][ with {accent} highlights], with light spray speckle; the letters stay recognisable and readable at thumbnail size, without tangling into illegibility or extra glyphs.",
+      "description": "TYPOGRAPHY: calligraffiti: calligraphy written at the speed of a graffiti tag. Proportions: tall, slanted letters of uneven width with sweeping capitals. Stroke: broad flat-pen contrast, wide downstrokes and thin sideways ones. Terminals: long connecting swashes that whip around like a ribbon. Spacing: linked, one letter's exit stroke starting the next. Baseline: climbs steeply to the right with a wave in it. Texture: light spray speckle and streaks where the tool ran fast. Colour: one bright ink[, in {ink}][ with {accent} highlights]. Never: tangles that hide a letter, upright stiff forms, outlines, drips. Every letter of the title stays spelled as given and readable.",
       "when": "Movement, dance, wind songs.",
       "colours": [
         "#EFEBE3"
@@ -9630,7 +9630,7 @@
         "en": "Chicano script",
         "ru": "Чикано-скрипт"
       },
-      "description": "TYPOGRAPHY: Chicano tattoo script, an elegant blackletter-inspired cursive with long swashes, fine hairlines and strong thick-thin contrast, drawn in smooth confident inked strokes[, in {ink}]; every letter stays legible and recognisable, without rough texture, 3D effects or extra flourishes.",
+      "description": "TYPOGRAPHY: Chicano tattoo script in smooth black-and-grey tradition. Proportions: a tall slanted cursive with blackletter bones, large capitals and small tight lower case. Stroke: strong thick-and-thin contrast, long confident pulls with no wobble. Terminals: fine hairline loops and long swashes on the first and the last letter. Spacing: even and joined, the hairlines just touching. Baseline: level, the swashes running parallel under and over it. Texture: clean smooth ink. Colour: one solid ink[, in {ink}], no fill effects. Never: rough texture, 3D effects, spikes, flourishes in the middle of the word. Every letter of the title stays spelled as given and readable.",
       "when": "Tattoo styles; a name, a place, a vow.",
       "colours": [
         "#EFEBE3"
@@ -9652,7 +9652,7 @@
         "en": "Captions only",
         "ru": "Только подписи"
       },
-      "description": "TYPOGRAPHY: no large title at all, only a few small discreet caption labels in light neutral grotesk uppercase with wide tracking and crisp flat ink[, in {ink}], kept small, quiet and legible so the picture speaks alone; no headline, no extra words, no random glyphs.",
+      "description": "TYPOGRAPHY: no large title at all, only a few small discreet caption labels. Proportions: small light neutral grotesque capitals, no taller than a caption in a gallery. Stroke: thin and even. Terminals: plain and square. Spacing: wide tracking, every letter apart. Baseline: short level lines aligned to one margin. Texture: none: crisp flat ink. Colour: one quiet tone[, in {ink}] close to the picture's own. Never: a headline, large letters, bold weight, random glyphs, more than a few lines. Every letter of the title stays spelled as given and readable.",
       "when": "When the picture must speak alone.",
       "colours": [
         "#EFEBE3"
@@ -9673,7 +9673,7 @@
         "en": "Japanese brush",
         "ru": "Японская кисть"
       },
-      "description": "TYPOGRAPHY: bold Japanese brush calligraphy shaped to the title's own letters, thick sumi-ink strokes written in one breath with dry-brush tails, bristle drag and small ink splashes[, in {ink}], with a small square red seal stamp beside it; the letters stay legible and readable at thumbnail size, without clean vector edges.",
+      "description": "TYPOGRAPHY: Japanese brush calligraphy shaped to the title's own letters. Proportions: large, compact letters built from few strokes, each filling an invisible square. Stroke: thick, pressed hard at the start and lifted fast, weight changing inside one stroke. Terminals: dry-brush tails that split into bristle lines. Spacing: close, the whole word written in one breath. Baseline: upright and balanced, a slight sway from letter to letter. Texture: bristle drag, small ink splashes, a small square red seal stamp beside the title. Colour: dense black ink[, in {ink}], grey only where the brush ran dry. Never: clean vector edges, invented characters, even line weight, splashes over a letter. Every letter of the title stays spelled as given and readable.",
       "when": "Sumi-e, ukiyo-e and other Eastern styles; one or two words.",
       "colours": [
         "#F4F1EA"
@@ -9695,7 +9695,7 @@
         "en": "Manga sound effect",
         "ru": "Манга-звук"
       },
-      "description": "TYPOGRAPHY: hand-drawn manga sound-effect lettering, jagged heavy slanted letters[, in {ink}] with a thick black outline over screentone dots, bursting outward with speed lines[, with a {accent} shadow]; the letters stay legible at thumbnail size, without soft gradients or extra words.",
+      "description": "TYPOGRAPHY: a hand-drawn manga sound effect. Proportions: heavy slanted letters, uneven in size, growing towards the end of the word. Stroke: thick wedges that widen in the direction of the action. Terminals: jagged and torn, with split corners. Spacing: crowded, letters shoving each other. Baseline: tilted and accelerating, rising to one side. Texture: screentone dots and speed lines behind, a hand-inked edge. Colour: a flat fill[, in {ink}] inside a thick black outline[, with a {accent} shadow]. Never: soft gradients, neat even letters, colour photography, extra sound words. Every letter of the title stays spelled as given and readable.",
       "when": "Anime, manga and fight styles; one loud word.",
       "colours": [
         "#D9D6CE"
@@ -9717,7 +9717,7 @@
         "en": "Meiji label",
         "ru": "Этикетка Мэйдзи"
       },
-      "description": "TYPOGRAPHY: lettering of a Meiji-era Japanese label or matchbox, antique high-contrast serif capitals with fine hairlines inside a neat cartouche between thin double rules[, in {ink}], printed in letterpress vermilion and indigo on yellowed paper with slight misregistration; the letters stay legible, without modern gloss or extra words.",
+      "description": "TYPOGRAPHY: the lettering of a Meiji-era matchbox or tea label. Proportions: upright antique capitals of medium width, all of one height. Stroke: high contrast, thick stems and fine hairlines. Terminals: small bracketed serifs with slightly swollen ends. Spacing: even and a little open, set to fill the cartouche. Baseline: level inside a neat frame of thin double rules. Texture: letterpress on yellowed paper with slight misregistration and soft ink edges. Colour: vermilion and indigo print inks[, in {ink}]. Never: modern gloss, invented characters, slant, a photograph inside the label. Every letter of the title stays spelled as given and readable.",
       "when": "Old-Japan, nostalgic and shop-sign styles; short titles.",
       "colours": [
         "#EFE4C8"
@@ -9739,7 +9739,7 @@
         "en": "Chinese brush",
         "ru": "Китайская кисть"
       },
-      "description": "TYPOGRAPHY: Chinese regular-script brush calligraphy shaped to the title's own letters, balanced firm strokes with pressed starts and lifted ends, black ink soaking softly into rice paper[, in {ink}], with one or two red seal stamps beside the title; the letters stay legible and readable at thumbnail size, without messy splashes.",
+      "description": "TYPOGRAPHY: Chinese regular-script brush calligraphy shaped to the title's own letters. Proportions: balanced letters of equal size, each standing in its own square. Stroke: firm and controlled, moderate contrast, every stroke clearly started and finished. Terminals: pressed, slightly angled starts and softly lifted ends. Spacing: even and calm, a clear gap around each letter. Baseline: steady and upright. Texture: black ink soaking softly into rice paper, one or two red seal stamps beside the title. Colour: one deep ink[, in {ink}], a hint of grey at the lifted ends. Never: messy splashes, dry streaks, invented characters, joined cursive forms. Every letter of the title stays spelled as given and readable.",
       "when": "Shan shui, gongbi and porcelain styles; calm, wise titles.",
       "colours": [
         "#F2EDE0"
@@ -9761,7 +9761,7 @@
         "en": "Spring couplet",
         "ru": "Чуньлянь"
       },
-      "description": "TYPOGRAPHY: calligraphy on a long strip of red paper like a Chinese spring couplet, bold brush letters in shimmering gold foil with a metallic sheen[, in {ink}], a paper-cut ornament border, festive and symmetrical; keep the letters legible at thumbnail size, without extra words or random glyphs.",
+      "description": "TYPOGRAPHY: festive gold calligraphy on a long strip of red paper. Proportions: bold, full letters of equal size, plump and symmetrical. Stroke: thick brush strokes with soft swelling, low contrast. Terminals: rounded and full, pressed firmly at both ends. Spacing: generous and even along the strip. Baseline: centred on the strip, every letter upright. Texture: shimmering gold foil slightly raised on matte red paper, a paper-cut ornament border. Colour: gold with a metallic sheen[, in {ink}] on festive red. Never: thin strokes, cold colours, torn paper, ornament between the letters. Every letter of the title stays spelled as given and readable.",
       "when": "Festive, lucky and new-year songs; paper-cut and New Year print styles.",
       "colours": [
         "#B3202E"
@@ -9784,7 +9784,7 @@
         "en": "Seal stamp",
         "ru": "Печать"
       },
-      "description": "TYPOGRAPHY: the title carved into a square red seal stamp in an archaic seal-script manner, white angular letters[, in {ink}] cut into a solid vermilion square with chipped edges, stamped slightly unevenly with mottled ink texture; the letters stay legible and recognisable, without extra characters or smooth digital finish.",
+      "description": "TYPOGRAPHY: the title carved into a square red seal stamp. Proportions: angular letters stretched to fill the square, each the same block size. Stroke: even and thick, bent only at right angles. Terminals: square, slightly chipped by the knife. Spacing: tight and gridded, cut lines and gaps of the same width. Baseline: rows stacked inside the square, everything upright. Texture: mottled ink with small missing spots and chipped outer edges, stamped slightly unevenly. Colour: pale letters[, in {ink}] cut out of a solid vermilion square. Never: invented characters, round brush forms, smooth digital edges, a second seal. Every letter of the title stays spelled as given and readable.",
       "when": "Eastern styles; a signature, a name or a short title; light grounds.",
       "colours": [
         "#F2EDE0"
@@ -9806,7 +9806,7 @@
         "en": "Bollywood title",
         "ru": "Болливуд-титр"
       },
-      "description": "TYPOGRAPHY: hand-painted Bollywood film title, fat swashy 3D letters with a gradient fill from yellow to orange[, in {ink}], a thick dark outline, long drop shadow, and sparkles and flourishes around them; the letters stay legible at thumbnail size, without melted shapes or extra words.",
+      "description": "TYPOGRAPHY: a hand-painted Bollywood film title. Proportions: fat, swashy letters leaning forward, the first and the last much larger. Stroke: heavy brush forms with rounded bellies. Terminals: curling tails, a long swash underlining the word. Spacing: tight and overlapping, one lively mass. Baseline: climbs to the right on a slight curve. Texture: smooth poster paint with small sparkles and flourishes around the word. Colour: a gradient from yellow to orange[, in {ink}], a thick dark outline and a long drop shadow. Never: melted shapes, thin lettering, cold metal, sparkles covering a letter. Every letter of the title stays spelled as given and readable.",
       "when": "Bollywood and truck-art styles; melodrama and joy.",
       "colours": [
         "#EFEBE3"
@@ -9829,7 +9829,7 @@
         "en": "Headline bar",
         "ru": "Строка-широрекха"
       },
-      "description": "TYPOGRAPHY: bold brush-painted letters[, in {ink}] hanging from one continuous thick headline bar in the manner of Devanagari script, with curling tails and a calm rhythm, in saffron and deep red; the letters stay legible and readable, without breaking the bar or adding extra words.",
+      "description": "TYPOGRAPHY: brush letters hanging from one thick headline bar in the manner of Devanagari script. Proportions: rounded, medium-wide letters of one height, all suspended from the bar. Stroke: bold and soft, slightly heavier on the downstrokes. Terminals: curling tails at the foot of a few letters. Spacing: even, the bar running unbroken over the gaps inside each word. Baseline: held from above: the bar is straight and level, the feet hang freely. Texture: matte paint with gentle brush edges. Colour: saffron and deep red[, in {ink}]. Never: a broken bar, invented script characters, hard geometric corners, letters floating free of the bar. Every letter of the title stays spelled as given and readable.",
       "when": "Indian styles; short, warm, sung titles.",
       "colours": [
         "#F4EEDF"
@@ -9852,7 +9852,7 @@
         "en": "Arabesque",
         "ru": "Арабеска"
       },
-      "description": "TYPOGRAPHY: calligraphic display lettering in the Arabic manner, with flowing horizontal strokes, tall slender verticals and sweeping curved terminals, written with a reed pen in smooth burnished gold ink with fine arabesque scroll ornaments[, in {ink}]; keep every letter legible and unbent at thumbnail size, with no pseudo-script gibberish or extra glyphs.",
+      "description": "TYPOGRAPHY: display calligraphy in the Arabic manner, written with a reed pen. Proportions: low, wide letter bodies with tall slender verticals rising out of them. Stroke: broad-pen contrast, long flowing horizontals and thin joins. Terminals: sweeping curved ends that cup the neighbouring letter. Spacing: linked by long horizontal strokes, clear gaps between words. Baseline: a long level sweep, tails curving well below it. Texture: burnished gold ink with fine arabesque scrolls around the word, not inside it. Colour: smooth gold[, in {ink}] on a deep ground. Never: imitation script gibberish, bent letters, square corners, dots that are not part of the title. Every letter of the title stays spelled as given and readable.",
       "when": "Eastern-tale, Persian and Moorish styles; magic and night titles.",
       "colours": [
         "#16203A"
@@ -9873,7 +9873,7 @@
         "en": "Storybook gilt",
         "ru": "Сказочная позолота"
       },
-      "description": "TYPOGRAPHY: elegant high-contrast serif capitals, finely tracked, covered in burnished gold leaf with a soft warm glow[, in {ink}], swirling hairline flourishes and tiny stars and crescent moons between the words; every letter stays readable at thumbnail size, without 3D bevels, glossy plastic or extra words.",
+      "description": "TYPOGRAPHY: gilded capitals from the title page of a book of tales. Proportions: elegant serif capitals, tall and fairly narrow, the initial letter larger. Stroke: high contrast, slender stems and hairline joins. Terminals: fine sharp serifs, swirling hairline flourishes off the first and the last letter. Spacing: finely tracked, airy. Baseline: level, the flourishes curling above and below. Texture: burnished gold leaf with tiny cracks and a soft warm glow, small stars and crescent moons between the words. Colour: gold leaf[, in {ink}], brighter at the upper edges. Never: 3D bevels, glossy plastic, heavy letters, stars drawn over a letter. Every letter of the title stays spelled as given and readable.",
       "when": "Eastern tales, fairy tales and night songs; midnight and ink grounds.",
       "colours": [
         "#2B1B5A"
@@ -9896,7 +9896,7 @@
         "en": "Jewelled letters",
         "ru": "Самоцветы"
       },
-      "description": "TYPOGRAPHY: bold rounded sans capitals built from faceted gemstones - ruby, emerald and sapphire - each set in polished gold claws with crisp glints of light on the cut facets[, in {ink}]; letters stay clearly legible and evenly spaced, with no melted shapes, misspelled letters or random extra characters.",
+      "description": "TYPOGRAPHY: capitals set with faceted gemstones like a crown. Proportions: bold, rounded sans capitals, wide enough to hold a row of stones. Stroke: thick and even, one stone wide. Terminals: rounded, each closed with a polished gold claw. Spacing: even, a sliver of dark between the settings. Baseline: level, all letters of one height. Texture: cut facets with crisp glints, gold rims, no two stones catching the light alike. Colour: ruby, emerald and sapphire in gold[, in {ink}]. Never: melted shapes, loose scattered stones, soft blur, stones larger than the stroke. Every letter of the title stays spelled as given and readable.",
       "when": "Treasure, wealth and wishes; Eastern-tale and Indian styles.",
       "colours": [
         "#121114"
@@ -9918,7 +9918,7 @@
         "en": "Church ustav",
         "ru": "Церковный устав"
       },
-      "description": "TYPOGRAPHY: Old Church Slavonic ustav letters, upright, wide and solemn, with heavy vertical strokes and square terminals, pen-written in black iron-gall ink with one large cinnabar-red initial and small titlo marks above[, in {ink}], as on aged manuscript parchment; letters stay legible for Cyrillic, with no modern fonts or extra glyphs.",
+      "description": "TYPOGRAPHY: Old Church Slavonic ustav letters from a parchment manuscript. Proportions: upright, wide and solemn, nearly square, all of one height. Stroke: heavy verticals against thin horizontals, written with a broad pen held flat. Terminals: square cut ends with small wedge feet. Spacing: even and slow, each letter separate. Baseline: strictly level on a ruled line, small titlo marks above. Texture: black iron-gall ink on aged parchment, one large cinnabar-red initial. Colour: deep brown-black[, in {ink}], the red kept for the initial alone. Never: modern typefaces, slant, joined cursive, marks that are not above a letter. Every letter of the title stays spelled as given and readable.",
       "when": "Old-Russian, sacred and chronicle songs; cream and paper grounds.",
       "colours": [
         "#EFE4C8"
@@ -9939,7 +9939,7 @@
         "en": "Insular uncial",
         "ru": "Унциал"
       },
-      "description": "TYPOGRAPHY: Insular uncial capitals as in an Irish gospel book, rounded and wide with wedge-shaped serifs, drawn in dark ink on vellum with a slight pen-edge texture, one large knotwork initial ringed with red dots[, in {ink}]; the letters stay recognisable and legible despite the ornament, with no extra symbols or modern type.",
+      "description": "TYPOGRAPHY: Insular uncial from an Irish gospel book. Proportions: rounded, wide capitals with large open bowls and short stems. Stroke: medium-heavy, broad-pen contrast, curves swelling at the sides. Terminals: wedge-shaped serifs at the head of every stem. Spacing: comfortable, the round letters nestling into one another. Baseline: level between two ruled lines, few parts rising above. Texture: slight pen-edge texture on vellum, one large knotwork initial ringed with red dots. Colour: dark ink[, in {ink}], small touches of red around the initial only. Never: extra symbols, modern type, narrow letters, knotwork spreading over the word. Every letter of the title stays spelled as given and readable.",
       "when": "Celtic, Norse and mystic styles; old-island titles.",
       "colours": [
         "#E8DCC4"
@@ -9960,7 +9960,7 @@
         "en": "Cartouche",
         "ru": "Картуш"
       },
-      "description": "TYPOGRAPHY: sturdy square-cut capitals[, in {ink}] carved into sandstone inside an elongated oval ring with a bar at one end, the cuts filled with Egyptian blue and ochre pigment over a weathered, pitted surface; keep every letter legible and unbent, with no invented hieroglyphs or extra words.",
+      "description": "TYPOGRAPHY: capitals carved into sandstone inside a royal cartouche. Proportions: sturdy, square-cut and even, filling the height of the ring. Stroke: medium-thick with no contrast, cut to one depth. Terminals: flat chisel ends, square corners slightly worn. Spacing: generous and equal, a clear margin to the ring. Baseline: level along the ring, an elongated oval with a bar at one end. Texture: weathered, pitted stone with traces of pigment in the cuts. Colour: Egyptian blue and ochre pigment[, in {ink}] against warm stone. Never: invented hieroglyphs, polished metal, bent letters, pictures inside the ring. Every letter of the title stays spelled as given and readable.",
       "when": "Egyptian and ancient styles; names and titles of power.",
       "colours": [
         "#E3C892"
@@ -9981,7 +9981,7 @@
         "en": "Runic carving",
         "ru": "Рунная резьба"
       },
-      "description": "TYPOGRAPHY: angular rune-like capitals made of straight cuts only, with no curves, carved into weathered wood or stone[, in {ink}], red pigment rubbed into the grooves and a faint interlaced serpent band; strokes stay crisp, the letters remain legible at thumbnail size, with no real-rune gibberish or soft edges.",
+      "description": "TYPOGRAPHY: rune-like capitals carved with a knife. Proportions: tall and narrow, every curve replaced by straight cuts. Stroke: even, a single V-cut wide, verticals and diagonals only. Terminals: cut to a point where the blade left the wood. Spacing: regular, verticals standing like a row of posts. Baseline: level between two carved lines. Texture: weathered wood or stone, red pigment rubbed into the grooves, a faint interlaced serpent band above and below. Colour: red or bare stone[, in {ink}], the grooves darker than the ground. Never: real-rune gibberish, curved strokes, horizontal bars where a diagonal would do, soft edges. Every letter of the title stays spelled as given and readable.",
       "when": "Norse, saga and northern styles.",
       "colours": [
         "#4A3B2C"
@@ -10002,7 +10002,7 @@
         "en": "Mexican sign painting",
         "ru": "Мексиканская вывеска"
       },
-      "description": "TYPOGRAPHY: hand-painted Mexican rotulo sign lettering in plump brush-script letters with swelling strokes, bright inner shading and a contrasting outline, painted in sunny enamel[, in {ink}] with small stars and flourishes; slightly uneven brush texture, every letter readable at thumbnail size, with no photographic wall or extra words.",
+      "description": "TYPOGRAPHY: a hand-painted Mexican shop sign. Proportions: plump brush script, rounded letters with generous bowls. Stroke: swelling strokes, thick in the middle and thin at the joins. Terminals: round, brush-loaded ends, a cheerful tail on the last letter. Spacing: joined and bouncing, evenly filled. Baseline: a light upward curve. Texture: glossy enamel with slightly uneven brush edges, a bright inner highlight, small stars and flourishes. Colour: sunny enamel colours[, in {ink}] with a contrasting outline. Never: a photographic wall, sharp vector curves, dull colours, a second line of text. Every letter of the title stays spelled as given and readable.",
       "when": "Mexican folk, calavera and alebrije styles; joyful street titles.",
       "colours": [
         "#F2C21B"
@@ -10024,7 +10024,7 @@
         "en": "Art Deco letters",
         "ru": "Буквы ар-деко"
       },
-      "description": "TYPOGRAPHY: Art Deco display capitals, tall and geometric with sharp thin-and-thick stroke contrast, sunburst lines and stepped ornaments, laid in gold metal leaf with crisp polished edges[, in {ink}]; every letter stays legible, with no chrome bevels, garbled glyphs or extra words.",
+      "description": "TYPOGRAPHY: tall geometric Art Deco display capitals. Proportions: elongated and narrow, waistlines set very high or very low, round letters true circles. Stroke: sharp contrast of one thick stem against hairlines. Terminals: cut clean and flat, stepped where two strokes meet. Spacing: wide and regular, letters like columns. Baseline: level and strictly symmetrical. Texture: gold metal leaf with crisp polished edges, sunburst lines and stepped ornaments beside the word. Colour: gold[, in {ink}] on a dark plain ground. Never: chrome bevels, slant, rough edges, ornament inside the letters. Every letter of the title stays spelled as given and readable.",
       "when": "Art Deco, Shanghai and glamour styles; cities and nights.",
       "colours": [
         "#16203A"
@@ -10045,7 +10045,7 @@
         "en": "Victorian playbill",
         "ru": "Викторианская афиша"
       },
-      "description": "TYPOGRAPHY: Victorian playbill lettering in big condensed wood-type capitals, heavy and tightly packed, between thin rules and small ornaments, mixed with smaller ornate faces, letterpress ink with uneven impression and speckle[, in {ink}]; keep the main letters legible and unbent, with no clean digital edges or extra words.",
+      "description": "TYPOGRAPHY: a Victorian playbill set in wood type. Proportions: big, tall condensed capitals, a different width in every word so each line fills the measure. Stroke: heavy stems with hard contrast. Terminals: thick bracketed slabs, some split or tuscan. Spacing: packed tightly, side to side. Baseline: level lines between thin rules and small printers' ornaments. Texture: uneven letterpress impression, speckle and worn wood grain in the solids. Colour: black print ink[, in {ink}] on cream paper, one second colour at the most. Never: clean digital edges, script letters, bent lines, invented small print. Every letter of the title stays spelled as given and readable.",
       "when": "Theatre, circus, crime and old-city songs; paper and cream grounds.",
       "colours": [
         "#EFE4C8"
@@ -10067,7 +10067,7 @@
         "en": "Copperplate script",
         "ru": "Копперплейт"
       },
-      "description": "TYPOGRAPHY: elegant copperplate script written with a pointed nib, with hairline upstrokes, swelling downstrokes, slanted joined letters and long looping flourishes, in sepia ink with slight bleed[, in {ink}]; the letters stay legible at thumbnail size, with no blotches over the letters and no extra words.",
+      "description": "TYPOGRAPHY: copperplate script written with a pointed steel nib. Proportions: a slender, steeply slanted hand with small bodies and tall loops. Stroke: hairline upstrokes and swelling downstrokes, the contrast extreme and smooth. Terminals: fine ends curled into ovals, long looping flourishes on the capitals. Spacing: evenly joined, oval after oval at one interval. Baseline: perfectly level, flourishes sweeping under it. Texture: slight ink bleed on laid paper, otherwise clean. Colour: sepia ink[, in {ink}], darker on the pressed strokes. Never: blots over the letters, upright forms, heavy even lines, flourishes crossing the word. Every letter of the title stays spelled as given and readable.",
       "when": "Letters, vows, romance and old-world songs; cream and dusty rose grounds.",
       "colours": [
         "#F4EEDF"
@@ -10089,7 +10089,7 @@
         "en": "Bauhaus letters",
         "ru": "Буквы Баухауса"
       },
-      "description": "TYPOGRAPHY: Bauhaus geometric lettering in lower case only, letters built from perfect circles and straight lines with thick uniform bars and one red circle accent, flat primary colours[, in {ink}]; crisp vector edges, every letter readable at thumbnail size, with no serifs, shadows or extra decoration.",
+      "description": "TYPOGRAPHY: geometric Bauhaus lettering in lower case only. Proportions: letters built from perfect circles and straight bars, one height for all bodies. Stroke: thick and completely uniform. Terminals: cut square, no serifs and no taper. Spacing: even and close, circle next to circle. Baseline: level and grid-bound. Texture: none: crisp vector edges. Colour: flat primary colours[, in {ink}] with one red circle as the accent. Never: capitals, serifs, shadows, brush marks, a second ornament. Every letter of the title stays spelled as given and readable.",
       "when": "Bauhaus, constructive and modern styles.",
       "colours": [
         "#EFEBE3"
@@ -10110,7 +10110,7 @@
         "en": "Sixties modernism",
         "ru": "Оттепель"
       },
-      "description": "TYPOGRAPHY: 1960s Soviet thaw lettering in clean rounded sans-serif letters of medium weight and open spacing, as on a cinema, cafe sign or space-exhibition stand, with a light outline and a small star or orbit mark[, in {ink}]; flat enamel-sign finish, every letter legible and unbent, with no 3D bevels or glossy shadows.",
+      "description": "TYPOGRAPHY: a 1960s modernist sign from a cinema, a cafe or a space exhibition. Proportions: clean rounded sans letters, wide and open, slightly squared bowls. Stroke: medium and even. Terminals: softly rounded, like the end of a bent tube. Spacing: open and airy, wider than in a text. Baseline: level or with one letter playfully raised. Texture: flat enamel or painted metal with a light outline, a small star or orbit mark beside the word. Colour: one fresh colour[, in {ink}] on a pale ground. Never: 3D bevels, glossy shadows, heavy black weight, wear and rust. Every letter of the title stays spelled as given and readable.",
       "when": "Space-age, Soviet mosaic and nostalgic styles.",
       "colours": [
         "#E8DCC4"
@@ -10132,7 +10132,7 @@
         "en": "Fashion Didone",
         "ru": "Глянцевая антиква"
       },
-      "description": "TYPOGRAPHY: fashion-magazine masthead lettering in huge high-contrast Didone capitals with hairline serifs and heavy vertical stems, tightly tracked and set solid like a glossy cover title[, in {ink}]; razor-sharp vector edges, every letter readable, with no drop shadow and no decorative flourishes.",
+      "description": "TYPOGRAPHY: the masthead of a glossy fashion magazine. Proportions: huge upright capitals, tall and moderately narrow. Stroke: extreme contrast: heavy black verticals and hairline horizontals. Terminals: hairline serifs, flat and unbracketed. Spacing: very tight, set solid, serifs just touching. Baseline: dead level, cropped by nothing. Texture: razor-sharp vector edges. Colour: one flat colour[, in {ink}]. Never: drop shadows, flourishes, rough print, slant, thickened hairlines. Every letter of the title stays spelled as given and readable.",
       "when": "Glamour, beauty and editorial songs; light grounds.",
       "colours": [
         "#EFEBE3"
@@ -10154,7 +10154,7 @@
         "en": "Groovy 70s",
         "ru": "Грув 70-х"
       },
-      "description": "TYPOGRAPHY: groovy 1970s lettering in fat rounded bouncing letters with a slight wave, echoed by two or three parallel outline stripes in orange, mustard and brown, flat screen-print colour[, in {ink}]; every letter stays legible at thumbnail size, with no 3D bevels, glossy shine or extra words.",
+      "description": "TYPOGRAPHY: groovy lettering off a 1970s record sleeve. Proportions: fat, bouncing letters with bulging bottoms and tiny counters. Stroke: very heavy, swelling and pinching along each stroke. Terminals: round and soft. Spacing: nested, curves fitting into the curves beside them. Baseline: a slight wave running through the word. Texture: flat screen-print colour, two or three parallel stripes echoing the outline. Colour: orange, mustard and brown[, in {ink}], every stripe one flat tone. Never: 3D bevels, glossy shine, sharp corners, thin letters. Every letter of the title stays spelled as given and readable.",
       "when": "Funk, disco, sun and good-mood songs; mustard and cream grounds.",
       "colours": [
         "#F2E3C6"
@@ -10177,7 +10177,7 @@
         "en": "Psychedelic letters",
         "ru": "Психоделические буквы"
       },
-      "description": "TYPOGRAPHY: 1960s psychedelic poster lettering with wobbly swelling letters stretched to fill the shape they sit in, flowing smoothly into each other, in vibrating complementary colours[, in {ink}][ against {accent}]; the letters stay completely readable at thumbnail size, with no extra glyphs or illegible tangles.",
+      "description": "TYPOGRAPHY: lettering of a 1960s psychedelic concert poster. Proportions: letters stretched and squeezed until together they fill one shape. Stroke: heavy and wobbling, thick at the edges of the shape and thin at its middle. Terminals: flared like flames or bells. Spacing: almost none: letters fit like pieces of a puzzle with a thin even gap. Baseline: bends with the outline of the shape. Texture: flat poster ink with crisp hand-cut edges. Colour: vibrating complementary colours[, in {ink}][ against {accent}]. Never: extra glyphs, tangles that cannot be read, gradients, straight ruled lines. Every letter of the title stays spelled as given and readable.",
       "when": "Psychedelic, festival and trip songs.",
       "colours": [
         "#2446C4"
@@ -10199,7 +10199,7 @@
         "en": "Inflated letters",
         "ru": "Надувные буквы"
       },
-      "description": "TYPOGRAPHY: puffy inflated 3D letters like balloons or vinyl toys, rounded and swollen with glossy highlights, soft pinched seams and candy colours[, in {ink}]; keep the word cleanly spelled and every letter legible at thumbnail size, with no melted shapes, cracks or extra characters.",
+      "description": "TYPOGRAPHY: puffy inflated letters like foil balloons or vinyl toys. Proportions: short, wide and swollen, counters pinched almost shut. Stroke: fat and round, as if filled with air. Terminals: rounded and closed with soft pinched seams. Spacing: squeezed together, neighbours pressing dents into each other. Baseline: level with a slight bounce, letters leaning on one another. Texture: smooth vinyl with glossy highlights and small wrinkles at the seams. Colour: candy colours[, in {ink}] with soft shade underneath. Never: cracks, melted shapes, hard edges, flat fills, strings and ribbons. Every letter of the title stays spelled as given and readable.",
       "when": "Inflated, pop and playful styles; one short word.",
       "colours": [
         "#F7E1EC"
@@ -10220,7 +10220,7 @@
         "en": "Outrun chrome",
         "ru": "Аутран"
       },
-      "description": "TYPOGRAPHY: 1980s outrun title lettering, a chrome italic word with a sunset gradient from yellow to magenta and horizontal scan stripes, overlapped by a glowing neon script word with soft bloom[, in {ink}]; keep both words legible and correctly spelled, with no melted letters or extra glyphs.",
+      "description": "TYPOGRAPHY: a 1980s night-drive title in chrome and neon. Proportions: wide italic capitals leaning forward, one script word laid across them. Stroke: heavy bevelled strokes in the chrome word, a single thin line in the script. Terminals: sharp wedge corners on the chrome, a trailing underline on the script. Spacing: tight in the chrome, joined in the script. Baseline: level, the script rising a few degrees over it. Texture: horizontal scan stripes through the lower half, a hard horizon line, soft bloom around the neon. Colour: a sunset gradient from yellow to magenta[, in {ink}], the script in hot neon. Never: melted letters, daylight, matte surfaces, the script hiding the word beneath. Every letter of the title stays spelled as given and readable.",
       "when": "Synthwave, night-drive and retro-future styles; dark grounds.",
       "colours": [
         "#1B1464"
@@ -10243,7 +10243,7 @@
         "en": "Doodle letters",
         "ru": "Каракули"
       },
-      "description": "TYPOGRAPHY: playful letters doodled by hand with a ballpoint or felt pen, uneven wobbly strokes with visible ink pooling, an offset shadow line, little stars, hearts and squiggles around them[, in {ink}]; the letters stay clear and readable at thumbnail size, with no polished font look or extra words.",
+      "description": "TYPOGRAPHY: letters doodled in the margin of a school notebook. Proportions: uneven bubbly capitals, each drawn a little differently. Stroke: a thin outline gone over twice, wobbly and open. Terminals: loose, lines overshooting at the corners. Spacing: irregular and friendly. Baseline: wanders up and down across the ruled lines. Texture: ballpoint or felt ink pooling at the corners, an offset shadow line, little stars, hearts and squiggles around. Colour: one pen colour[, in {ink}], a few letters filled in by hatching. Never: polished font look, perfect geometry, solid flat fills, drawings bigger than the word. Every letter of the title stays spelled as given and readable.",
       "when": "Childhood, school, diary and funny songs.",
       "colours": [
         "#EFEBE3"
@@ -10265,7 +10265,7 @@
         "en": "Chalkboard",
         "ru": "Мел на доске"
       },
-      "description": "TYPOGRAPHY: hand-lettered condensed chalk capitals as on a blackboard cafe menu, with powdery stroke texture, chalk dust, light smudges, small hand-drawn underlines and arrows[, in {ink}]; every letter stays legible at thumbnail size, with no clean digital edges or extra words.",
+      "description": "TYPOGRAPHY: chalk lettering from a blackboard cafe menu. Proportions: condensed hand-drawn capitals, tall and slightly uneven. Stroke: medium, one or two passes of the chalk. Terminals: dusty and blunt, a small serif here and there. Spacing: tight in the word, open between words. Baseline: level with a hand's wobble, a small underline or arrow beneath. Texture: powdery stroke texture, chalk dust, light smudges where a hand has passed. Colour: chalk white or one pastel[, in {ink}] on a dark board. Never: clean digital edges, glossy paint, full smears, a drawn menu. Every letter of the title stays spelled as given and readable.",
       "when": "Cosy, everyday and school songs; dark grounds.",
       "colours": [
         "#2F3B33"
@@ -10286,7 +10286,7 @@
         "en": "Floral letters",
         "ru": "Цветочные буквы"
       },
-      "description": "TYPOGRAPHY: delicate romantic serif letters of fine linework, entwined with flowering vines, leaves and small blossoms growing out of the strokes[, in {ink}][ with {accent} flowers]; the letterforms stay recognisable and readable at thumbnail size despite the foliage, with no overgrown tangles or extra words.",
+      "description": "TYPOGRAPHY: fine romantic letters with flowers growing out of them. Proportions: delicate upright serif letters of medium width. Stroke: thin linework, slight contrast. Terminals: strokes ending in a tendril, a leaf or a small bud. Spacing: open, room for leaves between the letters. Baseline: level, the vines trailing just below. Texture: botanical ink drawing with soft watercolour in the petals. Colour: one quiet ink for the letters[, in {ink}][ with {accent} flowers]. Never: overgrown tangles, heavy letters, photographic flowers, a blossom covering a letter. Every letter of the title stays spelled as given and readable.",
       "when": "Spring, love, garden and cottage songs; sage and dusty rose grounds.",
       "colours": [
         "#EFEBE3"
@@ -10308,7 +10308,7 @@
         "en": "Streetwear badge",
         "ru": "Стритвир-эмблема"
       },
-      "description": "TYPOGRAPHY: streetwear badge lettering in bold condensed block capitals stacked into a compact emblem - a shield, starburst or rounded tab - with a thick outline and bolts or stars as punctuation[, in {ink}], printed flat in one ink with screen-print grain; every letter legible, no gradients or extra words.",
+      "description": "TYPOGRAPHY: a compact streetwear emblem built from the title. Proportions: bold condensed capitals cut to fill a shield, a starburst or a rounded tab. Stroke: heavy and uniform. Terminals: square and hard, trimmed by the edge of the badge. Spacing: tight, lines stacked with hairline gaps. Baseline: level lines, the outer ones following the badge's edge. Texture: flat screen print with slight grain, bolts or stars as punctuation. Colour: one ink[, in {ink}] with a thick outline in the same ink. Never: gradients, a second typeface, soft shadows, small unreadable slogans. Every letter of the title stays spelled as given and readable.",
       "when": "Street, skate and loud songs; a title of two short words; tattoo and graffiti styles.",
       "colours": [
         "#EFEBE3"
@@ -10331,7 +10331,7 @@
         "en": "Kustom script",
         "ru": "Кастом-скрипт"
       },
-      "description": "TYPOGRAPHY: West Coast kustom lettering in a bold brush script with a long underline swash, shaded in chrome or two-tone grey and outlined in black, with pinstripe flourishes[, in {ink}]; keep the script legible and unbent, with no melted chrome or extra words.",
+      "description": "TYPOGRAPHY: West Coast kustom car lettering. Proportions: a bold slanted brush script with a big opening capital. Stroke: thick pulled strokes with sharp thin joins. Terminals: pointed, a long swash from the last letter underlining the whole word. Spacing: joined at one height, tightly rhythmic. Baseline: climbs slightly to the right, the underline running parallel. Texture: chrome or two-tone grey shading with a black outline and thin pinstripe flourishes. Colour: polished grey metal[, in {ink}] split by a hard horizon line. Never: melted chrome, matte paint, upright capitals, pinstripes across the letters. Every letter of the title stays spelled as given and readable.",
       "when": "Road, cars, summer and swagger songs; Chicano and old-school styles.",
       "colours": [
         "#EFEBE3"
@@ -10353,7 +10353,7 @@
         "en": "Lucha libre poster",
         "ru": "Афиша луча либре"
       },
-      "description": "TYPOGRAPHY: Mexican wrestling poster lettering in heavy block capitals with a deep extrusion and bevel, arched over a script word, framed by banners and ornamental scrolls[, in {ink}][ with a {accent} extrusion]; loud and theatrical, yet every letter stays legible, with no misspelled letters or extra characters.",
+      "description": "TYPOGRAPHY: a Mexican wrestling poster headline. Proportions: huge block capitals, wide and square-shouldered. Stroke: extra heavy and uniform. Terminals: flat cuts with bevelled corners. Spacing: tight, all letters of one block. Baseline: arched like a gate over a smaller script word. Texture: cheap offset print with halftone and ornamental scrolls and banners around. Colour: hot flat colours[, in {ink}][ with a {accent} extrusion], the deep extrusion in one darker tone. Never: misspelled letters, thin faces, soft shadows, dates and fighters' names. Every letter of the title stays spelled as given and readable.",
       "when": "Fight, show and carnival songs; calavera and Mexican sign styles.",
       "colours": [
         "#D7262E"
@@ -10376,7 +10376,7 @@
         "en": "Signature",
         "ru": "Автограф"
       },
-      "description": "TYPOGRAPHY: fast hand-signed monoline pen script with tall loops, slightly slanted and loose, with one long underline swoosh crossing the name[, in {ink}]; fine pen pressure variation, the name stays legible at thumbnail size, with no extra words or heavy shadows.",
+      "description": "TYPOGRAPHY: a fast hand-signed name. Proportions: small bodies, tall loops, letters simplified to a gesture. Stroke: a single fine line of nearly even width with light changes of pressure. Terminals: open flicks, one long underline swoosh crossing back under the name. Spacing: loose and joined, letters running together but still told apart. Baseline: climbs to the right at a small angle. Texture: fine pen on smooth paper, no texture beyond the pressure. Colour: one ink[, in {ink}]. Never: heavy shadows, thick strokes, serifs, ornament, a second line. Every letter of the title stays spelled as given and readable.",
       "when": "Personal, confessional and intimate songs; a name or one word; minimal and photographic styles.",
       "colours": [
         "#EFEBE3"
@@ -10398,7 +10398,7 @@
         "en": "DJ logo",
         "ru": "Логотип диджея"
       },
-      "description": "TYPOGRAPHY: electronic-music logotype in wide clean geometric capitals cut by sharp diagonals, letters sharing strokes and missing their crossbars, a slash through the name, flat vector finish[, in {ink}]; despite the cuts every letter stays recognisable and readable, with no glow, bevels or random glyphs.",
+      "description": "TYPOGRAPHY: the logotype of an electronic music act. Proportions: wide geometric capitals of one height, crossbars left out where the letter survives it. Stroke: medium-heavy and uniform. Terminals: sliced by sharp diagonals, all at the same angle. Spacing: tight, neighbouring letters sharing a stroke. Baseline: level, one long slash running through the whole name. Texture: none: flat vector finish. Colour: one flat colour[, in {ink}]. Never: glow, bevels, rounded corners, random glyphs, a cut that turns one letter into another. Every letter of the title stays spelled as given and readable.",
       "when": "Electronic, club and dark-future songs; a name or one word.",
       "colours": [
         "#121114"
@@ -10421,7 +10421,7 @@
         "en": "Tattoo lockup",
         "ru": "Тату-композиция"
       },
-      "description": "TYPOGRAPHY: hand-drawn tattoo lettering of ornate blackletter and script locked into one shape - a block, diamond or arch - letters interlocking, hairline swashes and curls filling every gap, sharp spurs, a heavy black fill with a thin white inline[, in {ink}]; the words stay legible, with no random glyphs or soft shading.",
+      "description": "TYPOGRAPHY: tattoo lettering locked into one solid shape. Proportions: blackletter and script letters stretched and squeezed to fill a block, a diamond or an arch. Stroke: heavy fills against hairline swashes. Terminals: sharp spurs and curls that reach into every gap. Spacing: interlocking, no empty corner left in the shape. Baseline: bends to the outline of the shape, lines nested into each other. Texture: hand-drawn ink with firm edges and a thin white inline. Colour: solid black fill[, in {ink}]. Never: random glyphs, soft shading, colour gradients, letters lost in the ornament. Every letter of the title stays spelled as given and readable.",
       "when": "Mottos, vows and defiant songs; a short phrase; tattoo and Chicano styles.",
       "colours": [
         "#EFEBE3"
@@ -10442,7 +10442,7 @@
         "en": "Sticker script",
         "ru": "Стикер-скрипт"
       },
-      "description": "TYPOGRAPHY: bold slanted brush script with a fat white outline and a hard offset shadow, like a die-cut streetwear sticker, a swoosh under the word and a few paint dots around it[, in {ink}]; flat vinyl look, every letter legible at thumbnail size, with no extra words or soft blur.",
+      "description": "TYPOGRAPHY: a die-cut sticker with a bold script word. Proportions: a slanted brush script, chunky and compact, with a large first letter. Stroke: thick with quick thin joins. Terminals: rounded brush ends, a swoosh under the word. Spacing: joined and tight, one silhouette. Baseline: climbs a few degrees to the right. Texture: flat vinyl, a few paint dots around the word. Colour: a flat fill[, in {ink}] inside a fat white outline, a hard offset shadow. Never: soft blur, gradients, paper texture, thin hairlines. Every letter of the title stays spelled as given and readable.",
       "when": "Young, bright, street and sport songs; one or two words.",
       "colours": [
         "#EFEBE3"
@@ -10464,7 +10464,7 @@
         "en": "Drift decal",
         "ru": "Дрифт-наклейка"
       },
-      "description": "TYPOGRAPHY: motorsport decal lettering in heavy italic letters slanted forward with speed cuts sliced through them, racing stripes and a small chequered flag, a cut-vinyl look in one or two flat colours[, in {ink}]; edges crisp, letters stay readable despite the cuts, with no chrome, glow or extra words.",
+      "description": "TYPOGRAPHY: a motorsport decal cut from vinyl. Proportions: wide, low italic capitals pushed hard forward. Stroke: heavy with flat horizontals. Terminals: wedge-cut, thin speed slices running back through the letters. Spacing: tight, slices lining up from letter to letter. Baseline: level and racing, stripes and a small chequered flag trailing behind. Texture: flat cut vinyl with crisp edges. Colour: one or two flat colours[, in {ink}]. Never: chrome, glow, upright letters, slices that remove part of a letter's skeleton. Every letter of the title stays spelled as given and readable.",
       "when": "Speed, cars, night-city and adrenaline songs.",
       "colours": [
         "#EFEBE3"
@@ -10487,7 +10487,7 @@
         "en": "Gradient brush lettering",
         "ru": "Градиентная кисть"
       },
-      "description": "TYPOGRAPHY: modern brush-pen calligraphy with thick downstrokes and thin upstrokes and a few loose flourishes, filled with a smooth colour gradient and a soft 3D drop shadow[, in {ink}][ - the gradient runs into {accent}]; keep every letter legible, with no banding, muddy blends or extra words.",
+      "description": "TYPOGRAPHY: modern brush-pen lettering with a colour gradient. Proportions: a rounded, slightly slanted script with full loops. Stroke: thick downstrokes and thin upstrokes, smooth all the way. Terminals: soft round starts and a few loose flourishes at the ends. Spacing: joined, evenly bouncing. Baseline: bounces gently, letters dipping under the line and rising over it. Texture: smooth paint with a soft drop shadow beneath. Colour: one seamless gradient along the word[, in {ink}][ - the gradient runs into {accent}]. Never: banding, muddy blends, dry bristles, hard outlines. Every letter of the title stays spelled as given and readable.",
       "when": "Bright, warm, pop and summer songs; one word or a name.",
       "colours": [
         "#F4F1EA"
@@ -10509,7 +10509,7 @@
         "en": "Freestyle calligraphy",
         "ru": "Фристайл-каллиграфия"
       },
-      "description": "TYPOGRAPHY: dramatic freestyle calligraphy in tall gothic-cursive letters written with a broad nib, hairline strokes sweeping far above and below the line, crossing loops and a small four-point sparkle[, in {ink}]; the letters stay readable at thumbnail size despite the loops, with no garbled glyphs or extra words.",
+      "description": "TYPOGRAPHY: dramatic freestyle calligraphy in a tall gothic cursive. Proportions: narrow letters with small bodies and strokes several times their height. Stroke: broad-nib contrast, dense short strokes and long hairlines. Terminals: hairlines sweeping far above and below, ending in a fine curl. Spacing: close in the middle, loops crossing over the neighbours. Baseline: level at the bodies, with the long strokes slanting across it. Texture: sharp dry pen edges, one small four-point sparkle. Colour: one ink[, in {ink}], even from the first stroke to the last. Never: garbled glyphs, heavy uniform letters, loops that close a letter up, splashes. Every letter of the title stays spelled as given and readable.",
       "when": "Grand, nocturnal and fateful songs; a short phrase in a tall frame.",
       "colours": [
         "#121114"
@@ -10530,7 +10530,7 @@
         "en": "Neo-tribal letters",
         "ru": "Нео-трайбл"
       },
-      "description": "TYPOGRAPHY: neo-tribal display lettering with sharp blade-like letters, stretched spikes, flowing tribal curves and tilted serifs, small stars and sparkles around, in glossy black or chrome[, in {ink}]; the letters stay recognisable and legible despite the spikes, with no melted forms or extra words.",
+      "description": "TYPOGRAPHY: neo-tribal display lettering for a rave flyer. Proportions: wide, forward-leaning letters stretched at one end. Stroke: heavy in the belly and running out into blades. Terminals: long curved spikes and tilted serifs pointing with the motion. Spacing: tight, spikes of one letter sliding under the next. Baseline: level, the spikes sweeping off both ends of the word. Texture: a glossy surface with sharp highlights, small stars and sparkles around. Colour: glossy black or chrome[, in {ink}]. Never: melted forms, upright stiffness, rough texture, spikes that read as extra letters. Every letter of the title stays spelled as given and readable.",
       "when": "Dark-pop, rave and cyber songs; one word; chrome and tattoo styles.",
       "colours": [
         "#EFEBE3"
@@ -10553,7 +10553,7 @@
         "en": "Merch lettering",
         "ru": "Мерч-леттеринг"
       },
-      "description": "TYPOGRAPHY: indie band merch lettering in chunky hand-drawn custom display letters - bubbly, melting or spiky - printed in cream ink with a worn screen-print texture and tiny stars and squiggles around[, in {ink}]; every letter stays legible at thumbnail size, with no clean digital finish or extra words.",
+      "description": "TYPOGRAPHY: custom lettering off an indie band's shirt. Proportions: chunky hand-drawn letters, bubbly, dripping or spiky, no two of one width. Stroke: thick and lumpy with an uneven outline. Terminals: rounded bumps or short spikes, the same kind through the whole word. Spacing: packed so the letters lock into one mass. Baseline: a slight arch or wobble. Texture: worn screen print with small cracks and missing specks, tiny stars and squiggles around. Colour: cream ink[, in {ink}] on dark cloth. Never: clean digital finish, thin letters, mixed effects, tour dates. Every letter of the title stays spelled as given and readable.",
       "when": "Indie, emo, garage and lo-fi songs; one or two words.",
       "colours": [
         "#121114"
@@ -10576,7 +10576,7 @@
         "en": "Neo-gothic",
         "ru": "Нео-готика"
       },
-      "description": "TYPOGRAPHY: modern gothic display face, sharp blackletter crossed with sci-fi cuts, horn-like spikes and hairline extensions, tall and symmetrical, with a faint grunge print texture[, in {ink}]; the letters stay legible despite the spikes, with no medieval ornament or extra words.",
+      "description": "TYPOGRAPHY: a modern gothic display face, blackletter crossed with machine cuts. Proportions: tall, narrow and symmetrical, angular bowls. Stroke: heavy verticals with thin diagonal cuts through them. Terminals: horn-like spikes at the head and hairline extensions at the foot. Spacing: tight and regular as a fence. Baseline: level, spikes of equal height above it. Texture: a faint grunge print texture in the solids. Colour: one strong colour[, in {ink}]. Never: medieval ornament, soft curves, floral capitals, spikes longer than the letters. Every letter of the title stays spelled as given and readable.",
       "when": "Dark, ritual and nightlife songs; posters with a skull or a beast.",
       "colours": [
         "#121114"
@@ -10598,7 +10598,7 @@
         "en": "Blade calligraphy",
         "ru": "Каллиграфия-клинок"
       },
-      "description": "TYPOGRAPHY: aggressive broad-brush calligraphy built from fast strokes ending in blade-sharp points, dry-brush streaks and ink spikes flying off them, strokes cutting across each other[, in {ink}]; the letters stay readable at thumbnail size, with no clean vector edges or extra words.",
+      "description": "TYPOGRAPHY: aggressive calligraphy written as if with a blade. Proportions: tall, slanted letters with sharp angles instead of curves. Stroke: a broad flat brush pulled fast, wide in the middle of the stroke and narrow at both ends. Terminals: needle-sharp points, every stroke leaving the letter like a cut. Spacing: strokes slash across the neighbouring letters without closing them. Baseline: climbs to the right, long strokes stabbing below it. Texture: dry-brush streaks along the stroke and thin ink spikes thrown off the ends. Colour: one colour[, in {ink}], no outline and no shadow. Never: round loops, soft swashes, clean vector edges, drips. Every letter of the title stays spelled as given and readable.",
       "when": "Fight, anger and street-poetry songs; one word.",
       "colours": [
         "#121114"
@@ -10620,7 +10620,7 @@
         "en": "Running brush logotype",
         "ru": "Каллиграфический логотип"
       },
-      "description": "TYPOGRAPHY: fast running-script brush logotype in the East Asian manner, heavy wet strokes with streaks of flying white where the brush runs dry, one sweeping flourish and a tiny red seal[, in {ink}]; keep the letters legible, with no pseudo-characters or extra words.",
+      "description": "TYPOGRAPHY: a running-script brush logotype in the East Asian manner, shaped to the title's own letters. Proportions: broad, dynamic letters, the first and the last enlarged. Stroke: heavy and wet at the start, breaking into streaks of flying white. Terminals: dry split tails, one sweeping flourish under or through the word. Spacing: linked by thin threads of ink from letter to letter. Baseline: climbs slightly, the weight leaning forward. Texture: bristle streaks, a fine spatter near the flourish, a tiny red seal. Colour: one dense ink[, in {ink}]. Never: invented characters, even strokes, more than one flourish, neat serifs. Every letter of the title stays spelled as given and readable.",
       "when": "Martial, wuxia and other Eastern styles; a name or a two-word title.",
       "colours": [
         "#121114"
@@ -10641,7 +10641,7 @@
         "en": "Letter wreath",
         "ru": "Венок из букв"
       },
-      "description": "TYPOGRAPHY: sharp calligraphic letters written around a circle like a wreath or halo, radiating outwards with spikes pointing out, a small flame or symbol in the empty middle[, in {ink}]; the letters stay legible and evenly spaced round the ring, with no warped unreadable text or extra words.",
+      "description": "TYPOGRAPHY: sharp calligraphic letters written around a circle like a halo. Proportions: narrow letters of one height standing on the ring, their feet to the centre. Stroke: broad-pen contrast, thick radial strokes and thin joins. Terminals: spikes pointing outward all round. Spacing: even steps around the ring, a clear gap where the title begins. Baseline: a perfect circle, each letter square to it. Texture: dry pen edges, a small flame or symbol alone in the empty middle. Colour: one ink[, in {ink}]. Never: warped unreadable text, letters facing two ways, a filled centre, a second ring. Every letter of the title stays spelled as given and readable.",
       "when": "Ritual, rebirth and cyclic songs; a hero or an object in the centre.",
       "colours": [
         "#2A292E"
@@ -10663,7 +10663,7 @@
         "en": "Swash stack",
         "ru": "Колонна с росчерками"
       },
-      "description": "TYPOGRAPHY: vintage stacked lockup of words in a narrow column of heavy high-contrast letters with ball terminals and long curling swashes tucked into each other[, in {ink}]; letterpress ink texture, every letter readable, with no extra words or glossy effects.",
+      "description": "TYPOGRAPHY: a vintage lockup of words stacked in a narrow column. Proportions: heavy, fairly condensed serif letters, each word scaled to one width. Stroke: high contrast with full round bowls. Terminals: ball terminals and long curling swashes tucked into the lines above and below. Spacing: tight, the lines nested so that no gap is left. Baseline: level lines, swashes crossing between them. Texture: letterpress ink with a soft uneven edge. Colour: one ink[, in {ink}] on plain paper. Never: glossy effects, thin sans letters, swashes that strike through a word, a second colour. Every letter of the title stays spelled as given and readable.",
       "when": "Bar, sea, old-city and story songs; a title of three words.",
       "colours": [
         "#EFEBE3"
@@ -10684,7 +10684,7 @@
         "en": "Swiss micro tracking",
         "ru": "Швейцарская разрядка"
       },
-      "description": "TYPOGRAPHY: small neutral neo-grotesk capitals in medium weight with very wide tracking, set flush on a strict baseline like a gallery caption scaled up, flat ink with razor-clean vector edges[, in {ink}]; generous air around the line, every letter crisp and legible at thumbnail size, with no outlines, shadows, effects or extra words.",
+      "description": "TYPOGRAPHY: a small neutral line in the Swiss manner, like a gallery caption scaled up. Proportions: small neo-grotesque capitals, plain and even in width. Stroke: medium and uniform. Terminals: cut flat and horizontal. Spacing: extremely wide, about a letter's width of air between the letters. Baseline: strictly level and flush to one margin. Texture: none: razor-clean vector edges. Colour: one flat colour[, in {ink}], quiet beside the picture. Never: large size, outlines, shadows, effects, centred ornament. Every letter of the title stays spelled as given and readable.",
       "when": "Quiet, minimal or ambient releases; the picture leads, the title whispers.",
       "colours": [
         "#EFEBE3"
@@ -10707,7 +10707,7 @@
         "en": "Giant monogram",
         "ru": "Гигантская монограмма"
       },
-      "description": "TYPOGRAPHY: an editorial magazine lockup pairing one monumental high-contrast Didone display initial with the remaining letters set smaller in tightly tracked ultra-clean uppercase grotesk aligned along its baseline[, in {ink}]; razor-sharp vector edges, every letter readable, zero drop shadow, zero decorative flourishes.",
+      "description": "TYPOGRAPHY: an editorial lockup of one monumental initial and a small line. Proportions: a giant upright Didone initial about five times the height of the other letters, which are small grotesque capitals. Stroke: hairlines against heavy stems in the initial, medium and even in the rest. Terminals: unbracketed hairline serifs on the initial, flat cuts on the rest. Spacing: the small letters evenly and tightly tracked, starting right beside the initial. Baseline: shared: the small line sits on the initial's own baseline. Texture: none: razor-sharp vector edges. Colour: one flat colour for both[, in {ink}]. Never: drop shadows, decorative flourishes, a second giant letter, an initial that reads apart from its word. Every letter of the title stays spelled as given and readable.",
       "when": "A one-word title with a strong first letter; fashion, pop, a confident single.",
       "colours": [
         "#EFEBE3"
@@ -10730,7 +10730,7 @@
         "en": "Serif and grotesk clash",
         "ru": "Антиква против гротеска"
       },
-      "description": "TYPOGRAPHY: a deliberate clash of two faces within the title: words alternating between a refined high-contrast italic serif and a heavy condensed grotesk, set tight in mixed sizes on one shared baseline, flat ink with crisp vector edges[, in {ink}]; the contrast reads as intentional, every letter legible at thumbnail size, with no outlines, shadows or extra words.",
+      "description": "TYPOGRAPHY: a deliberate clash of two faces inside one title. Proportions: words alternate between a refined italic serif and a heavy condensed grotesque, in mixed sizes. Stroke: high thick-and-thin contrast in one, uniform black weight in the other. Terminals: sharp fine serifs against flat blunt cuts. Spacing: tight, the two faces almost touching. Baseline: one shared baseline for all words. Texture: none: flat ink with crisp vector edges. Colour: one flat colour[, in {ink}] for both faces. Never: a third face, outlines, shadows, faces mixed inside one word. Every letter of the title stays spelled as given and readable.",
       "when": "Titles of two or more words with tension in them; art pop and indie.",
       "colours": [
         "#EFEBE3"

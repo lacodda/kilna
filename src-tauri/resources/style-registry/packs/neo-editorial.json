@@ -1,6 +1,6 @@
 {
   "id": "neo-editorial",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "brutalist-condensed",
@@ -10,7 +10,7 @@
         "ru": "Бруталистский узкий"
       },
       "family": "neo-editorial",
-      "description": "TYPOGRAPHY: very tall ultra-condensed heavy grotesk capitals packed edge to edge with almost no gap between letters, cut like raw poured concrete[, in {ink}], flat blunt terminals, rough chipped edges and a dead-straight baseline; the letters stay legible at thumbnail size, with no extra words or ornaments.",
+      "description": "TYPOGRAPHY: very tall concrete-like capitals packed wall to wall. Proportions: ultra-condensed, at least four times as tall as they are wide. Stroke: heavy and uniform, counters reduced to slits. Terminals: flat and blunt. Spacing: almost none, a hair of ground between the letters. Baseline: dead straight, all letters of one height. Texture: rough chipped edges and small pits, like raw poured concrete. Colour: one flat colour[, in {ink}]. Never: ornament, serifs, slant, wide letters, soft rounded corners. Every letter of the title stays spelled as given and readable.",
       "when": "For harsh industrial, techno or hardcore covers that need a raw, monumental title block.",
       "colours": [
         "#D9D6CF"
@@ -39,7 +39,7 @@
         "ru": "Острый курсив с засечками"
       },
       "family": "neo-editorial",
-      "description": "TYPOGRAPHY: high-contrast italic serif lettering in mixed case with razor-thin hairlines and blade-sharp wedge serifs, fashion editorial elegance[, in {ink}], with slightly loose tracking and a gentle slant; fine crisp edges, the letters stay legible at thumbnail size, with no extra words or flourishes.",
+      "description": "TYPOGRAPHY: a high-contrast fashion italic. Proportions: mixed case, moderately wide with generous round bowls. Stroke: razor-thin hairlines against full curved stems. Terminals: blade-sharp wedge serifs. Spacing: slightly loose, light between the letters. Baseline: level with a gentle even slant. Texture: none: fine crisp edges. Colour: one dark or one pale tone[, in {ink}]. Never: flourishes, heavy uniform weight, rough print, upright capitals. Every letter of the title stays spelled as given and readable.",
       "when": "If the cover is a fashion-magazine style portrait, a pop or art-pop single or any sleek elegant release.",
       "colours": [
         "#F2EEE8"
@@ -68,7 +68,7 @@
         "ru": "Надпись на корешке"
       },
       "family": "neo-editorial",
-      "description": "TYPOGRAPHY: small widely tracked uppercase grotesk letters running vertically along one edge like a book spine or vinyl sleeve edge, rotated ninety degrees and read from top to bottom, printed in flat ink[, in {ink}] with a fine hairline rule beside them; the letters stay legible at thumbnail size, with no extra words or numbers.",
+      "description": "TYPOGRAPHY: a small label running down the edge like the spine of a record sleeve. Proportions: small condensed grotesque capitals. Stroke: medium and uniform. Terminals: cut flat, no serifs. Spacing: widely and evenly tracked. Baseline: vertical along one edge, the whole line turned ninety degrees and read from top to bottom. Texture: flat ink, a fine hairline rule beside the line. Colour: one quiet ink[, in {ink}]. Never: catalogue numbers, stacked upright letters, a large size, a horizontal repeat of the title. Every letter of the title stays spelled as given and readable.",
       "when": "When the cover should feel like a minimalist record sleeve or book spine with a quiet, archival title.",
       "colours": [
         "#E8E1D2"

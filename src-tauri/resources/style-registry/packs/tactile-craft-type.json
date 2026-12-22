@@ -1,6 +1,6 @@
 {
   "id": "tactile-craft-type",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "embossed-foil-press",
@@ -10,7 +10,7 @@
         "ru": "Тиснение фольгой"
       },
       "family": "tactile-craft-type",
-      "description": "TYPOGRAPHY: hot-foil stamped lettering in bold upright serif capitals with generous tracking, pressed into thick card as a blind-embossed relief with crisp bevelled edges and a metallic foil sheen[, in {ink}]; fine fibre texture shows around the impression, and the letters stay legible at thumbnail size, with no extra words, no marks and no ornaments.",
+      "description": "TYPOGRAPHY: hot-foil lettering stamped into thick card. Proportions: upright serif capitals, broad and formal. Stroke: bold with moderate contrast. Terminals: crisp bracketed serifs. Spacing: generous and even. Baseline: level, pressed to one depth along the line. Texture: a blind-embossed relief with bevelled edges, fine card fibre around the impression. Colour: metallic foil with one soft sheen[, in {ink}] on plain matte card. Never: ornaments, marks, a glossy card, wrinkled foil, thin hairlines that would not press. Every letter of the title stays spelled as given and readable.",
       "when": "For a refined, premium cover of a ballad or an acoustic album that should feel like a luxury printed object.",
       "colours": [
         "#E8E0D0"
@@ -38,7 +38,7 @@
         "ru": "Лента-этикетка с тиснением"
       },
       "family": "tactile-craft-type",
-      "description": "TYPOGRAPHY: raised white characters punched into a glossy strip of plastic label-maker tape, blocky rounded capitals with even spacing and a slightly crooked baseline, the title broken across short tape pieces[, in {ink}]; tiny dents and glare show along the tape, and the letters stay readable at thumbnail size, with no extra words or symbols.",
+      "description": "TYPOGRAPHY: a title punched on a plastic label-maker. Proportions: blocky rounded capitals, small and all alike. Stroke: medium and uniform, raised from the tape. Terminals: soft and rounded. Spacing: even and mechanical, a fixed step between letters. Baseline: slightly crooked, the title broken across short pieces of tape. Texture: stress-whitened raised letters, tiny dents, a line of glare along the glossy strip. Colour: white letters[, in {ink}] on one solid tape colour. Never: symbols, printed flat letters, metal, several tape colours at once. Every letter of the title stays spelled as given and readable.",
       "when": "If the song is quirky, DIY or lo-fi and the cover should look like a home-labelled object.",
       "colours": [
         "#C9CED6"
@@ -67,7 +67,7 @@
         "ru": "Буквы из малярного скотча"
       },
       "family": "tactile-craft-type",
-      "description": "TYPOGRAPHY: hand-built block capitals assembled from torn strips of crinkled beige masking tape stuck on the surface, ragged fibrous ends, irregular stroke widths and slightly tilted letters of uneven size[, in {ink}]; creases catch the light and small gaps show between strips, while the letters stay legible at thumbnail size, with no extra words.",
+      "description": "TYPOGRAPHY: capitals built from strips of torn masking tape. Proportions: large, crude block letters of uneven size. Stroke: one strip wide, varying as the tape was torn. Terminals: ragged and fibrous. Spacing: irregular, strips crossing where strokes meet. Baseline: roughly level, each letter tilted its own way. Texture: crinkled paper tape with creases catching the light and small gaps between strips. Colour: beige tape[, in {ink}] on a plain darker surface. Never: clean cuts, curves drawn smoothly, glossy tape, letters written on the tape. Every letter of the title stays spelled as given and readable.",
       "when": "When the track is raw, handmade or underground and the cover wants a makeshift look.",
       "colours": [
         "#3A3A3E"
@@ -95,7 +95,7 @@
         "ru": "Трафарет на ящике"
       },
       "family": "tactile-craft-type",
-      "description": "TYPOGRAPHY: utilitarian industrial stencil lettering set in bold condensed grotesk with crisp spray-bridge cutouts inside closed counters, slight overspray mist halo around sharp ink edges and minor paint density variations across characters[, in {ink}]; keep letterforms legible and unbent without 3D bevels or glossy shadows.",
+      "description": "TYPOGRAPHY: lettering sprayed on a shipping crate through a metal stencil. Proportions: bold condensed capitals, tall and plain. Stroke: heavy and uniform with narrow bridges in the closed counters. Terminals: sharp and square. Spacing: even, a stencil plate to a letter. Baseline: level, following the board. Texture: a slight overspray halo around sharp edges, small variations of paint density, the grain of the board showing through. Colour: one matte paint[, in {ink}]. Never: 3D bevels, glossy shadows, freight codes, arrows, bent letters. Every letter of the title stays spelled as given and readable.",
       "when": "For an industrial, gritty or cargo-themed cover where the title should look sprayed on a shipping crate.",
       "colours": [
         "#C8A877"
@@ -123,7 +123,7 @@
         "ru": "Стёртая машинописная лента"
       },
       "family": "tactile-craft-type",
-      "description": "TYPOGRAPHY: typewriter lettering struck through a worn ribbon in slab-serif capitals, uneven ink density from letter to letter, slight vertical misalignment, filled counters and faint ghost impressions[, in {ink}]; tiny paper dents and ink specks surround each key strike, and the letters stay readable at thumbnail size, with no extra words or corrections.",
+      "description": "TYPOGRAPHY: typing through a worn ribbon. Proportions: slab-serif typewriter capitals, one width for every letter. Stroke: medium, heavier and lighter from letter to letter. Terminals: short blunt slabs, filled in with ink. Spacing: one fixed step. Baseline: nearly level, letters struck a hair high or low. Texture: uneven ink density, faint ghost impressions, tiny dents in the paper and ink specks. Colour: faded ribbon ink[, in {ink}] on plain paper. Never: corrections, struck-out letters, clean digital type, smears across the word. Every letter of the title stays spelled as given and readable.",
       "when": "When the song tells a story, a letter or a memory and the cover should feel typed on old paper.",
       "colours": [
         "#EDE6D3"
@@ -153,7 +153,7 @@
         "ru": "Резной воск"
       },
       "family": "tactile-craft-type",
-      "description": "TYPOGRAPHY: letters carved into a slab of pale wax or soft stone, wide simple capitals with smooth rounded cuts, softly bevelled walls and a warm translucent depth inside each groove[, in {ink}]; light scatters gently under the surface, tool marks stay faint, and the letters stay legible at thumbnail size, with no extra words and no cracks across the title.",
+      "description": "TYPOGRAPHY: letters carved into a slab of pale wax or soft stone. Proportions: wide, simple capitals of classical build. Stroke: medium and even, cut to one depth. Terminals: smooth rounded cuts with softly bevelled walls. Spacing: generous, enough slab between the letters to hold. Baseline: level and calm. Texture: light scattering under the surface, faint tool marks, a warm translucent depth in each groove. Colour: the slab's own pale tone, deeper in the cuts[, in {ink}]. Never: cracks across the title, sharp chisel edges, painted fills, polished shine. Every letter of the title stays spelled as given and readable.",
       "when": "For a calm, ancient or meditative track whose cover should look carved by hand and softly lit.",
       "colours": [
         "#C9A66B"
@@ -181,7 +181,7 @@
         "ru": "Гнутый неон"
       },
       "family": "tactile-craft-type",
-      "description": "TYPOGRAPHY: lowercase cursive title bent by hand from a single continuous glass neon tube, one unbroken line with looped joins, small mounting clips and dark cable ends visible behind the glass[, in {ink}]; the tube glows with a soft halo and a bright core, and the letters stay legible at thumbnail size, with no extra words or arrows.",
+      "description": "TYPOGRAPHY: a cursive title bent by hand from one glass neon tube. Proportions: lower-case script with looped joins and an easy width. Stroke: a single tube thickness, one unbroken line. Terminals: the tube turning back on itself in a small loop. Spacing: joined and even. Baseline: level with the slight irregularity of handwork. Texture: glass with a bright core and a soft halo, small mounting clips and dark cable ends behind it. Colour: one colour of light[, in {ink}]. Never: arrows, capitals, separate letters, sharp corners, a sign frame. Every letter of the title stays spelled as given and readable.",
       "when": "If the song is a late-night, romantic or retro city track and the cover needs a glowing sign.",
       "colours": [
         "#0B0714"

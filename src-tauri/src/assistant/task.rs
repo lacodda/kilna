@@ -636,6 +636,14 @@ pub fn compose_for_style(
             hint.as_str()
         ));
     }
+    // Where the type has a standard, the answer is held to it: said after the
+    // question, since it is how the answer is laid out (v1.7).
+    if let Some(standard) = crate::style_standard::of(&brick.type_key) {
+        prompt.push_str(&format!(
+            "How a description of this type is written - this outweighs any length or layout asked for elsewhere:\n{}\n\n",
+            standard.told()
+        ));
+    }
     if let Some(steer) = brick
         .hint
         .as_deref()
@@ -2640,6 +2648,37 @@ mod tests {
             composed.method.is_some(),
             "the action ships a method and it is briefed"
         );
+    }
+
+    /// A type with a standard hands it to the model, part by part; a type
+    /// without one says nothing of it.
+    #[test]
+    fn describing_a_lettering_carries_the_standard_of_its_type() {
+        let (conn, profile_id) = fixtures::workspace();
+        let asked = |type_key: &str| {
+            let brick = crate::style_brick::create(
+                &conn,
+                &profile_id,
+                crate::style_brick::NewStyleBrick {
+                    type_key: type_key.into(),
+                    name: "Harbour capitals".into(),
+                    ..crate::style_brick::NewStyleBrick::default()
+                },
+            )
+            .unwrap();
+            compose_for_style(&conn, &brick.id, "describe-style")
+                .unwrap()
+                .0
+                .prompt
+        };
+        let lettering = asked("typography");
+        for part in crate::style_standard::of("typography").unwrap().parts {
+            assert!(
+                lettering.contains(&format!("`{}:`", part.label)),
+                "{lettering}"
+            );
+        }
+        assert!(!asked("character").contains("`Never:`"));
     }
 
     /// A prompt that claims pictures are attached when none are sends the

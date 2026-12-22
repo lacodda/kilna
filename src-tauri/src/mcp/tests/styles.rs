@@ -195,6 +195,53 @@ fn styles_are_proposed_with_their_contracts_and_kept_by_the_person() {
     assert_eq!(made.contract.needs, ["subject:person", "crop:min:waist"]);
 }
 
+/// A lettering proposed in a few words is delivered, and the agent is told
+/// which parts of the standard it left out; `workspace` gives the standard.
+#[test]
+fn a_style_below_the_standard_of_its_type_is_said_to_the_agent() {
+    let (conn, _) = workspace();
+    let answer = run_tool(
+        &conn,
+        &claude(),
+        "propose_style",
+        &args(json!({ "styles": [
+            { "type": "typography", "name": "Harbour capitals",
+              "description": "TYPOGRAPHY: bold capitals. Stroke: heavy and even throughout." },
+            { "type": "pose", "name": "Arms crossed", "description": "arms crossed" }
+        ]})),
+    )
+    .unwrap();
+    assert!(answer.contains("Proposed 2 styles"), "{answer}");
+    assert!(
+        answer.contains("Harbour capitals lacks `Proportions:`") && !answer.contains("`Stroke:`"),
+        "{answer}"
+    );
+    assert!(!answer.contains("Arms crossed"), "{answer}");
+
+    let types: Value = serde_json::from_str(
+        &run_tool(
+            &conn,
+            &claude(),
+            "workspace",
+            &args(json!({ "summary": false })),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let lettering = types["style_types"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["key"] == "typography")
+        .unwrap();
+    assert!(
+        lettering["standard"]
+            .as_str()
+            .is_some_and(|s| s.contains("`Never:`")),
+        "{lettering}"
+    );
+}
+
 /// A style named by its bricks is written by kilna, as the constructor
 /// writes it: the phrases in the order named, the song's fields closing
 /// the line - and a body beside the bricks is two answers, refused.

@@ -687,8 +687,8 @@
     },
     {
       "id": "neo-editorial",
-      "version": "1.1.0",
-      "digest": "17f536ba2b878136b9eb915ebf85b39ef9d8b78e14cebeb1ee7c517bc515d60a",
+      "version": "1.2.0",
+      "digest": "2cc03118ad7a0435ce8e09449188d17e88ca03f80feb3e98f109beda49899626",
       "title": {
         "en": "Neo-editorial",
         "ru": "Нео-эдиториал"
@@ -705,8 +705,8 @@
     },
     {
       "id": "kinetic-distorted",
-      "version": "1.1.0",
-      "digest": "ffaff18a36d8e66198839e205c5571fa67557639e50d3d8a6bd97c52e92552c9",
+      "version": "1.2.0",
+      "digest": "1c86f9049b7e3b19086b7889701e8297e28ac63a3a8a16e49fe488ac7728f7c3",
       "title": {
         "en": "Kinetic and distorted",
         "ru": "Кинетика и искажения"
@@ -723,8 +723,8 @@
     },
     {
       "id": "tactile-craft-type",
-      "version": "1.1.0",
-      "digest": "5fc3ac37f1ae190b6672d3ab1ebacdf857a04034c409917dde1429afa87740db",
+      "version": "1.2.0",
+      "digest": "a84cd154d51d915789e32a87cc57030d79dbe863e4c4cd69bad38547a2b487c3",
       "title": {
         "en": "Tactile craft lettering",
         "ru": "Осязаемые буквы"
@@ -741,8 +741,8 @@
     },
     {
       "id": "hud-tech-spec",
-      "version": "1.1.0",
-      "digest": "f013cd31ac32894609b07a899a96d01e1a3e51f25dbb3527896ed1d8d22eba88",
+      "version": "1.2.0",
+      "digest": "8e20552a6579f72252ee3fe4ced7e1b0b6f158be782ffe30cd87364824ff7bba",
       "title": {
         "en": "HUD and tech spec",
         "ru": "Интерфейс и техпаспорт"
@@ -759,8 +759,8 @@
     },
     {
       "id": "cyrillic-heritage",
-      "version": "1.1.0",
-      "digest": "d592a3f117310eaa0c606cd67f6dd8f8b7bc46cd966204c3773d773a77df7f5d",
+      "version": "1.2.0",
+      "digest": "84db80e8aa85b6c4284f23221133b48baf1c3c4cd99b97461b66a87f4db2bb4b",
       "title": {
         "en": "Cyrillic heritage",
         "ru": "Наследие кириллицы"
@@ -777,8 +777,8 @@
     },
     {
       "id": "editorial-experimental",
-      "version": "1.1.0",
-      "digest": "9d6a641cfb7c698f5d1af2ee6edb90316a3eef9ec57d61f62e1e3325b4aa6d33",
+      "version": "1.2.0",
+      "digest": "b779111fd6d31899d15a4be128cb238999fda0618cdfff5ee3339f156a91ec27",
       "title": {
         "en": "Experimental layouts",
         "ru": "Экспериментальная вёрстка"
@@ -795,8 +795,8 @@
     },
     {
       "id": "japanese-brush",
-      "version": "1.1.0",
-      "digest": "25e272e05b5f2fa6ae26e887aee7c9502af0247531fc3132d76063cecd31cac0",
+      "version": "1.2.0",
+      "digest": "eddf25d4906eb1fa4721be5110dcc6f2570596e35203ee4031c12aa06d40d678",
       "title": {
         "en": "Japanese brush",
         "ru": "Японская кисть"

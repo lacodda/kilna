@@ -1,6 +1,6 @@
 {
   "id": "editorial-experimental",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "bricks": [
     {
       "key": "orbital-circular-type",
@@ -10,7 +10,7 @@
         "ru": "Буквы по орбите"
       },
       "family": "editorial-experimental",
-      "description": "TYPOGRAPHY: light uppercase geometric sans letters in thin crisp strokes[, in {ink}], spaced at perfectly even intervals along a wide circular orbit with each baseline turned toward the centre, the ring slightly tilted into an ellipse; hairline sheen on the stems; the letters stay legible at thumbnail size, with no extra words or ornaments.",
+      "description": "TYPOGRAPHY: letters set out along a wide orbit. Proportions: light uppercase geometric sans, small against the size of the ring. Stroke: thin and crisp, one even line. Terminals: cut flat, no serifs. Spacing: very wide, perfectly equal steps along the circle. Baseline: a ring slightly tilted into an ellipse, every letter turned with its feet to the centre. Texture: smooth, a hairline sheen on the stems. Colour: one pale clean tone[, in {ink}]. Never: drawn orbit lines, planets, heavy weight, letters turned both ways, uneven gaps. Every letter of the title stays spelled as given and readable.",
       "when": "For space-themed, ambient or electronic songs whose cover needs a title circling the artwork like a planet's path.",
       "colours": [
         "#0B1020"
@@ -40,7 +40,7 @@
         "ru": "Контур и заливка внахлёст"
       },
       "family": "editorial-experimental",
-      "description": "TYPOGRAPHY: heavy wide uppercase grotesk set twice, one copy as a hollow outline in a thin even line and one as a solid fill[, in {ink}], the outline shifted a few pixels up and to the right so the two overlap; the stacked word stays readable at thumbnail size, with no extra words, no gradients and no shadows.",
+      "description": "TYPOGRAPHY: one word printed twice, hollow over solid. Proportions: heavy, wide grotesque capitals, both copies exactly the same size. Stroke: thick solid strokes in one copy, a thin even outline in the other. Terminals: flat and square. Spacing: tight and equal in both copies. Baseline: level, the outline shifted slightly up and to the right of the solid. Texture: none: flat ink with clean edges. Colour: a solid fill[, in {ink}] with a dark or pale outline crossing it. Never: gradients, shadows, blur, a third copy, copies far enough apart to read as two words. Every letter of the title stays spelled as given and readable.",
       "when": "If the song is bold, modern and graphic and the cover wants an editorial poster-style title.",
       "colours": [
         "#F1EBDD"
@@ -70,7 +70,7 @@
         "ru": "Зеркальное преломление"
       },
       "family": "editorial-experimental",
-      "description": "TYPOGRAPHY: clean medium-weight uppercase sans letters with a smooth polished finish[, in {ink}], each followed by a mirrored copy beneath the baseline that fades downward and is bent by soft horizontal refraction ripples like water or thick glass; the top row stays sharp and legible, with no extra words and no distortion of the upright letters.",
+      "description": "TYPOGRAPHY: clean capitals standing on their own reflection in water. Proportions: medium-width sans letters, tall enough to be mirrored whole. Stroke: medium and even. Terminals: flat and slightly softened. Spacing: a little open and even. Baseline: level, the baseline serving as the waterline. Texture: polished letters above, a copy below bent by soft horizontal ripples and fading downward. Colour: one clear tone[, in {ink}], cooler and dimmer in the reflection. Never: distortion of the upright letters, splashes, a reflection as bright as the title, waves crossing the baseline. Every letter of the title stays spelled as given and readable.",
       "when": "When a dreamy, watery or glassy song needs a title that seems to float above its own reflection.",
       "colours": [
         "#0A1A2B"
@@ -100,7 +100,7 @@
         "ru": "Светодиодная матрица"
       },
       "family": "editorial-experimental",
-      "description": "TYPOGRAPHY: blocky uppercase letters built from a regular grid of small round LED dots in a mechanical display panel, lit dots glowing[, in {ink}] with a soft halo while the unlit dots stay faint and dark, even spacing between characters; the title stays legible at thumbnail size, with no extra words, no scrolling marks and no pictures.",
+      "description": "TYPOGRAPHY: a title on an LED dot-matrix display panel. Proportions: blocky capitals about seven dots high and five wide. Stroke: one or two dots thick. Terminals: squared off by the grid. Spacing: exactly one column of dark dots between letters. Baseline: locked to the grid, all letters of one height. Texture: small round lit dots with a soft halo, unlit dots faintly visible around them. Colour: one glowing colour[, in {ink}] on a dark panel. Never: scrolling marks, pictures, smooth curves, dots of different sizes. Every letter of the title stays spelled as given and readable.",
       "when": "For synthwave, retro-tech or night-city songs where the title should glow like a station display board.",
       "colours": [
         "#0C0806"
@@ -131,7 +131,7 @@
         "ru": "Диагональная лента"
       },
       "family": "editorial-experimental",
-      "description": "TYPOGRAPHY: bold condensed uppercase letters printed on a flat matte ribbon band that crosses the picture on a steep diagonal, the letters[, in {ink}] centred along the band at even tracking and following its angle; fine stitched edges on the band; the title stays readable at thumbnail size, with no extra words.",
+      "description": "TYPOGRAPHY: a title printed on a flat band laid across the picture. Proportions: bold condensed capitals, about two thirds of the band in height. Stroke: heavy and uniform. Terminals: flat and square. Spacing: even, slightly open tracking. Baseline: centred along the band and following its steep diagonal. Texture: matte cloth or paper with fine stitched edges, no folds. Colour: light letters[, in {ink}] on one solid band colour, or dark on a light one. Never: ribbon curls, shine, letters leaving the band, repeated words, a second band. Every letter of the title stays spelled as given and readable.",
       "when": "If the cover wants a lively banner feel, with the title laid across the picture like a sash.",
       "colours": [
         "#EFE6D2"
@@ -161,7 +161,7 @@
         "ru": "Слово, разрезанное краем"
       },
       "family": "editorial-experimental",
-      "description": "TYPOGRAPHY: gigantic ultra-bold uppercase grotesk letters[, in {ink}] scaled so large that the word bleeds off one edge of the frame and is trimmed by it, tight negative tracking and flat edges; enough of every letter remains visible that the word stays readable and legible at thumbnail size, with no extra words and no outlines.",
+      "description": "TYPOGRAPHY: a word too large for its frame. Proportions: gigantic grotesque capitals, broad and simple. Stroke: ultra-bold and uniform. Terminals: cut flat and square, no serifs. Spacing: negative, letters overlapping their neighbours by a hair. Baseline: level, the word running off one edge and trimmed by it. Texture: none: flat with hard edges. Colour: one flat colour[, in {ink}]. Never: outlines, slant, letters cut so far that the word is lost, cropping at two sides, small letters. Every letter of the title stays spelled as given and readable.",
       "when": "For loud, confident songs where the title should feel too big for the cover and still be understood.",
       "colours": [
         "#F4F1EA"
