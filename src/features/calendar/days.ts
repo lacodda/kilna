@@ -46,7 +46,12 @@ export function chipOf(target: EventTarget | null): Chip {
 export function chipActions(
   t: TFunction,
   chip: Chip,
-  run: { editRelease: (id: string) => void; editPlan: (id: string) => void },
+  run: {
+    editRelease: (id: string) => void
+    editPlan: (id: string) => void
+    /** Silencing what the release lacks, one entry a gap (v0.268). */
+    quiet: (id: string) => RowAction[]
+  },
 ): RowAction[] {
   if (chip === null) return []
   if ('release' in chip) {
@@ -56,6 +61,7 @@ export function chipActions(
         label: t('calendar.editRelease'),
         onSelect: () => run.editRelease(chip.release),
       },
+      ...run.quiet(chip.release),
     ]
   }
   return [{ key: 'editPlan', label: t('workPlan.edit'), onSelect: () => run.editPlan(chip.plan) }]

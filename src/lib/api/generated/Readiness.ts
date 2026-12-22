@@ -19,6 +19,6 @@ export type Readiness = {
  */
 checks: Array<Check>, 
 /**
- * Every check is done.
+ * Every check is done, or is one nobody wants to be reminded of.
  */
 ready: boolean, };

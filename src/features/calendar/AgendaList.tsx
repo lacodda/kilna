@@ -17,6 +17,7 @@ import { landingHint } from '@/features/calendar/LandingLines'
 import { PlannedLine, ReleaseLine } from '@/features/calendar/ReleaseLine'
 import type { DropTarget } from '@/features/calendar/useCalendarDrag'
 import { useLandingVerdict } from '@/features/calendar/useLandingVerdict'
+import { useQuietChip } from '@/features/calendar/useQuietChip'
 import { cn } from '@/lib/utils'
 import { useKeptScroll } from '@/lib/trail'
 
@@ -73,6 +74,7 @@ export function AgendaList({
   const { t } = useTranslation()
   // Its place is kept on the entry of the history (v0.194).
   const now = today()
+  const quietOf = useQuietChip(slots)
   const kept = useKeptScroll('calendar.agenda', {
     // A month come to is read from today, when it holds today (v0.236): it
     // opened on the 1st, and on the 19th everything still ahead was two
@@ -100,7 +102,11 @@ export function AgendaList({
   const [menuChip, setMenuChip] = useState<Chip>(null)
   const actionsFor = (date: string, span: TimeOff | null) => [
     // The agenda draws no planned slots, so a chip here is a release.
-    ...chipActions(t, menuChip, { editRelease: onEditRelease, editPlan: () => {} }),
+    ...chipActions(t, menuChip, {
+      editRelease: onEditRelease,
+      editPlan: () => {},
+      quiet: quietOf,
+    }),
     ...dayActions(t, span, {
       add: () => onAddOn(date),
       timeOff: () => onTimeOff(date, span),

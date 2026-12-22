@@ -4,4 +4,9 @@ import type { Need } from "./Need";
 /**
  * One thing a release cannot go out without, and whether it is there.
  */
-export type Check = { need: Need, done: boolean, };
+export type Check = { need: Need, done: boolean, 
+/**
+ * The work's kind says not to remind of it (v0.268, ADR 0162): listed
+ * where the checklist is read, and chased nowhere.
+ */
+quiet?: boolean, };

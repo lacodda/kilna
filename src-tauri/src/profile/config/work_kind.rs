@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 
 use crate::error::Reason;
+use crate::readiness::Need;
 
 use super::*;
 
@@ -152,6 +153,13 @@ pub struct WorkKind {
     /// premiere (v0.100.1, ADR 0067). Absent is a whole work.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub excerpt: bool,
+    /// What a work of this kind is not to be reminded of (v0.268, ADR 0162),
+    /// whichever door it goes out through. The requirement stands - the
+    /// checklist of a release still lists it - and nothing chases it: no
+    /// mark, no line in the history, no notice outside the window. Absent is
+    /// every reminder.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub quiet: Vec<Need>,
 }
 
 impl WorkKind {
@@ -178,6 +186,7 @@ impl WorkKind {
             lab: None,
             conception: None,
             excerpt: false,
+            quiet: Vec::new(),
         }
     }
 

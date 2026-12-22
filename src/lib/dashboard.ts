@@ -1,6 +1,12 @@
 import type { Need, ProfileConfig, ScheduledRelease, ScoredWork } from '@/lib/api/types'
 import { identify, type Finding, type FindingKind } from '@/lib/findings'
-import { answeredOn, daysBetween, missing, type AnsweredOn } from '@/lib/readiness'
+import {
+  answeredOn,
+  daysBetween,
+  isQuiet as silenced,
+  missing,
+  type AnsweredOn,
+} from '@/lib/readiness'
 
 /**
  * What the first screen shows, worked out from the catalogue and the calendar.
@@ -61,6 +67,8 @@ export function summarise(
   works: readonly ScoredWork[],
   calendar: readonly ScheduledRelease[],
   today: string,
+  /** Whose kinds say what not to remind of (v0.268). */
+  config: Pick<ProfileConfig, 'work_kinds'>,
 ): Dashboard {
   const dated = calendar
     .filter((entry) => entry.scheduled_at !== null)
@@ -97,6 +105,7 @@ export function summarise(
 
   const unscored = works
     .filter((work) => work.total === null && work.released === 0)
+    .filter((work) => !silenced(config, work.kind, { kind: 'score' }))
     .sort((a, b) => a.title.localeCompare(b.title))
 
   // Every plan dated in the past, whether or not it could have gone out: the

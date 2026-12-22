@@ -167,6 +167,7 @@ A work kind may also say:
 | `folder` | string, optional | Where a work of this kind keeps its files on disk, under the media folder this machine names for the workspace (**Settings › Files**): `songs/{origin.title}`. See [A work's folder on disk](#a-works-folder-on-disk). Absent is no folder. Added in v0.93. |
 | `file` | string, optional | Which file in that folder a work of this kind is finished as - what a short is cut from, what a cutter made: `video/*.mp4`. See [A work's finished file](#a-works-finished-file). Absent is no rule: only a file chosen by hand. Added in v0.101. |
 | `excerpt` | boolean, optional | A work of this kind is a piece of what it is made from - Studio's short - rather than the whole of it. An excerpt never opens a song: a teaser out before the track leaves the track the [premiere](#what-a-release-goes-out-as). Absent is a whole work. Added in v0.100.1. |
+| `quiet` | object[], optional | What works of this kind are [not to be reminded of](/kilna/guides/planning-a-release/#not-being-reminded): items of the [checklist](#what-a-place-needs-before-it-goes-out), as `{"kind": "role", "key": "plot"}`, `{"kind": "score"}`, `{"kind": "cover"}` or `{"kind": "field", "key": "title"}`. The requirement stands; nothing chases it. Absent is every reminder. Added in v0.268. |
 
 The window's order of `work_kinds` is the order the **Make…** menu lists
 them in.
@@ -291,7 +292,7 @@ key and a label:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `requires` | string[] | Version roles a release of this kind cannot ship without. Drives the [ready marks](/kilna/guides/planning-a-release/#ready-marks) and the not-ready warning. |
+| `requires` | string[], optional | Version roles a release of this kind cannot ship without. Drives the [ready marks](/kilna/guides/planning-a-release/#ready-marks) and the not-ready warning. |
 | `icon` | string | Glyph the [calendar](/kilna/guides/planning-a-release/) draws this kind with, from the list below. |
 | `axis_weights` | object, optional | Axis weights that apply when a work is judged *for this kind* of release, keyed by axis key: `{ "hook": 4.0, "visual": 3.0 }`. An axis not named keeps the weight the axis itself declares. Absent means the axes' own weights — one tier for every kind. |
 | `cover_format` | string, optional | The shape of the picture a release of this kind goes out with, width to height: `"16:9"` for a video platform's preview, `"9:16"` for a vertical short, `"1:1"` for a streaming cover. The place decides the shape, so a work that goes out in two places needs two covers; the **Cover** tab lists the shapes of a work's releases. Refused at save when it is not two whole numbers with a colon. |
@@ -315,10 +316,9 @@ A profile where no kind reweighs anything shows nothing there: every row would
 carry the number the total already gives.
 
 Every key in `requires` must name a role in `version_roles`. An empty or
-absent list asks for no version - which is how a profile written before this
-field existed loads. A workspace whose stored copy states nothing gains the
-shipped requirements at the next start; a list you narrowed yourself is left
-alone.
+absent list asks for no version. The two differ at the next start: a stored
+copy that leaves the key out gains the shipped requirements, and a list you
+narrowed yourself, down to an empty one, is left alone.
 
 ### What a place needs before it goes out
 

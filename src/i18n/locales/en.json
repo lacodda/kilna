@@ -3935,7 +3935,8 @@
       "skills": "Skills",
       "about": "About kilna",
       "shorts": "Shorts",
-      "files": "Files"
+      "files": "Files",
+      "reminders": "Reminders"
     },
     "hint": {
       "general": "How the window looks and speaks.",
@@ -3949,7 +3950,8 @@
       "skills": "Buttons and methods: what the assistant and agents are asked to do.",
       "about": "The version, updates, and what to send when something breaks.",
       "shorts": "What a short looks like: the blocks of its frame and its variants.",
-      "files": "The media folder, how files come into a work, and what they are called there."
+      "files": "The media folder, how files come into a work, and what they are called there.",
+      "reminders": "What not to remind you of, by kind of work."
     },
     "groups": {
       "app": "Application",
@@ -6931,6 +6933,18 @@
     "cover": "Cover",
     "done": "there",
     "missing": "missing"
+  },
+  "quiet": {
+    "title": "What not to remind of",
+    "help": "Tick what a kind of work can go without a word about. A silenced item stays on the release's checklist, but gets no mark on the calendar, no place on the dashboard, no line in the history and no notification. The same is offered by the crossed-out bell on a warning. What a release must have at all is ticked in Profile, under the kind's release kinds.",
+    "nothing": "No kind of work asks for anything before it goes out, so there is nothing to silence.",
+    "askedBy": "Asked for by: {{doors}}",
+    "button": "Do not remind me of this",
+    "about": "Do not remind me · {{kind}}",
+    "ofNeed": "Do not remind: {{need}} · {{kind}}",
+    "silenced": "You are not reminded of this: Settings, Reminders",
+    "off": "No more reminders of “{{need}}” · {{kind}}",
+    "on": "Reminders of “{{need}}” are back · {{kind}}"
   },
   "shelves": {
     "title": "Shelves",

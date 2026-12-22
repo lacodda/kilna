@@ -380,6 +380,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::types::read_profile_document,
             commands::types::check_profile_config,
             commands::workspace::update_profile_config,
+            commands::workspace::set_quiet,
             commands::workspace::shipped_offers,
             commands::workspace::shipped_standing,
             commands::workspace::preview_skill,

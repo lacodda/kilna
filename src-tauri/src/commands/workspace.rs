@@ -22,6 +22,17 @@ pub fn update_profile_config(
     actions::profile::update_config(&state.conn(), &id, &config)
 }
 
+/// Whether works of a kind are reminded of a need (v0.268).
+#[tauri::command]
+pub fn set_quiet(
+    state: State<'_, AppState>,
+    kind: String,
+    need: crate::readiness::Need,
+    quiet: bool,
+) -> Result<Profile> {
+    actions::profile::set_quiet(&state.conn(), &kind, &need, quiet)
+}
+
 /// The versions kilna ships waiting beside the owner's entries of a profile
 /// (ADR 0087): what Settings offers to be kept or taken.
 #[tauri::command]

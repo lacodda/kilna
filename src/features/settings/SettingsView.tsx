@@ -18,6 +18,7 @@ import { PluginsSection } from '@/features/settings/PluginsSection'
 import { ProfileDraftBar } from '@/features/settings/ProfileDraftBar'
 import { SkillsSection } from '@/features/settings/SkillsSection'
 import { ProfileSection } from '@/features/settings/ProfileSection'
+import { RemindersSection } from '@/features/settings/RemindersSection'
 import { ShortsSection } from '@/features/settings/ShortsSection'
 import { SpacesSection } from '@/features/settings/SpacesSection'
 import { useProfileDraft } from '@/features/settings/useProfileDraft'
@@ -43,6 +44,7 @@ export const SECTIONS = [
   'skills',
   'shorts',
   'files',
+  'reminders',
   'plugins',
   'data',
 ] as const
@@ -56,7 +58,10 @@ export type Section = (typeof SECTIONS)[number]
  */
 const GROUPS: { key: 'app' | 'space'; sections: readonly Section[] }[] = [
   { key: 'app', sections: ['general', 'card', 'assistant', 'agents', 'spaces', 'about'] },
-  { key: 'space', sections: ['profile', 'skills', 'shorts', 'files', 'plugins', 'data'] },
+  {
+    key: 'space',
+    sections: ['profile', 'skills', 'shorts', 'files', 'reminders', 'plugins', 'data'],
+  },
 ]
 
 const DEFAULT_SECTION: Section = 'general'
@@ -81,6 +86,8 @@ function Body({ section }: { section: Section }) {
       return <SkillsSection />
     case 'shorts':
       return <ShortsSection />
+    case 'reminders':
+      return <RemindersSection />
     case 'files':
       return <FilesSection />
     case 'assistant':

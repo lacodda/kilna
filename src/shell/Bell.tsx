@@ -15,7 +15,8 @@ import { useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { RowButton } from '@/components/ui/list-row'
 import { NotificationBell } from '@/components/ui/notification-bell'
-import { sentence } from '@/features/journal/JournalFeed'
+import { lackingOf, sentence } from '@/features/journal/JournalFeed'
+import { QuietMenu } from '@/components/QuietMenu'
 import { cn } from '@/lib/utils'
 
 /** How many entries the bell shows before sending you to the whole history. */
@@ -215,6 +216,7 @@ function RecentLine({ entry }: { entry: JournalEntry }) {
   const { t } = useTranslation()
   const profile = useProfile()
   const needsALook = entry.level === 'warn' && entry.read_at === null
+  const lacking = lackingOf(entry)
   return (
     <li className="flex items-baseline gap-2.5 border-b border-line py-2 last:border-b-0">
       <span
@@ -230,6 +232,12 @@ function RecentLine({ entry }: { entry: JournalEntry }) {
       <time dateTime={entry.created_at} className="shrink-0 text-xs tabular-nums text-faint">
         {formatMoment(entry.created_at)}
       </time>
+      {/* The way to hear no more of it, on the line that said it (v0.268). */}
+      {lacking !== null && (
+        <span className="shrink-0 self-start">
+          <QuietMenu {...lacking} />
+        </span>
+      )}
     </li>
   )
 }

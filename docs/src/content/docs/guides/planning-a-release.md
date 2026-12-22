@@ -403,6 +403,27 @@ window is not in front, whose click opens the work. Once, like the first
 warning; a window left open overnight, or waiting behind the tray, notices it
 when the day turns.
 
+### Not being reminded
+
+Some gaps you know about and do not want to hear of again. **Do not remind me
+of this** - the crossed-out bell - stands on the warning itself (v0.268): on
+the checklist in the release dialog and on the overview, on a dashboard row,
+on a line under the bell; on the calendar it is in the menu a right click on a
+chip opens. It asks which gap, and the answer holds for **every work of that
+kind**: silence the concept on one video and no video asks for it.
+
+A silenced item is still on the checklist, in grey, while the list is shown.
+It gives no mark on the calendar, no row on the dashboard, no line in the
+history and no notification, and publishing does not stop to ask about it. A
+warning already under the bell that spoke only of it is marked seen. Silence
+the **score** of a kind and the dashboard stops listing its works to score,
+and scores to renew, too.
+
+**Settings → Reminders** lists everything each kind of work is asked for, with
+a tick on what is silenced; take the tick off to be reminded again. This is
+the space's own, kept in its profile. To say that a place does not need the
+thing at all, untick it in **Settings → Profile** instead.
+
 ## Moving a release
 
 **Pick a chip up anywhere on it** and carry it to another day. The chip itself

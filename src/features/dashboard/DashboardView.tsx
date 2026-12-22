@@ -152,7 +152,7 @@ function Summary({
   // no channel through one.
   const apart = channels.data?.some((one) => one.apart.length > 0) === true
   const plugins = useQuery({ ...queries.plugins(), enabled: apart })
-  const summary = summarise(works, slots, day)
+  const summary = summarise(works, slots, day, profile.config)
   const standing = visible(
     [
       ...findings(works, slots, profile.config, day),

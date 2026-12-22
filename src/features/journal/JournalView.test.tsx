@@ -4,6 +4,8 @@ import type { JournalEntry } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
+import { sentence } from '@/features/journal/JournalFeed'
+import i18n from '@/i18n'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -61,6 +63,23 @@ describe('the history', () => {
     expect(within(line).getByText(`${en.journal.kind.release} · 2 times`)).toBeInTheDocument()
     // The dot names itself to a reader who cannot see it.
     expect(within(line).getByText(en.journal.unreadOnly)).toHaveClass('sr-only')
+  })
+
+  it('leaves a silenced gap out of a waiting line, and keeps it in a seen one (v0.268)', () => {
+    const config = structuredClone(studio().profile.config)
+    config.work_kinds.find((kind) => kind.key === 'video')!.quiet = [{ kind: 'cover' }]
+    const params = {
+      ...warning.params,
+      needs: [{ kind: 'cover' }, { kind: 'score' }],
+      kind: 'video',
+      door: 'youtube',
+    }
+    const waiting = sentence({ ...warning, params }, i18n.t, config)
+    expect(waiting).toContain(en.calendar.missingScore)
+    expect(waiting).not.toContain(en.calendar.missingCover)
+
+    const seen = sentence({ ...warning, params, read_at: NOW }, i18n.t, config)
+    expect(seen).toContain(en.calendar.missingCover)
   })
 
   it('marks everything seen', async () => {

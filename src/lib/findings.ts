@@ -11,7 +11,7 @@ import type {
 import { formatDay, formatMonth } from '@/lib/format'
 import { goalChoices, goalKey } from '@/lib/rhythm'
 import { addDays, daysInMonth, monthOf, shiftMonth } from '@/lib/month'
-import { daysBetween } from '@/lib/readiness'
+import { daysBetween, isQuiet } from '@/lib/readiness'
 
 /**
  * What the workspace notices about itself.
@@ -154,20 +154,26 @@ export function findings(
     if (!isOpen(work)) continue
     if (!judged.has(work.kind)) continue
 
+    // Neither the score a work lacks nor the one it has outgrown is chased
+    // for a kind not to be reminded of its score (v0.268).
+    const quiet = isQuiet(config, work.kind, { kind: 'score' })
+
     if (work.total === null) {
-      found.push({
-        kind: 'unscored',
-        workId: work.work_id,
-        title: work.title,
-        complaint: 'unscored',
-        action: offer('score'),
-      })
+      if (!quiet) {
+        found.push({
+          kind: 'unscored',
+          workId: work.work_id,
+          title: work.title,
+          complaint: 'unscored',
+          action: offer('score'),
+        })
+      }
       // An unscored work cannot also have a stale score, and chasing it to
       // publish something nothing has judged would be the wrong advice.
       continue
     }
 
-    if (work.stale) {
+    if (work.stale && !quiet) {
       found.push({
         kind: 'stale-score',
         workId: work.work_id,

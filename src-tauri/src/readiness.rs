@@ -12,7 +12,7 @@
 use std::collections::{BTreeSet, HashMap};
 
 use rusqlite::{Connection, params};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use time::{Date, Duration, macros::format_description};
 
@@ -34,7 +34,7 @@ pub struct Readiness {
     /// go out without - in that order. What the kind does not ask for is not
     /// listed: a short that needs no outline is not a short missing one.
     pub checks: Vec<Check>,
-    /// Every check is done.
+    /// Every check is done, or is one nobody wants to be reminded of.
     pub ready: bool,
 }
 
@@ -43,12 +43,17 @@ pub struct Readiness {
 pub struct Check {
     pub need: Need,
     pub done: bool,
+    /// The work's kind says not to remind of it (v0.268, ADR 0162): listed
+    /// where the checklist is read, and chased nowhere.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub quiet: bool,
 }
 
 /// What a check asks for. Each names the place it is answered: a role on
 /// the versions, the score on the score, the cover on its tab, a field on
 /// the release.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Need {
     /// A version of this role. The key may name a role the profile has since
@@ -99,6 +104,7 @@ pub fn assess(config: &ProfileConfig, work_kind: &str, kind: &str, facts: &Facts
         if named.insert(role.as_str()) {
             checks.push(Check {
                 need: Need::Role { key: role.clone() },
+                quiet: false,
                 done: facts.roles.contains(role),
             });
         }
@@ -108,6 +114,7 @@ pub fn assess(config: &ProfileConfig, work_kind: &str, kind: &str, facts: &Facts
     if !vocabulary.axes.is_empty() {
         checks.push(Check {
             need: Need::Score,
+            quiet: false,
             done: facts.scored,
         });
     }
@@ -115,6 +122,7 @@ pub fn assess(config: &ProfileConfig, work_kind: &str, kind: &str, facts: &Facts
         if door.needs_cover() {
             checks.push(Check {
                 need: Need::Cover,
+                quiet: false,
                 done: facts.cover,
             });
         }
@@ -123,6 +131,7 @@ pub fn assess(config: &ProfileConfig, work_kind: &str, kind: &str, facts: &Facts
                 need: Need::Field {
                     key: field.key.clone(),
                 },
+                quiet: false,
                 done: if field.is_playlists() {
                     facts.listed
                 } else {
@@ -132,16 +141,19 @@ pub fn assess(config: &ProfileConfig, work_kind: &str, kind: &str, facts: &Facts
         }
     }
 
-    let ready = checks.iter().all(|check| check.done);
+    for check in &mut checks {
+        check.quiet = vocabulary.quiet.contains(&check.need);
+    }
+    let ready = checks.iter().all(|check| check.done || check.quiet);
     Readiness { checks, ready }
 }
 
 impl Readiness {
-    /// What is still missing, in the order it is asked for.
+    /// What is still missing and worth saying, in the order it is asked for.
     pub fn missing(&self) -> impl Iterator<Item = &Need> {
         self.checks
             .iter()
-            .filter(|check| !check.done)
+            .filter(|check| !check.done && !check.quiet)
             .map(|check| &check.need)
     }
 }
@@ -352,6 +364,24 @@ mod tests {
             !judge(&config, "clip", &["lyrics"], false).ready,
             "the roles it requires still count"
         );
+    }
+
+    /// A need the kind is not to be reminded of stays on the checklist and
+    /// holds nothing back; the same need of another door is quiet too, and a
+    /// need nobody silenced still blocks.
+    #[test]
+    fn a_silenced_need_is_listed_and_not_missing() {
+        let mut config = config();
+        config.work_kinds[0].quiet = vec![role("style")];
+
+        let judged = judge(&config, "clip", &["lyrics"], true);
+        assert!(listed(&judged).contains(&(role("style"), false)));
+        assert_eq!(judged.missing().count(), 0);
+        assert!(judged.ready);
+
+        let unscored = judge(&config, "clip", &["lyrics"], false);
+        assert_eq!(unscored.missing().collect::<Vec<_>>(), [&Need::Score]);
+        assert!(!unscored.ready);
     }
 
     /// A kind the profile does not know - a release created under an older

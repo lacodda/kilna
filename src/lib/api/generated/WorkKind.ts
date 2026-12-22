@@ -4,6 +4,7 @@ import type { Conception } from "./Conception";
 import type { Kind } from "./Kind";
 import type { Lab } from "./Lab";
 import type { Label } from "./Label";
+import type { Need } from "./Need";
 import type { ReleaseKind } from "./ReleaseKind";
 import type { SceneBlock } from "./SceneBlock";
 import type { Status } from "./Status";
@@ -164,4 +165,12 @@ conception?: Conception | null,
  * opens a song: a teaser out a day before the track leaves the track the
  * premiere (v0.100.1, ADR 0067). Absent is a whole work.
  */
-excerpt?: boolean, };
+excerpt?: boolean, 
+/**
+ * What a work of this kind is not to be reminded of (v0.268, ADR 0162),
+ * whichever door it goes out through. The requirement stands - the
+ * checklist of a release still lists it - and nothing chases it: no
+ * mark, no line in the history, no notice outside the window. Absent is
+ * every reminder.
+ */
+quiet?: Array<Need>, };

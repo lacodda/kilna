@@ -9,13 +9,21 @@ import {
   decide,
   isQuiet,
   subjectOf,
-  summarise,
+  summarise as summariseWith,
   tally,
 } from '@/lib/dashboard'
 import { findings, type Finding } from '@/lib/findings'
 import { studio } from '@/test/workspace'
 
 const TODAY = '2026-08-27'
+
+/** Read in a space that silences nothing, unless the test says otherwise. */
+const summarise = (
+  works: readonly ScoredWork[],
+  calendar: readonly ScheduledRelease[],
+  today: string,
+  config: Pick<ProfileConfig, 'work_kinds'> = studio().profile.config,
+) => summariseWith(works, calendar, today, config)
 
 function work(over: Partial<ScoredWork> = {}): ScoredWork {
   return {
@@ -219,6 +227,13 @@ describe('isQuiet', () => {
 
   it('is not quiet while one thing still needs something', () => {
     expect(isQuiet(summarise([work()], [], TODAY))).toBe(false)
+  })
+
+  it('does not list works to score of a kind not to be reminded of it (v0.268)', () => {
+    const config = structuredClone(studio().profile.config)
+    config.work_kinds.find((kind) => kind.key === 'song')!.quiet = [{ kind: 'score' }]
+    expect(summarise([work()], [], TODAY, config).unscored).toEqual([])
+    expect(findings([work()], [], config, TODAY).map((one) => one.kind)).not.toContain('unscored')
   })
 })
 

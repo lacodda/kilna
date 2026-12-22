@@ -7,6 +7,7 @@ import { stageAt } from '@/lib/stages'
 import { useCovers } from '@/lib/useCovers'
 import { sayNeed } from '@/lib/readiness'
 import { useProfile } from '@/lib/useProfile'
+import { QuietMenu } from '@/components/QuietMenu'
 import { StageDial } from '@/components/StageDial'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -91,11 +92,11 @@ export function DecisionRow({ decision, onSelect, onDismiss, dismissing = false 
           >
             {t(`dashboard.move.${decision.move}`)}
           </Button>
-          {/* Only a finding has one - a release leaves this list when it is
-              ready or moved, and there is nothing to put away. The place is
-              kept, so the moves of every row stand under one another. */}
-          {onDismiss === undefined ? (
-            <span aria-hidden className="w-6" />
+          {/* A finding is put away; a release leaves this list when it is
+              ready or moved, or when what it lacks is not to be spoken of
+              (v0.268). */}
+          {decision.kind === 'release' ? (
+            <QuietMenu gaps={decision.gaps} owner={decision.slot.release} />
           ) : (
             <Button
               variant="icon"

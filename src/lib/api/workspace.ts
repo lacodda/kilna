@@ -3,6 +3,7 @@ import type {
   DeletedEntry,
   EntryStanding,
   MethodEntity,
+  Need,
   OfferRef,
   Profile,
   ProfileConfig,
@@ -19,6 +20,9 @@ import type {
 export const getWorkspace = () => invoke<Workspace>('get_workspace')
 export const updateProfileConfig = (id: string, config: ProfileConfig) =>
   invoke<Profile>('update_profile_config', { id, config })
+/** Whether works of a kind are reminded of a need (v0.268). */
+export const setQuiet = (kind: string, need: Need, quiet: boolean) =>
+  invoke<Profile>('set_quiet', { kind, need, quiet })
 /** The versions kilna ships waiting beside the owner's entries (ADR 0087). */
 export const shippedOffers = (id: string) => invoke<ShippedOffer[]>('shipped_offers', { id })
 export const takeShipped = (id: string, offer: OfferRef) =>

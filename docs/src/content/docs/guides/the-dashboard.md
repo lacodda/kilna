@@ -70,6 +70,10 @@ the work still unfinished is the loudest thing kilna has to say.
 A gap further off than a week is not listed here. It is real, but it is not a
 decision yet, and a dashboard that lists everything eventually gets ignored.
 
+The crossed-out bell on a row takes a gap you do not want to hear of off this
+list, for every work of the kind: see
+[Not being reminded](/kilna/guides/planning-a-release/#not-being-reminded).
+
 ## Closest to release
 
 The nearest booked releases, when the next seven days hold none: what the week

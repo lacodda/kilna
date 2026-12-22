@@ -92,6 +92,31 @@ describe('the checklist of a release', () => {
     ])
   })
 
+  it('offers to silence a gap, and lists a silenced one without a warning (v0.268)', async () => {
+    workspaceWith({
+      checks: [
+        { need: { kind: 'cover' }, done: false },
+        { need: { kind: 'field', key: 'description' }, done: false, quiet: true },
+      ],
+      ready: false,
+    })
+    const { main } = await overviewOf(IDS.video)
+
+    const list = within(main).getByRole('list', { name: en.readiness.checklist })
+    expect(within(list).getByText('Description').closest('li')).toHaveAttribute(
+      'title',
+      en.quiet.silenced,
+    )
+    // The row counts what is chased: the cover alone.
+    expect(
+      within(main).getByText(en.calendar.notReadyCount.replace('{{count}}', '1')),
+    ).toBeInTheDocument()
+
+    fireEvent.click(within(main).getByRole('button', { name: en.quiet.button }))
+    const items = await screen.findAllByRole('menuitem')
+    expect(items.map((item) => item.textContent)).toEqual([en.readiness.cover])
+  })
+
   it('counts the gaps on its row and leaves naming them to the list (v0.199)', async () => {
     workspaceWith(UNREADY)
     const { main } = await overviewOf(IDS.video)

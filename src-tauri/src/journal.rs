@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::error::Result;
+use crate::readiness::Need;
 use crate::time::now;
 
 /// How loudly an entry asks to be noticed.
@@ -292,6 +293,41 @@ pub fn mark_read(conn: &Connection, profile_id: &str) -> Result<usize> {
         "UPDATE journal SET read_at = ?1 WHERE profile_id = ?2 AND read_at IS NULL",
         params![now(), profile_id],
     )?)
+}
+
+/// Mark seen the unread warnings that a release of `kind` is not ready and
+/// lacks nothing but `silenced` needs (v0.268). A line that names anything
+/// else, or was written before needs rode with it, stays as it is.
+pub fn settle_needs(
+    conn: &Connection,
+    profile_id: &str,
+    kind: &str,
+    silenced: &[Need],
+) -> Result<usize> {
+    let unread = query(
+        conn,
+        "SELECT id, action, params, level, entity, entity_id, occurrences, created_at, read_at
+           FROM journal
+          WHERE profile_id = ?1 AND read_at IS NULL
+            AND action IN ('release.notReady', 'release.notReadyTomorrow')",
+        params![profile_id],
+    )?;
+    let mut settled = 0;
+    for entry in unread {
+        let needs: Vec<Need> = entry
+            .params
+            .get("needs")
+            .and_then(|needs| serde_json::from_value(needs.clone()).ok())
+            .unwrap_or_default();
+        let ours = entry.params.get("kind").and_then(Value::as_str) == Some(kind);
+        if ours && !needs.is_empty() && needs.iter().all(|need| silenced.contains(need)) {
+            settled += conn.execute(
+                "UPDATE journal SET read_at = ?1 WHERE id = ?2",
+                params![now(), entry.id],
+            )?;
+        }
+    }
+    Ok(settled)
 }
 
 /// Days a read entry is kept before it is swept, unless the space says

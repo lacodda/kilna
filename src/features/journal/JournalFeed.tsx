@@ -7,7 +7,7 @@ import { ListRow } from '@/components/ui/list-row'
 import { cn } from '@/lib/utils'
 import { formatStamp } from '@/lib/format'
 import { journalLook, needsALook, type JournalTone } from '@/lib/journalLook'
-import { sayNeed } from '@/lib/readiness'
+import { isQuiet, sayNeed, type NeedOwner } from '@/lib/readiness'
 import { useProfile } from '@/lib/useProfile'
 import { wordedParams } from '@/lib/keysInWords'
 import type { Tab } from '@/features/work/tabs'
@@ -65,18 +65,33 @@ export function sentence(entry: JournalEntry, t: TFunction, config: ProfileConfi
   return gaps === null ? line : `${line} ${gaps}`
 }
 
-/** "Missing: lyrics, a cover" for a line that carries a release's gaps. */
-function gapsOf(entry: JournalEntry, t: TFunction, config: ProfileConfig): string | null {
+/**
+ * What a warning says a release lacked, and the release it is read against,
+ * or null for a line that carries none. What the backend wrote is the
+ * checklist's own `Need`, key for key; the work's kind and the door ride
+ * beside it, for the names of a role and a field.
+ */
+export function lackingOf(entry: JournalEntry): { gaps: Need[]; owner: NeedOwner } | null {
   const needs = entry.params.needs
   if (!Array.isArray(needs) || needs.length === 0) return null
-  // What the backend wrote is the checklist's own `Need`, key for key; the
-  // work's kind and the door ride beside it, for the names of a role and a
-  // field.
-  const owner = {
-    work_kind: String(entry.params.kind ?? ''),
-    kind: String(entry.params.door ?? ''),
+  return {
+    gaps: needs as unknown as Need[],
+    owner: { work_kind: String(entry.params.kind ?? ''), kind: String(entry.params.door ?? '') },
   }
-  const list = (needs as unknown as Need[]).map((need) => sayNeed(need, config, owner, t))
+}
+
+/** "Missing: lyrics, a cover" for a line that carries a release's gaps. */
+function gapsOf(entry: JournalEntry, t: TFunction, config: ProfileConfig): string | null {
+  const lacking = lackingOf(entry)
+  if (lacking === null) return null
+  // Unread, the line is still a reminder, and what was silenced since is not
+  // said (v0.268). Seen, it is history, and says what was missing then.
+  const gaps =
+    entry.read_at === null
+      ? lacking.gaps.filter((need) => !isQuiet(config, lacking.owner.work_kind, need))
+      : lacking.gaps
+  if (gaps.length === 0) return null
+  const list = gaps.map((need) => sayNeed(need, config, lacking.owner, t))
   return t('calendar.notReadyHint', { list: list.join(', ') })
 }
 

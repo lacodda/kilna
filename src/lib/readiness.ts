@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import type { Need, ProfileConfig, Readiness } from '@/lib/api/types'
+import type { Need, ProfileConfig, Readiness, ReleaseKind, WorkKind } from '@/lib/api/types'
 import { labelOf, vocabularyOf } from '@/lib/useProfile'
 
 // The same gap means something different a month out and two days out. The
@@ -33,19 +33,67 @@ function utcMidnight(date: string): number {
 }
 
 /**
- * What the release still needs, in the order its kind asks for it: the
+ * What the release still needs and is worth saying, in the order its kind asks for it: the
  * roles, the score, the cover, the fields (v0.97). Empty exactly when the
  * release is ready. The order is the backend's, so the first gap a chip
- * shows is the first gap every other screen shows.
+ * shows is the first gap every other screen shows. A need the work's kind
+ * is not to be reminded of (v0.268) is not among them: it stands on the
+ * checklist and is said nowhere else.
  */
 export function missing(readiness: Readiness): Need[] {
-  return readiness.checks.filter((check) => !check.done).map((check) => check.need)
+  return readiness.checks
+    .filter((check) => !check.done && check.quiet !== true)
+    .map((check) => check.need)
 }
 
 /** One need as one stable string: a React key, and part of a complaint a
  *  dismissal remembers. */
 export function needKey(need: Need): string {
   return need.kind === 'role' || need.kind === 'field' ? `${need.kind}:${need.key}` : need.kind
+}
+
+/** Whether works of a kind are not to be reminded of a need (v0.268). */
+export function isQuiet(
+  config: Pick<ProfileConfig, 'work_kinds'>,
+  workKind: string,
+  need: Need,
+): boolean {
+  const quiet = config.work_kinds.find((kind) => kind.key === workKind)?.quiet ?? []
+  return quiet.some((held) => needKey(held) === needKey(need))
+}
+
+/** One need of a kind of work, and the doors that ask for it. */
+export interface AskedNeed {
+  need: Need
+  doors: ReleaseKind[]
+}
+
+/**
+ * Everything a kind of work can be reminded of: what its doors ask for, in
+ * the order a checklist lists it - the roles, the score, the cover, the
+ * fields - each once however many doors ask. What was silenced and is asked
+ * for no more is listed too, so it can be taken off.
+ */
+export function needsOfKind(kind: WorkKind): AskedNeed[] {
+  const found = new Map<string, AskedNeed>()
+  const add = (need: Need, door?: ReleaseKind) => {
+    const held = found.get(needKey(need)) ?? { need, doors: [] }
+    if (door !== undefined) held.doors.push(door)
+    found.set(needKey(need), held)
+  }
+  const doors = kind.release_kinds ?? []
+  for (const door of doors) {
+    for (const key of door.requires ?? []) add({ kind: 'role', key }, door)
+  }
+  if ((kind.axes ?? []).length > 0) add({ kind: 'score' })
+  for (const door of doors) if (door.requires_cover === true) add({ kind: 'cover' }, door)
+  for (const door of doors) {
+    for (const field of door.fields ?? []) {
+      if (field.required === true) add({ kind: 'field', key: field.key }, door)
+    }
+  }
+  for (const need of kind.quiet ?? []) if (!found.has(needKey(need))) add(need)
+  return [...found.values()]
 }
 
 /** The release a need is read against: which kind of work it is, and which
