@@ -669,6 +669,12 @@ pub struct PackagedRelease {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub time_zone: Option<String>,
+    /// The work has its release already, booked so when this was proposed:
+    /// what is said here is written into it, and what is not stays (v1.22).
+    /// None plans a release.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub was: Option<crate::release::ReleaseSlot>,
     /// Field key to value, already checked against the release kind.
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub fields: Map<String, Value>,
@@ -681,6 +687,19 @@ pub struct PackagedRelease {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub unknown_playlists: Vec<String>,
+}
+
+impl PackagedRelease {
+    /// When the release goes out once this is kept: what is said, over what
+    /// it is booked for when the work has it already.
+    pub fn slot(&self) -> crate::release::ReleaseSlot {
+        let was = self.was.clone().unwrap_or_default();
+        crate::release::ReleaseSlot {
+            day: self.scheduled_at.clone().or(was.day),
+            time: self.scheduled_time.clone().or(was.time),
+            zone: self.time_zone.clone().or(was.zone),
+        }
+    }
 }
 
 /// What a package holds (ADR 0016): a whole work, or changes to one. Boxed

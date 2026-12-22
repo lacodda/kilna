@@ -163,6 +163,13 @@ function changeText(
       )
     case 'cover':
       return arrow(change.was?.name ?? none, change.becomes.name)
+    case 'source': {
+      const cuts = (change.cuts ?? []).map(stretch).join('; ')
+      return arrow(
+        change.was?.name ?? none,
+        cuts === '' ? change.becomes.name : `${change.becomes.name} (${cuts})`,
+      )
+    }
     case 'cut':
       return `${String(change.number)}. ${arrow(stretch(change.was), stretch(change.becomes))}`
     case 'cuts': {

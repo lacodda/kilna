@@ -19,9 +19,26 @@ pub(super) fn check_batch(on: &On<'_>, items: &[BatchedProposal]) -> Result<Vec<
     if overrides.nothing() || items.is_empty() {
         note(Err(Error::refused("proposal.nothingTaken")));
     }
+    // The works an item before gives their release: they take no second.
+    let mut planned = std::collections::BTreeSet::new();
     for (index, item) in items.iter().enumerate() {
         if !overrides.takes("item", index) {
             continue;
+        }
+        if let (Some(work_id), Proposal::Work(package)) = (&item.work_id, &*item.proposal)
+            && package.releases.iter().any(|release| release.was.is_none())
+            && !planned.insert(work_id.clone())
+        {
+            let title = item.work_title.clone().unwrap_or_default();
+            note(Err(Error::refused("proposal.inItem")
+                .param("item", index + 1)
+                .param("title", title.clone())
+                .param(
+                    "reason",
+                    Error::refused("release.onePerPublication")
+                        .param("title", title)
+                        .reason(),
+                )));
         }
         let on = item_chat(chat, item);
         let whole = Overrides::default();

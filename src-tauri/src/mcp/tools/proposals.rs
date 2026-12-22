@@ -2,28 +2,35 @@
 
 use serde_json::{Map, Value, json};
 
-use crate::assistant::apply::{self, DISMISSED, Sent};
+use crate::assistant::apply::{self, DISMISSED, Sent, WITHDRAWN};
 use crate::error::{Error, Result};
-use crate::mcp::call::{Call, Page, arg, compact, find_work};
+use crate::journal::{self, Record};
+use crate::mcp::call::{Call, Page, arg, compact, find_work, required};
 use crate::mcp::deliver::UNNAMED_CLIENT;
-use crate::mcp::schema::{Told, work_arg};
+use crate::mcp::schema::{Told, text_arg, work_arg};
 
 /// The states a proposal is in, as the tool names them.
-const STATES: [&str; 4] = ["waiting", "kept", "kept_in_part", "turned_down"];
+const STATES: [&str; 5] = [
+    "waiting",
+    "kept",
+    "kept_in_part",
+    "turned_down",
+    "withdrawn",
+];
 
 /// What a client is told of `proposals`.
 pub(super) fn proposals_told() -> Told {
     Told::new(
         "What became of your proposals (v0.184): each one you made in this space, newest \
          first, with its kind, the work it is on and whether it is waiting, kept, kept in \
-         part (with the items kept) or turned down. Read it before proposing again, so \
+         part (with the items kept), turned down, or withdrawn by you. Read it before proposing again, so \
          what the person turned down is not proposed a second time and what waits is not \
          proposed twice. `status` narrows the list; it is paged like the other long \
          readings.",
         json!({
             "status": {
                 "type": "string",
-                "enum": ["waiting", "kept", "kept_in_part", "turned_down"],
+                "enum": ["waiting", "kept", "kept_in_part", "turned_down", "withdrawn"],
                 "description": "Only the proposals in this state",
             },
             "work": work_arg(),
@@ -91,6 +98,77 @@ fn items_of(meta: &Map<String, Value>) -> Vec<Value> {
         .unwrap_or_default()
 }
 
+/// What became of a proposal, and when.
+fn state_of(sent: &Sent) -> (&'static str, Option<Value>) {
+    match (sent.meta.get("applied"), sent.meta.get(DISMISSED)) {
+        (Some(applied), _) => (
+            if applied.get("chosen").is_some_and(Value::is_array) {
+                "kept_in_part"
+            } else {
+                "kept"
+            },
+            applied.get("at").cloned(),
+        ),
+        (None, Some(when)) if sent.meta.contains_key(WITHDRAWN) => {
+            ("withdrawn", Some(when.clone()))
+        }
+        (None, Some(when)) => ("turned_down", Some(when.clone())),
+        (None, None) => ("waiting", None),
+    }
+}
+
+/// What a client is told of `withdraw_proposal`.
+pub(super) fn withdraw_proposal_told() -> Told {
+    Told::new(
+        "Take back a proposal of yours that still waits (v1.22): one made by mistake, or \
+         that a better one stands in for. It stops waiting at once - the person is not asked \
+         - and stays in its chat marked as withdrawn, with your reason. `proposal` is the \
+         `message` that `proposals` gives. Only your own, and only while nobody has answered \
+         it: what was kept is the person's now, and a batch goes back whole.",
+        json!({
+            "proposal": text_arg("The proposal, by the `message` that `proposals` gives"),
+            "reason": text_arg("Why, in a line the person reads on the card, optional"),
+        }),
+        &["proposal"],
+    )
+}
+
+/// `withdraw_proposal`: a proposal of the client's own stops waiting.
+pub(super) fn withdraw_proposal(call: &Call) -> Result<String> {
+    let Call {
+        conn,
+        session,
+        profile,
+        args,
+        ..
+    } = *call;
+    let named = required(args, "proposal")?.trim();
+    let client = session.client.as_deref().unwrap_or(UNNAMED_CLIENT);
+    let sent = apply::sent_by(conn, &profile.id, client)?
+        .into_iter()
+        .find(|sent| sent.message_id == named)
+        .ok_or_else(|| Error::refused("mcp.proposalNotYours").param("proposal", named))?;
+    let (status, _) = state_of(&sent);
+    if status != "waiting" {
+        return Err(Error::refused("mcp.proposalAnswered").param("status", status));
+    }
+    let reason = arg(args, "reason")
+        .map(str::trim)
+        .filter(|reason| !reason.is_empty());
+    let record = match (&sent.work_id, &sent.work_title) {
+        (Some(id), Some(title)) => Record::new("proposal.withdrawn")
+            .param("title", title.clone())
+            .about("work", id.clone()),
+        _ => Record::new("proposal.withdrawnFree"),
+    };
+    crate::db::unit::atomically(conn, |conn| {
+        apply::withdraw(conn, &sent.message_id, reason)?;
+        journal::record(conn, &profile.id, record.param("client", client));
+        Ok(())
+    })?;
+    Ok("Withdrawn: it waits for nobody any more, and stays in its chat to be read.".into())
+}
+
 /// One proposal as the agent reads it.
 fn entry(sent: &Sent) -> Value {
     let proposal = sent.meta.get("proposal");
@@ -105,18 +183,7 @@ fn entry(sent: &Sent) -> Value {
         .and_then(|a| a.get("chosen"))
         .and_then(Value::as_array)
         .cloned();
-    let (status, at) = match (applied, sent.meta.get(DISMISSED)) {
-        (Some(applied), _) => (
-            if kept.is_some() {
-                "kept_in_part"
-            } else {
-                "kept"
-            },
-            applied.get("at").cloned(),
-        ),
-        (None, Some(when)) => ("turned_down", Some(when.clone())),
-        (None, None) => ("waiting", None),
-    };
+    let (status, at) = state_of(sent);
 
     let mut out = Map::new();
     out.insert("message".into(), json!(sent.message_id));
@@ -132,6 +199,13 @@ fn entry(sent: &Sent) -> Value {
     out.insert("status".into(), json!(status));
     if let Some(at) = at {
         out.insert("answered".into(), at);
+    }
+    if let Some(reason) = sent
+        .meta
+        .get(WITHDRAWN)
+        .filter(|reason| reason.as_str() != Some(""))
+    {
+        out.insert("reason".into(), reason.clone());
     }
     if let Some(note) = sent.meta.get("note") {
         out.insert("note".into(), note.clone());

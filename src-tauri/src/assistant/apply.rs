@@ -322,6 +322,21 @@ pub fn dismiss(conn: &Connection, message_id: &str) -> Result<()> {
     Ok(())
 }
 
+/// Beside [`DISMISSED`] on a proposal its own proposer took back (v1.22):
+/// why, or nothing said. Nobody turned it down, and the card says so.
+pub const WITHDRAWN: &str = "withdrawn";
+
+/// Take a waiting proposal back, by the one who made it: it stops waiting,
+/// as one turned down does, and stays to be read.
+pub fn withdraw(conn: &Connection, message_id: &str, reason: Option<&str>) -> Result<()> {
+    dismiss(conn, message_id)?;
+    let mut meta = super::message(conn, message_id)?
+        .ok_or_else(|| Error::not_found("message", message_id))?
+        .meta;
+    meta.insert(WITHDRAWN.into(), json!(reason.unwrap_or_default()));
+    super::set_meta(conn, message_id, &meta)
+}
+
 /// A proposal turned down waits again (v1.9.2). Not an error when it was not
 /// turned down: the way back can be pressed twice.
 pub fn take_up_again(conn: &Connection, message_id: &str) -> Result<()> {
@@ -335,6 +350,7 @@ pub fn take_up_again(conn: &Connection, message_id: &str) -> Result<()> {
     let raw = raw.ok_or_else(|| Error::not_found("message", message_id))?;
     let mut meta: Map<String, Value> = serde_json::from_str(&raw).unwrap_or_default();
     if meta.remove(DISMISSED).is_some() {
+        meta.remove(WITHDRAWN);
         conn.execute(
             "UPDATE chat_message SET meta = ?2 WHERE id = ?1",
             params![message_id, serde_json::to_string(&meta)?],
@@ -564,18 +580,20 @@ pub fn render_package(
             .iter()
             .find(|k| k.key == packaged.kind);
         let heading = kind.map_or(packaged.kind.as_str(), |k| speech.word(&k.label));
-        match &packaged.scheduled_at {
-            Some(date) => {
-                let slot = crate::release::ReleaseSlot {
-                    day: Some(date.clone()),
-                    time: packaged.scheduled_time.clone(),
-                    zone: packaged.time_zone.clone(),
-                };
+        let slot = packaged.slot();
+        match &packaged.was {
+            // The release it has, booked anew (v1.22).
+            Some(was) if *was != slot => out.push_str(&format!(
+                "### {heading} — {} → {}\n\n",
+                said_slot(was, speech),
+                said_slot(&slot, speech)
+            )),
+            None if slot.day.is_some() => {
                 out.push_str(&format!("### {heading} — {}\n\n", said_slot(&slot, speech)));
             }
             // No date is not a missing one: a release with none is queued,
             // which is what "plan this, I will find it a day" means.
-            None => out.push_str(&format!("### {heading}\n\n")),
+            _ => out.push_str(&format!("### {heading}\n\n")),
         }
         for (key, value) in &packaged.fields {
             let label = kind

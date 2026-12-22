@@ -792,11 +792,15 @@ impl Reading<'_> {
             .release_kinds
             .iter()
             .find(|one| one.key == release.kind);
-        let slot = crate::release::ReleaseSlot {
-            day: release.scheduled_at.clone(),
-            time: release.scheduled_time.clone(),
-            zone: release.time_zone.clone(),
-        };
+        let slot = release.slot();
+        // What the release it has says now (v1.22).
+        let standing = release
+            .was
+            .as_ref()
+            .and_then(|_| self.work().ok().flatten())
+            .and_then(|work| crate::release::of_work(self.conn, &work.id).ok().flatten())
+            .map(|standing| standing.meta)
+            .unwrap_or_default();
         let fields = release
             .fields
             .iter()
@@ -810,11 +814,19 @@ impl Reading<'_> {
                         .as_str()
                         .map_or_else(|| value.to_string(), str::to_owned),
                 )
+                .was(standing.get(key).and_then(Value::as_str).map(str::to_owned))
             })
             .collect();
         Part::new(
             door.map_or(release.kind.as_str(), |door| self.speech.word(&door.label)),
             said_slot(&slot, self.speech),
+        )
+        .was(
+            release
+                .was
+                .as_ref()
+                .filter(|was| **was != slot)
+                .map(|was| said_slot(was, self.speech)),
         )
         .of(fields)
     }

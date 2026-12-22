@@ -1407,7 +1407,8 @@
       "handedBack": "back to the facts",
       "scoreSpeaks": "the score decides",
       "plan": "Day in the plan",
-      "unplanned": "off the plan"
+      "unplanned": "off the plan",
+      "source": "Made from"
     },
     "propertiesLeftOut": "Left out: {{reasons}}",
     "keepProperty": "Keep the change: {{property}}",
@@ -1433,7 +1434,8 @@
       "more_one": "{{count}} more",
       "more_other": "{{count}} more",
       "fewer": "Fewer"
-    }
+    },
+    "withdrawnMark": "Withdrawn by the agent"
   },
   "links": {
     "sources": "Made from",
@@ -3315,7 +3317,9 @@
     "take.dismissed": "“{{label}}” let go from “{{title}}”.",
     "playlist.deleted": "Playlist “{{label}}” put in the trash.",
     "proposal.playlists_one": "{{client}} proposed {{count}} playlist.",
-    "proposal.playlists_other": "{{client}} proposed {{count}} playlists."
+    "proposal.playlists_other": "{{client}} proposed {{count}} playlists.",
+    "proposal.withdrawn": "{{client}} withdrew its proposal for “{{title}}”.",
+    "proposal.withdrawnFree": "{{client}} withdrew its proposal."
   },
   "card": {
     "tab": {
@@ -4865,7 +4869,9 @@
       "workGone": "“{{title}}” is not in this space any more.",
       "cutNotFromSource": "This work is not made from “{{title}}”, so nothing of it can be cut into this one.",
       "noCover": "A {{kind}} has no cover to have ideas for.",
-      "profileMoved": "“{{path}}” has changed in the profile since this was proposed. Ask for it again against the profile as it is now."
+      "profileMoved": "“{{path}}” has changed in the profile since this was proposed. Ask for it again against the profile as it is now.",
+      "couldNotKeep": "This could not be kept, so it was not proposed: {{problems}}",
+      "sourceIsOwn": "“{{title}}” cannot be made from “{{source}}”: that is the same work, or one made from it."
     },
     "file": {
       "isDirectory": "{{path}} is a folder, not a file.",
@@ -5072,7 +5078,6 @@
       "nothingToChange": "Nothing to propose for “{{title}}”: it already stands as said.",
       "nothingToChangeLeftOut": "Nothing to propose for “{{title}}”: the rest already stands as said, and this was left out: {{left_out}}",
       "batchNothing": "None of the {{count}} items proposes anything, so nothing was proposed: {{passed}}",
-      "fromNeedsNewWork": "`from` says what a new work is made from; a work that is there was made already. Leave out `work` to propose a new one.",
       "badFrom": "`from` is the work a new work is made from: its title or id, or `{work, role}`.",
       "unknownLinkRole": "A work proposed here is made from another as its `{{known}}`, not “{{role}}”: an experiment is made in the lab, with what it reworks.",
       "cutsNotArray": "`cuts` is a list of stretches, each `{starts_at, ends_at}` in seconds, with an optional `label` and `source`.",
@@ -5109,7 +5114,11 @@
       "releaseFieldsUnknown": "The {{kind}} release of “{{title}}” has no field {{given}}; its fields are {{known}}.",
       "batchItemKey": "An item holds `tool` and `args` - {\"tool\": \"propose_note\", \"args\": {…}} - and not `{{key}}`.",
       "playlistsUnknown": "The space has no playlist called {{names}}; it has: {{known}}.",
-      "playlistsNothing": "None of it can be proposed: {{problems}}"
+      "playlistsNothing": "None of it can be proposed: {{problems}}",
+      "fromSeveral": "“{{title}}” is made from several works ({{sources}}), and which of them to change cannot be told. The person changes it on the Links tab.",
+      "cutsWithFrom": "With `from`, `cuts` says the whole splice of the new source: a list, or `{replace}`. The stretches of the old one cannot be added to or revised.",
+      "proposalNotYours": "No proposal of yours in this space is “{{proposal}}”. `proposals` lists them, each with its `message`.",
+      "proposalAnswered": "That proposal waits no more: it is `{{status}}`. Only a waiting one can be withdrawn."
     },
     "note": {
       "promoteNeedsTitle": "A work needs a title.",
@@ -5729,7 +5738,8 @@
       "scoreSpeaks": "the score decides",
       "leftOut": "Left out: {{reason}}",
       "plan": "Day in the plan",
-      "unplanned": "off the plan"
+      "unplanned": "off the plan",
+      "source": "Made from"
     },
     "madeFrom": "Made from “{{title}}”",
     "cuts": "Cut from",

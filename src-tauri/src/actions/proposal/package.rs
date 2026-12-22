@@ -122,6 +122,7 @@ pub(super) fn check(on: &On<'_>, package: &WorkPackage) -> Result<Vec<Reason>> {
                 for packaged in releases {
                     note(config.require_release_kind(&kind, &packaged.kind));
                 }
+                release::check_planned(on, title.as_deref(), releases, &mut note)?;
                 if !ideas.is_empty() && !config.vocabulary(&kind).cover {
                     note(Err(
                         Error::refused("proposal.noCover").param("kind", kind.clone())
@@ -348,7 +349,7 @@ pub(super) fn keep(
     for packaged in releases {
         outcome
             .releases
-            .push(release::plan(conn, &work_id, packaged)?);
+            .push(release::put(conn, &work_id, packaged)?);
     }
     // The stretches it is cut from, after the last it has (v0.186).
     for packaged in cuts {

@@ -843,7 +843,7 @@ pub(super) fn propose_work_told() -> Told {
             "work": text_arg("An existing work to package changes for: its id, or its exact title. Omit to propose a new work"),
             "title": text_arg("The title of the new work, required without `work` unless it is made `from` another - then its kind's numbered title is taken; with `work`, the work's new title"),
             "from": {
-                "description": "Without `work`: the work the new one is made from, by id or exact title - or `{work, role}`, where `role` is `donor`, the only one an agent makes. A short from its clip, a clip or an audio from its song",
+                "description": "The work the new one is made from, by id or exact title - or `{work, role}`, where `role` is `donor`, the only one an agent makes. A short from its clip, a clip or an audio from its song. With `work`, the work it is made from instead of the one it was: its stretches go along at the same seconds, or `cuts` says them anew",
                 "anyOf": [
                     { "type": "string" },
                     { "type": "object", "properties": {
@@ -1001,7 +1001,7 @@ pub(super) fn propose_work_told() -> Told {
             },
             "releases": {
                 "type": "array",
-                "description": "Releases to plan for the work, each with what it goes out as",
+                "description": "The release to plan for the work, with what it goes out as: a work goes out once. One that has its release takes what is said into that one - its day, hour and words - and what is left out stays",
                 "items": { "type": "object", "properties": {
                     "kind": text_arg("The kind of release, as `workspace` lists them for this kind of work"),
                     "scheduled_at": text_arg("The day it goes out, as 2026-10-02. Omit to leave it queued without a date"),
@@ -1029,13 +1029,10 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         Some(named) => Some(find_work(conn, &profile.id, named)?),
         None => None,
     };
-    // What a new work is made from (v0.186, ADR 0106): a work that is there
-    // was made already, and a new one made from another can take the title
-    // its kind gives it.
+    // What a new work is made from (v0.186, ADR 0106): it can take the title
+    // its kind gives it. Of a work that is there it is a change, read with
+    // its stretches below (v1.22).
     let from_said = args.get("from").filter(|raw| !raw.is_null());
-    if found.is_some() && from_said.is_some() {
-        return Err(Error::refused("mcp.fromNeedsNewWork"));
-    }
     let (title, kind) = match &found {
         Some(w) => (None, w.kind.clone()),
         None => {
@@ -1056,6 +1053,10 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
     let from = match from_said {
         Some(raw) => Some(made_from(conn, config, &profile.id, &kind, raw)?),
         None => None,
+    };
+    let (from, another) = match &found {
+        Some(_) => (None, from),
+        None => (from, None),
     };
 
     let (fields, unknown_fields) = proposal::fields_from(
@@ -1193,6 +1194,10 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
             zone: arg(&item, "time_zone").map(str::to_owned),
         };
         slot.check()?;
+        let standing = match &found {
+            Some(work) => crate::release::of_work(conn, &work.id)?,
+            None => None,
+        };
         let (mut fields, unknown_fields) = proposal::release_fields_from(
             item.get("fields")
                 .and_then(Value::as_object)
@@ -1202,7 +1207,13 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         );
         let unknown_playlists =
             crate::release_meta::settle_playlists(conn, &profile.id, &defined.fields, &mut fields)?;
-        releases.push(proposal::PackagedRelease {
+        let packaged = proposal::PackagedRelease {
+            // The work has its release: what is said goes into it (v1.22).
+            // One of another kind is a second, and refused as one.
+            was: standing
+                .as_ref()
+                .filter(|standing| standing.kind == release_kind)
+                .map(crate::release::ReleaseSlot::of),
             kind: release_kind.to_owned(),
             scheduled_at,
             scheduled_time: slot.time,
@@ -1210,7 +1221,16 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
             fields,
             unknown_fields,
             unknown_playlists,
-        });
+        };
+        // Booked so already, and nothing said of its words: no change.
+        if packaged.was.as_ref() == Some(&packaged.slot())
+            && packaged.fields.is_empty()
+            && packaged.unknown_fields.is_empty()
+            && packaged.unknown_playlists.is_empty()
+        {
+            continue;
+        }
+        releases.push(packaged);
     }
 
     let mut trials_left_out = Vec::new();
@@ -1338,7 +1358,16 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
     // is made from, or of a work a work that is there was made from. Said as
     // a list they are added; a splice that is there is corrected, or said
     // anew, as a change of the work's (v0.250).
-    let cuts = match args.get("cuts").filter(|raw| !raw.is_null()) {
+    let cuts_said = args.get("cuts").filter(|raw| !raw.is_null());
+    let moved = match (&found, &another) {
+        (Some(work), Some(from)) => {
+            cuts::made_from_another(conn, &profile.id, work, from, cuts_said)?
+        }
+        _ => None,
+    };
+    let cuts = match cuts_said {
+        // Said of the new source, and gone with it.
+        _ if moved.is_some() => Vec::new(),
         Some(Value::Object(said)) => {
             let work = found
                 .as_ref()
@@ -1355,6 +1384,7 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         Some(raw) => cuts::stretches(conn, &profile.id, found.as_ref(), from.as_ref(), raw)?,
         None => Vec::new(),
     };
+    properties.extend(moved);
 
     // Ideas for its cover, read as `propose_cover` reads them (v0.186): a
     // short arrives with the idea of its cover.
@@ -1396,7 +1426,7 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
         // a work that is already so.
         if property::ARGUMENTS
             .iter()
-            .chain(std::iter::once(&"title"))
+            .chain(&["title", "releases"])
             .any(|key| args.get(*key).is_some())
         {
             let title = found.as_ref().map(|w| w.title.clone()).unwrap_or_default();

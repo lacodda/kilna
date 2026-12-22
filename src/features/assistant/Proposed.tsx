@@ -22,6 +22,7 @@ import { ProposedBricks } from '@/features/assistant/ProposedBricks'
 import { ProposedShort } from '@/features/assistant/ProposedShort'
 import { ProposedStyles } from '@/features/assistant/ProposedStyles'
 import { ProposedProfile } from '@/features/assistant/ProposedProfile'
+import { Withdrawn } from '@/features/assistant/Withdrawn'
 
 interface Props {
   /** The settled answer that carries the proposal. */
@@ -38,7 +39,15 @@ interface Props {
  * The card for whatever an answer proposed - one per kind, every one of them
  * a `ProposalCard`, so each reads and answers the same way.
  */
-export function Proposed({ answer, workId, onChooseVersion }: Props) {
+export function Proposed(props: Props) {
+  return (
+    <Withdrawn value={props.answer.withdrawn}>
+      <ByKind {...props} />
+    </Withdrawn>
+  )
+}
+
+function ByKind({ answer, workId, onChooseVersion }: Props) {
   const { id: messageId, proposal, applied } = answer
   const dismissed = answer.dismissed !== null
   if (proposal === null) return null

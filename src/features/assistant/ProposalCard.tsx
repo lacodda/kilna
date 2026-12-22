@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, X } from 'lucide-react'
 import type { Applied } from '@/lib/api/types'
@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { AppliedMark } from '@/features/assistant/AppliedMark'
 import { useDismissProposal } from '@/features/assistant/useDismissProposal'
+import { Withdrawn } from '@/features/assistant/Withdrawn'
 
 interface Props {
   /** The message carrying the proposal. */
@@ -72,6 +73,7 @@ export function ProposalCard({
   const dismiss = useDismissProposal([keys.transcripts, keys.pendingProposals, keys.comments])
 
   const answered = applied !== null || dismissed
+  const withdrawn = use(Withdrawn)
 
   return (
     <section
@@ -111,7 +113,9 @@ export function ProposalCard({
         ) : dismissed ? (
           <span className="flex items-center gap-1.5 text-xs text-dim">
             <X aria-hidden className="size-3.5" />
-            {t('assistant.dismissedMark')}
+            {withdrawn === null
+              ? t('assistant.dismissedMark')
+              : [t('assistant.withdrawnMark'), withdrawn].filter((said) => said !== '').join(': ')}
           </span>
         ) : (
           <>

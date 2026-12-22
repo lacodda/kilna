@@ -470,6 +470,42 @@ pub fn stored_proposal(meta: &Map<String, Value>) -> Result<Proposal> {
     Ok(crate::assistant::proposal::read_stored(value)?)
 }
 
+/// Refuse a proposal that could not be kept, before it is put in front of a
+/// person (v1.22, ADR 0180): read as keeping it whole would read it, on the
+/// work it is about, or on nothing. `Ok` says it can be kept as things stand.
+pub fn refuse_unkeepable(
+    conn: &Connection,
+    profile_id: &str,
+    work_id: Option<&str>,
+    proposal: &Proposal,
+) -> Result<()> {
+    let config = crate::profile::config_for(conn, profile_id)?;
+    let chat = Chat {
+        id: String::new(),
+        profile_id: profile_id.to_owned(),
+        work_id: work_id.map(str::to_owned),
+        title: None,
+        session_id: None,
+        waiting_since: None,
+        action: None,
+        version_id: None,
+        created_at: String::new(),
+        updated_at: String::new(),
+    };
+    let on = On {
+        conn,
+        config: &config,
+        chat: &chat,
+        overrides: &Overrides::default(),
+    };
+    let problems = check(&on, proposal)?;
+    if problems.is_empty() {
+        return Ok(());
+    }
+    let problems: Vec<Value> = problems.into_iter().map(Value::from).collect();
+    Err(Error::refused("proposal.couldNotKeep").param("problems", problems))
+}
+
 /// Everything that can be known wrong about a proposal before a row is
 /// written, all of it. Empty when it can be kept.
 ///

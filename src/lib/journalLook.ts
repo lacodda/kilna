@@ -263,6 +263,8 @@ const LOOKS: Readonly<Record<string, readonly [JournalTone, LucideIcon]>> = {
   'proposal.release': ['accent', Sparkles],
   'proposal.coverIdeas': ['accent', Sparkles],
   'proposal.discard': ['accent', Sparkles],
+  'proposal.withdrawn': ['dim', Undo2],
+  'proposal.withdrawnFree': ['dim', Undo2],
   'proposal.playlists': ['accent', Sparkles],
   'proposal.trials': ['accent', Sparkles],
   'proposal.cards': ['accent', Sparkles],

@@ -1030,6 +1030,7 @@ fn a_package_names_every_problem_at_once() {
             notes: Vec::new(),
             scenes: vec![packaged("a board on a song")],
             releases: vec![PackagedRelease {
+                was: None,
                 kind: "podcast-episode".into(),
                 scheduled_at: None,
                 scheduled_time: None,

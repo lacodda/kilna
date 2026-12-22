@@ -1558,7 +1558,8 @@
       "handedBack": "снова по фактам",
       "scoreSpeaks": "решает оценка",
       "plan": "День в плане",
-      "unplanned": "снят с плана"
+      "unplanned": "снят с плана",
+      "source": "Сделано из"
     },
     "propertiesLeftOut": "Пропущено: {{reasons}}",
     "keepProperty": "Принять изменение: {{property}}",
@@ -1588,7 +1589,8 @@
       "more_many": "Ещё {{count}}",
       "more_other": "Ещё {{count}}",
       "fewer": "Свернуть"
-    }
+    },
+    "withdrawnMark": "Отозвано агентом"
   },
   "links": {
     "sources": "Сделано из",
@@ -3649,7 +3651,9 @@
     "proposal.playlists_one": "{{client}} предлагает {{count}} плейлист.",
     "proposal.playlists_few": "{{client}} предлагает {{count}} плейлиста.",
     "proposal.playlists_many": "{{client}} предлагает {{count}} плейлистов.",
-    "proposal.playlists_other": "{{client}} предлагает {{count}} плейлиста."
+    "proposal.playlists_other": "{{client}} предлагает {{count}} плейлиста.",
+    "proposal.withdrawn": "{{client}} отзывает своё предложение по «{{title}}».",
+    "proposal.withdrawnFree": "{{client}} отзывает своё предложение."
   },
   "card": {
     "tab": {
@@ -5257,7 +5261,9 @@
       "workGone": "«{{title}}» в этом пространстве больше нет.",
       "cutNotFromSource": "Эта работа сделана не из «{{title}}», поэтому вырезать из неё нечего.",
       "noCover": "У вида {{kind}} нет обложки, идеям некуда лечь.",
-      "profileMoved": "«{{path}}» в профиле изменился после того, как это предложили. Попросите предложить заново по профилю как он есть."
+      "profileMoved": "«{{path}}» в профиле изменился после того, как это предложили. Попросите предложить заново по профилю как он есть.",
+      "couldNotKeep": "Это нельзя было бы принять, поэтому оно не предложено: {{problems}}",
+      "sourceIsOwn": "«{{title}}» нельзя сделать из «{{source}}»: это она сама или сделанное из неё."
     },
     "file": {
       "isDirectory": "{{path}} — папка, а не файл.",
@@ -5464,7 +5470,6 @@
       "nothingToChange": "Для «{{title}}» нечего предлагать: всё уже так, как сказано.",
       "nothingToChangeLeftOut": "Для «{{title}}» нечего предлагать: остальное уже так, как сказано, а это пропущено: {{left_out}}",
       "batchNothing": "Ни один пункт (всего {{count}}) ничего не предлагает, поэтому ничего не предложено: {{passed}}",
-      "fromNeedsNewWork": "`from` говорит, из чего сделана новая работа; существующая уже сделана. Уберите `work`, чтобы предложить новую.",
       "badFrom": "`from` - работа, из которой сделана новая: её название или id, или `{work, role}`.",
       "unknownLinkRole": "Работа здесь делается из другой как `{{known}}`, а не «{{role}}»: эксперимент делается в лаборатории вместе с тем, что он переделывает.",
       "cutsNotArray": "`cuts` - список отрезков, каждый `{starts_at, ends_at}` в секундах, по желанию с `label` и `source`.",
@@ -5501,7 +5506,11 @@
       "releaseFieldsUnknown": "У выпуска «{{title}}» ({{kind}}) нет поля {{given}}; его поля: {{known}}.",
       "batchItemKey": "В пункте только `tool` и `args` - {\"tool\": \"propose_note\", \"args\": {…}}, - а не `{{key}}`.",
       "playlistsUnknown": "В пространстве нет плейлиста {{names}}; есть: {{known}}.",
-      "playlistsNothing": "Предложить из этого нечего: {{problems}}"
+      "playlistsNothing": "Предложить из этого нечего: {{problems}}",
+      "fromSeveral": "«{{title}}» сделана из нескольких произведений ({{sources}}), и непонятно, какое менять. Это меняет человек на вкладке «Связи».",
+      "cutsWithFrom": "Вместе с `from` в `cuts` говорится вся нарезка нового источника: списком или `{replace}`. Фрагменты прежнего нельзя дополнить или поправить.",
+      "proposalNotYours": "Вашего предложения «{{proposal}}» в этом пространстве нет. `proposals` перечисляет их, у каждого есть `message`.",
+      "proposalAnswered": "Это предложение больше не ждёт: оно `{{status}}`. Отозвать можно только ждущее."
     },
     "note": {
       "promoteNeedsTitle": "У произведения должно быть название.",
@@ -6121,7 +6130,8 @@
       "scoreSpeaks": "решает оценка",
       "leftOut": "Пропущено: {{reason}}",
       "plan": "День в плане",
-      "unplanned": "снят с плана"
+      "unplanned": "снят с плана",
+      "source": "Сделано из"
     },
     "madeFrom": "Сделано из «{{title}}»",
     "cuts": "Вырезано из",

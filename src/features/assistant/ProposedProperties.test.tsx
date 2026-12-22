@@ -158,6 +158,12 @@ describe('a package that corrects a splice and picks a cover', () => {
           becomes: [{ ...cut, starts_at: 5, ends_at: 25 }],
         },
         {
+          property: 'source',
+          was: { id: 'w-old', name: 'The first take' },
+          becomes: { id: 'w-new', name: 'The second take' },
+          cuts: [{ ...cut, starts_at: 5, ends_at: 25 }],
+        },
+        {
           property: 'cover',
           was: { name: 'covers/old.png', path: 'C:/kilna/Breaks/covers/old.png' },
           becomes: { name: 'covers/final.png', path: 'C:/kilna/Breaks/covers/final.png' },

@@ -122,6 +122,18 @@ pub enum PropertyChange {
         was: Option<CoverFile>,
         becomes: CoverFile,
     },
+    /// The work it is made from, another than it was (v1.22): a short cut
+    /// from the new clip. Its stretches go with it, since a stretch is of a
+    /// source: these, in this order, of the new one.
+    Source {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        was: Option<Named>,
+        becomes: Named,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(optional, as = "Option<Vec<PackagedCut>>")]
+        cuts: Vec<PackagedCut>,
+    },
     /// One stretch the work is cut from: an end moved, or its label (v0.250).
     Cut {
         id: String,
@@ -187,13 +199,15 @@ impl PropertyChange {
             Self::Plan { .. } => "plan",
             Self::Current { .. } => "current",
             Self::Cover { .. } => "cover",
+            Self::Source { .. } => "from",
             Self::Cut { .. } | Self::Cuts { .. } => "cuts",
         }
     }
 }
 
 /// The arguments of `propose_work` that change a work's properties.
-pub const ARGUMENTS: [&str; 12] = [
+pub const ARGUMENTS: [&str; 13] = [
+    "from",
     "marks",
     "tags",
     "stage",
@@ -674,6 +688,25 @@ pub fn stretch(cut: &crate::cut::Cut) -> PackagedCut {
     }
 }
 
+/// Whether `work` can be made from the work `source_id` names: one of its
+/// space, that is not itself and was not made from it.
+pub fn check_source(conn: &Connection, work: &Work, source_id: &str, name: &str) -> Result<()> {
+    match crate::work::get(conn, source_id)? {
+        Some(source) if source.profile_id == work.profile_id => {}
+        _ => return Err(Error::refused("proposal.sourceGone").param("title", name)),
+    }
+    if source_id == work.id
+        || crate::link::descendants(conn, &work.id)?
+            .iter()
+            .any(|(id, _)| id == source_id)
+    {
+        return Err(Error::refused("proposal.sourceIsOwn")
+            .param("source", name)
+            .param("title", work.title.clone()));
+    }
+    Ok(())
+}
+
 /// Whether a stretch can be cut from a work made from `sources`: of one of
 /// them, still there, and within it as far as its length is known.
 pub fn check_stretch(conn: &Connection, sources: &[String], cut: &PackagedCut) -> Result<()> {
@@ -998,6 +1031,11 @@ pub fn check(
             }
             _ => Err(Error::refused("property.cutGone").param("cut", *number)),
         },
+        PropertyChange::Source { becomes, cuts, .. } => {
+            check_source(conn, work, &becomes.id, &becomes.name)?;
+            cuts.iter()
+                .try_for_each(|cut| check_stretch(conn, std::slice::from_ref(&becomes.id), cut))
+        }
         PropertyChange::Cuts { becomes, .. } => {
             let sources: Vec<String> = crate::link::sources(conn, &work.id)?
                 .into_iter()
@@ -1238,6 +1276,20 @@ pub fn say(
             span(becomes),
             None,
         ),
+        PropertyChange::Source { was, becomes, cuts } => (
+            None,
+            Some(was.as_ref().map_or(none.clone(), |was| was.name.clone())),
+            if cuts.is_empty() {
+                becomes.name.clone()
+            } else {
+                format!(
+                    "{} ({})",
+                    becomes.name,
+                    list(cuts.iter().map(span).collect())
+                )
+            },
+            None,
+        ),
         PropertyChange::Cuts { was, becomes } => (
             None,
             Some(list(was.iter().map(span).collect())),
@@ -1283,6 +1335,7 @@ fn label_key(change: &PropertyChange) -> &'static str {
         PropertyChange::Plan { .. } => "proposalBody.property.plan",
         PropertyChange::Current { .. } => "proposalBody.property.current",
         PropertyChange::Cover { .. } => "proposalBody.property.cover",
+        PropertyChange::Source { .. } => "proposalBody.property.source",
         PropertyChange::Cut { .. } => "proposalBody.property.cut",
         PropertyChange::Cuts { .. } => "proposalBody.property.cuts",
     }

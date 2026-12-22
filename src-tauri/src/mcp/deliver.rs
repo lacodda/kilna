@@ -54,6 +54,15 @@ pub(super) fn deliver(
     ) {
         return Err(Error::refused("mcp.commentsNotProposable"));
     }
+    // What a person could not keep is refused here, while the one who
+    // proposed it can still put it right (v1.22): said only at the click, it
+    // reached the person and never the agent.
+    crate::actions::proposal::refuse_unkeepable(
+        conn,
+        profile_id,
+        work.map(|w| w.id.as_str()),
+        &proposal,
+    )?;
     let client = session
         .client
         .clone()

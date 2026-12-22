@@ -82,6 +82,7 @@ fn a_new_work_is_read_before_it_is_made() {
             notes: Vec::new(),
             scenes: Vec::new(),
             releases: vec![PackagedRelease {
+                was: None,
                 kind: "youtube".into(),
                 scheduled_at: Some(day.into()),
                 scheduled_time: None,

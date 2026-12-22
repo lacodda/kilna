@@ -331,10 +331,10 @@ fn what_it_is_made_from_and_cut_from_is_held_to_the_rules() {
             .unwrap()
     };
 
-    // A work that is there was made already.
+    // A work is not made from what was made from it (v1.22), nor from itself.
     assert_eq!(
-        refused(json!({ "work": work_id, "from": clip })),
-        "mcp.fromNeedsNewWork"
+        refused(json!({ "work": clip, "from": clip })),
+        "proposal.sourceIsOwn"
     );
     // The lab's link is the experiment's own gesture.
     assert_eq!(

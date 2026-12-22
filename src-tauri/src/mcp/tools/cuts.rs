@@ -104,6 +104,75 @@ pub(super) fn stretches(
     Ok(cuts)
 }
 
+/// A work that is there made from another (v1.22): the change, with its
+/// stretches taken along - the ones said, or the ones it has, at the same
+/// seconds of the new source. None when it is made from that one already.
+pub(super) fn made_from_another(
+    conn: &rusqlite::Connection,
+    profile_id: &str,
+    work: &crate::work::Work,
+    from: &PackagedFrom,
+    said: Option<&Value>,
+) -> Result<Option<PropertyChange>> {
+    let donors: Vec<link::Link> = link::sources(conn, &work.id)?
+        .into_iter()
+        .filter(|linked| linked.role == link::DONOR)
+        .collect();
+    let was = match donors.as_slice() {
+        [] => None,
+        [only] if only.source_id == from.work_id => return Ok(None),
+        [only] => Some(property::Named {
+            id: only.source_id.clone(),
+            name: only.source_title.clone(),
+        }),
+        many => {
+            return Err(Error::refused("mcp.fromSeveral")
+                .param("title", work.title.clone())
+                .param(
+                    "sources",
+                    many.iter()
+                        .map(|linked| format!("“{}”", linked.source_title))
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                ));
+        }
+    };
+    property::check_source(conn, work, &from.work_id, &from.work_title)?;
+    // Said as a list, or as `replace`: either is the whole splice, since
+    // nothing of the old source can stand beside it.
+    let whole = match said {
+        Some(Value::Object(ways)) => {
+            if ways.keys().any(|key| key != "replace") {
+                return Err(Error::refused("mcp.cutsWithFrom"));
+            }
+            ways.get("replace")
+        }
+        other => other,
+    };
+    let cuts = match whole {
+        Some(raw) => stretches(conn, profile_id, None, Some(from), raw)?,
+        None => crate::cut::for_work(conn, &work.id)?
+            .iter()
+            .map(|cut| PackagedCut {
+                source_id: from.work_id.clone(),
+                source_title: from.work_title.clone(),
+                ..property::stretch(cut)
+            })
+            .collect(),
+    };
+    for cut in &cuts {
+        property::check_stretch(conn, std::slice::from_ref(&from.work_id), cut)?;
+    }
+    Ok(Some(PropertyChange::Source {
+        was,
+        becomes: property::Named {
+            id: from.work_id.clone(),
+            name: from.work_title.clone(),
+        },
+        cuts,
+    }))
+}
+
 /// What `cuts` says of a splice that is there (v0.250): `add`, stretches after
 /// the last; `revise`, one by one - by id, or by its number in the splice -
 /// only in what is said of it; `replace`, the whole splice anew. A stretch

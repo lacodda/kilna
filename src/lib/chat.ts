@@ -48,6 +48,9 @@ export interface Exchange {
     /** When somebody turned the proposal down, stamped on the message the
      * way `applied` is: a refused proposal is answered, and is not waiting. */
     dismissed: string | null
+    /** Why its own proposer took it back, beside `dismissed` - an empty line
+     * when it did not say (v1.22). */
+    withdrawn: string | null
     /** Why the action's block could not become a proposal, when it could
      * not — said rather than dropped, so a missing button is never silent. */
     refused: string | null
@@ -256,6 +259,7 @@ export function conversation(messages: Message[], runs: Run[]): Exchange[] {
         note: typeof message.meta.note === 'string' ? message.meta.note : null,
         applied: appliedOf(message),
         dismissed: typeof message.meta.dismissed === 'string' ? message.meta.dismissed : null,
+        withdrawn: typeof message.meta.withdrawn === 'string' ? message.meta.withdrawn : null,
         refused:
           typeof message.meta.proposal_refused === 'string' ? message.meta.proposal_refused : null,
         starred: message.starred_at ?? null,

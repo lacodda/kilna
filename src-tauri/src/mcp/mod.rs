@@ -75,7 +75,8 @@ impl ToolMode {
     pub fn of(name: &str) -> Self {
         if name.starts_with("propose_") {
             Self::Proposes
-        } else if name.starts_with("record_") {
+        // A proposal taken back is written at once: nobody is asked.
+        } else if name.starts_with("record_") || name.starts_with("withdraw_") {
             Self::Records
         } else {
             Self::Reads

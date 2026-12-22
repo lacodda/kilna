@@ -114,8 +114,75 @@ pub(super) fn fill(conn: &Connection, release_id: &str, packaged: PackagedReleas
     Ok(())
 }
 
+/// What is wrong with the releases a package plans. A publication goes out
+/// once (ADR 0051): one that has its release takes only what was said of that
+/// one, and nothing takes two.
+pub(super) fn check_planned(
+    on: &On<'_>,
+    title: Option<&str>,
+    releases: &[PackagedRelease],
+    note: &mut impl FnMut(Result<()>),
+) -> Result<()> {
+    let named = |title: Option<&str>| {
+        Error::refused("release.onePerPublication").param("title", title.unwrap_or_default())
+    };
+    if releases.len() > 1 {
+        note(Err(named(title)));
+    }
+    for packaged in releases {
+        note(packaged.slot().check());
+    }
+    let (Some(work_id), Some(packaged)) = (&on.chat.work_id, releases.first()) else {
+        return Ok(());
+    };
+    let Some(standing) = crate::release::of_work(on.conn, work_id)? else {
+        return Ok(());
+    };
+    let of = crate::journal::work_title(on.conn, work_id);
+    if packaged.was.is_none() || packaged.kind != standing.kind {
+        note(Err(named(of.as_deref())));
+    } else if standing.status == crate::release::RELEASED && moves(packaged) {
+        note(Err(
+            Error::refused("release.slotAfterOut").param("title", of.unwrap_or_default())
+        ));
+    }
+    Ok(())
+}
+
+/// Whether what is said of a release the work has books it anew.
+fn moves(packaged: &PackagedRelease) -> bool {
+    packaged
+        .was
+        .as_ref()
+        .is_some_and(|was| *was != packaged.slot())
+}
+
+/// Write what a package says of a work's release: into the one it has, when
+/// it was proposed over that one (v1.22), else as a release planned.
+pub(super) fn put(conn: &Connection, work_id: &str, packaged: PackagedRelease) -> Result<String> {
+    let standing = match &packaged.was {
+        Some(_) => crate::release::of_work(conn, work_id)?,
+        None => None,
+    };
+    let Some(standing) = standing else {
+        return plan(conn, work_id, packaged);
+    };
+    if let Some(was) = packaged.was.as_ref().filter(|_| moves(&packaged)) {
+        actions::release::update(conn, &standing.id, packaged.slot().over(was))?;
+    }
+    let fields: std::collections::BTreeMap<String, String> = packaged
+        .fields
+        .into_iter()
+        .filter_map(|(key, value)| Some((key, value.as_str()?.to_owned())))
+        .collect();
+    if !fields.is_empty() {
+        actions::release::set_fields(conn, &standing.id, &fields)?;
+    }
+    Ok(standing.id)
+}
+
 /// Plan a release, with what it goes out as.
-pub(super) fn plan(conn: &Connection, work_id: &str, packaged: PackagedRelease) -> Result<String> {
+fn plan(conn: &Connection, work_id: &str, packaged: PackagedRelease) -> Result<String> {
     let created = actions::release::create(
         conn,
         crate::release::NewRelease {

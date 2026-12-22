@@ -170,6 +170,33 @@ pub(super) fn keep(conn: &Connection, work_id: &str, change: PropertyChange) -> 
             )
             .map(|_| ())
         }
+        PropertyChange::Source { becomes, cuts, .. } => {
+            // Whatever it is made from now gives way: the person may have
+            // linked it anew since this was proposed.
+            let mut linked = false;
+            for link in crate::link::sources(conn, work_id)? {
+                if link.role != crate::link::DONOR {
+                    continue;
+                }
+                if link.source_id == becomes.id {
+                    linked = true;
+                } else {
+                    super::link::delete(conn, &link.id)?;
+                }
+            }
+            if !linked {
+                super::link::create(
+                    conn,
+                    crate::link::NewLink {
+                        work_id: work_id.to_owned(),
+                        source_id: becomes.id,
+                        role: Some(crate::link::DONOR.to_owned()),
+                        source_version_id: None,
+                    },
+                )?;
+            }
+            splice(conn, work_id, cuts)
+        }
         PropertyChange::Cuts { becomes, .. } => splice(conn, work_id, becomes),
     }
 }

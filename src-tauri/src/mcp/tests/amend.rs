@@ -826,3 +826,197 @@ fn a_work_already_gone_refuses_the_card() {
             .contains("proposal.workGone")
     );
 }
+
+/// Every proposal of the agent's, oldest first.
+fn proposed(conn: &Connection) -> Vec<crate::assistant::apply::Sent> {
+    let mut sent =
+        crate::assistant::apply::sent_by(conn, &profile_id(conn), "Claude Code").unwrap();
+    sent.reverse();
+    sent
+}
+
+fn body_of(conn: &Connection, message_id: &str) -> String {
+    assistant::message(conn, message_id).unwrap().unwrap().body
+}
+
+/// A short made from another clip (v1.22): its stretches go along, or are
+/// said anew, as one change beside the clip it was made from; one undo brings
+/// the old clip and its splice back.
+#[test]
+fn a_short_is_made_from_another_clip() {
+    let (conn, _) = workspace();
+    let (short, standing) = short_with_cuts(&conn);
+    let old = standing[0].source_id.clone();
+    let config = profile::config_for(&conn, &profile_id(&conn)).unwrap();
+    let anew = crate::actions::work::create(
+        &conn,
+        work::NewWork {
+            kind: work::get(&conn, &old).unwrap().unwrap().kind,
+            title: "Rain on the roof, sung again".into(),
+            meta: json!({ scene::DURATION: 70 }).as_object().cloned(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    assert!(config.require_kind(&anew.kind).is_ok());
+
+    // At the same seconds the second stretch runs past the new clip's end.
+    let short_of_it = refused(
+        &conn,
+        "propose_work",
+        json!({ "work": short, "from": anew.id }),
+    );
+    assert!(short_of_it == "cut.pastEnd", "{short_of_it}");
+    let beside = refused(
+        &conn,
+        "propose_work",
+        json!({ "work": short, "from": anew.id, "cuts": { "add": [{ "starts_at": 1, "ends_at": 4 }] } }),
+    );
+    assert!(beside == "mcp.cutsWithFrom", "{beside}");
+    let own = refused(&conn, "propose_work", json!({ "work": old, "from": short }));
+    assert!(own == "proposal.sourceIsOwn", "{own}");
+
+    propose(
+        &conn,
+        "propose_work",
+        json!({ "work": short, "from": anew.id, "cuts": [{ "starts_at": 10, "ends_at": 38, "label": "the hook" }] }),
+    )
+    .unwrap();
+    let message = proposed(&conn).pop().unwrap();
+    assert!(
+        body_of(&conn, &message.message_id).contains("sung again"),
+        "{}",
+        body_of(&conn, &message.message_id)
+    );
+    keep(&conn, &message.message_id, Overrides::default()).unwrap();
+    let sources = crate::link::sources(&conn, &short).unwrap();
+    assert_eq!(
+        sources
+            .iter()
+            .map(|l| l.source_id.as_str())
+            .collect::<Vec<_>>(),
+        [anew.id.as_str()]
+    );
+    assert_eq!(
+        splice(&conn, &short),
+        [(10.0, 38.0, Some("the hook".to_owned()))]
+    );
+
+    // Said again it is no change.
+    let same = refused(
+        &conn,
+        "propose_work",
+        json!({ "work": short, "from": anew.id }),
+    );
+    assert!(same == "mcp.nothingToChange", "{same}");
+
+    take_back(&conn);
+    assert_eq!(
+        crate::link::sources(&conn, &short).unwrap()[0].source_id,
+        old
+    );
+    assert_eq!(splice(&conn, &short).len(), 2);
+}
+
+/// `propose_work` with a release on a work that has one says when that one
+/// goes out (v1.22), rather than proposing a second nobody can keep; one of
+/// another kind, or a day for one that is out, is refused in the answer.
+#[test]
+fn a_release_there_already_is_given_its_day() {
+    let (conn, _) = workspace();
+    let clip = video(&conn);
+    let planned = crate::fixtures::release(&conn, &clip, "youtube", None);
+    propose(
+        &conn,
+        "propose_work",
+        json!({ "work": clip, "releases": [{ "kind": "youtube", "scheduled_at": "2027-03-05", "scheduled_time": "18:00" }] }),
+    )
+    .unwrap();
+    let message = proposed(&conn).pop().unwrap();
+    assert!(
+        body_of(&conn, &message.message_id).contains("→ 2027-03-05 18:00"),
+        "{}",
+        body_of(&conn, &message.message_id)
+    );
+    let outcome = keep(&conn, &message.message_id, Overrides::default()).unwrap();
+    assert_eq!(outcome.releases, std::slice::from_ref(&planned.id));
+    let booked = release::of_work(&conn, &clip).unwrap().unwrap();
+    assert_eq!(booked.id, planned.id);
+    assert_eq!(booked.scheduled_at.as_deref(), Some("2027-03-05"));
+    assert_eq!(booked.scheduled_time.as_deref(), Some("18:00"));
+
+    // Booked so already.
+    refused(
+        &conn,
+        "propose_work",
+        json!({ "work": clip, "releases": [{ "kind": "youtube", "scheduled_at": "2027-03-05" }] }),
+    );
+    let two = refused(
+        &conn,
+        "propose_work",
+        json!({ "work": clip, "releases": [{ "kind": "premiere", "scheduled_at": "2027-03-06" }] }),
+    );
+    assert!(two == "proposal.couldNotKeep", "{two}");
+    assert_eq!(proposed(&conn).len(), 1, "a refused proposal lands nowhere");
+
+    crate::actions::release::mark_released(&conn, &planned.id, None, None, None).unwrap();
+    let out = refused(
+        &conn,
+        "propose_work",
+        json!({ "work": clip, "releases": [{ "kind": "youtube", "scheduled_at": "2027-03-09" }] }),
+    );
+    assert!(out == "proposal.couldNotKeep", "{out}");
+}
+
+/// Two items of a batch that each give a work its release could not both be
+/// kept: the batch is refused while the agent can still put it right.
+#[test]
+fn a_batch_gives_a_work_one_release() {
+    let (conn, _) = workspace();
+    let clip = video(&conn);
+    let one = |day: &str| {
+        json!({ "tool": "propose_work", "args": {
+            "work": clip, "releases": [{ "kind": "youtube", "scheduled_at": day }] } })
+    };
+    let said = refused(
+        &conn,
+        "propose_batch",
+        json!({ "items": [one("2027-03-05"), one("2027-03-06")] }),
+    );
+    assert!(said == "proposal.couldNotKeep", "{said}");
+    assert!(proposed(&conn).is_empty());
+}
+
+/// A proposal is taken back by the one who made it, while it waits (v1.22).
+#[test]
+fn an_agent_withdraws_its_own_waiting_proposal() {
+    let (conn, _) = workspace();
+    let clip = video(&conn);
+    let note = |body: &str| {
+        propose(&conn, "propose_note", json!({ "work": clip, "body": body })).unwrap();
+        proposed(&conn).pop().unwrap().message_id
+    };
+    let mistaken = note("Shorten the bridge");
+    propose(
+        &conn,
+        "withdraw_proposal",
+        json!({ "proposal": mistaken, "reason": "said of the wrong clip" }),
+    )
+    .unwrap();
+    let told: Value = serde_json::from_str(
+        &propose(&conn, "proposals", json!({ "status": "withdrawn" })).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(told["proposals"][0]["message"], json!(mistaken));
+    assert_eq!(told["proposals"][0]["reason"], "said of the wrong clip");
+    assert!(keep(&conn, &mistaken, Overrides::default()).is_err());
+    let again = refused(&conn, "withdraw_proposal", json!({ "proposal": mistaken }));
+    assert!(again == "mcp.proposalAnswered", "{again}");
+    let nobody = refused(&conn, "withdraw_proposal", json!({ "proposal": "no-such" }));
+    assert!(nobody == "mcp.proposalNotYours", "{nobody}");
+
+    let kept = note("Keep the bridge");
+    keep(&conn, &kept, Overrides::default()).unwrap();
+    let late = refused(&conn, "withdraw_proposal", json!({ "proposal": kept }));
+    assert!(late == "mcp.proposalAnswered", "{late}");
+}

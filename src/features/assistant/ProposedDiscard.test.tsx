@@ -19,6 +19,7 @@ const MESSAGE = 'm-discard'
 let backend: Backend
 let applied: Applied | null
 let more: Record<string, unknown>
+let meta: Record<string, unknown>
 
 const message = (): Message => ({
   id: MESSAGE,
@@ -35,6 +36,7 @@ const message = (): Message => ({
       ...more,
     },
     ...(applied === null ? {} : { applied }),
+    ...meta,
   } as Message['meta'],
   created_at: NOW,
 })
@@ -44,6 +46,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date(NOW))
   applied = null
   more = {}
+  meta = {}
   const workspace = studio()
   workspace.chats.push({
     id: CHAT,
@@ -128,6 +131,16 @@ describe('a work proposed for the trash', () => {
     expect(
       within(shown).getByRole('button', { name: en.assistant.discard.openLink }),
     ).toBeInTheDocument()
+  })
+
+  it('says it was taken back by the agent, and why, and asks nothing (v1.22)', async () => {
+    meta = { dismissed: NOW, withdrawn: 'It was the wrong one' }
+    const { client } = renderApp(`/works/${IDS.lab}/assistant`)
+    await settled(client)
+    expect(
+      await screen.findByText(`${en.assistant.withdrawnMark}: It was the wrong one`),
+    ).toBeVisible()
+    expect(screen.queryByText(en.assistant.dismissedMark)).toBeNull()
   })
 
   it('once moved, leads to the trash rather than to a work that is gone', async () => {

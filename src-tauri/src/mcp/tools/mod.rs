@@ -182,6 +182,11 @@ pub(super) const TOOLS: &[Tool] = &[
     ),
     Tool::new("proposals", proposals::proposals_told, proposals::proposals),
     Tool::new(
+        "withdraw_proposal",
+        proposals::withdraw_proposal_told,
+        proposals::withdraw_proposal,
+    ),
+    Tool::new(
         "record_release",
         record::record_release_told,
         record::record_release,
