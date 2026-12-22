@@ -312,6 +312,8 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::trash::Deletion,
         kilna_lib::undo::Undoable,
         kilna_lib::undo::UndoOffer,
+        kilna_lib::undo::aside::WorkChange,
+        kilna_lib::cut_history::CutsBefore,
         // assistant.rs
         kilna_lib::assistant::cli::Availability,
         kilna_lib::assistant::settings::AssistantSettings,

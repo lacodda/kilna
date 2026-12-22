@@ -73,7 +73,9 @@ import {
   listCutsFrom,
   shortStyleDefault,
   shortView,
+  cutsBefore,
 } from '@/lib/api/cuts'
+import { workChanges } from '@/lib/api/undo'
 import { canExportPackage, logPath, surveyIntake, workspacePath } from '@/lib/api/data'
 import { dismissedFindings, listFocusNotes } from '@/lib/api/focus'
 import {
@@ -217,6 +219,8 @@ export const queries = {
     queryOptions({ queryKey: keys.cardCounts(workId), queryFn: () => cardCounts(workId) }),
   timeline: (workId: string) =>
     queryOptions({ queryKey: keys.timeline(workId), queryFn: () => workTimeline(workId) }),
+  workChanges: (workId: string) =>
+    queryOptions({ queryKey: keys.workChanges(workId), queryFn: () => workChanges(workId) }),
   publications: (workId: string) =>
     queryOptions({
       queryKey: keys.publicationsFor(workId),
@@ -361,6 +365,8 @@ export const queries = {
 
   cuts: (workId: string) =>
     queryOptions({ queryKey: keys.cutsFor(workId), queryFn: () => listCuts(workId) }),
+  cutsBefore: (workId: string) =>
+    queryOptions({ queryKey: keys.cutsBefore(workId), queryFn: () => cutsBefore(workId) }),
   cutsFrom: (sourceId: string) =>
     queryOptions({ queryKey: keys.cutsFrom(sourceId), queryFn: () => listCutsFrom(sourceId) }),
   shots: (workId: string) =>

@@ -211,22 +211,46 @@ pub fn empty(conn: &Connection) -> Result<usize> {
 pub fn undo(conn: &Connection, operation: &str) -> Result<crate::undo::Undoable> {
     crate::db::unit::atomically(conn, |conn| {
         let taken = crate::undo::undo(conn, operation)?;
-        if let Ok(profile_id) = super::active_profile_id(conn) {
-            let name = taken.params.get("name").and_then(|name| name.as_str());
-            let line = match name {
-                Some(name) if !name.is_empty() => {
-                    Record::new("undo.doneAbout").param("name", name.to_owned())
-                }
-                _ => Record::new("undo.done"),
-            };
-            crate::journal::record(
-                conn,
-                &profile_id,
-                line.param("action", taken.action.clone()),
-            );
-        }
+        note_it(conn, &taken, false);
         Ok(taken)
     })
+}
+
+/// Take back one change from the middle, and say so in the history (v1.9.3).
+pub fn undo_change(conn: &Connection, operation: &str) -> Result<crate::undo::Undoable> {
+    crate::db::unit::atomically(conn, |conn| {
+        let taken = crate::undo::aside::undo(conn, operation)?;
+        note_it(conn, &taken, false);
+        Ok(taken)
+    })
+}
+
+/// Do again what the last undo took back, and say so in the history (v1.9.3).
+pub fn redo(conn: &Connection, operation: &str) -> Result<crate::undo::Undoable> {
+    crate::db::unit::atomically(conn, |conn| {
+        let done = crate::undo::again::again(conn, operation)?;
+        note_it(conn, &done, true);
+        Ok(done)
+    })
+}
+
+/// The history's line of an undo, or of what was done again.
+fn note_it(conn: &Connection, gesture: &crate::undo::Undoable, again: bool) {
+    let Ok(profile_id) = super::active_profile_id(conn) else {
+        return;
+    };
+    let name = gesture.params.get("name").and_then(|name| name.as_str());
+    let line = match (name.filter(|name| !name.is_empty()), again) {
+        (Some(name), false) => Record::new("undo.doneAbout").param("name", name.to_owned()),
+        (None, false) => Record::new("undo.done"),
+        (Some(name), true) => Record::new("undo.againAbout").param("name", name.to_owned()),
+        (None, true) => Record::new("undo.again"),
+    };
+    crate::journal::record(
+        conn,
+        &profile_id,
+        line.param("action", gesture.action.clone()),
+    );
 }
 
 #[cfg(test)]

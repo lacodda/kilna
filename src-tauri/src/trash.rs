@@ -1498,6 +1498,18 @@ pub fn entry_exists(conn: &Connection, id: &str) -> Result<bool> {
         .unwrap_or(false))
 }
 
+/// The newest entry that holds the thing `id`, if the trash does.
+pub fn entry_of(conn: &Connection, entity: Entity, id: &str) -> Result<Option<String>> {
+    Ok(conn
+        .query_row(
+            "SELECT id FROM deletion WHERE entity = ?1 AND entity_id = ?2
+              ORDER BY deleted_at DESC, rowid DESC LIMIT 1",
+            params![entity.as_str(), id],
+            |row| row.get(0),
+        )
+        .optional()?)
+}
+
 /// Everything in a profile's trash, newest first.
 pub fn list(conn: &Connection, profile_id: &str) -> Result<Vec<Deletion>> {
     let mut statement = conn.prepare(

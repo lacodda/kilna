@@ -68,6 +68,7 @@ then goes back to the list at the work you stopped on
 | Keys | What it does |
 | --- | --- |
 | `Ctrl+Z` / `⌘Z` | Take back the last thing you changed |
+| `Ctrl+Shift+Z` / `⌘⇧Z`, `Ctrl+Y` | Do again what you just took back |
 | `?` | Keyboard shortcuts — this list |
 | `Esc` | Close what is open — a dialog, the search box; a text on the whole screen steps back one level |
 
@@ -86,6 +87,13 @@ stepped over: takes a plugin offered, the trash emptied. Only a deletion that
 was then purged stops the walk, and undo names it. Deleting is safe regardless
 of any of this: it goes to the [trash](/kilna/guides/the-trash/), which is a
 drawer, not a shredder.
+
+`Ctrl+Shift+Z` walks the other way (v1.9.3): what you took back is done again,
+one press at a time, until you change something new. A file renamed or moved on
+the disk is not done again this way.
+
+To take back one older change and keep what came after it, open the work's
+[History](/kilna/guides/the-history/#taking-back-one-change) tab.
 
 A proposal turned down, a chat's question cleared, a source of style packs
 removed and a type of space let go are not on this line - they belong to a chat

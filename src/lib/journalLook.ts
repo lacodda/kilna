@@ -35,6 +35,7 @@ import {
   TriangleAlert,
   Wallet,
   Type,
+  Redo2,
   Undo2,
   type LucideIcon,
 } from 'lucide-react'
@@ -282,6 +283,8 @@ const LOOKS: Readonly<Record<string, readonly [JournalTone, LucideIcon]>> = {
   'trash.restored': ['dim', RotateCcw],
   'undo.done': ['dim', Undo2],
   'undo.doneAbout': ['dim', Undo2],
+  'undo.again': ['dim', Redo2],
+  'undo.againAbout': ['dim', Redo2],
 }
 
 /** The actions with a look of their own - for the test that holds the table

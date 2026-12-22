@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { lastUndoable } from '@/lib/api/undo'
-import { takeBack } from '@/lib/offerUndo'
+import { lastUndoable, lastUndone } from '@/lib/api/undo'
+import { doAgain, takeBack } from '@/lib/offerUndo'
 import { nameGesture } from '@/lib/undone'
 import { say } from '@/lib/toast'
 
@@ -20,7 +20,7 @@ import { say } from '@/lib/toast'
  * needs it most. Every other write offers itself back where it was made
  * (`offerUndo`); this is the second way in.
  */
-export function useUndo(): { undo: () => void } {
+export function useUndo(): { undo: () => void; redo: () => void } {
   const client = useQueryClient()
   const { t } = useTranslation()
 
@@ -42,5 +42,15 @@ export function useUndo(): { undo: () => void } {
     })()
   }, [client, t])
 
-  return { undo }
+  // The same bargain the other way (v1.9.3): what was taken back last, until
+  // something new is done.
+  const redo = useCallback(() => {
+    void (async () => {
+      const offer = await lastUndone()
+      if (offer === null) say.info(t('undo.redoNothing'))
+      else await doAgain(client, offer)
+    })()
+  }, [client, t])
+
+  return { undo, redo }
 }

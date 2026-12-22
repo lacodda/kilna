@@ -3162,6 +3162,8 @@
     "release.releasedBatch_other": "{{count}} releases marked as out, each on the day it was booked for.",
     "undo.done": "Took back {{action}}",
     "undo.doneAbout": "Took back {{action}} - “{{name}}”",
+    "undo.again": "Did again: {{action}}",
+    "undo.againAbout": "Did again: {{action}} - “{{name}}”",
     "release.fieldsBatch_one": "Wrote what {{count}} release goes out as.",
     "release.fieldsBatch_other": "Wrote what {{count}} releases go out as.",
     "release.recorded_one": "{{client}} recorded {{count}} release as it stands on its platform.",
@@ -3336,6 +3338,7 @@
       "forward": "Forward",
       "close": "Close what is open",
       "undo": "Take back the last change",
+      "redo": "Do again what was taken back",
       "stressVowel": "Mark the stress on the vowel clicked; again takes it off, and е turns to Е, ё and back",
       "stressCaret": "Mark the stress on the vowel at the caret",
       "saveProfile": "Save the profile’s changes",
@@ -3349,6 +3352,19 @@
     "did": "Done: {{what}}",
     "back": "Put back.",
     "putBack": "Put it back",
+    "redone": "Done again: {{what}}",
+    "redoneWith": "Done again: {{what}}, and {{count}} more with it",
+    "redoNothing": "Nothing to do again",
+    "redoFailed": "do this again",
+    "one": {
+      "open": "Undo one change",
+      "title": "Undo one change",
+      "hint": "Any change of this work that still stands. What was done after it stays.",
+      "none": "Nothing here can be taken back yet.",
+      "with": "and {{count}} more with it",
+      "under": "Take this back first: {{what}}",
+      "cannot": "This one cannot be taken back."
+    },
     "nothing": "Nothing to undo",
     "done": "Taken back: {{what}}",
     "doneWith": "Taken back: {{what}}, and {{count}} more with it",
@@ -3445,6 +3461,7 @@
     "file.moveAll": "moving files into a folder",
     "asset.markCandidates": "marking pictures as cover candidates",
     "gesture": {
+      "restoreCuts": "the stretches brought back to how they stood",
       "fillRelease": "filling a release from the assistant's answer",
       "writeReleaseFields": "writing the fields of several releases",
       "markReleasedBatch": "marking several releases as out",
@@ -3544,6 +3561,21 @@
     "unsaid": "Nobody has said"
   },
   "cuts": {
+    "before": {
+      "open": "As it was",
+      "title": "Bring back as it was",
+      "hint": "How the stretches stood before each change. Bringing one back is a change too: undo returns you here.",
+      "none": "The stretches have not changed yet.",
+      "empty": "No stretches",
+      "until": "Until {{time}} - {{what}}",
+      "bring": "Bring back",
+      "taken": "a stretch was taken",
+      "edited": "a stretch was changed",
+      "reordered": "the order was changed",
+      "dropped": "a stretch was dropped",
+      "restored": "a stretch came back from the trash",
+      "brought": "an earlier cut was brought back"
+    },
     "title": "Cut from",
     "runs": "{{length}} in {{count}} stretches",
     "runs_one": "{{length}} in one stretch",
@@ -4726,6 +4758,7 @@
     "undo": {
       "nothing": "There is nothing to undo.",
       "stale": "Something else has happened since; there is nothing to undo here.",
+      "stoodOn": "Something done later stands on this change: take that back first.",
       "fileMoved": "The file is not where it was left, or its old place is taken: “{{path}}”. Nothing was moved back.",
       "notInTheBin": "“{{path}}” could not be taken out of the recycle bin: it is not there any more, or something now has its name. Nothing was moved back."
     },

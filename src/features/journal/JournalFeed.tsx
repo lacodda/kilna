@@ -50,7 +50,7 @@ export function sentence(entry: JournalEntry, t: TFunction, config: ProfileConfi
   // An undo's line keeps the key of what it took back - `undo.work.update`,
   // `undo.gesture.keepProposal` - and is said in the window's language, as
   // the toast says it: the history read "Took back undo.work.update".
-  if (entry.action.startsWith('undo.done') && typeof params.action === 'string') {
+  if (entry.action.startsWith('undo.') && typeof params.action === 'string') {
     params.action = t(params.action)
   }
   const said = t(key, params)

@@ -48,6 +48,8 @@ export const keys = {
   // donor's card at the same time, the way a link changes two cards.
   cuts: ['cuts'] as const,
   cutsFor: (workId: string) => ['cuts', workId] as const,
+  /** How they stood before: another list with every change of them. */
+  cutsBefore: (workId: string) => ['cuts', 'before', workId] as const,
   /** What was cut out of a donor, for its own card. */
   cutsFrom: (sourceId: string) => ['cuts', 'from', sourceId] as const,
   // What the cutter is told to do. Under the same prefix, because a stretch
@@ -326,6 +328,8 @@ export const keys = {
   // journal, and every write that moves a row writes an entry too - so it
   // rides the journal's prefix and is refreshed by the same writes.
   timeline: (workId: string) => ['journal', 'timeline', workId] as const,
+  /** What of a work can be taken back: every write adds to it. */
+  workChanges: (workId: string) => ['journal', 'changes', workId] as const,
   journalUnread: ['journal', 'unread'] as const,
   // The numbers beside a card's tabs, under the journal's prefix on purpose.
   // Each counts rows that only a write makes or takes away, every write is an

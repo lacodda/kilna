@@ -21,13 +21,16 @@
 //!   before it, not its own effect. Putting a thing back from the trash is the
 //!   same act by another door: the deletion it answers is stepped over too.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use rusqlite::Connection;
 use serde_json::{Map, Value};
 
 use crate::error::{Error, Result};
 use crate::operation::{self, Intent, Operation};
+
+pub mod again;
+pub mod aside;
 
 /// What undoing the last operation would take back, in words a person reads.
 ///
@@ -62,6 +65,9 @@ pub struct Undoable {
 /// times; this is far past that, and keeps a keystroke from reading years.
 const REACH: i64 = 400;
 
+/// And how many a look at one work's past reads: months, once, on a press.
+const FAR: i64 = 4000;
+
 /// What pressing undo meets.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
@@ -87,22 +93,47 @@ pub fn last(conn: &Connection) -> Result<Option<Undoable>> {
 /// something that is no longer last.
 pub fn offer(conn: &Connection) -> Result<UndoOffer> {
     let gesture = last_standing(conn)?;
-    let Some(entry) = gesture.first() else {
+    if gesture.is_empty() {
         return Ok(UndoOffer {
             undoable: None,
             stopped_by: None,
         });
-    };
-
-    // A gesture is taken back whole or not at all (v0.114): one operation of
-    // it that cannot be reversed withdraws the offer, rather than leaving half
-    // of what was asked for standing. Nor is it stepped over: what came before
-    // it has this standing on top.
-    let mut stops = false;
-    for one in gesture.iter().filter(|one| !stepped_over(&one.kind)) {
-        stops |= !reversible(&one.kind) || !carries_before(one) || !still_buried(conn, one)?;
     }
 
+    // Nor is one that cannot be taken back stepped over: what came before it
+    // has this standing on top.
+    let stops = stops(conn, &gesture)?;
+    let said = say(conn, &gesture)?;
+    Ok(if stops {
+        UndoOffer {
+            undoable: None,
+            stopped_by: Some(said),
+        }
+    } else {
+        UndoOffer {
+            undoable: Some(said),
+            stopped_by: None,
+        }
+    })
+}
+
+/// Whether a gesture cannot be taken back.
+///
+/// It goes whole or not at all (v0.114): one operation of it that cannot be
+/// reversed withdraws the offer, rather than leaving half of what was asked
+/// for standing.
+fn stops(conn: &Connection, gesture: &[Operation]) -> Result<bool> {
+    for one in gesture.iter().filter(|one| !stepped_over(&one.kind)) {
+        if !reversible(&one.kind) || !carries_before(one) || !still_buried(conn, one)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// A gesture as a person is told of it. `gesture` is newest first, not empty.
+pub(crate) fn say(conn: &Connection, gesture: &[Operation]) -> Result<Undoable> {
+    let entry = &gesture[0];
     // A gesture that named itself is said by its name: keeping a package is
     // "keeping the assistant's proposal", not the last scene it added.
     let named = match entry.gesture_id.as_deref() {
@@ -121,70 +152,132 @@ pub fn offer(conn: &Connection) -> Result<UndoOffer> {
             false,
         ),
     };
-    let said = Undoable {
+    Ok(Undoable {
         operation_id: entry.id.clone(),
         action,
         params,
         also: gesture.len() - 1,
         whole,
         at: entry.recorded_at.clone(),
-    };
-    Ok(if stops {
-        UndoOffer {
-            undoable: None,
-            stopped_by: Some(said),
-        }
-    } else {
-        UndoOffer {
-            undoable: Some(said),
-            stopped_by: None,
-        }
     })
 }
 
 /// The operations of the newest gesture still standing, newest first.
-///
-/// Standing means nothing took it back since: no undo names one of its
-/// operations, and what it deleted has not come back from the trash. A gesture
-/// is judged whole - an undo writes no line for a step that had already gone
-/// with another, so one operation taken back says they all were.
 fn last_standing(conn: &Connection) -> Result<Vec<Operation>> {
-    let log = operation::latest(conn, REACH)?;
-
-    let mut undone: HashSet<&str> = HashSet::new();
-    let mut restored: HashSet<&str> = HashSet::new();
-    for entry in &log {
-        let named = |key: &str| entry.params.get(key).and_then(Value::as_str);
-        if entry.kind.starts_with(UNDO_PREFIX) {
-            undone.extend(named("operation"));
-        } else if entry.kind == RESTORE {
-            restored.extend(named("id"));
-        }
-    }
-    let gone: HashSet<&str> = log
+    let entries = operation::latest(conn, REACH)?;
+    let log = Log::read(&entries);
+    let newest = entries
         .iter()
-        .filter(|entry| undone.contains(entry.id.as_str()) || came_back(entry, &restored))
-        .filter_map(|entry| entry.gesture_id.as_deref())
-        .collect();
-
-    let standing = log.iter().find(|entry| {
-        !entry.kind.starts_with(UNDO_PREFIX)
-            && !stepped_over(&entry.kind)
-            && !undone.contains(entry.id.as_str())
-            && !came_back(entry, &restored)
-            && !entry
-                .gesture_id
-                .as_deref()
-                .is_some_and(|gesture| gone.contains(gesture))
-            && !(entry.kind == RESTORE && answers_the_log(entry, &log))
-    });
-    match standing {
+        .find(|entry| !stepped_over(&entry.kind) && log.stands(entry));
+    match newest {
         None => Ok(Vec::new()),
         Some(entry) => match entry.gesture_id.as_deref() {
             Some(gesture_id) => operation::of_gesture(conn, gesture_id),
             None => Ok(vec![entry.clone()]),
         },
     }
+}
+
+/// The gestures nothing has taken back, newest first, as far back as a work's
+/// own past is read.
+pub(crate) fn standing(conn: &Connection) -> Result<Vec<Vec<Operation>>> {
+    let entries = operation::latest(conn, FAR)?;
+    let gestures = Log::read(&entries).gestures();
+    Ok(gestures
+        .into_iter()
+        .map(|gesture| gesture.into_iter().cloned().collect())
+        .collect())
+}
+
+/// The newest lines of the log, and which of them nothing has taken back.
+///
+/// Standing means no undo names one of the gesture's operations - or it was
+/// done again since - and what it deleted has not come back from the trash. A
+/// gesture is judged whole: an undo writes no line for a step that had already
+/// gone with another, so one operation taken back says they all were.
+struct Log<'a> {
+    /// Newest first.
+    entries: &'a [Operation],
+    undone: HashSet<&'a str>,
+    restored: HashSet<&'a str>,
+    /// The gestures of the two above.
+    gone: HashSet<&'a str>,
+}
+
+impl<'a> Log<'a> {
+    fn read(entries: &'a [Operation]) -> Self {
+        // An operation is taken back, done again, taken back: the newest line
+        // that names it says how it stands.
+        let mut said: HashMap<&str, bool> = HashMap::new();
+        let mut restored: HashSet<&str> = HashSet::new();
+        for entry in entries {
+            if let Some(operation) = named_in(entry) {
+                said.entry(operation)
+                    .or_insert_with(|| entry.kind.starts_with(UNDO_PREFIX));
+            } else if entry.kind == RESTORE {
+                restored.extend(entry.params.get("id").and_then(Value::as_str));
+            }
+        }
+        let undone: HashSet<&str> = said
+            .into_iter()
+            .filter_map(|(operation, taken)| taken.then_some(operation))
+            .collect();
+        let gone = entries
+            .iter()
+            .filter(|entry| undone.contains(entry.id.as_str()) || came_back(entry, &restored))
+            .filter_map(|entry| entry.gesture_id.as_deref())
+            .collect();
+        Self {
+            entries,
+            undone,
+            restored,
+            gone,
+        }
+    }
+
+    fn stands(&self, entry: &Operation) -> bool {
+        !entry.kind.starts_with(UNDO_PREFIX)
+            && !entry.kind.starts_with(REDO_PREFIX)
+            && !self.undone.contains(entry.id.as_str())
+            && !came_back(entry, &self.restored)
+            && !entry
+                .gesture_id
+                .as_deref()
+                .is_some_and(|gesture| self.gone.contains(gesture))
+            && !(entry.kind == RESTORE && answers_the_log(entry, self.entries))
+    }
+
+    /// The gestures that stand, newest first, each with its lines in reach.
+    /// What the walk steps over is no gesture of a person's.
+    fn gestures(&self) -> Vec<Vec<&'a Operation>> {
+        let mut gestures: Vec<Vec<&Operation>> = Vec::new();
+        let mut places: HashMap<&str, usize> = HashMap::new();
+        for entry in self.entries {
+            if stepped_over(&entry.kind) || !self.stands(entry) {
+                continue;
+            }
+            let place = entry
+                .gesture_id
+                .as_deref()
+                .and_then(|gesture| places.get(gesture));
+            if let Some(place) = place {
+                gestures[*place].push(entry);
+            } else {
+                if let Some(gesture) = entry.gesture_id.as_deref() {
+                    places.insert(gesture, gestures.len());
+                }
+                gestures.push(vec![entry]);
+            }
+        }
+        gestures
+    }
+}
+
+/// The operation an undo took back, or a redo did again.
+fn named_in(entry: &Operation) -> Option<&str> {
+    let answers = entry.kind.starts_with(UNDO_PREFIX) || entry.kind.starts_with(REDO_PREFIX);
+    let named = entry.params.get("operation").and_then(Value::as_str);
+    named.filter(|_| answers)
 }
 
 /// The trash entries a deletion made, by the ids its operation carries.
@@ -253,6 +346,10 @@ impl Ids {
 /// Operations recorded by an undo carry this prefix, so they can be told apart
 /// from the ones a person asked for directly.
 pub const UNDO_PREFIX: &str = "undo.";
+
+/// And what an undo took back and was then done again carries this one
+/// (v1.9.3).
+pub const REDO_PREFIX: &str = "redo.";
 
 /// A thing put back from the trash.
 const RESTORE: &str = "trash.restore";
@@ -501,61 +598,71 @@ pub fn undo(conn: &Connection, operation_id: &str) -> Result<Undoable> {
         if offer.operation_id != operation_id {
             return Err(Error::refused("undo.stale"));
         }
-        let gesture = last_standing(conn)?;
-        let whole = gesture.len() > 1;
-
-        // The undo is stamped with a moment of its own rather than the one
-        // it takes back: it is a thing that happens now, and a row claiming
-        // it was last touched before the edit it reverses would be lying
-        // about its own history.
-        let at = crate::time::now();
-
-        // Newest first: what was made last is unmade first, as it was built
-        // on what came before it.
-        for entry in gesture.iter().filter(|one| !stepped_over(&one.kind)) {
-            let seed = uuid::Uuid::new_v4().to_string();
-            let reversed = crate::db::unit::atomically(conn, |conn| {
-                reverse(conn, entry, &at, &mut Ids::from_seed(&seed))
-            });
-            match reversed {
-                Ok(()) => {}
-                // What an earlier step of this undo already took with it: a
-                // work sent to the trash takes its release and its links,
-                // and there is nothing left of them to take back. No line in
-                // the log either - nothing was done.
-                Err(Error::NotFound { .. }) if whole => continue,
-                Err(cause) => return Err(cause),
-            }
-
-            let mut logged = Intent::new(format!("{UNDO_PREFIX}{}", entry.kind))
-                .param("operation", entry.id.clone())
-                .param("at", at.clone())
-                .param("id", seed);
-            // The profile by its key, as every operation names it: a replay
-            // lands in a workspace that minted its own ids.
-            if let Some(profile) = entry.params.get("profile") {
-                logged = logged.param("profile", profile.clone());
-            }
-            if let Some(profile_id) = entry.profile_id.as_deref() {
-                logged = logged.in_profile(profile_id);
-            }
-            operation::record(conn, logged)?;
-
-            // What a work says of itself follows the facts, and an undo moves
-            // them as a gesture does: a release back on its day makes its work
-            // scheduled again. The replay settles it after every line the same
-            // way.
-            // Not after a recount is taken back: settling again is the very
-            // thing that was undone.
-            if entry.kind != "status.resync"
-                && let Some(profile_id) = entry.profile_id.as_deref()
-            {
-                let config = crate::profile::config_for(conn, profile_id)?;
-                crate::work::status::resync_at(conn, &config, profile_id, &at)?;
-            }
-        }
+        take_back(conn, &last_standing(conn)?)?;
         Ok(offer)
     })
+}
+
+/// Reverse a gesture and write the undo of each of its operations. Called
+/// inside a unit.
+fn take_back(conn: &Connection, gesture: &[Operation]) -> Result<()> {
+    let whole = gesture.len() > 1;
+
+    // The undo is stamped with a moment of its own rather than the one
+    // it takes back: it is a thing that happens now, and a row claiming
+    // it was last touched before the edit it reverses would be lying
+    // about its own history.
+    let at = crate::time::now();
+
+    // Newest first: what was made last is unmade first, as it was built
+    // on what came before it.
+    for entry in gesture.iter().filter(|one| !stepped_over(&one.kind)) {
+        let seed = uuid::Uuid::new_v4().to_string();
+        let reversed = crate::db::unit::atomically(conn, |conn| {
+            reverse(conn, entry, &at, &mut Ids::from_seed(&seed))
+        });
+        match reversed {
+            Ok(()) => {}
+            // What an earlier step of this undo already took with it: a
+            // work sent to the trash takes its release and its links,
+            // and there is nothing left of them to take back. No line in
+            // the log either - nothing was done.
+            Err(Error::NotFound { .. }) if whole => continue,
+            Err(cause) => return Err(cause),
+        }
+
+        let mut logged = Intent::new(format!("{UNDO_PREFIX}{}", entry.kind))
+            .param("operation", entry.id.clone())
+            .param("at", at.clone())
+            .param("id", seed);
+        // The profile by its key, as every operation names it: a replay
+        // lands in a workspace that minted its own ids.
+        if let Some(profile) = entry.params.get("profile") {
+            logged = logged.param("profile", profile.clone());
+        }
+        if let Some(profile_id) = entry.profile_id.as_deref() {
+            logged = logged.in_profile(profile_id);
+        }
+        operation::record(conn, logged)?;
+        settle(conn, entry, &at)?;
+    }
+    Ok(())
+}
+
+/// What a work says of itself follows the facts, and an undo moves them as a
+/// gesture does: a release back on its day makes its work scheduled again. The
+/// replay settles it after every line the same way.
+///
+/// Not after a recount is taken back: settling again is the very thing that
+/// was undone.
+fn settle(conn: &Connection, entry: &Operation, at: &str) -> Result<()> {
+    if entry.kind != "status.resync"
+        && let Some(profile_id) = entry.profile_id.as_deref()
+    {
+        let config = crate::profile::config_for(conn, profile_id)?;
+        crate::work::status::resync_at(conn, &config, profile_id, at)?;
+    }
+    Ok(())
 }
 
 /// Apply the opposite of one operation, at the undo's moment.
@@ -1305,11 +1412,7 @@ pub(crate) fn reverse(
         // Undoing a creation throws the thing away — into the trash, never
         // outright. Someone can change their mind twice, and a row destroyed by
         // an undo would be gone in a way nothing else in kilna is.
-        "work.create" | "work.clone" | "work.bring" | "note.create" | "collection.create"
-        | "release.create" | "version.create" | "scene.create" | "cut.create"
-        | "comment.create" | "style.create" | "fact.create" | "term.create" | "idea.create"
-        | "shelf.create" | "playlist.create" | "trial.create" | "card.create" | "score.create"
-        | "focusNote.create" => {
+        kind if makes(kind) => {
             let (entity, id) = created(entry)?;
             crate::trash::discard_minted(
                 conn,
@@ -1656,13 +1759,26 @@ fn apply(conn: &Connection, change: impl FnOnce(&Connection) -> Result<()>) -> R
     change(conn)
 }
 
+/// Whether this kind makes a row its undo throws into the trash.
+fn makes(kind: &str) -> bool {
+    made_by(kind).is_some()
+}
+
 /// What a creation created: which table, and under which id.
 ///
 /// The id is the one the operation minted — the whole reason `Minted` exists —
 /// so undoing a creation reaches exactly the row it made, even in a workspace
 /// rebuilt from the log.
 fn created(entry: &Operation) -> Result<(crate::trash::Entity, String)> {
-    let entity = match entry.kind.as_str() {
+    let kind = entry.kind.as_str();
+    let entity =
+        made_by(kind).ok_or_else(|| Error::Internal(format!("`{kind}` creates nothing")))?;
+    Ok((entity, required(&entry.params, "id")?))
+}
+
+/// What kind of thing a creation makes.
+fn made_by(kind: &str) -> Option<crate::trash::Entity> {
+    Some(match kind {
         "work.create" | "work.clone" | "work.bring" => crate::trash::Entity::Work,
         "note.create" => crate::trash::Entity::Note,
         "collection.create" => crate::trash::Entity::Collection,
@@ -1681,9 +1797,8 @@ fn created(entry: &Operation) -> Result<(crate::trash::Entity, String)> {
         "card.create" => crate::trash::Entity::Card,
         "score.create" => crate::trash::Entity::Score,
         "focusNote.create" => crate::trash::Entity::FocusNote,
-        other => return Err(Error::Internal(format!("`{other}` creates nothing"))),
-    };
-    Ok((entity, required(&entry.params, "id")?))
+        _ => return None,
+    })
 }
 
 /// A place in an order the operation must carry.

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, Undo2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Redo2, Undo2 } from 'lucide-react'
 import { useCommands } from '@/components/ui/commands'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { followTyping, isTypingUnsaved } from '@/lib/fieldTyping'
@@ -24,7 +24,7 @@ import { useUndo } from '@/lib/useUndo'
  *   take back a saved edit while the person meant the word they just typed. A
  *   field with none - just stepped into, or just saved - has nothing of its
  *   own to take back, and there the key is the workspace's again (v1.9.1).
- *   Shift is not ignored: Mod+Shift+Z is redo, and kilna has none.
+ * - Mod+Shift+Z, or Mod+Y, does it again (v1.9.3), on the same terms.
  * - Escape closes what is open. Declared without a run: the dialog or the
  *   menu that is open answers it, and it is here to be listed.
  * - A mouse's side buttons are back and forward too, as in a browser
@@ -37,7 +37,7 @@ import { useUndo } from '@/lib/useUndo'
 export function useShellKeys(): void {
   const { t } = useTranslation()
   const { step } = useSteps()
-  const { undo } = useUndo()
+  const { undo, redo } = useUndo()
   const moving = t('keys.group.moving')
   const actions = t('search.group.action')
 
@@ -68,23 +68,32 @@ export function useShellKeys(): void {
       keys: 'Mod+Z',
       run: undo,
     },
+    {
+      id: 'redo',
+      label: t('keys.action.redo'),
+      group: actions,
+      icon: <Redo2 aria-hidden />,
+      keys: ['Mod+Shift+Z', 'Mod+Y'],
+      run: redo,
+    },
     { id: 'close', label: t('keys.action.close'), group: actions, keys: 'Escape' },
   ])
 
   useEffect(() => {
     const stop = followTyping()
     const press = (event: KeyboardEvent) => {
-      if (!isUndoKey(event) || event.defaultPrevented || !isPlainField(event.target)) return
+      const walk = isUndoKey(event) ? undo : isRedoKey(event) ? redo : null
+      if (walk === null || event.defaultPrevented || !isPlainField(event.target)) return
       if (isTypingUnsaved()) return
       event.preventDefault()
-      undo()
+      walk()
     }
     window.addEventListener('keydown', press)
     return () => {
       stop()
       window.removeEventListener('keydown', press)
     }
-  }, [undo])
+  }, [undo, redo])
 
   useEffect(() => {
     const way = (button: number) => (button === BACK ? -1 : button === FORWARD ? 1 : 0)
@@ -110,7 +119,13 @@ export function useShellKeys(): void {
 
 /** Mod+Z by the place of the key, so it is the same on any layout. */
 const isUndoKey = (event: KeyboardEvent): boolean =>
-  event.code === 'KeyZ' && (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey
+  event.code === 'KeyZ' && isMod(event) && !event.shiftKey
+
+const isRedoKey = (event: KeyboardEvent): boolean =>
+  isMod(event) &&
+  (event.code === 'KeyZ' ? event.shiftKey : event.code === 'KeyY' && !event.shiftKey)
+
+const isMod = (event: KeyboardEvent): boolean => (event.ctrlKey || event.metaKey) && !event.altKey
 
 /** A field of the page itself. An editor answers its own keys, and what a
  *  dialog is asking stands over the workspace: a change behind it is not what

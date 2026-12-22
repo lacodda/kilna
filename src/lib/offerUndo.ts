@@ -1,9 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query'
 import i18n from '@/i18n'
-import { lastUndoable, undoLast } from '@/lib/api/undo'
+import { lastUndoable, redoLast, undoChange, undoLast } from '@/lib/api/undo'
 import type { Undoable } from '@/lib/api/types'
 import { say } from '@/lib/toast'
-import { nameGesture, sayUndone } from '@/lib/undone'
+import { nameGesture, sayRedone, sayUndone } from '@/lib/undone'
 
 /**
  * Every write of the window offers itself back (v1.9.1).
@@ -58,18 +58,34 @@ export async function offerBack(client: QueryClient, before: Before): Promise<vo
 }
 
 /** Take a gesture back, and say which. */
-export async function takeBack(client: QueryClient, offer: Undoable): Promise<void> {
+export const takeBack = (client: QueryClient, offer: Undoable): Promise<void> =>
+  walk(client, () => undoLast(offer.operationId), sayUndone, 'undo.failed')
+
+/** Take one change back from the middle, and leave what came after (v1.9.3). */
+export const takeBackOne = (client: QueryClient, change: Undoable): Promise<void> =>
+  walk(client, () => undoChange(change.operationId), sayUndone, 'undo.failed')
+
+/** Do again what was taken back last (v1.9.3). */
+export const doAgain = (client: QueryClient, offer: Undoable): Promise<void> =>
+  walk(client, () => redoLast(offer.operationId), sayRedone, 'undo.redoFailed')
+
+async function walk(
+  client: QueryClient,
+  step: () => Promise<Undoable>,
+  told: (done: Undoable) => string,
+  failure: string,
+): Promise<void> {
   try {
-    const taken = await undoLast(offer.operationId)
+    const done = await step()
     // Everything, rather than the areas this particular undo disturbed: an
     // undo is rare, and a list of query keys per operation kind is a second
     // copy of what each command already knows — one that would go stale
     // quietly the first time a kind was added.
     await client.invalidateQueries()
     say.closeOffers()
-    say.ok(sayUndone(taken))
+    say.ok(told(done))
   } catch (cause: unknown) {
-    say.failedTo(i18n.t('undo.failed'), cause)
+    say.failedTo(i18n.t(failure), cause)
   }
 }
 

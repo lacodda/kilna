@@ -2,17 +2,20 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
+import { Undo2 } from 'lucide-react'
 import type { Moment } from '@/lib/api/types'
 import { formatDay, formatTime } from '@/lib/format'
 import { queries } from '@/lib/query/queries'
 import { axisOf, hasTime, kindOf, MOMENT_KINDS, nearDays, type MomentKind } from '@/lib/timeline'
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
 import { EmptyState } from '@/components/ui/empty-state'
 import { SectionLabel } from '@/components/ui/panel'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Frame, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
+import { ChangesDialog } from '@/features/work/tabs/history/ChangesDialog'
 import { useSayMoment } from '@/features/work/tabs/history/moments'
 import { openWorkId } from '@/lib/route'
 
@@ -61,6 +64,7 @@ export function HistoryTab({ workId }: { workId: string }) {
   const { t } = useTranslation()
   const moments = useQuery(queries.timeline(workId))
   const [shown, setShown] = useState<MomentKind[]>([...MOMENT_KINDS])
+  const [choosing, setChoosing] = useState(false)
   const say = useSayMoment(workId)
 
   const counts = useMemo(() => {
@@ -147,6 +151,11 @@ export function HistoryTab({ workId }: { workId: string }) {
               </Chip>
             ))}
           </ChipGroup>
+          <Button size="sm" onClick={() => setChoosing(true)}>
+            <Undo2 aria-hidden />
+            {t('undo.one.open')}
+          </Button>
+          <ChangesDialog workId={workId} open={choosing} onOpenChange={setChoosing} />
         </>
       }
     >

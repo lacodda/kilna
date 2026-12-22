@@ -19,6 +19,7 @@ pub mod comment;
 pub mod conception;
 pub mod cover;
 pub mod cut;
+pub mod cut_history;
 pub mod db;
 pub mod demo;
 pub mod device;
@@ -671,6 +672,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::cuts::create_cut,
             commands::cuts::update_cut,
             commands::cuts::reorder_cuts,
+            commands::cuts::cuts_before,
+            commands::cuts::bring_cuts_back,
             commands::cuts::delete_cut,
             commands::cuts::cut_shot_list,
             commands::cuts::cut_parts,
@@ -756,6 +759,10 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::pictures::empty_originals,
             commands::trash::last_undoable,
             commands::trash::undo_last,
+            commands::trash::last_undone,
+            commands::trash::redo_last,
+            commands::trash::work_changes,
+            commands::trash::undo_change,
             commands::assistant::assistant_status,
             commands::assistant::assistant_settings,
             commands::assistant::set_parallel_runs,

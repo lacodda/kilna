@@ -568,6 +568,8 @@ export type { FileState } from './generated/FileState'
 // Undo and the trash.
 export type { Undoable } from './generated/Undoable'
 export type { UndoOffer } from './generated/UndoOffer'
+export type { WorkChange } from './generated/WorkChange'
+export type { CutsBefore } from './generated/CutsBefore'
 export type { Entity as DeletedEntity } from './generated/Entity'
 export type { Deletion } from './generated/Deletion'
 export type { DeletionName } from './generated/DeletionName'

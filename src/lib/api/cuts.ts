@@ -8,6 +8,7 @@ import type {
   ShortStyle,
   ShortView,
   Shot,
+  CutsBefore,
 } from '@/lib/api/types'
 
 // A short cut out of another work: its stretches and the list for the cutter.
@@ -42,3 +43,9 @@ export const stageShortLayers = (
 ) => invoke<null>('stage_short_layers', { workId, placed, layers })
 /** The style a space's shorts are built in while it has set none. */
 export const shortStyleDefault = () => invoke<ShortStyle>('short_style_default')
+
+/** How a short's stretches stood before each of their last changes. */
+export const cutsBefore = (workId: string) => invoke<CutsBefore[]>('cuts_before', { workId })
+/** Bring them back to how they stood before the change `operation` names. */
+export const bringCutsBack = (workId: string, operation: string) =>
+  invoke<Cut[]>('bring_cuts_back', { workId, operation })

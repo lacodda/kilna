@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { mockBackend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
@@ -61,6 +61,45 @@ describe('the History tab', () => {
     expect(within(main).queryByRole('link', { name: /^Lyrics v2/ })).toBeNull()
     expect(within(main).getByText(/^Scored 7/)).toBeInTheDocument()
     expect(within(main).getByText(en.timeline.begun)).toBeInTheDocument()
+  })
+
+  it('takes back one change from the middle, and names what stands on another', async () => {
+    const gesture = (operationId: string, action: string) => ({
+      operationId,
+      action,
+      params: {},
+      also: 0,
+      whole: false,
+      at: NOW,
+    })
+    const newer = gesture('op-2', 'undo.work.update')
+    const older = gesture('op-1', 'undo.version.create')
+    const backend = mockBackend({
+      ...answersFor(studio()),
+      work_changes: () => [
+        { change: newer, possible: true },
+        { change: older, possible: true, under: newer },
+      ],
+      undo_change: () => newer,
+    })
+    const main = await openHistory()
+    fireEvent.click(within(main).getByRole('button', { name: en.undo.one.open }))
+
+    const dialog = await screen.findByRole('dialog', { name: en.undo.one.title })
+    const held = await within(dialog).findByRole('button', {
+      name: `${en.toast.undo}: ${en.undo['version.create']}`,
+    })
+    expect(held).toBeDisabled()
+    expect(
+      within(dialog).getByText(`Take this back first: ${en.undo['work.update']}`),
+    ).toBeVisible()
+
+    fireEvent.click(
+      within(dialog).getByRole('button', {
+        name: `${en.toast.undo}: ${en.undo['work.update']}`,
+      }),
+    )
+    await waitFor(() => expect(backend.argsOf('undo_change')).toEqual([{ operation: 'op-2' }]))
   })
 
   it('counts the axis beside the tab, its beginning aside', async () => {

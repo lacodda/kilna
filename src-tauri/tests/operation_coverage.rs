@@ -470,11 +470,16 @@ fn action_functions(sources: &[Source]) -> Vec<ActionFn<'_>> {
 }
 
 /// Actions that write outside a gesture, on purpose, and why.
-const WRITES_OUTSIDE_A_GESTURE: [(&str, &str); 3] = [
+const WRITES_OUTSIDE_A_GESTURE: [(&str, &str); 4] = [
     (
         "undo",
         "an undo records its own operation - `undo.<kind>` - inside `crate::undo::undo`, beside \
          the reversal it makes; held by `take_back` in `undo_takes_back.rs`",
+    ),
+    (
+        "undo_change",
+        "an undo too, of one change from the middle (v1.9.3): the same lines, written by the same \
+         `take_back` inside `crate::undo::aside::undo`; held by `undo_aside_and_again.rs`",
     ),
     (
         "keep_heard",

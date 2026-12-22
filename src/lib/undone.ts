@@ -21,11 +21,20 @@ export function sayUndone(taken: Undoable): string {
     : i18n.t('undo.done', { what })
 }
 
-/** A gesture in words, with the work it was about when it had one. */
-export function nameGesture(gesture: Undoable): string {
+/** What was taken back and is done again (v1.9.3), said the same way. */
+export function sayRedone(done: Undoable): string {
+  const what = nameGesture(done)
+  return done.also > 0 && !done.whole
+    ? i18n.t('undo.redoneWith', { what, count: done.also })
+    : i18n.t('undo.redone', { what })
+}
+
+/** A gesture in words, with the work it was about when it had one - unless
+ *  that is `here`, the work whose own screen says it. */
+export function nameGesture(gesture: Undoable, here = ''): string {
   const what = whatOf(gesture)
   const name = aboutOf(gesture)
-  return name === '' ? what : i18n.t('undo.about', { what, name })
+  return name === here || name === '' ? what : i18n.t('undo.about', { what, name })
 }
 
 /** A deletion says what went: a hand that let go of a stretch and of an idea

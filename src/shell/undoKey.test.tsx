@@ -63,9 +63,23 @@ describe('Mod+Z in a field', () => {
     expect(backend.argsOf('undo_last')).toEqual([])
   })
 
-  it('is not redo', async () => {
+  it('does again what was taken back with Shift, and with Y', async () => {
+    const gesture = {
+      operationId: 'op-1',
+      action: 'undo.cut.update',
+      params: {},
+      also: 0,
+      whole: false,
+      at: '2020-01-01T00:00:00.000Z',
+    }
+    backend.answer('last_undone', () => gesture)
+    backend.answer('redo_last', () => gesture)
     const field = await start()
-    expect(press(field, { shiftKey: true })).toBe(true)
+    expect(press(field, { shiftKey: true })).toBe(false)
+    await waitFor(() => expect(backend.argsOf('redo_last')).toEqual([{ operation: 'op-1' }]))
+    expect(await screen.findByText(/^Done again: /)).toBeInTheDocument()
+    expect(press(field, { key: 'н', code: 'KeyY' })).toBe(false)
+    await waitFor(() => expect(backend.argsOf('redo_last')).toHaveLength(2))
     expect(backend.argsOf('undo_last')).toEqual([])
   })
 })

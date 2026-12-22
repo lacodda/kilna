@@ -38,6 +38,17 @@ Two filters sit at the top:
 **Mark all as seen** clears the second list without deleting anything from the
 first.
 
+## Taking back one change
+
+`Ctrl+Z` starts from the newest change. **Undo one change**, on a work's
+**History** tab, lists every change of that work that still stands and takes
+back the one you pick; what came after it stays (v1.9.3). A title goes back
+while the tempo you set later is kept.
+
+When a later change stands on the one you want - the same field edited again, a
+scene added and then reworded - the line names it, and that one goes back
+first. kilna never overwrites the later edit to reach the earlier one.
+
 ## The bell
 
 The bell in the top bar counts only entries that need a look, never ordinary

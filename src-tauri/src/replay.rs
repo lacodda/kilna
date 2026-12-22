@@ -73,6 +73,8 @@ pub fn rebuild(from: &Connection, into: &mut Connection) -> Result<Report> {
     for entry in &operations {
         let applied = if entry.kind.starts_with(crate::undo::UNDO_PREFIX) {
             take_back(into, entry, &by_id)
+        } else if entry.kind.starts_with(crate::undo::REDO_PREFIX) {
+            do_again(into, entry, &by_id)
         } else {
             apply(into, entry)
         };
@@ -152,10 +154,28 @@ fn take_back(
     Ok(true)
 }
 
+/// Replay a redo: do again the operation it names, out of the trash entry the
+/// undo it answers made (v1.9.3). `false` when the log does not hold the two.
+fn do_again(
+    conn: &Connection,
+    entry: &Operation,
+    by_id: &std::collections::HashMap<&str, &Operation>,
+) -> Result<bool> {
+    let find = |key: &str| {
+        let id = entry.params.get(key).and_then(Value::as_str)?;
+        by_id.get(id)
+    };
+    let (Some(taken), Some(undo)) = (find("operation"), find("undo")) else {
+        return Ok(false);
+    };
+    crate::undo::again::repeat(conn, taken, undo, &required(&entry.params, "at")?)?;
+    Ok(true)
+}
+
 /// Operations whose whole effect lies with the files - their names, their
 /// places, the rows that point at them - which the log does not carry: a
 /// replay plays them, and their undos, as nothing.
-const PAST_THE_LOG: &[&str] = &[
+pub(crate) const PAST_THE_LOG: &[&str] = &[
     "asset.attach",
     "scene.attachFrame",
     "style.attachReference",
@@ -210,7 +230,7 @@ fn restate(conn: &Connection, entry: &Operation) -> Result<()> {
 /// Two kinds are deliberately absent from the match below rather than made to
 /// look replayable: see the module-level list of what a replay cannot yet
 /// rebuild byte-for-byte, in the doc comment on [`rebuild`].
-fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
+pub(crate) fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
     let params = &entry.params;
 
     match entry.kind.as_str() {

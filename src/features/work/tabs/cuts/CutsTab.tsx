@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { save } from '@tauri-apps/plugin-dialog'
-import { CircleCheck, Film, Plus, Scissors, X } from 'lucide-react'
+import { CircleCheck, Film, History, Plus, Scissors, X } from 'lucide-react'
 import { createCut, deleteCut, reorderCuts, updateCut } from '@/lib/api/cuts'
 import { writeTextFile } from '@/lib/api/data'
 import type { Cut, DonorParts, Work } from '@/lib/api/types'
@@ -34,6 +34,7 @@ import { ReorderGrip, ReorderIndicator, useReorder } from '@/components/ui/reord
 import { Skeleton } from '@/components/ui/skeleton'
 import { Frame } from '@/components/ui/frame'
 import { Scroll } from '@/components/Scroll'
+import { CutsBeforeDialog } from '@/features/work/tabs/cuts/CutsBeforeDialog'
 import { CutFromThis } from '@/features/work/tabs/cuts/CutFromThis'
 import { CutTrack } from '@/features/work/tabs/cuts/CutTrack'
 import { PartsLane, PartsList } from '@/features/work/tabs/cuts/Parts'
@@ -69,6 +70,7 @@ export function CutsTab({ work }: Props) {
   const client = useQueryClient()
   const navigate = useNavigate()
 
+  const [lookingBack, setLookingBack] = useState(false)
   const cuts = useQuery(queries.cuts(work.id))
   const links = useQuery(queries.links(work.id))
   const taken = useQuery(queries.cutsFrom(work.id))
@@ -203,6 +205,15 @@ export function CutsTab({ work }: Props) {
                   })}
                 </span>
               )}
+              <Button
+                size="sm"
+                className={splice.length === 0 ? 'ml-auto' : undefined}
+                onClick={() => setLookingBack(true)}
+              >
+                <History aria-hidden />
+                {t('cuts.before.open')}
+              </Button>
+              <CutsBeforeDialog workId={work.id} open={lookingBack} onOpenChange={setLookingBack} />
             </header>
 
             {donors.length === 0 && splice.length === 0 && (

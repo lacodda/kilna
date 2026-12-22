@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { emit } from '@tauri-apps/api/event'
 import type { Cut, DonorParts, Plugin } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
@@ -81,6 +81,38 @@ describe('the splice', () => {
       expect(backend.argsOf('reorder_cuts')).toEqual([
         { workId: IDS.short, ids: [VERSE, IDS.cut] },
       ]),
+    )
+  })
+})
+
+describe('as it was', () => {
+  it('brings the stretches back to how they stood before a change', async () => {
+    const stood = workspace.cuts.filter((cut) => cut.id === VERSE)
+    backend.answer('cuts_before', () => [
+      {
+        until: {
+          operationId: 'op-7',
+          action: 'undo.cut.create',
+          params: {},
+          also: 0,
+          whole: false,
+          at: NOW,
+        },
+        cuts: stood,
+      },
+    ])
+    backend.answer('bring_cuts_back', () => stood)
+    const { client } = renderApp(`/works/${IDS.short}/cuts`)
+    fireEvent.click(await screen.findByRole('button', { name: en.cuts.before.open }))
+
+    const dialog = await screen.findByRole('dialog', { name: en.cuts.before.title })
+    expect(await within(dialog).findByText('0:40–0:48')).toBeVisible()
+    expect(within(dialog).getByText(/a stretch was taken$/)).toBeVisible()
+    await settled(client)
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Bring back/ }))
+    await waitFor(() =>
+      expect(backend.argsOf('bring_cuts_back')).toEqual([{ workId: IDS.short, operation: 'op-7' }]),
     )
   })
 })

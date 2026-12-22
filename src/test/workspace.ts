@@ -1208,6 +1208,9 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     mark_due_releases: () => [],
     what_worked: () => ({ releases: 0, read_at: null, groups: [] }),
     last_undoable: () => ({ undoable: null, stoppedBy: null }),
+    last_undone: () => null,
+    work_changes: () => [],
+    cuts_before: () => [],
 
     catalogue: () => studio.works.map((row) => scored(studio, row)),
     shown_vibe: ({ id }) => shownVibeOf(studio, id as string) ?? null,

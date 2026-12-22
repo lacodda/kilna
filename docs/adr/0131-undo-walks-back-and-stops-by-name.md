@@ -53,5 +53,5 @@ log nor the trash carried it.
 - Every recorded kind needs a sentence, the irreversible ones too. A test
   holds both lists to the locale.
 - The walk reads the last 400 operations. Further back, undo finds nothing.
-- There is still no redo. Pressing undo past the point meant is answered by
-  doing the thing again.
+- There is no redo. Pressing undo past the point meant is answered by doing
+  the thing again. (Amended by ADR 0176, which adds one.)

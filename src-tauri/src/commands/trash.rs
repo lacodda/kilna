@@ -75,3 +75,43 @@ pub fn undo_last(
     // asked with the space let go (v0.264).
     undone.map_err(crate::holders::named)
 }
+
+/// What the last undo took back, while nothing has been done since (v1.9.3).
+#[tauri::command]
+pub fn last_undone(state: State<'_, AppState>) -> Result<Option<undo::Undoable>> {
+    undo::again::offer(&state.conn())
+}
+
+/// Do it again.
+#[tauri::command]
+pub fn redo_last(state: State<'_, AppState>, operation: String) -> Result<undo::Undoable> {
+    actions::trash::redo(&state.conn(), &operation)
+}
+
+/// The changes of a work that still stand, each with what stands on it
+/// (v1.9.3).
+#[tauri::command(async)]
+pub fn work_changes(
+    state: State<'_, AppState>,
+    work_id: String,
+) -> Result<Vec<undo::aside::WorkChange>> {
+    undo::aside::of_work(&state.conn(), &work_id)
+}
+
+/// Take back one change from the middle, and leave what came after it.
+#[tauri::command]
+pub fn undo_change(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    operation: String,
+) -> Result<undo::Undoable> {
+    let undone = {
+        let conn = state.conn();
+        let undone = actions::trash::undo_change(&conn, &operation);
+        if undone.is_ok() {
+            super::assets::tell_if_moved(&app, crate::asset::home::follow_all_quietly(&conn));
+        }
+        undone
+    };
+    undone.map_err(crate::holders::named)
+}

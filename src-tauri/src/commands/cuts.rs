@@ -95,3 +95,22 @@ pub fn stage_short_layers(
 pub fn short_style_default() -> crate::profile::config::ShortStyle {
     crate::profile::config::ShortStyle::default()
 }
+
+/// How a short's stretches stood before each of their last changes (v1.9.3).
+#[tauri::command(async)]
+pub fn cuts_before(
+    state: State<'_, AppState>,
+    work_id: String,
+) -> Result<Vec<crate::cut_history::CutsBefore>> {
+    crate::cut_history::of_work(&state.conn(), &work_id)
+}
+
+/// Bring them back to how they stood before the change `operation` names.
+#[tauri::command]
+pub fn bring_cuts_back(
+    state: State<'_, AppState>,
+    work_id: String,
+    operation: String,
+) -> Result<Vec<crate::cut::Cut>> {
+    actions::cut::bring_back(&state.conn(), &work_id, &operation)
+}
