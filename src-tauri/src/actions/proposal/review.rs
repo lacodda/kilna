@@ -998,6 +998,12 @@ impl Reading<'_> {
                     joined(&[&card.title, &card.aliases.join(", ")]),
                 )
                 .note(card.note.clone())
+                .of(card
+                    .cast
+                    .iter()
+                    .flat_map(|cast| cast.said(self.speech))
+                    .map(|(label, words)| Part::new(label, words))
+                    .collect())
                 .at("card", index),
             );
         }
@@ -1066,6 +1072,13 @@ impl Reading<'_> {
                     self.say("proposalReview.part.aliases"),
                     aliases.join(", "),
                 ));
+            }
+            if let Some(cast) = &update.cast {
+                within.extend(
+                    cast.said(self.speech)
+                        .into_iter()
+                        .map(|(label, words)| Part::new(label, words)),
+                );
             }
             if let Some(home) = &update.work_id {
                 let label = self.say("proposalReview.part.work");

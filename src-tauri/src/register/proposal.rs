@@ -585,10 +585,15 @@ pub fn keep(conn: &Connection, package: WordsPackage, items: Option<&[String]>) 
                 .map(str::to_owned)
                 .ok_or_else(|| crate::error::Error::refused("words.noLineKind"))?;
             let shelf = match word.shelf.as_deref().filter(|name| !name.trim().is_empty()) {
-                Some(name) => Some(match crate::shelf::find(conn, &profile_id, name)? {
-                    Some(found) => found,
-                    None => crate::actions::shelf::create(conn, name)?,
-                }),
+                Some(name) => Some(
+                    match crate::shelf::find(conn, &profile_id, crate::shelf::Holds::Phrases, name)?
+                    {
+                        Some(found) => found,
+                        None => {
+                            crate::actions::shelf::create(conn, crate::shelf::Holds::Phrases, name)?
+                        }
+                    },
+                ),
                 None => None,
             };
             let lines = crate::actions::note::keep_lines(
@@ -1042,7 +1047,8 @@ mod tests {
             Some(register::Strictness::Limit),
             "a word kept as a phrase leaves the register's term as it was"
         );
-        let shelves = crate::shelf::views(&conn, &profile_id).unwrap();
+        let shelves =
+            crate::shelf::views(&conn, &profile_id, crate::shelf::Holds::Phrases).unwrap();
         assert_eq!(shelves.len(), 1, "the shelf is made once and found by name");
         assert_eq!(shelves[0].note_ids.len(), 2);
         let kept: Vec<String> = crate::shelf::notes(&conn, &shelves[0].shelf.id)

@@ -57,6 +57,69 @@ pub struct Note {
     #[serde(default)]
     #[ts(optional)]
     pub origin_work_id: Option<String>,
+    /// For a character of the canon (v1.20, ADR 0179): the line under its
+    /// name - "the neighbour, the voice of the yard".
+    pub role: Option<String>,
+    /// How much of the story a character carries, when it is said.
+    pub part: Option<CastPart>,
+    /// What a character is, when it is said.
+    pub being: Option<Being>,
+    /// Marked by the person among the characters.
+    pub starred: bool,
+}
+
+/// How much of the story a character carries. The code's words: the screen of
+/// characters filters and groups by them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub enum CastPart {
+    Main,
+    Supporting,
+    Episodic,
+}
+
+impl CastPart {
+    pub const ALL: [CastPart; 3] = [CastPart::Main, CastPart::Supporting, CastPart::Episodic];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            CastPart::Main => "main",
+            CastPart::Supporting => "supporting",
+            CastPart::Episodic => "episodic",
+        }
+    }
+
+    /// A part as a caller names it; none for any other word.
+    pub fn from_word(raw: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|one| one.as_str() == raw.trim())
+    }
+}
+
+/// What a character is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub enum Being {
+    Human,
+    Animal,
+    /// Neither: a ghost, a machine, a thing that speaks.
+    Other,
+}
+
+impl Being {
+    pub const ALL: [Being; 3] = [Being::Human, Being::Animal, Being::Other];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Being::Human => "human",
+            Being::Animal => "animal",
+            Being::Other => "other",
+        }
+    }
+
+    /// A being as a caller names it; none for any other word.
+    pub fn from_word(raw: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|one| one.as_str() == raw.trim())
+    }
 }
 
 /// Where a material note stands (ADR 0045). The code's words, not the
@@ -205,6 +268,26 @@ pub struct NotePatch {
         skip_serializing_if = "Option::is_none"
     )]
     pub origin_work_id: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::reversal::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub role: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::reversal::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub part: Option<Option<CastPart>>,
+    #[serde(
+        default,
+        deserialize_with = "crate::reversal::nullable",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub being: Option<Option<Being>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub starred: Option<bool>,
 }
 
 /// Narrowing applied to a listing. Every field may be left out - serde
@@ -233,7 +316,7 @@ pub struct NoteFilter {
 
 const SELECT_NOTE: &str = "SELECT id, profile_id, work_id, kind, title, body, tags, created_at, \
      updated_at, layer, aliases, prompt, prompt_basis, state, attribution, medium, year, \
-     origin_work_id FROM note";
+     origin_work_id, role, part, being, starred FROM note";
 
 pub fn create(conn: &Connection, profile_id: &str, new: NewNote) -> Result<Note> {
     create_minted(conn, profile_id, new, Minted::fresh())
@@ -493,6 +576,25 @@ pub fn update_at(conn: &Connection, id: &str, patch: NotePatch, at: &str) -> Res
             "origin_work_id",
             Box::new(origin),
         );
+    }
+    if let Some(role) = patch.role {
+        set(
+            &mut assignments,
+            &mut values,
+            "role",
+            Box::new(blank_is_none(role)),
+        );
+    }
+    if let Some(part) = patch.part {
+        let part = part.map(CastPart::as_str);
+        set(&mut assignments, &mut values, "part", Box::new(part));
+    }
+    if let Some(being) = patch.being {
+        let being = being.map(Being::as_str);
+        set(&mut assignments, &mut values, "being", Box::new(being));
+    }
+    if let Some(starred) = patch.starred {
+        set(&mut assignments, &mut values, "starred", Box::new(starred));
     }
     if let Some(layer) = patch.layer {
         set(
@@ -767,6 +869,10 @@ struct RawNote {
     medium: Option<String>,
     year: Option<String>,
     origin_work_id: Option<String>,
+    role: Option<String>,
+    part: Option<String>,
+    being: Option<String>,
+    starred: bool,
 }
 
 fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<RawNote> {
@@ -789,6 +895,10 @@ fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<RawNote> {
         medium: row.get(15)?,
         year: row.get(16)?,
         origin_work_id: row.get(17)?,
+        role: row.get(18)?,
+        part: row.get(19)?,
+        being: row.get(20)?,
+        starred: row.get(21)?,
     })
 }
 
@@ -813,6 +923,10 @@ impl RawNote {
             medium: self.medium,
             year: self.year,
             origin_work_id: self.origin_work_id,
+            role: self.role,
+            part: self.part.as_deref().and_then(CastPart::from_word),
+            being: self.being.as_deref().and_then(Being::from_word),
+            starred: self.starred,
         })
     }
 }

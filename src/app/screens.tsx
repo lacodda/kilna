@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   List,
   ListVideo,
+  type LucideIcon,
   MessagesSquare,
   Palette,
   Repeat2,
@@ -16,17 +17,19 @@ import {
   Shapes,
   Sparkles,
   Trash2,
+  UsersRound,
   Wrench,
-  type LucideIcon,
 } from 'lucide-react'
 import type { ProfileConfig } from '@/lib/api/types'
 import { cloudPlaced } from '@/lib/cloud'
 import { hasCanon } from '@/lib/canon'
+import { hasCharacters } from '@/lib/characters'
 import { hasPlaylists } from '@/lib/playlists'
 import { styleTypesOf } from '@/lib/useProfile'
 import { Catalogue } from '@/features/catalogue/Catalogue'
 import { CalendarView } from '@/features/calendar/CalendarView'
 import { CanonView } from '@/features/canon/CanonView'
+import { CharactersView } from '@/features/characters/CharactersView'
 import { CollectionsView } from '@/features/collections/CollectionsView'
 import { CloudOutsideView } from '@/features/cloud/CloudOutsideView'
 import { CommentsView } from '@/features/comments/CommentsView'
@@ -196,6 +199,16 @@ export const SCREENS: readonly ScreenSpec[] = [
     nav: 'nav.canon',
     rail: { group: 'library', icon: BookOpen, when: hasCanon },
     render: () => <CanonView />,
+  },
+  {
+    // Who the works are about (v1.20, ADR 0179): the cards of the canon that
+    // are somebody, by their faces - under the canon they are written in, and
+    // only where the craft has any. A character opened is its card there.
+    key: 'characters',
+    path: '/characters',
+    nav: 'nav.characters',
+    rail: { group: 'library', icon: UsersRound, when: hasCharacters },
+    render: () => <CharactersView />,
   },
   {
     // The register of repeats (ADR 0044): what the works have spent, every

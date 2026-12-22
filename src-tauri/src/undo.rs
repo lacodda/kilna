@@ -460,6 +460,11 @@ pub fn reversible(kind: &str) -> bool {
             | "shelf.move"
             | "shelf.add"
             | "shelf.remove"
+            | "group.create"
+            | "group.rename"
+            | "group.move"
+            | "group.add"
+            | "group.remove"
             | "repeat.keep"
             | "repeat.unkeep"
             | "idea.create"
@@ -1008,14 +1013,14 @@ pub(crate) fn reverse(
             })?;
         }
         // A shelf goes back to the name it had and the place it stood.
-        "shelf.rename" => {
+        "shelf.rename" | "group.rename" => {
             let id = required(params, "id")?;
             let before = required(params, "before")?;
             apply(conn, |tx| {
                 crate::shelf::rename_at(tx, &id, &before, &at).map(|_| ())
             })?;
         }
-        "shelf.move" => {
+        "shelf.move" | "group.move" => {
             let id = required(params, "id")?;
             let from = params
                 .get("from")
@@ -1029,14 +1034,14 @@ pub(crate) fn reverse(
         // A phrase put on a shelf has no drawer in the trash, like a work named
         // for a term: undoing it takes the row out, undoing its removal puts
         // the same row back under the same id and moment.
-        "shelf.add" => {
+        "shelf.add" | "group.add" => {
             let shelf_id = required(params, "shelfId")?;
             let note_id = required(params, "noteId")?;
             apply(conn, |tx| {
                 crate::shelf::remove(tx, &shelf_id, &note_id).map(|_| ())
             })?;
         }
-        "shelf.remove" => {
+        "shelf.remove" | "group.remove" => {
             let shelf_id = required(params, "shelfId")?;
             let note_id = required(params, "noteId")?;
             let minted =
@@ -1791,7 +1796,7 @@ fn made_by(kind: &str) -> Option<crate::trash::Entity> {
         "fact.create" => crate::trash::Entity::Fact,
         "term.create" => crate::trash::Entity::Term,
         "idea.create" => crate::trash::Entity::Idea,
-        "shelf.create" => crate::trash::Entity::Shelf,
+        "shelf.create" | "group.create" => crate::trash::Entity::Shelf,
         "playlist.create" => crate::trash::Entity::Playlist,
         "trial.create" => crate::trash::Entity::Trial,
         "card.create" => crate::trash::Entity::Card,

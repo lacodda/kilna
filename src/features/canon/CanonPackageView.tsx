@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import type { CanonPackage, FactReview } from '@/lib/api/types'
+import type { CanonPackage, CastPatch, FactReview } from '@/lib/api/types'
 import { sayReason } from '@/lib/errors'
 import { queries } from '@/lib/query/queries'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -79,6 +79,7 @@ export function CanonPackageView({ messageId, pack, chosen, onChosen, answered }
                 {card.work_id !== undefined && card.work_id !== null && (
                   <span className="text-faint"> · {t('canon.livesAtWork')}</span>
                 )}
+                <CastLine cast={card.cast} />
               </span>
             </label>
           ))}
@@ -238,6 +239,7 @@ export function CanonPackageView({ messageId, pack, chosen, onChosen, answered }
                     {t('canon.aliases')}: {update.aliases.join(', ')}
                   </span>
                 )}
+                <CastLine cast={update.cast} />
                 {update.layer !== undefined && update.layer !== null && (
                   <span className="block text-dim">{t(`canon.cardLayer.${update.layer}`)}</span>
                 )}
@@ -269,4 +271,23 @@ export function CanonPackageView({ messageId, pack, chosen, onChosen, answered }
       )}
     </div>
   )
+}
+
+/** Who the package says somebody is: the line under the name, the part, the
+ *  kind and the groups - what of them it says (v1.20). */
+function CastLine({ cast }: { cast?: CastPatch | null }) {
+  const { t } = useTranslation()
+  if (cast === undefined || cast === null) return null
+  const said = [
+    cast.role,
+    cast.part === undefined ? undefined : t(`characters.partName.${cast.part}`),
+    cast.being === undefined ? undefined : t(`characters.beingName.${cast.being}`),
+    cast.groups === undefined
+      ? undefined
+      : `${t('characters.column.groups')}: ${
+          cast.groups.length === 0 ? t('characters.unsaid.group') : cast.groups.join(', ')
+        }`,
+  ].filter((words) => words !== undefined && words !== '')
+  if (said.length === 0) return null
+  return <span className="block text-dim">{said.join(' · ')}</span>
 }

@@ -41,6 +41,9 @@ topics and cases; a podcast's, guests and segments.
 - **New card** asks for a kind and a name; a card can live at one work — a
   hero of one song — from the start.
 
+The cards that are somebody have a screen of their own, by their faces and
+their groups: [Characters](/kilna/guides/characters/).
+
 ## A card
 
 Along the top: the card's face (its newest portrait, or its initial), its

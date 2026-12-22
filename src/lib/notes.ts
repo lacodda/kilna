@@ -46,6 +46,10 @@ export function blankNote(kind: string, tags: string[]): Note {
     state: 'fresh',
     medium: null,
     year: null,
+    role: null,
+    part: null,
+    being: null,
+    starred: false,
   }
 }
 

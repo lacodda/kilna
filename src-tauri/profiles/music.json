@@ -1585,6 +1585,7 @@
           "ru": "Персонаж"
         },
         "icon": "user",
+        "character": true,
         "describe_from": [
           "looks"
         ],

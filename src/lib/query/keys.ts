@@ -256,6 +256,12 @@ export const keys = {
   canon: ['canon'] as const,
   /** The list of cards, under the filter it is read through. */
   cardsMatching: (filter: object) => ['canon', 'cards', filter] as const,
+  /** The characters, and with `every` whatever a picture can be of (v1.20).
+   *  Under the canon: a fact, a picture or a relation changes what a list of
+   *  them says. */
+  characters: (every: boolean) => ['canon', 'characters', every] as const,
+  /** The groups of characters, each with who is in it. */
+  characterGroups: ['canon', 'groups'] as const,
   /** Every relation of the canon, for its graph (v0.143). */
   canonLinks: ['canon', 'links'] as const,
   card: (id: string) => ['canon', 'card', id] as const,

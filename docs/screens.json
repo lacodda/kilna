@@ -115,7 +115,9 @@
           "keys": "Control+k"
         },
         {
-          "wait": { "css": "[role=dialog] input" }
+          "wait": {
+            "css": "[role=dialog] input"
+          }
         },
         {
           "type": "lantern"
@@ -149,6 +151,18 @@
         },
         {
           "wait": "Paper lanterns, a lit window seen from a train, a kettle's red dot."
+        }
+      ]
+    },
+    {
+      "name": "characters",
+      "alt": "The characters of a demo space by their faces: a lantern keeper, the owner of a café, its cat and a train, each with who they are and whether they can be drawn yet",
+      "steps": [
+        {
+          "open": "/characters"
+        },
+        {
+          "wait": "The lantern keeper"
         }
       ]
     },

@@ -35,6 +35,77 @@ pub struct Appearance {
 
 /// Every work `card` appears in: its own work first, then by title.
 pub fn of_card(conn: &Connection, card: &Note) -> Result<Vec<Appearance>> {
+    let found = found_in(conn, card, &covers(conn, &card.profile_id)?)?;
+
+    // Dressed with the work as it stands. A work gone to the trash is not a
+    // place the card appears any more, whatever a fact still remembers.
+    let mut out = Vec::with_capacity(found.len());
+    for (work_id, mut appearance) in found {
+        let Some(work) = crate::work::get(conn, &work_id)? else {
+            continue;
+        };
+        appearance.title = work.title;
+        appearance.kind = work.kind;
+        out.push(appearance);
+    }
+    out.sort_by(|a, b| {
+        b.hero
+            .cmp(&a.hero)
+            .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
+    });
+    Ok(out)
+}
+
+/// The furthest a card has got: into a clip, only as far as a picture, only
+/// into the words (v1.20, ADR 0179).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub enum Reach {
+    /// It stands in a scene.
+    Clips,
+    /// A cover shows it, and no scene does.
+    Pictures,
+    /// A text names it, a fact was read from one, or it lives at a work.
+    Texts,
+    Nowhere,
+}
+
+/// How far each of `cards` has got and in how many works it appears, the
+/// covers of the profile read once for all of them.
+pub fn reach_of(
+    conn: &Connection,
+    profile_id: &str,
+    cards: &[Note],
+) -> Result<BTreeMap<String, (Reach, usize)>> {
+    let covers = covers(conn, profile_id)?;
+    let standing: std::collections::BTreeSet<String> = conn
+        .prepare("SELECT id FROM work WHERE profile_id = ?1")?
+        .query_map(params![profile_id], |row| row.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    let mut out = BTreeMap::new();
+    for card in cards {
+        let mut found = found_in(conn, card, &covers)?;
+        found.retain(|work_id, _| standing.contains(work_id));
+        let reach = if found.values().any(|one| !one.scenes.is_empty()) {
+            Reach::Clips
+        } else if found.values().any(|one| one.cover) {
+            Reach::Pictures
+        } else if found.is_empty() {
+            Reach::Nowhere
+        } else {
+            Reach::Texts
+        };
+        out.insert(card.id.clone(), (reach, found.len()));
+    }
+    Ok(out)
+}
+
+/// The works `card` appears in, by id, not yet dressed.
+fn found_in(
+    conn: &Connection,
+    card: &Note,
+    covers: &[ReadCover],
+) -> Result<BTreeMap<String, Appearance>> {
     let mut found: BTreeMap<String, Appearance> = BTreeMap::new();
     fn entry<'m>(found: &'m mut BTreeMap<String, Appearance>, work_id: &str) -> &'m mut Appearance {
         found
@@ -82,27 +153,12 @@ pub fn of_card(conn: &Connection, card: &Note) -> Result<Vec<Appearance>> {
     for work_id in works_naming(conn, &card.profile_id, &names)? {
         entry(&mut found, &work_id).named = true;
     }
-    for work_id in covers_naming(conn, &card.profile_id, &card.id, &names)? {
-        entry(&mut found, &work_id).cover = true;
+    for cover in covers {
+        if cover.shows(&card.id, &names) {
+            entry(&mut found, &cover.work_id).cover = true;
+        }
     }
-
-    // Dressed with the work as it stands. A work gone to the trash is not a
-    // place the card appears any more, whatever a fact still remembers.
-    let mut out = Vec::with_capacity(found.len());
-    for (work_id, mut appearance) in found {
-        let Some(work) = crate::work::get(conn, &work_id)? else {
-            continue;
-        };
-        appearance.title = work.title;
-        appearance.kind = work.kind;
-        out.push(appearance);
-    }
-    out.sort_by(|a, b| {
-        b.hero
-            .cmp(&a.hero)
-            .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
-    });
-    Ok(out)
+    Ok(found)
 }
 
 /// The names a card is found by: its title and its aliases, each once.
@@ -162,17 +218,28 @@ fn phrase_of(name: &str) -> Option<String> {
     Some(format!("\"{}\"", words.join(" ").replace('"', "\"\"")))
 }
 
-/// The works whose cover names the card: as its hero (v0.88), by a
-/// `[[card:id]]` reference in its words, or by one of its names as a whole
-/// word of them. The words are the cover's own - its idea, its scene, what
-/// the person wrote for each block - not the ids and settings beside them.
-fn covers_naming(
-    conn: &Connection,
-    profile_id: &str,
-    card_id: &str,
-    names: &[String],
-) -> Result<Vec<String>> {
-    let reference = format!("[[card:{card_id}]]");
+/// A cover as a card is looked for in it: who its heroes are, and its own
+/// words - its idea, its scene, what the person wrote for each block - not the
+/// ids and settings beside them.
+struct ReadCover {
+    work_id: String,
+    heroes: Vec<String>,
+    words: String,
+}
+
+impl ReadCover {
+    /// Whether the cover names the card: as its hero (v0.88), by a
+    /// `[[card:id]]` reference in its words, or by one of its names as a whole
+    /// word of them.
+    fn shows(&self, card_id: &str, names: &[String]) -> bool {
+        self.heroes.iter().any(|hero| hero == card_id)
+            || self.words.contains(&format!("[[card:{card_id}]]"))
+            || names.iter().any(|name| names_word(&self.words, name))
+    }
+}
+
+/// Every cover of a profile, read for the cards on it.
+fn covers(conn: &Connection, profile_id: &str) -> Result<Vec<ReadCover>> {
     let mut statement =
         conn.prepare("SELECT id, cover FROM work WHERE profile_id = ?1 AND cover <> '{}'")?;
     let covers = statement
@@ -182,24 +249,21 @@ fn covers_naming(
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(covers
         .into_iter()
-        .filter(|(_, raw)| {
-            let Ok(cover) = serde_json::from_str::<crate::cover::Cover>(raw) else {
-                return false;
-            };
-            if cover.hero_cards().any(|card| card == card_id) {
-                return true;
-            }
-            let words = [
-                cover.idea.as_str(),
-                cover.scene.as_str(),
-                cover.picture.as_str(),
-                cover.negative.as_str(),
-                cover.typography.as_str(),
-            ]
-            .join("\n");
-            words.contains(&reference) || names.iter().any(|name| names_word(&words, name))
+        .filter_map(|(work_id, raw)| {
+            let cover = serde_json::from_str::<crate::cover::Cover>(&raw).ok()?;
+            Some(ReadCover {
+                work_id,
+                heroes: cover.hero_cards().map(str::to_owned).collect(),
+                words: [
+                    cover.idea.as_str(),
+                    cover.scene.as_str(),
+                    cover.picture.as_str(),
+                    cover.negative.as_str(),
+                    cover.typography.as_str(),
+                ]
+                .join("\n"),
+            })
         })
-        .map(|(id, _)| id)
         .collect())
 }
 

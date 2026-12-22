@@ -1520,6 +1520,12 @@ pub(super) fn canon_vocabulary(config: &mut ProfileConfig, shipped: &ProfileConf
             kind.icon = shipped_kind.icon.clone();
             changed = true;
         }
+        // Whose cards are somebody (v1.20): not a word the owner writes, and a
+        // kind edited by hand would not get it with the shipped entry.
+        if shipped_kind.character && !kind.character && kind.is_card() {
+            kind.character = true;
+            changed = true;
+        }
         // The kinds of note shipped in English only until the canon; a word
         // still reading exactly as it shipped was never retyped, and follows
         // the shipped word into every language it now has. A word the owner

@@ -7,7 +7,7 @@ import { HeroesPick, MOST_HEROES } from '@/features/cover/HeroesPick'
 import { createQueryClient } from '@/lib/query/client'
 import { ProfileContext } from '@/lib/useProfile'
 import { mockBackend } from '@/test/backend'
-import { answersFor, studio } from '@/test/workspace'
+import { answersFor, castOf, studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -51,18 +51,23 @@ function mounted(
   onChange: (heroes: CoverHero[]) => void = () => {},
 ) {
   const workspace = studio()
+  const cards = [
+    card('c-open', 'Wren', 'public'),
+    card('c-otto', 'Otto', 'public'),
+    card('c-mara', 'Mara', 'public'),
+    card('c-ilse', 'Ilse', 'public'),
+    card('c-bram', 'Bram', 'public'),
+    card('c-inner', 'The Warden', 'internal'),
+    card('c-harbour', 'The harbour', 'public', 'place'),
+  ]
   mockBackend({
     ...answersFor(workspace),
-    list_cards: () => [
-      card('c-open', 'Wren', 'public'),
-      card('c-otto', 'Otto', 'public'),
-      card('c-mara', 'Mara', 'public'),
-      card('c-ilse', 'Ilse', 'public'),
-      card('c-bram', 'Bram', 'public'),
-      card('c-inner', 'The Warden', 'internal'),
-      // A competing channel is read, never drawn (v0.147).
-      card('c-rival', 'A rival channel', 'public', 'competitor'),
-    ],
+    list_cards: () => cards,
+    list_characters: ({ everyKind }) =>
+      // What the backend offers for a picture: no card that is only read.
+      cards
+        .filter((one) => one.kind === 'character' || (everyKind === true && one.kind === 'place'))
+        .map((one) => castOf(one)),
   })
   render(
     <Providers client={createQueryClient()}>
@@ -87,13 +92,22 @@ describe('the heroes picker', () => {
     const list = await screen.findByRole('list', { name: en.cover.hero.cards })
     await within(list).findByText('Wren')
     expect(within(list).queryByText('The Warden')).toBeNull()
-    expect(within(list).queryByText('A rival channel')).toBeNull()
+    // Somebody first; a place is a switch away (v1.20).
+    expect(within(list).queryByText('The harbour')).toBeNull()
 
     fireEvent.click(screen.getByRole('switch', { name: en.cover.hero.everyLayer }))
     const inner = (await within(list).findByText('The Warden')).closest('button')!
     expect(within(inner).getByText(en.canon.layer.short.internal)).toBeVisible()
     fireEvent.click(inner)
     expect(picked).toEqual([[{ card: 'c-inner', references: true }]])
+  })
+
+  it('offers what is nobody - a place - on asking', async () => {
+    mounted()
+    fireEvent.click(screen.getByRole('button', { name: en.cover.hero.pick }))
+    await screen.findByText('Wren')
+    fireEvent.click(screen.getByRole('switch', { name: en.characters.everyKind }))
+    expect(await screen.findByText('The harbour')).toBeVisible()
   })
 
   it('adds a hero after the ones chosen, and offers none of them again', async () => {

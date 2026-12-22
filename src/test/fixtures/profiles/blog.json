@@ -541,6 +541,7 @@
         ]
       },
       {
+        "character": true,
         "icon": "user",
         "key": "persona",
         "label": {

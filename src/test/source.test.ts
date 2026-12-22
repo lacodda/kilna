@@ -349,6 +349,7 @@ describe('every component', () => {
       'src/components/ViewerSights.tsx': 'the viewer a picture opens in',
       'src/features/canon/CardAvatar.tsx': 'a face in a row: the row is pressed',
       'src/features/catalogue/CatalogueGallery.tsx': 'a work: pressed, it opens the work',
+      'src/features/characters/Portrait.tsx': 'a face: pressed, it opens the character',
       'src/features/styles/StyleBrickCard.tsx': 'a style: pressed, it opens the style',
       'src/features/styles/StylePickerDialog.tsx': 'a style: pressed, it is picked',
       'src/features/work/tabs/build/BuiltShort.tsx': 'the player of what was built',

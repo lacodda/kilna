@@ -142,7 +142,9 @@ pub fn sheet(
     )?;
     let (heading, kept): (String, Vec<&LineRow>) = match shelf {
         Some(named) => {
-            let Some(found) = crate::shelf::find(conn, profile_id, named)? else {
+            let Some(found) =
+                crate::shelf::find(conn, profile_id, crate::shelf::Holds::Phrases, named)?
+            else {
                 return Ok(format!("(there is no shelf called “{named}”)"));
             };
             let on: Vec<&LineRow> = rows
@@ -297,8 +299,14 @@ mod tests {
             },
         )
         .unwrap();
-        let space =
-            crate::shelf::create_minted(&conn, &profile_id, "Space", Minted::fresh()).unwrap();
+        let space = crate::shelf::create_minted(
+            &conn,
+            &profile_id,
+            crate::shelf::Holds::Phrases,
+            "Space",
+            Minted::fresh(),
+        )
+        .unwrap();
         crate::shelf::add_minted(&conn, &space.id, &edge.id, Minted::fresh()).unwrap();
 
         let rows = rows(&conn, &profile_id, &NoteFilter::default()).unwrap();
@@ -392,8 +400,14 @@ mod tests {
         );
         tied("given up on", None, note::NoteState::Dropped);
         let nebula = phrase(&conn, &profile_id, "nebula");
-        let space =
-            crate::shelf::create_minted(&conn, &profile_id, "Space", Minted::fresh()).unwrap();
+        let space = crate::shelf::create_minted(
+            &conn,
+            &profile_id,
+            crate::shelf::Holds::Phrases,
+            "Space",
+            Minted::fresh(),
+        )
+        .unwrap();
         crate::shelf::add_minted(&conn, &space.id, &nebula.id, Minted::fresh()).unwrap();
 
         let own = sheet(&conn, &profile_id, &made.id, None).unwrap();

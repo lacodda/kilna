@@ -1658,6 +1658,9 @@ pub fn render_canon(
         out.push('\n');
         for card in &package.cards {
             out.push_str(&format!("- {} ({})\n", card.title, card.kind));
+            for (label, words) in card.cast.iter().flat_map(|cast| cast.said(speech)) {
+                out.push_str(&format!("  - {label}: {words}\n"));
+            }
         }
         out.push('\n');
     }
@@ -1723,6 +1726,13 @@ pub fn render_canon(
             }
             if let Some(note) = &update.note {
                 said.push(note.clone());
+            }
+            if let Some(cast) = &update.cast {
+                said.extend(
+                    cast.said(speech)
+                        .into_iter()
+                        .map(|(label, words)| format!("{label}: {words}")),
+                );
             }
             out.push_str(&format!("- {}: {}\n", update.card_title, said.join(" · ")));
         }

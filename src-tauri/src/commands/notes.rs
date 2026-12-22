@@ -7,7 +7,7 @@ use super::active;
 use crate::actions;
 use crate::error::Result;
 use crate::note::{self, NewNote, Note, NoteFilter, NotePatch};
-use crate::shelf::{self, Shelf, ShelfView};
+use crate::shelf::{self, Holds, Shelf, ShelfView};
 use crate::state::AppState;
 use crate::trash::Entity;
 use crate::work::{self, version};
@@ -63,12 +63,12 @@ pub fn keep_lines(
 #[tauri::command]
 pub fn list_shelves(state: State<'_, AppState>) -> Result<Vec<ShelfView>> {
     let conn = state.conn();
-    shelf::views(&conn, &active(&conn)?)
+    shelf::views(&conn, &active(&conn)?, Holds::Phrases)
 }
 
 #[tauri::command]
 pub fn create_shelf(state: State<'_, AppState>, name: String) -> Result<Shelf> {
-    actions::shelf::create(&state.conn(), &name)
+    actions::shelf::create(&state.conn(), Holds::Phrases, &name)
 }
 
 #[tauri::command]

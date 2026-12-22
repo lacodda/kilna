@@ -35,7 +35,11 @@ pub(super) fn canon_told() -> Told {
          playlists says the space's own in `playlists`, each with what goes in it. Without `card` \
          the cards, the facts a `query` finds and the `timeline` come a page at a time \
          too (`total`, `limit`, `offset`, `has_more`), and `summary: true` gives the \
-         cards by name alone - id, kind, title, layer - without the kinds and schemas.",
+         cards by name alone - id, kind, title, layer - without the kinds and schemas. A \
+         character - a card of a kind marked `character` - also says its `role` (the line \
+         under its name), `part` (main, supporting, episodic), `being` (human, animal, other) \
+         and the `groups` it is in; `group` keeps the characters of one, and the list says \
+         every group in the owner's order in `groups`.",
         json!({
             "card": text_arg("A card: its id, its exact name or alias, or root for the passport"),
             "summary": { "type": "boolean", "description": "With `card`: its head, summary and counts by section, no facts. Without: the cards by name alone" },
@@ -44,6 +48,7 @@ pub(super) fn canon_told() -> Told {
             "limit": { "type": "integer", "description": "At most this many: facts of `card`, or cards, found facts or dated facts without it (200 cards by default)" },
             "offset": { "type": "integer", "description": "Skip this many first" },
             "kind": text_arg("Only cards of this kind, as the list names them"),
+            "group": text_arg("Only the characters of this group, by its name"),
             "lens": { "type": "string", "enum": ["cover", "work", "public"], "description": "Read the card as this task may: cover, work or public" },
             "query": text_arg("Search the facts for these words"),
             "timeline": { "type": "boolean", "description": "The facts dated in the world, earliest first; of `card` when given" },
@@ -229,6 +234,8 @@ fn read_canon(
             "id": seen.card.id, "kind": seen.card.kind, "title": seen.card.title,
             "aliases": seen.card.aliases, "layer": seen.card.layer,
             "lives_at_work": seen.card.work_id, "note": seen.card.body,
+            "role": seen.card.role, "part": seen.card.part, "being": seen.card.being,
+            "groups": crate::canon::cast::groups_of(conn, &seen.card.id)?,
             "description_for_pictures": seen.card.prompt, "description_stale": seen.prompt_stale,
             "sections": kind.map(|k| k.sections.iter().map(|s| {
                 let mut said = json!({
@@ -255,7 +262,15 @@ fn read_canon(
         }));
     }
 
-    let cards = view::cards(
+    let groups = crate::shelf::views(conn, profile_id, crate::shelf::Holds::Characters)?;
+    let only = match arg(args, "group") {
+        Some(named) => Some(
+            crate::shelf::find(conn, profile_id, crate::shelf::Holds::Characters, named)?
+                .ok_or_else(|| Error::refused("shelf.groupUnknown").param("group", named))?,
+        ),
+        None => None,
+    };
+    let mut cards = view::cards(
         conn,
         profile_id,
         &view::CardFilter {
@@ -263,6 +278,18 @@ fn read_canon(
             ..view::CardFilter::default()
         },
     )?;
+    if let Some(only) = &only {
+        cards.retain(|card| {
+            groups
+                .iter()
+                .any(|group| group.shelf.id == only.id && group.note_ids.contains(&card.id))
+        });
+    }
+    let characters: std::collections::BTreeMap<String, crate::canon::cast::Character> =
+        crate::canon::cast::characters(conn, profile_id, false)?
+            .into_iter()
+            .map(|one| (one.card.id.clone(), one))
+            .collect();
     // The cards a page at a time (v0.171): a world of five hundred cards is
     // walked, not swallowed. Short, they are their names alone - and the
     // vocabulary of kinds and shapes, said once, is left out.
@@ -310,11 +337,22 @@ fn read_canon(
         cards
             .iter()
             .map(|c| {
-                json!({
+                let mut said = json!({
                     "id": c.id, "kind": c.kind, "title": c.title, "aliases": c.aliases,
                     "layer": c.layer, "lives_at_work": c.work_title, "facts": c.facts,
                     "drafts": c.drafts, "open": c.open,
-                })
+                });
+                if let Some(one) = characters.get(&c.id) {
+                    said["role"] = json!(one.role);
+                    said["part"] = json!(one.part);
+                    said["being"] = json!(one.being);
+                    said["groups"] = groups
+                        .iter()
+                        .filter(|group| group.note_ids.contains(&c.id))
+                        .map(|group| json!(group.shelf.name))
+                        .collect();
+                }
+                said
             })
             .collect(),
     );
@@ -323,12 +361,15 @@ fn read_canon(
         "root_card_id": root.map(|card| card.id.clone()),
         "section_schemas": schemas,
         "kinds": config.note_kinds.iter().filter(|k| k.is_card()).map(|k| json!({
-            "key": k.key, "label": k.label, "root": k.root,
+            "key": k.key, "label": k.label, "root": k.root, "character": k.character,
             "sections": k.sections.iter().map(|s| json!({
                 "key": s.key, "label": s.label, "shape": s.shape, "read_by": s.lenses,
             })).collect::<Vec<_>>(),
         })).collect::<Vec<_>>(),
         "relation_kinds": config.relation_kinds,
+        "groups": groups.iter().map(|group| json!({
+            "name": group.shelf.name, "characters": group.note_ids.len(),
+        })).collect::<Vec<_>>(),
     });
     if let Some(object) = answer.as_object_mut() {
         object.extend(listed);
@@ -374,7 +415,9 @@ pub(super) fn propose_canon_told() -> Told {
          passport proposed in `cards` updates the one standing. A fact can also be `move`d \
          to another section or `delete`d, and a `refine` with a `section` files it \
          elsewhere; a new fact the card nearly holds already comes back marked \
-         `similar_to`. A relation with `action: \"delete\"` is taken away. Nothing is \
+         `similar_to`. A character's card, new or updated, also takes a `role`, a `part`, a \
+         `being` and its `groups` by name - the whole list, a group nobody has made is made. \
+         A relation with `action: \"delete\"` is taken away. Nothing is \
          written until the person applies it.",
         json!({
             "work": text_arg("The work the facts were read from: its id or exact title, optional"),
@@ -389,6 +432,10 @@ pub(super) fn propose_canon_told() -> Told {
                     "layer": text_arg("public, internal or inWorks: who may know the card exists"),
                     "on_work": { "type": "boolean", "description": "It lives only in `work` — a hero of that one work" },
                     "note": text_arg("Its free note, optional"),
+                    "role": text_arg("For a character: the line under its name, short - who they are in the story"),
+                    "part": { "type": "string", "enum": ["main", "supporting", "episodic"], "description": "For a character: how much of the story it carries" },
+                    "being": { "type": "string", "enum": ["human", "animal", "other"], "description": "For a character: what it is" },
+                    "groups": { "type": "array", "items": { "type": "string" }, "description": "For a character: every group it is in, by name" },
                 }, "required": ["kind", "title"] },
             },
             "facts": {
@@ -437,6 +484,10 @@ pub(super) fn propose_canon_told() -> Told {
                     "aliases": { "type": "array", "items": { "type": "string" }, "description": "Its other names, the whole list" },
                     "layer": text_arg("public, internal or inWorks"),
                     "note": text_arg("Its summary, the card's free note, whole"),
+                    "role": text_arg("For a character: the line under its name, short - who they are in the story"),
+                    "part": { "type": "string", "enum": ["main", "supporting", "episodic"], "description": "For a character: how much of the story it carries" },
+                    "being": { "type": "string", "enum": ["human", "animal", "other"], "description": "For a character: what it is" },
+                    "groups": { "type": "array", "items": { "type": "string" }, "description": "For a character: every group it is in, by name" },
                     "on_work": { "type": "boolean", "description": "true: it lives at `work`; false: it lives at no work" },
                 }, "required": ["card"] },
             },

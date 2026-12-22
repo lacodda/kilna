@@ -28,6 +28,7 @@ export const SCREENS: [path: string, shows: string][] = [
   ['/comments', 'The shot on the bridge is beautiful.'],
   [`/comments/${IDS.comment}`, 'Paper Lanterns (clip)'],
   ['/canon', 'The lantern keeper'],
+  ['/characters', 'The lantern keeper'],
   [`/canon/${IDS.character}`, 'A long grey coat and a pole hung with paper lanterns.'],
   ['/canon?timeline', 'Has sold lanterns by the bridge since the flood.'],
   ['/register', en.register.empty],

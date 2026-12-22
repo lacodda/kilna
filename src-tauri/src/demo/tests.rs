@@ -237,8 +237,23 @@ fn studio_s_demo_fills_the_screens_the_documentation_shows() {
         );
         assert_eq!(
             count(&conn, "canon_link"),
-            1,
-            "{language}: the theme's place"
+            3,
+            "{language}: the theme's place, and who is what to whom"
+        );
+        let groups: Vec<(String, i64)> = conn
+            .prepare(
+                "SELECT s.name, count(*) FROM shelf s JOIN shelf_note n ON n.shelf_id = s.id
+                 WHERE s.holds = 'characters' GROUP BY s.id ORDER BY s.position",
+            )
+            .unwrap()
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert_eq!(
+            groups.iter().map(|(_, held)| *held).collect::<Vec<_>>(),
+            [3, 1],
+            "{language}: the characters in their groups"
         );
         assert_eq!(count(&conn, "trial"), 3, "{language}: an experiment");
         assert_eq!(count(&conn, "cover_idea"), 3, "{language}: a cover board");

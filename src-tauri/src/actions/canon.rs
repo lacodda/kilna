@@ -101,6 +101,49 @@ pub fn describe(
     )
 }
 
+/// What a proposal says of a character, as a change of its card.
+fn cast_patch(cast: &canon::cast::CastPatch) -> NotePatch {
+    NotePatch {
+        role: cast.role.clone().map(Some),
+        part: cast.part.map(Some),
+        being: cast.being.map(Some),
+        ..NotePatch::default()
+    }
+}
+
+/// Change a character and the groups it is in as one gesture (v1.20, ADR
+/// 0179). `groups` is the whole list, by name: a group nobody has made yet is
+/// made, one left out is left. None leaves the groups as they are.
+pub fn set_character(
+    conn: &Connection,
+    id: &str,
+    patch: NotePatch,
+    groups: Option<Vec<String>>,
+) -> Result<Note> {
+    use crate::shelf::{self, Holds};
+    crate::db::unit::named(conn, "setCharacter", |conn| {
+        let card = super::note::update(conn, id, patch)?;
+        let Some(groups) = groups else {
+            return Ok(card);
+        };
+        let mut wanted: Vec<String> = Vec::new();
+        for name in groups.iter().filter(|name| !name.trim().is_empty()) {
+            let group = match shelf::find(conn, &card.profile_id, Holds::Characters, name)? {
+                Some(found) => found,
+                None => super::shelf::create(conn, Holds::Characters, name)?,
+            };
+            super::shelf::add(conn, &group.id, id)?;
+            wanted.push(group.id);
+        }
+        for group in shelf::list(conn, &card.profile_id, Holds::Characters)? {
+            if !wanted.contains(&group.id) && shelf::holds(conn, &group.id, id)? {
+                super::shelf::remove(conn, &group.id, id)?;
+            }
+        }
+        Ok(card)
+    })
+}
+
 /// Write a fact onto a card, at the end of its section.
 pub fn add_fact(conn: &Connection, new: NewFact) -> Result<Fact> {
     gesture(conn, "fact.create", |act| {
@@ -602,6 +645,9 @@ pub fn keep_package(
                 origin_work_id: None,
             },
         )?;
+        if let Some(cast) = card.cast {
+            set_character(conn, &created.id, cast_patch(&cast), cast.groups)?;
+        }
         made.insert(card.handle, created.id.clone());
         outcome.cards.push(created.id);
     }
@@ -679,17 +725,19 @@ pub fn keep_package(
         if !kept(items, "update", index) {
             continue;
         }
-        let changed = super::note::update(
+        let cast = update.cast.unwrap_or_default();
+        let changed = set_character(
             conn,
             &update.card,
-            crate::note::NotePatch {
+            NotePatch {
                 title: update.title.map(Some),
                 body: update.note,
                 aliases: update.aliases,
                 layer: update.layer,
                 work_id: update.work_id,
-                ..crate::note::NotePatch::default()
+                ..cast_patch(&cast)
             },
+            cast.groups,
         )?;
         outcome.cards.push(changed.id);
     }

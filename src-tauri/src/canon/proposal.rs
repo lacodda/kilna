@@ -12,9 +12,10 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use super::cast::CastPatch;
 use super::{Fact, FactStatus, Layer, Source, SourceKind, When, fact};
 use crate::error::{Error, Reason, Result};
-use crate::note::Note;
+use crate::note::{Being, CastPart, Note};
 use crate::profile::config::{ProfileConfig, SectionShape};
 
 /// A card the proposal would make.
@@ -36,6 +37,10 @@ pub struct ProposedCard {
     /// Its free note.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// Who the card is among the characters: its role, its part, its groups
+    /// (v1.20).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cast: Option<CastPatch>,
 }
 
 /// What a proposed fact does.
@@ -134,6 +139,10 @@ pub struct ProposedCardUpdate {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional = nullable)]
     pub work_id: Option<Option<String>>,
+    /// Who the card is among the characters: its role, its part, its groups
+    /// (v1.20).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cast: Option<CastPatch>,
 }
 
 /// A relation the proposal would draw, or redraw when the two cards already
@@ -310,9 +319,17 @@ pub fn read(
                 layer: text(&item, "layer").and_then(|l| Layer::from_word(&l)),
                 note: text(&item, "note"),
                 work_id: None,
+                cast: None,
             });
             continue;
         }
+        let cast = match read_cast(&item) {
+            Ok(cast) => cast,
+            Err(reason) => {
+                package.dropped.push(reason.param("item", place));
+                continue;
+            }
+        };
         let on_work = item
             .get("on_work")
             .and_then(Value::as_bool)
@@ -330,6 +347,7 @@ pub fn read(
                 None
             }),
             note: text(&item, "note"),
+            cast,
         });
     }
 
@@ -364,6 +382,13 @@ pub fn read(
             Some(Value::Bool(false)) => Some(None),
             _ => None,
         };
+        let cast = match read_cast(&item) {
+            Ok(cast) => cast,
+            Err(reason) => {
+                package.dropped.push(reason.param("item", place));
+                continue;
+            }
+        };
         let update = ProposedCardUpdate {
             card: card.id.clone(),
             card_title: card.title.clone().unwrap_or_default(),
@@ -372,12 +397,14 @@ pub fn read(
             layer,
             note: text(&item, "note").or_else(|| text(&item, "summary")),
             work_id,
+            cast,
         };
         if update.title.is_none()
             && update.aliases.is_none()
             && update.layer.is_none()
             && update.note.is_none()
             && update.work_id.is_none()
+            && update.cast.is_none()
         {
             package
                 .dropped
@@ -1010,6 +1037,32 @@ pub fn instruction(config: &ProfileConfig) -> String {
          Leave out what you have nothing for rather than inventing it; `on_work` is true for a card \
          that lives only in this work. Say whatever you like above the block."
     )
+}
+
+/// What an item says of a card as a character: its `role`, `part`, `being` and
+/// `groups`. None when it says nothing of them; a word that is no part or no
+/// being is the reason the item is left out.
+fn read_cast(item: &Map<String, Value>) -> std::result::Result<Option<CastPatch>, Reason> {
+    let part =
+        match text(item, "part") {
+            Some(word) => Some(CastPart::from_word(&word).ok_or_else(|| {
+                Reason::of("refusal.canon.unknownPart").param("part", word.clone())
+            })?),
+            None => None,
+        };
+    let being = match text(item, "being") {
+        Some(word) => Some(Being::from_word(&word).ok_or_else(|| {
+            Reason::of("refusal.canon.unknownBeing").param("being", word.clone())
+        })?),
+        None => None,
+    };
+    let cast = CastPatch {
+        role: text(item, "role"),
+        part,
+        being,
+        groups: item.get("groups").map(|_| strings(item, "groups")),
+    };
+    Ok((!cast.is_empty()).then_some(cast))
 }
 
 fn list<'a>(object: &'a Map<String, Value>, key: &str) -> &'a [Value] {

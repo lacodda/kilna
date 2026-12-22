@@ -5,6 +5,7 @@ import type {
   Space,
   CardCounts,
   CardSummary,
+  Character,
   CardView,
   Fact,
   ChatSummary,
@@ -415,6 +416,10 @@ export function studio(): Studio {
       attribution: null,
       medium: null,
       year: null,
+      role: null,
+      part: null,
+      being: null,
+      starred: false,
     },
     {
       id: IDS.character,
@@ -434,6 +439,10 @@ export function studio(): Studio {
       attribution: null,
       medium: null,
       year: null,
+      role: null,
+      part: null,
+      being: null,
+      starred: false,
     },
   ]
 
@@ -1141,6 +1150,26 @@ function cardOf(studio: Studio, note: Note): CardSummary {
   }
 }
 
+/** A character of whom only the card is known. */
+export function castOf(card: CardSummary, more: Partial<Character> = {}): Character {
+  return {
+    card,
+    role: null,
+    role_written: false,
+    part: null,
+    being: null,
+    starred: false,
+    groups: [],
+    voiced: false,
+    reach: 'nowhere',
+    works: 0,
+    pictures: 0,
+    description: 'noPictures',
+    features: [],
+    ...more,
+  }
+}
+
 /** A card whole, read off the studio as `canon::view::card` would. The
  *  lenses follow the backend's rule for the two facts the studio has. */
 function viewOf(studio: Studio, note: Note): CardView {
@@ -1459,6 +1488,16 @@ export function answersFor(studio: Studio): Record<string, Handler> {
 
     list_cards: () =>
       studio.notes.filter((note) => isCard(studio, note.kind)).map((note) => cardOf(studio, note)),
+    // The characters (v1.20): the studio's cards of a kind that is somebody,
+    // nothing else said of them until a test does.
+    list_characters: ({ everyKind }) =>
+      studio.notes
+        .filter((note) => {
+          const kind = studio.profile.config.note_kinds?.find((one) => one.key === note.kind)
+          return isCard(studio, note.kind) && (everyKind === true || kind?.character === true)
+        })
+        .map((note) => castOf(cardOf(studio, note))),
+    list_groups: () => [],
     read_card: ({ id }) => {
       const note = studio.notes.find((one) => one.id === id)
       return note === undefined ? Promise.reject(new Error('no such card')) : viewOf(studio, note)

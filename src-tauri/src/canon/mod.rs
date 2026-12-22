@@ -20,6 +20,7 @@ pub mod appearances;
 pub mod bank;
 #[cfg(test)]
 mod behaviour;
+pub mod cast;
 pub mod fact;
 pub mod link;
 pub mod pool;

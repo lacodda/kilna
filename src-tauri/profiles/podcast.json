@@ -522,6 +522,7 @@
           "ru": "Гость"
         },
         "icon": "user",
+        "character": true,
         "sections": [
           {
             "key": "identity",

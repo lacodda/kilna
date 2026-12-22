@@ -77,6 +77,13 @@ document?: boolean,
  */
 pictureless?: boolean, 
 /**
+ * A card of this kind is somebody - a character, a guest, a persona
+ * (v1.20, ADR 0179): listed on the Characters screen, in groups, with a
+ * role and a part. Added in v1.20 - a document without it is the same
+ * document.
+ */
+character?: boolean, 
+/**
  * Turned off in the profile editor (v0.141, FR-18): a kind of card not
  * offered for a new card, and no passport made of it with a space.
  * Cards of it already made stay, and read as they did.

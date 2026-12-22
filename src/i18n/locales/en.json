@@ -199,7 +199,8 @@
     "rail": "Navigation",
     "backTo": "Back to {{place}}",
     "playlists": "Playlists",
-    "proposals": "Proposals"
+    "proposals": "Proposals",
+    "characters": "Characters"
   },
   "themeName": {
     "system": "System theme",
@@ -3066,7 +3067,7 @@
       "term": "Term",
       "idea": "Idea",
       "trial": "Trial",
-      "shelf": "Shelf of phrases",
+      "shelf": "Shelf of phrases or group of characters",
       "card": "Board card",
       "file": "File",
       "playlist": "Playlist",
@@ -3270,7 +3271,7 @@
     "layout.shiftedLater_other": "The plan from {{from}} on moved {{count}} days later — {{moved}} in all.",
     "layout.shiftedEarlier_one": "The plan from {{from}} on moved {{count}} day earlier — {{moved}} in all.",
     "layout.shiftedEarlier_other": "The plan from {{from}} on moved {{count}} days earlier — {{moved}} in all.",
-    "shelf.deleted": "Shelf “{{label}}” put in the trash.",
+    "shelf.deleted": "“{{label}}” put in the trash.",
     "proposal.cards": "{{client}} proposed cards for the board of “{{title}}”.",
     "focusNote.deleted": "Line “{{label}}” rubbed off the dashboard.",
     "card.deleted": "Card “{{label}}” taken off the board.",
@@ -3565,7 +3566,8 @@
       "placeRelease": "the playlists of “{{title}}”",
       "thinPlaylist": "releases taken out of “{{playlist}}”",
       "takeChannelPlaylists": "playlists taken from the channel",
-      "keepPlaylistPages": "the pages of playlists on the channel"
+      "keepPlaylistPages": "the pages of playlists on the channel",
+      "setCharacter": "a change to a character"
     },
     "take.dismiss": "letting a take go",
     "about": "{{what}} - “{{name}}”",
@@ -3602,7 +3604,12 @@
     "playlist.add": "putting a release in a playlist",
     "playlist.remove": "taking a release out of a playlist",
     "playlist.moveItem": "the order of a playlist",
-    "playlist.arrange": "the order of a playlist"
+    "playlist.arrange": "the order of a playlist",
+    "group.create": "making a group of characters",
+    "group.rename": "renaming a group of characters",
+    "group.move": "the order of groups of characters",
+    "group.add": "putting a character in a group",
+    "group.remove": "taking a character out of a group"
   },
   "stage": {
     "label": "Stage",
@@ -3783,10 +3790,8 @@
       },
       "placedByKilna": "placed by kilna in a third the frame leaves open",
       "letKilnaPlace": "Let kilna place",
-      "search": "Find a card",
       "cards": "Public cards of the canon",
       "nothing": "No public card matches.",
-      "untitled": "Untitled card",
       "undescribed": "No description for a generator yet - describe the card in the Canon, or the prompt will not name the hero.",
       "noPictures": "The card has no pictures to hand over",
       "references_one": "Hand over the card's picture · {{count}}",
@@ -5243,7 +5248,9 @@
       "bankBadCooldown": "An item rests between 0 and 120 months.",
       "bankBadDay": "«{{day}}» is not a day: give it as YYYY-MM-DD.",
       "bankBadUse": "A use of an item names the work and the day.",
-      "notABank": "«{{title}}» is not an item of a bank."
+      "notABank": "«{{title}}» is not an item of a bank.",
+      "unknownPart": "A part is main, supporting or episodic, not “{{part}}”.",
+      "unknownBeing": "A character is human, animal or other, not “{{being}}”."
     },
     "term": {
       "exists": "“{{word}}” is in the register already.",
@@ -5330,9 +5337,11 @@
       "unnamed": "Closed days need a name — “Away”, “New Year” — so the month can say why they are closed."
     },
     "shelf": {
-      "needsName": "A shelf needs a name.",
+      "needsName": "A name is needed.",
       "exists": "There is a shelf called “{{name}}” already.",
-      "unknown": "There is no shelf called “{{shelf}}”."
+      "unknown": "There is no shelf called “{{shelf}}”.",
+      "groupExists": "There is a group called “{{name}}” already.",
+      "groupUnknown": "There is no group called “{{group}}”."
     },
     "conception": {
       "noConception": "A work of the kind {{kind}} is not prepared on a conception.",
@@ -5812,7 +5821,11 @@
       "order": "order",
       "trial": "Trial",
       "term": "Into the register",
-      "item": "Proposal"
+      "item": "Proposal",
+      "role": "Who they are",
+      "castPart": "Part",
+      "being": "Kind",
+      "groups": "Groups"
     },
     "word": {
       "strictness": "Strictness",
@@ -9199,5 +9212,113 @@
     "messages": "System messages an hour",
     "messagesHelp": "Past this many, the rest are held and said together. An answer you asked for is always said.",
     "noLimit": "No limit"
+  },
+  "characters": {
+    "partName": {
+      "main": "Main",
+      "supporting": "Supporting",
+      "episodic": "Episodic"
+    },
+    "beingName": {
+      "human": "Human",
+      "animal": "Animal",
+      "other": "Something else"
+    },
+    "title": "Characters",
+    "count": "{{shown}} of {{all}}",
+    "search": "Name, role or feature",
+    "new": "New character",
+    "edit": "Role, part and groups",
+    "none": "No characters yet",
+    "noneBody": "A character is a card of the canon: a name, what is known of them, and pictures to draw them by.",
+    "noMatches": "Nobody fits the filters",
+    "reset": "Reset",
+    "filters": "Filters",
+    "filter": {
+      "part": "Part",
+      "group": "Group",
+      "reach": "Appears",
+      "being": "Kind",
+      "description": "Description",
+      "any": "{{name}}: any",
+      "waiting": "With proposals",
+      "starred": "Starred",
+      "voiced": "With a voice"
+    },
+    "reachName": {
+      "clips": "In clips",
+      "pictures": "On covers and pictures",
+      "texts": "In the words only",
+      "nowhere": "Nowhere yet"
+    },
+    "descriptionName": {
+      "fresh": "Up to date",
+      "stale": "Out of date",
+      "missing": "Not written",
+      "noPictures": "No references"
+    },
+    "descriptionSaid": {
+      "fresh": "description up to date",
+      "stale": "description out of date",
+      "missing": "no description",
+      "noPictures": "no references"
+    },
+    "unsaid": {
+      "part": "Part not said",
+      "being": "Kind not said",
+      "group": "In no group"
+    },
+    "grouping": "Groups",
+    "groupingName": {
+      "none": "none",
+      "group": "by group",
+      "reach": "by where they appear",
+      "part": "by part",
+      "being": "by kind"
+    },
+    "view": "View",
+    "viewName": {
+      "gallery": "Portraits",
+      "chips": "Chips",
+      "small": "Small chips",
+      "table": "Table",
+      "map": "Map of relations"
+    },
+    "waiting_one": "{{count}} proposal waits",
+    "waiting_other": "{{count}} proposals wait",
+    "waitingShort": "{{count}} waiting",
+    "star": "Star",
+    "unstar": "Take the star off",
+    "menu": "What to do with “{{name}}”",
+    "open": "Open the card",
+    "column": {
+      "name": "Character",
+      "role": "Who they are",
+      "groups": "Groups",
+      "works": "Works",
+      "pictures": "References",
+      "description": "Description",
+      "waiting": "Waiting"
+    },
+    "role": "Who they are",
+    "rolePlaceholder": "The neighbour, the voice of the yard",
+    "roleHint": "The line under the name. Left empty, the first fact of the card is shown.",
+    "groupsHint": "Type a name and press Enter. A new group is made when you save.",
+    "groupsKnown": "The groups there are",
+    "dropGroup": "Take out of “{{name}}”",
+    "save": "Save",
+    "saveFailed": "Could not save the character.",
+    "manage": "Set up groups",
+    "manageTitle": "Groups of characters",
+    "manageBody": "In the order they are shown. A group deleted leaves its characters where they are.",
+    "groupNew": "New group - Enter makes it",
+    "groupName": "Name of the group",
+    "groupUp": "Move “{{name}}” up",
+    "groupDown": "Move “{{name}}” down",
+    "groupDelete": "Delete “{{name}}”",
+    "groupDeleted": "Group “{{name}}” deleted. Its characters stay.",
+    "groupFailed": "Could not change the group.",
+    "groupsNone": "No groups yet",
+    "everyKind": "Places and things too"
   }
 }

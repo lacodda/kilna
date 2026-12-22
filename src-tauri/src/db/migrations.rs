@@ -543,6 +543,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0087_style_facets.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 88,
+        name: "characters",
+        sql: include_str!("../../migrations/0088_characters.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

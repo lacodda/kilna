@@ -22,17 +22,21 @@ export function CardAvatar({
   title,
   portrait,
   size = 'md',
+  round = false,
 }: {
   title: string | null | undefined
   portrait: string | null
   size?: 'sm' | 'md' | 'lg'
+  /** A circle: a face on a chip rather than a card in a list. */
+  round?: boolean
 }) {
-  const box =
+  const square =
     size === 'sm'
       ? 'size-5.5 rounded-md text-2xs'
       : size === 'md'
         ? 'size-8 rounded-lg text-xs'
         : 'size-11 rounded-xl text-sm'
+  const box = round ? cn(square, 'rounded-full') : square
   if (portrait !== null) {
     return (
       <img
@@ -46,7 +50,7 @@ export function CardAvatar({
   return (
     <span
       aria-hidden
-      className={cn('grid shrink-0 place-items-center font-semibold', box, toneOf(title ?? ''))}
+      className={cn('grid shrink-0 place-items-center font-semibold', box, avatarTone(title ?? ''))}
     >
       {initialOf(title)}
     </span>
@@ -54,7 +58,7 @@ export function CardAvatar({
 }
 
 /** A steady tone for a name: the same name, the same colour, every time. */
-function toneOf(name: string): string {
+export function avatarTone(name: string): string {
   let hash = 0
   for (const char of name) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0
   return TONES[hash % TONES.length]!

@@ -29,6 +29,7 @@ import {
   withRoom,
   wordsFrom,
   zoomed,
+  type Bounds,
   type Camera,
   type Direction,
   type Node,
@@ -59,6 +60,14 @@ interface Props {
   /** The map on the whole window. */
   staged: boolean
   onStage: (staged: boolean) => void
+  /** Boxes some of the cards stand in together, each with its name: the groups
+   *  of a map of characters (v1.20). */
+  frames?: readonly MapFrame[]
+}
+
+export interface MapFrame extends Bounds {
+  key: string
+  label: string
 }
 
 /** Two presses this near each other in time, on one place, are one gesture. */
@@ -95,13 +104,20 @@ export function GraphMap({
   loose,
   staged,
   onStage,
+  frames,
 }: Props) {
   const { t } = useTranslation()
   const drawing = useRef<SVGSVGElement>(null)
   const size = useSizeOf(drawing)
   const shown = useMemo(
-    () => cards.map((card) => spots.get(card.id)).filter((spot) => spot !== undefined),
-    [cards, spots],
+    () => [
+      ...cards.map((card) => spots.get(card.id)).filter((spot) => spot !== undefined),
+      ...(frames ?? []).flatMap(({ left, top, right, bottom }) => [
+        { x: left, y: top },
+        { x: right, y: bottom },
+      ]),
+    ],
+    [cards, spots, frames],
   )
   const whole = fitted(shown, size)
   const camera = kept ?? whole
@@ -258,6 +274,26 @@ export function GraphMap({
           className={cn(gliding && 'motion-safe:transition-transform motion-safe:duration-300')}
           style={{ transform: `translate(${camera.x}px, ${camera.y}px)` }}
         >
+          {(frames ?? []).map((frame) => (
+            <g key={frame.key} role="group" aria-label={frame.label}>
+              <rect
+                x={frame.left * camera.scale}
+                y={frame.top * camera.scale}
+                width={(frame.right - frame.left) * camera.scale}
+                height={(frame.bottom - frame.top) * camera.scale}
+                rx={14}
+                strokeDasharray="5 5"
+                className="fill-none stroke-line-2"
+              />
+              <text
+                x={frame.left * camera.scale + 12}
+                y={frame.top * camera.scale + 18}
+                className="fill-faint text-2xs font-semibold tracking-caption uppercase"
+              >
+                {frame.label}
+              </text>
+            </g>
+          ))}
           <Scene
             cards={cards}
             ties={ties}

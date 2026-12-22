@@ -25,6 +25,10 @@ const NOTE: Note = {
   attribution: null,
   medium: null,
   year: null,
+  role: null,
+  part: null,
+  being: null,
+  starred: false,
 }
 
 const pause = () => act(() => vi.advanceTimersByTimeAsync(600))

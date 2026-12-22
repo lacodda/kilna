@@ -490,6 +490,7 @@
           "ru": "Персона"
         },
         "icon": "user",
+        "character": true,
         "sections": [
           {
             "key": "identity",

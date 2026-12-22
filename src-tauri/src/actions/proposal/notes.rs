@@ -139,9 +139,9 @@ fn shelve(conn: &Connection, shelf: Option<&str>, note_id: &str) -> Result<()> {
         return Ok(());
     };
     let profile_id = actions::active_profile_id(conn)?;
-    let found = match crate::shelf::find(conn, &profile_id, name)? {
+    let found = match crate::shelf::find(conn, &profile_id, crate::shelf::Holds::Phrases, name)? {
         Some(found) => found,
-        None => actions::shelf::create(conn, name)?,
+        None => actions::shelf::create(conn, crate::shelf::Holds::Phrases, name)?,
     };
     actions::shelf::add(conn, &found.id, note_id)?;
     Ok(())

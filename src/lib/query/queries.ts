@@ -92,6 +92,7 @@ import { backgroundSettings, pinsByThemselves } from '@/lib/api/background'
 import { listUpdates } from '@/lib/api/diagnostics'
 import { listNotices, quietedNotices } from '@/lib/api/notices'
 import { listLinks, listPublications, resolveLinks } from '@/lib/api/links'
+import { listCharacters, listGroups } from '@/lib/api/characters'
 import { listLines, listNotes, listShelves, listTags } from '@/lib/api/notes'
 import {
   checkText,
@@ -478,6 +479,9 @@ export const queries = {
       queryFn: () => workRepeats(workId, today),
     }),
 
+  characters: (every = false) =>
+    queryOptions({ queryKey: keys.characters(every), queryFn: () => listCharacters(every) }),
+  characterGroups: () => queryOptions({ queryKey: keys.characterGroups, queryFn: listGroups }),
   cardsMatching: (filter: CardFilter) =>
     queryOptions({ queryKey: keys.cardsMatching(filter), queryFn: () => listCards(filter) }),
   canonLinks: () => queryOptions({ queryKey: keys.canonLinks, queryFn: canonLinks }),

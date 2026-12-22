@@ -70,6 +70,12 @@ pub struct NoteKind {
     /// as a cover's hero, and no description for a picture is written of it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub pictureless: bool,
+    /// A card of this kind is somebody - a character, a guest, a persona
+    /// (v1.20, ADR 0179): listed on the Characters screen, in groups, with a
+    /// role and a part. Added in v1.20 - a document without it is the same
+    /// document.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub character: bool,
     /// Turned off in the profile editor (v0.141, FR-18): a kind of card not
     /// offered for a new card, and no passport made of it with a space.
     /// Cards of it already made stay, and read as they did.
@@ -113,6 +119,7 @@ impl NoteKind {
             media: Vec::new(),
             document: false,
             pictureless: false,
+            character: false,
             off: false,
         }
     }

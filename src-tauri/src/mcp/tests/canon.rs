@@ -354,3 +354,58 @@ fn the_cards_come_a_page_at_a_time_and_short_by_name_alone() {
     assert_eq!(found["total"], 3);
     assert_eq!(found["facts"].as_array().unwrap().len(), 2);
 }
+
+/// Who a character is, and the groups it is in, are proposed with the card and
+/// read back with it (v1.20): a group nobody has made is made when the person
+/// keeps the proposal.
+#[test]
+fn a_character_is_proposed_with_its_part_and_its_groups() {
+    let (conn, _) = workspace();
+    let profile_id = profile::active(&conn).unwrap().unwrap().id;
+    let wren = crate::fixtures::card(&conn, &profile_id, "character", "Wren");
+    crate::fixtures::card(&conn, &profile_id, "character", "Otto");
+
+    let answer = run_tool(
+        &conn,
+        &claude(),
+        "propose_canon",
+        &args(json!({
+            "card_updates": [
+                { "card": "Wren", "role": "the potter's niece", "part": "main",
+                  "being": "human", "groups": ["Relatives", "The yard"] },
+                { "card": "Otto", "part": "hero" }
+            ]
+        })),
+    )
+    .unwrap();
+    assert!(answer.contains("1 card update(s)"), "{answer}");
+    let message = first_message_anywhere(&conn);
+    let Proposal::Canon { package } =
+        serde_json::from_value(message.meta["proposal"].clone()).unwrap()
+    else {
+        panic!("not a canon proposal");
+    };
+    assert_eq!(package.dropped[0].key, "refusal.canon.unknownPart");
+    crate::actions::canon::keep_package(
+        &conn,
+        package,
+        None,
+        &mut crate::actions::proposal::Outcome::default(),
+    )
+    .unwrap();
+
+    let read = |asked: serde_json::Value| -> serde_json::Value {
+        serde_json::from_str(&run_tool(&conn, &claude(), "canon", &args(asked)).unwrap()).unwrap()
+    };
+    let whole = read(json!({ "card": "Wren" }));
+    assert_eq!(whole["role"], "the potter's niece");
+    assert_eq!(whole["part"], "main");
+    assert_eq!(whole["groups"], json!(["Relatives", "The yard"]));
+    let yard = read(json!({ "group": "the yard" }));
+    assert_eq!(yard["total"], 1);
+    assert_eq!(yard["cards"][0]["id"], wren.id.as_str());
+    assert_eq!(
+        yard["groups"][1],
+        json!({ "name": "The yard", "characters": 1 })
+    );
+}

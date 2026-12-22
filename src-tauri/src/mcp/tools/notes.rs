@@ -129,15 +129,16 @@ pub(super) fn notes(call: &Call) -> Result<String> {
         .keys()
         .any(|key| !["limit", "offset", "summary", "space"].contains(&key.as_str()));
     if !asked {
-        let shelves: Vec<Value> = crate::shelf::views(conn, &profile.id)?
-            .iter()
-            .map(|view| {
-                json!({
-                    "id": view.shelf.id, "name": view.shelf.name,
-                    "phrases": view.note_ids.len(),
+        let shelves: Vec<Value> =
+            crate::shelf::views(conn, &profile.id, crate::shelf::Holds::Phrases)?
+                .iter()
+                .map(|view| {
+                    json!({
+                        "id": view.shelf.id, "name": view.shelf.name,
+                        "phrases": view.note_ids.len(),
+                    })
                 })
-            })
-            .collect();
+                .collect();
         answer.insert("shelves".into(), Value::Array(shelves));
     }
     compact(&answer)
@@ -153,10 +154,10 @@ fn read_notes(
     filter: &NoteFilter,
     shelf: Option<&str>,
 ) -> Result<Vec<Value>> {
-    let shelves = crate::shelf::views(conn, profile_id)?;
+    let shelves = crate::shelf::views(conn, profile_id, crate::shelf::Holds::Phrases)?;
     let only = match shelf {
         Some(named) => Some(
-            crate::shelf::find(conn, profile_id, named)?
+            crate::shelf::find(conn, profile_id, crate::shelf::Holds::Phrases, named)?
                 .ok_or_else(|| Error::refused("shelf.unknown").param("shelf", named))?,
         ),
         None => None,

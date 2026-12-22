@@ -555,6 +555,7 @@
         ]
       },
       {
+        "character": true,
         "describe_from": [
           "looks"
         ],

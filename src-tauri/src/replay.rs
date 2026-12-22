@@ -888,20 +888,24 @@ pub(crate) fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
 
         // The shelves of phrases (ADR 0064): made, renamed, moved, and the
         // phrases put on them and taken off.
-        "shelf.create" => {
+        kind @ ("shelf.create" | "group.create") => {
             let profile_id = workspace_profile(conn, params)?;
             let name = required(params, "name")?;
-            crate::shelf::create_minted(conn, &profile_id, &name, minted(params)?)?;
+            let holds = match kind {
+                "group.create" => crate::shelf::Holds::Characters,
+                _ => crate::shelf::Holds::Phrases,
+            };
+            crate::shelf::create_minted(conn, &profile_id, holds, &name, minted(params)?)?;
         }
 
-        "shelf.rename" => {
+        "shelf.rename" | "group.rename" => {
             let id = required(params, "id")?;
             let name = required(params, "name")?;
             let at = required(params, "at")?;
             crate::shelf::rename_at(conn, &id, &name, &at)?;
         }
 
-        "shelf.move" => {
+        "shelf.move" | "group.move" => {
             let id = required(params, "id")?;
             let index = params
                 .get("index")
@@ -911,13 +915,13 @@ pub(crate) fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             crate::shelf::move_to_at(conn, &id, usize::try_from(index).unwrap_or(usize::MAX), &at)?;
         }
 
-        "shelf.add" => {
+        "shelf.add" | "group.add" => {
             let shelf_id = required(params, "shelfId")?;
             let note_id = required(params, "noteId")?;
             crate::shelf::add_minted(conn, &shelf_id, &note_id, minted(params)?)?;
         }
 
-        "shelf.remove" => {
+        "shelf.remove" | "group.remove" => {
             let shelf_id = required(params, "shelfId")?;
             let note_id = required(params, "noteId")?;
             crate::shelf::remove(conn, &shelf_id, &note_id)?;

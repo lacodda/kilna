@@ -16,15 +16,12 @@ import { cardKindOf } from '@/lib/canon'
 import { queries } from '@/lib/query/queries'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import { Popover, PopoverPopup, PopoverTrigger } from '@/components/ui/popover'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
-import { Switch } from '@/components/ui/switch'
 import { TileButton } from '@/components/ui/tile-button'
 import { CardAvatar } from '@/features/canon/CardAvatar'
+import { CastPicker } from '@/features/characters/CastPicker'
 
 /** How many heroes a cover names at most: `cover::MOST_HEROES`. */
 export const MOST_HEROES = 4
@@ -54,13 +51,14 @@ interface Props {
  * ones too, each with its layer (v0.133, FR-05 5.3): a hero picked by hand is
  * shown on purpose, and the cover takes its description, its pictures and its
  * bans whatever its layer. The root card - the channel itself - is no hero.
+ * They are chosen by their faces, in the characters' own gallery (v1.20).
  */
 export function HeroesPick({ heroes, states, disabled, onChange }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const cards = useQuery({
     ...queries.cardsMatching({}),
-    enabled: open || heroes.length > 0,
+    enabled: heroes.length > 0,
   })
   const full = heroes.length >= MOST_HEROES
 
@@ -119,18 +117,25 @@ export function HeroesPick({ heroes, states, disabled, onChange }: Props) {
         </ol>
       )}
 
-      <CardPicker
-        open={open}
-        onOpenChange={setOpen}
-        cards={cards.data ?? []}
-        chosen={heroes.map((hero) => hero.card)}
+      <Button
+        size="xs"
+        className="self-start"
         disabled={disabled || full}
-        label={heroes.length === 0 ? t('cover.hero.pick') : t('cover.hero.add')}
-        onPick={(card) => {
-          onChange([...heroes, { card, references: true }])
-          setOpen(false)
-        }}
-      />
+        onClick={() => setOpen(true)}
+      >
+        {heroes.length === 0 ? t('cover.hero.pick') : t('cover.hero.add')}
+      </Button>
+      {open && (
+        <CastPicker
+          title={t('cover.hero.pick')}
+          taken={heroes.map((hero) => hero.card)}
+          onClose={() => setOpen(false)}
+          onPick={(one) => {
+            onChange([...heroes, { card: one.card.id, references: true }])
+            setOpen(false)
+          }}
+        />
+      )}
       {full && (
         <span className="text-xs text-faint">{t('cover.hero.most', { most: MOST_HEROES })}</span>
       )}
@@ -356,90 +361,5 @@ function SpotPick({
         )}
       </span>
     </div>
-  )
-}
-
-function CardPicker({
-  open,
-  onOpenChange,
-  cards,
-  chosen,
-  disabled,
-  label,
-  onPick,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  cards: CardSummary[]
-  chosen: string[]
-  disabled?: boolean
-  label: string
-  onPick: (card: string) => void
-}) {
-  const { t } = useTranslation()
-  const { config } = useProfile()
-  const [text, setText] = useState('')
-  const [everyLayer, setEveryLayer] = useState(false)
-  const needle = text.trim().toLowerCase()
-  const offered = cards.filter(
-    (card) =>
-      !chosen.includes(card.id) &&
-      (everyLayer || card.layer === 'public') &&
-      cardKindOf(config, card.kind)?.root !== true &&
-      // A competing channel is read, never drawn (v0.147).
-      cardKindOf(config, card.kind)?.pictureless !== true &&
-      (needle === '' ||
-        `${card.title ?? ''} ${card.aliases.join(' ')}`.toLowerCase().includes(needle)),
-  )
-
-  return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger render={<Button size="xs" className="self-start" disabled={disabled} />}>
-        {label}
-      </PopoverTrigger>
-      <PopoverPopup arrow={false} align="start" className="flex w-80 flex-col gap-2 p-2">
-        <Input
-          value={text}
-          autoFocus
-          placeholder={t('cover.hero.search')}
-          aria-label={t('cover.hero.search')}
-          onChange={(event) => setText(event.target.value)}
-        />
-        <Switch checked={everyLayer} onCheckedChange={setEveryLayer}>
-          {t('cover.hero.everyLayer')}
-        </Switch>
-        <ul
-          aria-label={t('cover.hero.cards')}
-          className="flex max-h-80 flex-col gap-0.5 overflow-y-auto"
-        >
-          {offered.length === 0 && (
-            <li className="px-2 py-3 text-sm text-faint">{t('cover.hero.nothing')}</li>
-          )}
-          {offered.map((card) => (
-            <li key={card.id}>
-              <Button
-                variant="icon"
-                size={null}
-                onClick={() => onPick(card.id)}
-                className="w-full justify-start gap-2 px-1.5 py-1 text-left font-normal"
-              >
-                <CardAvatar title={card.title} portrait={card.portrait} size="sm" />
-                <span className="min-w-0 flex-1 truncate text-sm text-text">
-                  {card.title ?? t('cover.hero.untitled')}
-                </span>
-                <span className="shrink-0 text-2xs text-dim">
-                  {sayLabel(cardKindOf(config, card.kind)?.label ?? card.kind)}
-                </span>
-                {card.layer !== 'public' && (
-                  <Badge variant="soft" title={t(`canon.layer.long.${card.layer}`)}>
-                    {t(`canon.layer.short.${card.layer}`)}
-                  </Badge>
-                )}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </PopoverPopup>
-    </Popover>
   )
 }

@@ -6,12 +6,14 @@ use tauri::State;
 use super::active;
 use crate::actions;
 use crate::asset::{Asset, NewAsset};
+use crate::canon::cast::{self, Character};
 use crate::canon::quota::{QuotaReport, QuotaSubject};
 use crate::canon::view::{self, CardFilter, CardSummary, CardView, Dated};
 use crate::canon::{CanonLink, CanonLinkPatch, Fact, FactPatch, NewCanonLink, NewFact};
 use crate::error::Result;
-use crate::note::{NewNote, Note};
+use crate::note::{NewNote, Note, NotePatch};
 use crate::profile::config::Lens;
+use crate::shelf::{self, Holds, Shelf, ShelfView};
 use crate::state::AppState;
 use crate::trash::Entity;
 
@@ -23,6 +25,42 @@ pub fn list_cards(
 ) -> Result<Vec<CardSummary>> {
     let conn = state.conn();
     view::cards(&conn, &active(&conn)?, &filter.unwrap_or_default())
+}
+
+/// The characters: the cards that are somebody, with their roles, groups and
+/// how far each has got (v1.20, ADR 0179). With `every_kind`, everything a
+/// picture can be of - what a cover's heroes are picked from.
+#[tauri::command]
+pub fn list_characters(state: State<'_, AppState>, every_kind: bool) -> Result<Vec<Character>> {
+    let conn = state.conn();
+    cast::characters(&conn, &active(&conn)?, every_kind)
+}
+
+/// Change a character and, by name, the whole list of groups it is in - one
+/// gesture. The fingerprint of its description is never the window's to set.
+#[tauri::command]
+pub fn set_character(
+    state: State<'_, AppState>,
+    id: String,
+    mut patch: NotePatch,
+    groups: Option<Vec<String>>,
+) -> Result<Note> {
+    patch.prompt_basis = None;
+    actions::canon::set_character(&state.conn(), &id, patch, groups)
+}
+
+/// The groups of characters in the owner's order, each with who is in it.
+#[tauri::command]
+pub fn list_groups(state: State<'_, AppState>) -> Result<Vec<ShelfView>> {
+    let conn = state.conn();
+    shelf::views(&conn, &active(&conn)?, Holds::Characters)
+}
+
+/// Make a group of characters, last in the order. Renamed, moved and thrown
+/// away as a shelf is.
+#[tauri::command]
+pub fn create_group(state: State<'_, AppState>, name: String) -> Result<Shelf> {
+    actions::shelf::create(&state.conn(), Holds::Characters, &name)
 }
 
 /// Every relation between the cards of the profile - the graph of the canon

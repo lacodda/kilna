@@ -8,7 +8,7 @@ use rusqlite::Connection;
 
 use crate::actions;
 use crate::error::Result;
-use crate::note::NewNote;
+use crate::note::{Being, CastPart, NewNote, NotePatch};
 use crate::profile::config::ProfileConfig;
 
 /// The works the rest of the demo made that this one builds on.
@@ -22,6 +22,9 @@ struct Words {
     voice: &'static str,
     place: Card,
     theme: Card,
+    people: [Person; 4],
+    /// What the first of them is to the second, and the second to the third.
+    beside: [&'static str; 2],
     experiment: &'static str,
     trials: [Trial; 3],
     styles: [Style; 3],
@@ -35,6 +38,17 @@ struct Card {
     body: &'static str,
     /// Facts, each a section and what it says.
     facts: [(&'static str, &'static str); 2],
+}
+
+/// Somebody the songs are about.
+struct Person {
+    name: &'static str,
+    role: &'static str,
+    part: CastPart,
+    being: Being,
+    group: &'static str,
+    starred: bool,
+    looks: &'static str,
 }
 
 struct Trial {
@@ -104,6 +118,45 @@ const ENGLISH: Words = Words {
             ),
         ],
     },
+    people: [
+        Person {
+            name: "The lantern keeper",
+            role: "Lights the bridge every evening",
+            part: CastPart::Main,
+            being: Being::Human,
+            group: "The harbour",
+            starred: true,
+            looks: "Fifty, a wax-stained apron, a brass lighter on a string.",
+        },
+        Person {
+            name: "Fen",
+            role: "Runs the café that opens late",
+            part: CastPart::Supporting,
+            being: Being::Human,
+            group: "The harbour",
+            starred: false,
+            looks: "A red scarf, sleeves rolled up, flour on one elbow.",
+        },
+        Person {
+            name: "Button",
+            role: "The café's cat, asleep in every other song",
+            part: CastPart::Episodic,
+            being: Being::Animal,
+            group: "The harbour",
+            starred: false,
+            looks: "Black, one white paw, a torn ear.",
+        },
+        Person {
+            name: "The last train",
+            role: "Heard more often than seen",
+            part: CastPart::Episodic,
+            being: Being::Other,
+            group: "The road",
+            starred: false,
+            looks: "Three lit windows moving along the far shore.",
+        },
+    ],
+    beside: ["neighbour of", "keeps"],
     experiment: "Lantern light, three ways",
     trials: [
         Trial {
@@ -250,6 +303,45 @@ const RUSSIAN: Words = Words {
             ),
         ],
     },
+    people: [
+        Person {
+            name: "Фонарщица",
+            role: "Каждый вечер зажигает мост",
+            part: CastPart::Main,
+            being: Being::Human,
+            group: "Гавань",
+            starred: true,
+            looks: "Лет пятьдесят, фартук в пятнах воска, латунная зажигалка на шнурке.",
+        },
+        Person {
+            name: "Фен",
+            role: "Хозяин кафе, которое открывается поздно",
+            part: CastPart::Supporting,
+            being: Being::Human,
+            group: "Гавань",
+            starred: false,
+            looks: "Красный шарф, закатанные рукава, мука на локте.",
+        },
+        Person {
+            name: "Пуговица",
+            role: "Кошка из кафе, спит в каждой второй песне",
+            part: CastPart::Episodic,
+            being: Being::Animal,
+            group: "Гавань",
+            starred: false,
+            looks: "Чёрная, одна лапа белая, рваное ухо.",
+        },
+        Person {
+            name: "Последний поезд",
+            role: "Его чаще слышно, чем видно",
+            part: CastPart::Episodic,
+            being: Being::Other,
+            group: "Дорога",
+            starred: false,
+            looks: "Три освещённых окна движутся вдоль дальнего берега.",
+        },
+    ],
+    beside: ["соседи", "хозяин"],
     experiment: "Свет фонарей, три способа",
     trials: [
         Trial {
@@ -450,6 +542,63 @@ fn canon(conn: &Connection, config: &ProfileConfig, words: &Words) -> Result<usi
                 to_id: place.clone(),
                 kind: Some("place".into()),
                 label: None,
+                back_label: None,
+                layer: None,
+            },
+        )?;
+    }
+    Ok(made.len() + people(conn, config, words)?)
+}
+
+/// The people of the songs, in their groups, two of them tied to each other.
+/// Answers with how many it made.
+fn people(conn: &Connection, config: &ProfileConfig, words: &Words) -> Result<usize> {
+    use crate::canon::fact::NewFact;
+    if config.card_kind("character").is_none() {
+        return Ok(0);
+    }
+    let mut made = Vec::new();
+    for person in &words.people {
+        let card = actions::canon::create_card(
+            conn,
+            NewNote {
+                kind: Some("character".into()),
+                title: Some(person.name.to_owned()),
+                ..NewNote::default()
+            },
+        )?;
+        actions::canon::set_character(
+            conn,
+            &card.id,
+            NotePatch {
+                role: Some(Some(person.role.to_owned())),
+                part: Some(Some(person.part)),
+                being: Some(Some(person.being)),
+                starred: Some(person.starred),
+                ..NotePatch::default()
+            },
+            Some(vec![person.group.to_owned()]),
+        )?;
+        actions::canon::add_fact(
+            conn,
+            NewFact {
+                note_id: card.id.clone(),
+                section: "looks".into(),
+                body: person.looks.to_owned(),
+                ..NewFact::default()
+            },
+        )?;
+        made.push(card.id);
+    }
+    // The café is on the bridge the keeper lights, and the cat is its own.
+    for (from, to) in [(0, 1), (1, 2)] {
+        actions::canon::relate(
+            conn,
+            crate::canon::link::NewCanonLink {
+                from_id: made[from].clone(),
+                to_id: made[to].clone(),
+                kind: None,
+                label: Some(words.beside[from].to_owned()),
                 back_label: None,
                 layer: None,
             },

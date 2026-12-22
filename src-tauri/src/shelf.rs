@@ -8,15 +8,47 @@
 //!
 //! The bank of words had these as blocks of terms (ADR 0052); since v0.98 a
 //! kept word is a phrase, and its blocks are shelves of notes.
+//!
+//! A group of characters is a shelf too (v1.20, ADR 0179): a name, a place in
+//! the order, and cards of the canon on it, each in as many groups as it
+//! belongs to. `Holds` says which of the two a shelf is, settled when it is
+//! made; the shelves of phrases and the groups are two lists with names and
+//! orders of their own.
 
 use rusqlite::{Connection, OptionalExtension, params};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::minted::Minted;
 use crate::note::Note;
 
-/// A shelf of phrases.
+/// What a shelf holds.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub enum Holds {
+    #[default]
+    Phrases,
+    /// Cards of the canon: the shelf is a group of characters.
+    Characters,
+}
+
+impl Holds {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Holds::Phrases => "phrases",
+            Holds::Characters => "characters",
+        }
+    }
+
+    fn of(raw: &str) -> Self {
+        match raw {
+            "characters" => Holds::Characters,
+            _ => Holds::Phrases,
+        }
+    }
+}
+
+/// A shelf of phrases, or a group of characters.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 pub struct Shelf {
     pub id: String,
@@ -26,6 +58,7 @@ pub struct Shelf {
     pub position: i64,
     pub created_at: String,
     pub updated_at: String,
+    pub holds: Holds,
 }
 
 /// A shelf with the phrases on it, in the order they were put there.
@@ -37,7 +70,7 @@ pub struct ShelfView {
 }
 
 const SELECT_SHELF: &str =
-    "SELECT id, profile_id, name, position, created_at, updated_at FROM shelf";
+    "SELECT id, profile_id, name, position, created_at, updated_at, holds FROM shelf";
 
 fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Shelf> {
     Ok(Shelf {
@@ -47,6 +80,7 @@ fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Shelf> {
         position: row.get(3)?,
         created_at: row.get(4)?,
         updated_at: row.get(5)?,
+        holds: Holds::of(&row.get::<_, String>(6)?),
     })
 }
 
@@ -63,11 +97,12 @@ fn named(name: &str) -> Result<String> {
 fn find_name(
     conn: &Connection,
     profile_id: &str,
+    holds: Holds,
     name: &str,
     except: Option<&str>,
 ) -> Result<Option<Shelf>> {
     let wanted = crate::words::plain(name);
-    Ok(list(conn, profile_id)?.into_iter().find(|shelf| {
+    Ok(list(conn, profile_id, holds)?.into_iter().find(|shelf| {
         Some(shelf.id.as_str()) != except && crate::words::plain(&shelf.name) == wanted
     }))
 }
@@ -77,22 +112,30 @@ fn find_name(
 pub fn create_minted(
     conn: &Connection,
     profile_id: &str,
+    holds: Holds,
     name: &str,
     minted: Minted,
 ) -> Result<Shelf> {
     let name = named(name)?;
-    if let Some(existing) = find_name(conn, profile_id, &name, None)? {
-        return Err(Error::refused("shelf.exists").param("name", existing.name));
+    if let Some(existing) = find_name(conn, profile_id, holds, &name, None)? {
+        return Err(taken(holds, &existing.name));
     }
     let next: i64 = conn.query_row(
-        "SELECT coalesce(max(position) + 1, 0) FROM shelf WHERE profile_id = ?1",
-        params![profile_id],
+        "SELECT coalesce(max(position) + 1, 0) FROM shelf WHERE profile_id = ?1 AND holds = ?2",
+        params![profile_id, holds.as_str()],
         |row| row.get(0),
     )?;
     conn.execute(
-        "INSERT INTO shelf (id, profile_id, name, position, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?5)",
-        params![minted.id(), profile_id, name, next, minted.at()],
+        "INSERT INTO shelf (id, profile_id, name, position, created_at, updated_at, holds)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6)",
+        params![
+            minted.id(),
+            profile_id,
+            name,
+            next,
+            minted.at(),
+            holds.as_str()
+        ],
     )?;
     get(conn, minted.id())?.ok_or_else(|| Error::Internal("the shelf vanished after insert".into()))
 }
@@ -107,20 +150,20 @@ pub fn get(conn: &Connection, id: &str) -> Result<Option<Shelf>> {
         .optional()?)
 }
 
-/// Every shelf of a profile, in the owner's order.
-pub fn list(conn: &Connection, profile_id: &str) -> Result<Vec<Shelf>> {
+/// Every shelf of a profile that holds these, in the owner's order.
+pub fn list(conn: &Connection, profile_id: &str, holds: Holds) -> Result<Vec<Shelf>> {
     let mut statement = conn.prepare(&format!(
-        "{SELECT_SHELF} WHERE profile_id = ?1 ORDER BY position, created_at, rowid"
+        "{SELECT_SHELF} WHERE profile_id = ?1 AND holds = ?2 ORDER BY position, created_at, rowid"
     ))?;
     let rows = statement
-        .query_map(params![profile_id], read_row)?
+        .query_map(params![profile_id, holds.as_str()], read_row)?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows)
 }
 
 /// Every shelf with the phrases on it: the left column of the phrases and
 /// what each shelf holds, in one answer.
-pub fn views(conn: &Connection, profile_id: &str) -> Result<Vec<ShelfView>> {
+pub fn views(conn: &Connection, profile_id: &str, holds: Holds) -> Result<Vec<ShelfView>> {
     let mut statement = conn.prepare(
         "SELECT shelf_id, note_id FROM shelf_note WHERE profile_id = ?1
           ORDER BY created_at, rowid",
@@ -130,7 +173,7 @@ pub fn views(conn: &Connection, profile_id: &str) -> Result<Vec<ShelfView>> {
             Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    Ok(list(conn, profile_id)?
+    Ok(list(conn, profile_id, holds)?
         .into_iter()
         .map(|shelf| {
             let note_ids = pairs
@@ -145,11 +188,18 @@ pub fn views(conn: &Connection, profile_id: &str) -> Result<Vec<ShelfView>> {
 
 /// The shelf of a profile a person or an agent names: by id, or by name
 /// whatever the case.
-pub fn find(conn: &Connection, profile_id: &str, named: &str) -> Result<Option<Shelf>> {
-    if let Some(found) = get(conn, named)?.filter(|shelf| shelf.profile_id == profile_id) {
+pub fn find(
+    conn: &Connection,
+    profile_id: &str,
+    holds: Holds,
+    named: &str,
+) -> Result<Option<Shelf>> {
+    if let Some(found) =
+        get(conn, named)?.filter(|shelf| shelf.profile_id == profile_id && shelf.holds == holds)
+    {
         return Ok(Some(found));
     }
-    find_name(conn, profile_id, named.trim(), None)
+    find_name(conn, profile_id, holds, named.trim(), None)
 }
 
 /// The phrases on a shelf, in the order they were put there.
@@ -184,8 +234,8 @@ pub fn of_note(conn: &Connection, note_id: &str) -> Result<Vec<String>> {
 pub fn rename_at(conn: &Connection, id: &str, name: &str, at: &str) -> Result<Shelf> {
     let found = get(conn, id)?.ok_or_else(|| unknown(id))?;
     let name = named(name)?;
-    if let Some(existing) = find_name(conn, &found.profile_id, &name, Some(id))? {
-        return Err(Error::refused("shelf.exists").param("name", existing.name));
+    if let Some(existing) = find_name(conn, &found.profile_id, found.holds, &name, Some(id))? {
+        return Err(taken(found.holds, &existing.name));
     }
     if name != found.name {
         conn.execute(
@@ -201,7 +251,7 @@ pub fn rename_at(conn: &Connection, id: &str, name: &str, at: &str) -> Result<Sh
 /// a tie would be a second order beside the one shown.
 pub fn move_to_at(conn: &Connection, id: &str, index: usize, at: &str) -> Result<Vec<Shelf>> {
     let found = get(conn, id)?.ok_or_else(|| unknown(id))?;
-    let mut order: Vec<Shelf> = list(conn, &found.profile_id)?
+    let mut order: Vec<Shelf> = list(conn, &found.profile_id, found.holds)?
         .into_iter()
         .filter(|shelf| shelf.id != id)
         .collect();
@@ -215,13 +265,13 @@ pub fn move_to_at(conn: &Connection, id: &str, index: usize, at: &str) -> Result
             )?;
         }
     }
-    list(conn, &found.profile_id)
+    list(conn, &found.profile_id, found.holds)
 }
 
 /// Where a shelf stands in the order, from 0.
 pub fn index_of(conn: &Connection, id: &str) -> Result<usize> {
     let found = get(conn, id)?.ok_or_else(|| unknown(id))?;
-    Ok(list(conn, &found.profile_id)?
+    Ok(list(conn, &found.profile_id, found.holds)?
         .iter()
         .position(|shelf| shelf.id == id)
         .unwrap_or(0))
@@ -266,6 +316,14 @@ pub fn remove(conn: &Connection, shelf_id: &str, note_id: &str) -> Result<bool> 
     )? > 0)
 }
 
+/// A name another shelf of the same list has.
+fn taken(holds: Holds, name: &str) -> Error {
+    match holds {
+        Holds::Phrases => Error::refused("shelf.exists").param("name", name),
+        Holds::Characters => Error::refused("shelf.groupExists").param("name", name),
+    }
+}
+
 fn unknown(id: &str) -> Error {
     Error::not_found("shelf", id)
 }
@@ -277,7 +335,7 @@ mod tests {
     use crate::note::{self, NewNote};
 
     fn shelf(conn: &Connection, profile_id: &str, name: &str) -> Shelf {
-        create_minted(conn, profile_id, name, Minted::fresh()).unwrap()
+        create_minted(conn, profile_id, Holds::Phrases, name, Minted::fresh()).unwrap()
     }
 
     fn phrase(conn: &Connection, profile_id: &str, body: &str) -> Note {
@@ -299,15 +357,17 @@ mod tests {
         shelf(&conn, &profile_id, "Space");
         shelf(&conn, &profile_id, "  the   kitchen ");
 
-        let names: Vec<String> = list(&conn, &profile_id)
+        let names: Vec<String> = list(&conn, &profile_id, Holds::Phrases)
             .unwrap()
             .into_iter()
             .map(|shelf| shelf.name)
             .collect();
         assert_eq!(names, ["Space", "the kitchen"]);
-        let twice = create_minted(&conn, &profile_id, "space", Minted::fresh()).unwrap_err();
+        let twice = create_minted(&conn, &profile_id, Holds::Phrases, "space", Minted::fresh())
+            .unwrap_err();
         assert_eq!(twice.refusal().map(|r| r.code), Some("shelf.exists"));
-        let blank = create_minted(&conn, &profile_id, "  ", Minted::fresh()).unwrap_err();
+        let blank =
+            create_minted(&conn, &profile_id, Holds::Phrases, "  ", Minted::fresh()).unwrap_err();
         assert_eq!(blank.refusal().map(|r| r.code), Some("shelf.needsName"));
     }
 
@@ -336,9 +396,19 @@ mod tests {
         let (conn, profile_id) = fixtures::workspace();
         let space = shelf(&conn, &profile_id, "Космос");
 
-        let twice = create_minted(&conn, &profile_id, "космос", Minted::fresh()).unwrap_err();
+        let twice = create_minted(
+            &conn,
+            &profile_id,
+            Holds::Phrases,
+            "космос",
+            Minted::fresh(),
+        )
+        .unwrap_err();
         assert_eq!(twice.refusal().map(|r| r.code), Some("shelf.exists"));
-        assert_eq!(find(&conn, &profile_id, "КОСМОС").unwrap(), Some(space));
+        assert_eq!(
+            find(&conn, &profile_id, Holds::Phrases, "КОСМОС").unwrap(),
+            Some(space)
+        );
     }
 
     #[test]
@@ -409,10 +479,49 @@ mod tests {
         let (conn, profile_id) = fixtures::workspace();
         let space = shelf(&conn, &profile_id, "Space");
         assert_eq!(
-            find(&conn, &profile_id, &space.id).unwrap(),
+            find(&conn, &profile_id, Holds::Phrases, &space.id).unwrap(),
             Some(space.clone())
         );
-        assert_eq!(find(&conn, &profile_id, " SPACE ").unwrap(), Some(space));
-        assert_eq!(find(&conn, &profile_id, "kitchen").unwrap(), None);
+        assert_eq!(
+            find(&conn, &profile_id, Holds::Phrases, " SPACE ").unwrap(),
+            Some(space)
+        );
+        assert_eq!(
+            find(&conn, &profile_id, Holds::Phrases, "kitchen").unwrap(),
+            None
+        );
+    }
+
+    /// A group of characters is a list of its own: its name does not clash
+    /// with a shelf's, and neither is found among the other.
+    #[test]
+    fn a_group_of_characters_is_kept_apart_from_the_shelves_of_phrases() {
+        let (conn, profile_id) = fixtures::workspace();
+        shelf(&conn, &profile_id, "Neighbours");
+        let group = create_minted(
+            &conn,
+            &profile_id,
+            Holds::Characters,
+            "neighbours",
+            Minted::fresh(),
+        )
+        .unwrap();
+        let wren = fixtures::card(&conn, &profile_id, "character", "Wren");
+        add_minted(&conn, &group.id, &wren.id, Minted::fresh()).unwrap();
+
+        assert_eq!(group.position, 0, "the first of its own list");
+        assert_eq!(list(&conn, &profile_id, Holds::Phrases).unwrap().len(), 1);
+        let groups = views(&conn, &profile_id, Holds::Characters).unwrap();
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].note_ids, [wren.id]);
+        let twice = create_minted(
+            &conn,
+            &profile_id,
+            Holds::Characters,
+            "NEIGHBOURS",
+            Minted::fresh(),
+        )
+        .unwrap_err();
+        assert_eq!(twice.refusal().map(|r| r.code), Some("shelf.groupExists"));
     }
 }
