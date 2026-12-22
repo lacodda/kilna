@@ -68,14 +68,14 @@ pub fn said(text: &str) -> String {
 /// Run a prepared task as a click does, and read its answer to the end.
 pub fn run_to_its_end(conn: &Connection, database: &Path, prepared: &Prepared) {
     let runs = Arc::new(Runs::new());
-    let (started, stream) = run::start_as(
+    let (started, stream) = run::start(
         conn,
         &AssistantSettings::default(),
         &runs,
         &prepared.chat_id,
         &prepared.prompt,
         None,
-        Some(prepared.key.clone()),
+        run::Asked::Task(prepared.key.clone()),
         &prepared.attachments,
     )
     .unwrap();

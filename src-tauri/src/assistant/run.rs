@@ -325,11 +325,50 @@ impl Runs {
     }
 }
 
-/// Start a run in `chat_id` and return before the CLI answers.
+/// Whose words a run's prompt is: what a conversation draws in full, and what
+/// it folds away under a name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Asked {
+    /// The person's own.
+    Typed,
+    /// Written by kilna for the person to send - an action's template filled
+    /// in, an order a button of the window composes - by what wrote it.
+    Prepared(String),
+    /// A named task, by its key: "this action on this work". The same task is
+    /// never started twice at once.
+    Task(String),
+}
+
+impl Asked {
+    /// What wrote the prompt, when it was not the person.
+    fn action(&self) -> Option<&str> {
+        match self {
+            Self::Typed => None,
+            Self::Prepared(action) => Some(action),
+            // A task's key opens with its action.
+            Self::Task(key) => key.split(':').next(),
+        }
+    }
+
+    fn task(self) -> Option<String> {
+        match self {
+            Self::Task(key) => Some(key),
+            Self::Typed | Self::Prepared(_) => None,
+        }
+    }
+}
+
+/// Start a run in `chat_id` and return before the CLI answers, refusing if it
+/// is a named task that is already going.
 ///
 /// The prompt is recorded as a user message first, so a run that fails — or a
 /// crash mid-answer — still leaves what was asked. The stream comes back with
 /// the run so the caller can pump it on a thread of its own.
+///
+/// A task's key is what the run *is* rather than which run it is: the same action on
+/// the same work produces the same key every time, which is what makes a
+/// second click a duplicate instead of a second opinion.
+#[allow(clippy::too_many_arguments)]
 pub fn start(
     conn: &Connection,
     chosen: &settings::AssistantSettings,
@@ -337,32 +376,14 @@ pub fn start(
     chat_id: &str,
     prompt: &str,
     workdir: Option<&std::path::Path>,
-) -> Result<(Run, Arc<Mutex<Stream>>)> {
-    start_as(conn, chosen, runs, chat_id, prompt, workdir, None, &[])
-}
-
-/// Start a run that is also a named task, refusing if that task is already
-/// going.
-///
-/// `task` is what the run *is* rather than which run it is: the same action on
-/// the same work produces the same key every time, which is what makes a
-/// second click a duplicate instead of a second opinion.
-#[allow(clippy::too_many_arguments)]
-pub fn start_as(
-    conn: &Connection,
-    chosen: &settings::AssistantSettings,
-    runs: &Arc<Runs>,
-    chat_id: &str,
-    prompt: &str,
-    workdir: Option<&std::path::Path>,
-    task: Option<String>,
+    asked: Asked,
     attachments: &[std::path::PathBuf],
 ) -> Result<(Run, Arc<Mutex<Stream>>)> {
     let chat = super::get(conn, chat_id)?.ok_or_else(|| Error::not_found("chat", chat_id))?;
 
     // Checked before the parallel limit: telling someone their own click is
     // already running is more useful than telling them the machine is busy.
-    if let Some(key) = &task
+    if let Asked::Task(key) = &asked
         && runs.task_running(key)
     {
         return Err(Error::AlreadyRunning);
@@ -373,7 +394,8 @@ pub fn start_as(
     }
 
     let id = uuid::Uuid::new_v4().to_string();
-    record_asked(conn, chat_id, prompt, &id)?;
+    record_asked(conn, chat_id, prompt, &id, asked.action())?;
+    let task = asked.task();
 
     // Saying something in a chat that was waiting is the answer to whatever it
     // asked. Done here rather than in the command so it holds however a run is
@@ -1107,10 +1129,20 @@ fn work_of_chat(conn: &Connection, chat_id: &str) -> Option<crate::work::Work> {
 /// Record what was asked, tied to the run that will answer it.
 ///
 /// The tie is what lets the panel pair the stored message with the run's
-/// events instead of guessing by text.
-fn record_asked(conn: &Connection, chat_id: &str, prompt: &str, run_id: &str) -> Result<()> {
+/// events instead of guessing by text. What wrote the prompt, when it was not
+/// the person, is kept beside it: a conversation folds such a question away.
+fn record_asked(
+    conn: &Connection,
+    chat_id: &str,
+    prompt: &str,
+    run_id: &str,
+    action: Option<&str>,
+) -> Result<()> {
     let mut meta = Map::new();
     meta.insert("run_id".into(), json!(run_id));
+    if let Some(action) = action {
+        meta.insert("action".into(), json!(action));
+    }
     super::append(conn, chat_id, super::USER, prompt, meta)?;
     Ok(())
 }
@@ -1618,7 +1650,7 @@ mod tests {
         let (conn, profile_id) = fixtures::workspace();
         let chat_id = chat(&conn, &profile_id);
 
-        record_asked(&conn, &chat_id, "hello", "run-9").unwrap();
+        record_asked(&conn, &chat_id, "hello", "run-9", None).unwrap();
 
         let meta: String = conn
             .query_row(
@@ -1629,6 +1661,28 @@ mod tests {
             .unwrap();
         let meta: Value = serde_json::from_str(&meta).unwrap();
         assert_eq!(meta["run_id"], json!("run-9"));
+        assert!(
+            meta.get("action").is_none(),
+            "typed by hand, and nobody's prompt"
+        );
+    }
+
+    /// What wrote a prompt is kept beside it: a task by the action its key
+    /// opens with, a prompt the window prepared by the name it gave.
+    #[test]
+    fn a_prompt_nobody_typed_says_what_wrote_it() {
+        assert_eq!(Asked::Typed.action(), None);
+        assert_eq!(Asked::Task("critique:w1".into()).action(), Some("critique"));
+        assert_eq!(
+            Asked::Prepared("critique".into()).action(),
+            Some("critique")
+        );
+
+        let (conn, profile_id) = fixtures::workspace();
+        let chat_id = chat(&conn, &profile_id);
+        record_asked(&conn, &chat_id, "Read this", "run-9", Some("critique")).unwrap();
+        let read = super::super::transcript(&conn, &chat_id).unwrap().unwrap();
+        assert_eq!(read.messages[0].meta["action"], json!("critique"));
     }
 
     #[test]
@@ -1865,6 +1919,8 @@ mod tests {
             &chat_id,
             "one more",
             None,
+            Asked::Typed,
+            &[],
         ) else {
             panic!("the limit must refuse a fourth run");
         };
@@ -1929,6 +1985,8 @@ mod tests {
             &chat_id,
             "one more",
             None,
+            Asked::Typed,
+            &[],
         ) else {
             panic!("the lower limit must refuse a run");
         };
@@ -2942,14 +3000,14 @@ The second verse is the weak one."
             Some("critique:w1".into()),
         );
 
-        let Err(refused) = start_as(
+        let Err(refused) = start(
             &conn,
             &settings::AssistantSettings::default(),
             &runs,
             &chat_id,
             "again",
             None,
-            Some("critique:w1".into()),
+            Asked::Task("critique:w1".into()),
             &[],
         ) else {
             panic!("the same task must not run twice at once");
@@ -3068,6 +3126,8 @@ The second verse is the weak one."
             &chat_id,
             "here is your answer",
             None,
+            Asked::Typed,
+            &[],
         );
 
         assert!(
@@ -3092,7 +3152,9 @@ The second verse is the weak one."
                 &runs,
                 "no-such-chat",
                 "hello",
-                None
+                None,
+                Asked::Typed,
+                &[],
             ),
             Err(Error::NotFound { .. })
         ));

@@ -112,7 +112,7 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
         "Read calendar's what_worked and lean the month toward it, weighing a value by the works it rests on.",
         `Answer with one propose_batch_prompts naming the collection ${collection.id}: a title, the fields and the texts for every work, and the bank items each takes.`,
       ].join(' ')
-      await startRun(chat.id, order)
+      await startRun(chat.id, order, 'channel-plan-period')
       return chat
     },
     failure: 'month.taskFailed',

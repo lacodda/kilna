@@ -86,7 +86,7 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
   })
 
   const ask = useAppMutation({
-    mutationFn: async (prompt: string) => {
+    mutationFn: async ({ prompt, action }: { prompt: string; action?: string }) => {
       let id = chatId
       // The first message is what brings the chat into being: a chat is a
       // conversation, and an empty one for every card ever opened is noise.
@@ -94,7 +94,7 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
         const chat = await createChat({ work_id: workId ?? null })
         id = chat.id
       }
-      return startRun(id, prompt)
+      return startRun(id, prompt, action)
     },
     // The run comes back the moment the CLI is spawned; putting it in the
     // cache is what makes the question appear at once.
@@ -210,8 +210,8 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
             workId={workId}
             draft={draft}
             onDraft={setDraft}
-            onSend={(prompt) => {
-              ask.mutate(prompt)
+            onSend={(prompt, action) => {
+              ask.mutate({ prompt, action })
             }}
             sending={ask.isPending}
             working={going.length > 0}

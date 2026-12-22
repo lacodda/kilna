@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ClipboardPaste, Copy, MoreHorizontal, NotebookPen, Star } from 'lucide-react'
+import { ChevronRight, ClipboardPaste, Copy, MoreHorizontal, NotebookPen, Star } from 'lucide-react'
 import { offers, type Exchange } from '@/lib/chat'
 import { formatCost, formatDuration } from '@/lib/format'
 import { say } from '@/lib/toast'
+import { useTranscriptDetail } from '@/lib/transcriptDetail'
+import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
@@ -28,8 +30,8 @@ interface Props {
 
 /**
  * One exchange, as the mockup draws a conversation (`.msgs`): the question on
- * the right in the accent's soft ground, what the run did on the way as small
- * mono lines, the answer on the left on the soft ground with a border, and
+ * the right in the accent's soft ground, what the run did on the way as one
+ * small mono line that opens, the answer on the left on the soft ground with a border, and
  * under it the card of whatever it proposed.
  *
  * What can be done with an answer - insert it as a version, keep it as a
@@ -69,26 +71,15 @@ export function ExchangeItem({
   return (
     // The answer's id as the item's, so the starred list can bring it into view.
     <li className="flex flex-col gap-3" id={answer === null ? undefined : answerAnchor(answer.id)}>
-      {item.prompt !== null && (
+      {item.action !== null && <Workings item={item} />}
+
+      {item.prompt !== null && item.action === null && (
         <p className="selectable max-w-[78%] self-end rounded-lg bg-accent-soft px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap">
           {item.prompt}
         </p>
       )}
 
-      {run !== null && run.steps.length > 0 && (
-        <ul className="flex flex-col gap-1 self-start">
-          {run.steps.map((step, index) => (
-            <ToolLine
-              key={`${item.key}-${String(index)}`}
-              as="li"
-              // The step in hand is the last one of a run still going.
-              live={run.working && index === run.steps.length - 1}
-            >
-              {step}
-            </ToolLine>
-          ))}
-        </ul>
-      )}
+      {item.action === null && <Workings item={item} />}
 
       {body !== '' && (
         <div
@@ -196,6 +187,89 @@ export function ExchangeItem({
 export const answerAnchor = (messageId: string) => `answer-${messageId}`
 
 /**
+ * The technical part of an exchange in one line (v1.17): the prompt, when
+ * kilna wrote it, and the tools the run used. A rendered template is pages
+ * long and a run takes thirty steps; the answer is what the chat is for.
+ *
+ * The line opens to all of it, and Settings can keep every line open. While
+ * the run goes, the step in hand stands beside the line.
+ */
+function Workings({ item }: { item: Exchange }) {
+  const { t } = useTranslation()
+  const profile = useProfile()
+  const [detailed] = useTranscriptDetail()
+  // What the person did to this line; the setting speaks until they do.
+  const [turned, setTurned] = useState<boolean | null>(null)
+  const open = turned ?? detailed
+  const inside = useId()
+
+  const { run, action } = item
+  const steps = run?.steps ?? []
+  const prompt = action === null ? null : item.prompt
+  if (prompt === null && steps.length === 0) return null
+
+  // An order a button composes is no action of the profile, and is called
+  // what it is.
+  const written = profile.config.prompts.find((one) => one.key === action)
+  const name =
+    prompt === null
+      ? null
+      : written === undefined
+        ? t('assistant.preparedPrompt')
+        : sayLabel(written.label)
+  const count = steps.length > 0 ? t('assistant.steps', { count: steps.length }) : null
+  const inHand = run?.working === true ? steps.at(-1) : undefined
+
+  return (
+    <div className="flex max-w-full min-w-0 flex-col gap-1.5 self-start">
+      <div className="flex min-w-0 items-center gap-2">
+        <Button
+          variant="ghost"
+          size="xs"
+          aria-expanded={open}
+          aria-controls={open ? inside : undefined}
+          title={t(open ? 'assistant.foldWorkings' : 'assistant.openWorkings')}
+          className="min-w-0 shrink-0 border-transparent px-1 font-mono font-normal text-dim"
+          onClick={() => {
+            setTurned(!open)
+          }}
+        >
+          <ChevronRight aria-hidden className={cn(open && 'rotate-90')} />
+          <span className="truncate">
+            {[name, count].filter((part) => part !== null).join(' · ')}
+          </span>
+        </Button>
+        {!open && inHand !== undefined && <ToolLine live>{inHand}</ToolLine>}
+      </div>
+
+      {open && (
+        <div id={inside} className="flex min-w-0 flex-col gap-1.5 border-l border-line pl-3">
+          {prompt !== null && (
+            <p className="selectable text-xs leading-relaxed break-words whitespace-pre-wrap text-dim">
+              {prompt}
+            </p>
+          )}
+          {steps.length > 0 && (
+            <ul className="flex min-w-0 flex-col gap-1">
+              {steps.map((step, index) => (
+                <ToolLine
+                  key={`${item.key}-${String(index)}`}
+                  as="li"
+                  // The step in hand is the last one of a run still going.
+                  live={run?.working === true && index === steps.length - 1}
+                >
+                  {step}
+                </ToolLine>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
  * A line about what the run did rather than what it said: a tool it used, that
  * it is still working, that it stopped. Small and mono, as the mockup draws
  * them (`.toolline`), so the conversation reads over them.
@@ -216,7 +290,7 @@ function ToolLine({
   return (
     <Line
       className={cn(
-        'flex items-center gap-2 self-start pl-1 font-mono text-xs',
+        'flex min-w-0 max-w-full items-center gap-2 self-start pl-1 font-mono text-xs',
         tone === 'warn' ? 'text-warn' : 'text-faint',
       )}
     >

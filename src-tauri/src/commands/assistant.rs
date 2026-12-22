@@ -431,12 +431,16 @@ impl Sink for WindowSink {
 /// panel or opening another work leaves it going. What it says arrives as
 /// `assistant:run` events, and is stored as it arrives so a panel that was
 /// elsewhere can replay it.
+///
+/// `action` is the key of the action that wrote the prompt, when the person
+/// only sent it.
 #[tauri::command]
 pub fn start_run(
     app: AppHandle,
     state: State<'_, AppState>,
     chat_id: String,
     prompt: String,
+    action: Option<String>,
 ) -> Result<Run> {
     let runs = Arc::clone(state.runs());
     let workdir = state.assistant_dir();
@@ -444,7 +448,16 @@ pub fn start_run(
     let chosen = settings::read(&state.app())?;
     let (run, stream) = {
         let conn = state.conn();
-        assistant_run::start(&conn, &chosen, &runs, &chat_id, &prompt, workdir.as_deref())?
+        assistant_run::start(
+            &conn,
+            &chosen,
+            &runs,
+            &chat_id,
+            &prompt,
+            workdir.as_deref(),
+            action.map_or(assistant_run::Asked::Typed, assistant_run::Asked::Prepared),
+            &[],
+        )?
     };
     let alongside = state.alongside();
 
@@ -1143,14 +1156,14 @@ fn launch(
     let runs = Arc::clone(state.runs());
     let workdir = state.assistant_dir();
     let chosen = settings::read(&state.app())?;
-    let (run, stream) = assistant_run::start_as(
+    let (run, stream) = assistant_run::start(
         &state.conn(),
         &chosen,
         &runs,
         &prepared.chat_id,
         &prepared.prompt,
         workdir.as_deref(),
-        Some(prepared.key.clone()),
+        assistant_run::Asked::Task(prepared.key.clone()),
         &prepared.attachments,
     )?;
     // A task of a batch is going now; one of no batch changes nothing (v0.178).

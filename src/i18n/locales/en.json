@@ -1063,6 +1063,11 @@
     "chooseAll": "Choose all {{count}}"
   },
   "assistant": {
+    "preparedPrompt": "Prepared prompt",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "openWorkings": "Show the prompt and the steps",
+    "foldWorkings": "Hide the prompt and the steps",
     "title": "Assistant",
     "unavailable": "Claude Code is not available on this machine.",
     "placeholder": "Ask about this work — Enter sends, Shift+Enter for a new line, / for actions",
@@ -4216,6 +4221,9 @@
       "cliHint": "The assistant is your own Claude Code: your subscription, your session. Everything else in kilna works without it.",
       "cliThere": "Found",
       "cliMissing": "Not found",
+      "transcript": "Conversation",
+      "transcriptHint": "The prompts kilna writes and the tools a run uses are folded into one line that opens on a click. On this computer, for every space.",
+      "transcriptOpen": "Always show prompts and tool steps",
       "cliCheck": "Check again",
       "model": "Model",
       "modelHint": "An alias such as opus or sonnet, or a model’s full name. Left empty, a run starts with what Claude Code itself is set to. A name it does not know is answered in the chat.",

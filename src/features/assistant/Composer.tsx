@@ -22,7 +22,7 @@ interface Props {
   draft: string
   onDraft: (next: string) => void
   /** Send the draft. Not called for an empty one. */
-  onSend: (prompt: string) => void
+  onSend: (prompt: string, action?: string) => void
   /** A question on its way: another one waits. */
   sending: boolean
   /** A run of this chat is going: the stop stands beside the send. */
@@ -59,10 +59,15 @@ export function Composer({
   // query changes, so the highlight never points past a shortened list.
   const [highlighted, setHighlighted] = useState(0)
 
+  // What an action last put in the box. Sent as it came, it is kilna's prompt;
+  // edited, it is the person's own words and is shown as such.
+  const [filled, setFilled] = useState<{ action: string; prompt: string } | null>(null)
+
   const runTemplate = useMutation({
     // Not a write: it only fills the composer, so nothing is refreshed.
-    mutationFn: (template: string) => renderPrompt(workId!, template),
-    onSuccess: (prompt) => {
+    mutationFn: (action: PromptTemplate) => renderPrompt(workId!, action.template),
+    onSuccess: (prompt, action) => {
+      setFilled({ action: action.key, prompt })
       onDraft(prompt)
       box.current?.focus()
       box.current?.setSelectionRange(0, 0)
@@ -87,12 +92,12 @@ export function Composer({
   // the template into the composer, to be read before it is sent.
   const pick = (action: PromptTemplate) => {
     setHighlighted(0)
-    runTemplate.mutate(action.template)
+    runTemplate.mutate(action)
   }
 
   const send = () => {
     if (draft.trim() === '' || busy) return
-    onSend(draft)
+    onSend(draft, filled?.prompt === draft ? filled.action : undefined)
   }
 
   const label = t(workId === undefined ? 'assistant.placeholderAnywhere' : 'assistant.placeholder')

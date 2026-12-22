@@ -25,6 +25,9 @@ export interface Exchange {
   key: string
   /** What was asked. Null for an answer whose question never made it to storage. */
   prompt: string | null
+  /** What wrote the question, when the person did not: an action's key, or
+   *  the name of an order a button composes. Null for their own words. */
+  action: string | null
   /** The run behind the exchange, live or replayed, when one is known. */
   run: RunView | null
   /** The settled answer from the transcript. */
@@ -53,6 +56,9 @@ export interface Exchange {
   } | null
   at: string
 }
+
+const actionOf = (message: Message): string | null =>
+  typeof message.meta.action === 'string' ? message.meta.action : null
 
 const runId = (message: Message): string | null =>
   typeof message.meta.run_id === 'string' ? message.meta.run_id : null
@@ -233,6 +239,7 @@ export function conversation(messages: Message[], runs: Run[]): Exchange[] {
       const item: Exchange = {
         key: message.id,
         prompt: message.body,
+        action: actionOf(message),
         run: run === null ? null : view(run),
         answer: null,
         at: message.created_at,
@@ -264,7 +271,14 @@ export function conversation(messages: Message[], runs: Run[]): Exchange[] {
       if (slot !== undefined && slot.answer === null) {
         slot.answer = answer
       } else {
-        items.push({ key: message.id, prompt: null, run: null, answer, at: message.created_at })
+        items.push({
+          key: message.id,
+          prompt: null,
+          action: null,
+          run: null,
+          answer,
+          at: message.created_at,
+        })
       }
     }
   }
@@ -276,6 +290,7 @@ export function conversation(messages: Message[], runs: Run[]): Exchange[] {
     items.push({
       key: run.id,
       prompt: run.prompt,
+      action: null,
       run: view(run),
       answer: null,
       at: run.started_at,

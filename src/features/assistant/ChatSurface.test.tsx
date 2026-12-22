@@ -245,6 +245,35 @@ describe('the composer', () => {
     expect(backend.argsOf('start_run')).toEqual([])
   })
 
+  it('says which action wrote what is sent, and claims nothing it did not write', async () => {
+    backend.answer('render_prompt', () => 'What does the chorus promise?')
+    backend.answer('start_run', () => ({
+      id: 'run-2',
+      chat_id: CHAT,
+      prompt: '',
+      state: 'running',
+      events: [],
+      started_at: NOW,
+    }))
+    const client = await openTab()
+    const box = () => screen.getByRole('textbox', { name: en.assistant.placeholder })
+    const send = async (edit: string) => {
+      fireEvent.click(screen.getByRole('button', { name: en.assistant.paletteLabel }))
+      const menu = await screen.findByRole('menu')
+      await act(async () => fireEvent.click(within(menu).getAllByRole('menuitem')[0]!))
+      await settled(client)
+      if (edit !== '') fireEvent.change(box(), { target: { value: edit } })
+      await act(async () => fireEvent.keyDown(box(), { key: 'Enter' }))
+      await settled(client)
+    }
+
+    await send('')
+    await send('What does the bridge promise?')
+    const [first, second] = backend.argsOf('start_run') as { prompt: string; action?: string }[]
+    expect(first?.action).toEqual(expect.any(String))
+    expect(second).toEqual({ chatId: CHAT, prompt: 'What does the bridge promise?' })
+  })
+
   it('stops the run in flight from beside the send', async () => {
     const going: Run = {
       id: 'run-1',
@@ -266,6 +295,68 @@ describe('the composer', () => {
     await settled(client)
 
     expect(backend.argsOf('cancel_run')).toEqual([{ id: 'run-1' }])
+  })
+})
+
+describe('the workings of an exchange', () => {
+  const finished: Run = {
+    id: 'run-1',
+    chat_id: CHAT,
+    prompt: 'You are a strict editor',
+    state: 'done',
+    events: [
+      { kind: 'tool', name: 'Read', detail: 'the lyric' },
+      { kind: 'tool', name: 'Grep', detail: 'the hook' },
+      { kind: 'finished', body: 'It drifts' },
+    ],
+    started_at: NOW,
+  }
+  const asked = (meta: Message['meta']): Message => ({
+    ...ASKED,
+    body: 'You are a strict editor',
+    meta: { run_id: 'run-1', ...meta },
+  })
+  const show = (question: Message) => {
+    backend.answer('list_runs', () => [finished])
+    backend.answer('get_transcript', () => ({ chat: { id: CHAT }, messages: [question] }))
+  }
+  const openTab = async () => {
+    const { client } = renderApp(`/works/${IDS.song}/assistant`)
+    await settled(client)
+    await screen.findByRole('button', { name: /2 steps/ })
+  }
+
+  it('folds a prompt nobody typed and the steps into one line, and opens it', async () => {
+    show(asked({ action: 'an-order-of-the-window' }))
+    await openTab()
+
+    const line = screen.getByRole('button', { name: `${en.assistant.preparedPrompt} · 2 steps` })
+    expect(line).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('You are a strict editor')).toBeNull()
+    expect(screen.queryByText('Read · the lyric')).toBeNull()
+
+    fireEvent.click(line)
+    expect(screen.getByText('You are a strict editor')).toBeInTheDocument()
+    expect(screen.getByText('Read · the lyric')).toBeInTheDocument()
+    expect(screen.getByText('Grep · the hook')).toBeInTheDocument()
+  })
+
+  it("leaves the person's own words in sight", async () => {
+    show(asked({}))
+    await openTab()
+
+    expect(screen.getByText('You are a strict editor')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '2 steps' })).toBeInTheDocument()
+  })
+
+  it('stands open where Settings says so, and still folds by hand', async () => {
+    localStorage.setItem('kilna.transcriptDetail', 'open')
+    show(asked({ action: 'an-order-of-the-window' }))
+    await openTab()
+
+    expect(screen.getByText('Grep · the hook')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /2 steps/ }))
+    expect(screen.queryByText('Grep · the hook')).toBeNull()
   })
 })
 

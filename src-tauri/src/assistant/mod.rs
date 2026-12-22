@@ -355,6 +355,7 @@ pub fn transcript_in(
     let Some(mut transcript) = transcript(conn, chat_id)? else {
         return Ok(None);
     };
+    name_the_opening(&mut transcript);
     if speech.is_source() {
         return Ok(Some(transcript));
     }
@@ -367,6 +368,20 @@ pub fn transcript_in(
         apply::retell(conn, &config, work_kind.as_deref(), message, speech)?;
     }
     Ok(Some(transcript))
+}
+
+/// A chat an action opened begins with the prompt kilna rendered. A question
+/// asked since v1.17 says so itself; one before it is told by its chat.
+fn name_the_opening(transcript: &mut Transcript) {
+    let Some(action) = transcript.chat.action.as_deref() else {
+        return;
+    };
+    if let Some(opening) = transcript.messages.iter_mut().find(|one| one.role == USER) {
+        opening
+            .meta
+            .entry("action")
+            .or_insert_with(|| action.into());
+    }
 }
 
 pub fn transcript(conn: &Connection, chat_id: &str) -> Result<Option<Transcript>> {
@@ -1183,6 +1198,31 @@ mod tests {
             vec![older.id, newer.id],
             "the question that has waited longest is the one holding work up"
         );
+    }
+
+    /// A chat from before v1.17 has no word on who wrote its first prompt; the
+    /// chat knows the action that opened it. What was asked after is typed.
+    #[test]
+    fn the_opening_of_a_chat_an_action_made_is_named_by_it() {
+        let (conn, profile_id) = fixtures::workspace();
+        let opened = NewChat {
+            action: Some("critique".into()),
+            ..NewChat::default()
+        };
+        let chat = create(&conn, &profile_id, opened).unwrap();
+        append(&conn, &chat.id, USER, "Read this lyric", Map::new()).unwrap();
+        append(&conn, &chat.id, ASSISTANT, "It drifts", Map::new()).unwrap();
+        append(&conn, &chat.id, USER, "Where?", Map::new()).unwrap();
+
+        let read = transcript_in(&conn, &chat.id, crate::speech::Speech::ENGLISH)
+            .unwrap()
+            .unwrap();
+        let named: Vec<_> = read
+            .messages
+            .iter()
+            .map(|message| message.meta.get("action").and_then(Value::as_str))
+            .collect();
+        assert_eq!(named, [Some("critique"), None, None]);
     }
 
     /// A star goes on an answer and comes off it; a second star keeps the

@@ -13,6 +13,7 @@ import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
+import { useTranscriptDetail } from '@/lib/transcriptDetail'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -57,6 +58,7 @@ export function AssistantSection() {
         </>
       )}
       <WeekField />
+      <TranscriptField />
     </div>
   )
 }
@@ -310,6 +312,24 @@ function AutoScoreField({ settings }: { settings: AssistantSettings }) {
       <Button className="self-start" disabled={catchUp.isPending} onClick={() => catchUp.mutate()}>
         {t('settings.assistant.autoScore.catchUp')}
       </Button>
+    </FieldGroup>
+  )
+}
+
+/** Whether a conversation stands open to its workings: on this machine, for
+ *  every chat of every space. */
+function TranscriptField() {
+  const { t } = useTranslation()
+  const [open, setOpen] = useTranscriptDetail()
+
+  return (
+    <FieldGroup
+      label={t('settings.assistant.transcript')}
+      help={t('settings.assistant.transcriptHint')}
+    >
+      <Switch checked={open} onCheckedChange={setOpen}>
+        {t('settings.assistant.transcriptOpen')}
+      </Switch>
     </FieldGroup>
   )
 }

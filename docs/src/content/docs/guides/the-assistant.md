@@ -352,6 +352,17 @@ you pick: each question and answer under its heading, what an answer proposed
 and what became of it. It is the same page the workspace's
 [export](/kilna/reference/data/) writes for every chat into `chats/`.
 
+### The workings
+
+What kilna wrote and what a run did on the way are kept to one line over the
+answer: the action whose prompt was sent and how many tool steps it took. The
+line opens to the whole prompt and every step, and while a run is going the
+step in hand stands beside it. A question you typed is always shown in full,
+and so is an action's prompt you edited before sending: those are your words.
+
+To have every line open, turn on *Always show prompts and tool steps* in
+**Settings → Assistant**. It is kept on this computer, for every space.
+
 ### Starred answers
 
 The star at the foot of an answer marks it as one to come back to; press it

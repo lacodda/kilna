@@ -92,8 +92,10 @@ export const restoreProposal = (messageId: string, space?: string) =>
 /** Apply every proposal in a chat nobody has applied yet, oldest first. */
 export const applyPendingProposals = (chatId: string) =>
   invoke<Applied[]>('apply_pending_proposals', { chatId })
-export const startRun = (chatId: string, prompt: string) =>
-  invoke<Run>('start_run', { chatId, prompt })
+/** `action` names what wrote the prompt when the person only sent it: the
+ *  conversation folds such a question away under that name. */
+export const startRun = (chatId: string, prompt: string, action?: string) =>
+  invoke<Run>('start_run', { chatId, prompt, action })
 export const cancelRun = (id: string) => invoke<void>('cancel_run', { id })
 export const listRuns = (chatId: string) => invoke<Run[]>('list_runs', { chatId })
 export const activeRuns = () => invoke<string[]>('active_runs')

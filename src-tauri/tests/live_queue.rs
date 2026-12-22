@@ -70,14 +70,14 @@ fn a_batch_larger_than_the_limit_starts_some_and_queues_the_rest() {
     for work_id in &work_ids {
         if runs.has_slot() {
             let prepared = task::prepare(&conn, work_id, &action, task::About::default()).unwrap();
-            let (_run, stream) = assistant::run::start_as(
+            let (_run, stream) = assistant::run::start(
                 &conn,
                 &assistant::settings::AssistantSettings::default(),
                 &runs,
                 &prepared.chat_id,
                 &prepared.prompt,
                 None,
-                Some(prepared.key),
+                assistant::run::Asked::Task(prepared.key),
                 &prepared.attachments,
             )
             .unwrap();

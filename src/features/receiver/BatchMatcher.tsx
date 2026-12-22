@@ -228,7 +228,7 @@ export function BatchMatcher({ collectionId, collectionTitle, dropped, onClose }
         ...blind.map((row) => `- ${row.match.path}`),
         `Then call \`propose_media\` once with every picture you can place: role \`final_cover\` (or \`candidate_cover\` when another picture of the batch is already that work's cover), a \`reason\` - one short sentence ${reasons} about what in the picture says so - and a \`confidence\` from 0 to 1. Leave out a picture you cannot place, and say which in your answer.`,
       ].join('\n')
-      await startRun(chat.id, prompt)
+      await startRun(chat.id, prompt, 'match-pictures')
       return chat
     },
     failure: 'matcher.askFailed',
