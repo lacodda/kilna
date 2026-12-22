@@ -50,6 +50,15 @@ export function formatNumber(value: number, decimals = 1, language = current()):
   }).format(value)
 }
 
+/** A change as a share of what was before: `+12%`. */
+export function formatShare(change: number, language = current()): string {
+  return numbers(language, {
+    style: 'percent',
+    signDisplay: 'exceptZero',
+    maximumFractionDigits: 0,
+  }).format(change)
+}
+
 /** A change, signed: `+2.5`, `-1.0`; nothing is said about no change but `0.0`. */
 export function formatDelta(value: number, decimals = 1, language = current()): string {
   return numbers(language, {

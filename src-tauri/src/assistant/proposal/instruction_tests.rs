@@ -61,6 +61,7 @@ fn the_scoring_instruction_carries_labels_rubrics_and_tiers() {
         relation_kinds: Vec::new(),
         style_types: Vec::new(),
         overview: None,
+        dashboard: None,
     };
 
     let text = scoring_instruction(&config, "song");

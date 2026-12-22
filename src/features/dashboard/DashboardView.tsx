@@ -1,9 +1,10 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, Check, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { dismissFinding, restoreFinding } from '@/lib/api/focus'
 import type { Dismissal, ScheduledRelease, ScoredWork } from '@/lib/api/types'
-import { aside, inHand, isQuiet, summarise } from '@/lib/dashboard'
+import { aside, inHand, isQuiet, summarise, type Dashboard } from '@/lib/dashboard'
 import {
   dismissalKey,
   findings,
@@ -16,6 +17,7 @@ import {
 } from '@/lib/findings'
 import { today } from '@/lib/month'
 import { channelFindings } from '@/lib/channelApart'
+import { kindPanel, panelsOf, WEEK, type SidePanel } from '@/lib/panels'
 import { playlistFindings } from '@/lib/playlistChecks'
 import { hasPlaylists } from '@/lib/playlists'
 import { publishersOf } from '@/lib/publishers'
@@ -23,22 +25,29 @@ import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useProfile } from '@/lib/useProfile'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { SectionLabel } from '@/components/ui/panel'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Frame, Pane } from '@/components/ui/frame'
 import { Scroll } from '@/components/Scroll'
 import { Loaded } from '@/components/Loaded'
+import { CommentsWidget } from '@/features/dashboard/CommentsWidget'
 import { FindingsWidget } from '@/features/dashboard/FindingsWidget'
 import { InHand } from '@/features/dashboard/InHand'
 import { LeadPanel } from '@/features/dashboard/LeadPanel'
 import { NotesWidget } from '@/features/dashboard/NotesWidget'
+import { NumbersWidget } from '@/features/dashboard/NumbersWidget'
 import { Overdue } from '@/features/dashboard/Overdue'
+import { PanelColumn } from '@/features/dashboard/PanelColumn'
 import { QuotaWidget } from '@/features/dashboard/QuotaWidget'
-import { RecentWorks } from '@/features/dashboard/RecentWorks'
+import { RecentWidget } from '@/features/dashboard/RecentWidget'
+import { RhythmWidget } from '@/features/dashboard/RhythmWidget'
 import { RunningWidget } from '@/features/dashboard/RunningWidget'
 import { SinceWidget } from '@/features/dashboard/SinceWidget'
 import { SlotCard } from '@/features/dashboard/SlotCard'
+import { usePanels } from '@/features/dashboard/usePanels'
 import { WeekRow } from '@/features/dashboard/WeekRow'
 import { WorkedWidget } from '@/features/dashboard/WorkedWidget'
 import { WorksWidget } from '@/features/dashboard/WorksWidget'
@@ -50,23 +59,22 @@ interface Props {
 
 /**
  * The first screen: what goes out this week, what is being made, and what the
- * workspace is doing - in two columns that each scroll on their own.
+ * space is doing - panels in two columns that each scroll on their own.
  *
- * The lead column is the day's business: the week's slots, the plans whose day
- * has passed, and the work in hand, a panel for each kind of it (v1.18). The
- * side column is the state of things: the catalogue in figures, the
- * assistant's running tasks and batches, what the plugins' services were spent
- * this month, what the workspace noticed, the person's own lines, and what
- * happened since they last looked.
+ * The lead column is the day's business: the week, and the work in hand, a
+ * panel for each kind of it (v1.18). The side column is glanced at: the works
+ * opened lately, what runs, what is worth doing, what happened since. Which
+ * panels stand and in what order is the space's own (v1.19, `lib/panels`),
+ * changed right here by "Set up".
  *
- * It asks no questions of its own about the work — the catalogue's rows and
+ * It asks few questions of its own about the work - the catalogue's rows and
  * the calendar's slots are the same two queries the other screens make, read
  * a third way. A dashboard with a query of its own would be a second place for
  * "is this ready" to be decided, and the two would drift apart.
  *
- * Everything here is a way into something else. Nothing on this screen changes
- * the work: it is a place to look before deciding where to go - but for the
- * plans whose day has passed, which are answered here, together (`Overdue`).
+ * Nearly everything here is a way into something else: it is a place to look
+ * before deciding where to go. The stars and the plans whose day has passed
+ * (`Overdue`) are answered here.
  */
 export function DashboardView({ onSelect }: Props) {
   const works = useQuery(queries.catalogue())
@@ -133,6 +141,9 @@ function Summary({
     refresh: refresh.focus,
   })
 
+  const [editing, setEditing] = useState(false)
+  const { reset } = usePanels()
+
   // Read once per render against the user's own day: the backend knows only
   // UTC, and after sunset at a negative offset that is already tomorrow.
   const day = today()
@@ -174,94 +185,178 @@ function Summary({
   )
   const beside = aside(standing)
 
-  // A finding can outlive every section of the lead column. Claiming nothing is
-  // waiting while one stands would be a lie the screen tells confidently.
-  const leadIsEmpty = isQuiet(summary) && making.length === 0
+  // Whether there is anything to say, apart from whether its panel stands:
+  // "nothing is booked" over a week that was only taken off the screen would
+  // not be true.
+  const quiet = isQuiet(summary) && making.length === 0
+  const held = new Map(making.map((one) => [kindPanel(one.kind.key), one]))
+  const drawn = (id: string) => (id === WEEK ? !isQuiet(summary) : held.has(id))
+  const noPanels = !panelsOf(profile.config, 'lead').some(({ id }) => drawn(id))
   // Both columns keep their place on the entry of the history (v0.194).
   const keptLead = useKeptScroll('dashboard.lead')
   const keptSide = useKeptScroll('dashboard.side')
 
+  const sidePanel = (id: SidePanel) => {
+    switch (id) {
+      case 'recent':
+        return <RecentWidget onSelect={onSelect} />
+      case 'running':
+        return <RunningWidget works={works} onSelect={onSelect} />
+      case 'findings':
+        return (
+          <FindingsWidget
+            findings={beside}
+            putAway={dismissed}
+            onSelect={onSelect}
+            onDismiss={(finding) => hide.mutate(finding)}
+            onRestore={(row) => unhide.mutate(row)}
+            dismissing={hide.isPending}
+          />
+        )
+      case 'notes':
+        return <NotesWidget onSelect={onSelect} />
+      case 'since':
+        return <SinceWidget />
+      case 'comments':
+        return <CommentsWidget works={works} />
+      case 'numbers':
+        return <NumbersWidget slots={slots} onSelect={onSelect} />
+      case 'rhythm':
+        return <RhythmWidget slots={slots} />
+      case 'works':
+        return <WorksWidget works={works} />
+      case 'quotas':
+        return <QuotaWidget />
+      case 'worked':
+        return <WorkedWidget />
+    }
+  }
+
   return (
-    <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] grid-rows-1 gap-2.5">
-      <Pane
-        label={t('dashboard.lead')}
-        bodyClassName="flex flex-col gap-4 p-3"
-        viewportRef={keptLead}
-      >
-        <RecentWorks onSelect={onSelect} />
-
-        {leadIsEmpty &&
-          (standing.length === 0 ? (
-            <EmptyState title={t('dashboard.quietTitle')} body={t('dashboard.quietBody')} />
-          ) : (
-            <EmptyState plain title={t('dashboard.noWorkTitle')} body={t('dashboard.noWorkBody')} />
-          ))}
-
-        {/* The week first (v0.239): it is the same handful every day, and what
-            is most often looked for here. */}
-        {summary.week.length > 0 && (
-          <LeadPanel
-            icon={<CalendarDays aria-hidden className="size-3.5" />}
-            title={t('dashboard.week')}
-            count={t('dashboard.weekCount', { count: summary.week.length })}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-h-7 items-center gap-2">
+        {editing && <p className="min-w-0 truncate text-sm text-dim">{t('dashboard.setUpHint')}</p>}
+        <span className="ml-auto flex shrink-0 items-center gap-1.5">
+          {editing && profile.config.dashboard != null && (
+            <Button size="sm" variant="ghost" onClick={reset}>
+              <RotateCcw aria-hidden />
+              {t('dashboard.asShipped')}
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant={editing ? 'primary' : 'ghost'}
+            aria-pressed={editing}
+            onClick={() => setEditing(!editing)}
           >
-            {/* Out to the panel's edges, and the hover tint stops at its
-                rounded corners. */}
-            <div className="-mx-3 -mb-3 divide-y divide-line overflow-hidden rounded-b-lg border-t border-line ring-in">
-              {summary.week.map((entry) => (
-                <WeekRow key={entry.release.id} entry={entry} onSelect={onSelect} />
-              ))}
-            </div>
-          </LeadPanel>
-        )}
+            {editing ? <Check aria-hidden /> : <SlidersHorizontal aria-hidden />}
+            {t(editing ? 'dashboard.setUpDone' : 'dashboard.setUp')}
+          </Button>
+        </span>
+      </div>
+      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] grid-rows-1 gap-2.5">
+        <Pane label={t('dashboard.lead')} bodyClassName="p-3" viewportRef={keptLead}>
+          {!editing &&
+            noPanels &&
+            (!quiet ? (
+              <EmptyState
+                plain
+                title={t('dashboard.noPanelsTitle')}
+                body={t('dashboard.noPanelsBody')}
+              />
+            ) : standing.length === 0 ? (
+              <EmptyState title={t('dashboard.quietTitle')} body={t('dashboard.quietBody')} />
+            ) : (
+              <EmptyState
+                plain
+                title={t('dashboard.noWorkTitle')}
+                body={t('dashboard.noWorkBody')}
+              />
+            ))}
+          <PanelColumn
+            column="lead"
+            editing={editing}
+            drawn={drawn}
+            className="grid grid-cols-2 gap-3"
+          >
+            {({ id, view }, change) => {
+              if (id === WEEK) return <WeekPanel summary={summary} onSelect={onSelect} />
+              const kind = profile.config.work_kinds.find((one) => kindPanel(one.key) === id)
+              return (
+                kind !== undefined && (
+                  <InHand
+                    kind={kind}
+                    works={held.get(id)?.works ?? []}
+                    view={view}
+                    onView={(next) => change({ view: next })}
+                    onSelect={onSelect}
+                  />
+                )
+              )
+            }}
+          </PanelColumn>
+        </Pane>
 
-        {summary.overdue.length > 0 && <Overdue slots={summary.overdue} />}
-
-        {/* What comes after a week with nothing in it. A week that has something
-            has said the nearest already, and the same four stood here again. */}
-        {summary.week.length === 0 && summary.nearest.length > 0 && (
-          <section className="flex flex-col gap-2">
-            <SectionLabel>{t('dashboard.shortlist')}</SectionLabel>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
-              {summary.nearest.map((slot) => (
-                <SlotCard key={slot.release.id} slot={slot} onSelect={onSelect} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {making.map(({ kind, works: held }) => (
-          <InHand key={kind.key} kind={kind} works={held} onSelect={onSelect} />
-        ))}
-      </Pane>
-
-      {/* The column is the window's height, and its lists share it: a row
-          each, as tall as its list up to an equal share of what is left -
-          a short list stands whole, a long one takes the rest and scrolls
-          inside (`Widget`'s `scroll`). The figures take what they need. The
-          column scrolls only below the height where every list still shows
-          a few lines. */}
-      <Scroll
-        label={t('dashboard.side')}
-        bound
-        viewportRef={keptSide}
-        contentClassName="grid h-[100cqh] min-h-136 grid-rows-[auto] auto-rows-[minmax(0,max-content)] content-start gap-2.5"
-      >
-        <WorksWidget works={works} />
-        <RunningWidget works={works} onSelect={onSelect} />
-        <QuotaWidget />
-        <WorkedWidget />
-        <FindingsWidget
-          findings={beside}
-          putAway={dismissed}
-          onSelect={onSelect}
-          onDismiss={(finding) => hide.mutate(finding)}
-          onRestore={(row) => unhide.mutate(row)}
-          dismissing={hide.isPending}
-        />
-        <NotesWidget onSelect={onSelect} />
-        <SinceWidget />
-      </Scroll>
+        {/* The column is the window's height, and its lists share it: a row
+            each, as tall as its list up to an equal share of what is left -
+            a short list stands whole, a long one takes the rest and scrolls
+            inside (`Widget`'s `scroll`). The figures take what they need. The
+            column scrolls below the height where every list still shows a few
+            lines, and while it is being set up, when each stands as tall as
+            it is. */}
+        <Scroll label={t('dashboard.side')} bound viewportRef={keptSide}>
+          <PanelColumn
+            column="side"
+            editing={editing}
+            className={cn(
+              'grid grid-cols-[minmax(0,1fr)] content-start gap-2.5 [&>*]:col-span-1',
+              !editing && 'h-[100cqh] min-h-136 auto-rows-[minmax(0,max-content)]',
+            )}
+          >
+            {({ id }) => sidePanel(id as SidePanel)}
+          </PanelColumn>
+        </Scroll>
+      </div>
     </div>
+  )
+}
+
+/**
+ * The week, and what its days ask: the plans whose day has passed, and - when
+ * the week is empty - what comes after it.
+ */
+function WeekPanel({ summary, onSelect }: { summary: Dashboard; onSelect: Props['onSelect'] }) {
+  const { t } = useTranslation()
+  const { week, overdue, nearest } = summary
+  return (
+    <LeadPanel
+      icon={<CalendarDays aria-hidden className="size-3.5 shrink-0" />}
+      title={t('dashboard.week')}
+      count={t('dashboard.weekCount', { count: week.length })}
+    >
+      {/* Out to the panel's edges. */}
+      {week.length > 0 && (
+        <div className="-mx-3 divide-y divide-line overflow-hidden border-t border-line ring-in last:-mb-3 last:rounded-b-lg">
+          {week.map((entry) => (
+            <WeekRow key={entry.release.id} entry={entry} onSelect={onSelect} />
+          ))}
+        </div>
+      )}
+
+      {/* What comes after a week with nothing in it. A week that has something
+          has said the nearest already, and the same four stood here again. */}
+      {week.length === 0 && nearest.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <SectionLabel>{t('dashboard.shortlist')}</SectionLabel>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
+            {nearest.map((slot) => (
+              <SlotCard key={slot.release.id} slot={slot} onSelect={onSelect} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {overdue.length > 0 && <Overdue slots={overdue} />}
+    </LeadPanel>
   )
 }

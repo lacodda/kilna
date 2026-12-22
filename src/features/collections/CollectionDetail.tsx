@@ -8,6 +8,7 @@ import {
   List,
   ListChecks,
   Plus,
+  Rows3,
   Send,
   Sparkles,
   Trash2,
@@ -46,7 +47,7 @@ import { PluginQuotas, useHasQuotas } from '@/components/PluginQuotas'
 import { RowMenu } from '@/components/RowMenu'
 import { Select } from '@/components/AppSelect'
 import { StageDial } from '@/components/StageDial'
-import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
+import { ViewSwitch } from '@/components/ViewSwitch'
 import { CollectionTable } from './CollectionTable'
 import { QuotaReportDialog } from '@/features/canon/QuotaReportDialog'
 import { BatchMatcher } from '@/features/receiver/BatchMatcher'
@@ -405,15 +406,16 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
           {/* The works as a list to order, or as a table to fill in - a
               month's drafts, a field a column (v0.152). */}
           {order.length > 0 && (
-            <SegmentedControl
-              aria-label={t('collections.view')}
+            <ViewSwitch
+              label={t('collections.view')}
               value={asTable ? 'table' : 'list'}
-              onValueChange={(next) => setAsTable(next === 'table')}
+              choices={[
+                { value: 'list', label: t('collections.viewList'), icon: List },
+                { value: 'table', label: t('collections.viewTable'), icon: Rows3 },
+              ]}
+              onChange={(next) => setAsTable(next === 'table')}
               className="ml-auto"
-            >
-              <Segment value="list">{t('collections.viewList')}</Segment>
-              <Segment value="table">{t('collections.viewTable')}</Segment>
-            </SegmentedControl>
+            />
           )}
         </div>
         <div data-list="collection" className="contents">

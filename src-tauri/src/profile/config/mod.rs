@@ -7,6 +7,7 @@ use crate::error::Reason;
 mod axis;
 mod board;
 mod collection_kind;
+mod dashboard;
 mod files;
 mod label;
 mod lookup;
@@ -28,6 +29,7 @@ mod work_kind;
 pub use axis::*;
 pub use board::*;
 pub use collection_kind::*;
+pub use dashboard::*;
 pub use files::*;
 pub use label::*;
 pub use mark::*;
@@ -173,6 +175,13 @@ pub struct ProfileConfig {
     /// without it is the same document.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub overview: Option<OverviewConfig>,
+    /// The first screen: which panels stand in its two columns, in what order
+    /// and in which view. Absent means the dashboard the window ships. In the
+    /// profile because every space has one of its own, and a space is what a
+    /// dashboard is of. Added in v1.19 - a document without it is the same
+    /// document.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dashboard: Option<DashboardConfig>,
     /// How many ideas for its cover a publication is given when it is made
     /// ("Make a clip"), 0 to 5; 0 asks for none. Absent means three. Added
     /// in v0.89 - a document without it is the same document.
@@ -319,6 +328,8 @@ pub struct RawProfileConfig {
     #[serde(default)]
     pub overview: Option<OverviewConfig>,
     #[serde(default)]
+    pub dashboard: Option<DashboardConfig>,
+    #[serde(default)]
     pub cover_ideas: Option<u8>,
     #[serde(default)]
     pub cover_references: Option<u8>,
@@ -392,6 +403,7 @@ impl From<RawProfileConfig> for ProfileConfig {
             style_types: raw.style_types,
             compose: raw.compose,
             overview: raw.overview,
+            dashboard: raw.dashboard,
             cover_ideas: raw.cover_ideas,
             cover_references: raw.cover_references,
             guard: raw.guard,

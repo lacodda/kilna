@@ -49,6 +49,8 @@ export type { WorkKind } from './generated/WorkKind'
 export type { Stage } from './generated/Stage'
 export type { WidgetPlacement } from './generated/WidgetPlacement'
 export type { OverviewConfig } from './generated/OverviewConfig'
+export type { DashboardConfig } from './generated/DashboardConfig'
+export type { PanelPlacement } from './generated/PanelPlacement'
 export type { ProfileConfig } from './generated/ProfileConfig'
 
 // `layout` and `size` are plain `string` on the Rust side on purpose — a

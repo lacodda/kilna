@@ -253,6 +253,43 @@ fn every_layout_the_window_draws_is_accepted() {
 }
 
 #[test]
+fn a_dashboard_is_kept_as_laid_out_and_a_view_nobody_draws_is_refused() {
+    let mut document = serde_json::to_value(config()).unwrap();
+    assert!(
+        document.get("dashboard").is_none(),
+        "a dashboard never laid out is left out"
+    );
+    document["dashboard"] = json!({
+        "lead": [
+            { "id": "kind:song", "view": "table", "size": "m" },
+            { "id": "from-a-later-build" },
+        ],
+        "side": [],
+    });
+    let read: ProfileConfig = serde_json::from_value(document.clone()).unwrap();
+    assert!(read.validate().is_empty(), "{:?}", read.validate());
+    assert_eq!(
+        serde_json::to_value(&read).unwrap()["dashboard"],
+        document["dashboard"],
+        "an emptied column and an unknown panel are written back as they were"
+    );
+
+    document["dashboard"]["lead"] = json!([
+        { "id": "week", "view": "carousel" },
+        { "id": "week", "size": "xl" },
+    ]);
+    let read: ProfileConfig = serde_json::from_value(document).expect("it still reads");
+    let problems = read.validate();
+    for said in [
+        "dashboard panel 1 (`week`): the view is `tile`, `table`, `chips` or `cover`, not `carousel`",
+        "dashboard panel 2 (`week`): the size is `s`, `m` or `l`, not `xl`",
+        "dashboard panel 2 repeats the key `week`",
+    ] {
+        assert!(problems.iter().any(|p| p == said), "{said}: {problems:?}");
+    }
+}
+
+#[test]
 fn a_monthly_goal_counts_a_tier_or_a_kind_the_profile_has() {
     // As a profile writes it: what is counted, and how many.
     let rhythm: Rhythm = serde_json::from_value(json!({

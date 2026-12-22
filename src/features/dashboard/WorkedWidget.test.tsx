@@ -15,7 +15,9 @@ afterEach(() => {
 })
 
 async function open(found: WhatWorked) {
-  mockBackend({ ...answersFor(studio()), what_worked: () => found })
+  const space = studio()
+  space.profile.config.dashboard = { side: [{ id: 'worked' }] }
+  mockBackend({ ...answersFor(space), what_worked: () => found })
   const { client } = renderApp('/dashboard')
   await settled(client)
 }

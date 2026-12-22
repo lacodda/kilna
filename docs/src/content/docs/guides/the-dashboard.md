@@ -12,19 +12,49 @@ answers that — but what goes out next and what is being made.
 Almost nothing on this screen changes anything: a row or a tile is a way into
 somewhere else.
 
-The screen is two columns, each scrolling on its own. In the side column —
-the catalogue in figures, what is running, what the workspace noticed, your
-own lines, what happened since you last looked — every list scrolls inside its
-own panel: a short one stands whole, a long one takes the height that is left.
-Forty findings no longer push the figures off the top. The column itself
-scrolls only on a window too low to show a few lines of each.
+The screen is two columns of panels, each scrolling on its own: on the left
+what goes out and what is being made, on the right what is glanced at. A list
+on the right scrolls inside its own panel: a short one stands whole, a long one
+takes the height that is left.
 
-## Opened lately
+## Set it up
 
-The works you opened last in this space, ten at most, newest first (v0.245):
-the quickest way on is back to what you were doing. The same list is under the
-clock in the title bar, or `Ctrl+Tab`, from any screen. A work deleted since is
-not offered.
+**Set up**, at the top, turns the panels into things to arrange (v1.19):
+
+- drag a panel by its grip, or press its arrows; `Alt` with an arrow does the
+  same from anywhere in it;
+- the button with two columns gives a panel on the left half the width. Two
+  halves that follow each other stand side by side; one alone keeps the width;
+- the cross takes a panel off. **Add on the left** and **Add on the right**
+  hold the ones that are off;
+- **Back to the usual** returns the dashboard kilna came with.
+
+While you arrange, the panels stand one under another and the empty ones are
+shown too. Each change is kept as you make it, for this space alone, and
+`Ctrl+Z` takes it back.
+
+A panel of works is drawn four ways, chosen at its corner at any time:
+**tiles**, a **table**, **chips**, and **large, with covers**.
+
+On the left there can be the week and a panel for each kind of work. On the
+right:
+
+| Panel | What it says |
+| --- | --- |
+| Opened lately | The last four works you opened in this space (v0.245). The clock in the title bar and `Ctrl+Tab` have the rest |
+| Running now | What the assistant and the batches are doing |
+| Worth doing | [What the workspace noticed](#what-the-workspace-noticed) |
+| Kept in view | [Your own lines](#your-own-lines) |
+| Since your last visit | [What happened](#since-your-last-visit) meanwhile |
+| Unanswered comments | The newest comments with no answer and none drafted; pressing one opens it |
+| The week in numbers | [Views and subscribers](#the-week-in-numbers) of the last seven days |
+| The month's rhythm | This month and the next: how many releases of how many the [rhythm](/kilna/guides/planning-a-release/#the-rhythm-and-the-auto-layout) makes room for |
+| Works | The catalogue in figures: how many, judged, not judged, out |
+| Plugin services this month | What the plugins' services were spent |
+| What worked | The genres and themes that did better than your usual |
+
+The first five are there from the start. A panel with nothing to say about this
+space - no plugin that spends, no work opened yet - is not drawn.
 
 ## Next 7 days
 
@@ -35,7 +65,7 @@ what it lacks by its marks, and the bell says it in words. Each row carries the
 mark of what its work feels like, as the cards of **Closest to release** do:
 a week reads as a run of moods before it reads as a run of titles.
 
-## Their day has passed
+### Their day has passed
 
 A planned release dated in the past is one of two things: it went out and
 nobody marked it, or it did not go out. When there are any, they are counted
@@ -54,7 +84,7 @@ off is given a day again. This is the one place on the dashboard that changes
 anything - there is no single place these are answered, there are as many as
 there are releases.
 
-## Closest to release
+### Closest to release
 
 The nearest booked releases, when the next seven days hold none: what the week
 would show, further off. Four at most.
@@ -65,8 +95,8 @@ A panel for each kind of work with something being made - songs, videos,
 shorts - in the profile's order (v1.18). A kind with nothing in hand has no
 panel. A tile says what the work is called, how far along it is, its status, its
 mood and the day it goes out; pressing it opens the work, and the star is
-switched right there. Six stand at once, and the button under them opens the
-rest.
+switched right there. The first few stand at once, and the button under them
+opens the rest.
 
 A work is in hand when nothing of it has gone out and its
 [stage](/kilna/guides/statuses/) is between the first and the last. One at the
@@ -79,9 +109,8 @@ theirs, and once one of them is out the song is no longer in hand.
 
 ## Worth doing
 
-Below the sections above, the **focus board**: standing complaints the workspace
-noticed about itself, and lines you put there yourself. The two look alike and
-behave differently, and the difference is worth knowing.
+Two panels on the right: standing complaints the workspace noticed about itself,
+and lines you put there yourself. The two look alike and behave differently, and the difference is worth knowing.
 
 ### What the workspace noticed
 
@@ -125,8 +154,7 @@ answer arrives as a proposal you apply or ignore. The assistant never writes to
 your workspace.
 
 Works with no score are not listed here: a young catalogue has nothing else.
-The figure at the top of the column counts them, and the catalogue's funnel
-lists them.
+The **Works** panel counts them, and the catalogue's funnel lists them.
 
 A finding says nothing about a slot you settled by hand, or about work that has
 gone out or a date that has passed - except to ask for the mark or the link
@@ -180,11 +208,24 @@ warning colour once it has come; and on its day:
 
 ## Since your last visit
 
-The column's last widget lists what happened since you last marked the
+The panel lists what happened since you last marked the
 [history](/kilna/guides/the-history/) seen, newest first, and above it one
 line counts it: the events still unread, and the assistant's runs that ended
 meanwhile - and how many of them failed - which the history does not list
 one by one.
+
+## The week in numbers
+
+What the last seven days brought: views, how that stands against the week
+before, new subscribers, and the release watched the most (v1.19). It is read
+off the numbers your releases keep - from
+[YouTube Studio's export or a plugin](/kilna/guides/planning-a-release/#how-a-release-did) -
+as the difference of two readings about a week apart, two days either way. The
+seven days end on the last reading, and the panel names it.
+
+Nothing is guessed. A release nobody read a week earlier is left out, unless it
+went out since; and the week before is compared only when every release of this
+one was read then too.
 
 ## When it is quiet
 
@@ -192,6 +233,6 @@ A workspace where nothing is begun and nothing is booked — and where nothing
 was found worth doing — says so in a single line. One standing finding is
 enough to keep the screen from saying it.
 
-The board stays on a quiet morning even when the sections are gone: your own
+The right column stays on a quiet morning even when the left has nothing: your own
 lines and the way back to what you put away are the parts of this screen that
 are yours, and a quiet day is exactly when they are worth reading.

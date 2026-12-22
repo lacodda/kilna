@@ -6,6 +6,8 @@ import { monthOf, shiftMonth, today } from '@/lib/month'
 import { queries } from '@/lib/query/queries'
 import { say as sayLabel } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
+import { Nothing } from '@/features/dashboard/Nothing'
+import { usePanelPlace } from '@/features/dashboard/panelFrame'
 import { Widget } from '@/features/dashboard/Widget'
 
 /** The first day of the month after this one. */
@@ -24,7 +26,14 @@ export function WorkedWidget() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const found = useQuery(queries.whatWorked()).data
-  if (found === undefined || found.releases === 0) return null
+  const { tools } = usePanelPlace()
+  if (found === undefined || found.releases === 0) {
+    return tools === null ? null : (
+      <Widget title={t('analytics.worked')}>
+        <Nothing />
+      </Widget>
+    )
+  }
   return (
     <Widget
       title={t('analytics.worked')}

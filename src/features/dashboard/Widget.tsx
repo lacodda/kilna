@@ -3,6 +3,8 @@ import { Panel } from '@/components/ui/panel'
 import { Scroll } from '@/components/Scroll'
 import { cn } from '@/lib/utils'
 import { useKeptScroll } from '@/lib/trail'
+import { PanelButtons, PanelGrip } from '@/features/dashboard/PanelTools'
+import { usePanelPlace } from '@/features/dashboard/panelFrame'
 
 interface Props {
   /** What the widget is about, as its caption. */
@@ -55,19 +57,24 @@ export function Widget({
   // by its label (v0.194): coming back from a finding's work finds the
   // finding where it was.
   const kept = useKeptScroll(`widget:${scroll ?? title}`)
+  const { tools } = usePanelPlace()
   return (
     <Panel
+      {...tools?.row}
       className={cn(
         scroll === undefined
           ? 'flex min-w-0 shrink-0 flex-col gap-2 p-3'
           : 'grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-2 p-3',
         attention && 'border-warn/50',
+        tools !== null && 'border-dashed border-accent',
+        tools?.dragging === true && 'opacity-40',
         className,
       )}
     >
       <header className="flex min-w-0 items-center gap-2">
+        {tools !== null && <PanelGrip tools={tools} />}
         <h2 className={cn('caption min-w-0 flex-1 truncate', attention && 'text-warn')}>{title}</h2>
-        {aside}
+        {tools === null ? aside : <PanelButtons tools={tools} />}
       </header>
       {scroll === undefined ? (
         children

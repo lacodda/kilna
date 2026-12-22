@@ -150,7 +150,7 @@ describe('the works opened lately', () => {
 
     fireEvent.click(screen.getByRole('link', { name: en.nav.dashboard }))
     await settled(client)
-    const lately = screen.getByText(en.dashboard.recent).closest('section')!
+    const lately = screen.getByText(en.dashboard.recent).closest('header')!.parentElement!
     expect(within(lately).getAllByRole('listitem')).toHaveLength(2)
     fireEvent.click(within(lately).getAllByRole('button')[1]!)
     await settled(client)

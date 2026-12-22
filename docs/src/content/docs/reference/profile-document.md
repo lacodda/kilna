@@ -1027,6 +1027,32 @@ out. A key the profile does not have is refused when it is set, and a work
 that holds one after the profile changed reads it as unsaid. A space's older
 free-text `mood` field is a field like any other and is not this.
 
+## `dashboard`
+
+The panels of [the dashboard](/kilna/guides/the-dashboard/#set-it-up), written
+by its **Set up** (v1.19). Two lists, each in its reading order:
+
+```json
+{
+  "lead": [
+    { "id": "week" },
+    { "id": "kind:song", "view": "cover" },
+    { "id": "kind:video", "size": "m" }
+  ],
+  "side": [{ "id": "running" }, { "id": "rhythm" }]
+}
+```
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `id` | string | On the left `week`, or `kind:` and the key of a kind of work. On the right `recent`, `running`, `findings`, `notes`, `since`, `comments`, `numbers`, `rhythm`, `works`, `quotas` or `worked` |
+| `view` | string, optional | How the works are drawn: `tile`, `table`, `chips` or `cover`. Absent is `tile` |
+| `size` | string, optional | On the left, `m` is half the width; anything else is the whole of it |
+
+A list that is absent is the one kilna ships; an empty one is a column with
+nothing on it. A panel this build does not know is kept and not drawn. Absent
+altogether is the usual dashboard.
+
 ## `cover_ideas`
 
 How many ideas for its cover a publication is given when it is made -

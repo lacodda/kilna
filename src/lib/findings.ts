@@ -10,7 +10,7 @@ import type {
 } from '@/lib/api/types'
 import { formatDay, formatMonth } from '@/lib/format'
 import { goalChoices, goalKey } from '@/lib/rhythm'
-import { addDays, daysInMonth, monthOf, shiftMonth } from '@/lib/month'
+import { addDays, daysInMonth, monthKey, monthOf, shiftMonth } from '@/lib/month'
 import { daysBetween, isQuiet } from '@/lib/readiness'
 
 /**
@@ -401,6 +401,45 @@ function gridRoom(
   if (whole > target && rhythm.overflow === 'skip_weakest') return Math.min(ahead, target)
   if (whole < target && rhythm.shortage === 'add_floating_peak' && from === first) return target
   return ahead
+}
+
+/** One month against the rhythm: what it holds, and what it is meant to. */
+export interface RhythmMonth {
+  /** The month's first day. */
+  first: string
+  title: string
+  booked: number
+  room: number
+}
+
+/**
+ * This month and the next one against the space's rhythm (v1.19): how many
+ * releases each holds, out or booked, of how many it has room for. Empty for
+ * a space with no rhythm.
+ */
+export function rhythmMonths(
+  calendar: readonly ScheduledRelease[],
+  rhythm: Rhythm | null | undefined,
+  today: string,
+): RhythmMonth[] {
+  if (rhythm === null || rhythm === undefined) return []
+  const weekdays = rhythm.weekdays ?? []
+  if (weekdays.length === 0 && rhythm.every_days < 1) return []
+  const now = monthOf(today)
+  return [now, shiftMonth(now, 1)].map((real) => {
+    const first = `${monthKey(real)}-01`
+    const last = `${monthKey(real)}-${daysInMonth(real)}`
+    return {
+      first,
+      title: formatMonth(real.year, real.month),
+      booked: calendar.filter((entry) => entry.scheduled_at?.startsWith(monthKey(real)) === true)
+        .length,
+      room:
+        weekdays.length === 0
+          ? Math.ceil(daysInMonth(real) / rhythm.every_days)
+          : gridRoom(rhythm, weekdays, first, first, last),
+    }
+  })
 }
 
 /**

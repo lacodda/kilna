@@ -2,6 +2,7 @@
 import type { Board } from "./Board";
 import type { CollectionKind } from "./CollectionKind";
 import type { Composition } from "./Composition";
+import type { DashboardConfig } from "./DashboardConfig";
 import type { FilesConfig } from "./FilesConfig";
 import type { Guard } from "./Guard";
 import type { Kind } from "./Kind";
@@ -159,6 +160,14 @@ compose?: Array<Composition>,
  * without it is the same document.
  */
 overview?: OverviewConfig | null, 
+/**
+ * The first screen: which panels stand in its two columns, in what order
+ * and in which view. Absent means the dashboard the window ships. In the
+ * profile because every space has one of its own, and a space is what a
+ * dashboard is of. Added in v1.19 - a document without it is the same
+ * document.
+ */
+dashboard?: DashboardConfig | null, 
 /**
  * How many ideas for its cover a publication is given when it is made
  * ("Make a clip"), 0 to 5; 0 asks for none. Absent means three. Added

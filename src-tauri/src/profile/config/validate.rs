@@ -367,6 +367,9 @@ impl ProfileConfig {
         if let Some(overview) = &self.overview {
             overview.validate_into(&mut problems);
         }
+        if let Some(dashboard) = &self.dashboard {
+            dashboard.validate_into(&mut problems);
+        }
 
         self.validate_prompts(&mut problems);
 

@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
-import type { ScheduledRelease, ScoredWork } from '@/lib/api/types'
+import type { ProfileConfig, ScheduledRelease, ScoredWork } from '@/lib/api/types'
 import en from '@/i18n/locales/en.json'
 
 /*
@@ -121,6 +121,65 @@ describe('the dashboard', () => {
     expect(tiles()).toHaveLength(6)
   })
 
+  it('lays the panels out: moved, halved, taken off, added and put back (v1.19)', async () => {
+    // The profile as it was last written: each change is made over the one
+    // before, and read back between them.
+    const read = answersFor(studio()).get_workspace!
+    let profile = studio().profile
+    backend.answer('update_profile_config', ({ config }) => {
+      profile = { ...profile, config: config as ProfileConfig }
+      return profile
+    })
+    backend.answer('get_workspace', (args) => ({ ...(read(args) as object), profile }))
+    const { client } = renderApp('/dashboard')
+    await settled(client)
+    const laid = () =>
+      (backend.argsOf('update_profile_config').at(-1) as { config: ProfileConfig }).config.dashboard
+
+    // Nothing moves until the dashboard is being set up.
+    expect(screen.queryByRole('button', { name: /^Move up/ })).toBeNull()
+    fireEvent.click(await screen.findByRole('button', { name: en.dashboard.setUp }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Move down: Next 7 days' }))
+    await vi.waitFor(() =>
+      expect(laid()?.lead?.slice(0, 2)).toEqual([{ id: 'kind:song' }, { id: 'week' }]),
+    )
+    expect(laid()?.side).toBeUndefined()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Half the width: Song' }))
+    await vi.waitFor(() => expect(laid()?.lead?.[0]).toEqual({ id: 'kind:song', size: 'm' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Take off: Next 7 days' }))
+    await vi.waitFor(() => expect(laid()?.lead?.map(({ id }) => id)).not.toContain('week'))
+    fireEvent.click(screen.getByRole('button', { name: en.dashboard.week }))
+    await vi.waitFor(() => expect(laid()?.lead?.at(-1)).toEqual({ id: 'week' }))
+
+    fireEvent.click(screen.getByRole('button', { name: en.dashboard.rhythm }))
+    await vi.waitFor(() => expect(laid()?.side?.at(-1)).toEqual({ id: 'rhythm' }))
+    expect(widget(en.dashboard.rhythm)).toBeVisible()
+
+    fireEvent.click(screen.getByRole('button', { name: en.dashboard.asShipped }))
+    await vi.waitFor(() => expect(laid()).toBeUndefined())
+    fireEvent.click(screen.getByRole('button', { name: en.dashboard.setUpDone }))
+    expect(screen.queryByRole('button', { name: /^Move up/ })).toBeNull()
+  })
+
+  it.each(['table', 'chips', 'cover'] as const)('draws the work in hand as %s', async (view) => {
+    const { client } = renderApp('/dashboard')
+    await settled(client)
+    const songs = () => screen.getByRole('region', { name: 'In hand · Song' })
+    await screen.findByRole('region', { name: 'In hand · Song' })
+    fireEvent.click(within(songs()).getByRole('radio', { name: en.dashboard.view[view] }))
+    await vi.waitFor(() => expect(backend.argsOf('update_profile_config')).toHaveLength(1))
+    const [{ config }] = backend.argsOf('update_profile_config') as [{ config: ProfileConfig }]
+    expect(config.dashboard?.lead).toContainEqual({ id: 'kind:song', view })
+    expect(within(songs()).queryByRole('table') !== null).toBe(view === 'table')
+    fireEvent.click(within(songs()).getByRole('button', { name: /Paper Lanterns/ }))
+    expect(
+      await screen.findByRole('link', { name: new RegExp(en.card.tab.overview), current: 'page' }),
+    ).toBeTruthy()
+  })
+
   it('remembers a reason opened, and one folded, the next time it is drawn (v0.197)', async () => {
     const first = renderApp('/dashboard')
     await settled(first.client)
@@ -196,6 +255,9 @@ describe('the dashboard', () => {
     }))
     const { client } = renderApp('/dashboard')
     await settled(client)
+    fireEvent.click(await screen.findByRole('button', { name: en.dashboard.setUp }))
+    fireEvent.click(screen.getByRole('button', { name: en.plugins.quotaTitle }))
+    fireEvent.click(screen.getByRole('button', { name: en.dashboard.setUpDone }))
 
     // A line per unit it spends in (v0.231): the songs' credits do not
     // begin the downloads' month again.

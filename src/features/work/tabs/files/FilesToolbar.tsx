@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Chip, ChipGroup } from '@/components/ui/chip'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { Select } from '@/components/AppSelect'
+import { ViewSwitch } from '@/components/ViewSwitch'
 
 interface Props {
   look: FilesLook
@@ -120,22 +121,16 @@ export function FilesToolbar({ look, onChange, counts, query, onQuery }: Props) 
           </Button>
         </span>
 
-        <SegmentedControl
-          aria-label={t('files.viewLabel')}
+        <ViewSwitch
+          label={t('files.viewLabel')}
           value={look.view}
-          onValueChange={(view) => onChange({ ...look, view: view as FileView })}
-        >
-          {VIEWS.map((view) => {
-            const Icon = VIEW_ICON[view]
-            return (
-              <Segment key={view} value={view} aria-label={t(`files.view.${view}`)}>
-                <span title={t(`files.view.${view}`)} className="flex">
-                  <Icon aria-hidden className="size-3.5" />
-                </span>
-              </Segment>
-            )
-          })}
-        </SegmentedControl>
+          choices={VIEWS.map((view) => ({
+            value: view,
+            label: t(`files.view.${view}`),
+            icon: VIEW_ICON[view],
+          }))}
+          onChange={(view) => onChange({ ...look, view })}
+        />
       </span>
     </div>
   )
