@@ -18,6 +18,7 @@
     "pictures": "node tools/screens.mjs --check && node tools/transcripts.mjs --check",
     "snippets": "dowel snippets --write",
     "tauri": "tauri",
+    "names": "node tools/check-names.mjs",
     "test": "vitest run"
   },
   "dependencies": {

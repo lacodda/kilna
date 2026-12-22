@@ -19,6 +19,8 @@ as_written = ["docs/adr/", "docs/src/content/docs/reference/profile-document.md"
 # is CI, which the run waits for before the tag.
 commands = [
     "cargo fmt --manifest-path src-tauri/Cargo.toml --all --check",
+    # No real channel, song or character by name: see the script's head.
+    "node tools/check-names.mjs --require",
 ]
 
 [ci]

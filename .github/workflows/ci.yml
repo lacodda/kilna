@@ -9,6 +9,23 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # Real names stay out of a public repository. The list is a secret, so a pull
+  # request from a fork has none and the check says so and passes.
+  names:
+    name: names
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: No private names
+        env:
+          KILNA_PRIVATE_NAMES: ${{ secrets.KILNA_PRIVATE_NAMES }}
+        run: node tools/check-names.mjs ${{ github.event_name == 'push' && github.repository == 'lacodda/kilna' && '--require' || '' }}
+
   frontend:
     name: frontend
     runs-on: ubuntu-latest
