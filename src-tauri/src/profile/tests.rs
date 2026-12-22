@@ -101,7 +101,7 @@ fn stripped(shipped: &ProfileConfig) -> ProfileConfig {
             status.colour = None;
         }
         for release_kind in &mut kind.release_kinds {
-            release_kind.requires.clear();
+            release_kind.requires = None;
             release_kind.icon = None;
             release_kind.fields.clear();
             release_kind.requires_cover = None;
@@ -769,10 +769,9 @@ fn an_older_workspace_gains_the_roles_its_release_kinds_require() {
         .find(|kind| kind.key == "video")
         .unwrap();
     for kind in &mut video.release_kinds {
-        kind.requires = if kind.key == "premiere" {
-            vec!["context".into()]
-        } else {
-            Vec::new()
+        kind.requires = match kind.key.as_str() {
+            "premiere" => Some(vec!["context".into()]),
+            _ => None,
         };
     }
     conn.execute(
@@ -793,12 +792,45 @@ fn an_older_workspace_gains_the_roles_its_release_kinds_require() {
             .iter()
             .find(|kind| kind.key == key)
             .unwrap()
-            .requires
-            .clone()
+            .required_roles()
+            .to_vec()
     };
     assert_eq!(requires_of("youtube"), vec!["plot"]);
     // A list the user set themselves is not overwritten by the upgrade.
     assert_eq!(requires_of("premiere"), vec!["context"]);
+}
+
+/// The last box unticked leaves an empty list, and the next start leaves the
+/// list empty: it used to be filled from the shipped door again, and the
+/// owner's videos asked for their concept every morning.
+#[test]
+fn a_requirement_taken_off_stays_off_at_the_next_start() {
+    let conn = db::open_in_memory().unwrap();
+    seed(&conn, "music").unwrap();
+    let id: String = conn
+        .query_row("SELECT id FROM profile WHERE key = 'music'", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    let mut config = config_for(&conn, &id).unwrap();
+    let doors = |config: &mut ProfileConfig, wanted: Option<Vec<String>>| {
+        for kind in &mut config.work_kinds {
+            for door in &mut kind.release_kinds {
+                door.requires = wanted.clone();
+            }
+        }
+    };
+    doors(&mut config, Some(Vec::new()));
+    update_config(&conn, &id, &config).unwrap();
+
+    seed(&conn, "music").unwrap();
+
+    let after = config_for(&conn, &id).unwrap();
+    for kind in &after.work_kinds {
+        for door in &kind.release_kinds {
+            assert_eq!(door.requires, Some(Vec::new()), "{}/{}", kind.key, door.key);
+        }
+    }
 }
 
 /// Same delivery path again, for the glyph the calendar draws a kind with.
@@ -1172,7 +1204,7 @@ fn every_builtin_profile_is_internally_consistent() {
             // be satisfied, so every release of that kind reads as unready
             // forever — with nothing on any screen to explain why.
             for kind in &vocab.release_kinds {
-                for role in &kind.requires {
+                for role in kind.required_roles() {
                     assert!(
                         vocab.version_roles.iter().any(|known| &known.key == role),
                         "{key}: release kind `{}` requires role `{role}`, which the profile does not define",

@@ -539,7 +539,7 @@ impl WorkKind {
         let axes: BTreeSet<&str> = self.axes.iter().map(|a| a.key.as_str()).collect();
         for (index, kind) in self.release_kinds.iter().enumerate() {
             let at = release_kind_at(place, index, &kind.key);
-            for required in &kind.requires {
+            for required in kind.required_roles() {
                 if !roles.contains(required.as_str()) {
                     problems.push(
                         Reason::of("problem.releaseRequiresNoRole")

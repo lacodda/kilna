@@ -8,12 +8,18 @@ import type { ReleaseField } from "./ReleaseField";
  * A kind of release, and what a release of it cannot ship without.
  *
  * `requires` names version roles: a clip needs lyrics and a style prompt, a
- * beta read needs the text. An empty list means the kind states no
- * requirements — readiness is then judged on the universal facts alone, and
- * every role mark reads as "not applicable" rather than "missing". A profile
- * written before this field existed loads that way.
+ * beta read needs the text. An empty list means the kind asks for none -
+ * readiness is then judged on the universal facts alone, and every role mark
+ * reads as "not applicable" rather than "missing".
  */
-export type ReleaseKind = { key: string, label: Label, requires: Array<string>, 
+export type ReleaseKind = { key: string, label: Label, 
+/**
+ * Absent is a profile that says nothing of it - one written before the
+ * field existed - and an empty list is the owner's word that nothing is
+ * asked for (v0.268): only the first is filled from the shipped door, so
+ * a box unticked in the settings stays unticked at the next start.
+ */
+requires?: Array<string>, 
 /**
  * The glyph the calendar draws this kind with, named from a fixed set the
  * frontend knows. The profile names it because the code is not allowed to

@@ -9,16 +9,20 @@ use super::*;
 /// A kind of release, and what a release of it cannot ship without.
 ///
 /// `requires` names version roles: a clip needs lyrics and a style prompt, a
-/// beta read needs the text. An empty list means the kind states no
-/// requirements — readiness is then judged on the universal facts alone, and
-/// every role mark reads as "not applicable" rather than "missing". A profile
-/// written before this field existed loads that way.
+/// beta read needs the text. An empty list means the kind asks for none -
+/// readiness is then judged on the universal facts alone, and every role mark
+/// reads as "not applicable" rather than "missing".
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 pub struct ReleaseKind {
     pub key: String,
     pub label: Label,
-    #[serde(default)]
-    pub requires: Vec<String>,
+    /// Absent is a profile that says nothing of it - one written before the
+    /// field existed - and an empty list is the owner's word that nothing is
+    /// asked for (v0.268): only the first is filled from the shipped door, so
+    /// a box unticked in the settings stays unticked at the next start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub requires: Option<Vec<String>>,
     /// The glyph the calendar draws this kind with, named from a fixed set the
     /// frontend knows. The profile names it because the code is not allowed to
     /// know which kinds exist (ADR 0001) -- a clip and a beta read have nothing
@@ -644,7 +648,7 @@ impl ReleaseKind {
         Self {
             key: key.to_owned(),
             label: Label::from(label),
-            requires: requires.iter().map(|role| (*role).to_owned()).collect(),
+            requires: Some(requires.iter().map(|role| (*role).to_owned()).collect()),
             icon: None,
             axis_weights: BTreeMap::new(),
             fields: Vec::new(),
@@ -655,6 +659,11 @@ impl ReleaseKind {
             takes: None,
             publisher: None,
         }
+    }
+
+    /// The version roles a release of this kind cannot go out without.
+    pub fn required_roles(&self) -> &[String] {
+        self.requires.as_deref().unwrap_or_default()
     }
 
     /// Whether a release of this kind cannot go out without a cover.

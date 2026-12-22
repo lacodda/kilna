@@ -95,10 +95,7 @@ pub fn assess(config: &ProfileConfig, work_kind: &str, kind: &str, facts: &Facts
 
     let mut checks = Vec::new();
     let mut named = BTreeSet::new();
-    for role in door
-        .map(|door| door.requires.as_slice())
-        .unwrap_or_default()
-    {
+    for role in door.map(|door| door.required_roles()).unwrap_or_default() {
         if named.insert(role.as_str()) {
             checks.push(Check {
                 need: Need::Role { key: role.clone() },

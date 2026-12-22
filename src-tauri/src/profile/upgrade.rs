@@ -427,7 +427,9 @@ pub(super) fn release_kind_details(config: &mut ProfileConfig, shipped: &Profile
             else {
                 continue;
             };
-            if release_kind.requires.is_empty() && !shipped.requires.is_empty() {
+            // Silence, not an empty list: a list emptied by hand is the
+            // owner's word, and used to be filled again at every start.
+            if release_kind.requires.is_none() && shipped.requires.is_some() {
                 release_kind.requires = shipped.requires.clone();
                 changed = true;
             }

@@ -140,7 +140,7 @@ fn a_sound_rubric_is_not_refused() {
 // written before the field existed does.
 #[test]
 fn a_release_kind_without_requirements_parses_as_requiring_nothing() {
-    assert!(config().work_kinds[0].release_kinds[0].requires.is_empty());
+    assert!(config().work_kinds[0].release_kinds[0].requires.is_none());
 }
 
 // The fixture states no rhythm either — a profile from before the field
@@ -564,6 +564,7 @@ fn every_problem_names_its_place() {
     });
     config.work_kinds[0].release_kinds[0]
         .requires
+        .get_or_insert_default()
         .push("melody".into());
     config.work_kinds[0].release_kinds[0]
         .axis_weights
