@@ -276,6 +276,32 @@ pub fn mark_kept(conn: &Connection, id: &str, at: &str) -> Result<Take> {
     get(conn, id)?.ok_or_else(|| unknown(id))
 }
 
+/// A take kept waits again (v1.9.2): with its files where keeping it left
+/// them and what fetching them said, so that keeping it again asks the
+/// service for nothing.
+pub fn wait_again(
+    conn: &Connection,
+    id: &str,
+    files: &[String],
+    fetched: &Map<String, Value>,
+) -> Result<()> {
+    let found = get(conn, id)?.ok_or_else(|| unknown(id))?;
+    conn.execute("UPDATE take SET kept_at = NULL WHERE id = ?1", params![id])?;
+    if !files.is_empty() {
+        let mut meta = found.meta;
+        meta.extend(fetched.clone());
+        conn.execute(
+            "UPDATE take SET files = ?2, meta = ?3, fetch = NULL, cost = NULL WHERE id = ?1",
+            params![
+                id,
+                serde_json::to_string(files)?,
+                serde_json::to_string(&meta)?
+            ],
+        )?;
+    }
+    Ok(())
+}
+
 pub fn delete(conn: &Connection, id: &str) -> Result<()> {
     if conn.execute("DELETE FROM take WHERE id = ?1", params![id])? == 0 {
         return Err(unknown(id));

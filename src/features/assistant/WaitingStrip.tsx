@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { useQuery, type QueryKey } from '@tanstack/react-query'
-import { applyProposal, dismissProposal } from '@/lib/api/assistant'
+import { applyProposal } from '@/lib/api/assistant'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { Button } from '@/components/ui/button'
+import { useDismissProposal } from '@/features/assistant/useDismissProposal'
 
 interface Props {
   workId: string
@@ -48,11 +49,7 @@ export function WaitingStrip({ workId, kind, board, title, putFailed, refresh }:
     failure: putFailed,
     refresh: disturbed,
   })
-  const dismiss = useAppMutation({
-    mutationFn: (messageId: string) => dismissProposal(messageId),
-    failure: 'assistant.dismissFailed',
-    refresh: disturbed,
-  })
+  const dismiss = useDismissProposal(disturbed)
   if (waiting.length === 0) return null
   return (
     <ul className="flex shrink-0 flex-col gap-1.5">

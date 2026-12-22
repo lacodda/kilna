@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { open } from '@tauri-apps/plugin-dialog'
 import type { PackSource } from '@/lib/api/types'
 import { addStyleSource, removeStyleSource } from '@/lib/api/packs'
+import { offerOwn } from '@/lib/offerUndo'
 import { readWords, sourceId, stateOf } from '@/lib/packReads'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -26,6 +27,7 @@ function sourceWord(source: PackSource, builtin: string): string {
  */
 export function PackSources() {
   const { t } = useTranslation()
+  const client = useQueryClient()
   const catalogue = useQuery(queries.stylePacks())
   const [asking, setAsking] = useState(false)
   const refresh = [keys.stylePacks]
@@ -39,6 +41,12 @@ export function PackSources() {
     mutationFn: removeStyleSource,
     refresh,
     failure: 'packs.sourceFailed',
+    onSuccess: (_, source) =>
+      offerOwn(
+        client,
+        t('packs.sourceRemoved', { source: sourceWord(source, t('packs.builtin')) }),
+        () => addStyleSource(source),
+      ),
   })
   const sources = catalogue.data?.sources ?? [{ kind: 'builtin' } as PackSource]
   return (

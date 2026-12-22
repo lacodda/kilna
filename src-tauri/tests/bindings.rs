@@ -380,6 +380,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         // channel_playlists.rs
         kilna_lib::playlist::channel::ChannelApart,
         kilna_lib::playlist::channel::Settled,
+        kilna_lib::playlist::channel::Desired,
         kilna_lib::commands::channel_playlists::ChannelRun,
         kilna_lib::commands::comments::CommentsRead,
         kilna_lib::commands::pins::PinsRun,

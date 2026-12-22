@@ -794,6 +794,10 @@
     "openAgain": "open to everyone again",
     "changed": "What changed",
     "saved": "Kept.",
+    "changedThere": "Changed on {{service}}.",
+    "puttingBack": "Putting it back on {{service}}",
+    "isBack": "On {{service}} it stands as it did.",
+    "notPutBack": "Not put back",
     "is": {
       "open": "Open",
       "unlisted": "By link",
@@ -1133,6 +1137,7 @@
     "waitingMore_other": "and {{count}} more",
     "waitingOpen": "Answer",
     "waitingDismiss": "Nothing is needed",
+    "waitingCleared": "Question of “{{chat}}” cleared",
     "waitingMark": "Waiting on you",
     "paletteLabel": "Profile actions",
     "paletteEmpty": "No action by that name",
@@ -3019,6 +3024,7 @@
       "card": "Board card",
       "file": "File",
       "playlist": "Playlist",
+      "focusNote": "Dashboard line",
       "original": "Original picture"
     },
     "bulk": "What to do with what is ticked",
@@ -3202,6 +3208,7 @@
     "layout.shiftedEarlier_other": "The plan from {{from}} on moved {{count}} days earlier — {{moved}} in all.",
     "shelf.deleted": "Shelf “{{label}}” put in the trash.",
     "proposal.cards": "{{client}} proposed cards for the board of “{{title}}”.",
+    "focusNote.deleted": "Line “{{label}}” rubbed off the dashboard.",
     "card.deleted": "Card “{{label}}” taken off the board.",
     "file.deleted": "File “{{label}}” removed.",
     "week": {
@@ -3340,6 +3347,8 @@
   "undo": {
     "deleted": "deleting ({{entity}})",
     "did": "Done: {{what}}",
+    "back": "Put back.",
+    "putBack": "Put it back",
     "nothing": "Nothing to undo",
     "done": "Taken back: {{what}}",
     "doneWith": "Taken back: {{what}}, and {{count}} more with it",
@@ -4420,6 +4429,7 @@
     "sourcesHint": "Where packs are read from: the snapshot that ships with kilna, and the folders and sites you add.",
     "builtin": "The snapshot shipped with kilna",
     "removeSource": "Remove",
+    "sourceRemoved": "Source removed: {{source}}",
     "addFolder": "Add a folder",
     "addUrl": "Add a site",
     "addUrlHint": "The address of a registry’s index.json, or of the folder that holds it.",
@@ -4636,6 +4646,8 @@
       "posting": "Posting…",
       "postHint": "Put this answer up under the comment on {{service}}, as the channel, and mark it answered. A post spends a little of the daily allowance.",
       "posted": "The answer is up on {{service}}.",
+      "sure": "Post this answer on {{service}}?",
+      "sureBody": "Everyone there sees it at once, and kilna cannot take it back: it can be deleted only on {{service}}.",
       "postFailed": "Could not post the answer",
       "openThere": "Open where it was written"
     }
@@ -8775,8 +8787,11 @@
       "pushAll_other": "Bring {{count}} to {{service}}",
       "sure_one": "Change {{count}} playlist on {{service}}?",
       "sure_other": "Change {{count}} playlists on {{service}}?",
-      "sureBody": "Viewers see it at once, and there is no undo on {{service}}.",
+      "sureBody": "Viewers see it at once. How it stands there now can be put back from here until kilna is closed.",
       "sureGo": "Change on {{service}}",
+      "sureMakes": "A playlist made there cannot be taken back from here: it is deleted only on {{service}}.",
+      "before_one": "{{count}} playlist was changed on {{service}}. How it stood is remembered until kilna is closed.",
+      "before_other": "{{count}} playlists were changed on {{service}}. How they stood is remembered until kilna is closed.",
       "total": {
         "make_one": "Makes {{count}} playlist.",
         "make_other": "Makes {{count}} playlists.",

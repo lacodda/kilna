@@ -176,6 +176,39 @@ describe('the playlists against the channel', () => {
     expect(backend.argsOf('set_channel_playlists')).toMatchObject([{ asked: [night] }])
   })
 
+  it('go back on the channel to how they stood before the change', async () => {
+    const before = [{ playlist: IDS.playlist, title: 'Roads', url: 'u', order: true }]
+    backend.answer('set_channel_playlists', () => ({ playlists: 1, left: [], before }))
+    backend.answer('restore_channel_playlists', () => ({ playlists: 1, left: [], before: [] }))
+    const { client, main } = await opened(CHANNEL)
+    expect(within(main).queryByRole('button', { name: en.undo.putBack })).toBeNull()
+
+    const card = within(main).getByRole('listitem', { name: 'Night Roads' })
+    fireEvent.click(within(card).getByRole('button', { name: 'To Demo' }))
+    fireEvent.click(await within(main).findByRole('button', { name: en.undo.putBack }))
+    await settled(client)
+    expect(backend.argsOf('restore_channel_playlists')).toMatchObject([
+      { executable: DEMO.executable, before },
+    ])
+    expect(within(main).queryByRole('button', { name: en.undo.putBack })).toBeNull()
+  })
+
+  it('are asked about before one is made there', async () => {
+    const made = apart()
+    delete made.apart[0]!.page
+    delete made.apart[0]!.words
+    backend.answer('list_channel_playlists', () => [made])
+    const { client, main } = await opened(CHANNEL)
+    const card = within(main).getByRole('listitem', { name: 'Night Roads' })
+    fireEvent.click(within(card).getByRole('button', { name: 'To Demo' }))
+    const sure = await screen.findByRole('alertdialog')
+    expect(sure).toHaveTextContent('deleted only on Demo')
+    expect(backend.argsOf('set_channel_playlists')).toEqual([])
+    fireEvent.click(within(sure).getByRole('button', { name: 'Change on Demo' }))
+    await settled(client)
+    expect(backend.argsOf('set_channel_playlists')).toHaveLength(1)
+  })
+
   it('are said on an open playlist and on the first screen, with the way there', async () => {
     const { client, main } = await opened(`/playlists/${IDS.playlist}`)
     expect(main).toHaveTextContent('Stands otherwise on Demo.')

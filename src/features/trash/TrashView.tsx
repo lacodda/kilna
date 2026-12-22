@@ -82,6 +82,7 @@ const ENTITY_KEYS: Record<Kind, string> = {
   trial: 'trash.entity.trial',
   card: 'trash.entity.card',
   file: 'trash.entity.file',
+  focusNote: 'trash.entity.focusNote',
   original: 'trash.entity.original',
 }
 

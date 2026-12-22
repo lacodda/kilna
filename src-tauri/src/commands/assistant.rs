@@ -232,6 +232,12 @@ pub fn dismiss_proposal(state: State<'_, AppState>, message_id: String) -> Resul
     assistant::apply::dismiss(&state.conn(), &message_id)
 }
 
+/// Take back turning a proposal down (v1.9.2): it waits as it did.
+#[tauri::command]
+pub fn restore_proposal(state: State<'_, AppState>, message_id: String) -> Result<()> {
+    assistant::apply::take_up_again(&state.conn(), &message_id)
+}
+
 /// What the runs have cost since the window's midnight and since its Monday,
 /// and the week's budget (v0.107). The moments are the window's, as it
 /// writes them: its day is not UTC's.
@@ -1538,6 +1544,12 @@ pub fn waiting_chats(state: State<'_, AppState>) -> Result<Vec<assistant::ChatSu
 #[tauri::command]
 pub fn clear_waiting(state: State<'_, AppState>, chat_id: String) -> Result<()> {
     assistant::clear_waiting(&state.conn(), &chat_id)
+}
+
+/// Take back clearing a chat's question by hand (v1.9.2).
+#[tauri::command]
+pub fn restore_waiting(state: State<'_, AppState>, chat_id: String, since: String) -> Result<()> {
+    assistant::wait_again(&state.conn(), &chat_id, &since)
 }
 
 /// Which profile actions are running or waiting right now, as task keys: a

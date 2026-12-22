@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { dismissProposal } from '@/lib/api/assistant'
 import type { CanonProposal } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
 import { refresh } from '@/lib/query/refresh'
-import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useApplyProposal } from '@/lib/useApplyProposal'
 import { useAssistant } from '@/lib/useAssistant'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/AppDialog'
 import { CanonPackageView, itemsOf } from '@/features/canon/CanonPackageView'
+import { useDismissProposal } from '@/features/assistant/useDismissProposal'
 
 /** What a proposal disturbs once kept: the canon, and the proposals' lists. */
 const KEPT = [...refresh.canon, keys.canonProposals, keys.pendingProposals]
@@ -96,12 +95,10 @@ function ReviewDialog({
     refresh: KEPT,
     onApplied: () => onOpenChange(false),
   })
-  const dismiss = useAppMutation({
-    mutationFn: () => dismissProposal(proposal.message_id),
-    failure: 'assistant.dismissFailed',
-    refresh: [keys.canonProposals, keys.pendingProposals, keys.transcripts],
-    onSuccess: () => onOpenChange(false),
-  })
+  const dismiss = useDismissProposal(
+    [keys.canonProposals, keys.pendingProposals, keys.transcripts],
+    () => onOpenChange(false),
+  )
 
   return (
     <Dialog
@@ -112,7 +109,11 @@ function ReviewDialog({
       size="lg"
       dirty
       aside={
-        <Button variant="ghost" disabled={dismiss.isPending} onClick={() => dismiss.mutate()}>
+        <Button
+          variant="ghost"
+          disabled={dismiss.isPending}
+          onClick={() => dismiss.mutate(proposal.message_id)}
+        >
           {t('assistant.dismiss')}
         </Button>
       }

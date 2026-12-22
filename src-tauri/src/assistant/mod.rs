@@ -508,6 +508,16 @@ pub fn clear_waiting(conn: &Connection, chat_id: &str) -> Result<()> {
     Ok(())
 }
 
+/// A question cleared by hand waits again, since when it did before (v1.9.2).
+/// One asked meanwhile keeps its own moment.
+pub fn wait_again(conn: &Connection, chat_id: &str, since: &str) -> Result<()> {
+    conn.execute(
+        "UPDATE chat SET waiting_since = ?2 WHERE id = ?1 AND waiting_since IS NULL",
+        params![chat_id, since],
+    )?;
+    Ok(())
+}
+
 /// Chats of a profile with an unanswered question, oldest first.
 ///
 /// Oldest first because that is the order they should be dealt with: the

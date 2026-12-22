@@ -39,7 +39,11 @@ export const addSpaceType = (document: ProfileDocument) =>
   invoke<SpaceType>('add_space_type', { document })
 export const renameSpaceType = (id: string, name: string) =>
   invoke<SpaceType>('rename_space_type', { id, name })
-export const deleteSpaceType = (id: string) => invoke<void>('delete_space_type', { id })
+/** Let a type go; answers what it held, for `restoreSpaceType`. */
+export const deleteSpaceType = (id: string) => invoke<ProfileDocument>('delete_space_type', { id })
+/** Put it back where it stood in the list. */
+export const restoreSpaceType = (document: ProfileDocument, createdAt: string) =>
+  invoke<SpaceType>('restore_space_type', { document, createdAt })
 /** A type's document as the text of its file. */
 export const spaceTypeDocument = (id: string) => invoke<string>('space_type_document', { id })
 /** The open space's profile as the text of a file. */

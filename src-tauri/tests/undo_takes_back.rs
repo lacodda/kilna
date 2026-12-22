@@ -453,14 +453,24 @@ fn undo_walks_back_one_gesture_at_a_time() {
     );
 }
 
+/// A recount recorded before it kept what it replaced (v1.9.2): nothing to put
+/// back, so the walk stops there still.
+fn an_older_recount(conn: &Connection) {
+    let profile_id = profile::active(conn).unwrap().unwrap().id;
+    let key = profile::key_for_id(conn, &profile_id).unwrap().unwrap();
+    let logged = operation::Intent::new("status.resync")
+        .in_profile(&profile_id)
+        .param("profile", key)
+        .param("at", kilna_lib::time::now());
+    operation::record(conn, logged).unwrap();
+}
+
 /// A change that cannot be taken back stops the walk and is named: what came
 /// before it has it standing on top.
 #[test]
 fn the_walk_stops_at_what_cannot_be_taken_back_and_names_it() {
     let (conn, _profile_id, _work_id) = workspace();
-    actions::work::resync_statuses(&conn).unwrap();
-    let logged = operation::latest(&conn, 1).unwrap().remove(0);
-    assert_eq!(logged.kind, "status.resync");
+    an_older_recount(&conn);
 
     let offer = undo::offer(&conn).unwrap();
     assert!(offer.undoable.is_none());
@@ -842,28 +852,17 @@ fn several_restored_go_back_to_the_trash_together() {
     assert_eq!(back.len(), 2, "each under an entry of its own");
 }
 
-/// An operation kind that is not reversible is not offered.
-///
-/// The list in `undo::reversible` is the promise; this checks the promise is
-/// kept rather than being a comment. `status.resync` is the case: it recomputes
-/// many works from the facts, and putting them all back where they were is not
-/// something one stored `before` can describe.
+/// An operation that does not carry what its undo puts back is not offered,
+/// whatever its kind: a log older than the undo of that kind holds such lines.
 #[test]
-fn an_irreversible_operation_is_not_offered() {
-    let (conn, profile_id, _work_id) = workspace();
-
-    let key = profile::key_for_id(&conn, &profile_id).unwrap().unwrap();
-    let logged = operation::Intent::new("status.resync")
-        .in_profile(&profile_id)
-        .param("profile", key)
-        .param("at", kilna_lib::time::now());
-    operation::record(&conn, logged).unwrap();
+fn an_operation_without_its_before_is_not_offered() {
+    let (conn, _profile_id, _work_id) = workspace();
+    an_older_recount(&conn);
 
     assert!(
         undo::last(&conn).unwrap().is_none(),
-        "a resync is being offered as undoable, and nothing knows how to take it back"
+        "a recount is being offered as undoable, and nothing says what it replaced"
     );
-    assert!(!undo::reversible("status.resync"));
 }
 
 /// Every kind of operation is either undoable or has a reason why not.
@@ -877,51 +876,9 @@ fn an_irreversible_operation_is_not_offered() {
 fn every_operation_is_undoable_or_says_why_not() {
     // The reason is not read by the code — it is read by whoever runs into this
     // test after adding a kind, which is exactly when it needs to exist.
-    const NOT_UNDOABLE: [(&str, &str); 10] = [
-        (
-            "style.attachReference",
-            "it carries a file into the workspace, as `asset.attach` does, and \
-             taking it back is detaching the asset, which removes the bytes too",
-        ),
-        (
-            "status.resync",
-            "recomputes many works from the facts at once; the statuses it \
-             replaced are not one `before` a single operation can hold",
-        ),
-        (
-            "focusNote.create",
-            "the board is a scratch surface; its notes are one click to remove",
-        ),
-        ("focusNote.update", "as above"),
-        ("focusNote.delete", "as above"),
-        ("focusNote.reorder", "as above"),
-        (
-            "take.offer",
-            "the takes were made at the plugin's service and may have cost money \
-             there; an undo would lose kilna's record of what was paid for, not \
-             the payment (ADR 0130) - **Let go** drops a take one by one",
-        ),
-        (
-            "take.keep",
-            "keeping may have fetched the take at a price, and it carries files \
-             into the work as `asset.attach` does; a kept take's files are \
-             detached one by one (ADR 0130)",
-        ),
-        (
-            "asset.attach",
-            "the copy it made would have to be unmade, and the row is the only \
-             thing the log holds — taking it back is `detach_asset`, which \
-             removes the bytes as well",
-        ),
-        (
-            "scene.attachFrame",
-            "it carries a file into the workspace, as `asset.attach` does, and \
-             taking it back is `detach_scene_frame`, which puts it in the trash",
-        ),
-    ];
-
-    // Kinds handled by the trash rather than by an operation of their own.
-    const HANDLED_ELSEWHERE: [&str; 2] = ["trash.purge", "trash.empty"];
+    // Impossible to take back, with why. Each stops the walk, so a kind that
+    // nothing earlier stands on belongs in `undo::stepped_over` instead.
+    const NOT_UNDOABLE: [(&str, &str); 0] = [];
 
     // Every operation the backend writes, wherever it is written: the kind a
     // gesture records, and any intent still built by hand. Read from the whole
@@ -952,7 +909,7 @@ fn every_operation_is_undoable_or_says_why_not() {
         .iter()
         .filter(|kind| !undo::reversible(kind))
         .filter(|kind| !NOT_UNDOABLE.iter().any(|(named, _)| named == *kind))
-        .filter(|kind| !HANDLED_ELSEWHERE.contains(&kind.as_str()))
+        .filter(|kind| !undo::stepped_over(kind))
         .collect();
 
     assert!(
@@ -2356,12 +2313,11 @@ fn a_gesture_holding_an_irreversible_operation_is_not_offered() {
                 ..NewWork::default()
             },
         )?;
-        actions::work::resync_statuses(conn)?;
+        an_older_recount(conn);
         Ok(())
     })
     .unwrap();
 
-    assert!(!undo::reversible("status.resync"));
     assert!(
         undo::last(&conn).unwrap().is_none(),
         "half a gesture is being offered: the creation without the resync recorded with it"
@@ -2378,4 +2334,152 @@ fn a_gesture_holding_an_irreversible_operation_is_not_offered() {
     )
     .unwrap();
     assert_eq!(undo::last(&conn).unwrap().map(|offer| offer.also), Some(0));
+}
+
+/// The newest thing on offer, taken back; its action's name.
+fn step(conn: &mut Connection) -> String {
+    let offer = undo::last(conn).unwrap().expect("something to take back");
+    take_back(conn, &offer);
+    offer.action
+}
+
+/// A file attached goes to the trash with its bytes, and what was done before
+/// it is reached by the next press (v1.9.2). Until then the walk stopped here.
+#[test]
+fn an_attached_file_is_taken_back_and_does_not_close_the_rest() {
+    let (mut conn, profile_id, media) = fixtures::workspace_with_media();
+    let work = fixtures::song(&conn, &profile_id, "Harbour lights");
+    actions::work::update(
+        &conn,
+        &work.id,
+        WorkPatch {
+            title: Some("Winter road".into()),
+            ..WorkPatch::default()
+        },
+    )
+    .unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    let source = fixtures::file(outside.path(), "cover.png");
+    let attached = actions::asset::attach(
+        &conn,
+        media.path(),
+        &source.to_string_lossy(),
+        kilna_lib::asset::NewAsset {
+            work_id: Some(work.id.clone()),
+            ..kilna_lib::asset::NewAsset::default()
+        },
+    )
+    .unwrap();
+
+    assert_eq!(step(&mut conn), "undo.asset.attach");
+    assert!(
+        kilna_lib::asset::get(&conn, &attached.id)
+            .unwrap()
+            .is_none()
+    );
+    let trash = kilna_lib::trash::list(&conn, &profile_id).unwrap();
+    assert_eq!(trash.len(), 1);
+    kilna_lib::trash::restore(&conn, &trash[0].id).unwrap();
+    let back = kilna_lib::asset::get(&conn, &attached.id).unwrap().unwrap();
+    assert!(
+        std::path::Path::new(&back.path).is_file(),
+        "its bytes waited in the trash"
+    );
+
+    assert_eq!(step(&mut conn), "undo.work.update");
+    let work = work::get(&conn, &work.id).unwrap().unwrap();
+    assert_eq!(work.title, "Harbour lights");
+}
+
+/// Emptying the trash is not a wall: what was done before it is still there to
+/// take back. A deletion it made final is one, and says its name.
+#[test]
+fn an_emptied_trash_is_stepped_over_and_what_it_took_is_not() {
+    let (mut conn, profile_id, work_id) = workspace();
+    let other = fixtures::song(&conn, &profile_id, "Glass orchard");
+    actions::trash::discard(&conn, kilna_lib::trash::Entity::Work, &other.id).unwrap();
+    edit(
+        &mut conn,
+        &profile_id,
+        &work_id,
+        WorkPatch {
+            title: Some("Winter road".into()),
+            ..WorkPatch::default()
+        },
+    );
+    actions::trash::empty(&conn).unwrap();
+
+    assert_eq!(step(&mut conn), "undo.work.update");
+    let offer = undo::offer(&conn).unwrap();
+    assert!(offer.undoable.is_none());
+    assert_eq!(offer.stopped_by.unwrap().action, "undo.entity.discard");
+}
+
+/// A line of the dashboard is taken back like anything else a person wrote:
+/// made, pinned, moved, rubbed out.
+#[test]
+fn a_line_of_the_dashboard_is_taken_back_step_by_step() {
+    use kilna_lib::focus::{FocusNotePatch, NewFocusNote};
+    let (mut conn, profile_id, _work_id) = workspace();
+    let line = |body: &str| NewFocusNote {
+        body: body.into(),
+        work_id: None,
+        due_on: None,
+    };
+    let first = actions::focus::create_note(&conn, line("ask the label")).unwrap();
+    let second = actions::focus::create_note(&conn, line("send the stems")).unwrap();
+    actions::focus::reorder_notes(&conn, &[second.id.clone(), first.id.clone()]).unwrap();
+    let pinned = FocusNotePatch {
+        pinned: Some(true),
+        ..FocusNotePatch::default()
+    };
+    actions::focus::update_note(&conn, &first.id, pinned).unwrap();
+    actions::focus::delete_note(&conn, &first.id).unwrap();
+    let bodies = |conn: &Connection| -> Vec<(String, bool)> {
+        kilna_lib::focus::notes(conn, &profile_id)
+            .unwrap()
+            .into_iter()
+            .map(|note| (note.body, note.pinned_at.is_some()))
+            .collect()
+    };
+    let said = |body: &str, pinned: bool| (body.to_owned(), pinned);
+    assert_eq!(bodies(&conn), [said("send the stems", false)]);
+
+    assert_eq!(step(&mut conn), "undo.entity.discard");
+    assert_eq!(
+        bodies(&conn),
+        [said("ask the label", true), said("send the stems", false)]
+    );
+    assert_eq!(step(&mut conn), "undo.focusNote.update");
+    assert_eq!(
+        bodies(&conn),
+        [said("send the stems", false), said("ask the label", false)]
+    );
+    assert_eq!(step(&mut conn), "undo.focusNote.reorder");
+    assert_eq!(
+        bodies(&conn),
+        [said("ask the label", false), said("send the stems", false)]
+    );
+    assert_eq!(step(&mut conn), "undo.focusNote.create");
+    assert_eq!(bodies(&conn), [said("ask the label", false)]);
+}
+
+/// Statuses recounted across the catalogue go back to what they were, and the
+/// undo does not recount them on its way out.
+#[test]
+fn recounted_statuses_go_back_to_what_they_were() {
+    let (mut conn, _profile_id, work_id) = workspace();
+    conn.execute(
+        "UPDATE work SET status = 'released' WHERE id = ?1",
+        [&work_id],
+    )
+    .unwrap();
+    let changes = actions::work::resync_statuses(&conn).unwrap();
+    assert_eq!(changes.len(), 1, "the status drifted from the facts");
+
+    assert_eq!(step(&mut conn), "undo.status.resync");
+    assert_eq!(
+        work::get(&conn, &work_id).unwrap().unwrap().status,
+        "released"
+    );
 }

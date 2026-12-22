@@ -16,7 +16,7 @@ use super::active;
 use super::plugins::{Ready, count_quota, followed_raw, ready};
 use super::publish::{through, writable};
 use crate::error::{Error, Result};
-use crate::playlist::channel::{self, ChannelApart, Desired, Reading, Space};
+use crate::playlist::channel::{self, ChannelApart, Desired as PlaylistDesired, Reading, Space};
 // Named as it crosses to the window, where `Settled` alone says nothing.
 use crate::playlist::channel::Settled as PlaylistSettled;
 use crate::plugin::publish::{self, Folders, Left};
@@ -44,6 +44,9 @@ pub struct ChannelRun {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub quota: Option<PluginQuota>,
+    /// How the playlists it changed stood there before, to be put back
+    /// (v1.9.2). One it made is not among them: kilna deletes nothing there.
+    pub before: Vec<PlaylistDesired>,
 }
 
 impl ChannelRun {
@@ -54,6 +57,7 @@ impl ChannelRun {
             stop: outcome.stop,
             message: outcome.message,
             quota: outcome.quota,
+            before: Vec::new(),
         }
     }
 }
@@ -132,16 +136,57 @@ pub fn set_channel_playlists(
         &run,
         language.as_deref(),
     )?;
-    let wanted: Vec<Desired> = {
+    let (wanted, before) = {
         let conn = state.conn();
         let profile_id = active(&conn)?;
         let reading = read_before(&conn, &profile_id, &executable)?;
         let space = Space::read(&conn, &profile_id, &executable)?;
-        asked
+        let wanted: Vec<PlaylistDesired> = asked
             .iter()
             .filter_map(|one| channel::desired(&space, &reading, one))
-            .collect()
+            .collect();
+        let before = channel::stood(&space, &reading, &wanted);
+        (wanted, before)
     };
+    bring(&state, &executable, &errand, &wanted, before)
+}
+
+/// Put playlists back on the channel as they stood before kilna changed them
+/// there (v1.9.2): `before` is what that change answered.
+#[tauri::command(async)]
+#[allow(clippy::needless_pass_by_value)]
+pub fn restore_channel_playlists(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    executable: String,
+    before: Vec<PlaylistDesired>,
+    today: String,
+    run: String,
+    language: Option<String>,
+) -> Result<ChannelRun> {
+    let errand = Errand::begin(
+        &app,
+        &state,
+        publish::SET_PLAYLISTS,
+        &executable,
+        &today,
+        &run,
+        language.as_deref(),
+    )?;
+    // Only what is there still: without its page the plugin would make it.
+    let wanted: Vec<PlaylistDesired> = before.into_iter().filter(|one| one.url.is_some()).collect();
+    bring(&state, &executable, &errand, &wanted, Vec::new())
+}
+
+/// Have the plugin bring the channel's playlists to `wanted`, and keep how
+/// they stand after. `before` is answered for the ones it did.
+fn bring(
+    state: &AppState,
+    executable: &str,
+    errand: &Errand<'_>,
+    wanted: &[PlaylistDesired],
+    before: Vec<PlaylistDesired>,
+) -> Result<ChannelRun> {
     if wanted.is_empty() {
         return Ok(ChannelRun::of(0, Outcome::default()));
     }
@@ -149,10 +194,20 @@ pub fn set_channel_playlists(
     let outcome = errand.ask(subject)?;
     let conn = state.conn();
     let profile_id = active(&conn)?;
-    channel::learn(&conn, &profile_id, &executable, &outcome.playlists, None)?;
-    let reading = read_before(&conn, &profile_id, &executable)?;
+    channel::learn(&conn, &profile_id, executable, &outcome.playlists, None)?;
+    let reading = read_before(&conn, &profile_id, executable)?;
     keep_pages(&conn, &profile_id, &reading)?;
-    Ok(ChannelRun::of(outcome.playlists.len(), outcome))
+    let before = before
+        .into_iter()
+        .filter(|one| {
+            let url = one.url.as_ref();
+            outcome.playlists.iter().any(|done| Some(&done.url) == url)
+        })
+        .collect();
+    Ok(ChannelRun {
+        before,
+        ..ChannelRun::of(outcome.playlists.len(), outcome)
+    })
 }
 
 /// Write what stands on the channel here, as far as `asked` goes, as one

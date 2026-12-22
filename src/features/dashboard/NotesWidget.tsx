@@ -76,7 +76,7 @@ function NoteList({ notes, onSelect }: { notes: readonly FocusNote[] } & Props) 
 
   const rub = useAppMutation({
     mutationFn: deleteFocusNote,
-    refresh: [keys.focusNotes],
+    refresh: [keys.focusNotes, keys.deletions],
   })
 
   const move = useAppMutation({

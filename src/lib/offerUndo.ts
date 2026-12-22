@@ -72,3 +72,18 @@ export async function takeBack(client: QueryClient, offer: Undoable): Promise<vo
     say.failedTo(i18n.t('undo.failed'), cause)
   }
 }
+
+/**
+ * Offer back what the log does not keep (v1.9.2): a proposal turned down, a
+ * source of packs, a type of space. They are this machine's or a chat's, so
+ * Ctrl+Z never reaches them, and the button is their only way back.
+ */
+export function offerOwn(client: QueryClient, message: string, restore: () => Promise<unknown>) {
+  speakingForItself()
+  say.undoable(message, i18n.t('toast.undo'), () => {
+    restore()
+      .then(() => client.invalidateQueries())
+      .then(() => say.ok(i18n.t('undo.back')))
+      .catch((cause: unknown) => say.failedTo(i18n.t('undo.failed'), cause))
+  })
+}

@@ -116,7 +116,7 @@ pub fn paste_reference(
     gesture(conn, "style.attachReference", |act| {
         act.param("styleBrickId", id);
         act.param("source", format!("<pasted: {name}>"));
-        asset::attach_bytes(
+        let attached = asset::attach_bytes(
             act,
             act.profile_id(),
             media,
@@ -126,6 +126,8 @@ pub fn paste_reference(
                 style_brick_id: Some(id.to_owned()),
                 ..asset::NewAsset::default()
             },
-        )
+        )?;
+        act.param("assetId", attached.id.clone());
+        Ok(attached)
     })
 }

@@ -132,7 +132,7 @@ fn the_scan_finds_every_registered_command() {
 /// the same name does not count. Listed rather than inferred because "writes"
 /// is not visible in a name: `score::catalogue` reads, `work::pin_tier_at`
 /// writes.
-const WRITERS: [&str; 78] = [
+const WRITERS: [&str; 81] = [
     "::create(",
     // A work's folder on disk, made when it is first needed (FR-04).
     "::ensure(",
@@ -214,6 +214,9 @@ const WRITERS: [&str; 78] = [
     // A chat's own rows: written, but by design not into the log.
     "::rename(",
     "::clear_waiting(",
+    "::wait_again(",
+    "::take_up_again(",
+    "::add_at(",
     // What a plugin heard in a file: a record of the file, not the workspace.
     "::keep_heard(",
     // What a plugin read of the channel's playlists: the platform's record.
@@ -252,7 +255,7 @@ fn through_an_action(path: &str) -> bool {
 /// Each entry is a promise that replaying the log without its write still
 /// produces the right database, and says why. Anything not on this list that
 /// writes has to hand the write to an action.
-const WRITES_PAST_THE_ACTIONS: [(&str, &str); 27] = [
+const WRITES_PAST_THE_ACTIONS: [(&str, &str); 29] = [
     (
         "create_space",
         "a space is a folder of its own with a database of its own (ADR 0077): making one \
@@ -275,6 +278,7 @@ const WRITES_PAST_THE_ACTIONS: [(&str, &str); 27] = [
          for it",
     ),
     ("delete_space_type", "as above"),
+    ("restore_space_type", "as above"),
     (
         "open_target",
         "as above: a space double-clicked is written into this machine's registry, and taken \
@@ -288,6 +292,11 @@ const WRITES_PAST_THE_ACTIONS: [(&str, &str); 27] = [
     ("rename_chat", "as above"),
     ("delete_chat", "as above"),
     ("clear_waiting", "as above"),
+    ("restore_waiting", "as above"),
+    (
+        "restore_proposal",
+        "takes that mark off one chat message; a chat is this device's conversation",
+    ),
     (
         "dismiss_proposal",
         "marks one chat message as turned down and writes nothing else; a chat is this \
@@ -336,10 +345,6 @@ const WRITES_PAST_THE_ACTIONS: [(&str, &str); 27] = [
         "what a plugin read of the channel's playlists is the platform's record, replaced whole \
          by the next reading (ADR 0148); a page found for a playlist goes through \
          `actions::playlist::keep_pages`",
-    ),
-    (
-        "set_channel_playlists",
-        "as above: how the playlists stand on the channel after the plugin changed them there",
     ),
     (
         "restore_original",

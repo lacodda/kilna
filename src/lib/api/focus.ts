@@ -18,4 +18,4 @@ export const createFocusNote = (note: NewFocusNote) =>
 export const updateFocusNote = (id: string, patch: FocusNotePatch) =>
   invoke<FocusNote>('update_focus_note', { id, patch })
 export const reorderFocusNotes = (order: string[]) => invoke<void>('reorder_focus_notes', { order })
-export const deleteFocusNote = (id: string) => invoke<void>('delete_focus_note', { id })
+export const deleteFocusNote = (id: string) => invoke<string>('delete_focus_note', { id })

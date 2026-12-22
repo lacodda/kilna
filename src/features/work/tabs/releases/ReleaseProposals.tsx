@@ -1,19 +1,18 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { dismissProposal } from '@/lib/api/assistant'
 import type { ReleaseProposal, ScheduledRelease } from '@/lib/api/types'
 import { formatStamp } from '@/lib/format'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
-import { useAppMutation } from '@/lib/query/useAppMutation'
 import { SLOT, slotChange } from '@/lib/releaseSlot'
 import { useApplyProposal } from '@/lib/useApplyProposal'
 import { useAssistant } from '@/lib/useAssistant'
 import { say as sayLabel } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { useDismissProposal } from '@/features/assistant/useDismissProposal'
 
 interface Props {
   release: ScheduledRelease
@@ -77,11 +76,7 @@ function ProposalPanel({
     refresh: moved,
   })
 
-  const dismiss = useAppMutation({
-    mutationFn: () => dismissProposal(proposal.message_id),
-    failure: 'assistant.dismissFailed',
-    refresh: [...moved, keys.transcripts],
-  })
+  const dismiss = useDismissProposal([...moved, keys.transcripts])
 
   const busy = take.isPending || dismiss.isPending
   const toggle = (key: string, on: boolean) =>
@@ -153,7 +148,12 @@ function ProposalPanel({
         >
           {t('releases.proposals.takeChosen')}
         </Button>
-        <Button size="sm" variant="ghost" disabled={busy} onClick={() => dismiss.mutate()}>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={busy}
+          onClick={() => dismiss.mutate(proposal.message_id)}
+        >
           {t('releases.proposals.dismiss')}
         </Button>
       </div>

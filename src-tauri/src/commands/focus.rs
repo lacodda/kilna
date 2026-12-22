@@ -50,7 +50,7 @@ pub fn reorder_focus_notes(state: State<'_, AppState>, order: Vec<String>) -> Re
 }
 
 #[tauri::command]
-pub fn delete_focus_note(state: State<'_, AppState>, id: String) -> Result<()> {
+pub fn delete_focus_note(state: State<'_, AppState>, id: String) -> Result<String> {
     actions::focus::delete_note(&state.conn(), &id)
 }
 

@@ -537,18 +537,22 @@ pub struct Settled {
 
 /// How one playlist is to stand on the platform, for the plugin to bring it
 /// there.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(rename = "PlaylistDesired")]
 pub struct Desired {
     pub playlist: String,
     pub title: String,
     /// Its page; none makes it.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
     pub url: Option<String>,
     /// The text under it; none leaves its words as they are.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
     pub description: Option<String>,
     /// The releases it is to hold, in their order; none leaves them.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
     pub items: Option<Vec<String>>,
     pub order: bool,
 }
@@ -596,6 +600,35 @@ pub fn desired(space: &Space, reading: &Reading, asked: &Settled) -> Option<Desi
         woven(items, inside.iter().copied())
     });
     Some(wanted)
+}
+
+/// How the playlists `wanted` changes stood in `reading`, each as it is to
+/// stand to be put back (v1.9.2): only what the change touches, so what was
+/// done there meanwhile to the rest stays. One the channel had not is not
+/// among them - kilna deletes nothing there.
+pub fn stood(space: &Space, reading: &Reading, wanted: &[Desired]) -> Vec<Desired> {
+    wanted
+        .iter()
+        .filter_map(|one| {
+            let there = reading
+                .playlists
+                .iter()
+                .find(|there| Some(&there.url) == one.url.as_ref())?;
+            Some(Desired {
+                playlist: one.playlist.clone(),
+                title: there.title.clone(),
+                url: one.url.clone(),
+                description: one.description.as_ref().map(|_| there.description.clone()),
+                items: one.items.as_ref().map(|_| {
+                    releases_in(space, there)
+                        .into_iter()
+                        .map(str::to_owned)
+                        .collect()
+                }),
+                order: one.order,
+            })
+        })
+        .collect()
 }
 
 /// `first` in its order, with what only `also` holds set in, each after the

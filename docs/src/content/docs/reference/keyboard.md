@@ -79,12 +79,20 @@ thirty of them, a plan booked, a week's dates kept, a stack of works thrown
 away. Moving a release on the calendar is a step like any other: it goes back
 to the day it held.
 
-A few changes cannot be taken back - statuses recomputed across the catalogue,
-a file carried into the space, the trash emptied. Undo stops there and names
-the change, rather than stepping over it: what came before has that change
-standing on top of it. Deleting is safe regardless of any of this:
-it goes to the [trash](/kilna/guides/the-trash/), which is a drawer, not a
-shredder.
+A file carried into the space goes to the trash with its bytes, statuses
+recomputed across the catalogue go back to what they were, and a line on the
+dashboard is taken back like a note (v1.9.2). What nobody can take back is
+stepped over: takes a plugin offered, the trash emptied. Only a deletion that
+was then purged stops the walk, and undo names it. Deleting is safe regardless
+of any of this: it goes to the [trash](/kilna/guides/the-trash/), which is a
+drawer, not a shredder.
+
+A proposal turned down, a chat's question cleared, a source of style packs
+removed and a type of space let go are not on this line - they belong to a chat
+or to this machine. Each offers **Undo** on its own line when it happens.
+
+What cannot come back at all asks first and says so: deleting for good,
+emptying the trash, deleting a chat, posting an answer on a platform.
 
 You will usually not need the key. Whatever you change puts a line at the
 corner of the screen naming it, with **Undo** beside it — the same bargain

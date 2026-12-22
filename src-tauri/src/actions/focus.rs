@@ -35,7 +35,15 @@ pub fn update_note(conn: &Connection, id: &str, patch: FocusNotePatch) -> Result
         let before = focus::get_note(act, id)?;
         act.param("id", id);
         act.json("patch", &patch)?;
-        act.before(before.as_ref(), &patch)?;
+        let mut held = crate::reversal::before_of(before.as_ref(), &patch)?;
+        // The row says when it was pinned, the patch whether.
+        if patch.pinned.is_some()
+            && let Some(held) = held.as_object_mut()
+        {
+            let pinned = before.as_ref().is_some_and(|note| note.pinned_at.is_some());
+            held.insert("pinned".into(), pinned.into());
+        }
+        act.param("before", held);
         act.stamped();
         focus::update_note_at(act, id, patch, act.at())
     })
@@ -44,19 +52,15 @@ pub fn update_note(conn: &Connection, id: &str, patch: FocusNotePatch) -> Result
 pub fn reorder_notes(conn: &Connection, order: &[String]) -> Result<()> {
     gesture(conn, "focusNote.reorder", |act| {
         act.json("order", &order)?;
+        let before: Vec<String> = focus::notes_in_order(act, act.profile_id())?;
+        act.json("before", &before)?;
         focus::reorder_notes(act, act.profile_id(), order)
     })
 }
 
-/// Rub a board note out.
-///
-/// It does not go through the trash the way a work or an idea does: those are
-/// content, and losing one by mistake costs the person something. A board note
-/// is a line on a surface — restoring it would be a drawer of crossed-out
-/// reminders nobody opens.
-pub fn delete_note(conn: &Connection, id: &str) -> Result<()> {
-    gesture(conn, "focusNote.delete", |act| {
-        act.param("id", id);
-        focus::delete_note(act, id)
-    })
+/// Rub a line off the board: into the trash, as anything else a person wrote
+/// (v1.9.2). Until then it went for good, and with it the undo of everything
+/// done before.
+pub fn delete_note(conn: &Connection, id: &str) -> Result<String> {
+    super::trash::discard(conn, crate::trash::Entity::FocusNote, id)
 }

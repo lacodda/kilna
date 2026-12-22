@@ -365,7 +365,14 @@ fn every_kind_undo_can_meet_has_a_sentence() {
         .flat_map(gestures)
         .filter_map(|(_, kind)| kind)
         .collect();
-    let met: BTreeSet<String> = reversible.union(&recorded).cloned().collect();
+    // Written by builds before this one and by none since: the walk through an
+    // older log still meets them, and has to name what it stops at.
+    let retired = ["focusNote.delete".to_owned()];
+    let met: BTreeSet<String> = reversible
+        .union(&recorded)
+        .chain(&retired)
+        .cloned()
+        .collect();
     let missing: Vec<&String> = met.difference(&translated).collect();
     assert!(
         missing.is_empty(),

@@ -326,6 +326,15 @@ pub fn update_note_at(
     get_note(conn, id)?.ok_or_else(|| unknown_note(id))
 }
 
+/// The notes' ids in the order they were arranged, pinned or not: what an
+/// undone arrangement goes back to.
+pub fn notes_in_order(conn: &Connection, profile_id: &str) -> Result<Vec<String>> {
+    let mut statement =
+        conn.prepare("SELECT id FROM focus_note WHERE profile_id = ?1 ORDER BY position, rowid")?;
+    let rows = statement.query_map(params![profile_id], |row| row.get(0))?;
+    Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+}
+
 /// Put the board's notes in the order given.
 ///
 /// The caller sends the whole arrangement it is showing rather than a pair of

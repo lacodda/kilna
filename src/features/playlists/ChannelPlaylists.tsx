@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDownToLine, ArrowUpFromLine, ExternalLink, RefreshCw } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpFromLine, ExternalLink, RefreshCw, Undo2 } from 'lucide-react'
 import type { ChannelApart, PlaylistApart, PlaylistItem, PlaylistSettled } from '@/lib/api/types'
 import { CLOSED_LOOK } from '@/lib/availability'
 import {
@@ -53,9 +53,12 @@ export function ChannelPlaylists({ publisher }: { publisher: Publisher }) {
   const { service, executable } = publisher
   const channels = useQuery(queries.channelPlaylists())
   const channel = channels.data?.find((one) => one.plugin === executable)
-  const { running, stop, busy, failure, done, changed, read, push, take } = useChannel(publisher)
+  const { running, stop, busy, failure, done, changed, before, read, push, restore, take } =
+    useChannel(publisher)
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set())
-  const [sure, setSure] = useState(false)
+  // What is asked about before it goes: all of them, or one the channel has
+  // not - made there, it is deleted only there.
+  const [sure, setSure] = useState<Asked[] | null>(null)
 
   const apart = channel?.apart ?? []
   const settled = (one: PlaylistApart) =>
@@ -73,7 +76,9 @@ export function ChannelPlaylists({ publisher }: { publisher: Publisher }) {
       .filter(({ one, asked }) => goesWithAll(one, way) && settlesAny(asked))
   const allPush = everything('push')
   const allTake = everything('take')
-  const cost = allPush.reduce(
+  const asking = sure ?? []
+  const makes = asking.some(({ one }) => one.page === undefined)
+  const cost = asking.reduce(
     (sum, { one, asked }) => sum + costOf(one, asked, channel?.prices ?? {}),
     0,
   )
@@ -115,7 +120,7 @@ export function ChannelPlaylists({ publisher }: { publisher: Publisher }) {
               </Button>
             )}
             {allPush.length > 0 && (
-              <Button variant="primary" disabled={busy} onClick={() => setSure(true)}>
+              <Button variant="primary" disabled={busy} onClick={() => setSure(allPush)}>
                 <ArrowUpFromLine aria-hidden />
                 {t('playlists.channel.pushAll', { count: allPush.length, service })}
               </Button>
@@ -146,6 +151,17 @@ export function ChannelPlaylists({ publisher }: { publisher: Publisher }) {
               changed ? t('playlists.channel.notDone', { count: done.left.length }) : undefined
             }
           />
+        </div>
+      )}
+      {before.length > 0 && !busy && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-soft px-3 py-2">
+          <span className="min-w-0 flex-1 text-dim">
+            {t('playlists.channel.before', { count: before.length, service })}
+          </span>
+          <Button size="sm" onClick={restore}>
+            <Undo2 aria-hidden />
+            {t('undo.putBack')}
+          </Button>
         </div>
       )}
       <Loaded
@@ -188,7 +204,7 @@ export function ChannelPlaylists({ publisher }: { publisher: Publisher }) {
                 asked={settled(one)}
                 busy={busy}
                 onTick={(part, on) => toggle(one, part, on)}
-                onPush={push}
+                onPush={(all) => (one.page === undefined ? setSure(all) : push(all))}
                 onTake={take}
               />
             ))}
@@ -196,20 +212,21 @@ export function ChannelPlaylists({ publisher }: { publisher: Publisher }) {
         )}
       </Loaded>
       <ConfirmAction
-        open={sure}
-        onOpenChange={setSure}
-        title={t('playlists.channel.sure', { count: allPush.length, service })}
+        open={sure !== null}
+        onOpenChange={() => setSure(null)}
+        title={t('playlists.channel.sure', { count: asking.length, service })}
         description={[
-          sayTotals(allPush, t),
+          sayTotals(asking, t),
           pricing.sentence(cost),
           t('playlists.channel.sureBody', { service }),
+          makes ? t('playlists.channel.sureMakes', { service }) : '',
         ]
           .filter((part) => part !== '')
           .join(' ')}
         actionLabel={t('playlists.channel.sureGo', { service })}
         onConfirm={() => {
-          setSure(false)
-          push(allPush)
+          setSure(null)
+          push(asking)
         }}
       />
     </Pane>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye } from 'lucide-react'
 import { changeAvailability, checkAvailability } from '@/lib/api/publish'
 import { setAvailability } from '@/lib/api/releases'
@@ -8,6 +8,7 @@ import type { AvailabilityRead, ReleaseAvailability, ScheduledRelease } from '@/
 import { CLOSED, CLOSED_LOOK, closingOf, sayClosing, type Standing } from '@/lib/availability'
 import { humanError } from '@/lib/errors'
 import { today } from '@/lib/month'
+import { speakingForItself } from '@/lib/offerUndo'
 import { publisherOf, publishersOf } from '@/lib/publishers'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -33,6 +34,13 @@ interface Props {
   onClose: () => void
 }
 
+/** What saving came to: what the plugin answered, when it was asked, and how
+ *  the release stood before. */
+interface Landed {
+  read: AvailabilityRead | null
+  was: ReleaseAvailability | null
+}
+
 /** What the form holds, as a release stands. */
 const draftOf = (held: ReleaseAvailability | null) => ({
   standing: (held?.state ?? 'open') as Standing,
@@ -52,6 +60,7 @@ const draftOf = (held: ReleaseAvailability | null) => ({
  */
 export function AvailabilityDialog({ release, onClose }: Props) {
   const { t } = useTranslation()
+  const client = useQueryClient()
   const { config } = useProfile()
   const plugins = useQuery(queries.plugins())
   const { running, follow, stop } = usePluginRun()
@@ -97,12 +106,42 @@ export function AvailabilityDialog({ release, onClose }: Props) {
     keys.pluginQuotas,
   ] as const
 
+  // What the plugin changed there is put back there: the platform keeps no
+  // undo, so kilna offers how it stood (v1.9.2). The dialog is gone by then.
+  const putBack = async (through: string, was: ReleaseAvailability | null) => {
+    const line = say.pending(t('availability.puttingBack', { service }))
+    try {
+      const closed = was === null || was.state === 'deleted' ? null : was.state
+      const read = await changeAvailability(
+        through,
+        release.id,
+        closed,
+        was?.reason ?? null,
+        crypto.randomUUID(),
+      )
+      if (read.read === 0) throw new Error(read.left[0]?.why ?? t('availability.notPutBack'))
+      // Since the day it stood so, not since today.
+      await setAvailability(release.id, was)
+      say.settle(line, { type: 'success', title: t('availability.isBack', { service }) })
+    } catch (cause: unknown) {
+      say.settle(line, {
+        type: 'error',
+        title: t('availability.notPutBack'),
+        description: humanError(cause),
+      })
+    }
+    await client.invalidateQueries()
+  }
+
   const save = useAppMutation({
-    mutationFn: async (): Promise<AvailabilityRead | null> => {
+    mutationFn: async (): Promise<Landed> => {
+      // How it stood is taken with the press: by the time the change lands,
+      // the screen may have been told of it already.
+      const was = held
       setFailure(null)
       setChecked(null)
       if (asks && publisher !== undefined) {
-        return follow((run) =>
+        const read = await follow((run) =>
           changeAvailability(
             publisher.executable,
             release.id,
@@ -111,6 +150,7 @@ export function AvailabilityDialog({ release, onClose }: Props) {
             run,
           ),
         )
+        return { read, was }
       }
       const closing: ReleaseAvailability | null =
         standing === 'open'
@@ -121,17 +161,24 @@ export function AvailabilityDialog({ release, onClose }: Props) {
               ...(reason === '' ? {} : { reason }),
             }
       await setAvailability(release.id, closing)
-      return null
+      return { read: null, was }
     },
     refresh: refreshed,
-    onSuccess: (read) => {
+    onSuccess: ({ read, was }) => {
       // Asked, and the plugin had nothing to say of it: the dialog stays to
       // show why.
       if (read !== null && read.read === 0) {
         setChecked(read)
         return
       }
-      say.ok(t('availability.saved'))
+      if (read !== null && publisher !== undefined) {
+        speakingForItself()
+        say.undoable(t('availability.changedThere', { service }), t('undo.putBack'), () => {
+          void putBack(publisher.executable, was)
+        })
+      } else {
+        say.ok(t('availability.saved'))
+      }
       onClose()
     },
     onError: setFailure,

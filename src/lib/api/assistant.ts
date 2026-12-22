@@ -74,6 +74,9 @@ export const pendingProposals = () => invoke<PendingProposal[]>('pending_proposa
 /** Turn a proposal down: it stops waiting, and nothing is written. */
 export const dismissProposal = (messageId: string) =>
   invoke<void>('dismiss_proposal', { messageId })
+/** Take turning a proposal down back: it waits as it did (v1.9.2). */
+export const restoreProposal = (messageId: string) =>
+  invoke<void>('restore_proposal', { messageId })
 /** Apply every proposal in a chat nobody has applied yet, oldest first. */
 export const applyPendingProposals = (chatId: string) =>
   invoke<Applied[]>('apply_pending_proposals', { chatId })
@@ -112,5 +115,8 @@ export const setWeeklyBudget = (budget: number | null) =>
 export const clearTaskQueue = () => invoke<number>('clear_task_queue')
 export const waitingChats = () => invoke<ChatSummary[]>('waiting_chats')
 export const clearWaiting = (chatId: string) => invoke<void>('clear_waiting', { chatId })
+/** Take that back: the question waits again, since when it did. */
+export const restoreWaiting = (chatId: string, since: string) =>
+  invoke<void>('restore_waiting', { chatId, since })
 export const renderPrompt = (workId: string, template: string) =>
   invoke<string>('render_prompt', { workId, template, today: today() })

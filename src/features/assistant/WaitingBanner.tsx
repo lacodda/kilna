@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { MessageCircleQuestion, X } from 'lucide-react'
-import { clearWaiting } from '@/lib/api/assistant'
+import { clearWaiting, restoreWaiting } from '@/lib/api/assistant'
 import type { ChatSummary } from '@/lib/api/types'
+import { offerOwn } from '@/lib/offerUndo'
 import { useChatLabel } from '@/lib/useChatLabel'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -23,6 +24,7 @@ import { Button } from '@/components/ui/button'
  */
 export function WaitingBanner() {
   const { t } = useTranslation()
+  const client = useQueryClient()
   const chatName = useChatLabel()
   const assistant = useAssistant()
 
@@ -31,8 +33,15 @@ export function WaitingBanner() {
   const waiting = useQuery({ ...queries.waitingChats(), staleTime: 0 })
 
   const dismiss = useAppMutation({
-    mutationFn: (chatId: string) => clearWaiting(chatId),
+    mutationFn: (chat: ChatSummary) => clearWaiting(chat.id),
     refresh: [keys.waitingChats, keys.allChats],
+    onSuccess: (_, chat) => {
+      const since = chat.waiting_since
+      if (since === undefined) return
+      offerOwn(client, t('assistant.waitingCleared', { chat: chatName(chat) }), () =>
+        restoreWaiting(chat.id, since),
+      )
+    },
   })
 
   const chats = waiting.data ?? []
@@ -82,7 +91,7 @@ export function WaitingBanner() {
         aria-label={t('assistant.waitingDismiss')}
         disabled={dismiss.isPending}
         onClick={() => {
-          dismiss.mutate(first.id)
+          dismiss.mutate(first)
         }}
       >
         <X aria-hidden className="size-4" />

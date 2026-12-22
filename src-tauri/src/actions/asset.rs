@@ -39,6 +39,7 @@ pub fn attach(conn: &Connection, media: &Path, source: &str, new: NewAsset) -> R
         let minted = act.mint();
         let attached =
             asset::attach_minted(act, act.profile_id(), media, Path::new(source), new, minted)?;
+        act.param("assetId", attached.id.clone());
         tell_attached(act, &attached);
         Ok(attached)
     })
@@ -60,6 +61,7 @@ fn attach_linked(
         let minted = act.mint();
         let attached =
             asset::attach_linked_minted(act, act.profile_id(), media, name, twin, new, minted)?;
+        act.param("assetId", attached.id.clone());
         tell_attached(act, &attached);
         Ok(attached)
     })
@@ -305,6 +307,7 @@ pub fn paste(
         act.param("source", format!("<pasted: {name}>"));
         act.json("asset", &new)?;
         let attached = asset::attach_bytes(act, act.profile_id(), media, bytes, name, new)?;
+        act.param("assetId", attached.id.clone());
         tell_attached(act, &attached);
         Ok(attached)
     })

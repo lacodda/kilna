@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Check, ScanText, X } from 'lucide-react'
-import { applyProposal, dismissProposal } from '@/lib/api/assistant'
+import { applyProposal } from '@/lib/api/assistant'
 import type { CommentProposal, PendingCommentProposal } from '@/lib/api/types'
 import { workByTitle } from '@/lib/comments'
 import { queries } from '@/lib/query/queries'
@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
 import { ChannelField } from '@/features/comments/ChannelField'
+import { useDismissProposal } from '@/features/assistant/useDismissProposal'
 
 interface Props {
   pending: PendingCommentProposal & { proposal: CommentProposal }
@@ -76,11 +77,7 @@ export function ProposedComment({ pending, channels, onKept }: Props) {
     },
   })
 
-  const drop = useAppMutation({
-    mutationFn: () => dismissProposal(pending.message_id),
-    failure: 'assistant.dismissFailed',
-    refresh: refresh.keptComment,
-  })
+  const drop = useDismissProposal(refresh.keptComment)
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-accent/40 bg-accent-soft/40 p-2.5">
@@ -127,7 +124,7 @@ export function ProposedComment({ pending, channels, onKept }: Props) {
         </Button>
       </div>
       <div className="flex justify-end gap-1.5">
-        <Button size="sm" disabled={drop.isPending} onClick={() => drop.mutate()}>
+        <Button size="sm" disabled={drop.isPending} onClick={() => drop.mutate(pending.message_id)}>
           <X aria-hidden />
           {t('comments.discard')}
         </Button>

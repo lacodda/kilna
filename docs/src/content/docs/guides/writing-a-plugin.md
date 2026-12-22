@@ -425,9 +425,10 @@ Kept on a work, a take is kept as a run's answer is: its `meta` merged, with
 what the fetch returned over it, its files are moved into the work's folder
 under the work's name, and the first of them becomes the finished one. They may
 lie anywhere: your `data` folder is the place for them. Kept on a trial, its files become the trial's
-takes. Either way the take stays listed as kept. Offering and keeping are not
-undone with Ctrl+Z: what the service spent cannot be taken back. Letting a
-take go is undone.
+takes. Either way the take stays listed as kept. Keeping and letting go are undone
+with Ctrl+Z; offering is not, for what the service spent cannot be taken back.
+A take whose keeping was undone keeps the files `fetch` brought, and is not
+fetched again.
 
 A command on `"trial"` is handed the experiment as a work's command is, and
 beside it:

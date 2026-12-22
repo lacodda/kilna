@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X } from 'lucide-react'
-import { dismissProposal } from '@/lib/api/assistant'
 import type { Applied } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
-import { useAppMutation } from '@/lib/query/useAppMutation'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { AppliedMark } from '@/features/assistant/AppliedMark'
+import { useDismissProposal } from '@/features/assistant/useDismissProposal'
 
 interface Props {
   /** The message carrying the proposal. */
@@ -68,13 +67,9 @@ export function ProposalCard({
 }: Props) {
   const { t } = useTranslation()
 
-  const dismiss = useAppMutation({
-    mutationFn: () => dismissProposal(messageId),
-    failure: 'assistant.dismissFailed',
-    // The mark lives on the message, the count in the bell, and a refused
-    // reply or comment stops waiting on the comments screen as well.
-    refresh: [keys.transcripts, keys.pendingProposals, keys.comments],
-  })
+  // The mark lives on the message, the count in the bell, and a refused reply
+  // or comment stops waiting on the comments screen as well.
+  const dismiss = useDismissProposal([keys.transcripts, keys.pendingProposals, keys.comments])
 
   const answered = applied !== null || dismissed
 
@@ -134,7 +129,7 @@ export function ProposalCard({
               variant="ghost"
               disabled={applying || dismiss.isPending}
               onClick={() => {
-                dismiss.mutate()
+                dismiss.mutate(messageId)
               }}
             >
               {t('assistant.dismiss')}

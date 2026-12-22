@@ -1,11 +1,10 @@
 //! Gestures on the takes a plugin offered (v0.231, ADR 0130): putting them
 //! on the work or trial a run made them for, keeping one, letting one go.
 //!
-//! Offering and keeping are not undone. A take offered cost what it cost at
-//! the service, and one kept brought its files here - a download that took
-//! the service's allowance; Ctrl+Z after either would take back kilna's
-//! record of something it cannot take back. Letting a take go is undone: the
-//! row comes back as it was.
+//! Offering is not undone, and is stepped over (ADR 0175): a take offered cost
+//! what it cost at the service, and nobody did it by hand. Keeping is undone:
+//! the take waits again, with the files it brought, so keeping it once more
+//! spends nothing. Letting a take go is undone: the row comes back as it was.
 
 use std::path::Path;
 
@@ -96,6 +95,9 @@ pub fn keep(
         if found.kept_at.is_some() {
             return Err(Error::refused("take.keptAlready").param("label", found.label));
         }
+        // Where its files are found again, should the keeping be undone: a
+        // trial's stay where they were copied from, a work's have moved.
+        let given = files.clone();
         let (files, finished, outside) = match found.trial_id.as_deref() {
             Some(trial_id) => {
                 let mut attached = Vec::new();
@@ -127,6 +129,15 @@ pub fn keep(
         let take = gesture(conn, "take.keep", |act| {
             act.param("id", id);
             act.stamped();
+            act.json(
+                "files",
+                if found.trial_id.is_some() {
+                    &given
+                } else {
+                    &files
+                },
+            )?;
+            act.json("fetched", fetched)?;
             let kept = take::mark_kept(act, id, act.at())?;
             let title = act.title_of(&kept.work_id);
             act.param("title", title.clone());
@@ -219,7 +230,13 @@ mod tests {
         assert_eq!(made.len(), 2);
         assert_eq!(crate::operation::count(&conn).unwrap(), before + 1);
         assert_eq!(take::for_work(&conn, &work.id).unwrap(), made);
-        assert!(crate::undo::last(&conn).unwrap().is_none());
+        // Nobody did it by hand: Ctrl+Z reaches past it, to the work.
+        let reached = crate::undo::offer(&conn).unwrap();
+        assert!(reached.stopped_by.is_none());
+        assert_ne!(
+            reached.undoable.map(|one| one.action).as_deref(),
+            Some("undo.take.offer")
+        );
         let lines = crate::journal::list(&conn, &profile_id).unwrap();
         assert_eq!(lines[0].action, "take.offered");
         assert_eq!(lines[0].params["count"], 2);
@@ -300,6 +317,20 @@ mod tests {
         assert!(files.iter().all(|file| !Path::new(file).exists()));
         assert_eq!(kept.finished.as_ref(), kept.files.first());
         assert_eq!(kept.outside, None);
+
+        // Taken back, the take waits with the files it brought, and keeping it
+        // again finds them where they lie: nothing is fetched, nothing copied.
+        let brought = kept.files.clone();
+        let offer_back = crate::undo::last(&conn).unwrap().unwrap();
+        crate::undo::undo(&conn, &offer_back.operation_id).unwrap();
+        let waiting = take::get(&conn, &made[0].id).unwrap().unwrap();
+        assert_eq!(waiting.kept_at, None);
+        assert_eq!(waiting.files, brought);
+        assert!(!waiting.needs_fetching());
+        let undone = crate::work::get(&conn, &work.id).unwrap().unwrap();
+        assert_eq!(undone.file, None);
+        let kept = keep(&conn, media.path(), &made[0].id, waiting.files, &Map::new()).unwrap();
+        assert_eq!(kept.files, brought);
 
         // The second take does not write over the first, and is the choice now.
         let files = fetched(&["clip-91bc.mp3"]);

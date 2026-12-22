@@ -188,7 +188,22 @@ describe('who can still see a release', () => {
       reason: null,
     })
     expect(backend.argsOf('update_release')).toEqual([])
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    // By its name: a toast with a button is a dialog too.
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: words.title })).toBeNull())
+
+    // The platform keeps no undo, so kilna offers how it stood there.
+    fireEvent.click(await screen.findByRole('button', { name: en.undo.putBack }))
+    await waitFor(() => expect(backend.argsOf('change_availability')).toHaveLength(2))
+    expect(backend.argsOf('change_availability')[1]).toMatchObject({
+      release: IDS.youtube,
+      closed: null,
+    })
+    await waitFor(() =>
+      expect(backend.argsOf('update_release')).toEqual([
+        { id: IDS.youtube, patch: { availability: null } },
+      ]),
+    )
+    expect(await screen.findByText(words.isBack.replace('{{service}}', 'Demo'))).toBeInTheDocument()
   })
 
   it('only notes it when the platform is left alone', async () => {

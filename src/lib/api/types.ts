@@ -424,6 +424,7 @@ export type { ProposedPlaylist } from './generated/ProposedPlaylist'
 export type { ChannelApart } from './generated/ChannelApart'
 export type { ChannelRun } from './generated/ChannelRun'
 export type { PlaylistApart } from './generated/PlaylistApart'
+export type { PlaylistDesired } from './generated/PlaylistDesired'
 export type { PlaylistSettled } from './generated/PlaylistSettled'
 
 // Links between works.

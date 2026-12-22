@@ -57,8 +57,19 @@ pub fn rename_space_type(
 }
 
 #[tauri::command]
-pub fn delete_space_type(state: State<'_, AppState>, id: String) -> Result<()> {
+pub fn delete_space_type(state: State<'_, AppState>, id: String) -> Result<ProfileDocument> {
     types::delete(&state.app(), &id)
+}
+
+/// Put back a type just let go (v1.9.2), where it stood in the list: with the
+/// document deleting it answered, and the moment it was made.
+#[tauri::command]
+pub fn restore_space_type(
+    state: State<'_, AppState>,
+    document: ProfileDocument,
+    created_at: String,
+) -> Result<SpaceType> {
+    types::add_at(&state.app(), document, &created_at)
 }
 
 /// A type's document as the text of a file, for the window to write where

@@ -388,7 +388,10 @@ pub fn paste_picture(
     gesture(conn, "asset.attach", |act| {
         act.param("source", format!("<pasted: {name}>"));
         act.json("asset", &picture)?;
-        crate::asset::attach_bytes(act, act.profile_id(), media, bytes, name, picture)
+        let attached =
+            crate::asset::attach_bytes(act, act.profile_id(), media, bytes, name, picture)?;
+        act.param("assetId", attached.id.clone());
+        Ok(attached)
     })
 }
 

@@ -54,12 +54,14 @@ pub enum Entity {
     /// picture of a card, a cover, an attachment (v0.114). Its bytes stay on
     /// disk while the entry is in the trash, as a brick's pictures do.
     File,
+    /// A line the person put on the dashboard (v1.9.2).
+    FocusNote,
 }
 
 impl Entity {
     /// Every kind of thing the trash holds. What a gate iterates rather than
     /// a list of its own that someone has to remember to extend.
-    pub const ALL: [Entity; 18] = [
+    pub const ALL: [Entity; 19] = [
         Entity::Work,
         Entity::Version,
         Entity::Score,
@@ -78,6 +80,7 @@ impl Entity {
         Entity::Trial,
         Entity::Card,
         Entity::File,
+        Entity::FocusNote,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -100,6 +103,7 @@ impl Entity {
             Self::Trial => "trial",
             Self::Card => "card",
             Self::File => "file",
+            Self::FocusNote => "focusNote",
         }
     }
 
@@ -125,6 +129,7 @@ impl Entity {
             "trial" => Ok(Self::Trial),
             "card" => Ok(Self::Card),
             "file" => Ok(Self::File),
+            "focusNote" => Ok(Self::FocusNote),
             other => Err(Error::Internal(format!("unknown trash entity `{other}`"))),
         }
     }
@@ -150,6 +155,7 @@ impl Entity {
             Self::Trial => "trial",
             Self::Card => "board_card",
             Self::File => "asset",
+            Self::FocusNote => "focus_note",
         }
     }
 }
@@ -492,6 +498,11 @@ fn cascade(entity: Entity) -> &'static [Capture] {
         // So is an idea on a cover's board.
         Entity::Idea => &[Capture {
             table: "cover_idea",
+            key: "id",
+        }],
+        // And a line of the dashboard.
+        Entity::FocusNote => &[Capture {
+            table: "focus_note",
             key: "id",
         }],
         // And a card on a board of a conception.
@@ -1630,7 +1641,8 @@ fn missing_parent(
         | Entity::Comment
         | Entity::Idea
         | Entity::Trial
-        | Entity::Card => &[("work_id", "work")],
+        | Entity::Card
+        | Entity::FocusNote => &[("work_id", "work")],
         // A stretch of a splice names two works and needs both: without the
         // short it belongs to nothing, and without the video it is seconds of
         // nowhere. Either being gone is the same refusal.
@@ -1798,6 +1810,15 @@ fn describe(
                 describe_row,
             )
             .optional()?,
+        // Named by what it says, placed by the work it was tied to.
+        Entity::FocusNote => conn
+            .query_row(
+                "SELECT substr(f.body, 1, 80), w.title, f.profile_id
+                 FROM focus_note f LEFT JOIN work w ON w.id = f.work_id WHERE f.id = ?1",
+                params![id],
+                describe_row,
+            )
+            .optional()?,
         // Named by its name, as the phrases show it.
         Entity::Shelf => conn
             .query_row(
@@ -1899,6 +1920,7 @@ fn entity_label(entity: Entity) -> &'static str {
         Entity::Trial => "trial",
         Entity::Card => "card",
         Entity::File => "file",
+        Entity::FocusNote => "focus note",
     }
 }
 

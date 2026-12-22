@@ -138,7 +138,20 @@ pub fn resync_statuses(conn: &Connection) -> Result<Vec<work::status::Change>> {
     gesture(conn, "status.resync", |act| {
         act.stamped();
         let config = crate::profile::config_for(act, act.profile_id())?;
+        let mut before = Vec::new();
+        for change in work::status::drift(act, &config, act.profile_id())? {
+            let pinned_at = work::get(act, &change.work_id)?.and_then(|work| work.status_pinned_at);
+            before.push(StatusBefore {
+                id: change.work_id,
+                status: change.from,
+                pinned_at,
+            });
+        }
+        act.json("before", &before)?;
         let changes = work::status::resync_at(act, &config, act.profile_id(), act.at())?;
+        if changes.is_empty() {
+            act.unchanged();
+        }
         if !changes.is_empty() {
             act.journal(Record::new("status.resynced").param("count", count(changes.len())));
         }

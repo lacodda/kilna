@@ -322,6 +322,27 @@ pub fn dismiss(conn: &Connection, message_id: &str) -> Result<()> {
     Ok(())
 }
 
+/// A proposal turned down waits again (v1.9.2). Not an error when it was not
+/// turned down: the way back can be pressed twice.
+pub fn take_up_again(conn: &Connection, message_id: &str) -> Result<()> {
+    let raw: Option<String> = conn
+        .query_row(
+            "SELECT meta FROM chat_message WHERE id = ?1",
+            params![message_id],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let raw = raw.ok_or_else(|| Error::not_found("message", message_id))?;
+    let mut meta: Map<String, Value> = serde_json::from_str(&raw).unwrap_or_default();
+    if meta.remove(DISMISSED).is_some() {
+        conn.execute(
+            "UPDATE chat_message SET meta = ?2 WHERE id = ?1",
+            params![message_id, serde_json::to_string(&meta)?],
+        )?;
+    }
+    Ok(())
+}
+
 /// The message body a package is shown with: everything it would write,
 /// readable before it is written.
 ///

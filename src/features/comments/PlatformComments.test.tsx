@@ -83,6 +83,11 @@ describe('comments read off a platform', () => {
       await screen.findByRole('button', { name: en.comments.platform.openThere }),
     ).toBeInTheDocument()
     fireEvent.click(await screen.findByRole('button', { name: POST }))
+    // Posted, it is out of kilna's hands: asked first, and said.
+    const sure = await screen.findByRole('alertdialog')
+    expect(sure).toHaveTextContent('kilna cannot take it back')
+    expect(backend.argsOf('post_reply')).toEqual([])
+    fireEvent.click(within(sure).getByRole('button', { name: POST }))
 
     await expect.poll(() => backend.argsOf('post_reply').length).toBe(1)
     expect(backend.argsOf('post_reply')[0]).toMatchObject({ id: IDS.comment, language: 'en' })

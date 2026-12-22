@@ -98,9 +98,10 @@ pub fn offer(conn: &Connection) -> Result<UndoOffer> {
     // it that cannot be reversed withdraws the offer, rather than leaving half
     // of what was asked for standing. Nor is it stepped over: what came before
     // it has this standing on top.
-    let stops = gesture
-        .iter()
-        .any(|one| !reversible(&one.kind) || !carries_before(one));
+    let mut stops = false;
+    for one in gesture.iter().filter(|one| !stepped_over(&one.kind)) {
+        stops |= !reversible(&one.kind) || !carries_before(one) || !still_buried(conn, one)?;
+    }
 
     // A gesture that named itself is said by its name: keeping a package is
     // "keeping the assistant's proposal", not the last scene it added.
@@ -168,6 +169,7 @@ fn last_standing(conn: &Connection) -> Result<Vec<Operation>> {
 
     let standing = log.iter().find(|entry| {
         !entry.kind.starts_with(UNDO_PREFIX)
+            && !stepped_over(&entry.kind)
             && !undone.contains(entry.id.as_str())
             && !came_back(entry, &restored)
             && !entry
@@ -377,10 +379,40 @@ pub fn reversible(kind: &str) -> bool {
             | "workPlan.update"
             | "workPlan.delete"
             | "take.dismiss"
+            | "take.keep"
+            | "asset.attach"
+            | "scene.attachFrame"
+            | "style.attachReference"
+            | "status.resync"
+            | "focusNote.create"
+            | "focusNote.update"
+            | "focusNote.reorder"
             | "release.pinRange"
             | "layout.apply"
             | "layout.shift"
     )
+}
+
+/// Whether the walk steps over this kind (ADR 0175): it cannot be taken back,
+/// and nothing done before it stands on it. A plugin's offer is nobody's
+/// gesture and hangs on its work alone; what a purge let go of was in the
+/// trash already. Stopping at them closed the undo of a day's work.
+pub fn stepped_over(kind: &str) -> bool {
+    matches!(kind, "take.offer" | "trash.purge" | "trash.empty")
+}
+
+/// Whether a deletion can still come back: what a purge let go of cannot, and
+/// the walk stops there, by name.
+fn still_buried(conn: &Connection, entry: &Operation) -> Result<bool> {
+    if entry.kind != "entity.discard" {
+        return Ok(true);
+    }
+    for id in buried(entry) {
+        if !crate::trash::entry_exists(conn, id)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// Whether an operation carries what its undo puts back. Letting a status or
@@ -390,6 +422,13 @@ fn carries_before(entry: &Operation) -> bool {
     match entry.kind.as_str() {
         "work.unpinStatus" => entry.params.contains_key("beforeStatus"),
         "work.unpinTier" => entry.params.contains_key("beforeTier"),
+        // The file that arrived, the statuses replaced, the files a take
+        // brought and the order lines stood in, since v1.9.2.
+        "asset.attach" | "scene.attachFrame" | "style.attachReference" => {
+            entry.params.contains_key("assetId")
+        }
+        "take.keep" => entry.params.contains_key("files"),
+        "status.resync" | "focusNote.reorder" => entry.params.contains_key("before"),
         // What came back from the trash, since v0.239.
         "trash.restore" => entry.params.contains_key("entityId"),
         // The day a release held, and the statuses a batch moved, since
@@ -473,7 +512,7 @@ pub fn undo(conn: &Connection, operation_id: &str) -> Result<Undoable> {
 
         // Newest first: what was made last is unmade first, as it was built
         // on what came before it.
-        for entry in &gesture {
+        for entry in gesture.iter().filter(|one| !stepped_over(&one.kind)) {
             let seed = uuid::Uuid::new_v4().to_string();
             let reversed = crate::db::unit::atomically(conn, |conn| {
                 reverse(conn, entry, &at, &mut Ids::from_seed(&seed))
@@ -506,7 +545,11 @@ pub fn undo(conn: &Connection, operation_id: &str) -> Result<Undoable> {
             // them as a gesture does: a release back on its day makes its work
             // scheduled again. The replay settles it after every line the same
             // way.
-            if let Some(profile_id) = entry.profile_id.as_deref() {
+            // Not after a recount is taken back: settling again is the very
+            // thing that was undone.
+            if entry.kind != "status.resync"
+                && let Some(profile_id) = entry.profile_id.as_deref()
+            {
                 let config = crate::profile::config_for(conn, profile_id)?;
                 crate::work::status::resync_at(conn, &config, profile_id, &at)?;
             }
@@ -602,7 +645,7 @@ pub(crate) fn reverse(
         }
         // Every work a batch moved goes back to the status it had, and to the
         // pin that held it there, none included (v0.232).
-        "work.setStatusBatch" => {
+        "work.setStatusBatch" | "status.resync" => {
             let before: Vec<crate::actions::work::StatusBefore> = from_params(params, "before")?;
             apply(conn, |tx| {
                 for one in &before {
@@ -1265,7 +1308,8 @@ pub(crate) fn reverse(
         "work.create" | "work.clone" | "work.bring" | "note.create" | "collection.create"
         | "release.create" | "version.create" | "scene.create" | "cut.create"
         | "comment.create" | "style.create" | "fact.create" | "term.create" | "idea.create"
-        | "shelf.create" | "playlist.create" | "trial.create" | "card.create" | "score.create" => {
+        | "shelf.create" | "playlist.create" | "trial.create" | "card.create" | "score.create"
+        | "focusNote.create" => {
             let (entity, id) = created(entry)?;
             crate::trash::discard_minted(
                 conn,
@@ -1309,6 +1353,34 @@ pub(crate) fn reverse(
             crate::trash::discard_minted(conn, crate::trash::Entity::Work, &work_id, minted)?;
             if !stayed {
                 crate::trash::restore(conn, &required(params, "entryId")?)?;
+            }
+        }
+
+        // A file that arrived goes to the trash, its bytes kept with the entry
+        // (v1.9.2): what a hand does when it takes the file off.
+        "asset.attach" | "scene.attachFrame" | "style.attachReference" => {
+            crate::trash::discard_minted(
+                conn,
+                crate::trash::Entity::File,
+                &required(params, "assetId")?,
+                crate::minted::Minted::of(minted_ids.next(), at.clone()),
+            )?;
+        }
+        // A take kept waits again, its files at hand.
+        "take.keep" => {
+            let files: Vec<String> = from_params(params, "files")?;
+            let fetched: Map<String, Value> = from_params(params, "fetched")?;
+            crate::take::wait_again(conn, &required(params, "id")?, &files, &fetched)?;
+        }
+        "focusNote.update" => {
+            let id = required(params, "id")?;
+            let patch: crate::focus::FocusNotePatch = from_params(params, "before")?;
+            crate::focus::update_note_at(conn, &id, patch, &at)?;
+        }
+        "focusNote.reorder" => {
+            let before: Vec<String> = from_params(params, "before")?;
+            if let Some(profile_id) = entry.profile_id.as_deref() {
+                crate::focus::reorder_notes(conn, profile_id, &before)?;
             }
         }
 
@@ -1608,6 +1680,7 @@ fn created(entry: &Operation) -> Result<(crate::trash::Entity, String)> {
         "trial.create" => crate::trash::Entity::Trial,
         "card.create" => crate::trash::Entity::Card,
         "score.create" => crate::trash::Entity::Score,
+        "focusNote.create" => crate::trash::Entity::FocusNote,
         other => return Err(Error::Internal(format!("`{other}` creates nothing"))),
     };
     Ok((entity, required(&entry.params, "id")?))

@@ -156,6 +156,9 @@ fn take_back(
 /// places, the rows that point at them - which the log does not carry: a
 /// replay plays them, and their undos, as nothing.
 const PAST_THE_LOG: &[&str] = &[
+    "asset.attach",
+    "scene.attachFrame",
+    "style.attachReference",
     "asset.setRole",
     "asset.chooseCover",
     "asset.rename",

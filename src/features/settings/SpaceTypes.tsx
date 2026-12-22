@@ -1,7 +1,7 @@
 import { Download, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { open, save } from '@tauri-apps/plugin-dialog'
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
 import { writeTextFile } from '@/lib/api/data'
@@ -10,9 +10,11 @@ import {
   deleteSpaceType,
   readProfileDocument,
   renameSpaceType,
+  restoreSpaceType,
   spaceTypeDocument,
 } from '@/lib/api/spaces'
 import type { SpaceType } from '@/lib/api/types'
+import { offerOwn } from '@/lib/offerUndo'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -32,6 +34,7 @@ import { SpaceGlyph } from '@/features/spaces/look'
  */
 export function SpaceTypes() {
   const { t } = useTranslation()
+  const client = useQueryClient()
   const types = useQuery(queries.spaceTypes())
   const [renaming, setRenaming] = useState<SpaceType | null>(null)
   const [busy, setBusy] = useState(false)
@@ -43,10 +46,11 @@ export function SpaceTypes() {
     failure: 'spaces.typeRenameFailed',
   })
   const remove = useAppMutation({
-    mutationFn: deleteSpaceType,
+    mutationFn: (type: SpaceType) => deleteSpaceType(type.id),
     refresh,
     failure: 'spaces.typeDeleteFailed',
-    onSuccess: () => say.ok(t('spaces.typeDeleted')),
+    onSuccess: (held, type) =>
+      offerOwn(client, t('spaces.typeDeleted'), () => restoreSpaceType(held, type.created_at)),
   })
   const add = useAppMutation({
     mutationFn: addSpaceType,
@@ -97,7 +101,7 @@ export function SpaceTypes() {
       key: 'delete',
       icon: Trash2,
       label: t('spaces.deleteType'),
-      onSelect: () => remove.mutate(type.id),
+      onSelect: () => remove.mutate(type),
       tone: 'danger',
     },
   ]

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Check, X } from 'lucide-react'
-import { dismissProposal } from '@/lib/api/assistant'
 import { markJournalRead } from '@/lib/api/journal'
 import type { JournalEntry, PendingProposal } from '@/lib/api/types'
 import { formatMoment } from '@/lib/format'
@@ -18,6 +17,7 @@ import { NotificationBell } from '@/components/ui/notification-bell'
 import { lackingOf, sentence } from '@/features/journal/JournalFeed'
 import { QuietMenu } from '@/components/QuietMenu'
 import { cn } from '@/lib/utils'
+import { useDismissProposal } from '@/features/assistant/useDismissProposal'
 
 /** How many entries the bell shows before sending you to the whole history. */
 const RECENT = 6
@@ -63,11 +63,7 @@ export function Bell() {
   const proposals = useQuery({ ...queries.pendingProposals(), refetchInterval: 30_000 })
   const waiting = proposals.data ?? []
 
-  const dismiss = useAppMutation({
-    mutationFn: dismissProposal,
-    refresh: [keys.pendingProposals],
-    failure: 'assistant.dismissFailed',
-  })
+  const dismiss = useDismissProposal([keys.pendingProposals])
 
   // What needs a look comes first, then the newest of the rest, and the two
   // together fill the short list - so an unread warning from last week is not

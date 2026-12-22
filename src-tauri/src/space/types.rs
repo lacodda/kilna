@@ -138,6 +138,12 @@ pub fn list(app: &Connection) -> Result<Vec<SpaceType>> {
 /// Keep a document as a type. The same document kept twice is two types:
 /// a type is named by the person, and two names are two things to pick from.
 pub fn add(app: &Connection, document: ProfileDocument) -> Result<SpaceType> {
+    add_at(app, document, &now())
+}
+
+/// Keep a document as a type made at `created_at`: the moment is its place in
+/// the list.
+pub fn add_at(app: &Connection, document: ProfileDocument, created_at: &str) -> Result<SpaceType> {
     let document = document.checked()?;
     let kind = document.kind()?;
     let id = uuid::Uuid::new_v4().to_string();
@@ -150,7 +156,7 @@ pub fn add(app: &Connection, document: ProfileDocument) -> Result<SpaceType> {
             document.description,
             kind,
             serde_json::to_string(&document.config)?,
-            now(),
+            created_at,
         ],
     )?;
     get(app, &id)
@@ -198,13 +204,14 @@ pub fn rename(app: &Connection, id: &str, name: &str) -> Result<SpaceType> {
 }
 
 /// Let a type go. The spaces made of it keep what they hold: each has had
-/// its own copy since it was made.
-pub fn delete(app: &Connection, id: &str) -> Result<()> {
+/// its own copy since it was made. Answers what it held, to be put back.
+pub fn delete(app: &Connection, id: &str) -> Result<ProfileDocument> {
+    let held = document(app, id)?;
     let changed = app.execute("DELETE FROM space_type WHERE id = ?1", params![id])?;
     if changed == 0 {
         return Err(Error::not_found("space type", id));
     }
-    Ok(())
+    Ok(held)
 }
 
 #[cfg(test)]

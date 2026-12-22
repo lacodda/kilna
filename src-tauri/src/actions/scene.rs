@@ -240,6 +240,7 @@ fn hang_file(
         let minted = act.mint();
         let attached =
             scene_frame::attach_minted(act, media, scene_id, kind, Path::new(source), minted)?;
+        act.param("assetId", attached.asset_id.clone());
         act.journal(
             Record::new("scene.framed")
                 .param("name", attached.original_name.clone().unwrap_or_default())
@@ -273,6 +274,7 @@ pub fn paste_frame(
         act.param("kind", kind);
         act.param("source", format!("<pasted: {name}>"));
         let attached = scene_frame::attach_bytes(act, media, scene_id, kind, bytes, name)?;
+        act.param("assetId", attached.asset_id.clone());
         act.journal(
             Record::new("scene.framed")
                 .param("name", attached.original_name.clone().unwrap_or_default())

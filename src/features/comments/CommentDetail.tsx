@@ -17,7 +17,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import { applyProposal, dismissProposal } from '@/lib/api/assistant'
+import { applyProposal } from '@/lib/api/assistant'
 import { deleteComment, postReply, startCommentTask, updateComment } from '@/lib/api/comments'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
 import type { Comment, CommentPatch, PendingCommentProposal } from '@/lib/api/types'
@@ -42,6 +42,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
 import { ChannelField } from '@/features/comments/ChannelField'
 import { useKeptScroll } from '@/lib/trail'
+import { useDismissProposal } from '@/features/assistant/useDismissProposal'
+import { ConfirmAction } from '@/components/ConfirmAction'
 
 interface Props {
   comment: Comment
@@ -140,11 +142,7 @@ export function CommentDetail({
     failure: 'comments.saveFailed',
     refresh: refresh.keptComment,
   })
-  const dropDraft = useAppMutation({
-    mutationFn: (messageId: string) => dismissProposal(messageId),
-    failure: 'assistant.dismissFailed',
-    refresh: [keys.comments, keys.pendingProposals],
-  })
+  const dropDraft = useDismissProposal([keys.comments, keys.pendingProposals])
 
   const work = useQuery({
     ...queries.work(comment.work_id ?? ''),
@@ -195,6 +193,7 @@ export function CommentDetail({
     onSuccess: () => say.ok(t('comments.platform.posted', { service })),
   })
 
+  const [posting, setPosting] = useState(false)
   const standing = standingOf(comment)
   const busy = drafting || draft.isPending
 
@@ -534,7 +533,7 @@ export function CommentDetail({
                       size="sm"
                       variant="primary"
                       disabled={reply.trim() === '' || post.isPending}
-                      onClick={() => post.mutate()}
+                      onClick={() => setPosting(true)}
                       title={t('comments.platform.postHint', { service })}
                     >
                       {post.isPending ? (
@@ -573,6 +572,17 @@ export function CommentDetail({
         // Comments are left under what goes out, never under a song.
         kinds={publicationKinds(config).map((kind) => kind.key)}
         onPick={(picked) => patch.mutate({ work_id: picked.work_id })}
+      />
+      <ConfirmAction
+        open={posting}
+        onOpenChange={setPosting}
+        title={t('comments.platform.sure', { service })}
+        description={t('comments.platform.sureBody', { service })}
+        actionLabel={t('comments.platform.post', { service })}
+        onConfirm={() => {
+          setPosting(false)
+          post.mutate()
+        }}
       />
     </section>
   )

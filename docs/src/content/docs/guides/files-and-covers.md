@@ -1073,8 +1073,10 @@ work can have no folder, the take is kept all the same and kilna says where its
 file was left. A take that is only at
 the service says what bringing it here spends - **Fetch and keep · 1
 downloads** - and fetches it first. The fetch can be stopped while it runs.
-**Let go** drops a take, and Ctrl+Z brings it back. Offering and keeping are
-not undone: what the service spent cannot be taken back.
+**Let go** drops a take, and Ctrl+Z brings it back. It takes back keeping one
+too (v1.9.2): the take waits again with the files it brought, so keeping it
+once more spends nothing. Offering is not undone: what the service spent cannot
+be taken back, and Ctrl+Z steps over it.
 
 The takes go to the [trash](/kilna/guides/the-trash/) with their work and come
 back with it. On an [experiment's](/kilna/guides/the-lab/) board a generator

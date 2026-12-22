@@ -121,6 +121,8 @@ export const keys = {
   /** Where they differ from the channel's, under them too: an edit here is a
    *  difference there (v0.253). */
   channelPlaylists: ['playlists', 'channel'] as const,
+  /** How the playlists last changed there stood before: the window's own. */
+  channelBefore: (plugin: string) => ['channel-before', plugin] as const,
   // One coarse prefix over what a picture's prompt is written from: a
   // cover's concept, the bricks it names, the channel's card, the hero's
   // card, the doors the work goes out through. Each of those writes

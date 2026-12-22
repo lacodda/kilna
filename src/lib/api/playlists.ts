@@ -6,6 +6,7 @@ import type {
   ChannelRun,
   NewPlaylist,
   Playlist,
+  PlaylistDesired,
   PlaylistItem,
   PlaylistPatch,
   PlaylistSettled,
@@ -58,6 +59,20 @@ export const setChannelPlaylists = (executable: string, asked: PlaylistSettled[]
   invoke<ChannelRun>('set_channel_playlists', {
     executable,
     asked,
+    today: today(),
+    run,
+    language: i18n.language,
+  })
+/** Put playlists back there as they stood before `setChannelPlaylists`: what it
+ *  answered under `before` (v1.9.2). */
+export const restoreChannelPlaylists = (
+  executable: string,
+  before: PlaylistDesired[],
+  run: string,
+) =>
+  invoke<ChannelRun>('restore_channel_playlists', {
+    executable,
+    before,
     today: today(),
     run,
     language: i18n.language,

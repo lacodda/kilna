@@ -289,14 +289,27 @@ fn the_channel_is_told_how_a_playlist_is_to_stand() {
     });
     // "Four" stays by the one it stands after.
     assert_eq!(
-        bench.titles(&only_new.items.unwrap()),
+        bench.titles(&only_new.items.clone().unwrap()),
         ["One", "Two", "Three", "Four"]
     );
     assert_eq!(
-        (only_new.title.as_str(), only_new.description),
+        (only_new.title.as_str(), only_new.description.clone()),
         ("Roads", None)
     );
     assert!(!only_new.order);
+
+    // What stood there is what puts it back: the parts the change touches.
+    let back = stood(&space, &reading, std::slice::from_ref(&only_new));
+    assert_eq!(back.len(), 1);
+    assert_eq!(back[0].url, only_new.url);
+    assert_eq!(
+        (back[0].title.as_str(), &back[0].description),
+        ("Roads", &None)
+    );
+    assert_eq!(
+        back[0].items.clone().unwrap(),
+        releases_in(&space, &reading.playlists[0])
+    );
 
     let words = wanted(Settled {
         here: false,
@@ -317,6 +330,8 @@ fn the_channel_is_told_how_a_playlist_is_to_stand() {
         },
     )
     .unwrap();
+    // Made there, it has nothing to go back to.
+    assert_eq!(stood(&space, &reading, std::slice::from_ref(&made)), []);
     assert_eq!((made.url, made.items.unwrap().len()), (None, 3));
     assert_eq!(made.description.as_deref(), Some(""));
 }
