@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.6.0] - 2026-12-22
+
+### Features
+- Choose a style in one window with samples, packs and facets
+
 ## [1.0.0] - 2026-12-22
 
 ### Documentation
