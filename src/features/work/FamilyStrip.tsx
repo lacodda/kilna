@@ -23,12 +23,12 @@ interface Member {
 
 /**
  * A song and everything made from it, at the end of the row of tabs (v0.246,
- * v1.2): the song, the clip, the audio, the shorts, each a press away from any
+ * v1.0): the song, the clip, the audio, the shorts, each a press away from any
  * tab of any of them.
  *
  * The same row on every card of the family, in the same order, so the hand
  * finds a work where it was a card ago; the one that is open keeps its place
- * and leads nowhere. Until v1.2 only the song had it, so the way from its clip
+ * and leads nowhere. Until v1.0 only the song had it, so the way from its clip
  * to its short went back through the song.
  *
  * A work with a cover shows it, as tall as the row lets it be and as wide as

@@ -30,7 +30,7 @@ interface Props {
   anchor: string
   /** The keyboard walked off the grid: a day of the month or week it reached. */
   onAnchorChange: (date: string) => void
-  /** The Monday a ribbon of weeks starts on (v1.1), in place of the month. */
+  /** The Monday a ribbon of weeks starts on (v1.0), in place of the month. */
   ribbon?: string
   /** The wheel turned over the grid: a step back or on. */
   onTurn: (step: -1 | 1) => void

@@ -35,7 +35,7 @@ interface Square {
 
 /**
  * The shortlist beside the button that gives the constructor the window
- * (v1.4): every starred idea as a square of that button's size, one press to
+ * (v1.0): every starred idea as a square of that button's size, one press to
  * build the cover from it. The one it is built from now stands ringed.
  *
  * A square is the picture a generator made of the idea, or, until there is
@@ -46,7 +46,7 @@ interface Square {
  * After the starred ideas, past a line, what the publications made from the
  * same song offer (v0.173): their covers not yet copied here.
  *
- * It was a section of the column until v1.4 - a list to open, read and shut,
+ * It was a section of the column until v1.0 - a list to open, read and shut,
  * and shut whenever another was open, while going from idea to idea is what
  * the constructor is for.
  */

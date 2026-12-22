@@ -57,7 +57,7 @@ pub struct SetBrick {
     /// `provides` and `conflicts` beside the other fields.
     #[serde(flatten)]
     pub contract: crate::style_brick::Contract,
-    /// What it is found by (v1.5): every entry has some.
+    /// What it is found by (v1.0): every entry has some.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub facets: Vec<String>,
 }
@@ -290,7 +290,7 @@ pub fn seed_profile(conn: &Connection, profile_key: &str, set: &[SetBrick]) -> R
                 }
                 _ => {}
             }
-            // What a style is found by is not what it says either (v1.5): one
+            // What a style is found by is not what it says either (v1.0): one
             // the owner changed is found as the rest of the set is, until
             // they tag it themselves.
             if brick.facets.is_empty() && !entry.facets.is_empty() {
@@ -1237,7 +1237,7 @@ mod tests {
     }
 
     /// Facets reach a style whose words the owner changed, once: what they
-    /// tag it with, or take off it, is theirs from then on (v1.5).
+    /// tag it with, or take off it, is theirs from then on (v1.0).
     #[test]
     fn a_reworded_set_brick_is_given_the_sets_facets_until_its_owner_tags_it() {
         let (conn, _) = fixtures::workspace();
@@ -1477,7 +1477,7 @@ mod tests {
                     .style_type(&entry.type_key)
                     .unwrap_or_else(|| panic!("{at} is of a type the profile does not name"));
                 assert!(style.retired.is_none(), "{at} is of a retired type");
-                // A style nobody can find by what it is is not shipped (v1.5).
+                // A style nobody can find by what it is is not shipped (v1.0).
                 assert_eq!(
                     crate::style_facet::lacking(&entry.type_key, &entry.facets),
                     None,

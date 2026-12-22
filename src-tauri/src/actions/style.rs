@@ -32,7 +32,7 @@ pub fn create_given(conn: &Connection, id: &str, new: NewStyleBrick) -> Result<S
 }
 
 /// A new brick with its contract and its facets as a gesture writes them
-/// (v0.175, v1.5).
+/// (v0.175, v1.0).
 fn checked(mut new: NewStyleBrick) -> Result<NewStyleBrick> {
     new.contract = new
         .contract

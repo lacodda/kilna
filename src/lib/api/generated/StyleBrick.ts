@@ -76,6 +76,11 @@ favorite?: boolean,
  */
 contract?: BrickContract, 
 /**
+ * What it is found by (v1.0): `axis:value` tags of
+ * [`crate::style_facet::AXES`].
+ */
+facets?: Array<string>, 
+/**
  * Where it came from and whether it was changed since - see [`Origin`].
  */
 origin: StyleOrigin, 

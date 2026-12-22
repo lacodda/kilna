@@ -173,7 +173,7 @@ mod tests {
         .unwrap();
     }
 
-    /// A picture is of the idea in the constructor when it arrives (v1.4), and
+    /// A picture is of the idea in the constructor when it arrives (v1.0), and
     /// stays its picture when the next idea is taken in.
     #[test]
     fn a_picture_stays_with_the_idea_it_was_made_from() {

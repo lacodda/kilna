@@ -15,7 +15,7 @@ export interface RowAction {
   key: string
   label: string
   onSelect: () => void
-  /** Required (v1.3): a menu is read by its pictures before its words, and one
+  /** Required (v1.0): a menu is read by its pictures before its words, and one
    *  item without one breaks the column for the rest. */
   icon: LucideIcon
   /** What sets it apart from the rest (`MenuTone`). Most say nothing. */

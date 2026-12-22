@@ -11,7 +11,7 @@ import type { ShippedFrom } from "./ShippedFrom";
  * them, and put back with one edit ([`Shipped::restoring`]) - one shape for
  * the set and for every pack, so "as it ships" is one rule.
  */
-export type ShippedStyle = { from: ShippedFrom, type_key: string, name: string, label: Label, family: string | null, description: string, when_to_use: string | null, explanation: Label | null, colours: Array<string>, sample: string | null, contract: BrickContract, 
+export type ShippedStyle = { from: ShippedFrom, type_key: string, name: string, label: Label, family: string | null, description: string, when_to_use: string | null, explanation: Label | null, colours: Array<string>, sample: string | null, contract: BrickContract, facets: Array<string>, 
 /**
  * The frame a pack's brick of a frame type holds (v0.214); the set
  * ships none.

@@ -83,7 +83,7 @@ export function GeneralSection() {
           ))}
         </SegmentedControl>
       </FieldGroup>
-      {/* What the wheel does over the month (v1.1). */}
+      {/* What the wheel does over the month (v1.0). */}
       <FieldGroup label={t('settings.calendarScroll')} help={t('settings.calendarScrollHelp')}>
         <SegmentedControl
           aria-label={t('settings.calendarScroll')}

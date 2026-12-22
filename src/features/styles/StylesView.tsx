@@ -58,7 +58,7 @@ interface Narrowing {
   origin: StyleOrigin | undefined
   status: string | undefined
   favorite: boolean
-  /** What it is found by (v1.5): facets, and the packs styles came in. */
+  /** What it is found by (v1.0): facets, and the packs styles came in. */
   facets: readonly string[]
 }
 
@@ -429,7 +429,7 @@ export function StylesView() {
                 {t('styles.favorites')}
               </Chip>
             </ChipGroup>
-            {/* By what they are (v1.5): any of the values of an axis, every
+            {/* By what they are (v1.0): any of the values of an axis, every
                 axis asked - and by the pack that brought them. */}
             <FacetBox
               label={t('styles.facets.filter')}

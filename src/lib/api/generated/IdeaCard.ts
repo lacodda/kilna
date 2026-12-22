@@ -13,7 +13,7 @@ export type IdeaCard = { idea: CoverIdea, look: IdeaLook,
 from_title: string | null, 
 /**
  * What a generator made of it: the cover, or the newest of the pictures
- * that came while the cover was built from it (v1.4). For a neighbour's
+ * that came while the cover was built from it (v1.0). For a neighbour's
  * cover copied as it stands, the neighbour's own.
  */
 picture: Asset | null, };

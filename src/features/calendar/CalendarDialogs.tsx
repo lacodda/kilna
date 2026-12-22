@@ -108,7 +108,7 @@ export function CalendarDialogs({
         // (v0.111) - the last way onto a day that said it only afterwards.
         day={dialog?.kind === 'fill' ? dialog.date : undefined}
         // A work whose release only waits for a day is what a day is mostly
-        // filled with: listed first (v1.1), and dated rather than doubled.
+        // filled with: listed first (v1.0), and dated rather than doubled.
         waiting={waiting}
         onPick={(work) => {
           if (dialog?.kind === 'fill') onFill(work.work_id, dialog.date)

@@ -7,7 +7,7 @@ import en from '@/i18n/locales/en.json'
 
 /*
  * A song and what is made from it, beside the tabs of each of them (v0.246,
- * v1.2). In the fake studio "Paper Lanterns" goes out as a clip and as an
+ * v1.0). In the fake studio "Paper Lanterns" goes out as a clip and as an
  * audio release.
  */
 

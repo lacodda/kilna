@@ -544,7 +544,7 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
           />
         </Field>
 
-        {/* What it is found by (v1.5): the one drawer above says where it
+        {/* What it is found by (v1.0): the one drawer above says where it
             lies, these every other way to reach it. */}
         <FieldGroup label={t('styles.facets.title')} help={t('styles.facets.help')}>
           <FacetBox

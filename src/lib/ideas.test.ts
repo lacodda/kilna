@@ -176,7 +176,7 @@ describe('the profile', () => {
   })
 })
 
-describe('the colours of an idea with no picture yet (v1.4)', () => {
+describe('the colours of an idea with no picture yet (v1.0)', () => {
   const ground = { id: 'g', name: 'Ink', label: null, colour: '#101020', picture: null }
   const pink = { name: 'pink', color: '#ff48b0', stops: [] }
 

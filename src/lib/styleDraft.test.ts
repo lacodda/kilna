@@ -51,6 +51,7 @@ describe('formOf', () => {
       explanation: '',
       explanationStored: null,
       contract: { needs: [], provides: [], conflicts: [] },
+      facets: [],
     })
   })
 

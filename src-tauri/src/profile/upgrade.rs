@@ -1649,7 +1649,7 @@ pub(super) fn card_sections(
 }
 
 /// What a publication is made of (v0.86), and the glyph a kind of work stands
-/// under without a cover (v1.2): the shape of a door's cover, a
+/// under without a cover (v1.0): the shape of a door's cover, a
 /// kind's cover (v0.88) and frame and the title a work of it takes when it is
 /// made from another - each where the stored copy says nothing, matched by
 /// key. And a

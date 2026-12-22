@@ -8,7 +8,7 @@ Status: Accepted
 A cover is built from one idea at a time. Taking the next idea in changes the
 cover, and the pictures a generator already gave stay among the candidates of
 the work with nothing saying which idea each was of. The shortlist shows ideas
-as small squares (v1.4), and an idea is recognised by the picture it became,
+as small squares (v1.0), and an idea is recognised by the picture it became,
 not by its number.
 
 ## Decision

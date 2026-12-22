@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * What the wheel does over the month (v1.1): turns it whole, one month at a
+ * What the wheel does over the month (v1.0): turns it whole, one month at a
  * time - the month stays the thing on screen - or draws the weeks on as one
  * ribbon with no edge between months, for a plan that runs across the turn of
  * one. A standing choice of this window, like the density, and not the

@@ -124,7 +124,7 @@ export function CalendarView({ onSelect }: Props) {
     if (named !== anchor) setAnchor(named)
   }
   const [view, setView] = useState<View>(loadView)
-  // The month as a ribbon of weeks (v1.1), where the wheel is set to draw one:
+  // The month as a ribbon of weeks (v1.0), where the wheel is set to draw one:
   // the Monday it was scrolled to, which counts for as long as the anchor is
   // the day it is about (`ribbonTop`).
   const { scroll } = useCalendarScroll()
@@ -293,7 +293,7 @@ export function CalendarView({ onSelect }: Props) {
 
   /** Book a work on a day - what the day's `+` does, and what carrying a work
    *  onto a day does. The release it has waiting for a day takes this one
-   *  (v1.1); a work with none gets one of its first door, dated to it. */
+   *  (v1.0); a work with none gets one of its first door, dated to it. */
   const fillDay = (workId: string, date: string, then?: (releaseId: string) => void) => {
     const waiting = queued.data?.find((entry) => entry.work_id === workId)
     if (waiting !== undefined) {

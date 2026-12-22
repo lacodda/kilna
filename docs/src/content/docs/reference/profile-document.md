@@ -160,7 +160,7 @@ A work kind may also say:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `icon` | string, optional | The glyph a work of this kind stands under where it has no cover, in the row of [works it belongs with](/kilna/guides/made-from/#a-songs-publications): a name from [the list](#kind-glyphs). Absent is the glyph of the first place it goes out to, or else a page. Added in v1.2. |
+| `icon` | string, optional | The glyph a work of this kind stands under where it has no cover, in the row of [works it belongs with](/kilna/guides/made-from/#a-songs-publications): a name from [the list](#kind-glyphs). Absent is the glyph of the first place it goes out to, or else a page. Added in v1.0. |
 | `cover` | boolean, optional | Its works go out under a cover built in the [constructor](/kilna/guides/the-cover/): a picture, a negative and a title written from what is chosen. The card draws a **Cover** tab. Absent is no cover. See [below](#shot_types-layers-scene_blocks-and-cover). |
 | `frame` | boolean, optional | Its works play under one picture for their whole length - an audio release on a video platform - and so have a [frame](/kilna/guides/files-and-covers/#the-frame): a still, a loop of what moves in it, and a negative. The card draws a **Frame** tab. Absent is no frame. |
 | `made_title` | string or map, optional | What a work of this kind is called when it is made from another: `{title}` is the title of what it is all made from - the song, even for a short cut from its clip - and `{n}` its number among the works of this kind made from it. Studio's are one string for every language: `"{title} (video)"`, `"{title} (audio)"`, `"{title} (short)"`. A template without `{n}` numbers only the second and later ones, inside a closing bracket when it ends with one: *Tide (short)*, *Tide (short 2)*. A title one of them already has is skipped. A map per language is still read, in the window's language. Absent means the source's title as it is. |
@@ -1393,7 +1393,7 @@ yours. A profile you made yourself has none.
 | `colours` | `#RRGGBB`: a background's or an accent's one, or the stops of its gradient in order (up to four); an image style's palette; the ground of a lettering sample. |
 | `sample` | CSS declarations for the live sample of a lettering style. |
 | `explanation` | What it is and what it gives, per language - what a person reads, never part of a prompt. Every phrase of sound carries one in English and Russian, and its name is its phrase. |
-| `facets` | What it is found by (v1.5): `axis:value` tags of the axes `era`, `genre`, `technique` and `script`, in the vocabulary's order. Every shipped style has at least one; an image style and a lettering name a technique, and a lettering its `script:cyrillic` or `script:latin`. |
+| `facets` | What it is found by (v1.0): `axis:value` tags of the axes `era`, `genre`, `technique` and `script`, in the vocabulary's order. Every shipped style has at least one; an image style and a lettering name a technique, and a lettering its `script:cyrillic` or `script:latin`. |
 
 A style nobody touched since it was seeded takes a newer wording at the next
 start; one you changed keeps yours and offers **Restore as in the set**.

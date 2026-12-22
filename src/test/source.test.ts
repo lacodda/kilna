@@ -275,7 +275,7 @@ describe('every component', () => {
   })
 
   it('draws every item of a menu with an icon', () => {
-    // `MenuAction` and `RowAction` ask for the icon in their types (v1.3), so
+    // `MenuAction` and `RowAction` ask for the icon in their types (v1.0), so
     // an item without one does not compile - as long as nothing goes round
     // them to the design system's bare item.
     const drawers = ['src/components/MenuAction.tsx', 'src/components/RowMenu.tsx']

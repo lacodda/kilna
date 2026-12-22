@@ -11,7 +11,7 @@ interface Props extends Omit<MenuItemProps, 'tone' | 'className'> {
 }
 
 /**
- * An item of a menu, with its icon (v1.3). The only way kilna draws one: the
+ * An item of a menu, with its icon (v1.0). The only way kilna draws one: the
  * icon is required, so a menu cannot be written with an item that has none,
  * and `source.test.ts` holds every screen to this component.
  */

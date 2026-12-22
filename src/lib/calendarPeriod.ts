@@ -55,7 +55,7 @@ export function daysOf(view: CalendarView, anchor: string): Day[] {
 export const RIBBON_WEEKS = 5
 
 /**
- * The ribbon of weeks (v1.1) is a month view without edges: it starts at some
+ * The ribbon of weeks (v1.0) is a month view without edges: it starts at some
  * Monday, and the month it is about - in the heading, and for every action on
  * a period - is the one its middle day falls in. Opened on a month, it starts
  * at the month's first week, and the middle day is inside that month.

@@ -99,7 +99,7 @@ not a style: it lives on the **Channel** card of the
 
 ## What a style is found by
 
-A family is one drawer; a style is usually many things at once. Since v1.5
+A family is one drawer; a style is usually many things at once. Since v1.0
 each carries **facets** - its **era**, from antiquity to the 2020s, its
 **genre**, which takes in the mood, its **technique**, and for a lettering
 its **script**: whether it holds in Cyrillic or in Latin letters only. The

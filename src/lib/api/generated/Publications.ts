@@ -13,7 +13,7 @@ export type Publications = { items: Array<Publication>,
 basis: Basis | null, 
 /**
  * What the work itself is all made from ([`origin`]) - the song, for its
- * clip - whose publications are the family this one belongs to (v1.2).
+ * clip - whose publications are the family this one belongs to (v1.0).
  * Absent for a work made from nothing.
  */
 root: Root | null, };

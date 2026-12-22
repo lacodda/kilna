@@ -315,7 +315,7 @@ lettering, the **Lettering** section is open on each. In **Scene, look and
 optics** a layer with nothing in it is one line too.
 
 **The shortlist** stands over both sides, a row of squares beside the button
-that gives the constructor the whole window (v1.4), under the card and on the
+that gives the constructor the whole window (v1.0), under the card and on the
 whole window alike. Each square is a starred idea: the picture that was made of
 it, or, until there is one, its own colours and its number. The one the cover
 is built from is ringed; a press on another builds the cover from that. Resting

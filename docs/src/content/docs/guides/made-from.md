@@ -24,7 +24,7 @@ when any of them went out, booked when any holds a day. See
 [Statuses](/kilna/guides/statuses/).
 
 **The song and its publications stand beside the tabs** (v0.246), at the end
-of the row, on whichever tab you are - and since v1.2 on the card of each of
+of the row, on whichever tab you are - and since v1.0 on the card of each of
 them, in one order: from a clip its short is one press away, not two. The work
 that is open keeps its place in the row, dimmed. A work with a cover shows it,
 as tall as the row and as wide as the picture is, so a clip lies and a short

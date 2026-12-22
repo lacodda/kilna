@@ -23,4 +23,9 @@ description: string, when?: string, explanation?: Label, colours?: Array<string>
  * The frame it holds, for a type made of frames (v0.214): installed,
  * it stands beside the eight layouts as a frame the owner saved does.
  */
-framing?: Framing, };
+framing?: Framing, 
+/**
+ * What it is found by (v1.0); a word this version does not know is left
+ * out as the file is read.
+ */
+facets?: Array<string>, };

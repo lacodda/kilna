@@ -6,7 +6,7 @@ import type { Label } from "./Label";
 /**
  * What may be changed about one.
  */
-export type StyleBrickPatch = { type_key?: string | null, name?: string | null, description?: string | null | null, hint?: string | null | null, status?: string | null, label?: Label | null | null, family?: string | null | null, when_to_use?: string | null | null, colours?: Array<string> | null, sample?: string | null | null, explanation?: Label | null | null, favorite?: boolean | null, contract?: BrickContract | null, 
+export type StyleBrickPatch = { type_key?: string | null, name?: string | null, description?: string | null | null, hint?: string | null | null, status?: string | null, label?: Label | null | null, family?: string | null | null, when_to_use?: string | null | null, colours?: Array<string> | null, sample?: string | null | null, explanation?: Label | null | null, favorite?: boolean | null, contract?: BrickContract | null, facets?: Array<string> | null, 
 /**
  * The frame, for a brick of a type made of frames (v0.214): a pack's
  * newer frame is given to a brick nobody changed, as its words are.

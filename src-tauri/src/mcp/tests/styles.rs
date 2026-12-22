@@ -39,7 +39,7 @@ fn the_dictionary_says_each_brick_s_branch_and_is_read_by_it() {
     ));
 }
 
-/// By what a style is (v1.5): any value of an axis, every axis named, and the
+/// By what a style is (v1.0): any value of an axis, every axis named, and the
 /// vocabulary said where the dictionary is summed up.
 #[test]
 fn the_dictionary_is_read_by_facets() {

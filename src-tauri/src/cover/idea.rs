@@ -455,7 +455,7 @@ pub struct Card {
     /// The title of the neighbour a copied idea came from, while it exists.
     pub from_title: Option<String>,
     /// What a generator made of it: the cover, or the newest of the pictures
-    /// that came while the cover was built from it (v1.4). For a neighbour's
+    /// that came while the cover was built from it (v1.0). For a neighbour's
     /// cover copied as it stands, the neighbour's own.
     pub picture: Option<Asset>,
 }

@@ -1,4 +1,4 @@
--- Which idea of a cover's board a picture was made from (v1.4, ADR 0164).
+-- Which idea of a cover's board a picture was made from (v1.0, ADR 0164).
 --
 -- A picture comes back from a generator while the cover in the constructor
 -- is built from one idea, and the next idea taken in changes the cover: from

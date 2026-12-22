@@ -80,7 +80,7 @@ export interface StyleForm {
   /** What it needs, gives and cannot sit beside (v0.175): set by hand
    *  here, where until now only a pack or the assistant could. */
   contract: ContractForm
-  /** What it is found by (v1.5): facets of the vocabulary. */
+  /** What it is found by (v1.0): facets of the vocabulary. */
   facets: string[]
 }
 

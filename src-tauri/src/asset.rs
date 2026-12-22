@@ -412,7 +412,7 @@ fn arrive(
         choose_cover(conn, minted.id(), minted.at())?;
     }
     // Whose idea it is a picture of is known now and never again: the next
-    // idea taken into the constructor changes the cover (v1.4).
+    // idea taken into the constructor changes the cover (v1.0).
     if let Some(work_id) = new.work_id.as_deref()
         && (kind == COVER || kind == CANDIDATE)
     {

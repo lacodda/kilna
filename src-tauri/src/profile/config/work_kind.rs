@@ -22,7 +22,7 @@ pub struct WorkKind {
     pub key: String,
     pub label: Label,
     /// The glyph a work of this kind stands under where it has no cover to
-    /// show, by the names a release kind's `icon` takes (v1.2): a song never
+    /// show, by the names a release kind's `icon` takes (v1.0): a song never
     /// has one of its own. Absent is the glyph of the first place it goes out
     /// to, or else a neutral page.
     #[serde(default, skip_serializing_if = "Option::is_none")]

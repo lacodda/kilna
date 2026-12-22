@@ -1,4 +1,4 @@
-//! The facets of a style (v1.5, ADR 0165): what it is found by.
+//! The facets of a style (v1.0, ADR 0165): what it is found by.
 //!
 //! A family is the one drawer a style lies in; a facet is anything true of
 //! it. A neon lettering is of the eighties, of clubs, made of light, and

@@ -99,7 +99,7 @@ export function KindGlyph({
 }
 
 /**
- * The glyph of a kind of work, for a work with no cover to show (v1.2): the
+ * The glyph of a kind of work, for a work with no cover to show (v1.0): the
  * one its kind names, or the one of the first place it goes out to. A kind
  * with neither is drawn as a page - a work of some kind, which is true.
  */

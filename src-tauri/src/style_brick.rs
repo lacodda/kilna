@@ -73,7 +73,7 @@ pub struct StyleBrick {
     #[serde(default)]
     #[ts(optional, as = "Option<Contract>")]
     pub contract: Contract,
-    /// What it is found by (v1.5): `axis:value` tags of
+    /// What it is found by (v1.0): `axis:value` tags of
     /// [`crate::style_facet::AXES`].
     #[serde(default)]
     #[ts(optional, as = "Option<Vec<String>>")]
@@ -138,7 +138,7 @@ pub struct Content<'a> {
     /// The frame a preset holds (v0.173), left out while there is none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub framing: Option<&'a crate::cover::Framing>,
-    /// The facets (v1.5), left out while there are none.
+    /// The facets (v1.0), left out while there are none.
     #[serde(skip_serializing_if = "<[String]>::is_empty")]
     pub facets: &'a [String],
 }
@@ -323,7 +323,7 @@ pub struct NewStyleBrick {
     #[serde(default)]
     #[ts(optional)]
     pub contract: Option<Contract>,
-    /// What it is found by (v1.5).
+    /// What it is found by (v1.0).
     #[serde(default)]
     #[ts(optional)]
     pub facets: Option<Vec<String>>,

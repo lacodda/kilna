@@ -4,6 +4,7 @@ import { emit } from '@tauri-apps/api/event'
 import type { Asset, NewAsset, NewStyleBrick, StyleBrick } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
+import { typeInto } from '@/test/typing'
 import { answersFor, IDS, NOW, studio, type Studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
@@ -364,6 +365,7 @@ describe('the starter set in the dictionary (v0.87)', () => {
       colours: ['#121114', '#E8DCC4'],
       sample: null,
       contract: {},
+      facets: [],
       newer: false,
     }))
     backend.answer('restore_style_brick', ({ id }) => {
@@ -538,5 +540,76 @@ describe('the contract offers its tags (v0.205)', () => {
     const gives = screen.getByRole('group', { name: en.styles.contract.provides })
     expect(within(gives).queryByRole('group', { name: en.styles.contract.fromPicture })).toBeNull()
     expect(within(gives).getByRole('button', { name: 'color:mono' })).toBeVisible()
+  })
+})
+
+describe('what a style is found by (v1.0)', () => {
+  const pick = async (box: HTMLElement, typed: string, option: string) => {
+    fireEvent.click(box)
+    typeInto(box, typed)
+    fireEvent.click(await screen.findByRole('option', { name: option }))
+    // Closed as a person leaves it: while it is open the rest of the screen
+    // is out of the reading.
+    fireEvent.keyDown(box, { key: 'Escape' })
+  }
+
+  it('narrows the dictionary by facets and by the pack a style came in', async () => {
+    workspace.bricks.push(
+      fromTheSet({
+        id: 'b-neon',
+        name: 'Neon tube',
+        label: null,
+        family: 'night-city',
+        set_key: 'neon',
+        facets: ['era:1980s', 'genre:club', 'technique:light'],
+        source: 'pack:night-city',
+      }),
+      fromTheSet({
+        id: 'b-poster',
+        name: 'Club poster',
+        label: null,
+        set_key: 'poster',
+        facets: ['era:1970s', 'genre:club', 'technique:print'],
+      }),
+    )
+    const { client } = renderApp('/styles')
+    await settled(client)
+    const box = await screen.findByRole('combobox', { name: en.styles.facets.filter })
+    await pick(box, 'club', en.styles.facets.values.genre_club)
+    expect(screen.getByRole('button', { name: /Neon tube/ })).toBeVisible()
+    expect(screen.getByRole('button', { name: /Club poster/ })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Dusk over water/ })).toBeNull()
+
+    await pick(box, 'night-city', 'night-city')
+    expect(screen.getByRole('button', { name: /Neon tube/ })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Club poster/ })).toBeNull()
+
+    // Each is let go on its own.
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: /^Remove night-city/ })),
+    )
+    expect(screen.getByRole('button', { name: /Club poster/ })).toBeVisible()
+  })
+
+  it('writes the facets of the open style in the order of the vocabulary', async () => {
+    workspace.bricks.push(
+      fromTheSet({
+        id: 'b-mine',
+        name: 'Mine',
+        set_key: null,
+        origin: 'own',
+        facets: ['genre:club'],
+      }),
+    )
+    const { client } = renderApp('/styles/b-mine')
+    await settled(client)
+    const box = await screen.findByRole('combobox', { name: en.styles.facets.add })
+    await pick(box, '1980', en.styles.facets.values.era_1980s)
+    await waitFor(() =>
+      expect(backend.argsOf('update_style_brick')).toContainEqual({
+        id: 'b-mine',
+        patch: { facets: ['era:1980s', 'genre:club'] },
+      }),
+    )
   })
 })

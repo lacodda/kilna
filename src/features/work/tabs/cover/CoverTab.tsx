@@ -89,7 +89,7 @@ export function CoverTab({ work }: Props) {
     </Button>
   )
 
-  // The shortlist at the button's left (v1.4), under the card and on the
+  // The shortlist at the button's left (v1.0), under the card and on the
   // whole window alike: as wide as the row has left, and no wider.
   const tools = (
     <div className="ml-auto flex min-w-40 flex-1 items-center justify-end gap-1.5">

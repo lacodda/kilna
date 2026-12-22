@@ -28,6 +28,7 @@ export default tseslint.config(
     files: [
       'src/lib/cover.ts',
       'src/features/spaces/look.tsx',
+      'src/lib/ideas.test.ts',
       'src/lib/styleBrick.ts',
       'src/lib/styleBrick.test.ts',
       'src/lib/styleDraft.test.ts',

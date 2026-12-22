@@ -41,7 +41,7 @@ interface Props {
 }
 
 /**
- * What a style is found by, picked from the vocabulary (v1.5): the held
+ * What a style is found by, picked from the vocabulary (v1.0): the held
  * facets as chips, the rest by axis under the box. One box for the open
  * style, which holds them, and for the dictionary, which narrows by them.
  */

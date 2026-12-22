@@ -8,7 +8,7 @@ import en from '@/i18n/locales/en.json'
 
 /*
  * The wheel over the calendar, and a day given to the release a work already
- * has (v1.1).
+ * has (v1.0).
  */
 
 const KEYS = ['kilna.calendar.view', 'kilna.calendar.scroll']

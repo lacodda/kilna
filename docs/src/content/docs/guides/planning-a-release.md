@@ -241,7 +241,7 @@ is two presses from anywhere. From the keyboard <kbd>PageUp</kbd> and
 to today, wherever the focus is but in a field; the agenda keeps the first two
 for its own scrolling.
 
-**The wheel turns the calendar too** (v1.1): a month at a time over the month,
+**The wheel turns the calendar too** (v1.0): a month at a time over the month,
 a week at a time over the week. A day whose list is longer than the day takes
 the wheel first, to its end. For a plan that runs across the turn of a month,
 **Settings → General → The wheel over the month** draws it as a ribbon
@@ -354,7 +354,7 @@ what is ready.
 work" question shares - a box for the name, the kinds as chips, the stage
 beside each row - for the day it was pressed on. Works with a release that
 only waits for a day stand first, and picking one gives that release the day
-(v1.1), as carrying it from the queue does; a work with no release gets one.
+(v1.0), as carrying it from the queue does; a work with no release gets one.
 The work under the highlight
 is asked about before it is picked: if its song would say a rare word within
 the [guard's](/kilna/guides/the-guard-of-repeats/) window of a song out or

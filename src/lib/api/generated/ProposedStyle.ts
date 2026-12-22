@@ -29,6 +29,11 @@ sample?: string,
  */
 contract?: BrickContract, 
 /**
+ * What it is found by (v1.0): `axis:value` tags of the vocabulary
+ * `styles` lists.
+ */
+facets?: Array<string>, 
+/**
  * The name the rewritten brick has now, for the chat to say what
  * changes - filled on reading, never sent.
  */

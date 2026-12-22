@@ -29,6 +29,10 @@ source?: string | null,
  */
 contract?: BrickContract, 
 /**
+ * What it is found by (v1.0).
+ */
+facets?: Array<string>, 
+/**
  * The frame a brick of the form `framing` holds (v0.173).
  */
 framing?: Framing, };

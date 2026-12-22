@@ -56,7 +56,7 @@ pub struct ProposedStyle {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub contract: Option<Contract>,
-    /// What it is found by (v1.5): `axis:value` tags of the vocabulary
+    /// What it is found by (v1.0): `axis:value` tags of the vocabulary
     /// `styles` lists.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]

@@ -28,7 +28,7 @@ use sha2::Digest;
 
 use crate::error::{Error, Result};
 use crate::profile::config::{Label, ProfileConfig};
-use crate::style_brick::{self, Content, NewStyleBrick, StyleBrick};
+use crate::style_brick::{self, Content, NewStyleBrick, StyleBrick, StyleBrickPatch};
 use crate::style_set::{Shipped, ShippedFrom};
 
 /// The registry's own folder in the snapshot shipped with the application.
@@ -117,7 +117,7 @@ pub struct PackBrick {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub framing: Option<crate::cover::Framing>,
-    /// What it is found by (v1.5); a word this version does not know is left
+    /// What it is found by (v1.0); a word this version does not know is left
     /// out as the file is read.
     #[serde(
         default,
@@ -720,7 +720,7 @@ pub fn install(
             BrickStanding::Unfit => done.unfit += 1,
             found @ (BrickStanding::Installed | BrickStanding::Changed) => {
                 // The words are the owner's; what the style is found by comes
-                // with the pack where they said nothing of it (v1.5).
+                // with the pack where they said nothing of it (v1.0).
                 if found == BrickStanding::Changed
                     && !brick.facets.is_empty()
                     && style_brick::get(conn, &id)?.is_some_and(|own| own.facets.is_empty())
@@ -1096,7 +1096,6 @@ pub fn snapshot_in_tree() -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::style_brick::StyleBrickPatch;
     use crate::{db, profile};
 
     static SNAPSHOT: std::sync::LazyLock<PathBuf> = std::sync::LazyLock::new(snapshot_in_tree);
@@ -1339,7 +1338,7 @@ mod tests {
                 entry.id
             );
             // Read raw as well: a facet the vocabulary does not have is left
-            // out on reading, and would be missed here otherwise (v1.5).
+            // out on reading, and would be missed here otherwise (v1.0).
             let raw: serde_json::Value = serde_json::from_slice(
                 &std::fs::read(snapshot_in_tree().join(&entry.manifest_url)).unwrap(),
             )
@@ -1451,9 +1450,12 @@ mod tests {
             },
         )
         .unwrap();
-        // As a brick installed before there were facets stands.
-        conn.execute("UPDATE style_brick SET facets = NULL", [])
-            .unwrap();
+        // The reworded one came before there were facets.
+        conn.execute(
+            "UPDATE style_brick SET facets = NULL WHERE id = ?1",
+            params![second],
+        )
+        .unwrap();
         copy("newer words");
         let done = install_from(&conn, &registry(), &source, "film-photo", None).unwrap();
         assert_eq!(done.renewed, 1, "{done:?}");

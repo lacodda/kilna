@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 
 /**
- * What sets an item of a menu apart (v1.3). `main` is for the choice that
+ * What sets an item of a menu apart (v1.0). `main` is for the choice that
  * makes this one THE one - the cover, the finished file, the main version -
  * and `danger` for what takes something away. Everything else says nothing:
  * a menu where each item has a colour has none.

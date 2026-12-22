@@ -28,7 +28,7 @@ interface Props {
 /**
  * The card that says the whole of a thing too small to say it on its face: a
  * release on its day, a work of the family by its cover, an idea on the
- * shortlist (v1.4). The calendar's, and the only one: three screens drew
+ * shortlist (v1.0). The calendar's, and the only one: three screens drew
  * three.
  *
  * It is not reachable by touch and not announced by a screen reader, so it
