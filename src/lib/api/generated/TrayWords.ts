@@ -3,4 +3,8 @@
 /**
  * What the tray's menu says, in the page's language.
  */
-export type TrayWords = { open: string, quit: string, };
+export type TrayWords = { open: string, quit: string, 
+/**
+ * The language it is said in, which what runs behind the tray speaks too.
+ */
+language: string, };

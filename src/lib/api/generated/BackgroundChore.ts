@@ -3,4 +3,4 @@
 /**
  * What a look in the background could not do.
  */
-export type BackgroundChore = "due" | "week";
+export type BackgroundChore = "due" | "week" | "comments" | "pins";

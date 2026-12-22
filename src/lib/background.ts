@@ -7,10 +7,10 @@ import type { TFunction } from 'i18next'
 import { takeBackgroundNews } from '@/lib/api/background'
 import type { BackgroundNews, WentOut } from '@/lib/api/types'
 import { useOffload } from '@/lib/autoOffload'
+import { humanError } from '@/lib/errors'
 import { notify, tell, type Notice } from '@/lib/outward'
 import { keys } from '@/lib/query/keys'
 import { refresh } from '@/lib/query/refresh'
-import { say } from '@/lib/toast'
 import { JUMP } from '@/lib/trail'
 import { useProfile } from '@/lib/useProfile'
 import { tomorrowNotice } from '@/lib/weekSweep'
@@ -62,6 +62,30 @@ export function useBackgroundNews(): void {
             announce(here ? { ...bare, body } : bare)
           }
           break
+        case 'comments':
+          if (here) {
+            for (const queryKey of refresh.comment) void client.invalidateQueries({ queryKey })
+          }
+          if (news.new > 0) {
+            announce({
+              title: t('outside.comments', { count: news.new }),
+              open: { label: t('assistant.taskOpen'), run: () => go('/comments') },
+            })
+          }
+          break
+        case 'pinned':
+          if (here) {
+            for (const queryKey of refresh.works) void client.invalidateQueries({ queryKey })
+          }
+          announce({
+            title: t('outside.pinned', { count: news.works.length }),
+            body: news.works.map((one) => one.title).join(', '),
+            open: {
+              label: t('assistant.taskOpen'),
+              run: () => go(`/works/${news.works[0]!.work_id}`),
+            },
+          })
+          break
         case 'offload':
           if (here) void offload()
           break
@@ -69,7 +93,11 @@ export function useBackgroundNews(): void {
           notify({ title: t('outside.stayed'), body: t('outside.stayedHint') })
           break
         case 'failed':
-          say.failedTo(t(FAILED[news.chore]), news.cause)
+          announce({
+            title: t(FAILED[news.chore]),
+            body: humanError(news.cause),
+            warn: true,
+          })
       }
     }
   }
@@ -94,6 +122,8 @@ type Chore = Extract<BackgroundNews['news'], { kind: 'failed' }>['chore']
 const FAILED = {
   due: 'toast.dueFailed',
   week: 'toast.sweepFailed',
+  comments: 'outside.commentsFailed',
+  pins: 'outside.pinsFailed',
 } as const satisfies Record<Chore, string>
 
 /**

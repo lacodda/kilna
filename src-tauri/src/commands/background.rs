@@ -4,11 +4,12 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::plugin::TauriPlugin;
 use tauri::{AppHandle, Emitter, Manager, Runtime, State};
 use tauri_plugin_autostart::ManagerExt;
 
+use crate::audience::QuietHours;
 use crate::background::{
     self, BackgroundSettings, News, Outbox, Rounds, Told, Told as BackgroundNews,
 };
@@ -53,7 +54,7 @@ pub fn start(app: &AppHandle) {
 }
 
 /// Leave news for the window.
-fn say(app: &AppHandle, told: Vec<Told>) {
+pub(super) fn say(app: &AppHandle, told: Vec<Told>) {
     if told.is_empty() {
         return;
     }
@@ -73,7 +74,7 @@ pub(crate) fn stayed(app: &AppHandle) {
         told: true,
         ..settings
     };
-    if let Err(cause) = background::set_settings(state.app_dir(), told) {
+    if let Err(cause) = background::set_settings(state.app_dir(), &told) {
         crate::log::warn(
             "background",
             &format!("could not keep that it was said: {cause}"),
@@ -83,19 +84,27 @@ pub(crate) fn stayed(app: &AppHandle) {
 }
 
 /// How kilna behaves with its window closed, as the settings show it.
-#[derive(Debug, Clone, Copy, Serialize, ts_rs::TS)]
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 pub struct Background {
     /// A window closed goes behind the tray.
     pub tray: bool,
     /// kilna starts with the system; none where the system cannot say.
     pub autostart: Option<bool>,
+    /// How often comments are read off their platforms, in minutes; nought is
+    /// never.
+    pub comments: u32,
+    /// The hours nothing is read or put up in.
+    pub quiet: Option<QuietHours>,
 }
 
 #[tauri::command(async)]
 pub fn background_settings(app: AppHandle, state: State<'_, AppState>) -> Background {
+    let kept = background::settings(state.app_dir());
     Background {
-        tray: background::settings(state.app_dir()).tray,
+        tray: kept.tray,
         autostart: app.autolaunch().is_enabled().ok(),
+        comments: kept.comments,
+        quiet: kept.quiet,
     }
 }
 
@@ -103,15 +112,29 @@ pub fn background_settings(app: AppHandle, state: State<'_, AppState>) -> Backgr
 pub fn set_background_settings(
     app: AppHandle,
     state: State<'_, AppState>,
-    tray: bool,
-    autostart: bool,
+    wanted: Background,
 ) -> Result<Background> {
+    let Background {
+        tray,
+        autostart,
+        comments,
+        quiet,
+    } = wanted;
+    crate::audience::check(comments, quiet.as_ref())?;
     let kept = background::settings(state.app_dir());
-    if kept.tray != tray {
-        background::set_settings(state.app_dir(), BackgroundSettings { tray, ..kept })?;
-    }
+    background::set_settings(
+        state.app_dir(),
+        &BackgroundSettings {
+            tray,
+            comments,
+            quiet,
+            ..kept
+        },
+    )?;
     let launch = app.autolaunch();
-    if launch.is_enabled().ok() != Some(autostart) {
+    if let Some(autostart) = autostart
+        && launch.is_enabled().ok() != Some(autostart)
+    {
         let done = if autostart {
             launch.enable()
         } else {

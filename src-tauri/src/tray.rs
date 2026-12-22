@@ -40,6 +40,8 @@ pub const EVENT: &str = "app:background";
 pub struct TrayWords {
     pub open: String,
     pub quit: String,
+    /// The language it is said in, which what runs behind the tray speaks too.
+    pub language: String,
 }
 
 impl Default for TrayWords {
@@ -50,6 +52,7 @@ impl Default for TrayWords {
         Self {
             open: "Open kilna".into(),
             quit: "Quit kilna".into(),
+            language: "en".into(),
         }
     }
 }
@@ -59,6 +62,11 @@ impl Default for TrayWords {
 pub struct Words(Mutex<TrayWords>);
 
 impl Words {
+    /// The page's language, by its tag.
+    pub fn language(&self) -> String {
+        self.get().language
+    }
+
     fn get(&self) -> TrayWords {
         self.0
             .lock()

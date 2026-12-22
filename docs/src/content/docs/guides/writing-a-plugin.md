@@ -857,6 +857,12 @@ under `left`: a video not public yet, one on another channel.
 }
 ```
 
+Both `comments` and `pins` may be asked with nobody at the window (v1.14):
+every hour or so for each space, and `act` then names only what you said to
+`post`. Say what a run spent under `quota`, with the month's `limit` when you
+know it, and kilna leaves the last of it to the person; fail with `error`
+when signed out, and it asks less often.
+
 Then it is handed the same releases and `act`: the ones the person chose,
 each `{ "release", "how", "comment" }` as you said them. Put each up or change
 it, and answer with it `posted` or `changed`, its `comment`, `url` and

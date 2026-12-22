@@ -4,6 +4,7 @@ pub mod analytics;
 pub mod as_webp;
 pub mod asset;
 pub mod assistant;
+pub mod audience;
 pub mod background;
 pub mod batch;
 pub mod board;
@@ -329,6 +330,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::notices::watch(app.handle());
             commands::updates::start(app.handle());
             commands::background::start(app.handle());
+            commands::audience::start(app.handle());
             // Files on their way to the space's cloud and back go one at a
             // time, whatever the window shows (v0.193, ADR 0113).
             commands::cloud::start(app.handle());
@@ -431,6 +433,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::background::set_background_settings,
             commands::background::take_background_news,
             commands::background::quit,
+            commands::audience::pins_by_themselves,
+            commands::audience::set_pins_by_themselves,
             commands::works::list_works,
             commands::works::get_work,
             commands::works::create_work,

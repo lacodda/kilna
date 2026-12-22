@@ -5,8 +5,13 @@ import type { Background, BackgroundNews } from '@/lib/api/types'
 // tray, whether it starts with the system, and what it did meanwhile.
 
 export const backgroundSettings = () => invoke<Background>('background_settings')
-export const setBackgroundSettings = (tray: boolean, autostart: boolean) =>
-  invoke<Background>('set_background_settings', { tray, autostart })
+export const setBackgroundSettings = (wanted: Background) =>
+  invoke<Background>('set_background_settings', { wanted })
+/** Whether this space's pinned comments go up by themselves through a plugin. */
+export const pinsByThemselves = (executable: string) =>
+  invoke<boolean>('pins_by_themselves', { executable })
+export const setPinsByThemselves = (executable: string, on: boolean) =>
+  invoke<void>('set_pins_by_themselves', { executable, on })
 /** What the background has for the window, handed over once. */
 export const takeBackgroundNews = () => invoke<BackgroundNews[]>('take_background_news')
 /** Show the window, now that there is something to see - unless kilna was

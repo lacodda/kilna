@@ -48,8 +48,21 @@ once:
 
 A comment you archived is left as it is. The first read goes through the
 whole channel: its answered comments become the replies a draft learns the
-channel's voice from. One undo takes a read back. A read spends a little of
-the platform's daily allowance, so nothing is read until you press.
+channel's voice from. One undo takes a read back.
+
+**They are read by themselves, too** (v1.14): every hour, in every space of
+this machine that has something out through such a plugin, while kilna runs -
+with its window closed as well. New ones are counted on the bell and beside
+**Comments** in the menu, and told by a notification.
+
+- **Settings → General → Read comments** says how often: every 30 minutes,
+  every hour, every 3 hours or never. **Quiet hours**, below it, are the hours
+  nothing is read or put up in.
+- A read spends a little of the platform's allowance. Where the plugin says
+  how much a month has, the last tenth of it is left to you.
+- A plugin that fails is asked half as often after each failure, down to once
+  a day, and you are told once - when one that worked stops. The reason is in
+  **Settings → Plugins**, under **Check**.
 
 ## Getting comments in: paste a screenshot
 

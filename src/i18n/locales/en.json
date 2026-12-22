@@ -3070,7 +3070,13 @@
     "trayOpen": "Open kilna",
     "trayQuit": "Quit kilna",
     "stayed": "kilna is still here",
-    "stayedHint": "It looks after your spaces from the tray. Quit it from the tray's menu; Settings → General says whether closing the window keeps it."
+    "stayedHint": "It looks after your spaces from the tray. Quit it from the tray's menu; Settings → General says whether closing the window keeps it.",
+    "comments_one": "{{count}} new comment",
+    "comments_other": "{{count}} new comments",
+    "pinned_one": "A pinned comment went up",
+    "pinned_other": "{{count}} pinned comments went up",
+    "commentsFailed": "Comments can no longer be read by themselves",
+    "pinsFailed": "Pinned comments can no longer be put up by themselves"
   },
   "journal": {
     "title": "History",
@@ -5515,8 +5521,7 @@
       "readElsewhere": "Another space was opened while the plugin read, so what it read was not kept. Read it again.",
       "notPosted": "{{plugin}} did not say the answer was posted. Look under the comment before posting it again.",
       "postedElsewhere": "The answer is posted, but another space was opened meanwhile. The next read of the comments marks it posted.",
-      "nothingChosen": "Nothing was chosen to put up.",
-      "pinnedElsewhere": "The pinned comments went up, but another space was opened meanwhile, so what the plugin keeps of them was not kept. The next look finds them up."
+      "nothingChosen": "Nothing was chosen to put up."
     },
     "take": {
       "noLabel": "A take needs a name to be offered.",
@@ -5551,7 +5556,9 @@
       "spaceChanged": "Another space was opened while the pictures were read."
     },
     "background": {
-      "autostart": "The system did not let kilna change what starts with it: {{cause}}."
+      "autostart": "The system did not let kilna change what starts with it: {{cause}}.",
+      "badEvery": "Comments are read every {{least}} to {{most}} minutes, or never.",
+      "badQuiet": "Quiet hours begin at one time and end at another."
     }
   },
   "proposalBody": {
@@ -8570,7 +8577,9 @@
       "nonePut": "Nothing went up.",
       "open": "Open to pin",
       "left_one": "{{count}} left, and why",
-      "left_other": "{{count}} left, and why"
+      "left_other": "{{count}} left, and why",
+      "byThemselves": "Put up pinned comments by themselves",
+      "byThemselvesHelp": "For what goes out from today on, with the words written in the release. A comment that is there with other words is left for you to settle."
     },
     "lacks": "It still lacks:",
     "without": "Put it out without that",
@@ -9009,6 +9018,21 @@
     "help": "kilna marks out what went out, looks over the week ahead and keeps the bell in every space. Quit it from the tray's menu or from the search box.",
     "tray": "Stay in the tray",
     "autostart": "Start with the system, in the tray",
-    "failed": "Could not change how kilna runs in the background."
+    "failed": "Could not change how kilna runs in the background.",
+    "comments": "Read comments",
+    "commentsHelp": "Through the plugins your releases go out by, in every space in turn. A plugin that fails is asked less often, and the last tenth of a month's allowance is left to you.",
+    "every": {
+      "0": "Never",
+      "30": "Every 30 min",
+      "60": "Every hour",
+      "180": "Every 3 hours"
+    },
+    "quiet": {
+      "title": "Quiet hours",
+      "help": "In these hours comments are not read and nothing is put up.",
+      "keep": "Keep them",
+      "from": "From",
+      "to": "Until"
+    }
   }
 }

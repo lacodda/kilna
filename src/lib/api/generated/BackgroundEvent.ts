@@ -6,4 +6,4 @@ import type { WentOut } from "./WentOut";
 /**
  * Something the background has for the window.
  */
-export type BackgroundEvent = { "kind": "day" } | { "kind": "wentOut", works: Array<WentOut>, } | { "kind": "unready", tomorrow: Array<ScheduledRelease>, } | { "kind": "offload" } | { "kind": "stayed" } | { "kind": "failed", chore: BackgroundChore, cause: string, };
+export type BackgroundEvent = { "kind": "day" } | { "kind": "wentOut", works: Array<WentOut>, } | { "kind": "unready", tomorrow: Array<ScheduledRelease>, } | { "kind": "comments", new: number, } | { "kind": "pinned", works: Array<WentOut>, } | { "kind": "offload" } | { "kind": "stayed" } | { "kind": "failed", chore: BackgroundChore, cause: string, };

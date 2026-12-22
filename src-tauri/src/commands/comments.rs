@@ -10,8 +10,9 @@ use serde::Serialize;
 use tauri::{AppHandle, State};
 
 use super::active;
+use super::desk;
 use super::numbers::is_counted;
-use super::plugins::{count_quota, followed_raw, ready};
+use super::plugins::{count_quota, followed_raw, ready, ready_in};
 use super::publish::{through, writable};
 use crate::actions;
 use crate::actions::comment::{Heard, ReadThread};
@@ -98,8 +99,8 @@ pub struct CommentsRead {
 /// through `executable`, and keep it under the channel it was written on.
 ///
 /// The space is let go while the plugin runs, and the run is followed under
-/// the `run` id the window gave; what it read is kept only in the space it
-/// was read for.
+/// the `run` id the window gave; what it read is kept in the space it was
+/// read for, whatever the window shows by then.
 #[tauri::command(async)]
 #[allow(clippy::needless_pass_by_value)]
 pub fn read_comments(
@@ -112,7 +113,29 @@ pub fn read_comments(
 ) -> Result<CommentsRead> {
     writable(&state)?;
     let space = state.space_id();
-    let ready = ready(&state, &executable, publish::COMMENTS)?;
+    read_into(
+        &app,
+        &state,
+        &space,
+        &executable,
+        &today,
+        &run,
+        language.as_deref(),
+    )
+}
+
+/// Read a space's comments through `executable` and keep them there: the
+/// window's read and the background's.
+pub(super) fn read_into(
+    app: &AppHandle,
+    state: &AppState,
+    space: &str,
+    executable: &str,
+    today: &str,
+    run: &str,
+    language: Option<&str>,
+) -> Result<CommentsRead> {
+    let ready = ready_in(state, space, executable, publish::COMMENTS)?;
     let Some(service) = ready
         .publish
         .as_ref()
@@ -124,9 +147,9 @@ pub fn read_comments(
             .param("command", publish::COMMENTS));
     };
     let (items, since, open) = {
-        let conn = state.conn();
+        let conn = desk::to_read(state, space)?;
         let profile_id = active(&conn)?;
-        let items: Vec<StudioItem> = through(&conn, &ready.executable, &today)?
+        let items: Vec<StudioItem> = through(&conn, &ready.executable, today)?
             .into_iter()
             .filter(is_counted)
             .collect();
@@ -134,20 +157,23 @@ pub fn read_comments(
         let open = comment::waiting_from(&conn, &profile_id, &ready.executable)?;
         (items, since, open)
     };
-    let folders = Folders::of(state.app_dir(), &ready.executable, &space)?;
+    let folders = Folders::of(state.app_dir(), &ready.executable, space)?;
     let payload = publish::payload(
         publish::COMMENTS,
         serde_json::json!({ "releases": items, "since": since, "open": open }),
         &ready.settings,
         &folders,
-        plugin::language_of(language.as_deref()).as_deref(),
+        plugin::language_of(language).as_deref(),
     )?;
-    let outcome = followed_raw(&app, &run, &ready.path, publish::HEARING, &payload)?;
-    count_quota(&state, &ready.executable, outcome.quota.as_ref());
-    if state.space_id() != space {
-        return Err(Error::refused("publish.readElsewhere"));
-    }
-    heard(&state.conn(), &items, &ready.executable, &service, outcome)
+    let outcome = followed_raw(app, run, &ready.path, publish::HEARING, &payload)?;
+    count_quota(state, &ready.executable, outcome.quota.as_ref());
+    heard(
+        &*desk::to_write(state, space)?,
+        &items,
+        &ready.executable,
+        &service,
+        outcome,
+    )
 }
 
 /// Keep what a plugin's `comments` said, each thread under the work of the

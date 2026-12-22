@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
+import { setPinsByThemselves } from '@/lib/api/background'
 import type { Plugin } from '@/lib/api/types'
+import { keys } from '@/lib/query/keys'
+import { queries } from '@/lib/query/queries'
+import { useAppMutation } from '@/lib/query/useAppMutation'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import { PluginAccount } from '@/features/settings/PluginAccount'
 import { CheckAvailability } from '@/features/releases/CheckAvailability'
 import { FindLinks } from '@/features/releases/FindLinks'
@@ -67,12 +73,37 @@ export function PublisherAccount({ plugin }: { plugin: Plugin }) {
           ))
         }
       </PluginAccount>
+      {offers.includes('pins') && <PinsSwitch executable={plugin.executable} />}
       {errand === 'links' && <FindLinks publisher={publisher} onClose={done} />}
       {errand === 'numbers' && <RefreshNumbers publisher={publisher} onClose={done} />}
       {errand === 'availability' && <CheckAvailability publisher={publisher} onClose={done} />}
       {errand === 'comments' && <ReadComments publisher={publisher} onClose={done} />}
       {errand === 'pins' && <PostPins publisher={publisher} onClose={done} />}
     </>
+  )
+}
+
+/** Whether the pinned comments of what goes out go up by themselves (v1.14).
+ *  Off until asked for: it writes under the channel's name. */
+function PinsSwitch({ executable }: { executable: string }) {
+  const { t } = useTranslation()
+  const on = useQuery(queries.pinsByThemselves(executable)).data
+  const set = useAppMutation({
+    mutationFn: (next: boolean) => setPinsByThemselves(executable, next),
+    failure: 'background.failed',
+    refresh: [keys.background],
+  })
+  return (
+    <div className="flex flex-col gap-1">
+      <Switch
+        checked={on === true}
+        disabled={on === undefined || set.isPending}
+        onCheckedChange={(next) => set.mutate(next)}
+      >
+        {t('publish.pins.byThemselves')}
+      </Switch>
+      <p className="text-sm text-dim">{t('publish.pins.byThemselvesHelp')}</p>
+    </div>
   )
 }
 

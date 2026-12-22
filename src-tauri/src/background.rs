@@ -9,7 +9,7 @@
 //! [`Outbox`] and an event says there is something in it. A page not yet
 //! listening - the first look is made while it loads - takes it when it is.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -18,6 +18,7 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
 use crate::actions;
+use crate::audience::QuietHours;
 use crate::error::Result;
 use crate::release::ScheduledRelease;
 use crate::space::{self, Folder, Space};
@@ -32,7 +33,7 @@ const OFFLOAD_AFTER: Duration = Duration::from_secs(60);
 const OFFLOAD_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 
 /// What this machine lets kilna do with its window closed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct BackgroundSettings {
     /// A window closed goes behind the tray, and kilna stays.
@@ -40,6 +41,40 @@ pub struct BackgroundSettings {
     /// The person was told, the first time, that it stayed.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub told: bool,
+    /// How often the audience's comments are read, in minutes; nought is
+    /// never (v1.14).
+    pub comments: u32,
+    /// The hours nothing is read or put up in.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quiet: Option<QuietHours>,
+    /// The spaces whose pinned comments go up by themselves: by space and
+    /// plugin, the day it was asked for.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub pins: BTreeMap<String, BTreeMap<String, String>>,
+}
+
+impl BackgroundSettings {
+    /// Since which day the pinned comments of what goes out through `plugin`
+    /// are put up by themselves; none when they are not.
+    pub fn pins_since(&self, space: &str, plugin: &str) -> Option<&str> {
+        self.pins.get(space)?.get(plugin).map(String::as_str)
+    }
+
+    pub fn set_pins(&mut self, space: &str, plugin: &str, since: Option<String>) {
+        let own = self.pins.entry(space.to_owned()).or_default();
+        match since {
+            Some(since) => {
+                // Asked again, it goes on from where it was asked first.
+                own.entry(plugin.to_owned()).or_insert(since);
+            }
+            None => {
+                own.remove(plugin);
+            }
+        }
+        if own.is_empty() {
+            self.pins.remove(space);
+        }
+    }
 }
 
 impl Default for BackgroundSettings {
@@ -49,6 +84,9 @@ impl Default for BackgroundSettings {
             // behind one that is not there is a window lost.
             tray: !cfg!(target_os = "linux"),
             told: false,
+            comments: crate::audience::EVERY,
+            quiet: None,
+            pins: BTreeMap::new(),
         }
     }
 }
@@ -63,9 +101,9 @@ pub fn settings(app_dir: &Path) -> BackgroundSettings {
         .unwrap_or_default()
 }
 
-pub fn set_settings(app_dir: &Path, wanted: BackgroundSettings) -> Result<()> {
+pub fn set_settings(app_dir: &Path, wanted: &BackgroundSettings) -> Result<()> {
     std::fs::create_dir_all(app_dir)?;
-    std::fs::write(app_dir.join(FILE), serde_json::to_string_pretty(&wanted)?)?;
+    std::fs::write(app_dir.join(FILE), serde_json::to_string_pretty(wanted)?)?;
     Ok(())
 }
 
@@ -85,6 +123,10 @@ pub enum Chore {
     Due,
     /// Looking over the week ahead.
     Week,
+    /// Reading what the audience wrote.
+    Comments,
+    /// Putting up the pinned comments.
+    Pins,
 }
 
 /// Something the background has for the window.
@@ -99,6 +141,11 @@ pub enum News {
     /// The week was looked over: warnings stand in the history, and these
     /// releases go out tomorrow unready.
     Unready { tomorrow: Vec<ScheduledRelease> },
+    /// The audience's comments were read, and something came of it: so many
+    /// are new.
+    Comments { new: u32 },
+    /// Pinned comments were put up under these.
+    Pinned { works: Vec<WentOut> },
     /// It is time to look at the rules for the cloud. The window's to do: a
     /// file freed is kept by its picture, which only the window can draw.
     Offload,
@@ -533,14 +580,26 @@ mod tests {
     }
 
     #[test]
+    fn pins_are_asked_for_by_space_and_plugin_from_the_day_they_were() {
+        let mut kept = BackgroundSettings::default();
+        kept.set_pins("a", "p", Some("2026-12-22".into()));
+        kept.set_pins("a", "p", Some("2026-12-30".into()));
+        assert_eq!(kept.pins_since("a", "p"), Some("2026-12-22"));
+        assert_eq!(kept.pins_since("b", "p"), None);
+        kept.set_pins("a", "p", None);
+        assert_eq!(kept, BackgroundSettings::default());
+    }
+
+    #[test]
     fn the_settings_are_kept_and_a_file_that_cannot_be_read_is_the_default() {
         let dir = tempfile::tempdir().unwrap();
         assert_eq!(settings(dir.path()), BackgroundSettings::default());
         let wanted = BackgroundSettings {
             tray: false,
             told: true,
+            ..BackgroundSettings::default()
         };
-        set_settings(dir.path(), wanted).unwrap();
+        set_settings(dir.path(), &wanted).unwrap();
         assert_eq!(settings(dir.path()), wanted);
         std::fs::write(dir.path().join(FILE), "{").unwrap();
         assert_eq!(settings(dir.path()), BackgroundSettings::default());

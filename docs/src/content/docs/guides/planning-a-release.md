@@ -720,6 +720,16 @@ there has **Pin**. A video not public yet takes no comment and waits for the
 next run, and one with several of the channel's comments under it is left
 to change in Studio, since YouTube does not say which of them is pinned.
 
+**Put up by themselves** (v1.14). **Pinned comments go up by themselves**, in
+the plugin's place in **Settings -> Plugins**, does it without you for what
+goes out from that day on: once a release is out, its pinned comment is put
+up at the next [read of the comments](/kilna/guides/comments/#getting-comments-in-read-them-off-the-platform),
+outside the quiet hours. It is off until you turn it on, for each space and
+on each machine: turn it on where kilna runs most, and on one only. A comment
+that is there with other words is left for you to settle, and so is what went
+out more than a week ago. Pinning stays yours: the notification opens the
+work.
+
 ## How a release did
 
 YouTube Studio's Advanced mode exports a table of every video - views,

@@ -238,6 +238,17 @@ fn missing(executable: &str) -> Error {
 
 /// The plugin named, ready to run `command` - or why it cannot be.
 pub(super) fn ready(state: &AppState, executable: &str, command: &str) -> Result<Ready> {
+    ready_in(state, &state.space_id(), executable, command)
+}
+
+/// The same for a space that need not be the open one: whether a plugin is on,
+/// and what is set for it, is each space's own.
+pub(super) fn ready_in(
+    state: &AppState,
+    space: &str,
+    executable: &str,
+    command: &str,
+) -> Result<Ready> {
     let found =
         plugin::find(&plugin_directory(state), executable).ok_or_else(|| missing(executable))?;
     if !found.usable {
@@ -245,7 +256,7 @@ pub(super) fn ready(state: &AppState, executable: &str, command: &str) -> Result
             .param("plugin", executable)
             .param("reason", found.reason.map(Value::from).unwrap_or_default()));
     }
-    let kept = plugin::settings::kept(&state.conn(), executable)?;
+    let kept = plugin::settings::kept(&*super::desk::to_read(state, space)?, executable)?;
     if !kept.enabled {
         return Err(Error::refused("plugin.turnedOff").param("plugin", executable));
     }

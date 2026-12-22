@@ -80,7 +80,7 @@ describe('the day before a slot (v0.107)', () => {
     ).toBeInTheDocument()
     await waitFor(() =>
       expect(backend.argsOf('set_tray_words')).toContainEqual({
-        said: { open: 'Open kilna', quit: 'Quit kilna' },
+        said: { open: 'Open kilna', quit: 'Quit kilna', language: 'en' },
       }),
     )
   })

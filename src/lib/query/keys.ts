@@ -335,6 +335,8 @@ export const keys = {
   notices: ['journal', 'notices'] as const,
   /** kilna with its window closed: the tray, the start with the system. */
   background: ['background'] as const,
+  /** Whether a space's pinned comments go up by themselves. */
+  pinsByThemselves: (executable: string) => ['background', 'pins', executable] as const,
   /** The newer releases found: under the notices, which come with them. */
   updates: ['journal', 'notices', 'updates'] as const,
   /** The sources of notices the person silenced. */

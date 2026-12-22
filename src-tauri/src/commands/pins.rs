@@ -12,8 +12,9 @@
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
 
+use super::desk;
 use super::numbers::is_counted;
-use super::plugins::{count_quota, followed_raw, ready};
+use super::plugins::{count_quota, followed_raw, ready_in};
 use super::publish::{through, writable};
 use crate::error::{Error, Result};
 use crate::plugin::manifest::Target;
@@ -100,14 +101,19 @@ pub fn look_pins(
     run: String,
     language: Option<String>,
 ) -> Result<PinsRun> {
+    writable(&state)?;
     pins_run(
         &app,
         &state,
-        &executable,
-        &today,
+        &Ask {
+            space: &state.space_id(),
+            executable: &executable,
+            today: &today,
+            from: None,
+            language: language.as_deref(),
+        },
         None,
         &run,
-        language.as_deref(),
     )
 }
 
@@ -126,29 +132,45 @@ pub fn put_pins(
     if chosen.is_empty() {
         return Err(Error::refused("publish.nothingChosen"));
     }
+    writable(&state)?;
     pins_run(
         &app,
         &state,
-        &executable,
-        &today,
+        &Ask {
+            space: &state.space_id(),
+            executable: &executable,
+            today: &today,
+            from: None,
+            language: language.as_deref(),
+        },
         Some(&chosen),
         &run,
-        language.as_deref(),
     )
 }
 
-fn pins_run(
+/// Whose pinned comments, and through what.
+pub(super) struct Ask<'a> {
+    pub space: &'a str,
+    pub executable: &'a str,
+    pub today: &'a str,
+    /// Only of the releases that went out on this day or later.
+    pub from: Option<&'a str>,
+    pub language: Option<&'a str>,
+}
+
+/// Look for pinned comments, or put up the `chosen` ones: the window's run and
+/// the background's.
+pub(super) fn pins_run(
     app: &AppHandle,
     state: &AppState,
-    executable: &str,
-    today: &str,
+    ask: &Ask<'_>,
     chosen: Option<&[PinChoice]>,
     run: &str,
-    language: Option<&str>,
 ) -> Result<PinsRun> {
-    writable(state)?;
-    let space = state.space_id();
-    let ready = ready(state, executable, publish::PINS)?;
+    let Ask {
+        space, executable, ..
+    } = *ask;
+    let ready = ready_in(state, space, executable, publish::PINS)?;
     if !ready
         .publish
         .as_ref()
@@ -158,11 +180,13 @@ fn pins_run(
             .param("plugin", executable)
             .param("command", publish::PINS));
     }
-    let items: Vec<StudioItem> = through(&state.conn(), &ready.executable, today)?
-        .into_iter()
-        .filter(is_counted)
-        .collect();
-    let folders = Folders::of(state.app_dir(), &ready.executable, &space)?;
+    let items: Vec<StudioItem> =
+        through(&*desk::to_read(state, space)?, &ready.executable, ask.today)?
+            .into_iter()
+            .filter(is_counted)
+            .filter(|item| ask.from.is_none_or(|from| went_out_since(item, from)))
+            .collect();
+    let folders = Folders::of(state.app_dir(), &ready.executable, space)?;
     let mut subject = serde_json::json!({ "releases": items });
     if let Some(chosen) = chosen {
         subject["act"] = serde_json::to_value(chosen)?;
@@ -172,23 +196,31 @@ fn pins_run(
         subject,
         &ready.settings,
         &folders,
-        plugin::language_of(language).as_deref(),
+        plugin::language_of(ask.language).as_deref(),
     )?;
     let outcome = followed_raw(app, run, &ready.path, publish::PINNING, &payload)?;
     count_quota(state, &ready.executable, outcome.quota.as_ref());
-    if state.space_id() != space {
-        return Err(if chosen.is_some() {
-            Error::refused("publish.pinnedElsewhere")
-        } else {
-            Error::refused("publish.readElsewhere")
-        });
-    }
     let said = if chosen.is_some() {
         &PUT[..]
     } else {
         &LOOKED[..]
     };
-    kept(&state.conn(), &items, &ready.executable, said, outcome)
+    kept(
+        &*desk::to_write(state, space)?,
+        &items,
+        &ready.executable,
+        said,
+        outcome,
+    )
+}
+
+/// Whether a release went out on `from` or later.
+pub(super) fn went_out_since(item: &StudioItem, from: &str) -> bool {
+    item.release
+        .released_at
+        .as_deref()
+        .and_then(|at| at.get(..10))
+        .is_some_and(|day| day >= from)
 }
 
 /// Keep what the plugin keeps of each release it named, as one gesture, and

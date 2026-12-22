@@ -39,9 +39,11 @@ function useTrayWords() {
   const language = i18n.resolvedLanguage
   useEffect(() => {
     if (!inTauri()) return
-    setTrayWords({ open: t('outside.trayOpen'), quit: t('outside.trayQuit') }).catch(
-      () => undefined,
-    )
+    setTrayWords({
+      open: t('outside.trayOpen'),
+      quit: t('outside.trayQuit'),
+      language: language ?? 'en',
+    }).catch(() => undefined)
   }, [t, language])
 }
 

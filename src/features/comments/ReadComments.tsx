@@ -22,8 +22,8 @@ interface Props {
  * releases go out through (v0.228, ADR 0127). A thread is tied to its
  * comment by the platform's own id, so what was read is kept at once - new
  * comments, answers the channel gave there, words changed there - and one
- * undo takes it back. Nothing is read until the person says so: a read
- * spends of the platform's allowance.
+ * undo takes it back. The background reads the same by the clock (v1.14);
+ * this is the read somebody will not wait for.
  */
 export function ReadComments({ publisher, onClose }: Props) {
   const { t } = useTranslation()

@@ -395,6 +395,9 @@ space at the thing.
   On Linux it starts switched off, since many desktops show no tray.
 - **Start with the system, in the tray** in the same place is off until you
   turn it on. kilna then starts at sign-in without showing its window.
+- **Read comments** and **Quiet hours**, below them, say how often the
+  audience's [comments](/kilna/guides/comments/) are read, and when not to
+  (v1.14).
 
 A space open on another machine is left to that machine. One looked after
 here is opened for the moment it takes, with the same copy kept first as when
