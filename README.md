@@ -90,10 +90,11 @@ press away, each a folder of its own. See
 ## Status
 
 v0.268.0, in daily use by its author: the loop from a version to a scored,
-scheduled and released work is closed, in English and Russian. Before 1.0 a
-release may change how a workspace is laid out; it carries the workspace
-forward itself. What landed in each version:
-[CHANGELOG](https://github.com/lacodda/kilna/blob/main/CHANGELOG.md).
+scheduled and released work is closed, in English and Russian. A new version
+opens the workspace an older one left and carries it forward itself. What
+landed in each version:
+[CHANGELOG](https://github.com/lacodda/kilna/blob/main/CHANGELOG.md), and
+[how versions are numbered](https://lacodda.github.io/kilna/reference/versions/).
 
 ## Documentation
 
