@@ -1,0 +1,153 @@
+{
+  "id": "stretched-grotesques",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "ultra-wide-bar",
+      "type": "typography",
+      "label": {
+        "en": "Ultra-wide bar",
+        "ru": "Сверхширокая строка"
+      },
+      "family": "stretched-grotesques",
+      "description": "TYPOGRAPHY: ultra-wide grotesque capitals drawn as one bar. Proportions: each letter about three times wider than tall. Stroke: heavy horizontals and heavier stems, almost no contrast. Terminals: cut square and flat. Spacing: tight and perfectly even. Baseline: dead level across the full width. Texture: clean and solid like cut vinyl, no wear. Colour: one flat colour[, in {ink}]. Never: condensed letters, rounded corners, a slant, an outline. Every letter of the title stays spelled as given and readable.",
+      "when": "Cold, modern or cinematic songs; one word of up to seven letters.",
+      "colours": [
+        "#EFEBE3"
+      ],
+      "sample": "font-family: 'Dela Gothic One'; text-transform: uppercase; color: #121114; font-size: .8em; transform: scale(1.35, .6)",
+      "explanation": {
+        "en": "Very low, very wide black capitals that turn a short word into a horizon.",
+        "ru": "Очень низкие и очень широкие чёрные прописные: короткое слово становится горизонтом."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2020s",
+        "genre:electronic",
+        "genre:minimal",
+        "technique:type",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "doorway-tall",
+      "type": "typography",
+      "label": {
+        "en": "Tall as a doorway",
+        "ru": "Высотой с дверь"
+      },
+      "family": "stretched-grotesques",
+      "description": "TYPOGRAPHY: sans capitals stretched to the height of a doorway. Proportions: extremely tall and narrow, five times higher than wide. Stroke: thick vertical stems, horizontals squeezed thin. Terminals: cut flat at top and foot. Spacing: minimal slits of ground between the letters. Baseline: all standing on one line and ending on one line. Texture: flat and crisp like cut paper. Colour: one solid colour[, in {ink}]. Never: lowercase, serifs, perspective, curves bulging past the stems. Every letter of the title stays spelled as given and readable.",
+      "when": "Dramatic songs with a short title and a strong figure on the cover.",
+      "colours": [
+        "#D7262E"
+      ],
+      "sample": "font-family: 'Fira Sans Extra Condensed'; font-weight: 900; text-transform: uppercase; color: #F4F1EA; transform: scaleY(1.7)",
+      "explanation": {
+        "en": "Letters stretched from the bottom edge towards the top, standing like doors in a corridor.",
+        "ru": "Буквы, вытянутые от нижнего края почти до верхнего, стоят как двери в коридоре."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2010s",
+        "genre:cinema",
+        "genre:editorial",
+        "technique:layout",
+        "technique:type",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "one-long-letter",
+      "type": "typography",
+      "label": {
+        "en": "One long letter",
+        "ru": "Одна длинная буква"
+      },
+      "family": "stretched-grotesques",
+      "description": "TYPOGRAPHY: a word with one vowel held like a long note. Proportions: regular sans letters, one chosen vowel pulled to several times its width. Stroke: bold and uniform, the stretched curves keeping the same weight. Terminals: plain flat cuts. Spacing: normal and even on both sides of the long letter. Baseline: level, nothing leaving the line. Texture: smooth and flat, no distortion marks. Colour: one flat colour[, in {ink}], the same for the long letter. Never: two stretched letters, a repeated vowel, a wave, motion blur. Every letter of the title stays spelled as given and readable.",
+      "when": "Songs about waiting, distance or a held note; one word with an open vowel.",
+      "colours": [
+        "#F4F1EA"
+      ],
+      "sample": "font-family: 'Climate Crisis'; font-size: .8em; color: #2446C4; transform: scaleX(1.3)",
+      "explanation": {
+        "en": "A calm word in which one vowel is pulled out many times its width, like a held note.",
+        "ru": "Спокойное слово, где одна гласная вытянута во много раз, как протянутая нота."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2020s",
+        "genre:experimental",
+        "genre:minimal",
+        "technique:layout",
+        "technique:type",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "rising-widths",
+      "type": "typography",
+      "label": {
+        "en": "Rising widths",
+        "ru": "Нарастающая ширина"
+      },
+      "family": "stretched-grotesques",
+      "description": "TYPOGRAPHY: one word growing from condensed to ultra-wide. Proportions: the first letter narrow, each next one wider, the last very wide. Stroke: bold stems of equal weight in every letter. Terminals: square and clean. Spacing: equal optical gaps from first to last. Baseline: level, all letters of one height. Texture: flat, sharp edged. Colour: one bright flat colour[, in {ink}]. Never: changing height, a perspective trick, a gradient, random widths out of order. Every letter of the title stays spelled as given and readable.",
+      "when": "Dance songs that build to a drop; one word of five letters or more.",
+      "colours": [
+        "#101216"
+      ],
+      "sample": "font-family: 'Seymour One'; color: #D3F03B; font-size: .85em; transform: perspective(200px) rotateY(-22deg)",
+      "explanation": {
+        "en": "The word begins condensed and ends ultra-wide, as if the sound were opening up.",
+        "ru": "Слово начинается узким и кончается сверхшироким, будто раскрывается звук."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2020s",
+        "genre:club",
+        "genre:electronic",
+        "technique:type",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "thin-rails",
+      "type": "typography",
+      "label": {
+        "en": "Thin rails",
+        "ru": "Тонкие рельсы"
+      },
+      "family": "stretched-grotesques",
+      "description": "TYPOGRAPHY: hairline sans letters stretched like rails. Proportions: very wide and low, round letters flattened to long ovals. Stroke: one thin line, the same everywhere. Terminals: ending bluntly without any detail. Spacing: generous, wider than a letter's stem is tall. Baseline: level and quiet. Texture: clean line without glow. Colour: one light tone[, in {ink}], solid enough to hold on the picture. Never: bold weight, neon glow, lines thinner than a hair, dashes. Every letter of the title stays spelled as given and readable.",
+      "when": "Ambient, slow and spacious songs; a word or a short phrase.",
+      "colours": [
+        "#16203A"
+      ],
+      "sample": "font-family: 'Poiret One'; text-transform: uppercase; color: #EFEBE3; letter-spacing: .06em; font-size: .8em; transform: scaleX(1.4)",
+      "explanation": {
+        "en": "Hairline letters stretched wide, like rails running through an empty landscape.",
+        "ru": "Волосяные буквы, растянутые вширь, как рельсы через пустой пейзаж."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2010s",
+        "genre:ambient",
+        "genre:calm",
+        "technique:type",
+        "script:cyrillic"
+      ]
+    }
+  ]
+}

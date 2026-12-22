@@ -1,0 +1,149 @@
+{
+  "id": "dry-brush-kin",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "flat-brush-swipe",
+      "type": "typography",
+      "label": {
+        "en": "Flat brush swipe",
+        "ru": "Мазок плоской кистью"
+      },
+      "family": "dry-brush-kin",
+      "description": "TYPOGRAPHY: capitals swiped with a wide flat brush. Proportions: heavy square capitals, slightly wider than tall. Stroke: one broad stroke per stem, full at the start. Terminals: dry and streaked, bristles splitting apart. Spacing: tight, strokes nearly touching. Baseline: level with a slight forward lean. Texture: long parallel bristle lines, bare ground showing through the last third. Colour: one flat paint colour[, in {ink}]. Never: wet drips, a clean outline, streaks so wide a letter breaks up. Every letter of the title stays spelled as given and readable.",
+      "when": "Loud guitar and drum songs; one or two short words.",
+      "colours": [
+        "#EFEBE3"
+      ],
+      "sample": "font-family: 'Rubik Dirt'; font-size: 1.2em; color: #121114; transform: skewX(-8deg)",
+      "explanation": {
+        "en": "Broad capitals swiped with a wide brush that dries out before the end of every stroke.",
+        "ru": "Широкие прописные плоской кистью, которая высыхает раньше, чем кончается мазок."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "genre:action",
+        "genre:rock",
+        "technique:brush",
+        "technique:painting",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "paint-roller",
+      "type": "typography",
+      "label": {
+        "en": "Paint roller",
+        "ru": "Малярный валик"
+      },
+      "family": "dry-brush-kin",
+      "description": "TYPOGRAPHY: block letters rolled on a wall. Proportions: very tall narrow capitals of straight strips. Stroke: one roller width everywhere, corners square. Terminals: blunt, with a thin ridge of paint at the edge. Spacing: narrow even gaps. Baseline: level, feet slightly uneven. Texture: patchy coverage, the wall's grain showing through. Colour: one matte wall-paint colour[, in {ink}]. Never: curved strokes, spray haze, brick drawn over the letters, drips longer than a letter's foot. Every letter of the title stays spelled as given and readable.",
+      "when": "City and protest songs; a short word that can stand huge.",
+      "colours": [
+        "#C9C5BC"
+      ],
+      "sample": "font-family: 'Russo One'; font-size: 1.3em; text-transform: uppercase; color: #1B1B1F; opacity: .9; transform: scaleY(1.3)",
+      "explanation": {
+        "en": "Huge blocky letters rolled on a wall, patchy where the roller ran dry.",
+        "ru": "Огромные рубленые буквы валиком по стене, с проплешинами там, где он высох."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "genre:city",
+        "genre:street",
+        "technique:painting",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "sponge-print",
+      "type": "typography",
+      "label": {
+        "en": "Sponge print",
+        "ru": "Оттиск губкой"
+      },
+      "family": "dry-brush-kin",
+      "description": "TYPOGRAPHY: letters dabbed on with a cut sponge. Proportions: short rounded letters, plump and simple. Stroke: thick and soft, without contrast. Terminals: round, with a crumbly edge. Spacing: loose and friendly, a little uneven. Baseline: each letter set down by hand, a touch off the line. Texture: open pores and pale patches where the sponge was dry. Colour: one warm paint colour[, in {ink}]. Never: sharp corners, a solid digital fill, a shadow, letters turned upside down. Every letter of the title stays spelled as given and readable.",
+      "when": "Warm homemade songs, children's and folk tunes; one or two words.",
+      "colours": [
+        "#F0E6D2"
+      ],
+      "sample": "font-family: 'Rubik Bubbles'; font-size: 1.1em; color: #B8563A; opacity: .88",
+      "explanation": {
+        "en": "Soft rounded letters dabbed with a sponge, full of small holes.",
+        "ru": "Мягкие округлые буквы, отпечатанные губкой, все в мелких порах."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "genre:everyday",
+        "genre:folk",
+        "technique:craft",
+        "technique:print",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "soft-pastel",
+      "type": "typography",
+      "label": {
+        "en": "Soft pastel",
+        "ru": "Сухая пастель"
+      },
+      "family": "dry-brush-kin",
+      "description": "TYPOGRAPHY: hand lettering in dry pastel on toned paper. Proportions: tall slim capitals with a narrow body. Stroke: the side of a pastel stick, medium and slightly uneven. Terminals: powdery, fading out without an edge. Spacing: open, room around each letter. Baseline: gently wavering as handwriting does. Texture: paper tooth breaking the line, a light smudge on one side. Colour: one pale chalky tone[, in {ink}]. Never: glossy paint, hard outlines, rainbow colours, smudges that blur a letter. Every letter of the title stays spelled as given and readable.",
+      "when": "Quiet, tender or wistful songs; a phrase of up to four words.",
+      "colours": [
+        "#2F3340"
+      ],
+      "sample": "font-family: 'Amatic SC'; font-weight: 700; font-size: 1.8em; color: #F2C4C0; text-shadow: 0 0 2px #F2C4C0",
+      "explanation": {
+        "en": "Thin tall letters drawn with a stick of pastel, dusty and slightly smudged.",
+        "ru": "Тонкие высокие буквы палочкой пастели, пыльные и чуть растёртые."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "genre:melancholic",
+        "genre:tender",
+        "technique:drawing",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "broom-stroke",
+      "type": "typography",
+      "label": {
+        "en": "Broom stroke",
+        "ru": "Мазок метлой"
+      },
+      "family": "dry-brush-kin",
+      "description": "TYPOGRAPHY: one enormous word written with a broom. Proportions: oversized letters, wide and low, filling the width. Stroke: massive, splitting into several rough tracks. Terminals: ragged bundles of separate fibres. Spacing: crowded, strokes running up against each other. Baseline: level but restless, one stroke escaping sideways. Texture: coarse parallel scratches with bare ground between the tracks. Colour: one dense black or dark tone[, in {ink}]. Never: fine hairlines, neat curves, decorative spatter, more than one word at this size. Every letter of the title stays spelled as given and readable.",
+      "when": "Big, elemental songs - storm, sea, war; one short word.",
+      "colours": [
+        "#F4F1EA"
+      ],
+      "sample": "font-family: 'Rubik Lines'; font-size: 1.25em; color: #0E0D10; transform: rotate(-3deg) skewX(-10deg) scaleX(1.1)",
+      "explanation": {
+        "en": "One enormous word written with a broom: coarse fibres, sudden splits, a lot of force.",
+        "ru": "Одно огромное слово, написанное метлой: грубые волокна, внезапные разрывы, много силы."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2020s",
+        "genre:experimental",
+        "technique:brush",
+        "technique:ink",
+        "script:cyrillic"
+      ]
+    }
+  ]
+}

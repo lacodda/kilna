@@ -1,0 +1,150 @@
+{
+  "id": "blade-freestyle",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "sabre-slash",
+      "type": "typography",
+      "label": {
+        "en": "Sabre slash",
+        "ru": "Сабельный росчерк"
+      },
+      "family": "blade-freestyle",
+      "description": "TYPOGRAPHY: a word cut by a sabre in one breath. Proportions: narrow slanted letters, tall ascenders, a small body. Stroke: hairline to a swollen middle and back to a hairline. Terminals: needle points at both ends of every stroke. Spacing: tight, letters linked by thin cuts. Baseline: rising to the right, one long slash leaving the last letter. Texture: clean ink with a dry split at the end of the slash. Colour: one flat pale tone on a dark ground[, in {ink}]. Never: round soft ends, even stroke weight, blood drips, a drawn sword. Every letter of the title stays spelled as given and readable.",
+      "when": "Songs of a fight, a chase or a break; one word of four to eight letters.",
+      "colours": [
+        "#121114"
+      ],
+      "sample": "font-family: 'Comforter Brush'; font-size: 1.5em; color: #F4F1EA; transform: rotate(-8deg) skewX(-14deg)",
+      "explanation": {
+        "en": "One word written as a sword cut: thin, leaning, with one long slash running out of the last letter.",
+        "ru": "Слово как удар саблей: тонкое, с сильным наклоном, из последней буквы вылетает один длинный росчерк."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "genre:action",
+        "genre:dark",
+        "technique:pen",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "crossed-blades",
+      "type": "typography",
+      "label": {
+        "en": "Crossed blades",
+        "ru": "Скрещённые клинки"
+      },
+      "family": "blade-freestyle",
+      "description": "TYPOGRAPHY: sharp calligraphy built like a crest. Proportions: upright letters of one height, first and last ones larger. Stroke: broad flat stems thinning into long curved blades. Terminals: pointed like daggers, some with a small barb. Spacing: close, the blades of neighbours crossing without touching the letters' bodies. Baseline: level and centred, blades mirrored left and right. Texture: smooth, edges razor clean. Colour: one flat tone[, in {ink}], no shading inside. Never: real swords, skulls, gothic blackletter breaks, a blade cutting through a letter. Every letter of the title stays spelled as given and readable.",
+      "when": "Heavy, proud or fateful songs; a short word that can stand symmetrical.",
+      "colours": [
+        "#17181C"
+      ],
+      "sample": "font-family: 'Ruslan Display'; font-size: 1.3em; color: #E9E6DF; transform: scaleY(1.25) skewX(-4deg)",
+      "explanation": {
+        "en": "Sharp calligraphic letters whose long blades cross above and below the word like a crest.",
+        "ru": "Острые каллиграфические буквы, чьи длинные клинки скрещиваются над словом и под ним, как герб."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2020s",
+        "genre:dark",
+        "genre:tattoo",
+        "technique:pen",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "ink-whip",
+      "type": "typography",
+      "label": {
+        "en": "Ink whip",
+        "ru": "Хлыст туши"
+      },
+      "family": "blade-freestyle",
+      "description": "TYPOGRAPHY: freestyle calligraphy thrown from the shoulder. Proportions: loose letters of uneven size, long loops above and below. Stroke: thin and fast on the way up, heavy where the hand turns. Terminals: flicked off, trailing into fine drops. Spacing: irregular, some letters joined and some apart. Baseline: jumping gently, the whole word climbing. Texture: wet ink with a few small spatters along the movement. Colour: one solid ink colour[, in {ink}]. Never: an even schoolbook script, spatter over the letters, a second colour. Every letter of the title stays spelled as given and readable.",
+      "when": "Fast, nervous or rebellious songs; one or two words.",
+      "colours": [
+        "#EFEBE3"
+      ],
+      "sample": "font-family: 'Comforter'; font-size: 1.6em; color: #121114; transform: rotate(-5deg)",
+      "explanation": {
+        "en": "Letters thrown like a whip, with loops that fly far out and fine drops following them.",
+        "ru": "Буквы, брошенные как хлыст: петли вылетают далеко за слово, за ними летят мелкие капли."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "genre:street",
+        "genre:tense",
+        "technique:brush",
+        "technique:ink",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "ruling-pen-splash",
+      "type": "typography",
+      "label": {
+        "en": "Ruling-pen splash",
+        "ru": "Рейсфедер с брызгами"
+      },
+      "family": "blade-freestyle",
+      "description": "TYPOGRAPHY: ruling-pen calligraphy, elegant and careless. Proportions: wide open letters with a low body. Stroke: wiry lines that burst into flat ragged wedges. Terminals: torn and scratchy where the pen lifts. Spacing: airy, wide gaps after the big strokes. Baseline: level, single strokes diving far below. Texture: scratches and small ink blots at the turns. Colour: one deep ink tone[, in {ink}]. Never: smooth vector curves, uniform thickness, ornamental swirls, blots that hide a letter. Every letter of the title stays spelled as given and readable.",
+      "when": "Lyrical songs with a sharp nerve; a phrase of two or three words.",
+      "colours": [
+        "#F4F1EA"
+      ],
+      "sample": "font-family: 'Marck Script'; font-size: 1.6em; color: #16203A; transform: skewX(-10deg) scaleX(1.1); text-shadow: 1px 1px 0 #16203A",
+      "explanation": {
+        "en": "Wiry pen letters that suddenly widen into ragged blots, elegant and careless at once.",
+        "ru": "Проволочные буквы рейсфедера, которые внезапно раскрываются рваными пятнами: изящно и небрежно сразу."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "genre:editorial",
+        "genre:experimental",
+        "technique:ink",
+        "technique:pen",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "freestyle-column",
+      "type": "typography",
+      "label": {
+        "en": "Freestyle column",
+        "ru": "Фристайл-колонна"
+      },
+      "family": "blade-freestyle",
+      "description": "TYPOGRAPHY: freestyle brush lettering stacked word under word. Proportions: tall condensed letters, every line stretched to one width. Stroke: thick flat-brush downstrokes, thin fast links. Terminals: cut at a slant with a dry edge. Spacing: very tight between the lines, close between the letters. Baseline: centred lines tilted slightly upward, long stems falling into the gaps below. Texture: dry bristle streaks inside the heavy strokes. Colour: one pale tone on a dark ground[, in {ink}]. Never: lines of different colours, letters covering each other, graffiti arrows and crowns. Every letter of the title stays spelled as given and readable.",
+      "when": "Phrases of two or three short words on a tall cover, night and street moods.",
+      "colours": [
+        "#141519"
+      ],
+      "sample": "font-family: 'Caveat'; font-weight: 700; font-size: 1.4em; letter-spacing: -.04em; color: #F4F1EA; transform: scaleY(1.7) rotate(-4deg)",
+      "explanation": {
+        "en": "A phrase stacked word under word, the tall strokes of one line running down into the next.",
+        "ru": "Фраза столбиком, слово под словом: высокие штрихи одной строки проходят вниз, в следующую."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "genre:hip-hop",
+        "genre:street",
+        "technique:brush",
+        "technique:layout",
+        "script:cyrillic"
+      ]
+    }
+  ]
+}

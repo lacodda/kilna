@@ -17,6 +17,7 @@ SIL Open Font License, Version 1.1, reproduced below, and was taken from Google 
 - **Stalinist One** - Copyright (c) 2009-2011, Alexey Maslov, Jovanny Lemonad (lemonad@jovanny.ru), with Reserved Font Name 'Stalinist'
 - **Rubik Glitch** - Copyright 2020 The Rubik Filtered Project Authors (https://https://github.com/NaN-xyz/Rubik-Filtered)
 - **Pixelify Sans** - Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+- **Press Start 2P** - Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
 - **Russo One** - Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name "Russo"
 - **Rubik Lines** - Copyright 2020 The Rubik Filtered Project Authors (https://https://github.com/NaN-xyz/Rubik-Filtered)
 - **Kelly Slab** - Copyright (c) 2011, Denis Masharov <denis.masharov@gmail.com>, with Reserved Font Names "Kelly", "Kelly Slab".

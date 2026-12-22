@@ -1,6 +1,6 @@
 {
   "id": "hud-tech-spec",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bricks": [
     {
       "key": "tech-spec-monospace",
@@ -44,7 +44,7 @@
       "colours": [
         "#2A3340"
       ],
-      "sample": "font-family: 'Pixelify Sans'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #FFFFFF; text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 1px 0 2px rgba(255,0,0,0.4)",
+      "sample": "font-family: 'Press Start 2P'; font-size: .65em; text-transform: uppercase; letter-spacing: 0.02em; color: #FFFFFF; text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 1px 0 2px rgba(255,0,0,0.4)",
       "explanation": {
         "en": "Blocky white capitals like the on-screen text of an old camcorder, with a dark outline and a faint video wobble.",
         "ru": "Угловатые белые буквы, как экранные надписи старой видеокамеры: тёмный контур и лёгкая дрожь видеосигнала."
@@ -160,7 +160,7 @@
       "colours": [
         "#0B0B10"
       ],
-      "sample": "font-family: 'Pixelify Sans'; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 26px; color: #F2F2F2; text-shadow: 2px 0 #FF2A2A, 0 0 #2AFF4A, -2px 0 #2A4AFF",
+      "sample": "font-family: 'Press Start 2P'; text-transform: uppercase; font-size: 17px; color: #F2F2F2; text-shadow: 2px 0 #FF2A2A, 0 0 #2AFF4A, -2px 0 #2A4AFF",
       "explanation": {
         "en": "Chunky pixel capitals magnified until each pixel shows red, green and blue stripes, like a close look at an old screen.",
         "ru": "Крупные пиксельные прописные, увеличенные так, что в каждом пикселе видны красная, зелёная и синяя полоски, как на старом экране."

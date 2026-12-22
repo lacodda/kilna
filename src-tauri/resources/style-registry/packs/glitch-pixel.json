@@ -1,0 +1,154 @@
+{
+  "id": "glitch-pixel",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "sliced-signal",
+      "type": "typography",
+      "label": {
+        "en": "Sliced signal",
+        "ru": "Срезанный сигнал"
+      },
+      "family": "glitch-pixel",
+      "description": "TYPOGRAPHY: a bold word torn by a bad signal. Proportions: plain heavy sans capitals. Stroke: thick and uniform under the damage. Terminals: square, some pushed out as thin bars. Spacing: normal, bands sliding across the gaps. Baseline: level, three to five horizontal bands shifted by less than a stem. Texture: fine scan lines and short stray bars beside the word. Colour: white letters[, in {ink}], a red fringe left and a cyan fringe right. Never: a rainbow of channels, shifts that hide a letter, random code, a monitor frame. Every letter of the title stays spelled as given and readable.",
+      "when": "Songs about a break, a lost link or a double life; one word.",
+      "colours": [
+        "#0E0F14"
+      ],
+      "sample": "font-family: 'Rubik Glitch'; font-size: 1.2em; color: #F4F4F2; text-shadow: 3px 0 #FF2E4D, -3px 0 #22D3EE",
+      "explanation": {
+        "en": "A bold word torn into signal bands, red on one side and cyan on the other.",
+        "ru": "Жирное слово, порванное на полосы сигнала: с одной стороны красный след, с другой бирюзовый."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2020s",
+        "genre:electronic",
+        "genre:tense",
+        "technique:glitch",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "pixel-sorting",
+      "type": "typography",
+      "label": {
+        "en": "Sorted pixels",
+        "ru": "Сортировка пикселей"
+      },
+      "family": "glitch-pixel",
+      "description": "TYPOGRAPHY: letters running down in threads of sorted pixels. Proportions: broad sans capitals, whole in the upper two thirds. Stroke: solid and heavy at the top. Terminals: tops cut clean, feet drawn out into straight threads. Spacing: regular, threads never crossing between letters. Baseline: level at the top, threads of different length below. Texture: one-pixel vertical lines, crisp and dense. Colour: one main colour[, in {ink}], the threads passing to its lighter neighbours. Never: melting drops, blur, threads starting above the middle, a full rainbow. Every letter of the title stays spelled as given and readable.",
+      "when": "Dreamlike electronic songs about memory falling apart; one word.",
+      "colours": [
+        "#101522"
+      ],
+      "sample": "font-family: 'Rubik Burned'; font-size: 1.2em; color: #FF8A5C; text-shadow: 0 4px 3px rgba(255,46,138,.6), 0 9px 6px rgba(169,180,240,.4)",
+      "explanation": {
+        "en": "Letters whose lower edges run down in long threads of sorted colour.",
+        "ru": "Буквы, чей нижний край стекает длинными нитями отсортированного цвета."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2010s",
+        "genre:experimental",
+        "genre:surreal",
+        "technique:digital",
+        "technique:glitch",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "compression-mosaic",
+      "type": "typography",
+      "label": {
+        "en": "Compression mosaic",
+        "ru": "Мозаика сжатия"
+      },
+      "family": "glitch-pixel",
+      "description": "TYPOGRAPHY: a word kept in a badly compressed video. Proportions: medium-wide sans letters, simple shapes. Stroke: bold, edges stepping in square blocks. Terminals: broken into two or three small blocks. Spacing: open enough to survive the blocks. Baseline: level, a few blocks slipped by one step. Texture: square compression blocks with faint ringing round the edges. Colour: one washed tone[, in {ink}], neighbouring blocks slightly lighter or darker. Never: fine blur, colour channels apart, blocks larger than a stem, a player's interface. Every letter of the title stays spelled as given and readable.",
+      "when": "Songs of old video calls and faded recordings; one or two words.",
+      "colours": [
+        "#2A3340"
+      ],
+      "sample": "font-family: 'Rubik 80s Fade'; font-size: 1.2em; color: #C9D6E8; filter: blur(.4px)",
+      "explanation": {
+        "en": "A word seen through a badly compressed video: blocks, steps and washed-out tone.",
+        "ru": "Слово через плохо сжатое видео: блоки, ступеньки, вылинявший тон."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2000s",
+        "genre:melancholic",
+        "genre:nostalgic",
+        "technique:digital",
+        "technique:glitch",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "pocket-console",
+      "type": "typography",
+      "label": {
+        "en": "Pocket console",
+        "ru": "Карманная консоль"
+      },
+      "family": "glitch-pixel",
+      "description": "TYPOGRAPHY: pixel letters from an old pocket console. Proportions: blocky letters about eight pixels high. Stroke: exactly two pixels thick everywhere. Terminals: square steps, no smoothing. Spacing: one empty pixel column between letters. Baseline: strictly on the pixel grid. Texture: a faint shadow one pixel down and right, as a slow screen leaves. Colour: one dark tone on a dull ground[, in {ink}]. Never: anti-aliasing, diagonal smoothing, a drawn console, more than two tones. Every letter of the title stays spelled as given and readable.",
+      "when": "Light nostalgic songs about childhood and games; one or two words.",
+      "colours": [
+        "#9BA96B"
+      ],
+      "sample": "font-family: 'Press Start 2P'; color: #24301C; font-size: .7em; text-shadow: 2px 2px 0 rgba(36,48,28,.3)",
+      "explanation": {
+        "en": "Chunky pixel letters in dark green on the dull olive of an old pocket screen.",
+        "ru": "Крупные пиксельные буквы, тёмно-зелёные на тусклой оливе старого карманного экрана."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:1990s",
+        "genre:children",
+        "genre:nostalgic",
+        "technique:digital",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "dithered-bitmap",
+      "type": "typography",
+      "label": {
+        "en": "Dithered bitmap",
+        "ru": "Дизеринг"
+      },
+      "family": "glitch-pixel",
+      "description": "TYPOGRAPHY: big letters shaded by one-bit dithering. Proportions: wide angular capitals. Stroke: heavy, solid at the left and thinning into dots to the right. Terminals: hard square steps. Spacing: even, wide enough to keep the dots of neighbours apart. Baseline: level on a coarse grid. Texture: ordered checker dots passing from solid to sparse. Colour: one colour only[, in {ink}], every shade made of dots. Never: grey tones, smooth gradients, round halftone rosettes, dots so sparse an edge is lost. Every letter of the title stays spelled as given and readable.",
+      "when": "Dry, clever or lo-fi electronic songs; one or two words.",
+      "colours": [
+        "#F2F0E6"
+      ],
+      "sample": "font-family: 'Tektur'; font-weight: 800; text-transform: uppercase; font-size: 1.2em; color: transparent; background-image: radial-gradient(#121114 45%, transparent 50%); background-size: 3px 3px; -webkit-background-clip: text; background-clip: text",
+      "explanation": {
+        "en": "Large letters shaded only by a pattern of black dots, like a picture from an early home computer.",
+        "ru": "Крупные буквы, чья тень набрана одним узором чёрных точек, как картинка первого домашнего компьютера."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:1980s",
+        "genre:editorial",
+        "genre:electronic",
+        "technique:digital",
+        "technique:print",
+        "script:cyrillic"
+      ]
+    }
+  ]
+}

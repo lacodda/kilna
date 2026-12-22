@@ -305,7 +305,11 @@ are one hundred and eleven: eighteen sound packs bring ninety styles of the
 catalogue's categories - ten packs of genres, and eight under *Voice, rhythm
 and form*: duets and choirs, vocal effects, voices of a story, odd meters,
 shades of mood, the feel of time, the dramaturgy of a song and arrangement
-tricks. The picture packs set their contracts: a monochrome style brings `color:mono`, a
+tricks. Since v1.10 there are one hundred and sixteen: five packs of
+letterings under *Fonts* - *Blade and freestyle*, *Dry brush and kin*,
+*Stretched grotesques*, *Glitch and pixel*, *Roman serif and signature* -
+bring twenty-six, each written to the lettering standard and drawn as a
+sample. The picture packs set their contracts: a monochrome style brings `color:mono`, a
 place needs `scenery:yes`, a look needs a person shown to the bust. Whoever
 keeps a registry of their own runs `node tools/style-registry.mjs` after
 editing a pack: it writes each pack's digest, count and date into
@@ -494,7 +498,7 @@ A generator fills in whatever a description leaves out, and fills it in anew
 every time. *"Bold brush letters, expressive"* gives five pictures with five
 different letterings. Since v1.7 a type can have a **standard**: the parts a
 description says, each under its own label, in one order. Lettering has one,
-and all 117 letterings kilna ships - the set's and the packs' - are written
+and all 143 letterings kilna ships - the set's and the packs' - are written
 to it:
 
 | Part | What it says |

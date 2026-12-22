@@ -1,0 +1,179 @@
+{
+  "id": "roman-and-signature",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "triumphal-inscription",
+      "type": "typography",
+      "label": {
+        "en": "Triumphal inscription",
+        "ru": "Надпись на арке"
+      },
+      "family": "roman-and-signature",
+      "description": "TYPOGRAPHY: Roman capitals cut into a stone arch. Proportions: classical widths, round letters full circles, narrow ones half as wide. Stroke: moderate contrast, swelling gently towards the ends. Terminals: small sharp bracketed serifs. Spacing: wide and stately, evenly judged by eye. Baseline: level, centred between two invisible lines. Texture: a V-shaped groove with worn stone grain inside. Colour: the stone's own colour made darker[, in {ink}], light on one wall of the groove. Never: raised letters, gold leaf, cracks through a letter, lowercase. Every letter of the title stays spelled as given and readable.",
+      "when": "Epic, solemn and historical songs; one to three words.",
+      "colours": [
+        "#CFC8BA"
+      ],
+      "sample": "font-family: 'Forum'; text-transform: uppercase; letter-spacing: .14em; font-size: 1.3em; color: #6E665A; text-shadow: 1px 1px 0 #F4EFE4, -1px -1px 0 #4A443B",
+      "explanation": {
+        "en": "Wide Roman capitals cut into pale stone, with the light catching one side of every groove.",
+        "ru": "Широкие римские прописные, врезанные в светлый камень: свет ловит одну сторону каждой борозды."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:ancient",
+        "genre:cinema",
+        "genre:sacred",
+        "technique:carving",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "film-title-serif",
+      "type": "typography",
+      "label": {
+        "en": "Film-title serif",
+        "ru": "Киношная антиква"
+      },
+      "family": "roman-and-signature",
+      "description": "TYPOGRAPHY: the main title of a feature film. Proportions: elegant serif capitals, the first and last a little taller. Stroke: clear contrast of thick stems and thin bars. Terminals: fine flat serifs. Spacing: very wide, a letter's width between letters. Baseline: level and centred on one line. Texture: smooth with a trace of film softness. Colour: one pale warm tone[, in {ink}]. Never: bevels, glow, a metallic gradient, credits or dates round the title. Every letter of the title stays spelled as given and readable.",
+      "when": "Cinematic songs of any mood; a title that should look like a film's.",
+      "colours": [
+        "#121114"
+      ],
+      "sample": "font-family: 'Oranienbaum'; text-transform: uppercase; letter-spacing: .22em; color: #E8DCC4",
+      "explanation": {
+        "en": "The calm spaced serif of a film's main title, the first and last letters slightly taller.",
+        "ru": "Спокойная разрядка антиквы с главного титра, первая и последняя буквы чуть выше."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2010s",
+        "genre:cinema",
+        "genre:luxury",
+        "technique:type",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "tall-thin-capitals",
+      "type": "typography",
+      "label": {
+        "en": "Tall thin capitals",
+        "ru": "Тонкие высокие прописные"
+      },
+      "family": "roman-and-signature",
+      "description": "TYPOGRAPHY: slender serif capitals stretched upward. Proportions: tall and narrow, with small high bowls. Stroke: thin stems and hairline bars that still hold. Terminals: long needle-like serifs. Spacing: slightly open and very even. Baseline: level, one letter dropping a long leg below. Texture: perfectly clean, like fine offset printing. Colour: one dark or pale flat tone[, in {ink}]. Never: heavy weight, a slant, swashes on every letter, lines lost against the picture. Every letter of the title stays spelled as given and readable.",
+      "when": "Intimate, elegant songs; one word or a name over a portrait.",
+      "colours": [
+        "#E9DFD6"
+      ],
+      "sample": "font-family: 'Cormorant Unicase'; font-weight: 700; font-size: 1.4em; color: #3A2A2E; transform: scaleY(1.45)",
+      "explanation": {
+        "en": "Slender serif letters stretched upward, as quiet and precise as a perfume label.",
+        "ru": "Стройные буквы с засечками, вытянутые вверх, тихие и точные, как этикетка духов."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2020s",
+        "genre:fashion",
+        "genre:tender",
+        "technique:type",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "fountain-pen-signature",
+      "type": "typography",
+      "label": {
+        "en": "Fountain-pen signature",
+        "ru": "Автограф авторучкой"
+      },
+      "family": "roman-and-signature",
+      "description": "TYPOGRAPHY: the title signed with a fountain pen. Proportions: a large first letter, the rest small and quick. Stroke: flexible nib, thicker on the way down. Terminals: drawn out lightly, the last one turning into an underline. Spacing: natural and joined, one or two gaps where the pen lifted. Baseline: climbing slightly to the right. Texture: ink a little darker at the turns, a faint paper bleed. Colour: one ink colour[, in {ink}]. Never: calligraphic ornament, an illegible scribble, a drawn pen, ruled lines. Every letter of the title stays spelled as given and readable.",
+      "when": "Confessional songs, letters and dedications; a name or one or two words.",
+      "colours": [
+        "#F4F1EA"
+      ],
+      "sample": "font-family: 'Bad Script'; font-size: 1.4em; color: #1B3F7A; transform: rotate(-6deg)",
+      "explanation": {
+        "en": "The title signed in blue ink at the end of a letter, with one confident underline.",
+        "ru": "Название, подписанное синими чернилами в конце письма, с одной уверенной чертой."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "genre:portrait",
+        "genre:romance",
+        "technique:pen",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "marker-autograph",
+      "type": "typography",
+      "label": {
+        "en": "Marker autograph",
+        "ru": "Автограф маркером"
+      },
+      "family": "roman-and-signature",
+      "description": "TYPOGRAPHY: an autograph signed across a photograph after a show. Proportions: big sweeping first letter, wide quick ones after it. Stroke: round marker tip, one bold width. Terminals: rounded, with a short fast tail. Spacing: joined and stretched, more air towards the end. Baseline: rising diagonally, a loop swinging back under the word. Texture: opaque paint, thinner where the hand sped up. Colour: one solid marker colour[, in {ink}]. Never: hearts, stars and dates, a second signature, a line crossing the face. Every letter of the title stays spelled as given and readable.",
+      "when": "Live, friendly pop and rock songs; a name or one word across a photograph.",
+      "colours": [
+        "#2B2F36"
+      ],
+      "sample": "font-family: 'Caveat'; font-weight: 700; font-size: 1.7em; color: #F7F7F5; transform: rotate(-9deg) skewX(-6deg)",
+      "explanation": {
+        "en": "A bold autograph signed across a photograph with a paint marker after the show.",
+        "ru": "Размашистый автограф краской-маркером поверх фотографии после концерта."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "era:2000s",
+        "genre:music",
+        "genre:pop",
+        "technique:pen",
+        "script:cyrillic"
+      ]
+    },
+    {
+      "key": "lipstick-note",
+      "type": "typography",
+      "label": {
+        "en": "Lipstick note",
+        "ru": "Записка помадой"
+      },
+      "family": "roman-and-signature",
+      "description": "TYPOGRAPHY: words left on a mirror in lipstick. Proportions: simple handwritten letters, tall and uneven. Stroke: thick and waxy, wider where the stick was pressed. Terminals: blunt and slightly crushed. Spacing: loose, separate letters. Baseline: sagging a little towards the end. Texture: creamy ridges, small crumbs and one faint smear. Colour: one lipstick colour[, in {ink}]. Never: a kiss mark, a drawn mirror frame, dripping, neat print letters. Every letter of the title stays spelled as given and readable.",
+      "when": "Songs of parting, jealousy and night; one to three words.",
+      "colours": [
+        "#C9D2D8"
+      ],
+      "sample": "font-family: 'Neucha'; font-size: 1.6em; color: #B0122E; transform: rotate(-4deg); text-shadow: 1px 1px 0 #7A0C20",
+      "explanation": {
+        "en": "Words left on a mirror in lipstick, thick, soft and slightly crushed.",
+        "ru": "Слова помадой на зеркале: густые, мягкие, чуть раздавленные."
+      },
+      "needs": [
+        "title:present"
+      ],
+      "facets": [
+        "genre:noir",
+        "genre:romance",
+        "technique:craft",
+        "technique:material",
+        "script:cyrillic"
+      ]
+    }
+  ]
+}

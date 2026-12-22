@@ -741,8 +741,8 @@
     },
     {
       "id": "hud-tech-spec",
-      "version": "1.2.0",
-      "digest": "8e20552a6579f72252ee3fe4ced7e1b0b6f158be782ffe30cd87364824ff7bba",
+      "version": "1.3.0",
+      "digest": "080dec194527444756c223f5f20722b28e882b6882cd8ac11ce4b72d7941a923",
       "title": {
         "en": "HUD and tech spec",
         "ru": "Интерфейс и техпаспорт"
@@ -810,6 +810,96 @@
       "brick_count": 3,
       "updated_at": "2026-12-22",
       "manifest_url": "packs/japanese-brush.json"
+    },
+    {
+      "id": "blade-freestyle",
+      "version": "1.0.0",
+      "digest": "2961dc8069bc4ab98e96b6158fe49cfb24777aa0237b97659e162a1cd5967e73",
+      "title": {
+        "en": "Blade and freestyle",
+        "ru": "Клинок и фристайл"
+      },
+      "description": {
+        "en": "Five calligraphies with an edge: a sabre slash, crossed blades, a whip of ink, a ruling-pen splash and a tall freestyle column.",
+        "ru": "Пять каллиграфий с остриём: сабельный росчерк, скрещённые клинки, хлыст туши, брызги рейсфедера и высокая фристайл-колонна."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 5,
+      "updated_at": "2026-12-22",
+      "manifest_url": "packs/blade-freestyle.json"
+    },
+    {
+      "id": "dry-brush-kin",
+      "version": "1.0.0",
+      "digest": "cb256e629ebdc29bf3096f9faf4ecd45057f1da7fe6c19bdb4176690ace08723",
+      "title": {
+        "en": "Dry brush and kin",
+        "ru": "Сухая кисть и родня"
+      },
+      "description": {
+        "en": "Five letterings by a brush running out of paint: a flat swipe, a poster roller, a sponge, a chalky pastel and a broom stroke.",
+        "ru": "Пять надписей кистью, в которой кончается краска: плоский мазок, валик, губка, пастель и метла."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 5,
+      "updated_at": "2026-12-22",
+      "manifest_url": "packs/dry-brush-kin.json"
+    },
+    {
+      "id": "stretched-grotesques",
+      "version": "1.0.0",
+      "digest": "2c3305d86716d5aafd1eea578694b26fa3882d8995674def275dfdc34f49337b",
+      "title": {
+        "en": "Stretched grotesques",
+        "ru": "Растянутые гротески"
+      },
+      "description": {
+        "en": "Five sans letterings pulled out of their proportions: ultra-wide, tall as a doorway, with one long letter, in rising widths and as thin rails.",
+        "ru": "Пять гротесков, вытянутых из пропорций: сверхширокий, высотой с дверь, с одной длинной буквой, с нарастающей шириной и тонкими рельсами."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 5,
+      "updated_at": "2026-12-22",
+      "manifest_url": "packs/stretched-grotesques.json"
+    },
+    {
+      "id": "glitch-pixel",
+      "version": "1.0.0",
+      "digest": "93274b0697bb8c80e2d8c1b681b15a3786469e7991d74352fd75b8ca5ae8a4f6",
+      "title": {
+        "en": "Glitch and pixel",
+        "ru": "Глитч и пиксель"
+      },
+      "description": {
+        "en": "Five letterings of a broken or a small screen: sliced signal, sorted pixels, a data mosaic, a pocket console and a dithered bitmap.",
+        "ru": "Пять надписей сломанного и маленького экрана: срезанный сигнал, сортировка пикселей, мозаика сжатия, карманная консоль и дизеринг."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 5,
+      "updated_at": "2026-12-22",
+      "manifest_url": "packs/glitch-pixel.json"
+    },
+    {
+      "id": "roman-and-signature",
+      "version": "1.0.0",
+      "digest": "3d5a06846c71ef7ab5c647bae2c0fc6cef8d002380a286d2cadc5362be6f44a6",
+      "title": {
+        "en": "Roman serif and signature",
+        "ru": "Антиква и автограф"
+      },
+      "description": {
+        "en": "Six letterings of stone and pen: an inscription, a film-title serif, tall thin capitals, and three signatures - a fountain pen, a marker and a lipstick.",
+        "ru": "Шесть надписей камня и пера: высеченная строка, титр кино, тонкие высокие прописные и три автографа - авторучкой, маркером и помадой."
+      },
+      "half": "picture",
+      "category": "fonts",
+      "brick_count": 6,
+      "updated_at": "2026-12-22",
+      "manifest_url": "packs/roman-and-signature.json"
     },
     {
       "id": "vinyl-edition",
