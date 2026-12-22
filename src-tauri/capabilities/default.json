@@ -18,7 +18,10 @@
     "notification:default",
     "dialog:allow-open",
     "dialog:allow-save",
-    "opener:allow-open-url",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }, { "url": "http://*" }]
+    },
     "opener:allow-reveal-item-in-dir"
   ]
 }

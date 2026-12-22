@@ -1,5 +1,33 @@
-import { describe, expect, it } from 'vitest'
-import { isWebLink, shortLink } from '@/lib/link'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { isWebLink, openExternal, shortLink } from '@/lib/link'
+import { say } from '@/lib/toast'
+
+const openUrl = vi.hoisted(() => vi.fn<(url: string) => Promise<void>>())
+vi.mock('@tauri-apps/plugin-opener', () => ({ openUrl }))
+
+describe('openExternal', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    openUrl.mockReset()
+  })
+
+  it('hands a web address to the browser and says nothing', async () => {
+    const failed = vi.spyOn(say, 'failedTo')
+    openUrl.mockResolvedValue()
+
+    expect(await openExternal('https://example.invalid/a')).toBe(true)
+    expect(openUrl).toHaveBeenCalledWith('https://example.invalid/a')
+    expect(failed).not.toHaveBeenCalled()
+  })
+
+  it('says so when the link did not open', async () => {
+    const failed = vi.spyOn(say, 'failedTo')
+    openUrl.mockRejectedValue(new Error('Not allowed to open url'))
+
+    expect(await openExternal('https://example.invalid/a')).toBe(false)
+    expect(failed).toHaveBeenCalledOnce()
+  })
+})
 
 describe('isWebLink', () => {
   it('accepts the two schemes a browser is for', () => {

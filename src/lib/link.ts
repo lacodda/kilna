@@ -1,4 +1,6 @@
 import { openUrl } from '@tauri-apps/plugin-opener'
+import i18n from '@/i18n'
+import { say } from '@/lib/toast'
 
 /**
  * Opening a link the way a desktop app has to.
@@ -13,6 +15,10 @@ import { openUrl } from '@tauri-apps/plugin-opener'
  * shell. A release url is typed by a person, and `file:` or a scheme belonging
  * to another installed program is not something a note about a publication
  * should be able to launch.
+ *
+ * A link that did not open says so. Until v1.8 the failure was only returned,
+ * no button read it, and a window whose permissions let no address through
+ * looked like a window whose buttons were dead.
  */
 export async function openExternal(url: string): Promise<boolean> {
   if (!isWebLink(url)) return false
@@ -20,7 +26,8 @@ export async function openExternal(url: string): Promise<boolean> {
   try {
     await openUrl(url)
     return true
-  } catch {
+  } catch (cause) {
+    say.failedTo(i18n.t('toast.linkFailed'), cause)
     return false
   }
 }

@@ -421,3 +421,23 @@ function dialogParts(text: string): { line: string; index: number }[][] {
   })
   return dialogs
 }
+
+// The opener plugin refuses every address its permission does not name, and
+// the bare `opener:allow-open-url` names none: every link of the window was
+// dead from v0.45 to v1.8, while tests that mock the command stayed green.
+describe('the window may open web links', () => {
+  it('names http and https, and nothing else, for open_url', () => {
+    const { permissions } = JSON.parse(read('src-tauri/capabilities/default.json')) as {
+      permissions: (string | { identifier: string; allow?: { url?: string }[] })[]
+    }
+    const open = permissions.filter(
+      (one) => (typeof one === 'string' ? one : one.identifier) === 'opener:allow-open-url',
+    )
+    expect(open).toEqual([
+      {
+        identifier: 'opener:allow-open-url',
+        allow: [{ url: 'https://*' }, { url: 'http://*' }],
+      },
+    ])
+  })
+})

@@ -2917,6 +2917,7 @@
     "report": "Report it on GitHub"
   },
   "toast": {
+    "linkFailed": "Could not open the link in the browser.",
     "statusDriftFailed": "Could not check the statuses",
     "statusResyncFailed": "Could not restate the works",
     "undo": "Undo",
