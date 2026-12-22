@@ -140,7 +140,7 @@ fn research_arrives_over_mcp_with_its_entries_and_a_new_song_with_it() {
         &claude(),
         "propose_work",
         &args(json!({
-            "title": "The Stoic",
+            "title": "The Ferryman",
             "kind": "song",
             "versions": [{ "role": "brief", "body": "## What it is about\na pilgrimage" }],
             "boards": [{ "board": "research", "cards": [card("old joy", false)] }],

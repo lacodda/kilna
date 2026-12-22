@@ -482,9 +482,7 @@ fn a_task_reads_through_its_lens_and_the_screen_says_the_same() {
         "the cover read the internal layer: {cover}"
     );
     let work = view::render(&conn, &card.id, Lens::Work).unwrap();
-    assert!(
-        work.contains("the third") && work.contains("never the name, the date or the address")
-    );
+    assert!(work.contains("the third") && work.contains("never the name, the date or the address"));
     assert!(work.contains("a draft, not settled"));
 }
 
@@ -1067,8 +1065,8 @@ fn a_section_settles_at_once_and_one_undo_takes_back_what_it_settled() {
 #[test]
 fn a_variant_of_a_place_reads_over_its_base() {
     let (conn, profile_id) = fixtures::workspace();
-    let cape = fixtures::card(&conn, &profile_id, "location", "The mill");
-    let sixties = fixtures::card(&conn, &profile_id, "location", "The mill, 1920s");
+    let mill = fixtures::card(&conn, &profile_id, "location", "The mill");
+    let twenties = fixtures::card(&conn, &profile_id, "location", "The mill, 1920s");
     let slot = |note_id: &str, section: &str, name: &str, body: &str| {
         add(
             &conn,
@@ -1082,15 +1080,15 @@ fn a_variant_of_a_place_reads_over_its_base() {
         )
         .unwrap()
     };
-    slot(&cape.id, "passport", "type", "exterior, a rocky headland");
+    slot(&mill.id, "passport", "type", "exterior, a windy hill");
     slot(
-        &cape.id,
+        &mill.id,
         "prompt",
         "description",
         "a mill on a windy hill at dusk",
     );
     slot(
-        &sixties.id,
+        &twenties.id,
         "prompt",
         "description",
         "a promenade with striped awnings",
@@ -1108,31 +1106,31 @@ fn a_variant_of_a_place_reads_over_its_base() {
         )
         .unwrap()
     };
-    draw(&sixties.id, &cape.id);
+    draw(&twenties.id, &mill.id);
 
-    let read = view::render(&conn, &sixties.id, Lens::Cover).unwrap();
+    let read = view::render(&conn, &twenties.id, Lens::Cover).unwrap();
     assert!(read.contains("striped awnings"), "{read}");
     assert!(read.contains("It is a variant of this base"), "{read}");
     assert!(read.contains("### The base: The mill"), "{read}");
     assert!(read.contains("a mill on a windy hill"), "{read}");
     assert!(
-        read.find("striped awnings") < read.find("a lighthouse"),
+        read.find("striped awnings") < read.find("a mill on"),
         "its own words first:\n{read}"
     );
     // The base is not a variant of its variant.
-    let base = view::render(&conn, &cape.id, Lens::Cover).unwrap();
+    let base = view::render(&conn, &mill.id, Lens::Cover).unwrap();
     assert!(!base.contains("striped awnings"), "{base}");
 
-    // A ring of variants - the cape over the village, the village over the
-    // sixties - reads each card once.
-    let village = fixtures::card(&conn, &profile_id, "location", "The weir");
-    draw(&cape.id, &village.id);
-    draw(&village.id, &sixties.id);
-    let both = view::render(&conn, &sixties.id, Lens::Work).unwrap();
+    // A ring of variants - the mill over the weir, the weir over the
+    // twenties - reads each card once.
+    let weir = fixtures::card(&conn, &profile_id, "location", "The weir");
+    draw(&mill.id, &weir.id);
+    draw(&weir.id, &twenties.id);
+    let both = view::render(&conn, &twenties.id, Lens::Work).unwrap();
     assert_eq!(both.matches("striped awnings").count(), 1, "{both}");
 
     let (composed, _) =
-        crate::assistant::task::compose_for_card(&conn, &sixties.id, "describe-card").unwrap();
+        crate::assistant::task::compose_for_card(&conn, &twenties.id, "describe-card").unwrap();
     assert!(
         composed.prompt.contains("description: a promenade"),
         "{}",
@@ -1144,7 +1142,7 @@ fn a_variant_of_a_place_reads_over_its_base() {
         composed.prompt
     );
     assert!(
-        composed.prompt.contains("type: exterior, a rocky headland"),
+        composed.prompt.contains("type: exterior, a windy hill"),
         "{}",
         composed.prompt
     );

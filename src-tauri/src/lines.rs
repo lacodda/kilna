@@ -432,7 +432,9 @@ mod tests {
         let made = phrase(&conn, &profile_id, "Лиссабон");
 
         assert_eq!(
-            find(&conn, &profile_id, " лиссабон ").unwrap().map(|n| n.id),
+            find(&conn, &profile_id, " лиссабон ")
+                .unwrap()
+                .map(|n| n.id),
             Some(made.id)
         );
         assert!(find(&conn, &profile_id, "Саров").unwrap().is_none());

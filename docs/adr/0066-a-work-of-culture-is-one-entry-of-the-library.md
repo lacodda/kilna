@@ -6,11 +6,10 @@ Status: Accepted
 ## Context
 
 The owner researches a song before writing it, in a chat with an assistant:
-one theme gathered seventeen works of literature,
-film and painting, each with why it fits and a quote; "who were the
-Stoics?" started with a concept explained, went on to verses of the
-Gospel, novels, films and paintings, and was then sorted by topic - "holy
-things as goods", "faith without show". Seven of the seventeen went into the
+one theme gathered seventeen works of literature, film and painting, each
+with why it fits and a quote; a question of history started with a concept
+explained, went on to verses, novels, films and paintings, and was then
+sorted by topic. Seven of the seventeen went into the
 prompt, their text copied by hand. The quotes were the assistant's memory:
 some were right, some were not, and nothing said which.
 

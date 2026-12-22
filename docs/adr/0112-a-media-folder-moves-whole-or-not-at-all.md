@@ -14,7 +14,7 @@ the person moved the files by hand, folder by folder. Two needs met there:
 - **A new place.** A disk fills up, or a person gathers all their
   channels under one folder. Moving fifty works' folders by hand is an
   afternoon, and one forgotten folder is a work that lost its files.
-- **A new layout with it.** A space that grew up as `Music/{month}/CN -
+- **A new layout with it.** A space that grew up as `Music/{month}/DC -
   {month}` under a shared folder is better kept as `{month}` under a folder
   of its own. The template and the place change together, or the works
   look in a place that has nothing yet.
