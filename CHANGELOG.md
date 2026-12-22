@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.7.0] - 2026-12-22
+
+### Features
+- Describe every lettering to one standard
+
 ## [1.6.0] - 2026-12-22
 
 ### Features
