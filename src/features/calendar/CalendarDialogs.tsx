@@ -50,6 +50,8 @@ interface Props {
   /** The days the calendar is closed. */
   spans: readonly TimeOff[]
   actions: CalendarActions
+  /** The works with a release waiting for a day. */
+  waiting: ReadonlySet<string>
   onOpenWork: (workId: string, tab?: string) => void
   /** A work chosen for a day. */
   onFill: (workId: string, date: string) => void
@@ -75,6 +77,7 @@ export function CalendarDialogs({
   onOpenWork,
   onFill,
   onPast,
+  waiting,
 }: Props) {
   const { t } = useTranslation()
 
@@ -104,6 +107,9 @@ export function CalendarDialogs({
         // repeat there is said in the dialog, before anything is booked
         // (v0.111) - the last way onto a day that said it only afterwards.
         day={dialog?.kind === 'fill' ? dialog.date : undefined}
+        // A work whose release only waits for a day is what a day is mostly
+        // filled with: listed first (v1.1), and dated rather than doubled.
+        waiting={waiting}
         onPick={(work) => {
           if (dialog?.kind === 'fill') onFill(work.work_id, dialog.date)
         }}

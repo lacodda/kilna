@@ -13,7 +13,7 @@ import {
 import type { ScheduledRelease } from '@/lib/api/types'
 import type { KindFilter } from '@/lib/calendarFilter'
 import { otherLayout, type CalendarLayout } from '@/lib/calendarLayout'
-import { inPeriod, periodOf, stepAnchor, VIEWS, type CalendarView } from '@/lib/calendarPeriod'
+import { periodOf, stepAnchor, VIEWS, type CalendarView } from '@/lib/calendarPeriod'
 import { formatDay, formatMonth } from '@/lib/format'
 import { monthOf, today } from '@/lib/month'
 import type { Publisher } from '@/lib/publishers'
@@ -32,6 +32,8 @@ interface Props {
   anchor: string
   onAnchorChange: (anchor: string) => void
   onToday: () => void
+  /** Whether today is among the days on screen. */
+  todayShown: boolean
   /** Everything with a date, unfiltered: the chips count the whole calendar. */
   slots: readonly ScheduledRelease[]
   kind: KindFilter
@@ -101,6 +103,7 @@ export function CalendarHead({
   anchor,
   onAnchorChange,
   onToday,
+  todayShown,
   slots,
   kind,
   onKindChange,
@@ -199,7 +202,7 @@ export function CalendarHead({
           anywhere in the month. */}
       <Button
         size="sm"
-        disabled={view !== 'agenda' && inPeriod(now, period)}
+        disabled={view !== 'agenda' && todayShown}
         onClick={onToday}
         title={t('calendar.todayHint')}
       >

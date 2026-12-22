@@ -38,6 +38,9 @@ interface Props {
    *  highlighted work's song would repeat on it is said at the foot, before
    *  it is picked (ADR 0054). */
   day?: string
+  /** Works listed first, in a group of their own: the ones with a release
+   *  that only waits for a day. */
+  waiting?: ReadonlySet<string>
 }
 
 /**
@@ -56,13 +59,20 @@ interface Props {
  * search index, because a work with no text in it yet still has to be
  * schedulable, and the search index only knows what has been written.
  */
-export function PickWorkDialog({ open, onOpenChange, onPick, title, kinds, day }: Props) {
+export function PickWorkDialog({ open, onOpenChange, onPick, title, kinds, day, waiting }: Props) {
   return open ? (
-    <Contents onOpenChange={onOpenChange} onPick={onPick} title={title} kinds={kinds} day={day} />
+    <Contents
+      onOpenChange={onOpenChange}
+      onPick={onPick}
+      title={title}
+      kinds={kinds}
+      day={day}
+      waiting={waiting}
+    />
   ) : null
 }
 
-function Contents({ onOpenChange, onPick, title, kinds, day }: Omit<Props, 'open'>) {
+function Contents({ onOpenChange, onPick, title, kinds, day, waiting }: Omit<Props, 'open'>) {
   const { t } = useTranslation()
   const profile = useProfile()
   const [query, setQuery] = useState('')
@@ -77,15 +87,18 @@ function Contents({ onOpenChange, onPick, title, kinds, day }: Omit<Props, 'open
   // already holds, and four hundred titles filter faster than a round trip.
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return (rows.data ?? [])
-      .filter(
-        (row) =>
-          (kinds === undefined || kinds.includes(row.kind)) &&
-          (kind === null || row.kind === kind) &&
-          row.title.toLowerCase().includes(needle),
-      )
-      .slice(0, 200)
-  }, [rows.data, query, kind, kinds])
+    const found = (rows.data ?? []).filter(
+      (row) =>
+        (kinds === undefined || kinds.includes(row.kind)) &&
+        (kind === null || row.kind === kind) &&
+        row.title.toLowerCase().includes(needle),
+    )
+    // The waiting ones first, so the cut takes none of them.
+    const [first, rest] = [true, false].map((want) =>
+      found.filter((row) => (waiting?.has(row.work_id) ?? false) === want),
+    )
+    return [...first!, ...rest!].slice(0, 200)
+  }, [rows.data, query, kind, kinds, waiting])
 
   // The work the foot speaks of: the row under the highlight, or - while a
   // name is typed and the highlight has not caught up, or the list was
@@ -97,7 +110,16 @@ function Contents({ onOpenChange, onPick, title, kinds, day }: Omit<Props, 'open
         ? null
         : (shown[0]?.work_id ?? null)
 
-  const groups = useMemo(() => (shown.length === 0 ? [] : [{ items: shown }]), [shown])
+  const groups = useMemo(
+    () =>
+      [true, false]
+        .map((waits) => ({
+          waits,
+          items: shown.filter((row) => (waiting?.has(row.work_id) ?? false) === waits),
+        }))
+        .filter((group) => group.items.length > 0),
+    [shown, waiting],
+  )
 
   const nothing = rows.isPending
     ? t('search.searching')
@@ -169,10 +191,10 @@ function Contents({ onOpenChange, onPick, title, kinds, day }: Omit<Props, 'open
         {/* The list is the one box that scrolls, as in the palette: inside a
             scrolling column of its own it stopped the wheel (v0.90.1). */}
         <CommandPaletteList className="min-h-0 flex-1 py-2.5">
-          {(group: { items: ScoredWork[] }) => (
-            <CommandPaletteGroup items={group.items}>
+          {(group: { waits: boolean; items: ScoredWork[] }) => (
+            <CommandPaletteGroup key={group.waits ? 'waiting' : 'rest'} items={group.items}>
               <ComboboxGroupLabel className="px-3.5 pt-2 pb-1 tracking-caption">
-                {t('pick.group', { count: group.items.length })}
+                {t(group.waits ? 'pick.waiting' : 'pick.group', { count: group.items.length })}
               </ComboboxGroupLabel>
 
               {group.items.map((row) => (

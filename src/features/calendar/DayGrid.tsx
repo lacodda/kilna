@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { CalendarOff } from 'lucide-react'
 import type { ScheduledRelease, TimeOff } from '@/lib/api/types'
 import type { Ghost } from '@/lib/layout'
-import { formatWeekday } from '@/lib/format'
+import { RIBBON_WEEKS } from '@/lib/calendarPeriod'
+import { formatMonthWord, formatWeekday } from '@/lib/format'
 import { splitTitles } from '@/lib/splitTitles'
-import { byDate, mondayFirst, today } from '@/lib/month'
+import { byDate, mondayFirst, monthOf, today } from '@/lib/month'
 import type { Dragging } from '@/lib/useChipDrag'
+import { cn } from '@/lib/utils'
 import { RowContextMenu } from '@/components/RowMenu'
 import { BigCalendar, dayOf } from '@/components/ui/big-calendar'
 import { CarriedChip } from '@/features/calendar/CarriedChip'
@@ -18,6 +20,7 @@ import { QUEUE, carryPlan, type DaysTarget } from '@/features/calendar/useCalend
 import { useDayRoom } from '@/features/calendar/useDayRoom'
 import { useLandingVerdict } from '@/features/calendar/useLandingVerdict'
 import { useQuietChip } from '@/features/calendar/useQuietChip'
+import { useWheelTurns } from '@/features/calendar/useWheelTurns'
 import { chipActions, chipOf, dayActions, type Chip } from '@/features/calendar/days'
 
 interface Props {
@@ -27,6 +30,10 @@ interface Props {
   anchor: string
   /** The keyboard walked off the grid: a day of the month or week it reached. */
   onAnchorChange: (date: string) => void
+  /** The Monday a ribbon of weeks starts on (v1.1), in place of the month. */
+  ribbon?: string
+  /** The wheel turned over the grid: a step back or on. */
+  onTurn: (step: -1 | 1) => void
   slots: readonly ScheduledRelease[]
   /** The planned slots of works by day (v0.138), and whether each is due. */
   plans?: ReadonlyMap<string, { shown: PlanShown; due: boolean }[]>
@@ -89,6 +96,8 @@ export function DayGrid({
   view,
   anchor,
   onAnchorChange,
+  ribbon,
+  onTurn,
   slots,
   closed,
   ghosts,
@@ -123,7 +132,8 @@ export function DayGrid({
       ]),
     [slots, plans],
   )
-  const room = useDayRoom(gridRef, `${view} ${anchor}`)
+  const room = useDayRoom(gridRef, `${view} ${ribbon ?? anchor}`)
+  useWheelTurns(gridRef, onTurn, ribbon === undefined ? MONTH_PAUSE : WEEK_PAUSE)
   const now = today()
   const claiming = claimingId !== null
   const carried = slots.find((slot) => slot.id === dragging?.id)
@@ -139,12 +149,28 @@ export function DayGrid({
 
   const renderDay = (date: string) => {
     const span = closed.get(date)
+    // A ribbon has no edge between its months, so each says where it starts.
+    const opens = ribbon !== undefined && date.endsWith('-01') ? monthOf(date) : null
     const held = [onDays, plans, ghosts].reduce((sum, on) => sum + (on?.get(date)?.length ?? 0), 0)
     // As tall as the day has room for (v0.237, v0.246): its picture large and
     // its name whole on a quiet day, two lines on a fuller one. The grid still
     // counts lines of one, and folds nothing on a day that has the room.
-    const tall = week ? 'line' : tallIn(room, held, span !== undefined)
+    const tall = week
+      ? 'line'
+      : tallIn(room - (opens === null ? 0 : MONTH_LINE), held, span !== undefined)
     const items = [
+      ...(opens === null
+        ? []
+        : [
+            <div
+              key="month"
+              className="flex h-6 shrink-0 items-center px-1 text-xs font-semibold text-dim"
+            >
+              <span className="truncate first-letter:uppercase">
+                {formatMonthWord(opens.month)}
+              </span>
+            </div>,
+          ]),
       // Why the day is closed, as its first line: still a day - something can
       // be put on it by hand - but plainly not one the plan meant to fill.
       ...(span === undefined
@@ -255,7 +281,9 @@ export function DayGrid({
         // nothing can draw, and dowel's props say so.
         {...(week
           ? { week: anchor, onWeekChange: onAnchorChange }
-          : { month: anchor, onMonthChange: onAnchorChange })}
+          : ribbon !== undefined
+            ? { week: ribbon, weeks: RIBBON_WEEKS, onWeekChange: onAnchorChange }
+            : { month: anchor, onMonthChange: onAnchorChange })}
         locale={mondayFirst(i18n.language)}
         renderDay={renderDay}
         moreLabel={(count) => t('calendar.moreOnDay', { count })}
@@ -273,7 +301,7 @@ export function DayGrid({
         // crossed.
         onPointerOver={live ? pointer.onPointerOver : undefined}
         onPointerLeave={live ? pointer.onPointerLeave : undefined}
-        className={`flex-1 ${CLOSED_DAYS}`}
+        className={cn('flex-1', CLOSED_DAYS, ribbon !== undefined && EVERY_OTHER_MONTH)}
       />
 
       {dragging !== null && carried !== undefined && (
@@ -291,3 +319,16 @@ export function DayGrid({
  */
 const CLOSED_DAYS =
   '[&_[data-day]:has([data-closed])]:[background-image:repeating-linear-gradient(135deg,var(--line-2)_0_1px,transparent_1px_7px)]'
+
+/** The line that names a month of the ribbon, in pixels (`h-6`). */
+const MONTH_LINE = 24
+
+/** The least time between two turns of the wheel: a month is read before the
+ *  next one, a week of the ribbon only slides by. */
+const MONTH_PAUSE = 250
+const WEEK_PAUSE = 50
+
+/** The ground of every other month of the ribbon, so a month is seen as one
+ *  piece where nothing else parts it from the next. */
+const EVERY_OTHER_MONTH =
+  '[&_[data-day*="-02-"]]:bg-softer [&_[data-day*="-04-"]]:bg-softer [&_[data-day*="-06-"]]:bg-softer [&_[data-day*="-08-"]]:bg-softer [&_[data-day*="-10-"]]:bg-softer [&_[data-day*="-12-"]]:bg-softer'

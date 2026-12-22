@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGUAGES, useLanguage } from '@/lib/language'
 import { THEMES, useTheme } from '@/lib/theme'
 import { CONTRASTS, useContrast } from '@/lib/contrast'
+import { CALENDAR_SCROLLS, useCalendarScroll } from '@/lib/calendarScroll'
 import { DENSITIES, useDensity } from '@/lib/density'
 import { EDITOR_FONTS, EDITOR_SIZES, useEditorText } from '@/lib/editorText'
 import { FieldGroup } from '@/components/ui/field'
@@ -26,6 +27,7 @@ export function GeneralSection() {
   const { theme, setTheme } = useTheme()
   const { density, setDensity } = useDensity()
   const { contrast, setContrast } = useContrast()
+  const { scroll, setScroll } = useCalendarScroll()
   const editor = useEditorText()
   const { language, setLanguage } = useLanguage()
 
@@ -77,6 +79,20 @@ export function GeneralSection() {
           {CONTRASTS.map((entry) => (
             <Segment key={entry} value={entry}>
               {t(`contrastName.${entry}`)}
+            </Segment>
+          ))}
+        </SegmentedControl>
+      </FieldGroup>
+      {/* What the wheel does over the month (v1.1). */}
+      <FieldGroup label={t('settings.calendarScroll')} help={t('settings.calendarScrollHelp')}>
+        <SegmentedControl
+          aria-label={t('settings.calendarScroll')}
+          value={scroll}
+          onValueChange={(next) => setScroll(next as typeof scroll)}
+        >
+          {CALENDAR_SCROLLS.map((entry) => (
+            <Segment key={entry} value={entry}>
+              {t(`calendarScrollName.${entry}`)}
             </Segment>
           ))}
         </SegmentedControl>

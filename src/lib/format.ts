@@ -172,6 +172,12 @@ export function formatMonth(year: number, month: number, language = current()): 
   return dates(language, { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1))
 }
 
+/** A month's name alone and whole - "February", "февраль" - where the year is
+ *  said beside it. */
+export function formatMonthWord(month: number, language = current()): string {
+  return dates(language, { month: 'long' }).format(new Date(2001, month - 1, 1))
+}
+
 /** A month's name alone and short - "Mar", "март" - under a year said above. */
 export function formatMonthName(month: number, language = current()): string {
   return dates(language, { month: 'short' }).format(new Date(2001, month - 1, 1))

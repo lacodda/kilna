@@ -4082,6 +4082,8 @@
     "densityHelp": "How tightly rows, fields and buttons sit, everywhere in the window.",
     "contrast": "Contrast",
     "contrastHelp": "More contrast draws the quiet inks darker and the hairlines as boundaries. System follows what the machine asks for.",
+    "calendarScroll": "The wheel over the month",
+    "calendarScrollHelp": "One turn of the wheel shows the next month, or slides the weeks on by one, with no edge between months.",
     "editorSize": "Size of a version’s text",
     "editorFont": "Face of a sung text",
     "editorFontHelp": "A style prompt and other texts that are not sung stay monospace: their spacing is what gets pasted."
@@ -4348,6 +4350,8 @@
     "placeholder": "Find a work by name…",
     "empty": "Type a name, or pick from the list.",
     "anyKind": "Any kind",
+    "waiting_one": "{{count}} waiting for a day",
+    "waiting_other": "{{count}} waiting for a day",
     "group_one": "{{count}} work",
     "group_other": "{{count}} works"
   },
@@ -7661,6 +7665,10 @@
     "system": "System",
     "more": "More",
     "normal": "Normal"
+  },
+  "calendarScrollName": {
+    "month": "Turns the month",
+    "ribbon": "Slides the weeks"
   },
   "densityName": {
     "compact": "Compact",

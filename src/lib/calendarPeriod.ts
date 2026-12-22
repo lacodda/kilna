@@ -50,6 +50,34 @@ export function daysOf(view: CalendarView, anchor: string): Day[] {
   return view === 'agenda' ? grid.filter((day) => day.inMonth) : grid
 }
 
+/** How many weeks the ribbon draws: the most a month needs but for its last
+ *  day or two, and a row fewer than six, so a day keeps its height. */
+export const RIBBON_WEEKS = 5
+
+/**
+ * The ribbon of weeks (v1.1) is a month view without edges: it starts at some
+ * Monday, and the month it is about - in the heading, and for every action on
+ * a period - is the one its middle day falls in. Opened on a month, it starts
+ * at the month's first week, and the middle day is inside that month.
+ */
+export function ribbonTop(anchor: string, scrolled: string | null): string {
+  if (scrolled !== null && ribbonMiddle(scrolled) === anchor) return scrolled
+  return weekStart(`${anchor.slice(0, 7)}-01`)
+}
+
+/** The day a ribbon starting on `top` is anchored to. */
+export function ribbonMiddle(top: string): string {
+  return addDays(top, 17)
+}
+
+/** The days of a ribbon starting on `top`. */
+export function ribbonDays(top: string): Day[] {
+  return Array.from({ length: 7 * RIBBON_WEEKS }, (_, index) => ({
+    date: addDays(top, index),
+    inMonth: true,
+  }))
+}
+
 /**
  * The stretch a view is about: what "this month" or "this week" means to an
  * action on it - the fields written in one pass, the dates kept in one

@@ -45,11 +45,16 @@ import {
   inPeriod,
   loadView,
   periodOf,
+  ribbonDays,
+  ribbonMiddle,
+  ribbonTop,
   saveView,
   stepAnchor,
   stillAsked,
+  weekStart,
   type CalendarView as View,
 } from '@/lib/calendarPeriod'
+import { useCalendarScroll } from '@/lib/calendarScroll'
 import { comingOut } from '@/lib/comingOut'
 import { formatYearMonth } from '@/lib/format'
 import { publishersOf, queueOf, type Publisher } from '@/lib/publishers'
@@ -119,6 +124,22 @@ export function CalendarView({ onSelect }: Props) {
     if (named !== anchor) setAnchor(named)
   }
   const [view, setView] = useState<View>(loadView)
+  // The month as a ribbon of weeks (v1.1), where the wheel is set to draw one:
+  // the Monday it was scrolled to, which counts for as long as the anchor is
+  // the day it is about (`ribbonTop`).
+  const { scroll } = useCalendarScroll()
+  const [scrolled, setScrolled] = useLastingState('calendar.ribbon', isStringOrNull, null)
+  const ribbon = view === 'month' && scroll === 'ribbon' ? ribbonTop(anchor, scrolled) : undefined
+  /** Go to a day's month, from its first week. */
+  const goTo = (day: string) => {
+    setScrolled(null)
+    setAnchor(day)
+  }
+  const scrollTo = (day: string) => {
+    const top = weekStart(day)
+    setScrolled(top)
+    setAnchor(ribbonMiddle(top))
+  }
   const [source, setSource] = useLastingState<PaneSource>(
     'calendar.source',
     oneOf('queue', 'plans', 'works'),
@@ -187,7 +208,10 @@ export function CalendarView({ onSelect }: Props) {
         setAnchor(first.to)
       }
     },
-    onClaimed: () => setPicked(null),
+    onClaimed: () => {
+      setPicked(null)
+      setDialog((current) => (current?.kind === 'fill' ? null : current))
+    },
     onDayFilled: () => {
       setPicked(null)
       setDialog((current) => (current?.kind === 'fill' ? null : current))
@@ -262,9 +286,20 @@ export function CalendarView({ onSelect }: Props) {
     }
   }
 
-  /** Book a work on a day: a release of its first door, dated to it - what
-   *  the day's `+` does, and what carrying a work onto a day does. */
+  const waiting = useMemo(
+    () => new Set((queued.data ?? []).map((entry) => entry.work_id)),
+    [queued.data],
+  )
+
+  /** Book a work on a day - what the day's `+` does, and what carrying a work
+   *  onto a day does. The release it has waiting for a day takes this one
+   *  (v1.1); a work with none gets one of its first door, dated to it. */
   const fillDay = (workId: string, date: string, then?: (releaseId: string) => void) => {
+    const waiting = queued.data?.find((entry) => entry.work_id === workId)
+    if (waiting !== undefined) {
+      actions.claim.mutate({ id: waiting.id, date }, { onSuccess: () => then?.(waiting.id) })
+      return
+    }
     const work = works.data?.find((row) => row.work_id === workId)
     const door =
       work === undefined ? undefined : vocabularyOf(profile.config, work.kind).release_kinds[0]
@@ -334,7 +369,7 @@ export function CalendarView({ onSelect }: Props) {
   // one month, today is the same day both times.
   const [recalled, setRecalled] = useState(0)
   const toToday = () => {
-    setAnchor(today())
+    goTo(today())
     setRecalled((times) => times + 1)
   }
   // The keys of the month (v0.236). The agenda is a list, and scrolls by
@@ -381,7 +416,7 @@ export function CalendarView({ onSelect }: Props) {
   })
 
   const period = periodOf(view, anchor)
-  const days = daysOf(view, anchor)
+  const days = ribbon === undefined ? daysOf(view, anchor) : ribbonDays(ribbon)
   const closed = closedDays(
     timeOff.data ?? [],
     days.map((day) => day.date),
@@ -499,7 +534,12 @@ export function CalendarView({ onSelect }: Props) {
           <DayGrid
             view={view}
             anchor={anchor}
-            onAnchorChange={setAnchor}
+            onAnchorChange={ribbon === undefined ? setAnchor : scrollTo}
+            ribbon={ribbon}
+            onTurn={(step) => {
+              if (ribbon === undefined) setAnchor((current) => stepAnchor(view, current, step))
+              else scrollTo(addDays(ribbon, 7 * step))
+            }}
             gridRef={drag.gridRef}
             pointer={drag.days}
             {...shared}
@@ -526,8 +566,13 @@ export function CalendarView({ onSelect }: Props) {
               saveView(next)
             }}
             anchor={anchor}
-            onAnchorChange={setAnchor}
+            onAnchorChange={goTo}
             onToday={toToday}
+            todayShown={
+              ribbon === undefined
+                ? inPeriod(today(), period)
+                : days.some((day) => day.date === today())
+            }
             slots={slots.data ?? []}
             kind={kind}
             onKindChange={setKind}
@@ -653,6 +698,7 @@ export function CalendarView({ onSelect }: Props) {
         spans={timeOff.data ?? []}
         actions={actions}
         onOpenWork={onSelect}
+        waiting={waiting}
         onFill={(workId, date) => land(carryWork(workId), date)}
         onPast={(id, date, out) =>
           place(
