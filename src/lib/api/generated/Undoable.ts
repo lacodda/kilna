@@ -34,4 +34,9 @@ also: number,
  * operation (v0.230): then the sentence already says what went, and
  * "and N more" would count the parts of one thing.
  */
-whole: boolean, };
+whole: boolean, 
+/**
+ * When it was done. What a window has just written is offered back where
+ * it was written; an older change is not mistaken for it (v1.9.1).
+ */
+at: string, };

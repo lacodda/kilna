@@ -9,6 +9,7 @@ const taken = (over: Partial<Undoable>): Undoable => ({
   params: {},
   also: 0,
   whole: false,
+  at: '2026-12-22T09:00:00.000Z',
   ...over,
 })
 
@@ -24,6 +25,14 @@ describe('sayUndone', () => {
     await i18n.changeLanguage('en')
     expect(sayUndone(taken({ also: 3 }))).toBe('Taken back: adding a scene, and 3 more with it')
     expect(sayUndone(taken({}))).toBe('Taken back: adding a scene')
+  })
+
+  it('says what a deletion took', async () => {
+    await i18n.changeLanguage('en')
+    const params = { entity: 'cut', name: 'Paper Boats' }
+    expect(sayUndone(taken({ action: 'undo.entity.discard', params }))).toBe(
+      'Taken back: deleting (cut) - “Paper Boats”',
+    )
   })
 
   it('names the work it was about, when the log names one', async () => {

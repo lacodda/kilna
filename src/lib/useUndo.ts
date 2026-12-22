@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { lastUndoable, undoLast } from '@/lib/api/undo'
-import { nameGesture, sayUndone } from '@/lib/undone'
+import { lastUndoable } from '@/lib/api/undo'
+import { takeBack } from '@/lib/offerUndo'
+import { nameGesture } from '@/lib/undone'
 import { say } from '@/lib/toast'
 
 /**
@@ -16,7 +17,8 @@ import { say } from '@/lib/toast'
  *
  * Deletion keeps its own toast (`announceDeleted`): it offers the undo where
  * the deletion happened, which is better than a keystroke for the gesture that
- * needs it most. This is the second way in, and the only way for an edit.
+ * needs it most. Every other write offers itself back where it was made
+ * (`offerUndo`); this is the second way in.
  */
 export function useUndo(): { undo: () => void } {
   const client = useQueryClient()
@@ -36,18 +38,7 @@ export function useUndo(): { undo: () => void } {
         return
       }
 
-      try {
-        const taken = await undoLast(offer.operationId)
-        // Everything, rather than the areas this particular undo disturbed: an
-        // undo is rare, and a list of query keys per operation kind is a second
-        // copy of what each command already knows — one that would go stale
-        // quietly the first time a kind was added.
-        await client.invalidateQueries()
-        say.closeOffers()
-        say.ok(sayUndone(taken))
-      } catch (cause: unknown) {
-        say.failedTo(t('undo.failed'), cause)
-      }
+      await takeBack(client, offer)
     })()
   }, [client, t])
 

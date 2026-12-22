@@ -16,6 +16,15 @@ export const toastManager = createToastManager()
 /** The toasts on screen that offer to take something back. */
 const offers = new Set<string>()
 
+/** The last thing said to be done, and how many were: what a write that
+ *  offers itself back puts its button on. */
+let done: { id: string; index: number } | null = null
+let count = 0
+
+/** The one line that offers a write nobody put into words. One, whatever the
+ *  number of edits: ten small edits are not ten lines. */
+let line: string | null = null
+
 /**
  * The app's whole vocabulary for saying something happened.
  *
@@ -25,8 +34,52 @@ const offers = new Set<string>()
  */
 export const say = {
   /** Done - and, on a second line, what came with it (v0.163). */
-  ok: (message: string, description?: string) =>
-    toastManager.add({ type: 'success', title: message, description }),
+  ok: (message: string, description?: string) => {
+    const id: string = toastManager.add({
+      type: 'success',
+      title: message,
+      description,
+      onRemove: () => {
+        offers.delete(id)
+        if (done?.id === id) done = null
+      },
+    })
+    count += 1
+    done = { id, index: count }
+    return id
+  },
+
+  /** How many things have been said to be done. */
+  count: () => count,
+
+  /** Give the last thing said a way back, if it was said after `since`.
+   *  Answers whether there was one. */
+  undoOnLast: (since: number, undoLabel: string, onUndo: () => void): boolean => {
+    if (done === null || done.index <= since) return false
+    toastManager.update(done.id, { actionProps: { children: undoLabel, onClick: onUndo } })
+    offers.add(done.id)
+    return true
+  },
+
+  /** The line that offers the last write back, said where the one before it
+   *  stood. */
+  undoLine: (message: string, undoLabel: string, onUndo: () => void) => {
+    const actionProps = { children: undoLabel, onClick: onUndo }
+    if (line !== null) {
+      toastManager.update(line, { title: message, actionProps, timeout: 5000 })
+      return
+    }
+    const id: string = toastManager.add({
+      title: message,
+      actionProps,
+      onRemove: () => {
+        offers.delete(id)
+        if (line === id) line = null
+      },
+    })
+    line = id
+    offers.add(id)
+  },
 
   /** A failure, with the sentence derived from whatever was thrown. */
   failed: (cause: unknown) => toastManager.add({ type: 'error', title: humanError(cause) }),
@@ -83,6 +136,7 @@ export const say = {
   closeOffers: () => {
     for (const id of [...offers]) toastManager.close(id)
     offers.clear()
+    line = null
   },
 
   /**

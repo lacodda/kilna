@@ -23,9 +23,19 @@ export function sayUndone(taken: Undoable): string {
 
 /** A gesture in words, with the work it was about when it had one. */
 export function nameGesture(gesture: Undoable): string {
-  const what = i18n.t(gesture.action, gesture.params)
+  const what = whatOf(gesture)
   const name = aboutOf(gesture)
   return name === '' ? what : i18n.t('undo.about', { what, name })
+}
+
+/** A deletion says what went: a hand that let go of a stretch and of an idea
+ *  reads two different lines (v1.9.1). */
+function whatOf({ action, params }: Undoable): string {
+  const entity = params.entity
+  if (action !== 'undo.entity.discard' || typeof entity !== 'string') return i18n.t(action, params)
+  return i18n.t('undo.deleted', {
+    entity: i18n.t(`trash.entity.${entity}`).toLocaleLowerCase(i18n.language),
+  })
 }
 
 /** The title of the work a gesture was about, or an empty string. */

@@ -346,6 +346,11 @@ mistake, while an undo costs a click only when the mistake actually
 happened — and what you deleted is in the [Trash](/kilna/guides/the-trash/)
 either way, long after the message is gone.
 
+**So does every other change.** An edit, a move, a choice, a new part of a work:
+each says what it was with *Undo* beside it, whichever screen it was made on.
+Several quick edits share one line. See
+[the keyboard](/kilna/reference/keyboard/) for walking further back.
+
 **When something goes wrong.** Failures are written as sentences about your
 work, not as the database's own words. "That is not here any more — it was
 probably deleted in another view" is the whole message; the technical detail

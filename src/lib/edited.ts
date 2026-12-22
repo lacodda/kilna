@@ -1,7 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query'
 import i18n from '@/i18n'
-import { lastUndoable, undoLast } from '@/lib/api/undo'
-import { aboutOf, sayUndone } from '@/lib/undone'
+import { lastUndoable } from '@/lib/api/undo'
+import { speakingForItself, takeBack } from '@/lib/offerUndo'
+import { aboutOf } from '@/lib/undone'
 import { say } from '@/lib/toast'
 
 /**
@@ -37,6 +38,7 @@ export function announceEdited({
    * exactly the same ones in the other direction. */
   refresh: readonly (readonly unknown[])[]
 }) {
+  speakingForItself()
   void (async () => {
     const offer = await lastUndoable().then(
       (found) => found.undoable,
@@ -56,13 +58,7 @@ export function announceEdited({
       said,
       i18n.t('toast.undo'),
       () => {
-        undoLast(offer.operationId)
-          .then((taken) => {
-            void client.invalidateQueries()
-            say.closeOffers()
-            say.ok(sayUndone(taken))
-          })
-          .catch((cause: unknown) => say.failedTo(i18n.t('undo.failed'), cause))
+        void takeBack(client, offer)
       },
       warning,
     )

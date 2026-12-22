@@ -86,11 +86,15 @@ standing on top of it. Deleting is safe regardless of any of this:
 it goes to the [trash](/kilna/guides/the-trash/), which is a drawer, not a
 shredder.
 
-You will usually not need the key. Saving an edit puts a line at the corner of
-the screen naming what changed, with **Undo** beside it — the same bargain
+You will usually not need the key. Whatever you change puts a line at the
+corner of the screen naming it, with **Undo** beside it — the same bargain
 deleting has made since the beginning: nothing asks you to confirm beforehand,
-and one click takes it back afterwards. The keystroke is for when the line has
-gone and you have moved on.
+and one click takes it back afterwards. Since v1.9.1 that holds for every
+change that can be taken back: the edge of a stretch dragged, a scene retimed,
+an idea dropped, a verdict settled. Several quick edits share one line, which
+offers the last of them; `Ctrl+Z` walks through the rest. Text that saves
+itself as you write - a version, a note, a style - raises no line. The
+keystroke is for when the line has gone and you have moved on.
 
 ## In a work's Files tab
 
@@ -120,11 +124,13 @@ A shortcut must never cost you a sentence:
 - **`Ctrl+S` writes the open text now.** The text in a version saves itself
   a moment after you pause; the key is for the hand that presses it anyway,
   and it writes immediately instead of a moment later.
-- **`Ctrl+Z` belongs to the field you are in.** It is the one shortcut with a
-  modifier that stands aside, because inside a text field it already means
-  something — take back the word you just typed. Taking back a saved edit while
-  someone meant to take back a typo would be the worst kind of helpful. Step out
-  of the field and `Ctrl+Z` is kilna's again.
+- **`Ctrl+Z` belongs to the field while you are writing in it.** It is the one
+  shortcut with a modifier that stands aside, because inside a text field it
+  already means something — take back the word you just typed. Taking back a
+  saved edit while someone meant to take back a typo would be the worst kind of
+  helpful. A field you have only stepped into, or one just saved, has no typing
+  to take back, and there `Ctrl+Z` is kilna's again. A dialog keeps the key to
+  itself.
 
 ## The arrows belong to what is under them
 

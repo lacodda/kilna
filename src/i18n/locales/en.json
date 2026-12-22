@@ -3338,6 +3338,8 @@
     "click": "Click"
   },
   "undo": {
+    "deleted": "deleting ({{entity}})",
+    "did": "Done: {{what}}",
     "nothing": "Nothing to undo",
     "done": "Taken back: {{what}}",
     "doneWith": "Taken back: {{what}}, and {{count}} more with it",
@@ -3375,7 +3377,7 @@
     "scene.clearFrame": "taking back that choice",
     "scene.reorderFrames": "reordering a scene's material",
     "cut.create": "taking a stretch",
-    "cut.update": "moving a stretch",
+    "cut.update": "an edit to a stretch",
     "cut.reorder": "reordering the splice",
     "note.promote": "a note made into a work",
     "comment.create": "keeping a comment",

@@ -101,8 +101,9 @@ export function CutsTab({ work }: Props) {
   })
 
   const edit = useAppMutation({
-    mutationFn: ({ id, starts_at, ends_at }: { id: string } & Stretch) =>
-      updateCut(id, { starts_at, ends_at }),
+    // Only the end that moved: the other may be on its way from the field
+    // beside it, and a copy of it read before that would put it back.
+    mutationFn: ({ id, ...ends }: { id: string } & Partial<Stretch>) => updateCut(id, ends),
     refresh: refresh.cut,
     // A dragged stretch is drawn where it was let go before the write lands
     // (see `place`); a write refused leaves it there, drawn wrong, until the
@@ -215,9 +216,7 @@ export function CutsTab({ work }: Props) {
                 splice={splice}
                 onOpen={() => void navigate(`/works/${track.source_id}/overview`)}
                 onPlace={place}
-                onEdit={(id, starts_at, ends_at) =>
-                  edit.mutateAsync({ id, starts_at, ends_at }).then(() => {})
-                }
+                onEdit={(id, ends) => edit.mutateAsync({ id, ...ends }).then(() => {})}
                 onRename={(id, label) => rename.mutateAsync({ id, label }).then(() => {})}
                 onRemove={(id) => remove.mutate(id)}
                 onReorder={(ids) => reorder.mutate(ids)}
@@ -300,7 +299,7 @@ function DonorTrack({
   onOpen: () => void
   onPlace: (id: string, stretch: Stretch) => void
   // The saves, for the fields to wait on: a failed one keeps what was typed.
-  onEdit: (id: string, starts_at: number, ends_at: number) => Promise<void>
+  onEdit: (id: string, ends: Partial<Stretch>) => Promise<void>
   onRename: (id: string, label: string | null) => Promise<void>
   onRemove: (id: string) => void
   onReorder: (ids: string[]) => void
@@ -396,26 +395,20 @@ function DonorTrack({
               <Span
                 label={t('scenes.startsAt')}
                 value={cut.starts_at}
-                onCommit={(seconds) => onEdit(cut.id, seconds, cut.ends_at)}
-                disabled={busy}
+                onCommit={(seconds) => onEdit(cut.id, { starts_at: seconds })}
               />
               <span className="text-faint">–</span>
               <Span
                 label={t('scenes.endsAt')}
                 value={cut.ends_at}
-                onCommit={(seconds) => onEdit(cut.id, cut.starts_at, seconds)}
-                disabled={busy}
+                onCommit={(seconds) => onEdit(cut.id, { ends_at: seconds })}
               />
               <span className="w-12 shrink-0 font-mono text-xs text-faint">
                 {formatSeconds(lengthOf(cut))}
               </span>
               {/* The name is stored, so it is shown and typeable: a column the
                 schema keeps and no screen draws is how a field dies. */}
-              <Label
-                value={cut.label}
-                onCommit={(label) => onRename(cut.id, label)}
-                disabled={busy}
-              />
+              <Label value={cut.label} onCommit={(label) => onRename(cut.id, label)} />
               <Button
                 variant="icon"
                 size="icon-sm"
@@ -449,12 +442,10 @@ function Span({
   label,
   value,
   onCommit,
-  disabled,
 }: {
   label: string
   value: number
   onCommit: (seconds: number) => Promise<void>
-  disabled: boolean
 }) {
   return (
     <InlineField
@@ -470,7 +461,6 @@ function Span({
         if (seconds === null || seconds === value) return false
         return onCommit(seconds)
       }}
-      disabled={disabled}
     />
   )
 }
@@ -485,11 +475,9 @@ function Span({
 function Label({
   value,
   onCommit,
-  disabled,
 }: {
   value: string | null
   onCommit: (label: string | null) => Promise<void>
-  disabled: boolean
 }) {
   const { t } = useTranslation()
 
@@ -508,7 +496,6 @@ function Label({
         if (trimmed === (value ?? '')) return false
         return onCommit(trimmed === '' ? null : trimmed)
       }}
-      disabled={disabled}
     />
   )
 }

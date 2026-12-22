@@ -54,7 +54,7 @@ interface Component {
  * dowel's registry copies too - they are never edited here and know nothing of
  * this app's classes; the product component that uses one is still read.
  */
-function components(): Component[] {
+function components(kind = /\.tsx$/): Component[] {
   // Where the copies live is what `components.json` tells `shadcn add`.
   const { aliases } = JSON.parse(read('components.json')) as { aliases: { ui: string } }
   const registry = `${aliases.ui.replace(/^@\//, 'src/')}/`
@@ -63,7 +63,7 @@ function components(): Component[] {
     for (const name of readdirSync(dir)) {
       const path = join(dir, name)
       if (statSync(path).isDirectory()) walk(path)
-      else if (name.endsWith('.tsx') && !name.endsWith('.test.tsx')) {
+      else if (kind.test(name) && !/\.test\.tsx?$/.test(name)) {
         const relativePath = relative(ROOT, path).replace(/\\/g, '/')
         if (relativePath.startsWith(registry)) continue
         found.push({ path: relativePath, text: readFileSync(path, 'utf8') })
@@ -425,6 +425,25 @@ function dialogParts(text: string): { line: string; index: number }[][] {
 // The opener plugin refuses every address its permission does not name, and
 // the bare `opener:allow-open-url` names none: every link of the window was
 // dead from v0.45 to v1.8, while tests that mock the command stayed green.
+// A write made with `useAppMutation` offers itself back (v1.9.1). One made
+// past it is a write a person cannot see the way back from, so each is named
+// here with why that is right.
+describe('every write offers itself back', () => {
+  it('goes through `useAppMutation`, or says why not', () => {
+    const own: Record<string, string> = {
+      'src/features/assistant/BudgetForm.tsx': 'a setting of the machine, not of the log',
+      'src/features/assistant/ChatView.tsx': 'several gestures at once, each with its own undo',
+      'src/features/assistant/Composer.tsx': 'reads: fills the box and writes nothing',
+      'src/features/work/tabs/overview/useWorkEdit.ts': 'announces every edit itself',
+      'src/lib/query/useAppMutation.ts': 'the one place',
+    }
+    const past = components(/\.tsx?$/)
+      .filter(({ text }) => /(?<![A-Za-z])useMutation\(/.test(text))
+      .map(({ path }) => path)
+    expect(past.sort()).toEqual(Object.keys(own).sort())
+  })
+})
+
 describe('the window may open web links', () => {
   it('names http and https, and nothing else, for open_url', () => {
     const { permissions } = JSON.parse(read('src-tauri/capabilities/default.json')) as {

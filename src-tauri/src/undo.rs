@@ -53,6 +53,9 @@ pub struct Undoable {
     /// operation (v0.230): then the sentence already says what went, and
     /// "and N more" would count the parts of one thing.
     pub whole: bool,
+    /// When it was done. What a window has just written is offered back where
+    /// it was written; an older change is not mistaken for it (v1.9.1).
+    pub at: String,
 }
 
 /// How many lines of the log the walk reads. A person steps back a handful of
@@ -123,6 +126,7 @@ pub fn offer(conn: &Connection) -> Result<UndoOffer> {
         params,
         also: gesture.len() - 1,
         whole,
+        at: entry.recorded_at.clone(),
     };
     Ok(if stops {
         UndoOffer {

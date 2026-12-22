@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { typedIsSaved, typedSoFar } from '@/lib/fieldTyping'
+import { beforeWriting, offerBack } from '@/lib/offerUndo'
 import { keys } from '@/lib/query/keys'
 import { say } from '@/lib/toast'
 
@@ -24,6 +26,9 @@ export interface AppMutation<TData, TVariables> {
  * the same line - and its own list of what to refresh. The shape is one:
  * write, refresh what the write disturbed and the journal it wrote to, then
  * whatever this screen does next; on failure, say which gesture failed and why.
+ *
+ * And a write that changed the workspace offers itself back (v1.9.1), without
+ * the screen having to remember to: see `offerUndo`.
  */
 export function useAppMutation<TData, TVariables = void>({
   mutationFn,
@@ -37,9 +42,12 @@ export function useAppMutation<TData, TVariables = void>({
 
   return useMutation({
     mutationFn,
-    onSuccess: (data, variables) => {
+    onMutate: () => ({ before: beforeWriting(), typed: typedSoFar() }),
+    onSuccess: (data, variables, { before, typed }) => {
+      typedIsSaved(typed)
       for (const key of [...refresh, keys.journal]) void client.invalidateQueries({ queryKey: key })
       onSuccess?.(data, variables)
+      void offerBack(client, before)
     },
     onError: (cause, variables) => {
       if (onError !== undefined) onError(cause, variables)

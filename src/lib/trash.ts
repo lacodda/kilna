@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import { restoreDeletion } from '@/lib/api/trash'
 import { keys } from '@/lib/query/keys'
+import { speakingForItself } from '@/lib/offerUndo'
 import { say } from '@/lib/toast'
 
 /**
@@ -42,6 +43,7 @@ export function announceDeleted({
   /** Called after a successful undo — to reopen what was closed. */
   onUndone?: () => void
 }) {
+  speakingForItself()
   // The journal goes with them: a deletion writes a line, and so does the undo
   // that takes it back.
   const invalidate = () => {
