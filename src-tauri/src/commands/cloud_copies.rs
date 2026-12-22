@@ -27,6 +27,8 @@ use crate::cloud::carry::Following;
 use crate::cloud::copies::{self, Sent};
 use crate::error::{Error, Result};
 use crate::exchange::backup::{self, BackupKind};
+use crate::news::{self, Found, Shelf};
+use crate::notices::Source;
 use crate::plugin::Progress;
 use crate::plugin::storage::Keeper;
 use crate::profile::config::CopiesConfig;
@@ -102,6 +104,29 @@ fn rest() {
 
 fn told(app: &AppHandle) {
     let _ = app.emit(COPIES_EVENT, ());
+}
+
+/// Tell the bell which copies failed and were not sent since (v1.12): a copy
+/// nobody knows is missing is found missing on the bad day.
+fn ring(app: &AppHandle, state: &AppState, space: &Path) {
+    let id = state.space_id();
+    let failed: Vec<Found> = status(space, |status| {
+        status
+            .failed
+            .keys()
+            .map(|name| Found::new(name.clone(), None))
+            .collect()
+    });
+    let shelf = Shelf {
+        source: Source::Copies,
+        space: &id,
+        kind: "failed",
+    };
+    match news::set(&state.app(), shelf, &failed) {
+        Ok(true) => super::notices::changed(app),
+        Ok(false) => {}
+        Err(cause) => crate::log::warn("backup", &format!("the bell was not told: {cause}")),
+    }
 }
 
 /// A refusal as the window reads one.
@@ -239,6 +264,10 @@ fn step(app: &AppHandle) -> Result<bool> {
             ),
         }
         told(app);
+        // The space may have been left while the copy went up.
+        if state.folder().path() == space {
+            ring(app, &state, &space);
+        }
         return Ok(ok);
     }
 

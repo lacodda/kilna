@@ -99,7 +99,10 @@ describe('the bell', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: `${en.nav.comments}3 new` })).toBeInTheDocument()
     // Settings has a dot: its news is of different kinds.
-    expect(screen.getByRole('img', { name: en.notices.news })).toBeInTheDocument()
+    // It says what the news is.
+    expect(
+      screen.getByRole('img', { name: '2 files did not get through to the cloud' }),
+    ).toBeInTheDocument()
     // What another space has is said on the switcher, not on this menu.
     expect(screen.getByRole('link', { name: en.nav.canon })).toBeInTheDocument()
     expect(screen.getByTitle('1 more elsewhere')).toBeInTheDocument()
@@ -138,6 +141,28 @@ describe('the bell', () => {
     await press(view, within(panel).getByRole('button', { name: /^All/ }))
     await press(view, within(panel).getByRole('radio', { name: en.notices.here }))
     expect(within(panel).queryByRole('button', { name: /North coast/ })).toBeNull()
+  })
+
+  it('names what is new, and leads to where it is taken', async () => {
+    const pack: Notice = {
+      ...comments,
+      id: 'here:packs:update',
+      source: 'packs',
+      group: 'news',
+      screen: 'styles',
+      kind: 'update',
+      count: 1,
+      fresh: 1,
+      names: [{ en: 'Paper cuts', ru: 'Бумага' }],
+    }
+    notices = [comments, pack]
+    const view = await open()
+    await press(view, within(view.panel).getByRole('button', { name: /^New/ }))
+    expect(within(view.panel).queryByRole('button', { name: /comments wait/ })).toBeNull()
+    const line = within(view.panel).getByRole('button', { name: /1 pack has a newer version/ })
+    expect(line).toHaveTextContent('Paper cuts')
+    await press(view, line)
+    expect(await screen.findByRole('dialog', { name: en.packs.title })).toBeInTheDocument()
   })
 
   it('silences a source from its line, and offers to hear it again', async () => {

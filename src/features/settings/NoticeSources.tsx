@@ -25,16 +25,21 @@ export function NoticeSources() {
   })
   return (
     <FieldGroup label={t('notices.settings')} help={t('notices.settingsHelp')}>
-      <div className="flex flex-col gap-1.5">
-        {NOTICE_SOURCES.map((source) => (
-          <Checkbox
-            key={source}
-            checked={quieted !== undefined && !quieted.includes(source)}
-            disabled={quieted === undefined || set.isPending}
-            onCheckedChange={(heard) => set.mutate({ source, quiet: !heard })}
-          >
-            {t(`notices.source.${source}`)}
-          </Checkbox>
+      <div className="flex flex-col gap-3">
+        {NOTICE_SOURCES.map(({ group, sources }) => (
+          <div key={group} className="flex flex-col gap-1.5">
+            <p className="text-xs font-semibold text-dim">{t(`notices.group.${group}`)}</p>
+            {sources.map((source) => (
+              <Checkbox
+                key={source}
+                checked={quieted !== undefined && !quieted.includes(source)}
+                disabled={quieted === undefined || set.isPending}
+                onCheckedChange={(heard) => set.mutate({ source, quiet: !heard })}
+              >
+                {t(`notices.source.${source}`)}
+              </Checkbox>
+            ))}
+          </div>
         ))}
       </div>
     </FieldGroup>

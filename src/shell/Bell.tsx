@@ -6,11 +6,18 @@ import {
   BellOff,
   BookOpen,
   CalendarClock,
+  ChartNoAxesColumn,
   CircleQuestionMark,
+  Clapperboard,
   CloudOff,
+  DatabaseBackup,
+  Download,
   FilePenLine,
+  ListVideo,
   MessagesSquare,
+  ScrollText,
   Settings2,
+  Shapes,
   Sparkles,
   TriangleAlert,
   Wallet,
@@ -48,6 +55,20 @@ const ICONS: Record<NoticeSource, LucideIcon> = {
   releases: CalendarClock,
   budget: Wallet,
   history: TriangleAlert,
+  copies: DatabaseBackup,
+  packs: Shapes,
+  updates: Download,
+  methods: ScrollText,
+  builds: Clapperboard,
+  playlists: ListVideo,
+  numbers: ChartNoAxesColumn,
+}
+
+/** What a line is asks for its colour: an answer, a look, or nothing. */
+const GROUND: Record<Notice['group'], string> = {
+  waiting: 'bg-accent-soft text-accent',
+  failed: 'bg-warn-soft text-warn',
+  news: 'bg-info-soft text-info',
 }
 
 type Filter = 'all' | Notice['group']
@@ -74,7 +95,7 @@ export function Bell() {
   const notices = useQuery(queries.notices()).data ?? []
   const elsewhere = notices.some((notice) => !notice.here)
   const scoped = notices.filter((notice) => scope === 'all' || !elsewhere || notice.here)
-  const groups = (['waiting', 'failed'] as const)
+  const groups = (['waiting', 'failed', 'news'] as const)
     .map((group) => ({ group, count: scoped.filter((one) => one.group === group).length }))
     // A group that ran empty under the filter stays, so it can be left.
     .filter(({ group, count }) => count > 0 || filter === group)
@@ -230,7 +251,7 @@ function NoticeLine({
         aria-hidden
         className={cn(
           'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md',
-          notice.group === 'failed' ? 'bg-warn-soft text-warn' : 'bg-accent-soft text-accent',
+          GROUND[notice.group],
         )}
       >
         <Icon className="size-4" />

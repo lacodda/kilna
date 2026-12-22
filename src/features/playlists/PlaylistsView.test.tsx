@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import type { PlaylistPatch, ReleaseFieldValue } from '@/lib/api/types'
+import type { PlaylistPatch, PlaylistView, ReleaseFieldValue } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, listed, NOW, playlist, studio, type Studio } from '@/test/workspace'
@@ -207,6 +207,16 @@ describe('what is wrong with a playlist', () => {
         ? { ...item, status: 'released' as const, availability: closed }
         : { ...item, status: 'released' as const, availability: null },
     )
+    // Read off what is in it at each asking, as the backend does.
+    Object.defineProperty(night(), 'checks', {
+      enumerable: true,
+      get(this: PlaylistView): PlaylistView['checks'] {
+        const items = this.items.filter((item) => item.availability !== null)
+        return items.length === 0
+          ? []
+          : [{ kind: 'closed', items, left: this.items.length - items.length }]
+      },
+    })
     const { client, main } = await opened(`/playlists/${IDS.playlist}`)
 
     const said = within(main).getByRole('list', { name: en.playlists.checks.title })

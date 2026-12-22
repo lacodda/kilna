@@ -1,18 +1,21 @@
 import type { TFunction } from 'i18next'
-import type { Notice, NoticeSource, ProfileConfig } from '@/lib/api/types'
+import type { Notice, NoticeGroup, NoticeSource, ProfileConfig } from '@/lib/api/types'
+import { say } from '@/lib/useProfile'
+import { UNSORTED_PATH } from '@/lib/playlistChecks'
 import { destinationOf, sentence } from '@/features/journal/JournalFeed'
 
-/** Every source of notices, in the order the settings list them. */
-export const NOTICE_SOURCES: readonly NoticeSource[] = [
-  'comments',
-  'questions',
-  'proposals',
-  'canon',
-  'drafts',
-  'releases',
-  'cloud',
-  'budget',
-  'history',
+/** Every source of notices under what it asks for, in the order the settings
+ *  list them. */
+export const NOTICE_SOURCES: readonly {
+  group: NoticeGroup
+  sources: readonly NoticeSource[]
+}[] = [
+  {
+    group: 'waiting',
+    sources: ['comments', 'questions', 'proposals', 'canon', 'drafts', 'releases'],
+  },
+  { group: 'failed', sources: ['cloud', 'copies', 'budget', 'history'] },
+  { group: 'news', sources: ['packs', 'updates', 'methods', 'builds', 'playlists', 'numbers'] },
 ]
 
 export const isUnseen = (notice: Notice): boolean => notice.fresh > 0
@@ -43,12 +46,21 @@ export function noticeWords(
   const title =
     notice.kind === undefined
       ? t(`notices.line.${notice.source}`, { count: notice.count })
-      : t(`assistant.proposed.${notice.kind}`, { defaultValue: t('assistant.proposed.other') })
+      : notice.source !== 'proposals' && notice.source !== 'canon'
+        ? t(`notices.news.${notice.source}.${notice.kind}`, { count: notice.count })
+        : t(`assistant.proposed.${notice.kind}`, { defaultValue: t('assistant.proposed.other') })
   if (notice.names.length === 0) return { title, detail: null }
-  const list = notice.names.slice(0, NAMED).join(', ')
+  const list = notice.names
+    .slice(0, NAMED)
+    .map((name) => say(name))
+    .join(', ')
   const more = notice.names.length - NAMED
   return { title, detail: more > 0 ? t('notices.andMore', { list, count: more }) : list }
 }
+
+/** The catalogue of packs, open over the styles. */
+export const PACKS = 'packs'
+const PACKS_PATH = `/styles?${PACKS}`
 
 /** Where a notice is dealt with; null for one that has only its chat. */
 export function noticeRoute(notice: Notice): string | null {
@@ -63,6 +75,20 @@ export function noticeRoute(notice: Notice): string | null {
       return '/settings/files'
     case 'budget':
       return '/settings/assistant'
+    case 'copies':
+      return '/settings/data'
+    case 'packs':
+      return PACKS_PATH
+    case 'updates':
+      return notice.kind === 'app' ? '/settings/about' : '/settings/plugins'
+    case 'methods':
+      return `/settings/${notice.kind}`
+    case 'playlists':
+      return notice.kind === 'unsorted' ? UNSORTED_PATH : '/playlists'
+    case 'builds':
+      return notice.work_id === undefined ? '/catalogue' : `/works/${notice.work_id}`
+    case 'numbers':
+      return '/dashboard'
     case 'releases':
     case 'history':
       return (notice.entry && destinationOf(notice.entry)) ?? '/journal'

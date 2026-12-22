@@ -27,6 +27,11 @@ pub struct Manifest {
     /// The description in other languages, by language code.
     #[serde(default)]
     pub descriptions: BTreeMap<String, String>,
+    /// Where the plugin is developed (v1.12): a repository on GitHub, whose
+    /// releases say when a newer version of it is out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub repository: Option<String>,
     /// Actions the plugin offers. Each becomes a button where its point of
     /// extension is drawn.
     #[serde(default)]

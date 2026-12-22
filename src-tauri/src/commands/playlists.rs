@@ -1,20 +1,40 @@
 //! The playlists of the space (v0.251, ADR 0146): made, edited, put in order,
 //! and the releases put in them.
 
+use serde::Serialize;
 use tauri::State;
 
 use super::active;
 use crate::actions;
 use crate::error::Result;
+use crate::playlist::checks::{self, PlaylistCheck};
 use crate::playlist::{self, NewPlaylist, Playlist, PlaylistItem, PlaylistPatch, PlaylistView};
 use crate::state::AppState;
 use crate::trash::Entity;
 
-/// The playlists of the space, in the owner's order, each with what is in it.
+/// A playlist with what there is to put right about it.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct CheckedPlaylist {
+    #[serde(flatten)]
+    pub view: PlaylistView,
+    pub checks: Vec<PlaylistCheck>,
+}
+
+/// The playlists of the space, in the owner's order, each with what is in it
+/// and what is to be put right on `today`, the window's day.
 #[tauri::command]
-pub fn list_playlists(state: State<'_, AppState>) -> Result<Vec<PlaylistView>> {
+pub fn list_playlists(state: State<'_, AppState>, today: String) -> Result<Vec<CheckedPlaylist>> {
     let conn = state.conn();
-    playlist::views(&conn, &active(&conn)?)
+    let profile_id = active(&conn)?;
+    let config = crate::profile::config_for(&conn, &profile_id)?;
+    let excerpts = checks::excerpts(&config);
+    Ok(playlist::views(&conn, &profile_id)?
+        .into_iter()
+        .map(|view| CheckedPlaylist {
+            checks: checks::checks_of(&view, &excerpts, &today),
+            view,
+        })
+        .collect())
 }
 
 /// The releases that can stand in a playlist, the latest first: what one is

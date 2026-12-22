@@ -172,7 +172,7 @@ function Summary({
         profile.config.rhythm?.plan_lead_days ?? 7,
         day,
       ),
-      ...playlistFindings(playlists.data ?? [], unsorted.data ?? [], profile.config, day),
+      ...playlistFindings(playlists.data ?? [], unsorted.data ?? []),
       ...channelFindings(channels.data ?? [], publishersOf(profile.config, plugins.data ?? [])),
     ],
     dismissed,

@@ -86,6 +86,7 @@ import {
   storageReport,
 } from '@/lib/api/upkeep'
 import { listJournal, sinceVisit } from '@/lib/api/journal'
+import { listUpdates } from '@/lib/api/diagnostics'
 import { listNotices, quietedNotices } from '@/lib/api/notices'
 import { listLinks, listPublications, resolveLinks } from '@/lib/api/links'
 import { listLines, listNotes, listShelves, listTags } from '@/lib/api/notes'
@@ -570,6 +571,7 @@ export const queries = {
   journalFeed: () => queryOptions({ queryKey: keys.journalFeed, queryFn: listJournal }),
   sinceVisit: () => queryOptions({ queryKey: keys.sinceVisit, queryFn: sinceVisit }),
   notices: () => queryOptions({ queryKey: keys.notices, queryFn: listNotices }),
+  updates: () => queryOptions({ queryKey: keys.updates, queryFn: listUpdates }),
   quietedNotices: () => queryOptions({ queryKey: keys.quietedNotices, queryFn: quietedNotices }),
   deletions: () => queryOptions({ queryKey: keys.deletions, queryFn: listDeletions }),
   heldOriginals: () => queryOptions({ queryKey: keys.heldOriginals, queryFn: heldOriginals }),

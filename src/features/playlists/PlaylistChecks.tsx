@@ -1,10 +1,9 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { EyeOff, Pin, PinOff, Smartphone, type LucideIcon } from 'lucide-react'
-import type { PlaylistView } from '@/lib/api/types'
+import type { PlaylistCheck, PlaylistView } from '@/lib/api/types'
 import { formatDay } from '@/lib/format'
 import { openExternal } from '@/lib/link'
-import type { PlaylistCheck } from '@/lib/playlistChecks'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 

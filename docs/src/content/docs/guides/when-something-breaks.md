@@ -28,6 +28,8 @@ can.
 ## Is a newer kilna out?
 
 **Check for updates** on the same page asks the project's public releases and
-nothing else, only when pressed. When a newer version is out, **Download**
+nothing else. Since v1.12 kilna also asks by itself once a day and says so in
+[the bell](/kilna/guides/the-history/#the-bell), whose settings switch that
+off. When a newer version is out, **Download**
 opens its page; when it cannot tell - offline, or the page is down - it says
 so rather than guessing.

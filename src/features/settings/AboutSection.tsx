@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { checkUpdate, diagnostics, diagnosticsText } from '@/lib/api/diagnostics'
 import { openExternal } from '@/lib/link'
+import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
@@ -15,7 +16,8 @@ const ISSUES = 'https://github.com/lacodda/kilna/issues/new'
  * and what to send when something goes wrong - the version, the system, the
  * assistant's CLI and the log's last errors, copied as one text with the
  * person's home written `~`. Nothing leaves the machine unless a button says
- * so: no telemetry, a check for updates only on a press.
+ * so, but for one thing: once a day the project's public releases are asked
+ * whether a newer one is out (v1.12), which the bell's settings switch off.
  */
 export function AboutSection() {
   const { t } = useTranslation()
@@ -39,7 +41,11 @@ export function AboutSection() {
     onSuccess: () => say.ok(t('about.copied')),
   })
 
-  const update = check.data
+  // What the daily look found stands here without a press (v1.12).
+  const known = useQuery(queries.updates()).data?.find((one) => one.name === 'kilna')
+  const update =
+    check.data ??
+    (known === undefined ? undefined : { newer: true, latest: known.version, url: known.url })
   return (
     <section className="flex max-w-105 flex-col gap-4">
       <h3 className="caption">{t('about.title')}</h3>

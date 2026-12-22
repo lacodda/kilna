@@ -333,6 +333,8 @@ export const keys = {
   /** What the bell and the menu count (v1.11). Read off what stands, so any
    *  write may move them: under the journal's prefix. */
   notices: ['journal', 'notices'] as const,
+  /** The newer releases found: under the notices, which come with them. */
+  updates: ['journal', 'notices', 'updates'] as const,
   /** The sources of notices the person silenced. */
   quietedNotices: ['quietedNotices'] as const,
   // The numbers beside a card's tabs, under the journal's prefix on purpose.

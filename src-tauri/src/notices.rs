@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use crate::assistant::apply;
 use crate::error::Result;
 use crate::journal;
+use crate::profile::config::Label;
 
 /// What says a notice. A source is what a person silences: "do not tell me
 /// of this" is about proposals, not about one of them.
@@ -41,10 +42,24 @@ pub enum Source {
     Budget,
     /// Any other warning of the history.
     History,
+    /// A copy of the space that did not reach its cloud (v1.12).
+    Copies,
+    /// Packs of styles: new in a registry, or newer than the space's.
+    Packs,
+    /// A newer kilna, or a newer plugin.
+    Updates,
+    /// A newer version of what the profile ships, beside the owner's words.
+    Methods,
+    /// What a plugin made, or failed to, while nobody was at the window.
+    Builds,
+    /// Playlists to put right, and releases in none.
+    Playlists,
+    /// Numbers an agent brought.
+    Numbers,
 }
 
 impl Source {
-    pub const ALL: [Source; 9] = [
+    pub const ALL: [Source; 16] = [
         Source::Comments,
         Source::Questions,
         Source::Proposals,
@@ -54,6 +69,13 @@ impl Source {
         Source::Releases,
         Source::Budget,
         Source::History,
+        Source::Copies,
+        Source::Packs,
+        Source::Updates,
+        Source::Methods,
+        Source::Builds,
+        Source::Playlists,
+        Source::Numbers,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -67,10 +89,17 @@ impl Source {
             Source::Releases => "releases",
             Source::Budget => "budget",
             Source::History => "history",
+            Source::Copies => "copies",
+            Source::Packs => "packs",
+            Source::Updates => "updates",
+            Source::Methods => "methods",
+            Source::Builds => "builds",
+            Source::Playlists => "playlists",
+            Source::Numbers => "numbers",
         }
     }
 
-    fn parse(raw: &str) -> Option<Self> {
+    pub(crate) fn parse(raw: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|source| source.as_str() == raw)
     }
 
@@ -81,18 +110,30 @@ impl Source {
             | Source::Proposals
             | Source::Canon
             | Source::Drafts => Group::Waiting,
-            Source::Cloud | Source::Releases | Source::Budget | Source::History => Group::Failed,
+            Source::Cloud
+            | Source::Copies
+            | Source::Releases
+            | Source::Budget
+            | Source::History => Group::Failed,
+            Source::Packs
+            | Source::Updates
+            | Source::Methods
+            | Source::Builds
+            | Source::Playlists
+            | Source::Numbers => Group::News,
         }
     }
 }
 
-/// What a notice asks for: an answer, or a look at what went wrong.
+/// What a notice asks for: an answer, a look at what went wrong, or nothing
+/// but to be known.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(rename = "NoticeGroup")]
 pub enum Group {
     Waiting,
     Failed,
+    News,
 }
 
 /// One thing to look at.
@@ -116,8 +157,9 @@ pub struct Notice {
     /// When the newest of them came.
     pub at: String,
     /// What they are about, by name, each once: works, cards, a chat.
-    pub names: Vec<String>,
-    /// The kind of thing proposed, as [`apply::Pending`] says it.
+    pub names: Vec<Label>,
+    /// The kind of thing proposed, as [`apply::Pending`] says it; of news,
+    /// what was found ([`crate::news`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kind: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -136,6 +178,11 @@ pub struct Notice {
     #[serde(skip)]
     #[ts(skip)]
     times: Vec<String>,
+    /// Whether it goes once it was seen: there is nothing to do about it, so
+    /// nothing stands after the look.
+    #[serde(skip)]
+    #[ts(skip)]
+    passing: bool,
 }
 
 /// The space a notice is read in.
@@ -147,7 +194,7 @@ pub struct Place<'a> {
 }
 
 impl Notice {
-    fn new(place: Place<'_>, source: Source, thing: Option<&str>, screen: &str) -> Self {
+    pub(crate) fn new(place: Place<'_>, source: Source, thing: Option<&str>, screen: &str) -> Self {
         let mut id = format!("{}:{}", place.id, source.as_str());
         if let Some(thing) = thing {
             id = format!("{id}:{thing}");
@@ -171,6 +218,17 @@ impl Notice {
             card_id: None,
             entry: None,
             times: Vec::new(),
+            passing: matches!(source, Source::Builds | Source::Numbers),
+        }
+    }
+
+    /// What was found decides what is asked: a build that failed is no news
+    /// of a build, and a pack one has not got is only there to be known of.
+    pub(crate) fn told_by_kind(&mut self, kind: &str) {
+        match (self.source, kind) {
+            (Source::Builds, "failed") => self.group = Group::Failed,
+            (Source::Packs, "new") => self.passing = true,
+            _ => {}
         }
     }
 
@@ -181,16 +239,20 @@ impl Notice {
     }
 
     fn hold(&mut self, at: &str, name: Option<&str>) {
+        self.hold_named(at, name.map(|name| Label::One(name.trim().to_owned())));
+    }
+
+    pub(crate) fn hold_named(&mut self, at: &str, name: Option<Label>) {
         self.count += 1;
         self.fresh += 1;
         if at > self.at.as_str() {
             at.clone_into(&mut self.at);
         }
         self.times.push(at.to_owned());
-        if let Some(name) = name.map(str::trim).filter(|name| !name.is_empty())
-            && !self.names.iter().any(|known| known == name)
+        if let Some(name) = name.filter(|name| !name.is_blank())
+            && !self.names.contains(&name)
         {
-            self.names.push(name.to_owned());
+            self.names.push(name);
         }
     }
 }
@@ -203,7 +265,9 @@ pub fn of_space(conn: &Connection, place: Place<'_>) -> Vec<Notice> {
         return Vec::new();
     };
     let mut found = Vec::new();
-    for read in [comments, questions, proposals, drafts, cloud, warnings] {
+    for read in [
+        comments, questions, proposals, drafts, cloud, warnings, numbers,
+    ] {
         match read(conn, &profile_id, place) {
             Ok(notices) => found.extend(notices),
             Err(cause) if place.here => {
@@ -367,6 +431,22 @@ fn warnings(conn: &Connection, profile_id: &str, place: Place<'_>) -> Result<Vec
         .collect())
 }
 
+/// How far back numbers an agent brought are news.
+const NUMBERS_DAYS: &str = "-7 days";
+
+/// The last time an agent brought the numbers of the releases, unasked: the
+/// person who presses the button sees them come.
+fn numbers(conn: &Connection, profile_id: &str, place: Place<'_>) -> Result<Vec<Notice>> {
+    let Some(entry) = journal::latest(conn, profile_id, "release.numbersRecorded", NUMBERS_DAYS)?
+    else {
+        return Ok(Vec::new());
+    };
+    let mut notice =
+        Notice::new(place, Source::Numbers, None, "dashboard").holding(&entry.created_at, None);
+    notice.entry = Some(entry);
+    Ok(vec![notice])
+}
+
 fn some(notice: Notice) -> Vec<Notice> {
     if notice.count == 0 {
         Vec::new()
@@ -392,6 +472,7 @@ pub fn told(app: &Connection, notices: Vec<Notice>) -> Result<Vec<Notice>> {
             }
             notice
         })
+        .filter(|notice| !notice.passing || notice.fresh > 0)
         .collect())
 }
 
@@ -559,7 +640,7 @@ mod tests {
             assert_eq!(told.len(), 1, "{kind}");
             assert_eq!(told[0].screen, screen);
             assert_eq!(told[0].group, Group::Waiting);
-            assert_eq!(told[0].names, ["Harbour town"]);
+            assert_eq!(told[0].names, [Label::One("Harbour town".to_owned())]);
             assert_eq!(told[0].message_id.as_deref(), Some(message.id.as_str()));
 
             conn.execute(

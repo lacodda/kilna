@@ -101,13 +101,14 @@ carry a title box for this at its top; the button reaches from any screen.
 notes and assistant replies at once — see
 [Finding things](/kilna/guides/finding-things/). The bell is lit only by what needs a look — never by the
 ordinary record of you adding a work or saving a version, because a bell lit
-by everything is a bell nobody reads. Pressing it lists what waits for you
-and what went wrong, in this space and in the others; a line leads to where
+by everything is a bell nobody reads. Pressing it lists what waits for you,
+what went wrong and what is new, in this space and in the others; a line leads to where
 the thing is dealt with. See [The bell](/kilna/guides/the-history/#the-bell).
 
 The menu on the left says the same per screen (v1.11): a number beside
 **Comments**, **Canon** or **Catalogue** is how much is new there since you
-last looked, a dot beside **Styles** or **Settings** that something is. At the
+last looked, a dot beside **Styles** or **Settings** that something is - what
+exactly, it says under the pointer (v1.12). At the
 foot, the space's button says how many notices the other spaces have.
 
 The whole shell answers to the keyboard: `G` then a letter jumps between

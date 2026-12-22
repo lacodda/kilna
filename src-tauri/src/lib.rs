@@ -48,6 +48,7 @@ pub mod media_facts;
 pub mod media_kind;
 pub mod minted;
 pub mod naming;
+pub mod news;
 pub mod note;
 pub mod notices;
 pub mod operation;
@@ -314,6 +315,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             // hears the count: its close button, its badge and the tray's.
             commands::activity::watch(app.handle());
             commands::notices::watch(app.handle());
+            commands::updates::start(app.handle());
             // Files on their way to the space's cloud and back go one at a
             // time, whatever the window shows (v0.193, ADR 0113).
             commands::cloud::start(app.handle());
@@ -745,6 +747,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>) {
             commands::journal::list_journal,
             commands::journal::mark_journal_read,
             commands::notices::list_notices,
+            commands::updates::list_updates,
             commands::notices::see_notices,
             commands::notices::quiet_notices,
             commands::notices::quieted_notices,

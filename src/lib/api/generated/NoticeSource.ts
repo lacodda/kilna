@@ -4,4 +4,4 @@
  * What says a notice. A source is what a person silences: "do not tell me
  * of this" is about proposals, not about one of them.
  */
-export type NoticeSource = "comments" | "questions" | "proposals" | "canon" | "drafts" | "cloud" | "releases" | "budget" | "history";
+export type NoticeSource = "comments" | "questions" | "proposals" | "canon" | "drafts" | "cloud" | "releases" | "budget" | "history" | "copies" | "packs" | "updates" | "methods" | "builds" | "playlists" | "numbers";

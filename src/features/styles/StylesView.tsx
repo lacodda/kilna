@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { BookPlus, History, PackageOpen, Plus, Sparkles, Star } from 'lucide-react'
 import type { StyleBrick, StyleOrigin, StyleType } from '@/lib/api/types'
 import { picturesAmong } from '@/lib/drop'
+import { PACKS } from '@/lib/notices'
 import { queries } from '@/lib/query/queries'
 import { say } from '@/lib/toast'
 import { useProfile, styleTypesOf, say as sayLabel } from '@/lib/useProfile'
@@ -137,6 +138,7 @@ export function StylesView() {
   const houseSet = new Set(house.data ?? [])
   const [fromTexts, setFromTexts] = useState(false)
   const [packs, setPacks] = useState(false)
+  const [params, setParams] = useSearchParams()
   // Every style, whatever the filters: the search is the window's own
   // (v1.6), by what a style is filed under too, the best answer first - the
   // one its chooser has. The open one is found here, so narrowing the dictionary never closes the style being edited, and a new
@@ -603,7 +605,14 @@ export function StylesView() {
       {fromTexts && half?.composition != null && (
         <FromStylesDialog open onOpenChange={setFromTexts} composition={half.composition} />
       )}
-      <PacksDialog open={packs} onOpenChange={setPacks} />
+      <PacksDialog
+        open={packs || params.has(PACKS)}
+        onOpenChange={(open) => {
+          setPacks(open)
+          // The bell opens the packs by the address (v1.12).
+          if (!open && params.has(PACKS)) setParams({}, { replace: true })
+        }}
+      />
     </Frame>
   )
 }

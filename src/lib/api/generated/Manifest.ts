@@ -14,6 +14,11 @@ export type Manifest = { protocol_version: number, name: string, version: string
  */
 descriptions: { [key in string]: string }, 
 /**
+ * Where the plugin is developed (v1.12): a repository on GitHub, whose
+ * releases say when a newer version of it is out.
+ */
+repository?: string, 
+/**
  * Actions the plugin offers. Each becomes a button where its point of
  * extension is drawn.
  */

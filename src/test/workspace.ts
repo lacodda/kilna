@@ -227,6 +227,7 @@ export function playlist(
     aside: false,
     position: 0,
     items: [],
+    checks: [],
     created_at: EARLIER,
     updated_at: NOW,
     ...fields,
@@ -1512,6 +1513,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     see_notices: () => null,
     quiet_notices: () => null,
     quieted_notices: () => [],
+    list_updates: () => [],
     since_visit: () => ({
       since: null,
       unread: studio.journal.filter((e) => e.read_at === null).length,

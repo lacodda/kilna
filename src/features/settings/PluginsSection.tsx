@@ -130,6 +130,8 @@ function PluginBlock({ plugin, folded }: { plugin: Plugin; folded: boolean }) {
   const quotas = useQuery(queries.pluginQuotas())
   const spent = quotas.data?.[plugin.executable]
 
+  const newer = useQuery(queries.updates()).data?.find((one) => one.name === plugin.executable)
+
   const toggle = useAppMutation({
     mutationFn: (enabled: boolean) => setPluginEnabled(plugin.executable, enabled),
     failure: 'plugins.saveFailed',
@@ -159,6 +161,11 @@ function PluginBlock({ plugin, folded }: { plugin: Plugin; folded: boolean }) {
           <span className="font-mono text-xs text-dim tabular-nums">{manifest.version}</span>
         )}
         <StatusDot status={state.status} label={state.label} showLabel />
+        {newer !== undefined && newer.url !== null && (
+          <Button size="xs" onClick={() => void openExternal(newer.url!)}>
+            {t('about.download', { version: newer.version })}
+          </Button>
+        )}
         <Switch
           className="ml-auto"
           checked={plugin.enabled}

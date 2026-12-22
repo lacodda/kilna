@@ -15,8 +15,9 @@ import type {
 
 // Playlists: what a channel gathers its releases into (ADR 0146).
 
-/** Every playlist in the owner's order, each with what is in it. */
-export const listPlaylists = () => invoke<PlaylistView[]>('list_playlists')
+/** Every playlist in the owner's order, each with what is in it and what is
+ *  to be put right about it today. */
+export const listPlaylists = () => invoke<PlaylistView[]>('list_playlists', { today: today() })
 /** The releases that can stand in one, the latest first. */
 export const listPlaylistReleases = () => invoke<PlaylistItem[]>('list_playlist_releases')
 /** The ones no playlist by subject holds: what is left to sort (v0.252). */

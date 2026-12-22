@@ -52,6 +52,7 @@ pub mod time_off;
 pub mod trash;
 pub mod trials;
 pub mod types;
+pub mod updates;
 pub mod upkeep;
 pub mod versions;
 pub mod work_plans;

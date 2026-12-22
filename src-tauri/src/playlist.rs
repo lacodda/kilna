@@ -28,6 +28,7 @@ use crate::profile::config::ReleaseField;
 use crate::release::{Availability, RELEASED};
 
 pub mod channel;
+pub mod checks;
 pub mod proposal;
 
 /// What a playlist is for.

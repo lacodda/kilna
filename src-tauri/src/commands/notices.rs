@@ -3,13 +3,18 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
-use std::time::{Duration, SystemTime};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant, SystemTime};
 
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::error::Result;
 use crate::journal;
+use crate::news::{self, Found, Shelf};
 use crate::notices::{self, Notice, Place, Seen as SeenNotice, Source};
+use crate::packs::Read;
+use crate::playlist::{self, checks};
+use crate::profile::config::Label;
 use crate::space::{self, Space};
 use crate::state::AppState;
 
@@ -59,9 +64,25 @@ fn of_open(state: &AppState) -> Vec<Notice> {
 #[tauri::command(async)]
 pub fn list_notices(state: State<'_, AppState>) -> Result<Vec<Notice>> {
     let mut found = of_open(state.inner());
-    for space in others(state.inner()) {
-        found.extend(of_other(&space));
+    let others = others(state.inner());
+    for space in &others {
+        found.extend(of_other(space));
     }
+    let open = state.space_id();
+    let places: Vec<Place<'_>> = others
+        .iter()
+        .map(|space| Place {
+            id: &space.id,
+            name: &space.name,
+            here: false,
+        })
+        .chain([Place {
+            id: &open,
+            name: "",
+            here: true,
+        }])
+        .collect();
+    found.extend(news::notices(&state.app(), &places)?);
     found.sort_by(|left, right| right.at.cmp(&left.at).then_with(|| left.id.cmp(&right.id)));
     notices::told(&state.app(), found)
 }
@@ -85,7 +106,12 @@ pub fn see_notices(state: State<'_, AppState>, seen: Vec<SeenNotice>) -> Result<
 /// Hear no more of a source, or hear it again.
 #[tauri::command]
 pub fn quiet_notices(state: State<'_, AppState>, source: Source, quiet: bool) -> Result<()> {
-    notices::quiet(&state.app(), source, quiet)
+    notices::quiet(&state.app(), source, quiet)?;
+    // What was not looked for while it was silent is looked for now.
+    if !quiet && matches!(source, Source::Packs | Source::Updates) {
+        super::updates::look_again();
+    }
+    Ok(())
 }
 
 /// The sources silenced.
@@ -114,8 +140,9 @@ fn stamp(folder: &Path) -> Stamp {
 type Known = HashMap<String, (Stamp, String)>;
 
 /// Read again the spaces that were written since the last look, and say
-/// whether what they have to say changed.
-fn look(state: &AppState, known: &mut Known) -> bool {
+/// whether what they have to say changed. The ones written are left in
+/// `written`.
+fn look(state: &AppState, known: &mut Known, written: &mut BTreeSet<String>) -> bool {
     let open = state.space_id();
     let mut spaces: Vec<(String, std::path::PathBuf, Option<Space>)> = others(state)
         .into_iter()
@@ -134,6 +161,7 @@ fn look(state: &AppState, known: &mut Known) -> bool {
         if known.get(&id).is_some_and(|(kept, _)| *kept == stamp) {
             continue;
         }
+        written.insert(id.clone());
         let found = other.as_ref().map_or_else(|| of_open(state), of_other);
         let said = found
             .iter()
@@ -145,6 +173,214 @@ fn look(state: &AppState, known: &mut Known) -> bool {
     changed
 }
 
+/// How long a space written to is let be before it is read whole for its
+/// findings: a run writes many times a minute, and each reading holds every
+/// pack against every style.
+const FIND_EVERY: Duration = Duration::from_secs(10);
+
+/// Raised when what the spaces are held against changed: the packs were read.
+static EVERY_SPACE: AtomicBool = AtomicBool::new(false);
+
+/// Have the findings of every space worked out again.
+pub(super) fn look_at_every_space() {
+    EVERY_SPACE.store(true, Ordering::SeqCst);
+}
+
+/// Say that the notices are not what they were.
+pub(super) fn changed(app: &AppHandle) {
+    let _ = app.emit(EVENT, ());
+}
+
+/// Whether nobody is looking at the window: hidden, minimised, or under
+/// another program.
+pub(super) fn is_away(app: &AppHandle) -> bool {
+    app.get_webview_window("main").is_none_or(|window| {
+        !window.is_visible().unwrap_or(true)
+            || window.is_minimized().unwrap_or(false)
+            || !window.is_focused().unwrap_or(true)
+    })
+}
+
+/// The profile's list of skills, by its field in the document.
+const SKILLS: &str = "prompts";
+
+/// What of a space is found by comparing rather than read off a row, each
+/// under the shelf it goes to. A question the space cannot answer - its
+/// schema is older - is left out, and what was found before stands.
+fn findings(
+    conn: &rusqlite::Connection,
+    packs: Option<&Read>,
+    today: &str,
+) -> Vec<(Source, &'static str, Vec<Found>)> {
+    let Ok(profile_id) = crate::actions::active_profile_id(conn) else {
+        return Vec::new();
+    };
+    let mut found = Vec::new();
+    let mut keep = |source, kind, looked: Result<Vec<Found>>| {
+        if let Ok(looked) = looked {
+            found.push((source, kind, looked));
+        }
+    };
+    if let Some(packs) = packs {
+        keep(
+            Source::Packs,
+            "update",
+            crate::packs::newer(conn, packs).map(|entries| {
+                entries
+                    .into_iter()
+                    .map(|entry| {
+                        Found::new(format!("{}@{}", entry.id, entry.version), Some(entry.title))
+                    })
+                    .collect()
+            }),
+        );
+    }
+    // The skills are answered on a screen of their own.
+    if let Ok(offers) = crate::profile::shipped::offers(conn, &profile_id) {
+        let (skills, words): (Vec<_>, Vec<_>) = offers
+            .into_iter()
+            .map(|offer| {
+                // The version is in the key: a later one is offered anew.
+                let digest = crate::origin::digest(&offer.standard);
+                let thing = format!("{}/{}@{digest}", offer.collection, offer.key);
+                (offer.collection == SKILLS, Found::new(thing, None))
+            })
+            .partition(|(skill, _)| *skill);
+        let bare = |some: Vec<(bool, Found)>| some.into_iter().map(|(_, one)| one).collect();
+        keep(Source::Methods, "skills", Ok(bare(skills)));
+        keep(Source::Methods, "profile", Ok(bare(words)));
+    }
+    keep(
+        Source::Playlists,
+        "check",
+        to_put_right(conn, &profile_id, today),
+    );
+    keep(
+        Source::Playlists,
+        "unsorted",
+        playlist::unsorted(conn, &profile_id).map(|items| {
+            items
+                .into_iter()
+                .filter(|item| item.status == crate::release::RELEASED)
+                .map(|item| Found::new(item.release_id, Some(Label::One(item.title))))
+                .collect()
+        }),
+    );
+    keep(
+        Source::Playlists,
+        "apart",
+        apart_from_channel(conn, &profile_id),
+    );
+    found
+}
+
+fn to_put_right(conn: &rusqlite::Connection, profile_id: &str, today: &str) -> Result<Vec<Found>> {
+    let config = crate::profile::config_for(conn, profile_id)?;
+    let excerpts = checks::excerpts(&config);
+    let mut found = Vec::new();
+    for view in playlist::views(conn, profile_id)? {
+        for check in checks::checks_of(&view, &excerpts, today) {
+            found.push(Found::new(
+                format!("{}:{}", view.playlist.id, check.complaint()),
+                Some(Label::One(view.playlist.title.clone())),
+            ));
+        }
+    }
+    Ok(found)
+}
+
+/// The playlists that stand one way here and another on their channel, as it
+/// was last read - through a plugin a door still goes out by.
+fn apart_from_channel(conn: &rusqlite::Connection, profile_id: &str) -> Result<Vec<Found>> {
+    let config = crate::profile::config_for(conn, profile_id)?;
+    let named = |plugin: &str| {
+        config
+            .work_kinds
+            .iter()
+            .flat_map(|kind| &kind.release_kinds)
+            .any(|door| door.publisher.as_deref() == Some(plugin))
+    };
+    Ok(playlist::channel::apart(conn, profile_id)?
+        .into_iter()
+        .filter(|channel| named(&channel.plugin))
+        .flat_map(|channel| channel.apart)
+        .filter_map(|one| {
+            let thing = one.playlist_id.or_else(|| one.page.map(|page| page.id))?;
+            Some(Found::new(thing, Some(Label::One(one.title))))
+        })
+        .collect())
+}
+
+/// Read a space whole and keep what was found in it. Whether anything came
+/// or went. Through a connection of its own, for reading only: the window's
+/// is not held while a space is compared.
+fn find(state: &AppState, id: &str, folder: &Path) -> Result<bool> {
+    let conn = rusqlite::Connection::open_with_flags(
+        folder.join(crate::db::DATABASE_FILE),
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )?;
+    let packs = super::updates::packs_read();
+    let now = crate::time::now();
+    let looked = findings(&conn, packs.as_deref(), now.get(..10).unwrap_or_default());
+    drop(conn);
+    let app = state.app();
+    let mut changed = false;
+    for (source, kind, found) in looked {
+        let shelf = Shelf {
+            source,
+            space: id,
+            kind,
+        };
+        changed |= news::set(&app, shelf, &found)?;
+    }
+    Ok(changed)
+}
+
+/// The spaces waiting to be read whole, and when each last was.
+#[derive(Default)]
+struct Finding {
+    waiting: BTreeSet<String>,
+    read: HashMap<String, Instant>,
+    /// The day the playlists were held against: a season comes with the day.
+    day: String,
+}
+
+impl Finding {
+    /// Read whole the spaces that wait and were let be long enough. Whether
+    /// what was found changed.
+    fn step(&mut self, state: &AppState) -> bool {
+        let today = crate::time::now().get(..10).unwrap_or_default().to_owned();
+        let mut spaces: Vec<(String, std::path::PathBuf)> = others(state)
+            .into_iter()
+            .map(|space| (space.id, space.path.into()))
+            .collect();
+        spaces.push((state.space_id(), state.folder().path().to_path_buf()));
+        if EVERY_SPACE.swap(false, Ordering::SeqCst) || self.day != today {
+            self.day = today;
+            self.read.clear();
+            self.waiting = spaces.iter().map(|(id, _)| id.clone()).collect();
+        }
+        let mut changed = false;
+        for (id, folder) in spaces {
+            let rested = self
+                .read
+                .get(&id)
+                .is_none_or(|read| read.elapsed() >= FIND_EVERY);
+            if !rested || !self.waiting.remove(&id) {
+                continue;
+            }
+            self.read.insert(id.clone(), Instant::now());
+            match find(state, &id, &folder) {
+                Ok(found) => changed |= found,
+                Err(cause) => {
+                    crate::log::warn("notices", &format!("a space could not be read: {cause}"));
+                }
+            }
+        }
+        changed
+    }
+}
+
 /// Tell the window whenever the notices of any space change, whoever wrote
 /// it: this window, an agent through `kilna --mcp`, a second copy. Until
 /// v1.11 the bell asked every half minute and heard of a proposal late.
@@ -153,11 +389,18 @@ pub fn watch(app: &AppHandle) {
     std::thread::spawn(move || {
         let mut known = Known::new();
         // What stands at the start the window asks for itself.
-        look(app.state::<AppState>().inner(), &mut known);
+        let mut finding = Finding::default();
+        look(
+            app.state::<AppState>().inner(),
+            &mut known,
+            &mut finding.waiting,
+        );
         loop {
             std::thread::sleep(LOOK_EVERY);
-            if look(app.state::<AppState>().inner(), &mut known) {
-                let _ = app.emit(EVENT, ());
+            let state = app.state::<AppState>();
+            let told = look(state.inner(), &mut known, &mut finding.waiting);
+            if finding.step(state.inner()) || told {
+                changed(&app);
             }
         }
     });
@@ -174,20 +417,66 @@ mod tests {
         crate::db::write_migrated(&database).unwrap();
         let state = AppState::open(&database).unwrap();
         let mut known = Known::new();
-        assert!(!look(&state, &mut known) || known.len() == 1);
-        assert!(!look(&state, &mut known), "nothing was written");
+        let mut written = BTreeSet::new();
+        assert!(!look(&state, &mut known, &mut written) || known.len() == 1);
+        assert!(
+            !look(&state, &mut known, &mut written),
+            "nothing was written"
+        );
 
         let outside = crate::db::open(&database).unwrap();
         let profile = crate::actions::active_profile_id(&outside).unwrap();
         journal::record(&outside, &profile, journal::Record::new("work.updated"));
-        assert!(!look(&state, &mut known), "an edit is not a notice");
+        assert!(
+            !look(&state, &mut known, &mut written),
+            "an edit is not a notice"
+        );
 
         journal::record(
             &outside,
             &profile,
             journal::Record::new("release.notReady").warn(),
         );
-        assert!(look(&state, &mut known), "a warning is");
-        assert!(!look(&state, &mut known), "and it is said once");
+        assert!(look(&state, &mut known, &mut written), "a warning is");
+        assert!(
+            !look(&state, &mut known, &mut written),
+            "and it is said once"
+        );
+    }
+
+    #[test]
+    fn what_a_space_is_found_to_need_is_kept_and_goes_when_it_is_put_right() {
+        let dir = tempfile::tempdir().unwrap();
+        let database = dir.path().join(crate::db::DATABASE_FILE);
+        crate::db::write_migrated(&database).unwrap();
+        let state = AppState::open(&database).unwrap();
+        let outside = crate::db::open(&database).unwrap();
+        outside
+            .execute(
+                "INSERT INTO playlist (id, profile_id, title, created_at, updated_at)
+                 SELECT 'pl', id, 'Night Roads', '2026-01-05T10:00:00Z',
+                        '2026-01-05T10:00:00Z' FROM profile LIMIT 1",
+                [],
+            )
+            .unwrap();
+        let shelf = Shelf {
+            source: Source::Playlists,
+            space: "here",
+            kind: "check",
+        };
+        assert!(find(&state, "here", dir.path()).unwrap());
+        let found = news::on(&state.app(), shelf).unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].thing, "pl:empty");
+        assert!(
+            !find(&state, "here", dir.path()).unwrap(),
+            "the same is not news twice"
+        );
+
+        outside
+            .execute("UPDATE playlist SET aside = 1", [])
+            .unwrap();
+        assert!(find(&state, "here", dir.path()).unwrap());
+        assert!(news::on(&state.app(), shelf).unwrap().is_empty());
     }
 }

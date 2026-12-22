@@ -86,6 +86,14 @@ ticked works and on a collection: see
 since the first protocol is optional on both sides, which is why the version
 is still `1`.
 
+`repository` (v1.12) is where the plugin is developed: the address of a public
+GitHub repository, such as `"https://github.com/someone/kilna-plugin-wordcount"`.
+Once a day kilna reads its latest release and, when its tag is a higher version
+than `version`, says so in [the bell](/kilna/guides/the-history/#the-bell) and
+beside the plugin in **Settings → Plugins**, with a button to the release's
+page. Installing it stays the person's. A plugin that names none is not asked
+about.
+
 ## Words by language
 
 Every word a manifest shows has a one-language field and, optionally, the same

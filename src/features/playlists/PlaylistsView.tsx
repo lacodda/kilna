@@ -17,8 +17,7 @@ import {
 import type { PlaylistView } from '@/lib/api/types'
 import { channelId, channelOf } from '@/lib/channelApart'
 import { coverStyle } from '@/lib/cover'
-import { today } from '@/lib/month'
-import { checksOf, UNSORTED } from '@/lib/playlistChecks'
+import { UNSORTED } from '@/lib/playlistChecks'
 import { byTopic, describePlaylist, matchesPlaylist, placeAmong } from '@/lib/playlists'
 import { publishersOf } from '@/lib/publishers'
 import { queries } from '@/lib/query/queries'
@@ -341,7 +340,6 @@ function Row({
 }) {
   const { t } = useTranslation()
   const covers = useCovers(24)
-  const { config } = useProfile()
   const [first] = playlist.items
   // The open one is in sight: one just made stands last, and a release's card
   // opens any of them.
@@ -374,7 +372,7 @@ function Row({
           description={describePlaylist(playlist, t)}
           end={
             <span className="flex items-center gap-1.5">
-              <PlaylistMarks checks={checksOf(playlist, config, today())} />
+              <PlaylistMarks checks={playlist.checks} />
               <span className="tabular-nums">{playlist.items.length}</span>
             </span>
           }

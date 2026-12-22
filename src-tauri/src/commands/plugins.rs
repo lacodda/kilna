@@ -12,7 +12,10 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use crate::actions;
 use crate::actions::plugin::{Destination, FileSubject};
 use crate::error::{Error, Result};
+use crate::news::{self, Found, Shelf};
+use crate::notices::Source;
 use crate::plugin::{self, Outcome, Progress, manifest::Plugin, manifest::Target};
+use crate::profile::config::Label;
 use crate::state::AppState;
 
 /// The event a running plugin's progress reaches the window by.
@@ -162,6 +165,19 @@ pub struct PluginReply {
     /// What the run spent of its service's allowance (v0.155).
     pub quota: Option<plugin::PluginQuota>,
 }
+
+impl PluginReply {
+    /// Whether the run left something to look at, not only words.
+    fn made(&self) -> bool {
+        self.finished.is_some()
+            || self.pictures > 0
+            || !self.takes.is_empty()
+            || !self.files.is_empty()
+    }
+}
+
+/// The refusal a run stopped by hand comes back with.
+const CANCELLED: &str = "plugin.cancelled";
 
 /// Let the window play the takes a run offers where they lie (v0.178): those
 /// files, and only those - a generator's takes sit in its own folder until
@@ -340,7 +356,7 @@ pub(super) fn followed_raw(
 /// when [`cancel_plugin`] names that id. `language` is the window's, which
 /// the plugin is told to speak (v0.176).
 #[tauri::command(async)]
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, clippy::needless_pass_by_value)]
 pub fn run_plugin(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -351,21 +367,100 @@ pub fn run_plugin(
     run: String,
     language: Option<String>,
 ) -> Result<PluginReply> {
-    let ready = ready(&state, &executable, &command)?;
-    let subject = actions::plugin::subject(&state.conn(), target, &id)?;
+    let space = state.space_id();
+    let done = run_on_row(
+        &app,
+        &state,
+        &executable,
+        &command,
+        target,
+        &id,
+        &run,
+        language.as_deref(),
+    );
+    let work = match target {
+        Target::Trial => crate::lab::trial::get(&state.conn(), &id)
+            .ok()
+            .flatten()
+            .map(|trial| trial.work_id),
+        _ => target.is_work().then_some(id),
+    };
+    if let Some(work) = work {
+        ring(&app, &space, &work, done.as_ref().map(PluginReply::made));
+    }
+    done
+}
+
+/// Tell the bell how a run ended while nobody was at the window (v1.12):
+/// what it made on a work, or that it failed. In front of the person the
+/// screen has said it already, and a run stopped by hand is their own doing.
+fn ring(app: &AppHandle, space: &str, work: &str, ended: std::result::Result<bool, &Error>) {
+    let kind = match ended {
+        Ok(true) => "made",
+        Err(cause) if !matches!(cause, Error::Refused(reason) if reason.code == CANCELLED) => {
+            "failed"
+        }
+        Ok(false) | Err(_) => return,
+    };
+    if !super::notices::is_away(app) {
+        return;
+    }
+    let state = app.state::<AppState>();
+    // Another space may have been opened since: the work is of the one the
+    // run began in, and is not found in this one.
+    if state.space_id() != space {
+        return;
+    }
+    let title = crate::work::get(&state.conn(), work)
+        .ok()
+        .flatten()
+        .map(|work| Label::One(work.title));
+    let shelf = |kind| Shelf {
+        source: Source::Builds,
+        space,
+        kind,
+    };
+    let rung = || -> Result<()> {
+        let app = state.app();
+        news::renew(&app, shelf(kind), &Found::new(work, title.clone()))?;
+        if kind == "made" {
+            news::drop_one(&app, shelf("failed"), work)?;
+        }
+        Ok(())
+    };
+    match rung() {
+        Ok(()) => super::notices::changed(app),
+        Err(cause) => crate::log::warn("plugin", &format!("the bell was not told: {cause}")),
+    }
+}
+
+/// Run a command on a row and keep what it came to: [`run_plugin`] itself.
+#[allow(clippy::too_many_arguments)]
+fn run_on_row(
+    app: &AppHandle,
+    state: &AppState,
+    executable: &str,
+    command: &str,
+    target: Target,
+    id: &str,
+    run: &str,
+    language: Option<&str>,
+) -> Result<PluginReply> {
+    let ready = ready(state, executable, command)?;
+    let subject = actions::plugin::subject(&state.conn(), target, id)?;
     // The variant the builder is handed, not the one worn when it is done: a
     // build takes a minute, and the short may be given another meanwhile.
     let wears = subject["short"]["variant"].as_str().map(str::to_owned);
     let outcome = followed(
-        &app,
-        &run,
+        app,
+        run,
         &ready,
         &plugin::Invocation {
-            command: &command,
+            command,
             target,
             subject,
             settings: ready.settings.clone(),
-            language: plugin::language_of(language.as_deref()),
+            language: plugin::language_of(language),
             fetch: None,
             folders: Some(plugin::publish::Folders::of(
                 state.app_dir(),
@@ -375,8 +470,8 @@ pub fn run_plugin(
         },
     )?;
 
-    actions::plugin::keep(&state.conn(), target, &id, &outcome.meta)?;
-    count_quota(&state, &ready.executable, outcome.quota.as_ref());
+    actions::plugin::keep(&state.conn(), target, id, &outcome.meta)?;
+    count_quota(state, &ready.executable, outcome.quota.as_ref());
     let candidates = outcome.candidates;
     let cover_pictures: Vec<String> = if target == Target::Cover {
         candidates
@@ -391,28 +486,28 @@ pub fn run_plugin(
     // not left to a dialog that may be closed.
     let takes = match target {
         Target::Work => {
-            let takes = offer_takes(&state, &ready.executable, &command, &id, None, candidates)?;
-            let_play(&app, &takes);
+            let takes = offer_takes(state, &ready.executable, command, id, None, candidates)?;
+            let_play(app, &takes);
             takes
         }
         Target::Trial => {
-            let trial = crate::lab::trial::get(&state.conn(), &id)?
-                .ok_or_else(|| Error::not_found("trial", &id))?;
+            let trial = crate::lab::trial::get(&state.conn(), id)?
+                .ok_or_else(|| Error::not_found("trial", id))?;
             let takes = offer_takes(
-                &state,
+                state,
                 &ready.executable,
-                &command,
+                command,
                 &trial.work_id,
-                Some(&id),
+                Some(id),
                 candidates,
             )?;
-            let_play(&app, &takes);
+            let_play(app, &takes);
             takes
         }
         Target::Release | Target::Cuts | Target::Score | Target::Cover => Vec::new(),
     };
     let files = if target.is_work() && target != Target::Cover {
-        actions::plugin::own_names(&state.conn(), &id, outcome.files)?
+        actions::plugin::own_names(&state.conn(), id, outcome.files)?
     } else {
         outcome.files
     };
@@ -423,29 +518,29 @@ pub fn run_plugin(
         // the cover.
         let media = state.media_dir()?;
         for file in files.iter().chain(cover_pictures.iter()) {
-            if actions::plugin::keep_picture(&state.conn(), &media, &id, file)? {
+            if actions::plugin::keep_picture(&state.conn(), &media, id, file)? {
                 pictures += 1;
             }
         }
         None
     } else if target.is_work() {
-        actions::plugin::keep_files(&state.conn(), &id, &files)?
+        actions::plugin::keep_files(&state.conn(), id, &files)?
     } else {
         None
     };
     if let (Some(file), Some(variant)) = (&finished, &wears) {
-        crate::short::keep_build(&state.conn(), &id, std::path::Path::new(file), variant)?;
+        crate::short::keep_build(&state.conn(), id, std::path::Path::new(file), variant)?;
     }
     if target == Target::Cuts {
-        actions::plugin::keep_heard(&state.conn(), &id, &ready.heard_by, &outcome.suggestions)?;
+        actions::plugin::keep_heard(&state.conn(), id, &ready.heard_by, &outcome.suggestions)?;
     }
     // Only where a judge is offered: a score from a command that is not one has
     // no tab waiting for it, and no one who asked.
     let proposed_score = match outcome.score {
         Some(marks) if target == Target::Score => Some(actions::plugin::keep_score(
             &state.conn(),
-            &id,
-            &executable,
+            id,
+            executable,
             marks,
         )?),
         _ => None,
@@ -708,6 +803,7 @@ pub fn run_plugin_batch(
         ..
     } = ready(&state, &executable, &command)?;
     let language = plugin::language_of(language.as_deref());
+    let space = state.space_id();
     let folders = Some(plugin::publish::Folders::of(
         state.app_dir(),
         &executable,
@@ -807,11 +903,12 @@ pub fn run_plugin_batch(
                 // work, to be kept there one by one (v0.231): a batch used
                 // to drop them.
                 let candidates = std::mem::take(&mut outcome.candidates);
-                offer_takes(&state, &executable, &command, &id, None, candidates)?;
-                Ok(outcome)
+                let takes = offer_takes(&state, &executable, &command, &id, None, candidates)?;
+                Ok((outcome, !takes.is_empty()))
             });
             match kept {
-                Ok(outcome) => {
+                Ok((outcome, offered)) => {
+                    ring(&app, &space, &id, Ok(offered || !outcome.files.is_empty()));
                     followed.ended(
                         &batch,
                         &id,
@@ -831,6 +928,7 @@ pub fn run_plugin_batch(
                     followed.ended(&batch, &id, crate::batch::End::Stopped);
                 }
                 Err(cause) => {
+                    ring(&app, &space, &id, Err(&cause));
                     followed.ended(&batch, &id, crate::batch::End::Failed(cause.reason()));
                     items.push(PluginBatchItem {
                         id,

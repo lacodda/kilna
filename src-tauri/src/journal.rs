@@ -304,6 +304,27 @@ pub fn mark_one_read(conn: &Connection, id: &str) -> Result<()> {
     Ok(())
 }
 
+/// The last entry of `action` written no longer than `back` ago - a modifier
+/// of SQLite's, `-7 days`.
+pub fn latest(
+    conn: &Connection,
+    profile_id: &str,
+    action: &str,
+    back: &str,
+) -> Result<Option<Entry>> {
+    Ok(query(
+        conn,
+        "SELECT id, action, params, level, entity, entity_id, occurrences, created_at, read_at
+           FROM journal
+          WHERE profile_id = ?1 AND action = ?2
+            AND julianday(created_at) >= julianday('now', ?3)
+          ORDER BY created_at DESC, rowid DESC
+          LIMIT 1",
+        params![profile_id, action, back],
+    )?
+    .pop())
+}
+
 /// Every warning still kept, newest first, seen or not: what the bell lists
 /// (v1.11).
 pub fn warnings(conn: &Connection, profile_id: &str) -> Result<Vec<Entry>> {

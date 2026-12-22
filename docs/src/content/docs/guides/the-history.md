@@ -67,6 +67,13 @@ another. In the list:
 | Something proposed for the canon; facts still drafts | The canon, or the card |
 | Files the cloud did not take | Settings, Files |
 | A warning of the history | The release, the setting, or the history |
+| A copy of the space the cloud did not take (v1.12) | Settings, Data |
+| A pack of styles that is new, or has a newer version (v1.12) | The packs |
+| A newer kilna, or a newer version of a plugin (v1.12) | Settings, About or Plugins |
+| A newer version of a skill or a profile entry you changed (v1.12) | Settings, where it is taken or let go |
+| What a plugin finished, or could not, while the window was out of sight (v1.12) | The work |
+| Playlists to put right, releases in none, a playlist that differs from its channel (v1.12) | The playlists |
+| Numbers an agent brought (v1.12) | The dashboard |
 
 **Seen is not done.** Pressing a line, or **Mark all as seen**, puts the bell
 out; the line stays while the thing does, and goes by itself when the comment
@@ -74,6 +81,19 @@ is answered or the proposal applied or turned down. A comment that arrives
 afterwards lights the line again, and it says how many are new. *Mark all*
 marks what is listed: narrow to **Waiting for you**, **Went wrong** or **This
 space** first to leave the rest lit. The cross on a proposal turns it down.
+
+**What is new** is a group of its own, **New**. Most of it stands until it is
+dealt with, like the rest; what asks for nothing - a new pack in a registry, a
+build that is done, numbers that came in - goes once it was seen. Press a dot
+or a number in the menu's row to go there; under the pointer the dot says what
+it is about.
+
+**Where it is looked for.** Packs and newer versions are asked for over the
+network, shortly after kilna starts and once a day: the registries you have
+added, and the public releases of kilna and of each plugin that names its
+repository. The request carries nothing about you or your work. Untick **New
+and updated packs of styles** or **New versions of kilna and its plugins** and
+kilna does not ask. The rest is read off your own files.
 
 **Not hearing of something.** The crossed-out bell on a line silences its
 source in every space; **Settings → Reminders → What the bell tells of** lists

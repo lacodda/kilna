@@ -7,15 +7,12 @@ import { moveInPlaylist } from '@/lib/api/playlists'
 import type { PlaylistItem, PlaylistKind, PlaylistOrder, PlaylistView } from '@/lib/api/types'
 import { moveTo } from '@/lib/collections'
 import { announceEdited } from '@/lib/edited'
-import { today } from '@/lib/month'
-import { checksOf } from '@/lib/playlistChecks'
 import { notIn, PLAYLIST_KINDS, PLAYLIST_ORDERS } from '@/lib/playlists'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useKeptScroll, useListOrder } from '@/lib/trail'
 import { useGrowingWindow } from '@/lib/useGrowingWindow'
-import { useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
@@ -52,7 +49,6 @@ export function PlaylistDetail({
   const navigate = useNavigate()
   const client = useQueryClient()
   const kept = useKeptScroll('playlist')
-  const { config } = useProfile()
   const { add, remove, edit, setAside, discard } = usePlaylistGestures()
   const [adding, setAdding] = useState(false)
   // What a playlist of everything lacks is said without being asked.
@@ -185,7 +181,7 @@ export function PlaylistDetail({
       />
       <PlaylistChecks
         playlist={playlist}
-        checks={checksOf(playlist, config, today())}
+        checks={playlist.checks}
         busy={remove.isPending}
         onTakeOut={(releaseIds) => remove.mutate({ playlist, releaseIds })}
       />

@@ -111,10 +111,14 @@ pub fn install_style_pack(
 
 #[tauri::command]
 pub fn add_style_source(state: State<'_, AppState>, source: Source) -> Result<()> {
-    packs::add_source(&state.app(), &source)
+    packs::add_source(&state.app(), &source)?;
+    super::updates::look_again();
+    Ok(())
 }
 
 #[tauri::command]
 pub fn remove_style_source(state: State<'_, AppState>, source: Source) -> Result<()> {
-    packs::remove_source(&state.app(), &source)
+    packs::remove_source(&state.app(), &source)?;
+    super::updates::look_again();
+    Ok(())
 }

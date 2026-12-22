@@ -592,6 +592,12 @@ pub const APP_MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../app-migrations/0007_notices.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 8,
+        name: "news",
+        sql: include_str!("../../app-migrations/0008_news.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The newest schema this build understands.
@@ -728,8 +734,10 @@ mod tests {
             tables,
             [
                 "assistant_settings",
+                "news",
                 "notice_quiet",
                 "notice_seen",
+                "pack_known",
                 "registry_cache",
                 "space",
                 "space_type",

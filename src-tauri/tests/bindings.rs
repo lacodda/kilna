@@ -150,7 +150,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::playlist::Playlist,
         kilna_lib::playlist::NewPlaylist,
         kilna_lib::playlist::PlaylistPatch,
-        kilna_lib::playlist::PlaylistView,
+        kilna_lib::commands::playlists::CheckedPlaylist,
         // register.rs
         kilna_lib::register::RegisterEntry,
         kilna_lib::register::Term,
@@ -413,6 +413,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::analytics::AnalyticsRow,
         kilna_lib::diagnostics::Diagnostics,
         kilna_lib::diagnostics::UpdateCheck,
+        kilna_lib::commands::updates::Update,
         kilna_lib::analytics::AnalyticsImport,
         kilna_lib::analytics::WhatWorked,
         kilna_lib::studio::StudioSkip,

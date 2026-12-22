@@ -950,6 +950,27 @@ pub fn read_all(registry: &Registry<'_>, sources: &[Source]) -> Read {
     Read { packs, failed }
 }
 
+/// The packs read that are newer than the space's own of them, the ones
+/// switched off left out: nobody waits for those.
+pub fn newer(conn: &Connection, read: &Read) -> Result<Vec<PackEntry>> {
+    let profile =
+        crate::profile::active(conn)?.ok_or_else(|| Error::refused("profile.noneActive"))?;
+    let mut found = Vec::new();
+    for (_, entry, manifest) in &read.packs {
+        let Some(manifest) = manifest else { continue };
+        if switched_off(&profile.config, manifest) {
+            continue;
+        }
+        for brick in &manifest.bricks {
+            if standing_in(conn, &profile, &entry.id, brick)? == BrickStanding::Update {
+                found.push(entry.clone());
+                break;
+            }
+        }
+    }
+    Ok(found)
+}
+
 /// The packs read, each with where it stands in the open space.
 pub fn catalogue(conn: &Connection, read: Read) -> Result<Vec<ListedPack>> {
     let profile =
