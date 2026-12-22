@@ -17,11 +17,11 @@ import {
   Menu,
   MenuGroup,
   MenuGroupLabel,
-  MenuItem,
   MenuPopup,
   MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
 import { StylePickerDialog } from '@/features/styles/StylePickerDialog'
 import { ComposeDialog } from '@/features/styles/ComposeDialog'
@@ -249,7 +249,8 @@ export function ActionBar({
           const working =
             busy.has(taskKey(action.key, workId, sceneId, block)) || pending === action.key
           return (
-            <MenuItem
+            <MenuAction
+              icon={Icon}
               key={action.key}
               disabled={working}
               title={
@@ -265,11 +266,10 @@ export function ActionBar({
                 start.mutate({ action: action.key })
               }}
             >
-              <Icon aria-hidden className="size-3.5" />
               {working
                 ? t('assistant.actionWorking', { label: sayLabel(action.label) })
                 : sayLabel(action.label)}
-            </MenuItem>
+            </MenuAction>
           )
         })}
         {/* What an action would send, before it is sent (v0.166). The row of
@@ -279,16 +279,16 @@ export function ActionBar({
         <MenuGroup>
           <MenuGroupLabel>{t('assistant.previewMenu')}</MenuGroupLabel>
           {actions.map((action) => (
-            <MenuItem
+            <MenuAction
+              icon={Eye}
               key={action.key}
               title={t('assistant.previewTask', { label: sayLabel(action.label) })}
               onClick={() => {
                 setPreviewing(action)
               }}
             >
-              <Eye aria-hidden className="size-3.5" />
               {sayLabel(action.label)}
-            </MenuItem>
+            </MenuAction>
           ))}
         </MenuGroup>
       </MenuPopup>

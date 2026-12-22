@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { copiesAsPicture, copyPicture } from '@/lib/copyPicture'
@@ -90,7 +91,7 @@ export function Picture({
   return (
     <RowContextMenu
       actions={[
-        { key: 'look', label: t('files.menu.view'), onSelect: () => open(entry.key) },
+        { key: 'look', icon: Eye, label: t('files.menu.view'), onSelect: () => open(entry.key) },
         ...menuOf(entry),
         ...actions,
       ]}

@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react'
+import { releaseIcon, workIcon } from '@/lib/releaseIcon'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { deriveWork } from '@/lib/api/links'
@@ -26,11 +28,15 @@ interface Place {
   key: string
   /** The door and the shape its cover takes: "Streaming · 1:1". */
   label: string
+  /** The door's own glyph. */
+  icon: LucideIcon
 }
 
 /** One kind of work that can be made from the source, as a menu offers it. */
 interface Makeable {
   key: string
+  /** The glyph of the kind. */
+  icon: LucideIcon
   /** What the entry says: "Make an audio", or "Make a video from this". */
   label: string
   /** Where works of the kind go out, and in what shape: "YouTube · 16:9".
@@ -148,9 +154,14 @@ export function useMakePublication(source: Work): MakePublication {
     const doors = vocabularyOf(config, kind.key).release_kinds
     return {
       key: kind.key,
+      icon: workIcon(config, kind.key),
       label: doorless ? t('publications.make', said) : t('publications.makeFrom', said),
       description: doorsOf(doors, sayLabel),
-      places: doors.map((door) => ({ key: door.key, label: doorsOf([door], sayLabel) })),
+      places: doors.map((door) => ({
+        key: door.key,
+        icon: releaseIcon(door.icon),
+        label: doorsOf([door], sayLabel),
+      })),
       lab: false,
       follows: followsOf(kind.key),
     }
@@ -161,6 +172,7 @@ export function useMakePublication(source: Work): MakePublication {
     const word = wordOf(sayLabel(kind.label), i18n.language)
     kinds.push({
       key,
+      icon: workIcon(config, key),
       label: t('publications.makeFrom', { kind: word, context: takesAn(word) ? 'an' : undefined }),
       description: t('trials.makeExperimentHint'),
       places: [],

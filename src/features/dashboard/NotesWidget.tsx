@@ -1,7 +1,19 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { GripVertical, MoreHorizontal, Pin, PinOff, X } from 'lucide-react'
+import {
+  CalendarArrowUp,
+  CalendarCheck,
+  CalendarRange,
+  CalendarX,
+  GripVertical,
+  Link2,
+  MoreHorizontal,
+  Pin,
+  PinOff,
+  Unlink,
+  X,
+} from 'lucide-react'
 import { deleteFocusNote, reorderFocusNotes, updateFocusNote } from '@/lib/api/focus'
 import type { FocusNote, FocusNotePatch } from '@/lib/api/types'
 import { formatDay } from '@/lib/format'
@@ -11,7 +23,8 @@ import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { PickWorkDialog } from '@/components/PickWorkDialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Loaded } from '@/components/Loaded'
@@ -200,30 +213,43 @@ function NoteList({ notes, onSelect }: { notes: readonly FocusNote[] } & Props) 
                 <MoreHorizontal aria-hidden />
               </MenuTrigger>
               <MenuPopup align="end">
-                <MenuItem onClick={() => edit.mutate({ id: note.id, patch: { due_on: day } })}>
+                <MenuAction
+                  icon={CalendarCheck}
+                  onClick={() => edit.mutate({ id: note.id, patch: { due_on: day } })}
+                >
                   {t('focus.dueToday')}
-                </MenuItem>
-                <MenuItem
+                </MenuAction>
+                <MenuAction
+                  icon={CalendarArrowUp}
                   onClick={() => edit.mutate({ id: note.id, patch: { due_on: addDays(day, 1) } })}
                 >
                   {t('focus.dueTomorrow')}
-                </MenuItem>
-                <MenuItem
+                </MenuAction>
+                <MenuAction
+                  icon={CalendarRange}
                   onClick={() => edit.mutate({ id: note.id, patch: { due_on: addDays(day, 7) } })}
                 >
                   {t('focus.dueWeek')}
-                </MenuItem>
+                </MenuAction>
                 {note.due_on !== null && (
-                  <MenuItem onClick={() => edit.mutate({ id: note.id, patch: { due_on: null } })}>
+                  <MenuAction
+                    icon={CalendarX}
+                    onClick={() => edit.mutate({ id: note.id, patch: { due_on: null } })}
+                  >
                     {t('focus.dueClear')}
-                  </MenuItem>
+                  </MenuAction>
                 )}
                 <MenuSeparator />
-                <MenuItem onClick={() => setTying(note.id)}>{t('focus.tie')}</MenuItem>
+                <MenuAction icon={Link2} onClick={() => setTying(note.id)}>
+                  {t('focus.tie')}
+                </MenuAction>
                 {note.work_id !== null && (
-                  <MenuItem onClick={() => edit.mutate({ id: note.id, patch: { work_id: null } })}>
+                  <MenuAction
+                    icon={Unlink}
+                    onClick={() => edit.mutate({ id: note.id, patch: { work_id: null } })}
+                  >
                     {t('focus.untie')}
-                  </MenuItem>
+                  </MenuAction>
                 )}
               </MenuPopup>
             </Menu>

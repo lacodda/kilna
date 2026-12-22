@@ -2,7 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeftRight, ChevronDown, ChevronRight, Inbox, Plus } from 'lucide-react'
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowDown,
+  ArrowLeftRight,
+  ArrowUp,
+  ChevronDown,
+  ChevronRight,
+  Inbox,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import type { PlaylistView } from '@/lib/api/types'
 import { channelId, channelOf } from '@/lib/channelApart'
 import { coverStyle } from '@/lib/cover'
@@ -261,6 +272,7 @@ function Topic({ heading, playlists, all, still, openId, onOpen }: TopicProps) {
             if (moves && at > 0) {
               actions.push({
                 key: 'up',
+                icon: ArrowUp,
                 label: t('playlists.moveUp'),
                 onSelect: () => put(playlist.id, at - 1),
               })
@@ -268,6 +280,7 @@ function Topic({ heading, playlists, all, still, openId, onOpen }: TopicProps) {
             if (moves && at < playlists.length - 1) {
               actions.push({
                 key: 'down',
+                icon: ArrowDown,
                 label: t('playlists.moveDown'),
                 onSelect: () => put(playlist.id, at + 1),
               })
@@ -275,13 +288,15 @@ function Topic({ heading, playlists, all, still, openId, onOpen }: TopicProps) {
             actions.push(
               {
                 key: 'aside',
+                icon: playlist.aside ? ArchiveRestore : Archive,
                 label: t(playlist.aside ? 'playlists.keepAgain' : 'playlists.setAside'),
                 onSelect: () => setAside(playlist, !playlist.aside),
               },
               {
                 key: 'delete',
+                icon: Trash2,
                 label: t('playlists.delete'),
-                danger: true,
+                tone: 'danger',
                 onSelect: () => discard.mutate(playlist),
               },
             )

@@ -1,3 +1,4 @@
+import { CalendarPlus, FolderOpen, Gauge, Trash2 } from 'lucide-react'
 import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -184,11 +185,13 @@ export function useCatalogueList({
   const actionsFor = (row: CatalogueRow): RowAction[] => [
     {
       key: 'score',
+      icon: Gauge,
       label: t('catalogue.action.score'),
       onSelect: () => onSelect(row.work_id, 'score'),
     },
     {
       key: 'schedule',
+      icon: CalendarPlus,
       label: t('catalogue.action.schedule'),
       onSelect: () => onSelect(row.work_id, 'overview'),
     },
@@ -197,6 +200,7 @@ export function useCatalogueList({
     // named - no media folder on this machine - is told why.
     {
       key: 'folder',
+      icon: FolderOpen,
       label: t('folder.openFolder'),
       onSelect: () => {
         openWorkFolder(row.work_id).catch((cause: unknown) => say.failed(cause))
@@ -204,8 +208,9 @@ export function useCatalogueList({
     },
     {
       key: 'delete',
+      icon: Trash2,
       label: t('catalogue.action.delete'),
-      danger: true,
+      tone: 'danger',
       onSelect: () => onDelete([row.work_id]),
     },
   ]

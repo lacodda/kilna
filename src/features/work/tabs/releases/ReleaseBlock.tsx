@@ -2,7 +2,16 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
-import { ExternalLink, LoaderCircle } from 'lucide-react'
+import {
+  CalendarX,
+  CircleCheck,
+  ExternalLink,
+  Eye,
+  Link2,
+  LoaderCircle,
+  Trash2,
+  Undo2,
+} from 'lucide-react'
 import {
   createRelease,
   deleteRelease,
@@ -183,35 +192,45 @@ function PlannedRelease({ release }: { release: ScheduledRelease }) {
   if (released) {
     actions.push({
       key: 'availability',
+      icon: Eye,
       label: t('availability.menu'),
       onSelect: () => setStanding(true),
     })
     actions.push({
       key: 'unrelease',
+      icon: Undo2,
       label: t('releases.unmarkReleased'),
       onSelect: () => unmark.mutate(release.id),
     })
   } else {
     actions.push({
       key: 'release',
+      icon: CircleCheck,
       label: t('calendar.markReleased'),
       onSelect: () => setMarking(release),
     })
     if (release.scheduled_at !== null) {
       actions.push({
         key: 'unschedule',
+        icon: CalendarX,
         label: t('calendar.unschedule'),
         onSelect: () => unschedule.mutate(release.id),
       })
     }
   }
   if (url !== null) {
-    actions.push({ key: 'copy', label: t('releases.copyLink'), onSelect: () => copyLink(url) })
+    actions.push({
+      key: 'copy',
+      icon: Link2,
+      label: t('releases.copyLink'),
+      onSelect: () => copyLink(url),
+    })
   }
   actions.push({
     key: 'delete',
+    icon: Trash2,
     label: t('releases.delete'),
-    danger: true,
+    tone: 'danger',
     onSelect: () => remove.mutate(release.id),
   })
 

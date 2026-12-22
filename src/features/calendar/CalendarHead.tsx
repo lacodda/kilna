@@ -1,4 +1,20 @@
-import { CalendarClock } from 'lucide-react'
+import {
+  CalendarArrowDown,
+  CalendarClock,
+  CalendarOff,
+  CalendarPlus,
+  CalendarRange,
+  Eye,
+  FileInput,
+  Link2,
+  ListChecks,
+  MessageSquare,
+  Pin,
+  PinOff,
+  Send,
+  Table,
+  Upload,
+} from 'lucide-react'
 import { Chip } from '@/components/ui/chip'
 import { useTranslation } from 'react-i18next'
 import {
@@ -19,7 +35,8 @@ import { monthOf, today } from '@/lib/month'
 import type { Publisher } from '@/lib/publishers'
 import { MonthPicker } from '@/components/MonthPicker'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { KindFilterBar } from '@/features/calendar/KindFilterBar'
 import { QueueDrop } from '@/features/calendar/QueueDrop'
@@ -265,63 +282,83 @@ export function CalendarHead({
                 <MoreHorizontal aria-hidden />
               </MenuTrigger>
               <MenuPopup align="end">
-                <MenuItem onClick={onPutOut}>{t('studio.coming')}</MenuItem>
+                <MenuAction icon={Send} onClick={onPutOut}>
+                  {t('studio.coming')}
+                </MenuAction>
                 {publishers.map((publisher) => (
-                  <MenuItem
+                  <MenuAction
+                    icon={Upload}
                     key={`queue-${publisher.executable}`}
                     onClick={() => onPutOutThrough(publisher)}
                   >
                     {t(week ? 'publish.queue.menuWeek' : 'publish.queue.menuMonth', {
                       service: publisher.service,
                     })}
-                  </MenuItem>
+                  </MenuAction>
                 ))}
                 {publishers
                   .filter((publisher) => publisher.offers.includes('links'))
                   .map((publisher) => (
-                    <MenuItem
+                    <MenuAction
+                      icon={Link2}
                       key={`links-${publisher.executable}`}
                       onClick={() => onFindLinks(publisher)}
                     >
                       {t('publish.links.menu', { service: publisher.service })}
-                    </MenuItem>
+                    </MenuAction>
                   ))}
                 {publishers
                   .filter((publisher) => publisher.offers.includes('availability'))
                   .map((publisher) => (
-                    <MenuItem
+                    <MenuAction
+                      icon={Eye}
                       key={`availability-${publisher.executable}`}
                       onClick={() => onAvailability(publisher)}
                     >
                       {t('availability.check.menu', { service: publisher.service })}
-                    </MenuItem>
+                    </MenuAction>
                   ))}
                 {publishers
                   .filter((publisher) => publisher.offers.includes('pins'))
                   .map((publisher) => (
-                    <MenuItem
+                    <MenuAction
+                      icon={MessageSquare}
                       key={`pins-${publisher.executable}`}
                       onClick={() => onPins(publisher)}
                     >
                       {t('publish.pins.menu', { service: publisher.service })}
-                    </MenuItem>
+                    </MenuAction>
                   ))}
                 <MenuSeparator />
-                <MenuItem onClick={onTimeOff}>{t('timeOff.menu')}</MenuItem>
-                <MenuItem onClick={onShift}>{t('shift.menu')}</MenuItem>
-                <MenuItem onClick={onCheckQuotas}>{t('quota.checkMonth')}</MenuItem>
-                <MenuItem onClick={onPlanPeriod}>{t('period.menu')}</MenuItem>
+                <MenuAction icon={CalendarOff} onClick={onTimeOff}>
+                  {t('timeOff.menu')}
+                </MenuAction>
+                <MenuAction icon={CalendarArrowDown} onClick={onShift}>
+                  {t('shift.menu')}
+                </MenuAction>
+                <MenuAction icon={ListChecks} onClick={onCheckQuotas}>
+                  {t('quota.checkMonth')}
+                </MenuAction>
+                <MenuAction icon={CalendarRange} onClick={onPlanPeriod}>
+                  {t('period.menu')}
+                </MenuAction>
                 <MenuSeparator />
-                <MenuItem disabled={pinning} onClick={() => onPinPeriod(true)}>
+                <MenuAction icon={Pin} disabled={pinning} onClick={() => onPinPeriod(true)}>
                   {t(week ? 'calendar.pinWeek' : 'calendar.pinMonth')}
-                </MenuItem>
-                <MenuItem disabled={pinning} onClick={() => onPinPeriod(false)}>
+                </MenuAction>
+                <MenuAction icon={PinOff} disabled={pinning} onClick={() => onPinPeriod(false)}>
                   {t(week ? 'calendar.unpinWeek' : 'calendar.unpinMonth')}
-                </MenuItem>
+                </MenuAction>
                 <MenuSeparator />
-                <MenuItem onClick={onExportMonth}>{t('calendar.files.exportMonth')}</MenuItem>
-                <MenuItem onClick={onExportIcs}>{t('calendar.files.exportIcs')}</MenuItem>
-                <MenuItem onClick={onImportPlan}>{t('calendar.files.importPlan')}</MenuItem>
+                <MenuAction icon={Table} onClick={onExportMonth}>
+                  {t('calendar.files.exportMonth')}
+                </MenuAction>
+                <MenuAction icon={CalendarPlus} onClick={onExportIcs}>
+                  {t('calendar.files.exportIcs')}
+                </MenuAction>
+                <MenuAction icon={FileInput} onClick={onImportPlan}>
+                  {t('calendar.files.importPlan')}
+                </MenuAction>
               </MenuPopup>
             </Menu>
 

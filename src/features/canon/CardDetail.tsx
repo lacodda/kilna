@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import {
+  ArrowUpFromLine,
   ArrowUpRight,
   ChevronDown,
   ChevronRight,
@@ -10,6 +11,7 @@ import {
   Pencil,
   Plus,
   Sparkles,
+  Trash2,
 } from 'lucide-react'
 import { startCardTask } from '@/lib/api/canon'
 import { deleteNote, updateNote } from '@/lib/api/notes'
@@ -23,7 +25,8 @@ import { announceDeleted } from '@/lib/trash'
 import { useAssistant } from '@/lib/useAssistant'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { Chip, ChipGroup } from '@/components/ui/chip'
 import { useFoldedAll } from '@/lib/folded'
 import { Input } from '@/components/ui/input'
@@ -202,6 +205,7 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
       ? [
           {
             key: 'raise',
+            icon: ArrowUpFromLine,
             label: t('canon.raise'),
             onSelect: () => patch.mutate({ work_id: null }),
           },
@@ -211,6 +215,7 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
       ? [
           {
             key: 'gather',
+            icon: Sparkles,
             label: sayLabel(gatherAction.label),
             onSelect: () => void body.flush().then(() => task.mutate(gatherAction.key)),
           },
@@ -218,8 +223,9 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
       : []),
     {
       key: 'delete',
+      icon: Trash2,
       label: t('canon.deleteCard'),
-      danger: true,
+      tone: 'danger',
       onSelect: () => remove.mutate(),
     },
   ]
@@ -489,9 +495,13 @@ export function CardDetail({ view, lens, onOpen, onGone }: Props) {
             </MenuTrigger>
             <MenuPopup align="start">
               {addable.map((one) => (
-                <MenuItem key={one.key} onClick={() => setOpened([...opened, one.key])}>
+                <MenuAction
+                  icon={Plus}
+                  key={one.key}
+                  onClick={() => setOpened([...opened, one.key])}
+                >
                   {sayLabel(one.label)}
-                </MenuItem>
+                </MenuAction>
               ))}
             </MenuPopup>
           </Menu>

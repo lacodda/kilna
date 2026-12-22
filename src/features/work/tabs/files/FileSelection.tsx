@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BookImage,
@@ -7,6 +7,7 @@ import {
   CloudDownload,
   CloudUpload,
   FolderInput,
+  HardDrive,
   ListChecks,
   TextCursorInput,
   Trash2,
@@ -16,7 +17,8 @@ import type { FileEntry } from '@/lib/fileList'
 import { formatBytes } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 
 /** What several files chosen together can have done to them, each the files
  *  of the choice it fits (v0.201, task 3208). */
@@ -45,7 +47,7 @@ const GAP = 8
 /** One gesture of the bar: what it is called, drawn and does. */
 interface Gesture {
   key: keyof Batch
-  icon: ReactNode
+  icon: ReactElement
   onClick: () => void
   danger?: boolean
 }
@@ -114,7 +116,7 @@ export function SelectionBar({
   const gestures: Gesture[] = (
     [
       { key: 'send', icon: <CloudUpload aria-hidden />, onClick: onSend },
-      { key: 'free', icon: <CloudUpload aria-hidden />, onClick: onFree },
+      { key: 'free', icon: <HardDrive aria-hidden />, onClick: onFree },
       { key: 'fetch', icon: <CloudDownload aria-hidden />, onClick: onFetch },
       { key: 'stop', icon: <CircleStop aria-hidden />, onClick: onStop },
       { key: 'candidates', icon: <BookImage aria-hidden />, onClick: onCandidates },
@@ -211,14 +213,14 @@ export function SelectionBar({
             </MenuTrigger>
             <MenuPopup align="start">
               {underMore.map((gesture) => (
-                <MenuItem
+                <MenuAction
+                  icon={gesture.icon}
                   key={gesture.key}
-                  tone={gesture.danger === true ? 'danger' : 'default'}
+                  tone={gesture.danger === true ? 'danger' : undefined}
                   onClick={gesture.onClick}
                 >
-                  {gesture.icon}
                   {labelOf(gesture.key)}
-                </MenuItem>
+                </MenuAction>
               ))}
             </MenuPopup>
           </Menu>

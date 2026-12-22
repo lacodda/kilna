@@ -1,21 +1,35 @@
 import { useState, type PointerEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowUpRight, Ellipsis, FolderInput, Link2, X } from 'lucide-react'
+import {
+  ArrowUpFromLine,
+  ArrowUpRight,
+  Ban,
+  Ellipsis,
+  FolderInput,
+  LibraryBig,
+  Link2,
+  Pencil,
+  Quote,
+  Trash2,
+  Unlink,
+  X,
+} from 'lucide-react'
 import type { LineRow, NotePatch, NoteState, ShelfView } from '@/lib/api/types'
 import { sungOf } from '@/lib/lines'
 import { cn } from '@/lib/utils'
+import { NOTE_STATE_ICON } from '@/lib/noteStateIcon'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   Menu,
   MenuGroup,
   MenuGroupLabel,
-  MenuItem,
   MenuPopup,
   MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { ReorderGrip } from '@/components/ui/reorderable-list'
 import { RowTick } from '@/components/RowTick'
 
@@ -262,12 +276,14 @@ export function LineItem({
           <MenuGroup>
             <MenuGroupLabel>{t('shelves.putOn')}</MenuGroupLabel>
             {free.length === 0 ? (
-              <MenuItem disabled>{t('shelves.putNowhere')}</MenuItem>
+              <MenuAction icon={Ban} disabled>
+                {t('shelves.putNowhere')}
+              </MenuAction>
             ) : (
               free.map((one) => (
-                <MenuItem key={one.id} onClick={() => onPut(one.id)}>
+                <MenuAction icon={LibraryBig} key={one.id} onClick={() => onPut(one.id)}>
                   {one.name}
-                </MenuItem>
+                </MenuAction>
               ))
             )}
           </MenuGroup>
@@ -298,23 +314,37 @@ export function LineItem({
           <Ellipsis aria-hidden />
         </MenuTrigger>
         <MenuPopup align="end">
-          <MenuItem onClick={() => setEditing('line')}>{t('notes.lineEdit')}</MenuItem>
-          <MenuItem onClick={() => setEditing('whose')}>{t('notes.whoseEdit')}</MenuItem>
-          <MenuItem onClick={onAttach}>{t('notes.toWork')}</MenuItem>
+          <MenuAction icon={Pencil} onClick={() => setEditing('line')}>
+            {t('notes.lineEdit')}
+          </MenuAction>
+          <MenuAction icon={Quote} onClick={() => setEditing('whose')}>
+            {t('notes.whoseEdit')}
+          </MenuAction>
+          <MenuAction icon={Link2} onClick={onAttach}>
+            {t('notes.toWork')}
+          </MenuAction>
           {line.work_id !== null && (
-            <MenuItem onClick={() => onPatch({ work_id: null })}>{t('notes.detach')}</MenuItem>
+            <MenuAction icon={Unlink} onClick={() => onPatch({ work_id: null })}>
+              {t('notes.detach')}
+            </MenuAction>
           )}
-          <MenuItem onClick={onPromote}>{t('notes.promote')}</MenuItem>
+          <MenuAction icon={ArrowUpFromLine} onClick={onPromote}>
+            {t('notes.promote')}
+          </MenuAction>
           <MenuSeparator />
           {moves.map((move) => (
-            <MenuItem key={move.state} onClick={() => onPatch({ state: move.state })}>
+            <MenuAction
+              icon={NOTE_STATE_ICON[move.state]}
+              key={move.state}
+              onClick={() => onPatch({ state: move.state })}
+            >
               {move.label}
-            </MenuItem>
+            </MenuAction>
           ))}
           <MenuSeparator />
-          <MenuItem tone="danger" onClick={onDelete}>
+          <MenuAction icon={Trash2} tone="danger" onClick={onDelete}>
             {t('notes.delete')}
-          </MenuItem>
+          </MenuAction>
         </MenuPopup>
       </Menu>
     </li>

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, Pause, Play } from 'lucide-react'
+import { ChevronDown, Music, Pause, Play } from 'lucide-react'
 import { fileSrc } from '@/lib/api/assets'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { Slider } from '@/components/ui/slider'
 
 /** One thing the player can play: a file on disk and how it is named. */
@@ -134,12 +135,12 @@ export function AudioPlayer({
           </MenuTrigger>
           <MenuPopup align="start">
             {tracks.map((one) => (
-              <MenuItem key={one.path} onClick={() => onSelect(one.path)}>
+              <MenuAction icon={Music} key={one.path} onClick={() => onSelect(one.path)}>
                 <span className={cn('truncate', one.path === track.path && 'font-semibold')}>
                   {one.name}
                 </span>
                 <span className="ml-auto truncate pl-3 text-xs text-faint">{one.where}</span>
-              </MenuItem>
+              </MenuAction>
             ))}
           </MenuPopup>
         </Menu>

@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -37,7 +38,7 @@ function shelf(roleOf?: (name: string) => string) {
             key={entry.key}
             of={entry}
             across={96}
-            actions={[{ key: 'own', label: 'Take it off', onSelect: () => undefined }]}
+            actions={[{ key: 'own', icon: X, label: 'Take it off', onSelect: () => undefined }]}
           />
         ))}
       </Pictures>

@@ -8,7 +8,8 @@ import { queries } from '@/lib/query/queries'
 import { useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { chipVariants } from '@/components/ui/chip'
-import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { CollectionMenuItems } from './CollectionMenuItems'
 import { NewCollectionDialog } from './NewCollectionDialog'
 import { useCollectionGestures } from './useCollectionGestures'
@@ -66,11 +67,14 @@ export function CollectionPicker({ work }: { work: Work }) {
           {current !== undefined && (
             <>
               <MenuSeparator />
-              <MenuItem onClick={() => void navigate(`/collections/${current.id}`)}>
-                <ExternalLink aria-hidden className="size-3.5" />
+              <MenuAction
+                icon={ExternalLink}
+                onClick={() => void navigate(`/collections/${current.id}`)}
+              >
                 {t('collections.open', { title: current.title })}
-              </MenuItem>
-              <MenuItem
+              </MenuAction>
+              <MenuAction
+                icon={FolderMinus}
                 onClick={() =>
                   arrange.mutate({
                     collection: current,
@@ -79,9 +83,8 @@ export function CollectionPicker({ work }: { work: Work }) {
                   })
                 }
               >
-                <FolderMinus aria-hidden className="size-3.5" />
                 {t('collections.takeOutOf', { title: current.title })}
-              </MenuItem>
+              </MenuAction>
             </>
           )}
         </MenuPopup>

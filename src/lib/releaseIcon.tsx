@@ -112,13 +112,17 @@ export function WorkGlyph({
   kind: string
   className?: string
 }) {
+  return <KindGlyph icon={glyphOf(config, kind)} className={className} />
+}
+
+/** The same glyph as a component, for the icon of a menu's item. */
+export function workIcon(config: ProfileConfig, kind: string): LucideIcon {
+  return releaseIcon(glyphOf(config, kind))
+}
+
+function glyphOf(config: ProfileConfig, kind: string): string {
   const entry = config.work_kinds.find((one) => one.key === kind)
-  return (
-    <KindGlyph
-      icon={entry?.icon ?? entry?.release_kinds?.[0]?.icon ?? 'file-text'}
-      className={className}
-    />
-  )
+  return entry?.icon ?? entry?.release_kinds?.[0]?.icon ?? 'file-text'
 }
 
 /** Whether the set holds a glyph by this name -- for tests and the profile editor. */

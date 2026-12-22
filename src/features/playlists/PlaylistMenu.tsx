@@ -12,11 +12,11 @@ import {
   MenuCheckboxItem,
   MenuGroup,
   MenuGroupLabel,
-  MenuItem,
   MenuPopup,
   MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { NewPlaylistDialog } from './NewPlaylistDialog'
 import { usePlaylistGestures } from './usePlaylistGestures'
 
@@ -78,14 +78,12 @@ export function PlaylistMenu({ releaseIds, trigger, children }: Props) {
             </MenuGroup>
           ))}
           {kept.length > 0 && <MenuSeparator />}
-          <MenuItem onClick={() => setMaking(true)}>
-            <Plus aria-hidden className="size-3.5" />
+          <MenuAction icon={Plus} onClick={() => setMaking(true)}>
             {t('playlists.newEllipsis')}
-          </MenuItem>
-          <MenuItem onClick={() => void navigate('/playlists')}>
-            <ListVideo aria-hidden className="size-3.5" />
+          </MenuAction>
+          <MenuAction icon={ListVideo} onClick={() => void navigate('/playlists')}>
             {t('playlists.all')}
-          </MenuItem>
+          </MenuAction>
         </MenuPopup>
       </Menu>
       <NewPlaylistDialog

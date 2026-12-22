@@ -3,18 +3,30 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { open } from '@tauri-apps/plugin-dialog'
 import {
+  BadgeCheck,
   BookImage,
   CircleCheck,
+  ClipboardCopy,
   CloudDownload,
+  CloudOff,
   CloudUpload,
+  Copy,
   CopyMinus,
+  Download,
+  ExternalLink,
+  Eye,
   File as FileIcon,
   FolderInput,
   FolderOpen,
+  HardDrive,
   Image as ImageIcon,
   Paperclip,
+  Pencil,
+  RotateCw,
   Search,
   TextCursorInput,
+  Trash2,
+  Unlink,
   Upload,
   X,
 } from 'lucide-react'
@@ -831,19 +843,35 @@ export function FilesTab({ work }: Props) {
     const asset = entry.asset
     if (isGhost(entry)) {
       return [
-        { key: 'view', label: t('files.menu.view'), onSelect: () => openEntry(entry) },
+        { key: 'view', icon: Eye, label: t('files.menu.view'), onSelect: () => openEntry(entry) },
         ...cloudActions(entry),
-        { key: 'path', label: t('files.menu.copyPath'), onSelect: () => gestures.copyPath(entry) },
+        {
+          key: 'path',
+          icon: ClipboardCopy,
+          label: t('files.menu.copyPath'),
+          onSelect: () => gestures.copyPath(entry),
+        },
       ]
     }
     if (entry.missing === true) {
       return [
-        { key: 'find', label: t('files.missing.find'), onSelect: () => setFinding(entry) },
-        { key: 'path', label: t('files.menu.copyPath'), onSelect: () => gestures.copyPath(entry) },
+        {
+          key: 'find',
+          icon: Search,
+          label: t('files.missing.find'),
+          onSelect: () => setFinding(entry),
+        },
+        {
+          key: 'path',
+          icon: ClipboardCopy,
+          label: t('files.menu.copyPath'),
+          onSelect: () => gestures.copyPath(entry),
+        },
         {
           key: 'remove',
+          icon: Unlink,
           label: t('files.missing.forget'),
-          danger: true,
+          tone: 'danger',
           onSelect: () => setLeaving(entry),
         },
       ]
@@ -851,51 +879,81 @@ export function FilesTab({ work }: Props) {
     return [
       {
         key: 'view',
+        icon: Eye,
         label: sightOf(entry) === 'sound' ? t('files.menu.play') : t('files.menu.view'),
         onSelect: () => openEntry(entry),
       },
       ...optional(copiesAsPicture(entry), {
         key: 'copy',
+        icon: Copy,
         label: t('picture.copy'),
         onSelect: () => void copyPicture(entry),
       }),
       ...optional(opensInSystem(entry), {
         key: 'outside',
+        icon: ExternalLink,
         label: t('viewer.openOutside'),
         onSelect: () => openOutside(entry.path),
       }),
-      { key: 'reveal', label: t('folder.reveal'), onSelect: () => reveal(entry.path) },
-      { key: 'rename', label: t('files.menu.rename'), onSelect: () => setRenaming(entry) },
+      {
+        key: 'reveal',
+        icon: FolderOpen,
+        label: t('folder.reveal'),
+        onSelect: () => reveal(entry.path),
+      },
+      {
+        key: 'rename',
+        icon: Pencil,
+        label: t('files.menu.rename'),
+        onSelect: () => setRenaming(entry),
+      },
       ...optional(entry.lies === 'media' && movable && asset !== undefined, {
         key: 'toFolder',
+        icon: FolderInput,
         label: t('files.menu.toFolder'),
         onSelect: () => {
           if (asset !== undefined) moveOut.mutate([asset])
         },
       }),
-      { key: 'save', label: t('files.menu.saveCopy'), onSelect: () => gestures.saveCopy(entry) },
-      { key: 'path', label: t('files.menu.copyPath'), onSelect: () => gestures.copyPath(entry) },
+      {
+        key: 'save',
+        icon: Download,
+        label: t('files.menu.saveCopy'),
+        onSelect: () => gestures.saveCopy(entry),
+      },
+      {
+        key: 'path',
+        icon: ClipboardCopy,
+        label: t('files.menu.copyPath'),
+        onSelect: () => gestures.copyPath(entry),
+      },
       ...optional(finishable(entry), {
         key: 'finished',
+        icon: BadgeCheck,
+        tone: 'main',
         label: t('folder.finished.makeIt'),
         onSelect: () => finish.mutate(entry),
       }),
       ...optional(wearable(entry), {
         key: 'cover',
+        icon: ImageIcon,
+        tone: 'main',
         label: t('files.menu.setCover'),
         onSelect: () => wear.mutate(entry),
       }),
       ...cloudActions(entry),
       ...optional(asset !== undefined, {
         key: 'remove',
+        icon: Unlink,
         label: entry.lies === 'media' ? t('files.detach') : t('files.menu.forget'),
-        danger: true,
+        tone: 'danger',
         onSelect: () => setLeaving(entry),
       }),
       ...optional(entry.lies === 'folder' && entry.relative !== undefined, {
         key: 'bin',
+        icon: Trash2,
         label: t('files.menu.toBin'),
-        danger: true,
+        tone: 'danger',
         onSelect: () => setBinning(entry),
       }),
     ]
@@ -912,12 +970,18 @@ export function FilesTab({ work }: Props) {
       if (transfer.state === 'running') return []
       const leave: RowAction = {
         key: 'cloudStop',
+        icon: CloudOff,
         label: t('cloud.menu.stopMove'),
         onSelect: () => stop.mutate(transfer.id),
       }
       if (transfer.state === 'waiting') return [leave]
       return [
-        { key: 'cloudRetry', label: t('cloud.menu.retry'), onSelect: () => retry.mutate() },
+        {
+          key: 'cloudRetry',
+          icon: RotateCw,
+          label: t('cloud.menu.retry'),
+          onSelect: () => retry.mutate(),
+        },
         leave,
       ]
     }
@@ -925,6 +989,7 @@ export function FilesTab({ work }: Props) {
       return [
         {
           key: 'cloudStop',
+          icon: CloudOff,
           label: transfer.direction === 'up' ? t('cloud.menu.stopUp') : t('cloud.menu.stopDown'),
           onSelect: () => stop.mutate(transfer.id),
         },
@@ -932,12 +997,20 @@ export function FilesTab({ work }: Props) {
     }
     const again: RowAction[] =
       transfer?.state === 'failed'
-        ? [{ key: 'cloudRetry', label: t('cloud.menu.retry'), onSelect: () => retry.mutate() }]
+        ? [
+            {
+              key: 'cloudRetry',
+              icon: RotateCw,
+              label: t('cloud.menu.retry'),
+              onSelect: () => retry.mutate(),
+            },
+          ]
         : []
     if (isGhost(entry)) {
       return [
         {
           key: 'cloudFetch',
+          icon: CloudDownload,
           label: t('cloud.menu.fetch'),
           onSelect: () => bringBack.mutate(entry),
         },
@@ -952,6 +1025,7 @@ export function FilesTab({ work }: Props) {
         : [
             {
               key: 'cloudSend',
+              icon: CloudUpload,
               label: entry.cloud === 'changed' ? t('cloud.menu.sendAgain') : t('cloud.menu.send'),
               onSelect: () => send.mutate({ sent: [entry], free: false }),
             },
@@ -960,6 +1034,7 @@ export function FilesTab({ work }: Props) {
         ? [
             {
               key: 'cloudFree',
+              icon: HardDrive,
               label: t('cloud.menu.free'),
               onSelect: () => send.mutate({ sent: [entry], free: true }),
             },

@@ -5,10 +5,11 @@ import { History } from 'lucide-react'
 import { openWorkId } from '@/lib/route'
 import { JUMP } from '@/lib/trail'
 import { useRecentWorks } from '@/lib/useRecentWorks'
-import { RecentFace } from '@/components/RecentFace'
+import { RecentCover, RecentName } from '@/components/RecentFace'
 import { Button } from '@/components/ui/button'
 import { useCommand } from '@/components/ui/commands'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 
 /**
  * The works opened lately, one press away from any screen (v0.245): a person
@@ -80,8 +81,12 @@ function Rows() {
     return <p className="px-2 py-1.5 text-sm text-dim">{t('shell.recentNone')}</p>
   }
   return works.map((work) => (
-    <MenuItem key={work.id} onClick={() => void navigate(`/works/${work.id}`, { state: JUMP })}>
-      <RecentFace work={work} />
-    </MenuItem>
+    <MenuAction
+      icon={<RecentCover work={work} />}
+      key={work.id}
+      onClick={() => void navigate(`/works/${work.id}`, { state: JUMP })}
+    >
+      <RecentName work={work} />
+    </MenuAction>
   ))
 }

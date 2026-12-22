@@ -2,7 +2,17 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, Plus, Sparkles, X } from 'lucide-react'
+import {
+  ChevronDown,
+  FolderInput,
+  List,
+  ListChecks,
+  Plus,
+  Send,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { createChat, startRun } from '@/lib/api/assistant'
 import { deleteCollection, updateCollection } from '@/lib/api/collections'
 import type { Collection, CollectionPatch, ScoredWork } from '@/lib/api/types'
@@ -22,7 +32,8 @@ import { labelOf, say as sayLabel, useProfile, vocabularyOf } from '@/lib/usePro
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { EmptyState } from '@/components/ui/empty-state'
 import { InlineField, numberCodec } from '@/components/ui/inline-field'
 import { Progress } from '@/components/ui/progress'
@@ -206,13 +217,15 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
             actions={[
               {
                 key: 'catalogue',
+                icon: List,
                 label: t('collections.showInCatalogue'),
                 onSelect: showInCatalogue,
               },
               {
                 key: 'delete',
+                icon: Trash2,
                 label: t('collections.delete'),
-                danger: true,
+                tone: 'danger',
                 onSelect: () => remove.mutate(),
               },
             ]}
@@ -248,9 +261,15 @@ export function CollectionDetail({ collection, rows, today, onClose }: Props) {
               <ChevronDown aria-hidden />
             </MenuTrigger>
             <MenuPopup align="start" side="top">
-              <MenuItem onClick={() => setChecking(true)}>{t('quota.checkCollection')}</MenuItem>
-              <MenuItem onClick={() => setSorting(true)}>{t('matcher.open')}</MenuItem>
-              <MenuItem onClick={() => setPublishing(true)}>{t('studio.open')}</MenuItem>
+              <MenuAction icon={ListChecks} onClick={() => setChecking(true)}>
+                {t('quota.checkCollection')}
+              </MenuAction>
+              <MenuAction icon={FolderInput} onClick={() => setSorting(true)}>
+                {t('matcher.open')}
+              </MenuAction>
+              <MenuAction icon={Send} onClick={() => setPublishing(true)}>
+                {t('studio.open')}
+              </MenuAction>
             </MenuPopup>
           </Menu>
           <span className="ml-auto font-mono text-xs text-faint">

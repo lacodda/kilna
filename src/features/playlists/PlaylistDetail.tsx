@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, X } from 'lucide-react'
+import { Archive, ArchiveRestore, Plus, Trash2, X } from 'lucide-react'
 import { moveInPlaylist } from '@/lib/api/playlists'
 import type { PlaylistItem, PlaylistKind, PlaylistOrder, PlaylistView } from '@/lib/api/types'
 import { moveTo } from '@/lib/collections'
@@ -138,13 +138,15 @@ export function PlaylistDetail({
             actions={[
               {
                 key: 'aside',
+                icon: playlist.aside ? ArchiveRestore : Archive,
                 label: t(playlist.aside ? 'playlists.keepAgain' : 'playlists.setAside'),
                 onSelect: () => setAside(playlist, !playlist.aside),
               },
               {
                 key: 'delete',
+                icon: Trash2,
                 label: t('playlists.delete'),
-                danger: true,
+                tone: 'danger',
                 onSelect: () => discard.mutate(playlist, { onSuccess: onGone }),
               },
             ]}

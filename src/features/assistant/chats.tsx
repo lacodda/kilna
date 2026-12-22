@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { save } from '@tauri-apps/plugin-dialog'
-import { MessageCircleQuestion } from 'lucide-react'
+import { ArrowUpRight, FileDown, MessageCircleQuestion, Pencil, Trash2 } from 'lucide-react'
 import { createChat, deleteChat, renameChat } from '@/lib/api/assistant'
 import { chatMarkdown, writeTextFile } from '@/lib/api/data'
 import type { Chat, ChatSummary } from '@/lib/api/types'
@@ -175,12 +175,25 @@ export function useChatQuestions(
     const toWork: RowAction[] =
       onOpenWork === undefined || work === null
         ? []
-        : [{ key: 'work', label: t('assistant.openWork'), onSelect: () => onOpenWork(work) }]
+        : [
+            {
+              key: 'work',
+              icon: ArrowUpRight,
+              label: t('assistant.openWork'),
+              onSelect: () => onOpenWork(work),
+            },
+          ]
     return [
       ...toWork,
-      { key: 'rename', label: t('assistant.rename'), onSelect: () => setRenaming(chat) },
+      {
+        key: 'rename',
+        icon: Pencil,
+        label: t('assistant.rename'),
+        onSelect: () => setRenaming(chat),
+      },
       {
         key: 'markdown',
+        icon: FileDown,
         label: t('assistant.saveMarkdown'),
         onSelect: () => {
           void saveChatAsMarkdown(chat.id, (path) => t('calendar.files.saved', { path }))
@@ -188,8 +201,9 @@ export function useChatQuestions(
       },
       {
         key: 'delete',
+        icon: Trash2,
         label: t('assistant.delete'),
-        danger: true,
+        tone: 'danger',
         onSelect: () => setRemoving(chat.id),
       },
     ]

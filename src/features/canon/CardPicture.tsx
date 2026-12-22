@@ -1,3 +1,4 @@
+import { Image as ImageIcon, Star, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Asset } from '@/lib/api/types'
 import { shownAsset } from '@/lib/shown'
@@ -38,14 +39,29 @@ export function CardPicture({
   // The same from the corner and from the right button.
   const actions: RowAction[] = [
     ...(onChoose !== undefined && !chosen
-      ? [{ key: 'choose', label: t('canon.kitUse'), onSelect: onChoose }]
+      ? [
+          {
+            key: 'choose',
+            icon: Star,
+            tone: 'main' as const,
+            label: t('canon.kitUse'),
+            onSelect: onChoose,
+          },
+        ]
       : []),
     ...PICTURE_ROLES.filter((one) => one !== picture.kind).map((one) => ({
       key: one,
+      icon: ImageIcon,
       label: t('canon.makeRole', { role: t(`canon.role.${one}`) }),
       onSelect: () => onRole(one),
     })),
-    { key: 'remove', label: t('canon.removePicture'), danger: true, onSelect: onRemove },
+    {
+      key: 'remove',
+      icon: Trash2,
+      label: t('canon.removePicture'),
+      tone: 'danger' as const,
+      onSelect: onRemove,
+    },
   ]
   return (
     <Tile render={<figure />} className={cn('shrink-0', small ? 'size-12' : 'aspect-square')}>

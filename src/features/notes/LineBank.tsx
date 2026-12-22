@@ -2,7 +2,7 @@ import { Select } from '@/components/AppSelect'
 import { useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, LibraryBig } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   addToShelf,
@@ -24,9 +24,11 @@ import { announceDeleted } from '@/lib/trash'
 import { say } from '@/lib/toast'
 import { useChipDrag, type Dragging } from '@/lib/useChipDrag'
 import { ActionBarButton } from '@/components/ui/action-bar'
+import { NOTE_STATE_ICON } from '@/lib/noteStateIcon'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { ListDetail, Pane } from '@/components/ui/frame'
@@ -323,9 +325,13 @@ export function LineBank({ kind, filter, tag, filtered: narrowed, total }: Props
                     </ActionBarButton>
                     <MenuPopup align="start" side="top">
                       {list.map((one) => (
-                        <MenuItem key={one.id} onClick={() => putMany.mutate(one.id)}>
+                        <MenuAction
+                          icon={LibraryBig}
+                          key={one.id}
+                          onClick={() => putMany.mutate(one.id)}
+                        >
                           {one.name}
-                        </MenuItem>
+                        </MenuAction>
                       ))}
                     </MenuPopup>
                   </Menu>
@@ -348,9 +354,13 @@ export function LineBank({ kind, filter, tag, filtered: narrowed, total }: Props
                     </ActionBarButton>
                     <MenuPopup align="start" side="top">
                       {NOTE_STATES.map((state) => (
-                        <MenuItem key={state} onClick={() => restate.mutate(state)}>
+                        <MenuAction
+                          icon={NOTE_STATE_ICON[state]}
+                          key={state}
+                          onClick={() => restate.mutate(state)}
+                        >
                           {t(`notes.state.${state}`)}
-                        </MenuItem>
+                        </MenuAction>
                       ))}
                     </MenuPopup>
                   </Menu>

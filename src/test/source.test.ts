@@ -274,6 +274,18 @@ describe('every component', () => {
     expect(offenders).toEqual([])
   })
 
+  it('draws every item of a menu with an icon', () => {
+    // `MenuAction` and `RowAction` ask for the icon in their types (v1.3), so
+    // an item without one does not compile - as long as nothing goes round
+    // them to the design system's bare item.
+    const drawers = ['src/components/MenuAction.tsx', 'src/components/RowMenu.tsx']
+    const offenders = components()
+      .filter(({ path }) => !drawers.includes(path))
+      .filter(({ text }) => /<(?:Context)?Menu(?:Item|SubTrigger)\b/.test(text))
+      .map(({ path }) => path)
+    expect(offenders).toEqual([])
+  })
+
   it('draws what is read in an ink, never in opacity', () => {
     // The line's rule of contrast (dowel, ADR 0010): an ink on a ground is a
     // promised pair, and a row faded to 60% is no pair at all - it measured

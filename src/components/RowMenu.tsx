@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { MoreHorizontal, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   ContextMenu,
@@ -7,14 +7,19 @@ import {
   ContextMenuPopup,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
+import { toned, type MenuTone } from '@/lib/menuTone'
 
 export interface RowAction {
   key: string
   label: string
   onSelect: () => void
-  /** Draws it apart from the rest, in the colour of something you cannot undo. */
-  danger?: boolean
+  /** Required (v1.3): a menu is read by its pictures before its words, and one
+   *  item without one breaks the column for the rest. */
+  icon: LucideIcon
+  /** What sets it apart from the rest (`MenuTone`). Most say nothing. */
+  tone?: MenuTone
 }
 
 /**
@@ -63,13 +68,14 @@ export function RowMenu({
 
       <MenuPopup align="end">
         {actions.map((action) => (
-          <MenuItem
+          <MenuAction
             key={action.key}
-            tone={action.danger === true ? 'danger' : 'default'}
+            icon={action.icon}
+            tone={action.tone}
             onClick={action.onSelect}
           >
             {action.label}
-          </MenuItem>
+          </MenuAction>
         ))}
       </MenuPopup>
     </Menu>
@@ -104,11 +110,8 @@ export function RowContextMenu({
 
       <ContextMenuPopup>
         {actions.map((action) => (
-          <ContextMenuItem
-            key={action.key}
-            tone={action.danger === true ? 'danger' : 'default'}
-            onClick={action.onSelect}
-          >
+          <ContextMenuItem key={action.key} {...toned(action.tone)} onClick={action.onSelect}>
+            <action.icon aria-hidden />
             {action.label}
           </ContextMenuItem>
         ))}

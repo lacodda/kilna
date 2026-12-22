@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Compass, Eye, Sparkles } from 'lucide-react'
+import { Compass, Eye, Plus, Sparkles, Tag, X } from 'lucide-react'
 import {
   addOwnCard,
   chipToPhrase,
@@ -531,6 +531,7 @@ export function BoardSection({ work, board }: Props) {
                           .filter((name) => name !== card.topic)
                           .map((name) => ({
                             key: `topic:${name}`,
+                            icon: Tag,
                             label: t('board.moveUnder', { topic: name }),
                             onSelect: () =>
                               move.mutate({
@@ -544,6 +545,7 @@ export function BoardSection({ work, board }: Props) {
                           : [
                               {
                                 key: 'no-topic',
+                                icon: X,
                                 label: t('board.noTopic'),
                                 onSelect: () =>
                                   move.mutate({
@@ -555,6 +557,7 @@ export function BoardSection({ work, board }: Props) {
                             ]),
                         {
                           key: 'new-topic',
+                          icon: Plus,
                           label: t('board.newTopic'),
                           onSelect: () => {
                             setTopicName('')

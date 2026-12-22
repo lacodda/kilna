@@ -38,7 +38,8 @@ import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { RowButton } from '@/components/ui/list-row'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { SkeletonList } from '@/components/ui/skeleton'
@@ -193,27 +194,29 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
             {t('trials.new')}
           </MenuTrigger>
           <MenuPopup align="start">
-            <MenuItem onClick={() => create.mutate({ work_id: work.id, series: seriesHere })}>
-              <FilePlus2 aria-hidden className="size-3.5" />
+            <MenuAction
+              icon={FilePlus2}
+              onClick={() => create.mutate({ work_id: work.id, series: seriesHere })}
+            >
               {t('trials.newEmpty')}
-            </MenuItem>
+            </MenuAction>
             {composition !== null && (
-              <MenuItem onClick={() => setDialog({ kind: 'compose' })}>
-                <BookOpen aria-hidden className="size-3.5" />
+              <MenuAction icon={BookOpen} onClick={() => setDialog({ kind: 'compose' })}>
                 {t('trials.newFromDictionary')}
-              </MenuItem>
+              </MenuAction>
             )}
             {open !== undefined && (
-              <MenuItem onClick={() => setDialog({ kind: 'vary', trialId: open.trial.id })}>
-                <Sparkles aria-hidden className="size-3.5" />
+              <MenuAction
+                icon={Sparkles}
+                onClick={() => setDialog({ kind: 'vary', trialId: open.trial.id })}
+              >
                 {t('trials.newVariation')}
-              </MenuItem>
+              </MenuAction>
             )}
             {board.harvest_kinds.length > 0 && (
-              <MenuItem onClick={() => setDialog({ kind: 'fromSong' })}>
-                <Music aria-hidden className="size-3.5" />
+              <MenuAction icon={Music} onClick={() => setDialog({ kind: 'fromSong' })}>
                 {t('trials.newFromSong')}
-              </MenuItem>
+              </MenuAction>
             )}
           </MenuPopup>
         </Menu>

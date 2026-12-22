@@ -6,9 +6,9 @@ import {
   MenuCheckboxItem,
   MenuGroup,
   MenuGroupLabel,
-  MenuItem,
   MenuSeparator,
 } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 
 interface Props {
   collections: readonly Collection[]
@@ -53,10 +53,9 @@ export function CollectionMenuItems({ collections, current = null, onPick, onNew
         </MenuGroup>
       )}
       {collections.length > 0 && <MenuSeparator />}
-      <MenuItem onClick={onNew}>
-        <FolderPlus aria-hidden className="size-3.5" />
+      <MenuAction icon={FolderPlus} onClick={onNew}>
         {t('collections.newEllipsis')}
-      </MenuItem>
+      </MenuAction>
     </>
   )
 }

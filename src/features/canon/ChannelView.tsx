@@ -16,7 +16,7 @@ import { PromptBox } from '@/features/canon/PromptBox'
 import { ProposalsBanner } from '@/features/canon/ProposalsBanner'
 import { Detailed, isDetailed } from '@/features/canon/disclosure'
 import { Button } from '@/components/ui/button'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight, Trash2 } from 'lucide-react'
 import { SectionBlock } from '@/features/canon/SectionBlock'
 import { cn } from '@/lib/utils'
 import { useFollowedDraft } from '@/lib/useFollowedDraft'
@@ -126,8 +126,9 @@ export function ChannelView({ view, lens, onOpen, onGone }: Props) {
           actions={[
             {
               key: 'delete',
+              icon: Trash2,
               label: t('canon.deleteCard'),
-              danger: true,
+              tone: 'danger',
               onSelect: () => remove.mutate(),
             },
           ]}

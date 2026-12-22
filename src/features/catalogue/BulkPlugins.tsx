@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { Check, ChevronDown, Clock, LoaderCircle, Minus, X } from 'lucide-react'
+import { Check, ChevronDown, Clock, LoaderCircle, Minus, Plug, X } from 'lucide-react'
 import type { BatchItem, ItemState, Plugin, PluginBatchReport } from '@/lib/api/types'
 import { cancelPlugin, runPluginBatch } from '@/lib/api/plugins'
 import { sayReason } from '@/lib/errors'
@@ -15,7 +15,8 @@ import { BatchProgress } from '@/components/BatchProgress'
 import { Dialog } from '@/components/AppDialog'
 import { ActionBarButton } from '@/components/ui/action-bar'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { Progress } from '@/components/ui/progress'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 
@@ -98,12 +99,13 @@ export function BulkPlugins({ workIds, inBar = true }: Props) {
         {trigger}
         <MenuPopup align="start" side="top">
           {commands.map((one) => (
-            <MenuItem
+            <MenuAction
+              icon={Plug}
               key={`${one.plugin.executable}:${one.command}`}
               onClick={() => setChosen(one)}
             >
               {one.label}
-            </MenuItem>
+            </MenuAction>
           ))}
         </MenuPopup>
       </Menu>

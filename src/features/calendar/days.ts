@@ -1,3 +1,4 @@
+import { CalendarArrowDown, CalendarOff, Pencil, Plus } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import type { TimeOff } from '@/lib/api/types'
 import type { RowAction } from '@/components/RowMenu'
@@ -13,13 +14,14 @@ export function dayActions(
   run: { add: () => void; timeOff: () => void; shift: () => void },
 ): RowAction[] {
   return [
-    { key: 'add', label: t('calendar.addOnDay'), onSelect: run.add },
+    { key: 'add', icon: Plus, label: t('calendar.addOnDay'), onSelect: run.add },
     {
       key: 'timeOff',
+      icon: CalendarOff,
       label: span === null ? t('timeOff.closeDay') : t('timeOff.editNamed', { title: span.label }),
       onSelect: run.timeOff,
     },
-    { key: 'shift', label: t('shift.fromDay'), onSelect: run.shift },
+    { key: 'shift', icon: CalendarArrowDown, label: t('shift.fromDay'), onSelect: run.shift },
   ]
 }
 
@@ -58,11 +60,19 @@ export function chipActions(
     return [
       {
         key: 'editRelease',
+        icon: Pencil,
         label: t('calendar.editRelease'),
         onSelect: () => run.editRelease(chip.release),
       },
       ...run.quiet(chip.release),
     ]
   }
-  return [{ key: 'editPlan', label: t('workPlan.edit'), onSelect: () => run.editPlan(chip.plan) }]
+  return [
+    {
+      key: 'editPlan',
+      icon: Pencil,
+      label: t('workPlan.edit'),
+      onSelect: () => run.editPlan(chip.plan),
+    },
+  ]
 }

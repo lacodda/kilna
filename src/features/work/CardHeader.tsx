@@ -3,7 +3,19 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { Link } from 'react-router'
 import { save } from '@tauri-apps/plugin-dialog'
-import { ArrowLeft, ChevronDown, Pencil, Star } from 'lucide-react'
+import {
+  ArrowLeft,
+  AudioLines,
+  ChevronDown,
+  Copy,
+  FileDown,
+  ImageDown,
+  Link2,
+  Package,
+  Pencil,
+  Star,
+  Trash2,
+} from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { FolderMove, MetaField, ProfileConfig, Work } from '@/lib/api/types'
 import { exportParcel, parcelFileName, workMarkdown, writeTextFile } from '@/lib/api/data'
@@ -678,6 +690,7 @@ function HeaderActions({ work, onDelete }: { work: Work; onDelete: () => void })
       actions={[
         {
           key: 'link',
+          icon: Link2,
           label: t('work.copyLink'),
           // The address of the card: routing is real (ADR 0006), so this is
           // a link that opens the work rather than a note of where it lives -
@@ -690,25 +703,44 @@ function HeaderActions({ work, onDelete }: { work: Work; onDelete: () => void })
                 : workLink(current.data.link_scheme, current.data.space.name, work.id),
             ),
         },
-        { key: 'markdown', label: t('work.saveMarkdown'), onSelect: () => void saveMarkdown() },
-        { key: 'markdownCopy', label: t('work.copyMarkdown'), onSelect: () => void copyMarkdown() },
-        { key: 'pack', label: t('work.pack'), onSelect: () => void pack() },
+        {
+          key: 'markdown',
+          icon: FileDown,
+          label: t('work.saveMarkdown'),
+          onSelect: () => void saveMarkdown(),
+        },
+        {
+          key: 'markdownCopy',
+          icon: Copy,
+          label: t('work.copyMarkdown'),
+          onSelect: () => void copyMarkdown(),
+        },
+        { key: 'pack', icon: Package, label: t('work.pack'), onSelect: () => void pack() },
         {
           key: 'waitAudio',
+          icon: AudioLines,
           label: t('receiver.waitAudio'),
           onSelect: () => arm.mutate({ workId: work.id, role: 'final_audio' }),
         },
         {
           key: 'waitCover',
+          icon: ImageDown,
           label: t('receiver.waitCover'),
           onSelect: () => arm.mutate({ workId: work.id, role: 'final_cover' }),
         },
         ...make.kinds.map((kind) => ({
           key: `derive:${kind.key}`,
+          icon: kind.icon,
           label: kind.label,
           onSelect: () => make.make(kind.key),
         })),
-        { key: 'delete', label: t('work.delete'), onSelect: onDelete, danger: true },
+        {
+          key: 'delete',
+          icon: Trash2,
+          label: t('work.delete'),
+          onSelect: onDelete,
+          tone: 'danger',
+        },
       ]}
     />
   )

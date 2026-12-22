@@ -1,3 +1,4 @@
+import { Download, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -85,13 +86,19 @@ export function SpaceTypes() {
     })
 
   const actionsOf = (type: SpaceType): RowAction[] => [
-    { key: 'rename', label: t('spaces.rename'), onSelect: () => setRenaming(type) },
-    { key: 'export', label: t('editor.exportProfile'), onSelect: () => doExport(type) },
+    { key: 'rename', icon: Pencil, label: t('spaces.rename'), onSelect: () => setRenaming(type) },
+    {
+      key: 'export',
+      icon: Download,
+      label: t('editor.exportProfile'),
+      onSelect: () => doExport(type),
+    },
     {
       key: 'delete',
+      icon: Trash2,
       label: t('spaces.deleteType'),
       onSelect: () => remove.mutate(type.id),
-      danger: true,
+      tone: 'danger',
     },
   ]
 

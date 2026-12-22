@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, ChevronsDownUp, ChevronsUpDown, Copy, Trash2 } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -181,6 +182,7 @@ export function ScenesTab({ work }: Props) {
   const actionsOf = (scene: Scene): RowAction[] => [
     {
       key: 'open',
+      icon: opened.has(scene.id) ? ChevronsDownUp : ChevronsUpDown,
       label: t(opened.has(scene.id) ? 'scenes.fold' : 'scenes.unfold', {
         number: scene.position,
       }),
@@ -190,11 +192,13 @@ export function ScenesTab({ work }: Props) {
     // end and typing its way back up the board.
     {
       key: 'before',
+      icon: ArrowUp,
       label: t('scenes.insertBefore'),
       onSelect: unlessMoving(() => edits.insert.mutate({ scene, where: 'before' })),
     },
     {
       key: 'after',
+      icon: ArrowDown,
       label: t('scenes.insertAfter'),
       onSelect: unlessMoving(() => edits.insert.mutate({ scene, where: 'after' })),
     },
@@ -202,6 +206,7 @@ export function ScenesTab({ work }: Props) {
     // is in it, not the seconds or the pictures (`copyOf`).
     {
       key: 'copy',
+      icon: Copy,
       label: t('scenes.duplicate'),
       onSelect: unlessMoving(() =>
         edits.insert.mutate({ scene, where: 'after', copy: aboutByScene.get(scene.id) ?? [] }),
@@ -209,8 +214,9 @@ export function ScenesTab({ work }: Props) {
     },
     {
       key: 'delete',
+      icon: Trash2,
       label: t('scenes.delete'),
-      danger: true,
+      tone: 'danger',
       onSelect: () => edits.remove.mutate(scene),
     },
   ]

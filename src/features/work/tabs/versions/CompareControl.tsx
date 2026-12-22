@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, Diff } from 'lucide-react'
+import { ChevronDown, Diff, History } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { cn } from '@/lib/utils'
 
 /** A version the open one can be compared with. */
@@ -90,14 +91,14 @@ export function CompareControl({ againstId, candidates, onPick }: Props) {
           {[...candidates]
             .sort((a, b) => Number(b.previous) - Number(a.previous))
             .map((candidate) => (
-              <MenuItem key={candidate.id} onClick={() => onPick(candidate.id)}>
+              <MenuAction icon={History} key={candidate.id} onClick={() => onPick(candidate.id)}>
                 <span className="truncate">{candidate.label}</span>
                 {candidate.previous && (
                   <span className="ml-auto pl-3 text-xs text-faint">
                     {t(candidate.parent === true ? 'versions.parent' : 'versions.previous')}
                   </span>
                 )}
-              </MenuItem>
+              </MenuAction>
             ))}
         </MenuPopup>
       </Menu>

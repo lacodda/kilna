@@ -1,4 +1,5 @@
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { Copyable } from '@/components/ui/copyable'
 import { StatusDot } from '@/components/ui/status-dot'
 import { useQuery } from '@tanstack/react-query'
@@ -30,6 +31,7 @@ import {
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { TableCell } from '@/components/ui/table'
+import { workIcon } from '@/lib/releaseIcon'
 import { Button } from '@/components/ui/button'
 import { MarkAvatars } from '@/components/MarkAvatars'
 import { StagePicker } from '@/components/StagePicker'
@@ -506,9 +508,13 @@ function DerivedCell({
               </MenuTrigger>
               <MenuPopup align="start" onClick={kept} onKeyDown={kept}>
                 {ofKind.map((one) => (
-                  <MenuItem key={one.work_id} onClick={() => onOpen?.(one.work_id)}>
+                  <MenuAction
+                    icon={workIcon(profile.config, one.kind)}
+                    key={one.work_id}
+                    onClick={() => onOpen?.(one.work_id)}
+                  >
                     {one.title}
-                  </MenuItem>
+                  </MenuAction>
                 ))}
               </MenuPopup>
             </Menu>

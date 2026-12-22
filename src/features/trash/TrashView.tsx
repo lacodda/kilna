@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -250,7 +251,15 @@ function Row({
               Restore in every row, and it is the one act nothing takes back. */}
           <RowMenu
             label={t('trash.menu', { title: name })}
-            actions={[{ key: 'purge', label: t('trash.purge'), onSelect: onPurge, danger: true }]}
+            actions={[
+              {
+                key: 'purge',
+                icon: Trash2,
+                label: t('trash.purge'),
+                onSelect: onPurge,
+                tone: 'danger',
+              },
+            ]}
           />
         </div>
       </TableCell>

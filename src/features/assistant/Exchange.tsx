@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MoreHorizontal, Star } from 'lucide-react'
+import { ClipboardPaste, Copy, MoreHorizontal, NotebookPen, Star } from 'lucide-react'
 import { offers, type Exchange } from '@/lib/chat'
 import { formatCost, formatDuration } from '@/lib/format'
 import { say } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { Markdown } from '@/components/Markdown'
 import { Proposed } from '@/features/assistant/Proposed'
 
@@ -275,11 +276,19 @@ function AnswerMenu({
         <MoreHorizontal aria-hidden />
       </MenuTrigger>
       <MenuPopup align="end">
-        {onInsert !== undefined && <MenuItem onClick={onInsert}>{t('assistant.insert')}</MenuItem>}
-        {onKeepAsNote !== undefined && (
-          <MenuItem onClick={onKeepAsNote}>{t('assistant.keepAsNote')}</MenuItem>
+        {onInsert !== undefined && (
+          <MenuAction icon={ClipboardPaste} onClick={onInsert}>
+            {t('assistant.insert')}
+          </MenuAction>
         )}
-        <MenuItem onClick={copy}>{t('assistant.copy')}</MenuItem>
+        {onKeepAsNote !== undefined && (
+          <MenuAction icon={NotebookPen} onClick={onKeepAsNote}>
+            {t('assistant.keepAsNote')}
+          </MenuAction>
+        )}
+        <MenuAction icon={Copy} onClick={copy}>
+          {t('assistant.copy')}
+        </MenuAction>
       </MenuPopup>
     </Menu>
   )

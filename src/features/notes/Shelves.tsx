@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient, type UseQueryResult } from '@tanstack/react-query'
@@ -158,6 +159,7 @@ export function Shelves({ shelves, scope, onScope, counts, carrying, over, onOve
                       ? [
                           {
                             key: 'up',
+                            icon: ArrowUp,
                             label: t('shelves.moveUp'),
                             onSelect: () => move.mutate({ id: shelf.id, index: index - 1 }),
                           },
@@ -167,6 +169,7 @@ export function Shelves({ shelves, scope, onScope, counts, carrying, over, onOve
                       ? [
                           {
                             key: 'down',
+                            icon: ArrowDown,
                             label: t('shelves.moveDown'),
                             onSelect: () => move.mutate({ id: shelf.id, index: index + 1 }),
                           },
@@ -174,9 +177,10 @@ export function Shelves({ shelves, scope, onScope, counts, carrying, over, onOve
                       : []),
                     {
                       key: 'delete',
+                      icon: Trash2,
                       label: t('shelves.delete'),
                       onSelect: () => remove.mutate(shelf),
-                      danger: true,
+                      tone: 'danger',
                     },
                   ]}
                 />
@@ -283,7 +287,12 @@ function ShelfRow({
       <RowMenu
         label={t('shelves.menu')}
         actions={[
-          { key: 'rename', label: t('shelves.rename'), onSelect: () => setEditing(true) },
+          {
+            key: 'rename',
+            icon: Pencil,
+            label: t('shelves.rename'),
+            onSelect: () => setEditing(true),
+          },
           ...actions,
         ]}
       />

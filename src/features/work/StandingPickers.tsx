@@ -15,11 +15,11 @@ import {
   Menu,
   MenuGroup,
   MenuGroupLabel,
-  MenuItem,
   MenuPopup,
   MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { useWorkEdit } from '@/features/work/tabs/overview/useWorkEdit'
 
 /*
@@ -47,14 +47,14 @@ function Choice({
   children: ReactNode
 }) {
   return (
-    <MenuItem
+    <MenuAction
+      icon={<Check aria-hidden className={cn(!chosen && 'invisible')} />}
       onClick={() => {
         if (!chosen) onPick()
       }}
     >
-      <Check aria-hidden className={cn('size-3.5', !chosen && 'invisible')} />
       {children}
-    </MenuItem>
+    </MenuAction>
   )
 }
 
@@ -155,14 +155,14 @@ export function StatusPicker({
         {pinned && (
           <>
             <MenuSeparator />
-            <MenuItem
+            <MenuAction
+              icon={RotateCcw}
               disabled={unpin.isPending}
               title={t('work.unpinStatusHint')}
               onClick={() => unpin.mutate()}
             >
-              <RotateCcw aria-hidden className="size-3.5" />
               {t('work.unpinStatus')}
-            </MenuItem>
+            </MenuAction>
           </>
         )}
       </MenuPopup>

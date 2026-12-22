@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, CircleDot } from 'lucide-react'
 import type { Collection } from '@/lib/api/types'
 import { allOf, say as sayLabel, useProfile } from '@/lib/useProfile'
 import { BulkActions } from '@/features/assistant/BulkActions'
@@ -10,7 +10,8 @@ import { CollectionMenuItems } from '@/features/collections/CollectionMenuItems'
 import { SelectionBar } from '@/components/SelectionBar'
 import { ActionBarButton } from '@/components/ui/action-bar'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { MarkMenuItems, type MarkState } from '@/components/MarkMenuItems'
 
 interface Props {
@@ -79,9 +80,9 @@ export function BulkBar({
         </ActionBarButton>
         <MenuPopup align="start" side="top">
           {statuses.map((status) => (
-            <MenuItem key={status.key} onClick={() => onSetStatus(status.key)}>
+            <MenuAction icon={CircleDot} key={status.key} onClick={() => onSetStatus(status.key)}>
               {sayLabel(status.label)}
-            </MenuItem>
+            </MenuAction>
           ))}
         </MenuPopup>
       </Menu>

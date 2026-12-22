@@ -11,7 +11,8 @@ import { say } from '@/lib/toast'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { RowButton } from '@/components/ui/list-row'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { Textarea } from '@/components/ui/textarea'
 
 interface Props {
@@ -162,16 +163,16 @@ export function Composer({
             {actions.map((action) => {
               const Icon = actionIconOf(action)
               return (
-                <MenuItem
+                <MenuAction
+                  icon={Icon}
                   key={action.key}
                   title={sayLabel(action.description)}
                   onClick={() => {
                     pick(action)
                   }}
                 >
-                  <Icon aria-hidden />
                   {sayLabel(action.label)}
-                </MenuItem>
+                </MenuAction>
               )
             })}
           </MenuPopup>

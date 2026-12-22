@@ -1,3 +1,15 @@
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowDown,
+  ArrowUp,
+  BadgeCheck,
+  CircleCheck,
+  Copy,
+  ImagePlus,
+  Pencil,
+  Trash2,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -179,23 +191,32 @@ export function FactRow({ read, view, shape, lens }: Props) {
 
   const retired = fact.status === 'retired'
   const actions: RowAction[] = [
-    { key: 'edit', label: t('canon.editFact'), onSelect: () => setEditing(true) },
+    { key: 'edit', icon: Pencil, label: t('canon.editFact'), onSelect: () => setEditing(true) },
     ...(shape === 'details' && template.trim() !== ''
       ? [
           {
             key: 'copy',
+            icon: Copy,
             label: t('canon.copyForGenerator'),
             onSelect: () => void copyTemplate(),
           },
         ]
       : []),
     ...(shape === 'bank'
-      ? [{ key: 'use', label: t('canon.bank.markUsed'), onSelect: () => setUsing(true) }]
+      ? [
+          {
+            key: 'use',
+            icon: CircleCheck,
+            label: t('canon.bank.markUsed'),
+            onSelect: () => setUsing(true),
+          },
+        ]
       : []),
     ...(fact.status === 'draft' || fact.status === 'open'
       ? [
           {
             key: 'settle',
+            icon: BadgeCheck,
             label: t('canon.settle'),
             onSelect: () => change.mutate({ status: 'canon' }),
           },
@@ -204,20 +225,42 @@ export function FactRow({ read, view, shape, lens }: Props) {
     retired
       ? {
           key: 'restore',
+          icon: ArchiveRestore,
           label: t('canon.unretire'),
           onSelect: () => change.mutate({ status: 'canon', retired_reason: null }),
         }
-      : { key: 'retire', label: t('canon.retire'), onSelect: () => setRetiring(true) },
+      : {
+          key: 'retire',
+          icon: Archive,
+          label: t('canon.retire'),
+          onSelect: () => setRetiring(true),
+        },
     {
       key: 'picture',
+      icon: ImagePlus,
       label: t('canon.attachToFact'),
       onSelect: () => void choosePictures(),
     },
-    ...(at > 0 ? [{ key: 'up', label: t('canon.moveUp'), onSelect: () => move.mutate(-1) }] : []),
-    ...(at >= 0 && at < siblings.length - 1
-      ? [{ key: 'down', label: t('canon.moveDown'), onSelect: () => move.mutate(1) }]
+    ...(at > 0
+      ? [{ key: 'up', icon: ArrowUp, label: t('canon.moveUp'), onSelect: () => move.mutate(-1) }]
       : []),
-    { key: 'delete', label: t('canon.deleteFact'), danger: true, onSelect: () => remove.mutate() },
+    ...(at >= 0 && at < siblings.length - 1
+      ? [
+          {
+            key: 'down',
+            icon: ArrowDown,
+            label: t('canon.moveDown'),
+            onSelect: () => move.mutate(1),
+          },
+        ]
+      : []),
+    {
+      key: 'delete',
+      icon: Trash2,
+      label: t('canon.deleteFact'),
+      tone: 'danger',
+      onSelect: () => remove.mutate(),
+    },
   ]
 
   const when = whenOf(fact)

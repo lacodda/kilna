@@ -1,3 +1,4 @@
+import { BellOff } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { Need, Workspace } from '@/lib/api/types'
@@ -57,6 +58,7 @@ export function useQuietActions() {
   return (gaps: readonly Need[], owner: NeedOwner) =>
     gaps.map((need) => ({
       key: `quiet:${needKey(need)}`,
+      icon: BellOff,
       label: t('quiet.ofNeed', {
         need: sayNeed(need, config, owner, t, 'name'),
         kind: labelOf(config.work_kinds, owner.work_kind),

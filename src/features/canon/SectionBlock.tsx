@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, ChevronRight, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { settleSection, unrelateCards } from '@/lib/api/canon'
 import type { BankState, CanonSection, CardView, ReadFact, Relation } from '@/lib/api/types'
@@ -191,13 +191,15 @@ export function SectionBlock({
               actions={[
                 {
                   key: 'edit',
+                  icon: Pencil,
                   label: t('canon.editRelation'),
                   onSelect: () => setChanging(relation),
                 },
                 {
                   key: 'remove',
+                  icon: Trash2,
                   label: t('canon.removeRelation'),
-                  danger: true,
+                  tone: 'danger',
                   onSelect: () => unrelate.mutate(relation.link.id),
                 },
               ]}

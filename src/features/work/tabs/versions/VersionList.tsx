@@ -1,3 +1,4 @@
+import { CircleCheck, GitBranch, Pencil, Star, Trash2 } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { VersionSummary } from '@/lib/api/types'
@@ -303,6 +304,7 @@ export function VersionList({
               actions={[
                 {
                   key: 'edit',
+                  icon: Pencil,
                   label: t('versions.editThis'),
                   onSelect: () => onEdit(version.id),
                 },
@@ -314,6 +316,7 @@ export function VersionList({
                   : [
                       {
                         key: 'derive',
+                        icon: GitBranch,
                         label: t('versions.deriveFrom', { name: `v${version.revision}` }),
                         onSelect: () => onDeriveFrom(version.id),
                       },
@@ -323,6 +326,7 @@ export function VersionList({
                   : [
                       {
                         key: 'current',
+                        icon: CircleCheck,
                         label: t('versions.makeCurrent'),
                         onSelect: () => onMakeCurrent(version.id),
                       },
@@ -332,14 +336,17 @@ export function VersionList({
                   : [
                       {
                         key: 'main',
+                        icon: Star,
+                        tone: 'main' as const,
                         label: t('versions.makeMain'),
                         onSelect: () => onMakeMain(version.id),
                       },
                     ]),
                 {
                   key: 'delete',
+                  icon: Trash2,
                   label: t('versions.delete'),
-                  danger: true,
+                  tone: 'danger' as const,
                   onSelect: () => onDelete(version.id),
                 },
               ]}

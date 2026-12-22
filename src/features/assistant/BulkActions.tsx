@@ -9,8 +9,10 @@ import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { ActionBarButton } from '@/components/ui/action-bar'
+import { actionIconOf } from '@/lib/actionIcon'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 
 interface Props {
   /** The works ticked right now. */
@@ -82,13 +84,14 @@ export function BulkActions({ workIds, onStarted }: Props) {
       </ActionBarButton>
       <MenuPopup align="start" side="top">
         {actions.map((action) => (
-          <MenuItem
+          <MenuAction
+            icon={actionIconOf(action)}
             key={action.key}
             title={sayLabel(action.description)}
             onClick={() => start.mutate(action.key)}
           >
             {sayLabel(action.label)}
-          </MenuItem>
+          </MenuAction>
         ))}
       </MenuPopup>
     </Menu>

@@ -1,10 +1,11 @@
 import { useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, ChevronRight, TextCursor, WandSparkles } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, TextCursor, WandSparkles } from 'lucide-react'
 import type { StressNote } from '@/lib/api/types'
 import { groupNotes, hasOneAnswer, stressMark, type NoteGroup } from '@/lib/stress'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 
 interface Props {
   notes: readonly StressNote[]
@@ -125,15 +126,14 @@ function NoteChip({
           {t(`versions.stress.hints.${note.kind}`)}
         </p>
         {note.options.map((option) => (
-          <MenuItem key={option} onClick={() => onAnswer(group.notes, option)}>
+          <MenuAction icon={Check} key={option} onClick={() => onAnswer(group.notes, option)}>
             <span className="font-mono">{option}</span>
-          </MenuItem>
+          </MenuAction>
         ))}
         <MenuSeparator />
-        <MenuItem onClick={find}>
-          <TextCursor aria-hidden />
+        <MenuAction icon={TextCursor} onClick={find}>
           {t('versions.stress.find')}
-        </MenuItem>
+        </MenuAction>
       </MenuPopup>
     </Menu>
   )

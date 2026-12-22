@@ -2,7 +2,17 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
-import { Plus } from 'lucide-react'
+import {
+  ArchiveRestore,
+  ArrowRight,
+  FolderOpen,
+  Palette,
+  Pencil,
+  Plus,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react'
 import {
   forgetSpace,
   renameSpace,
@@ -77,37 +87,69 @@ export function SpacesSection() {
   const actionsOf = (space: Space): RowAction[] => {
     const actions: RowAction[] = []
     if (!space.open && space.reachable && space.trashed_at === null) {
-      actions.push({ key: 'open', label: t('spaces.open'), onSelect: () => open.mutate(space.id) })
+      actions.push({
+        key: 'open',
+        icon: ArrowRight,
+        label: t('spaces.open'),
+        onSelect: () => open.mutate(space.id),
+      })
     }
     // The open space, while it holds no works, can be filled with the demo
     // of its craft (v0.130); one with works says so and is left alone.
     if (space.open && current.data?.held_by == null) {
-      actions.push({ key: 'demo', label: t('spaces.fillDemo'), onSelect: () => demo.mutate() })
+      actions.push({
+        key: 'demo',
+        icon: Sparkles,
+        label: t('spaces.fillDemo'),
+        onSelect: () => demo.mutate(),
+      })
     }
     if (space.reachable) {
       actions.push(
-        { key: 'rename', label: t('spaces.rename'), onSelect: () => setRenaming(space) },
-        { key: 'look', label: t('spaces.look'), onSelect: () => setRestyling(space) },
-        { key: 'reveal', label: t('spaces.reveal'), onSelect: () => reveal(space.path) },
+        {
+          key: 'rename',
+          icon: Pencil,
+          label: t('spaces.rename'),
+          onSelect: () => setRenaming(space),
+        },
+        {
+          key: 'look',
+          icon: Palette,
+          label: t('spaces.look'),
+          onSelect: () => setRestyling(space),
+        },
+        {
+          key: 'reveal',
+          icon: FolderOpen,
+          label: t('spaces.reveal'),
+          onSelect: () => reveal(space.path),
+        },
       )
     }
     if (space.trashed_at === null) {
       if (!space.open) {
         actions.push({
           key: 'trash',
+          icon: Trash2,
           label: t('spaces.trash'),
           onSelect: () => trash.mutate(space.id),
-          danger: true,
+          tone: 'danger',
         })
       }
     } else {
       actions.push(
-        { key: 'restore', label: t('spaces.restore'), onSelect: () => restore.mutate(space.id) },
+        {
+          key: 'restore',
+          icon: ArchiveRestore,
+          label: t('spaces.restore'),
+          onSelect: () => restore.mutate(space.id),
+        },
         {
           key: 'forget',
+          icon: X,
           label: t('spaces.forget'),
           onSelect: () => forget.mutate(space.id),
-          danger: true,
+          tone: 'danger',
         },
       )
     }

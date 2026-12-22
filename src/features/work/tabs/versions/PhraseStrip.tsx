@@ -12,7 +12,8 @@ import type { Composition, TextCheck } from '@/lib/api/types'
 import { say as sayLabel, styleTypesOf, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { AddPhraseDialog } from '@/features/styles/AddPhraseDialog'
 import { useExplainPhrases } from '@/features/styles/useExplainPhrases'
 import { usePhrasesAside } from '@/features/styles/usePhrasesAside'
@@ -108,30 +109,34 @@ export function PhraseStrip({ check, composition, onReplace }: Props) {
               </MenuTrigger>
               <MenuPopup align="start">
                 {unknown.like !== undefined && (
-                  <MenuItem onClick={() => onReplace(index, unknown.like?.phrase ?? '')}>
-                    <Replace aria-hidden className="size-3.5" />
+                  <MenuAction
+                    icon={Replace}
+                    onClick={() => onReplace(index, unknown.like?.phrase ?? '')}
+                  >
                     {t('phrases.replaceWith', { phrase: unknown.like.phrase })}
-                  </MenuItem>
+                  </MenuAction>
                 )}
-                <MenuItem onClick={() => setAdding(unknown.phrase)}>
-                  <BookPlus aria-hidden className="size-3.5" />
+                <MenuAction icon={BookPlus} onClick={() => setAdding(unknown.phrase)}>
                   {t('phrases.addByHand')}
-                </MenuItem>
+                </MenuAction>
                 {explain.label !== undefined && (
-                  <MenuItem
+                  <MenuAction
+                    icon={Sparkles}
                     disabled={explain.pending}
                     onClick={() =>
                       explain.explain([{ phrase: unknown.phrase, count: unknown.count }])
                     }
                   >
-                    <Sparkles aria-hidden className="size-3.5" />
                     {explain.label}
-                  </MenuItem>
+                  </MenuAction>
                 )}
-                <MenuItem disabled={pending} onClick={() => setAside([unknown.phrase])}>
-                  <EyeOff aria-hidden className="size-3.5" />
+                <MenuAction
+                  icon={EyeOff}
+                  disabled={pending}
+                  onClick={() => setAside([unknown.phrase])}
+                >
                   {t('phrases.setAside')}
-                </MenuItem>
+                </MenuAction>
               </MenuPopup>
             </Menu>
           ))}

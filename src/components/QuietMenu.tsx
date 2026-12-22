@@ -6,14 +6,8 @@ import { labelOf, useProfile } from '@/lib/useProfile'
 import { useQuiet } from '@/lib/useQuiet'
 import { NeedGlyph } from '@/components/NeedGlyph'
 import { Button } from '@/components/ui/button'
-import {
-  Menu,
-  MenuGroup,
-  MenuGroupLabel,
-  MenuItem,
-  MenuPopup,
-  MenuTrigger,
-} from '@/components/ui/menu'
+import { Menu, MenuGroup, MenuGroupLabel, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 
 /**
  * "Do not remind me of this", on the warning itself (v0.268).
@@ -50,13 +44,13 @@ export function QuietMenu({ gaps, owner }: { gaps: readonly Need[]; owner: NeedO
             {t('quiet.about', { kind: labelOf(config.work_kinds, owner.work_kind) })}
           </MenuGroupLabel>
           {chased.map((need) => (
-            <MenuItem
+            <MenuAction
+              icon={<NeedGlyph need={need} />}
               key={needKey(need)}
               onClick={() => silence.mutate({ need, owner, quiet: true })}
             >
-              <NeedGlyph need={need} className="size-3.5 shrink-0" />
               {sayNeed(need, config, owner, t, 'name')}
-            </MenuItem>
+            </MenuAction>
           ))}
         </MenuGroup>
       </MenuPopup>

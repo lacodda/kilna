@@ -12,14 +12,8 @@ import { labelOf, say as sayLabel, useProfile, vocabularyOf } from '@/lib/usePro
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { RowButton } from '@/components/ui/list-row'
-import {
-  Menu,
-  MenuGroup,
-  MenuGroupLabel,
-  MenuItem,
-  MenuPopup,
-  MenuTrigger,
-} from '@/components/ui/menu'
+import { Menu, MenuGroup, MenuGroupLabel, MenuPopup, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { Loaded } from '@/components/Loaded'
 import { PublicationFactChip } from '@/features/work/PublicationFactChip'
 import { Invite, useLook, Widget, WidgetSkeleton } from '@/features/work/tabs/overview/Widget'
@@ -133,27 +127,26 @@ function MakeMenu({ make }: { make: MakePublication }) {
                 <p className="px-2 pb-1 text-xs text-faint">{kind.follows}</p>
               )}
               {kind.places.map((place) => (
-                <MenuItem
+                <MenuAction
+                  icon={place.icon}
                   key={place.key}
                   onClick={() => make.make(kind.key, place.key)}
                   className="pl-5"
                 >
                   {place.label}
-                </MenuItem>
+                </MenuAction>
               ))}
             </MenuGroup>
           ) : (
-            <MenuItem
-              key={kind.key}
-              onClick={() => make.make(kind.key)}
-              className="flex-col items-start gap-0"
-            >
-              <span className="text-text">{kind.label}</span>
-              {kind.description !== '' && (
-                <span className="text-xs text-faint">{kind.description}</span>
-              )}
-              {kind.follows !== '' && <span className="text-xs text-faint">{kind.follows}</span>}
-            </MenuItem>
+            <MenuAction icon={kind.icon} key={kind.key} onClick={() => make.make(kind.key)}>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-text">{kind.label}</span>
+                {kind.description !== '' && (
+                  <span className="text-xs text-faint">{kind.description}</span>
+                )}
+                {kind.follows !== '' && <span className="text-xs text-faint">{kind.follows}</span>}
+              </span>
+            </MenuAction>
           ),
         )}
       </MenuPopup>

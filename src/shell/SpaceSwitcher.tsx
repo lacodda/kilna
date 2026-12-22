@@ -9,11 +9,11 @@ import {
   Menu,
   MenuGroup,
   MenuGroupLabel,
-  MenuItem,
   MenuPopup,
   MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { NewSpaceDialog } from '@/features/spaces/NewSpaceDialog'
 import { SpaceGlyph } from '@/features/spaces/look'
 import { useOpenSpace } from '@/features/spaces/useOpenSpace'
@@ -69,29 +69,27 @@ export function SpaceSwitcher({ compact }: Props) {
             <MenuGroup>
               <MenuGroupLabel>{t('spaces.recent')}</MenuGroupLabel>
               {others.map((space) => (
-                <MenuItem
+                <MenuAction
+                  icon={<SpaceGlyph space={space} />}
                   key={space.id}
                   disabled={open.isPending}
                   onClick={() => open.mutate(space.id)}
                 >
-                  <SpaceGlyph space={space} />
                   <span className="min-w-0 flex-1 truncate">{space.name}</span>
                   <span className="text-dim">
                     {space.kind !== null ? t(`spaces.kinds.${space.kind}`) : ''}
                   </span>
-                </MenuItem>
+                </MenuAction>
               ))}
             </MenuGroup>
           )}
           {others.length > 0 && <MenuSeparator />}
-          <MenuItem onClick={() => setMaking(true)}>
-            <Plus aria-hidden />
+          <MenuAction icon={Plus} onClick={() => setMaking(true)}>
             {t('spaces.new')}
-          </MenuItem>
-          <MenuItem onClick={() => navigate('/settings/spaces')}>
-            <Settings2 aria-hidden />
+          </MenuAction>
+          <MenuAction icon={Settings2} onClick={() => navigate('/settings/spaces')}>
             {t('spaces.manage')}
-          </MenuItem>
+          </MenuAction>
         </MenuPopup>
       </Menu>
       <NewSpaceDialog open={making} onOpenChange={setMaking} />

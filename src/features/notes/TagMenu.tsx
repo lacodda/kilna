@@ -1,3 +1,4 @@
+import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -54,6 +55,7 @@ export function TagMenu({ tag, onTag }: Props) {
         actions={[
           {
             key: 'rename',
+            icon: Pencil,
             label: t('notes.retag'),
             onSelect: () => {
               setName(tag)
@@ -62,9 +64,10 @@ export function TagMenu({ tag, onTag }: Props) {
           },
           {
             key: 'untag',
+            icon: Trash2,
             label: t('notes.untag'),
             onSelect: () => retag.mutate(null),
-            danger: true,
+            tone: 'danger',
           },
         ]}
       />

@@ -27,7 +27,8 @@ import { useTextCheck } from '@/lib/useTextCheck'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { MarkedTextarea, type Mark } from '@/components/ui/marked-text'
-import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuPopup, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { MenuAction } from '@/components/MenuAction'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { InlineField } from '@/components/ui/inline-field'
 import { Textarea } from '@/components/ui/textarea'
@@ -208,30 +209,27 @@ export function TrialDetail({
                 <Ellipsis aria-hidden />
               </MenuTrigger>
               <MenuPopup align="end">
-                <MenuItem onClick={onVary}>
-                  <GitBranch aria-hidden className="size-3.5" />
+                <MenuAction icon={GitBranch} onClick={onVary}>
                   {t('trials.vary')}
-                </MenuItem>
+                </MenuAction>
                 {assisted && (
-                  <MenuItem onClick={onAround} disabled={run !== undefined}>
-                    <Sparkles aria-hidden className="size-3.5" />
+                  <MenuAction icon={Sparkles} onClick={onAround} disabled={run !== undefined}>
                     {t('trials.around')}
-                  </MenuItem>
+                  </MenuAction>
                 )}
                 {assisted && (
-                  <MenuItem
+                  <MenuAction
+                    icon={Wrench}
                     onClick={onFix}
                     disabled={run !== undefined || trial.outcome.trim() === ''}
                   >
-                    <Wrench aria-hidden className="size-3.5" />
                     {t('trials.fix')}
-                  </MenuItem>
+                  </MenuAction>
                 )}
                 <MenuSeparator />
-                <MenuItem onClick={onDelete}>
-                  <Trash2 aria-hidden className="size-3.5" />
+                <MenuAction icon={Trash2} tone="danger" onClick={onDelete}>
                   {t('trials.delete')}
-                </MenuItem>
+                </MenuAction>
               </MenuPopup>
             </Menu>
           </>
