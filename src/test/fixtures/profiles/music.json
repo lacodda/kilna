@@ -4284,6 +4284,7 @@
           ]
         },
         "folder": "{kind}s/{id}",
+        "icon": "music",
         "key": "song",
         "label": {
           "en": "Song",
@@ -4622,6 +4623,7 @@
         "cover": true,
         "file": "*.mp4",
         "folder": "{kind}s/{id}",
+        "icon": "film",
         "key": "video",
         "label": {
           "en": "Video",
@@ -4968,6 +4970,7 @@
         "file": "*.mp4",
         "folder": "{kind}s/{id}",
         "frame": true,
+        "icon": "disc",
         "key": "audio",
         "label": {
           "en": "Audio",
@@ -5361,6 +5364,7 @@
         "excerpt": true,
         "file": "*.mp4",
         "folder": "{kind}s/{id}",
+        "icon": "smartphone",
         "key": "short",
         "label": {
           "en": "Short",
@@ -5653,6 +5657,7 @@
           "brief": "brief"
         },
         "folder": "{kind}s/{id}",
+        "icon": "flask",
         "key": "experiment",
         "lab": {
           "anchors": "anchors",

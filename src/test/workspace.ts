@@ -944,6 +944,17 @@ function timelineOf(studio: Studio, workId: string): Moment[] {
   return moments.sort((a, b) => b.at.localeCompare(a.at))
 }
 
+/** What a work is all made from, up the chain of links. */
+function rootOf(studio: Studio, workId: string): Publications['root'] {
+  let found: Publications['root'] = null
+  let at: string | undefined = workId
+  while ((at = studio.links.find((link) => link.work_id === at)?.source_id) !== undefined) {
+    const work = studio.works.find((w) => w.id === at)!
+    found = { work_id: work.id, title: work.title, kind: work.kind }
+  }
+  return found
+}
+
 function publicationsOf(studio: Studio, workId: string): Publications {
   const items: Publication[] = studio.links
     .filter((link) => link.source_id === workId)
@@ -981,6 +992,7 @@ function publicationsOf(studio: Studio, workId: string): Publications {
             released: false,
             day: booked.release!.scheduled_at!,
           },
+    root: rootOf(studio, workId),
   }
 }
 

@@ -21,6 +21,12 @@ use super::*;
 pub struct WorkKind {
     pub key: String,
     pub label: Label,
+    /// The glyph a work of this kind stands under where it has no cover to
+    /// show, by the names a release kind's `icon` takes (v1.2): a song never
+    /// has one of its own. Absent is the glyph of the first place it goes out
+    /// to, or else a neutral page.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
     /// What a work of this kind is judged on.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub axes: Vec<Axis>,
@@ -167,6 +173,7 @@ impl WorkKind {
         Self {
             key: key.to_owned(),
             label: Label::from(label),
+            icon: None,
             axes: Vec::new(),
             tiers: Vec::new(),
             version_roles: Vec::new(),

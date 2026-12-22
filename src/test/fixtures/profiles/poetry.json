@@ -1049,6 +1049,7 @@
           ]
         },
         "folder": "poems/{id}",
+        "icon": "file-text",
         "key": "poem",
         "label": {
           "en": "Poem",
@@ -1372,6 +1373,7 @@
           ]
         },
         "folder": "translations/{id}",
+        "icon": "globe",
         "key": "translation",
         "label": {
           "en": "Translation",
@@ -1695,6 +1697,7 @@
           ]
         },
         "folder": "readings/{id}",
+        "icon": "mic",
         "key": "reading",
         "label": {
           "en": "Reading set",

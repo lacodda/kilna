@@ -111,6 +111,18 @@ pub struct Publications {
     pub items: Vec<Publication>,
     /// Absent when nothing made from the work has gone out or holds a day.
     pub basis: Option<Basis>,
+    /// What the work itself is all made from ([`origin`]) - the song, for its
+    /// clip - whose publications are the family this one belongs to (v1.2).
+    /// Absent for a work made from nothing.
+    pub root: Option<Root>,
+}
+
+/// The work a family is made from, as far as a mark that leads to it needs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct Root {
+    pub work_id: String,
+    pub title: String,
+    pub kind: String,
 }
 
 /// Everything made from a work, directly or through what was made from it,
@@ -188,7 +200,13 @@ pub fn of(conn: &Connection, config: &ProfileConfig, work_id: &str) -> Result<Pu
         day: day.get(..10).unwrap_or(&day).to_owned(),
     });
 
-    Ok(Publications { items, basis })
+    let root = origin(conn, config, work_id)?.map(|found| Root {
+        work_id: found.id,
+        title: found.title,
+        kind: found.kind,
+    });
+
+    Ok(Publications { items, basis, root })
 }
 
 /// What `work_id` is all made from: the nearest work up the chain "made
@@ -676,6 +694,10 @@ mod tests {
         assert_eq!(origin_of(&short.id), Some(song.id.clone()));
         assert_eq!(origin_of(&clip.id), Some(song.id.clone()));
         assert_eq!(origin_of(&song.id), None);
+        // And it is what each of them names as the head of its family.
+        let root_of = |id: &str| of(&conn, &config, id).unwrap().root.map(|one| one.work_id);
+        assert_eq!(root_of(&short.id), Some(song.id.clone()));
+        assert_eq!(root_of(&song.id), None);
         assert_eq!(
             origin_title(&conn, &config, &short).unwrap(),
             "Harbour lights"

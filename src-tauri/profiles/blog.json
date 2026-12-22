@@ -180,6 +180,7 @@
           "en": "Post",
           "ru": "Пост"
         },
+        "icon": "newspaper",
         "folder": "posts/{id}",
         "conception": {
           "brief": "brief",
@@ -199,6 +200,7 @@
           "en": "Newsletter issue",
           "ru": "Выпуск рассылки"
         },
+        "icon": "mail",
         "folder": "newsletters/{id}",
         "conception": {
           "brief": "brief",
@@ -218,6 +220,7 @@
           "en": "Guide",
           "ru": "Гайд"
         },
+        "icon": "book-open",
         "folder": "guides/{id}",
         "conception": {
           "brief": "brief",

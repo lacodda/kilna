@@ -1960,6 +1960,7 @@
           ]
         },
         "folder": "chapters/{id}",
+        "icon": "book-open",
         "key": "chapter",
         "label": {
           "en": "Chapter",
@@ -2381,6 +2382,7 @@
           ]
         },
         "folder": "scenes/{id}",
+        "icon": "file-text",
         "key": "scene",
         "label": {
           "en": "Scene",
@@ -2802,6 +2804,7 @@
           ]
         },
         "folder": "stories/{id}",
+        "icon": "book",
         "key": "story",
         "label": {
           "en": "Short story",

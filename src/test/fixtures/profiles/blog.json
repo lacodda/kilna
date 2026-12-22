@@ -1429,6 +1429,7 @@
           ]
         },
         "folder": "posts/{id}",
+        "icon": "newspaper",
         "key": "post",
         "label": {
           "en": "Post",
@@ -1780,6 +1781,7 @@
           ]
         },
         "folder": "newsletters/{id}",
+        "icon": "mail",
         "key": "newsletter",
         "label": {
           "en": "Newsletter issue",
@@ -2131,6 +2133,7 @@
           ]
         },
         "folder": "guides/{id}",
+        "icon": "book-open",
         "key": "guide",
         "label": {
           "en": "Guide",

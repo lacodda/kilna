@@ -23,6 +23,13 @@ import type { VersionRole } from "./VersionRole";
  */
 export type WorkKind = { key: string, label: Label, 
 /**
+ * The glyph a work of this kind stands under where it has no cover to
+ * show, by the names a release kind's `icon` takes (v1.2): a song never
+ * has one of its own. Absent is the glyph of the first place it goes out
+ * to, or else a neutral page.
+ */
+icon?: string | null, 
+/**
  * What a work of this kind is judged on.
  */
 axes?: Array<Axis>, 

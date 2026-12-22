@@ -241,9 +241,9 @@ read-only, and long ones are cut short with the whole value a hover away — you
 edit them on **Overview**, because a header you can type into is a header that
 shifts under the cursor while it saves. **A work with a sound** - attached, or in its
 folder on disk - has a player under its name, which keeps playing while you
-switch tabs (see [The player](/kilna/guides/files-and-covers/#the-player)). **A
-song's row of tabs ends with the covers of its publications** (v0.246), from
-two on: hover one to see it large, press it to open it (see
+switch tabs (see [The player](/kilna/guides/files-and-covers/#the-player)). **The
+row of tabs ends with the song and what is made from it** (v0.246), the same
+on the card of each: hover one to see it large, press it to open it (see
 [A song's publications](/kilna/guides/made-from/#a-songs-publications)). **The row of craft fields is off unless
 you ask for it** — Settings has the switch, under *The work card* — because a
 row of eight truncated values is a poor way to read fields Overview lays out in

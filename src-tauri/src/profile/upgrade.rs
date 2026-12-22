@@ -1648,7 +1648,8 @@ pub(super) fn card_sections(
     changed
 }
 
-/// What a publication is made of (v0.86): the shape of a door's cover, a
+/// What a publication is made of (v0.86), and the glyph a kind of work stands
+/// under without a cover (v1.2): the shape of a door's cover, a
 /// kind's cover (v0.88) and frame and the title a work of it takes when it is
 /// made from another - each where the stored copy says nothing, matched by
 /// key. And a
@@ -1664,6 +1665,10 @@ pub(super) fn publication_vocabulary(config: &mut ProfileConfig, shipped: &Profi
         }
         if !kind.cover && shipped_kind.cover {
             kind.cover = true;
+            changed = true;
+        }
+        if kind.icon.is_none() && shipped_kind.icon.is_some() {
+            kind.icon = shipped_kind.icon.clone();
             changed = true;
         }
         if kind.made_title.is_none() && shipped_kind.made_title.is_some() {

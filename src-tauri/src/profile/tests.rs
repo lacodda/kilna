@@ -906,6 +906,7 @@ fn an_older_workspace_gains_what_a_publication_is_made_of() {
     let mut config: ProfileConfig = serde_json::from_str(&raw).unwrap();
     config.work_kinds.retain(|kind| kind.key != "audio");
     for kind in &mut config.work_kinds {
+        kind.icon = (kind.key == "video").then(|| "video".to_owned());
         kind.made_title = None;
         for door in &mut kind.release_kinds {
             door.cover_format = None;

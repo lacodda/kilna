@@ -1400,6 +1400,7 @@
           ]
         },
         "folder": "episodes/{id}",
+        "icon": "mic",
         "key": "episode",
         "label": {
           "en": "Episode",
@@ -1802,6 +1803,7 @@
           ]
         },
         "folder": "segments/{id}",
+        "icon": "audio-lines",
         "key": "segment",
         "label": {
           "en": "Segment",
@@ -2204,6 +2206,7 @@
           ]
         },
         "folder": "trailers/{id}",
+        "icon": "radio",
         "key": "trailer",
         "label": {
           "en": "Trailer",

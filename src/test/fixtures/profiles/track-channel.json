@@ -2747,6 +2747,7 @@
         "file": "*.mp4",
         "folder": "{kind}s/{id}",
         "frame": true,
+        "icon": "disc",
         "key": "track",
         "label": {
           "en": "Track",
@@ -3228,6 +3229,7 @@
         "excerpt": true,
         "file": "*.mp4",
         "folder": "{kind}s/{id}",
+        "icon": "smartphone",
         "key": "short",
         "label": {
           "en": "Short",
@@ -3706,6 +3708,7 @@
         "cover": true,
         "file": "*.mp4",
         "folder": "{kind}s/{id}",
+        "icon": "film",
         "key": "clip",
         "label": {
           "en": "Clip",

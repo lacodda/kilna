@@ -180,6 +180,7 @@
           "en": "Chapter",
           "ru": "Глава"
         },
+        "icon": "book-open",
         "folder": "chapters/{id}",
         "conception": {
           "brief": "brief",
@@ -199,6 +200,7 @@
           "en": "Scene",
           "ru": "Сцена"
         },
+        "icon": "file-text",
         "folder": "scenes/{id}",
         "conception": {
           "brief": "brief",
@@ -218,6 +220,7 @@
           "en": "Short story",
           "ru": "Рассказ"
         },
+        "icon": "book",
         "folder": "stories/{id}",
         "conception": {
           "brief": "brief",

@@ -1045,6 +1045,7 @@
           ]
         },
         "folder": "issues/{id}",
+        "icon": "mail",
         "key": "issue",
         "label": {
           "en": "Issue",
@@ -1363,6 +1364,7 @@
           ]
         },
         "folder": "specials/{id}",
+        "icon": "newspaper",
         "key": "special",
         "label": {
           "en": "Special edition",
@@ -1681,6 +1683,7 @@
           ]
         },
         "folder": "sequence/{id}",
+        "icon": "send",
         "key": "sequence",
         "label": {
           "en": "Sequence email",

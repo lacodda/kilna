@@ -180,6 +180,7 @@
           "en": "Issue",
           "ru": "Выпуск"
         },
+        "icon": "mail",
         "folder": "issues/{id}",
         "conception": {
           "brief": "brief",
@@ -199,6 +200,7 @@
           "en": "Special edition",
           "ru": "Спецвыпуск"
         },
+        "icon": "newspaper",
         "folder": "specials/{id}",
         "conception": {
           "brief": "brief",
@@ -218,6 +220,7 @@
           "en": "Sequence email",
           "ru": "Письмо цепочки"
         },
+        "icon": "send",
         "folder": "sequence/{id}",
         "conception": {
           "brief": "brief",

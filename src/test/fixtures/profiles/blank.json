@@ -201,6 +201,7 @@
     },
     "work_kinds": [
       {
+        "icon": "file-text",
         "key": "work",
         "label": {
           "en": "Work",

@@ -160,6 +160,7 @@ A work kind may also say:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
+| `icon` | string, optional | The glyph a work of this kind stands under where it has no cover, in the row of [works it belongs with](/kilna/guides/made-from/#a-songs-publications): a name from [the list](#kind-glyphs). Absent is the glyph of the first place it goes out to, or else a page. Added in v1.2. |
 | `cover` | boolean, optional | Its works go out under a cover built in the [constructor](/kilna/guides/the-cover/): a picture, a negative and a title written from what is chosen. The card draws a **Cover** tab. Absent is no cover. See [below](#shot_types-layers-scene_blocks-and-cover). |
 | `frame` | boolean, optional | Its works play under one picture for their whole length - an audio release on a video platform - and so have a [frame](/kilna/guides/files-and-covers/#the-frame): a still, a loop of what moves in it, and a negative. The card draws a **Frame** tab. Absent is no frame. |
 | `made_title` | string or map, optional | What a work of this kind is called when it is made from another: `{title}` is the title of what it is all made from - the song, even for a short cut from its clip - and `{n}` its number among the works of this kind made from it. Studio's are one string for every language: `"{title} (video)"`, `"{title} (audio)"`, `"{title} (short)"`. A template without `{n}` numbers only the second and later ones, inside a closing bracket when it ends with one: *Tide (short)*, *Tide (short 2)*. A title one of them already has is skipped. A map per language is still read, in the window's language. Absent means the source's title as it is. |
@@ -352,9 +353,9 @@ and stays off.
 kilna does not know what kinds of release your craft ships, so the profile also
 says what each one looks like. `icon` names a glyph from this list:
 
-`audio-lines` · `book` · `book-open` · `disc` · `film` · `globe` · `image` ·
-`mail` · `mic` · `music` · `newspaper` · `radio` · `rss` · `send` · `share-2` ·
-`smartphone` · `users` · `video`
+`audio-lines` · `book` · `book-open` · `disc` · `file-text` · `film` · `flask` ·
+`globe` · `image` · `mail` · `mic` · `music` · `newspaper` · `radio` · `rss` ·
+`send` · `share-2` · `smartphone` · `users` · `video`
 
 A kind with no `icon`, or one naming a glyph outside the list, is drawn with a
 neutral calendar mark. Nothing breaks and nothing warns: the label is still

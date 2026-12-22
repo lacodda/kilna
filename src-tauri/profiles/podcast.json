@@ -180,6 +180,7 @@
           "en": "Episode",
           "ru": "Выпуск"
         },
+        "icon": "mic",
         "folder": "episodes/{id}",
         "conception": {
           "brief": "brief",
@@ -199,6 +200,7 @@
           "en": "Segment",
           "ru": "Сегмент"
         },
+        "icon": "audio-lines",
         "folder": "segments/{id}",
         "conception": {
           "brief": "brief",
@@ -218,6 +220,7 @@
           "en": "Trailer",
           "ru": "Трейлер"
         },
+        "icon": "radio",
         "folder": "trailers/{id}",
         "conception": {
           "brief": "brief",

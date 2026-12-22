@@ -10,6 +10,7 @@
           "en": "Track",
           "ru": "Трек"
         },
+        "icon": "disc",
         "folder": "{kind}s/{id}",
         "file": "*.mp4",
         "version_roles": [
@@ -486,6 +487,7 @@
           "en": "Short",
           "ru": "Шортс"
         },
+        "icon": "smartphone",
         "folder": "{kind}s/{id}",
         "file": "*.mp4",
         "axes": [
@@ -960,6 +962,7 @@
           "en": "Clip",
           "ru": "Клип"
         },
+        "icon": "film",
         "folder": "{kind}s/{id}",
         "file": "*.mp4",
         "axes": [

@@ -60,7 +60,7 @@ describe('the shipped profiles', () => {
       const profile = JSON.parse(readFileSync(dir + file, 'utf8')) as {
         config: {
           release_kinds?: Door[]
-          work_kinds: { release_kinds?: Door[] }[]
+          work_kinds: (Door & { release_kinds?: Door[] })[]
         }
       }
       // The doors a profile lays flat for every kind, and the ones a kind
@@ -68,6 +68,8 @@ describe('the shipped profiles', () => {
       const doors = [
         ...(profile.config.release_kinds ?? []),
         ...profile.config.work_kinds.flatMap((kind) => kind.release_kinds ?? []),
+        // And the kinds of work themselves, drawn where there is no cover.
+        ...profile.config.work_kinds,
       ]
       expect(doors.length, file).toBeGreaterThan(0)
       for (const kind of doors) {

@@ -6317,9 +6317,9 @@
     "landedCard": "You are on its card.",
     "backToSource": "Back to “{{title}}”",
     "ideasNotStarted": "The cover’s ideas did not start. Ask for them on the board.",
-    "covers": "Covers of its publications",
-    "coversBack": "Earlier covers",
-    "coversMore": "More covers"
+    "family": "Works it belongs with",
+    "familyBack": "Earlier works",
+    "familyMore": "More works"
   },
   "ideas": {
     "title": "Ideas",

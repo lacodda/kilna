@@ -175,6 +175,7 @@
           "en": "Work",
           "ru": "Произведение"
         },
+        "icon": "file-text",
         "version_roles": [
           {
             "key": "text",

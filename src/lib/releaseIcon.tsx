@@ -4,7 +4,9 @@ import {
   BookOpen,
   CalendarDays,
   Disc,
+  FileText,
   Film,
+  FlaskConical,
   Globe,
   Image,
   Mail,
@@ -20,6 +22,7 @@ import {
   Video,
   type LucideIcon,
 } from 'lucide-react'
+import type { ProfileConfig } from '@/lib/api/types'
 
 /**
  * The glyph a release kind is drawn with.
@@ -39,7 +42,9 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   book: Book,
   'book-open': BookOpen,
   disc: Disc,
+  'file-text': FileText,
   film: Film,
+  flask: FlaskConical,
   globe: Globe,
   image: Image,
   mail: Mail,
@@ -91,6 +96,29 @@ export function KindGlyph({
 }) {
   const Glyph = releaseIcon(icon)
   return <Glyph aria-hidden className={className} />
+}
+
+/**
+ * The glyph of a kind of work, for a work with no cover to show (v1.2): the
+ * one its kind names, or the one of the first place it goes out to. A kind
+ * with neither is drawn as a page - a work of some kind, which is true.
+ */
+export function WorkGlyph({
+  config,
+  kind,
+  className,
+}: {
+  config: ProfileConfig
+  kind: string
+  className?: string
+}) {
+  const entry = config.work_kinds.find((one) => one.key === kind)
+  return (
+    <KindGlyph
+      icon={entry?.icon ?? entry?.release_kinds?.[0]?.icon ?? 'file-text'}
+      className={className}
+    />
+  )
 }
 
 /** Whether the set holds a glyph by this name -- for tests and the profile editor. */

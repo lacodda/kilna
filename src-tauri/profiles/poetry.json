@@ -180,6 +180,7 @@
           "en": "Poem",
           "ru": "Стихотворение"
         },
+        "icon": "file-text",
         "folder": "poems/{id}",
         "conception": {
           "brief": "brief",
@@ -199,6 +200,7 @@
           "en": "Translation",
           "ru": "Перевод"
         },
+        "icon": "globe",
         "folder": "translations/{id}",
         "conception": {
           "brief": "brief",
@@ -218,6 +220,7 @@
           "en": "Reading set",
           "ru": "Программа чтений"
         },
+        "icon": "mic",
         "folder": "readings/{id}",
         "conception": {
           "brief": "brief",

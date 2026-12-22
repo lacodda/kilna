@@ -10,6 +10,7 @@
           "en": "Song",
           "ru": "Песня"
         },
+        "icon": "music",
         "folder": "{kind}s/{id}",
         "conception": {
           "brief": "brief",
@@ -29,6 +30,7 @@
           "en": "Video",
           "ru": "Видео"
         },
+        "icon": "film",
         "folder": "{kind}s/{id}",
         "file": "*.mp4",
         "axes": [
@@ -556,6 +558,7 @@
           "en": "Audio",
           "ru": "Аудио"
         },
+        "icon": "disc",
         "folder": "{kind}s/{id}",
         "file": "*.mp4",
         "version_roles": [],
@@ -763,6 +766,7 @@
           "en": "Short",
           "ru": "Шортс"
         },
+        "icon": "smartphone",
         "folder": "{kind}s/{id}",
         "file": "*.mp4",
         "axes": [
@@ -1237,6 +1241,7 @@
           "en": "Experiment",
           "ru": "Эксперимент"
         },
+        "icon": "flask",
         "folder": "{kind}s/{id}",
         "version_roles": [
           {

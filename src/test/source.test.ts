@@ -291,6 +291,8 @@ describe('every component', () => {
       'src/components/VibePicker.tsx',
       // The swatch of a row that cannot be restored.
       'src/features/trash/TrashView.tsx',
+      // The open work's own picture, in the row of its family.
+      'src/features/work/FamilyStrip.tsx',
     ]
     const offenders = components()
       .filter(({ path }) => !pictures.includes(path))
