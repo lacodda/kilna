@@ -14,6 +14,7 @@ export const SCREENS: [path: string, shows: string][] = [
   ['/dashboard', 'Harbour Lights'],
   ['/catalogue', 'Harbour Lights'],
   ['/calendar', 'Paper Lanterns (clip)'],
+  ['/proposals', en.proposals.none],
   // Without the renderer installed the tool says where it is turned on.
   ['/tools', en.build.noRenderer],
   ['/collections', 'Riverside'],

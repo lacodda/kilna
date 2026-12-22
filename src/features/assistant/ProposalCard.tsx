@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import type { Applied } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
 import { cn } from '@/lib/utils'
@@ -121,6 +121,7 @@ export function ProposalCard({
               disabled={applying || dismiss.isPending}
               onClick={onApply}
             >
+              <Check aria-hidden />
               {applyLabel}
             </Button>
             {more}
@@ -132,6 +133,7 @@ export function ProposalCard({
                 dismiss.mutate(messageId)
               }}
             >
+              <X aria-hidden />
               {t('assistant.dismiss')}
             </Button>
           </>

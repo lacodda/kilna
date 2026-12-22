@@ -20,7 +20,10 @@ reply?: string,
 /**
  * The items of a proposal the person kept: for the canon `card:0`,
  * `fact:2`, `relation:1`; for a release the keys of the fields taken,
- * and `release:slot` for when it goes out.
+ * and `release:slot` for when it goes out; for a package every part of
+ * it - `property:0`, `field:<key>`, `version:1`, `score`, `vibe`,
+ * `note:0`, `scene:3`, `release:0`, `cut:0`, `idea:0`, `bank:0`,
+ * `trial:0`, `board:<board>:<card>` (v1.16).
  * Every item when absent. A proposal of twelve facts is read one by
  * one, and one wrong fact must not cost the eleven right ones - nor a
  * description the person had already written cost them the title.

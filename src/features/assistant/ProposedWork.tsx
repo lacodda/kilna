@@ -22,6 +22,26 @@ interface Props {
   dismissed: boolean
 }
 
+/** Everything of a package but its properties, by the keys it is kept by. */
+function restOf(proposal: WorkProposal): string[] {
+  const each = (sort: string, things: readonly unknown[] | undefined) =>
+    (things ?? []).map((_, index) => `${sort}:${index}`)
+  return [
+    ...Object.keys(proposal.fields ?? {}).map((key) => `field:${key}`),
+    ...(proposal.vibe == null ? [] : ['vibe']),
+    ...(proposal.score == null ? [] : ['score']),
+    ...each('version', proposal.versions),
+    ...each('note', proposal.notes),
+    ...each('scene', proposal.scenes),
+    ...each('release', proposal.releases),
+    ...each('cut', proposal.cuts),
+    ...each('idea', proposal.ideas),
+    ...each('bank', proposal.bank),
+    ...each('trial', proposal.trials),
+    ...(proposal.boards ?? []).flatMap((board, at) => each(`board:${at}`, board.cards)),
+  ]
+}
+
 /**
  * A whole work, or a package for one, next to the one button that applies
  * all of it.
@@ -185,7 +205,12 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
       }
       onApply={() => {
         // Whole when every change is ticked, as notes and batches are kept.
-        apply.mutate(chosen.length === everyChange.length ? undefined : { items: chosen })
+        // A part of it names everything that is kept (v1.16).
+        apply.mutate(
+          chosen.length === everyChange.length
+            ? undefined
+            : { items: [...chosen, ...restOf(proposal)] },
+        )
       }}
       applying={apply.isPending}
       appliedLabel={t(fresh ? 'assistant.workCreatedMark' : 'assistant.packageAppliedMark')}

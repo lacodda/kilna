@@ -1022,6 +1022,41 @@ pub fn render(
     if changes.is_empty() {
         return String::new();
     }
+    let mut out = format!("### {}\n\n", speech.say("proposalBody.properties"));
+    for change in changes {
+        let said = say(change, config, kind, speech);
+        let of = said.of.map(|of| format!("{of}: ")).unwrap_or_default();
+        let line = match (said.delta, said.was) {
+            (Some(delta), _) => delta,
+            (None, Some(was)) => format!("{was} → {}", said.becomes),
+            (None, None) => said.becomes,
+        };
+        out.push_str(&format!("- **{}:** {of}{line}\n", said.label));
+    }
+    out.push('\n');
+    out
+}
+
+/// One change in words.
+pub struct Said {
+    /// What it is of: "Title".
+    pub label: String,
+    /// Which of them, where a work has several: the role, the stretch.
+    pub of: Option<String>,
+    /// What it is now; none where what it becomes says it all.
+    pub was: Option<String>,
+    pub becomes: String,
+    /// Only what is added and taken off, for a list the rest of which stays.
+    pub delta: Option<String>,
+}
+
+/// A change in the language of the speech and the words of the profile.
+pub fn say(
+    change: &PropertyChange,
+    config: &ProfileConfig,
+    kind: &str,
+    speech: Speech<'_>,
+) -> Said {
     let vocabulary = config.vocabulary(kind);
     let mark = |key: &String| {
         config
@@ -1098,96 +1133,129 @@ pub fn render(
             .join(", ")
     };
 
-    let mut out = format!("### {}\n\n", speech.say("proposalBody.properties"));
-    for change in changes {
-        let label = speech.say(label_key(change));
-        let line = match change {
-            PropertyChange::Title { was, becomes } => format!("{was} → {becomes}"),
-            PropertyChange::Marks { add, remove, .. } => changed(add, remove, &mark),
-            PropertyChange::Tags { add, remove, .. } => {
-                changed(add, remove, &|tag: &String| tag.clone())
-            }
-            PropertyChange::Stage { was, becomes } => {
-                format!("{} → {}", stage(*was), stage(*becomes))
-            }
-            PropertyChange::Vibe { was, becomes } => format!(
-                "{} → {}",
-                was.as_ref().map_or(none.clone(), &vibe),
-                vibe(becomes)
-            ),
-            PropertyChange::Star { becomes, .. } => speech.say(if *becomes {
+    let list = |of: Vec<String>| {
+        if of.is_empty() {
+            none.clone()
+        } else {
+            of.join(", ")
+        }
+    };
+    // What a list is once the change is made: the rest of it stays.
+    let after = |was: &[String], add: &[String], remove: &[String]| -> Vec<String> {
+        was.iter()
+            .filter(|one| !remove.contains(one))
+            .chain(add.iter().filter(|one| !was.contains(one)))
+            .cloned()
+            .collect()
+    };
+    let (of, was, becomes, delta) = match change {
+        PropertyChange::Title { was, becomes } => (None, Some(was.clone()), becomes.clone(), None),
+        PropertyChange::Marks { was, add, remove } => (
+            None,
+            Some(list(was.iter().map(&mark).collect())),
+            list(after(was, add, remove).iter().map(&mark).collect()),
+            Some(changed(add, remove, &mark)),
+        ),
+        PropertyChange::Tags { was, add, remove } => (
+            None,
+            Some(list(was.clone())),
+            list(after(was, add, remove)),
+            Some(changed(add, remove, &|tag: &String| tag.clone())),
+        ),
+        PropertyChange::Stage { was, becomes } => (None, Some(stage(*was)), stage(*becomes), None),
+        PropertyChange::Vibe { was, becomes } => (
+            None,
+            Some(was.as_ref().map_or(none.clone(), &vibe)),
+            vibe(becomes),
+            None,
+        ),
+        PropertyChange::Star { becomes, .. } => (
+            None,
+            None,
+            speech.say(if *becomes {
                 "proposalBody.property.starred"
             } else {
                 "proposalBody.property.unstarred"
             }),
-            PropertyChange::Status { was, becomes } => format!(
-                "{} → {}",
-                status(was),
-                becomes
-                    .as_deref()
-                    .map_or_else(|| speech.say("proposalBody.property.handedBack"), &status)
-            ),
-            PropertyChange::Tier { was, becomes } => format!(
-                "{} → {}",
-                was.as_ref().map_or(none.clone(), &tier),
-                becomes
-                    .as_ref()
-                    .map_or_else(|| speech.say("proposalBody.property.scoreSpeaks"), &tier)
-            ),
-            PropertyChange::Collection { was, becomes } => format!(
-                "{} → {}",
-                was.as_ref().map_or(none.clone(), |c| c.name.clone()),
-                becomes.as_ref().map_or(none.clone(), |c| c.name.clone())
-            ),
-            PropertyChange::Plan { was, becomes } => format!(
-                "{} → {}",
-                was.clone().unwrap_or_else(|| none.clone()),
-                becomes
-                    .clone()
-                    .unwrap_or_else(|| speech.say("proposalBody.property.unplanned"))
-            ),
-            PropertyChange::Current { role, was, becomes } => {
-                let role = vocabulary
+            None,
+        ),
+        PropertyChange::Status { was, becomes } => (
+            None,
+            Some(status(was)),
+            becomes
+                .as_deref()
+                .map_or_else(|| speech.say("proposalBody.property.handedBack"), &status),
+            None,
+        ),
+        PropertyChange::Tier { was, becomes } => (
+            None,
+            Some(was.as_ref().map_or(none.clone(), &tier)),
+            becomes
+                .as_ref()
+                .map_or_else(|| speech.say("proposalBody.property.scoreSpeaks"), &tier),
+            None,
+        ),
+        PropertyChange::Collection { was, becomes } => (
+            None,
+            Some(was.as_ref().map_or(none.clone(), |c| c.name.clone())),
+            becomes.as_ref().map_or(none.clone(), |c| c.name.clone()),
+            None,
+        ),
+        PropertyChange::Plan { was, becomes } => (
+            None,
+            Some(was.clone().unwrap_or_else(|| none.clone())),
+            becomes
+                .clone()
+                .unwrap_or_else(|| speech.say("proposalBody.property.unplanned")),
+            None,
+        ),
+        PropertyChange::Current { role, was, becomes } => (
+            Some(
+                vocabulary
                     .version_roles
                     .iter()
                     .find(|r| r.key == *role)
-                    .map_or(role.clone(), |r| speech.word(&r.label).to_owned());
-                format!(
-                    "{role}: {} → {}",
-                    was.as_ref().map_or(none.clone(), &revision),
-                    revision(becomes)
-                )
-            }
-            PropertyChange::Cover { was, becomes } => format!(
-                "{} → {}",
-                was.as_ref().map_or(none.clone(), |file| file.name.clone()),
-                becomes.name
+                    .map_or(role.clone(), |r| speech.word(&r.label).to_owned()),
             ),
-            PropertyChange::Cut {
-                number,
-                was,
-                becomes,
-                ..
-            } => format!("{number}: {} → {}", span(was), span(becomes)),
-            PropertyChange::Cuts { was, becomes } => {
-                let all = |cuts: &[PackagedCut]| {
-                    if cuts.is_empty() {
-                        none.clone()
-                    } else {
-                        cuts.iter().map(span).collect::<Vec<_>>().join(", ")
-                    }
-                };
-                format!("{} → {}", all(was), all(becomes))
-            }
-        };
-        out.push_str(&format!("- **{label}:** {line}\n"));
+            Some(was.as_ref().map_or(none.clone(), &revision)),
+            revision(becomes),
+            None,
+        ),
+        PropertyChange::Cover { was, becomes } => (
+            None,
+            Some(was.as_ref().map_or(none.clone(), |file| file.name.clone())),
+            becomes.name.clone(),
+            None,
+        ),
+        PropertyChange::Cut {
+            number,
+            was,
+            becomes,
+            ..
+        } => (
+            Some(number.to_string()),
+            Some(span(was)),
+            span(becomes),
+            None,
+        ),
+        PropertyChange::Cuts { was, becomes } => (
+            None,
+            Some(list(was.iter().map(span).collect())),
+            list(becomes.iter().map(span).collect()),
+            None,
+        ),
+    };
+    Said {
+        label: speech.say(label_key(change)),
+        of,
+        was,
+        becomes,
+        delta,
     }
-    out.push('\n');
-    out
 }
 
 /// A stretch in a line: its seconds, and what it is called.
-fn span(cut: &PackagedCut) -> String {
+pub fn span(cut: &PackagedCut) -> String {
     let seconds = format!(
         "{}-{}",
         crate::scene::timecode(cut.starts_at),

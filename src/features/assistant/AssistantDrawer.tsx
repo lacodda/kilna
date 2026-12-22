@@ -141,6 +141,7 @@ export function AssistantLauncher({ children }: { children?: React.ReactNode }) 
       open: (chatId?: string) => {
         setOpen({ chatId: chatId ?? null })
       },
+      close: () => setOpen(null),
       running,
     }),
     [running],

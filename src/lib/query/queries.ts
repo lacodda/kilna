@@ -34,6 +34,8 @@ import {
   listChatSummaries,
   listRuns,
   pendingProposals,
+  proposalQueue,
+  reviewProposal,
   previewTask,
   starredAnswers,
   taskQueue,
@@ -628,6 +630,20 @@ export const queries = {
     queryOptions({ queryKey: keys.starred(workId), queryFn: () => starredAnswers(workId) }),
   pendingProposals: () =>
     queryOptions({ queryKey: keys.pendingProposals, queryFn: pendingProposals }),
+  proposalQueue: (language: string = i18n.resolvedLanguage ?? 'en') =>
+    queryOptions({
+      queryKey: [...keys.proposalQueue, language] as const,
+      queryFn: () => proposalQueue(language),
+    }),
+  proposalReview: (
+    space: string,
+    messageId: string,
+    language: string = i18n.resolvedLanguage ?? 'en',
+  ) =>
+    queryOptions({
+      queryKey: [...keys.proposalReview(space, messageId), language] as const,
+      queryFn: () => reviewProposal(space, messageId, language),
+    }),
   taskPreview: (workId: string, action: string, about: TaskAbout) =>
     queryOptions({
       queryKey: keys.taskPreview([

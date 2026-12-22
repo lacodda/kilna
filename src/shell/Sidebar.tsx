@@ -6,7 +6,7 @@ import { nextTheme, useTheme, type Theme } from '@/lib/theme'
 import { nextLanguage, useLanguage } from '@/lib/language'
 import { useProfile } from '@/lib/useProfile'
 import { onRail, railAt, SOON, type ScreenSpec } from '@/app/screens'
-import { freshByScreen, isUnseen, noticeWords } from '@/lib/notices'
+import { freshByScreen, isProposal, isUnseen, noticeWords } from '@/lib/notices'
 import { queries } from '@/lib/query/queries'
 import { doorTo, homeOf } from '@/lib/trail'
 import { NavColumn, NavGroup, NavRail, NavSpacer, type NavRailItem } from '@/components/ui/nav-rail'
@@ -58,7 +58,10 @@ export function Sidebar({ compact }: Props) {
   const entryOf = (screen: ScreenSpec): NavRailItem => {
     const Icon = screen.rail!.icon
     const name = t(screen.nav)
-    const count = fresh.get(screen.key) ?? 0
+    // A proposal seen still waits for its answer, in any space: its screen
+    // counts them all (v1.16).
+    const queue = screen.key === 'proposals'
+    const count = queue ? notices.filter(isProposal).length : (fresh.get(screen.key) ?? 0)
     const entry = { id: screen.key, label: name, icon: <Icon /> }
     if (count === 0) return entry
     // The dot says what it is about: a line for each notice behind it.
@@ -67,7 +70,7 @@ export function Sidebar({ compact }: Props) {
           .filter((one) => one.here && one.screen === screen.key && isUnseen(one))
           .map((one) => noticeWords(one, t, config).title)
           .join(' · ')
-      : t('notices.fresh', { count })
+      : t(queue ? 'proposals.waiting' : 'notices.fresh', { count })
     // Folded to icons there is no end of the row: the news moves into the
     // name, as a promised screen's version does.
     if (compact) return { ...entry, label: `${name} · ${news}` }

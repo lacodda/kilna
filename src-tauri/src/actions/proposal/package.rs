@@ -28,7 +28,10 @@ pub(super) fn check(on: &On<'_>, package: &WorkPackage) -> Result<Vec<Reason>> {
         cuts,
         ideas,
         ..
-    } = package;
+    } = &only_taken(overrides, package.clone());
+    if overrides.nothing() && chat.work_id.is_some() {
+        note(Err(Error::refused("proposal.nothingTaken")));
+    }
     // What it changes about the work, read again against the profile
     // as it stands now (v0.185); a work the package makes, against
     // the work as it will stand when made (v0.186).
@@ -152,6 +155,30 @@ pub(super) fn check(on: &On<'_>, package: &WorkPackage) -> Result<Vec<Reason>> {
     Ok(problems.0)
 }
 
+/// The package without what the person left out. Its properties and trials
+/// stay whole: those are kept by their place in the list, which what was kept
+/// is told by and a trial names the one it varies by.
+fn only_taken(overrides: &Overrides, package: WorkPackage) -> WorkPackage {
+    let mut package = package;
+    package
+        .fields
+        .retain(|key, _| overrides.takes_key(&format!("field:{key}")));
+    package.vibe = package.vibe.filter(|_| overrides.takes_key("vibe"));
+    package.score = package.score.filter(|_| overrides.takes_key("score"));
+    package.versions = overrides.only("version", package.versions);
+    package.notes = overrides.only("note", package.notes);
+    package.scenes = overrides.only("scene", package.scenes);
+    package.releases = overrides.only("release", package.releases);
+    package.cuts = overrides.only("cut", package.cuts);
+    package.ideas = overrides.only("idea", package.ideas);
+    package.bank = overrides.only("bank", package.bank);
+    for (at, board) in package.boards.iter_mut().enumerate() {
+        board.cards = overrides.only(&format!("board:{at}"), std::mem::take(&mut board.cards));
+    }
+    package.boards.retain(|board| !board.cards.is_empty());
+    package
+}
+
 /// Make the work a package holds, or write the package onto the one it is
 /// for.
 pub(super) fn keep(
@@ -184,7 +211,7 @@ pub(super) fn keep(
         cuts,
         ideas,
         ..
-    } = package;
+    } = only_taken(overrides, package);
     let mut releases = releases;
     let (work_id, kind, fresh) = match (&chat.work_id, from) {
         (Some(id), _) => {
@@ -355,7 +382,9 @@ pub(super) fn keep(
     if !trials.is_empty() {
         outcome
             .trials
-            .extend(actions::trial::put(conn, &work_id, trials, |_| true)?);
+            .extend(actions::trial::put(conn, &work_id, trials, |index| {
+                overrides.takes("trial", index)
+            })?);
     }
     // The boards of its conception: a song arrives with its research.
     for packaged in boards {

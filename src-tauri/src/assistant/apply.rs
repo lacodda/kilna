@@ -1285,7 +1285,11 @@ pub fn render_playlists(
             out.push_str(&format!(" ({})", speech.say("proposalBody.playlist.new")));
         }
         out.push_str("\n\n");
-        for (label, text) in said_of_playlist(one, speech) {
+        // The name a new one gets is its heading.
+        let said = one.becomes.as_ref();
+        for (label, text) in said.map_or_else(Vec::new, |said| {
+            said_of_playlist(said, one.playlist_id.is_some(), speech)
+        }) {
             out.push_str(&format!("- {label}: {text}\n"));
         }
         for (key, places) in [
@@ -1312,17 +1316,15 @@ pub fn render_playlists(
 }
 
 /// What is said of a playlist, each thing by the name its field has in the
-/// window.
-fn said_of_playlist(
-    one: &crate::playlist::proposal::ProposedPlaylist,
+/// window; its name only where it is `named` as a thing of its own.
+pub fn said_of_playlist(
+    said: &crate::playlist::PlaylistPatch,
+    named: bool,
     speech: Speech<'_>,
 ) -> Vec<(String, String)> {
-    let Some(said) = &one.becomes else {
-        return Vec::new();
-    };
     let none = || "-".to_owned();
     let mut out: Vec<(&str, String)> = Vec::new();
-    if let Some(title) = said.title.as_ref().filter(|_| one.playlist_id.is_some()) {
+    if let Some(title) = said.title.as_ref().filter(|_| named) {
         out.push(("playlists.name", title.clone()));
     }
     if let Some(kind) = said.kind {

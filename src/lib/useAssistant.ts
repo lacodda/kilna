@@ -13,6 +13,8 @@ import { createContext, useContext } from 'react'
 export interface Assistant {
   /** Open the drawer, on `chatId` when one is named. */
   open: (chatId?: string) => void
+  /** Put the drawer away, before going to a screen it would lie over. */
+  close: () => void
   /** How many runs are in flight, for the badge on the button that opens it. */
   running: number
 }
@@ -20,5 +22,7 @@ export interface Assistant {
 export const AssistantContext = createContext<Assistant | null>(null)
 
 export function useAssistant(): Assistant {
-  return useContext(AssistantContext) ?? { open: () => undefined, running: 0 }
+  return (
+    useContext(AssistantContext) ?? { open: () => undefined, close: () => undefined, running: 0 }
+  )
 }

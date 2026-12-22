@@ -159,11 +159,22 @@ pub(super) fn keep_media(on: &On<'_>, items: Vec<MediaItem>) -> Result<()> {
 /// What is wrong with a month: every work still there and of a kind that has
 /// the roles it is written in, every bank item still an item.
 pub(super) fn check_month(on: &On<'_>, items: &[MonthItem]) -> Result<Vec<Reason>> {
-    let On { conn, config, .. } = *on;
+    let On {
+        conn,
+        config,
+        overrides,
+        ..
+    } = *on;
     let mut problems = Problems::default();
     let mut note = |outcome: Result<()>| problems.note(outcome);
 
-    for item in items {
+    if overrides.nothing() {
+        note(Err(Error::refused("proposal.nothingTaken")));
+    }
+    for (index, item) in items.iter().enumerate() {
+        if !overrides.takes("work", index) {
+            continue;
+        }
         match work::get(conn, &item.work_id)? {
             None => note(Err(Error::not_found("work", &item.work_id))),
             Some(found) => {
@@ -189,11 +200,13 @@ pub(super) fn keep_month(
     terms: Vec<MonthTerm>,
     outcome: &mut Outcome,
 ) -> Result<()> {
-    let conn = on.conn;
+    let On {
+        conn, overrides, ..
+    } = *on;
     // The register's new terms first: a word already kept is left as
     // it is.
     let profile_id = actions::active_profile_id(conn)?;
-    for term in terms {
+    for term in overrides.only("term", terms) {
         if crate::register::find_word(conn, &profile_id, &term.word, None)?.is_some() {
             continue;
         }
@@ -207,7 +220,7 @@ pub(super) fn keep_month(
             },
         )?;
     }
-    for item in items {
+    for item in overrides.only("work", items) {
         let mut patch = WorkPatch::default();
         if let Some(title) = item.title.clone().filter(|t| !t.trim().is_empty()) {
             patch.title = Some(title.trim().to_owned());
@@ -246,7 +259,7 @@ pub(super) fn keep_month(
 
 /// The chat an item of a batch is read in: the batch's own, on the item's
 /// work - what its tool would have put it in.
-fn item_chat(chat: &Chat, item: &BatchedProposal) -> Chat {
+pub(super) fn item_chat(chat: &Chat, item: &BatchedProposal) -> Chat {
     Chat {
         work_id: item.work_id.clone(),
         version_id: None,

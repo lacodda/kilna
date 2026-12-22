@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Check, TriangleAlert } from 'lucide-react'
 import type { Applied } from '@/lib/api/types'
 import { sayReason } from '@/lib/errors'
+import { useAssistant } from '@/lib/useAssistant'
 import { Button } from '@/components/ui/button'
 
 interface Props {
@@ -29,6 +30,7 @@ interface Props {
 export function AppliedMark({ applied, label }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const assistant = useAssistant()
   const unapplied = applied.unapplied ?? []
 
   return (
@@ -41,6 +43,7 @@ export function AppliedMark({ applied, label }: Props) {
             size="xs"
             variant="ghost"
             onClick={() => {
+              assistant.close()
               void navigate(`/works/${applied.work_id ?? ''}`)
             }}
           >

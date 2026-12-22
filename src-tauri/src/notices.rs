@@ -332,15 +332,16 @@ fn proposals(conn: &Connection, profile_id: &str, place: Place<'_>) -> Result<Ve
     let mut titles = conn.prepare("SELECT title FROM work WHERE id = ?1")?;
     let mut found = Vec::new();
     for pending in apply::pending(conn, profile_id)? {
-        let (source, screen) = dealt_with(&pending);
+        let source = source_of(&pending.kind);
         let work = pending
             .work_id
             .as_deref()
             .and_then(|id| titles.query_row([id], |row| row.get::<_, String>(0)).ok());
-        let mut notice = Notice::new(place, source, Some(&pending.message_id), screen).holding(
-            &pending.created_at,
-            work.as_deref().or(pending.chat_title.as_deref()),
-        );
+        let mut notice = Notice::new(place, source, Some(&pending.message_id), "proposals")
+            .holding(
+                &pending.created_at,
+                work.as_deref().or(pending.chat_title.as_deref()),
+            );
         notice.kind = Some(pending.kind);
         notice.work_id = pending.work_id;
         notice.chat_id = Some(pending.chat_id);
@@ -350,17 +351,12 @@ fn proposals(conn: &Connection, profile_id: &str, place: Place<'_>) -> Result<Ve
     Ok(found)
 }
 
-/// Whose a proposal is, and the screen it is dealt with on.
-fn dealt_with(pending: &apply::Pending) -> (Source, &'static str) {
-    match pending.kind.as_str() {
-        "canon" | "cardPrompt" | "cardNote" => (Source::Canon, "canon"),
-        "comment" | "reply" => (Source::Proposals, "comments"),
-        "description" | "styles" | "bricks" => (Source::Proposals, "styles"),
-        "playlists" => (Source::Proposals, "playlists"),
-        "profile" => (Source::Proposals, "settings"),
-        "month" => (Source::Proposals, "calendar"),
-        "note" | "notes" | "words" if pending.work_id.is_none() => (Source::Proposals, "notes"),
-        _ => (Source::Proposals, "catalogue"),
+/// Whose a proposal is. Whatever it is about, it is gone through and answered
+/// in the one queue (v1.16).
+fn source_of(kind: &str) -> Source {
+    match kind {
+        "canon" | "cardPrompt" | "cardNote" => Source::Canon,
+        _ => Source::Proposals,
     }
 }
 
@@ -621,11 +617,10 @@ mod tests {
             },
         )
         .unwrap();
-        for (kind, screen) in [
-            ("version", "catalogue"),
-            ("canon", "canon"),
-            ("reply", "comments"),
-            ("description", "styles"),
+        for (kind, source) in [
+            ("version", Source::Proposals),
+            ("canon", Source::Canon),
+            ("reply", Source::Proposals),
         ] {
             let meta = serde_json::json!({ "proposal": { "kind": kind } });
             let message = crate::assistant::append(
@@ -638,7 +633,8 @@ mod tests {
             .unwrap();
             let told = of_space(&conn, HERE);
             assert_eq!(told.len(), 1, "{kind}");
-            assert_eq!(told[0].screen, screen);
+            assert_eq!(told[0].source, source);
+            assert_eq!(told[0].screen, "proposals");
             assert_eq!(told[0].group, Group::Waiting);
             assert_eq!(told[0].names, [Label::One("Harbour town".to_owned())]);
             assert_eq!(told[0].message_id.as_deref(), Some(message.id.as_str()));

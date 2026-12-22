@@ -31,7 +31,7 @@ beforeEach(() => {
       id: `space:proposals:${MESSAGE}`,
       source: 'proposals',
       group: 'waiting',
-      screen: 'styles',
+      screen: 'proposals',
       space_id: 'space',
       space: '',
       here: true,
@@ -47,6 +47,25 @@ beforeEach(() => {
   backend = mockBackend({
     ...answersFor(studio()),
     list_notices: () => waiting,
+    see_notices: () => null,
+    proposal_queue: () => [
+      {
+        space_id: 'space',
+        message_id: MESSAGE,
+        chat_id: CHAT,
+        kind: 'description',
+        about: 'Dusk over water',
+        parts: ['Words for a prompt'],
+        created_at: NOW,
+      },
+    ],
+    review_proposal: () => ({
+      about: 'Dusk over water',
+      plain: 'The words change.',
+      parts: [{ label: 'Words for a prompt', now: TEXT, parts: [] }],
+      one_of: false,
+      problems: [],
+    }),
     // The drawer lists the chats about nothing; the style's is one of them.
     list_chat_summaries: ({ workId }) =>
       workId === undefined
@@ -95,7 +114,7 @@ afterEach(() => {
 })
 
 describe("a style's description", () => {
-  it('is kept onto its brick from the answer the bell leads to', async () => {
+  it('is kept onto its brick from the answer the review leads to', async () => {
     const { client } = renderApp('/styles')
     await settled(client)
 
@@ -108,6 +127,8 @@ describe("a style's description", () => {
     const line = await screen.findByText(en.assistant.proposed.description)
     await act(async () => fireEvent.click(line))
     await settled(client)
+    // The review it leads to has the way to the chat it was written in.
+    fireEvent.click(await screen.findByRole('button', { name: en.proposals.openChat }))
 
     const keep = await screen.findByRole('button', { name: en.assistant.keepDescription })
     const answer = keep.closest('li')!

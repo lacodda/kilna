@@ -73,6 +73,11 @@ export const keys = {
 
   /** Proposals waiting for an answer, as the bell reads them. */
   pendingProposals: ['proposals', 'pending'] as const,
+  /** Every space's, and one of them part by part: under the pending ones, so
+   *  whatever answers a proposal refreshes them too. */
+  proposalQueue: ['proposals', 'pending', 'queue'] as const,
+  proposalReview: (space: string, messageId: string) =>
+    ['proposals', 'pending', 'review', space, messageId] as const,
   scores: ['scores'] as const,
   scoreHistory: (workId: string) => ['scores', 'history', workId] as const,
   latestScore: (workId: string) => ['scores', 'latest', workId] as const,

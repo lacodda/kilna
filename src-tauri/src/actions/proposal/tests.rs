@@ -11,14 +11,14 @@ use crate::minted::Minted;
 use crate::{note, operation, profile, score, trash};
 use serde_json::json;
 
-fn workspace() -> (Connection, String, String) {
+pub(super) fn workspace() -> (Connection, String, String) {
     let (conn, profile_id) = fixtures::workspace();
     let work_id = fixtures::song(&conn, &profile_id, "Harbour lights").id;
     fixtures::version(&conn, &work_id, "lyrics", "one line");
     (conn, profile_id, work_id)
 }
 
-fn chat_on(conn: &Connection, profile_id: &str, work_id: Option<&str>) -> String {
+pub(super) fn chat_on(conn: &Connection, profile_id: &str, work_id: Option<&str>) -> String {
     assistant::create(
         conn,
         profile_id,
@@ -32,7 +32,7 @@ fn chat_on(conn: &Connection, profile_id: &str, work_id: Option<&str>) -> String
     .id
 }
 
-fn propose(conn: &Connection, chat_id: &str, body: &str, proposal: Proposal) -> String {
+pub(super) fn propose(conn: &Connection, chat_id: &str, body: &str, proposal: Proposal) -> String {
     let meta = proposal_meta("Claude Code", &proposal, None).unwrap();
     assistant::append(conn, chat_id, ASSISTANT, body, meta)
         .unwrap()
@@ -47,7 +47,7 @@ fn is_current(conn: &Connection, work_id: &str, version_id: &str) -> bool {
 }
 
 /// The problems a refused proposal was refused for, by locale key.
-fn problems(err: &Error) -> Vec<String> {
+pub(super) fn problems(err: &Error) -> Vec<String> {
     let refusal = err.refusal().expect("the proposal was refused");
     assert_eq!(refusal.code, "proposal.invalid", "{err}");
     refusal.params["problems"]
@@ -66,7 +66,7 @@ fn operation_kinds(conn: &Connection) -> Vec<String> {
         .collect()
 }
 
-fn package() -> Proposal {
+pub(super) fn package() -> Proposal {
     let mut fields = Map::new();
     fields.insert(
         "premise".into(),
@@ -124,7 +124,7 @@ fn package() -> Proposal {
 
 /// A video in the profile — a kind with a storyboard — with `boarded`
 /// scenes already on it, numbered from 1.
-fn video(conn: &Connection, profile_id: &str, boarded: usize) -> (String, Vec<String>) {
+pub(super) fn video(conn: &Connection, profile_id: &str, boarded: usize) -> (String, Vec<String>) {
     let work_id = work::create(
         conn,
         profile_id,
@@ -154,7 +154,7 @@ fn video(conn: &Connection, profile_id: &str, boarded: usize) -> (String, Vec<St
     (work_id, ids)
 }
 
-fn packaged(description: &str) -> PackagedScene {
+pub(super) fn packaged(description: &str) -> PackagedScene {
     let mut blocks = Map::new();
     blocks.insert("still".into(), json!(format!("{description}, 35mm")));
     PackagedScene {
@@ -1831,7 +1831,12 @@ fn a_storyboard_stored_by_v0_62_with_the_replace_flag_still_replaces() {
 }
 
 /// A proposal for the canon of a new card with its facts and a relation.
-fn canon_package(conn: &Connection, profile_id: &str, wren: &str, work_id: &str) -> Proposal {
+pub(super) fn canon_package(
+    conn: &Connection,
+    profile_id: &str,
+    wren: &str,
+    work_id: &str,
+) -> Proposal {
     let raw = json!({
         "cards": [{ "handle": "new-1", "kind": "character", "title": "Alex", "on_work": true }],
         "facts": [

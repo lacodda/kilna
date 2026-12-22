@@ -4,6 +4,12 @@ import { dismissProposal, restoreProposal } from '@/lib/api/assistant'
 import { offerOwn } from '@/lib/offerUndo'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 
+/** A proposal: its message, and the space it is in when another is open. */
+type Proposed = string | { message: string; space: string }
+
+const placeOf = (one: Proposed): [string, string?] =>
+  typeof one === 'string' ? [one] : [one.message, one.space]
+
 /**
  * Turn a proposal down, with the way back (v1.9.2).
  *
@@ -14,11 +20,11 @@ export function useDismissProposal(refresh: readonly QueryKey[], onDone?: () => 
   const { t } = useTranslation()
   const client = useQueryClient()
   return useAppMutation({
-    mutationFn: (messageId: string) => dismissProposal(messageId),
+    mutationFn: (one: Proposed) => dismissProposal(...placeOf(one)),
     failure: 'assistant.dismissFailed',
     refresh,
-    onSuccess: (_, messageId) => {
-      offerOwn(client, t('assistant.dismissedMark'), () => restoreProposal(messageId))
+    onSuccess: (_, one) => {
+      offerOwn(client, t('assistant.dismissedMark'), () => restoreProposal(...placeOf(one)))
       onDone?.()
     },
   })

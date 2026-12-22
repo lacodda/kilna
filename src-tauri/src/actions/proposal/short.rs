@@ -14,10 +14,7 @@ pub(super) fn check(
     let mut problems = Problems::default();
     let mut note = |outcome: Result<()>| problems.note(outcome);
 
-    let known = style
-        .as_deref()
-        .cloned()
-        .unwrap_or_else(|| config.short_style());
+    let known = style.cloned().unwrap_or_else(|| config.short_style());
     match (work_id, variant) {
         (Some(work_id), Some(key)) => match work::get(conn, work_id)? {
             None => note(Err(Error::not_found("work", work_id))),

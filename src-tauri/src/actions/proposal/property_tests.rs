@@ -247,7 +247,7 @@ fn kept_in_part_writes_only_the_ticked_properties_and_the_rest_of_the_package() 
         &conn,
         &message,
         Overrides {
-            items: Some(vec!["property:1".into()]),
+            items: Some(vec!["property:1".into(), "note:0".into()]),
             ..Overrides::default()
         },
     )

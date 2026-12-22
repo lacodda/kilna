@@ -812,6 +812,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::assistant::pending_comment_proposals,
             commands::assistant::dismiss_proposal,
             commands::assistant::restore_proposal,
+            commands::assistant::proposal_queue,
+            commands::assistant::review_proposal,
             commands::assistant::start_run,
             commands::assistant::cancel_run,
             commands::assistant::list_runs,

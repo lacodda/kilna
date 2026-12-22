@@ -63,8 +63,8 @@ another. In the list:
 | --- | --- |
 | Comments with no answer, one line however many | The comments |
 | A question the assistant stopped to ask | The chat |
-| Each thing proposed for a work, a style, the profile | The chat it is applied in |
-| Something proposed for the canon; facts still drafts | The canon, or the card |
+| Each thing an assistant proposed, for a work, a style, the canon | [Proposals](/kilna/guides/proposals/), open on it, without leaving your space |
+| Facts of the canon that are still drafts | The canon, or the card |
 | Files the cloud did not take | Settings, Files |
 | A warning of the history | The release, the setting, or the history |
 | A copy of the space the cloud did not take (v1.12) | Settings, Data |

@@ -9,6 +9,7 @@ const COACHED = [
   'catalogue',
   'works',
   'calendar',
+  'proposals',
   'tools',
   'collections',
   'notes',

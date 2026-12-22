@@ -34,6 +34,13 @@ export function freshByScreen(notices: readonly Notice[]): Map<string, number> {
 /** How many names a line gives before it says how many more there are. */
 const NAMED = 2
 
+/** What was proposed, in a phrase. A package for a work that is there is not a
+ *  work proposed, though it is kept under the same name. */
+export const proposedWords = (kind: string, workId: string | undefined, t: TFunction): string =>
+  t(`assistant.proposed.${kind === 'work' && workId !== undefined ? 'package' : kind}`, {
+    defaultValue: t('assistant.proposed.other'),
+  })
+
 /** The line's own words: what stands, and under it what it is about. */
 export function noticeWords(
   notice: Notice,
@@ -48,7 +55,7 @@ export function noticeWords(
       ? t(`notices.line.${notice.source}`, { count: notice.count })
       : notice.source !== 'proposals' && notice.source !== 'canon'
         ? t(`notices.news.${notice.source}.${notice.kind}`, { count: notice.count })
-        : t(`assistant.proposed.${notice.kind}`, { defaultValue: t('assistant.proposed.other') })
+        : proposedWords(notice.kind, notice.work_id, t)
   if (notice.names.length === 0) return { title, detail: null }
   const list = notice.names
     .slice(0, NAMED)
@@ -62,8 +69,15 @@ export function noticeWords(
 export const PACKS = 'packs'
 const PACKS_PATH = `/styles?${PACKS}`
 
+/** A proposal waiting for an answer: the only notice about one message. */
+export const isProposal = (notice: Notice): boolean =>
+  notice.message_id !== undefined && (notice.source === 'proposals' || notice.source === 'canon')
+
 /** Where a notice is dealt with; null for one that has only its chat. */
 export function noticeRoute(notice: Notice): string | null {
+  // A proposal is gone through in the queue of them, whatever it is about
+  // and whatever space it is in (v1.16).
+  if (isProposal(notice)) return `/proposals/${notice.message_id}`
   switch (notice.source) {
     case 'comments':
       return '/comments'
@@ -92,13 +106,10 @@ export function noticeRoute(notice: Notice): string | null {
     case 'releases':
     case 'history':
       return (notice.entry && destinationOf(notice.entry)) ?? '/journal'
-    // A comment or a reply is kept where comments are read, with the fields
-    // open to correction first; what is proposed for a work, on the card's
-    // assistant tab. The rest - a style's words, a phrase - has no screen of
-    // its own to be answered on, so the chat itself opens in the drawer.
+    // A question is answered in its chat: on the card's assistant tab, or -
+    // about no work - in the drawer.
     case 'proposals':
     case 'questions':
-      if (notice.kind === 'comment' || notice.kind === 'reply') return '/comments'
       return notice.work_id === undefined ? null : `/works/${notice.work_id}/assistant`
   }
 }

@@ -50,9 +50,12 @@ mod many;
 mod notes;
 mod package;
 mod release;
+mod review;
 mod short;
 mod storyboard;
 mod text;
+
+pub use review::{Part, ProposalReview, review};
 
 /// What a person may change about a proposal on the way in: the dialog lets
 /// them pick a version's role, name it and make it current, and correct a
@@ -82,7 +85,10 @@ pub struct Overrides {
     pub reply: Option<String>,
     /// The items of a proposal the person kept: for the canon `card:0`,
     /// `fact:2`, `relation:1`; for a release the keys of the fields taken,
-    /// and `release:slot` for when it goes out.
+    /// and `release:slot` for when it goes out; for a package every part of
+    /// it - `property:0`, `field:<key>`, `version:1`, `score`, `vibe`,
+    /// `note:0`, `scene:3`, `release:0`, `cut:0`, `idea:0`, `bank:0`,
+    /// `trial:0`, `board:<board>:<card>` (v1.16).
     /// Every item when absent. A proposal of twelve facts is read one by
     /// one, and one wrong fact must not cost the eleven right ones - nor a
     /// description the person had already written cost them the title.
@@ -102,6 +108,15 @@ impl Overrides {
     /// Whether the person took the part at `index` of its sort: `note:2`.
     fn takes(&self, sort: &str, index: usize) -> bool {
         self.takes_key(&format!("{sort}:{index}"))
+    }
+
+    /// The things of one sort the person took, in their order.
+    fn only<T>(&self, sort: &str, things: Vec<T>) -> Vec<T> {
+        let mut index = 0..;
+        things
+            .into_iter()
+            .filter(|_| index.next().is_some_and(|index| self.takes(sort, index)))
+            .collect()
     }
 
     /// Whether the person named the parts and took none.
@@ -462,13 +477,6 @@ pub fn stored_proposal(meta: &Map<String, Value>) -> Result<Proposal> {
 /// refuse, a row that vanished a moment ago - still refuses the whole
 /// proposal, because the writes are one unit; this list is so that the
 /// ordinary mistakes are named together rather than one per click.
-/// Everything that can be known wrong about a proposal before a row is
-/// written, all of it. Empty when it can be kept.
-///
-/// What is left to find out while writing - a comment the channel rules
-/// refuse, a row that vanished a moment ago - still refuses the whole
-/// proposal, because the writes are one unit; this list is so that the
-/// ordinary mistakes are named together rather than one per click.
 fn check(on: &On<'_>, proposal: &Proposal) -> Result<Vec<Reason>> {
     let On {
         conn,
@@ -621,6 +629,7 @@ fn keep(
         Proposal::Notes { notes } => notes::keep(on, notes, outcome)?,
         Proposal::Work(package) => package::keep(on, *package, client, outcome)?,
         Proposal::Scenes { scenes, change } => {
+            let scenes = storyboard::taken(overrides, scenes, change);
             storyboard::keep(conn, &on.work_id()?, scenes, change, outcome)?;
         }
         Proposal::Release {
@@ -681,7 +690,13 @@ fn keep(
             let text = overrides
                 .reply
                 .clone()
-                .or_else(|| variants.first().map(|one| one.reply.clone()))
+                .or_else(|| {
+                    overrides
+                        .only("reply", variants)
+                        .into_iter()
+                        .next()
+                        .map(|one| one.reply)
+                })
                 .unwrap_or_else(|| body.to_owned());
             super::comment::reply(conn, &comment_id, text.trim())?;
             outcome.comment = Some(comment_id);
@@ -752,6 +767,8 @@ fn keep(
 mod batch_tests;
 #[cfg(test)]
 mod property_tests;
+#[cfg(test)]
+mod review_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

@@ -108,7 +108,8 @@ the thing is dealt with. See [The bell](/kilna/guides/the-history/#the-bell).
 The menu on the left says the same per screen (v1.11): a number beside
 **Comments**, **Canon** or **Catalogue** is how much is new there since you
 last looked, a dot beside **Styles** or **Settings** that something is - what
-exactly, it says under the pointer (v1.12). At the
+exactly, it says under the pointer (v1.12). Beside **Proposals** is every one
+that waits, in any space, seen or not (v1.16). At the
 foot, the space's button says how many notices the other spaces have.
 
 The whole shell answers to the keyboard: `G` then a letter jumps between

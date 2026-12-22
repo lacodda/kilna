@@ -27,7 +27,7 @@ import {
 import { quietNotices, seeNotices } from '@/lib/api/notices'
 import type { Notice, NoticeSource } from '@/lib/api/types'
 import { formatMoment } from '@/lib/format'
-import { isUnseen, noticeRoute, noticeWords } from '@/lib/notices'
+import { isProposal, isUnseen, noticeRoute, noticeWords } from '@/lib/notices'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -130,7 +130,8 @@ export function Bell() {
     const openChat = () => {
       if (route === null && chat !== undefined) assistant.open(chat)
     }
-    if (notice.here) {
+    // The queue answers a proposal of any space, so the window stays in its own.
+    if (notice.here || isProposal(notice)) {
       if (route !== null) void navigate(route)
       openChat()
     } else {
@@ -212,10 +213,9 @@ export function Bell() {
                 onMute={() => mute.mutate(notice.source)}
                 onDismiss={
                   // Refusing needs nothing read that the line does not say;
-                  // accepting is done while looking at what is proposed. In
-                  // another space nothing is written from here.
-                  notice.here && notice.message_id !== undefined
-                    ? () => dismiss.mutate(notice.message_id!)
+                  // accepting is done while looking at what is proposed.
+                  isProposal(notice)
+                    ? () => dismiss.mutate({ message: notice.message_id!, space: notice.space_id })
                     : undefined
                 }
               />

@@ -9,15 +9,17 @@
 
 use std::sync::Arc;
 
+use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 
-use super::active;
+use super::{active, desk};
 use crate::actions;
 use crate::assistant::run::{self as assistant_run, Emission, Run, Sink};
 use crate::assistant::settings::{self, AssistantSettings, RunSees};
 use crate::assistant::{self, Chat, NewChat, Transcript, cli, prompt};
 use crate::error::{Error, Result};
 use crate::profile;
+use crate::speech::Speech;
 use crate::state::AppState;
 
 /// Whether the AI panel can work on this machine. Never an error: "not
@@ -118,9 +120,7 @@ pub fn get_transcript(
     chat_id: String,
     locale: Option<String>,
 ) -> Result<Option<Transcript>> {
-    let speech = locale
-        .as_deref()
-        .map_or(crate::speech::Speech::ENGLISH, crate::speech::Speech::of);
+    let speech = speech_of(locale.as_deref());
     assistant::transcript_in(&state.conn(), &chat_id, speech)
 }
 
@@ -152,18 +152,128 @@ pub fn starred_answers(
 }
 
 /// Keep what a message proposes — a version, a score, a note, a whole
-/// package — and mark the message applied, all as one unit.
-#[tauri::command]
+/// package — and mark the message applied, all as one unit. `space` names
+/// another space the message is in (v1.16): what it proposes lands there.
+#[tauri::command(async)]
 pub fn apply_proposal(
     app: AppHandle,
     state: State<'_, AppState>,
     message_id: String,
     overrides: Option<actions::proposal::Overrides>,
+    space: Option<String>,
 ) -> Result<actions::proposal::Outcome> {
-    let outcome =
-        actions::proposal::apply(&state.conn(), &message_id, overrides.unwrap_or_default())?;
-    kept_touched(&app, std::slice::from_ref(&outcome));
+    let overrides = overrides.unwrap_or_default();
+    let open = state.space_id();
+    let space = space.unwrap_or_else(|| open.clone());
+    let outcome = {
+        let conn = desk::to_write(&state, &space)?;
+        actions::proposal::apply(&conn, &message_id, overrides)?
+    };
+    // A text of another space is scored by itself when that space is open.
+    if space == open {
+        kept_touched(&app, std::slice::from_ref(&outcome));
+    }
     Ok(outcome)
+}
+
+/// Every proposal of this machine's spaces nobody has answered, newest first
+/// (v1.16, ADR 0173).
+#[tauri::command(async)]
+pub fn proposal_queue(
+    state: State<'_, AppState>,
+    locale: Option<String>,
+) -> Result<Vec<QueuedProposal>> {
+    let speech = speech_of(locale.as_deref());
+    let mut found = waiting_in(&state.conn(), &state.space_id(), None, speech)?;
+    for space in crate::background::others(state.inner()) {
+        // A space that cannot be read now keeps its proposals to itself, as
+        // it does its notices.
+        if let Some(conn) = crate::space::peek(&space) {
+            found.extend(
+                waiting_in(&conn, &space.id, Some(&space.name), speech).unwrap_or_default(),
+            );
+        }
+    }
+    found.sort_by(|left, right| right.created_at.cmp(&left.created_at));
+    Ok(found)
+}
+
+/// One proposal of a space, part by part: what changes, why, and what each
+/// part is kept by.
+#[tauri::command(async)]
+pub fn review_proposal(
+    state: State<'_, AppState>,
+    space: String,
+    message_id: String,
+    locale: Option<String>,
+) -> Result<actions::proposal::ProposalReview> {
+    let conn = desk::to_read(&state, &space)?;
+    actions::proposal::review(&conn, &message_id, speech_of(locale.as_deref()))
+}
+
+fn speech_of(locale: Option<&str>) -> Speech<'_> {
+    locale.map_or(Speech::ENGLISH, Speech::of)
+}
+
+/// A proposal waiting for an answer, as the queue lists it.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct QueuedProposal {
+    pub space_id: String,
+    /// The space's name; none for the open one, which the window names.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub space: Option<String>,
+    pub message_id: String,
+    pub chat_id: String,
+    pub kind: String,
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub work_id: Option<String>,
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub about: Option<String>,
+    /// What its parts are called, in their order, each once.
+    pub parts: Vec<String>,
+    pub created_at: String,
+}
+
+/// The proposals waiting in one space. One that cannot be read is still
+/// listed, by its kind: it waits, and can be turned down.
+fn waiting_in(
+    conn: &rusqlite::Connection,
+    space_id: &str,
+    space: Option<&str>,
+    speech: Speech<'_>,
+) -> Result<Vec<QueuedProposal>> {
+    Ok(assistant::apply::pending(conn, &active(conn)?)?
+        .into_iter()
+        .map(|pending| {
+            let review = actions::proposal::review(conn, &pending.message_id, speech).ok();
+            let (about, parts) = review.map_or_else(
+                || (pending.chat_title.clone(), Vec::new()),
+                |review| {
+                    let mut names: Vec<String> = Vec::new();
+                    for part in review.parts {
+                        if !names.contains(&part.label) {
+                            names.push(part.label);
+                        }
+                    }
+                    (review.about, names)
+                },
+            );
+            QueuedProposal {
+                space_id: space_id.to_owned(),
+                space: space.map(str::to_owned),
+                message_id: pending.message_id,
+                chat_id: pending.chat_id,
+                kind: pending.kind,
+                work_id: pending.work_id,
+                about,
+                parts,
+                created_at: pending.created_at,
+            }
+        })
+        .collect())
 }
 
 /// What was kept may be a reason to score a text (v0.170): a version made
@@ -227,15 +337,28 @@ pub fn pending_comment_proposals(
 }
 
 /// Turn a proposal down. The answer stays in the chat; it stops waiting.
-#[tauri::command]
-pub fn dismiss_proposal(state: State<'_, AppState>, message_id: String) -> Result<()> {
-    assistant::apply::dismiss(&state.conn(), &message_id)
+/// `space` names another space the message is in.
+#[tauri::command(async)]
+pub fn dismiss_proposal(
+    state: State<'_, AppState>,
+    message_id: String,
+    space: Option<String>,
+) -> Result<()> {
+    let space = space.unwrap_or_else(|| state.space_id());
+    let conn = desk::to_write(&state, &space)?;
+    assistant::apply::dismiss(&conn, &message_id)
 }
 
 /// Take back turning a proposal down (v1.9.2): it waits as it did.
-#[tauri::command]
-pub fn restore_proposal(state: State<'_, AppState>, message_id: String) -> Result<()> {
-    assistant::apply::take_up_again(&state.conn(), &message_id)
+#[tauri::command(async)]
+pub fn restore_proposal(
+    state: State<'_, AppState>,
+    message_id: String,
+    space: Option<String>,
+) -> Result<()> {
+    let space = space.unwrap_or_else(|| state.space_id());
+    let conn = desk::to_write(&state, &space)?;
+    assistant::apply::take_up_again(&conn, &message_id)
 }
 
 /// What the runs have cost since the window's midnight and since its Monday,

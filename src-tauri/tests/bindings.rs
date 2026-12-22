@@ -327,6 +327,9 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::actions::proposal::Overrides,
         kilna_lib::actions::proposal::Outcome,
         kilna_lib::assistant::apply::Pending,
+        kilna_lib::commands::assistant::QueuedProposal,
+        kilna_lib::actions::proposal::ProposalReview,
+        kilna_lib::actions::proposal::Part,
         // notices.rs
         kilna_lib::notices::Notice,
         kilna_lib::notices::Seen,

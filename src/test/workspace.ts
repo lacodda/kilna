@@ -1583,6 +1583,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       studio.chats.filter((c) => workId === undefined || c.work_id === workId),
     waiting_chats: () => [],
     pending_proposals: () => [],
+    proposal_queue: () => [],
     active_runs: () => [],
     active_tasks: () => [],
     task_queue: () => ({ running: [], waiting: [] }),

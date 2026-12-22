@@ -10,6 +10,8 @@ import type {
   ComposedTask,
   PendingProposal,
   ProposalOverrides,
+  ProposalReview,
+  QueuedProposal,
   Run,
   RunSees,
   Spend,
@@ -67,16 +69,26 @@ export const starAnswer = (messageId: string, starred: boolean) =>
 export const starredAnswers = (workId?: string) =>
   invoke<StarredAnswer[]>('starred_answers', { workId })
 /** Apply what a message proposes — any kind — and mark the message. */
-export const applyProposal = (messageId: string, overrides?: ProposalOverrides) =>
-  invoke<Applied>('apply_proposal', { messageId, overrides: overrides ?? null })
+export const applyProposal = (messageId: string, overrides?: ProposalOverrides, space?: string) =>
+  invoke<Applied>('apply_proposal', {
+    messageId,
+    overrides: overrides ?? null,
+    space,
+  })
+/** Every proposal of this machine's spaces nobody has answered, newest first. */
+export const proposalQueue = (locale: string) =>
+  invoke<QueuedProposal[]>('proposal_queue', { locale })
+/** One of them part by part: what stands now and what it becomes. */
+export const reviewProposal = (space: string, messageId: string, locale: string) =>
+  invoke<ProposalReview>('review_proposal', { space, messageId, locale })
 /** Every proposal waiting for an answer, across every chat, oldest first. */
 export const pendingProposals = () => invoke<PendingProposal[]>('pending_proposals')
 /** Turn a proposal down: it stops waiting, and nothing is written. */
-export const dismissProposal = (messageId: string) =>
-  invoke<void>('dismiss_proposal', { messageId })
+export const dismissProposal = (messageId: string, space?: string) =>
+  invoke<void>('dismiss_proposal', { messageId, space })
 /** Take turning a proposal down back: it waits as it did (v1.9.2). */
-export const restoreProposal = (messageId: string) =>
-  invoke<void>('restore_proposal', { messageId })
+export const restoreProposal = (messageId: string, space?: string) =>
+  invoke<void>('restore_proposal', { messageId, space })
 /** Apply every proposal in a chat nobody has applied yet, oldest first. */
 export const applyPendingProposals = (chatId: string) =>
   invoke<Applied[]>('apply_pending_proposals', { chatId })

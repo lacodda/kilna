@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Check, Pin, Sparkles } from 'lucide-react'
 import {
   applyPendingProposals,
   cancelRun,
@@ -14,6 +16,7 @@ import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
+import { useAssistant } from '@/lib/useAssistant'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { SkeletonList } from '@/components/ui/skeleton'
@@ -51,6 +54,8 @@ interface Props {
  */
 export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const assistant = useAssistant()
   const client = useQueryClient()
 
   const [draft, setDraft] = useState('')
@@ -107,6 +112,7 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
   const items = conversation(transcript.data?.messages ?? [], runs.data ?? [])
   const going = items.flatMap((item) => (item.run?.working === true ? [item.run.id] : []))
   const waiting = pending(items)
+  const first = waiting[0]?.answer
 
   // Every run of the chat still going; one, almost always, but nothing stops
   // a second question from being sent while the first is answered.
@@ -165,22 +171,37 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
         // What waits on the person across the whole chat, over it: one card
         // under each answer says the same thing one at a time.
         head={
-          chatId !== null && waiting.length > 1 ? (
+          chatId !== null && first != null ? (
             <>
+              <Pin aria-hidden className="size-3.5 text-accent-2" />
               <span className="text-xs text-dim">
                 {t('assistant.pendingCount', { count: waiting.length })}
               </span>
-              <Button
-                className="ml-auto"
-                size="xs"
-                variant="primary"
-                disabled={applyAll.isPending}
-                onClick={() => {
-                  applyAll.mutate()
-                }}
-              >
-                {t('assistant.applyAll')}
-              </Button>
+              <span className="ml-auto flex gap-1.5">
+                <Button
+                  size="xs"
+                  onClick={() => {
+                    assistant.close()
+                    void navigate(`/proposals/${first.id}`)
+                  }}
+                >
+                  <Sparkles aria-hidden />
+                  {t('proposals.goThrough')}
+                </Button>
+                {waiting.length > 1 && (
+                  <Button
+                    size="xs"
+                    variant="primary"
+                    disabled={applyAll.isPending}
+                    onClick={() => {
+                      applyAll.mutate()
+                    }}
+                  >
+                    <Check aria-hidden />
+                    {t('assistant.applyAll')}
+                  </Button>
+                )}
+              </span>
             </>
           ) : undefined
         }

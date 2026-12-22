@@ -9,16 +9,21 @@ pub(super) fn check(
     scenes: &[PackagedScene],
     change: BoardChange,
 ) -> Result<Vec<Reason>> {
-    let On { config, .. } = *on;
+    let On {
+        config, overrides, ..
+    } = *on;
     let mut problems = Problems::default();
     let mut note = |outcome: Result<()>| problems.note(outcome);
 
+    if overrides.nothing() {
+        note(Err(Error::refused("proposal.nothingTaken")));
+    }
     match on.work() {
         Ok(found) => {
             note(config.require_storyboard(&found.kind));
             if change == BoardChange::Revise {
                 for (index, packaged) in scenes.iter().enumerate() {
-                    if packaged.position.is_none() {
+                    if overrides.takes("scene", index) && packaged.position.is_none() {
                         note(Err(Error::refused("proposal.revisedSceneNeedsNumber")
                             .param("scene", index + 1)));
                     }
@@ -28,6 +33,20 @@ pub(super) fn check(
         Err(cause) => note(Err(cause)),
     }
     Ok(problems.0)
+}
+
+/// The scenes the person took. A board replaced is one decision: a scene
+/// left out of it would go to the trash with the old ones.
+pub(super) fn taken(
+    overrides: &Overrides,
+    scenes: Vec<PackagedScene>,
+    change: BoardChange,
+) -> Vec<PackagedScene> {
+    if change == BoardChange::Replace {
+        scenes
+    } else {
+        overrides.only("scene", scenes)
+    }
 }
 
 /// A proposed storyboard, written onto the board the way it says.

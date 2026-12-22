@@ -14,6 +14,7 @@ import {
   Repeat2,
   Settings,
   Shapes,
+  Sparkles,
   Trash2,
   Wrench,
   type LucideIcon,
@@ -33,6 +34,7 @@ import { DashboardView } from '@/features/dashboard/DashboardView'
 import { JournalView } from '@/features/journal/JournalView'
 import { NotesView } from '@/features/notes/NotesView'
 import { PlaylistsView } from '@/features/playlists/PlaylistsView'
+import { ProposalsView } from '@/features/proposals/ProposalsView'
 import { RegisterView } from '@/features/register/RegisterView'
 import { SettingsView } from '@/features/settings/SettingsView'
 import { Styleguide } from '@/features/styleguide/Styleguide'
@@ -130,6 +132,16 @@ export const SCREENS: readonly ScreenSpec[] = [
     jump: 'k',
     headed: true,
     render: (open) => <CalendarView onSelect={open} />,
+  },
+  {
+    // Whatever assistants proposed and nobody has answered, in every space
+    // (v1.16). The open one is in the address, so the bell can lead to it.
+    key: 'proposals',
+    path: '/proposals/:messageId?',
+    nav: 'nav.proposals',
+    rail: { group: 'work', icon: Sparkles },
+    jump: 'q',
+    render: (open) => <ProposalsView onSelect={open} />,
   },
   {
     // What works on files from disk rather than on the space's works

@@ -550,11 +550,13 @@ and calendar, and it can *propose* a version, a score, a note, a storyboard
 for a video, or a whole work as one package. The proposal lands in a chat on
 the work, named after the agent, with the same buttons the panel's own
 proposals have: **Insert as version**, **Apply**, **Add as note**, **Add to
-the board**, **Create the work**. The bell counts each one. See [MCP server](/kilna/reference/mcp/)
+the board**, **Create the work**. The bell counts each one, and
+[Proposals](/kilna/guides/proposals/) gathers them from every space, to be gone
+through one after another. See [MCP server](/kilna/reference/mcp/)
 for the tools and how to register it; the **Settings** screen shows the
 command for the build you are running.
 
-**A proposal is kept whole or not at all.** Everything in it is checked before
+**What you keep of a proposal is kept whole or not at all.** Everything in it is checked before
 anything is written, and every problem is named at once — a role the kind does
 not have *and* a release the work does not ship, not one per click. If a part
 still fails while it is being written, nothing of it stays: no half-made work,

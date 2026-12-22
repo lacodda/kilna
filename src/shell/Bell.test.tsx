@@ -176,12 +176,12 @@ describe('the bell', () => {
     expect(backend.argsOf('quiet_notices')[1]).toEqual({ source: 'comments', quiet: false })
   })
 
-  it('turns a proposal of this space down, and offers no such thing for another', async () => {
+  it('turns a proposal down in the space it was made in', async () => {
     const proposal: Notice = {
       ...comments,
       id: 'here:proposals:m1',
       source: 'proposals',
-      screen: 'catalogue',
+      screen: 'proposals',
       kind: 'version',
       count: 1,
       fresh: 1,
@@ -189,11 +189,20 @@ describe('the bell', () => {
       chat_id: 'chat',
       work_id: IDS.song,
     }
-    notices = [proposal, { ...proposal, id: 'north:proposals:m2', message_id: 'm2', here: false }]
+    notices = [
+      proposal,
+      {
+        ...proposal,
+        id: 'north:proposals:m2',
+        message_id: 'm2',
+        space_id: 'north',
+        here: false,
+      },
+    ]
     const view = await open()
     const down = within(view.panel).getAllByRole('button', { name: en.assistant.dismiss })
-    expect(down).toHaveLength(1)
-    await press(view, down[0]!)
-    expect(backend.argsOf('dismiss_proposal').map((args) => args.messageId)).toEqual(['m1'])
+    expect(down).toHaveLength(2)
+    await press(view, down[1]!)
+    expect(backend.argsOf('dismiss_proposal')).toEqual([{ messageId: 'm2', space: 'north' }])
   })
 })
