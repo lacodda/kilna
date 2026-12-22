@@ -48,6 +48,7 @@ function idea(id: string, over: Partial<IdeaCard['idea']> = {}): IdeaCard {
     },
     look: LOOK,
     from_title: null,
+    picture: null,
   }
 }
 

@@ -612,13 +612,14 @@ describe('the title and the ground', () => {
             style: null,
             background: null,
             mark: null,
-            hero: null,
+            heroes: [],
             layers: [],
             subject: null,
             disc: false,
             ground: null,
           },
           from_title: null,
+          picture: null,
         },
       ],
       siblings: [
@@ -633,7 +634,7 @@ describe('the title and the ground', () => {
             style: null,
             background: null,
             mark: null,
-            hero: null,
+            heroes: [],
             layers: [],
             subject: null,
             disc: false,
@@ -644,16 +645,10 @@ describe('the title and the ground', () => {
       ],
     }))
     backend.answer('take_sibling_cover', () => workspace.works.find((one) => one.id === IDS.audio))
-    await openCover(IDS.audio, en.ideas.shortlist)
+    await openCover(IDS.audio)
 
-    fireEvent.click(
-      await screen.findByRole('radio', { name: new RegExp(en.ideas.filters.sibling) }),
-    )
-    fireEvent.click(
-      within(screen.getByRole('list', { name: en.ideas.filters.sibling })).getByRole('button', {
-        name: /Paper Lanterns - clip/,
-      }),
-    )
+    const strip = await screen.findByRole('navigation', { name: en.ideas.shortlist })
+    fireEvent.click(within(strip).getByRole('button', { name: 'Paper Lanterns - clip' }))
     await waitFor(() =>
       expect(backend.argsOf('take_sibling_cover')).toEqual([
         { workId: IDS.audio, siblingId: 'work-clip' },
@@ -694,31 +689,57 @@ describe('room for the constructor', () => {
       ground: null,
     },
     from_title: null,
+    picture: null,
   })
 
-  it('keeps one section open, and shuts the shortlist to the idea the cover is built from', async () => {
+  it('keeps the shortlist as squares beside the button that takes the window', async () => {
     const cover = workspace.works.find((one) => one.id === IDS.audio)!.cover
+    const picture = { id: 'made', path: 'C:/space/media/made.png' } as Asset
     backend.answer('cover_board', () => ({
       format: '16:9',
       ideas: [
         starred('built', 'Lanterns at dawn', cover),
-        starred('other', 'A pier at night', coverOf({ idea: 'A pier', scene: 'a pier at night' })),
+        {
+          ...starred(
+            'other',
+            'A pier at night',
+            coverOf({ idea: 'A pier', scene: 'a pier at night' }),
+          ),
+          picture,
+        },
       ],
       siblings: [],
     }))
+    backend.answer('take_idea', () => workspace.works.find((one) => one.id === IDS.audio))
     await openCover(IDS.audio)
-    const shortlist = await screen.findByRole('region', { name: en.ideas.shortlist })
-    expect(within(shortlist).getByText('★ 2 · Lanterns at dawn')).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: en.ideas.shortlist })).toBeNull()
+
+    const strip = await screen.findByRole('navigation', { name: en.ideas.shortlist })
+    const [built, other] = within(strip).getAllByRole('button')
+    // The one the cover is built from is pressed, and pressing it is nothing.
+    expect(built).toHaveAccessibleName('Lanterns at dawn')
+    expect(built).toHaveAttribute('aria-pressed', 'true')
+    expect(built).toHaveTextContent('1')
+    fireEvent.click(built!)
+    // An idea a picture was made of is that picture, with no number on it.
+    expect(other).toHaveAccessibleName('A pier at night')
+    expect(other).toHaveTextContent('')
+    expect(other!.querySelector('img')).not.toBeNull()
+    fireEvent.click(other!)
+    await waitFor(() => expect(backend.argsOf('take_idea')).toEqual([{ id: 'other' }]))
+
+    // On the whole window it stands beside the same button.
+    fireEvent.click(screen.getByRole('button', { name: en.cover.stage }))
+    expect(await screen.findAllByRole('navigation', { name: en.ideas.shortlist })).toHaveLength(1)
+  })
+
+  it('keeps one section of the column open', async () => {
+    await openCover(IDS.audio)
     // The idea is the section open until another is.
     expect(screen.getByRole('textbox', { name: en.cover.idea.title })).toBeInTheDocument()
-
-    await openSection(en.ideas.shortlist)
-    expect(screen.getByRole('list', { name: en.ideas.shortlist })).toBeInTheDocument()
-    expect(screen.getByText('A pier at night')).toBeInTheDocument()
+    await openSection(en.cover.hero.title)
     // Opening it shut the one before, which says what is written in it.
     expect(screen.queryByRole('textbox', { name: en.cover.idea.title })).toBeNull()
-    expect(localStorage.getItem('kilna.open')).toContain('cover.shortlist')
+    expect(localStorage.getItem('kilna.open')).toContain('cover.hero')
   })
 
   it('is one line of the prompt until it is asked for, and one scroll with the result', async () => {

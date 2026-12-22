@@ -78,8 +78,8 @@ cards, with what the agent said about its ideas. An agent may put an idea on the
 starred, which is the same star as yours and comes off the same way, and may
 propose a cover with no mark. Taking such an idea in removes the mark from
 the publication; taking an idea that names a variant later puts the mark
-back. In the constructor, the shortlist is the section over the idea: one
-press builds the cover from another starred idea. An idea taken in brings its
+back. In the constructor, the shortlist is a row of squares at the end of the
+top line: one press builds the cover from another starred idea. An idea taken in brings its
 picture, its frame, its bricks, its accent, its captions and its title's
 colour. The title's words and where the mark sits stay the publication's.
 
@@ -314,10 +314,18 @@ whole application, not per work: going over ten covers to change their
 lettering, the **Lettering** section is open on each. In **Scene, look and
 optics** a layer with nothing in it is one line too.
 
-The first section is the **shortlist**: the starred ideas - where each came
-from, its headline and a line of it - one press to build the cover from one; a
-long shortlist is searched. Shut, it says how many are starred and the one the
-cover is built from.
+**The shortlist** stands over both sides, a row of squares beside the button
+that gives the constructor the whole window (v1.4), under the card and on the
+whole window alike. Each square is a starred idea: the picture that was made of
+it, or, until there is one, its own colours and its number. The one the cover
+is built from is ringed; a press on another builds the cover from that. Resting
+on a square says the whole idea: what it says, its style and ground, its
+layout, its hero and its layers. What does not fit is past the edge, with an
+arrow at each end that has more.
+
+A picture is of the idea that was in the constructor when it arrived, and stays
+its picture when the next idea is taken in - so a round of ideas, each sent to
+the generator, is chosen from by what came back.
 
 **The right side is what the cover gives**, in one scroll. The prompt stands
 over it as one line: **Copy all**, how it begins, whether it changed since it
@@ -368,10 +376,10 @@ The **Lettering** section says everything about the words in one place: the
 title, where it goes and at what depth, whether a second prompt letters it
 and whether its room is kept, its colour, and the typeface.
 
-**From neighbours** (v0.173). In the shortlist a switch lists, instead of
-the starred ideas, what the publications made from the same song offer:
-their covers not yet copied here and the ideas already copied from them -
-one press builds this cover from one, as on the board.
+**From neighbours** (v0.173). After the starred ideas, past a line, the
+shortlist has a square for each cover the publications made from the same song
+offer and that is not yet copied here - one press builds this cover from one,
+as on the board.
 
 ## Layers and contracts
 

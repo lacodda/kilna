@@ -6400,7 +6400,8 @@
     "putProposed": "Put on the board",
     "all": "All ideas",
     "shortlist": "The shortlist",
-    "shortlistFilter": "What the shortlist lists",
+    "shortlistBack": "Back along the shortlist",
+    "shortlistMore": "Further along the shortlist",
     "proposed": "Ideas for the cover · {{count}}",
     "putDone": "On the board: {{count}}",
     "putMark": "On the board",
@@ -6425,8 +6426,7 @@
       "crop": "the crop",
       "place": "the title’s place"
     },
-    "preview": "What will be sent",
-    "searchShortlist": "Find a starred idea"
+    "preview": "What will be sent"
   },
   "words": {
     "sung": "How it is sung",

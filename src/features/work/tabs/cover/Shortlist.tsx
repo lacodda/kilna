@@ -1,15 +1,19 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { takeIdea, takeSiblingCover } from '@/lib/api/ideas'
-import type { Cover, CoverBoard } from '@/lib/api/types'
-import { shortlist } from '@/lib/ideas'
+import { thumbSrc } from '@/lib/api/assets'
+import type { Asset, Cover, CoverBoard, IdeaLook } from '@/lib/api/types'
+import { gradientOf, shortlist } from '@/lib/ideas'
+import { placeName } from '@/lib/coverPlace'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { styleName } from '@/lib/styleBrick'
+import { layoutKey } from '@/lib/subjectWords'
+import { styleTypesOf, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
+import { HoverCard, type HoverFact } from '@/components/HoverCard'
+import { SideStrip } from '@/components/SideStrip'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
-import { Section } from '@/features/cover/Section'
+import { SchemeView } from '@/features/cover/SchemeView'
 
 interface Props {
   workId: string
@@ -17,45 +21,37 @@ interface Props {
   cover: Cover
 }
 
-/** Past this many, the shortlist offers a search. */
-const SEARCHED_FROM = 5
-
-/** What the shortlist lists: the starred ideas, or what the neighbours offer. */
-type Filter = 'star' | 'sibling'
-
-/** One row of the shortlist: an idea on the board, or a neighbour's cover. */
-interface Row {
+/** One square: a starred idea, or a neighbour's cover. */
+interface Square {
   key: string
   name: string
   /** Where it came from, as the board says it. */
   source: string
-  preview: string
-  current: boolean
+  concept: Cover
+  look: IdeaLook
+  picture: Asset | null
   take: () => void
 }
 
 /**
- * The shortlist at the top of the constructor (v0.135, FR-07 7.3): every
- * starred idea as a row - where it came from, its headline and a line or two
- * of it - one press to build the cover from it. The one the cover is built from now stands pressed. A long
- * shortlist is searched.
+ * The shortlist beside the button that gives the constructor the window
+ * (v1.4): every starred idea as a square of that button's size, one press to
+ * build the cover from it. The one it is built from now stands ringed.
  *
- * "From a neighbour" (v0.173) lists instead what the publications made from
- * the same song offer: their covers not yet copied here, and the ideas
- * copied from them - one press to build this cover from one, as on the
- * board.
+ * A square is the picture a generator made of the idea, or, until there is
+ * one, the idea's own colours and its number. What does not fit goes past the
+ * edge, a chevron at each end that has more; resting on a square says the
+ * whole idea.
  *
- * A section of the column like the others (v0.234), shut to one line that
- * says how many are starred and which the cover is built from. It was held at
- * the top while the column scrolled, and took 320 px of a laptop's 482.
+ * After the starred ideas, past a line, what the publications made from the
+ * same song offer (v0.173): their covers not yet copied here.
  *
- * Nothing when nothing is starred and no neighbour offers anything: the
- * board is one press away above.
+ * It was a section of the column until v1.4 - a list to open, read and shut,
+ * and shut whenever another was open, while going from idea to idea is what
+ * the constructor is for.
  */
 export function Shortlist({ workId, board, cover }: Props) {
   const { t } = useTranslation()
-  const [text, setText] = useState('')
-  const [filter, setFilter] = useState<Filter>('star')
   const refreshed = [keys.work(workId), keys.coverBoard(workId), keys.pictures, keys.covers]
   const take = useAppMutation({
     mutationFn: (id: string) => takeIdea(id),
@@ -68,122 +64,156 @@ export function Shortlist({ workId, board, cover }: Props) {
     refresh: refreshed,
   })
 
-  const isCurrent = (concept: Cover) =>
-    concept.idea.trim() === cover.idea.trim() && concept.scene.trim() === cover.scene.trim()
-  const idea = (card: CoverBoard['ideas'][number]): Row => {
-    const name =
+  const starred: Square[] = shortlist(board).map((card) => ({
+    key: card.idea.id,
+    name:
       card.idea.headline.trim() ||
       card.look.heroes.join(', ') ||
+      // A person's own idea has neither: it is called by its words.
+      card.idea.concept.idea.trim() ||
       (card.idea.source === 'sibling' && card.from_title !== null
         ? t('ideas.source.from', { title: card.from_title })
-        : t(`ideas.untitled.${card.idea.source}`))
-    return {
-      key: card.idea.id,
-      name,
-      source: t(`ideas.source.${card.idea.source}`),
-      preview: card.idea.concept.idea.trim() || card.idea.concept.scene.trim(),
-      current: isCurrent(card.idea.concept),
-      take: () => take.mutate(card.idea.id),
-    }
-  }
-
-  const starred: Row[] = shortlist(board).map((card) => idea(card))
-  const neighbours: Row[] = [
-    ...board.ideas.filter((card) => card.idea.source === 'sibling').map((card) => idea(card)),
-    ...board.siblings.map((sibling) => ({
-      key: `sibling-${sibling.work_id}`,
-      name: sibling.title,
-      source: t('ideas.source.from', { title: sibling.title }),
-      preview: sibling.concept.idea.trim() || sibling.concept.scene.trim(),
-      current: isCurrent(sibling.concept),
-      take: () => takeSibling.mutate(sibling.work_id),
-    })),
-  ]
+        : t(`ideas.untitled.${card.idea.source}`)),
+    source: [t(`ideas.source.${card.idea.source}`), card.idea.angle.trim()]
+      .filter((part) => part !== '')
+      .join(' · '),
+    concept: card.idea.concept,
+    look: card.look,
+    picture: card.picture,
+    take: () => take.mutate(card.idea.id),
+  }))
+  const neighbours: Square[] = board.siblings.map((sibling) => ({
+    key: `sibling-${sibling.work_id}`,
+    name: sibling.title,
+    source: t('ideas.source.from', { title: sibling.title }),
+    concept: sibling.concept,
+    look: sibling.look,
+    picture: sibling.picture,
+    take: () => takeSibling.mutate(sibling.work_id),
+  }))
   if (starred.length === 0 && neighbours.length === 0) return null
 
-  // An empty list under the filter chosen gives way to the other.
-  const shownFilter: Filter =
-    filter === 'star' && starred.length === 0
-      ? 'sibling'
-      : filter === 'sibling' && neighbours.length === 0
-        ? 'star'
-        : filter
-  const rows = shownFilter === 'star' ? starred : neighbours
-  const built = [...starred, ...neighbours].find((row) => row.current)
-  const needle = text.trim().toLowerCase()
-  const shown = rows.filter(
-    (row) => needle === '' || `${row.name} ${row.preview}`.toLowerCase().includes(needle),
-  )
   const busy = take.isPending || takeSibling.isPending
+  const draw = (square: Square, number: number) => (
+    <IdeaSquare
+      key={square.key}
+      square={square}
+      number={number}
+      current={
+        square.concept.idea.trim() === cover.idea.trim() &&
+        square.concept.scene.trim() === cover.scene.trim()
+      }
+      busy={busy}
+    />
+  )
 
   return (
-    <Section
-      id="cover.shortlist"
-      title={t('ideas.shortlist')}
-      summary={[starred.length === 0 ? '' : `★ ${String(starred.length)}`, built?.name ?? '']
-        .filter((part) => part !== '')
-        .join(' · ')}
-      actions={
-        starred.length > 0 &&
-        neighbours.length > 0 && (
-          <SegmentedControl
-            aria-label={t('ideas.shortlistFilter')}
-            value={shownFilter}
-            onValueChange={(next) => setFilter(next as Filter)}
-          >
-            <Segment value="star" className="px-2 text-xs">
-              {t('ideas.filters.star')}
-              <span className="font-mono text-faint">{starred.length}</span>
-            </Segment>
-            <Segment value="sibling" className="px-2 text-xs">
-              {t('ideas.filters.sibling')}
-              <span className="font-mono text-faint">{neighbours.length}</span>
-            </Segment>
-          </SegmentedControl>
-        )
-      }
+    <SideStrip
+      label={t('ideas.shortlist')}
+      backLabel={t('ideas.shortlistBack')}
+      moreLabel={t('ideas.shortlistMore')}
+      ground="bg"
+      // Room for the ring of the square at each end.
+      rowClassName="items-center gap-1.5 p-0.5"
     >
-      {rows.length >= SEARCHED_FROM && (
-        <Input
-          type="search"
-          value={text}
-          placeholder={t('ideas.searchShortlist')}
-          aria-label={t('ideas.searchShortlist')}
-          onChange={(event) => setText(event.target.value)}
-        />
+      {starred.map((square, index) => draw(square, index + 1))}
+      {starred.length > 0 && neighbours.length > 0 && (
+        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-line" />
       )}
-      <ul
-        aria-label={shownFilter === 'star' ? t('ideas.shortlist') : t('ideas.filters.sibling')}
-        className="flex flex-col gap-1"
-      >
-        {shown.map((row) => (
-          <li key={row.key}>
-            <Button
-              variant="icon"
-              size={null}
-              aria-pressed={row.current}
-              disabled={busy}
-              onClick={() => {
-                if (!row.current) row.take()
-              }}
-              className={cn(
-                'w-full flex-col items-start gap-0.5 px-2 py-1.5 text-left font-normal whitespace-normal',
-                row.current && 'bg-accent-soft',
-              )}
-            >
-              <span className="flex w-full min-w-0 items-baseline gap-2">
-                <b className="min-w-0 flex-1 truncate text-sm font-semibold text-text">
-                  {row.name}
-                </b>
-                <span className="shrink-0 text-2xs text-dim">{row.source}</span>
-              </span>
-              {row.preview !== '' && (
-                <span className="line-clamp-2 text-xs text-dim">{row.preview}</span>
-              )}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </Section>
+      {neighbours.map((square, index) => draw(square, starred.length + index + 1))}
+    </SideStrip>
+  )
+}
+
+function IdeaSquare({
+  square,
+  number,
+  current,
+  busy,
+}: {
+  square: Square
+  number: number
+  current: boolean
+  busy: boolean
+}) {
+  const { t } = useTranslation()
+  const { config } = useProfile()
+  const { look, concept, picture } = square
+  const types = styleTypesOf(config)
+  const said: [string, string | null | undefined][] = [
+    [t('cover.style.title'), look.style && styleName(look.style)],
+    [t('cover.ground.title'), look.background && styleName(look.background)],
+    [t('cover.framing.title'), look.layout && t(layoutKey(look.layout, look.subject ?? undefined))],
+    [
+      t('cover.hero.title'),
+      look.heroes.join(', ') || (look.subject && t(`cover.subject.${look.subject}`)),
+    ],
+    [t('cover.accent.title'), concept.accent && (concept.accent.name || concept.accent.color)],
+    [t('cover.mark.title'), look.mark && (look.mark.code ?? look.mark.name)],
+    ...look.layers.map((one): [string, string] => [
+      placeName(one.place, types, t),
+      styleName(one.brick),
+    ]),
+  ]
+  const facts: HoverFact[] = said.flatMap(([label, value]) =>
+    value == null || value === '' ? [] : [{ label, value }],
+  )
+
+  // What the idea says, unless the card is headed by those very words.
+  const words = [concept.idea.trim(), concept.scene.trim()].find(
+    (text) => text !== '' && text !== square.name,
+  )
+
+  return (
+    <HoverCard
+      align="end"
+      trigger={
+        <Button
+          variant="icon"
+          size="icon-sm"
+          aria-label={square.name}
+          aria-pressed={current}
+          disabled={busy}
+          onClick={() => {
+            if (!current) square.take()
+          }}
+          className={cn('size-7 shrink-0 overflow-hidden p-0', current && 'ring-2 ring-accent')}
+          style={
+            picture === null
+              ? { background: gradientOf(concept, look, square.key), forcedColorAdjust: 'none' }
+              : undefined
+          }
+        >
+          {picture === null ? (
+            // On the idea's own colours, whatever they are: a plate of its own.
+            <span className="rounded-xs bg-raise px-1 font-mono text-2xs text-text">{number}</span>
+          ) : (
+            <img
+              src={thumbSrc(picture.path, 56)}
+              alt=""
+              draggable={false}
+              className="size-full object-cover"
+            />
+          )}
+        </Button>
+      }
+      picture={
+        picture !== null ? (
+          <img
+            src={thumbSrc(picture.path, 384)}
+            alt=""
+            className="max-h-[min(20rem,45vh)] rounded-md object-contain"
+          />
+        ) : look.scheme !== null ? (
+          <div className="flex h-36 w-full justify-center rounded-md bg-soft p-1">
+            <SchemeView scheme={look.scheme} label={t('ideas.scheme')} fit className="size-full" />
+          </div>
+        ) : undefined
+      }
+      title={square.name}
+      note={square.source}
+      text={words === undefined ? undefined : <p className="line-clamp-6">{words}</p>}
+      facts={facts}
+    />
   )
 }

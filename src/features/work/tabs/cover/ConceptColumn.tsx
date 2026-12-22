@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import type { ContractFix, Cover, CoverBoard, CoverView } from '@/lib/api/types'
+import type { ContractFix, Cover, CoverView } from '@/lib/api/types'
 import { fixCover } from '@/lib/coverFix'
 import { LAYERS, type Layer } from '@/lib/layers'
 import { queries } from '@/lib/query/queries'
@@ -22,17 +22,12 @@ import { CaptionSlots } from '@/features/work/tabs/cover/CaptionSlots'
 import { MarkPick } from '@/features/work/tabs/cover/MarkPick'
 import { TitleColourPick } from '@/features/work/tabs/cover/TitleColourPick'
 import { TitleField } from '@/features/work/tabs/cover/TitleField'
-import { Shortlist } from '@/features/work/tabs/cover/Shortlist'
 import { CoverProblems } from '@/features/work/tabs/cover/CoverNotes'
 import { cropKey, layoutKey } from '@/lib/subjectWords'
 
 interface Props {
-  /** The publication the cover is of. */
-  workId: string
   cover: Cover
   view: CoverView | undefined
-  /** The board of ideas, for the shortlist across the idea's block. */
-  board: CoverBoard | undefined
   change: (patch: (cover: Cover) => Cover) => void
   /** Back to the board of ideas. */
   onAllIdeas: () => void
@@ -48,7 +43,7 @@ interface Props {
  * One section is open at a time (v0.234); the rest are a line each, saying
  * what is chosen in them.
  */
-export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }: Props) {
+export function ConceptColumn({ cover, view, change, onAllIdeas }: Props) {
   const { t } = useTranslation()
   const { config } = useProfile()
   const house = view?.house_styles ?? []
@@ -90,7 +85,6 @@ export function ConceptColumn({ workId, cover, view, board, change, onAllIdeas }
   return (
     <Pane label={t('cover.concept')} bodyClassName="flex flex-col px-3 pb-1">
       <OneOpenSection group="cover" first="cover.idea">
-        {board !== undefined && <Shortlist workId={workId} board={board} cover={cover} />}
         <Section
           id="cover.idea"
           title={t('cover.idea.title')}

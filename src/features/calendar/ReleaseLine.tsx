@@ -18,7 +18,7 @@ import { VibeIcon } from '@/components/VibeIcon'
 import { WorkVibeMark } from '@/components/WorkVibeMark'
 import { BigCalendarItem } from '@/components/ui/big-calendar-item'
 import { Button } from '@/components/ui/button'
-import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from '@/components/ui/preview-card'
+import { HoverCard, type HoverFact } from '@/components/HoverCard'
 import { RepeatMark } from '@/components/RepeatMark'
 import { ReadyMark } from '@/features/calendar/ReadyMark'
 import { DayCard } from '@/features/calendar/DayCard'
@@ -343,102 +343,97 @@ export function ReleaseLine({
   // card, which would open over the day it is being carried to.
   if (carried) return line
 
-  return (
-    <PreviewCard>
-      <PreviewCardTrigger render={line} />
+  const facts: HoverFact[] = [
+    {
+      label: t('calendar.previewScore'),
+      value: slot.total === null ? t('calendar.previewUnscored') : formatNumber(slot.total),
+      className: 'font-mono tabular-nums',
+    },
+  ]
+  if (slot.tier !== null) {
+    facts.push({
+      label: t('calendar.previewTier'),
+      value: labelOf(allOf(profile.config, 'tiers'), slot.tier),
+    })
+  }
+  // The hour and whose clock it is on: the line's face has the hour only
+  // where it is wide.
+  if (slot.hour !== undefined) {
+    facts.push({
+      label: t('calendar.slotTime'),
+      value: (
+        <>
+          <span className="font-mono tabular-nums">{slot.hour.time}</span>
+          {slot.hour.usual && <span className="text-dim"> · {t('calendar.usualMark')}</span>}
+          {slot.hour.time_zone !== null && (
+            <span className="text-dim"> · {zoneLabel(slot.hour.time_zone)}</span>
+          )}
+        </>
+      ),
+    })
+  }
+  // The stage, which a narrow line leaves off its face.
+  facts.push({
+    label: t('stage.label'),
+    value: <StageDial stage={stage} size={12} />,
+    className: 'flex items-center gap-1.5',
+  })
+  if (repeat !== undefined) {
+    facts.push({
+      label: t('repeats.caption'),
+      value: markLabel(repeat),
+      className: cn('text-right', repeat.level === 'red' ? 'text-bad' : 'text-warn'),
+    })
+  }
+  facts.push({
+    label: t('calendar.previewState'),
+    value:
+      closing !== null
+        ? sayClosing(closing, t)
+        : released
+          ? t('calendar.released')
+          : gaps.length === 0
+            ? t('calendar.ready')
+            : t('calendar.notReadyHint', {
+                list: gaps.map((gap) => sayNeed(gap, profile.config, slot, t)).join(', '),
+              }),
+    className: cn(
+      'text-right',
+      closing !== null
+        ? CLOSED_LOOK[closing.state].ink
+        : released || gaps.length === 0
+          ? 'text-good'
+          : 'text-warn',
+    ),
+  })
 
-      {/* Everything here is also in the release dialog one click away. The card
-          is not reachable by touch and not announced by a screen reader, so it
-          may only ever be a shortcut - never the one place a fact lives. */}
-      <PreviewCardPopup size="sm" className="p-3">
-        <p className="text-sm font-semibold leading-tight">{slot.work_title}</p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-dim">
+  // Everything on the card is also in the release dialog one click away.
+  return (
+    <HoverCard
+      trigger={line}
+      title={slot.work_title}
+      note={
+        <>
           <KindGlyph icon={kind?.icon} className="size-3.5 shrink-0" />
           {what}
-        </p>
-
-        <dl className="mt-2 flex flex-col gap-1 text-xs">
-          <div className="flex justify-between gap-3">
-            <dt className="text-faint">{t('calendar.previewScore')}</dt>
-            <dd className="font-mono tabular-nums">
-              {slot.total === null ? t('calendar.previewUnscored') : formatNumber(slot.total)}
-            </dd>
-          </div>
-          {slot.tier !== null && (
-            <div className="flex justify-between gap-3">
-              <dt className="text-faint">{t('calendar.previewTier')}</dt>
-              <dd>{labelOf(allOf(profile.config, 'tiers'), slot.tier)}</dd>
-            </div>
-          )}
-          {/* The hour and whose clock it is on: the line's face has the hour
-              only where it is wide. */}
-          {slot.hour !== undefined && (
-            <div className="flex justify-between gap-3">
-              <dt className="text-faint">{t('calendar.slotTime')}</dt>
-              <dd className="text-right">
-                <span className="font-mono tabular-nums">{slot.hour.time}</span>
-                {slot.hour.usual && <span className="text-dim"> · {t('calendar.usualMark')}</span>}
-                {slot.hour.time_zone !== null && (
-                  <span className="text-dim"> · {zoneLabel(slot.hour.time_zone)}</span>
-                )}
-              </dd>
-            </div>
-          )}
-          {/* The stage, which a narrow line leaves off its face. */}
-          <div className="flex justify-between gap-3">
-            <dt className="text-faint">{t('stage.label')}</dt>
-            <dd className="flex items-center gap-1.5">
-              <StageDial stage={stage} size={12} />
-            </dd>
-          </div>
-          {repeat !== undefined && (
-            <div className="flex justify-between gap-3">
-              <dt className="text-faint">{t('repeats.caption')}</dt>
-              <dd className={cn('text-right', repeat.level === 'red' ? 'text-bad' : 'text-warn')}>
-                {markLabel(repeat)}
-              </dd>
-            </div>
-          )}
-          <div className="flex justify-between gap-3">
-            <dt className="text-faint">{t('calendar.previewState')}</dt>
-            <dd
-              className={cn(
-                'text-right',
-                closing !== null
-                  ? CLOSED_LOOK[closing.state].ink
-                  : released || gaps.length === 0
-                    ? 'text-good'
-                    : 'text-warn',
-              )}
-            >
-              {closing !== null
-                ? sayClosing(closing, t)
-                : released
-                  ? t('calendar.released')
-                  : gaps.length === 0
-                    ? t('calendar.ready')
-                    : t('calendar.notReadyHint', {
-                        list: gaps.map((gap) => sayNeed(gap, profile.config, slot, t)).join(', '),
-                      })}
-            </dd>
-          </div>
-        </dl>
-
-        {/* The link is the one thing here worth reaching for from the card
-            itself. It goes through the opener rather than an anchor: inside a
-            WebView `target="_blank"` reaches no browser at all. */}
-        {slot.url !== null && slot.url !== '' && (
-          <Button
-            variant="link"
-            onClick={() => void openExternal(slot.url ?? '')}
-            title={slot.url}
-            className="mt-2 max-w-full text-xs"
-          >
-            <span className="truncate">{shortLink(slot.url)}</span>
-          </Button>
-        )}
-      </PreviewCardPopup>
-    </PreviewCard>
+        </>
+      }
+      facts={facts}
+    >
+      {/* The link is the one thing here worth reaching for from the card
+          itself. It goes through the opener rather than an anchor: inside a
+          WebView `target="_blank"` reaches no browser at all. */}
+      {slot.url !== null && slot.url !== '' && (
+        <Button
+          variant="link"
+          onClick={() => void openExternal(slot.url ?? '')}
+          title={slot.url}
+          className="mt-2 max-w-full text-xs"
+        >
+          <span className="truncate">{shortLink(slot.url)}</span>
+        </Button>
+      )}
+    </HoverCard>
   )
 }
 

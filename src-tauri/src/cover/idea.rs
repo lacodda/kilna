@@ -454,6 +454,10 @@ pub struct Card {
     pub look: Look,
     /// The title of the neighbour a copied idea came from, while it exists.
     pub from_title: Option<String>,
+    /// What a generator made of it: the cover, or the newest of the pictures
+    /// that came while the cover was built from it (v1.4). For a neighbour's
+    /// cover copied as it stands, the neighbour's own.
+    pub picture: Option<Asset>,
 }
 
 /// A neighbouring publication's cover, offered on the board.
@@ -646,6 +650,7 @@ pub fn board(conn: &Connection, work_id: &str) -> Result<CoverBoard> {
             None => None,
         };
         ideas.push(Card {
+            picture: picture_of(conn, &idea.id)?,
             idea,
             look,
             from_title,
@@ -658,16 +663,24 @@ pub fn board(conn: &Connection, work_id: &str) -> Result<CoverBoard> {
             continue;
         }
         let concept = fitted(&neighbour.cover, shape);
-        let copied = ideas.iter().any(|card| {
-            card.idea.from_work_id.as_deref() == Some(neighbour.id.as_str())
+        let picture = crate::asset::cover_of(conn, &neighbour.id)?;
+        let mut copied = false;
+        for card in &mut ideas {
+            if card.idea.from_work_id.as_deref() == Some(neighbour.id.as_str())
                 && same_picture(&card.idea.concept, &concept)
-        });
+            {
+                copied = true;
+                if card.picture.is_none() {
+                    card.picture.clone_from(&picture);
+                }
+            }
+        }
         if copied {
             continue;
         }
         siblings.push(Sibling {
             look: lookup.look(conn, &concept)?,
-            picture: crate::asset::cover_of(conn, &neighbour.id)?,
+            picture,
             work_id: neighbour.id,
             title: neighbour.title,
             kind: neighbour.kind,
@@ -680,6 +693,50 @@ pub fn board(conn: &Connection, work_id: &str) -> Result<CoverBoard> {
         ideas,
         siblings,
     })
+}
+
+/// Remember that a picture just attached to `work_id` was made from the idea
+/// its cover is built from - the one whose words and scene the constructor
+/// holds, which is how the window says it too. Nothing when it is built from
+/// none, or from an idea edited since.
+pub fn pictured(conn: &Connection, work_id: &str, asset_id: &str) -> Result<()> {
+    let Some(work) = crate::work::get(conn, work_id)? else {
+        return Ok(());
+    };
+    let said = |cover: &Cover| (cover.idea.trim().to_owned(), cover.scene.trim().to_owned());
+    let now = said(&work.cover);
+    if now.0.is_empty() && now.1.is_empty() {
+        return Ok(());
+    }
+    let from = for_work(conn, work_id)?
+        .into_iter()
+        .rev()
+        .find(|idea| said(&idea.concept) == now);
+    if let Some(idea) = from {
+        conn.execute(
+            "INSERT OR IGNORE INTO idea_picture (asset_id, idea_id) VALUES (?1, ?2)",
+            params![asset_id, idea.id],
+        )?;
+    }
+    Ok(())
+}
+
+/// The picture an idea is shown by: the work's cover when it was made from
+/// it, or else the newest of the ones that were.
+fn picture_of(conn: &Connection, idea_id: &str) -> Result<Option<Asset>> {
+    let id: Option<String> = conn
+        .query_row(
+            "SELECT a.id FROM idea_picture p JOIN asset a ON a.id = p.asset_id
+              WHERE p.idea_id = ?1
+              ORDER BY a.kind = ?2 DESC, a.created_at DESC, a.rowid DESC LIMIT 1",
+            params![idea_id, crate::asset::COVER],
+            |row| row.get(0),
+        )
+        .optional()?;
+    match id {
+        Some(id) => crate::asset::get(conn, &id),
+        None => Ok(None),
+    }
 }
 
 /// A neighbour's cover as an idea for `work`'s board, fitted to its shape.

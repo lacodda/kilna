@@ -9,7 +9,7 @@ import { useCovers } from '@/lib/useCovers'
 import { labelOf, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { SideStrip } from '@/components/SideStrip'
-import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from '@/components/ui/preview-card'
+import { HoverCard } from '@/components/HoverCard'
 import { PublicationFactChip } from '@/features/work/PublicationFactChip'
 
 /** One work of the family: the song, or a publication of it. */
@@ -83,57 +83,62 @@ function FamilyMember({ member, open }: { member: Member; open: boolean }) {
   const kind = labelOf(config.work_kinds, member.kind)
   const name = `${member.title} · ${kind}`
 
+  const className = cn(
+    'block shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+    open && 'cursor-default opacity-45',
+  )
+  const face =
+    cover === undefined ? (
+      <span className="flex size-8 items-center justify-center rounded-sm border border-line bg-soft text-dim">
+        <WorkGlyph config={config} kind={member.kind} className="size-4" />
+      </span>
+    ) : (
+      <img
+        src={cover}
+        alt=""
+        draggable={false}
+        className="h-8 w-auto max-w-15 min-w-4 rounded-sm object-cover"
+        // The work's colour until the picture is there, as everywhere.
+        style={{ background: coverFor(member.id) }}
+      />
+    )
+
   return (
-    <PreviewCard>
-      <PreviewCardTrigger
-        render={
-          open ? (
-            // Where the reader is: in its place in the row, and no way anywhere.
-            // `true` and not `page`: the page is the open tab, beside it.
-            <span role="link" aria-disabled="true" aria-current="true" aria-label={name} />
-          ) : (
-            <Link to={`/works/${member.id}`} aria-label={name} />
-          )
-        }
-        className={cn(
-          'block shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
-          open && 'cursor-default opacity-45',
-        )}
-      >
-        {cover === undefined ? (
-          <span className="flex size-8 items-center justify-center rounded-sm border border-line bg-soft text-dim">
-            <WorkGlyph config={config} kind={member.kind} className="size-4" />
+    <HoverCard
+      trigger={
+        open ? (
+          // Where the reader is: in its place in the row, and no way anywhere.
+          // `true` and not `page`: the page is the open tab, beside it.
+          <span
+            role="link"
+            aria-disabled="true"
+            aria-current="true"
+            aria-label={name}
+            className={className}
+          >
+            {face}
           </span>
         ) : (
-          <img
-            src={cover}
-            alt=""
-            draggable={false}
-            className="h-8 w-auto max-w-15 min-w-4 rounded-sm object-cover"
-            // The work's colour until the picture is there, as everywhere.
-            style={{ background: coverFor(member.id) }}
-          />
-        )}
-      </PreviewCardTrigger>
-
-      {/* All of it is on the work's own card: this is the shortcut, never the
-          one place a fact lives. */}
-      <PreviewCardPopup size="sm" align="end" className="flex flex-col gap-2 p-2">
-        {cover !== undefined && (
-          <img
-            src={cover}
-            alt=""
-            className="max-h-[min(24rem,60vh)] self-center rounded-md object-contain"
-          />
-        )}
-        <span className="px-1 text-sm leading-tight font-semibold">{member.title}</span>
-        <span className="flex flex-wrap items-center gap-1.5 px-1 pb-1 text-xs text-dim">
+          <Link to={`/works/${member.id}`} aria-label={name} className={className}>
+            {face}
+          </Link>
+        )
+      }
+      align="end"
+      picture={
+        cover === undefined ? undefined : (
+          <img src={cover} alt="" className="max-h-[min(24rem,60vh)] rounded-md object-contain" />
+        )
+      }
+      title={member.title}
+      note={
+        <>
           {kind}
           {member.publication !== undefined && (
             <PublicationFactChip publication={member.publication} />
           )}
-        </span>
-      </PreviewCardPopup>
-    </PreviewCard>
+        </>
+      }
+    />
   )
 }

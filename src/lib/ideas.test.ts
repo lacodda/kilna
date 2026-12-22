@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { coverFor } from '@/lib/cover'
+import { coverOf } from '@/test/workspace'
 import type { CoverBoard, IdeaCard, IdeaLook, ProfileConfig, SiblingCover } from '@/lib/api/types'
 import {
   boardOfTask,
@@ -6,6 +8,7 @@ import {
   counts,
   coverActionOf,
   coverTaskKey,
+  gradientOf,
   ideasOnMake,
   latestProposal,
   requestOf,
@@ -50,6 +53,7 @@ function idea(
     },
     look,
     from_title: null,
+    picture: null,
   }
 }
 
@@ -169,5 +173,30 @@ describe('the profile', () => {
     expect(ideasOnMake(config)).toBe(3)
     expect(ideasOnMake({ ...config, cover_ideas: 0 })).toBe(0)
     expect(ideasOnMake({ ...config, cover_ideas: 9 })).toBe(5)
+  })
+})
+
+describe('the colours of an idea with no picture yet (v1.4)', () => {
+  const ground = { id: 'g', name: 'Ink', label: null, colour: '#101020', picture: null }
+  const pink = { name: 'pink', color: '#ff48b0', stops: [] }
+
+  it('falls from its ground into its accent', () => {
+    expect(gradientOf(coverOf({ accent: pink }), { ...look, background: ground }, 'one')).toBe(
+      'linear-gradient(135deg, #101020, #ff48b0)',
+    )
+  })
+
+  it('says every stop of a gradient accent, and one colour alone as itself', () => {
+    const accent = { ...pink, stops: ['#ff48b0', '#ffd200'] }
+    expect(gradientOf(coverOf({ accent }), look, 'one')).toBe(
+      'linear-gradient(135deg, #ff48b0, #ffd200)',
+    )
+    expect(gradientOf(coverOf({ accent: pink }), look, 'one')).toBe(
+      'linear-gradient(135deg, #ff48b0, #ff48b0)',
+    )
+  })
+
+  it('has the colours of its id when it names none', () => {
+    expect(gradientOf(coverOf({}), look, 'one')).toBe(coverFor('one'))
   })
 })

@@ -531,6 +531,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0085_short_build.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 86,
+        name: "idea_picture",
+        sql: include_str!("../../migrations/0086_idea_picture.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what
@@ -1398,6 +1404,60 @@ mod tests {
             )
             .unwrap();
         assert_eq!(left, 0);
+    }
+
+    /// 0086: a cover still built from an idea of its own board is that idea's
+    /// picture; one that came before the idea, or whose words are its own, is
+    /// nobody's.
+    #[test]
+    fn a_cover_still_built_from_its_idea_is_the_ideas_picture() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "foreign_keys", false).unwrap();
+        for migration in MIGRATIONS.iter().filter(|m| m.version <= 85) {
+            conn.execute_batch(migration.sql).unwrap();
+        }
+        conn.pragma_update(None, "user_version", 85).unwrap();
+        let concept = r#"{"idea":"dawn","scene":"a pier at dawn"}"#;
+        for (work, cover, drawn) in [
+            ("same", concept, "2026-10-02"),
+            ("older", concept, "2026-09-30"),
+            (
+                "own",
+                r#"{"idea":"dawn","scene":"a pier at noon"}"#,
+                "2026-10-02",
+            ),
+        ] {
+            conn.execute(
+                "INSERT INTO work (id, profile_id, kind, title, status, cover, created_at, updated_at)
+                 VALUES (?1, 'p', 'audio', ?1, 'draft', ?2, 'then', 'then')",
+                [work, cover],
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO cover_idea (id, profile_id, work_id, source, angle, headline, concept,
+                                         created_at, updated_at)
+                 VALUES ('i-' || ?1, 'p', ?1, 'ai', '', '', ?2, '2026-10-01', '2026-10-01')",
+                [work, concept],
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO asset (id, profile_id, work_id, kind, path, created_at)
+                 VALUES ('a-' || ?1, 'p', ?1, 'cover', ?1, ?2)",
+                [work, drawn],
+            )
+            .unwrap();
+        }
+
+        apply(&mut conn).unwrap();
+
+        let pairs: Vec<(String, String)> = conn
+            .prepare("SELECT asset_id, idea_id FROM idea_picture")
+            .unwrap()
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert_eq!(pairs, [("a-same".into(), "i-same".into())]);
     }
 
     /// 0084: a light, a look or a lens chosen as the picture's style goes to

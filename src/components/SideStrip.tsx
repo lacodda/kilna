@@ -18,6 +18,8 @@ interface Props {
   rowClassName?: string
   /** On each chevron, where the row's middle is not the strip's. */
   edgeClassName?: string
+  /** The token of what the strip lies on, which its ends fade into. */
+  ground?: 'raise' | 'bg'
   children: ReactNode
 }
 
@@ -38,6 +40,7 @@ export function SideStrip({
   className,
   rowClassName,
   edgeClassName,
+  ground = 'raise',
   children,
 }: Props) {
   const own = useRef<HTMLElement>(null)
@@ -80,10 +83,22 @@ export function SideStrip({
       </nav>
 
       {edges.start && (
-        <Edge side="start" label={backLabel} className={edgeClassName} onPage={() => page(-1)} />
+        <Edge
+          side="start"
+          label={backLabel}
+          ground={ground}
+          className={edgeClassName}
+          onPage={() => page(-1)}
+        />
       )}
       {edges.end && (
-        <Edge side="end" label={moreLabel} className={edgeClassName} onPage={() => page(1)} />
+        <Edge
+          side="end"
+          label={moreLabel}
+          ground={ground}
+          className={edgeClassName}
+          onPage={() => page(1)}
+        />
       )}
     </div>
   )
@@ -104,11 +119,13 @@ export const FADE = 48
 function Edge({
   side,
   label,
+  ground,
   className,
   onPage,
 }: {
   side: 'start' | 'end'
   label: string
+  ground: string
   className?: string
   onPage: () => void
 }) {
@@ -119,11 +136,11 @@ function Edge({
         'pointer-events-none absolute inset-y-0 flex w-12 items-center',
         side === 'start' ? 'left-0 justify-start' : 'right-0 justify-end',
       )}
-      // The header's own ground, solid under the chevron and thinning over
+      // The ground around it, solid under the chevron and thinning over
       // what it cuts. Written out rather than as gradient utilities, whose
       // `bg-linear-*` the token check reads as a colour the theme lacks.
       style={{
-        background: `linear-gradient(to ${side === 'start' ? 'right' : 'left'}, var(--raise) 45%, transparent)`,
+        background: `linear-gradient(to ${side === 'start' ? 'right' : 'left'}, var(--${ground}) 45%, transparent)`,
       }}
     >
       <Button

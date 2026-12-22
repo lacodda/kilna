@@ -1,12 +1,15 @@
 import type {
+  Cover,
   CoverBoard,
   IdeaCard,
+  IdeaLook,
   IdeaRequest,
   ProfileConfig,
   PromptTemplate,
   SiblingCover,
 } from '@/lib/api/types'
 import { isButton } from '@/lib/actions'
+import { coverFor } from '@/lib/cover'
 
 /**
  * The board of ideas for a publication's cover (v0.89, ADR 0050), as the
@@ -85,7 +88,23 @@ export function counts(cards: readonly BoardCard[]): Record<BoardFilter, number>
   return out
 }
 
-/** The ideas on the shortlist, oldest first - the constructor's chips. */
+/**
+ * An idea's own colours as a `background`, for a square with no picture yet:
+ * its ground falling into its accent, or a gradient accent's own stops. An
+ * idea that names no colour has the one its id gives it, as a work without a
+ * cover does.
+ */
+export function gradientOf(concept: Cover, look: IdeaLook, key: string): string {
+  const ground = look.background?.colour ?? look.style?.colour ?? null
+  const accent = concept.accent
+  const stops = accent === null ? [] : accent.stops.length > 1 ? accent.stops : [accent.color]
+  const colours = [...(ground === null ? [] : [ground]), ...stops]
+  if (colours.length === 0) return coverFor(key)
+  const [first = ''] = colours
+  return `linear-gradient(135deg, ${(colours.length === 1 ? [first, first] : colours).join(', ')})`
+}
+
+/** The ideas on the shortlist, oldest first - the constructor's squares. */
 export function shortlist(board: CoverBoard): IdeaCard[] {
   return board.ideas.filter((card) => card.idea.verdict === 'star')
 }

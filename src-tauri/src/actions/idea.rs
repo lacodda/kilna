@@ -173,6 +173,63 @@ mod tests {
         .unwrap();
     }
 
+    /// A picture is of the idea in the constructor when it arrives (v1.4), and
+    /// stays its picture when the next idea is taken in.
+    #[test]
+    fn a_picture_stays_with_the_idea_it_was_made_from() {
+        let (conn, profile_id) = fixtures::workspace();
+        let audio = fixtures::work(&conn, &profile_id, "audio", "Harbour lights — audio");
+        let first = add_own(&conn, &audio.id, "the harbour at dawn").unwrap();
+        let second = add_own(&conn, &audio.id, "a keeper at the lamp").unwrap();
+        let media = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let bring = |name: &str, kind: &str| {
+            let source = outside.path().join(name);
+            std::fs::write(&source, name).unwrap();
+            crate::asset::attach(
+                &conn,
+                &profile_id,
+                media.path(),
+                &source,
+                crate::asset::NewAsset {
+                    work_id: Some(audio.id.clone()),
+                    kind: Some(kind.into()),
+                    ..crate::asset::NewAsset::default()
+                },
+            )
+            .unwrap()
+            .id
+        };
+        let shown = || -> Vec<Option<String>> {
+            let board = idea::board(&conn, &audio.id).unwrap();
+            [&first.id, &second.id]
+                .map(|id| {
+                    let card = board.ideas.iter().find(|card| card.idea.id == *id);
+                    card.unwrap().picture.as_ref().map(|one| one.id.clone())
+                })
+                .to_vec()
+        };
+
+        bring("before.png", crate::asset::CANDIDATE);
+        assert_eq!(shown(), [None, None], "a cover of no idea claims nothing");
+
+        take(&conn, &first.id).unwrap();
+        let cover = bring("dawn.png", crate::asset::COVER);
+        bring("dawn-2.png", crate::asset::CANDIDATE);
+        assert_eq!(
+            shown(),
+            [Some(cover.clone()), None],
+            "the cover before a newer candidate"
+        );
+
+        take(&conn, &second.id).unwrap();
+        assert_eq!(shown(), [Some(cover.clone()), None]);
+        let lamp = bring("lamp.png", crate::asset::COVER);
+        let [dawn, now] = <[_; 2]>::try_from(shown()).unwrap();
+        assert!(dawn.is_some());
+        assert_eq!(now, Some(lamp));
+    }
+
     /// A star, a "not that", and back - each one operation, each undone to
     /// the verdict before it; and saying the same verdict twice is nothing.
     #[test]
@@ -332,6 +389,10 @@ mod tests {
             "a copied cover leaves the neighbours"
         );
         assert_eq!(board.ideas.len(), 1);
+        assert!(
+            board.ideas[0].picture.is_none(),
+            "the clip has no cover yet"
+        );
         assert_eq!(
             board.ideas[0].from_title.as_deref(),
             Some(clip.title.as_str())

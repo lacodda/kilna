@@ -22,6 +22,7 @@ import { CoverResult } from '@/features/work/tabs/cover/CoverResult'
 import { isCoverPicture } from '@/lib/coverPictures'
 import { CoverStage } from '@/features/work/tabs/cover/CoverStage'
 import { IdeaBoard } from '@/features/work/tabs/cover/IdeaBoard'
+import { Shortlist } from '@/features/work/tabs/cover/Shortlist'
 import { Stage } from '@/components/Stage'
 import { RedrawBadge } from '@/features/work/tabs/cover/RedrawBadge'
 import { coverHoldsAnything, useCoverEdit } from '@/features/work/tabs/cover/useCoverEdit'
@@ -82,20 +83,29 @@ export function CoverTab({ work }: Props) {
       title={staged ? t('cover.unstage') : t('cover.stage')}
       aria-label={staged ? t('cover.unstage') : t('cover.stage')}
       onClick={() => setStaged(!staged)}
-      className="ml-auto"
+      className="shrink-0"
     >
       {staged ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
     </Button>
+  )
+
+  // The shortlist at the button's left (v1.4), under the card and on the
+  // whole window alike: as wide as the row has left, and no wider.
+  const tools = (
+    <div className="ml-auto flex min-w-40 flex-1 items-center justify-end gap-1.5">
+      {board.data !== undefined && (
+        <Shortlist workId={work.id} board={board.data} cover={work.cover} />
+      )}
+      {stageButton}
+    </div>
   )
 
   const constructorPane = (
     <div className="flex min-h-0 min-w-0 flex-1 gap-2.5">
       <div className="flex min-h-0 w-98 shrink-0 flex-col">
         <ConceptColumn
-          workId={work.id}
           cover={work.cover}
           view={cover.data}
-          board={board.data}
           change={edit.change}
           onAllIdeas={() => {
             setStaged(false)
@@ -179,7 +189,7 @@ export function CoverTab({ work }: Props) {
             {view === 'ideas' ? t('ideas.noMaster') : t('ideas.savedAsMade')}
           </span>
           <RedrawBadge work={work} />
-          {view === 'constructor' && !staged && stageButton}
+          {view === 'constructor' && !staged && tools}
         </div>
 
         {view === 'ideas' ? (
@@ -193,7 +203,7 @@ export function CoverTab({ work }: Props) {
               <b className="min-w-0 truncate text-sm font-semibold">{work.title}</b>
               <RedrawBadge work={work} />
               <span className="text-2xs text-faint">{t('ideas.savedAsMade')}</span>
-              {stageButton}
+              {tools}
             </div>
             {constructorPane}
           </Stage>

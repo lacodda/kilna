@@ -411,6 +411,13 @@ fn arrive(
     if kind == COVER && new.work_id.is_some() {
         choose_cover(conn, minted.id(), minted.at())?;
     }
+    // Whose idea it is a picture of is known now and never again: the next
+    // idea taken into the constructor changes the cover (v1.4).
+    if let Some(work_id) = new.work_id.as_deref()
+        && (kind == COVER || kind == CANDIDATE)
+    {
+        crate::cover::idea::pictured(conn, work_id, minted.id())?;
+    }
 
     get(conn, minted.id())?.ok_or_else(|| Error::not_found("asset", minted.id()))
 }

@@ -356,6 +356,7 @@ describe('every component', () => {
       'src/features/work/tabs/cover/CoverStage.tsx': 'the mark laid over the scheme',
       'src/features/work/tabs/cover/IdeaCard.tsx': 'an idea: its card is pressed',
       'src/features/work/tabs/cover/MarkPick.tsx': 'a variant of the mark: pressed, it is picked',
+      'src/features/work/tabs/cover/Shortlist.tsx': 'an idea: pressed, the cover is built from it',
       'src/features/work/tabs/files/FileEntries.tsx': 'the picture its cloud keeps of a file',
     }
     // A file is drawn by its own URL or by its small copy's (v0.259): the
