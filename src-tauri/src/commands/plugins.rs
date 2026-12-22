@@ -353,6 +353,9 @@ pub fn run_plugin(
 ) -> Result<PluginReply> {
     let ready = ready(&state, &executable, &command)?;
     let subject = actions::plugin::subject(&state.conn(), target, &id)?;
+    // The variant the builder is handed, not the one worn when it is done: a
+    // build takes a minute, and the short may be given another meanwhile.
+    let wears = subject["short"]["variant"].as_str().map(str::to_owned);
     let outcome = followed(
         &app,
         &run,
@@ -430,6 +433,9 @@ pub fn run_plugin(
     } else {
         None
     };
+    if let (Some(file), Some(variant)) = (&finished, &wears) {
+        crate::short::keep_build(&state.conn(), &id, std::path::Path::new(file), variant)?;
+    }
     if target == Target::Cuts {
         actions::plugin::keep_heard(&state.conn(), &id, &ready.heard_by, &outcome.suggestions)?;
     }

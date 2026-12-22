@@ -18,6 +18,10 @@ title: string,
  */
 look: ShortStyle, 
 /**
+ * The style whole, for drawing the short in a variant it does not wear.
+ */
+style: ShortStyle, 
+/**
  * The variants of the style, in order.
  */
 variants: Array<VariantName>, 
@@ -25,6 +29,15 @@ variants: Array<VariantName>,
  * The one this short wears; none when the style has none.
  */
 variant: WornVariant | null, 
+/**
+ * The one the round gives its day, whichever it wears.
+ */
+round: VariantName | null, 
+/**
+ * The day its first release goes out, `YYYY-MM-DD`; none while no day
+ * is set, and then the round reads the day it was made.
+ */
+goes_out: string | null, 
 /**
  * The cover, whole, when one is chosen.
  */
@@ -36,4 +49,9 @@ seconds: number, missing: Array<Missing>, words: WordsState,
 /**
  * The newest build, whole, when there is one.
  */
-file: string | null, };
+file: string | null, 
+/**
+ * The variant that build was made in. None when nothing is known of it:
+ * it was made outside kilna, or before v0.267.
+ */
+built_in: VariantName | null, };

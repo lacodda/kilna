@@ -48,8 +48,9 @@ A short wears one variant:
 - **By the calendar**, unless told otherwise: the variants go round by the day
   the short goes out, one after another, so the shorts of neighbouring days
   differ. A short with no day yet takes the day it was made.
-- **By hand**, on its Build tab: pick a variant there and the short keeps it,
-  whatever day it moves to. **By the calendar** gives it back to the round.
+- **By hand**, on its [Build tab](/kilna/guides/cutting-a-short/#the-build-tab):
+  pick a variant's card there and the short keeps it, whatever day it moves
+  to. The card **By the calendar** gives it back to the round.
 
 Take a variant out of the style and the shorts that wore it by hand go back
 to the round.
@@ -111,7 +112,7 @@ With no alignment the short is built without words, and the tab says so.
 
 An [agent outside the window](/kilna/reference/mcp/) reads a short with
 `work` - its stretches, the variant it wears and who chose it, where its build
-stands - and the style with `workspace`. It proposes a style or a variant
+stands and the variant that was made in - and the style with `workspace`. It proposes a style or a variant
 with `propose_short`; what it proposes waits in the chat, drawn as a frame,
 until you take it. The profile's **Shape the short** skill is the method it
 works by. The build is yours to start.

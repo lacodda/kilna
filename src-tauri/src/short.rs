@@ -14,6 +14,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use serde_json::{Value, json};
 
+use crate::donor_map::Stamp;
 use crate::error::{Error, Result};
 use crate::karaoke;
 use crate::profile::config::{ProfileConfig, ShortStyle, ShortVariant};
@@ -88,10 +89,17 @@ pub struct ShortView {
     pub title: String,
     /// The style as this short wears it.
     pub look: ShortStyle,
+    /// The style whole, for drawing the short in a variant it does not wear.
+    pub style: ShortStyle,
     /// The variants of the style, in order.
     pub variants: Vec<VariantName>,
     /// The one this short wears; none when the style has none.
     pub variant: Option<WornVariant>,
+    /// The one the round gives its day, whichever it wears.
+    pub round: Option<VariantName>,
+    /// The day its first release goes out, `YYYY-MM-DD`; none while no day
+    /// is set, and then the round reads the day it was made.
+    pub goes_out: Option<String>,
     /// The cover, whole, when one is chosen.
     pub cover: Option<String>,
     /// How long the stretches run together, in seconds.
@@ -100,21 +108,29 @@ pub struct ShortView {
     pub words: WordsState,
     /// The newest build, whole, when there is one.
     pub file: Option<String>,
+    /// The variant that build was made in. None when nothing is known of it:
+    /// it was made outside kilna, or before v0.267.
+    pub built_in: Option<VariantName>,
+}
+
+/// The day the first release of `work_id` goes out or went out.
+fn goes_out(conn: &Connection, work_id: &str) -> Result<Option<String>> {
+    Ok(conn
+        .query_row(
+            "SELECT substr(coalesce(scheduled_at, released_at), 1, 10) FROM release
+              WHERE work_id = ?1 AND coalesce(scheduled_at, released_at) IS NOT NULL
+              ORDER BY coalesce(scheduled_at, released_at), rowid LIMIT 1",
+            params![work_id],
+            |row| row.get(0),
+        )
+        .optional()?)
 }
 
 /// The day a short goes out, as days since the epoch: its first release's
 /// day, or else the day it was made.
 fn day_of(conn: &Connection, work: &Work) -> Result<i64> {
-    let day: Option<String> = conn
-        .query_row(
-            "SELECT substr(coalesce(scheduled_at, released_at), 1, 10) FROM release
-              WHERE work_id = ?1 AND coalesce(scheduled_at, released_at) IS NOT NULL
-              ORDER BY coalesce(scheduled_at, released_at), rowid LIMIT 1",
-            params![work.id],
-            |row| row.get(0),
-        )
-        .optional()?;
-    let day = day.unwrap_or_else(|| work.created_at.chars().take(10).collect());
+    let day =
+        goes_out(conn, &work.id)?.unwrap_or_else(|| work.created_at.chars().take(10).collect());
     let days: Option<f64> =
         conn.query_row("SELECT julianday(?1) - 2440587.5", params![day], |row| {
             row.get(0)
@@ -138,6 +154,63 @@ pub fn variant_of<'a>(
         return Ok(Some((kept, true)));
     }
     Ok(style.round(day_of(conn, work)?).map(|found| (found, false)))
+}
+
+/// Keep which variant the build at `file` was made in.
+pub fn keep_build(conn: &Connection, work_id: &str, file: &Path, variant: &str) -> Result<()> {
+    let Some(stamp) = Stamp::of(file) else {
+        return Ok(());
+    };
+    conn.execute(
+        "INSERT INTO short_build (work_id, file_size, file_modified, variant, built_at)
+         VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT (work_id, file_size, file_modified) DO UPDATE SET
+             variant = excluded.variant, built_at = excluded.built_at",
+        params![
+            work_id,
+            stamp.size,
+            stamp.modified,
+            variant,
+            crate::time::now()
+        ],
+    )?;
+    Ok(())
+}
+
+/// The variant the build at `file` was made in, by its name in `style` - or
+/// by its key, once the style has dropped it.
+fn built_in(
+    conn: &Connection,
+    style: &ShortStyle,
+    work_id: &str,
+    file: &Path,
+) -> Result<Option<VariantName>> {
+    let Some(stamp) = Stamp::of(file) else {
+        return Ok(None);
+    };
+    let key: Option<String> = conn
+        .query_row(
+            "SELECT variant FROM short_build
+              WHERE work_id = ?1 AND file_size = ?2 AND file_modified = ?3",
+            params![work_id, stamp.size, stamp.modified],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(key.map(|key| match style.variant(&key) {
+        Some(variant) => named(variant),
+        None => VariantName {
+            label: key.clone(),
+            key,
+        },
+    }))
+}
+
+/// A variant as a picker lists it.
+fn named(variant: &ShortVariant) -> VariantName {
+    VariantName {
+        key: variant.key.clone(),
+        label: variant.name().to_owned(),
+    }
 }
 
 /// The title the header letters: that of what the short is all made from.
@@ -298,27 +371,28 @@ pub fn view(conn: &Connection, work_id: &str) -> Result<ShortView> {
         },
         Err(state) => state,
     };
+    let file = crate::folder::locate(conn, &config, &work)?.file.path;
     Ok(ShortView {
         title: title_of(conn, &config, &work, &look)?,
-        variants: style
-            .variants
-            .iter()
-            .map(|variant| VariantName {
-                key: variant.key.clone(),
-                label: variant.name().to_owned(),
-            })
-            .collect(),
+        variants: style.variants.iter().map(named).collect(),
         variant: chosen.map(|(variant, by_hand)| WornVariant {
             key: variant.key.clone(),
             label: variant.name().to_owned(),
             by_hand,
         }),
+        round: style.round(day_of(conn, &work)?).map(named),
+        goes_out: goes_out(conn, work_id)?,
         missing: missing(conn, &config, &work, &look, cover.as_deref())?,
         cover,
         seconds,
         words,
-        file: crate::folder::locate(conn, &config, &work)?.file.path,
+        built_in: match &file {
+            Some(file) => built_in(conn, &style, work_id, Path::new(file))?,
+            None => None,
+        },
+        file,
         look,
+        style,
     })
 }
 
@@ -437,6 +511,7 @@ pub fn sheet(conn: &Connection, work_id: &str) -> Result<Option<Value>> {
         "cover": view.cover.is_some(),
         "build": {
             "file": view.file,
+            "variant": view.built_in,
             "missing": view.missing,
             "words": view.words,
         },
@@ -799,6 +874,89 @@ mod tests {
             "a variant the style dropped is not worn"
         );
         assert!(!after.by_hand);
+    }
+
+    /// A build is known for the variant it was made in: after the short wears
+    /// another, after its file is renamed, and when an earlier build is the
+    /// newest again. A file written anew is a build nothing is known of.
+    #[test]
+    fn a_build_is_known_for_the_variant_it_was_made_in() {
+        let (conn, _profile_id, root, _, _clip, short) = a_family();
+        let folder = root.path().join("shorts").join(&short.id);
+        std::fs::create_dir_all(&folder).unwrap();
+        let first = folder.join("v1.mp4");
+        std::fs::write(&first, b"the first").unwrap();
+        let built = || view(&conn, &short.id).unwrap().built_in;
+        assert_eq!(built(), None, "a file nobody said anything about");
+
+        keep_build(&conn, &short.id, &first, "day").unwrap();
+        assert_eq!(built().unwrap().label, "Day");
+        crate::actions::work::update(
+            &conn,
+            &short.id,
+            crate::work::WorkPatch {
+                meta: json!({ VARIANT_KEY: "night" }).as_object().cloned(),
+                ..crate::work::WorkPatch::default()
+            },
+        )
+        .unwrap();
+        let parted = view(&conn, &short.id).unwrap();
+        assert_eq!(parted.variant.unwrap().key, "night");
+        assert_eq!(parted.built_in.unwrap().key, "day");
+
+        let renamed = folder.join("tide.mp4");
+        std::fs::rename(&first, &renamed).unwrap();
+        assert_eq!(built().unwrap().key, "day", "a renamed file is the same");
+
+        std::fs::write(&renamed, b"rendered by something else").unwrap();
+        assert_eq!(built(), None);
+
+        keep_build(&conn, &short.id, &renamed, "dropped").unwrap();
+        assert_eq!(
+            built().unwrap().label,
+            "dropped",
+            "a variant the style has not is said by its key"
+        );
+    }
+
+    /// The card of the round says what the day gives and which day it is,
+    /// whatever the short wears.
+    #[test]
+    fn the_round_is_said_whatever_the_short_wears() {
+        let (conn, _profile_id, _root, _, _clip, short) = a_family();
+        let bare = view(&conn, &short.id).unwrap();
+        assert_eq!(bare.goes_out, None);
+        let round = bare.round.unwrap();
+        assert_eq!(round.key, bare.variant.unwrap().key);
+
+        let other = if round.key == "day" { "night" } else { "day" };
+        crate::actions::work::update(
+            &conn,
+            &short.id,
+            crate::work::WorkPatch {
+                meta: json!({ VARIANT_KEY: other }).as_object().cloned(),
+                ..crate::work::WorkPatch::default()
+            },
+        )
+        .unwrap();
+        let release = crate::release::of_work(&conn, &short.id).unwrap().unwrap();
+        let day = |day: &str| {
+            crate::actions::release::update(
+                &conn,
+                &release.id,
+                crate::release::ReleasePatch {
+                    scheduled_at: Some(Some(day.into())),
+                    ..crate::release::ReleasePatch::default()
+                },
+            )
+            .unwrap();
+            view(&conn, &short.id).unwrap()
+        };
+        let one = day("2026-11-26");
+        let next = day("2026-11-27");
+        assert_eq!(one.goes_out.as_deref(), Some("2026-11-26"));
+        assert_ne!(one.round, next.round);
+        assert_eq!(next.variant.unwrap().key, other);
     }
 
     /// The words are the song's text, timed by the file laid beside the song;

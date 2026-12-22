@@ -207,7 +207,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(
-            tables, 55,
+            tables, 56,
             "nine core tables, three for the assistant, the trash, two for the focus board, \
              three for the day two workspaces meet (device, tombstone, field_clock), the operations log, \
              the link between works, the scene, what a scene is about, the frames drawn for it, \
@@ -228,6 +228,7 @@ mod tests {
              what was read of the channel's playlists (0080), \
              the pictures kept as they are and the originals held for the ones written as WebP (0082), \
              the cloud's queue held still on this machine (0083), \
+             the variant each build of a short was made in (0085), \
              and what each plugin has been set to - the assistant's settings are the \
              application's since spaces (0050)"
         );

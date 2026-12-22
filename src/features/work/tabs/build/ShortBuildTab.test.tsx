@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { emit } from '@tauri-apps/api/event'
 import type { Plugin, ShortView, WorkPatch } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
@@ -12,7 +12,10 @@ import en from '@/i18n/locales/en.json'
 // are laid before the builder runs.
 vi.mock('@/lib/shorts/layers', () => ({
   draw: () => Promise.resolve({}),
-  paint: () => undefined,
+  // Which look a frame was painted in, for a test to read off the canvas.
+  paint: (canvas: HTMLCanvasElement, look: { accent: string }) => {
+    canvas.dataset.accent = look.accent
+  },
   pictureOf: () => Promise.reject(new Error('no pictures here')),
   layersOf: () =>
     Promise.resolve({
@@ -86,12 +89,12 @@ beforeEach(() => {
   })
 })
 
-/** Choose an answer the way a pointer does: the press starts on the item,
- *  which is what the picker asks of a mouse before it takes the click. */
-function choose(option: HTMLElement) {
-  fireEvent.pointerDown(option, { pointerType: 'mouse' })
-  fireEvent.click(option)
-}
+const card = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) })
+const frame = () =>
+  screen.getByRole('img', { name: en.shorts.frame.replace('{{title}}', 'PAPER LANTERNS') })
+const accentOf = (key: string) => view.style.variants.find((variant) => variant.key === key)!.accent
+const said = (name: string) => en.shorts.inVariant.replace('{{name}}', name)
+const column = (name: string) => within(screen.getByRole('region', { name }))
 
 const open = async () => {
   const app = renderApp(`/works/${IDS.short}/build`)
@@ -106,12 +109,13 @@ describe("a short's Build tab", () => {
 
     expect(screen.getByText(en.shorts.missing.cover)).toBeVisible()
     expect(screen.getByText(en.shorts.words.noTimings)).toBeVisible()
-    expect(
-      screen.getByText(en.shorts.wornByCalendar.replace('{{name}}', 'Day'), { exact: false }),
-    ).toBeVisible()
-    expect(
-      screen.getByRole('img', { name: en.shorts.frame.replace('{{title}}', 'PAPER LANTERNS') }),
-    ).toBeVisible()
+    expect(card(en.shorts.byCalendar)).toHaveAttribute('aria-pressed', 'true')
+    expect(card(en.shorts.byCalendar)).toHaveTextContent(
+      en.shorts.roundUndated.replace('{{name}}', 'Day'),
+    )
+    expect(column(en.shorts.sample).getByText(said('Day'))).toBeVisible()
+    await waitFor(() => expect(frame().dataset.accent).toBe(accentOf('day')))
+    expect(column(en.shorts.built).getByText(en.shorts.notBuilt)).toBeVisible()
     // A cover is not what stops a build: the short is built without its tail.
     expect(screen.getByRole('button', { name: en.shorts.build })).toBeEnabled()
   })
@@ -164,27 +168,110 @@ describe("a short's Build tab", () => {
     ).toBeVisible()
   })
 
-  it('plays the newest build', async () => {
+  it('says the day the calendar gives a variant for', async () => {
+    view = { ...view, goes_out: '2026-12-24' }
+    await open()
+    expect(card(en.shorts.byCalendar)).toHaveTextContent('Dec 24')
+  })
+
+  it('draws the sample in the variant picked, keeps it picked, and gives it back', async () => {
+    // The view answers what the backend would after the write.
+    backend.answer('short_view', () => {
+      const kept = workspace.works.find((one) => one.id === IDS.short)!.meta.short_variant
+      return kept === 'night'
+        ? { ...view, variant: { key: 'night', label: 'Night', by_hand: true } }
+        : view
+    })
+    const { client } = await open()
+    const asked = backend.argsOf('short_view').length
+
+    fireEvent.click(card('Night'))
+    await waitFor(() => expect(frame().dataset.accent).toBe(accentOf('night')))
+    expect(written[0]?.meta).toEqual({ short_variant: 'night' })
+    // What the short lacks in the new look is read anew.
+    await waitFor(() => expect(backend.argsOf('short_view').length).toBeGreaterThan(asked))
+    await settled(client)
+    expect(card('Night')).toHaveAttribute('aria-pressed', 'true')
+    expect(card(en.shorts.byCalendar)).toHaveAttribute('aria-pressed', 'false')
+    expect(column(en.shorts.sample).getByText(said('Night'))).toBeVisible()
+
+    fireEvent.click(card(en.shorts.byCalendar))
+    await waitFor(() => expect(frame().dataset.accent).toBe(accentOf('day')))
+    expect(written[1]?.meta).toEqual({ short_variant: null })
+    expect(card(en.shorts.byCalendar)).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('says when the build and the choice have parted, and offers to rebuild', async () => {
+    view = {
+      ...view,
+      file: 'C:/media/shorts/s1/video/v2.mp4',
+      built_in: { key: 'day', label: 'Day' },
+    }
+    await open()
+    expect(column(en.shorts.built).getByText(said('Day'))).toBeVisible()
+    expect(screen.getByRole('button', { name: en.shorts.rebuild })).toBeEnabled()
+    expect(screen.queryByText(/built in “Day”/)).toBeNull()
+
+    fireEvent.click(card('Night'))
+    expect(
+      await screen.findByText(
+        en.shorts.parted.replace('{{built}}', 'Day').replace('{{wears}}', 'Night'),
+      ),
+    ).toBeVisible()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: en.shorts.rebuildIn.replace('{{name}}', 'Night') }),
+      ).toBeEnabled(),
+    )
+  })
+
+  it('claims nothing of a build it does not know the variant of', async () => {
+    view = { ...view, file: 'C:/media/shorts/s1/video/v2.mp4' }
+    await open()
+    fireEvent.click(card('Night'))
+    await waitFor(() => expect(written).toHaveLength(1))
+    expect(await screen.findByRole('button', { name: en.shorts.rebuild })).toBeVisible()
+    expect(column(en.shorts.built).queryByText(said('Day'))).toBeNull()
+  })
+
+  it('plays the newest build from its start on a press, and pauses on another', async () => {
+    let paused = true
+    vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(() => paused)
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      paused = false
+      fireEvent.play(this)
+      return Promise.resolve()
+    })
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      paused = true
+      fireEvent.pause(this)
+    })
+    vi.spyOn(HTMLMediaElement.prototype, 'duration', 'get').mockReturnValue(42)
     view = { ...view, file: 'C:/media/shorts/s1/video/v2.mp4' }
     await open()
 
-    expect(
-      screen.getByLabelText(en.shorts.builtFile.replace('{{name}}', 'v2.mp4')),
-    ).toBeInTheDocument()
-  })
+    const video = screen.getByLabelText<HTMLVideoElement>(
+      en.shorts.builtFile.replace('{{name}}', 'v2.mp4'),
+    )
+    fireEvent.loadedMetadata(video)
+    expect(video.currentTime).toBe(1)
+    expect(screen.getByText('0:42')).toBeVisible()
 
-  it('keeps a variant given by hand in the short’s fields, and gives it back to the calendar', async () => {
-    await open()
+    fireEvent.click(screen.getByRole('button', { name: 'Play v2.mp4' }))
+    expect(video.currentTime).toBe(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Pause v2.mp4' }))
+    expect(paused).toBe(true)
 
-    fireEvent.click(screen.getByRole('combobox', { name: en.shorts.variant }))
-    choose(await screen.findByRole('option', { name: 'Night' }))
-    await waitFor(() => expect(written).toHaveLength(1))
-    expect(written[0]?.meta).toEqual({ short_variant: 'night' })
-
-    view = { ...view, variant: { key: 'night', label: 'Night', by_hand: true } }
-    fireEvent.click(screen.getByRole('combobox', { name: en.shorts.variant }))
-    choose(await screen.findByRole('option', { name: en.shorts.byCalendar }))
-    await waitFor(() => expect(written).toHaveLength(2))
-    expect(written[1]?.meta).toEqual({ short_variant: null })
+    // Taken up where it was left, not from the start.
+    video.currentTime = 7
+    fireEvent.timeUpdate(video)
+    fireEvent.click(screen.getByRole('button', { name: 'Play v2.mp4' }))
+    expect(video.currentTime).toBe(7)
+    expect(screen.getByText('0:07 / 0:42')).toBeVisible()
+    vi.restoreAllMocks()
   })
 })

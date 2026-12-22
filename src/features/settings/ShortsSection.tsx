@@ -12,7 +12,7 @@ import type {
 } from '@/lib/api/types'
 import { queries } from '@/lib/query/queries'
 import { artSrc } from '@/lib/shorts/ink'
-import { freeKey, worn } from '@/lib/shorts/style'
+import { freeKey, nameOfVariant, worn } from '@/lib/shorts/style'
 import { say } from '@/lib/toast'
 import { Select } from '@/components/AppSelect'
 import { ColourField } from '@/components/ColourField'
@@ -451,7 +451,7 @@ export function ShortsSection() {
         <p className="text-2xs text-faint">
           {variant === undefined
             ? t('shorts.shownStyle')
-            : t('shorts.shownVariant', { name: variant.label?.trim() || variant.key })}
+            : t('shorts.shownVariant', { name: nameOfVariant(variant) })}
         </p>
       </aside>
     </div>

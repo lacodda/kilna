@@ -525,6 +525,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0084_style_is_an_image_style.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 85,
+        name: "short_build",
+        sql: include_str!("../../migrations/0085_short_build.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

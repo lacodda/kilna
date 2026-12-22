@@ -31,6 +31,11 @@ export function worn(style: ShortStyle, variant: ShortVariant | undefined): Shor
   return look
 }
 
+/** What a variant is called: its name, or its key while it has none. */
+export function nameOfVariant(variant: ShortVariant): string {
+  return variant.label?.trim() || variant.key
+}
+
 /** A key no variant of the style has yet: `variant-2`, `variant-3`. */
 export function freeKey(style: ShortStyle): string {
   const taken = new Set(style.variants.map((variant) => variant.key))

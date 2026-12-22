@@ -1740,11 +1740,21 @@ export function shortView(): ShortView {
   return {
     title: 'PAPER LANTERNS',
     look: shortStyle(),
+    style: {
+      ...shortStyle(),
+      variants: [
+        { key: 'day', label: 'Day', accent: '#FFD23F' },
+        { key: 'night', label: 'Night', accent: '#3FD0C4' },
+      ],
+    },
     variants: [
       { key: 'day', label: 'Day' },
       { key: 'night', label: 'Night' },
     ],
     variant: { key: 'day', label: 'Day', by_hand: false },
+    round: { key: 'day', label: 'Day' },
+    goes_out: null,
+    built_in: null,
     cover: null,
     seconds: 12,
     missing: [{ what: 'cover' }],

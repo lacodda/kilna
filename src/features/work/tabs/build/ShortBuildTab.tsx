@@ -1,26 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Clapperboard, Square } from 'lucide-react'
+import { cn } from 'dowel-ui'
+import { Clapperboard, Film, Square } from 'lucide-react'
 import type { Missing, PluginReply, ShortView, Work } from '@/lib/api/types'
-import { fileSrc } from '@/lib/api/assets'
 import { cancelPlugin, onPluginProgress, runPlugin } from '@/lib/api/plugins'
 import { nameOf } from '@/lib/media'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { nameOfVariant, worn } from '@/lib/shorts/style'
 import { formatSeconds } from '@/lib/timecode'
 import { say } from '@/lib/toast'
-import { Select } from '@/components/AppSelect'
 import { Button } from '@/components/ui/button'
 import { Frame } from '@/components/ui/frame'
 import { Progress } from '@/components/ui/progress'
 import { Loaded } from '@/components/Loaded'
+import { Scroll } from '@/components/Scroll'
 import { ShortFrame } from '@/features/shorts/ShortFrame'
 import { useShortLayers } from '@/features/shorts/useShortLayers'
+import { BuiltShort } from '@/features/work/tabs/build/BuiltShort'
 import { useBuilder } from '@/features/work/tabs/build/useBuild'
+import { VariantCards } from '@/features/work/tabs/build/VariantCards'
 import { useWorkEdit } from '@/features/work/tabs/overview/useWorkEdit'
 import { PluginOff } from '@/components/PluginOff'
 
@@ -28,18 +31,28 @@ import { PluginOff } from '@/components/PluginOff'
  *  it one (`short::VARIANT_KEY`). */
 const VARIANT_KEY = 'short_variant'
 
+/** A frame's width: 300 px, or what lets it stand whole in the height the
+ *  tab has, its heading and the line under it counted, and beside the other
+ *  columns in its width - down to one it can still be made out at, past which
+ *  the columns wrap and the tab scrolls. */
+const FRAME_WIDTH = 'w-[clamp(10rem,min(calc((100cqh-6rem)*9/16),calc((100cqw-33rem)/2)),18.75rem)]'
+
 /**
- * The Build tab of a short (v0.168): the frame it will wear, drawn live; the
- * variant of the space's style it wears - the round's by the day it goes
- * out, or one given by hand; what it still lacks; and the build itself, by
- * kilna-plugin-cut, with its progress, a way to stop it, and the file it
- * made.
+ * The Build tab of a short (v0.168): the variants of the space's style as
+ * cards, the frame drawn live in the one chosen - the round's by the day it
+ * goes out, or one given by hand - and beside it the short as it was built
+ * (v0.267), each named with the variant it wears; then what it is built
+ * from and lacks, and the build itself, by kilna-plugin-cut, with its
+ * progress and a way to stop it.
  */
 export function ShortBuildTab({ work }: { work: Work }) {
+  const { t } = useTranslation()
   const short = useQuery(queries.short(work.id))
   return (
     <Frame>
-      <Loaded query={short}>{(view) => <Body work={work} view={view} />}</Loaded>
+      <Scroll label={t('shorts.region')} bound contentClassName="p-0.5">
+        <Loaded query={short}>{(view) => <Body work={work} view={view} />}</Loaded>
+      </Scroll>
     </Frame>
   )
 }
@@ -48,7 +61,7 @@ function Body({ work, view }: { work: Work; view: ShortView }) {
   const { t } = useTranslation()
   const builder = useBuilder()
   const stage = useShortLayers(work.id)
-  const { setField } = useWorkEdit(work)
+  const { patch, setField } = useWorkEdit(work)
 
   const [running, setRunning] = useState<{
     run: string
@@ -101,56 +114,69 @@ function Body({ work, view }: { work: Work; view: ShortView }) {
   })
 
   const stops = view.missing.filter((lack) => lack.what !== 'cover')
-  const given = view.variant?.by_hand === true ? view.variant.key : ''
+  // Read off the work, which a pick changes at once, rather than off the
+  // view, which answers after the write: the frame follows the hand.
+  const kept = work.meta[VARIANT_KEY]
+  const byHand = view.style.variants.find((variant) => variant.key === kept)
+  const wears = byHand ?? view.style.variants.find((variant) => variant.key === view.round?.key)
+  const look = worn(view.style, wears)
+  const stale = view.built_in !== null && wears !== undefined && view.built_in.key !== wears.key
 
   return (
-    <div className="flex min-h-0 flex-1 flex-wrap items-start gap-6 overflow-y-auto">
-      <ShortFrame
-        look={view.look}
-        title={view.title}
-        cover={view.cover}
-        className="w-64 shrink-0"
-      />
+    <div className="flex flex-wrap items-start gap-6">
+      <Column label={t('shorts.variant')} className="w-60 shrink-0">
+        {view.style.variants.length === 0 ? (
+          <p className="text-xs text-dim">{t('shorts.styleHasNoVariants')}</p>
+        ) : (
+          // A long list scrolls by itself: the sample stays in sight while
+          // the last of its variants is chosen.
+          <Scroll label={t('shorts.variants')} fit className="max-h-[max(16rem,calc(100cqh-4rem))]">
+            <VariantCards
+              view={view}
+              given={byHand?.key ?? null}
+              onPick={(key) => setField(VARIANT_KEY, key)}
+            />
+          </Scroll>
+        )}
+        <NavLink className="text-xs text-accent hover:underline" to="/settings/shorts">
+          {t('shorts.openStyle')}
+        </NavLink>
+      </Column>
 
-      <div className="flex min-w-72 flex-1 flex-col gap-4">
-        <section aria-label={t('shorts.variant')} className="flex flex-col gap-1.5">
-          <b className="text-sm font-semibold">{t('shorts.variant')}</b>
-          {view.variants.length === 0 ? (
-            <p className="text-xs text-dim">
-              {t('shorts.styleHasNoVariants')}{' '}
-              <NavLink className="text-accent hover:underline" to="/settings/shorts">
-                {t('shorts.openStyle')}
-              </NavLink>
-            </p>
-          ) : (
-            <>
-              <Select
-                aria-label={t('shorts.variant')}
-                className="w-64"
-                value={given}
-                placeholder={t('shorts.byCalendar')}
-                options={view.variants.map((variant) => ({
-                  value: variant.key,
-                  label: variant.label,
-                }))}
-                onChange={(key) => setField(VARIANT_KEY, key === '' ? null : key)}
-              />
-              <p className="text-xs text-dim">
-                {view.variant === null
-                  ? null
-                  : view.variant.by_hand
-                    ? t('shorts.wornByHand', { name: view.variant.label })
-                    : t('shorts.wornByCalendar', { name: view.variant.label })}{' '}
-                <NavLink className="text-accent hover:underline" to="/settings/shorts">
-                  {t('shorts.openStyle')}
-                </NavLink>
-              </p>
-            </>
-          )}
-        </section>
+      <Column
+        label={t('shorts.sample')}
+        said={wears && t('shorts.inVariant', { name: nameOfVariant(wears) })}
+        className={cn('shrink-0', FRAME_WIDTH)}
+      >
+        <ShortFrame look={look} title={view.title} cover={view.cover} />
+        <p className="text-xs text-dim">{t('shorts.sampleHint')}</p>
+      </Column>
 
-        <section aria-label={t('shorts.lacks')} className="flex flex-col gap-1.5">
-          <b className="text-sm font-semibold">{t('shorts.madeOf')}</b>
+      <Column
+        label={t('shorts.built')}
+        said={view.built_in && t('shorts.inVariant', { name: view.built_in.label })}
+        warns={stale}
+        className={cn('shrink-0', FRAME_WIDTH)}
+      >
+        {view.file === null ? (
+          <div className="flex aspect-[9/16] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line-2 p-4 text-center text-xs text-dim">
+            <Film aria-hidden className="size-6 text-faint" />
+            {t('shorts.notBuilt')}
+          </div>
+        ) : (
+          <>
+            {/* The file changes under one name's sibling, never under one
+                  name: a new build is a new address, and a new player. */}
+            <BuiltShort key={view.file} file={view.file} />
+            <span className="truncate font-mono text-2xs text-faint" title={nameOf(view.file)}>
+              {nameOf(view.file)}
+            </span>
+          </>
+        )}
+      </Column>
+
+      <div className="flex min-w-52 flex-1 flex-col gap-4">
+        <Column label={t('shorts.madeOf')}>
           <ul className="flex flex-col gap-1 text-xs text-dim">
             <li>{t('shorts.stretches', { seconds: formatSeconds(view.seconds) })}</li>
             <li>{sayWords(t, view)}</li>
@@ -160,7 +186,16 @@ function Body({ work, view }: { work: Work; view: ShortView }) {
               </li>
             ))}
           </ul>
-        </section>
+        </Column>
+
+        {stale && view.built_in !== null && (
+          <p
+            role="status"
+            className="rounded-md border border-warn bg-warn-soft px-3 py-2 text-sm text-warn"
+          >
+            {t('shorts.parted', { built: view.built_in.label, wears: nameOfVariant(wears) })}
+          </p>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
           {running !== null ? (
@@ -189,34 +224,59 @@ function Body({ work, view }: { work: Work; view: ShortView }) {
           ) : (
             <Button
               variant="primary"
-              disabled={build.isPending || builder === undefined || stops.length > 0}
+              // While a pick is being written the build would still be
+              // handed the variant before it.
+              disabled={
+                build.isPending || patch.isPending || builder === undefined || stops.length > 0
+              }
               onClick={() => build.mutate()}
             >
               <Clapperboard aria-hidden />
-              {t('shorts.build')}
+              {stale
+                ? t('shorts.rebuildIn', { name: nameOfVariant(wears) })
+                : view.file === null
+                  ? t('shorts.build')
+                  : t('shorts.rebuild')}
             </Button>
           )}
           {builder === undefined && <PluginOff said={t('shorts.noBuilder')} className="text-xs" />}
         </div>
-
-        {view.file !== null && (
-          <section aria-label={t('shorts.built')} className="flex flex-col gap-1.5">
-            <b className="text-sm font-semibold">{t('shorts.built')}</b>
-            {/* The file changes under one name's sibling, never under one
-                name: a new build is a new address, and the player takes it. */}
-            <video
-              key={view.file}
-              controls
-              preload="metadata"
-              src={fileSrc(view.file)}
-              aria-label={t('shorts.builtFile', { name: nameOf(view.file) })}
-              className="aspect-[9/16] w-64 rounded-lg border border-line bg-soft"
-            />
-            <span className="font-mono text-2xs text-faint">{nameOf(view.file)}</span>
-          </section>
-        )}
       </div>
     </div>
+  )
+}
+
+/** A part of the tab under its heading, with the variant it wears said
+ *  beside the name. */
+function Column({
+  label,
+  said,
+  warns = false,
+  className,
+  children,
+}: {
+  label: string
+  said?: string | null
+  /** What is said is worth noticing: the build and the choice have parted. */
+  warns?: boolean
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <section aria-label={label} className={cn('flex flex-col gap-1.5', className)}>
+      <div className="flex min-w-0 items-baseline gap-2">
+        <b className="shrink-0 text-sm font-semibold">{label}</b>
+        {said != null && (
+          <span
+            className={cn('min-w-0 truncate text-xs', warns ? 'text-warn' : 'text-dim')}
+            title={said}
+          >
+            {said}
+          </span>
+        )}
+      </div>
+      {children}
+    </section>
   )
 }
 

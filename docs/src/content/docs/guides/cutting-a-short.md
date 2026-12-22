@@ -39,9 +39,28 @@ the short's folder, where kilna finds it as the short's
    each kind - Studio ships `{kind}s/{id}`, a folder per work - and
    a rule for the finished file. The Build tab says which of these is missing.
 
+## The Build tab
+
+The tab reads left to right:
+
+- **Variant** - the variants of the space's style as cards, each with the
+  frame drawn in it. **By the calendar** says which one the day falls on;
+  picking another gives the short that one by hand.
+- **Sample** - the frame drawn live in the variant chosen. It changes as you
+  choose.
+- **Built** - the newest build, standing on a frame of itself. Press it to
+  play it, press again to pause; the line under it seeks.
+- **What it is built from** - the stretches, the words, what is missing, and
+  the button that builds.
+
+A build remembers the variant it was made in. Choose another, or move the
+release to a day of another variant, and the tab says the two have parted; the
+button becomes **Rebuild in** that variant. A file made outside kilna, or
+before v0.267, is shown without a variant.
+
 ## Building
 
-On the short's **Build** tab press **Build the short**. The window draws the
+Press **Build the short** - **Build again** once there is a build. The window draws the
 still layers of the frame - the ground and its blots, the stamp, the sign,
 the header - and hands them to the plugin with the look and the words. The
 button becomes a bar - how far the build has got and what it is doing - with
@@ -63,7 +82,7 @@ one pass:
 Every block is the style's to turn off. The file goes into the short's folder
 as the next `v{k}.mp4` under `video`: the build before it stays, and one
 stopped halfway leaves nothing kilna would take for the short's file. When it
-is done the tab plays it, and the cut list on the Cuts tab shows it with how
+is done it stands under **Built**, and the cut list on the Cuts tab shows it with how
 long it runs beside how long the stretches add up to - the cover's second is
 the whole difference when all is well.
 

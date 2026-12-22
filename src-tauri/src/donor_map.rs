@@ -32,8 +32,8 @@ pub struct HeardPart {
 /// written, to the nanosecond the disk keeps.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Stamp {
-    size: i64,
-    modified: String,
+    pub(crate) size: i64,
+    pub(crate) modified: String,
 }
 
 impl Stamp {
