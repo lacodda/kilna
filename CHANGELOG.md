@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.267.0] - 2026-12-22
+
+### Bug Fixes
+- Read a short anew when what it wears may have changed
+
+### Features
+- Set the sample beside the build, pick a variant by its card
+
 ## [0.266.0] - 2026-12-21
 
 ### Bug Fixes
