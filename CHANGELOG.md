@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.9.0] - 2026-12-22
+
+### Bug Fixes
+- Let the window open web links and say when one fails
+
+### Features
+- Describe every layer, ground and accent to one standard
+
 ## [1.8.0] - 2026-12-22
 
 ### Features
