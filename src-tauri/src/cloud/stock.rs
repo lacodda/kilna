@@ -36,6 +36,9 @@ pub struct Stock {
     /// Files this machine thought were there, gone from the cloud and not
     /// on the disk: nowhere now. Their steps below the media folder.
     pub lost: Vec<String>,
+    /// Folders there that held nothing and are not on the disk, taken away
+    /// (v1.25) - by a plugin that offers it.
+    pub tidied: usize,
 }
 
 /// Take what the listing `entries` of the cloud folder `folder` holds, for

@@ -686,9 +686,14 @@ and [ADR 0159](https://github.com/lacodda/kilna/blob/main/docs/adr/0159-the-whol
 ### Keeping files in a cloud
 
 A space can keep its files in a cloud too (v0.193), and free the disk of the
-works you no longer touch. It needs a storage plugin - `kilna-plugin-mega`
-keeps them in MEGA - put beside kilna like any
-[plugin](/kilna/guides/writing-a-plugin/#keeping-files-in-a-cloud).
+works you no longer touch. It needs a storage plugin, put beside kilna like
+any [plugin](/kilna/guides/writing-a-plugin/#keeping-files-in-a-cloud):
+
+- [`kilna-plugin-mega`](https://github.com/lacodda/kilna-plugin-mega) keeps
+  them in MEGA;
+- [`kilna-plugin-s3`](https://github.com/lacodda/kilna-plugin-s3) keeps them
+  in any S3-compatible storage: Backblaze B2, Cloudflare R2, Amazon S3, Yandex
+  Object Storage, or a server of your own (v1.25).
 
 **Settings → Files → Cloud** names the plugin, the folder in the cloud and
 what a freed file becomes: it goes to the recycle bin by default, so the
@@ -700,7 +705,9 @@ without kilna. Once the profile is saved:
 
 - **Take what is there** reads the cloud folder and marks every file the disk
   has at the same size as already in the cloud. Nothing is sent: a cloud
-  filled by hand or by another program counts as it is.
+  filled by hand or by another program counts as it is. Folders there that
+  hold nothing and that the disk does not have are taken away, and counted
+  (v1.25), when the plugin can.
 - **Send everything** sends every file the cloud does not hold as it stands,
   one at a time, in the background. The queue is listed below it, with the
   file in hand and how far along, and goes on after a restart. A transfer

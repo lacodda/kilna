@@ -562,7 +562,7 @@ the last one left.
 (v0.221):
 
 ```jsonc
-"storage": { "service": "MEGA", "offers": ["picture", "move"] }
+"storage": { "service": "MEGA", "offers": ["picture", "move", "prune"] }
 ```
 
 kilna asks only what `offers` names; a plugin that names nothing is asked the
@@ -617,10 +617,33 @@ Make the folders `to` needs, move the file, and answer with the entry at
 `to`, as `stat` would. Never move onto a file already at `to`: kilna asks
 `stat` of both places first, and asks for a move only when `from` is there
 and `to` is not. The file is taken as moved when the answer lists it at `to`
-with the size it had. A folder `from` leaves empty may stay. A move is
+with the size it had. A folder `from` leaves empty is the business of `prune`,
+below. A move is
 asked with the time of a `stat`, is never called off, and one asked again
 after a lost answer finds the file at `to` already and is not asked of you
 at all.
+
+`prune` (v1.25) takes away folders that hold nothing: kilna asks it once a move
+is done, about the folder the file was in, and when the person has the cloud
+folder read whole, about the empty ones the disk does not have.
+
+```jsonc
+{
+  "command": "prune",
+  "target": "storage",
+  "subject": {
+    "remote": "/Channels/Dusk/v1/takes",
+    "above": "/Channels/Dusk",
+  },
+}
+```
+
+Take `remote` away only when it holds nothing at any depth, then each folder
+over it that this leaves empty, and stop at `above`, which stays. Look at what
+the folder holds now, not at what a listing said before, and use the service's
+bin, if it has one. Answer with the folders that went, as `entries` with
+`"folder": true`; none is no failure. When it fails, the move stands all the
+same: kilna writes the reason in its log and does not ask again.
 
 ## Putting releases out
 

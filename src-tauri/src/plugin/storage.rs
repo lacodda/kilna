@@ -8,7 +8,8 @@
 //! the command. A plugin may offer more, and names it in its manifest:
 //! `picture` writes the picture the service keeps of a file, without the
 //! file, and answers with it in `files` (v0.221); `move` takes a file to
-//! other steps in the cloud, its bytes never coming down (v0.257).
+//! other steps in the cloud, its bytes never coming down (v0.257); `prune`
+//! takes away the folders that leaves empty (v1.25).
 //!
 //! Nothing it says is taken on its word: a file sent is sent when the entry
 //! it answers with has the size of the file, and a file fetched when the file
@@ -98,6 +99,10 @@ pub const PICTURE: &str = "picture";
 /// The storage command that moves a file in the cloud, for a plugin that
 /// offers it (v0.257, ADR 0152).
 pub const MOVE: &str = "move";
+
+/// The storage command that takes away folders holding nothing, for a plugin
+/// that offers it (v1.25, ADR 0183).
+pub const PRUNE: &str = "prune";
 
 /// Which picture of a file is asked for (v0.221).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -271,6 +276,22 @@ impl Keeper<'_> {
                 .param("there", entry.size.unwrap_or(0))),
             None => Err(Error::refused("cloud.notMoved").param("path", to)),
         }
+    }
+
+    /// Take away the folder `folder` when it holds nothing, and each one over
+    /// it that this leaves empty, up to `above`, which stays (v1.25) - only
+    /// of a plugin that offers [`PRUNE`]. How many went.
+    pub fn prune(&self, folder: &str, above: &str, run: Run<'_>) -> Result<usize> {
+        let below = format!("{}/", remote_path(above).trim_end_matches('/'));
+        let entries = self.call(
+            PRUNE,
+            json!({ "remote": remote_path(folder), "above": remote_path(above) }),
+            run,
+        )?;
+        Ok(entries
+            .iter()
+            .filter(|entry| entry.folder && remote_path(&entry.path).starts_with(&below))
+            .count())
     }
 
     /// Write the picture the cloud keeps of `remote` to `local`, without the
@@ -710,6 +731,43 @@ mod tests {
             std::fs::read(&local).unwrap(),
             landing.exists(),
         )
+    }
+
+    /// Only folders under the one that stays are counted: what else an answer
+    /// names was never asked to go.
+    #[test]
+    fn the_folders_taken_away_are_counted_under_the_one_that_stays() {
+        let dir = tempfile::tempdir().unwrap();
+        let (path, handed) = scripted(
+            dir.path(),
+            r#"{"entries":[{"path":"/Channels/Dusk/v1/old","folder":true},{"path":"/Channels/Dusk/v1","folder":true},{"path":"/Channels/Dusk","folder":true},{"path":"/Channels/Dusk/a.wav","size":1}]}"#,
+        );
+        let settings = Map::new();
+        let keeper = Keeper {
+            path: &path,
+            settings: &settings,
+            language: None,
+        };
+        let cancel = AtomicBool::new(false);
+        let taken = unbusy(|| {
+            keeper.prune(
+                "Channels/Dusk/v1/old",
+                "/Channels/Dusk/",
+                Run {
+                    limit: Duration::from_secs(30),
+                    cancel: &cancel,
+                    on_progress: &mut |_| {},
+                },
+            )
+        });
+        assert_eq!(taken.unwrap(), 2);
+        let handed: Value =
+            serde_json::from_str(std::fs::read_to_string(handed).unwrap().trim()).unwrap();
+        assert_eq!(handed["command"], "prune");
+        assert_eq!(
+            handed["subject"],
+            json!({ "remote": "/Channels/Dusk/v1/old", "above": "/Channels/Dusk" })
+        );
     }
 
     #[test]

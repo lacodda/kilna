@@ -8567,6 +8567,8 @@
     "everythingFailed": "Could not send the files",
     "stock": "In the cloud already: {{matched}} · only there: {{onlyThere}} · not as on the disk: {{changed}}",
     "stockChanged": "Not as on the disk: {{paths}}",
+    "stockTidied_one": "{{count}} empty folder the disk does not have was taken away in the cloud",
+    "stockTidied_other": "{{count}} empty folders the disk does not have were taken away in the cloud",
     "stockLost_one": "{{count}} file kilna had in the cloud is gone from it and is not on the disk either: {{paths}}",
     "stockLost_other": "{{count}} files kilna had in the cloud are gone from it and are not on the disk either: {{paths}}",
     "queueEmpty": "Nothing waits to go to the cloud or come back.",

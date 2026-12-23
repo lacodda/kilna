@@ -114,6 +114,9 @@ impl Cloud for Refusing {
     fn move_file(&self, _: &str, _: &str, _: u64, _: Run<'_>) -> Result<Entry> {
         Err(Error::refused("plugin.reported").param("message", "not logged in"))
     }
+    fn prune(&self, _: &str, _: &str, _: Run<'_>) -> Result<usize> {
+        Err(Error::refused("plugin.reported").param("message", "not logged in"))
+    }
 }
 
 #[test]

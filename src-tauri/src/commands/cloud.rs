@@ -25,11 +25,12 @@ use crate::cloud::queue::{self, Direction, Transfer};
 use crate::cloud::stall;
 use crate::cloud::stock::{self, Stock};
 use crate::cloud::storage::{self, FileStorage};
+use crate::cloud::tidy;
 use crate::cloud::{files_under, place_of, record};
 use crate::error::{Error, Result};
 use crate::folder;
 use crate::plugin::Progress;
-use crate::plugin::storage::{Keeper, MOVE, asking};
+use crate::plugin::storage::{Keeper, MOVE, PRUNE, asking};
 use crate::state::AppState;
 
 /// Said whenever a transfer is asked for, begins, ends or fails, and when
@@ -515,14 +516,22 @@ fn carry_one(app: &AppHandle, state: &AppState, taken: &Taken) -> Result<carry::
             );
         }
     };
-    let carried = carry::carry(
-        &keeper,
-        &taken.job,
-        &mut Following {
-            cancel: &cancel,
-            on_progress: &mut on_progress,
-        },
-    );
+    let mut following = Following {
+        cancel: &cancel,
+        on_progress: &mut on_progress,
+    };
+    let carried = carry::carry(&keeper, &taken.job, &mut following);
+    // The folder a copy left is tidied once the copy is where it belongs; one
+    // that stays is untidy and no more, so a failure is only written down.
+    if carried.is_ok()
+        && ready
+            .storage
+            .as_ref()
+            .is_some_and(|storage| storage.offers(PRUNE))
+        && let Err(cause) = tidy::after(&keeper, &taken.job, &mut following)
+    {
+        crate::log::warn("cloud", &format!("an empty folder stays: {cause}"));
+    }
     if let Ok(mut held) = IN_HAND.lock() {
         *held = None;
     }
@@ -817,9 +826,22 @@ pub fn cloud_take_stock(
             on_progress: &mut |_| {},
         },
     )?;
+    let tidied = if ready
+        .storage
+        .as_ref()
+        .is_some_and(|storage| storage.offers(PRUNE))
+    {
+        let mut following = Following {
+            cancel: &cancel,
+            on_progress: &mut |_| {},
+        };
+        tidy::left(&keeper, &root, &folder, &entries, &mut following)
+    } else {
+        0
+    };
     let media = state.media_dir()?;
     let conn = state.conn();
-    let stock = stock::take(
+    let mut stock = stock::take(
         &conn,
         &profile_id,
         &root,
@@ -828,6 +850,7 @@ pub fn cloud_take_stock(
         &entries,
         &crate::time::now(),
     )?;
+    stock.tidied = tidied;
     drop(conn);
     told(&app);
     // What is only there now may be drawn by its picture (v0.221).

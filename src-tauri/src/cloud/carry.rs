@@ -34,6 +34,8 @@ pub struct Job {
     pub record: Option<CloudFile>,
     /// A move: where in the cloud its copy is.
     pub from: Option<String>,
+    /// The space's folder in the cloud.
+    pub folder: String,
     /// Its place in the cloud holds the copy of another file still, one
     /// moved on the disk whose copy waits to follow (v0.257): nothing goes
     /// up over it.
@@ -66,6 +68,7 @@ pub fn job(
         record: record::get(conn, profile_id, &key)?,
         placed,
         from,
+        folder: remote_path(folder),
         held,
         transfer,
     })

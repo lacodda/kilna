@@ -252,6 +252,9 @@ function StockSaid({ stock }: { stock: Stock }) {
           changed: stock.changed.length,
         })}
       </p>
+      {stock.tidied > 0 && (
+        <p className="text-dim">{t('cloudSettings.stockTidied', { count: stock.tidied })}</p>
+      )}
       {stock.changed.length > 0 && (
         <p className="text-dim">
           {t('cloudSettings.stockChanged', { paths: stock.changed.slice(0, 5).join(', ') })}

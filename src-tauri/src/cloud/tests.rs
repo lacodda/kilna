@@ -108,6 +108,15 @@ impl Cloud for FolderCloud {
         std::fs::rename(self.at(from), &at)?;
         Ok(self.entry(to).unwrap())
     }
+    fn prune(&self, folder: &str, above: &str, _run: Run<'_>) -> Result<usize> {
+        let mut taken = 0;
+        let mut at = folder.to_owned();
+        while at != above && std::fs::remove_dir(self.at(&at)).is_ok() {
+            taken += 1;
+            at.truncate(at.rfind('/').unwrap());
+        }
+        Ok(taken)
+    }
 }
 
 /// A space with a media folder, and a recycle bin of the test's own.
@@ -507,6 +516,7 @@ mod copies;
 mod follow;
 mod pictures;
 mod storage;
+mod tidy;
 
 /// A picture written again as WebP takes the place of its copy in the
 /// cloud (v0.260, ADR 0155): the new copy goes up first, the old one goes

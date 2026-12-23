@@ -19,6 +19,7 @@ pub mod send_new;
 pub mod stall;
 pub mod stock;
 pub mod storage;
+pub mod tidy;
 
 #[cfg(test)]
 mod tests;
@@ -32,7 +33,8 @@ use crate::plugin::Run;
 use crate::plugin::storage::{Entry, Keeper, remote_path};
 
 /// What keeps a space's files in a cloud: the five things the storage
-/// protocol asks, and a move (v0.257) of one that offers it. A storage
+/// protocol asks, and a move (v0.257) and a tidying of empty folders (v1.25)
+/// of one that offers them. A storage
 /// plugin is one; a folder on the disk is another, for a test.
 pub trait Cloud {
     fn put(&self, local: &Path, remote: &str, size: u64, run: Run<'_>) -> Result<Entry>;
@@ -41,6 +43,7 @@ pub trait Cloud {
     fn stat(&self, remote: &str, run: Run<'_>) -> Result<Option<Entry>>;
     fn remove(&self, remote: &str, run: Run<'_>) -> Result<()>;
     fn move_file(&self, from: &str, to: &str, size: u64, run: Run<'_>) -> Result<Entry>;
+    fn prune(&self, folder: &str, above: &str, run: Run<'_>) -> Result<usize>;
 }
 
 impl Cloud for Keeper<'_> {
@@ -61,6 +64,9 @@ impl Cloud for Keeper<'_> {
     }
     fn move_file(&self, from: &str, to: &str, size: u64, run: Run<'_>) -> Result<Entry> {
         Keeper::move_file(self, from, to, size, run)
+    }
+    fn prune(&self, folder: &str, above: &str, run: Run<'_>) -> Result<usize> {
+        Keeper::prune(self, folder, above, run)
     }
 }
 

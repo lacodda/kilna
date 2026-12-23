@@ -315,7 +315,13 @@ describe("the space's cloud (v0.193)", () => {
     backend = mockBackend({
       ...answersFor(workspace),
       cloud_storages: () => [MEGA],
-      cloud_take_stock: () => ({ matched: 12, only_there: 3, changed: ['a/b.wav'], lost: [] }),
+      cloud_take_stock: () => ({
+        matched: 12,
+        only_there: 3,
+        changed: ['a/b.wav'],
+        lost: [],
+        tidied: 2,
+      }),
       cloud_retry: () => 1,
       update_profile_config: ({ config }) => {
         saved.push(config as ProfileConfig)
@@ -350,6 +356,9 @@ describe("the space's cloud (v0.193)", () => {
           .replace('{{onlyThere}}', '3')
           .replace('{{changed}}', '1'),
       ),
+    ).toBeVisible()
+    expect(
+      within(cloud).getByText(en.cloudSettings.stockTidied_other.replace('{{count}}', '2')),
     ).toBeVisible()
     expect(backend.argsOf('cloud_take_stock')).toEqual([{ language: 'en' }])
 
