@@ -2,6 +2,31 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.36.0] - 2026-12-23
+
+### Features
+- A dock of tools beside the screen
+- Commands pinned to the title bar
+- Build a style in an editor beside the song
+- Open the style editor from experiments and as a section
+- Keep a sound playing when its card is left
+- Line works up to be heard and keep the list
+- Play a clip in a window over the screen
+- Put the facts of a section in order by dragging
+- Hold a week to goals of its own
+- Stand a frame's accent on a disc of its own
+- Keep a simple video's settings as a template
+- Tell when a song's lines are sung, and cut by them
+- Read the library as a table
+- Put a key said in the style into the song's field
+- File a block's phrases by their families
+- Give the experiments a screen of their own
+- Name the works a phrase was found in
+- Hold a proof to the pages the run opened
+
+### Testing
+- Keep the window's copies of the profiles up to date
+
 ## [1.28.0] - 2026-12-23
 
 ### Features
