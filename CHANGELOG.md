@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.19.0] - 2026-12-23
+
+### Bug Fixes
+- Start the example's run the way the window does
+
+### Documentation
+- Say the version a thing really came in
+
+### Features
+- Stay in the tray and look after every space
+- Read comments and put up pinned ones by the clock
+- Say it through the system with a picture and buttons
+- Answer what assistants proposed in one queue
+- Fold prompts and tool steps into one line
+- Show the work in hand, a panel for each kind
+- Lay out the dashboard from panels
+
+### Refactoring
+- Keep and read each kind in a module of its own
+
 ## [1.12.0] - 2026-12-23
 
 ### Features
