@@ -74,7 +74,12 @@ beforeEach(() => {
     list_lines: (args) =>
       (lines(args) as LineRow[]).map((row) =>
         row.id === 'n-marseille'
-          ? { ...row, uses: 2, sung: [{ written: 'Марсель', sung: 'МарсЭль' }] }
+          ? {
+              ...row,
+              uses: 2,
+              used_in: [{ work_id: IDS.song, title: 'Paper Lanterns' }],
+              sung: [{ written: 'Марсель', sung: 'МарсЭль' }],
+            }
           : row.id === 'n-tide' || row.id === 'n-bell'
             ? { ...row, shelf_ids: [SHELF.id] }
             : row,
@@ -122,7 +127,8 @@ describe('the phrases', () => {
 
     expect(await within(main).findByText('— Old Joy')).toBeInTheDocument()
     expect(within(main).getByText('МарсЭль')).toBeInTheDocument()
-    expect(within(main).getByText('sung in 2 works')).toBeInTheDocument()
+    fireEvent.click(within(main).getByRole('button', { name: 'sung in 2 works' }))
+    expect(await screen.findByRole('menuitem', { name: 'Paper Lanterns' })).toBeVisible()
   })
 
   it('attaches a phrase to a work: kept for it, not spent by it', async () => {

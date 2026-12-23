@@ -2,6 +2,7 @@
 import type { Being } from "./Being";
 import type { CastPart } from "./CastPart";
 import type { Layer } from "./Layer";
+import type { LineUse } from "./LineUse";
 import type { NoteState } from "./NoteState";
 import type { Sung } from "./Sung";
 
@@ -18,6 +19,10 @@ shelf_ids: Array<string>,
  * compared by stem, the way the register finds a term.
  */
 uses: number, 
+/**
+ * Those works, by their titles (v1.36).
+ */
+used_in: Array<LineUse>, 
 /**
  * How its forms are sung, where the record keeps a term of the same
  * words that says so.

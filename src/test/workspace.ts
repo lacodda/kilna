@@ -1493,7 +1493,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
             (wanted.tag == null || note.tags.includes(wanted.tag)) &&
             (wanted.state == null || note.state === wanted.state),
         )
-        .map((note) => ({ ...note, shelf_ids: [], uses: 0, sung: [], term_id: null }))
+        .map((note) => ({ ...note, shelf_ids: [], uses: 0, used_in: [], sung: [], term_id: null }))
     },
     list_shelves: () => [],
     // The guard of repeats (v0.90): empty until a test says otherwise.

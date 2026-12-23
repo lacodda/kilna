@@ -27,6 +27,7 @@ function row(id: string, body: string, shelves: string[] = []): LineRow {
     state: 'fresh',
     shelf_ids: shelves,
     uses: 0,
+    used_in: [],
     sung: [],
     term_id: null,
   }

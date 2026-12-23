@@ -134,7 +134,16 @@ directions?: Array<string>,
  * What the answer named that the board does not have, left out of
  * its card and said rather than dropped silently.
  */
-dropped?: Array<CardDropped>, } | { "kind": "month", 
+dropped?: Array<CardDropped>, 
+/**
+ * The pages the run opened on the way (v1.36). None for an agent's
+ * proposal: what it read is not kilna's to know.
+ */
+pages?: Array<string>, 
+/**
+ * Proofs taken off the cards: the run never opened them.
+ */
+unopened?: Array<string>, } | { "kind": "month", 
 /**
  * The collection the month gathers in, when it has one.
  */

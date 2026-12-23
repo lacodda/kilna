@@ -201,7 +201,7 @@ Each row shows:
 - Its state, when it is not fresh: **used**, **set aside** or **dropped**.
 - **Sung in N works.** This is read off the works' current texts every time
   you look, the way the [register](/kilna/guides/the-register/) counts. It is
-  never stored.
+  never stored. Press it for the works by name, and one of them to open it.
 - The work it is kept for, as a link.
 - The work it arose at, as *from "Orbit"* (v0.145): a phrase that came while
   a song was written remembers the song and stays fresh for the next one -

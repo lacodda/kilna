@@ -27,11 +27,20 @@ pub struct LineRow {
     /// How many works say it now: found in their current text by its words,
     /// compared by stem, the way the register finds a term.
     pub uses: usize,
+    /// Those works, by their titles (v1.36).
+    pub used_in: Vec<LineUse>,
     /// How its forms are sung, where the record keeps a term of the same
     /// words that says so.
     pub sung: Vec<Sung>,
     /// That term, when there is one.
     pub term_id: Option<String>,
+}
+
+/// A work whose current text says a phrase.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct LineUse {
+    pub work_id: String,
+    pub title: String,
 }
 
 /// The phrases a filter leaves, each with its shelves, its uses and its
@@ -87,6 +96,7 @@ pub fn rows(conn: &Connection, profile_id: &str, filter: &NoteFilter) -> Result<
         })
         .collect();
     let found = matching::found_in_corpus(conn, profile_id, &drafts)?;
+    let titles = titles(conn, profile_id)?;
 
     Ok(lines
         .into_iter()
@@ -95,12 +105,43 @@ pub fn rows(conn: &Connection, profile_id: &str, filter: &NoteFilter) -> Result<
             LineRow {
                 shelf_ids: shelves.get(&line.id).cloned().unwrap_or_default(),
                 uses: found.get(&line.id).map_or(0, HashMap::len),
+                used_in: used_in(found.get(&line.id), &titles),
                 sung: known.map(|term| term.sung.clone()).unwrap_or_default(),
                 term_id: known.map(|term| term.id.clone()),
                 note: line,
             }
         })
         .collect())
+}
+
+/// The titles of the profile's works.
+fn titles(conn: &Connection, profile_id: &str) -> Result<HashMap<String, String>> {
+    let mut statement = conn.prepare("SELECT id, title FROM work WHERE profile_id = ?1")?;
+    let rows = statement.query_map([profile_id], |row| Ok((row.get(0)?, row.get(1)?)))?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+/// The works a phrase was found in, by title.
+fn used_in<T>(
+    found: Option<&HashMap<String, T>>,
+    titles: &HashMap<String, String>,
+) -> Vec<LineUse> {
+    let mut uses: Vec<LineUse> = found
+        .into_iter()
+        .flat_map(HashMap::keys)
+        .filter_map(|id| {
+            Some(LineUse {
+                work_id: id.clone(),
+                title: titles.get(id)?.clone(),
+            })
+        })
+        .collect();
+    uses.sort_by(|a, b| {
+        a.title
+            .cmp(&b.title)
+            .then_with(|| a.work_id.cmp(&b.work_id))
+    });
+    uses
 }
 
 /// The shelves each phrase of a profile stands on, in the order it was put
@@ -318,6 +359,8 @@ mod tests {
             1,
             "a phrase is found by its stems in a row"
         );
+        assert_eq!(row(&lighthouse.id).used_in.len(), 2);
+        assert!(row(&marseille.id).used_in.is_empty());
         assert_eq!(row(&edge.id).shelf_ids, vec![space.id.clone()]);
         assert_eq!(row(&marseille.id).uses, 0);
         assert_eq!(

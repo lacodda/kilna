@@ -145,6 +145,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::note::Promoted,
         kilna_lib::commands::notes::ResolvedLink,
         kilna_lib::lines::LineRow,
+        kilna_lib::lines::LineUse,
         kilna_lib::actions::note::Kept,
         kilna_lib::shelf::Holds,
         kilna_lib::shelf::Shelf,

@@ -224,9 +224,30 @@ export function LineItem({
         <span className="shrink-0 text-xs text-faint">{t(`notes.state.${line.state}`)}</span>
       )}
       {line.uses > 0 && (
-        <span className="shrink-0 text-xs text-faint tabular-nums" title={t('notes.sungInHint')}>
-          {t('notes.sungIn', { count: line.uses })}
-        </span>
+        <Menu>
+          <MenuTrigger
+            render={
+              <Button
+                variant="link"
+                className="shrink-0 text-xs text-faint tabular-nums"
+                title={t('notes.sungInHint')}
+              />
+            }
+          >
+            {t('notes.sungIn', { count: line.uses })}
+          </MenuTrigger>
+          <MenuPopup>
+            {line.used_in.map((work) => (
+              <MenuAction
+                key={work.work_id}
+                icon={ArrowUpRight}
+                onClick={() => void navigate(`/works/${work.work_id}`)}
+              >
+                {work.title}
+              </MenuAction>
+            ))}
+          </MenuPopup>
+        </Menu>
       )}
       {origin != null && line.origin_work_id != null && line.work_id !== line.origin_work_id && (
         <Button
