@@ -74,6 +74,9 @@ Under the line is **what to look at**:
 - a line **too long**, in red.
 - a **block outside its bounds** - no groove, two vocal modes. Said, never
   refused: a style without a bass is a choice.
+- a phrase that **is a field of the song** - `84 bpm`, `D minor` - while the
+  field says otherwise or nothing. **To the field** moves it there, and the
+  field closes the line from then on.
 - a phrase **the dictionary does not have**, with **Add to the dictionary…**.
 
 **Build** is the blocks, all at once: what each holds and how many it takes.

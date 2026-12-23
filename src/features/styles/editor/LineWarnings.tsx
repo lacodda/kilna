@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { LinePhrase, WrittenLine } from '@/lib/api/types'
+import type { LinePhrase, SaidField, WrittenLine } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
@@ -10,6 +10,8 @@ interface Row {
   bad: boolean
   /** The phrase the dictionary could keep. */
   add?: LinePhrase
+  /** The phrase says a field of the work, which does not. */
+  said?: { phrase: string; field: SaidField }
 }
 
 interface Props {
@@ -19,6 +21,12 @@ interface Props {
   nameOf: (typeKey: string) => string
   /** Keep a phrase in the dictionary. */
   onAdd: (phrase: LinePhrase) => void
+  /** What a field of the work is called. */
+  fieldName: (key: string) => string
+  /** Put what a phrase says into the field it is of, and out of the line. */
+  onField: (phrase: string, field: SaidField) => void
+  /** A field is being written. */
+  writing: boolean
 }
 
 /**
@@ -27,7 +35,7 @@ interface Props {
  * and the phrases the dictionary lacks. Said, never forbidden - a style
  * without a bass is a choice.
  */
-export function LineWarnings({ written, over, nameOf, onAdd }: Props) {
+export function LineWarnings({ written, over, nameOf, onAdd, fieldName, onField, writing }: Props) {
   const { t } = useTranslation()
   const { phrases, problems } = written
   const rows: Row[] = [
@@ -56,8 +64,23 @@ export function LineWarnings({ written, over, nameOf, onAdd }: Props) {
           ? t('styleEditor.needs', { block: nameOf(type_key), min, count: picked })
           : t('styleEditor.tooMany', { block: nameOf(type_key), max, count: picked }),
     })),
+    ...phrases.flatMap(({ key, text, field }) =>
+      field === undefined
+        ? []
+        : [
+            {
+              key: `field:${key}`,
+              bad: false,
+              text: t('styleEditor.fieldSaid', { phrase: text, field: fieldName(field.field) }),
+              said: { phrase: text, field },
+            },
+          ],
+    ),
     ...phrases
-      .filter(({ brick_id, artist }) => brick_id === undefined && artist?.sure !== true)
+      .filter(
+        ({ brick_id, artist, field }) =>
+          brick_id === undefined && artist?.sure !== true && field === undefined,
+      )
       .map((phrase) => ({
         key: `unknown:${phrase.key}`,
         bad: false,
@@ -79,6 +102,16 @@ export function LineWarnings({ written, over, nameOf, onAdd }: Props) {
         >
           <span className="min-w-0 flex-1">{row.text}</span>
           {row.add !== undefined && <KeepPhrase phrase={row.add} onAdd={onAdd} />}
+          {row.said !== undefined && (
+            <Button
+              variant="ghost"
+              size="xs"
+              disabled={writing}
+              onClick={() => onField(row.said!.phrase, row.said!.field)}
+            >
+              {t('styleEditor.toField')}
+            </Button>
+          )}
         </li>
       ))}
     </ul>

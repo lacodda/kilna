@@ -19,6 +19,7 @@ use serde_json::Value;
 
 use super::artists::{self, NamedArtist};
 use super::compose::{self, ComposeProblem};
+use super::said::{self, SaidField};
 use super::{Dictionary, Fields, key_of, pieces};
 use crate::error::{Error, Result};
 use crate::profile::config::{Composition, ProfileConfig};
@@ -67,6 +68,9 @@ pub struct LinePhrase {
     /// A name in it a generator refuses, or a word it takes for one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub artist: Option<NamedArtist>,
+    /// The work's field it says, when the field does not: `D minor`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub field: Option<SaidField>,
 }
 
 /// The line written out, and what there is to say about it.
@@ -99,7 +103,7 @@ pub(super) fn phrases_of(
     let mut out: Vec<LinePhrase> = Vec::new();
     let mut at = 0;
     while at < pieces.len() {
-        if keys[at].is_empty() || fields.says(&keys[at]) {
+        if keys[at].is_empty() || fields.closes(&keys[at]) {
             at += 1;
             continue;
         }
@@ -146,6 +150,7 @@ fn known(
             .or_else(|| filed.get(&key).cloned()),
         brick_id: brick.map(|brick| brick.id.clone()),
         artist: artists::named(text),
+        field: None,
         text: text.to_owned(),
         key,
     }
@@ -218,6 +223,13 @@ pub fn write(conn: &Connection, profile_id: &str, request: &LineRequest) -> Resu
     let closing = compose::closing(composition, &meta);
     let dictionary = Dictionary::of(conn, profile_id, composition)?;
 
+    let work = request
+        .work_id
+        .as_deref()
+        .map(|id| crate::work::get(conn, id))
+        .transpose()?
+        .flatten();
+
     let none = BTreeMap::new();
     let phrases: Vec<LinePhrase> = request
         .picks
@@ -228,6 +240,12 @@ pub fn write(conn: &Connection, profile_id: &str, request: &LineRequest) -> Resu
                 .as_deref()
                 .filter(|key| composition.types().any(|one| one == *key));
             known(&pick.text, put, &dictionary, &none)
+        })
+        .map(|phrase| LinePhrase {
+            field: work
+                .as_ref()
+                .and_then(|work| said::field_said(&config, composition, work, &phrase.text)),
+            ..phrase
         })
         .collect();
     let blocks: Vec<String> = phrases
@@ -359,6 +377,59 @@ mod tests {
         assert_eq!(written.closing, ["84 bpm", "D minor"]);
         assert!(!written.problems.iter().any(|p| p.type_key == "groove"));
         assert!(written.problems.iter().any(|p| p.type_key == "genre"));
+    }
+
+    #[test]
+    fn a_phrase_that_says_a_field_the_song_lacks_is_kept_and_told_of() {
+        let (conn, profile_id) = fixtures::workspace();
+        let song = crate::work::create(
+            &conn,
+            &profile_id,
+            NewWork {
+                kind: "song".into(),
+                title: "Paper lanterns".into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let id = version(&conn, &song, "slow drums, 84 bpm, in d minor", None);
+        let picks: Vec<LinePick> = read(&conn, &profile_id, "sound", &id)
+            .unwrap()
+            .into_iter()
+            .map(|one| LinePick {
+                text: one.text,
+                type_key: None,
+            })
+            .collect();
+        assert_eq!(picks.len(), 3, "the tempo is nowhere but here: {picks:?}");
+
+        let written = write(
+            &conn,
+            &profile_id,
+            &LineRequest {
+                composition: "sound".into(),
+                picks,
+                work_id: Some(song.id),
+            },
+        )
+        .unwrap();
+        let fields: Vec<_> = written
+            .phrases
+            .iter()
+            .map(|one| {
+                one.field
+                    .as_ref()
+                    .map(|said| (said.field.as_str(), said.value.clone()))
+            })
+            .collect();
+        assert_eq!(
+            fields,
+            [
+                None,
+                Some(("bpm", serde_json::json!(84))),
+                Some(("key", serde_json::json!("D minor"))),
+            ]
+        );
     }
 
     #[test]

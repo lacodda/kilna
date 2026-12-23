@@ -10481,6 +10481,8 @@
     "proseLeavesOut_one": "{{count}} своя фраза не войдёт: её нет в словаре",
     "proseLeavesOut_few": "{{count}} свои фразы не войдут: их нет в словаре",
     "proseLeavesOut_many": "{{count}} своих фраз не войдут: их нет в словаре",
-    "proseLeavesOut_other": "{{count}} своей фразы не войдут: их нет в словаре"
+    "proseLeavesOut_other": "{{count}} своей фразы не войдут: их нет в словаре",
+    "fieldSaid": "«{{phrase}}» - это поле «{{field}}», а в нём такого нет.",
+    "toField": "В поле"
   }
 }

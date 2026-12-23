@@ -162,6 +162,37 @@ describe('the style editor', () => {
     expect(within(line).getByText('92 bpm')).toBeVisible()
   })
 
+  it('puts a key said as a phrase into the field of the song', async () => {
+    backend.answer('update_work', ({ id }) => ({ id }))
+    backend.answer('write_style_line', (args) => {
+      const { request } = args as unknown as { request: LineRequest }
+      return {
+        text: request.picks.map((pick) => pick.text).join(', '),
+        length: 40,
+        limit: 1000,
+        closing: [],
+        problems: [],
+        phrases: request.picks.map((pick, at) => ({
+          text: pick.text,
+          key: pick.text,
+          ...(at === 0 ? { field: { field: 'key', value: 'D minor' } } : {}),
+        })),
+      }
+    })
+    const { dock, line } = await openEditor()
+    const first = within(line).getAllByRole('listitem')[0]!.textContent
+    const warnings = await within(dock).findByRole('list', { name: words.warnings })
+    press(warnings, words.toField)
+    await waitFor(() =>
+      expect(backend.argsOf('update_work')).toEqual([
+        { id: IDS.song, patch: { meta: { key: 'D minor' } } },
+      ]),
+    )
+    await waitFor(() =>
+      expect(within(line).getAllByRole('listitem')[0]!.textContent).not.toBe(first),
+    )
+  })
+
   it('takes a phrase out of the channel’s sound and brings one back', async () => {
     const { dock } = await openEditor()
     fireEvent.click(within(dock).getByRole('radio', { name: words.dna }))

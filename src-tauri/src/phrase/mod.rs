@@ -28,6 +28,7 @@ pub mod compose;
 pub mod dna;
 pub mod line;
 pub mod proposal;
+pub mod said;
 pub mod works;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -240,8 +241,9 @@ impl Dictionary {
 /// work holds now.
 #[derive(Debug, Clone, Default)]
 pub struct Fields {
-    /// `(prefix, suffix)` of a number field's template.
-    numbers: Vec<(String, String)>,
+    /// `(prefix, suffix)` of a number field's template, and whether the work
+    /// has the number.
+    numbers: Vec<(String, String, bool)>,
     /// A text field's value as the template writes it, normalised.
     values: BTreeSet<String>,
 }
@@ -257,7 +259,8 @@ impl Fields {
                 .is_some_and(|field| field.field_type == MetaFieldType::Number);
             if number {
                 let (prefix, suffix) = part.template.split_once("{value}").unwrap_or(("", ""));
-                fields.numbers.push((key_of(prefix), key_of(suffix)));
+                let held = compose::field_value(meta, &part.field).is_some();
+                fields.numbers.push((key_of(prefix), key_of(suffix), held));
             } else if let Some(value) = compose::field_value(meta, &part.field) {
                 fields.values.insert(key_of(&part.write(&value)));
             }
@@ -265,19 +268,43 @@ impl Fields {
         fields
     }
 
-    fn says(&self, key: &str) -> bool {
-        if self.values.contains(key) {
-            return true;
+    /// Every number as if the work had it: for what a text sounds like, where
+    /// a tempo is never a phrase.
+    fn with_every_number(mut self) -> Self {
+        for number in &mut self.numbers {
+            number.2 = true;
         }
-        self.numbers.iter().any(|(prefix, suffix)| {
-            key.strip_prefix(prefix.as_str())
-                .and_then(|rest| rest.strip_suffix(suffix.as_str()))
-                .map(str::trim)
-                .is_some_and(|middle| {
-                    !middle.is_empty() && middle.replace(',', ".").parse::<f64>().is_ok()
-                })
-        })
+        self
     }
+
+    fn says(&self, key: &str) -> bool {
+        self.values.contains(key)
+            || self
+                .numbers
+                .iter()
+                .any(|(prefix, suffix, _)| number_in(key, prefix, suffix).is_some())
+    }
+
+    /// Whether a line written anew would be closed with it: a number the work
+    /// has no field for would be lost with the phrase that says it.
+    fn closes(&self, key: &str) -> bool {
+        self.values.contains(key)
+            || self
+                .numbers
+                .iter()
+                .any(|(prefix, suffix, held)| *held && number_in(key, prefix, suffix).is_some())
+    }
+}
+
+/// The number a phrase says by a field's template.
+fn number_in(key: &str, prefix: &str, suffix: &str) -> Option<f64> {
+    key.strip_prefix(prefix)?
+        .strip_suffix(suffix)?
+        .trim()
+        .replace(',', ".")
+        .parse()
+        .ok()
+        .filter(|number: &f64| number.is_finite())
 }
 
 /// Read `text` against the dictionary.

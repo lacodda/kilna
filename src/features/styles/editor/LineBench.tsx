@@ -2,9 +2,13 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Dices, Dna, GitCompare, LayoutGrid, RotateCcw } from 'lucide-react'
-import type { Composition, LinePick, WrittenLine } from '@/lib/api/types'
+import type { Composition, LinePick, SaidField, WrittenLine } from '@/lib/api/types'
+import { updateWork } from '@/lib/api/works'
 import { offeredBricks } from '@/lib/phrases'
+import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
+import { refresh } from '@/lib/query/refresh'
+import { useAppMutation } from '@/lib/query/useAppMutation'
 import { keepLine, useStyleEditor } from '@/lib/styleEditor'
 import { against, moved, phraseKey, rolled, sameLine, toggled } from '@/lib/styleLine'
 import { say } from '@/lib/toast'
@@ -137,6 +141,15 @@ export function LineBench({
     setReplaced({ said, before: line })
   }
 
+  /** The field closes the line from now on, so the phrase leaves it. */
+  const toField = useAppMutation({
+    mutationFn: ({ field }: { phrase: string; field: SaidField }) =>
+      updateWork(workId, { meta: { [field.field]: field.value } }),
+    refresh: [...refresh.words, keys.work(workId), keys.styleLines],
+    onSuccess: (_, { phrase }) =>
+      put(line.filter((pick) => phraseKey(pick.text) !== phraseKey(phrase))),
+  })
+
   const now: LineNow = { line, dirty, written: writing.isPlaceholderData ? undefined : written }
 
   const typeOf = (key: string | undefined) => types.find((one) => one.key === key)
@@ -261,6 +274,11 @@ export function LineBench({
             over={over}
             nameOf={named}
             onAdd={(phrase) => setAdding({ text: phrase.text, type_key: phrase.type_key })}
+            fieldName={(key) =>
+              sayLabel(config.work_meta_fields.find((one) => one.key === key)?.label) || key
+            }
+            onField={(phrase, field) => toField.mutate({ phrase, field })}
+            writing={toField.isPending}
           />
         )}
       </section>

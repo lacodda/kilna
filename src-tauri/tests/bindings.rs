@@ -201,6 +201,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::phrase::line::LinePick,
         kilna_lib::phrase::line::LineRequest,
         kilna_lib::phrase::line::LinePhrase,
+        kilna_lib::phrase::said::SaidField,
         kilna_lib::phrase::line::WrittenLine,
         kilna_lib::phrase::dna::DnaPhrase,
         kilna_lib::phrase::dna::ChannelDna,

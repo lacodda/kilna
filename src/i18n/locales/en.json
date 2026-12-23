@@ -9581,6 +9581,8 @@
     "notWritten": "no style yet",
     "sectionNone": "Add a song, and its style is built here.",
     "proseLeavesOut_one": "{{count}} phrase of your own stays out: the dictionary does not have it",
-    "proseLeavesOut_other": "{{count}} phrases of your own stay out: the dictionary does not have them"
+    "proseLeavesOut_other": "{{count}} phrases of your own stay out: the dictionary does not have them",
+    "fieldSaid": "“{{phrase}}” is this work's {{field}}, and the field does not say so.",
+    "toField": "To the field"
   }
 }

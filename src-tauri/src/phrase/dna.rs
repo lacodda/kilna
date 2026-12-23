@@ -80,7 +80,7 @@ pub fn of(conn: &Connection, profile_id: &str, composition_key: &str) -> Result<
         if !composition.kinds.contains(&kind) || body.trim().is_empty() {
             continue;
         }
-        let fields = Fields::of(&config, composition, &json(meta));
+        let fields = Fields::of(&config, composition, &json(meta)).with_every_number();
         let filed = line::filed_in(&json(version_meta));
         dna.works += 1;
         for phrase in line::phrases_of(&body, &dictionary, &fields, &filed) {
