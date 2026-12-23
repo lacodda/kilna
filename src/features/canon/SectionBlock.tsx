@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
-import { settleSection, unrelateCards } from '@/lib/api/canon'
-import type { BankState, CanonSection, CardView, ReadFact, Relation } from '@/lib/api/types'
+import { reorderFacts, settleSection, unrelateCards } from '@/lib/api/canon'
+import type { BankState, CanonSection, CardView, ReadFact, Relation, SectionShape } from '@/lib/api/types'
 import { bankState } from '@/lib/bank'
 import { factsIn, seenThrough, type LensChoice } from '@/lib/canon'
 import { announceEdited } from '@/lib/edited'
@@ -14,6 +14,7 @@ import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say as sayLabel } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
+import { ReorderGrip, ReorderIndicator, useReorder } from '@/components/ui/reorderable-list'
 import { RowMenu } from '@/components/RowMenu'
 import { useDetailed } from '@/features/canon/disclosure'
 import { FactEditor } from '@/features/canon/FactEditor'
@@ -305,9 +306,20 @@ export function SectionBlock({
             ))}
           </ChipGroup>
         )}
-        {(cut ? own.slice(0, SHOWN_OF_LONG) : own).map((read) => (
-          <FactRow key={read.fact.id} read={read} view={view} shape={shape} lens={lens} />
-        ))}
+        <FactRows
+          rows={cut ? own.slice(0, SHOWN_OF_LONG) : own}
+          view={view}
+          shape={shape}
+          lens={lens}
+          // A row is put among all the facts of its section. A bank narrowed
+          // to a standing shows only some of them, and the facts left under a
+          // section the profile dropped have no order of their own.
+          order={
+            facts === undefined && own.length === every.length
+              ? every.map((read) => read.fact.id)
+              : null
+          }
+        />
         {cut && (
           <Button
             size="xs"
@@ -364,6 +376,69 @@ export function SectionBlock({
         />
       )}
     </section>
+  )
+}
+
+/**
+ * The facts of a section, put in order by the grip of a row or with Alt and
+ * an arrow on it (v1.36). `order` is every fact of the section, of which
+ * `rows` are the first; null where the rows do not stand in an order that can
+ * be changed from here.
+ */
+function FactRows({
+  rows,
+  view,
+  shape,
+  lens,
+  order,
+}: {
+  rows: ReadFact[]
+  view: CardView
+  shape: SectionShape
+  lens: LensChoice
+  order: string[] | null
+}) {
+  const { t } = useTranslation()
+  const put = useAppMutation({
+    mutationFn: ({ id, to }: { id: string; to: number }) => {
+      const next = (order ?? []).filter((one) => one !== id)
+      next.splice(to, 0, id)
+      return reorderFacts(view.card.id, rows[0]?.fact.section ?? '', next)
+    },
+    failure: 'toast.factSaveFailed',
+    refresh: refresh.canon,
+  })
+  const drag = useReorder({
+    order: rows.map((read) => read.fact.id),
+    onMove: (id, to) => put.mutate({ id, to }),
+    disabled: order === null || put.isPending,
+  })
+  const movable = order !== null && rows.length > 1
+  return (
+    <div {...drag.listProps} className="relative">
+      {rows.map((read) => (
+        <div
+          key={read.fact.id}
+          {...drag.rowProps(read.fact.id)}
+          className={cn(
+            'group/fact flex items-start',
+            drag.dragging === read.fact.id && 'opacity-50',
+          )}
+        >
+          {movable && (
+            <ReorderGrip
+              {...drag.gripProps(read.fact.id)}
+              title={t('canon.moveHint')}
+              className="mt-1.5 opacity-0 group-hover/fact:opacity-100"
+            />
+          )}
+          <div className="min-w-0 flex-1">
+            <FactRow read={read} view={view} shape={shape} lens={lens} />
+          </div>
+        </div>
+      ))}
+      <ReorderIndicator offset={drag.slotOffset} />
+    </div>
   )
 }
 

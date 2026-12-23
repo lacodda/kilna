@@ -6502,6 +6502,7 @@
     "relationRemoved": "Relation removed",
     "moveUp": "Move up",
     "moveDown": "Move down",
+    "moveHint": "Drag by the grip, or press Alt with an arrow on the fact, to move it in its section",
     "copyForGenerator": "Copy for the generator",
     "copyFailed": "Could not copy",
     "attachToFact": "Attach a picture…",

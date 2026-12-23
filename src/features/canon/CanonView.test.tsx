@@ -260,6 +260,33 @@ describe('a card of the canon', () => {
     expect(names()).toContain('The road')
   })
 
+  it('puts a fact in its place among all of its section, by the keyboard too (v1.36)', async () => {
+    // Ten facts: the section shows five, and the order sent holds them all.
+    const workspace = studio()
+    const coat = workspace.facts.find((fact) => fact.id === 'f-keeper-coat')!
+    const ids = Array.from({ length: 10 }, (_, at) => `look-${at}`)
+    workspace.facts = ids.map((id, at) => ({ ...coat, id, body: `Look ${at}`, position: at + 1 }))
+    const answers = answersFor(workspace)
+    backend.answer('read_card', answers.read_card!)
+    backend.answer('reorder_facts', () => null)
+    const { client } = renderApp(`/canon/${IDS.character}`)
+    await settled(client)
+
+    const row = (await screen.findByText('Look 1')).closest('[data-reorder-id]')!
+    await act(async () => {
+      fireEvent.keyDown(row, { key: 'ArrowUp', altKey: true })
+    })
+    await settled(client)
+
+    expect(backend.argsOf('reorder_facts')).toEqual([
+      {
+        noteId: IDS.character,
+        section: 'looks',
+        ids: ['look-1', 'look-0', ...ids.slice(2)],
+      },
+    ])
+  })
+
   it('writes a fact into the section it was added under', async () => {
     const { client, main } = await keeper()
     const looks = within(main).getByRole('region', { name: 'Appearance' })
